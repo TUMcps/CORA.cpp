@@ -218,9 +218,10 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/cont_set/con_zonotope/interval_cert.cpp`: 2 instances
 - `src/cont_set/con_zonotope/interval_tight.cpp`: 9 instances
 - `src/cont_set/con_zonotope/private/priv_blocks.cpp`: 7 instances
+- `src/cont_set/con_zonotope/private/priv_check_data.cpp`: 2 instances
+- `src/cont_set/con_zonotope/private/priv_check_polytope.cpp`: 2 instances
 - `src/cont_set/con_zonotope/private/priv_finite.cpp`: 2 instances
 - `src/cont_set/con_zonotope/private/priv_linear_programs.cpp`: 10 instances
-- `src/cont_set/con_zonotope/private/priv_refusal.cpp`: 2 instances
 - `src/cont_set/cont_set/empty_mask.cpp`: 25 instances
 - `src/cont_set/cont_set/private/priv_matrix_set.cpp`: 1 instance
 - `src/cont_set/cont_set/private/priv_rand_point.cpp`: 18 instances
@@ -251,10 +252,10 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/cont_set/taylm/from_interval.cpp`: 2 instances
 - `src/cont_set/taylm/from_zonotope.cpp`: 2 instances
 - `src/cont_set/taylm/from_zonotope_and_box.cpp`: 2 instances
-- `src/cont_set/taylm/priv_check_order.cpp`: 2 instances
+- `src/cont_set/taylm/priv_check_order.cpp`: 1 instance
 - `src/cont_set/taylm/private/priv_unit.cpp`: 2 instances
+- `src/cont_set/zono_bundle/private/priv_check_members.cpp`: 6 instances
 - `src/cont_set/zono_bundle/private/priv_linear_programs.cpp`: 3 instances
-- `src/cont_set/zono_bundle/private/priv_members_refusal.cpp`: 6 instances
 - `src/cont_set/zonotope/basic.cpp`: 80 instances
 - `src/cont_set/zonotope/operators.cpp`: 11 instances
 - `src/cont_set/zonotope/private/priv_host_zonotope.cpp`: 2 instances
