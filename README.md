@@ -65,6 +65,8 @@ ctest --preset core
   (`scripts/requirements-python.txt`, or `scripts/requirements-python-torch.txt` for torch).
   They need Python 3.10 or newer; CMake stops with an error on an older one.
 - Use the package with `.venv`'s Python and `PYTHONPATH=build/python` (Windows: `set PYTHONPATH=build\python`).
+- Windows with MSVC (`msvc-cuda`): configure from a Developer Command Prompt for VS (or after `vcvars64.bat`);
+  CMake stops otherwise. After a configure without it, delete `CMakeCache.txt` and `CMakeFiles` of the build folder.
 - VS Code: `scripts/setup_local.sh` writes `.vscode/settings.json` on Linux and macOS; on Windows run
   `.venv\Scripts\python scripts\setup_vscode.py` once after the first build, or F5 finds no program to debug.
 - The nightly CI builds `core`, `python` on Linux, macOS and Windows, and `torch`, `python-torch` on Linux only;

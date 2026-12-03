@@ -34,6 +34,16 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)  # the Python module is a shared object
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# The msvc presets need the environment of vcvars64.bat (a VS Developer prompt). Without it, CMake can take the
+# linker and archiver of another toolchain on PATH (Strawberry Perl, Git for Windows, MinGW) and the build
+# fails only at link time.
+option(CORACPP_REQUIRE_MSVC "Stop unless the compiler is MSVC and the linker is link.exe (the msvc presets set it)" OFF)
+if(CORACPP_REQUIRE_MSVC AND (NOT MSVC OR NOT CMAKE_LINKER MATCHES "[Ll][Ii][Nn][Kk]\\.[Ee][Xx][Ee]$"))
+  message(FATAL_ERROR "The msvc presets need MSVC's environment (linker: ${CMAKE_LINKER}). Configure from a "
+    "Developer Command Prompt for VS or after vcvars64.bat, and delete the build folder's CMakeCache.txt and "
+    "CMakeFiles first.")
+endif()
+
 # the switches of the build, then the settings of libtorch, the virtual environment and Python
 option(CORACPP_NATIVE "Compile for this CPU (-march=native; /arch:AVX2 with MSVC)" ON)
 option(CORACPP_WERROR "Warnings are errors (the presets and CI set it; -DCORACPP_WERROR=OFF opts out locally)" OFF)
