@@ -949,7 +949,11 @@ NnVerifyRun verify_zonotack(const NeuralNetwork &nn, const NnProperty &property,
         {"verified_margin", o.verified_margin},
         {"project_stale_factors", o.project_stale_factors},
         {"frad_smoothing", numerics::kFradSmoothing},
-        {"heuristic_gradient", numerics::kHeuristicGradient}};
+        {"heuristic_gradient", numerics::kHeuristicGradient},
+        // CORA's ReLU rows: counted only (inf: every ReLU neuron)
+        {"relu_constraints_all", std::isinf(o.num_relu_constraints)},
+        {"num_relu_constraints",
+         std::isinf(o.num_relu_constraints) ? int64_t(0) : int64_t(o.num_relu_constraints)}};
     const Reply r = ask("neuralNetwork.verifyZonotack", args);
     // the verdict, the counterexample, the batches and the counts
     NnVerifyRun run;
@@ -968,7 +972,7 @@ NnVerifyRun verify_zonotack(const NeuralNetwork &nn, const NnProperty &property,
         run.batches.push_back(std::move(sets));
     }
     for (const char *key : {"iterations", "boxes", "check_verified", "empty_children",
-                            "point_children", "refined_children", "queue_peak"})
+                            "point_children", "refined_children", "queue_peak", "relu_rows"})
         run.counts[key] = double(r.get<int64_t>(key));
     return run;
 }

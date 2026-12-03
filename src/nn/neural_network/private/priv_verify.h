@@ -75,10 +75,13 @@ Tensor priv_compute_heuristic(const std::string &name, const HeuristicInputs &in
                               const Tensor &splits, int64_t first_id, bool only_unstable);
 
 /// The batches of the bounding "conzonotope", as its check saw them: per batch the centers x,
-/// radii r and cases of its sets and the lower bounds (B, P, K) of the polytopes' rows.
+/// radii r and cases of its sets and the lower bounds (B, P, K) of the polytopes' rows; the count
+/// of CORA's ReLU rows.
 struct ZonotackTrace {
     /// The centers, radii, cases and lower bounds of each batch.
     std::vector<Tensor> x, r, cases, lower;
+    /// The ReLU rows of the last prepare.
+    int64_t relu_rows = 0;
 };
 
 /// The tests' record of the batches: every batch of the bounding "conzonotope" goes into trace

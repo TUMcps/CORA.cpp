@@ -357,33 +357,16 @@ bool ConZonotopeBounding::prepare(NnProblem &problem) {
     } else {
         n_relu_ = int64_t(o_.num_relu_constraints);
     }
+    if (ZonotackTrace *trace = aux_trace()) trace->relu_rows = n_relu_;
     // the entries of one set per generator: every layer's values, and a convolution's patches
     int64_t elements = net_->n0, work = 0;
     for (const int64_t w : net_->widths) elements += w;
     for (const NeuralNetwork::Layer &layer : net_->maps) work = std::max(work, layer.work());
     // and the rows of every polytope (G A^T: lindex's thousands of cases), each set's own
     elements += work + P_ * K_;
-    // the slot budget: fewer error slots per layer until one set fits (docs/nn_verification.md)
-    double slots = o_.num_approx_err;
+    // the memory budget: fewer error slots, then fewer input generators (CORA.cpp's)
+    aux_fit_memory(problem, elements);
     const auto bytes = [&](const ZonoNet &net) { return 8 * 4 * net.q * elements; };
-    while (bytes(*net_) > problem.memory_budget && net_->q > net_->q0) {
-        int64_t widest = 0;
-        for (const int64_t s : net_->slots) widest = std::max(widest, s);
-        const int64_t half = widest / 2;
-        slots = double(half);
-        net_ = std::make_unique<ZonoNet>(problem.net(), o_.num_init_gens, slots, o_.poly_method,
-                                         o_.approx_error_order);
-    }
-    // then fewer input generators, the rest of the input box in the interval center too
-    double gens = o_.num_init_gens;
-    while (bytes(*net_) > problem.memory_budget && net_->q0 > 1) {
-        const int64_t half = net_->q0 / 2;
-        gens = double(half);
-        net_ = std::make_unique<ZonoNet>(problem.net(), gens, slots, o_.poly_method,
-                                         o_.approx_error_order);
-    }
-    if (slots != o_.num_approx_err) slot_budget_ = slots;
-    if (gens != o_.num_init_gens) init_gen_budget_ = gens;
     // CORA's batch size, at most what the batch's memory budget holds
     batch_ = std::min(o_.mini_batch_size,
                       std::max<int64_t>(1, problem.batch_memory_budget / bytes(*net_)));
@@ -548,6 +531,7 @@ ConZonotopeBounding::Step ConZonotopeBounding::aux_iteration(const Tensor &xi_, 
                                                              const Tensor &ci_, const Tensor &si_) {
     const ZonoNet &net = *net_;
     Step step;
+    priv_oom_site("zonotack_batch");
     // 1. the check on the whole batch
     Tensor excluded_all, gap;
     std::vector<int64_t> open;
@@ -562,9 +546,7 @@ ConZonotopeBounding::Step ConZonotopeBounding::aux_iteration(const Tensor &xi_, 
         if (crown) aux_check_crown(in, xi_, ri_, si_, out);
         Tensor lower = aux_margins(out);
         // the better of the zonotope's and CROWN's lower bound of the rows the zonotope left open
-        if (o_.backward_bound)
-            lower =
-                aux_crown_lower(out, xi_, ri_, si_, lower, aux_excluded_lower(lower, ci_), false);
+        if (o_.backward_bound) aux_backward_lower(out, xi_, ri_, ci_, si_, lower);
         excluded_all = aux_excluded_lower(lower, ci_);
         open = priv_where(1.0 - excluded_all.min(1));
         // the tests' record of the batch
@@ -1235,9 +1217,7 @@ void priv_register_zonotack() {
     register_bounding("conzonotope", [](const NnVerifyOptions &o) {
         return std::make_unique<ConZonotopeBounding>(o);
     });
-    register_bounding("zonotope-alpha", [](const NnVerifyOptions &o) {
-        return std::make_unique<ConZonotopeBounding>(o, true);
-    });
+    priv_register_zonotope_alpha();
     register_attack("zonotack",
                     [](const NnVerifyOptions &o) { return std::make_unique<ZonotackAttack>(o); });
 }

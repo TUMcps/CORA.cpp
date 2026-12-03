@@ -4,13 +4,13 @@
 // oracle's neuralNetwork.verifyZonotack (Float.SetBasedNet.verify, CORA.cpp's loop in its order)
 // on dense ReLU chains: the verdict, the counterexample and its output, every batch the loop took
 // (each set's center, radius, case and the lower bounds of the polytopes' rows of the check) and
-// the counts, bit for bit on lean. The options vary over the queue (batch size, front or
-// half-half, prepend or append), the falsification (the vertices or the centers; attack-first,
-// bound-first, the root check first), the input splits (input radius or the held F-radius
-// gradient, two or three pieces of one or two dimensions) and the refinement (its passes, the
-// least move, the projection of the stale factors); short budgets of batches (a prefix of the
-// branch and bound for the open instances). The boxes hold binary32 values and every row is
-// finite (the oracle's scope); a zero is compared as +0 (the oracle prints one zero).
+// the counts, bit for bit on lean. The options vary the queue (batch size, front or half-half,
+// prepend or append), the falsification (vertices or centers; attack-first, bound-first, the root
+// check first), the input splits (input radius or the F-radius gradient, 2 or 3 pieces of 1 or 2
+// dimensions) and the refinement (passes, least move, stale factors); short budgets of batches.
+// Also CORA's ReLU rows counted (the oracle builds none), a point box, and out of memory in a batch
+// (half the batch, or the branch and bound open) against the oracle at the batch that follows. The
+// boxes are binary32, every row finite (the oracle's scope); a zero is compared as +0.
 
 // Authors:       Claude Opus 5.5
 // Written:       03-December-2026
@@ -28,6 +28,7 @@
 
 #include <cmath>
 #include <cstdint>
+#include <limits>
 #include <map>
 #include <string>
 #include <vector>
@@ -122,13 +123,16 @@ NnVerifyOptions aux_options() {
 Tensor aux_plain(const Tensor &t) { return t + 0.0; }
 
 /// The run of CORA.cpp against the oracle's: the verdict, the point, the batches, the counts.
+/// The oracle runs at `theirs_o` (default: o); `open_end`: a branch and bound that ended in an
+/// error has no count of its batches or its longest queue.
 void aux_check_run(const std::string &what, const NeuralNetwork &nn, const NnProperty &p,
-                   const NnVerifyOptions &o) {
+                   const NnVerifyOptions &o, const NnVerifyOptions *theirs_o = nullptr,
+                   bool open_end = false) {
     ZonotackTrace trace;
     priv_trace_zonotack(&trace);
     const NnVerifyResult mine = nn.verify(p, 1e6, o);
     priv_trace_zonotack(nullptr);
-    const lean::NnVerifyRun theirs = lean::verify_zonotack(nn, p, o);
+    const lean::NnVerifyRun theirs = lean::verify_zonotack(nn, p, theirs_o ? *theirs_o : o);
     test::check(mine.status == theirs.status,
                 what + ": the verdict " + mine.status + " is the oracle's " + theirs.status);
     if (mine.status == "sat" && theirs.status == "sat") {
@@ -164,6 +168,11 @@ void aux_check_run(const std::string &what, const NeuralNetwork &nn, const NnPro
     // the counts (the longest queue only of a run that ended open or verified)
     for (const auto &[key, value] : theirs.counts) {
         if (key == "queue_peak" && mine.status == "sat") continue;
+        if (open_end && (key == "queue_peak" || key == "iterations")) continue;
+        if (key == "relu_rows") {
+            test::check(double(trace.relu_rows) == value, what + ": the oracle's ReLU rows");
+            continue;
+        }
         const auto it = mine.stats.find(key);
         const double count = it == mine.stats.end() ? 0.0 : it->second;
         test::check(count == value, what + ": " + key + " " + std::to_string(count) +
@@ -270,6 +279,47 @@ int main() {
             o.refinement_max_iter = 2;
             o.mini_batch_size = 1;
             aux_check_run("wide " + std::to_string(offset), wide, p, o);
+            // one candidate of the confirm check at most (the least loss)
+            o = aux_options();
+            o.max_candidates = 1;
+            aux_check_run("wide " + std::to_string(offset) + " one candidate", wide, p, o);
+        }
+        // CORA's ReLU rows for every ReLU neuron, counted, in a run the first check decides
+        {
+            NnProperty p = base;
+            p.b = p.b.full_like(p.b.shape(), least - 2.0);
+            NnVerifyOptions o = aux_options();
+            o.num_relu_constraints = std::numeric_limits<double>::infinity();
+            aux_check_run("small ReLU rows", small, p, o);
+        }
+        // a point box inside the verified margin: its point children checked and dropped
+        {
+            NnProperty p = base;
+            p.hi = p.lo;
+            const Tensor y = small.evaluate(p.lo);
+            const Tensor row = p.A.slice(0, 0, 1).slice(1, 0, 1).reshape({1, 3});
+            p.b = p.b.full_like(p.b.shape(), y.multiply(row).sum(1).item() - 0.25);
+            NnVerifyOptions o = aux_options();
+            o.verified_margin = 0.5;
+            aux_check_run("small point", small, p, o);
+        }
+        // out of memory in the first batch: half the batch from then on, as the oracle at half
+        {
+            NnProperty p = base;
+            p.b = p.b.full_like(p.b.shape(), least - 0.05);
+            const NnVerifyOptions o = aux_options();
+            NnVerifyOptions half = o;
+            half.mini_batch_size = 2;
+            priv_inject_oom("zonotack_batch", 0, 1);
+            aux_check_run("small out of memory", small, p, o, &half);
+            // at a batch of one, the third batch: the branch and bound ends open, the attack again
+            NnVerifyOptions one = o;
+            one.mini_batch_size = 1;
+            NnVerifyOptions two = one;
+            two.max_verif_iter = 2;
+            priv_inject_oom("zonotack_batch", 2, 1);
+            aux_check_run("small out of memory open", small, p, one, &two, true);
+            priv_inject_oom("zonotack_batch", 0, 0);
         }
     });
     // CORA's heuristics by name

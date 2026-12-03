@@ -49,6 +49,9 @@ std::vector<int64_t> priv_where(const Tensor &mask);
 /// The one-hot rows (..., k, n) of the indices idx (..., k).
 Tensor priv_onehot(const Tensor &idx, int64_t n);
 
+/// Registers the bounding "zonotope-alpha" (priv_verify_phase2.cpp).
+void priv_register_zonotope_alpha();
+
 
 // The parts of a batch ----------------------------------------------------------------------------
 
@@ -78,8 +81,7 @@ class StepTimer {
     StepTimer(std::map<std::string, double> *stats, const char *name)
         : stats_(stats), name_(name), started_(now_seconds()) {}
     /// Also the device's peak so far at the step's end, as name's "_seconds" with "_peak_mib".
-    StepTimer(std::map<std::string, double> *stats, const char *name, Device device)
-        : stats_(stats), name_(name), started_(now_seconds()), device_(device), peak_(true) {}
+    StepTimer(std::map<std::string, double> *stats, const char *name, Device device);
     ~StepTimer() {
         if (!stats_) return;
         (*stats_)[name_] += now_seconds() - started_;
@@ -143,6 +145,8 @@ class ConZonotopeBounding : public Bounding {
                            bool alpha) const;
     std::vector<int64_t> aux_near(const std::vector<int64_t> &open, const Tensor &gap) const;
     // the CORA.cpp-only parts of the check: CROWN's layer bounds, the optimized slopes, the dual
+    void aux_backward_lower(const ZonoPropagation &out, const Tensor &xi, const Tensor &ri,
+                            const Tensor &ci, const Tensor &si, Tensor &lower);
     void aux_check_crown(const ZonoInput &in, const Tensor &xi, const Tensor &ri, const Tensor &si,
                          ZonoPropagation &out);
     void aux_optimize(const Tensor &xi, const Tensor &ri, const Tensor &ci, const Tensor &si,
@@ -221,10 +225,10 @@ class ConZonotopeBounding : public Bounding {
     std::vector<int64_t> aux_pop(int64_t size) const;
     bool aux_back_off();
     /// A budget at most kFreeShare of what the device has free now (on the CPU: the budget).
-    int64_t aux_free_share(int64_t budget) const {
-        const int64_t free = device_memory(A_.device_id()).free;
-        return free < 0 ? budget : std::min(budget, int64_t(double(free) * 0.9));
-    }
+    int64_t aux_free_share(int64_t budget) const;
+    /// Fewer error slots, then fewer input generators, until one set of `elements` entries per
+    /// generator fits the memory budget (CORA.cpp's; the rest goes to the interval center).
+    void aux_fit_memory(const NnProblem &problem, int64_t elements);
     /// Whether the deadline passed; it stays passed (the batch then stays open).
     bool aux_late() {
         timed_out_ = timed_out_ || now_seconds() >= deadline_;

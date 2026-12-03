@@ -497,7 +497,7 @@ struct NnVerifyRun {
     /// The sets of each batch.
     std::vector<std::vector<NnVerifySet>> batches;
     /// iterations, boxes, check_verified, empty_children, point_children, refined_children,
-    /// queue_peak.
+    /// queue_peak and relu_rows (CORA's ReLU rows, counted only).
     std::map<std::string, double> counts;
 };
 

@@ -1,10 +1,11 @@
 // priv_verify_phase2 - the CORA.cpp-only parts of the bounding "conzonotope" (Phase 2)
 //
-// What the options add to CORA's verify (docs/nn_verification.md): the check's CROWN rounds and
-// backward bound, zonotope-alpha's optimized slopes, the dual certificate, the look-ahead neuron
-// split ("fsb"), the ReLU-split branch and bound on a frozen zonotope (relu-bab, its root net, the
-// lean root check) and with CROWN's node bound (crown-bab, affine-bab). None of them is CORA's
-// algorithm; CORA's loop is priv_verify_zonotack.cpp.
+// What the options add to CORA's verify (docs/nn_verification.md): the memory budget (fewer error
+// slots and input generators, the rest in the interval center), the check's CROWN rounds and
+// backward bound, zonotope-alpha's optimized slopes (and its registration), the dual certificate,
+// the look-ahead neuron split ("fsb"), the ReLU-split branch and bound on a frozen zonotope
+// (relu-bab, its root net, the lean root check) and with CROWN's node bound (crown-bab,
+// affine-bab). None of them is CORA's algorithm; CORA's loop is priv_verify_zonotack.cpp.
 //
 // See also: priv_verify_zonotack.h, priv_verify_zonotack.cpp, priv_crown_bab.cpp,
 //           priv_verify_dual.cpp
@@ -18,7 +19,7 @@
 // Last update:   03-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: Phase 2 of verify's bounding (CROWN, the slopes, the duals, relu-bab, crown-bab)
+// CORA.cpp only: Phase 2 of verify's bounding (memory budget, CROWN, slopes, duals, relu-bab)
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -50,7 +51,50 @@ constexpr double kMiB = 1048576.0;
 // ===========================================  MAIN  =========================================== //
 
 
+// The memory budget -------------------------------------------------------------------------------
+
+void ConZonotopeBounding::aux_fit_memory(const NnProblem &problem, int64_t elements) {
+    // the slot budget: fewer error slots per layer until one set fits (docs/nn_verification.md)
+    double slots = o_.num_approx_err;
+    const auto bytes = [&](const ZonoNet &net) { return 8 * 4 * net.q * elements; };
+    while (bytes(*net_) > problem.memory_budget && net_->q > net_->q0) {
+        int64_t widest = 0;
+        for (const int64_t s : net_->slots) widest = std::max(widest, s);
+        const int64_t half = widest / 2;
+        slots = double(half);
+        net_ = std::make_unique<ZonoNet>(problem.net(), o_.num_init_gens, slots, o_.poly_method,
+                                         o_.approx_error_order);
+    }
+    // then fewer input generators, the rest of the input box in the interval center too
+    double gens = o_.num_init_gens;
+    while (bytes(*net_) > problem.memory_budget && net_->q0 > 1) {
+        const int64_t half = net_->q0 / 2;
+        gens = double(half);
+        net_ = std::make_unique<ZonoNet>(problem.net(), gens, slots, o_.poly_method,
+                                         o_.approx_error_order);
+    }
+    if (slots != o_.num_approx_err) slot_budget_ = slots;
+    if (gens != o_.num_init_gens) init_gen_budget_ = gens;
+}
+
+int64_t ConZonotopeBounding::aux_free_share(int64_t budget) const {
+    // on the CPU (free < 0) the budget itself
+    const int64_t free = device_memory(A_.device_id()).free;
+    return free < 0 ? budget : std::min(budget, int64_t(double(free) * 0.9));
+}
+
+StepTimer::StepTimer(std::map<std::string, double> *stats, const char *name, Device device)
+    : stats_(stats), name_(name), started_(now_seconds()), device_(device), peak_(true) {}
+
+
 // The bounds of the check -------------------------------------------------------------------------
+
+void ConZonotopeBounding::aux_backward_lower(const ZonoPropagation &out, const Tensor &xi,
+                                             const Tensor &ri, const Tensor &ci, const Tensor &si,
+                                             Tensor &lower) {
+    // CROWN's backward bound where it is better, on the rows the zonotope left open
+    lower = aux_crown_lower(out, xi, ri, si, lower, aux_excluded_lower(lower, ci), false);
+}
 
 void ConZonotopeBounding::aux_check_crown(const ZonoInput &in, const Tensor &xi, const Tensor &ri,
                                           const Tensor &si, ZonoPropagation &out) {
@@ -1134,6 +1178,16 @@ Tensor ConZonotopeBounding::aux_look_ahead(const Tensor &xi, const Tensor &ri, c
     value = Tensor::where(allowed, value, value.full_like({1}, -kInf));
     const Tensor order = value.argsort(1, true).slice(1, 0, k);
     return cand.take_along_axis(order, 1);
+}
+
+
+// The registry ------------------------------------------------------------------------------------
+
+void priv_register_zonotope_alpha() {
+    // the bounding "conzonotope" with zonotope-alpha's optimized slopes
+    register_bounding("zonotope-alpha", [](const NnVerifyOptions &o) {
+        return std::make_unique<ConZonotopeBounding>(o, true);
+    });
 }
 
 } // namespace cora
