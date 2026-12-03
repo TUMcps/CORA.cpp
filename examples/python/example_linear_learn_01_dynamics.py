@@ -95,8 +95,8 @@ for step in range(301):
 
 # Evaluation --------------------------------------------------------------------------------
 
-print("learned A:", model.A.detach().numpy().round(2).tolist())
-print("true A:   ", A_true.numpy().round(2).tolist())
+print("learned A:", model.A.detach().cpu().numpy().round(2).tolist())
+print("true A:   ", A_true.cpu().numpy().round(2).tolist())
 
 
 # Visualization -----------------------------------------------------------------------------

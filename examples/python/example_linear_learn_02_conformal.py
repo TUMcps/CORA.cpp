@@ -96,7 +96,7 @@ for step in range(400):
     loss = ((run.x - train.x) ** 2).mean()
     loss.backward()
     optimizer.step()
-print(f"learned A: {A.detach().numpy().round(2).tolist()}, fit error {loss.item():.5f}")
+print(f"learned A: {A.detach().cpu().numpy().round(2).tolist()}, fit error {loss.item():.5f}")
 
 with torch.no_grad():
     R = LinearSys(A).reach(X0, time_step=time_step, t_final=t_final, taylor_terms=6)
@@ -147,7 +147,7 @@ phase.set_xlabel("angle")
 phase.set_ylabel("angular velocity")
 phase.legend(loc="lower left", fontsize=8)
 
-histogram.hist(scores(calibration).numpy(), bins=30, color="0.7", label="Calibration scores")
+histogram.hist(scores(calibration).cpu().numpy(), bins=30, color="0.7", label="Calibration scores")
 histogram.axvline(radius, color="tab:red", label=f"Quantile at {1 - alpha:.0%}: {radius:.3f}")
 histogram.set_xlabel("largest distance to the reachable boxes")
 histogram.legend(fontsize=8)
