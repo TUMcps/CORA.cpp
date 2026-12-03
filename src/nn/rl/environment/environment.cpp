@@ -23,7 +23,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Manuel Wendl
@@ -57,17 +57,19 @@ NonlinearSys aux_closed_loop(const NonlinearSys &plant) {
 // ===========================================  MAIN  =========================================== //
 
 // the environment
-CtrlEnvironment::CtrlEnvironment(NonlinearSys plant, RewardFn reward, CollisionFn collision,
+CtrlEnvironment::CtrlEnvironment(const NonlinearSys &plant, RewardFn reward, CollisionFn collision,
                                  const EnvOptions &options)
     : plant_(plant), closed_loop_(aux_closed_loop(plant)), reward_(std::move(reward)),
       collision_(std::move(collision)), options_(options),
       generator_(torch::make_generator<torch::CPUGeneratorImpl>(options.seed)),
       tensor_options_(
           torch::TensorOptions().dtype(torch::kFloat64).device(torch_device(options.device))) {
+    // 1. fail without inputs or reward and collision
     if (!(plant.input_dim() > 0 && reward_ && collision_))
         CORA_FAIL(Error::wrong_value,
                   std::string("CtrlEnvironment: the plant needs inputs (the action), and a reward "
                               "and a collision function"));
+    // 2. validate the options
     options_.validate(plant.dim());
 }
 

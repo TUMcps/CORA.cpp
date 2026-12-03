@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's networks are MATLAB arrays, there is nothing to cast
@@ -37,9 +37,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 NeuralNetwork cast_network(const NeuralNetwork &nn, const torch::TensorOptions &options) {
+    // 1. fail if the network is not a dense chain
     if (!(nn.is_dense() && nn.is_chain()))
         CORA_FAIL(Error::not_supported, "the network of an agent must be dense layers in a chain");
-    // the weights as torch tensors of the agent's dtype and device, whatever backend they are on
+    // 2. the weights as torch tensors of the agent's dtype and device, whatever backend they are on
     const auto torch_weights = [&](const Tensor &t) {
         // NOLINTNEXTLINE(backend): a network built on another backend is moved to libtorch here
         if (is_torch(t)) return to_torch(t).detach().to(options);
@@ -49,9 +50,12 @@ NeuralNetwork cast_network(const NeuralNetwork &nn, const torch::TensorOptions &
             .clone()
             .to(options);
     };
+    // 3. the layers of the network
     std::vector<NeuralNetwork::Layer> layers;
+    // 4. the layers cast
     for (const NeuralNetwork::Layer &layer : nn.layers())
         layers.push_back({from_torch(torch_weights(layer.W)), from_torch(torch_weights(layer.b))});
+    // 5. the cast network
     return NeuralNetwork(layers, nn.activations());
 }
 

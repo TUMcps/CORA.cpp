@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -35,23 +35,20 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of StlInterval::plus are wrong.
-void aux_check_inputs(double lower, double c) {
+void aux_check_inputs(bool empty, double lower, double c) {
     // a negative lower bound is CORA's constructor error (the checks of nested calls are off)
-    if (!(lower + c >= 0))
+    if (!(empty || lower + c >= 0))
         CORA_FAIL(Error::wrong_input_in_constructor,
                   std::string("plus: the lower bound must stay non-negative"));
 }
 
 /// Raises if the inputs of StlInterval::plus are wrong.
-void aux_check_inputs(const Interval &J) {
+void aux_check_inputs(const Interval &J, bool empty, double lower) {
     if (!(J.inf().numel() == 1))
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("plus: the Interval must be one-dimensional"));
-}
-
-/// Raises if the inputs of StlInterval::plus are wrong.
-void aux_check_late(double lower, double inf) {
-    if (!(lower + inf >= 0))
+    // a negative lower bound is CORA's constructor error, unless there is nothing to add
+    if (!(empty || J.sup().item() < J.inf().item() || lower + J.inf().item() >= 0))
         CORA_FAIL(Error::wrong_input_in_constructor,
                   std::string("plus: the lower bound must stay non-negative"));
 }
@@ -66,7 +63,9 @@ StlInterval StlInterval::plus(const StlInterval &other) const {
     // check inputs
     InputChecks checks;
 
+    // 1. empty operand: empty
     if (empty_ || other.empty_) return {};
+    // 2. sum of the bounds
     return {std::max(0.0, lower_ + other.lower_), upper_ + other.upper_, lc_ && other.lc_,
             rc_ && other.rc_};
 }
@@ -75,23 +74,24 @@ StlInterval StlInterval::plus(double c) const {
     // check inputs
     InputChecks checks;
 
+    if (checks.on()) aux_check_inputs(empty_, lower_, c);
+
+    // 1. empty: empty
     if (empty_) return {};
-
-    if (checks.on()) aux_check_inputs(lower_, c);
-
+    // 2. shifted by the number
     return {lower_ + c, upper_ + c, lc_, rc_};
 }
 
 StlInterval StlInterval::plus(const Interval &J) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(J);
+    if (checks.on()) aux_check_inputs(J, empty_, lower_);
 
+    // 1. the bounds of the Interval
     const double inf = J.inf().item(), sup = J.sup().item();
+    // 2. empty: empty
     if (empty_ || sup < inf) return {};
-
-    if (checks.on()) aux_check_late(lower_, inf);
-
+    // 3. shifted by the Interval
     return {lower_ + inf, upper_ + sup, lc_, rc_};
 }
 

@@ -31,7 +31,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       23-November-2026
-// Last update:   25-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -154,11 +154,14 @@ CORA_FROM_NUMBERS std::vector<double> NeuralNetwork::merge_buckets(Activation ac
     // check inputs
     InputChecks checks;
 
-    // the activation at the two infinities (NaN, as sqrt(-inf) is for MATLAB's complex inf, too)
+    // 1. the activation at the two infinities (NaN, as sqrt(-inf) is for MATLAB's complex inf, too)
     const Tensor limits = Tensor::from_data({-kInfinity, kInfinity}, {2});
+    // 2. the buckets found
     std::vector<double> buckets;
+    // 3. the finite values of the activation at the infinities
     for (const double v : priv_apply(activation, limits).data())
         if (std::isfinite(v)) buckets.push_back(v);
+    // 4. the buckets
     return buckets;
 }
 
@@ -175,16 +178,20 @@ NeuralNetwork::find_region_polys(Activation activation, double tol, int order, d
 
     // 1. the start and end polynomials are expected to be within tol
     if (d_start > tol) warn("CORA:nn", "findRegionPolys: dStart > tol.");
+    // 2. fail if the end polynomial is off
     if (d_end > tol) warn("CORA:nn", "findRegionPolys: dEnd > tol.");
 
-    // 2. the outer regions, and those between them from both sides
+    // 3. the outer regions, and those between them from both sides
     std::vector<RegionPoly> regions{{-kInfinity, l_max, p_start, d_start}};
+    // 4. the regions between the outer ones
     aux_fill_regions(regions, activation, tol, order, l_max, u_max);
+    // 5. the outer region at the end
     regions.push_back({u_max, kInfinity, p_end, d_end});
 
-    // 3. the regions in order
+    // 6. the regions in order
     std::sort(regions.begin(), regions.end(),
               [](const RegionPoly &a, const RegionPoly &b) { return a.l < b.l; });
+    // 7. the regions sorted
     return regions;
 }
 

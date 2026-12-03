@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA evaluates the critic's network in place, it has no value
@@ -35,8 +35,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 torch::Tensor Critic::value(const torch::Tensor &state, const torch::Tensor &action) const {
-    // acting records no graph
+    // 1. acting records no graph
     torch::NoGradGuard no_grad;
+    // 2. the value of the action in the state
     return to_torch(network().evaluate(from_torch(torch::cat({state, action}, 1))));
 }
 

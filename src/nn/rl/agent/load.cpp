@@ -20,7 +20,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       01-December-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Manuel Wendl
@@ -185,16 +185,11 @@ void aux_load_state(InputArchive &archive, const std::string &key, NeuralNetwork
     optimizer.load(opt);
 }
 
-} // namespace
 
+// The steps ---------------------------------------------------------------------------------------
 
-// ===========================================  MAIN  =========================================== //
-
-std::unique_ptr<Agent> Agent::load(const std::string &path, const std::string &device) {
-    // check inputs
-    InputChecks checks;
-
-    // the device: the one asked for, else the saved one (read from the file mapped to the CPU)
+/// The archive of a file of Agent::save, read on the CPU; raises if it is no such file.
+InputArchive aux_open(const std::string &path) {
     InputArchive archive;
     try {
         archive.load_from(path, torch::Device(torch::kCPU));
@@ -205,9 +200,11 @@ std::unique_ptr<Agent> Agent::load(const std::string &path, const std::string &d
           aux_get<int64_t>(archive, "version") == kVersion))
         CORA_FAIL(Error::wrong_value, "Agent::load: '" + path + "' is not an agent of version " +
                                           std::to_string(kVersion));
-    const torch::Device on =
-        torch_device(device.empty() ? aux_get<std::string>(archive, "device") : device);
-    if (!on.is_cpu()) archive.load_from(path, on);
+    return archive;
+}
+
+/// The agent of the saved options and networks: TD3 with its smoothing, or DDPG.
+std::unique_ptr<Agent> aux_build_agent(InputArchive &archive, const std::string &device) {
     InputArchive settings;
     archive.read("options", settings);
     Td3Options o;
@@ -215,29 +212,54 @@ std::unique_ptr<Agent> Agent::load(const std::string &path, const std::string &d
     if (!device.empty()) o.device = device;
     // the agent of the saved networks
     const NeuralNetwork actor_nn = aux_load_network(archive, "actor");
-    std::unique_ptr<Agent> agent;
     if (aux_get<std::string>(archive, "kind") == "td3") {
         o.target_noise = aux_get<double>(settings, "target_noise");
         o.target_noise_on = static_cast<TargetNoise>(aux_get<int64_t>(settings, "target_noise_on"));
         o.target_clip = aux_get<double>(settings, "target_clip");
         o.policy_delay = aux_get<int64_t>(settings, "policy_delay");
-        agent = std::make_unique<Td3Agent>(actor_nn, aux_load_network(archive, "critic0"),
-                                           aux_load_network(archive, "critic1"), o);
-    } else {
-        DdpgOptions ddpg;
-        static_cast<AgentOptions &>(ddpg) = o;
-        agent = std::make_unique<DdpgAgent>(actor_nn, aux_load_network(archive, "critic0"), ddpg);
+        return std::make_unique<Td3Agent>(actor_nn, aux_load_network(archive, "critic0"),
+                                          aux_load_network(archive, "critic1"), o);
     }
-    // the targets, the optimizers and the state of the training
-    aux_load_state(archive, "actor", agent->actor_->target(), agent->actor_->optimizer());
-    for (std::size_t i = 0; i < agent->critics_.size(); ++i)
-        aux_load_state(archive, "critic" + std::to_string(i), agent->critics_[i]->target(),
-                       agent->critics_[i]->optimizer());
-    agent->generator_.set_state(aux_tensor(archive, "generator").cpu());
-    agent->updates_ = aux_get<int64_t>(archive, "updates");
+    DdpgOptions ddpg;
+    static_cast<AgentOptions &>(ddpg) = o;
+    return std::make_unique<DdpgAgent>(actor_nn, aux_load_network(archive, "critic0"), ddpg);
+}
+
+/// The targets and optimizers of the networks, the generator and the buffer of the saved agent.
+void aux_load_training(Agent &agent, InputArchive &archive) {
+    aux_load_state(archive, "actor", agent.actor().target(), agent.actor().optimizer());
+    for (std::size_t i = 0; i < agent.num_critics(); ++i)
+        aux_load_state(archive, "critic" + std::to_string(i), agent.critic(i).target(),
+                       agent.critic(i).optimizer());
+    agent.generator().set_state(aux_tensor(archive, "generator").cpu());
     InputArchive rows;
     archive.read("buffer", rows);
-    agent->buffer_->load(rows);
+    agent.buffer().load(rows);
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+std::unique_ptr<Agent> Agent::load(const std::string &path, const std::string &device) {
+    // check inputs
+    InputChecks checks;
+
+    // 1. the archive of the file, read on the CPU
+    InputArchive archive = aux_open(path);
+    // 2. the device: the one asked for, else the saved one
+    const torch::Device on =
+        torch_device(device.empty() ? aux_get<std::string>(archive, "device") : device);
+    // 3. the archive on that device
+    if (!on.is_cpu()) archive.load_from(path, on);
+    // 4. the agent of the saved options and networks
+    std::unique_ptr<Agent> agent = aux_build_agent(archive, device);
+    // 5. the targets, the optimizers, the generator and the buffer
+    aux_load_training(*agent, archive);
+    // 6. the updates so far
+    agent->updates_ = aux_get<int64_t>(archive, "updates");
+    // 7. the agent
     return agent;
 }
 

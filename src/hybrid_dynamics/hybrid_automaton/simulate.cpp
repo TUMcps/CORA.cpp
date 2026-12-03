@@ -20,7 +20,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper
@@ -104,30 +104,41 @@ std::optional<Tensor> aux_input(const std::optional<Tensor> &u, int64_t r, int64
 
 // Checks ------------------------------------------------------------------------------------------
 
+/// The number of steps of the simulation.
+int64_t aux_steps(const HybridSimulationProblem &problem) {
+    return int64_t(
+        std::ceil((problem.t_final - problem.t_start) / problem.time_step - numerics::kStepCount));
+}
+
+/// The start location of every run: the given ones, or the same one for all.
+std::vector<int64_t> aux_starts(const HybridSimulationProblem &problem, int64_t M) {
+    std::vector<int64_t> starts = problem.start_locations;
+    if (starts.empty()) starts.assign(std::size_t(M), problem.start_location);
+    return starts;
+}
+
 /// Raises if the inputs of HybridAutomaton::simulate are wrong.
-void aux_check_inputs(const Tensor &x0, int64_t n, const HybridSimulationProblem &problem) {
+void aux_check_inputs(const Tensor &x0, int64_t n, const HybridSimulationProblem &problem,
+                      int64_t L) {
     if (!(x0.defined() && (x0.ndim() == 1 || x0.ndim() == 2) && x0.shape().back() == n))
         CORA_FAIL(Error::dimension_mismatch,
                   "simulate: initial_state must be (n) or (M, n), n = " + std::to_string(n));
     if (!(problem.time_step > 0 && problem.t_final > problem.t_start))
         CORA_FAIL(Error::wrong_value,
                   std::string("simulate: need time_step > 0 and t_final > t_start"));
-}
-
-/// Raises if the inputs of HybridAutomaton::simulate are wrong.
-void aux_check_late(const std::vector<int64_t> &starts, int64_t M, int64_t L) {
+    // one start location per run, each a location of the automaton
+    const int64_t M = x0.ndim() == 1 ? 1 : x0.shape()[0];
+    const std::vector<int64_t> starts = aux_starts(problem, M);
     if (!(int64_t(starts.size()) == M))
         CORA_FAIL(Error::dimension_mismatch, std::string("simulate: one start location per run"));
     for (const int64_t s : starts)
         if (!(s >= 0 && s < L))
             CORA_FAIL(Error::wrong_value, "simulate: no location " + std::to_string(s));
-}
-
-/// Raises if the inputs of HybridAutomaton::simulate are wrong.
-void aux_check_late(const std::optional<Tensor> &u, int64_t K) {
-    if (!(!u || u->ndim() == 1 || u->shape()[u->ndim() - 2] >= K))
-        CORA_FAIL(Error::dimension_mismatch,
-                  "simulate: the input needs one row per step (" + std::to_string(K) + ")");
+    // the input needs one row per step
+    const auto &u = problem.input;
+    if (!(!u || u->ndim() == 1 || u->shape()[u->ndim() - 2] >= aux_steps(problem)))
+        CORA_FAIL(Error::dimension_mismatch, "simulate: the input needs one row per step (" +
+                                                 std::to_string(aux_steps(problem)) + ")");
 }
 
 
@@ -189,25 +200,21 @@ std::vector<double> aux_times(const HybridSimulationProblem &problem, int64_t K)
 Trajectory HybridAutomaton::simulate(const HybridSimulationProblem &problem) const {
     // check inputs
     InputChecks checks;
+    if (checks.on())
+        aux_check_inputs(problem.initial_state, dim(), problem, int64_t(locations_.size()));
 
-    // 1. the runs and their start locations
-    const Tensor &x0 = problem.initial_state;
-    if (checks.on()) aux_check_inputs(x0, dim(), problem);
-    const Tensor X0 = x0.ndim() == 1 ? x0.expand_dims(0) : x0;
+    // 1. the start states, one row per run
+    const Tensor X0 = problem.initial_state.ndim() == 1 ? problem.initial_state.expand_dims(0)
+                                                        : problem.initial_state;
+    // 2. the number of runs
     const int64_t M = X0.shape()[0];
-    std::vector<int64_t> starts = problem.start_locations;
-    if (starts.empty()) starts.assign(std::size_t(M), problem.start_location);
-    if (checks.on()) aux_check_late(starts, M, int64_t(locations_.size()));
-
-    // 2. the number of steps, and the inputs of every step
-    const int64_t K = int64_t(
-        std::ceil((problem.t_final - problem.t_start) / problem.time_step - numerics::kStepCount));
-    if (checks.on()) aux_check_late(problem.input, K);
-
-    // 3. the runs one after the other, each step by step
+    // 3. the start location of each run
+    const std::vector<int64_t> starts = aux_starts(problem, M);
+    // 4. the number of steps
+    const int64_t K = aux_steps(problem);
+    // 5. the runs one after the other, each step by step
     const Runs runs = aux_runs(*this, X0, starts, problem, K);
-
-    // 4. the runs as a trajectory: states (M, 1, K + 1, n), inputs, and the location of each point
+    // 6. the runs as a trajectory: states (M, 1, K + 1, n), inputs, and the location of each point
     return Trajectory(aux_inputs(problem.input, M, K), Tensor::stack(runs.states, 0).expand_dims(1),
                       std::nullopt, aux_times(problem, K))
         .with_locations(Tensor::like(X0, runs.locations, {M, K + 1}));

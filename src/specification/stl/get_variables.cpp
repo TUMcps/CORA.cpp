@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -54,9 +54,13 @@ std::vector<std::string> Stl::get_variables() const {
     // check inputs
     InputChecks checks;
 
+    // 1. the names found
     std::vector<std::string> names;
+    // 2. collect the variables
     aux_collect(*this, names);
+    // 3. sort the names
     stl_sort_names(names);
+    // 4. variable names
     return names;
 }
 

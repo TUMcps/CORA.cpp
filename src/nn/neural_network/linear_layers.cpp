@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -70,16 +70,13 @@ void aux_check_inputs(const Tensor &scale, int64_t n, const Tensor &offset) {
 }
 
 /// Raises if the inputs of Layer::batch_norm are wrong.
-void aux_check_inputs(const std::vector<int64_t> &input, double epsilon) {
+void aux_check_inputs(const Tensor &scale, const Tensor &offset, const Tensor &mean,
+                      const Tensor &var, const std::vector<int64_t> &input, double epsilon) {
     if (!(input.size() == 3 && epsilon >= 0))
         CORA_FAIL(Error::wrong_input_in_constructor,
                   "Layer::batch_norm: the input is (channels, height, width), got " +
                       shape_text(input));
-}
-
-/// Raises if the inputs of Layer::batch_norm are wrong.
-void aux_check_late(const Tensor &scale, int64_t C, const Tensor &offset, const Tensor &mean,
-                    const Tensor &var) {
+    const int64_t C = input[0];
     if (!(aux_fits(scale, C) && aux_fits(offset, C) && aux_fits(mean, C) && aux_fits(var, C)))
         CORA_FAIL(Error::wrong_input_in_constructor,
                   "Layer::batch_norm: scale, offset, mean and variance need one entry or " +
@@ -121,6 +118,7 @@ NeuralNetwork::Layer NeuralNetwork::Layer::linear(const Tensor &W, const Tensor 
     // check inputs
     InputChecks checks;
 
+    // 1. the layer
     return Layer{W, b};
 }
 
@@ -128,9 +126,11 @@ CORA_FROM_NUMBERS NeuralNetwork::Layer NeuralNetwork::Layer::identity(int64_t n)
     // check inputs
     InputChecks checks;
 
-    // the gather of every input to its own output, without a bias
+    // 1. the gather of every input to its own output, without a bias
     std::vector<int64_t> index(static_cast<std::size_t>(n));
+    // 2. the identity of the indices
     std::iota(index.begin(), index.end(), int64_t(0));
+    // 3. the gather
     return gather(index, n, Tensor::zeros({n}));
 }
 
@@ -140,9 +140,11 @@ NeuralNetwork::Layer NeuralNetwork::Layer::elementwise_affine(const Tensor &scal
     InputChecks checks;
     if (checks.on()) aux_check_inputs(scale, n, offset);
 
-    // a gather of every input to its own output with the factors
+    // 1. a gather of every input to its own output with the factors
     std::vector<int64_t> index(static_cast<std::size_t>(n));
+    // 2. the identity of the indices
     std::iota(index.begin(), index.end(), int64_t(0));
+    // 3. the gather with the factors
     return gather(index, n, aux_expand(offset, n, 1), aux_expand(scale, n, 1));
 }
 
@@ -152,18 +154,20 @@ NeuralNetwork::Layer NeuralNetwork::Layer::batch_norm(const Tensor &scale, const
                                                       double epsilon) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(input, epsilon);
+    if (checks.on()) aux_check_inputs(scale, offset, mean, var, input, epsilon);
 
+    // 1. the dimensions of the input
     const int64_t C = input[0], pixels = input[1] * input[2];
 
-    if (checks.on()) aux_check_late(scale, C, offset, mean, var);
-
-    // the folded map per channel: factor = scale / sqrt(var + epsilon), bias = offset - mean factor
+    // 2. the folded map per channel: factor = scale / sqrt(var + epsilon)
     const Tensor spread = (aux_expand(var, C, 1) + epsilon).sqrt();
+    // 3. the factor per channel
     const Tensor factor = aux_expand(scale, C, 1).divide(spread);
+    // 4. the shift per channel
     const Tensor shift = aux_expand(mean, C, 1).multiply(factor);
+    // 5. the bias per channel
     const Tensor bias = aux_expand(offset, C, 1).subtract(shift);
-    // each channel's values over its pixels, as a gather with the factors
+    // 6. each channel's values over its pixels, as a gather with the factors
     return elementwise_affine(aux_expand(factor, C, pixels), aux_expand(bias, C, pixels),
                               C * pixels);
 }
@@ -175,13 +179,19 @@ CORA_FROM_NUMBERS NeuralNetwork::Layer NeuralNetwork::Layer::avg_pool2d(
     InputChecks checks;
     if (checks.on()) aux_check_inputs(input, pool);
 
+    // 1. the pooling as a depthwise convolution
     Conv2d spec;
+    // 2. the stride, the window if none
     spec.stride = stride[0] > 0 ? stride : pool;
+    // 3. the padding
     spec.pads = pads;
+    // 4. one group per channel
     spec.groups = input[0];
-    // a depthwise kernel of ones over the window, scaled by its size; the bias of its output size
+    // 5. a depthwise kernel of ones over the window, scaled by its size
     const Tensor kernel = Tensor::ones({input[0], 1, pool[0], pool[1]}) / double(pool[0] * pool[1]);
+    // 6. the layer for the output size
     const Layer probe = conv2d(kernel, Tensor::zeros({1}), input, spec, false);
+    // 7. the layer
     return conv2d(kernel, Tensor::zeros({probe.outputs()}), input, spec);
 }
 
@@ -191,8 +201,9 @@ NeuralNetwork::Layer NeuralNetwork::Layer::lip_constr_linear(const Tensor &W, co
     InputChecks checks;
     if (checks.on()) aux_check_inputs(lambda);
 
-    // N = diag(1 / max(1, |W| 1 / lambda)) scales the rows of W and b
+    // 1. N = diag(1 / max(1, |W| 1 / lambda)) scales the rows of W and b
     const Tensor norm = (W.abs().sum(1) / lambda).maximum(1.0);
+    // 2. the normalized layer
     return Layer{W.divide(norm.reshape({norm.numel(), 1})), b.divide(norm)};
 }
 
@@ -203,11 +214,15 @@ std::vector<int64_t> NeuralNetwork::num_neurons() const {
     // check inputs
     InputChecks checks;
 
-    // the inputs of every layer, then the outputs of the last
+    // 1. the inputs of every layer, then the outputs of the last
     std::vector<int64_t> n;
+    // 2. room for the sizes
     n.reserve(layers_.size() + 1);
+    // 3. the inputs of the layers
     for (const Layer &layer : layers_) n.push_back(layer.inputs());
+    // 4. the outputs of the last
     n.push_back(layers_.back().outputs());
+    // 5. the sizes
     return n;
 }
 
@@ -216,8 +231,11 @@ int64_t NeuralNetwork::num_params() const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this);
 
+    // 1. the count
     int64_t count = 0;
+    // 2. the weights and biases counted
     for (const Layer &layer : layers_) count += layer.W.numel() + layer.b.numel();
+    // 3. the count
     return count;
 }
 

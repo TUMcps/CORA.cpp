@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -39,7 +39,9 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::affine_solution are wrong.
-void aux_check_inputs(const LinearSys &self, const Tensor &u) {
+void aux_check_inputs(const LinearSys &self, const Zonotope &X, const Tensor &u, double time_step,
+                      int taylor_terms) {
+    self.validate_step("affine_solution", X, time_step, taylor_terms);
     if (!(u.shape() == std::vector<int64_t>({self.dim()})))
         CORA_FAIL(Error::dimension_mismatch, "affine_solution: u must be a vector (" +
                                                  std::to_string(self.dim()) + "), got " +
@@ -59,22 +61,28 @@ AffineSolution LinearSys::affine_solution(const Zonotope &X, const Tensor &u, do
                                           int taylor_terms) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) validate_step("affine_solution", X, time_step, taylor_terms);
+    if (checks.on()) aux_check_inputs(*this, X, u, time_step, taylor_terms);
 
-    if (checks.on()) aux_check_inputs(*this, u);
-
+    // 1. the powers of A
     TaylorLinSys taylor(A());
+    // 2. the whole state as one block
     const Blocks blocks = priv_one_block(dim());
+    // 3. the start set as one block
     const BlockSets Xb{X};
-    // the constant input is a point of the state space
+    // 4. the constant input is a point of the state space
     const Zonotope point = Zonotope(u, u.zeros_like({0, dim()}));
+    // 5. the solution of the constant input
     BlockConstant Pu =
         priv_particular_constant(*this, taylor, blocks, point, time_step, taylor_terms);
+    // 6. the solution of the homogeneous part
     BlockHomogeneous H = priv_homogeneous(*this, taylor, blocks, Xb, time_step, taylor_terms);
+    // 7. the sets at the end of the step
     const BlockSets Htp = priv_block_plus(H.time_point, Pu.time_point);
-    // the step is enclosed, then both curvatures are added together
+    // 8. the step is enclosed, then both curvatures are added together
     const BlockSets curvature = priv_block_plus(H.state_curvature, Pu.input_curvature);
+    // 9. the enclosure of the step with the curvatures
     const BlockSets Hti = priv_block_plus(priv_block_enclose(Xb, Htp), curvature);
+    // 10. the solution parts
     return {Htp[0], Pu.time_point[0], Hti[0], H.state_curvature[0], Pu.input_curvature[0]};
 }
 

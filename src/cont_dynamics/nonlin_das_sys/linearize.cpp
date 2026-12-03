@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -35,6 +35,46 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+/// The point of the expansion: the state half a step on along the flow and the algebraic
+/// variables consistent with it, as columns.
+struct ExpansionPoint {
+    Tensor x, y;
+};
+ExpansionPoint aux_point(const NonlinDASys &sys, const Tensor &x0, const Tensor &y0,
+                         const Tensor &u_star, double time_step) {
+    const Tensor x_col = x0.expand_dims(-1), u_col = u_star.expand_dims(-1);
+    const Tensor x_star =
+        x_col + sys.dynamics_columns(x_col, y0.expand_dims(-1), u_col) * (0.5 * time_step);
+    return {x_star, sys.newton_algebraic(x_star, y0.expand_dims(-1), u_col, false)};
+}
+/// The residuals and the Jacobians at the point, with y eliminated: the matrices of the affine
+/// system and the factors F^-1 and C F^-1 that did it.
+struct Elimination {
+    Tensor f0_dyn, g0, F_inv, CF_inv, f0, A_lin, B_lin;
+    Tensor Jg_x, Jg_u;
+};
+Elimination aux_eliminate(const NonlinDASys &sys, const ExpansionPoint &point,
+                          const Tensor &u_star) {
+    const Tensor u_col = u_star.expand_dims(-1);
+    // the blocks of the Jacobian and the residuals there
+    const Tensor f0_dyn = sys.dynamics_columns(point.x, point.y, u_col);
+    const Tensor g0 = sys.constraints_columns(point.x, point.y, u_col);
+    const auto [Jf, Jg] = sys.jacobian_columns(point.x, point.y, u_col);
+    // eliminating y: A_lin = A - C F^-1 D, B_lin = B - C F^-1 E, f0 = f - C F^-1 g
+    const Tensor F_inv = Jg.y.pinv();
+    const Tensor CF_inv = Jf.y.matmul(F_inv);
+    return {f0_dyn,
+            g0,
+            F_inv,
+            CF_inv,
+            f0_dyn - CF_inv.matmul(g0),
+            Jf.x - CF_inv.matmul(Jg.x),
+            Jf.u - CF_inv.matmul(Jg.u),
+            Jg.x,
+            Jg.u};
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinDASys::linearize are wrong.
@@ -59,35 +99,26 @@ DaeLinearized NonlinDASys::linearize(const Tensor &x0, const Tensor &y0,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(time_step, U, m_);
 
-    // the expansion point: the input's center, the state half a step on, y consistent with it
+    // 1. the center of the input set, or zero
     const Tensor u_center = U ? U->center() : x0.zeros_like({m_});
+    // 2. the input of the expansion point
     const Tensor u_star = u_center + u_trans;
-    // the computation runs on CORA's columns
-    const Tensor x_col = x0.expand_dims(-1), u_col = u_star.expand_dims(-1);
-    const Tensor x_star =
-        x_col + dynamics_columns(x_col, y0.expand_dims(-1), u_col) * (0.5 * time_step);
-    const Tensor y_star = newton_algebraic(x_star, y0.expand_dims(-1), u_col, false);
-    // the blocks of the Jacobian and the residuals there
-    const Tensor f0_dyn = dynamics_columns(x_star, y_star, u_col);
-    const Tensor g0 = constraints_columns(x_star, y_star, u_col);
-    const auto [Jf, Jg] = jacobian_columns(x_star, y_star, u_col);
-    // eliminating y: A_lin = A - C F^-1 D, B_lin = B - C F^-1 E, f0 = f - C F^-1 g
-    const Tensor F_inv = Jg.y.pinv();
-    const Tensor CF_inv = Jf.y.matmul(F_inv);
-    const Tensor f0 = f0_dyn - CF_inv.matmul(g0);
-    const Tensor A_lin = Jf.x - CF_inv.matmul(Jg.x);
-    const Tensor B_lin = Jf.u - CF_inv.matmul(Jg.u);
-    // the input of the affine system: B_lin (U - center), the constant part in u_const
-    Zonotope BU = Zonotope(x0.zeros_like({n_}), x0.zeros_like({0, n_}));
-    if (m_ > 0 && U) BU = (*U - u_center).linear_map(B_lin);
-    return {Linearized{x_star.squeeze(-1), u_star, f0_dyn.squeeze(-1), LinearSys(A_lin), BU,
-                       f0.squeeze(-1)},
-            y_star.squeeze(-1),
-            g0.squeeze(-1),
-            Jg.x,
-            Jg.u,
-            F_inv,
-            CF_inv};
+    // 3. the expansion point: the state half a step on, y consistent with it
+    const ExpansionPoint point = aux_point(*this, x0, y0, u_star, time_step);
+    // 4. the residuals and Jacobians there, with y eliminated
+    const Elimination e = aux_eliminate(*this, point, u_star);
+    // 5. the input of the affine system: B_lin (U - center)
+    const Zonotope BU = m_ > 0 && U ? (*U - u_center).linear_map(e.B_lin)
+                                    : Zonotope(x0.zeros_like({n_}), x0.zeros_like({0, n_}));
+    // 6. the affine system and the factors of the elimination
+    return {Linearized{point.x.squeeze(-1), u_star, e.f0_dyn.squeeze(-1), LinearSys(e.A_lin), BU,
+                       e.f0.squeeze(-1)},
+            point.y.squeeze(-1),
+            e.g0.squeeze(-1),
+            e.Jg_x,
+            e.Jg_u,
+            e.F_inv,
+            e.CF_inv};
 }
 
 } // namespace cora

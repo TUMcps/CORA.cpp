@@ -22,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -45,11 +45,53 @@ Tensor aux_radius(const Zonotope &Z) { return Z.generators().abs().sum(-2).expan
 double aux_entry(const Tensor &r, const Tensor &at) { return r.take_along_axis(at, -2).item(); }
 
 
+/// The series of the dynamic part: the terms A^eta dt^(eta+1) / (eta+1)! summed until the radius
+/// of the sum stops growing (zeta_tabs), or up to taylor_terms; with the sum of the matrices and
+/// of the powers of |A| of the remainder.
+struct Series {
+    Zonotope AVsum;
+    Tensor Asum, M;
+};
+Series aux_series(const LinearSys &sys, const Zonotope &Vdyn, double time_step, double zeta_tabs,
+                  const std::optional<int> &taylor_terms) {
+    TaylorLinSys taylor(sys.A());
+    const Tensor Aabs = sys.A().abs();
+    // the series so far: the sum of the terms, the powers of |A| of the remainder, the radii
+    Zonotope AVsum = Vdyn * time_step;
+    Tensor Asum = sys.A().eye_like() * time_step, M = sys.A().eye_like(),
+           Aabs_power = sys.A().eye_like();
+    Tensor radius = aux_radius(AVsum), critical;
+    double former = 0;
+    for (int eta = 1;; ++eta) {
+        Aabs_power = Aabs_power.matmul(Aabs);
+        const double dt_over_fac = taylor.dtoverfac(time_step, eta);
+        M = M + Aabs_power * dt_over_fac;
+        const Tensor term = taylor.Apower(eta) * taylor.dtoverfac(time_step, eta + 1);
+        const Zonotope AV = Vdyn.linear_map(term);
+        AVsum = AVsum.plus(AV);
+        Asum = Asum + term;
+        radius = radius + aux_radius(AV);
+        if (eta == 1) {
+            // the coordinate that the gain is measured at is the largest after the first term
+            critical = radius.argmax(-2, true);
+            former = aux_entry(radius, critical);
+            continue;
+        }
+        const double gain = 1 - former / aux_entry(radius, critical);
+        const bool stop = taylor_terms ? eta == *taylor_terms : (gain < zeta_tabs || former == 0);
+        if (stop) return {AVsum, Asum, M};
+        former = aux_entry(radius, critical);
+    }
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::error_solution_adaptive are wrong.
-void aux_check_inputs(const LinearSys &self, const std::optional<Zonotope> &Vstat, double zeta_tabs,
+void aux_check_inputs(const LinearSys &self, const Zonotope &Vdyn,
+                      const std::optional<Zonotope> &Vstat, double time_step, double zeta_tabs,
                       const std::optional<int> &taylor_terms) {
+    self.validate_step("error_solution_adaptive", Vdyn, time_step, 1);
     if (!(!Vstat || Vstat->dim() == self.dim()))
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("error_solution_adaptive: Vstat must have the dimension of A"));
@@ -75,48 +117,23 @@ Zonotope LinearSys::error_solution_adaptive(const Zonotope &Vdyn,
                                             std::optional<int> taylor_terms) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) validate_step("error_solution_adaptive", Vdyn, time_step, 1);
+    if (checks.on()) aux_check_inputs(*this, Vdyn, Vstat, time_step, zeta_tabs, taylor_terms);
 
-    if (checks.on()) aux_check_inputs(*this, Vstat, zeta_tabs, taylor_terms);
-
-    TaylorLinSys taylor(A());
-    const Tensor Aabs = A().abs();
-    // the series so far: the sum of the terms, the powers of |A| of the remainder, the radii
-    Zonotope AVsum = Vdyn * time_step;
-    Tensor Asum = A().eye_like() * time_step, M = A().eye_like(), Aabs_power = A().eye_like();
-    Tensor radius = aux_radius(AVsum), critical;
-    double former = 0;
-    for (int eta = 1;; ++eta) {
-        Aabs_power = Aabs_power.matmul(Aabs);
-        const double dt_over_fac = taylor.dtoverfac(time_step, eta);
-        M = M + Aabs_power * dt_over_fac;
-        const Tensor term = taylor.Apower(eta) * taylor.dtoverfac(time_step, eta + 1);
-        const Zonotope AV = Vdyn.linear_map(term);
-        AVsum = AVsum.plus(AV);
-        Asum = Asum + term;
-        radius = radius + aux_radius(AV);
-        if (eta == 1) {
-            // the coordinate that the gain is measured at is the largest after the first term
-            critical = radius.argmax(-2, true);
-            former = aux_entry(radius, critical);
-            continue;
-        }
-        const double gain = 1 - former / aux_entry(radius, critical);
-        const bool stop = taylor_terms ? eta == *taylor_terms : (gain < zeta_tabs || former == 0);
-        if (!stop) {
-            former = aux_entry(radius, critical);
-            continue;
-        }
-        // the remainder of the series of e^{|A| dt} past the last term
-        const Tensor W = ((Aabs * time_step).expm() - M).abs();
-        const Interval E = Interval::matrix(W * -1.0, W);
-        const Zonotope F = Vdyn.linear_map(E) * time_step;
-        const Zonotope dynamic = AVsum.plus(F);
-        if (!Vstat) return dynamic;
-        const Interval integral =
-            Interval::matrix(Asum + E.inf() * time_step, Asum + E.sup() * time_step);
-        return dynamic.plus(Vstat->linear_map(integral));
-    }
+    // 1. the series of the dynamic part, until its radius stops growing
+    const Series s = aux_series(*this, Vdyn, time_step, zeta_tabs, taylor_terms);
+    // 2. the remainder of the series past the last term
+    const Tensor W = ((A().abs() * time_step).expm() - s.M).abs();
+    // 3. its box
+    const Interval E = Interval::matrix(W * -1.0, W);
+    // 4. the dynamic part with the remainder
+    const Zonotope dynamic = s.AVsum.plus(Vdyn.linear_map(E) * time_step);
+    // 5. without a static part, the dynamic part is the solution
+    if (!Vstat) return dynamic;
+    // 6. the integral of the static part, with the remainder
+    const Interval integral =
+        Interval::matrix(s.Asum + E.inf() * time_step, s.Asum + E.sup() * time_step);
+    // 7. the solution with the static part
+    return dynamic.plus(Vstat->linear_map(integral));
 }
 
 } // namespace cora

@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of NonlinDASys, split from nonlin_das_sys.cpp
@@ -34,6 +34,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor NonlinDASys::constraints(const Tensor &x, const Tensor &y, const Tensor &u) const {
+    // 1. the constraints on the columns of the points
     return priv_on_columns(x, y, u, [&](const Tensor &xc, const Tensor &yc, const Tensor &uc) {
         return constraints_columns(xc, yc, uc);
     });

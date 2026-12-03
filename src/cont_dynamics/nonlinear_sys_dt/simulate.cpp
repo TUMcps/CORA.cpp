@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper
@@ -35,27 +35,42 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Steps -------------------------------------------------------------------------------------------
+
+/// The number of steps: the final time is a multiple of the sampling time.
+int aux_steps(const SimulationProblem &problem, double time_step) {
+    return static_cast<int>(std::floor(problem.t_final / time_step + numerics::kStepCount));
+}
+
+/// The states (and outputs) of the run from every start point, step by step.
+std::pair<std::vector<Tensor>, std::vector<Tensor>>
+aux_run(const NonlinearSysDT &self, const SimulationProblem &problem, int steps) {
+    const Tensor &x0 = problem.initial_state;
+    const int64_t m = self.input_dim();
+    // the input at step k: the signal's, the constant one, or 0
+    const auto input_at = [&](int k) -> std::optional<Tensor> {
+        if (m == 0) return std::nullopt;
+        if (problem.input_signal) return (*problem.input_signal)[std::size_t(k)];
+        if (problem.input) return problem.input;
+        return x0.zeros_like({m});
+    };
+    std::vector<Tensor> xs, ys;
+    Tensor x = x0;
+    xs.push_back(x);
+    if (problem.with_output) ys.push_back(self.output(x, input_at(0)));
+    for (int k = 0; k < steps; ++k) {
+        x = self.next_state(x, input_at(k));
+        xs.push_back(x);
+        if (problem.with_output) ys.push_back(self.output(x, input_at(k + 1)));
+    }
+    return {xs, ys};
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinearSysDT::simulate are wrong.
-void aux_check_inputs(const NonlinearSysDT &self, const Tensor &x0, int64_t m,
-                      const SimulationProblem &problem) {
-    if (!(x0.defined() && x0.shape().size() == 2 && x0.shape()[1] == self.dim()))
-        CORA_FAIL(Error::dimension_mismatch, "simulate: the start points must be rows (N, " +
-                                                 std::to_string(self.dim()) + ")");
-    if (!(m > 0 || (!problem.input && !problem.input_signal)))
-        CORA_FAIL(Error::not_supported,
-                  std::string("simulate: the system has no inputs; leave input empty"));
-    if (!(!(problem.input && problem.input_signal)))
-        CORA_FAIL(Error::wrong_value,
-                  std::string("simulate: give input or input_signal, not both"));
-    if (!(problem.t_final > 0 && problem.t_final < 1e300))
-        CORA_FAIL(Error::wrong_value, "simulate: t_final must be positive and finite, got " +
-                                          std::to_string(problem.t_final));
-}
-
-/// Raises if the inputs of NonlinearSysDT::simulate are wrong.
-void aux_check_late(int steps, double time_step, const SimulationProblem &problem) {
+void aux_check_steps(int steps, double time_step, const SimulationProblem &problem) {
     if (!(std::abs(steps * time_step - problem.t_final) <= numerics::kStepCount * time_step))
         CORA_FAIL(Error::wrong_value,
                   std::string("simulate: the final time has to be a multiple of the "
@@ -68,6 +83,24 @@ void aux_check_late(int steps, double time_step, const SimulationProblem &proble
                       std::to_string(needed) + ")");
 }
 
+/// Raises if the inputs of NonlinearSysDT::simulate are wrong.
+void aux_check_inputs(const NonlinearSysDT &self, const Tensor &x0, int64_t m,
+                      const SimulationProblem &problem, double time_step) {
+    if (!(x0.defined() && x0.shape().size() == 2 && x0.shape()[1] == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "simulate: the start points must be rows (N, " +
+                                                 std::to_string(self.dim()) + ")");
+    if (!(m > 0 || (!problem.input && !problem.input_signal)))
+        CORA_FAIL(Error::not_supported,
+                  std::string("simulate: the system has no inputs; leave input empty"));
+    if (!(!(problem.input && problem.input_signal)))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("simulate: give input or input_signal, not both"));
+    if (!(problem.t_final > 0 && problem.t_final < 1e300))
+        CORA_FAIL(Error::wrong_value, "simulate: t_final must be positive and finite, got " +
+                                          std::to_string(problem.t_final));
+    aux_check_steps(aux_steps(problem, time_step), time_step, problem);
+}
+
 } // namespace
 
 
@@ -76,34 +109,14 @@ void aux_check_late(int steps, double time_step, const SimulationProblem &proble
 Trajectory NonlinearSysDT::simulate(const SimulationProblem &problem) const {
     // check inputs
     InputChecks checks;
+    if (checks.on())
+        aux_check_inputs(*this, problem.initial_state, input_dim(), problem, time_step_);
 
-    const Tensor &x0 = problem.initial_state;
-    const int64_t m = input_dim();
-
-    if (checks.on()) aux_check_inputs(*this, x0, m, problem);
-
-    // the final time is a multiple of the sampling time
-    const int steps =
-        static_cast<int>(std::floor(problem.t_final / time_step_ + numerics::kStepCount));
-
-    if (checks.on()) aux_check_late(steps, time_step_, problem);
-
-    // the input at step k: the signal's, the constant one, or 0
-    const auto input_at = [&](int k) -> std::optional<Tensor> {
-        if (m == 0) return std::nullopt;
-        if (problem.input_signal) return (*problem.input_signal)[std::size_t(k)];
-        if (problem.input) return problem.input;
-        return x0.zeros_like({m});
-    };
-    std::vector<Tensor> xs, ys;
-    Tensor x = x0;
-    xs.push_back(x);
-    if (problem.with_output) ys.push_back(output(x, input_at(0)));
-    for (int k = 0; k < steps; ++k) {
-        x = next_state(x, input_at(k));
-        xs.push_back(x);
-        if (problem.with_output) ys.push_back(output(x, input_at(k + 1)));
-    }
+    // 1. the number of steps
+    const int steps = aux_steps(problem, time_step_);
+    // 2. the states (and outputs) of the run from every start point
+    const auto [xs, ys] = aux_run(*this, problem, steps);
+    // 3. the trajectory of the points
     return Trajectory::from_points(xs, {}, time_step_, ys);
 }
 

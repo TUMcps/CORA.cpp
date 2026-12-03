@@ -49,7 +49,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   30-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Sebastian Sigl, Lukas Koller
@@ -646,6 +646,34 @@ PolyZonotope aux_evaluate(const std::vector<NeuralNetwork::Layer> &layers,
 }
 
 
+/// A layer's map on the columns h (a convolution's on the rows).
+Tensor aux_map_columns(const NeuralNetwork::Layer &L, const Tensor &h) {
+    return L.plan ? L.rows(h.matrix_transpose()).matrix_transpose() : L.W.matmul(h);
+}
+
+/// The output (columns) of layer k at the columns h of its input, a graph's input standing at
+/// outs[source + 1]: the map, the residuals', the bias, then the activation. A graph records the
+/// output in outs[k + 1].
+Tensor aux_layer_forward(const std::vector<NeuralNetwork::Layer> &layers,
+                         const std::vector<Activation> &activations, std::size_t k, const Tensor &h,
+                         std::vector<Tensor> &outs) {
+    const NeuralNetwork::Layer &L = layers[k];
+    Tensor z = aux_map_columns(L, outs.empty() ? h : outs[std::size_t(L.source + 1)]);
+    for (const NeuralNetwork::Residual &r : L.residuals) {
+        const Tensor &hr = outs[std::size_t(r.source + 1)];
+        z = z + (r.map ? aux_map_columns(*r.map, hr) : hr);
+    }
+    const Tensor pre = z + L.b.expand_dims(-1);
+    // a group sort permutes the neurons within groups of its layer
+    const Tensor out =
+        activations[k] == Activation::group_sort
+            ? priv_group_sort(pre.matrix_transpose(), L.group_size).matrix_transpose()
+            : aux_apply(activations[k], pre, 0);
+    if (!outs.empty()) outs[k + 1] = out;
+    return out;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NeuralNetwork::evaluate are wrong.
@@ -687,21 +715,11 @@ void aux_check_approx_errors(const NeuralNetwork &self, const PolyZonotope &X) {
 } // namespace
 
 
-// ===========================================  MAIN  =========================================== //
-
 // The layers of order k ---------------------------------------------------------------------------
 
-std::pair<Tensor, Tensor> priv_bounds(const PrivRows &r) {
-    // check inputs
-    InputChecks checks;
-
-    return aux_bounds(r);
-}
+std::pair<Tensor, Tensor> priv_bounds(const PrivRows &r) { return aux_bounds(r); }
 
 Tensor priv_apply(Activation activation, const Tensor &x, int axis) {
-    // check inputs
-    InputChecks checks;
-
     return aux_apply(activation, x, axis);
 }
 
@@ -709,17 +727,11 @@ Tensor priv_apply(Activation activation, const Tensor &x, int axis) {
 // The product of the halves -----------------------------------------------------------------------
 
 std::pair<Tensor, Tensor> priv_halves(const Tensor &x, int axis) {
-    // check inputs
-    InputChecks checks;
-
     // [a; b] along the axis
     return aux_halves(x, axis);
 }
 
 Tensor priv_slope_times(Activation activation, const Tensor &m, const Tensor &x) {
-    // check inputs
-    InputChecks checks;
-
     // neuron by neuron: the slope times x
     if (activation != Activation::product) return m.multiply(x);
     // [m_a a + m_b b; 0]
@@ -730,9 +742,6 @@ Tensor priv_slope_times(Activation activation, const Tensor &m, const Tensor &x)
 }
 
 Tensor priv_slope_times_t(Activation activation, const Tensor &m, const Tensor &g) {
-    // check inputs
-    InputChecks checks;
-
     // neuron by neuron: the slope times g
     if (activation != Activation::product) return m.multiply(g);
     // [m_a g_a; m_b g_a]: the second half's outputs are 0
@@ -742,9 +751,6 @@ Tensor priv_slope_times_t(Activation activation, const Tensor &m, const Tensor &
 }
 
 Tensor priv_derivative(Activation activation, const Tensor &x) {
-    // check inputs
-    InputChecks checks;
-
     // f'(x) neuron by neuron; a product's two partial derivatives
     switch (activation) {
     case Activation::identity:
@@ -798,9 +804,6 @@ Tensor priv_derivative(Activation activation, const Tensor &x) {
 }
 
 PrivLine priv_product_line(const Tensor &c, const Tensor &G, const Tensor &dr) {
-    // check inputs
-    InputChecks checks;
-
     const auto [ca, cb] = aux_halves(c, -1);
     const auto [Ga, Gb] = aux_halves(G, -1);
     Tensor ra, rb;
@@ -838,9 +841,6 @@ PrivLine priv_product_line(const Tensor &c, const Tensor &G, const Tensor &dr) {
 
 PrivLine priv_line(Activation activation, const Tensor &l, const Tensor &u,
                    const NnOptions &options) {
-    // check inputs
-    InputChecks checks;
-
     return aux_line(activation, l, u, options);
 }
 
@@ -848,9 +848,6 @@ PrivLine priv_line(Activation activation, const Tensor &l, const Tensor &u,
 // The bounds beyond the float range ---------------------------------------------------------------
 
 void priv_check_finite(const Tensor &l, const Tensor &u) {
-    // check inputs
-    InputChecks checks;
-
     // one flag for the whole batch: a bound beyond the float range has no line
     const Tensor finite = l.isfinite().multiply(u.isfinite());
     if (finite.numel() > 0 && finite.reshape({finite.numel()}).min(0).item() < 1)
@@ -858,9 +855,6 @@ void priv_check_finite(const Tensor &l, const Tensor &u) {
 }
 
 bool priv_is_out_of_range(const std::exception &error) {
-    // check inputs
-    InputChecks checks;
-
     // a cora::Error with priv_check_finite's message
     const auto *e = dynamic_cast<const Error *>(&error);
     return e && e->id() == Error::special_error && std::string(kOutOfRangeMessage) == e->what();
@@ -870,9 +864,6 @@ bool priv_is_out_of_range(const std::exception &error) {
 // The lines of exp and the reciprocal ------------------------------------------------------------
 
 PrivLine priv_exp_line(const Tensor &l, const Tensor &u) {
-    // check inputs
-    InputChecks checks;
-
     const Tensor el = l.exp(), eu = u.exp(), width = u - l, zero = l.zeros_like();
     priv_check_finite(el, eu);
 
@@ -891,9 +882,6 @@ PrivLine priv_exp_line(const Tensor &l, const Tensor &u) {
 }
 
 PrivLine priv_reciprocal_line(const Tensor &l, const Tensor &u) {
-    // check inputs
-    InputChecks checks;
-
     priv_check_finite(l, u);
 
     const Tensor one = l.ones_like(), lc = l.maximum(1.0), uc = u.maximum(1.0);
@@ -909,9 +897,6 @@ PrivLine priv_reciprocal_line(const Tensor &l, const Tensor &u) {
 }
 
 PrivLine priv_inverse_line(const Tensor &l, const Tensor &u) {
-    // check inputs
-    InputChecks checks;
-
     // 1 / x for x > 0 only: a bound at or below 0 (or NaN) has no line
     const Tensor positive = l.zeros_like().less(l);
     if (positive.numel() > 0 && positive.reshape({positive.numel()}).min(0).item() < 1)
@@ -929,27 +914,18 @@ PrivLine priv_inverse_line(const Tensor &l, const Tensor &u) {
 // The lines of sign, the square and the cube ------------------------------------------------------
 
 PrivLine priv_sign_line(const Tensor &l, const Tensor &u) {
-    // check inputs
-    InputChecks checks;
-
     // slope 0 between sign(l) and sign(u) (exact: the values are halves)
     const Tensor lo = l.sign(), hi = u.sign();
     return {l.zeros_like(), (lo + hi) * 0.5, (hi - lo) * 0.5};
 }
 
 PrivLine priv_floor_line(const Tensor &l, const Tensor &u) {
-    // check inputs
-    InputChecks checks;
-
     // slope 0 between floor(l) and floor(u) (exact: integers and their halves)
     const Tensor lo = l.floor(), hi = u.floor();
     return {l.zeros_like(), (lo + hi) * 0.5, (hi - lo) * 0.5};
 }
 
 PrivLine priv_square_line(const Tensor &l, const Tensor &u) {
-    // check inputs
-    InputChecks checks;
-
     // x^2 - (l + u) x is (l - x)(u - x) - l u: -l u at the ends, -m^2 at the middle m
     const Tensor slope = l + u, m = slope * 0.5, lu = l.multiply(u), m2 = m.square();
     const Tensor offset = (lu + m2) * -0.5;
@@ -960,9 +936,6 @@ PrivLine priv_square_line(const Tensor &l, const Tensor &u) {
 }
 
 PrivLine priv_cube_line(const Tensor &l, const Tensor &u) {
-    // check inputs
-    InputChecks checks;
-
     const Tensor big = l.abs().maximum(u.abs()), big3 = big.square().multiply(big);
     priv_check_finite(big3, big3);
 
@@ -982,9 +955,6 @@ PrivLine priv_cube_line(const Tensor &l, const Tensor &u) {
 // The lines of sin and cos -----------------------------------------------------------------------
 
 std::pair<Tensor, Tensor> priv_trig_box(const Tensor &l, const Tensor &u, bool cosine) {
-    // check inputs
-    InputChecks checks;
-
     priv_check_finite(l, u);
 
     const double eps = machine_eps(l.dtype()), two_pi = 2.0 * std::numbers::pi;
@@ -1007,9 +977,6 @@ std::pair<Tensor, Tensor> priv_trig_box(const Tensor &l, const Tensor &u, bool c
 }
 
 PrivLine priv_trig_line(const Tensor &l, const Tensor &u, bool cosine) {
-    // check inputs
-    InputChecks checks;
-
     const double eps = machine_eps(l.dtype());
     // slope 0 over the range's box
     const auto [lo, hi] = priv_trig_box(l, u, cosine);
@@ -1027,9 +994,6 @@ PrivLine priv_trig_line(const Tensor &l, const Tensor &u, bool cosine) {
 }
 
 Tensor priv_even_mask(const Tensor &like, const Exponents &E) {
-    // check inputs
-    InputChecks checks;
-
     std::vector<double> even;
     for (const std::vector<int> &column : E)
         even.push_back(std::all_of(column.begin(), column.end(), [](int e) { return e % 2 == 0; })
@@ -1039,6 +1003,8 @@ Tensor priv_even_mask(const Tensor &like, const Exponents &E) {
 }
 
 
+// ===========================================  MAIN  =========================================== //
+
 // Points ------------------------------------------------------------------------------------------
 
 Tensor NeuralNetwork::evaluate(const Tensor &x) const {
@@ -1046,29 +1012,18 @@ Tensor NeuralNetwork::evaluate(const Tensor &x) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, x);
 
-    // per layer its map on the columns (a convolution's on the rows), then its activation
-    const auto apply = [](const Layer &L, const Tensor &h) {
-        return L.plan ? L.rows(h.matrix_transpose()).matrix_transpose() : L.W.matmul(h);
-    };
-    // the outputs of a graph's layers (outs[j + 1] is layer j's, outs[0] the input)
+    // 1. the outputs of a graph's layers (outs[j + 1] is layer j's, outs[0] the input)
     std::vector<Tensor> outs;
+    // 2. a chain keeps only the last
     if (!is_chain()) outs.resize(layers_.size() + 1);
+    // 3. the points as columns
     Tensor h = x.matrix_transpose();
+    // 4. the input of the graph
     if (!outs.empty()) outs[0] = h;
-    for (std::size_t k = 0; k < layers_.size(); ++k) {
-        const Layer &L = layers_[k];
-        Tensor z = apply(L, outs.empty() ? h : outs[std::size_t(L.source + 1)]);
-        for (const Residual &r : L.residuals) {
-            const Tensor &hr = outs[std::size_t(r.source + 1)];
-            z = z + (r.map ? apply(*r.map, hr) : hr);
-        }
-        const Tensor pre = z + L.b.expand_dims(-1);
-        // a group sort permutes the neurons within groups of its layer
-        h = activations_[k] == Activation::group_sort
-                ? priv_group_sort(pre.matrix_transpose(), L.group_size).matrix_transpose()
-                : aux_apply(activations_[k], pre, 0);
-        if (!outs.empty()) outs[k + 1] = h;
-    }
+    // 5. the layers in turn: the map, then the activation
+    for (std::size_t k = 0; k < layers_.size(); ++k)
+        h = aux_layer_forward(layers_, activations_, k, h, outs);
+    // 6. the outputs as rows
     return h.matrix_transpose();
 }
 
@@ -1080,12 +1035,14 @@ Zonotope NeuralNetwork::evaluate(const Zonotope &X, const NnOptions &options) co
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, X, options);
 
-    // the layers on the set, its generators independent; a zero generator stays for an exact neuron
+    // 1. no dependent generators: those of a zonotope are independent
     const Tensor none = X.generators().matrix_transpose().slice(-1, 0, 0);
+    // 2. the layers on the set; a zero generator stays for an exact neuron
     const Rows r = aux_layers(
         layers_, activations_,
         aux_rows(X.center().expand_dims(-1), none, X.generators().matrix_transpose(), {}), true,
         true, options);
+    // 3. the output set
     return Zonotope(r.c.squeeze(-1), r.GI.matrix_transpose());
 }
 
@@ -1093,12 +1050,16 @@ Zonotope NeuralNetwork::evaluate_with_input(const Zonotope &X, const NnOptions &
     // check inputs
     InputChecks checks;
 
-    // the generators of a zonotope are independent: the polynomial zonotope without dependent ones
+    // 1. the generators of a zonotope are independent: no dependent ones
     const Tensor none = X.generators().slice(-2, 0, 0);
+    // 2. the options of the pair evaluation
     NnOptions opt = options;
+    // 3. the independent generators on the error
     opt.add_approx_error_to_gi = true;
+    // 4. the pairs of the polynomial zonotope
     const PolyZonotope joint =
         evaluate_with_input(PolyZonotope(X.center(), none, X.generators(), {}, {}), opt);
+    // 5. the independent part of the pairs
     return Zonotope(joint.center(), joint.independent_generators());
 }
 
@@ -1108,8 +1069,9 @@ PolyZonotope NeuralNetwork::evaluate_with_input(const PolyZonotope &X,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, X);
 
-    // the options are valid, and the layers run on the set
+    // 1. the options are valid, and the layers run on the set
     aux_check_options(options);
+    // 2. the layers on the set
     return aux_evaluate(layers_, activations_, X, options, nullptr);
 }
 
@@ -1119,9 +1081,13 @@ std::vector<std::vector<double>> NeuralNetwork::approx_errors(const PolyZonotope
     InputChecks checks;
     if (checks.on()) aux_check_approx_errors(*this, X);
 
+    // 1. the options are valid
     aux_check_options(options);
+    // 2. the errors of the activations
     std::vector<std::vector<double>> errors;
+    // 3. the layers collecting the errors
     aux_evaluate(layers_, activations_, X, options, &errors);
+    // 4. the errors
     return errors;
 }
 
@@ -1129,9 +1095,11 @@ PolyZonotope NeuralNetwork::evaluate(const PolyZonotope &X, const NnOptions &opt
     // check inputs
     InputChecks checks;
 
-    // the output rows of the pairs
+    // 1. the pairs of the inputs and outputs
     const PolyZonotope joint = evaluate_with_input(X, options);
+    // 2. the dimensions of the pairs
     const int64_t n = input_dim(), m = output_dim();
+    // 3. the output rows of the pairs
     return {joint.center().slice(0, n, n + m), joint.generators().slice(-1, n, n + m),
             joint.independent_generators().slice(-1, n, n + m), joint.exponents(), joint.ids()};
 }

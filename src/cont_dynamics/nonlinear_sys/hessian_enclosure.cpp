@@ -15,7 +15,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   10-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of NonlinearSys, split from nonlinear_sys.cpp
@@ -43,6 +43,7 @@ NonlinearSys::hessian_enclosure(const Range &x, const std::optional<Range> &u) c
     if (checks.on())
         validate_point("hessian_enclosure", x.lo, u ? std::optional<Tensor>(u->lo) : std::nullopt);
 
+    // 1. the enclosure of the nonzero Hessian entries
     return Expr::enclose_nonzero(hessian_, variables(x, u));
 }
 

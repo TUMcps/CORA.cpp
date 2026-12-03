@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -63,6 +63,22 @@ std::vector<Polytope> aux_safe_to_unsafe(const std::vector<Set> &sets) {
 }
 
 
+/// The intersection of the safe sets, as one polytope.
+Polytope aux_intersection(const std::vector<Set> &safe) {
+    Polytope P = priv_polytope_of(safe[0]);
+    for (std::size_t i = 1; i < safe.size(); ++i) P = P.intersect(priv_polytope_of(safe[i]));
+    return P;
+}
+
+/// The unsafe-set specifications of the complement of the union of the unsafe sets.
+std::vector<Specification> aux_unsafe_specifications(const std::vector<Set> &unsafe) {
+    std::vector<Specification> out;
+    for (const Polytope &P : aux_safe_to_unsafe(unsafe))
+        out.push_back(Specification::unsafe_set(P));
+    return out;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if a specification is timed or neither safe nor unsafe, the sets are mixed, or none is
@@ -94,27 +110,21 @@ void aux_check_inputs(const std::vector<Specification> &specs) {
 std::vector<Specification> inverse(const std::vector<Specification> &specs) {
     // check inputs
     InputChecks checks;
-
     if (checks.on()) aux_check_inputs(specs);
 
-    // the safe sets and the unsafe sets
+    // 1. the safe sets and the unsafe sets
     std::vector<Set> safe, unsafe;
+    // 2. sort the specifications into them
     for (const Specification &spec : specs)
         (spec.type() == SpecType::safe_set ? safe : unsafe).push_back(spec.set());
-
-    checks.hand_over(); // the polytope operations check their operands
-
-    if (!safe.empty()) {
-        // all the safe sets hold on their intersection: one unsafe set
-        Polytope P = priv_polytope_of(safe[0]);
-        for (std::size_t i = 1; i < safe.size(); ++i) P = P.intersect(priv_polytope_of(safe[i]));
-        return {Specification::unsafe_set(P)};
-    }
+    // 3. the polytope operations check their operands
+    checks.hand_over();
+    // 4. safe sets: they hold on their intersection, one unsafe set
+    if (!safe.empty()) return {Specification::unsafe_set(aux_intersection(safe))};
+    // 5. one unsafe set: its complement is safe
     if (unsafe.size() == 1) return {Specification::safe_set(unsafe[0])};
-    std::vector<Specification> out;
-    for (const Polytope &P : aux_safe_to_unsafe(unsafe))
-        out.push_back(Specification::unsafe_set(P));
-    return out;
+    // 6. unsafe sets: the unsafe sets that cover the complement of their union
+    return aux_unsafe_specifications(unsafe);
 }
 
 } // namespace cora

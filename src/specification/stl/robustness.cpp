@@ -25,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -370,20 +370,26 @@ double Stl::robustness(const Tensor &x, const std::vector<double> &t) const {
     // check inputs
     InputChecks checks;
 
+    // 1. the trace as a matrix
     const StlTrace tr0 = priv_trace(*this, x, t, "robustness");
-    // the formula in negation normal form, its predicates as unsafe regions
+    // 2. negation normal form, predicates numbered
     const auto [phi, preds] = negation_normal_form().assign_identifiers();
+    // 3. the unsafe regions of each predicate
     std::vector<std::vector<Region>> sets;
+    // 4. the regions of each predicate
     for (const Stl &pred : preds) sets.push_back(aux_unsafe(pred, tr0.names));
-    // the robustness of every predicate at every sample
+    // 5. resample the trace
     const StlTrace tr = aux_resample(tr0);
+    // 6. the robustness of each predicate at each sample
     std::vector<Row1> r(preds.size(), Row1(tr.m));
+    // 7. the least distance to the unsafe regions, at each sample
     for (std::size_t j = 0; j < preds.size(); ++j)
         for (std::size_t i = 0; i < tr.m; ++i) {
             double val = kInf;
             for (const Region &R : sets[j]) val = std::min(val, aux_point(R, tr.names, tr.row(i)));
             r[j][i] = val;
         }
+    // 8. the robustness of the formula
     return aux_logic(phi, r, tr.t, 0)[0];
 }
 

@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -62,12 +62,17 @@ CanonicalForm LinearSys::canonical_form(const Zonotope &U,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(B_, U, u_vec);
 
+    // 1. the input matrix
     const Tensor &B = *B_;
-    // the center of U (a column of the input) moves to the constant input, the rest stays
+    // 2. the center of U (a column of the input) moves to the constant input, the rest stays
     const Tensor center = U.center().expand_dims(-1);
+    // 3. the input signal, zero by default
     const Tensor u_input = u_vec ? *u_vec : center.zeros_like();
+    // 4. the constant input
     const Tensor u = B.matmul(u_input) + B.matmul(center);
+    // 5. the input set around the origin
     const Zonotope U_centered(U.center().zeros_like(), U.generators());
+    // 6. the canonical system with its input set and constant input
     return {LinearSys(A(), A().eye_like(), C_), U_centered.linear_map(B), u};
 }
 

@@ -20,7 +20,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Laura Luetzow
@@ -55,6 +55,15 @@ std::vector<double> aux_differences(const std::vector<double> &t) {
 }
 
 
+/// The derivatives of the states x (M, K, n) at the points but the last, as (N, n): finite
+/// differences over the time points t.
+Tensor aux_derivatives(const Tensor &x, const std::vector<double> &t, int64_t N) {
+    const int64_t K = x.shape()[1], n = x.shape()[2];
+    const Tensor D = Tensor::like(x, aux_differences(t), {K, K});
+    return D.matmul(x).slice(1, 0, K - 1).reshape(Shape{N, n});
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Trajectory::data_points are wrong.
@@ -82,17 +91,21 @@ DataPoints Trajectory::data_points(bool derivatives) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(x_, K_, S_, derivatives, t_);
 
+    // 1. state dimension and number of points
     const int64_t n = x_->shape()[3], N = M_ * (K_ - 1);
+    // 2. the states as (M, K, n)
     const Tensor x = x_->reshape(Shape{M_, K_, n});
+    // 3. the data points
     DataPoints P;
+    // 4. the states but the last
     P.x = x.slice(1, 0, K_ - 1).reshape(Shape{N, n});
+    // 5. their successors
     P.x_next = x.slice(1, 1, K_).reshape(Shape{N, n});
-    if (derivatives) {
-        const Tensor D = Tensor::like(x, aux_differences(t_), {K_, K_});
-        P.dx = D.matmul(x).slice(1, 0, K_ - 1).reshape(Shape{N, n});
-    }
-    // the input at every point but the last
+    // 6. derivatives by finite differences
+    if (derivatives) P.dx = aux_derivatives(x, t_, N);
+    // 7. the inputs but the last
     if (u_) P.u = u_->slice(1, 0, K_ - 1).reshape(Shape{N, u_->shape()[2]});
+    // 8. the data points
     return P;
 }
 

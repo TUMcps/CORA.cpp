@@ -24,7 +24,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -44,28 +44,34 @@ namespace cora {
 namespace {
 // Checks ------------------------------------------------------------------------------------------
 
-/// Raises if the initial states are no rows of the dimension, or a signal has no matrix to enter
-/// by.
-void aux_check_inputs(const Tensor &x0, int64_t dim, const std::optional<Tensor> &u,
-                      int64_t input_dim, const std::optional<Tensor> &w, bool has_E,
-                      const std::optional<Tensor> &v, bool has_F) {
-    if (!(x0.defined() && x0.ndim() == 2 && x0.shape()[1] == dim))
-        CORA_FAIL(Error::dimension_mismatch,
-                  "simulate: the initial states must be rows (M, " + std::to_string(dim) + ")");
-    if (!(!u || input_dim > 0))
-        CORA_FAIL(Error::not_supported, std::string("simulate: the system has no inputs"));
-    if (!(!w || has_E))
-        CORA_FAIL(Error::not_supported, std::string("simulate: w needs the disturbance matrix E"));
-    if (!(!v || has_F))
-        CORA_FAIL(Error::not_supported, std::string("simulate: v needs the noise matrix F"));
-}
-
 /// Raises if the input has neither K time points nor one per step (without a feedthrough D).
 void aux_check_length(int64_t length, int64_t K, int64_t steps, bool has_D) {
     if (!(length == K || (length == steps && !has_D)))
         CORA_FAIL(Error::dimension_mismatch, "simulate: u needs " + std::to_string(K) +
                                                  " time points (" + std::to_string(steps) +
                                                  " without D)");
+}
+
+/// Raises if the initial states are no rows of the dimension, or a signal has no matrix to enter
+/// by.
+void aux_check_inputs(const LinearSysDT &self, const Tensor &x0, double t_final,
+                      const std::optional<Tensor> &u, const std::optional<Tensor> &w,
+                      const std::optional<Tensor> &v) {
+    if (!(x0.defined() && x0.ndim() == 2 && x0.shape()[1] == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "simulate: the initial states must be rows (M, " +
+                                                 std::to_string(self.dim()) + ")");
+    if (!(!u || self.input_dim() > 0))
+        CORA_FAIL(Error::not_supported, std::string("simulate: the system has no inputs"));
+    if (!(!w || self.E().has_value()))
+        CORA_FAIL(Error::not_supported, std::string("simulate: w needs the disturbance matrix E"));
+    if (!(!v || self.F().has_value()))
+        CORA_FAIL(Error::not_supported, std::string("simulate: v needs the noise matrix F"));
+    // the length of the input, for the steps of the horizon
+    if (u) {
+        const int64_t steps = priv_steps(self, t_final, "simulate"), K = steps + 1;
+        aux_check_length(u->ndim() == 1 ? K : u->shape()[u->ndim() - 2], K, steps,
+                         self.D().has_value());
+    }
 }
 
 
@@ -82,13 +88,6 @@ struct Matrices {
     const Tensor &A;
     const std::optional<Tensor> &B, &C, &D, &E, &F, &c, &k;
 };
-
-/// Raises if the input has neither K time points nor one per step (without a feedthrough D).
-void aux_check_signal_length(const std::optional<Tensor> &u, int64_t steps, bool has_D) {
-    if (!u) return;
-    const int64_t K = steps + 1;
-    aux_check_length(u->ndim() == 1 ? K : u->shape()[u->ndim() - 2], K, steps, has_D);
-}
 
 /// The signals of the given inputs of M realizations over the steps.
 Signals aux_signals(const LinearSysDT &sys, int64_t M, int64_t steps,
@@ -150,16 +149,16 @@ Trajectory LinearSysDT::simulate(const Tensor &x0, double t_final, const std::op
                                  const std::optional<Tensor> &v) const {
     // check inputs
     InputChecks checks;
-    if (checks.on())
-        aux_check_inputs(x0, dim(), u, input_dim(), w, E_.has_value(), v, F_.has_value());
+    if (checks.on()) aux_check_inputs(*this, x0, t_final, u, w, v);
 
     // 1. the steps, and the signals of every time point
     const int64_t steps = priv_steps(*this, t_final, "simulate");
-    if (checks.on()) aux_check_signal_length(u, steps, D_.has_value());
+    // 2. the signals of the runs
     const Signals signals = aux_signals(*this, x0.shape()[0], steps, u, w, v);
 
-    // 2. the states and outputs at every time point
+    // 3. the states and outputs at every time point
     const Matrices matrices{A_, B_, C_, D_, E_, F_, c_, k_};
+    // 4. the runs
     return aux_run(matrices, x0, signals, steps, time_step_);
 }
 

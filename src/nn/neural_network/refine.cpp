@@ -30,7 +30,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       13-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -71,6 +71,90 @@ struct Candidate {
 };
 
 
+// The steps ---------------------------------------------------------------------------------------
+
+/// The orders of every neuron of the layers, the given ones completed.
+std::vector<std::vector<int>> aux_neuron_orders(const std::vector<NeuralNetwork::Layer> &layers,
+                                                const std::vector<std::vector<int>> &orders) {
+    std::vector<std::vector<int>> out;
+    out.reserve(layers.size());
+    for (std::size_t k = 0; k < layers.size(); ++k)
+        out.push_back(
+            aux_expand(k < orders.size() ? orders[k] : std::vector<int>{}, layers[k].outputs()));
+    return out;
+}
+
+/// The heuristic of the neurons of the refinable layers; layer_bias counts earlier layers more.
+std::vector<std::vector<double>>
+aux_neuron_heuristic(std::size_t num_layers, const std::vector<int64_t> &refinable,
+                     const std::vector<std::vector<double>> &heuristic,
+                     const std::vector<std::vector<int>> &out, const RefineOptions &options) {
+    std::vector<std::vector<double>> heu(num_layers);
+    for (std::size_t i = 0; i < refinable.size(); ++i) {
+        const std::size_t k = std::size_t(refinable[i]);
+        heu[k] = k < heuristic.size() ? heuristic[k] : std::vector<double>{};
+        heu[k].resize(out[k].size(), 0.0);
+        // layer_bias: earlier layers count more
+        if (options.heuristic == RefineHeuristic::layer_bias)
+            for (double &v : heu[k]) v /= double(i + 1);
+    }
+    return heu;
+}
+
+/// Every refinable neuron by one, up to max_order.
+std::vector<std::vector<int>> aux_refine_all(std::vector<std::vector<int>> out,
+                                             const std::vector<int64_t> &refinable, int max_order) {
+    for (const int64_t k : refinable)
+        for (int &order : out[std::size_t(k)]) order = std::min(order + 1, max_order);
+    return out;
+}
+
+/// The layer of the largest norm among those below max_order: all its neurons by one.
+std::vector<std::vector<int>> aux_refine_layer(std::vector<std::vector<int>> out,
+                                               const std::vector<std::vector<double>> &heu,
+                                               const std::vector<int64_t> &refinable,
+                                               int max_order) {
+    std::vector<std::pair<double, std::size_t>> rows;
+    for (const int64_t k : refinable) {
+        const std::vector<int> &o = out[std::size_t(k)];
+        double norm = 0;
+        for (const double v : heu[std::size_t(k)]) norm += v * v;
+        norm = std::sqrt(norm);
+        if (*std::max_element(o.begin(), o.end()) < max_order && norm > 0)
+            rows.emplace_back(norm, std::size_t(k));
+    }
+    // largest norm first, the earlier layer on ties
+    std::sort(rows.begin(), rows.end(), [](const auto &a, const auto &b) {
+        return a.first != b.first ? a.first > b.first : a.second < b.second;
+    });
+    if (!rows.empty())
+        for (int &order : out[rows.front().second]) ++order;
+    return out;
+}
+
+/// The neurons above gamma times the largest heuristic, in the layer of the largest, by one.
+std::vector<std::vector<int>> aux_refine_neurons(std::vector<std::vector<int>> out,
+                                                 const std::vector<std::vector<double>> &heu,
+                                                 const std::vector<int64_t> &refinable,
+                                                 const RefineOptions &options) {
+    std::vector<Candidate> rows;
+    for (const int64_t k : refinable)
+        for (std::size_t j = 0; j < out[std::size_t(k)].size(); ++j)
+            if (out[std::size_t(k)][j] < options.max_order && heu[std::size_t(k)][j] > 0)
+                rows.push_back({heu[std::size_t(k)][j], std::size_t(k), j});
+    std::sort(rows.begin(), rows.end(), [](const Candidate &a, const Candidate &b) {
+        if (a.heuristic != b.heuristic) return a.heuristic > b.heuristic;
+        return a.layer != b.layer ? a.layer < b.layer : a.neuron < b.neuron;
+    });
+    if (rows.empty()) return out;
+    const double largest = rows.front().heuristic;
+    const std::size_t layer = rows.front().layer;
+    for (const Candidate &c : rows)
+        if (c.heuristic > options.gamma * largest && c.layer == layer) ++out[c.layer][c.neuron];
+    return out;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NeuralNetwork::refine are wrong.
@@ -91,10 +175,12 @@ std::vector<int64_t> NeuralNetwork::refinable_layers() const {
     // check inputs
     InputChecks checks;
 
-    // the layers with a nonlinear activation
+    // 1. the layers with a nonlinear activation
     std::vector<int64_t> out;
+    // 2. the nonlinear layers
     for (std::size_t k = 0; k < activations_.size(); ++k)
         if (activations_[k] != Activation::identity) out.push_back(int64_t(k));
+    // 3. the layers
     return out;
 }
 
@@ -106,12 +192,14 @@ NeuralNetwork::order_pattern(const std::vector<std::vector<int>> &orders) const 
     // check inputs
     InputChecks checks;
 
-    // the orders of each refinable layer's neurons
+    // 1. the orders of each refinable layer's neurons
     std::vector<std::vector<int>> out;
+    // 2. the orders of the refinable layers
     for (const int64_t k : refinable_layers())
         out.push_back(
             aux_expand(std::size_t(k) < orders.size() ? orders[std::size_t(k)] : std::vector<int>{},
                        layers_[std::size_t(k)].outputs()));
+    // 3. the orders
     return out;
 }
 
@@ -126,65 +214,20 @@ NeuralNetwork::refine(const std::vector<std::vector<int>> &orders,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(options);
 
-    // the orders of every neuron, and the heuristic of the refinable layers
-    std::vector<std::vector<int>> out;
-    out.reserve(layers_.size());
-    for (std::size_t k = 0; k < layers_.size(); ++k)
-        out.push_back(
-            aux_expand(k < orders.size() ? orders[k] : std::vector<int>{}, layers_[k].outputs()));
+    // 1. the orders of every neuron
+    const std::vector<std::vector<int>> out = aux_neuron_orders(layers_, orders);
+    // 2. the layers that can be refined
     const std::vector<int64_t> refinable = refinable_layers();
-    std::vector<std::vector<double>> heu(layers_.size());
-    for (std::size_t i = 0; i < refinable.size(); ++i) {
-        const std::size_t k = std::size_t(refinable[i]);
-        heu[k] = k < heuristic.size() ? heuristic[k] : std::vector<double>{};
-        heu[k].resize(out[k].size(), 0.0);
-        // layer_bias: earlier layers count more
-        if (options.heuristic == RefineHeuristic::layer_bias)
-            for (double &v : heu[k]) v /= double(i + 1);
-    }
+    // 3. the heuristic of their neurons
+    const std::vector<std::vector<double>> heu =
+        aux_neuron_heuristic(layers_.size(), refinable, heuristic, out, options);
+    // 4. the type of refinement: all neurons if the heuristic asks for it
     const RefineType type =
         options.heuristic == RefineHeuristic::all ? RefineType::all : options.type;
-    // every refinable neuron by one
-    if (type == RefineType::all) {
-        for (const int64_t k : refinable)
-            for (int &order : out[std::size_t(k)]) order = std::min(order + 1, options.max_order);
-        return out;
-    }
-    // the layer of the largest norm among those below max_order: all its neurons
-    if (type == RefineType::layer) {
-        std::vector<std::pair<double, std::size_t>> rows;
-        for (const int64_t k : refinable) {
-            const std::vector<int> &o = out[std::size_t(k)];
-            double norm = 0;
-            for (const double v : heu[std::size_t(k)]) norm += v * v;
-            norm = std::sqrt(norm);
-            if (*std::max_element(o.begin(), o.end()) < options.max_order && norm > 0)
-                rows.emplace_back(norm, std::size_t(k));
-        }
-        // largest norm first, the earlier layer on ties
-        std::sort(rows.begin(), rows.end(), [](const auto &a, const auto &b) {
-            return a.first != b.first ? a.first > b.first : a.second < b.second;
-        });
-        if (!rows.empty())
-            for (int &order : out[rows.front().second]) ++order;
-        return out;
-    }
-    // the neurons above gamma times the largest heuristic, in the layer of the largest
-    std::vector<Candidate> rows;
-    for (const int64_t k : refinable)
-        for (std::size_t j = 0; j < out[std::size_t(k)].size(); ++j)
-            if (out[std::size_t(k)][j] < options.max_order && heu[std::size_t(k)][j] > 0)
-                rows.push_back({heu[std::size_t(k)][j], std::size_t(k), j});
-    std::sort(rows.begin(), rows.end(), [](const Candidate &a, const Candidate &b) {
-        if (a.heuristic != b.heuristic) return a.heuristic > b.heuristic;
-        return a.layer != b.layer ? a.layer < b.layer : a.neuron < b.neuron;
-    });
-    if (rows.empty()) return out;
-    const double largest = rows.front().heuristic;
-    const std::size_t layer = rows.front().layer;
-    for (const Candidate &c : rows)
-        if (c.heuristic > options.gamma * largest && c.layer == layer) ++out[c.layer][c.neuron];
-    return out;
+    // 5. refine every neuron, the neurons of the largest layer, or the largest neurons
+    return type == RefineType::all     ? aux_refine_all(out, refinable, options.max_order)
+           : type == RefineType::layer ? aux_refine_layer(out, heu, refinable, options.max_order)
+                                       : aux_refine_neurons(out, heu, refinable, options);
 }
 
 } // namespace cora

@@ -23,7 +23,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -64,13 +64,6 @@ void aux_check_inputs(const Interval &A, double t) {
                   "expm_absolute_bound: the time must be nonnegative, got " + std::to_string(t));
 }
 
-/// Raises if the inputs of expm_absolute_bound are wrong.
-void aux_check_late(const Tensor &B2, const Tensor &I) {
-    if (!(aux_spectral_radius_below_one(B2, I)))
-        CORA_FAIL(Error::wrong_value,
-                  "expm_absolute_bound: the spectral radius of (|C| + S) t / 2 must be below 1");
-}
-
 } // namespace
 
 
@@ -81,15 +74,22 @@ Tensor mat_exp::expm_absolute_bound(const Interval &A, double t) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(A, t);
 
+    // 1. the center, the radius and the identity
     const Tensor C = A.center(), S = A.half_width(), I = C.eye_like(A.inf().size(-2));
+    // 2. the absolute values of the center
     const Tensor abs_C = C.abs();
+    // 3. the order of the scaling
     const double j = 2.0;
+    // 4. the matrices of the three series
     const Tensor B1 = abs_C * t / j, B2 = (abs_C + S) * t / j, C21 = S * t / j;
 
-    if (checks.on()) aux_check_late(B2, I);
-
-    // x -> B1 x, y -> C21 x + B2 y, z -> y + z: the sums of the x and y sequences
+    // 5. the spectral radius of (|C| + S) t / 2 is below 1
+    if (!(aux_spectral_radius_below_one(B2, I)))
+        CORA_FAIL(Error::wrong_value,
+                  "expm_absolute_bound: the spectral radius of (|C| + S) t / 2 must be below 1");
+    // 6. the sum of the first sequence
     const Tensor Y = (I - B1).solve(abs_C * t);
+    // 7. the bound on the matrix exponential
     return (I - B2).solve(C21.matmul(Y) + S * t);
 }
 

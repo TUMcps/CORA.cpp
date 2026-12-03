@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA evaluates the target network in place in trainNetworkStep
@@ -35,7 +35,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 torch::Tensor Actor::act_target(const torch::Tensor &observation) const {
+    // 1. no gradient through the target
     torch::NoGradGuard no_grad;
+    // 2. the target action
     return to_torch(target_network().evaluate(from_torch(observation)));
 }
 

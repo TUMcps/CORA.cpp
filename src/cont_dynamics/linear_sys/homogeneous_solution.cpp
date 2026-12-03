@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -39,12 +39,16 @@ HomogeneousSolution LinearSys::homogeneous_solution(const Zonotope &X, double ti
     InputChecks checks;
     if (checks.on()) validate_step("homogeneous_solution", X, time_step, taylor_terms);
 
+    // 1. the powers of A
     TaylorLinSys taylor(A());
-    // the whole state is one block
+    // 2. the whole state is one block
     const BlockSets Xb{X};
+    // 3. the solution of the homogeneous part
     BlockHomogeneous H =
         priv_homogeneous(*this, taylor, priv_one_block(dim()), Xb, time_step, taylor_terms);
+    // 4. the enclosure of the step with the curvature
     const BlockSets Hti = priv_homogeneous_interval(Xb, H.time_point, H.state_curvature);
+    // 5. the solution parts
     return {H.time_point[0], Hti[0], H.state_curvature[0]};
 }
 

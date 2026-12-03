@@ -22,7 +22,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -133,6 +133,40 @@ std::vector<Specification> aux_specs_of(const std::vector<HybridSpecification> &
     return out;
 }
 
+/// Raises if the inputs of HybridAutomaton::reach are wrong.
+void aux_check_inputs(const HybridAutomaton &HA, const HybridReachProblem &p,
+                      const alg::HybridReach &alg, const std::vector<HybridSpecification> &specs) {
+    const auto &a = std::get<alg::HybridStandard>(alg);
+    a.validate();
+    aux_validate(HA, p, a, specs);
+}
+
+
+// The steps ---------------------------------------------------------------------------------------
+
+/// The first pending set analysed in its location until it leaves the invariant or reaches t_final:
+/// its sets are stored as one branch, its jumps join the end of the queue.
+void aux_analyse_next(const HybridAutomaton &HA, const HybridReachProblem &problem,
+                      const alg::HybridStandard &a, const std::vector<HybridSpecification> &specs,
+                      std::deque<Pending> &queue, HybridReachSet &out) {
+    const Pending next = std::move(queue.front());
+    queue.pop_front();
+    const auto loc = std::size_t(next.location);
+    std::optional<Zonotope> U;
+    if (!problem.input_set.empty()) U = problem.input_set[problem.input_set.size() == 1 ? 0 : loc];
+    const double dt = a.time_step[a.time_step.size() == 1 ? 0 : loc];
+    LocationResult res = priv_location_reach(
+        HA.locations()[loc], next.location, next.set, next.time, problem.t_final, U, dt, a,
+        aux_specs_of(specs, next.location), problem.final_locations);
+    // the branch, then its jumps at the end of the queue
+    res.R.parent = next.parent;
+    const auto branch = int64_t(out.branches.size());
+    out.branches.push_back(std::move(res.R));
+    out.verified = res.verified;
+    for (GuardJump &jump : res.jumps)
+        queue.push_back({std::move(jump.set), jump.target, jump.time, branch});
+}
+
 } // namespace
 
 
@@ -144,38 +178,21 @@ HybridReachSet HybridAutomaton::reach(const HybridReachProblem &problem,
     // check inputs
     InputChecks checks;
 
-    const auto &a = std::get<alg::HybridStandard>(alg);
-    if (checks.on()) {
-        a.validate();
-        aux_validate(*this, problem, a, specs);
-    }
+    if (checks.on()) aux_check_inputs(*this, problem, alg, specs);
 
+    // 1. the algorithm of the standard form
+    const auto &a = std::get<alg::HybridStandard>(alg);
+    // 2. the reachable sets of the branches
     HybridReachSet out;
+    // 3. the queue starts with the initial set in its location
     std::deque<Pending> queue{
         {problem.initial_poly_set ? Set(*problem.initial_poly_set) : Set(*problem.initial_set),
          problem.start_location,
          {problem.t_start, problem.t_start},
          -1}};
-    // one location at a time, first come first served, until the queue is empty or a violation
-    while (!queue.empty() && out.verified) {
-        const Pending next = std::move(queue.front());
-        queue.pop_front();
-        const auto loc = std::size_t(next.location);
-        std::optional<Zonotope> U;
-        if (!problem.input_set.empty())
-            U = problem.input_set[problem.input_set.size() == 1 ? 0 : loc];
-        const double dt = a.time_step[a.time_step.size() == 1 ? 0 : loc];
-        LocationResult res = priv_location_reach(
-            locations_[loc], next.location, next.set, next.time, problem.t_final, U, dt, a,
-            aux_specs_of(specs, next.location), problem.final_locations);
-        // the branch, then its jumps at the end of the queue
-        res.R.parent = next.parent;
-        const auto branch = int64_t(out.branches.size());
-        out.branches.push_back(std::move(res.R));
-        out.verified = res.verified;
-        for (GuardJump &jump : res.jumps)
-            queue.push_back({std::move(jump.set), jump.target, jump.time, branch});
-    }
+    // 4. one location at a time, first come first served, until the queue is empty or a violation
+    while (!queue.empty() && out.verified) aux_analyse_next(*this, problem, a, specs, queue, out);
+    // 5. the branches
     return out;
 }
 

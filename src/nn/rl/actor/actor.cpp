@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Manuel Wendl
@@ -39,7 +39,9 @@ Actor::Actor(const NeuralNetwork &nn, const ActorOptions &options,
              const torch::TensorOptions &tensor_options)
     : module_(cast_network(nn, tensor_options)), target_(cast_network(nn, tensor_options)),
       options_(options), optimizer_(make_optimizer(module_->parameters(), options.optim)) {
+    // 1. the network on the device
     module_->to(tensor_options.device());
+    // 2. the target network on the device
     target_->to(tensor_options.device());
 }
 

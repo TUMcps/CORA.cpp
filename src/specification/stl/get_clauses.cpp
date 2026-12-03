@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -60,8 +60,11 @@ std::vector<Stl> Stl::get_clauses(const std::string &type) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(type);
 
+    // 1. the clauses found
     std::vector<Stl> list;
+    // 2. split the formula at the connective
     aux_split(*this, type == "cnf" ? StlKind::and_ : StlKind::or_, list);
+    // 3. clauses
     return list;
 }
 

@@ -26,7 +26,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   23-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -65,6 +65,17 @@ CORA_FROM_NUMBERS Tensor aux_zeros(int64_t n) { return Tensor::zeros({n}); }
 CORA_FROM_NUMBERS Tensor aux_tensor(const std::vector<double> &values,
                                     const std::vector<int64_t> &shape) {
     return Tensor::from_data(values, shape);
+}
+
+/// The pairs (t, q) of n x n, t major: the t and the q of each.
+std::pair<std::vector<int64_t>, std::vector<int64_t>> aux_pairs(int64_t n) {
+    std::vector<int64_t> it, iq;
+    for (int64_t t = 0; t < n; ++t)
+        for (int64_t q = 0; q < n; ++q) {
+            it.push_back(t);
+            iq.push_back(q);
+        }
+    return {it, iq};
 }
 
 /// A grouped convolution of one max-pool round: row j of `rows` (m, items) per channel, over the
@@ -235,8 +246,11 @@ CORA_FROM_NUMBERS NeuralNetwork::Block NeuralNetwork::exp_layer(int64_t n, int64
     // check inputs
     InputChecks checks;
 
+    // 1. the identity map
     Layer layer = Layer::identity(n);
+    // 2. read from the previous layer
     layer.source = previous;
+    // 3. the layers and activations
     return {{layer}, {Activation::exp}};
 }
 
@@ -245,21 +259,21 @@ CORA_FROM_NUMBERS NeuralNetwork::Block NeuralNetwork::softmax_layer(int64_t n, i
     InputChecks checks;
     if (checks.on()) aux_check_inputs(n);
 
-    // exp(x_t - x_q) for every pair (t, q) at output t * n + q: the gather of x_t, and x_q times -1
-    std::vector<int64_t> it, iq;
-    for (int64_t t = 0; t < n; ++t)
-        for (int64_t q = 0; q < n; ++q) {
-            it.push_back(t);
-            iq.push_back(q);
-        }
+    // 1. exp(x_t - x_q) for every pair (t, q) at output t * n + q
+    const auto [it, iq] = aux_pairs(n);
+    // 2. no bias
     const Tensor zero = Tensor::zeros({n * n});
+    // 3. the gather of x_t
     Layer differences = Layer::gather(it, n, zero);
+    // 4. reading the previous layer
     differences.source = previous;
+    // 5. and x_q times -1 as a residual
     differences.residuals.push_back(
         {previous,
          std::make_shared<Layer>(Layer::gather(iq, n, zero, Tensor::ones({n * n}).negative()))});
-    // the sums over t by a 1 x 1 convolution (t the channels), then 1 / max(s, 1) (s >= 1: t = q)
+    // 6. the sums over t by a 1 x 1 convolution (t the channels)
     const Layer sums = Layer::conv2d(Tensor::ones({1, n, 1, 1}), Tensor::zeros({n}), {n, n, 1}, {});
+    // 7. the two layers
     return {{differences, sums}, {Activation::exp, Activation::reciprocal}};
 }
 
@@ -271,18 +285,21 @@ CORA_FROM_NUMBERS NeuralNetwork::Block NeuralNetwork::softplus_layer(int64_t n, 
     InputChecks checks;
     if (checks.on()) aux_check_inputs(n, sharpness);
 
-    // sharpness 1 is the activation itself; else (1 / k) log(1 + e^(k x)) as CORA computes it
+    // 1. sharpness 1 is the activation itself; else (1 / k) log(1 + e^(k x)) as CORA computes it
     if (sharpness == 1.0) {
         Layer layer = Layer::identity(n);
         layer.source = previous;
         return {{layer}, {Activation::softplus}};
     }
-    // k x, then softplus, then 1 / k: the layers around the activation
+    // 2. k x, then softplus, then 1 / k: the layers around the activation
     const Tensor zero = Tensor::zeros({1});
+    // 3. the scaling layer
     Layer scale = Layer::elementwise_affine(aux_tensor({sharpness}, {1}), zero, n);
+    // 4. read from the previous layer
     scale.source = previous;
-    // the layer that scales back by 1 / k
+    // 5. the layer that scales back by 1 / k
     const Layer unscale = Layer::elementwise_affine(aux_tensor({1.0 / sharpness}, {1}), zero, n);
+    // 6. the layers and activations
     return {{scale, unscale}, {Activation::softplus, Activation::identity}};
 }
 
@@ -290,9 +307,11 @@ CORA_FROM_NUMBERS NeuralNetwork::Block NeuralNetwork::root_layer(int64_t n, int6
     // check inputs
     InputChecks checks;
 
-    // the identity map with the root activation
+    // 1. the identity map with the root activation
     Layer layer = Layer::identity(n);
+    // 2. read from the previous layer
     layer.source = previous;
+    // 3. the layers and activations
     return {{layer}, {Activation::root}};
 }
 
@@ -301,9 +320,11 @@ CORA_FROM_NUMBERS NeuralNetwork::Block NeuralNetwork::inv_sqrt_root_layer(int64_
     // check inputs
     InputChecks checks;
 
-    // the identity map with the inverse square root activation
+    // 1. the identity map with the inverse square root activation
     Layer layer = Layer::identity(n);
+    // 2. read from the previous layer
     layer.source = previous;
+    // 3. the layers and activations
     return {{layer}, {Activation::inv_sqrt_root}};
 }
 
@@ -313,10 +334,13 @@ NeuralNetwork::group_sort_layer(int64_t n, int64_t group_size, int64_t previous)
     InputChecks checks;
     if (checks.on()) aux_check_inputs(n, group_size);
 
-    // the identity map with the group sort activation of the group size
+    // 1. the identity map with the group sort activation of the group size
     Layer layer = Layer::identity(n);
+    // 2. read from the previous layer
     layer.source = previous;
+    // 3. the group size
     layer.group_size = group_size;
+    // 4. the layers and activations
     return {{layer}, {Activation::group_sort}};
 }
 
@@ -336,8 +360,11 @@ NeuralNetwork::max_pool2d_layer(const std::array<int64_t, 2> &pool,
 
     // 2. rounds of pairwise maxima b + relu(a - b), until one item per window is left
     Block block;
+    // 3. the state of the pooling rounds
     PoolRound round{previous, pool[0] * pool[1], true};
+    // 4. the rounds
     while (round.items > 1 || round.first) aux_pool_round(block, P, previous, round);
+    // 5. the block
     return block;
 }
 

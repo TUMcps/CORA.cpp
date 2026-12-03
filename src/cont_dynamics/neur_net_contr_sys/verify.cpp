@@ -41,7 +41,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -300,11 +300,15 @@ int64_t NeurNetContrSys::split_dimension(const Interval &box) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, box);
 
-    // the radius of each dimension times the mean absolute sensitivity of the outputs to it
+    // 1. the center of the box
     const Tensor center = (box.inf() + box.sup()) * 0.5;
+    // 2. the sensitivity of the outputs there
     const Tensor S = nn_.sensitivity(center);
+    // 3. the mean absolute sensitivity
     const Tensor weight = S.abs().mean(0, true).squeeze(0);
+    // 4. the radius of each dimension times its weight
     const std::vector<double> score = box.half_width().multiply(weight).data();
+    // 5. the dimension of the largest score
     return std::max_element(score.begin(), score.end()) - score.begin();
 }
 
@@ -312,8 +316,9 @@ std::vector<Interval> NeurNetContrSys::split_pieces(const Interval &box, int lev
     // check inputs
     InputChecks checks;
 
-    // every level cuts each piece in two
+    // 1. the box as the first piece
     std::vector<Interval> pieces{box};
+    // 2. every level cuts each piece in two
     for (int level = 0; level < levels; ++level) {
         std::vector<Interval> next;
         for (const Interval &piece : pieces) {
@@ -323,6 +328,7 @@ std::vector<Interval> NeurNetContrSys::split_pieces(const Interval &box, int lev
         }
         pieces = std::move(next);
     }
+    // 3. the pieces
     return pieces;
 }
 
@@ -337,6 +343,7 @@ ClosedLoopVerdict NeurNetContrSys::verify(const PolyZonotope &X0, const std::opt
     InputChecks checks;
     if (checks.on()) aux_check_inputs(points);
 
+    // 1. the verdict of the random runs and the splitting
     return aux_verify(*this, X0, X0.zonotope(), U, t_final, options, specs, points, rng, split);
 }
 
@@ -348,6 +355,7 @@ ClosedLoopVerdict NeurNetContrSys::verify(const Zonotope &X0, const std::optiona
     InputChecks checks;
     if (checks.on()) aux_check_verify_points(points);
 
+    // 1. the verdict of the random runs and the splitting
     return aux_verify(*this, X0, X0, U, t_final, options, specs, points, rng, split);
 }
 
@@ -358,7 +366,7 @@ ClosedLoopVerdict NeurNetContrSys::verify(const PolyZonotope &X0, const std::opt
     // check inputs
     InputChecks checks;
 
-    // one specification is a list of one
+    // 1. one specification is a list of one
     return verify(X0, U, t_final, options, TimedSpecifications{spec}, points, rng, split);
 }
 
@@ -369,7 +377,7 @@ ClosedLoopVerdict NeurNetContrSys::verify(const Zonotope &X0, const std::optiona
     // check inputs
     InputChecks checks;
 
-    // one specification is a list of one
+    // 1. one specification is a list of one
     return verify(X0, U, t_final, options, TimedSpecifications{spec}, points, rng, split);
 }
 

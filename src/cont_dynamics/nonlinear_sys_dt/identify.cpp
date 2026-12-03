@@ -30,7 +30,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -52,7 +52,10 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinearSysDT::identify are wrong.
-void aux_check_inputs(const std::optional<double> &time_step, const Trajectory &trajectories) {
+void aux_check_inputs(const std::optional<double> &time_step, const Trajectory &trajectories,
+                      const alg::NonlinearIdentify &alg, const IdentifyBasis &basis) {
+    std::visit([](const auto &a) { a.validate(); }, alg);
+    basis.validate();
     if (!(!time_step || (*time_step > 0 && std::isfinite(*time_step))))
         CORA_FAIL(Error::wrong_value, std::string("identify: time_step must be positive"));
     if (!(trajectories.x() && trajectories.num_steps() >= 2))
@@ -71,19 +74,18 @@ NonlinearSysDT NonlinearSysDT::identify(const Trajectory &trajectories,
                                         std::optional<double> time_step) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) {
-        std::visit([](const auto &a) { a.validate(); }, alg);
-        basis.validate();
-    }
+    if (checks.on()) aux_check_inputs(time_step, trajectories, alg, basis);
 
-    if (checks.on()) aux_check_inputs(time_step, trajectories);
-
-    // the data points of the resampled trajectories against the next states
+    // 1. the trajectories resampled to a uniform time step
     const Trajectory T = trajectories.uniform_time_step(time_step);
+    // 2. their states and inputs
     const PrivData data = priv_data(T, false);
+    // 3. the data points: the states against the next states
     const DataPoints points = T.data_points(false);
+    // 4. the dynamics fitted to them
     const InputDynamics f = priv_identify(alg, basis, points.x, points.u, points.x_next,
                                           PrivModel::discrete, T.time_step(), 0, data);
+    // 5. the model
     return NonlinearSysDT(f, data.x.shape()[2], data.u ? data.u->shape()[2] : 0, T.time_step());
 }
 

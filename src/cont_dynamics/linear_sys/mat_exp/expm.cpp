@@ -26,7 +26,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   17-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -108,6 +108,7 @@ mat_exp::ExpmResult mat_exp::expm(const Interval &A, int64_t max_order) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(A, max_order);
 
+    // 1. the series with dependent terms
     return aux_dependent_series(A, 1.0, max_order);
 }
 
@@ -116,6 +117,7 @@ mat_exp::ExpmResult mat_exp::expm(const Interval &A, double r, int64_t max_order
     InputChecks checks;
     if (checks.on()) aux_check_inputs(A, max_order, r);
 
+    // 1. the series with dependent terms at the step r
     return aux_dependent_series(A, r, max_order);
 }
 
@@ -126,6 +128,7 @@ mat_exp::ExpmResult mat_exp::expm(const Interval &A, double, int64_t max_order,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(A, max_order, initial_order, initial_power);
 
+    // 1. the series continued from the given power
     return priv_expm_continued(A, max_order, initial_order, initial_power);
 }
 

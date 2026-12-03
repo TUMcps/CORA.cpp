@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -53,13 +53,19 @@ StlInterval StlInterval::minkowski_difference(const StlInterval &sub,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(type);
 
+    // 1. subtracting nothing: all times from zero on
     if (sub.empty_) return {0, std::numeric_limits<double>::infinity(), true, false};
-    if (empty_) return {};
-    if (!std::isinf(upper_) && std::isinf(sub.upper_)) return {}; // finite - inf: nothing is left
+    // 2. nothing is left
+    if (empty_ || (!std::isinf(upper_) && std::isinf(sub.upper_))) return {};
+    // 3. lower bound
     const double lb = lower_ - sub.lower_;
+    // 4. upper bound
     const double ub = std::isinf(upper_) ? upper_ : upper_ - sub.upper_;
+    // 5. closures
     const bool lc = lc_ || !sub.lc_, rc = rc_ || !sub.rc_;
+    // 6. clamped at zero
     if (lb < 0) return {0, ub, true, rc};
+    // 7. the difference
     return {lb, ub, lc, rc};
 }
 

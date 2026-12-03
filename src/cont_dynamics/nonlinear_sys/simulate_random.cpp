@@ -16,7 +16,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   09-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -62,10 +62,13 @@ Trajectory NonlinearSys::simulate_random(const RandomSimulationProblem &problem,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(problem, points, m_);
 
-    // the start points, then one constant input per trajectory, as rows (N, n)
+    // 1. the start points as rows (N, n)
     const Tensor x0 = (*problem.initial_set)->rand_point(points, rng);
+    // 2. the input of each trajectory: none
     std::optional<Tensor> u;
+    // 3. or one constant input per trajectory, from the input set
     if (m_ > 0) u = (*problem.input_set)->rand_point(points, rng);
+    // 4. the simulation from them
     return simulate({.initial_state = x0, .input = u, .t_final = problem.t_final}, alg);
 }
 

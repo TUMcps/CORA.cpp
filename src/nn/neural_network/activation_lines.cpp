@@ -31,7 +31,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       23-November-2026
-// Last update:   24-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -118,6 +118,35 @@ std::pair<Tensor, Tensor> aux_band(Activation a, const Tensor &m, const Tensor &
 }
 
 
+// The regression slope ----------------------------------------------------------------------------
+
+/// The number of equidistant points of the least-squares fit.
+constexpr int64_t kPoints = 20;
+
+/// The row (1, 20) of the index i of the points, or of their weights 2 i - 19.
+Tensor aux_points_row(const Tensor &like, bool weights) {
+    std::vector<double> row(kPoints);
+    for (int64_t i = 0; i < kPoints; ++i)
+        row[std::size_t(i)] = weights ? double(2 * i - (kPoints - 1)) : double(i);
+    return Tensor::like(like, row, {1, kPoints});
+}
+
+/// The sum over the points, from the right.
+Tensor aux_sum_from_right(const Tensor &T, const Tensor &zero) {
+    Tensor S = zero;
+    for (int64_t i = kPoints - 1; i >= 0; --i) S = T.slice(-1, i, i + 1) + S;
+    return S;
+}
+
+/// The slope from the weighted sum S over [l, u]: 0 for an empty range.
+Tensor aux_fit_slope(const Tensor &S, const Tensor &l, const Tensor &u) {
+    const Tensor zero = l.zeros_like(), one = l.ones_like();
+    const Tensor empty = u.less_equal(l);
+    const Tensor denominator = Tensor::where(empty, one, (u - l) * 70.0);
+    return Tensor::where(empty, zero, S.divide(denominator));
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of priv_monotone_line are wrong.
@@ -126,6 +155,19 @@ void aux_check_inputs(Activation activation) {
           activation == Activation::inv_sqrt_root))
         CORA_FAIL(Error::wrong_value,
                   std::string("priv_monotone_line: softplus, root or inv_sqrt_root"));
+}
+
+/// Raises if a neuron's lower bound is outside the domain of the activation: root takes x >= 0,
+/// inv_sqrt_root x > 0.
+void aux_check_domain(Activation activation, const Tensor &l) {
+    const Tensor inside = activation == Activation::root ? l.greater_equal(l.zeros_like())
+                                                         : l.greater(l.zeros_like());
+    if (activation != Activation::softplus && inside.numel() > 0 &&
+        inside.reshape({inside.numel()}).min(0).item() < 1)
+        CORA_FAIL(Error::out_of_domain,
+                  activation == Activation::root
+                      ? "evaluate: root needs x >= 0 at every neuron"
+                      : "evaluate: inv_sqrt_root needs x > 0 at every neuron");
 }
 
 } // namespace
@@ -140,22 +182,16 @@ Tensor priv_regression_slope(const Tensor &l, const Tensor &u,
     // check inputs
     InputChecks checks;
 
-    constexpr int64_t kPoints = 20;
-    const Tensor zero = l.zeros_like(), one = l.ones_like();
-    std::vector<double> index(kPoints), weight(kPoints);
-    for (int64_t i = 0; i < kPoints; ++i) {
-        index[std::size_t(i)] = double(i);
-        weight[std::size_t(i)] = double(2 * i - (kPoints - 1));
-    }
-    // the points x_i = l + i h, the middles y_i, the weights 2 i - 19; their sum from the right
-    const Tensor h = (u - l).divide(one * double(kPoints - 1));
-    const Tensor X = l + h.multiply(Tensor::like(l, index, {1, kPoints}));
-    const Tensor T = middle(X).multiply(Tensor::like(l, weight, {1, kPoints}));
-    Tensor S = zero;
-    for (int64_t i = kPoints - 1; i >= 0; --i) S = T.slice(-1, i, i + 1) + S;
-    const Tensor empty = u.less_equal(l);
-    const Tensor denominator = Tensor::where(empty, one, (u - l) * 70.0);
-    return Tensor::where(empty, zero, S.divide(denominator));
+    // 1. the spacing of the points
+    const Tensor h = (u - l).divide(l.ones_like() * double(kPoints - 1));
+    // 2. the points x_i = l + i h
+    const Tensor X = l + h.multiply(aux_points_row(l, false));
+    // 3. the middles at the points, weighted
+    const Tensor T = middle(X).multiply(aux_points_row(l, true));
+    // 4. their sum, from the right
+    const Tensor S = aux_sum_from_right(T, l.zeros_like());
+    // 5. the slope of the fit
+    return aux_fit_slope(S, l, u);
 }
 
 PrivLine priv_monotone_line(Activation activation, const Tensor &l, const Tensor &u,
@@ -164,25 +200,23 @@ PrivLine priv_monotone_line(Activation activation, const Tensor &l, const Tensor
     InputChecks checks;
     if (checks.on()) aux_check_inputs(activation);
 
-    const Tensor zero = l.zeros_like();
-    // the domains: root takes x >= 0, inv_sqrt_root x > 0
-    const Tensor inside = activation == Activation::root ? l.greater_equal(zero) : l.greater(zero);
-    if (activation != Activation::softplus && inside.numel() > 0 &&
-        inside.reshape({inside.numel()}).min(0).item() < 1)
-        CORA_FAIL(Error::out_of_domain,
-                  activation == Activation::root
-                      ? "evaluate: root needs x >= 0 at every neuron"
-                      : "evaluate: inv_sqrt_root needs x > 0 at every neuron");
+    // 1. fail outside the domain of the activation
+    aux_check_domain(activation, l);
+    // 2. the function and its derivative
     const Monotone fn = aux_function(activation);
+    // 3. the values at the ends
     const Tensor fl = fn.f(l), fu = fn.f(u);
+    // 4. fail beyond the float range
     priv_check_finite(fl, fu);
-    // the slope: Singh's (the smaller derivative at an end) or the least-squares fit's
+    // 5. the slope: Singh's (the smaller derivative at an end) or the least-squares fit's
     const Tensor m =
         !regression ? (activation == Activation::softplus ? fn.derivative(l) : fn.derivative(u))
                     : priv_regression_slope(l, u, fn.f);
-    // f(x) - m x at the ends, then the inner extremum where f' = m inside the line
+    // 6. f(x) - m x at the ends
     const Tensor gl = fl - m.multiply(l), gu = fu - m.multiply(u);
+    // 7. the inner extremum where f' = m inside the range
     const auto [lo, hi] = aux_band(activation, m, gl.minimum(gu), gl.maximum(gu));
+    // 8. the line: the middle of the band, its radius
     return {m, (hi + lo) * 0.5, (hi - lo) * 0.5};
 }
 

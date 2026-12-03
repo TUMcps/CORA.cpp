@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Manuel Wendl
@@ -43,16 +43,21 @@ Zonotope CtrlEnvironment::initial_set(EnvOptions::Initial initial) const {
     // check inputs
     InputChecks checks;
 
+    // 1. the dimension of the plant
     const int64_t n = plant_.dim();
+    // 2. the bounds on the device
     const torch::Tensor inf = torch::tensor(options_.x0_inf, tensor_options_),
                         sup = torch::tensor(options_.x0_sup, tensor_options_);
+    // 3. the backend of the device
     const BackendScope scope(priv_backend(tensor_options_.device()));
+    // 4. the box of the options
     if (initial == EnvOptions::Initial::uniform || initial == EnvOptions::Initial::symmetric)
         return Zonotope(from_torch(0.5 * (inf + sup)), from_torch(torch::diag(0.5 * (sup - inf))));
-    // a point: a zonotope without generators
+    // 5. a point: a zonotope without generators
     const torch::Tensor c = initial == EnvOptions::Initial::inf   ? inf
                             : initial == EnvOptions::Initial::sup ? sup
                                                                   : 0.5 * (inf + sup);
+    // 6. the point set
     return Zonotope(from_torch(c), from_torch(torch::zeros({0, n}, tensor_options_)));
 }
 

@@ -37,7 +37,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -306,11 +306,7 @@ void aux_check_inputs(const NeuralNetwork &self, const Tensor &x, int64_t label,
     if (!(o.bucket_type == "static" || o.bucket_type == "dynamic"))
         CORA_FAIL(Error::wrong_value,
                   "explain: the bucket type is 'static' or 'dynamic', got '" + o.bucket_type + "'");
-}
-
-/// Raises if the inputs of NeuralNetwork::explain are wrong.
-void aux_check_late(const NeuralNetwork &self, const std::vector<double> &steps,
-                    const ExplainOptions &o) {
+    const std::vector<double> steps = aux_rates(o.refine_steps);
     if (!(std::is_sorted(steps.begin(), steps.end()) && steps.front() > 0.0 && steps.back() <= 1.0))
         CORA_FAIL(Error::wrong_value, std::string("explain: refine_steps ascend within (0, 1]"));
     if (!(o.input_size.empty() ||
@@ -328,13 +324,9 @@ void aux_check_late(const NeuralNetwork &self, const std::vector<double> &steps,
                   "explain: the order is 'in-order', 'snake' (with the input size) or "
                   "'sensitivity', got '" +
                       o.feat_order_method + "'");
-}
-
-/// Raises if the inputs of NeuralNetwork::explain are wrong.
-void aux_check_late(const ExplainOptions &o, const NeuralNetwork &nn) {
     // the reduction takes ReLU, sigmoid and tanh (CORA's nested checks are off in (&self) call)
     if (!(o.method == "standard" ||
-          std::all_of(nn.activations().begin(), nn.activations().end(), [](Activation a) {
+          std::all_of(self.activations().begin(), self.activations().end(), [](Activation a) {
               return a == Activation::relu || a == Activation::sigmoid || a == Activation::tanh ||
                      a == Activation::identity;
           })))
@@ -342,16 +334,21 @@ void aux_check_late(const ExplainOptions &o, const NeuralNetwork &nn) {
                   std::string("explain: abstract+refine needs ReLU, sigmoid or tanh activations"));
 }
 
-/// Raises if the inputs of NeuralNetwork::explain are wrong.
-void aux_check_late(const NeuralNetwork &self, const ExplainOptions &o, const Explanation &out) {
+/// The order of the features: the given one or by the method; raises if it lists a value that is no
+/// pixel or lists none.
+std::vector<int64_t> aux_feature_order(const NeuralNetwork &self, const NeuralNetwork &nn,
+                                       const Tensor &x, const ExplainOptions &o) {
+    const std::vector<int64_t> order =
+        o.feat_order.empty() ? nn.input_neuron_order(o.feat_order_method, x, o.input_size)
+                             : o.feat_order;
     const int64_t pixels =
         o.input_size.empty() ? self.input_dim() : o.input_size[1] * o.input_size[2];
-    if (!(std::all_of(out.feat_order.begin(), out.feat_order.end(),
-                      [&](int64_t f) { return f >= 0 && f < pixels; })))
+    if (!(std::all_of(order.begin(), order.end(), [&](int64_t f) { return f >= 0 && f < pixels; })))
         CORA_FAIL(Error::wrong_value,
                   "explain: the feature order lists values below " + std::to_string(pixels));
-    if (!(!out.feat_order.empty()))
+    if (!(!order.empty()))
         CORA_FAIL(Error::wrong_value, std::string("explain: the feature order is empty"));
+    return order;
 }
 
 } // namespace
@@ -367,11 +364,13 @@ Tensor NeuralNetwork::compute_fgsm_attack(const Tensor &x, const Tensor &t, doub
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, x, t, mask);
 
-    // the gradient of the loss, whose derivative at the output is softmax(y) - t
+    // 1. the gradient of the loss, whose derivative at the output is softmax(y) - t
     const Tensor grad = backprop(x, evaluate(x).softmax(1) - t);
-    // a step of the full radius along the gradient's sign (against it with a negative alpha)
+    // 2. a step of the full radius along the gradient's sign (against it with a negative alpha)
     Tensor alpha = x.full_like(x.shape(), -epsilon);
+    // 3. the mask applied to the step
     if (mask.defined()) alpha = alpha.multiply(mask.reshape({1, input_dim()}));
+    // 4. the step
     return priv_sign_step(x, grad, alpha);
 }
 
@@ -386,24 +385,19 @@ CORA_FROM_NUMBERS Explanation NeuralNetwork::explain(const Tensor &x, int64_t la
 
     // 1. the reduction rates: CORA's 0.1:0.1:1 unless given
     const std::vector<double> steps = aux_rates(options.refine_steps);
-    if (checks.on()) aux_check_late(*this, steps, options);
-
     // 2. the logit differences to the label as the output of a classifier, in normal form
     const NeuralNetwork nn = aux_set_network(*this, label);
-    if (checks.on()) aux_check_late(options, nn);
-
-    // 3. the order of the features
+    // 3. the explanation
     Explanation out;
-    out.feat_order = options.feat_order.empty()
-                         ? nn.input_neuron_order(options.feat_order_method, x, options.input_size)
-                         : options.feat_order;
-    if (checks.on()) aux_check_late(*this, options, out);
-
-    // 4.a can all features be freed?
+    // 4. the order of the features: given or by the method
+    out.feat_order = aux_feature_order(*this, nn, x, options);
+    // 5. the problem of freeing features
     const Freeing f{nn, x, label, input_dim(), output_dim(), epsilon, steps, options};
+    // 6. done if all features can be freed at once
     if (aux_free_all(f, out)) return out;
-    // 4.b free the features one by one
+    // 7. free the features one by one
     aux_free_one_by_one(f, out);
+    // 8. the explanation
     return out;
 }
 

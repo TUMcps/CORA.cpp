@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Manuel Wendl
@@ -56,7 +56,7 @@ void ReplayBuffer::store_visual(const torch::Tensor &trajectory, int64_t episode
     InputChecks checks;
     if (checks.on()) aux_check_inputs(trajectory);
 
-    // a new episode starts a new entry, the same one continues the last
+    // 1. a new episode starts a new entry, the same one continues the last
     if (visual_episode_.empty() || episode > visual_episode_.back()) {
         visual_episode_.push_back(episode);
         visual_data_.push_back(trajectory.detach().clone());

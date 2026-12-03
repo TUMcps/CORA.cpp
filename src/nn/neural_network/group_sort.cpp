@@ -26,7 +26,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -89,6 +89,7 @@ Tensor priv_group_sort(const Tensor &x, int64_t group) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(group);
 
+    // 1. the sorted groups as rows
     return aux_rows(aux_groups(x, group, std::numeric_limits<double>::infinity()).sort(-1),
                     x.shape().back());
 }
@@ -98,9 +99,11 @@ Tensor priv_group_sort_t(const Tensor &x, const Tensor &grad, int64_t group) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(group);
 
-    // the order of each group; the gradient of position j returns to the input it came from
+    // 1. the order of each group; the gradient of position j returns to the input it came from
     const Tensor order = aux_groups(x, group, std::numeric_limits<double>::infinity()).argsort(-1);
+    // 2. the gradient back to the inputs
     const Tensor back = aux_groups(grad, group, 0.0).take_along_axis(order.argsort(-1), -1);
+    // 3. the rows of the gradient
     return aux_rows(back, x.shape().back());
 }
 

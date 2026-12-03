@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -48,10 +48,13 @@ Specification Specification::project(const std::vector<int64_t> &dims) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(type_);
 
-    checks.hand_over(); // the set checks its dimensions
-
+    // 1. the set checks its dimensions
+    checks.hand_over();
+    // 2. a copy of the specification
     Specification out = *this;
+    // 3. whose set is projected
     out.set_ = set_->get().project(dims);
+    // 4. projected specification
     return out;
 }
 
@@ -60,11 +63,15 @@ std::vector<Specification> project(const std::vector<Specification> &specs,
     // check inputs
     InputChecks checks;
 
+    // 1. each specification checks its dimensions
     checks.hand_over();
-
+    // 2. the projected specifications
     std::vector<Specification> out;
+    // 3. room for one per specification
     out.reserve(specs.size());
+    // 4. project each specification
     for (const Specification &spec : specs) out.push_back(spec.project(dims));
+    // 5. projected specifications
     return out;
 }
 

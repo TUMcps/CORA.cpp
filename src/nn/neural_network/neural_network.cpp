@@ -4,7 +4,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   23-November-2026
+// Last update:   02-December-2026
 // Reviewed:      01-December-2026 (Tobias Ladner)
 
 // CORA.cpp only: the class's construction and checks (the header names the CORA file).
@@ -23,7 +23,52 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// The steps ---------------------------------------------------------------------------------------
+
+/// The old rule: a ReLU after every layer but the last.
+std::vector<Activation> aux_relu_rule(std::size_t num_layers) {
+    std::vector<Activation> relus(num_layers, Activation::relu);
+    if (!relus.empty()) relus.back() = Activation::identity;
+    return relus;
+}
+
+/// The sources resolved (`previous` is the layer before), the residuals' biases moved into the
+/// layer's b.
+void aux_resolve_layers(std::vector<NeuralNetwork::Layer> &layers, int64_t previous) {
+    for (std::size_t k = 0; k < layers.size(); ++k) {
+        NeuralNetwork::Layer &layer = layers[k];
+        if (layer.source == previous) layer.source = int64_t(k) - 1;
+        for (NeuralNetwork::Residual &r : layer.residuals) {
+            if (r.map && r.map->b.defined()) {
+                layer.b = layer.b + r.map->b;
+                auto map = std::make_shared<NeuralNetwork::Layer>(*r.map);
+                map->b = Tensor();
+                r.map = map;
+            }
+        }
+    }
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the output of a layer but the last is read by no later layer (a source of `previous`
+/// is the layer before).
+void aux_check_read(const std::vector<NeuralNetwork::Layer> &layers, int64_t previous) {
+    std::vector<bool> read(layers.size(), false);
+    for (std::size_t k = 0; k < layers.size(); ++k) {
+        const NeuralNetwork::Layer &layer = layers[k];
+        const int64_t source = layer.source == previous ? int64_t(k) - 1 : layer.source;
+        if (source >= 0) read[std::size_t(source)] = true;
+        for (const NeuralNetwork::Residual &r : layer.residuals)
+            if (r.source >= 0) read[std::size_t(r.source)] = true;
+    }
+    for (std::size_t k = 0; k + 1 < layers.size(); ++k)
+        if (!(read[k]))
+            CORA_FAIL(Error::wrong_input_in_constructor,
+                      "NeuralNetwork: no later layer reads the output of layer " +
+                          std::to_string(k));
+}
 
 /// Raises if there is no layer, an activation is missing, or the layers do not fit: a source that
 /// is no earlier layer, sizes that differ, a residual that does not map to the layer, weights or a
@@ -103,21 +148,8 @@ void aux_check_inputs(const std::vector<NeuralNetwork::Layer> &layers,
                               ", the layer has " + std::to_string(layer.outputs()));
         }
     }
-}
-
-/// Raises if the output of a layer but the last is read by no later layer.
-void aux_check_read(const std::vector<NeuralNetwork::Layer> &layers) {
-    std::vector<bool> read(layers.size(), false);
-    for (const NeuralNetwork::Layer &layer : layers) {
-        if (layer.source >= 0) read[std::size_t(layer.source)] = true;
-        for (const NeuralNetwork::Residual &r : layer.residuals)
-            if (r.source >= 0) read[std::size_t(r.source)] = true;
-    }
-    for (std::size_t k = 0; k + 1 < layers.size(); ++k)
-        if (!(read[k]))
-            CORA_FAIL(Error::wrong_input_in_constructor,
-                      "NeuralNetwork: no later layer reads the output of layer " +
-                          std::to_string(k));
+    // every output but the last is read
+    aux_check_read(layers, previous);
 }
 
 } // namespace
@@ -127,13 +159,8 @@ void aux_check_read(const std::vector<NeuralNetwork::Layer> &layers) {
 
 // Constructors ------------------------------------------------------------------------------------
 
-// the old rule: a ReLU after every layer but the last
-NeuralNetwork::NeuralNetwork(std::vector<Layer> layers)
-    : NeuralNetwork(layers, [&] {
-          std::vector<Activation> relus(layers.size(), Activation::relu);
-          if (!relus.empty()) relus.back() = Activation::identity;
-          return relus;
-      }()) {}
+NeuralNetwork::NeuralNetwork(const std::vector<Layer> &layers)
+    : NeuralNetwork(layers, aux_relu_rule(layers.size())) {}
 
 
 // With an activation per layer --------------------------------------------------------------------
@@ -144,22 +171,8 @@ NeuralNetwork::NeuralNetwork(std::vector<Layer> layers, std::vector<Activation> 
     InputChecks checks;
     if (checks.on()) aux_check_inputs(layers_, activations_, kPrevious);
 
-    // the sources resolved, the residuals' biases moved into the layer's b
-    for (std::size_t k = 0; k < layers_.size(); ++k) {
-        Layer &layer = layers_[k];
-        if (layer.source == kPrevious) layer.source = int64_t(k) - 1;
-        for (Residual &r : layer.residuals) {
-            if (r.map && r.map->b.defined()) {
-                layer.b = layer.b + r.map->b;
-                auto map = std::make_shared<Layer>(*r.map);
-                map->b = Tensor();
-                r.map = map;
-            }
-        }
-    }
-
-    // every output but the last is read
-    if (checks.on()) aux_check_read(layers_);
+    // 1. the sources resolved, the residuals' biases moved into the layer's b
+    aux_resolve_layers(layers_, kPrevious);
 }
 
 } // namespace cora

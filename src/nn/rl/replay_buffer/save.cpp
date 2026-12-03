@@ -19,7 +19,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       01-December-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA saves an agent with MATLAB's save; the buffer's part of Agent::save
@@ -30,21 +30,39 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The stored rows: the first size rows of the ring of every buffer.
+void aux_save_rows(torch::serialize::OutputArchive &archive, int64_t size,
+                   const torch::Tensor &state, const torch::Tensor &next_state,
+                   const torch::Tensor &action, const torch::Tensor &reward,
+                   const torch::Tensor &terminated, const torch::Tensor &gens) {
+    archive.write("state", state.slice(0, 0, size));
+    archive.write("next_state", next_state.slice(0, 0, size));
+    archive.write("action", action.slice(0, 0, size));
+    archive.write("reward", reward.slice(0, 0, size));
+    archive.write("terminated", terminated.slice(0, 0, size));
+    if (gens.defined()) archive.write("gens", gens.slice(0, 0, size));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 void ReplayBuffer::save(torch::serialize::OutputArchive &archive, bool contents) const {
+    // 1. the generator
     archive.write("generator", generator_.get_state());
+    // 2. the number of rows
     archive.write("size", c10::IValue(contents ? size_ : int64_t(0)));
+    // 3. the position
     archive.write("position", c10::IValue(contents ? position_ : int64_t(0)));
+    // 4. without contents, no rows
     if (!contents) return;
-    // the stored rows: the first size rows of the ring
-    archive.write("state", state_.slice(0, 0, size_));
-    archive.write("next_state", next_state_.slice(0, 0, size_));
-    archive.write("action", action_.slice(0, 0, size_));
-    archive.write("reward", reward_.slice(0, 0, size_));
-    archive.write("terminated", terminated_.slice(0, 0, size_));
-    if (gens_.defined()) archive.write("gens", gens_.slice(0, 0, size_));
+    // 5. the stored rows
+    aux_save_rows(archive, size_, state_, next_state_, action_, reward_, terminated_, gens_);
 }
 
 } // namespace cora

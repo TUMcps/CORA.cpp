@@ -22,7 +22,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -60,16 +60,23 @@ LinearSysDT LinearSys::linear_sys_dt(double time_step) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, time_step);
 
+    // 1. the system matrix
     const Tensor &A = this->A();
+    // 2. the number of states
     const int64_t n = A.shape()[0];
+    // 3. without inputs: only the matrix exponential
     if (!B_)
         return LinearSysDT((A * time_step).expm(), std::nullopt, std::nullopt, C_, std::nullopt,
                            std::nullopt, std::nullopt, std::nullopt, time_step);
-    // e^{[A B; 0 0] dt}: the first n rows are [e^{A dt}, T B]
+    // 4. the number of inputs
     const int64_t m = B_->shape()[1];
+    // 5. the matrix of the system and the inputs
     const Tensor top = Tensor::concat({A, *B_}, 1);
+    // 6. the extended matrix
     const Tensor M = Tensor::concat({top, A.zeros_like(Shape{m, n + m})}, 0);
+    // 7. the first rows of its matrix exponential
     const Tensor E = (M * time_step).expm().slice(0, 0, n);
+    // 8. the discrete-time system
     return LinearSysDT(E.slice(1, 0, n), E.slice(1, n, n + m), std::nullopt, C_, std::nullopt,
                        std::nullopt, std::nullopt, std::nullopt, time_step);
 }

@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -34,16 +34,21 @@ StlInterval StlInterval::and_(const StlInterval &other) const {
     // check inputs
     InputChecks checks;
 
+    // 1. an empty operand gives the empty interval
     if (empty_ || other.empty_) return {};
+    // 2. the larger lower bound
     const double lb = std::max(lower_, other.lower_);
+    // 3. the smaller upper bound
     const double ub = std::min(upper_, other.upper_);
-    // the end of the intersection is closed where the end that decides is, or both when they tie
+    // 4. the lower end is closed where the deciding end is
     const bool lc = other.lower_ < lower_   ? lc_
                     : lower_ < other.lower_ ? other.lc_
                                             : (lc_ && other.lc_);
+    // 5. the upper end is closed where the deciding end is
     const bool rc = upper_ < other.upper_   ? rc_
                     : other.upper_ < upper_ ? other.rc_
                                             : (rc_ && other.rc_);
+    // 6. the intersection
     return {lb, ub, lc, rc};
 }
 

@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
@@ -40,8 +40,11 @@ TrainResult train(const NeuralNetwork &nn, const Tensor &x, const Tensor &t, con
     // check inputs
     InputChecks checks;
 
+    // 1. validate the options
     options.validate();
+    // 2. validate the method
     validate(method);
+    // 3. the training
     return priv_train(nn, x, t, val_x, val_t, method, options, log);
 }
 

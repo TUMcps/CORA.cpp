@@ -22,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Laura Luetzow
@@ -171,8 +171,9 @@ NonlinearSysDT::output_set(const Zonotope &R, const std::optional<Zonotope> &U,
     // 1. the expansion point, and the output equation and its Jacobians there
     const Expansion P = aux_point(*this, R, U);
 
-    // 2. the linear part, and the error of the expansion
+    // 2.a the linear part of the expansion
     const Zonotope first = aux_linear_part(P, R);
+    // 2.b the error of the expansion
     const Zonotope error = aux_error(output_, P, R, alg, output_dim());
 
     // 3. the output set: the linear part around the value at the point, plus the error

@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -49,6 +49,7 @@ Stl Stl::until(const Stl &other, const StlInterval &time) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(time);
 
+    // 1. the temporal node of both formulas
     return priv_temporal(StlKind::until, *this, &other, time);
 }
 

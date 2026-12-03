@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Manuel Wendl
@@ -35,6 +35,27 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The method with the weight of the size of the action set scaled by the ramp.
+ActorMethod aux_scaled_method(const ActorMethod &given, double weight_scale) {
+    ActorMethod method = given;
+    if (auto *set = std::get_if<SetActor>(&method)) set->eta *= weight_scale;
+    return method;
+}
+
+/// The gradients as those of the parameters (zero where the loss does not reach them).
+void aux_set_gradients(const std::vector<torch::Tensor> &params,
+                       const std::vector<torch::Tensor> &grads) {
+    for (std::size_t k = 0; k < params.size(); ++k)
+        params[k].mutable_grad() =
+            grads[k].defined() ? grads[k].detach().clone() : torch::zeros_like(params[k]);
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
@@ -42,20 +63,23 @@ RlLoss Actor::train(const Critic &critic, const torch::Tensor &state, const Nois
     // check inputs
     InputChecks checks;
 
-    // the weights of the sizes of the sets, scaled by the ramp
-    ActorMethod method = options_.method;
-    if (auto *set = std::get_if<SetActor>(&method)) set->eta *= weight_scale_;
+    // 1. the weights of the sizes of the sets, scaled by the ramp
+    const ActorMethod method = aux_scaled_method(options_.method, weight_scale_);
+    // 2. the loss against the critic
     const RlLoss loss =
         actor_loss(network(), critic.network(), state, noise, method, critic.options().method);
-    // only the actor's parameters are differentiated
+    // 3. only the actor's parameters are differentiated
     const std::vector<torch::Tensor> params = module_->parameters();
+    // 4. their gradients
     const std::vector<torch::Tensor> grads =
         torch::autograd::grad({loss.total}, params, {}, false, false, true);
+    // 5. the gradients cleared
     optimizer_->zero_grad(true);
-    for (std::size_t k = 0; k < params.size(); ++k)
-        params[k].mutable_grad() =
-            grads[k].defined() ? grads[k].detach().clone() : torch::zeros_like(params[k]);
+    // 6. the gradients of the loss
+    aux_set_gradients(params, grads);
+    // 7. the step
     optimizer_->step();
+    // 8. the loss of the step
     return loss;
 }
 

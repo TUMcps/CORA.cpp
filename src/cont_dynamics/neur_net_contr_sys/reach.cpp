@@ -35,7 +35,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -242,7 +242,7 @@ ReachSet<Zonotope> NeurNetContrSys::reach(const Zonotope &X0, const std::optiona
     // check inputs
     InputChecks checks;
 
-    // one specification or none is a list of at most one
+    // 1. one specification or none is a list of at most one
     return reach(X0, U, t_final, options,
                  spec ? TimedSpecifications{*spec} : TimedSpecifications{});
 }
@@ -254,7 +254,7 @@ ReachSet<PolyZonotope> NeurNetContrSys::reach(const PolyZonotope &X0,
     // check inputs
     InputChecks checks;
 
-    // one specification or none is a list of at most one
+    // 1. one specification or none is a list of at most one
     return reach(X0, U, t_final, options,
                  spec ? TimedSpecifications{*spec} : TimedSpecifications{});
 }
@@ -268,6 +268,7 @@ ReachSet<Zonotope> NeurNetContrSys::reach(const Zonotope &X0, const std::optiona
     // check inputs
     InputChecks checks;
 
+    // 1. the reach with the start set and the specifications
     return aux_reach<Zonotope, NonlinearStep>(*this, X0, U, t_final, options, specs);
 }
 
@@ -278,6 +279,7 @@ ReachSet<PolyZonotope> NeurNetContrSys::reach(const PolyZonotope &X0,
     // check inputs
     InputChecks checks;
 
+    // 1. the reach with the start set and the specifications
     return aux_reach<PolyZonotope, PolyNonlinearStep>(*this, X0, U, t_final, options, specs);
 }
 

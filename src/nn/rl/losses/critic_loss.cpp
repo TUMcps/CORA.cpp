@@ -25,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Manuel Wendl
@@ -49,6 +49,36 @@ torch::Tensor aux_zeros_like_scalar(const torch::Tensor &like) {
     return torch::zeros({}, like.options());
 }
 
+/// The loss of a point critic: half the squared error of the value at the points.
+RlLoss aux_point_loss(const NeuralNetwork &critic, const torch::Tensor &input,
+                      const torch::Tensor &target, double B) {
+    const torch::Tensor center = 0.5 / B * (target - priv_values(critic, input)).square().sum();
+    return {center, center, aux_zeros_like_scalar(center)};
+}
+
+/// The loss of a set critic: half the squared error of the value set's center, and its size; the
+/// state's noise ball and the action's set go over the same generators.
+RlLoss aux_set_loss(const NeuralNetwork &critic, const Batch &batch, const torch::Tensor &input,
+                    const torch::Tensor &target, double B, const Noise &noise,
+                    const SetCritic &set) {
+    const int64_t q = batch.action_gens.size(1);
+    const torch::Tensor G0 =
+        noise_generators(noise, batch.state.size(1), batch.state.size(0), batch.state.options());
+    const torch::Tensor G = torch::cat({pad_generators(G0, q), batch.action_gens}, 2);
+    const SetValue Y = evaluate_set(critic, input, G, set.propagation);
+    const torch::Tensor center = 0.5 / B * (target - Y.c).square().sum();
+    const torch::Tensor vol = volume_loss(Y.G) / noise.scale();
+    return {center + set.eta * vol, center, vol};
+}
+
+/// Raises if a set-based critic gets no generators of the actions.
+void aux_check_action_gens(const CriticMethod &method, const Batch &batch) {
+    if (!(!std::holds_alternative<SetCritic>(method) || batch.action_gens.defined()))
+        CORA_FAIL(Error::wrong_value,
+                  "critic_loss: a set-based critic needs the generators of the actions "
+                  "(Batch::action_gens)");
+}
+
 } // namespace
 
 
@@ -59,27 +89,17 @@ RlLoss critic_loss(const NeuralNetwork &critic, const Batch &batch, const torch:
     // check inputs
     InputChecks checks;
 
+    // 1. fail for a set-based critic without generators of the actions
+    aux_check_action_gens(method, batch);
+    // 2. the critic's input: the state and the action
     const torch::Tensor input = torch::cat({batch.state, batch.action}, 1);
+    // 3. the size of the batch
     const double B = double(batch.state.size(0));
+    // 4. the set-based critic, if any
     const auto *set = std::get_if<SetCritic>(&method);
-    if (!set) {
-        // the value at the points: half the squared error
-        const torch::Tensor center = 0.5 / B * (target - priv_values(critic, input)).square().sum();
-        return {center, center, aux_zeros_like_scalar(center)};
-    }
-    if (!batch.action_gens.defined())
-        CORA_FAIL(Error::wrong_value,
-                  "critic_loss: a set-based critic needs the generators of the actions "
-                  "(Batch::action_gens)");
-    // the state's noise ball and the action's set, over the same generators
-    const int64_t q = batch.action_gens.size(1);
-    const torch::Tensor G0 =
-        noise_generators(noise, batch.state.size(1), batch.state.size(0), batch.state.options());
-    const torch::Tensor G = torch::cat({pad_generators(G0, q), batch.action_gens}, 2);
-    const SetValue Y = evaluate_set(critic, input, G, set->propagation);
-    const torch::Tensor center = 0.5 / B * (target - Y.c).square().sum();
-    const torch::Tensor vol = volume_loss(Y.G) / noise.scale();
-    return {center + set->eta * vol, center, vol};
+    // 5. the value at the points, or the value set
+    return set ? aux_set_loss(critic, batch, input, target, B, noise, *set)
+               : aux_point_loss(critic, input, target, B);
 }
 
 } // namespace cora

@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -37,7 +37,9 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinParamSys::post are wrong.
-void aux_check_inputs(const LinParamSys &self, const LinParamStep &R) {
+void aux_check_inputs(const LinParamSys &self, const LinParamStep &R,
+                      const alg::LinParamReach &alg) {
+    std::get<alg::LinParamStandard>(alg).validate();
     // the step must be one of (&self) system
     if (!(R.time_interval.dim() == self.dim() &&
           R.mappings.mapping.center().size(-2) == self.dim()))
@@ -55,11 +57,11 @@ LinParamStep LinParamSys::post(const LinParamStep &R, const alg::LinParamReach &
     // check inputs
     InputChecks checks;
 
+    if (checks.on()) aux_check_inputs(*this, R, alg);
+
+    // 1. the algorithm of the standard form
     const auto &a = std::get<alg::LinParamStandard>(alg);
-    if (checks.on()) a.validate();
-
-    if (checks.on()) aux_check_inputs(*this, R);
-
+    // 2. the next step
     return priv_next_step(R, a);
 }
 

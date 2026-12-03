@@ -22,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Manuel Wendl
@@ -38,6 +38,50 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The critics trained on the same targets; the loss recorded is their mean. The actor's losses
+/// start at zero.
+UpdateResult aux_train_critics(const std::vector<std::unique_ptr<Critic>> &critics,
+                               const Batch &batch, const torch::Tensor &target,
+                               const AgentOptions &options,
+                               const torch::TensorOptions &tensor_options) {
+    UpdateResult out;
+    out.critic_center = torch::zeros({}, tensor_options);
+    out.critic_vol = torch::zeros({}, tensor_options);
+    for (const auto &critic : critics) {
+        const RlLoss l = critic->train(batch, target, options.noise);
+        out.critic_center = out.critic_center + l.center.detach() / double(critics.size());
+        out.critic_vol = out.critic_vol + l.vol.detach() / double(critics.size());
+    }
+    out.actor_center = torch::zeros({}, tensor_options);
+    out.actor_vol = torch::zeros({}, tensor_options);
+    return out;
+}
+
+/// The actor trained on the first critic's values; the targets follow the networks.
+void aux_train_actor(Actor &actor, const std::vector<std::unique_ptr<Critic>> &critics,
+                     const Batch &batch, const AgentOptions &options, UpdateResult &out) {
+    const RlLoss l = actor.train(*critics.front(), batch.state, options.noise);
+    out.actor_center = l.center.detach();
+    out.actor_vol = l.vol.detach();
+    out.actor_updated = true;
+    // the targets follow the networks
+    for (const auto &critic : critics) critic->update_target(options.tau);
+    actor.update_target(options.tau);
+}
+
+/// Raises if the buffer holds fewer transitions than a batch.
+void aux_check_ready(bool ready, int64_t batch_size) {
+    if (!(ready))
+        CORA_FAIL(Error::wrong_value, "Agent::update: the buffer holds fewer than batch_size = " +
+                                          std::to_string(batch_size) + " transitions");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
@@ -45,33 +89,21 @@ UpdateResult Agent::update() {
     // check inputs
     InputChecks checks;
 
-    if (!(ready()))
-        CORA_FAIL(Error::wrong_value, "Agent::update: the buffer holds fewer than batch_size = " +
-                                          std::to_string(options_.batch_size) + " transitions");
+    // 1. fail if the buffer holds too few transitions
+    aux_check_ready(ready(), options_.batch_size);
+    // 2. the threads of the update
     const ThreadScope threads(options_.threads);
+    // 3. a batch of the buffer
     const Batch batch = buffer_->sample(options_.batch_size);
+    // 4. the targets of the critics
     const torch::Tensor target = target_values(batch);
-    // the critics on the same targets; the loss recorded is their mean
-    UpdateResult out;
-    out.critic_center = torch::zeros({}, tensor_options_);
-    out.critic_vol = torch::zeros({}, tensor_options_);
-    for (auto &critic : critics_) {
-        const RlLoss l = critic->train(batch, target, options_.noise);
-        out.critic_center = out.critic_center + l.center.detach() / double(critics_.size());
-        out.critic_vol = out.critic_vol + l.vol.detach() / double(critics_.size());
-    }
+    // 5. the critics on the same targets
+    UpdateResult out = aux_train_critics(critics_, batch, target, options_, tensor_options_);
+    // 6. one more update
     ++updates_;
-    out.actor_center = torch::zeros({}, tensor_options_);
-    out.actor_vol = torch::zeros({}, tensor_options_);
-    if (update_actor()) {
-        const RlLoss l = actor_->train(*critics_.front(), batch.state, options_.noise);
-        out.actor_center = l.center.detach();
-        out.actor_vol = l.vol.detach();
-        out.actor_updated = true;
-        // the targets follow the networks
-        for (auto &critic : critics_) critic->update_target(options_.tau);
-        actor_->update_target(options_.tau);
-    }
+    // 7. the actor, if it is due
+    if (update_actor()) aux_train_actor(*actor_, critics_, batch, options_, out);
+    // 8. the losses of the update
     return out;
 }
 

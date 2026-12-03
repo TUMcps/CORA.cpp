@@ -577,7 +577,7 @@ class NeuralNetwork {
     /// The network of the layers, first to last; each layer's inputs must match the outputs of
     /// its source and residuals, and every layer but the last must be read by a later one. Every
     /// layer but the last is followed by a ReLU.
-    explicit NeuralNetwork(std::vector<Layer> layers);
+    explicit NeuralNetwork(const std::vector<Layer> &layers);
 
     /// The same with the activation of every layer (one per layer, the last one included).
     NeuralNetwork(std::vector<Layer> layers, std::vector<Activation> activations);

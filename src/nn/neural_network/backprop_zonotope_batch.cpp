@@ -41,7 +41,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
@@ -80,8 +80,8 @@ void aux_check_inputs(WeightGradients *weights, const NeuralNetwork &nn, const T
 }
 
 /// Raises if the inputs of aux_backprop_zono are wrong.
-void aux_check_late(const Tensor &grad_c, const ZonoPropagation &out, const Tensor &grad_gen,
-                    const Tensor &grad_dr) {
+void aux_check_gradients(const Tensor &grad_c, const ZonoPropagation &out, const Tensor &grad_gen,
+                         const Tensor &grad_dr) {
     // the gradients are those of the output's center, generators and radius
     if (!(grad_c.shape() == out.c.shape() && grad_gen.shape() == out.G.shape() &&
           (!grad_dr.defined() || (out.dr.defined() && grad_dr.shape() == out.dr.shape()))))
@@ -106,7 +106,7 @@ ZonotopeBatch aux_backprop_zono(const NeuralNetwork &nn, const Tensor &c, const 
     zono.record_inputs = weights != nullptr;
     const ZonoPropagation out = zono.forward(c, Tensor(), G, Tensor(), nullptr, true);
 
-    if (checks.on()) aux_check_late(grad_c, out, grad_gen, grad_dr);
+    aux_check_gradients(grad_c, out, grad_gen, grad_dr);
 
     // a radius without a gradient has gradient 0
     const Tensor g_dr =
@@ -126,6 +126,7 @@ ZonotopeBatch NeuralNetwork::backprop_zonotope_batch(const Tensor &c, const Tens
                                                      const Tensor &grad_dr,
                                                      const ZonotopeBatchOptions &options,
                                                      bool exact) const {
+    // 1. the gradients through the zonotope batch
     return aux_backprop_zono(*this, c, G, grad_c, grad_gen, grad_dr, options, exact, nullptr);
 }
 
@@ -137,6 +138,7 @@ ZonotopeBatch NeuralNetwork::backprop_zonotope_batch(const Tensor &c, const Tens
                                                      const Tensor &grad_dr,
                                                      const ZonotopeBatchOptions &options,
                                                      bool exact, WeightGradients &weights) const {
+    // 1. the gradients through the zonotope batch and the weights
     return aux_backprop_zono(*this, c, G, grad_c, grad_gen, grad_dr, options, exact, &weights);
 }
 

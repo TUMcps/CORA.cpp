@@ -29,7 +29,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -55,7 +55,10 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinearSys::identify are wrong.
-void aux_check_inputs(const Trajectory &trajectories) {
+void aux_check_inputs(const Trajectory &trajectories, const alg::NonlinearIdentify &alg,
+                      const IdentifyBasis &basis) {
+    std::visit([](const auto &a) { a.validate(); }, alg);
+    basis.validate();
     if (!(trajectories.x() && trajectories.num_steps() >= 2 && !trajectories.t().empty()))
         CORA_FAIL(Error::wrong_value,
                   std::string("identify: needs states and times at two or more points"));
@@ -70,19 +73,18 @@ NonlinearSys NonlinearSys::identify(const Trajectory &trajectories,
                                     const alg::NonlinearIdentify &alg, const IdentifyBasis &basis) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) {
-        std::visit([](const auto &a) { a.validate(); }, alg);
-        basis.validate();
-    }
+    if (checks.on()) aux_check_inputs(trajectories, alg, basis);
 
-    if (checks.on()) aux_check_inputs(trajectories);
-
-    // the derivatives from the data as measured, the runs on a uniform grid
+    // 1. the derivatives from the data as measured
     const DataPoints points = trajectories.data_points(true);
+    // 2. the runs on a uniform grid
     const Trajectory T = trajectories.uniform_time_step();
+    // 3. their states and inputs
     const PrivData data = priv_data(T, false);
+    // 4. the dynamics fitted to them
     const InputDynamics f = priv_identify(alg, basis, points.x, points.u, points.dx,
                                           PrivModel::continuous, T.time_step(), 0, data);
+    // 5. the model
     return NonlinearSys(f, data.x.shape()[2], data.u ? data.u->shape()[2] : 0);
 }
 

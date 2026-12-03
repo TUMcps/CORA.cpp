@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Manuel Wendl
@@ -55,10 +55,13 @@ torch::Tensor DdpgAgent::target_values(const Batch &batch) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(batch, actor_->network().input_dim());
 
+    // 1. no gradient through the targets
     torch::NoGradGuard no_grad;
-    // the target critic at the target actor's action in the next state
+    // 2. the target critic at the target actor's action in the next state
     const torch::Tensor a = actor_->act_target(batch.next_state);
+    // 3. the target critic's value
     const torch::Tensor q = critics_[0]->value_target(batch.next_state, a);
+    // 4. the TD target
     return td_target(batch.reward, batch.terminated, q, options_.gamma);
 }
 

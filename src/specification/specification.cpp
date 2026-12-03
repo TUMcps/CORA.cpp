@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       29-September-2026
-// Last update:   24-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -82,6 +82,7 @@ Specification Specification::safe_set(const Set &S) {
     // check inputs
     InputChecks checks;
 
+    // 1. the safe set
     return {SpecType::safe_set, S};
 }
 
@@ -89,6 +90,7 @@ Specification Specification::unsafe_set(const Set &S) {
     // check inputs
     InputChecks checks;
 
+    // 1. the unsafe set
     return {SpecType::unsafe_set, S};
 }
 
@@ -96,6 +98,7 @@ Specification Specification::invariant(const Set &S) {
     // check inputs
     InputChecks checks;
 
+    // 1. the invariant
     return {SpecType::invariant, S};
 }
 
@@ -105,9 +108,11 @@ Specification Specification::with_time(double t0, double t1) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(t0, t1);
 
-    // the same specification with the window
+    // 1. a copy of the specification
     Specification out = *this;
+    // 2. with the window
     out.time_ = TimeSpan{t0, t1};
+    // 3. specification with window
     return out;
 }
 
@@ -116,9 +121,11 @@ Specification Specification::with_locations(std::vector<int64_t> locations) cons
     InputChecks checks;
     if (checks.on()) aux_check_inputs(locations);
 
-    // the same specification with the locations
+    // 1. a copy of the specification
     Specification out = *this;
+    // 2. with the locations
     out.locations_ = std::move(locations);
+    // 3. specification with locations
     return out;
 }
 
@@ -128,6 +135,7 @@ Specification Specification::custom(std::function<bool(const ContSet &)> holds) 
     InputChecks checks;
     if (checks.on()) aux_check_inputs(holds);
 
+    // 1. the predicate on the set
     return {SpecType::custom, std::nullopt, std::move(holds)};
 }
 
@@ -135,7 +143,7 @@ Specification Specification::logic(const Stl &formula) {
     // check inputs
     InputChecks checks;
 
-    // the formula is all it holds
+    // 1. the formula is all it holds
     return {SpecType::logic, formula};
 }
 
@@ -144,6 +152,7 @@ const Stl &Specification::formula() const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(formula_);
 
+    // 1. the formula
     return *formula_;
 }
 
@@ -153,6 +162,7 @@ const Set &Specification::set() const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(set_);
 
+    // 1. the set
     return *set_;
 }
 

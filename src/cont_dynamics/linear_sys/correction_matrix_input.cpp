@@ -23,7 +23,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -39,6 +39,23 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+/// The sums of the extremal terms of the series: the lower and the upper bound of G.
+std::pair<Tensor, Tensor> aux_extremal_sums(const Tensor &A, double time_step, int taylor_terms) {
+    Tensor Ai = A; // A^(i-1)
+    Tensor Gneg = A.zeros_like(), Gpos = A.zeros_like();
+    double dt_over_fac = time_step; // dt^i / i!, after the update in the loop
+    for (int i = 2; i <= taylor_terms + 1; ++i) {
+        dt_over_fac *= time_step / i;
+        // The weight is negative: the negative part of A^(i-1) bounds G from above.
+        const double weight = priv_extremal_weight(i, dt_over_fac);
+        Gpos = Gpos + Ai.minimum(0.0) * weight;
+        Gneg = Gneg + Ai.maximum(0.0) * weight;
+        Ai = Ai.matmul(A);
+    }
+    return {Gneg, Gpos};
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::correction_matrix_input are wrong.
@@ -61,21 +78,13 @@ Interval LinearSys::correction_matrix_input(double time_step, int taylor_terms) 
     InputChecks checks;
     if (checks.on()) aux_check_inputs(time_step, taylor_terms);
 
-    // CORALean's taylorMatricesFloat (or the entrywise matrices when asked for)
+    // 1. CORALean's taylorMatricesFloat (or the entrywise matrices when asked for)
     if (const auto c = priv_taylor_corrections(A(), time_step, taylor_terms)) return c->G;
-    Tensor Ai = A(); // A^(i-1)
-    Tensor Gneg = A().zeros_like(), Gpos = A().zeros_like();
-    double dt_over_fac = time_step; // dt^i / i!, after the update in the loop
-
-    for (int i = 2; i <= taylor_terms + 1; ++i) {
-        dt_over_fac *= time_step / i;
-        // The weight is negative: the negative part of A^(i-1) bounds G from above.
-        const double weight = priv_extremal_weight(i, dt_over_fac);
-        Gpos = Gpos + Ai.minimum(0.0) * weight;
-        Gneg = Gneg + Ai.maximum(0.0) * weight;
-        Ai = Ai.matmul(A());
-    }
+    // 2. the sums of the extremal terms of the series
+    const auto [Gneg, Gpos] = aux_extremal_sums(A(), time_step, taylor_terms);
+    // 3. the remainder of the series
     const Interval E = expm_remainder(time_step, taylor_terms);
+    // 4. the matrix as an interval matrix
     return Interval::matrix(Gneg + E.inf() * time_step, Gpos + E.sup() * time_step);
 }
 

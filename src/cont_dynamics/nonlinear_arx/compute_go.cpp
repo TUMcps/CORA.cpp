@@ -23,7 +23,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Laura Luetzow
@@ -161,17 +161,15 @@ void aux_recursion(Run &r, const Tensor &Y0, const NonlinearSys &f, const std::o
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinearARX::compute_go are wrong.
-void aux_check_inputs(int64_t K, int64_t p) {
+void aux_check_inputs(int64_t K, int64_t p, int64_t q, const Tensor &y0) {
     if (!(K >= p))
         CORA_FAIL(Error::wrong_value,
                   "compute_go: needs at least the " + std::to_string(p) + " given time points");
-}
-
-/// Raises if the inputs of NonlinearARX::compute_go are wrong.
-void aux_check_late(const Tensor &Y0) {
-    if (!(Y0.shape()[0] == 1))
+    // one run: the initial window is (p, q)
+    if (!(priv_arx_initial(y0, p, q).shape()[0] == 1))
         CORA_FAIL(Error::dimension_mismatch, std::string("compute_go: one run: y0 must be (p, q)"));
 }
+
 
 } // namespace
 
@@ -182,20 +180,20 @@ GOModel NonlinearARX::compute_go(int64_t steps, const Tensor &y0,
                                  const std::optional<Tensor> &u) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(steps, p_, output_dim(), y0);
 
-    // 1. the sizes, the initial outputs, and the inputs along the run
+    // 1. the sizes: order, outputs, inputs, time points, window
     const Sizes s{p_, output_dim(), m_, steps, p_ * output_dim()};
-    if (checks.on()) aux_check_inputs(s.K, s.p);
+    // 2. the initial window of outputs
     const Tensor Y0 = priv_arx_initial(y0, s.p, s.q);
-    if (checks.on()) aux_check_late(Y0);
+    // 3. the inputs along the run
     const std::optional<Tensor> U =
         s.m > 0 ? std::optional<Tensor>(priv_arx_inputs(u, Y0, 1, s.K, s.m, false)) : std::nullopt;
-
-    // 2. the recursion along the run: linearized at the nominal window and inputs
+    // 4. the start of the run
     Run run = aux_start(Y0, s);
+    // 5. the recursion along the run: linearized at the nominal window and inputs
     aux_recursion(run, Y0, f_, U, s);
-
-    // 3. the GO model of the run
+    // 6. the GO model of the run
     return aux_model(run, s);
 }
 

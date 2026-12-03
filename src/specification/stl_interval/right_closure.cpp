@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -34,7 +34,9 @@ StlInterval StlInterval::right_closure() const {
     // check inputs
     InputChecks checks;
 
+    // 1. empty or unbounded: nothing to close
     if (empty_ || std::isinf(upper_)) return *this;
+    // 2. the upper end closed
     return {lower_, upper_, lc_, true};
 }
 

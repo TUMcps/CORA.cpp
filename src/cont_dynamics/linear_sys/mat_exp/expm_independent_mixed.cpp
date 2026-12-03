@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
-// Last update:   17-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -64,12 +64,17 @@ mat_exp::expm_independent_mixed(const Interval &A, int64_t intermediate_order, i
     InputChecks checks;
     if (checks.on()) aux_check_inputs(A, intermediate_order, max_order);
 
+    // 1. the powers up to the intermediate order
     std::vector<Interval> pow = powers(A, intermediate_order);
+    // 2. the sum up to the intermediate order
     Interval first = priv_identity(A);
+    // 3. the terms of the sum
     for (int64_t i = 1; i <= intermediate_order; ++i)
         first = priv_sum(first, pow[i - 1] * (1.0 / priv_factorial(i)));
+    // 4. the series continued from the next power
     const mat_exp::ExpmResult rest = expm_independent(A, max_order, intermediate_order + 1,
                                                       A.matmul(pow[intermediate_order - 1]));
+    // 5. the first part, the rest and the powers
     return {first, rest.enclosure, std::move(pow), rest.powers, rest.remainder};
 }
 

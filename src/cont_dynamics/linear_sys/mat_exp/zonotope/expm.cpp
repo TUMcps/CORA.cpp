@@ -25,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -47,6 +47,7 @@ Zonotope mat_exp::expm(const Zonotope &A, int64_t max_order) {
     InputChecks checks;
     if (checks.on()) priv_check_expm(A, max_order, "expm");
 
+    // 1. the series with independent terms
     return expm_independent(A, max_order);
 }
 

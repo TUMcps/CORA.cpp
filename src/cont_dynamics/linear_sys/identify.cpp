@@ -27,7 +27,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -72,10 +72,32 @@ Discretized aux_discretize(const Tensor &theta, double dt) {
 }
 
 
+/// The matrix [A c B] (n, q) of the model: the best of the candidates of the data by the error of
+/// its discretization, the first of least error, refined by a simulation fit.
+Tensor aux_fit_matrix(const DataPoints &points, const Trajectory &T,
+                      const alg::LinearIdentify &alg) {
+    const double dt = T.time_step();
+    const Tensor candidates = priv_dmd_candidates(points.x, points.dx, points.u);
+    // every candidate discretized and simulated, the first of least error kept
+    const int64_t n = candidates.shape()[1];
+    const Tensor discrete = aux_square(candidates, dt).expm().slice(1, 0, n);
+    const std::vector<double> errors = priv_simulation_error(discrete, T).data();
+    int64_t best = 0;
+    for (std::size_t i = 1; i < errors.size(); ++i)
+        if (errors[i] < errors[std::size_t(best)]) best = int64_t(i);
+    Tensor M = candidates.slice(0, best, best + 1).squeeze(0);
+    if (const auto *fit = std::get_if<alg::SimulationFit>(&alg))
+        M = priv_simulation_fit(M, T, fit->max_iterations,
+                                [&](const Tensor &theta) { return aux_discretize(theta, dt); });
+    return M;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::identify are wrong.
-void aux_check_inputs(const Trajectory &trajectories) {
+void aux_check_inputs(const Trajectory &trajectories, const alg::LinearIdentify &alg) {
+    std::visit([](const auto &a) { a.validate(); }, alg);
     if (!(trajectories.x() && trajectories.num_steps() >= 2 && !trajectories.t().empty()))
         CORA_FAIL(Error::wrong_value,
                   std::string("identify: needs states and times at two or more points"));
@@ -89,28 +111,21 @@ void aux_check_inputs(const Trajectory &trajectories) {
 LinearFit LinearSys::identify(const Trajectory &trajectories, const alg::LinearIdentify &alg) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) std::visit([](const auto &a) { a.validate(); }, alg);
+    if (checks.on()) aux_check_inputs(trajectories, alg);
 
-    if (checks.on()) aux_check_inputs(trajectories);
-
-    // the candidates from the data as measured, their errors on a uniform grid
+    // 1. the data points as measured
     const DataPoints points = trajectories.data_points(true);
+    // 2. the data on a uniform time grid
     const Trajectory T = trajectories.uniform_time_step();
-    const double dt = T.time_step();
-    const Tensor candidates = priv_dmd_candidates(points.x, points.dx, points.u);
-    // every candidate discretized and simulated, the first of least error kept
-    const int64_t n = candidates.shape()[1], q = candidates.shape()[2];
-    const Tensor discrete = aux_square(candidates, dt).expm().slice(1, 0, n);
-    const std::vector<double> errors = priv_simulation_error(discrete, T).data();
-    int64_t best = 0;
-    for (std::size_t i = 1; i < errors.size(); ++i)
-        if (errors[i] < errors[std::size_t(best)]) best = int64_t(i);
-    Tensor M = candidates.slice(0, best, best + 1).squeeze(0);
-    if (const auto *fit = std::get_if<alg::SimulationFit>(&alg))
-        M = priv_simulation_fit(M, T, fit->max_iterations,
-                                [&](const Tensor &theta) { return aux_discretize(theta, dt); });
+    // 3. the matrix of the model: states, offset and inputs
+    const Tensor M = aux_fit_matrix(points, T, alg);
+    // 4. the sizes of the states and the columns
+    const int64_t n = M.shape()[0], q = M.shape()[1];
+    // 5. the state matrix and the offset
     const Tensor A = M.slice(1, 0, n), c = M.slice(1, n, n + 1).squeeze(1);
+    // 6. a model without inputs
     if (q == n + 1) return LinearFit{LinearSys(A), c};
+    // 7. the model with inputs
     return LinearFit{LinearSys(A, M.slice(1, n + 1, q)), c};
 }
 

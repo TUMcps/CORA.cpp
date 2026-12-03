@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA computes the targets in place in trainNetworkStep
@@ -58,7 +58,7 @@ torch::Tensor td_target(const torch::Tensor &reward, const torch::Tensor &termin
     InputChecks checks;
     if (checks.on()) aux_check_inputs(reward, terminated, q);
 
-    // r + (1 - done) gamma q, with the rewards a column
+    // 1. r + (1 - done) gamma q, with the rewards a column
     return reward.unsqueeze(1) + (1.0 - terminated.unsqueeze(1)) * gamma * q;
 }
 

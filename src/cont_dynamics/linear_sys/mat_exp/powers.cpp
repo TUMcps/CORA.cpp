@@ -23,7 +23,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
-// Last update:   17-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -70,9 +70,12 @@ std::vector<Interval> mat_exp::powers(const Interval &A, int64_t max_order, int6
     InputChecks checks;
     if (checks.on()) aux_check_inputs(initial_order, max_order, A, initial_power);
 
+    // 1. the first power
     std::vector<Interval> pow{initial_power};
+    // 2. the following powers, each from the previous
     for (int64_t order = initial_order + 1; order <= max_order; ++order)
         pow.push_back(pow.back().matmul(A));
+    // 3. the powers
     return pow;
 }
 

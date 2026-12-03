@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Matthias Althoff
@@ -56,11 +56,61 @@ Solution aux_input_sum(const LinearSys &sys, TaylorLinSys &taylor, const std::op
 }
 
 
+// The parts of the step ---------------------------------------------------------------------------
+
+/// The solution of the time-varying input V = B U over the first step: the series, its remainder
+/// (E dt) and the matrix of the sum; the origin without input.
+struct InputPart {
+    Zonotope RV;
+    Tensor integral;
+};
+InputPart aux_input_part(const LinearSys &sys, TaylorLinSys &taylor,
+                         const std::optional<Zonotope> &U, const Interval &E,
+                         const StepAlgorithm &o) {
+    const double dt = o.time_step;
+    std::optional<Zonotope> V;
+    if (U) V = U->linear_map(*sys.B());
+    const bool has_V = V && !V->representsa("origin");
+    const Solution s = aux_input_sum(sys, taylor, has_V ? V : std::nullopt, dt, o.taylor_terms);
+    const Zonotope origin(sys.A().zeros_like({sys.dim()}), sys.A().zeros_like({0, sys.dim()}));
+    // the series and its remainder, reduced
+    const Zonotope RV = has_V ? s.sum->plus(V->linear_map(dt * E)) : origin;
+    const Zonotope RV_reduced = has_V ? RV.reduce(o.zonotope_order) : RV;
+    return {RV_reduced, s.integral};
+}
+/// The solution of the constant input u_trans: its point, and the point mapped by the integral of
+/// the series with the remainder (the origin without input).
+Zonotope aux_trans_part(const LinearSys &sys, const std::optional<Zonotope> &trans_point,
+                        const Tensor &integral, const Interval &E, double dt) {
+    const Interval e_at_int = Interval::matrix(integral + E.inf() * dt, integral + E.sup() * dt);
+    if (trans_point) return trans_point->linear_map(e_at_int);
+    return Zonotope(sys.A().zeros_like({sys.dim()}), sys.A().zeros_like({0, sys.dim()}));
+}
+/// The homogeneous sets of the first step: the end of the step with the constant input, then the
+/// enclosure with the curvatures, both reduced; returned as the set over the step and at its end.
+std::pair<Zonotope, Zonotope> aux_homogeneous(const LinearSys &sys, TaylorLinSys &taylor,
+                                              const Zonotope &R_init, const Zonotope &R_trans,
+                                              const std::optional<Zonotope> &trans_point,
+                                              const Interval &F, const StepAlgorithm &o) {
+    const double dt = o.time_step;
+    const Zonotope Rhom_tp = R_init.linear_map(taylor.e_adt(dt)).plus(R_trans);
+    Zonotope Rhom = R_init.enclose(Rhom_tp).plus(R_init.linear_map(F));
+    if (trans_point)
+        Rhom = Rhom.plus(trans_point->linear_map(sys.correction_matrix_input(dt, o.taylor_terms)));
+    return {Rhom.reduce(o.zonotope_order), Rhom_tp.reduce(o.zonotope_order)};
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::init_reach are wrong.
-void aux_check_inputs(const LinearSys &self, const std::optional<Zonotope> &U,
-                      const std::optional<Tensor> &u_trans, const std::optional<Tensor> &B) {
+void aux_check_inputs(const LinearSys &self, const Zonotope &R_init,
+                      const std::optional<Zonotope> &U, const std::optional<Tensor> &u_trans,
+                      const std::optional<Tensor> &B, const alg::LinearReach &alg) {
+    // the algorithm first, then its options and the arguments against the system
+    const StepAlgorithm o = priv_step_algorithm("init_reach", alg);
+    std::visit([](const auto &a) { a.validate(); }, alg);
+    self.validate_step("init_reach", R_init, o.time_step, o.taylor_terms);
     if (!(!(U || u_trans) || B.has_value()))
         CORA_FAIL(Error::wrong_value,
                   std::string("init_reach: an input needs B; use LinearSys(A, B)"));
@@ -85,51 +135,31 @@ ReachStep LinearSys::init_reach(const Zonotope &R_init, const std::optional<Zono
                                 const alg::LinearReach &alg) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, R_init, U, u_trans, B_, alg);
 
-    // the algorithm first, then its options and the arguments against the system
+    // 1. the algorithm and its options
     const StepAlgorithm o = priv_step_algorithm("init_reach", alg);
-    if (checks.on()) std::visit([](const auto &a) { a.validate(); }, alg);
-
-    if (checks.on()) validate_step("init_reach", R_init, o.time_step, o.taylor_terms);
-
-    if (checks.on()) aux_check_inputs(*this, U, u_trans, B_);
-
-    // the matrices of the step: the remainder and curvature of the series, and e^{A dt}
+    // 2. the powers of A
     TaylorLinSys taylor(A());
-    const double dt = o.time_step;
-    const Interval E = expm_remainder(dt, o.taylor_terms);
-    const Interval F = correction_matrix_state(dt, o.taylor_terms);
-    const Tensor e_at = taylor.e_adt(dt);
-
-    // the input solution: V = B U varies in time, vTrans = B u_trans is constant
-    std::optional<Zonotope> V;
-    if (U) V = U->linear_map(*B_);
-    const bool has_V = V && !V->representsa("origin");
-    const Solution s = aux_input_sum(*this, taylor, has_V ? V : std::nullopt, dt, o.taylor_terms);
-    const Zonotope origin(A().zeros_like({dim()}), A().zeros_like({0, dim()}));
-    const Zonotope RV =
-        has_V ? s.sum->plus(V->linear_map(dt * E)) : origin; // the series and its remainder
-    const Interval e_at_int =
-        Interval::matrix(s.integral + E.inf() * dt, s.integral + E.sup() * dt);
-    std::optional<Zonotope> trans_point;
-    if (u_trans)
-        trans_point =
-            Zonotope(B_->matmul(u_trans->expand_dims(-1)).squeeze(-1), A().zeros_like({0, dim()}));
-    const Zonotope R_trans = trans_point ? trans_point->linear_map(e_at_int) : origin;
-
-    // the first step: the end of the step, then the enclosure with the curvatures
-    Zonotope Rhom_tp = R_init.linear_map(e_at).plus(R_trans);
-    Zonotope Rhom = R_init.enclose(Rhom_tp).plus(R_init.linear_map(F));
-    if (trans_point)
-        Rhom = Rhom.plus(trans_point->linear_map(correction_matrix_input(dt, o.taylor_terms)));
-    Rhom = Rhom.reduce(o.zonotope_order);
-    Rhom_tp = Rhom_tp.reduce(o.zonotope_order);
-    const Zonotope RV_reduced = has_V ? RV.reduce(o.zonotope_order) : RV;
-    // the wrapping-free algorithm accumulates the input solutions as a box
-    const Zonotope Rpar = o.wrapping_free ? RV_reduced.interval().zonotope() : RV_reduced;
-    return {Rhom.plus(RV_reduced),
-            Rhom_tp.plus(RV_reduced),
-            {Rhom, Rhom_tp, RV_reduced, Rpar, R_trans}};
+    // 3. the remainder of the series
+    const Interval E = expm_remainder(o.time_step, o.taylor_terms);
+    // 4. the curvature of the state
+    const Interval F = correction_matrix_state(o.time_step, o.taylor_terms);
+    // 5. the solution of the time-varying input V = B U
+    const InputPart in = aux_input_part(*this, taylor, U, E, o);
+    // 6. the constant input B u_trans as a point
+    const std::optional<Zonotope> trans_point =
+        u_trans ? std::optional<Zonotope>(Zonotope(B_->matmul(u_trans->expand_dims(-1)).squeeze(-1),
+                                                   A().zeros_like({0, dim()})))
+                : std::nullopt;
+    // 7. the solution of the constant input
+    const Zonotope R_trans = aux_trans_part(*this, trans_point, in.integral, E, o.time_step);
+    // 8. the homogeneous sets over the step and at its end
+    const auto [Rhom, Rhom_tp] = aux_homogeneous(*this, taylor, R_init, R_trans, trans_point, F, o);
+    // 9. the wrapping-free algorithm accumulates the input solutions as a box
+    const Zonotope Rpar = o.wrapping_free ? in.RV.interval().zonotope() : in.RV;
+    // 10. the sets of the step and the state for the next
+    return {Rhom.plus(in.RV), Rhom_tp.plus(in.RV), {Rhom, Rhom_tp, in.RV, Rpar, R_trans}};
 }
 
 } // namespace cora

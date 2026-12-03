@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA updates the target's weights in place in trainNetworkStep
@@ -55,8 +55,11 @@ void soft_update(NeuralNetworkModule &target, const NeuralNetworkModule &source,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(target, source, tau);
 
+    // 1. no gradient for the update
     torch::NoGradGuard no_grad;
+    // 2. the parameters of both networks
     const auto t = target->parameters(), s = source->parameters();
+    // 3. move the target towards the source
     for (std::size_t k = 0; k < t.size(); ++k) t[k].mul_(1.0 - tau).add_(s[k] * tau);
 }
 

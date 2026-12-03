@@ -32,7 +32,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -385,6 +385,27 @@ Zonotope aux_compress_input(Chain &c, const Zonotope &S0, const ReduceOptions &p
     return S;
 }
 
+/// The normal form of the network as a chain of dense layers; raises if its activations cannot be
+/// reduced.
+Chain aux_normal_chain(const NeuralNetwork &net) {
+    const NeuralNetwork normal = net.normal_form();
+    aux_check_activations(normal.activations());
+    return aux_chain(normal);
+}
+
+/// The tolerance and the rate per layer (one value for all layers or one per layer); no rate given
+/// is none. Raises if the counts do not fit the layers.
+std::pair<std::vector<double>, std::vector<double>> aux_layer_rates(const ReduceOptions &options,
+                                                                    std::size_t layers) {
+    aux_check_rates(options.bucket_tol, options.reduction_rate, layers);
+    std::vector<double> tol = aux_per_layer(
+        options.bucket_tol.empty() ? std::vector<double>{kBucketWidth} : options.bucket_tol,
+        layers);
+    std::vector<double> rate = aux_per_layer(options.reduction_rate, layers);
+    if (options.reduction_rate.empty()) rate.clear();
+    return {tol, rate};
+}
+
 /// The output set of the reduced chain and the neurons per layer before the reduction (including
 /// the input compression); a rate of 1 asks for no reduction: the set goes through the chain as it
 /// is.
@@ -392,6 +413,8 @@ std::pair<Zonotope, std::vector<int64_t>> aux_reduce_chain(Chain &c, const Zonot
                                                            const ReduceOptions &options,
                                                            std::vector<double> &tol,
                                                            std::vector<double> &rate) {
+    // a reduction of the chain (a rate of 1: none) needs a positive compressed input
+    aux_check_compression(X, options, rate);
     ReduceOptions plain = options;
     plain.input_compression = false;
     std::vector<int64_t> before = aux_counts(c);
@@ -436,22 +459,11 @@ ReducedNetwork NeuralNetwork::compute_reduced_network(const Zonotope &X,
     if (checks.on()) aux_check_inputs(X, input_dim(), options.min_searches);
 
     // 1. the normal form as a chain of dense layers
-    const NeuralNetwork normal = normal_form();
-    if (checks.on()) aux_check_activations(normal.activations());
-    Chain c = aux_chain(normal);
-
-    // 2. the tolerance and the rate: one value for all layers or one per layer
-    if (checks.on()) aux_check_rates(options.bucket_tol, options.reduction_rate, c.size());
-    std::vector<double> tol = aux_per_layer(
-        options.bucket_tol.empty() ? std::vector<double>{kBucketWidth} : options.bucket_tol,
-        c.size());
-    std::vector<double> rate = aux_per_layer(options.reduction_rate, c.size());
-    if (options.reduction_rate.empty()) rate.clear();
-
-    // 3. the reduction of the chain (a rate of 1: none); the compressed input must be positive
-    if (checks.on()) aux_check_compression(X, options, rate);
+    Chain c = aux_normal_chain(*this);
+    // 2. the tolerance and the rate per layer
+    auto [tol, rate] = aux_layer_rates(options, c.size());
+    // 3. the reduction of the chain (a rate of 1: none)
     const auto [S, before] = aux_reduce_chain(c, X, options, tol, rate);
-
     // 4. the network of the reduced layers
     return aux_reduced_network(c, rate, before, S);
 }

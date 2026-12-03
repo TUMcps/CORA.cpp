@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -33,7 +33,9 @@ CORA_FROM_NUMBERS Interval StlInterval::interval() const {
     // check inputs
     InputChecks checks;
 
+    // 1. the empty interval is the empty Interval
     if (empty_) return Interval::empty(1);
+    // 2. the bounds as an Interval
     return {Tensor::from_data({lower_}, {1}), Tensor::from_data({upper_}, {1})};
 }
 

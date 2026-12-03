@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   17-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -60,7 +60,7 @@ mat_exp::ExpmResult mat_exp::expm_independent(const Interval &A, int64_t max_ord
     InputChecks checks;
     if (checks.on()) aux_check_inputs(A, max_order);
 
-    // CORA starts the powers at [A]^1 = A and the sum at the identity [A]^0
+    // 1. CORA starts the powers at [A]^1 = A and the sum at the identity [A]^0
     return priv_expm_series(A, priv_identity(A), 1, A, 1, max_order);
 }
 
@@ -71,6 +71,7 @@ mat_exp::ExpmResult mat_exp::expm_independent(const Interval &A, int64_t max_ord
     InputChecks checks;
     if (checks.on()) aux_check_inputs(A, max_order, initial_order, initial_power);
 
+    // 1. the series continued from the given power
     return priv_expm_continued(A, max_order, initial_order, initial_power);
 }
 

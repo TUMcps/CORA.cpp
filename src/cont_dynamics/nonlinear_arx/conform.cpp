@@ -28,7 +28,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Laura Luetzow
@@ -48,10 +48,40 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Steps -------------------------------------------------------------------------------------------
+
+/// The GO model of every test case at the centers of the sets: D of u, then E of v.
+ConformModels aux_go_models(const NonlinearARX &self, const ConformSuite &s) {
+    const int64_t p = self.order(), q = self.output_dim(), m = self.input_dim();
+    const int64_t M = s.x0.shape()[0];
+    std::vector<Tensor> Cs, Ds, ys;
+    for (int64_t i = 0; i < M; ++i) {
+        const Tensor y0 = (s.x0.slice(0, i, i + 1).squeeze(0) + s.X0.center()).reshape(Shape{p, q});
+        std::optional<Tensor> u;
+        if (m > 0) u = (s.u.slice(0, i, i + 1).squeeze(0) + s.U->center()).slice(1, 0, m);
+        const GOModel G = self.compute_go(s.K, y0, u);
+        Cs.push_back(G.C);
+        std::vector<Tensor> parts;
+        if (m > 0) parts.push_back(G.D);
+        if (s.s > 0) parts.push_back(*G.E);
+        if (!parts.empty()) Ds.push_back(Tensor::concat(parts, 3));
+        // the center of V moves the nominal outputs, to first order through E
+        Tensor y = G.y->squeeze(0);
+        if (s.s > 0) {
+            const Tensor c_v = s.U->center().slice(0, m, m + q).reshape(Shape{q, 1});
+            y = y + G.E->sum(1).matmul(c_v).squeeze(-1);
+        }
+        ys.push_back(y);
+    }
+    return priv_conform_stack(Cs, Ds, ys);
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinearARX::conform are wrong.
-void aux_check_inputs(const ReachProblem<> &problem) {
+void aux_check_inputs(const ReachProblem<> &problem, const alg::Conform &alg) {
+    std::visit([](const auto &a) { a.validate(); }, alg);
     if (!(problem.t_final >= 0))
         CORA_FAIL(Error::wrong_value,
                   std::string("conform: t_final must be >= 0 (0: the whole suite)"));
@@ -66,42 +96,19 @@ ConformResult NonlinearARX::conform(const Trajectory &test_suite, const ReachPro
                                     const alg::Conform &alg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) std::visit([](const auto &a) { a.validate(); }, alg);
+    if (checks.on()) aux_check_inputs(problem, alg);
 
-    if (checks.on()) aux_check_inputs(problem);
-
+    // 1. the sizes: order, outputs, inputs
     const int64_t p = order(), q = output_dim(), m = input_dim();
-    // the backend of the data (a suite without outputs is refused below)
+    // 2. the backend of the data (a suite without outputs is refused below)
     const Tensor like = test_suite.y() ? *test_suite.y() : Tensor();
+    // 3. the test suite with the windows of outputs and inputs
     const ConformSuite s =
         priv_arx_conform_suite(test_suite, problem, p, q, m, time_step_, like, "conform");
-    // the GO model of every test case at the centers of the sets: D of u, then E of v
-    const int64_t M = s.x0.shape()[0];
-    std::vector<Tensor> Cs, Ds, ys;
-    for (int64_t i = 0; i < M; ++i) {
-        const Tensor y0 = (s.x0.slice(0, i, i + 1).squeeze(0) + s.X0.center()).reshape(Shape{p, q});
-        std::optional<Tensor> u;
-        if (m > 0) u = (s.u.slice(0, i, i + 1).squeeze(0) + s.U->center()).slice(1, 0, m);
-        const GOModel G = compute_go(s.K, y0, u);
-        Cs.push_back(G.C);
-        std::vector<Tensor> parts;
-        if (m > 0) parts.push_back(G.D);
-        if (s.s > 0) parts.push_back(*G.E);
-        if (!parts.empty()) Ds.push_back(Tensor::concat(parts, 3));
-        // the center of V moves the nominal outputs, to first order through E
-        Tensor y = G.y->squeeze(0);
-        if (s.s > 0) {
-            const Tensor c_v = s.U->center().slice(0, m, m + q).reshape(Shape{q, 1});
-            y = y + G.E->sum(1).matmul(c_v).squeeze(-1);
-        }
-        ys.push_back(y);
-    }
-    std::optional<Tensor> D;
-    if (!Ds.empty()) D = Tensor::stack(Ds, 0);
-    const ConformData data =
-        priv_conform_data(s, Tensor::stack(Cs, 0), D, Tensor::stack(ys, 0), false);
-    const alg::ConformWhite &a = std::get<alg::ConformWhite>(alg);
-    return priv_conform_result(problem, s, data, priv_conform_program(data, a));
+    // 4. the GO model of every test case
+    const ConformModels models = aux_go_models(*this, s);
+    // 5. the conformance result: the data, solved by the white-noise algorithm
+    return priv_conform_models_result(problem, s, models, alg);
 }
 
 } // namespace cora

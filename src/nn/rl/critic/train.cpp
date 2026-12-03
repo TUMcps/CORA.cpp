@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Manuel Wendl
@@ -41,13 +41,19 @@ RlLoss Critic::train(const Batch &batch, const torch::Tensor &target, const Nois
     // check inputs
     InputChecks checks;
 
-    // the weight of the size of the value set, scaled by the ramp
+    // 1. the weight of the size of the value set, scaled by the ramp
     CriticMethod method = options_.method;
+    // 2. the weight of the set loss
     if (auto *set = std::get_if<SetCritic>(&method)) set->eta *= weight_scale_;
+    // 3. the loss
     const RlLoss loss = critic_loss(network(), batch, target, noise, method);
+    // 4. reset the gradients
     optimizer_->zero_grad();
+    // 5. backpropagate the loss
     loss.total.backward();
+    // 6. update the parameters
     optimizer_->step();
+    // 7. the loss
     return loss;
 }
 

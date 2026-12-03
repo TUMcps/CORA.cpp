@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -47,9 +47,12 @@ bool StlInterval::isequal(const StlInterval &other, Tol tol) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol);
 
+    // 1. tolerance
     const double tl = resolve_tol(tol);
 
+    // 2. empty ones are equal to each other only
     if (empty_ || other.empty_) return empty_ && other.empty_;
+    // 3. equal bounds and closures
     return within_tol(lower_, other.lower_, tl) && within_tol(upper_, other.upper_, tl) &&
            lc_ == other.lc_ && rc_ == other.rc_;
 }

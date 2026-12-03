@@ -25,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the interval propagation of CORA's train, differentiable in the weights
@@ -69,13 +69,16 @@ std::pair<Tensor, Tensor> NeuralNetwork::evaluate_interval_batch(const Tensor &l
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, l, u);
 
+    // 1. the bounds at the input
     Tensor lo = l, hi = u;
+    // 2. the layers in turn
     for (std::size_t k = 0; k < layers_.size(); ++k) {
         // the layer's box: the midpoint through W and b, the radius through |W|
         const Tensor mid = (lo + hi) * 0.5, rad = (hi - lo) * 0.5;
         const Tensor c = layers_[k].rows(mid) + layers_[k].b, r = layers_[k].abs_rows(rad);
         std::tie(lo, hi) = priv_activation_box(activations_[k], c - r, c + r);
     }
+    // 3. the bounds at the output
     return {lo, hi};
 }
 

@@ -24,7 +24,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -70,16 +70,21 @@ mat_exp::expm_independent_mixed(const Zonotope &A, int64_t intermediate_order, i
     InputChecks checks;
     if (checks.on()) aux_check_inputs(A, intermediate_order, max_order);
 
-    // the first part: I + A + A^2 / 2! + ... to the intermediate order
+    // 1. the powers up to the intermediate order
     std::vector<Zonotope> zonotope_powers = powers(A, intermediate_order);
+    // 2. the sum up to the intermediate order
     Zonotope first = matrix_power(A, 0);
+    // 3. the terms of the sum
     for (int64_t order = 1; order <= intermediate_order; ++order)
         first = first + zonotope_powers[std::size_t(order - 1)] * (1.0 / priv_factorial(order));
-    // the second part continues the interval matrix series from the next power
+    // 4. the box of the matrix
     const Interval box = A.interval();
+    // 5. the next power
     const Interval start = box.matmul(zonotope_powers.back().interval());
+    // 6. the series continued from the next power
     const mat_exp::ExpmResult rest =
         mat_exp::expm_independent(box, max_order, intermediate_order + 1, start);
+    // 7. the first part, the rest and the powers
     return {first, rest.enclosure, std::move(zonotope_powers), rest.powers, rest.remainder};
 }
 

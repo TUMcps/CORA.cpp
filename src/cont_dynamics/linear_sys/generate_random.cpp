@@ -25,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -87,6 +87,31 @@ CORA_FROM_NUMBERS Tensor aux_jordan(Rng &rng, int64_t n, double real_low, double
 }
 
 
+/// The bounds of the eigenvalues: the real part in [low, high], the imaginary part up to the max.
+struct Bounds {
+    double real_low, real_high, imaginary_max;
+};
+/// The bounds as given, else drawn (the real bound first, as CORA does).
+Bounds aux_bounds(Rng &rng, const std::optional<Interval> &real_interval,
+                  const std::optional<Interval> &imaginary_interval) {
+    Bounds b;
+    if (real_interval) {
+        b.real_low = real_interval->inf().item();
+        b.real_high = real_interval->sup().item();
+    } else {
+        b.real_low = -1 - 10 * aux_uniform(rng, 0, 1);
+        b.real_high = -aux_uniform(rng, 0, 1);
+    }
+    if (imaginary_interval) {
+        b.imaginary_max =
+            std::min(std::abs(imaginary_interval->inf().item()), imaginary_interval->sup().item());
+    } else {
+        b.imaginary_max = 10 * aux_uniform(rng, 0, 1);
+    }
+    return b;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::generate_random are wrong.
@@ -125,28 +150,21 @@ LinearSys LinearSys::generate_random(Rng &rng, std::optional<int64_t> state_dime
         aux_check_inputs(state_dimension, input_dimension, output_dimension, real_interval,
                          imaginary_interval);
 
+    // 1. the number of states: given or randomly drawn
     const int64_t n = state_dimension ? *state_dimension : aux_integer(rng, 4, 10);
+    // 2. the number of inputs
     const int64_t m = input_dimension ? *input_dimension : aux_integer(rng, 1, 3);
+    // 3. the number of outputs
     const int64_t p = output_dimension ? *output_dimension : aux_integer(rng, 1, 2);
-    // the defaults draw the real bound first, as CORA does
-    double real_low, real_high, imaginary_max;
-    if (real_interval) {
-        real_low = real_interval->inf().item();
-        real_high = real_interval->sup().item();
-    } else {
-        real_low = -1 - 10 * aux_uniform(rng, 0, 1);
-        real_high = -aux_uniform(rng, 0, 1);
-    }
-    if (imaginary_interval) {
-        imaginary_max =
-            std::min(std::abs(imaginary_interval->inf().item()), imaginary_interval->sup().item());
-    } else {
-        imaginary_max = 10 * aux_uniform(rng, 0, 1);
-    }
-    // A = P J P^-1 has the eigenvalues of J, B and C are Gaussian
-    const Tensor J = aux_jordan(rng, n, real_low, real_high, imaginary_max);
+    // 4. the bounds of the eigenvalues: given or randomly drawn
+    const Bounds b = aux_bounds(rng, real_interval, imaginary_interval);
+    // 5. the Jordan form with eigenvalues within the bounds
+    const Tensor J = aux_jordan(rng, n, b.real_low, b.real_high, b.imaginary_max);
+    // 6. a random basis
     const Tensor P = aux_normal(rng, n, n);
+    // 7. the system matrix with the eigenvalues of the Jordan form
     const Tensor A = P.matmul(J.matmul(P.inv()));
+    // 8. the system with Gaussian input and output matrices
     return {A, aux_normal(rng, n, m), aux_normal(rng, p, n)};
 }
 

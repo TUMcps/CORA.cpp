@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA pads the generators in place in the trainings
@@ -54,7 +54,9 @@ torch::Tensor pad_generators(const torch::Tensor &G, int64_t q_total) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(G, q_total);
 
+    // 1. too many generators: cut
     if (G.size(1) >= q_total) return G.slice(1, 0, q_total);
+    // 2. too few: pad with zeros
     return torch::cat({G, torch::zeros({G.size(0), q_total - G.size(1), G.size(2)}, G.options())},
                       1);
 }

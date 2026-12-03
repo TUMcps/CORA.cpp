@@ -22,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -40,7 +40,9 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::particular_solution_constant are wrong.
-void aux_check_inputs(const LinearSys &self) {
+void aux_check_inputs(const LinearSys &self, const Zonotope &U, double time_step,
+                      int taylor_terms) {
+    self.validate_step("particular_solution_constant", U, time_step, taylor_terms);
     if (!(self.A().ndim() == 2))
         CORA_FAIL(Error::not_supported,
                   std::string("particular_solution_constant: it supports a single system, not a "
@@ -56,13 +58,13 @@ ConstantSolution LinearSys::particular_solution_constant(const Zonotope &U, doub
                                                          int taylor_terms) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) validate_step("particular_solution_constant", U, time_step, taylor_terms);
-
-    if (checks.on()) aux_check_inputs(*this);
-
+    if (checks.on()) aux_check_inputs(*this, U, time_step, taylor_terms);
+    // 1. the powers of A
     TaylorLinSys taylor(A());
+    // 2. the solution of the constant input on one block
     BlockConstant P =
         priv_particular_constant(*this, taylor, priv_one_block(dim()), U, time_step, taylor_terms);
+    // 3. the solution parts
     return {P.time_point[0], P.input_curvature[0], P.time_interval[0]};
 }
 

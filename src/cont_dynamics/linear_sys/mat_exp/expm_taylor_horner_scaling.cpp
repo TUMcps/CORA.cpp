@@ -22,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Ivan Brkan
@@ -83,6 +83,18 @@ Interval aux_horner(const Interval &A, const Tensor &a, int64_t N) {
 }
 
 
+/// Scaling and squaring: Horner of [A] / 2^p, to the power 2^p; none if the series does not
+/// converge.
+std::optional<Interval> aux_scaling(const Interval &A, const Tensor &a, int64_t max_order,
+                                    int64_t scaling_exponent) {
+    const double potential = std::ldexp(1.0, int(scaling_exponent));
+    if (a.max().item() >= double(max_order + 2) * potential) return std::nullopt;
+    const Interval scaled = A * (1.0 / potential);
+    const Interval horner = aux_horner(scaled, scaled.norm(Tensor::Norm::inf), max_order);
+    return priv_power(horner, int64_t(potential));
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of expm_taylor_horner_scaling are wrong.
@@ -127,17 +139,15 @@ std::optional<Interval> mat_exp::expm_taylor_horner_scaling(const Interval &A, i
     InputChecks checks;
     if (checks.on()) aux_check_inputs(A, max_order, style, scaling_exponent);
 
+    // 1. the norm of the matrix
     const Tensor a = A.norm(Tensor::Norm::inf);
+    // 2. Taylor or Horner, if the series converges
     if (style == 0 || style == 1) {
         if (!aux_converges(a, max_order)) return std::nullopt;
         return style == 0 ? aux_taylor(A, a, max_order) : aux_horner(A, a, max_order);
     }
-    // scaling and squaring: Horner of [A] / 2^p, to the power 2^p
-    const double potential = std::ldexp(1.0, int(scaling_exponent));
-    if (a.max().item() >= double(max_order + 2) * potential) return std::nullopt;
-    const Interval scaled = A * (1.0 / potential);
-    const Interval horner = aux_horner(scaled, scaled.norm(Tensor::Norm::inf), max_order);
-    return priv_power(horner, int64_t(potential));
+    // 3. scaling and squaring
+    return aux_scaling(A, a, max_order, scaling_exponent);
 }
 
 void mat_exp::check_series_input(const Interval &A, int64_t max_order, int64_t style,

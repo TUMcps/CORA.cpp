@@ -26,7 +26,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Laura Luetzow
@@ -120,6 +120,7 @@ NetworkSystemDT::NetworkSystemDT(NeuralNetwork net) : net_(std::move(net)) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(net_);
 
+    // 1. the inputs counted over the layers
     for (const NeuralNetwork::Layer &L : net_.layers()) num_inputs_ += L.b.shape()[0];
 }
 
@@ -128,6 +129,7 @@ Tensor NetworkSystemDT::next_state(const Tensor &x, const Tensor &u) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, x, u);
 
+    // 1. the network adds no dynamics: the state is the input
     return x;
 }
 
@@ -139,7 +141,9 @@ Tensor NetworkSystemDT::output(const Tensor &x, const Tensor &u) const {
     InputChecks checks;
     if (checks.on()) aux_check_output(*this, x, u);
 
+    // 1. the derivatives of the layers
     std::vector<Tensor> derivative;
+    // 2. the output
     return aux_forward(net_, x, u, derivative).squeeze(-1);
 }
 
@@ -147,6 +151,7 @@ Tensor NetworkSystemDT::output_jacobian_x(const Tensor &x) const {
     // check inputs
     InputChecks checks;
 
+    // 1. the Jacobian of the network
     return net_.sensitivity(x);
 }
 
@@ -155,16 +160,20 @@ Tensor NetworkSystemDT::output_jacobian_u(const Tensor &x, const Tensor &u) cons
     InputChecks checks;
     if (checks.on()) aux_check_output_jacobian_u(*this, x, u);
 
-    // the forward pass gives the derivative of each layer's activation
+    // 1. the forward pass gives the derivative of each layer's activation
     std::vector<Tensor> derivative;
+    // 2. the forward pass
     aux_forward(net_, x, u, derivative);
-    // backward: B = dy / dh_k from the identity, the block of layer k is B diag(a'_k)
+    // 3. backward: B = dy / dh_k from the identity, the block of layer k is B diag(a'_k)
     std::vector<Tensor> blocks(derivative.size());
+    // 4. the identity at the output
     Tensor B = x.eye_like(num_outputs());
+    // 5. the layers in reverse
     for (std::size_t k = derivative.size(); k-- > 0;) {
         blocks[k] = B.multiply(derivative[k].matrix_transpose());
         B = blocks[k].matmul(net_.layers()[k].W);
     }
+    // 6. the blocks side by side
     return Tensor::concat(blocks, 1);
 }
 

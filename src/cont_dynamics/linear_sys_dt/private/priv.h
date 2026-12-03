@@ -12,7 +12,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the declarations of the private functions of linear_sys_dt.
@@ -138,6 +138,21 @@ ConformSolved priv_conform_solve(const ConformData &data, const alg::ConformWhit
 /// The conformant sets from the factors and the moves: R0, then U, W and V from the parts of U'.
 ConformResult priv_conform_result(const ReachProblem<> &problem, const ConformSuite &s,
                                   const ConformData &data, const ConformSolution &solution);
+
+/// The GO models of all test cases, stacked: the coefficients C of the initial state, D of the
+/// inputs (and the noise), and the nominal outputs y.
+struct ConformModels {
+    Tensor C, y;
+    std::optional<Tensor> D;
+};
+
+/// The GO models of the test cases stacked: C and y of every case, D of the cases that have one.
+ConformModels priv_conform_stack(const std::vector<Tensor> &Cs, const std::vector<Tensor> &Ds,
+                                 const std::vector<Tensor> &ys);
+
+/// The conformance result from the GO models of the test cases, by the white-noise algorithm.
+ConformResult priv_conform_models_result(const ReachProblem<> &problem, const ConformSuite &s,
+                                         const ConformModels &models, const alg::Conform &alg);
 
 /// The flags (N) of the points (N, d) in Z; rows with a NaN count as inside.
 Tensor priv_conform_contains(const Zonotope &Z, const Tensor &points, Tol tol);

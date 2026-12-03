@@ -22,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -41,7 +41,9 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::one_step are wrong.
-void aux_check_inputs(const LinearSys &self, const Zonotope &U, const Tensor &u) {
+void aux_check_inputs(const LinearSys &self, const Zonotope &X, const Zonotope &U, const Tensor &u,
+                      double time_step, int taylor_terms) {
+    self.validate_step("one_step", X, time_step, taylor_terms);
     // the input set and the constant input live in the state space
     if (!(U.dim() == self.dim() && u.shape() == std::vector<int64_t>({self.dim()})))
         CORA_FAIL(Error::dimension_mismatch,
@@ -62,15 +64,15 @@ OneStep LinearSys::one_step(const Zonotope &X, const Zonotope &U, const Tensor &
                             int taylor_terms) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) validate_step("one_step", X, time_step, taylor_terms);
-
-    if (checks.on()) aux_check_inputs(*this, U, u);
-
-    // the powers of A are shared by the solutions; the constant input is a point set
+    if (checks.on()) aux_check_inputs(*this, X, U, u, time_step, taylor_terms);
+    // 1. the powers of A, shared by the solutions
     TaylorLinSys taylor(A());
+    // 2. the constant input as a point set
     const Zonotope point(u, u.zeros_like({0, dim()}));
+    // 3. the step on the one block
     BlockStep s =
         priv_one_step(*this, taylor, priv_one_block(dim()), X, U, point, time_step, taylor_terms);
+    // 4. the parts of the step
     return {s.time_point[0],
             s.time_interval[0],
             s.homogeneous_time_point[0],

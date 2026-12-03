@@ -25,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -46,7 +46,9 @@ Zonotope LinearSys::particular_solution_time_varying(const Zonotope &U, double t
     InputChecks checks;
     if (checks.on()) validate_step("particular_solution_time_varying", U, time_step, taylor_terms);
 
+    // 1. the powers of A
     TaylorLinSys taylor(A());
+    // 2. the solution of the time-varying input
     return priv_particular_time_varying(*this, taylor, priv_one_block(dim()), U, time_step,
                                         taylor_terms)[0];
 }

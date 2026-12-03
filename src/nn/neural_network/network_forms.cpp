@@ -26,7 +26,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -74,6 +74,54 @@ Tensor aux_matrix(const NeuralNetwork::Layer &layer) {
 }
 
 
+/// The pixels sorted by the mean absolute Jacobian per input (sens, one row per point), over the
+/// channels of a pixel, the least first; ties by the index (MATLAB's sort is stable).
+std::vector<int64_t> aux_sort_by_sensitivity(const Tensor &sens, std::vector<int64_t> order,
+                                             const std::vector<int64_t> &input_size,
+                                             int64_t pixels) {
+    Tensor S = sens.abs().mean(0);
+    if (!input_size.empty()) S = S.reshape(input_size).mean(0).reshape({pixels});
+    const std::vector<double> s = S.data();
+    std::sort(order.begin(), order.end(), [&](int64_t a, int64_t b) {
+        return s[size_t(a)] < s[size_t(b)] || (s[size_t(a)] == s[size_t(b)] && a < b);
+    });
+    return order;
+}
+
+/// Merges the layer into the pending linear layers, W_k (W h + b) + b_k; a layer with an activation
+/// closes them, a linear one stays pending.
+void aux_merge_layer(const NeuralNetwork::Layer &layer, Activation activation,
+                     std::optional<NeuralNetwork::Layer> &pending,
+                     std::vector<NeuralNetwork::Layer> &layers,
+                     std::vector<Activation> &activations) {
+    NeuralNetwork::Layer merged = layer;
+    // a chain again, whatever the layer's place was
+    merged.source = NeuralNetwork::kPrevious;
+    if (pending) {
+        const Tensor next = aux_matrix(layer);
+        const Tensor W = next.matmul(aux_matrix(*pending));
+        const Tensor b = next.matmul(pending->b.expand_dims(-1)).squeeze(-1) + layer.b;
+        merged = NeuralNetwork::Layer{W, b};
+    }
+    if (activation == Activation::identity) {
+        pending = merged;
+        return;
+    }
+    layers.push_back(merged);
+    activations.push_back(activation);
+    pending.reset();
+}
+
+/// The linear layers after the last activation, as a layer with the identity.
+void aux_flush_pending(const std::optional<NeuralNetwork::Layer> &pending,
+                       std::vector<NeuralNetwork::Layer> &layers,
+                       std::vector<Activation> &activations) {
+    if (!pending) return;
+    layers.push_back(*pending);
+    activations.push_back(Activation::identity);
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NeuralNetwork::input_neuron_order are wrong.
@@ -116,21 +164,18 @@ NeuralNetwork::input_neuron_order(const std::string &method, const Tensor &x,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, method, input_size);
 
-    // the pixels in order, or the snake's
+    // 1. the number of pixels of the order
     const int64_t pixels = input_size.empty() ? input_dim() : input_size[1] * input_size[2];
-    std::vector<int64_t> order(static_cast<std::size_t>(pixels));
+    // 2. the snake's order
     if (method == "snake") return aux_snake(input_size[1], input_size[2]);
+    // 3. the pixels in order
+    std::vector<int64_t> order(static_cast<std::size_t>(pixels));
+    // 4. their indices
     std::iota(order.begin(), order.end(), int64_t(0));
+    // 5. the order as it is
     if (method == "in-order") return order;
-    // the mean absolute Jacobian per input, over the channels of a pixel, the least first
-    Tensor S = sensitivity(x).abs().mean(0);
-    if (!input_size.empty()) S = S.reshape(input_size).mean(0).reshape({pixels});
-    const std::vector<double> s = S.data();
-    // ascending, ties by the index (MATLAB's sort is stable)
-    std::sort(order.begin(), order.end(), [&](int64_t a, int64_t b) {
-        return s[size_t(a)] < s[size_t(b)] || (s[size_t(a)] == s[size_t(b)] && a < b);
-    });
-    return order;
+    // 6. the pixels by their sensitivity
+    return aux_sort_by_sensitivity(sensitivity(x), order, input_size, pixels);
 }
 
 
@@ -141,34 +186,18 @@ NeuralNetwork NeuralNetwork::normal_form() const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this);
 
+    // 1. the layers of the normal form
     std::vector<Layer> layers;
+    // 2. their activations
     std::vector<Activation> activations;
-    // the linear layers merged so far (none: the next layer starts a new one)
+    // 3. the linear layers merged so far (none: the next layer starts a new one)
     std::optional<Layer> pending;
-    for (std::size_t k = 0; k < layers_.size(); ++k) {
-        Layer merged = layers_[k];
-        // a chain again, whatever the layer's place was
-        merged.source = kPrevious;
-        if (pending) {
-            // W_k (W h + b) + b_k
-            const Tensor next = aux_matrix(layers_[k]);
-            const Tensor W = next.matmul(aux_matrix(*pending));
-            const Tensor b = next.matmul(pending->b.expand_dims(-1)).squeeze(-1) + layers_[k].b;
-            merged = Layer{W, b};
-        }
-        if (activations_[k] == Activation::identity) {
-            pending = merged;
-            continue;
-        }
-        layers.push_back(merged);
-        activations.push_back(activations_[k]);
-        pending.reset();
-    }
-    // linear layers after the last activation
-    if (pending) {
-        layers.push_back(*pending);
-        activations.push_back(Activation::identity);
-    }
+    // 4. each layer merged into the pending ones until an activation closes them
+    for (std::size_t k = 0; k < layers_.size(); ++k)
+        aux_merge_layer(layers_[k], activations_[k], pending, layers, activations);
+    // 5. linear layers after the last activation
+    aux_flush_pending(pending, layers, activations);
+    // 6. the network of the merged layers
     return NeuralNetwork(layers, activations);
 }
 

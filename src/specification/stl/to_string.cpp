@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -37,6 +37,32 @@ bool aux_bare(const Stl &p) {
            k == StlKind::next || k == StlKind::true_ || k == StlKind::false_;
 }
 
+/// A constant or a comparison, written plainly.
+std::string aux_leaf(const Stl &phi) {
+    if (phi.kind() == StlKind::true_) return "true";
+    if (phi.kind() == StlKind::false_) return "false";
+    const StlCmp op = phi.cmp();
+    return phi.expr_lhs().to_string() +
+           (op == StlCmp::lt   ? " < "
+            : op == StlCmp::le ? " <= "
+            : op == StlCmp::gt ? " > "
+                               : " >= ") +
+           phi.expr_rhs().to_string();
+}
+
+/// ~, & and |: ~ brackets its operand unless that is a temporal operator or a constant, and an
+/// operand of & and | is bracketed unless it is one.
+std::string aux_connective(const Stl &phi) {
+    if (phi.kind() == StlKind::not_)
+        return (aux_bare(phi.lhs()) ? "~" : "~(") + phi.lhs().to_string() +
+               (aux_bare(phi.lhs()) ? "" : ")");
+    const auto side = [](const Stl &p) {
+        return aux_bare(p) ? p.to_string() : "(" + p.to_string() + ")";
+    };
+    return "(" + side(phi.lhs()) + (phi.kind() == StlKind::and_ ? " & " : " | ") + side(phi.rhs()) +
+           ")";
+}
+
 } // namespace
 
 
@@ -46,24 +72,17 @@ std::string Stl::to_string() const {
     // check inputs
     InputChecks checks;
 
+    // 1. the window of a temporal operator
     const std::string w =
         kind() == StlKind::comparison || kind() == StlKind::true_ || kind() == StlKind::false_
             ? ""
             : interval().to_string();
+    // 2. written by kind
     switch (kind()) {
-    // the constants and comparisons are written plainly
     case StlKind::true_:
-        return "true";
     case StlKind::false_:
-        return "false";
     case StlKind::comparison:
-        return expr_lhs().to_string() +
-               (cmp() == StlCmp::lt   ? " < "
-                : cmp() == StlCmp::le ? " <= "
-                : cmp() == StlCmp::gt ? " > "
-                                      : " >= ") +
-               expr_rhs().to_string();
-    // the temporal operators put the window after the letter
+        return aux_leaf(*this);
     case StlKind::until:
         return "(" + lhs().to_string() + " U" + w + " " + rhs().to_string() + ")";
     case StlKind::release:
@@ -74,18 +93,12 @@ std::string Stl::to_string() const {
         return "F" + w + "(" + lhs().to_string() + ")";
     case StlKind::next:
         return "X" + w + "(" + lhs().to_string() + ")";
-    // ~ brackets its operand unless that is a temporal operator or a constant
     case StlKind::not_:
-        return (aux_bare(lhs()) ? "~" : "~(") + lhs().to_string() + (aux_bare(lhs()) ? "" : ")");
     case StlKind::and_:
-    case StlKind::or_: {
-        // an operand is bracketed unless it is a temporal operator or a constant
-        const auto side = [](const Stl &p) {
-            return aux_bare(p) ? p.to_string() : "(" + p.to_string() + ")";
-        };
-        return "(" + side(lhs()) + (kind() == StlKind::and_ ? " & " : " | ") + side(rhs()) + ")";
+    case StlKind::or_:
+        return aux_connective(*this);
     }
-    }
+    // 3. no such kind
     CORA_FAIL(Error::report_to_dev, "to_string: unknown formula kind");
 }
 

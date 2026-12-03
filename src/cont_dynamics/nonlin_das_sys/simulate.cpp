@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
-// Last update:   21-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -36,20 +36,62 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+/// The states and the algebraic variables at the sample times, as rows (1, n) and (1, p).
+struct Run {
+    std::vector<Tensor> xs, ys;
+};
+/// The classical Runge-Kutta method from x0 with the algebraic variables made consistent from
+/// y_guess: every sample step in substeps no longer than max_step, y solved at every stage from
+/// its last value by `algebraic`, the slope of the states by `slope`.
+template <class Slope, class Algebraic>
+Run aux_runge_kutta(const Slope &slope, const Algebraic &algebraic, const Tensor &x0,
+                    const Tensor &y_guess, double t_final, const alg::RungeKutta4 &options) {
+    const int steps = priv_num_steps(t_final, options.time_step);
+    const int substeps =
+        static_cast<int>(std::ceil(options.time_step / options.max_step - numerics::kStepCount));
+    const double h = options.time_step / substeps;
+    // y is solved at every stage from its last value
+    const auto stage = [&](const Tensor &x_, Tensor &y_) {
+        y_ = algebraic(x_, y_);
+        return slope(x_, y_);
+    };
+    // the start state with the algebraic variables consistent with it
+    Tensor x = x0, y = algebraic(x0, y_guess);
+    Run run{{x}, {y}};
+    // every sample step in substeps of the classical method
+    for (int k = 0; k < steps; ++k) {
+        for (int s = 0; s < substeps; ++s) {
+            const Tensor k1 = stage(x, y);
+            const Tensor k2 = stage(x + k1 * (h / 2), y);
+            const Tensor k3 = stage(x + k2 * (h / 2), y);
+            const Tensor k4 = stage(x + k3 * h, y);
+            x = x + (k1 + k2 * 2.0 + k3 * 2.0 + k4) * (h / 6);
+        }
+        y = algebraic(x, y);
+        run.xs.push_back(x);
+        run.ys.push_back(y);
+    }
+    // one run: the states and the algebraic variables as rows per sample time
+    for (Tensor &v : run.xs) v = v.matrix_transpose();
+    for (Tensor &v : run.ys) v = v.matrix_transpose();
+    return run;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinDASys::simulate are wrong.
-void aux_check_inputs(int64_t m, const Tensor &u) {
-    if (!(m == 0 || (u.defined() && u.shape() == std::vector<int64_t>({m}))))
-        CORA_FAIL(Error::dimension_mismatch,
-                  "simulate: the input must be a vector (" + std::to_string(m) + ")");
-}
-
-/// Raises if the inputs of NonlinDASys::simulate are wrong.
-void aux_check_late(double t_final) {
+void aux_check_inputs(const NonlinDASys &self, const Tensor &x0, const Tensor &y_guess,
+                      const Tensor &u, double t_final, const alg::NonlinearSimulate &alg) {
+    if (!(self.input_dim() == 0 ||
+          (u.defined() && u.shape() == std::vector<int64_t>({self.input_dim()}))))
+        CORA_FAIL(Error::dimension_mismatch, "simulate: the input must be a vector (" +
+                                                 std::to_string(self.input_dim()) + ")");
+    self.validate_state("simulate", x0, y_guess);
     if (!(t_final > 0 && t_final < 1e300))
         CORA_FAIL(Error::wrong_value,
                   "simulate: t_final must be positive and finite, got " + std::to_string(t_final));
+    std::visit([](const auto &a) { a.validate(); }, alg);
 }
 
 } // namespace
@@ -61,69 +103,28 @@ Trajectory NonlinDASys::simulate(const Tensor &x0, const Tensor &y_guess, const 
                                  double t_final, const alg::NonlinearSimulate &alg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(m_, u);
+    if (checks.on()) aux_check_inputs(*this, x0, y_guess, u, t_final, alg);
 
-    // 1.a the recursion runs on the columns of CORA: the start state
-    const Tensor x0_col = x0.defined() ? x0.expand_dims(-1) : x0;
-
-    // 1.b the guess of the algebraic variables
-    const Tensor y_col = y_guess.defined() ? y_guess.expand_dims(-1) : y_guess;
-
-    // 1.c the input
-    const Tensor u_col = u.defined() ? u.expand_dims(-1) : u;
-    if (checks.on()) validate_state("simulate", x0, y_guess);
-
-    if (checks.on()) aux_check_late(t_final);
-
-    if (checks.on()) std::visit([](const auto &a) { a.validate(); }, alg);
-
-    // 2.a the options of the method
+    // 1. the options of the method
     const alg::RungeKutta4 &options = std::get<alg::RungeKutta4>(alg);
-
-    // 2.b the sample steps of the horizon
-    const int steps = priv_num_steps(t_final, options.time_step);
-
-    // 2.c every sample step in substeps no longer than max_step
-    const int substeps =
-        static_cast<int>(std::ceil(options.time_step / options.max_step - numerics::kStepCount));
-
-    // 2.d the length of a substep
-    const double h = options.time_step / substeps;
-
-    // 3. the slope of the classical method, y solved at every stage from its last value
-    const auto aux_slope = [&](const Tensor &x_, Tensor &y_) {
-        y_ = newton_algebraic(x_, y_, u_col, true);
-        return dynamics_columns(x_, y_, u_col);
+    // 2. the start state as a column: the recursion runs on the columns of CORA
+    const Tensor x0_col = x0.defined() ? x0.expand_dims(-1) : x0;
+    // 3. the guess of the algebraic variables
+    const Tensor y_col = y_guess.defined() ? y_guess.expand_dims(-1) : y_guess;
+    // 4. the input
+    const Tensor u_col = u.defined() ? u.expand_dims(-1) : u;
+    // 5. the algebraic variables of a state: Newton's method from the last value
+    const auto algebraic = [&](const Tensor &x, const Tensor &y) {
+        return newton_algebraic(x, y, u_col, true);
     };
-
-    // 4.a the start state, and its consistent algebraic variables
-    Tensor x = x0_col, y = newton_algebraic(x0_col, y_col, u_col, true);
-
-    // 4.b the states and algebraic variables of the sample times so far
-    std::vector<Tensor> xs{x}, ys{y};
-
-    // 4.c every sample step by the substeps of the classical method
-    for (int k = 0; k < steps; ++k) {
-        for (int s = 0; s < substeps; ++s) {
-            const Tensor k1 = aux_slope(x, y);
-            const Tensor k2 = aux_slope(x + k1 * (h / 2), y);
-            const Tensor k3 = aux_slope(x + k2 * (h / 2), y);
-            const Tensor k4 = aux_slope(x + k3 * h, y);
-            x = x + (k1 + k2 * 2.0 + k3 * 2.0 + k4) * (h / 6);
-        }
-        y = newton_algebraic(x, y, u_col, true);
-        xs.push_back(x);
-        ys.push_back(y);
-    }
-
-    // 5.a one run: x as rows (1, n) per sample time
-    for (Tensor &v : xs) v = v.matrix_transpose();
-
-    // 5.b and the algebraic variables y as rows (1, p)
-    for (Tensor &v : ys) v = v.matrix_transpose();
-
-    // 6. the run as a trajectory
-    return Trajectory::from_points(xs, {}, options.time_step, ys);
+    // 6. the slope of the states
+    const auto slope = [&](const Tensor &x, const Tensor &y) {
+        return dynamics_columns(x, y, u_col);
+    };
+    // 7. the states and algebraic variables at the sample times
+    const Run run = aux_runge_kutta(slope, algebraic, x0_col, y_col, t_final, options);
+    // 8. the run as a trajectory
+    return Trajectory::from_points(run.xs, {}, options.time_step, run.ys);
 }
 
 } // namespace cora
