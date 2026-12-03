@@ -34,8 +34,10 @@ from cora import (
     NonlinearSys,
     plot,
     Rng,
+    set_default_backend,
     sin,
     Tensor,
+    Trajectory,
     use_cora_colors,
     Zonotope,
 )
@@ -50,6 +52,9 @@ if args.save:
 
     matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+
+
+set_default_backend("torch")  # the matrix A is a torch parameter
 
 
 # Parameters --------------------------------------------------------------------------------
@@ -68,11 +73,12 @@ pendulum = NonlinearSys(lambda x: [x[1], -sin(x[0]) - 0.2 * x[1]], 2)
 
 
 def measure(count, seed):
-    """Noisy trajectories from `count` random points of X0: (steps + 1, count, 2)."""
+    """Noisy trajectories from `count` random points of X0; x is (count, 1, steps + 1, 2)."""
     x0 = X0.rand_point(count, Rng(seed))  # the points as rows
-    truth = torch.stack(pendulum.simulate(x0, time_step=time_step, t_final=t_final).points())
+    truth = pendulum.simulate(x0, time_step=time_step, t_final=t_final)
     generator = torch.Generator().manual_seed(seed)
-    return truth + noise * torch.randn(truth.shape, generator=generator, dtype=truth.dtype)
+    x = truth.x + noise * torch.randn(truth.x.shape, generator=generator, dtype=truth.x.dtype)
+    return Trajectory(x=x, time_step=time_step)
 
 
 train, calibration, test = measure(30, 1), measure(200, 2), measure(1000, 3)
@@ -82,32 +88,33 @@ train, calibration, test = measure(30, 1), measure(200, 2), measure(1000, 3)
 
 # Fit A so that the trajectories of x' = A x from the measured start points match the measurements.
 torch.manual_seed(0)
-A = torch.nn.Parameter(0.1 * torch.randn(2, 2, dtype=train.dtype))
+A = torch.nn.Parameter(0.1 * torch.randn(2, 2, dtype=train.x.dtype))
 optimizer = torch.optim.Adam([A], lr=0.02)
 for step in range(400):
     optimizer.zero_grad()
-    run = torch.stack(LinearSys(A).simulate(train[0], time_step=time_step, t_final=t_final).points())
-    loss = ((run - train) ** 2).mean()
+    run = LinearSys(A).simulate(train.points_at(0), time_step=time_step, t_final=t_final)
+    loss = ((run.x - train.x) ** 2).mean()
     loss.backward()
     optimizer.step()
 print(f"learned A: {A.detach().numpy().round(2).tolist()}, fit error {loss.item():.5f}")
 
 with torch.no_grad():
     R = LinearSys(A).reach(X0, time_step=time_step, t_final=t_final, taylor_terms=6)
-inf = torch.stack([Z.interval().inf for Z in R.time_point])[:, None, :]  # (steps + 1, 1, 2)
-sup = torch.stack([Z.interval().sup for Z in R.time_point])[:, None, :]
+inf = torch.stack([Z.interval().inf for Z in R.time_point])[None, None]  # (1, 1, steps + 1, 2)
+sup = torch.stack([Z.interval().sup for Z in R.time_point])[None, None]
 
 
 # Conformal Prediction ----------------------------------------------------------------------
 
 def scores(trajectories):
-    """How far every trajectory (steps + 1, N, 2) leaves the reachable boxes at its worst time."""
-    outside = torch.relu(inf - trajectories) + torch.relu(trajectories - sup)
-    return outside.amax(dim=(0, 2))
+    """How far every one of the trajectories leaves the reachable boxes at its worst time."""
+    x = trajectories.x  # (N, 1, steps + 1, 2)
+    outside = torch.relu(inf - x) + torch.relu(x - sup)
+    return outside.amax(dim=(1, 2, 3))
 
 
 # The ceil((n + 1) (1 - alpha)) / n quantile of the calibration scores.
-n = calibration.shape[1]
+n = calibration.num_trajectories
 level = min(1.0, math.ceil((n + 1) * (1 - alpha)) / n)
 radius = torch.quantile(scores(calibration), level, interpolation="higher").item()
 
@@ -129,10 +136,10 @@ fig, (phase, histogram) = plt.subplots(1, 2, figsize=(11, 4.5))
 
 plt.sca(phase)
 for i in range(40):
-    phase.plot(test[:, i, 0], test[:, i, 1], color="0.3", linewidth=0.6, zorder=5,
+    phase.plot(test.x[i, 0, :, 0], test.x[i, 0, :, 1], color="0.3", linewidth=0.6, zorder=5,
                label="Test trajectories" if i == 0 else None)
 for k in range(len(R.time_point)):
-    plot(Interval((inf[k, 0] - radius), (sup[k, 0] + radius)), filled=False,
+    plot(Interval(inf[0, 0, k] - radius, sup[0, 0, k] + radius), filled=False,
               color="CORA:red", label="Enlarged by the conformal radius" if k == 0 else None)
 plot(R, label="Reachable set of the learned model")
 plot(X0, label="Initial set")
