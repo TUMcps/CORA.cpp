@@ -37,10 +37,18 @@
 #include "cora/nn/neural_network/neural_network.h"
 
 #include <array>
+#include <map>
 #include <optional>
 #include <string>
 #include <utility>
 #include <vector>
+
+namespace cora {
+// verify's types (cora/nn/neural_network/verify.h), by reference only
+struct NnProperty;
+struct NnVerifyOptions;
+struct HeuristicInputs;
+} // namespace cora
 
 namespace cora::lean {
 // Layers and their lines --------------------------------------------------------------------------
@@ -462,6 +470,50 @@ NnConZono evaluate_con_zonotope(const NeuralNetwork &nn, const cora::Tensor &c,
 /// nnLayer.findRegionPolys of a ReLU (nearest only): the regions between the two outer ones, each
 /// with its polynomial (highest power first) and radius, sorted by l.
 std::vector<RegionPoly> find_region_polys(double tol, int64_t order, double l_max, double u_max);
+
+
+// The verification --------------------------------------------------------------------------------
+
+/// One set of a batch of neuralNetwork.verifyZonotack: its center x and radius r (n), its case
+/// and the lower bounds of the rows of the unsafe polytopes over its output zonotope (P K).
+struct NnVerifySet {
+    /// The center of the box.
+    cora::Tensor x;
+    /// The radius of the box.
+    cora::Tensor r;
+    /// The lower bounds of the rows, polytope by polytope.
+    cora::Tensor lower;
+    /// The case of the box.
+    int64_t box_case = 0;
+};
+
+/// The run of neuralNetwork.verifyZonotack: "sat", "unsat" or "unknown", the counterexample and
+/// its output (sat), the batches in order and the counts (CORA.cpp's names of the stats).
+struct NnVerifyRun {
+    /// The verdict.
+    std::string status;
+    /// The counterexample of "sat" (a binary32 point) and its output.
+    cora::Tensor x, y;
+    /// The sets of each batch.
+    std::vector<std::vector<NnVerifySet>> batches;
+    /// iterations, boxes, check_verified, empty_children, point_children, refined_children,
+    /// queue_peak.
+    std::map<std::string, double> counts;
+};
+
+/// neuralNetwork.verifyZonotack (nearest only): CORALean's Float.SetBasedNet.verify, CORA.cpp's
+/// verify at the bounding "conzonotope" with the attack "zonotack", on a dense ReLU chain, the
+/// property's boxes binary32 values and its rows finite, at the options CORA.cpp reads there.
+NnVerifyRun verify_zonotack(const NeuralNetwork &nn, const NnProperty &property,
+                            const NnVerifyOptions &options);
+
+/// neuralNetwork.verifyHeuristic (nearest only): CORALean's Float.SetBasedNet.computeHeuristic on
+/// one row (an undefined input is zero), the ids split before and the first id; the scores and
+/// whether each neuron is a candidate (false: CORA's -inf, its score then 0).
+std::pair<cora::Tensor, std::vector<bool>> verify_heuristic(const std::string &name,
+                                                            const HeuristicInputs &in,
+                                                            const std::vector<int64_t> &splits,
+                                                            int64_t first_id, bool only_unstable);
 
 } // namespace cora::lean
 

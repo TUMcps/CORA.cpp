@@ -45,8 +45,11 @@ inline cora::Zonotope random_set(cora::Rng &rng, int64_t n, int64_t h, double sp
 
 /// The matrix zonotope of the one matrix C (..., rows, cols): no generators.
 inline cora::Zonotope point_set(const cora::Tensor &C) {
-    std::vector<int64_t> shape = C.shape();
-    shape.insert(shape.end() - 2, 0);
+    // the shape (..., 0, rows, cols), built by appending (GCC 16 flags a vector insert at -O3)
+    const std::vector<int64_t> dims = C.shape();
+    std::vector<int64_t> shape(dims.begin(), dims.end() - 2);
+    shape.push_back(0);
+    shape.insert(shape.end(), dims.end() - 2, dims.end());
     return cora::Zonotope::matrix(C, C.zeros_like(cora::Shape(shape)));
 }
 

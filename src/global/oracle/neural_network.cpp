@@ -16,6 +16,8 @@
 #include "cora/global/error.h"
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/request.h"
+#include "cora/global/tensor/tolerance.h"
+#include "cora/nn/neural_network/verify.h"
 
 #include <algorithm>
 #include <cmath>
@@ -911,6 +913,83 @@ std::vector<RegionPoly> find_region_polys(double tol, int64_t order, double l_ma
         out.push_back({g.get<double>("l"), g.get<double>("u"), g.get<Tensor>("p").gather().data(),
                        g.get<double>("d")});
     return out;
+}
+
+// the run of the loop on the property, the options by CORA.cpp's names
+NnVerifyRun verify_zonotack(const NeuralNetwork &nn, const NnProperty &property,
+                            const NnVerifyOptions &o) {
+    std::string dtype;
+    const Json chain = aux_chain(nn, dtype);
+    const int64_t P = property.A.shape()[0], K = property.A.shape()[1];
+    const int64_t m = property.A.shape()[2];
+    // the network, the property (A flat by polytope) and the options the loop reads
+    const std::vector<Operand> args{
+        {"layers", Wire(chain, dtype)},
+        {"lo", Tensor(property.lo)},
+        {"hi", Tensor(property.hi)},
+        {"A", Tensor(property.A.reshape({P * K, m}))},
+        {"b", aux_column(property.b)},
+        {"K", K},
+        {"cases", property.poly_case},
+        // the queue, the falsification, the splits and the refinement
+        {"mini_batch_size", o.mini_batch_size},
+        {"max_verif_iter", o.max_verif_iter},
+        {"verify_dequeue_type", o.verify_dequeue_type},
+        {"verify_enqueue_type", o.verify_enqueue_type},
+        {"bab_falsification_method", o.bab_falsification_method},
+        {"falsification_order", o.falsification_order},
+        {"root_check_first", o.root_check_first},
+        {"max_candidates", o.max_candidates},
+        {"num_splits", o.num_splits},
+        {"num_dimensions", o.num_dimensions},
+        {"input_split_heuristic", o.input_split_heuristic},
+        {"refinement_max_iter", o.refinement_max_iter},
+        {"refinement_min_move", o.refinement_min_move},
+        {"polytope_bound_approx_max_iter", o.polytope_bound_approx_max_iter},
+        {"verified_margin", o.verified_margin},
+        {"project_stale_factors", o.project_stale_factors},
+        {"frad_smoothing", numerics::kFradSmoothing},
+        {"heuristic_gradient", numerics::kHeuristicGradient}};
+    const Reply r = ask("neuralNetwork.verifyZonotack", args);
+    // the verdict, the counterexample, the batches and the counts
+    NnVerifyRun run;
+    run.status = r.get<std::string>("status");
+    if (run.status == "sat") {
+        run.x = r.get<Tensor>("x").gather().squeeze(-1);
+        run.y = r.get<Tensor>("y").gather().squeeze(-1);
+    }
+    for (const Reply &batch : r.list("batches")) {
+        std::vector<NnVerifySet> sets;
+        for (const Reply &set : batch.list("sets"))
+            sets.push_back({set.get<Tensor>("x").gather().squeeze(-1),
+                            set.get<Tensor>("r").gather().squeeze(-1),
+                            set.get<Tensor>("lower").gather().squeeze(-1),
+                            set.get<int64_t>("case")});
+        run.batches.push_back(std::move(sets));
+    }
+    for (const char *key : {"iterations", "boxes", "check_verified", "empty_children",
+                            "point_children", "refined_children", "queue_peak"})
+        run.counts[key] = double(r.get<int64_t>(key));
+    return run;
+}
+
+// the scores of one row, the inputs that are not given left out (zero)
+std::pair<cora::Tensor, std::vector<bool>> verify_heuristic(const std::string &name,
+                                                            const HeuristicInputs &in,
+                                                            const std::vector<int64_t> &splits,
+                                                            int64_t first_id, bool only_unstable) {
+    std::vector<Operand> args{{"name", name},
+                              {"l", aux_column(in.l)},
+                              {"u", aux_column(in.u)},
+                              {"offset", numerics::kHeuristicGradient},
+                              {"splits", splits},
+                              {"first_id", first_id},
+                              {"only_unstable", only_unstable}};
+    if (in.er.defined()) args.push_back({"er", aux_column(in.er)});
+    if (in.sens.defined()) args.push_back({"sens", aux_column(in.sens)});
+    if (in.grad.defined()) args.push_back({"grad", aux_column(in.grad)});
+    const Reply r = ask("neuralNetwork.verifyHeuristic", args);
+    return {r.get<Tensor>("score").gather().squeeze(-1), r.get<std::vector<bool>>("candidate")};
 }
 
 } // namespace cora::lean

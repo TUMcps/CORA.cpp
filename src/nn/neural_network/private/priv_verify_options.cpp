@@ -18,11 +18,10 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   24-November-2026
+// Last update:   03-December-2026
 // Reviewed:      ---
 
-// CORA authors: Tobias Ladner, Lukas Koller
-// CORA: nn/@neuralNetwork/verify.m
+// CORA.cpp only: option checks and presets (CORA's validateNNoptions, getDefaultVNNCOMPoptions)
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

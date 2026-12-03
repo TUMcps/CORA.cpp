@@ -1281,7 +1281,7 @@
   "nn/neuralNetwork/resetGNN": "out-of-scope",
   "nn/neuralNetwork/setInputSize": "out-of-scope",
   "nn/neuralNetwork/train": "property",
-  "nn/neuralNetwork/verify": "property",
+  "nn/neuralNetwork/verify": "oracle",
   "nn/neuralNetwork/visLossLandscape": "out-of-scope",
   "nn/nnAdamOptimizer/nnAdamOptimizer": "ported",
   "nn/nnAdamOptimizer/print": "ported",

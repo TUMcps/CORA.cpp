@@ -30,6 +30,7 @@
 #include "cora/nn/neural_network/verify.h"
 
 #include <string>
+#include <vector>
 
 namespace cora {
 
@@ -72,6 +73,17 @@ bool priv_check_points(NnProblem &problem, const Tensor &x, const Tensor &cases,
 /// split before (its id in splits (B, s), the layer's ids from first_id; undefined: none).
 Tensor priv_compute_heuristic(const std::string &name, const HeuristicInputs &in,
                               const Tensor &splits, int64_t first_id, bool only_unstable);
+
+/// The batches of the bounding "conzonotope", as its check saw them: per batch the centers x,
+/// radii r and cases of its sets and the lower bounds (B, P, K) of the polytopes' rows.
+struct ZonotackTrace {
+    /// The centers, radii, cases and lower bounds of each batch.
+    std::vector<Tensor> x, r, cases, lower;
+};
+
+/// The tests' record of the batches: every batch of the bounding "conzonotope" goes into trace
+/// from here on (nullptr: none).
+void priv_trace_zonotack(ZonotackTrace *trace);
 
 /// The rows (..., S) of the indices of the flat positions in `flat` of a (rows, cols) grid.
 std::vector<int64_t> priv_rows_of(const std::vector<int64_t> &flat, int64_t cols);
