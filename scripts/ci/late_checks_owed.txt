@@ -4,12 +4,3 @@ src/cont_dynamics/linear_sys/simulate.cpp 3
 src/cont_dynamics/linear_sys/validate.cpp 1
 src/cont_dynamics/nonlinear_sys/simulate.cpp 3
 src/global/oracle/linear_sys.cpp 2
-src/nn/neural_network/backprop_zonotope_batch.cpp 1
-src/nn/neural_network/composite_layer.cpp 3
-src/nn/neural_network/conv2d.cpp 5
-src/nn/neural_network/explain.cpp 3
-src/nn/neural_network/generator_reduction.cpp 1
-src/nn/neural_network/linear_layers.cpp 1
-src/nn/neural_network/neural_network.cpp 1
-src/nn/neural_network/reduce_network.cpp 3
-src/nn/neural_network/verify.cpp 1
