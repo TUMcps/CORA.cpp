@@ -20,7 +20,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from ._cora import Expr, _default_tol, current_backend
+from ._cora import Expr, _default_tol, current_backend, current_device
 from ._cora import acos as _acos_expr
 from ._cora import acosh as _acosh_expr
 from ._cora import asin as _asin_expr
@@ -48,6 +48,10 @@ def default_tol(dtype="float64"):
 
 
 def _device(device):
+    """The device of a constructor: the one given ("gpu" is "cuda"), else the current backend's
+    (cuda for torch:cuda, the CPU for torch), as C++ builds new tensors on the backend's device."""
+    if device is None:
+        return current_device()
     return "cuda" if device == "gpu" else device
 
 
@@ -101,7 +105,7 @@ def randn(*shape, dtype="float64", device=None, seed=None):
         return np.random.default_rng(seed).standard_normal(shape).astype(_dtype(dtype))
     g = None if seed is None else torch.Generator().manual_seed(seed)
     draw = torch.randn(shape, generator=g, dtype=torch.float64)
-    return draw.to(dtype=getattr(torch, _dtype(dtype)), device=_device(device) or "cpu")
+    return draw.to(dtype=getattr(torch, _dtype(dtype)), device=_device(device))
 
 
 _NUMPY_NAMES = {n: "arc" + n[1:] for n in ("asin", "acos", "atan", "asinh", "acosh", "atanh")}

@@ -50,9 +50,9 @@ truth = NonlinearSysDT(lambda x: [0.99 * x[0] + 0.2 * x[1],
 
 rng = np.random.default_rng(0)
 M, K = (400, 6) if args.long else (100, 4)
-x = np.asarray(truth.simulate(rng.uniform(-3, 3, (M, 2)), K - 1).points()).transpose(1, 0, 2)
-data = Trajectory(x=(x + 1e-4 * rng.normal(size=x.shape))[:, None], time_step=1.0)
-fresh = np.asarray(truth.simulate(rng.uniform(-3, 3, (20, 2)), K - 1).points()).reshape(-1, 2)
+run = truth.simulate(rng.uniform(-3, 3, (M, 2)), K - 1)  # x is (runs, 1, time, states)
+data = Trajectory(x=run.x + 1e-4 * rng.normal(size=run.x.shape), time_step=1.0)
+fresh = truth.simulate(rng.uniform(-3, 3, (20, 2)), K - 1).x.reshape(-1, 2)
 
 
 # Identification -----------------------------------------------------------------------------
@@ -65,20 +65,18 @@ for alg, options in (("dmd", {}), ("opt", {}), ("sparse", {"threshold": 1e-3}), 
 
 # the van der Pol oscillator, sampled every 0.05, with the templates of its terms
 vdp = NonlinearSys(lambda x: [x[1], (1.0 - x[0] * x[0]) * x[1] - x[0]], 2)
-xs = np.asarray(vdp.simulate(initial_state=rng.uniform(-2, 2, (10, 2)), t_final=2.0,
-                             time_step=0.05, max_step=0.005).points())
-xs = xs.transpose(1, 0, 2)  # (runs, time, states)
-fit = NonlinearSys.identify(Trajectory(x=xs[:, None], time_step=0.05), "opt",
-                            phi=lambda x, u: [x[0], x[1], x[0] * x[0] * x[1], 1.0])
-run = np.asarray(fit.simulate(initial_state=xs[:, 0], t_final=2.0, time_step=0.05,
-                              max_step=0.005).points()).transpose(1, 0, 2)
-print("van der Pol, opt: largest error of the runs", np.abs(run - xs).max())
+measured = vdp.simulate(initial_state=rng.uniform(-2, 2, (10, 2)), t_final=2.0,
+                        time_step=0.05, max_step=0.005)
+fit = NonlinearSys.identify(measured, "opt", phi=lambda x, u: [x[0], x[1], x[0] * x[0] * x[1], 1.0])
+model = fit.simulate(initial_state=measured.points_at(0), t_final=2.0, time_step=0.05,
+                     max_step=0.005)
+print("van der Pol, opt: largest error of the runs", np.abs(model.x - measured.x).max())
 
 
 # Visualization ------------------------------------------------------------------------------
 
-plt.plot(xs[0, :, 0], xs[0, :, 1], ".", color="tab:red", label="Measurements")
-plt.plot(run[0, :, 0], run[0, :, 1], color="0.3", label="Identified model (opt)")
+plt.plot(measured.x[0, 0, :, 0], measured.x[0, 0, :, 1], ".", color="tab:red", label="Measurements")
+plt.plot(model.x[0, 0, :, 0], model.x[0, 0, :, 1], color="0.3", label="Identified model (opt)")
 plt.xlabel("x1")
 plt.ylabel("x2")
 plt.legend()

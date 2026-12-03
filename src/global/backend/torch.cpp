@@ -390,6 +390,7 @@ struct TorchBackend : Tensor::Backend {
     TorchBackend(torch::Device device, bool custom) : device(device), custom_backward(custom) {}
 
     std::string name() const override { return "torch"; }
+    std::string default_device() const override { return device.str(); }
     Tensor::Ptr make(const std::vector<double> &data, const Shape &shape, const std::string &where,
                      DType dtype) const override {
         const torch::Tensor host = torch::from_blob(const_cast<double *>(data.data()),

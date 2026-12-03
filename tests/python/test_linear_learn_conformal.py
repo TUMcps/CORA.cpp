@@ -30,8 +30,8 @@ class Conformal(unittest.TestCase):
 
     def test_the_quantile_of_the_scores_gives_the_promised_coverage(self):
         R = MODEL.reach(X0, time_step=0.1, t_final=2.0, taylor_terms=6)
-        inf = torch.stack([Z.interval().inf for Z in R.time_point])[:, None, :]
-        sup = torch.stack([Z.interval().sup for Z in R.time_point])[:, None, :]
+        inf = torch.stack([Z.interval().inf for Z in R.time_point])  # (steps + 1, 2)
+        sup = torch.stack([Z.interval().sup for Z in R.time_point])
         calibration = scores(trajectories(100, 1), inf, sup)
         test = scores(trajectories(500, 2), inf, sup)
 
@@ -55,13 +55,14 @@ with cora.backend("torch"):
 
 def trajectories(count, seed):
     run = PENDULUM.simulate(X0.rand_point(count, cora.Rng(seed)), time_step=0.1, t_final=2.0)
-    return torch.stack(run.points())
+    return run
 
 
 def scores(trajectories, inf, sup):
-    """How far every trajectory (steps + 1, N, 2) leaves the boxes at its worst time."""
-    outside = torch.relu(inf - trajectories) + torch.relu(trajectories - sup)
-    return outside.amax(dim=(0, 2))
+    """How far every trajectory leaves the boxes at its worst time; x is (N, 1, steps + 1, 2)."""
+    x = trajectories.x
+    outside = torch.relu(inf - x) + torch.relu(x - sup)
+    return outside.amax(dim=(1, 2, 3))
 
 
 if __name__ == "__main__":

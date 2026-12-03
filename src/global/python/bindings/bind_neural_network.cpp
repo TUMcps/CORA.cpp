@@ -114,24 +114,32 @@ NnOptions nn_options_of(const py::kwargs &kwargs) {
     return options;
 }
 
-/// The options of the plant's alg "lin" and of the network from keyword arguments.
-ClosedLoopOptions closed_loop_options(const py::kwargs &kwargs) {
+/// The options of the plant's alg "lin" and of the network from keyword arguments. The plant takes
+/// every field of alg::Linearization (time_step is required); `extra` names the keywords of the
+/// caller, and any other keyword is refused.
+ClosedLoopOptions closed_loop_options(const py::kwargs &kwargs, const char *operation,
+                                      const std::vector<std::string> &extra) {
     ClosedLoopOptions options;
-    options.plant.time_step = py::cast<double>(required(kwargs, "time_step", "reach"));
-    const auto read = [&](const char *key, auto &field) {
-        if (kwargs.contains(key)) field = py::cast<std::decay_t<decltype(field)>>(kwargs[key]);
-    };
-    read("taylor_terms", options.plant.taylor_terms);
-    read("zonotope_order", options.plant.zonotope_order);
-    read("tensor_order", options.plant.tensor_order);
-    read("error_order", options.plant.error_order);
-    read("intermediate_order", options.plant.intermediate_order);
-    read("add_approx_error_to_gi", options.nn.add_approx_error_to_gi);
-    if (kwargs.contains("poly_method"))
-        options.nn.poly_method = poly_method_of(py::cast<std::string>(kwargs["poly_method"]));
-    if (kwargs.contains("regression_error"))
+    required(kwargs, "time_step", operation);
+    py::dict rest; // a copy: the keys used are removed
+    for (const auto &item : kwargs) rest[item.first] = item.second;
+    options.plant = fill(alg::Linearization{}, rest);
+    const std::vector<std::string> network = {"add_approx_error_to_gi", "poly_method",
+                                              "regression_error"};
+    if (rest.contains("add_approx_error_to_gi"))
+        options.nn.add_approx_error_to_gi = py::cast<bool>(rest["add_approx_error_to_gi"]);
+    if (rest.contains("poly_method"))
+        options.nn.poly_method = poly_method_of(py::cast<std::string>(rest["poly_method"]));
+    if (rest.contains("regression_error"))
         options.nn.regression_error =
-            regression_error_of(py::cast<std::string>(kwargs["regression_error"]));
+            regression_error_of(py::cast<std::string>(rest["regression_error"]));
+    // what is left must be a keyword of the caller
+    std::vector<std::string> known = field_names<alg::Linearization>();
+    for (const std::string &k : network) known.push_back(k);
+    for (const std::string &k : extra) known.push_back(k);
+    for (const std::string &k : known)
+        if (rest.contains(k.c_str())) PyDict_DelItemString(rest.ptr(), k.c_str());
+    refuse_leftovers(rest, known, operation);
     return options;
 }
 
@@ -757,7 +765,8 @@ void bind_neural_network(py::module_ &m) {
                     kwargs.contains("input_set") && !kwargs["input_set"].is_none()
                         ? std::optional<Zonotope>(py::cast<Zonotope>(kwargs["input_set"]))
                         : std::nullopt;
-                const ClosedLoopOptions options = closed_loop_options(kwargs);
+                const ClosedLoopOptions options =
+                    closed_loop_options(kwargs, "reach", {"input_set", "spec", "spec_time"});
                 const std::optional<TimedSpecification> spec = timed_specification(kwargs);
                 if (py::isinstance<PolyZonotope>(X0))
                     return py::cast(
@@ -788,7 +797,9 @@ void bind_neural_network(py::module_ &m) {
                     kwargs.contains("input_set") && !kwargs["input_set"].is_none()
                         ? std::optional<Zonotope>(py::cast<Zonotope>(kwargs["input_set"]))
                         : std::nullopt;
-                const ClosedLoopOptions options = closed_loop_options(kwargs);
+                const ClosedLoopOptions options = closed_loop_options(
+                    kwargs, "verify",
+                    {"input_set", "spec", "spec_time", "specs", "split_depth", "split_threads"});
                 const TimedSpecifications specs = timed_specifications(kwargs);
                 // the specification is required, the verdict of either kind of start set
                 if (specs.empty())

@@ -2,7 +2,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   23-November-2026
+// Last update:   03-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -38,6 +38,7 @@ void backend_specs() {
     set_default_backend("eigen");
     const Tensor on_eigen({{1.0}, {2.0}});
     set_default_backend("torch");
+    check(backend().default_device() == "cpu", "torch without a device is on the CPU");
     const Tensor on_torch({{1.0}, {2.0}});
     check(throws([&] { (void)(on_eigen + on_torch); }), "tensors of two backends do not mix");
     check(throws([&] { on_eigen.matmul(on_torch.matrix_transpose()); }), "nor in a product");

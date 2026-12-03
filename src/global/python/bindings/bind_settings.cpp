@@ -60,6 +60,9 @@ void bind_settings(py::module_ &m) {
         py::arg("spec"), docs::backend);
     m.def("set_default_backend", &set_default_backend, py::arg("spec"), docs::set_default_backend);
     m.def("current_backend", [] { return backend().name(); }, "The name of this thread's backend");
+    m.def(
+        "current_device", [] { return backend().default_device(); },
+        "The default device of this thread's backend: 'cpu' or e.g. 'cuda:0'");
     using Strict = PyScope<GradientsScope, bool>;
     bind_scope<GradientsScope, bool>(m, "_GradientsScope", "Strict gradients in a with block");
     m.def(

@@ -33,10 +33,11 @@ class Simulate(unittest.TestCase):
     def test_follows_the_matrix_exponential(self):
         A, c, G = system()
         x0 = cora.Zonotope(c, G).rand_point(5, cora.Rng(1))  # rows (5, 3)
-        x = torch.stack(cora.LinearSys(A).simulate(x0, time_step=0.1, t_final=1.0).points())
-        self.assertEqual(tuple(x.shape), (11, 5, 3))
+        run = cora.LinearSys(A).simulate(x0, time_step=0.1, t_final=1.0)
+        self.assertEqual(tuple(run.x.shape), (5, 1, 11, 3))
         for k in range(11):
-            torch.testing.assert_close(x[k], x0 @ torch.matrix_exp(A * 0.1 * k).T, atol=1e-12, rtol=1e-12)
+            expected = x0 @ torch.matrix_exp(A * 0.1 * k).T
+            torch.testing.assert_close(run.points_at(k), expected, atol=1e-12, rtol=1e-12)
 
     def test_numpy_agrees_with_torch(self):
         A, c, G = system()
@@ -78,7 +79,7 @@ class Simulate(unittest.TestCase):
 
         def energy(M):
             run = cora.LinearSys(M).simulate(x0, time_step=0.2, t_final=0.6)
-            return torch.stack(run.points()).pow(2).sum()
+            return run.x.pow(2).sum()
 
         self.assertTrue(torch.autograd.gradcheck(energy, (A.clone().requires_grad_(),)))
 
@@ -107,11 +108,11 @@ class SimulateRandom(unittest.TestCase):
 
         def draw(seed):
             run = sys.simulate_random(Z, points=8, time_step=0.1, t_final=1.0, rng=cora.Rng(seed))
-            return torch.stack(run.points())
+            return run.x
 
         # the same seed draws the same runs, another seed others
         a, b = draw(5), draw(5)
-        self.assertEqual(tuple(a.shape), (11, 8, 3))
+        self.assertEqual(tuple(a.shape), (8, 1, 11, 3))
         self.assertTrue(torch.equal(a, b))
         self.assertFalse(torch.equal(a, draw(6)))
 

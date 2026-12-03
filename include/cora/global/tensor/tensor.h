@@ -571,6 +571,8 @@ class Tensor {
 
         /// The name of the backend.
         virtual std::string name() const = 0;
+        /// The default device of the backend: "cpu", or e.g. "cuda:0" on a libtorch backend.
+        virtual std::string default_device() const { return "cpu"; }
         /// Row-major `data` of `shape` on `device` (empty: the backend's default device).
         virtual Ptr make(const std::vector<double> &data, const Shape &shape,
                          const std::string &device, DType dtype) const = 0;
