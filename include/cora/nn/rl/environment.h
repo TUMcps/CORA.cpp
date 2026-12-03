@@ -174,7 +174,7 @@ class CtrlEnvironment : public Environment {
   public:
     /// The plant x' = f(x, u) (u: the action, of the size of the actions); the reward and the
     /// collision check are of the sampled trajectories of a step.
-    CtrlEnvironment(NonlinearSys plant, RewardFn reward, CollisionFn collision,
+    CtrlEnvironment(const NonlinearSys &plant, RewardFn reward, CollisionFn collision,
                     const EnvOptions &options = {});
     /// The functions of the set-valued steps (CORA's reward and collision on a reachSet).
     void set_set_functions(SetRewardFn reward, SetCollisionFn collision);

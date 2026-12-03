@@ -102,6 +102,7 @@ std::vector<int64_t> aux_embedding(const std::vector<int64_t> &shape,
 std::vector<int64_t> aux_branch_sizes(const std::vector<NeuralNetwork::Block> &branches,
                                       int64_t input_size) {
     std::vector<int64_t> sizes;
+    sizes.reserve(branches.size());
     for (const NeuralNetwork::Block &branch : branches)
         sizes.push_back(branch.layers.empty() ? input_size : branch.layers.back().outputs());
     return sizes;
@@ -133,6 +134,17 @@ int64_t aux_append_branch(NeuralNetwork::Block &block, const NeuralNetwork::Bloc
     }
     // an empty branch is the input itself
     return branch.layers.empty() ? previous : offset + int64_t(branch.layers.size()) - 1;
+}
+
+/// Appends the layers of all branches to the block; returns the last layer of each branch.
+std::vector<int64_t> aux_append_branches(NeuralNetwork::Block &block,
+                                         const std::vector<NeuralNetwork::Block> &branches,
+                                         int64_t previous) {
+    std::vector<int64_t> tails;
+    tails.reserve(branches.size());
+    for (const NeuralNetwork::Block &branch : branches)
+        tails.push_back(aux_append_branch(block, branch, previous));
+    return tails;
 }
 
 /// The sum of the branches: the first is the layer's source, the others its residuals.
@@ -256,20 +268,17 @@ CORA_FROM_NUMBERS NeuralNetwork::Block NeuralNetwork::composite_layer(
 
     // 1. the block of the branches' layers
     Block block;
-    // 2. the last layer of each branch
-    std::vector<int64_t> tails;
-    // 3. the layers of each branch on absolute sources
-    for (const Block &branch : branches)
-        tails.push_back(aux_append_branch(block, branch, previous));
-    // 4. the output size of each branch
+    // 2. the layers of each branch on absolute sources; the last layer of each
+    const std::vector<int64_t> tails = aux_append_branches(block, branches, previous);
+    // 3. the output size of each branch
     const std::vector<int64_t> sizes = aux_branch_sizes(branches, input_size);
-    // 5. the aggregation layer: the first branch is its source, the others its residuals
+    // 4. the aggregation layer: the first branch is its source, the others its residuals
     block.layers.push_back(aggregation == Aggregation::add
                                ? aux_add_layer(tails, sizes)
                                : aux_concat_layer(tails, sizes, output_shapes, concat_dim));
-    // 6. the identity as its activation
+    // 5. the identity as its activation
     block.activations.push_back(Activation::identity);
-    // 7. the block
+    // 6. the block
     return block;
 }
 

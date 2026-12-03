@@ -197,9 +197,7 @@ RlHistory aux_run_episodes(Agent &agent, Environment &env, const RlTrainOptions 
 }
 
 /// Raises if the options are invalid or the environment does not fit the actor.
-void aux_check_inputs(const RlTrainOptions &options, const Environment &env,
-                      const NeuralNetwork &actor) {
-    options.validate();
+void aux_check_environment(const Environment &env, const NeuralNetwork &actor) {
     const int64_t n = actor.input_dim(), m = actor.output_dim();
     if (!(env.observation_dim() == n && env.action_dim() == m))
         CORA_FAIL(Error::dimension_mismatch,
@@ -216,19 +214,21 @@ void aux_check_inputs(const RlTrainOptions &options, const Environment &env,
 RlHistory Agent::train(Environment &env, const RlTrainOptions &options, std::ostream *log) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(options, env, actor_->network());
+    if (checks.on()) options.validate();
 
-    // 1. the threads of the run
+    // 1. fail if the environment does not fit the actor
+    aux_check_environment(env, actor_->network());
+    // 2. the threads of the run
     const ThreadScope threads(options_.threads);
-    // 2. the clock of the log
+    // 3. the clock of the log
     const auto started = std::chrono::steady_clock::now();
-    // 3. the buffer starts empty
+    // 4. the buffer starts empty
     buffer_->reset();
-    // 4. the episodes, until the return stops changing
+    // 5. the episodes, until the return stops changing
     RlHistory history = aux_run_episodes(*this, env, options, log, started);
-    // 5. the weights are back to their full size
+    // 6. the weights are back to their full size
     aux_scale_weights(*this, 1.0);
-    // 6. the history of the training
+    // 7. the history of the training
     return history;
 }
 

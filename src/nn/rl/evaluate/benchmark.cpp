@@ -139,7 +139,7 @@ void aux_attacked_runs(const Agent &agent, CtrlEnvironment &env, double perturba
 }
 
 /// Raises if the perturbation is negative.
-void aux_check_inputs(double perturbation) {
+void aux_check_perturbation(double perturbation) {
     if (!(perturbation >= 0))
         CORA_FAIL(Error::out_of_domain, std::string("benchmark: the perturbation is not negative"));
 }
@@ -153,15 +153,16 @@ BenchmarkResult benchmark(const Agent &agent, CtrlEnvironment &env, double pertu
                           EnvOptions::Initial initial) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(perturbation);
 
-    // 1. the backend of the environment's device
+    // 1. fail for a negative perturbation
+    aux_check_perturbation(perturbation);
+    // 2. the backend of the environment's device
     const BackendScope scope(aux_backend(env));
-    // 2. the set-based run over the initial set
+    // 3. the set-based run over the initial set
     BenchmarkResult out = aux_set_run(agent, env, perturbation, initial);
-    // 3. the attacked runs at points
+    // 4. the attacked runs at points
     aux_attacked_runs(agent, env, perturbation, initial, out);
-    // 4. the reward under the set-based run and the attacks
+    // 5. the reward under the set-based run and the attacks
     return out;
 }
 

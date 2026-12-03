@@ -57,7 +57,7 @@ NonlinearSys aux_closed_loop(const NonlinearSys &plant) {
 // ===========================================  MAIN  =========================================== //
 
 // the environment
-CtrlEnvironment::CtrlEnvironment(NonlinearSys plant, RewardFn reward, CollisionFn collision,
+CtrlEnvironment::CtrlEnvironment(const NonlinearSys &plant, RewardFn reward, CollisionFn collision,
                                  const EnvOptions &options)
     : plant_(plant), closed_loop_(aux_closed_loop(plant)), reward_(std::move(reward)),
       collision_(std::move(collision)), options_(options),

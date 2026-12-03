@@ -74,7 +74,7 @@ void aux_train_actor(Actor &actor, const std::vector<std::unique_ptr<Critic>> &c
 }
 
 /// Raises if the buffer holds fewer transitions than a batch.
-void aux_check_inputs(bool ready, int64_t batch_size) {
+void aux_check_ready(bool ready, int64_t batch_size) {
     if (!(ready))
         CORA_FAIL(Error::wrong_value, "Agent::update: the buffer holds fewer than batch_size = " +
                                           std::to_string(batch_size) + " transitions");
@@ -88,21 +88,22 @@ void aux_check_inputs(bool ready, int64_t batch_size) {
 UpdateResult Agent::update() {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(ready(), options_.batch_size);
 
-    // 1. the threads of the update
+    // 1. fail if the buffer holds too few transitions
+    aux_check_ready(ready(), options_.batch_size);
+    // 2. the threads of the update
     const ThreadScope threads(options_.threads);
-    // 2. a batch of the buffer
+    // 3. a batch of the buffer
     const Batch batch = buffer_->sample(options_.batch_size);
-    // 3. the targets of the critics
+    // 4. the targets of the critics
     const torch::Tensor target = target_values(batch);
-    // 4. the critics on the same targets
+    // 5. the critics on the same targets
     UpdateResult out = aux_train_critics(critics_, batch, target, options_, tensor_options_);
-    // 5. one more update
+    // 6. one more update
     ++updates_;
-    // 6. the actor, if it is due
+    // 7. the actor, if it is due
     if (update_actor()) aux_train_actor(*actor_, critics_, batch, options_, out);
-    // 7. the losses of the update
+    // 8. the losses of the update
     return out;
 }
 

@@ -159,7 +159,7 @@ void aux_check_inputs(const std::vector<NeuralNetwork::Layer> &layers,
 
 // Constructors ------------------------------------------------------------------------------------
 
-NeuralNetwork::NeuralNetwork(std::vector<Layer> layers)
+NeuralNetwork::NeuralNetwork(const std::vector<Layer> &layers)
     : NeuralNetwork(layers, aux_relu_rule(layers.size())) {}
 
 

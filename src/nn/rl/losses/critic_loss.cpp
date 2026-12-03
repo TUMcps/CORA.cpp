@@ -72,7 +72,7 @@ RlLoss aux_set_loss(const NeuralNetwork &critic, const Batch &batch, const torch
 }
 
 /// Raises if a set-based critic gets no generators of the actions.
-void aux_check_inputs(const CriticMethod &method, const Batch &batch) {
+void aux_check_action_gens(const CriticMethod &method, const Batch &batch) {
     if (!(!std::holds_alternative<SetCritic>(method) || batch.action_gens.defined()))
         CORA_FAIL(Error::wrong_value,
                   "critic_loss: a set-based critic needs the generators of the actions "
@@ -88,15 +88,16 @@ RlLoss critic_loss(const NeuralNetwork &critic, const Batch &batch, const torch:
                    const Noise &noise, const CriticMethod &method) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(method, batch);
 
-    // 1. the critic's input: the state and the action
+    // 1. fail for a set-based critic without generators of the actions
+    aux_check_action_gens(method, batch);
+    // 2. the critic's input: the state and the action
     const torch::Tensor input = torch::cat({batch.state, batch.action}, 1);
-    // 2. the size of the batch
+    // 3. the size of the batch
     const double B = double(batch.state.size(0));
-    // 3. the set-based critic, if any
+    // 4. the set-based critic, if any
     const auto *set = std::get_if<SetCritic>(&method);
-    // 4. the value at the points, or the value set
+    // 5. the value at the points, or the value set
     return set ? aux_set_loss(critic, batch, input, target, B, noise, *set)
                : aux_point_loss(critic, input, target, B);
 }

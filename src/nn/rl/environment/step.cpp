@@ -45,6 +45,7 @@ namespace {
 /// The states (N, n) of a trajectory at each time as (N, T, n).
 torch::Tensor aux_stack(const std::vector<Tensor> &trajectory) {
     std::vector<torch::Tensor> rows;
+    rows.reserve(trajectory.size());
     for (const Tensor &x : trajectory) rows.push_back(to_torch(x));
     return torch::stack(rows, 1);
 }
@@ -89,8 +90,8 @@ torch::Tensor aux_times(const EnvOptions &options, int64_t step_number, int64_t 
 }
 
 /// Raises if the environment was not reset or the action is not (num_envs, inputs).
-void aux_check_inputs(const torch::Tensor &state, const torch::Tensor &action,
-                      const EnvOptions &options, int64_t inputs) {
+void aux_check_step(const torch::Tensor &state, const torch::Tensor &action,
+                    const EnvOptions &options, int64_t inputs) {
     if (!(state.defined()))
         CORA_FAIL(Error::wrong_value, std::string("CtrlEnvironment::step: call reset first"));
     if (!(action.dim() == 2 && action.size(0) == options.num_envs && action.size(1) == inputs))
@@ -107,26 +108,27 @@ void aux_check_inputs(const torch::Tensor &state, const torch::Tensor &action,
 StepResult CtrlEnvironment::step(const torch::Tensor &action) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(state_, action, options_, plant_.input_dim());
 
-    // 1. the backend of the environment's device
+    // 1. fail before a reset or for an action of the wrong size
+    aux_check_step(state_, action, options_, plant_.input_dim());
+    // 2. the backend of the environment's device
     const BackendScope scope(priv_backend(tensor_options_.device()));
-    // 2. the samples of the step: the action is held over dt, sampled every time_step
+    // 3. the samples of the step: the action is held over dt, sampled every time_step
     const int64_t samples = int64_t(std::llround(options_.dt / options_.time_step));
-    // 3. the states of the plant under the action
+    // 4. the states of the plant under the action
     const torch::Tensor x =
         aux_simulate(plant_, state_, action.to(tensor_options_), options_, samples);
-    // 4. the flags: done at the last step or on a collision
+    // 5. the flags: done at the last step or on a collision
     StepResult out = aux_flags(collision_, options_, x, step_number_, tensor_options_);
-    // 5. the reward over the states and times
+    // 6. the reward over the states and times
     out.reward = reward_(x, aux_times(options_, step_number_, samples, tensor_options_));
-    // 6. the state after the step
+    // 7. the state after the step
     state_ = x.select(1, samples).clone();
-    // 7. its observation
+    // 8. its observation
     out.observation = state_.clone();
-    // 8. the next step
+    // 9. the next step
     ++step_number_;
-    // 9. the result of the step
+    // 10. the result of the step
     return out;
 }
 

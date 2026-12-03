@@ -110,8 +110,8 @@ void aux_add_agent(Statistics &out, const std::vector<std::vector<const Agent *>
 }
 
 /// Raises if there is no agent or not one history per agent.
-void aux_check_inputs(const std::vector<std::vector<const Agent *>> &agents,
-                      const std::vector<std::vector<RlHistory>> &histories) {
+void aux_check_histories(const std::vector<std::vector<const Agent *>> &agents,
+                         const std::vector<std::vector<RlHistory>> &histories) {
     if (!(!agents.empty() && agents.size() == histories.size()))
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("evaluate_agents_statistically: one history per agent"));
@@ -129,16 +129,17 @@ Statistics evaluate_agents_statistically(const std::vector<std::vector<const Age
                                          EnvOptions::Initial initial) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(agents, histories);
 
-    // 1. the statistics
+    // 1. fail without one history per agent
+    aux_check_histories(agents, histories);
+    // 2. the statistics
     Statistics out;
-    // 2. the perturbations of the evaluations
+    // 3. the perturbations of the evaluations
     out.perturbation = perturbation;
-    // 3. the statistics of each agent over the seeds
+    // 4. the statistics of each agent over the seeds
     for (std::size_t k = 0; k < agents.front().size(); ++k)
         aux_add_agent(out, agents, histories, k, env, perturbation, initial);
-    // 4. the statistics
+    // 5. the statistics
     return out;
 }
 

@@ -55,7 +55,7 @@ void aux_store(const ReplayTransition &t, const torch::Tensor &at, int64_t kept,
 }
 
 /// Raises if the rows of a transition differ, or a set-based buffer gets no action generators.
-void aux_check_inputs(const ReplayTransition &t, const torch::Tensor &gens) {
+void aux_check_transition(const ReplayTransition &t, const torch::Tensor &gens) {
     const int64_t N = t.state.size(0);
     if (!(t.action.size(0) == N && t.next_state.size(0) == N && t.reward.numel() == N &&
           t.terminated.numel() == N))
@@ -76,20 +76,21 @@ void aux_check_inputs(const ReplayTransition &t, const torch::Tensor &gens) {
 void ReplayBuffer::add(const ReplayTransition &t) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(t, gens_);
 
-    // 1. the rows of the transition
+    // 1. fail if the rows of the transition differ
+    aux_check_transition(t, gens_);
+    // 2. the rows of the transition
     const int64_t N = t.state.size(0);
-    // 2. the rows beyond the capacity keep the last
+    // 3. the rows beyond the capacity keep the last
     const int64_t kept = std::min(N, capacity_);
-    // 3. the N rows after the last one, as a ring
+    // 4. the N rows after the last one, as a ring
     const torch::Tensor at =
         ((position_ + torch::arange(N - kept, N, torch::kLong)) % capacity_).to(state_.device());
-    // 4. the rows into the buffers
+    // 5. the rows into the buffers
     aux_store(t, at, kept, state_, next_state_, action_, reward_, terminated_, gens_);
-    // 5. the position after them
+    // 6. the position after them
     position_ = (position_ + N) % capacity_;
-    // 6. the size
+    // 7. the size
     size_ = std::min(capacity_, size_ + N);
 }
 
