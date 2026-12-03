@@ -1,8 +1,8 @@
 """status_figure - the paper's figures of how much of CORA CORA.cpp has, and how much is bit-identical
 
 The overview (a) has a bar per CORA group, split by status (bit-identical to CORALean, property
-tests, ported, not ported), with the bit-identical share and "+n" out of scope after
-it; (b) has the source lines (src/, include/) that the ARCH-COMP instances execute, per category (a line
+tests, ported, not ported), with the bit-identical share after it (rows out of scope are not
+shown); (b) has the source lines (src/, include/) that the ARCH-COMP instances execute, per category (a line
 counts once: the union over the instances), and the same for one VNN-COMP instance per benchmark
 (`vnncomp.py`); a line is certified if its file's rows are all bit-identical (`benchmarks.line_counts`:
 the other lines are split by the worst status of their file; files with no CORA tag, plumbing, rows out
@@ -78,7 +78,6 @@ MONO = "\\ttfamily\\scriptsize"
 CHAR_W = 0.13  # cm per character of MONO
 MIN_SEG = 0.04  # cm: the narrowest a non-empty segment is drawn, so it stays visible
 OUTLINE = "0.2pt"
-GREY = "black!40"
 LEGEND = ("legend style={legend cell align=left, align=left, draw=white!15!black, rounded corners, "
           "font=\\scriptsize, inner sep=1.5pt, /tikz/every even column/.append style={column sep=0.5ex}, "
           "/tikz/every odd column/.append style={column sep=0pt}},\n    legend image code/.code={\\draw[#1, "
@@ -133,10 +132,8 @@ def load():
 
 
 def count(keys, status):
-    """`{status: n}` of some rows, the out-of-scope ones under `out`."""
-    out = {s: sum(MERGED.get(status[k], status[k]) == s for k in keys) for s, *_ in SEGMENTS}
-    out["out"] = sum(status[k] == cov.OUT for k in keys)
-    return out
+    """`{status: n}` of some rows; rows out of scope are not counted."""
+    return {s: sum(MERGED.get(status[k], status[k]) == s for k in keys) for s, *_ in SEGMENTS}
 
 
 def share(c):
@@ -267,9 +264,8 @@ def room(entries, width_cm):
 
 
 def tail(c):
-    """After a bar of CORA methods: the bit-identical share, and the methods out of scope in grey."""
-    out = f"\\hspace{{0.8em}}\\textcolor{{{GREY}}}{{+{c['out']}}}" if c["out"] else ""
-    return f"{share(c):.0f}\\%{out}"
+    """After a bar of CORA methods: the bit-identical share."""
+    return f"{share(c):.0f}\\%"
 
 
 def overview(data):
@@ -291,7 +287,7 @@ def overview(data):
         c = dict(data["arch"][k])
         total = sum(c[s] for s, *_ in SEGMENTS)
         pct = {s: 100 * c[s] / total for s, *_ in SEGMENTS}
-        pct["out"], pct["text"] = 0, {"oracle": f"{pct['oracle']:.1f}%"}
+        pct["text"] = {"oracle": f"{pct['oracle']:.1f}%"}
         rows.append((k, pct, f"{c['oracle']}/{total}"))
     tail_b = 3 / 28.45 + CHAR_W * max(len(t) for *_, t in rows) + 0.03
     wb = 0.40 * LINEWIDTH_CM - lab_b - tail_b
@@ -303,8 +299,8 @@ def overview(data):
               wb, 100, 5.5, False, legend="statuslegend", columns=2)
     # the picture: (a), (b) and the legend under (b)
     return f"""{SOURCE}
-% (a) CORA functions per group by how CORA.cpp tests them, with the bit-identical share and "+n" out of
-% scope after each bar; (b) the source lines (src/, include/) that the ARCH-COMP instances (and one VNN-COMP
+% (a) CORA functions per group by how CORA.cpp tests them, with the bit-identical share after each bar
+% (rows out of scope not shown); (b) the source lines (src/, include/) that the ARCH-COMP instances (and one VNN-COMP
 % instance per benchmark) execute, per category (the union over its instances), in percent, with
 % "certified/all" lines after each bar; a line is certified if all rows of its file are bit-identical (files
 % of constructors, accessors, rows out of scope and files with no CORA tag left out).
@@ -330,7 +326,8 @@ def classes_figure(groups, data, legend):
     body = panel("classes", entries, [f"height={0.3 * len(entries):.2f}cm", "width=0.5\\linewidth"],
                  0.5 * LINEWIDTH_CM, xmax, 2.5, True, legend=legend)
     return f"""{SOURCE}
-% CORA methods per class by how CORA.cpp tests them, with the bit-identical share and "+n" out of scope.
+% CORA methods per class by how CORA.cpp tests them, with the bit-identical share (rows out of scope not
+% shown).
 {PREAMBLE}
 {body}
 
