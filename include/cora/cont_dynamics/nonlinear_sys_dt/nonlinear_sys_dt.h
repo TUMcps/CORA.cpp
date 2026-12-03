@@ -123,6 +123,10 @@ class NonlinearSysDT {
     std::pair<Zonotope, Zonotope> post(const Zonotope &R, const std::optional<Zonotope> &U,
                                        const alg::DiscreteLinearization &alg) const;
 
+    /// The checks of the sets of the operation `op`: R one zonotope of the states, U one of the
+    /// inputs.
+    void validate_sets(const char *op, const Zonotope &R, const std::optional<Zonotope> &U) const;
+
 
     // Conformance and identification --------------------------------------------------------------
 
@@ -145,13 +149,6 @@ class NonlinearSysDT {
                                    const alg::NonlinearIdentify &alg = alg::Dmd{},
                                    const IdentifyBasis &basis = {},
                                    std::optional<double> time_step = std::nullopt);
-
-
-    // Checks --------------------------------------------------------------------------------------
-
-    /// The checks of the sets of the operation `op`: R one zonotope of the states, U one of the
-    /// inputs.
-    void validate_sets(const char *op, const Zonotope &R, const std::optional<Zonotope> &U) const;
 };
 
 } // namespace cora

@@ -245,23 +245,6 @@ class NonlinearSys {
     PolyNonlinearStep post(const PolyNonlinearStep &step, const std::optional<Zonotope> &U,
                            const alg::Linearization &alg) const;
 
-    /// The third derivatives d3f_i/dz_j dz_k dz_l over the box, row-major (i, j, k, l), empty where
-    /// identically 0 (CORA's thirdOrderTensor on intervals: T{i,j}(k,l)).
-    std::vector<std::optional<Range>>
-    third_order_enclosure(const Range &x, const std::optional<Range> &u = std::nullopt) const;
-
-
-    // Conformance and identification --------------------------------------------------------------
-
-    /// The system x' = Theta phi(x, u) fit to the states (and inputs) of trajectories (CORA's
-    /// identify): the template functions of basis, Theta by alg from the derivatives of the data.
-    static NonlinearSys identify(const Trajectory &trajectories,
-                                 const alg::NonlinearIdentify &alg = alg::Dmd{},
-                                 const IdentifyBasis &basis = {});
-
-
-    // Checks --------------------------------------------------------------------------------------
-
     /// The checks of the sets of the operation `op`: R one zonotope of the states, U one of the
     /// inputs, as for reach, linearize, init_reach and post.
     void validate_sets(const char *op, const Zonotope &R, const std::optional<Zonotope> &U) const;
@@ -281,6 +264,21 @@ class NonlinearSys {
     void validate_poly_step(const char *op, const PolyZonotope &R,
                             const std::optional<Tensor> &error, const std::optional<Zonotope> &U,
                             const Alg &alg) const;
+
+    /// The third derivatives d3f_i/dz_j dz_k dz_l over the box, row-major (i, j, k, l), empty where
+    /// identically 0 (CORA's thirdOrderTensor on intervals: T{i,j}(k,l)).
+    std::vector<std::optional<Range>>
+    third_order_enclosure(const Range &x, const std::optional<Range> &u = std::nullopt) const;
+
+
+    // Conformance and identification --------------------------------------------------------------
+
+    /// The system x' = Theta phi(x, u) fit to the states (and inputs) of trajectories (CORA's
+    /// identify): the template functions of basis, Theta by alg from the derivatives of the data.
+    static NonlinearSys identify(const Trajectory &trajectories,
+                                 const alg::NonlinearIdentify &alg = alg::Dmd{},
+                                 const IdentifyBasis &basis = {});
+
 
   private:
     // Private -------------------------------------------------------------------------------------
