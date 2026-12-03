@@ -2,7 +2,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   ---
+// Last update:   03-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -25,6 +25,7 @@ void a_scope_is_local(const std::string &b) {
     {
         const BackendScope s("eigen");
         check(&backend() == &cora::backend("eigen"), b + ": the scope's backend");
+        check(backend().default_device() == "cpu", b + ": eigen's tensors are on the CPU");
     }
     check(&backend() == outer, b + ": the backend after the scope");
 }
