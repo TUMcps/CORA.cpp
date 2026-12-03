@@ -2,4 +2,3 @@
 # The list may only shrink: a function leaves it once it is within the limit; none is added. Reason for all: not refactored yet (#404).
 src/cont_dynamics/nonlinear_sys/simulate.cpp::NonlinearSys::simulate_points 18
 src/cont_dynamics/linear_sys/simulate.cpp::LinearSys::simulate_points 11
-src/cont_dynamics/nonlin_das_sys/reach.cpp::NonlinDASys::reach 11

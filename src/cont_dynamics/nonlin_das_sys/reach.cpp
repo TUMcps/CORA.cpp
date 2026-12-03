@@ -179,6 +179,12 @@ ReachSet<> aux_start(const Zonotope &initial_set, double time_step) {
     R.time_point.push_back(initial_set);
     return R;
 }
+/// Appends the sets of one step to the reach set.
+void aux_append(ReachSet<> &R, const DaeStep &step) {
+    R.time_interval.push_back(step.time_interval);
+    R.time_point.push_back(step.time_point);
+    R.algebraic.push_back(step.algebraic);
+}
 } // namespace
 
 
@@ -250,9 +256,7 @@ ReachSet<> NonlinDASys::reach(const ReachProblem<> &problem, const alg::DaeReach
     DaeStep step = init_reach(problem, alg, decomposition);
     // 5. the sets of each step, then the step after it
     for (int k = 1; k <= steps; ++k) {
-        R.time_interval.push_back(step.time_interval);
-        R.time_point.push_back(step.time_point);
-        R.algebraic.push_back(step.algebraic);
+        aux_append(R, step);
         if (k < steps)
             step = post(step, problem, aux_u_trans(problem, step.time_point.center(), m_, k), alg,
                         decomposition);
