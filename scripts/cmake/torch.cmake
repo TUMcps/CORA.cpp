@@ -76,9 +76,10 @@ if(NOT CORACPP_TORCH STREQUAL "OFF")
     target_include_directories(cora_torch SYSTEM INTERFACE
       "${torch_dir}/include" "${torch_dir}/include/torch/csrc/api/include")
     # MSVC reports libtorch's size_t narrowing (C4267) at the STL header that its templates instantiate,
-    # not at the external torch header, so /external:W0 does not silence it and /WX makes it fatal.
+    # and the optimizer's unreachable code (C4702, c10/util/irange.h) after the external-header level is
+    # applied: /external:W0 silences neither, and /WX would make them fatal.
     if(MSVC)
-      target_compile_options(cora_torch INTERFACE /wd4267)
+      target_compile_options(cora_torch INTERFACE /wd4267 /wd4702)
     endif()
     target_link_directories(cora_torch INTERFACE "${torch_dir}/lib")
     target_link_libraries(cora_torch INTERFACE torch torch_cpu c10)
