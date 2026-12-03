@@ -23,6 +23,27 @@ cmake_minimum_required(VERSION 3.22)
 
 # An activated conda environment sets CXXFLAGS to its own -O2 flags; the build type decides here.
 unset(ENV{CXXFLAGS})
+
+# The msvc presets need the environment of vcvars64.bat (a VS Developer prompt). Without it, a configure can
+# cache the linker and archiver of another toolchain on PATH (Strawberry Perl, Git for Windows, MinGW), and
+# later configures keep them even with the right environment. project() would then fail obscurely, so the
+# checks come before it.
+option(CORACPP_REQUIRE_MSVC "Stop unless MSVC's environment is set (the msvc presets set it)" OFF)
+if(CORACPP_REQUIRE_MSVC)
+  if(NOT DEFINED ENV{VCToolsInstallDir})
+    message(FATAL_ERROR "The msvc presets need MSVC's environment: configure from a Developer Command Prompt "
+      "for VS or after vcvars64.bat.")
+  endif()
+  # the cached tools of an earlier configure: link.exe and lib.exe, or not yet found
+  foreach(tool_exe IN ITEMS "CMAKE_LINKER;[Ll][Ii][Nn][Kk]" "CMAKE_AR;[Ll][Ii][Bb]")
+    list(GET tool_exe 0 tool)
+    list(GET tool_exe 1 exe)
+    if(DEFINED CACHE{${tool}} AND NOT "${${tool}}" MATCHES "(^|[/\\\\])${exe}\\.[Ee][Xx][Ee]$")
+      message(FATAL_ERROR "${tool} is ${${tool}}, from another toolchain: an earlier configure ran without "
+        "MSVC's environment. Delete CMakeCache.txt and CMakeFiles of the build folder and configure again.")
+    endif()
+  endforeach()
+endif()
 project(CORA LANGUAGES CXX)
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
@@ -34,14 +55,10 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)  # the Python module is a shared object
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# The msvc presets need the environment of vcvars64.bat (a VS Developer prompt). Without it, CMake can take the
-# linker and archiver of another toolchain on PATH (Strawberry Perl, Git for Windows, MinGW) and the build
-# fails only at link time.
-option(CORACPP_REQUIRE_MSVC "Stop unless the compiler is MSVC and the linker is link.exe (the msvc presets set it)" OFF)
-if(CORACPP_REQUIRE_MSVC AND (NOT MSVC OR NOT CMAKE_LINKER MATCHES "[Ll][Ii][Nn][Kk]\\.[Ee][Xx][Ee]$"))
-  message(FATAL_ERROR "The msvc presets need MSVC's environment (linker: ${CMAKE_LINKER}). Configure from a "
-    "Developer Command Prompt for VS or after vcvars64.bat, and delete the build folder's CMakeCache.txt and "
-    "CMakeFiles first.")
+# Backstop of the check before project(): the msvc presets got another compiler.
+if(CORACPP_REQUIRE_MSVC AND NOT MSVC)
+  message(FATAL_ERROR "The msvc presets need MSVC, not ${CMAKE_CXX_COMPILER_ID}. Configure from a Developer "
+    "Command Prompt for VS or after vcvars64.bat.")
 endif()
 
 # the switches of the build, then the settings of libtorch, the virtual environment and Python
