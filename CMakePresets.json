@@ -74,7 +74,7 @@
       "hidden": true,
       "generator": "Ninja",
       "architecture": { "value": "x64", "strategy": "external" },
-      "cacheVariables": { "CMAKE_C_COMPILER": "cl", "CMAKE_CXX_COMPILER": "cl" },
+      "cacheVariables": { "CMAKE_C_COMPILER": "cl", "CMAKE_CXX_COMPILER": "cl", "CORACPP_REQUIRE_MSVC": "ON" },
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
     },
     {
