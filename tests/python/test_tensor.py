@@ -3,7 +3,7 @@
 
 # Authors:       Claude Sonnet 5.5
 # Written:       29-September-2026
-# Last update:   03-November-2026
+# Last update:   03-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -20,6 +20,7 @@ except ImportError:  # numpy-only build: test_numpy.py covers it
     raise unittest.SkipTest("needs torch") from None
 
 import cora
+import cora.tensor as tensor_module
 
 
 if not cora.has_torch:  # torch is installed, but this build has no torch backend
@@ -49,6 +50,29 @@ class Constructors(unittest.TestCase):
         self.assertIsInstance(cora.Tensor.ones(2, 2), np.ndarray)
         self.assertIsInstance(cora.Tensor.eye(2), np.ndarray)
         self.assertIsInstance(cora.Tensor([1.0, 2.0]), np.ndarray)
+
+    def test_the_device_is_the_one_of_the_backend(self):
+        # no GPU needed: the resolved device of a constructor, as the backend names it
+        self.assertEqual(cora.current_device(), "cpu")
+        with cora.backend("torch:cuda"):
+            self.assertEqual(cora.current_device(), "cuda")
+            self.assertEqual(tensor_module._device(None), "cuda")
+            self.assertEqual(tensor_module._device("cpu"), "cpu")  # an explicit device wins
+        with cora.backend("torch:cuda:1"):
+            self.assertEqual(cora.current_device(), "cuda:1")
+        self.assertEqual(cora.current_device(), "cpu")  # the scope has ended
+        self.assertEqual(cora.eye(2).device.type, "cpu")
+        with cora.backend("eigen"):
+            self.assertEqual(cora.current_device(), "cpu")
+
+    @unittest.skipUnless(torch.cuda.is_available(), "needs CUDA")
+    def test_constructors_create_on_the_device_of_a_cuda_backend(self):
+        with cora.backend("torch:cuda"):
+            for t in (cora.Tensor([1.0]), cora.eye(2), cora.zeros(2), cora.ones(2), cora.randn(2)):
+                self.assertEqual(t.device.type, "cuda")
+            self.assertEqual(cora.eye(2, device="cpu").device.type, "cpu")
+        self.assertEqual(cora.Tensor([1.0]).device.type, "cpu")
+        self.assertEqual(cora.eye(2).device.type, "cpu")
 
     def test_a_wrong_dtype_is_described(self):
         with self.assertRaises(ValueError) as caught:
