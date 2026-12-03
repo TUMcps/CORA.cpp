@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA propagates the action set in place where it stores a transition
@@ -35,12 +35,17 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 SetValue Agent::act_set(const torch::Tensor &observation) const {
+    // 1. the set actor of the options
     const auto *set = std::get_if<SetActor>(&options_.actor.method);
+    // 2. fail if the agent has no set actor
     if (!(set))
         CORA_FAIL(Error::wrong_field_value,
                   std::string("Agent::act_set: the actor is not set-based"));
+    // 3. no gradient for acting
     torch::NoGradGuard no_grad;
+    // 4. the observations on the device
     const torch::Tensor x = observation.to(tensor_options_);
+    // 5. the action sets at the observations
     return evaluate_set(actor_->network(), x,
                         noise_generators(options_.noise, x.size(1), x.size(0), tensor_options_),
                         set->propagation);

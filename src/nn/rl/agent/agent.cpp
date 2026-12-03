@@ -24,7 +24,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Manuel Wendl
@@ -68,19 +68,26 @@ Agent::Agent(const AgentOptions &options, const NeuralNetwork &actor,
              const std::vector<NeuralNetwork> &critics)
     : options_(options), tensor_options_(aux_tensor_options(options, actor)),
       generator_(torch::make_generator<torch::CPUGeneratorImpl>(options.seed)) {
+    // 1. validate the options
     options_.validate();
+    // 2. the dimensions of the networks
     const int64_t n = actor.input_dim(), m = actor.output_dim();
+    // 3. the critics fit the actor
     for (const NeuralNetwork &c : critics)
         if (!(c.input_dim() == n + m && c.output_dim() == 1))
             CORA_FAIL(Error::dimension_mismatch, "Agent: a critic maps the state and the action (" +
                                                      std::to_string(n + m) +
                                                      " inputs) to a value (1 output)");
+    // 4. the actor
     actor_ = std::make_unique<Actor>(actor, options_.actor, tensor_options_);
+    // 5. the critics
     for (const NeuralNetwork &c : critics)
         critics_.push_back(std::make_unique<Critic>(c, options_.critic, tensor_options_));
-    // a set-based critic stores the generators of the action sets
+    // 6. a set-based critic stores the generators of the action sets
     const bool set_critic = std::holds_alternative<SetCritic>(options_.critic.method);
+    // 7. the generators of the action set
     const int64_t gens = set_critic ? actor_->action_generators(options_.noise) : 0;
+    // 8. the replay buffer
     buffer_ = std::make_unique<ReplayBuffer>(options_.buffer_size, n, m, gens, tensor_options_,
                                              options_.seed + 1);
 }
@@ -94,6 +101,7 @@ DdpgAgent::DdpgAgent(const NeuralNetwork &actor, const NeuralNetwork &critic,
 Td3Agent::Td3Agent(const NeuralNetwork &actor, const NeuralNetwork &critic1,
                    const NeuralNetwork &critic2, const Td3Options &options)
     : Agent(options, actor, {critic1, critic2}), td3_(options) {
+    // 1. validate the TD3 options
     td3_.validate();
 }
 

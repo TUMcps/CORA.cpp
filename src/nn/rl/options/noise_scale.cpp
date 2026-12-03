@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA divides by the noise in place in the trainings
@@ -37,8 +37,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 double Noise::scale() const {
+    // 1. a radius without generators is the scale
     if (!generators.defined()) return radius;
-    // CORA's mean over the rows of the sum of the absolute generators
+    // 2. CORA's mean over the rows of the sum of the absolute generators
     return to_torch(generators).abs().sum(1).mean().item<double>();
 }
 

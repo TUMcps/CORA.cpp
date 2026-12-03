@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's buffer grows its arrays, the buffer here preallocates them by this size
@@ -33,13 +33,19 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 int64_t Actor::action_generators(const Noise &noise) const {
+    // 1. the set actor of the options
     const auto *set = std::get_if<SetActor>(&options_.method);
+    // 2. no set actor: no generators
     if (!set) return 0;
-    // the generators of the output set of one observation over the noise ball
+    // 3. the generators of the output set of one observation over the noise ball
     torch::NoGradGuard no_grad;
+    // 4. the first parameter for dtype and device
     const torch::Tensor p = module_->parameters().front();
+    // 5. the observation dimension
     const int64_t n = network().input_dim();
+    // 6. the zero observation
     const torch::Tensor c = torch::zeros({1, n}, p.options());
+    // 7. the generators of the action set
     return evaluate_set(network(), c, noise_generators(noise, n, 1, p.options()), set->propagation)
         .G.size(1);
 }

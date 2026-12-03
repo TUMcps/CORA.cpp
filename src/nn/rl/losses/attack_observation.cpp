@@ -27,7 +27,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Manuel Wendl
@@ -62,6 +62,62 @@ torch::Tensor aux_beta(const AttackActor &attack, c10::IntArrayRef shape, const 
 }
 
 
+// The attacks ------------------------------------------------------------------------------------
+
+/// A point (rand) or a corner (extreme) of the noise ball around each observation.
+torch::Tensor aux_ball_point(const AttackActor &attack, const Noise &noise,
+                             const torch::Tensor &observation, torch::Generator &generator) {
+    const int64_t N = observation.size(0), n = observation.size(1);
+    const torch::Tensor G0 = noise_generators(noise, n, 1, observation.options()).squeeze(0);
+    const torch::Tensor u =
+        torch::rand({N, G0.size(0)}, generator, observation.options().device(torch::kCPU));
+    const torch::Tensor uniform = (2.0 * u - 1.0).to(observation.device());
+    if (attack.kind == AttackActor::Kind::rand) return observation + uniform.matmul(G0);
+    return observation + uniform.sign().matmul(G0);
+}
+
+/// The I samples around each observation (N, I, n): symmetric around it (naive), or against the
+/// gradient of the value with respect to the observation (grad).
+torch::Tensor aux_samples(const AttackActor &attack, double epsilon,
+                          const torch::Tensor &observation, const torch::Tensor &a_star,
+                          const torch::Tensor &q_star, const NeuralNetwork &critic,
+                          torch::Generator &generator) {
+    const int64_t N = observation.size(0), n = observation.size(1), I = attack.samples;
+    const torch::Tensor b = aux_beta(attack, {N, I, n}, observation, generator);
+    // symmetric around the observation: (2 b - 1) epsilon of the Beta sample b
+    if (attack.kind == AttackActor::Kind::naive)
+        return observation.unsqueeze(1) + (2.0 * b - 1.0) * epsilon;
+    // against the gradient of the value with respect to the observation, normalized
+    const torch::Tensor x = torch::cat({observation, a_star}, 1);
+    const torch::Tensor grad =
+        to_torch(critic.backprop(from_torch(x), from_torch(torch::ones_like(q_star))))
+            .slice(1, 0, n);
+    const torch::Tensor direction =
+        grad / grad.norm(2, 1, true).clamp_min(std::numeric_limits<double>::min());
+    return observation.unsqueeze(1) - b * direction.unsqueeze(1) * epsilon;
+}
+
+/// Naive and grad: the sample that the critic values least, if below the value without attack.
+torch::Tensor aux_least_valued(const AttackActor &attack, const Noise &noise,
+                               const torch::Tensor &observation, const NeuralNetwork &actor,
+                               const NeuralNetwork &critic, torch::Generator &generator) {
+    const int64_t N = observation.size(0), n = observation.size(1), I = attack.samples;
+    const torch::Tensor a_star = priv_values(actor, observation);
+    const torch::Tensor q_star = priv_values(critic, torch::cat({observation, a_star}, 1));
+    const torch::Tensor samples =
+        aux_samples(attack, noise.scale(), observation, a_star, q_star, critic, generator);
+    const torch::Tensor flat = samples.reshape({N * I, n});
+    const torch::Tensor a = priv_values(actor, flat);
+    const torch::Tensor q = priv_values(critic, torch::cat({flat, a}, 1)).reshape({N, I});
+    const auto [q_min, index] = q.min(1);
+    // the least valued sample of each observation
+    const torch::Tensor chosen =
+        samples.gather(1, index.view({N, 1, 1}).expand({N, 1, n})).squeeze(1);
+    const torch::Tensor better = (q_min < q_star.squeeze(1)).unsqueeze(1);
+    return torch::where(better, chosen, observation);
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of attack_observation are wrong.
@@ -83,48 +139,13 @@ torch::Tensor attack_observation(const AttackActor &attack, const Noise &noise,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(observation, actor);
 
+    // 1. the attack takes no gradients
     torch::NoGradGuard no_grad;
-    const int64_t N = observation.size(0), n = observation.size(1);
-    const torch::Tensor G0 = noise_generators(noise, n, 1, observation.options()).squeeze(0);
-    const auto uniform = [&](c10::IntArrayRef shape) {
-        const torch::Tensor u =
-            torch::rand(shape, generator, observation.options().device(torch::kCPU));
-        return (2.0 * u - 1.0).to(observation.device());
-    };
-    // a point (rand) or a corner (extreme) of the ball
-    if (attack.kind == AttackActor::Kind::rand)
-        return observation + uniform({N, G0.size(0)}).matmul(G0);
-    if (attack.kind == AttackActor::Kind::extreme)
-        return observation + uniform({N, G0.size(0)}).sign().matmul(G0);
-    // naive and grad: the samples that the critic values least, if below the value without attack
-    const int64_t I = attack.samples;
-    const torch::Tensor a_star = priv_values(actor, observation);
-    const torch::Tensor q_star = priv_values(critic, torch::cat({observation, a_star}, 1));
-    const double epsilon = noise.scale();
-    const torch::Tensor b = aux_beta(attack, {N, I, n}, observation, generator);
-    torch::Tensor samples;
-    if (attack.kind == AttackActor::Kind::naive) {
-        // symmetric around the observation: (2 b - 1) epsilon of the Beta sample b
-        samples = observation.unsqueeze(1) + (2.0 * b - 1.0) * epsilon;
-    } else {
-        // against the gradient of the value with respect to the observation, normalized
-        const torch::Tensor x = torch::cat({observation, a_star}, 1);
-        const torch::Tensor grad =
-            to_torch(critic.backprop(from_torch(x), from_torch(torch::ones_like(q_star))))
-                .slice(1, 0, n);
-        const torch::Tensor direction =
-            grad / grad.norm(2, 1, true).clamp_min(std::numeric_limits<double>::min());
-        samples = observation.unsqueeze(1) - b * direction.unsqueeze(1) * epsilon;
-    }
-    const torch::Tensor flat = samples.reshape({N * I, n});
-    const torch::Tensor a = priv_values(actor, flat);
-    const torch::Tensor q = priv_values(critic, torch::cat({flat, a}, 1)).reshape({N, I});
-    const auto [q_min, index] = q.min(1);
-    // the least valued sample of each observation
-    const torch::Tensor chosen =
-        samples.gather(1, index.view({N, 1, 1}).expand({N, 1, n})).squeeze(1);
-    const torch::Tensor better = (q_min < q_star.squeeze(1)).unsqueeze(1);
-    return torch::where(better, chosen, observation);
+    // 2. a point (rand) or a corner (extreme) of the ball
+    if (attack.kind == AttackActor::Kind::rand || attack.kind == AttackActor::Kind::extreme)
+        return aux_ball_point(attack, noise, observation, generator);
+    // 3. naive and grad: the sample that the critic values least, if below the value without attack
+    return aux_least_valued(attack, noise, observation, actor, critic, generator);
 }
 
 } // namespace cora

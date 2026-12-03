@@ -21,7 +21,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       01-December-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Manuel Wendl
@@ -151,6 +151,50 @@ void aux_save_network(OutputArchive &archive, const std::string &key, NeuralNetw
     archive.write(key + ".optimizer", opt);
 }
 
+
+// The steps ---------------------------------------------------------------------------------------
+
+/// The header of the file: the format and its version, the kind of agent and the device.
+void aux_save_header(OutputArchive &archive, bool td3, const std::string &device) {
+    aux_put(archive, "format", std::string(kFormat));
+    aux_put(archive, "version", kVersion);
+    aux_put(archive, "kind", std::string(td3 ? "td3" : "ddpg"));
+    aux_put(archive, "device", device);
+}
+
+/// The options as a nested archive, with TD3's smoothing of the target and its policy delay.
+void aux_save_settings(OutputArchive &archive, const AgentOptions &options, const Td3Agent *td3) {
+    OutputArchive settings;
+    aux_save_options(settings, options);
+    if (td3) {
+        const Td3Options &t = td3->td3_options();
+        aux_put(settings, "target_noise", t.target_noise);
+        aux_put(settings, "target_noise_on", int64_t(t.target_noise_on));
+        aux_put(settings, "target_clip", t.target_clip);
+        aux_put(settings, "policy_delay", t.policy_delay);
+    }
+    archive.write("options", settings);
+}
+
+/// The networks of the actor and the critics, their targets and optimizers.
+void aux_save_networks(OutputArchive &archive, Actor &actor,
+                       const std::vector<std::unique_ptr<Critic>> &critics) {
+    aux_save_network(archive, "actor", actor.module(), actor.target(), actor.optimizer());
+    for (std::size_t i = 0; i < critics.size(); ++i)
+        aux_save_network(archive, "critic" + std::to_string(i), critics[i]->module(),
+                         critics[i]->target(), critics[i]->optimizer());
+}
+
+/// The state of the training: the generator, the updates, the buffer.
+void aux_save_state(OutputArchive &archive, const torch::Tensor &generator, int64_t updates,
+                    const ReplayBuffer &buffer, bool with_buffer) {
+    archive.write("generator", generator);
+    aux_put(archive, "updates", updates);
+    OutputArchive rows;
+    buffer.save(rows, with_buffer);
+    archive.write("buffer", rows);
+}
+
 } // namespace
 
 
@@ -160,34 +204,19 @@ void Agent::save(const std::string &path, bool with_buffer) const {
     // check inputs
     InputChecks checks;
 
+    // 1. the archive of the file
     OutputArchive archive;
-    aux_put(archive, "format", std::string(kFormat));
-    aux_put(archive, "version", kVersion);
+    // 2. the kind of agent
     const auto *td3 = dynamic_cast<const Td3Agent *>(this);
-    aux_put(archive, "kind", std::string(td3 ? "td3" : "ddpg"));
-    aux_put(archive, "device", tensor_options_.device().str());
-    OutputArchive settings;
-    aux_save_options(settings, options_);
-    if (td3) {
-        // TD3's smoothing of the target and its policy delay
-        const Td3Options &t = td3->td3_options();
-        aux_put(settings, "target_noise", t.target_noise);
-        aux_put(settings, "target_noise_on", int64_t(t.target_noise_on));
-        aux_put(settings, "target_clip", t.target_clip);
-        aux_put(settings, "policy_delay", t.policy_delay);
-    }
-    archive.write("options", settings);
-    // the networks, their targets and optimizers
-    aux_save_network(archive, "actor", actor_->module(), actor_->target(), actor_->optimizer());
-    for (std::size_t i = 0; i < critics_.size(); ++i)
-        aux_save_network(archive, "critic" + std::to_string(i), critics_[i]->module(),
-                         critics_[i]->target(), critics_[i]->optimizer());
-    // the state of the training: the generator, the updates, the buffer
-    archive.write("generator", generator_.get_state());
-    aux_put(archive, "updates", updates_);
-    OutputArchive rows;
-    buffer_->save(rows, with_buffer);
-    archive.write("buffer", rows);
+    // 3. the header: the format, the kind and the device
+    aux_save_header(archive, td3 != nullptr, tensor_options_.device().str());
+    // 4. the options
+    aux_save_settings(archive, options_, td3);
+    // 5. the networks, their targets and optimizers
+    aux_save_networks(archive, *actor_, critics_);
+    // 6. the state of the training: the generator, the updates, the buffer
+    aux_save_state(archive, generator_.get_state(), updates_, *buffer_, with_buffer);
+    // 7. the file
     archive.save_to(path);
 }
 

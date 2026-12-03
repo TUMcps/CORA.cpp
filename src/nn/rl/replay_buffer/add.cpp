@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Manuel Wendl
@@ -34,37 +34,62 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The rows of the transition (the last `kept` of its N) at the positions `at` of the buffers.
+void aux_store(const ReplayTransition &t, const torch::Tensor &at, int64_t kept,
+               torch::Tensor &state, torch::Tensor &next_state, torch::Tensor &action,
+               torch::Tensor &reward, torch::Tensor &terminated, torch::Tensor &gens) {
+    const int64_t N = t.state.size(0);
+    const auto put = [&](torch::Tensor &to, const torch::Tensor &from) {
+        to.index_copy_(0, at, from.slice(0, N - kept, N).to(to.options()));
+    };
+    put(state, t.state);
+    put(next_state, t.next_state);
+    put(action, t.action);
+    put(reward, t.reward.reshape({N}));
+    put(terminated, t.terminated.reshape({N}));
+    if (gens.defined()) put(gens, t.action_gens);
+}
+
+/// Raises if the rows of a transition differ, or a set-based buffer gets no action generators.
+void aux_check_inputs(const ReplayTransition &t, const torch::Tensor &gens) {
+    const int64_t N = t.state.size(0);
+    if (!(t.action.size(0) == N && t.next_state.size(0) == N && t.reward.numel() == N &&
+          t.terminated.numel() == N))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("ReplayBuffer::add: the rows of a transition differ"));
+    if (!(!gens.defined() || (t.action_gens.defined() && t.action_gens.size(0) == N &&
+                              t.action_gens.size(1) == gens.size(1))))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("ReplayBuffer::add: the buffer of set-based critics stores "
+                              "the generators of the actions"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 void ReplayBuffer::add(const ReplayTransition &t) {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(t, gens_);
 
+    // 1. the rows of the transition
     const int64_t N = t.state.size(0);
-    if (!(t.action.size(0) == N && t.next_state.size(0) == N && t.reward.numel() == N &&
-          t.terminated.numel() == N))
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("ReplayBuffer::add: the rows of a transition differ"));
-    if (!(!gens_.defined() || (t.action_gens.defined() && t.action_gens.size(0) == N &&
-                               t.action_gens.size(1) == gens_.size(1))))
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("ReplayBuffer::add: the buffer of set-based critics stores "
-                              "the generators of the actions"));
-    // N rows after the last one, as a ring (the rows beyond the capacity keep the last)
+    // 2. the rows beyond the capacity keep the last
     const int64_t kept = std::min(N, capacity_);
+    // 3. the N rows after the last one, as a ring
     const torch::Tensor at =
         ((position_ + torch::arange(N - kept, N, torch::kLong)) % capacity_).to(state_.device());
-    const auto put = [&](torch::Tensor &to, const torch::Tensor &from) {
-        to.index_copy_(0, at, from.slice(0, N - kept, N).to(to.options()));
-    };
-    put(state_, t.state);
-    put(next_state_, t.next_state);
-    put(action_, t.action);
-    put(reward_, t.reward.reshape({N}));
-    put(terminated_, t.terminated.reshape({N}));
-    if (gens_.defined()) put(gens_, t.action_gens);
+    // 4. the rows into the buffers
+    aux_store(t, at, kept, state_, next_state_, action_, reward_, terminated_, gens_);
+    // 5. the position after them
     position_ = (position_ + N) % capacity_;
+    // 6. the size
     size_ = std::min(capacity_, size_ + N);
 }
 

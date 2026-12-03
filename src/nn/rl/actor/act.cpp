@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA evaluates the actor's network in place, it has no act
@@ -34,8 +34,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 torch::Tensor Actor::act(const torch::Tensor &observation) const {
-    // acting records no graph
+    // 1. acting records no graph
     torch::NoGradGuard no_grad;
+    // 2. the action at the observation
     return to_torch(network().evaluate(from_torch(observation)));
 }
 

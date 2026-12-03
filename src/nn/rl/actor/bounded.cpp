@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA reads the last layer of the network in place where it clamps the actions
@@ -32,6 +32,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool Actor::bounded() const {
+    // 1. bounded unless the output layer is the identity
     return module_->network().activations().back() != Activation::identity;
 }
 

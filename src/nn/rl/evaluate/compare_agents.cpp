@@ -24,7 +24,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Manuel Wendl
@@ -38,6 +38,31 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The agent's label and its evaluation against every perturbation, added to the comparison.
+void aux_add_agent(Comparison &out, const Agent &agent, CtrlEnvironment &env,
+                   const std::vector<double> &perturbation, EnvOptions::Initial initial) {
+    out.labels.push_back(agent_label(agent));
+    std::vector<double> reward, naive, grad;
+    std::vector<bool> failed;
+    for (const double epsilon : perturbation) {
+        const BenchmarkResult r = benchmark(agent, env, epsilon, initial);
+        reward.push_back(r.reward);
+        failed.push_back(r.failed);
+        naive.push_back(r.reward_adv_naive);
+        grad.push_back(r.reward_adv_grad);
+    }
+    out.reward.push_back(reward);
+    out.failed.push_back(failed);
+    out.reward_adv_naive.push_back(naive);
+    out.reward_adv_grad.push_back(grad);
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
@@ -46,25 +71,13 @@ Comparison compare_agents(const std::vector<const Agent *> &agents, CtrlEnvironm
     // check inputs
     InputChecks checks;
 
-    // every agent against every perturbation
+    // 1. the comparison
     Comparison out;
+    // 2. the perturbations of the evaluations
     out.perturbation = perturbation;
-    for (const Agent *agent : agents) {
-        out.labels.push_back(agent_label(*agent));
-        std::vector<double> reward, naive, grad;
-        std::vector<bool> failed;
-        for (const double epsilon : perturbation) {
-            const BenchmarkResult r = benchmark(*agent, env, epsilon, initial);
-            reward.push_back(r.reward);
-            failed.push_back(r.failed);
-            naive.push_back(r.reward_adv_naive);
-            grad.push_back(r.reward_adv_grad);
-        }
-        out.reward.push_back(reward);
-        out.failed.push_back(failed);
-        out.reward_adv_naive.push_back(naive);
-        out.reward_adv_grad.push_back(grad);
-    }
+    // 3. every agent against every perturbation
+    for (const Agent *agent : agents) aux_add_agent(out, *agent, env, perturbation, initial);
+    // 4. the comparison
     return out;
 }
 

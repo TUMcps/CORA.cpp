@@ -23,7 +23,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Manuel Wendl
@@ -49,6 +49,55 @@ Zonotope aux_project(const Zonotope &Z, int64_t n) {
     return Zonotope(from_torch(c.narrow(-1, 0, n)), from_torch(G.narrow(-1, 0, n)));
 }
 
+/// Raises if the functions of the set-valued steps are not set. benchmark calls the step too, whose
+/// entry has the checks: it raises either way.
+void aux_check_set_functions(const SetRewardFn &reward, const SetCollisionFn &collision) {
+    if (!(reward && collision))
+        CORA_FAIL(Error::wrong_value, "CtrlEnvironment::step_set: set the functions of the "
+                                      "set-valued steps (set_set_functions)");
+}
+
+/// The state's generators zero-padded to the action's, then the action's beside them: the set of
+/// the pairs of the state and the action.
+Zonotope aux_joint_set(const Zonotope &state, const Zonotope &action) {
+    const torch::Tensor Gx = to_torch(state.generators()), Gu = to_torch(action.generators());
+    const int64_t q = std::max(Gx.size(0), Gu.size(0));
+    const auto rows = [&](const torch::Tensor &G) {
+        return torch::cat({G, torch::zeros({q - G.size(0), G.size(1)}, G.options())}, 0);
+    };
+    const torch::Tensor c = torch::cat({to_torch(state.center()), to_torch(action.center())}, 0);
+    return Zonotope(from_torch(c), from_torch(torch::cat({rows(Gx), rows(Gu)}, 1)));
+}
+
+/// The reachable sets of the closed loop over one step from R0; where they cannot be computed,
+/// CORA's reward -1e8 and the end of the episode.
+SetStep aux_reach_step(const NonlinearSys &closed_loop, const Zonotope &state, const Zonotope &R0,
+                       const EnvOptions &options) {
+    ReachProblem problem;
+    problem.initial_set = R0;
+    problem.t_final = options.dt;
+    alg::Linearization alg = options.reach;
+    alg.time_step = options.time_step;
+    SetStep out{state, 0.0, false, {}, false};
+    try {
+        out.reach = closed_loop.reach(problem, alg);
+    } catch (const Error &) {
+        out.reward = -1e8;
+        out.done = true;
+        out.failed = true;
+    }
+    return out;
+}
+
+/// Whether the episode is done: at the last step, or on a collision of the sets without the
+/// action's dimensions.
+bool aux_done(const SetCollisionFn &collision, const ReachSet<> &reach, int64_t n,
+              const EnvOptions &options, int64_t step_number) {
+    ReachSet<> projected = reach;
+    for (Zonotope &Z : projected.time_point) Z = aux_project(Z, n);
+    return step_number == options.max_steps || (collision(projected) && options.collision_check);
+}
+
 } // namespace
 
 
@@ -59,42 +108,23 @@ SetStep CtrlEnvironment::step_set(const Zonotope &state, const Zonotope &action,
     // check inputs
     InputChecks checks;
 
-    // called from benchmark too, whose entry has the checks: raise either way
-    if (!(set_reward_ && set_collision_))
-        CORA_FAIL(Error::wrong_value, "CtrlEnvironment::step_set: set the functions of the "
-                                      "set-valued steps (set_set_functions)");
-    const int64_t n = plant_.dim();
+    // 1. fail without the functions of the set-valued steps
+    aux_check_set_functions(set_reward_, set_collision_);
+    // 2. the backend of the environment's device
     const BackendScope scope(priv_backend(tensor_options_.device()));
-    // the states' generators zero-padded to the action's, then the action's beside them
-    const torch::Tensor Gx = to_torch(state.generators()), Gu = to_torch(action.generators());
-    const int64_t q = std::max(Gx.size(0), Gu.size(0));
-    const auto rows = [&](const torch::Tensor &G) {
-        return torch::cat({G, torch::zeros({q - G.size(0), G.size(1)}, G.options())}, 0);
-    };
-    const torch::Tensor c = torch::cat({to_torch(state.center()), to_torch(action.center())}, 0);
-    const Zonotope R0(from_torch(c), from_torch(torch::cat({rows(Gx), rows(Gu)}, 1)));
-    ReachProblem problem;
-    problem.initial_set = R0;
-    problem.t_final = options_.dt;
-    alg::Linearization alg = options_.reach;
-    alg.time_step = options_.time_step;
-    SetStep out{state, 0.0, false, {}, false};
-    try {
-        out.reach = closed_loop_.reach(problem, alg);
-    } catch (const Error &) {
-        // the sets of the step cannot be computed: CORA's reward -1e8 and the end of the episode
-        out.reward = -1e8;
-        out.done = true;
-        out.failed = true;
-        return out;
-    }
+    // 3. the set of the states and actions
+    const Zonotope R0 = aux_joint_set(state, action);
+    // 4. the reachable sets of the closed loop over the step
+    SetStep out = aux_reach_step(closed_loop_, state, R0, options_);
+    // 5. no sets: the end of the episode
+    if (out.failed) return out;
+    // 6. the reward of the sets
     out.reward = set_reward_(out.reach);
-    // the next states: the last time point without the action's dimensions
-    out.state = aux_project(out.reach.time_point.back(), n);
-    ReachSet<> projected = out.reach;
-    for (Zonotope &Z : projected.time_point) Z = aux_project(Z, n);
-    out.done = step_number == options_.max_steps ||
-               (set_collision_(projected) && options_.collision_check);
+    // 7. the next state: the last time point without the action's dimensions
+    out.state = aux_project(out.reach.time_point.back(), plant_.dim());
+    // 8. done at the last step or on a collision
+    out.done = aux_done(set_collision_, out.reach, plant_.dim(), options_, step_number);
+    // 9. the result of the step
     return out;
 }
 

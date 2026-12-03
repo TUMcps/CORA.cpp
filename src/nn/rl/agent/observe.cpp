@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Manuel Wendl
@@ -43,15 +43,17 @@ void Agent::observe(const torch::Tensor &state, const torch::Tensor &action,
     // check inputs
     InputChecks checks;
 
+    // 1. the transition
     ReplayTransition t{state.to(tensor_options_), action.to(tensor_options_),
                        reward.to(tensor_options_), next_state.to(tensor_options_),
                        terminated.to(tensor_options_)};
-    // CORA stores the actor's set (its center, not the action executed with the noise)
+    // 2. CORA stores the actor's set (its center, not the action executed with the noise)
     if (std::holds_alternative<SetCritic>(options_.critic.method)) {
         const SetValue A = act_set(t.state);
         t.action = A.c;
         t.action_gens = A.G;
     }
+    // 3. store it
     buffer_->add(t);
 }
 

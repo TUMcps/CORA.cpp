@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Manuel Wendl
@@ -60,13 +60,17 @@ torch::Tensor Agent::explore(const torch::Tensor &observation, const torch::Tens
     InputChecks checks;
     if (checks.on()) aux_check_inputs(observation, noise, actor_->network());
 
+    // 1. no gradient for acting
     torch::NoGradGuard no_grad;
+    // 2. the observations on the device
     torch::Tensor x = observation.to(tensor_options_);
-    // an adversarial actor acts on the attacked observation (of the first critic's target)
+    // 3. an adversarial actor acts on the attacked observation (of the first critic's target)
     if (const auto *attack = std::get_if<AttackActor>(&options_.actor.method))
         x = attack_observation(*attack, options_.noise, x, actor_->network(),
                                critics_.front()->target_network(), generator_);
+    // 4. the action with the noise
     torch::Tensor a = actor_->act(x) + factor * noise.to(tensor_options_);
+    // 5. the clamp to the unit box if bounded
     return actor_->bounded() ? a.clamp(-1.0, 1.0) : a;
 }
 

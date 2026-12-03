@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Manuel Wendl
@@ -58,22 +58,28 @@ torch::Tensor Td3Agent::target_values(const Batch &batch) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(batch, actor_->network().input_dim());
 
+    // 1. no gradient through the targets
     torch::NoGradGuard no_grad;
+    // 2. start from the next states
     torch::Tensor s = batch.next_state;
+    // 3. the observation noise, if targeted
     if (td3_.target_noise_on == TargetNoise::observation) {
         // CORA: the smoothing noise is added to the next observation of the batch
         s = s + priv_randn(s.sizes(), generator_, tensor_options_) * td3_.target_noise;
     }
+    // 4. the target actor's actions
     torch::Tensor a = actor_->act_target(s);
+    // 5. the action noise, if targeted
     if (td3_.target_noise_on == TargetNoise::action) {
         // Fujimoto: clipped noise on the action
         const torch::Tensor w = priv_randn(a.sizes(), generator_, tensor_options_);
         a = (a + (w * td3_.target_noise).clamp(-td3_.target_clip, td3_.target_clip))
                 .clamp(-1.0, 1.0);
     }
-    // the smaller of the two critics
+    // 6. the smaller of the two critics
     const torch::Tensor q =
         torch::min(critics_[0]->value_target(s, a), critics_[1]->value_target(s, a));
+    // 7. the TD target
     return td_target(batch.reward, batch.terminated, q, options_.gamma);
 }
 

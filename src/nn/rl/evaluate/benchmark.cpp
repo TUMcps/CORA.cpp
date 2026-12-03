@@ -26,7 +26,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Manuel Wendl
@@ -44,6 +44,7 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// The attacked runs -------------------------------------------------------------------------------
 
 /// The return of the environment's episodes (the mean over its environments) under an attack on
 /// the observations, or 0 without an attack.
@@ -67,21 +68,20 @@ double aux_attacked_return(const Agent &agent, CtrlEnvironment &env, const Attac
     return returns.mean().item<double>();
 }
 
-} // namespace
 
+// The steps ---------------------------------------------------------------------------------------
 
-// ===========================================  MAIN  =========================================== //
+/// The backend of the environment's device.
+std::string aux_backend(const CtrlEnvironment &env) {
+    return "torch:" + torch_device(env.options().device).str();
+}
 
-BenchmarkResult benchmark(const Agent &agent, CtrlEnvironment &env, double perturbation,
-                          EnvOptions::Initial initial) {
-    // check inputs
-    InputChecks checks;
-
-    if (!(perturbation >= 0))
-        CORA_FAIL(Error::out_of_domain, std::string("benchmark: the perturbation is not negative"));
+/// The set-based run of the actor over the initial set with the observation noise: the reward, the
+/// failure and the reach sets of the steps.
+BenchmarkResult aux_set_run(const Agent &agent, CtrlEnvironment &env, double perturbation,
+                            EnvOptions::Initial initial) {
     const int64_t n = env.observation_dim();
     const torch::Device device = torch_device(env.options().device);
-    const BackendScope scope("torch:" + device.str());
     BenchmarkResult out;
     // NOLINTNEXTLINE(backend): the set-based run is in float64 on the environment's device
     const NeuralNetwork actor = agent.actor_network().to(DType::float64, device.str());
@@ -115,7 +115,13 @@ BenchmarkResult benchmark(const Agent &agent, CtrlEnvironment &env, double pertu
         state = s.state;
         done = s.done;
     }
-    // the attacked runs at points: the agent's attack options, else CORA's defaults
+    return out;
+}
+
+/// The runs at points under the naive and the gradient attack on the observations, the agent's
+/// attack options, else CORA's defaults; the returns go to the result.
+void aux_attacked_runs(const Agent &agent, CtrlEnvironment &env, double perturbation,
+                       EnvOptions::Initial initial, BenchmarkResult &out) {
     AttackActor attack;
     if (const auto *own = std::get_if<AttackActor>(&agent.options().actor.method)) attack = *own;
     Noise ball;
@@ -130,6 +136,32 @@ BenchmarkResult benchmark(const Agent &agent, CtrlEnvironment &env, double pertu
     attack.kind = AttackActor::Kind::grad;
     out.reward_adv_grad = aux_attacked_return(agent, env, attack, ball, generator);
     env.set_initial(before);
+}
+
+/// Raises if the perturbation is negative.
+void aux_check_inputs(double perturbation) {
+    if (!(perturbation >= 0))
+        CORA_FAIL(Error::out_of_domain, std::string("benchmark: the perturbation is not negative"));
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+BenchmarkResult benchmark(const Agent &agent, CtrlEnvironment &env, double perturbation,
+                          EnvOptions::Initial initial) {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(perturbation);
+
+    // 1. the backend of the environment's device
+    const BackendScope scope(aux_backend(env));
+    // 2. the set-based run over the initial set
+    BenchmarkResult out = aux_set_run(agent, env, perturbation, initial);
+    // 3. the attacked runs at points
+    aux_attacked_runs(agent, env, perturbation, initial, out);
+    // 4. the reward under the set-based run and the attacks
     return out;
 }
 

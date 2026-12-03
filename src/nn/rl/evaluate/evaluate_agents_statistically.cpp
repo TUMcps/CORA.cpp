@@ -26,7 +26,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Manuel Wendl
@@ -78,6 +78,45 @@ void aux_mean_conf(const std::vector<std::vector<double>> &rows, std::vector<dou
     }
 }
 
+/// The statistics of the k-th agent over the seeds: the means and the intervals of its evaluations
+/// ([seed][perturbation]) and of its learning ([seed][episode]).
+void aux_add_agent(Statistics &out, const std::vector<std::vector<const Agent *>> &agents,
+                   const std::vector<std::vector<RlHistory>> &histories, std::size_t k,
+                   CtrlEnvironment &env, const std::vector<double> &perturbation,
+                   EnvOptions::Initial initial) {
+    out.labels.push_back(agent_label(*agents.front()[k]));
+    // [seed][perturbation] of the three evaluations and [seed][episode] of the learning
+    std::vector<std::vector<double>> reward, naive, grad, learn, q0;
+    for (std::size_t s = 0; s < agents.size(); ++s) {
+        const Comparison c = compare_agents({agents[s][k]}, env, perturbation, initial);
+        reward.push_back(c.reward[0]);
+        naive.push_back(c.reward_adv_naive[0]);
+        grad.push_back(c.reward_adv_grad[0]);
+        learn.push_back(histories[s][k].reward);
+        q0.push_back(histories[s][k].q0);
+    }
+    // the mean and the interval over the seeds
+    std::vector<double> mean, conf, ignored;
+    aux_mean_conf(reward, mean, conf);
+    out.mean_reward.push_back(mean), out.conf_reward.push_back(conf);
+    aux_mean_conf(naive, mean, conf);
+    out.mean_naive.push_back(mean), out.conf_naive.push_back(conf);
+    aux_mean_conf(grad, mean, conf);
+    out.mean_grad.push_back(mean), out.conf_grad.push_back(conf);
+    aux_mean_conf(learn, mean, conf);
+    out.mean_learn_reward.push_back(mean), out.conf_learn_reward.push_back(conf);
+    aux_mean_conf(q0, mean, ignored);
+    out.mean_learn_q0.push_back(mean);
+}
+
+/// Raises if there is no agent or not one history per agent.
+void aux_check_inputs(const std::vector<std::vector<const Agent *>> &agents,
+                      const std::vector<std::vector<RlHistory>> &histories) {
+    if (!(!agents.empty() && agents.size() == histories.size()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("evaluate_agents_statistically: one history per agent"));
+}
+
 } // namespace
 
 
@@ -90,38 +129,16 @@ Statistics evaluate_agents_statistically(const std::vector<std::vector<const Age
                                          EnvOptions::Initial initial) {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(agents, histories);
 
-    if (!(!agents.empty() && agents.size() == histories.size()))
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string("evaluate_agents_statistically: one history per agent"));
+    // 1. the statistics
     Statistics out;
+    // 2. the perturbations of the evaluations
     out.perturbation = perturbation;
-    const std::size_t seeds = agents.size(), count = agents.front().size();
-    for (std::size_t k = 0; k < count; ++k) {
-        out.labels.push_back(agent_label(*agents.front()[k]));
-        // [seed][perturbation] of the three evaluations and [seed][episode] of the learning
-        std::vector<std::vector<double>> reward, naive, grad, learn, q0;
-        for (std::size_t s = 0; s < seeds; ++s) {
-            const Comparison c = compare_agents({agents[s][k]}, env, perturbation, initial);
-            reward.push_back(c.reward[0]);
-            naive.push_back(c.reward_adv_naive[0]);
-            grad.push_back(c.reward_adv_grad[0]);
-            learn.push_back(histories[s][k].reward);
-            q0.push_back(histories[s][k].q0);
-        }
-        // the mean and the interval over the seeds
-        std::vector<double> mean, conf, ignored;
-        aux_mean_conf(reward, mean, conf);
-        out.mean_reward.push_back(mean), out.conf_reward.push_back(conf);
-        aux_mean_conf(naive, mean, conf);
-        out.mean_naive.push_back(mean), out.conf_naive.push_back(conf);
-        aux_mean_conf(grad, mean, conf);
-        out.mean_grad.push_back(mean), out.conf_grad.push_back(conf);
-        aux_mean_conf(learn, mean, conf);
-        out.mean_learn_reward.push_back(mean), out.conf_learn_reward.push_back(conf);
-        aux_mean_conf(q0, mean, ignored);
-        out.mean_learn_q0.push_back(mean);
-    }
+    // 3. the statistics of each agent over the seeds
+    for (std::size_t k = 0; k < agents.front().size(); ++k)
+        aux_add_agent(out, agents, histories, k, env, perturbation, initial);
+    // 4. the statistics
     return out;
 }
 

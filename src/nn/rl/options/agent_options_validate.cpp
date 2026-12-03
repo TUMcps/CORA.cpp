@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA checks its options in validateRLoptions, here the typed options validate
@@ -46,24 +46,23 @@ void aux_check_propagation(const SetPropagation &p, const char *who) {
                   std::string(who) + ": approx_error_order is 'sequential' or 'length'");
 }
 
-} // namespace
-
-
-// ===========================================  MAIN  =========================================== //
-
-void AgentOptions::validate() const {
-    if (!(gamma >= 0 && gamma <= 1 && tau >= 0 && tau <= 1))
+/// Raises if the shared numbers are out of range: gamma and tau, the sizes, the noise, the
+/// exploration.
+void aux_check_numbers(const AgentOptions &o) {
+    if (!(o.gamma >= 0 && o.gamma <= 1 && o.tau >= 0 && o.tau <= 1))
         CORA_FAIL(Error::out_of_domain, "AgentOptions: gamma and tau lie in [0, 1]");
-    if (!(batch_size >= 1 && buffer_size >= batch_size))
+    if (!(o.batch_size >= 1 && o.buffer_size >= o.batch_size))
         CORA_FAIL(Error::out_of_domain, "AgentOptions: 1 <= batch_size <= buffer_size");
-    if (!(noise.radius >= 0 && exploration.scale >= 0 && exploration.decay >= -1 &&
-          exploration.decay <= 1))
+    if (!(o.noise.radius >= 0 && o.exploration.scale >= 0 && o.exploration.decay >= -1 &&
+          o.exploration.decay <= 1))
         CORA_FAIL(Error::out_of_domain, "AgentOptions: noise.radius, exploration.scale >= 0 and "
                                         "exploration.decay in [-1, 1]");
-    actor.optim.validate();
-    critic.optim.validate();
-    const auto *set_actor = std::get_if<SetActor>(&actor.method);
-    const auto *set_critic = std::get_if<SetCritic>(&critic.method);
+}
+
+/// Raises if the set-based actor, the set-based critic or the attack has wrong options.
+void aux_check_methods(const AgentOptions &o) {
+    const auto *set_actor = std::get_if<SetActor>(&o.actor.method);
+    const auto *set_critic = std::get_if<SetCritic>(&o.critic.method);
     // CORA: a set-based critic needs a set-based actor
     if (set_critic && !set_actor)
         CORA_FAIL(Error::wrong_field_value,
@@ -72,7 +71,7 @@ void AgentOptions::validate() const {
         if (!(set_actor->eta >= 0 && set_actor->omega >= 0 && set_actor->omega <= 1))
             CORA_FAIL(Error::out_of_domain, "SetActor: eta >= 0 and omega in [0, 1]");
         aux_check_propagation(set_actor->propagation, "SetActor");
-        if (!(noise.radius > 0 || noise.generators.defined()))
+        if (!(o.noise.radius > 0 || o.noise.generators.defined()))
             CORA_FAIL(Error::out_of_domain, "AgentOptions: set-based training needs a noise > 0");
     }
     // the critic's weight of the value set's size
@@ -82,9 +81,25 @@ void AgentOptions::validate() const {
                       "SetCritic: the weight eta of the size of the value set is not negative");
         aux_check_propagation(set_critic->propagation, "SetCritic");
     }
-    if (const auto *attack = std::get_if<AttackActor>(&actor.method))
+    if (const auto *attack = std::get_if<AttackActor>(&o.actor.method))
         if (!(attack->samples >= 1 && attack->alpha > 0 && attack->beta > 0))
             CORA_FAIL(Error::out_of_domain, "AttackActor: samples >= 1, alpha > 0 and beta > 0");
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+void AgentOptions::validate() const {
+    // 1. the shared numbers
+    aux_check_numbers(*this);
+    // 2. the actor's optimizer
+    actor.optim.validate();
+    // 3. the critic's optimizer
+    critic.optim.validate();
+    // 4. the methods of the actor and the critic
+    aux_check_methods(*this);
 }
 
 } // namespace cora

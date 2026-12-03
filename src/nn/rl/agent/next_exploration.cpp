@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Manuel Wendl
@@ -58,10 +58,13 @@ torch::Tensor Agent::next_exploration(const torch::Tensor &previous) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(previous, actor_->network().output_dim());
 
+    // 1. the exploration options
     const Exploration &e = options_.exploration;
+    // 2. a fresh normal draw
     const torch::Tensor w = priv_randn(previous.sizes(), generator_, tensor_options_);
+    // 3. the next exploration noise by type
     if (e.type == Exploration::Type::gaussian) return w * e.scale;
-    // CORA's Ornstein-Uhlenbeck: theta 0.15, step 0.01
+    // 4. CORA's Ornstein-Uhlenbeck: theta 0.15, step 0.01
     return previous - 0.15 * previous * 0.01 + e.scale * std::sqrt(0.01) * w;
 }
 

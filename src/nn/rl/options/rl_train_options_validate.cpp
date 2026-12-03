@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA checks its options in validateRLoptions, here the typed options validate
@@ -36,6 +36,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 void RlTrainOptions::validate() const {
+    // 1. fail if an option is out of range
     if (!(episodes >= 1 && print_freq >= 1 && vis_rate >= 0 && early_stop >= 0))
         CORA_FAIL(Error::out_of_domain,
                   "RlTrainOptions: episodes >= 1, print_freq >= 1, vis_rate >= 0 "

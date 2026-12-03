@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA computes the size term in place in the trainings of the actor and the critic
@@ -55,10 +55,13 @@ torch::Tensor volume_loss(const torch::Tensor &G) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(G);
 
-    // r (B, k): the radius; log(2 r) above 1e-30, else (a point set) 0 and no gradient
+    // 1. r (B, k): the radius; log(2 r) above 1e-30, else (a point set) 0 and no gradient
     const torch::Tensor r = G.abs().sum(1);
+    // 2. the radii of positive size
     const torch::Tensor positive = r > 1e-30; // NOLINT(tolerance): the radius of a point set
+    // 3. the radii, one where there is none
     const torch::Tensor safe = torch::where(positive, r, torch::ones_like(r));
+    // 4. the mean log volume
     return (torch::log(2.0 * safe) * positive.to(r.scalar_type())).sum() / double(G.size(0));
 }
 

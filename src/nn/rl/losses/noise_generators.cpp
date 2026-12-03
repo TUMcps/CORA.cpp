@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA builds the generators of the noise in place in the trainings
@@ -61,9 +61,11 @@ torch::Tensor noise_generators(const Noise &noise, int64_t n, int64_t batch,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(noise, n, batch);
 
+    // 1. the noise generators, one row each
     const torch::Tensor rows = noise.generators.defined()
                                    ? to_torch(noise.generators).t().to(options)
                                    : noise.radius * torch::eye(n, options);
+    // 2. the same rows for every batch entry
     return rows.unsqueeze(0).expand({batch, rows.size(0), rows.size(1)}).contiguous();
 }
 
