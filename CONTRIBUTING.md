@@ -144,10 +144,8 @@ As in CORA's `@class` folders, a file of a class (every folder of `src/`, `src/g
   given or randomly drawn` (`// 2.a`, `// 2.b` for the parts of one statement such as `if`/`else`); the
   comment gives the intuition, the formulas and constants stand in the file's description.
   `python3 scripts/ci/main_steps.py --fix PATH` renumbers the steps. `// NOLINT(length): <reason>`
-  waives the limit for a function that is clearer in one piece. `scripts/ci/main_steps_owed.txt` lists
-  the functions that are over the limit today (#404) and `scripts/ci/main_comments_owed.txt` the ones
-  with steps without a numbered comment; both may only shrink (`main_steps.py` lists the first by size,
-  `--write-owed` rewrites the owed lists).
+  waives the limit for a function that is clearer in one piece. Every main function meets the
+  rules; `main_steps.py` lists the largest by size.
 - Not covered, each for its reason (`CLASS_EXEMPT` in the convention check, the one list): the backends
   (`src/global/backend`: one backend per file), the oracle (`src/global/oracle`: one request or reply
   per file), the plot files (`src/global/plot`) and the bindings (below).
@@ -269,8 +267,7 @@ property of the code, or a waiver in the file with its reason: `// NOLINT(rule):
   checks off no condition is evaluated (issue #388). All inputs are checked in the one call right
   under the guard; there are no late checks. A check that needs a derived value (the dimension, the
   number of runs or steps) computes it itself; a failure that only shows after real computation is
-  not an input check and is raised by the step that finds it. `scripts/ci/late_checks_owed.txt`
-  lists the files with late checks today (#394); it may only shrink.
+  not an input check and is raised by the step that finds it.
   The helper reads the class by its public accessors (`const Zonotope &self` for `*this`); where a
   check needs private data, the value is an argument (`c_`, `G_`). Its messages name the public
   operation, as `"contains: ..."` (a helper that serves several takes `const char *operation`).

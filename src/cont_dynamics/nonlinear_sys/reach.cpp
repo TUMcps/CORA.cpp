@@ -30,7 +30,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   02-December-2026
+// Last update:   03-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -195,6 +195,7 @@ void NonlinearSys::validate_sets(const char *op, const Zonotope &R,
     Validation checks;
     if (checks.on()) aux_check_inputs(R, n_, op);
 
+    // 1. the input set
     validate_inputs(op, U);
 }
 
@@ -262,6 +263,7 @@ void NonlinearSys::validate_poly_sets(const char *op, const PolyZonotope &R,
     Validation checks;
     if (checks.on()) aux_check_inputs(R, n_, op);
 
+    // 1. the input set
     validate_inputs(op, U);
 }
 

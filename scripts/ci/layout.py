@@ -877,13 +877,23 @@ def small_statements(code):
     return code.count(";") - 2 * len(re.findall(r"\bfor\s*\(", code)) + loops
 
 
+# the files outside the step rules: one request or reply per function, one kernel per function
+STEPS_EXEMPT = ("src/global/oracle/", "src/global/backend/")
+
+
 def is_steps_file(path):
     """Whether the main functions of the file have the statement limit and the numbered steps: a file of
     src/ outside private/, the bindings, the oracle's translation and the tensor backends, and not
     basic.cpp or operators.cpp (which have a stricter limit of their own)."""
     return (path.startswith("src/") and path.endswith(".cpp") and "/private/" not in path
-            and "/python/" not in path and not path.startswith(("src/global/oracle/", "src/global/backend/"))
+            and "/python/" not in path and not path.startswith(STEPS_EXEMPT)
             and not is_per_function_file(path))
+
+
+def one_line_body(text):
+    """Whether a code line ends its function with a body written on it: `... ) { ... }`."""
+    text = text.rstrip()
+    return text.endswith("}") and "{" in text and text.count("{") == text.count("}")
 
 
 def main_functions(lines):
@@ -901,18 +911,20 @@ def main_functions(lines):
             continue
         # the signature runs to the line that ends with the opening brace
         j = i
-        while j < at["END"][0] and not code[j][0].rstrip().endswith(("{", ";")):
+        while j < at["END"][0] and not code[j][0].rstrip().endswith(("{", ";")) and not one_line_body(code[j][0]):
             j += 1
         if j >= at["END"][0] or code[j][0].rstrip().endswith(";"):
             i = j + 1
             continue
-        end = next((k for k in range(j + 1, at["END"][0]) if lines[k].startswith("}")), None)
+        # a body on one line `{ ... }` ends there and has no lines of its own
+        end = j if one_line_body(code[j][0]) else next(
+            (k for k in range(j + 1, at["END"][0]) if lines[k].startswith("}")), None)
         if end is None:
             break
         signature = " ".join(code[k][0].strip() for k in range(i, j + 1))
         found = re.search(r"((?:[~\w]+::)*(?:operator\s*[^\s(]+|~?\w+))\s*\(", signature)
         if found and not re.match(r"(?:struct|class|enum|union)\b", signature):
-            out.append((found.group(1), i, j, list(range(j + 1, end))))
+            out.append((found.group(1), i, j, list(range(j + 1, end)) if end > j else []))
         i = end + 1
     return out
 
@@ -982,86 +994,37 @@ def uncommented_steps(lines, body):
         return []
     found = []
     for start, _, code in units(lines, body[0], body[-1] + 1, 4):
-        if not code or code.startswith(("InputChecks checks", "if (checks.on())")):
+        if not code or code.startswith(("InputChecks checks", "Validation checks", "if (checks.on())")):
             continue
         if not STEP.match(lines[start]):
             found.append(start)
     return found
 
 
-def owed_main_functions():
-    """{(path, name): statements} of main_steps_owed.txt: the main functions over the limit today."""
-    owed = {}
-    if os.path.exists(STEPS_OWED):
-        for line in open(STEPS_OWED, encoding="utf-8"):
-            if line.strip() and not line.startswith("#"):
-                key, count = line.rsplit(None, 1)[0], line.rsplit(None, 1)[1]
-                path, name = key.split("::", 1)
-                owed[(path, name)] = int(count)
-    return owed
-
-
-def owed_step_comments():
-    """{(path, name): steps} of main_comments_owed.txt: the main functions with steps without a numbered
-    comment today, and how many."""
-    owed = {}
-    if os.path.exists(COMMENTS_OWED):
-        for line in open(COMMENTS_OWED, encoding="utf-8"):
-            if line.strip() and not line.startswith("#"):
-                key, count = line.rsplit(None, 1)
-                path, name = key.split("::", 1)
-                owed[(path, name)] = int(count)
-    return owed
-
-
-def check_step_comments(path, functions, lines, issues):
-    """Every step of a main function (one statement) has a numbered comment above it. An owed function
-    (overloads counted together) may not lose more comments and leaves the list once all its steps have one."""
-    owed, missing = owed_step_comments(), {}
-    for name, _, _, body in functions:
-        missing.setdefault(name, []).extend(uncommented_steps(lines, body))
-    for name, at in missing.items():
-        known = owed.get((path, name))
-        if known is None:
-            issues += [f"line {i + 1}: every statement of a main function is a step with a numbered comment above "
-                       "it ('// n. what it does'); keep the algorithm visible, helpers only for real sub-steps"
-                       for i in at]
-        elif len(at) > known:
-            issues.append(f"line {at[0] + 1}: {name} has {len(at)} steps without a comment, it was {known} on "
-                          "scripts/ci/main_comments_owed.txt: it may not grow")
-        elif not at:
-            issues.append(f"{name} has a comment above every step now: remove it from "
-                          "scripts/ci/main_comments_owed.txt")
+def check_step_comments(functions, lines, issues):
+    """Every step of a main function (one statement) has a numbered comment above it."""
+    for _, _, _, body in functions:
+        issues += [f"line {i + 1}: every statement of a main function is a step with a numbered comment above "
+                   "it ('// n. what it does'); keep the algorithm visible, helpers only for real sub-steps"
+                   for i in uncommented_steps(lines, body)]
 
 
 def check_main_steps(path, lines, issues):
     """A main function has at most MAIN_MAX_STATEMENTS statements (input checks left out): the steps
-    go into aux_ helpers. An owed function may not grow and leaves the list once within the limit;
-    `NOLINT(length): reason` waives one. Where a function numbers its steps, the numbers are checked."""
+    go into aux_ helpers; `NOLINT(length): reason` waives one. Every step has a numbered comment."""
     if not is_steps_file(path):
         return
-    skip, owed = waived(lines, "length"), owed_main_functions()
-    functions = main_functions(lines)
-    # the overloads of a name share one owed entry: the largest
-    largest = {}
-    for name, _, _, body in functions:
-        largest[name] = max(largest.get(name, 0), step_count(lines, body))
-    check_step_comments(path, functions, lines, issues)
+    skip, functions = waived(lines, "length"), main_functions(lines)
+    check_step_comments(functions, lines, issues)
     for name, first, sig, body in functions:
         issues += step_issues(lines, body)
         if any(i in skip for i in range(first - 1, sig + 1)):
             continue
+        # the statements of the body against the limit
         count = step_count(lines, body)
-        known = owed.get((path, name))
-        if known is None and count > MAIN_MAX_STATEMENTS:
+        if count > MAIN_MAX_STATEMENTS:
             issues.append(f"line {first + 1}: {name} has {count} statements, at most {MAIN_MAX_STATEMENTS}: "
                           "move its steps into aux_ helpers (// NOLINT(length): reason waives a tight loop)")
-        elif known is not None and count > known:
-            issues.append(f"line {first + 1}: {name} has {count} statements, it was {known} on the owed list "
-                          "of scripts/ci/main_steps_owed.txt: it may not grow")
-        elif known is not None and largest[name] <= MAIN_MAX_STATEMENTS:
-            issues.append(f"line {first + 1}: {name} is within the limit now ({count}): remove it from "
-                          "scripts/ci/main_steps_owed.txt")
 
 
 def banner(name):
@@ -1107,29 +1070,11 @@ def late_checks(lines):
     return found
 
 
-def owed_late_checks():
-    """{path: count} of late_checks_owed.txt: the files with late input checks today, and how many."""
-    owed = {}
-    if os.path.exists(LATE_OWED):
-        for line in open(LATE_OWED, encoding="utf-8"):
-            if line.strip() and not line.startswith("#"):
-                path, count = line.rsplit(None, 1)
-                owed[path] = int(count)
-    return owed
-
-
-def check_late_checks(path, lines, issues):
+def check_late_checks(lines, issues):
     """The input checks are one call right under the guard; a check that needs a derived value computes
-    it itself. An owed file may not get more late checks and leaves the list once it has none."""
-    found, known = late_checks(lines), owed_late_checks().get(path)
-    if known is None:
-        issues += [f"line {i + 1}: a late input check: check all inputs in the one call under the guard "
-                   "(compute what the check needs there)" for i in found]
-    elif len(found) > known:
-        issues.append(f"{len(found)} late input checks, it was {known} on scripts/ci/late_checks_owed.txt: "
-                      "it may not grow")
-    elif not found:
-        issues.append("no late input checks now: remove the file from scripts/ci/late_checks_owed.txt")
+    it itself."""
+    issues += [f"line {i + 1}: a late input check: check all inputs in the one call under the guard "
+               "(compute what the check needs there)" for i in late_checks(lines)]
 
 
 def check_input_checks(lines, issues):
@@ -1218,9 +1163,12 @@ def check_file(path, lines):
     issues = []
     if lang == "cpp" and not path.startswith("tests/"):  # a test builds guards of its own
         check_input_checks(lines, issues)
-        check_late_checks(path, lines, issues)
+        # the oracle's translation and the backends are outside the step rules
+        if not path.startswith(STEPS_EXEMPT):
+            check_late_checks(lines, issues)
     if lang == "cpp":
         check_main_steps(path, lines, issues)
+    # the header, the markers and the layout of the sections
     check_docstring(path, lines, style_of(path), issues)
     check_markers(path, lines, lang, issues)
     if is_per_function_file(path) and lang == "cpp":
@@ -1261,10 +1209,6 @@ MAX_DESCRIPTION = 12  # lines of prose in a docstring at the top of a file
 MAX_DOC_LINES = 3  # lines of a docstring ahead of a function
 
 MAIN_MAX_STATEMENTS = 10  # a main function: its steps are in aux_ helpers
-
-STEPS_OWED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "main_steps_owed.txt")
-COMMENTS_OWED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "main_comments_owed.txt")
-LATE_OWED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "late_checks_owed.txt")
 
 BASIC_MAX_STATEMENTS = 5  # a function of basic.cpp and operators.cpp: a few statements
 

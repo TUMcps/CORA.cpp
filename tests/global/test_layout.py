@@ -263,20 +263,11 @@ class MainSteps(unittest.TestCase):
         return (f"// plus - the sum\n\n{BEGIN}\n\nnamespace cora {{\n\n{AUX}\n\n{MAIN}\n\n{head}\n{body}}}\n\n"
                 f"}} // namespace cora\n\n{END}\n")
 
-    def issues(self, body, **kw):
-        # the issues of the function with the given body; owed= replaces the owed list
-        owed, comments = kw.get("owed", {}), kw.get("comments", {})
-        # the owed lists are replaced for the check, then restored
-        old, layout.owed_main_functions = layout.owed_main_functions, lambda: owed
-        old_comments, layout.owed_step_comments = layout.owed_step_comments, lambda: comments
-        try:
-            issues = []
-            head = kw.get("head", "Zonotope Zonotope::plus(const Zonotope &Z) const {")
-            layout.check_main_steps(self.PATH, self.file(body, head).split("\n"), issues)
-            return issues
-        finally:
-            layout.owed_main_functions = old
-            layout.owed_step_comments = old_comments
+    def issues(self, body, head="Zonotope Zonotope::plus(const Zonotope &Z) const {"):
+        # the issues of the function with the given body
+        issues = []
+        layout.check_main_steps(self.PATH, self.file(body, head).split("\n"), issues)
+        return issues
 
     def test_ten_statements_pass_and_eleven_fail(self):
         self.assertEqual(self.issues(steps(10)), [])
@@ -294,13 +285,7 @@ class MainSteps(unittest.TestCase):
     def test_a_waiver_with_a_reason_excuses_a_function(self):
         body = steps(11)
         head = "// NOLINT(length): a tight loop\nZonotope Zonotope::plus(const Zonotope &Z) const {"
-        self.assertEqual(self.issues(body, head=head), [])
-
-    def test_an_owed_function_may_not_grow_and_leaves_when_small(self):
-        owed = {(self.PATH, "Zonotope::plus"): 12}
-        self.assertEqual(self.issues(steps(12), owed=owed), [])
-        self.assertTrue(any("may not grow" in i for i in self.issues(steps(13), owed=owed)))
-        self.assertTrue(any("remove it from" in i for i in self.issues(steps(10), owed=owed)))
+        self.assertEqual(self.issues(body, head), [])
 
     # the files outside the rule
     def test_private_and_basic_files_are_out_of_scope(self):
@@ -308,6 +293,22 @@ class MainSteps(unittest.TestCase):
             issues = []
             layout.check_main_steps(path, self.file("    a();\n" * 30).split("\n"), issues)
             self.assertEqual(issues, [])
+
+    def test_a_one_line_body_ends_on_its_line(self):
+        # the function after a `{ ... }` body is found, and the one-liner has no steps of its own
+        text = self.file("    // 1. a\n    a();\n").replace(
+            "}\n\n} // namespace", "}\n\nint Zonotope::dim() const { return n_; }\n\n} // namespace")
+        found = layout.main_functions(text.split("\n"))
+        self.assertEqual([(name, body == []) for name, _, _, body in found],
+                         [("Zonotope::plus", False), ("Zonotope::dim", True)])
+
+    def test_oracle_and_backend_files_have_no_step_rules(self):
+        for path in ("src/global/oracle/linear_sys.cpp", "src/global/backend/x.cpp"):
+            self.assertFalse(layout.is_steps_file(path))
+        # a late input check in the oracle's translation is no issue
+        late = "    // check inputs\n    InputChecks checks;\n    if (checks.on()) aux_check_late(x);\n"
+        found = layout.check_file("src/global/oracle/x.cpp", self.file(late).split("\n"))
+        self.assertFalse([i for i in found if "late input" in i])
 
     def test_the_step_numbers_run_in_order(self):
         good = "    // 1. a\n    a();\n\n    // 2.a b\n    b();\n    // 2.b c\n    c();\n\n    // 3. d\n    d();\n"
@@ -332,12 +333,6 @@ class MainSteps(unittest.TestCase):
         # the input checks are not steps
         guard = "    // check inputs\n    InputChecks checks;\n    if (checks.on()) aux_check_inputs(x);\n\n"
         self.assertEqual(self.issues(guard + "    // 1. a\n    return a();\n"), [])
-
-    def test_an_owed_function_may_not_lose_comments_and_leaves_when_done(self):
-        comments = {(self.PATH, "Zonotope::plus"): 1}
-        self.assertEqual(self.issues("    a();\n\n    // 1. b\n    b();\n", comments=comments), [])
-        self.assertTrue(any("may not grow" in i for i in self.issues("    a();\n\n    b();\n", comments=comments)))
-        self.assertTrue(any("remove it from" in i for i in self.issues("    // 1. a\n    a();\n", comments=comments)))
 
 
 # the comment rules
