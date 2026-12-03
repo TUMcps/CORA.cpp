@@ -90,7 +90,7 @@ train, calibration, test = measure(30, 1), measure(200, 2), measure(1000, 3)
 
 # Fit A so that the trajectories of x' = A x from the measured start points match the measurements.
 torch.manual_seed(0)
-A = torch.nn.Parameter(0.1 * torch.randn(2, 2, dtype=train.x.dtype))
+A = torch.nn.Parameter((0.1 * torch.randn(2, 2, dtype=train.x.dtype)).to(train.x.device))
 optimizer = torch.optim.Adam([A], lr=0.02)
 for step in range(400):
     optimizer.zero_grad()
@@ -137,9 +137,8 @@ use_cora_colors("CORA:contDynamics")
 fig, (phase, histogram) = plt.subplots(1, 2, figsize=(11, 4.5))
 
 plt.sca(phase)
-for i in range(40):
-    phase.plot(test.x[i, 0, :, 0], test.x[i, 0, :, 1], color="0.3", linewidth=0.6, zorder=5,
-               label="Test trajectories" if i == 0 else None)
+plot(Trajectory(x=test.x[:40], time_step=time_step), color="0.3", line_width=0.6, zorder=5,
+     label="Test trajectories")
 for k in range(len(R.time_point)):
     plot(Interval(inf[0, 0, k] - radius, sup[0, 0, k] + radius), filled=False,
               color="CORA:red", label="Enlarged by the conformal radius" if k == 0 else None)
