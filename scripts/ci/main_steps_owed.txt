@@ -1,2 +1,0 @@
-# The main functions over the statement limit (layout.MAIN_MAX_STATEMENTS), largest first: path::name count.
-# The list may only shrink: a function leaves it once it is within the limit; none is added. Reason for all: not refactored yet (#404).

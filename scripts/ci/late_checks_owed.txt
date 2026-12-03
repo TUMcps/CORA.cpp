@@ -1,2 +1,0 @@
-# The files with input checks after the first call under the guard: path count.
-# The list may only shrink: a file leaves it once all its checks are in the one call; none is added. Reason for all: not moved yet (#394).

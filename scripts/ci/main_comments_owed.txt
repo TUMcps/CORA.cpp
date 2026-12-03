@@ -1,2 +1,0 @@
-# The main functions with steps without a comment above them: path::name count.
-# The list may only shrink: a function leaves it once every step has a comment; none is added. Reason for all: not commented yet (#404).
