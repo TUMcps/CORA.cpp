@@ -77,7 +77,9 @@ def measure(count, seed):
     x0 = X0.rand_point(count, Rng(seed))  # the points as rows
     truth = pendulum.simulate(x0, time_step=time_step, t_final=t_final)
     generator = torch.Generator().manual_seed(seed)
-    x = truth.x + noise * torch.randn(truth.x.shape, generator=generator, dtype=truth.x.dtype)
+    # drawn on the CPU, so the data are the same on every device, then moved to the trajectory's
+    draws = torch.randn(truth.x.shape, generator=generator, dtype=truth.x.dtype)
+    x = truth.x + noise * draws.to(truth.x.device)
     return Trajectory(x=x, time_step=time_step)
 
 
