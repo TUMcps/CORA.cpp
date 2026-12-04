@@ -110,7 +110,7 @@ Expr operator*(const Expr &a, const Expr &b) { return times(a, b); }
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
 // Last update:   24-November-2026
-// Reviewed:      ---
+// Reviewed:      04-December-2026 (Tobias Ladner)
 
 // Dividing by the constant 0 is an error here; a range around 0 is one in enclose.
 

@@ -22,7 +22,7 @@
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
-// Reviewed:      ---
+// Reviewed:      04-December-2026 (Tobias Ladner)
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
 // CORA: contSet/@levelSet/levelSet.m

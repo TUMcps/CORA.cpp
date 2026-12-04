@@ -16,7 +16,7 @@
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   ---
-// Reviewed:      ---
+// Reviewed:      04-December-2026 (Tobias Ladner)
 
 #pragma once
 

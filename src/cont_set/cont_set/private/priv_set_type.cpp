@@ -5,7 +5,7 @@
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
-// Reviewed:      ---
+// Reviewed:      04-December-2026 (Tobias Ladner)
 
 // CORA.cpp only: the set-type names of representsa, kept as data.
 

@@ -18,7 +18,7 @@
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   02-December-2026
-// Reviewed:      ---
+// Reviewed:      04-December-2026 (Tobias Ladner)
 
 // CORA authors: Tobias Ladner, Lukas Koller
 // CORA: nn/layers/nnLayer.m

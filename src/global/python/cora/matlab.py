@@ -13,7 +13,7 @@ map onto the keyword API of the package and compute nothing themselves.
 # Authors:       Claude Sonnet 5.5
 # Written:       01-October-2026
 # Last update:   ---
-# Reviewed:      ---
+# Reviewed:      04-December-2026 (Tobias Ladner)
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 

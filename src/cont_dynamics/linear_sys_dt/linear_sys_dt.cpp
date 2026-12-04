@@ -20,7 +20,7 @@
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
-// Reviewed:      ---
+// Reviewed:      04-December-2026 (Tobias Ladner)
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
 // CORA: contDynamics/@linearSysDT/linearSysDT.m

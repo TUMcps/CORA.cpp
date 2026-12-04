@@ -8,7 +8,7 @@
 # Authors:       Claude Sonnet 5.5
 # Written:       30-September-2026
 # Last update:   ---
-# Reviewed:      ---
+# Reviewed:      04-December-2026 (Tobias Ladner)
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 

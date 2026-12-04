@@ -26,7 +26,7 @@
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
-// Reviewed:      ---
+// Reviewed:      04-December-2026 (Tobias Ladner)
 
 // CORA authors: Victor Gassmann, Matthias Althoff
 // CORA: contSet/@ellipsoid/ellipsoid.m

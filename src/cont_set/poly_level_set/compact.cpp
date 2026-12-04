@@ -14,7 +14,7 @@
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   02-December-2026
-// Reviewed:      ---
+// Reviewed:      04-December-2026 (Tobias Ladner)
 
 // CORA.cpp only: a member of PolyLevelSet, split from poly_level_set.cpp
 
