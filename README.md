@@ -1,7 +1,7 @@
 # CORA++
 
 CORA++ is a re-implementation of [CORA](https://cora.in.tum.de), the toolbox for continuous reachability analysis, in C++ and Python.
-Runs on CPU and GPU, computes automatic gradients, and supports batch-wise evaluation. 
+Runs on CPU and GPU, computes automatic gradients, and supports batch-wise evaluation.
 
 Code Examples:
 
@@ -90,9 +90,9 @@ Examples can be found in `./examples`.
 ## Connection to CORALean
 
 CORALean is a Lean 4 formalization of CORA, whitch proves CORA down to the floating-point level.
-We use CORALean here in CORA++ as an oracle to write unit tests against CORALean, 
+We use CORALean here in CORA++ as an oracle to write unit tests against CORALean,
 as the reachable set computed by both versions are identical to the last precision.
-As the implementation is proven sound in CORALean, 
+As the implementation is proven sound in CORALean,
 We view this equivalence as a certificate on the correct implementation of the algorithms in CORA++.
 
 ![CORA.cpp and CORALean](docs/coralean.svg)
