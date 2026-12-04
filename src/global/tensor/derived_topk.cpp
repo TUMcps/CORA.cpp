@@ -17,7 +17,7 @@
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   02-December-2026
-// Reviewed:      ---
+// Reviewed:      04-December-2026 (Tobias Ladner)
 
 // CORA.cpp only: a member of Tensor, split from tensor.cpp
 

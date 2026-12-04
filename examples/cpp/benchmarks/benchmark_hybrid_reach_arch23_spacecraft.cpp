@@ -18,7 +18,7 @@
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   19-November-2026
-// Reviewed:      ---
+// Reviewed:      04-December-2026 (Tobias Ladner)
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -14,7 +14,7 @@
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
 // Last update:   02-December-2026
-// Reviewed:      ---
+// Reviewed:      04-December-2026 (Tobias Ladner)
 
 // CORA.cpp only: a member of Tensor, split from tensor.cpp
 

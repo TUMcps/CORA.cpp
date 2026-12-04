@@ -102,8 +102,10 @@ picks a random file still to review, opens it in VS Code and asks: [g]ood stamps
 git user's name, [w]rong prints a pre-filled GitHub issue link, [m]inor does both (`--in src/cont_set`
 restricts it, `--kind cpp|python|other` picks a kind, `--main` only the main types (the file of `src/` or
 `include/` named as its folder, as `zonotope.cpp` and `zonotope.h`), `--updated` shows the files changed since their
-review with the diff, `--commit` commits each stamp). `python scripts/review.py --status` prints the
-share reviewed, overall and per folder. Each function of a `basic.cpp` and `operators.cpp` is its
+review with the diff, `--commit` commits each stamp). Unit tests (`tests/`) are picked only with
+`--tests`, and then only they. `python scripts/review.py --status` prints the share reviewed: overall and
+toward the 5% goal without the unit tests, the unit tests on a line of their own, and per folder; the
+workflow `review-status` shows it on every pull request and on main. Each function of a `basic.cpp` and `operators.cpp` is its
 own item (its banner and author block, shown alone, stamped alone, counted alone).
 
 ## One purpose per file

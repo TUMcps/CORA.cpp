@@ -32,7 +32,7 @@ Interval Interval::with(Tensor inf, Tensor sup) const {
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
-// Reviewed:      ---
+// Reviewed:      04-December-2026 (Tobias Ladner)
 
 // the element axes are the last elem_rank_, the batch axes the ones before
 Shape Interval::elem_shape() const {

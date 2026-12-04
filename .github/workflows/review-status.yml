@@ -1,0 +1,38 @@
+# review-status - the human-review progress (scripts/review.py --status) on every pull request and on main
+#
+# The summary of the run shows the share reviewed toward the goal (without the unit tests), the unit
+# tests on their own line and the share per folder; the latest run on main is the current state.
+# Informational: it reads the author blocks only and never fails, so it is not part of ci-gate.
+#
+# See also: ci.yml, scripts/review.py
+
+# Authors:       Claude Opus 5.5
+# Written:       04-December-2026
+# Last update:   ---
+# Reviewed:      ---
+
+name: review-status
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: review-status-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  status:
+    runs-on: ubuntu-24.04
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - name: review status
+        run: |
+          python3 scripts/review.py --status | tee status.txt
+          { echo '### Review status'; echo '```'; cat status.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

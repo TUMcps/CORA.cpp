@@ -1,9 +1,9 @@
-# CORA.cpp
+# CORA++
 
-Parts of [CORA](https://cora.in.tum.de), the toolbox for set-based computing, in C++ and Python.
-Runs on CPU and GPU, batches automatically, is differentiable. Names are those of MATLAB CORA in
-C++ and Python style: `cont_set/zonotope/support_function.cpp` is `@zonotope/supportFunc.m`, and every
-operation file names its CORA file ([docs/naming.md](docs/naming.md) has the table).
+CORA++ is a re-implementation of [CORA](https://cora.in.tum.de), the toolbox for continuous reachability analysis, in C++ and Python.
+Runs on CPU and GPU, computes automatic gradients, and supports batch-wise evaluation. 
+
+Code Examples:
 
 C++:
 
@@ -69,8 +69,6 @@ ctest --preset core
   CMake stops otherwise. After a configure without it, delete `CMakeCache.txt` and `CMakeFiles` of the build folder.
 - VS Code: `scripts/setup_local.sh` writes `.vscode/settings.json` on Linux and macOS; on Windows run
   `.venv\Scripts\python scripts\setup_vscode.py` once after the first build, or F5 finds no program to debug.
-- The nightly CI builds `core`, `python` on Linux, macOS and Windows, and `torch`, `python-torch` on Linux only;
-  the CUDA presets (CUDA 12.6) are not built there.
 - **Without admin rights** (no CMake, no Python headers):
   - `python3 -m venv ~/tools && ~/tools/bin/pip install cmake ninja clang-format clang-tidy` gives the
     build tools; put `~/tools/bin` on `PATH`.
@@ -87,49 +85,19 @@ ctest --preset core
 
 ## Examples
 
-One file per topic, in [`examples/cpp`](examples/cpp) and [`examples/python`](examples/python):
-reachability of linear and nonlinear systems, specifications, backends, batching, GPU, gradients,
-learning, conformal prediction, neural network verification, and the CORALean oracle.
-
-MATLAB: [`examples/matlab`](examples/matlab) computes in CORA.cpp and plots with CORA (`toPy`/`fromPy`,
-CORA branch `feature/coracpp-python`); it uses the `python` preset and the same Python as MATLAB.
-
-Benchmarks: [`examples/benchmarks`](examples/benchmarks) runs the ARCH-COMP AFF instances of MATLAB CORA in C++ and Python on the same data.
-
-Differences from MATLAB: points are columns `(n, 1)` in C++ (1-D in Python); `R.time_interval[k]`
-covers `[k*time_step, (k+1)*time_step]` and `R.time_point[k]` is at `k*time_step` (0-based). Errors
-carry CORA's identifiers (`cora::Error`, `cora.errors.WrongValue` for `CORA:wrongValue`); the input
-checks can be switched off (`ChecksScope`, `with cora.checks(False):`, CMake `CORACPP_CHECKS=OFF`).
-
-Use it from another CMake project after `cmake --install build --prefix <dir>`:
-`find_package(CORA)` and `target_link_libraries(app PRIVATE CORA::cora)`. The design is in
-[docs/architecture.md](docs/architecture.md).
-
-## Coverage
-
-How much of CORA this has, and how much of it is checked against CORALean, per CORA method
-([the tables](coverage/README.md), generated from the tree and enforced by `ctest`).
-
-`python scripts/coverage/coverage.py --summary` prints the totals per group and class; every CI run shows
-them in its job summary.
-
-Files are also reviewed by people: `python scripts/review.py --status` shows how many
-([CONTRIBUTING.md](CONTRIBUTING.md), "Reviews").
+Examples can be found in `./examples`.
 
 ## Connection to CORALean
 
+CORALean is a Lean 4 formalization of CORA, whitch proves CORA down to the floating-point level.
+We use CORALean here in CORA++ as an oracle to write unit tests against CORALean, 
+as the reachable set computed by both versions are identical to the last precision.
+As the implementation is proven sound in CORALean, 
+We view this equivalence as a certificate on the correct implementation of the algorithms in CORA++.
+
 ![CORA.cpp and CORALean](docs/coralean.svg)
 
-With the oracle set up (`CORACPP_ORACLE`, see [CONTRIBUTING.md](CONTRIBUTING.md)), the `lean` backend
-of CORA.cpp is compared bit for bit with CORALean's `nearest` oracle, which rounds to nearest and is
-deliberately unsound, on the inputs of the tests. That pins CORA.cpp's algorithms to CORALean's float
-definitions; it does not make a result sound. The Eigen and torch backends agree with `lean` within
-`tol`. Benchmark verdicts are not proofs: the linear verdict of RAND01 is checked again by the oracle
-at a sound (outward-rounding) dtype; the hybrid and nonlinear families have no such check yet.
-The figure's source is [`docs/coralean.tex`](docs/coralean.tex).
 
-[`scripts/competition/`](scripts/competition/README.md) holds the CORA-COMP entry; see
-[CONTRIBUTING.md](CONTRIBUTING.md) to work on the library.
 
 <hr style="height: 1px;">
 

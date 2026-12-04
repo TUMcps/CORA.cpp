@@ -18,7 +18,7 @@ See also: example_linear_sys_dt_conform_02_gray_box, example_linear_sys_dt_ident
 # Authors:       Claude Opus 5.5
 # Written:       30-November-2026
 # Last update:   ---
-# Reviewed:      ---
+# Reviewed:      04-December-2026 (Tobias Ladner)
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 

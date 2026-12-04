@@ -15,7 +15,7 @@
 // Authors:       Claude Sonnet 5.5
 // Written:       01-December-2026
 // Last update:   ---
-// Reviewed:      ---
+// Reviewed:      04-December-2026 (Tobias Ladner)
 
 // CORA.cpp only: MATLAB checks the dimensions with equalDimCheck
 

@@ -21,7 +21,7 @@
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   02-December-2026
-// Reviewed:      ---
+// Reviewed:      04-December-2026 (Tobias Ladner)
 
 // CORA authors: Manuel Wendl
 // CORA: nn/rl/@critic/critic.m
