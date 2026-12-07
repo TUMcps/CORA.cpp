@@ -90,8 +90,7 @@ def merge_repeats(lines):
 def renumber(lines):
     """The lines with the step comments of every function numbered 1, 2, ... and 2.a, 2.b, ...: a
     comment keeps its letter when the line before it was a letter of the same step in the source. The
-    comments in a loop or branch body take the number of their step and the letters a, b, ...; the
-    repeated comments are dropped first."""
+    comments in a body take the letters a, b, ... of their step; repeats are dropped first."""
     lines = merge_repeats(lines)
     out = list(lines)
     # per function: the steps get the numbers 1, 2, ... and the letters a, b, ...

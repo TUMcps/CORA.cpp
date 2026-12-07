@@ -1025,10 +1025,8 @@ def groups(lines, body):
 
 
 def uncommented_steps(lines, body):
-    """The first lines of the steps of a main function that no numbered comment covers: every statement at
-    the function's indent is a step (`return` too) with `// n. what it does` (or `// n.a`) above it, or
-    below a numbered comment that covers it (at most MAX_GROUP statements, no loop or branch among them,
-    no empty line); the input checks are not steps."""
+    """The first lines of the steps of a main function that no numbered comment covers (see `groups`): every
+    statement at the function's indent is a step (`return` too); the input checks are not steps."""
     return groups(lines, body)[1]
 
 
