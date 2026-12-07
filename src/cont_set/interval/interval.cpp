@@ -1,14 +1,39 @@
-// interval - the constructor of an interval, checked, as CORA's interval constructor
+// interval - the constructors of an interval, checked
+//
+//           I = {x | inf <= x <= sup}
+//
+// Batch first, as PyTorch (#163): a box has the bounds (batch..., n), an interval matrix
+// (Interval::matrix) the bounds (batch..., r, c). Its products, square and norms are methods here,
+// its exponential is in linear_sys/mat_exp. In a matrix operation a box is the column (n, 1).
+// Points are (..., n), scalar results (batch...). An empty member is flagged in empty_mask(), its
+// bounds keep n. Immutable: every operation returns a new interval.
 //
 // Syntax:
 //           Interval I(inf, sup);
 //           Interval A = Interval::matrix(inf, sup);
+//           Interval A = Interval::from_center_delta(center, delta);
+//           Interval I = Interval::empty(n);
+//           Interval I = Interval::origin(n);
+//           Interval I = Interval::unbounded(n);
+//           Interval I = Interval::enclose_points(points);
+//           Interval I = S.interval();
 //
 // Inputs:
-//           inf, sup - the bounds of one shape: (..., n) for a box, (..., r, c) for a matrix
+//           inf - lower bounds (batch..., n) of a box, (batch..., r, c) of an interval matrix
+//           sup - upper bounds (batch..., n) or (batch..., r, c), of the shape of inf, with inf <=
+//             sup
+//           center - center of an interval matrix (batch..., r, c)
+//           delta - radius of an interval matrix up to its sign (batch..., r, c), of the shape of
+//             center
+//           n - the dimension: n >= 0 for empty and unbounded, n >= 1 for origin
+//           points - points, one per row (batch..., N, n), N >= 1
+//           S - a set of dimension n, of any class
 //
 // Outputs:
-//           I - the interval {x | inf <= x <= sup}
+//           I - the box with the bounds inf and sup; the empty box of dimension n; the box {0}; the
+//             box (-Inf, Inf)^n; the smallest box around the points; the smallest box around S
+//           A - the interval matrix with the bounds inf and sup; the one with the bounds center -
+//             |delta| and center + |delta|
 //
 // See also: generate_random, Zonotope::Zonotope
 

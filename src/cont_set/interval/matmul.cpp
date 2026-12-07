@@ -1,21 +1,24 @@
-// matmul - the product of an interval matrix with an interval matrix or a matrix, as CORA's mtimes
+// matmul - the product of an interval matrix with an interval matrix or a matrix of numbers
 //
-// An interval matrix is an Interval of matrix bounds. The other products of CORA's mtimes are
-// elsewhere: M [A] is linear_map, s [A] is s * A, [A] Z is Zonotope::linear_map(A) and [A] times
-// the empty set is EmptySet::linear_map(A).
+// Entry (i, j) of A B is the sum over k of the hull of the products of the bounds of A(i, k) and
+// B(k, j), taken at the corners. A box is the column (n, 1). A matrix M times an interval is
+// linear_map, a number times an interval is the operator s * I.
 //
 // Syntax:
-//           Interval C = A.matmul(B);
+//           C = A.matmul(B);
 //           C = A.matmul(M);
 //           C = A * B;
 //           C = A * M;
 //
 // Inputs:
-//           B - interval matrix, its rows the columns of A
-//           M - matrix of numbers, its rows the columns of A
+//           A - an interval matrix with bounds (batch..., r, c), or a box (batch..., n)
+//           B - an interval matrix (batch..., c, p) whose rows are the columns of A
+//             (Error::dimension_mismatch otherwise)
+//           M - a matrix of numbers (..., c, p), whose rows are the columns of A
+//             (Error::dimension_mismatch otherwise)
 //
 // Outputs:
-//           C - each entry the sum over k of the hull of the corner products
+//           C - the interval matrix (batch..., r, p); a box if A is a box and p is 1
 //
 // See also: linear_map, matrix_power, Zonotope::linear_map
 //

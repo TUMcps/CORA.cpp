@@ -1,17 +1,19 @@
-// convex_hull - the convex hull of two boxes, as CORA's interval.convHull_
+// convex_hull - the convex hull of two intervals
 //
-// An empty operand returns the other; nothing rounds.
+// The smallest box that contains both: [min(inf, inf2), max(sup, sup2)]. An empty operand returns
+// the other. The operands must have the same dimension (Error::dimension_mismatch).
 //
 // Syntax:
-//           Interval R = I.convex_hull(I2);
+//           R = I.convex_hull(I2);
 //
 // Inputs:
-//           I2 - interval of the dimension of I
+//           I - an interval with bounds (batch..., elem...)
+//           I2 - an interval of the dimension of I
 //
 // Outputs:
-//           R - [min(inf, inf2), max(sup, sup2)], CORA's or
+//           R - the hull with bounds (batch..., elem...); a member is empty only if both are
 //
-// See also: enclose, Interval::intersect
+// See also: enclose, intersect
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

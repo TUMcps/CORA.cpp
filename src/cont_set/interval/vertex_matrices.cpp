@@ -1,18 +1,19 @@
-// vertex_matrices - the vertices of an interval matrix, as CORA's intervalMatrix.vertices
+// vertex_matrices - the vertices of an interval matrix, as matrices
 //
-// The batch is flattened row-major. V[b] holds the K distinct matrices with every entry at an end
-// of its interval, sorted by the entries stacked column by column (CORA's unique(V', 'rows')).
+// Every entry takes one of its two ends, which gives up to 2^(r c) distinct matrices. They are
+// sorted by the entries stacked column by column. The batch is flattened in row-major order. More
+// than 20 entries (2^20 vertices) are Error::not_supported.
 //
 // Syntax:
-//           std::vector<Tensor> V = A.vertex_matrices();
+//           V = A.vertex_matrices();
 //
 // Inputs:
-//           -   (at most 20 entries, 2^20 vertices, else Error::not_supported)
+//           A - an interval matrix with bounds (batch..., r, c), or a box (batch..., n) as a column
 //
 // Outputs:
-//           V - one tensor per batch member, V[b] of shape (K, rows, cols)
+//           V - one tensor (K, r, c) per member of the batch, K the number of distinct vertices
 //
-// See also: representsa, vertices (the vertices of a box of columns)
+// See also: representsa, vertices
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026

@@ -1,14 +1,18 @@
-// tril - the lower triangular part of an interval matrix, as CORA's interval.tril
+// tril - the lower triangular part of an interval matrix
+//
+// The entries on and below the K-th diagonal are kept, the others are [0, 0].
 //
 // Syntax:
-//           Interval R = I.tril();
-//           Interval R = I.tril(K);
+//           R = I.tril();
+//           R = I.tril(K);
 //
 // Inputs:
-//           K - the diagonal from which on the entries are kept, K >= 0 (default 0)
+//           I - an interval matrix with bounds (batch..., r, c)
+//           K - the entries above this diagonal are dropped, K >= 0 (Error::wrong_value);
+//             default 0
 //
 // Outputs:
-//           R - the entries on and below the K-th diagonal, [0, 0] above it
+//           R - the interval matrix with bounds (batch..., r, c)
 //
 // See also: triu, Tensor::tril
 

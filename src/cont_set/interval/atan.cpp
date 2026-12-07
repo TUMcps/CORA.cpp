@@ -1,13 +1,15 @@
-// atan - the arctangent of a box, as CORA's interval.atan
+// atan - the arctangent of an interval, elementwise
+//
+// atan increases and is defined on the whole line: [atan(inf), atan(sup)].
 //
 // Syntax:
-//           Interval R = I.atan();
+//           R = I.atan();
 //
 // Inputs:
-//           -
+//           I - an interval with bounds inf, sup (batch..., elem...)
 //
 // Outputs:
-//           R - [atan(inf), atan(sup)]
+//           R - the interval [atan(inf), atan(sup)] with bounds (batch..., elem...)
 //
 // See also: atan2, Tensor::atan
 

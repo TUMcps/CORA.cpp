@@ -1,13 +1,16 @@
-// support_function - the support function of a box, as CORA's interval.supportFunc
+// support_function - the support function of a box in a direction
+//
+// rho(d) = max over x in I of d'x = d'c + |d|' r, with the center c and the half-width r.
 //
 // Syntax:
 //           rho = I.support_function(d);
 //
 // Inputs:
-//           d - direction (..., n)
+//           I - a box of dimension n with bounds (batch..., n)
+//           d - the direction (..., n)
 //
 // Outputs:
-//           rho - max_{x in I} d'x = d'c + |d|'r, shape (...)
+//           rho - the value of the support function (...)
 //
 // See also: Zonotope::support_function
 
@@ -29,7 +32,7 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Interval::support_function_impl(const Tensor &d) const {
-    // 1. the products of CORA's columns: the direction and the box as (..., n, 1)
+    // 1. the direction and the box as columns (..., n, 1)
     const Tensor column = d.expand_dims(-1);
     // 2. center and radius as columns
     const Tensor c = center().expand_dims(-1), r = half_width().expand_dims(-1);

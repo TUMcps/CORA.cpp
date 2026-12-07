@@ -1476,8 +1476,8 @@ inline constexpr const char *Interval_atan = "The arctangent of the box, as an e
 
 // Interval_atan2
 inline constexpr const char *Interval_atan2 =
-    "The hull of atan2(y, x) at the four corners, y from this interval and x from I2, as CORA "
-    "(not an enclosure where the box meets the branch cut of atan2).";
+    "The hull of atan2(y, x) at the four corners, y from this interval and x from I2, where "
+    "the box misses the branch cut of atan2; [-pi, pi] (rounded up) where it meets it.";
 
 // Interval_atanh
 inline constexpr const char *Interval_atanh =
@@ -1486,7 +1486,7 @@ inline constexpr const char *Interval_atanh =
 // Interval_ball_radius
 inline constexpr const char *Interval_ball_radius =
     "The radius of the ball around the center that encloses the box: the 2-norm of the "
-    "half-widths over all entries, (batch...) (CORA's radius).";
+    "half-widths over all entries, (batch...).";
 
 // Interval_boundary_point
 inline constexpr const char *Interval_boundary_point =
@@ -1508,8 +1508,8 @@ inline constexpr const char *Interval_cart_prod =
 
 // Interval_cat
 inline constexpr const char *Interval_cat =
-    "The intervals joined along dim (1: stacked, 2: side by side), as CORA's cat; boxes are "
-    "columns, so dim 1 joins boxes into a box.";
+    "The intervals joined along dim (1: stacked, 2: side by side); boxes are columns, so dim "
+    "1 joins boxes into a box.";
 
 // Interval_contains
 inline constexpr const char *Interval_contains =
@@ -1519,18 +1519,16 @@ inline constexpr const char *Interval_contains =
 
 // Interval_contains_2
 inline constexpr const char *Interval_contains_2 =
-    "The same with CORA's method, 'exact' or 'approx' (both answer exactly, as CORA's "
-    "intervalMatrix does for a box).";
+    "The same with a method, \"exact\" or \"approx\" (both answer exactly).";
 
 // Interval_convex_hull
 inline constexpr const char *Interval_convex_hull =
-    "The hull of the two boxes (CORA's convHull_, which ends in or); an empty operand returns "
-    "the other.";
+    "The hull of the two boxes; an empty operand returns the other.";
 
 // Interval_cos
 inline constexpr const char *Interval_cos =
-    "The image under cos (CORA's case analysis of the multiples of 2 pi, not the interval "
-    "arithmetic of cos at the bounds), cosh (three cases around 0) and exp, elementwise.";
+    "The image under cos, by a case analysis of the multiples of 2 pi (not the interval of "
+    "cos at the bounds), elementwise.";
 
 // Interval_cosh
 inline constexpr const char *Interval_cosh =
@@ -1538,22 +1536,22 @@ inline constexpr const char *Interval_cosh =
 
 // Interval_ctranspose
 inline constexpr const char *Interval_ctranspose =
-    "The matrix of bounds transposed (CORA's ctranspose, real).";
+    "The matrix of bounds transposed (the bounds are real).";
 
 // Interval_diag
 inline constexpr const char *Interval_diag =
     "A box (or a row) as the diagonal matrix with it on the k-th diagonal, a matrix as the "
-    "box of its k-th diagonal (CORA's diag(I, k)); off the diagonal the matrix is [0, 0].";
+    "box of its k-th diagonal; off the diagonal the matrix is [0, 0].";
 
 // Interval_dirac
 inline constexpr const char *Interval_dirac =
-    "The derivative of order n of the Dirac delta on the box, elementwise (CORA's dirac(n, "
-    "I)): [0, 0] where 0 is not in the box, else infinite bounds as CORA fixes them.";
+    "The derivative of order n of the Dirac delta on the box, elementwise: [0, 0] where 0 is "
+    "not in the box, else infinite bounds as dirac.cpp lists them.";
 
 // Interval_divide
 inline constexpr const char *Interval_divide =
     "The box divided by a number d: the hull of the quotients of the bounds. d = 0 gives "
-    "(-Inf, Inf); Error::out_of_domain if a quotient is NaN (CORA's mrdivide).";
+    "(-Inf, Inf); Error::out_of_domain if a quotient is NaN.";
 
 // Interval_empty
 inline constexpr const char *Interval_empty =
@@ -1579,33 +1577,31 @@ inline constexpr const char *Interval_exp = "The exponential of the box, as an e
 
 // Interval_from_center_delta
 inline constexpr const char *Interval_from_center_delta =
-    "The interval matrix C +- |D|, entrywise [C - |D|, C + |D|] (CORA's intervalMatrix(C, "
-    "D)); C and D are matrices (..., rows, cols) of one shape.";
+    "The interval matrix C +- |D|, entrywise [C - |D|, C + |D|]; C and D are matrices (..., "
+    "rows, cols) of one shape.";
 
 // Interval_generate_random
 inline constexpr const char *Interval_generate_random =
-    "A random box, as CORA's generateRandom: dimension (default that of center or max_radius, "
-    "else 1..10), center (default U[-2, 2]), max_radius (default U[0, 10]).";
+    "A random box: dimension (default that of center or max_radius, else 1..10), center "
+    "(default U[-2, 2]), max_radius (default U[0, 10]).";
 
 // Interval_generate_random_matrix
 inline constexpr const char *Interval_generate_random_matrix =
-    "A random interval matrix (CORA's intervalMatrix.generateRandom): dimension {rows, cols} "
-    "(default from center or max_radius, else 1..10 each), center 10 N(0, 1), radii 10 U[0, "
-    "1].";
+    "A random interval matrix: dimension {rows, cols} (default from center or max_radius, "
+    "else 1..10 each), center 10 N(0, 1), radii 10 U[0, 1].";
 
 // Interval_half_width
 inline constexpr const char *Interval_half_width =
-    "(sup - inf) / 2, elementwise, of the shape of the bounds (CORA's rad).";
+    "(sup - inf) / 2, elementwise, of the shape of the bounds.";
 
 // Interval_horzcat
-inline constexpr const char *Interval_horzcat =
-    "The intervals joined side by side (CORA's horzcat; a number is a point interval).";
+inline constexpr const char *Interval_horzcat = "The intervals joined side by side.";
 
 // Interval_inf
 inline constexpr const char *Interval_inf = "The lower and the upper bounds, (batch..., elem...).";
 
 // Interval_infimum
-inline constexpr const char *Interval_infimum = "The lower bound (CORA's infimum).";
+inline constexpr const char *Interval_infimum = "The lower bound.";
 
 // Interval_infinity_norm
 inline constexpr const char *Interval_infinity_norm =
@@ -1613,12 +1609,12 @@ inline constexpr const char *Interval_infinity_norm =
 
 // Interval_intersect
 inline constexpr const char *Interval_intersect =
-    "The intersection with I2 (CORA's and): empty if the boxes are disjoint by more than eps.";
+    "The intersection with I2: empty if the boxes are disjoint by more than eps.";
 
 // Interval_interval_matrix
 inline constexpr const char *Interval_interval_matrix =
-    "The interval matrix [c - r, c + r] of the center c and the radius r (CORA's "
-    "intervalMatrix(center(I), rad(I))): an interval matrix, a box as its one column.";
+    "The interval matrix [c - r, c + r] of the center c and the radius r: an interval matrix, "
+    "a box as its one column.";
 
 // Interval_is_bounded
 inline constexpr const char *Interval_is_bounded =
@@ -1626,8 +1622,8 @@ inline constexpr const char *Interval_is_bounded =
 
 // Interval_is_empty
 inline constexpr const char *Interval_is_empty =
-    "Whether the interval is empty (CORA's interval.empty); for a batch, whether every member "
-    "is (empty_mask() says which).";
+    "Whether the interval is empty; for a batch, whether every member is (empty_mask() says "
+    "which).";
 
 // Interval_is_full_dim
 inline constexpr const char *Interval_is_full_dim =
@@ -1650,12 +1646,11 @@ inline constexpr const char *Interval_kron_3 = "The Kronecker product of a matri
 
 // Interval_less
 inline constexpr const char *Interval_less =
-    "Whether this box lies strictly in I2 (CORA's lt, I < I2): inf2 < inf and sup < sup2.";
+    "Whether this box lies strictly in I2 (I < I2): inf2 < inf and sup < sup2.";
 
 // Interval_less_equal
 inline constexpr const char *Interval_less_equal =
-    "Whether this box lies in I2 (CORA's le, I <= I2): inf2 <= inf and sup <= sup2 "
-    "everywhere.";
+    "Whether this box lies in I2 (I <= I2): inf2 <= inf and sup <= sup2 everywhere.";
 
 // Interval_linear_map
 inline constexpr const char *Interval_linear_map =
@@ -1669,25 +1664,23 @@ inline constexpr const char *Interval_log =
 // Interval_matmul
 inline constexpr const char *Interval_matmul =
     "[A] [B] by the sum of the hulls of the corner products, and [A] M for a matrix of "
-    "numbers (M [A] is linear_map), as CORA's mtimes of interval matrices. A box is the "
-    "column (n, 1); a box B gives a box.";
+    "numbers (M [A] is linear_map). A box is the column (n, 1); a box B gives a box.";
 
 // Interval_matrix
 inline constexpr const char *Interval_matrix =
-    "The interval matrix of the bounds inf <= sup, (batch..., r, c) (CORA's intervalMatrix).";
+    "The interval matrix of the bounds inf <= sup, (batch..., r, c).";
 
 // Interval_matrix_power
 inline constexpr const char *Interval_matrix_power =
-    "The k-th power of a square interval matrix (CORA's mpower): the identity for k = 0, else "
-    "the product A (A (... A)) of k factors, each entry the sum of the corner hulls. A 1 x 1 "
-    "base too (CORALean's matPow): sound but looser than the exact power, which power() "
-    "gives.";
+    "The k-th power of a square interval matrix: the identity for k = 0, else the product A "
+    "(A (... A)) of k factors, each entry the sum of the corner hulls. A 1 x 1 base too: "
+    "sound but looser than the exact power, which power() gives.";
 
 // Interval_max
 inline constexpr const char *Interval_max =
-    "The elementwise larger (smaller) of two boxes: [max(inf, inf2), max(sup, sup2)] (CORA's "
-    "max and min). Y is a box or any set (its interval hull), or a number or array of the "
-    "shape of the bounds. Without an argument, the upper (lower) bound.";
+    "The elementwise larger (smaller) of two boxes: [max(inf, inf2), max(sup, sup2)]. Y is a "
+    "box or any set (its interval hull), or a number or array of the shape of the bounds. "
+    "Without an argument, the upper (lower) bound.";
 
 // Interval_min
 inline constexpr const char *Interval_min = "The elementwise minimum with a set Y, as a box.";
@@ -1699,41 +1692,39 @@ inline constexpr const char *Interval_mink_diff_3 =
 // Interval_minus
 inline constexpr const char *Interval_minus =
     "The difference of two boxes, [inf - sup2, sup - inf2]; with a point v, the box shifted "
-    "by -v, and v - I the box [v - sup, v - inf] (CORA's minus).";
+    "by -v, and v - I the box [v - sup, v - inf].";
 
 // Interval_origin
 inline constexpr const char *Interval_origin =
-    "The origin {0} in n dimensions, n >= 1, bounds (n) (CORA's interval.origin).";
+    "The origin {0} in n dimensions, n >= 1, bounds (n).";
 
 // Interval_partition
 inline constexpr const char *Interval_partition =
     "The boxes of the equal grid cut: splits per coordinate, splits^n boxes in the order of "
-    "nested loops (the first coordinate slowest), neighbours touching or overlapping (CORA's "
-    "partition).";
+    "nested loops (the first coordinate slowest), neighbours touching or overlapping.";
 
 // Interval_plus
 inline constexpr const char *Interval_plus = "The Minkowski sum: the bounds add.";
 
 // Interval_power
 inline constexpr const char *Interval_power =
-    "The elementwise power (CORA's power): the exponent is a number, numbers of the shape of "
-    "the bounds or a box; integer exponents take the hull of the end powers.";
+    "The elementwise power: the exponent is a number, numbers of the shape of the bounds or a "
+    "box; integer exponents take the hull of the end powers.";
 
 // Interval_prod
 inline constexpr const char *Interval_prod =
     "The product of the rows (dim 1, a row result) or the columns (dim 2, a column) of an "
-    "interval matrix, folded from the last factor (CORA's prod); default dim: 1, or 2 for a "
-    "row.";
+    "interval matrix, folded from the last factor; default dim: 1, or 2 for a row.";
 
 // Interval_project_high_dim
 inline constexpr const char *Interval_project_high_dim =
     "The box in N dimensions with coordinate proj[j] (0-based) the j-th coordinate of this "
-    "box and [0, 0] elsewhere (CORA's projectHighDim_); the empty interval stays empty.";
+    "box and [0, 0] elsewhere; the empty interval stays empty.";
 
 // Interval_quad_map
 inline constexpr const char *Interval_quad_map =
-    "The box around the image of the quadratic map x -> (x' Q_i x)_i over this box (CORA's "
-    "quadMap); with I2, x1' Q_i x2 for x1 in this box and x2 in I2.";
+    "The box around the image of the quadratic map x -> (x' Q_i x)_i over this box; with I2, "
+    "x1' Q_i x2 for x1 in this box and x2 in I2.";
 
 // Interval_quad_map_2
 inline constexpr const char *Interval_quad_map_2 =
@@ -1741,25 +1732,23 @@ inline constexpr const char *Interval_quad_map_2 =
 
 // Interval_rdivide
 inline constexpr const char *Interval_rdivide =
-    "The entrywise quotient (CORA's rdivide): a box over numbers, numbers over a box, or a "
-    "box over a box (I .* (1 ./ D)). Error::out_of_domain over [0, 0] or a NaN quotient.";
+    "The entrywise quotient: a box over numbers, numbers over a box, or a box over a box (I "
+    ".* (1 ./ D)). Error::out_of_domain over [0, 0] or a NaN quotient.";
 
 // Interval_reduce
-inline constexpr const char *Interval_reduce =
-    "The box itself (CORA's reduce of an interval); order must be at least 1.";
+inline constexpr const char *Interval_reduce = "The box itself, for any order of at least 1.";
 
 // Interval_representsa
 inline constexpr const char *Interval_representsa =
-    "Whether the box is also a set of the CORA type (CORA's representsa_): \"origin\", \"point\", "
-    "\"emptySet\", \"fullspace\", \"interval\", \"zonotope\", \"capsule\", ... ; for a batch "
-    "whether "
-    "all members are. tol default: the repository tolerance. Not a returned set: convert "
-    "instead.";
+    "Whether the box is also a set of the type: \"origin\", \"point\", \"emptySet\", "
+    "\"fullspace\", "
+    "\"interval\", \"zonotope\", \"capsule\", ... ; for a batch whether all members are. tol "
+    "default: the repository tolerance. Not a returned set: convert instead.";
 
 // Interval_round
 inline constexpr const char *Interval_round =
-    "The bounds rounded to digits decimals, halves away from zero (CORA's round); type "
-    "\"significant\" is refused (Error::not_supported).";
+    "The bounds rounded to digits decimals; type \"significant\" is refused "
+    "(Error::not_supported).";
 
 // Interval_sign
 inline constexpr const char *Interval_sign =
@@ -1767,8 +1756,8 @@ inline constexpr const char *Interval_sign =
 
 // Interval_sin
 inline constexpr const char *Interval_sin =
-    "The image under sin, as CORA computes it: cos(I - pi/2) (the case analysis of cos), and "
-    "sinh: [sinh(inf), sinh(sup)].";
+    "The image under sin, as cos(I - pi/2) (the case analysis of cos), and sinh: [sinh(inf), "
+    "sinh(sup)].";
 
 // Interval_sinh
 inline constexpr const char *Interval_sinh = "The hyperbolic sine of the box, as an enclosing box.";
@@ -1776,7 +1765,7 @@ inline constexpr const char *Interval_sinh = "The hyperbolic sine of the box, as
 // Interval_split
 inline constexpr const char *Interval_split =
     "The two halves of the box cut at the center of coordinate n (0-based): the lower half "
-    "has the center as upper bound there, the upper half as lower bound (CORA's split).";
+    "has the center as upper bound there, the upper half as lower bound.";
 
 // Interval_sqrt
 inline constexpr const char *Interval_sqrt =
@@ -1790,18 +1779,18 @@ inline constexpr const char *Interval_stack =
 // Interval_sum
 inline constexpr const char *Interval_sum =
     "The sum of the entries along dim (1: down the rows, a row result; 2: along the columns, "
-    "a column result); default: 1, or 2 for a single row (CORA's sum). The bounds add.";
+    "a column result); default: 1, or 2 for a single row. The bounds add.";
 
 // Interval_sup
 inline constexpr const char *Interval_sup = "The upper bound sup (batch..., elem...).";
 
 // Interval_supremum
-inline constexpr const char *Interval_supremum = "The upper bound (CORA's supremum).";
+inline constexpr const char *Interval_supremum = "The upper bound.";
 
 // Interval_tan
 inline constexpr const char *Interval_tan =
     "The image under tan: [tan(inf), tan(sup)] where the box is narrower than pi and does not "
-    "reach past a pole, else (-Inf, Inf), as CORA.";
+    "reach past a pole, else (-Inf, Inf).";
 
 // Interval_tanh
 inline constexpr const char *Interval_tanh =
@@ -1809,54 +1798,49 @@ inline constexpr const char *Interval_tanh =
 
 // Interval_times
 inline constexpr const char *Interval_times =
-    "The entrywise product with a box or with numbers (CORA's times, I .* F): the hull of the "
-    "corner products, a corner 0 * Inf taken as 0; the operands broadcast (a 1 x 1 factor is "
-    "a scalar).";
+    "The entrywise product with a box or with numbers (I .* F): the hull of the corner "
+    "products, a corner 0 * Inf taken as 0; the operands broadcast (a 1 x 1 factor is a "
+    "scalar).";
 
 // Interval_transpose
 inline constexpr const char *Interval_transpose =
-    "The matrix of bounds transposed (CORA's transpose; the same as ctranspose for real "
-    "bounds).";
+    "The matrix of bounds transposed (the same as ctranspose for real bounds).";
 
 // Interval_tril
 inline constexpr const char *Interval_tril =
     "The lower (upper) triangular part of an interval matrix from the k-th diagonal on, k >= "
-    "0; the other entries are [0, 0] (CORA's tril and triu).";
+    "0; the other entries are [0, 0].";
 
 // Interval_triu
 inline constexpr const char *Interval_triu =
     "The upper triangular part of the box of matrices from the K-th diagonal.";
 
 // Interval_unbounded
-inline constexpr const char *Interval_unbounded =
-    "The box (-Inf, Inf)^n of n dimensions (CORA: interval.Inf).";
+inline constexpr const char *Interval_unbounded = "The box (-Inf, Inf)^n of n dimensions.";
 
 // Interval_unite
 inline constexpr const char *Interval_unite =
-    "The smallest box around this and I2 (CORA's or); an empty operand returns the other. "
-    "With a point p, the box grown to contain p.";
+    "The smallest box around this and I2; an empty operand returns the other. With a point p, "
+    "the box grown to contain p.";
 
 // Interval_vertcat
-inline constexpr const char *Interval_vertcat =
-    "The intervals stacked (CORA's vertcat; a number is a point interval); they agree in the "
-    "columns.";
+inline constexpr const char *Interval_vertcat = "The intervals stacked; they agree in the columns.";
 
 // Interval_vertex_matrices
 inline constexpr const char *Interval_vertex_matrices =
     "The distinct matrices with every entry at an end of its interval, one (K, rows, cols) "
-    "tensor per batch member (the batch flattened), as CORA's intervalMatrix vertices; at "
-    "most 20 entries.";
+    "tensor per batch member (the batch flattened); at most 20 entries.";
 
 // Interval_volume
 inline constexpr const char *Interval_volume =
     "The volume of the box, (batch...): the product of the widths, 0 for an empty or a "
-    "degenerate box (CORA's volume_).";
+    "degenerate box.";
 
 // Interval_zonotope
 inline constexpr const char *Interval_zonotope =
     "The zonotope with the center c and the generators diag(r), r the radius reaching both "
-    "ends from c (CORA's zonotope); the generators of zero radius are dropped (those of zero "
-    "radius in every member of a batch).";
+    "ends from c; the generators of zero radius are dropped (those of zero radius in every "
+    "member of a batch).";
 
 // LevelSet
 inline constexpr const char *LevelSet =

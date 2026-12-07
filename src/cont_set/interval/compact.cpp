@@ -1,16 +1,19 @@
-// compact - a box is its own compact form, as CORA's contSet.compact does for it
+// compact - the compact form of an interval, which is the interval itself
+//
+// An interval has no redundant representation, so the method and the tolerance are not read.
 //
 // Syntax:
-//           Set R = S.compact();
-//           Set R = S.compact(method);
-//           Set R = S.compact(method, tol);
+//           R = S.compact();
+//           R = S.compact(method);
+//           R = S.compact(method, tol);
 //
 // Inputs:
-//           method - a string; optional
-//           tol - a tolerance; optional
+//           S - an interval
+//           method - ignored (any string)
+//           tol - ignored
 //
 // Outputs:
-//           R - the set itself; method and tol are ignored, as CORA returns before reading them
+//           R - the interval itself
 //
 // See also: ContSet::compact
 

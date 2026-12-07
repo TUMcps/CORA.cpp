@@ -1,19 +1,22 @@
-// exact_square - the entrywise range of M * M over an interval matrix, as CORA's exactSquare
+// exact_square - the entrywise range of M * M over the matrices M of an interval matrix
 //
-// Each entry of M occurs once in it but the diagonal, which is squared as a number, so the
-// diagonal term is exact; the lower end of a diagonal square is 0 unless the interval is on one
-// side of 0.
+// Entry (i, j) of M * M is the sum over k of M(i, k) M(k, j). The entry of the result is the hull
+// of the values this sum takes over all matrices M in the interval matrix. A diagonal entry that
+// occurs twice in a product is squared as a number, so its square has the lower end 0 only where it
+// straddles 0. The matrix must be square (Error::dimension_mismatch); a box of one coordinate is
+// the 1 x 1 matrix.
 //
 // Syntax:
-//           Interval S = A.exact_square();
+//           S = A.exact_square();
 //
 // Inputs:
-//           -   (A is square)
+//           A - a square interval matrix with bounds (batch..., n, n)
 //
 // Outputs:
-//           S - entry (i, j) is the hull of the values of (M * M)(i, j) over the matrices M of A
+//           S - the interval matrix with bounds (batch..., n, n); entry (i, j) is the hull of the
+//             values of (M * M)(i, j) over M in A
 //
-// See also: dependent_terms, matmul
+// See also: matmul, matrix_power
 //
 // References:
 //    [1] O. Kosheleva, V. Kreinovich, G. Mayer, H. T. Nguyen. "Computing the cube of an interval

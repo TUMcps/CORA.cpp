@@ -1,15 +1,15 @@
-// ctranspose - the transpose of an interval matrix, as CORA's interval.ctranspose
+// ctranspose - the conjugate transpose of an interval matrix
 //
-// The bounds are real, so the conjugate is the identity; nothing rounds.
+// The bounds are real, so this is the transpose of the bounds.
 //
 // Syntax:
-//           Interval R = I.ctranspose();
+//           R = I.ctranspose();
 //
 // Inputs:
-//           -
+//           I - an interval with bounds (batch..., r, c); a box (batch..., n) is the column (n, 1)
 //
 // Outputs:
-//           R - the bounds transposed
+//           R - the interval with the bounds transposed (batch..., c, r)
 //
 // See also: transpose
 

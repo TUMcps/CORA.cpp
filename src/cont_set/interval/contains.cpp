@@ -1,20 +1,28 @@
-// contains - point containment in a box, as CORA's interval.contains
+// contains - whether points lie in an interval
+//
+// A point is contained if every coordinate lies between the bounds, enlarged by the tolerance:
+// inf - tol <= p <= sup + tol. An empty member contains no point. Both methods decide exactly.
 //
 // Syntax:
-//           res = I.contains(p);
-//           res = I.contains(p, tol);
-//           res = I.contains(p, method);
-//           res = I.contains(p, method, tol);
+//           mask = I.contains(p);
+//           mask = I.contains(p, tol);
+//           mask = I.contains(p, method);
+//           mask = I.contains(p, method, tol);
 //
 // Inputs:
-//           p - point (..., n), or a matrix (..., r, c) of an interval matrix
-//           method - 'exact' or 'approx' (CORA's; a box answers both exactly)
-//           tol - how far p may lie outside, per coordinate; default: the repository tolerance
+//           I - an interval with bounds (batch..., elem...)
+//           p - the points, of the shape of the elements: (..., n) for a box, (..., r, c) for an
+//             interval matrix; another element shape is Error::dimension_mismatch
+//           method - how containment is decided; any other string is Error::wrong_value:
+//             "exact" (default)   decided exactly
+//             "approx"            the same as "exact": the interval has one algorithm
+//           tol - how far a point may lie outside in each coordinate; default: the repository
+//             tolerance (docs/architecture.md)
 //
 // Outputs:
-//           res - true if inf - tol <= p <= sup + tol, false for an empty member (a mask)
+//           mask - one flag per member of the batch of boxes and points (batch...)
 //
-// See also: Specification::check
+// See also: is_intersecting, Specification::check
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
@@ -92,7 +100,7 @@ Mask Interval::contains(const Tensor &p, Tol tol_arg) const {
     const Tensor zero = p.zeros_like() + inf_.zeros_like();
     // 3. the points
     const Tensor x = p + zero;
-    // 4. coordinate by coordinate as CORA's interval.contains_: inf - tol <= x <= sup + tol
+    // 4. coordinate by coordinate: inf - tol <= x <= sup + tol
     const Tensor inside = aux_above(inf_ + zero, x, tol).minimum(aux_under(sup_ + zero, x, tol));
     // 5. the mask
     return Mask(priv_all_entries(inside, *this).minimum(priv_present(*this)));

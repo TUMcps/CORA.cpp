@@ -1,18 +1,22 @@
-// lift - a box placed into a higher-dimensional space, as CORA's interval.lift_
+// lift - a box placed into a higher-dimensional space
 //
-// For a repeated entry of dims the last one counts, as CORA's assignment.
+// Coordinate j of I becomes coordinate dims[j] of the result; all other coordinates are free,
+// (-Inf, Inf). For a repeated entry of dims the last one counts. An empty interval is refused
+// (Error::not_supported); N below the dimension of I, a wrong number of entries of dims or an entry
+// outside [0, N) are Error::wrong_value.
 //
 // Syntax:
-//           Interval R = I.lift(N, dims);
+//           R = I.lift(N, dims);
 //
 // Inputs:
-//           N - dimension of the space, N >= dim
-//           dims - the N-dimensional coordinates (0-based) of the dim coordinates of I
+//           I - a box of dimension n with bounds (batch..., n)
+//           N - the dimension of the space, N >= n
+//           dims - the coordinates (0-based) in the new space of the n coordinates of I
 //
 // Outputs:
-//           R - the box with coordinate dims[j] equal to that of I and (-Inf, Inf) elsewhere
+//           R - the box of dimension N with bounds (batch..., N)
 //
-// See also: project
+// See also: project, project_high_dim
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026

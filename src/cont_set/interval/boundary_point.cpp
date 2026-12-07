@@ -1,19 +1,22 @@
-// boundary_point - the point where a ray leaves a box, as CORA's interval.boundaryPoint
+// boundary_point - the point where a ray leaves a box
 //
-// The bound of each coordinate that dir points to gives s. If the ray never leaves, +-Inf along
-// dir (start where dir is 0). The bound is (sup - start) / dir for dir > 0 and (start - inf) /
-// -dir for dir < 0, as CORALean evaluates it.
+// The ray start + s dir, s >= 0, leaves the box at the largest s with start + s dir in the box. For
+// each coordinate with dir > 0 the step is (sup - start) / dir, for dir < 0 it is (start - inf) /
+// -dir, and the smallest of them is s. If no bound is finite along the ray, the point is +-Inf in
+// the coordinates of dir and start where dir is 0. An empty box gives NaN.
 //
 // Syntax:
-//           Tensor x = I.boundary_point(dir);
-//           Tensor x = I.boundary_point(dir, start);
+//           x = I.boundary_point(dir);
+//           x = I.boundary_point(dir, start);
 //
 // Inputs:
-//           dir - direction (..., n), not zero
-//           start - a point (..., n) of I, by default its center (required if that is NaN)
+//           I - a box of dimension n (not an interval matrix: Error::dimension_mismatch)
+//           dir - direction (..., n), not zero (Error::wrong_value)
+//           start - a point of I, (..., n); default: the center of I, which must then not be NaN
+//             (Error::wrong_value for an unbounded box); a point outside I is Error::wrong_value
 //
 // Outputs:
-//           x - start + s dir for the largest s with x in I, (..., n); NaN for an empty box
+//           x - the point where the ray leaves I (..., n)
 //
 // See also: contains, center
 

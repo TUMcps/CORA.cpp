@@ -1,15 +1,15 @@
-// supremum - the upper bound of a box, as CORA's interval.supremum
+// supremum - the upper bound of an interval
 //
 // Syntax:
-//           Tensor u = I.supremum();
+//           u = I.supremum();
 //
 // Inputs:
-//           -
+//           I - an interval with bounds inf, sup (batch..., elem...)
 //
 // Outputs:
-//           u - sup, of the shape of the bounds
+//           u - the upper bound sup (batch..., elem...)
 //
-// See also: Interval::sup, infimum
+// See also: infimum, Interval::sup
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026

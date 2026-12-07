@@ -1,15 +1,16 @@
-// infinity_norm - the infinity norm of the largest matrix of an interval matrix, as CORA's infNorm
+// infinity_norm - the largest infinity norm of the matrices of an interval matrix
 //
-// The greatest infinity norm over the matrices of the set.
+// The infinity norm of a matrix is its largest absolute row sum. The largest one over the set is
+// that of the matrix of the larger absolute values, max(|inf|, |sup|).
 //
 // Syntax:
-//           Tensor n = A.infinity_norm();
+//           n = A.infinity_norm();
 //
 // Inputs:
-//           -
+//           A - an interval matrix with bounds (batch..., r, c)
 //
 // Outputs:
-//           n - the largest absolute row sum of abs(A), (..., 1, 1)
+//           n - the largest of the infinity norms of the matrices in A (batch...)
 //
 // See also: abs, norm, matmul
 

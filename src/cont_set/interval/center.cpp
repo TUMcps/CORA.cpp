@@ -1,15 +1,16 @@
-// center - the center of a box, as CORA's interval.center
+// center - the center of an interval
 //
-// The whole space gives the origin, an empty member NaN (CORA: zeros(n, 0)).
+// The center of each entry is (inf + sup) / 2; it is NaN where that is infinite or the member is
+// empty. The center of the whole space (every bound infinite) is the origin, for a box.
 //
 // Syntax:
-//           Tensor c = I.center();
+//           c = I.center();
 //
 // Inputs:
-//           -
+//           I - an interval with bounds inf, sup (batch..., elem...)
 //
 // Outputs:
-//           c - (inf + sup) / 2 elementwise, of the shape of the bounds, NaN where it is infinite
+//           c - the center (batch..., elem...), of the shape of the bounds
 //
 // See also: half_width, Zonotope::center
 

@@ -1,16 +1,20 @@
-// sum - the sum of the entries of an interval matrix along a dimension, as CORA's interval.sum
+// sum - the sum of the entries of an interval matrix along a dimension
 //
-// The sums nest to the right, as CORALean's sum, so the roundings agree with it.
+// Dimension 1 adds the entries down each column, which gives a row; dimension 2 adds along each
+// row, which gives a column. The bounds add.
 //
 // Syntax:
-//           Interval R = I.sum();
-//           Interval R = I.sum(dim);
+//           R = I.sum();
+//           R = I.sum(dim);
 //
 // Inputs:
-//           dim - 1: down the rows, 2: along the columns; default: 1, or 2 for a single row
+//           I - an interval matrix with bounds (batch..., r, c), or a box (batch..., n) as a column
+//           dim - the dimension to add along: 1 or 2 (Error::wrong_value otherwise); default: 1, or
+//             2 for a single row
 //
 // Outputs:
-//           R - the bounds summed
+//           R - the interval matrix of the sums (batch..., 1, c) or (batch..., r, 1); a box if the
+//             operand is a box and the result a column
 //
 // See also: prod, plus
 
@@ -21,6 +25,7 @@
 
 // CORA authors: Matthias Althoff
 // CORA: contSet/@interval/sum.m
+// CORALean: ContSet/Interval/Float/Operations/Sum1.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -1,13 +1,13 @@
-// origin - the box {0}, as CORA's interval.origin
+// origin - the box that holds only the origin
 //
 // Syntax:
-//           Interval I = Interval::origin(n);
+//           I = Interval::origin(n);
 //
 // Inputs:
-//           n - dimension, n >= 1
+//           n - the dimension, n >= 1 (Error::wrong_value otherwise)
 //
 // Outputs:
-//           I - [0, 0]^n, bounds (n)
+//           I - the interval [0, 0]^n with bounds (n)
 //
 // See also: unbounded, empty
 

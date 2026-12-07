@@ -1,16 +1,16 @@
-// sign - the sign of a box, as CORA's interval.sign
+// sign - the sign of an interval, elementwise
 //
-// It is tighter than CORALean's float definition, which reads a strictly positive lower bound as
-// 0 because a float comparison certifies only <=.
+// sign is monotone, so the image is [sign(inf), sign(sup)]. An entry that straddles 0 gives [-1,
+// 1].
 //
 // Syntax:
-//           Interval R = I.sign();
+//           R = I.sign();
 //
 // Inputs:
-//           -
+//           I - an interval with bounds inf, sup (batch..., elem...)
 //
 // Outputs:
-//           R - [sign(inf), sign(sup)] elementwise, the hull of the image (sign is monotone)
+//           R - the interval of sign(x) with bounds (batch..., elem...)
 //
 // See also: abs, round
 

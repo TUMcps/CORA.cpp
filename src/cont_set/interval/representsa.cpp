@@ -1,22 +1,39 @@
-// representsa - whether a box is also a set of another type, as CORA's interval.representsa_
+// representsa - whether an interval is also a set of another type
 //
-// An interval matrix (rows and columns > 1) is decided on its entries stacked into a column, as
-// CORA's intervalMatrix representsa (CORA's interval refuses it). The converted set (CORA's
-// second output) is not returned: use the conversions. "polygon" is refused
-// (Error::not_supported), CORA's switch has no case for it. "capsule" and "ellipsoid": at most
-// one coordinate has a width (CORA counts the zero widths instead, and accepts every box with
-// fewer than two flat coordinates).
+// The answer is exact for the types whose box shape is decided by the widths and the infinite
+// bounds. A coordinate counts as flat if its half-width is within the tolerance of 0. An empty
+// interval represents every type except "origin", "point", "parallelotope" and "fullspace". An
+// interval matrix is decided as the box of its entries stacked into a column. The converted set is
+// not returned: use the conversions. For "capsule" and "ellipsoid" CORA differs:
+// docs/cora-differences.md.
 //
 // Syntax:
-//           bool res = I.representsa(type);
-//           bool res = I.representsa(type, tol);
+//           res = I.representsa(type);
+//           res = I.representsa(type, tol);
 //
 // Inputs:
-//           type - CORA's name of a set type ("origin", "point", "emptySet", "zonotope", ...)
-//           tol - width that counts as zero (as within_tol); default: the repository tolerance
+//           I - an interval with bounds (batch..., elem...)
+//           type - the set type to compare with; a string that is no set type is
+//             Error::wrong_value:
+//             "origin"                                    inf and sup are 0
+//             "point"                                     every coordinate is flat
+//             "capsule", "ellipsoid"                      dimension 1, a point, or at most one
+//                                                         coordinate that is not flat
+//             "conHyperplane"                             dimension 1, a point, or a flat one
+//             "halfspace"                                 exactly one bound is finite
+//             "hyperplane"                                exactly one coordinate is flat
+//             "fullspace"                                 every bound is infinite
+//             "emptySet", "probZonotope"                  never, for a nonempty interval
+//             "conPolyZono", "conZonotope", "interval",   always, for a nonempty interval
+//             "levelSet", "polyZonotope", "polytope",
+//             "zonoBundle", "zonotope", "parallelotope",
+//             "convexSet"
+//             "polygon"                                   Error::not_supported
+//           tol - the width that counts as zero; default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
-//           res - whether the set is exactly such a set; for a batch whether all members are
+//           res - whether the interval is such a set; for a batch, whether all members are
 //
 // See also: is_full_dim, is_bounded
 
@@ -48,7 +65,7 @@ namespace cora::sets {
 
 namespace {
 
-/// The types that an empty interval does not represent (CORA's representsa_emptyObject).
+/// The types that an empty interval does not represent.
 bool aux_empty_is_not(const std::string &type) {
     return type == "origin" || type == "point" || type == "parallelotope" || type == "fullspace";
 }

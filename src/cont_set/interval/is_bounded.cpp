@@ -1,15 +1,15 @@
-// is_bounded - whether a box has no infinite bound, as CORA's interval.isBounded
+// is_bounded - whether an interval has no infinite bound
 //
-// NaN is not infinite. For a batch, true if every member is bounded.
+// A NaN bound is not infinite. An empty member is bounded.
 //
 // Syntax:
-//           bool b = I.is_bounded();
+//           mask = I.is_bounded();
 //
 // Inputs:
-//           -
+//           I - an interval with bounds (batch..., elem...)
 //
 // Outputs:
-//           b - true for an empty interval, else true if no bound is +-Inf
+//           mask - for each member of the batch, whether none of its bounds is +-Inf (batch...)
 //
 // See also: unbounded
 

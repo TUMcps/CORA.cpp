@@ -1,23 +1,28 @@
-// mink_diff - the Minkowski difference of a box and a set, as CORA's interval.minkDiff
+// mink_diff - the Minkowski difference of an interval and a set
 //
-// For a box [inf - inf_S, sup - sup_S], for a point [inf - p, sup - p], and for another set [inf
-// + h(-e_i), sup - h(e_i)] with h its support function in the coordinate directions e_i; the
-// default method uses the support-function bounds. The empty interval (bounds without columns) if a
-// bound would cross (CORA gives []); for a batch all members must agree on that.
-// Error::no_exact_alg for method "exact" and another set.
+// The set {x | x + S in I}. For a box S it is [inf - inf_S, sup - sup_S], for a point p it is [inf
+// - p, sup - p], and for any other set S it is [inf + h_S(-e_i), sup - h_S(e_i)] per coordinate i,
+// where h_S is the support function of S and e_i the i-th unit vector. If a lower bound then
+// exceeds the upper one the difference is empty and the result is the empty interval; in a batch
+// all members must agree on that (Error::not_supported).
 //
 // Syntax:
-//           Interval R = I.mink_diff(S);
-//           Interval R = I.mink_diff(p);
-//           Interval R = I.mink_diff(S);
-//           Interval R = I.mink_diff(S, "inner");
+//           R = I.mink_diff(I2);
+//           R = I.mink_diff(p);
+//           R = I.mink_diff(S);
+//           R = I.mink_diff(S, method);
 //
 // Inputs:
-//           S - an interval, a point (a column), or another set
-//           method - "exact" or "inner", for a set other than a box (default: "inner")
+//           I - a box of dimension n with bounds (batch..., n)
+//           I2 - a box of dimension n (Error::dimension_mismatch otherwise)
+//           p - a point (n), of the dimension of I (Error::dimension_mismatch otherwise)
+//           S - a set of dimension n, not a box
+//           method - how the difference is found, for a set S other than a box:
+//             "inner" (default)   from the support function of S
+//             "exact"             Error::no_exact_alg: there is no exact algorithm for a set
 //
 // Outputs:
-//           R - {x | x + S in I}
+//           R - the interval {x | x + S in I}, or the empty interval
 //
 // See also: minus, plus
 

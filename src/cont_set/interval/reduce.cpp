@@ -1,16 +1,17 @@
-// reduce - the order reduction of a box, as CORA's interval.reduce
+// reduce - the order reduction of an interval, which is the interval itself
 //
-// CORA's reduce of an interval returns it unchanged for every method and order.
+// A box has nothing to reduce. The order is only checked.
 //
 // Syntax:
-//           Interval R = I.reduce();
-//           Interval R = I.reduce(order);
+//           R = I.reduce();
+//           R = I.reduce(order);
 //
 // Inputs:
-//           order - the zonotope order to reduce to (at least 1); a box has nothing to reduce
+//           I - an interval
+//           order - the zonotope order to reduce to, at least 1 (Error::wrong_value); default 1
 //
 // Outputs:
-//           R - the box itself
+//           R - the interval itself
 //
 // See also: Zonotope::reduce
 

@@ -1,16 +1,19 @@
-// less_equal - whether a box lies in another, as CORA's interval.le
+// less_equal - whether an interval lies inside another
 //
-// For a batch, true if all members do.
+// True if inf2 <= inf and sup <= sup2 in every coordinate. An empty interval lies in every
+// interval. For a batch every member must. The operands must have the same dimension
+// (Error::dimension_mismatch).
 //
 // Syntax:
-//           bool b = I.less_equal(I2);
-//           bool b = I <= I2;
+//           b = I.less_equal(I2);
+//           b = I <= I2;
 //
 // Inputs:
-//           I2 - interval of the dimension of I
+//           I - an interval with bounds (batch..., elem...)
+//           I2 - an interval of the dimension of I
 //
 // Outputs:
-//           b - true if inf2 <= inf and sup <= sup2 in every coordinate (I is a subset of I2)
+//           b - whether I is a subset of I2
 //
 // See also: less, isequal, contains
 

@@ -1,15 +1,16 @@
-// ball_radius - the Euclidean radius of a box, as CORA's interval.radius
+// ball_radius - the radius of the smallest ball around the center that holds an interval
 //
-// The radius of the smallest ball about the center that holds the box.
+// The radius is the 2-norm of the half-widths (sup - inf) / 2 over all entries of the box, or of
+// the matrix.
 //
 // Syntax:
-//           Tensor r = I.ball_radius();
+//           r = I.ball_radius();
 //
 // Inputs:
-//           -
+//           I - an interval with bounds inf, sup (batch..., n) or (batch..., r, c)
 //
 // Outputs:
-//           r - the 2-norm of half_width(I) over all entries, (batch...)
+//           r - the radius sqrt(sum_i ((sup_i - inf_i) / 2)^2), (batch...)
 //
 // See also: half_width, norm
 

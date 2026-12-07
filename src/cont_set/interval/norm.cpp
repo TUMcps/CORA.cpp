@@ -1,24 +1,32 @@
-// norm - the norm of the largest member of a box, as CORA's interval.norm_
+// norm - the largest norm of the members of an interval
 //
-// For type two (default) the 2-norm of max(|inf|, |sup|) of a column; a matrix is refused, as by
-// CORA's intervalMatrix (CORA's interval takes the spectral norm). Else that norm of
-// |center| + rad. A box answers every method of CORA alike ("exact", "ub", "ub_convex"), so method
-// is only checked.
+// For type two (the default) the 2-norm of max(|inf|, |sup|), for a box or a column of bounds. An
+// interval matrix with more than one column and type two is refused with Error::wrong_value. For
+// another norm type the matrix norm of |center| + half_width, with a box taken as the column (n,
+// 1). Every method gives the same answer, so the method is only checked. An empty interval has the
+// norm -Inf.
 //
 // Syntax:
-//           Tensor v = I.norm();
-//           Tensor v = I.norm(type);
-//           Tensor v = I.norm(type, method);
-//           Tensor v = I.norm(type) with type one, two, inf or fro;
+//           v = I.norm();
+//           v = I.norm(type);
+//           v = I.norm(type, method);
 //
 // Inputs:
-//           type - a norm
-//           method - a string
+//           I - a box with bounds (batch..., n) or an interval matrix (batch..., r, c)
+//           type - which norm:
+//             Tensor::Norm::one         the largest absolute column sum
+//             Tensor::Norm::two (default)   the 2-norm
+//             Tensor::Norm::inf         the largest absolute row sum
+//             Tensor::Norm::fro         the Frobenius norm
+//           method - how the norm is computed; any other string is Error::wrong_value:
+//             "ub" (default)   the norm of the largest member
+//             "exact"          the same as "ub": the interval has one algorithm
+//             "ub_convex"      the same as "ub"
 //
 // Outputs:
-//           v - (...); -Inf for an empty interval
+//           v - the norm of the largest member (batch...)
 //
-// See also: rad, center
+// See also: half_width, center
 //
 // References:
 //    [1] R. Farhadsefat, J. Rohn, T. Lotfi. "Norms of interval matrices", Institute of Computer

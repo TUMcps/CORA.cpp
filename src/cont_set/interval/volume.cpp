@@ -1,17 +1,17 @@
-// volume - the volume of a box, as CORA's interval.volume_
+// volume - the volume of a box
 //
-// 0 if the box is empty or some width is 0, also next to an infinite one. The widths multiply
-// nested to the right, as CORALean's volume, so the roundings agree with it. An interval matrix
-// multiplies the entries stacked column by column (CORA's intervalMatrix volume), 0 without rows.
+// The product of the widths sup - inf. It is 0 if the box is empty or some width is 0, also if
+// another is infinite. An interval matrix multiplies the widths of its entries stacked column by
+// column; one without rows has the volume 0. The widths multiply nested to the right.
 //
 // Syntax:
-//           Tensor v = I.volume();
+//           v = I.volume();
 //
 // Inputs:
-//           -
+//           I - a box with bounds (batch..., n), or an interval matrix (batch..., r, c)
 //
 // Outputs:
-//           v - the product of the widths of all entries, (batch...)
+//           v - the volume (batch...)
 //
 // See also: half_width, ball_radius
 

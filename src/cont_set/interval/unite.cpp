@@ -1,15 +1,20 @@
-// unite - the smallest box around a box and a box or a point, as CORA's interval.or
+// unite - the smallest box around an interval and an interval or a point
+//
+// The union is [min(inf, inf2), max(sup, sup2)], the convex hull; an empty operand returns the
+// other. A point p is the box [p, p].
 //
 // Syntax:
-//           Interval R = I.unite(I2);
-//           Interval R = I.unite(p);
+//           R = I.unite(I2);
+//           R = I.unite(p);
 //
 // Inputs:
-//           I2 - interval of the dimension of I
-//           p - a point, a column (..., n, 1)
+//           I - an interval with bounds (batch..., elem...)
+//           I2 - an interval of the dimension of I (Error::dimension_mismatch otherwise)
+//           p - a point of the shape of the elements, (n) for a box and (r, c) for an interval
+//             matrix (Error::dimension_mismatch otherwise)
 //
 // Outputs:
-//           R - [min(inf, inf2), max(sup, sup2)]; an empty operand returns the other
+//           R - the interval with bounds (batch..., elem...)
 //
 // See also: convex_hull, max
 
@@ -64,7 +69,7 @@ Interval Interval::unite(const Interval &I2) const {
         aux_check_inputs(*this, I2);
     }
 
-    // 1. CORA's convHull_ ends in or: one code path
+    // 1. the union of two boxes is their convex hull: one code path
     return convex_hull(I2);
 }
 

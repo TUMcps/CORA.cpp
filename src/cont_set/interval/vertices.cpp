@@ -1,13 +1,14 @@
-// vertices - the corners of a two-dimensional box, as CORA's interval.vertices
+// vertices - the corners of a two-dimensional box
 //
 // Syntax:
 //           V = I.vertices();
 //
 // Inputs:
-//           -
+//           I - a box of dimension 2 with bounds (batch..., 2)
 //
 // Outputs:
-//           V - one polygon per batch member: lower left, lower right, upper right, upper left
+//           V - one polygon per member of the batch that is not empty, with the corners (x, y) in
+//             the order lower left, lower right, upper right, upper left
 //
 // See also: project, Zonotope::vertices
 

@@ -1,13 +1,16 @@
-// enclose_points - the smallest box around points, as CORA's interval.enclosePoints
+// enclose_points - the smallest box around points
+//
+// The bounds are the minimum and the maximum of each coordinate over the N points.
 //
 // Syntax:
-//           Interval I = Interval::enclose_points(points);
+//           I = Interval::enclose_points(points);
 //
 // Inputs:
-//           points - the points as columns, (..., n, N) with N >= 1
+//           points - the points, one per row (batch..., N, n) with N >= 1 (otherwise
+//             Error::wrong_value)
 //
 // Outputs:
-//           I - [min, max] over the columns, per row; nothing rounds
+//           I - the box with the smallest and the largest coordinates, bounds (batch..., n)
 //
 // See also: convex_hull
 

@@ -1,18 +1,22 @@
-// intersect - the intersection of two boxes, as CORA's interval.and_
+// intersect - the intersection of two intervals
 //
-// For a gap in (0, eps] the bounds are ordered; else the empty interval (bounds without columns).
-// For a batch all members must agree on whether they are empty.
+// The bounds are [max(inf, inf2), min(sup, sup2)]. Boxes whose gap is at most the machine epsilon
+// of the data type still meet, and the bounds are ordered. Otherwise the intersection is the empty
+// interval; so it is if an operand is empty. In a batch every member must meet or none
+// (Error::not_supported).
 //
 // Syntax:
-//           Interval R = I.intersect(I2);
+//           R = I.intersect(I2);
 //
 // Inputs:
-//           I2 - interval of the dimension of I
+//           I - an interval with bounds (batch..., elem...)
+//           I2 - an interval of the dimension of I (Error::dimension_mismatch otherwise)
 //
 // Outputs:
-//           R - [max(inf, inf2), min(sup, sup2)] if the gap of the bounds is at most eps
+//           R - the intersection, an interval with bounds (batch..., elem...), or the empty
+//             interval
 //
-// See also: plus, contains
+// See also: unite, contains, is_intersecting
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

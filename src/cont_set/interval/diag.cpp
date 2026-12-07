@@ -1,17 +1,21 @@
-// diag - the diagonal matrix of a vector, or the diagonal of a matrix, as CORA's interval.diag
+// diag - the diagonal matrix of a vector interval, or the diagonal of an interval matrix
 //
-// The matrix has [0, 0] elsewhere; the k-th diagonal of a matrix is a column (an error if that
-// diagonal is empty). Nothing rounds.
+// A box, or a matrix with one row or one column, is placed on the k-th diagonal of a square matrix
+// of size n + |k|; the other entries are [0, 0]. A matrix with more than one row and column gives
+// the box of its k-th diagonal. If that diagonal does not exist the function raises
+// Error::not_supported.
 //
 // Syntax:
-//           Interval R = I.diag();
-//           Interval R = I.diag(k);
+//           R = I.diag();
+//           R = I.diag(k);
 //
 // Inputs:
-//           k - the diagonal, 0 the main one (default), k > 0 above it, k < 0 below it
+//           I - a box (batch..., n), or an interval matrix with bounds (batch..., r, c)
+//           k - the diagonal: 0 the main one (default), k > 0 above it, k < 0 below it
 //
 // Outputs:
-//           R - the matrix with a vector on the k-th diagonal; for a matrix, its k-th diagonal
+//           R - the interval matrix (batch..., n + |k|, n + |k|) for a vector; the box of the
+//             diagonal (batch..., d) for a matrix
 //
 // See also: ctranspose
 

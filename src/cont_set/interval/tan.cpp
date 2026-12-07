@@ -1,15 +1,16 @@
-// tan - the tangent of a box, as CORA's interval.tan
+// tan - the tangent of an interval, elementwise
 //
-// Else (-Inf, Inf); nothing rounds outward.
+// [tan(inf), tan(sup)] where the entry is narrower than pi and tan(inf) <= tan(sup), so that no
+// pole lies inside; else (-Inf, Inf). Nothing rounds outward.
 //
 // Syntax:
-//           Interval R = I.tan();
+//           R = I.tan();
 //
 // Inputs:
-//           -
+//           I - an interval with bounds inf, sup (batch..., elem...)
 //
 // Outputs:
-//           R - [tan(inf), tan(sup)] where the entry is narrower than pi and has no pole
+//           R - the interval of tan(x) with bounds (batch..., elem...)
 //
 // See also: tanh, sin
 //

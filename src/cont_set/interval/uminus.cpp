@@ -1,14 +1,16 @@
-// uminus - the negated box, as CORA's interval.uminus
+// uminus - the negated interval
+//
+// The bounds swap their roles: [-sup, -inf].
 //
 // Syntax:
-//           Interval R = I.uminus();
-//           Interval R = -I;
+//           R = I.uminus();
+//           R = -I;
 //
 // Inputs:
-//           -
+//           I - an interval with bounds inf, sup (batch..., elem...)
 //
 // Outputs:
-//           R - [-sup, -inf]; nothing rounds
+//           R - the interval of -x with bounds (batch..., elem...)
 //
 // See also: uplus, minus
 

@@ -1,19 +1,22 @@
-// round - the bounds of a box rounded to digits decimals, as CORA's interval.round
+// round - the bounds of an interval rounded to a number of decimals
 //
-// Halves go away from zero, computed as round(x 10^digits) / 10^digits. The hull of the rounded
-// images, which is not a superset of I.
+// Each bound is rounded to the nearest multiple of 10^-digits, as round(x 10^digits) / 10^digits
+// (the rounding of Tensor::round). The result need not contain the interval.
 //
 // Syntax:
-//           Interval R = I.round();
-//           Interval R = I.round(digits);
-//           Interval R = I.round(digits, type);
+//           R = I.round();
+//           R = I.round(digits);
+//           R = I.round(digits, type);
 //
 // Inputs:
-//           digits - the number of decimals, 0 (default) or more
-//           type - "decimals" (default); "significant" is refused (Error::not_supported)
+//           I - an interval with bounds inf, sup (batch..., elem...)
+//           digits - the number of decimals, 0 or more (Error::wrong_value); default 0
+//           type - what is counted:
+//             "decimals" (default)   digits after the decimal point
+//             "significant"          Error::not_supported
 //
 // Outputs:
-//           R - [round(inf), round(sup)]: each bound to the nearest multiple of 10^-digits
+//           R - the interval [round(inf), round(sup)] with bounds (batch..., elem...)
 //
 // See also: sign, Tensor::round
 

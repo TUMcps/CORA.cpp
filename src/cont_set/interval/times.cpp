@@ -1,17 +1,21 @@
-// times - the entrywise product of a box with a box or with numbers, as CORA's interval.times
+// times - the entrywise product of an interval with an interval or with numbers
 //
-// A corner 0 * Inf is taken as 0; nothing rounds outward.
+// The bounds are the hull of the four products of the bounds; a corner 0 times Inf counts as 0. For
+// numbers the two corners coincide. The operands broadcast; shapes that do not are
+// Error::dimension_mismatch. Nothing rounds outward.
 //
 // Syntax:
-//           Interval R = I.times(I2);
-//           Interval R = I.times(F);
+//           R = I.times(I2);
+//           R = I.times(factor);
 //
 // Inputs:
-//           I2 - a box
-//           F - numbers (a 1 x 1 factor is a scalar);  the operands broadcast
+//           I - an interval with bounds (batch..., elem...)
+//           I2 - an interval whose bounds broadcast with those of I
+//           factor - the numbers (batch..., elem...) that broadcast with the bounds of I; a 1 x 1
+//             factor is a scalar
 //
 // Outputs:
-//           R - the hull of the four corner products (the numbers are a point box)
+//           R - the interval of the products with bounds of the broadcast shape
 //
 // See also: prod, rdivide, linear_map
 

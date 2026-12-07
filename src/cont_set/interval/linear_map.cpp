@@ -1,17 +1,21 @@
-// linear_map - the linear map M * I of a box, as CORA's interval.mtimes
+// linear_map - the image of a box under a matrix, enclosed by its interval hull
 //
-// Each bound sums the smaller (larger) of m_ik inf_k and m_ik sup_k.
+// Row i of the result has the bounds that sum, over k, the smaller (larger) of M(i, k) inf_k and
+// M(i, k) sup_k. The result is the smallest box that contains M x for all x in the box. For an
+// interval matrix the product M * A.
 //
 // Syntax:
-//           Ires = I.linear_map(M);
+//           R = I.linear_map(M);
 //
 // Inputs:
-//           M - matrix (..., n, n)
+//           I - a box of dimension n with bounds (batch..., n), or an interval matrix with n rows
+//           M - the matrix (..., m, n), with n columns (Error::dimension_mismatch otherwise)
 //
 // Outputs:
-//           Ires - the interval hull of M * I, as CORA
+//           R - the box of dimension m with bounds (batch..., m); for an interval matrix the
+//             interval matrix of the product
 //
-// See also: Zonotope::linear_map
+// See also: Zonotope::linear_map, matmul
 //
 // References: none (CORA cites only a thesis, for the product with a zonotope)
 

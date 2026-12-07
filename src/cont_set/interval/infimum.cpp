@@ -1,15 +1,15 @@
-// infimum - the lower bound of a box, as CORA's interval.infimum
+// infimum - the lower bound of an interval
 //
 // Syntax:
-//           Tensor l = I.infimum();
+//           l = I.infimum();
 //
 // Inputs:
-//           -
+//           I - an interval with bounds inf, sup (batch..., elem...)
 //
 // Outputs:
-//           l - inf, of the shape of the bounds
+//           l - the lower bound inf (batch..., elem...)
 //
-// See also: Interval::inf
+// See also: supremum, Interval::inf
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

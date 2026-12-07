@@ -1,16 +1,21 @@
-// quad_map - the box around a quadratic map of boxes, as CORA's interval.quadMap
+// quad_map - the box around the image of a box under a quadratic map
 //
-// x1 is in I and x2 in I2; the boxes are bounded vectors. One coordinate per matrix.
+// The map is x -> (x' Q[i] x)_i for one box, and (x1' Q[i] x2)_i for x1 in I and x2 in I2. It is
+// computed on the zonotopes of the boxes (Zonotope::quad_map), and the result is the interval hull
+// of that image. The boxes must be bounded vectors (Error::wrong_value); the matrices must fit the
+// dimension, and the boxes have one dimension (Error::dimension_mismatch).
 //
 // Syntax:
 //           Ires = I.quad_map(Q);
 //           Ires = I.quad_map(I2, Q);
 //
 // Inputs:
-//           Q - the matrices of the outputs, Q[i] (n, n): output i is x' Q[i] x (or x1' Q[i] x2)
+//           I - a bounded box of dimension n, bounds (n)
+//           I2 - a bounded box of dimension n, bounds (n)
+//           Q - the matrices of the outputs, a list of n x n matrices (n, n), one per output i
 //
 // Outputs:
-//           Ires - the interval hull of the quad_map of the zonotopes of the boxes
+//           Ires - the box with one coordinate per matrix, bounds (|Q|)
 //
 // See also: Zonotope::quad_map
 

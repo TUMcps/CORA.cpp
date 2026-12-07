@@ -1,15 +1,19 @@
-// vertcat - intervals stacked, as CORA's interval.vertcat
+// vertcat - intervals stacked on top of each other
 //
-// A number is a point interval, made by the caller.
+// The rows of the interval matrices follow each other. A box is the column (n, 1). The intervals
+// must have the same number of columns (Error::dimension_mismatch), and at least one is needed
+// (Error::wrong_value).
 //
 // Syntax:
-//           Interval I = Interval::vertcat({I1, I2, ...});
+//           I = Interval::vertcat(Is);
 //
 // Inputs:
-//           Is - the intervals, which agree in the number of columns
+//           Is - the intervals to stack, a list of boxes (batch..., n) or interval matrices
+//             (batch..., r_i, c)
 //
 // Outputs:
-//           I - the bounds stacked as rows; nothing rounds
+//           I - the interval of the bounds stacked as rows, (batch..., r_1 + r_2 + ..., c); a box
+//             if all operands are boxes
 //
 // See also: horzcat, cat
 

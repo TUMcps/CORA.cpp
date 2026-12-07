@@ -1,4 +1,4 @@
-// operators - the operators of Interval
+// operators - the arithmetic and comparison operators of an interval, forwarding to its operations
 //
 // See also: interval
 
@@ -54,7 +54,7 @@ Interval operator*(double s, const Interval &I) {
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-// Operators as in CORA: add, translate, scale, map (M * I) and multiply interval matrices (matmul).
+// Operators: add, translate, scale, map (M * I) and multiply interval matrices (matmul).
 Interval operator+(const Interval &I, const Interval &I2) { return I.plus(I2); }
 
 

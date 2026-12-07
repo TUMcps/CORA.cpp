@@ -1,15 +1,16 @@
-// sin - the sine of a box, as CORA's interval.sin
+// sin - the sine of an interval, elementwise
 //
-// Nothing rounds outward, as in CORA.
+// Computed as cos(I - pi/2), with the case analysis of cos on the multiples of 2 pi. Nothing rounds
+// outward.
 //
 // Syntax:
-//           Interval R = I.sin();
+//           R = I.sin();
 //
 // Inputs:
-//           -
+//           I - an interval with bounds inf, sup (batch..., elem...)
 //
 // Outputs:
-//           R - cos(I - pi/2), with the case analysis of cos on the multiples of 2 pi
+//           R - the interval of sin(x) with bounds (batch..., elem...)
 //
 // See also: cos, sinh
 //

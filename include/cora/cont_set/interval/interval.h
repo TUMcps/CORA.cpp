@@ -1,20 +1,43 @@
-// interval - the class of intervals I = {x | inf <= x <= sup}, as CORA's interval
+// interval - the class of boxes and interval matrices
+//
+//           I = {x | inf <= x <= sup}
 //
 // Batch first, as PyTorch (#163): a box has the bounds (batch..., n), an interval matrix
-// (Interval::matrix, CORA's intervalMatrix) the bounds (batch..., r, c), as in CORALean
-// (Interval (Mat n m)); its products, square and norms are methods here, its exponential is in
-// linear_sys/mat_exp. In a matrix operation a box is the column (n, 1). Points are (..., n),
-// scalar results (batch...). An empty member is flagged in empty_mask(), its bounds keep n.
-// Immutable: every operation returns a new interval.
+// (Interval::matrix) the bounds (batch..., r, c). Its products, square and norms are methods here,
+// its exponential is in linear_sys/mat_exp. In a matrix operation a box is the column (n, 1).
+// Points are (..., n), scalar results (batch...). An empty member is flagged in empty_mask(), its
+// bounds keep n. Immutable: every operation returns a new interval.
 //
 // Syntax:
 //           Interval I(inf, sup);
 //           Interval A = Interval::matrix(inf, sup);
-//           Interval A = Interval::from_center_delta(C, D);
+//           Interval A = Interval::from_center_delta(center, delta);
+//           Interval I = Interval::empty(n);
+//           Interval I = Interval::origin(n);
+//           Interval I = Interval::unbounded(n);
+//           Interval I = Interval::enclose_points(points);
+//           Interval I = S.interval();
+//
+// Inputs:
+//           inf - lower bounds (batch..., n) of a box, (batch..., r, c) of an interval matrix
+//           sup - upper bounds (batch..., n) or (batch..., r, c), of the shape of inf, with inf <=
+//             sup
+//           center - center of an interval matrix (batch..., r, c)
+//           delta - radius of an interval matrix up to its sign (batch..., r, c), of the shape of
+//             center
+//           n - the dimension: n >= 0 for empty and unbounded, n >= 1 for origin
+//           points - points, one per row (batch..., N, n), N >= 1
+//           S - a set of dimension n, of any class
+//
+// Outputs:
+//           I - the box with the bounds inf and sup; the empty box of dimension n; the box {0}; the
+//             box (-Inf, Inf)^n; the smallest box around the points; the smallest box around S
+//           A - the interval matrix with the bounds inf and sup; the one with the bounds center -
+//             |delta| and center + |delta|
 //
 // Operators:
 //           I + I2, I + v, I + s, I - I2, I - v, v - I, -I, +I, s * I, M * I, I * M, I * I2
-//           (matmul), I / s, I <= I2, I < I2, as in CORA
+//           (matmul), I / s, I <= I2, I < I2
 //
 // See also: cora/cont_set/cont_set.h, cora/cont_set/zonotope/zonotope.h
 
@@ -68,7 +91,7 @@ class Interval : public ContSet {
     /// The box of the bounds inf <= sup, (batch..., n).
     Interval(Tensor inf, Tensor sup);
 
-    /// The interval matrix of the bounds inf <= sup, (batch..., r, c) (CORA's intervalMatrix).
+    /// The interval matrix of the bounds inf <= sup, (batch..., r, c).
     static Interval matrix(Tensor inf, Tensor sup);
 
 
@@ -90,8 +113,8 @@ class Interval : public ContSet {
     /// The shape of the batch of boxes, () for one box.
     Shape batch_shape() const;
 
-    /// Whether the interval is empty (CORA's interval.empty); for a batch, whether every member
-    /// is (empty_mask() says which).
+    /// Whether the interval is empty; for a batch, whether every member is (empty_mask() says
+    /// which).
     bool is_empty() const { return empty_.all(); }
 
 
@@ -102,8 +125,8 @@ class Interval : public ContSet {
     Capsule capsule() const;
 
     /// The zonotope with the center c and the generators diag(r), r the radius reaching both ends
-    /// from c (CORA's zonotope); the generators of zero radius are dropped (those of zero radius
-    /// in every member of a batch).
+    /// from c; the generators of zero radius are dropped (those of zero radius in every member of
+    /// a batch).
     Zonotope zonotope() const;
 
 
@@ -129,15 +152,15 @@ class Interval : public ContSet {
     /// The arctangent of the box, as an enclosing box.
     Interval atan() const;
 
-    /// The hull of atan2(y, x) at the four corners, y from this interval and x from I2, as CORA
-    /// (not an enclosure where the box meets the branch cut of atan2).
+    /// The hull of atan2(y, x) at the four corners, y from this interval and x from I2, where the
+    /// box misses the branch cut of atan2; [-pi, pi] (rounded up) where it meets it.
     Interval atan2(const Interval &I2) const;
 
     /// The inverse hyperbolic tangent of the box, as an enclosing box.
     Interval atanh() const;
 
     /// The radius of the ball around the center that encloses the box: the 2-norm of the
-    /// half-widths over all entries, (batch...) (CORA's radius).
+    /// half-widths over all entries, (batch...).
     Tensor ball_radius() const;
 
     /// The point (..., n) where the ray start + s dir, s >= 0, leaves the box; dir and start are
@@ -157,12 +180,12 @@ class Interval : public ContSet {
     /// The Cartesian product of a point and a box, as a box.
     static Interval cart_prod(const Tensor &p, const Interval &I);
 
-    /// The intervals joined along dim (1: stacked, 2: side by side), as CORA's cat; boxes are
-    /// columns, so dim 1 joins boxes into a box.
+    /// The intervals joined along dim (1: stacked, 2: side by side); boxes are columns, so dim 1
+    /// joins boxes into a box.
     static Interval cat(int dim, const std::vector<Interval> &Is);
 
     /// The center (inf + sup) / 2 of the shape of the bounds; NaN in an unbounded coordinate, the
-    /// origin for the whole space (CORA's center). ContSet::center() gives the same.
+    /// origin for the whole space. ContSet::center() gives the same.
     Tensor center() const;
 
     /// Whether the point p (..., n), or the matrix p (..., r, c) of an interval matrix, is in
@@ -170,46 +193,44 @@ class Interval : public ContSet {
     /// for an empty member. tol default: the repository tolerance (docs/architecture.md).
     Mask contains(const Tensor &p, Tol tol = std::nullopt) const;
 
-    /// The same with CORA's method, 'exact' or 'approx' (both answer exactly, as CORA's
-    /// intervalMatrix does for a box).
+    /// The same with a method, "exact" or "approx" (both answer exactly).
     Mask contains(const Tensor &p, const std::string &method, Tol tol = std::nullopt) const;
 
-    /// The hull of the two boxes (CORA's convHull_, which ends in or); an empty operand returns
-    /// the other.
+    /// The hull of the two boxes; an empty operand returns the other.
     Interval convex_hull(const Interval &I2) const;
 
-    /// The image under cos (CORA's case analysis of the multiples of 2 pi, not the interval
-    /// arithmetic of cos at the bounds), cosh (three cases around 0) and exp, elementwise.
+    /// The image under cos, by a case analysis of the multiples of 2 pi (not the interval of
+    /// cos at the bounds), elementwise.
     Interval cos() const;
 
     /// The hyperbolic cosine of the box, as an enclosing box.
     Interval cosh() const;
 
-    /// The matrix of bounds transposed (CORA's ctranspose, real).
+    /// The matrix of bounds transposed (the bounds are real).
     Interval ctranspose() const;
 
     /// A box (or a row) as the diagonal matrix with it on the k-th diagonal, a matrix as the box
-    /// of its k-th diagonal (CORA's diag(I, k)); off the diagonal the matrix is [0, 0].
+    /// of its k-th diagonal; off the diagonal the matrix is [0, 0].
     Interval diag(int64_t k = 0) const;
 
     using ContSet::dim;
 
-    /// The rows (rc = 1) or the columns (rc = 2) of the elements, as CORA's intervalMatrix.dim(rc);
-    /// dim() is the rows, a box has one column.
+    /// The rows (rc = 1) or the columns (rc = 2) of the elements; dim() is the rows, a box has one
+    /// column.
     int64_t dim(int rc) const;
 
-    /// The derivative of order n of the Dirac delta on the box, elementwise (CORA's dirac(n, I)):
-    /// [0, 0] where 0 is not in the box, else infinite bounds as CORA fixes them.
+    /// The derivative of order n of the Dirac delta on the box, elementwise: [0, 0] where 0 is not
+    /// in the box, else infinite bounds as dirac.cpp lists them.
     Interval dirac(int64_t n = 0) const;
 
     /// The box divided by a number d: the hull of the quotients of the bounds. d = 0 gives
-    /// (-Inf, Inf); Error::out_of_domain if a quotient is NaN (CORA's mrdivide).
+    /// (-Inf, Inf); Error::out_of_domain if a quotient is NaN.
     Interval divide(double d) const;
 
     /// The empty interval of n dimensions: bounds (n), flagged empty.
     static Interval empty(int64_t n);
 
-    /// CORA's enclose: the convex hull of the two boxes.
+    /// The convex hull of the two boxes.
     Interval enclose(const Interval &I2) const;
 
     /// The smallest box around the points (..., N, n): the minimum and maximum over the N points.
@@ -229,40 +250,40 @@ class Interval : public ContSet {
     /// The exponential of the box, as an enclosing box.
     Interval exp() const;
 
-    /// The interval matrix C +- |D|, entrywise [C - |D|, C + |D|] (CORA's intervalMatrix(C, D));
+    /// The interval matrix C +- |D|, entrywise [C - |D|, C + |D|];
     /// C and D are matrices (..., rows, cols) of one shape.
     static Interval from_center_delta(const Tensor &center, const Tensor &delta);
 
-    /// A random box, as CORA's generateRandom: dimension (default that of center or max_radius,
+    /// A random box: dimension (default that of center or max_radius,
     /// else 1..10), center (default U[-2, 2]), max_radius (default U[0, 10]).
     static Interval generate_random(Rng &rng, std::optional<int64_t> dimension = std::nullopt,
                                     const std::optional<Tensor> &center = std::nullopt,
                                     const std::optional<Tensor> &max_radius = std::nullopt);
 
-    /// A random interval matrix (CORA's intervalMatrix.generateRandom): dimension {rows, cols}
+    /// A random interval matrix: dimension {rows, cols}
     /// (default from center or max_radius, else 1..10 each), center 10 N(0, 1), radii 10 U[0, 1].
     static Interval generate_random_matrix(Rng &rng,
                                            std::optional<std::array<int64_t, 2>> dimension = {},
                                            const std::optional<Tensor> &center = std::nullopt,
                                            const std::optional<Tensor> &max_radius = std::nullopt);
 
-    /// (sup - inf) / 2, elementwise, of the shape of the bounds (CORA's rad).
+    /// (sup - inf) / 2, elementwise, of the shape of the bounds.
     Tensor half_width() const;
 
-    /// The intervals joined side by side (CORA's horzcat; a number is a point interval).
+    /// The intervals joined side by side.
     static Interval horzcat(const std::vector<Interval> &Is);
 
-    /// The lower bound (CORA's infimum).
+    /// The lower bound.
     Tensor infimum() const;
 
     /// The largest absolute row sum of the matrices of the set, norm(abs(A), Inf), (batch...).
     Tensor infinity_norm() const;
 
-    /// The intersection with I2 (CORA's and): empty if the boxes are disjoint by more than eps.
+    /// The intersection with I2: empty if the boxes are disjoint by more than eps.
     Interval intersect(const Interval &I2) const;
 
-    /// The interval matrix [c - r, c + r] of the center c and the radius r (CORA's
-    /// intervalMatrix(center(I), rad(I))): an interval matrix, a box as its one column.
+    /// The interval matrix [c - r, c + r] of the center c and the radius r: an interval matrix, a
+    /// box as its one column.
     Interval interval_matrix() const;
 
     /// Whether no bound is infinite (an empty interval is bounded): a mask of the batch shape.
@@ -272,7 +293,7 @@ class Interval : public ContSet {
     /// interval: a mask of the batch shape. tol default: the repository tolerance.
     Mask is_full_dim(Tol tol = std::nullopt) const;
 
-    /// Whether the boxes meet (CORA's isIntersecting_): per coordinate the bounds overlap, up to
+    /// Whether the boxes meet: per coordinate the bounds overlap, up to
     /// tol as within_tol; false if one is empty. With a point p, whether p is in the box. A mask
     /// of the batch shape. tol default: the repository tolerance.
     Mask is_intersecting(const Interval &I2, Tol tol = std::nullopt) const;
@@ -301,7 +322,7 @@ class Interval : public ContSet {
     /// Whether each member equals the point p.
     Mask isequal(const Tensor &p, Tol tol = std::nullopt) const;
 
-    /// The Kronecker product, as the hull of the products at the corners (CORA's kron).
+    /// The Kronecker product, as the hull of the products at the corners.
     Interval kron(const Interval &I2) const;
 
     /// The Kronecker product of the box and a matrix B.
@@ -310,14 +331,14 @@ class Interval : public ContSet {
     /// The Kronecker product of a matrix A and a box.
     static Interval kron(const Tensor &A, const Interval &I);
 
-    /// Whether this box lies strictly in I2 (CORA's lt, I < I2): inf2 < inf and sup < sup2.
+    /// Whether this box lies strictly in I2 (I < I2): inf2 < inf and sup < sup2.
     bool less(const Interval &I2) const;
 
-    /// Whether this box lies in I2 (CORA's le, I <= I2): inf2 <= inf and sup <= sup2 everywhere.
+    /// Whether this box lies in I2 (I <= I2): inf2 <= inf and sup <= sup2 everywhere.
     bool less_equal(const Interval &I2) const;
 
     /// The box in n dimensions with coordinate dims[j] (0-based) the j-th coordinate of this box
-    /// and (-Inf, Inf) elsewhere (CORA's lift_); a repeated entry of dims keeps the last. An
+    /// and (-Inf, Inf) elsewhere; a repeated entry of dims keeps the last. An
     /// empty interval is Error::not_supported.
     Interval lift(int64_t N, const std::vector<int64_t> &dims) const;
 
@@ -329,21 +350,21 @@ class Interval : public ContSet {
     Interval log() const;
 
     /// [A] [B] by the sum of the hulls of the corner products, and [A] M for a matrix of numbers
-    /// (M [A] is linear_map), as CORA's mtimes of interval matrices. A box is the column (n, 1);
+    /// (M [A] is linear_map). A box is the column (n, 1);
     /// a box B gives a box.
     Interval matmul(const Interval &B) const;
 
     /// The matrix product of the box of matrices and a matrix M.
     Interval matmul(const Tensor &M) const;
 
-    /// The k-th power of a square interval matrix (CORA's mpower): the identity for k = 0, else
+    /// The k-th power of a square interval matrix: the identity for k = 0, else
     /// the product A (A (... A)) of k factors, each entry the sum of the corner hulls. A 1 x 1
-    /// base too (CORALean's matPow): sound but looser than the exact power, which power() gives.
+    /// base too: sound but looser than the exact power, which power() gives.
     Interval matrix_power(int64_t exponent) const;
 
-    /// The elementwise larger (smaller) of two boxes: [max(inf, inf2), max(sup, sup2)] (CORA's
-    /// max and min). Y is a box or any set (its interval hull), or a number or array of the
-    /// shape of the bounds. Without an argument, the upper (lower) bound.
+    /// The elementwise larger (smaller) of two boxes: [max(inf, inf2), max(sup, sup2)]. Y is a
+    /// box or any set (its interval hull), or a number or array of the shape of the bounds.
+    /// Without an argument, the upper (lower) bound.
     Interval max(const ContSet &Y) const;
 
     /// The elementwise maximum with a point Y, as a box.
@@ -374,7 +395,7 @@ class Interval : public ContSet {
                        const std::optional<std::string> &method = std::nullopt) const;
 
     /// The difference of two boxes, [inf - sup2, sup - inf2]; with a point v, the box shifted by
-    /// -v, and v - I the box [v - sup, v - inf] (CORA's minus).
+    /// -v, and v - I the box [v - sup, v - inf].
     Interval minus(const Interval &I2) const;
 
     /// The box shifted by -v.
@@ -384,22 +405,21 @@ class Interval : public ContSet {
     static Interval minus(const Tensor &v, const Interval &I);
 
     /// The norm (batch...) of the largest member: type two is the 2-norm of max(|inf|, |sup|) of a
-    /// box (refused for a matrix, as CORA's intervalMatrix), else the norm of |center| +
+    /// box (Error::wrong_value for a matrix), else the norm of |center| +
     /// half_width (one, inf, fro); -Inf for an empty interval.
     Tensor norm(Tensor::Norm type = Tensor::Norm::two, const std::string &method = "ub") const;
 
-    /// The origin {0} in n dimensions, n >= 1, bounds (n) (CORA's interval.origin).
+    /// The origin {0} in n dimensions, n >= 1, bounds (n).
     static Interval origin(int64_t n);
 
     /// The boxes of the equal grid cut: splits per coordinate, splits^n boxes in the order of
-    /// nested loops (the first coordinate slowest), neighbours touching or overlapping (CORA's
-    /// partition).
+    /// nested loops (the first coordinate slowest), neighbours touching or overlapping.
     std::vector<Interval> partition(int64_t splits) const;
 
     /// The Minkowski sum: the bounds add.
     Interval plus(const Interval &I2) const;
 
-    /// The elementwise power (CORA's power): the exponent is a number, numbers of the shape of
+    /// The elementwise power: the exponent is a number, numbers of the shape of
     /// the bounds or a box; integer exponents take the hull of the end powers.
     Interval power(double exponent) const;
 
@@ -413,21 +433,21 @@ class Interval : public ContSet {
     static Interval power(const Tensor &base, const Interval &exponent);
 
     /// The product of the rows (dim 1, a row result) or the columns (dim 2, a column) of an
-    /// interval matrix, folded from the last factor (CORA's prod); default dim: 1, or 2 for a row.
+    /// interval matrix, folded from the last factor; default dim: 1, or 2 for a row.
     Interval prod(std::optional<int> dim = std::nullopt) const;
 
     /// The box in N dimensions with coordinate proj[j] (0-based) the j-th coordinate of this box
-    /// and [0, 0] elsewhere (CORA's projectHighDim_); the empty interval stays empty.
+    /// and [0, 0] elsewhere; the empty interval stays empty.
     Interval project_high_dim(int64_t N, const std::vector<int64_t> &proj) const;
 
-    /// The box around the image of the quadratic map x -> (x' Q_i x)_i over this box (CORA's
-    /// quadMap); with I2, x1' Q_i x2 for x1 in this box and x2 in I2.
+    /// The box around the image of the quadratic map x -> (x' Q_i x)_i over this box; with I2,
+    /// x1' Q_i x2 for x1 in this box and x2 in I2.
     Interval quad_map(const std::vector<Tensor> &Q) const;
 
     /// The image under the quadratic map with the matrices Q and a second box I2.
     Interval quad_map(const Interval &I2, const std::vector<Tensor> &Q) const;
 
-    /// The entrywise quotient (CORA's rdivide): a box over numbers, numbers over a box, or a box
+    /// The entrywise quotient: a box over numbers, numbers over a box, or a box
     /// over a box (I .* (1 ./ D)). Error::out_of_domain over [0, 0] or a NaN quotient.
     Interval rdivide(const Tensor &denominator) const;
 
@@ -437,22 +457,22 @@ class Interval : public ContSet {
     /// The elementwise quotient of a point by a box.
     static Interval rdivide(const Tensor &numerator, const Interval &denominator);
 
-    /// The box itself (CORA's reduce of an interval); order must be at least 1.
+    /// The box itself, for any order of at least 1.
     Interval reduce(int order = 1) const;
 
-    /// Whether the box is also a set of the CORA type (CORA's representsa_): "origin", "point",
+    /// Whether the box is also a set of the type: "origin", "point",
     /// "emptySet", "fullspace", "interval", "zonotope", "capsule", ... ; for a batch whether all
     /// members are. tol default: the repository tolerance. Not a returned set: convert instead.
     bool representsa(const std::string &type, Tol tol = std::nullopt) const;
 
-    /// The bounds rounded to digits decimals, halves away from zero (CORA's round); type
+    /// The bounds rounded to digits decimals; type
     /// "significant" is refused (Error::not_supported).
     Interval round(int64_t digits = 0, const std::string &type = "decimals") const;
 
     /// The hull of the sign of the bounds: [sign(inf), sign(sup)].
     Interval sign() const;
 
-    /// The image under sin, as CORA computes it: cos(I - pi/2) (the case analysis of cos), and
+    /// The image under sin, as cos(I - pi/2) (the case analysis of cos), and
     /// sinh: [sinh(inf), sinh(sup)].
     Interval sin() const;
 
@@ -460,7 +480,7 @@ class Interval : public ContSet {
     Interval sinh() const;
 
     /// The two halves of the box cut at the center of coordinate n (0-based): the lower half has
-    /// the center as upper bound there, the upper half as lower bound (CORA's split).
+    /// the center as upper bound there, the upper half as lower bound.
     std::pair<Interval, Interval> split(int64_t n) const;
 
     /// The image under sqrt and tanh: [f(inf), f(sup)] (both increase); sqrt needs inf >= 0, else
@@ -471,20 +491,20 @@ class Interval : public ContSet {
     static Interval stack(const std::vector<Interval> &Is);
 
     /// The sum of the entries along dim (1: down the rows, a row result; 2: along the columns, a
-    /// column result); default: 1, or 2 for a single row (CORA's sum). The bounds add.
+    /// column result); default: 1, or 2 for a single row. The bounds add.
     Interval sum(std::optional<int> dim = std::nullopt) const;
 
-    /// The upper bound (CORA's supremum).
+    /// The upper bound.
     Tensor supremum() const;
 
     /// The image under tan: [tan(inf), tan(sup)] where the box is narrower than pi and does not
-    /// reach past a pole, else (-Inf, Inf), as CORA.
+    /// reach past a pole, else (-Inf, Inf).
     Interval tan() const;
 
     /// The hyperbolic tangent of the box, as an enclosing box.
     Interval tanh() const;
 
-    /// The entrywise product with a box or with numbers (CORA's times, I .* F): the hull of the
+    /// The entrywise product with a box or with numbers (I .* F): the hull of the
     /// corner products, a corner 0 * Inf taken as 0; the operands broadcast (a 1 x 1 factor is a
     /// scalar).
     Interval times(const Interval &I2) const;
@@ -492,43 +512,43 @@ class Interval : public ContSet {
     /// The box scaled coordinate by coordinate by the factor.
     Interval times(const Tensor &factor) const;
 
-    /// The matrix of bounds transposed (CORA's transpose; the same as ctranspose for real bounds).
+    /// The matrix of bounds transposed (the same as ctranspose for real bounds).
     Interval transpose() const;
 
     /// The lower (upper) triangular part of an interval matrix from the k-th diagonal on, k >= 0;
-    /// the other entries are [0, 0] (CORA's tril and triu).
+    /// the other entries are [0, 0].
     Interval tril(int64_t K = 0) const;
 
     /// The upper triangular part of the box of matrices from the K-th diagonal.
     Interval triu(int64_t K = 0) const;
 
-    /// The negated box [-sup, -inf] (CORA's uminus) and the box itself (CORA's uplus).
+    /// The negated box [-sup, -inf].
     Interval uminus() const;
 
-    /// The box (-Inf, Inf)^n of n dimensions (CORA: interval.Inf).
+    /// The box (-Inf, Inf)^n of n dimensions.
     static Interval unbounded(int64_t n);
 
-    /// The smallest box around this and I2 (CORA's or); an empty operand returns the other. With
+    /// The smallest box around this and I2; an empty operand returns the other. With
     /// a point p, the box grown to contain p.
     Interval unite(const Interval &I2) const;
 
     /// The union with a point, as a box.
     Interval unite(const Tensor &p) const;
 
-    /// The box itself (CORA's uplus).
+    /// The box itself.
     Interval uplus() const;
 
-    /// The intervals stacked (CORA's vertcat; a number is a point interval); they agree in the
+    /// The intervals stacked; they agree in the
     /// columns.
     static Interval vertcat(const std::vector<Interval> &Is);
 
     /// The distinct matrices with every entry at an end of its interval, one (K, rows, cols) tensor
-    /// per batch member (the batch flattened), as CORA's intervalMatrix vertices; at most 20
+    /// per batch member (the batch flattened); at most 20
     /// entries.
     std::vector<Tensor> vertex_matrices() const;
 
     /// The volume of the box, (batch...): the product of the widths, 0 for an empty or a
-    /// degenerate box (CORA's volume_).
+    /// degenerate box.
     Tensor volume() const;
 
   protected:
@@ -577,7 +597,7 @@ class Interval : public ContSet {
     /// The interval of new bounds of the shape of this one's: its element rank and empty members.
     Interval with(Tensor inf, Tensor sup) const;
 
-    /// The bounds as matrices: a box (..., n) is the column (..., n, 1), as CORA's intervalMatrix.
+    /// The bounds as matrices: a box (..., n) is the column (..., n, 1).
     Tensor inf_matrix() const { return elem_rank_ == 1 ? inf_.expand_dims(-1) : inf_; }
     Tensor sup_matrix() const { return elem_rank_ == 1 ? sup_.expand_dims(-1) : sup_; }
 
@@ -589,7 +609,7 @@ class Interval : public ContSet {
 
 // Operators ---------------------------------------------------------------------------------------
 
-// Operators as in CORA: add, translate, scale, map (M * I) and multiply interval matrices (matmul).
+// Operators: add, translate, scale, map (M * I) and multiply interval matrices (matmul).
 Interval operator+(const Interval &I, const Interval &I2);
 
 /// The sum of a box and a point.

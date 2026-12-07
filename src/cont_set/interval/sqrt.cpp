@@ -1,15 +1,16 @@
-// sqrt - the square root of a box, as CORA's interval.sqrt
+// sqrt - the square root of an interval, elementwise
 //
-// Error::out_of_domain if some bound is negative or NaN.
+// sqrt increases: [sqrt(inf), sqrt(sup)]. The bounds must be nonnegative (an empty member is not
+// checked); otherwise, or for a NaN bound, the function raises Error::out_of_domain.
 //
 // Syntax:
-//           Interval R = I.sqrt();
+//           R = I.sqrt();
 //
 // Inputs:
-//           -
+//           I - an interval with bounds inf, sup (batch..., elem...), inf >= 0
 //
 // Outputs:
-//           R - [sqrt(inf), sqrt(sup)] elementwise (sqrt increases); nothing rounds outward
+//           R - the interval of sqrt(x) with bounds (batch..., elem...)
 //
 // See also: power, log
 

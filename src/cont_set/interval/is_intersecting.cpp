@@ -1,27 +1,31 @@
-// is_intersecting - whether two boxes meet, as CORA's interval.isIntersecting_
+// is_intersecting - whether an interval meets another interval or a point
 //
-// False if one is empty; for a point, whether it is in the box (up to tol); for a batch, true if
-// all members do. Every entry of an interval matrix counts (CORA tests only the first max(rows,
-// columns)).
+// Two boxes meet if in every coordinate the bounds overlap, up to the tolerance (within_tol). An
+// empty member meets nothing. A point meets a box if it is inside. Every entry of an interval
+// matrix counts. Both methods decide exactly.
 //
 // Syntax:
-//           bool b = I.is_intersecting(I2);
-//           bool b = I.is_intersecting(I2, tol);
-//           bool b = I.is_intersecting(I2, method);
-//           bool b = I.is_intersecting(I2, method, tol);
-//           bool b = I.is_intersecting(p);
-//           bool b = I.is_intersecting(p, tol);
-//           bool b = I.is_intersecting(p, method);
-//           bool b = I.is_intersecting(p, method, tol);
+//           mask = I.is_intersecting(I2);
+//           mask = I.is_intersecting(I2, tol);
+//           mask = I.is_intersecting(I2, method);
+//           mask = I.is_intersecting(I2, method, tol);
+//           mask = I.is_intersecting(p);
+//           mask = I.is_intersecting(p, tol);
+//           mask = I.is_intersecting(p, method);
+//           mask = I.is_intersecting(p, method, tol);
 //
 // Inputs:
-//           I2 - interval of the dimension of I
-//           p - a point (..., n)
-//           tol - how far apart the bounds may be (as within_tol); default: the repository one
-//           method - a string
+//           I - an interval with bounds (batch..., elem...)
+//           I2 - an interval of the dimension of I (Error::dimension_mismatch otherwise)
+//           p - a point (..., n) of the dimension of I, a box only (Error::dimension_mismatch)
+//           method - how the test is decided; any other string is Error::wrong_value:
+//             "exact" (default)   decided exactly
+//             "approx"            the same as "exact": the interval has one algorithm
+//           tol - how far apart the bounds may be; default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
-//           b - true if in every coordinate the bounds overlap up to tol
+//           mask - for each member of the batch whether it meets I2 or p (batch...)
 //
 // See also: contains, intersect
 

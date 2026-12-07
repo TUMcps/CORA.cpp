@@ -1,16 +1,20 @@
-// dim - the number of rows or columns of an interval matrix, as CORA's intervalMatrix.dim(rc)
+// dim - the number of rows or columns of an interval matrix
+//
+// A box of dimension n is the column (n, 1). Every member of a batch has the same size.
 //
 // Syntax:
-//           int64_t rows = A.dim(1);
-//           int64_t cols = A.dim(2);
+//           rows = A.dim(1);
+//           cols = A.dim(2);
 //
 // Inputs:
-//           rc - 1 for the rows, 2 for the columns (CORA's second argument)
+//           A - an interval matrix with bounds (batch..., r, c), or a box (batch..., n)
+//           rc - the dimension asked for: 1 the rows, 2 the columns; any other value is
+//             Error::wrong_value
 //
 // Outputs:
-//           n - the size of each matrix; a batch has the same size in every member
+//           n - the number of rows r (rc = 1) or of columns c (rc = 2)
 //
-// See also: ContSet::dim (the rows, as CORA's dim(A, 1))
+// See also: ContSet::dim
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026

@@ -1,15 +1,19 @@
-// split - a box cut in two halves at the center of one coordinate, as CORA's interval.split
+// split - a box cut into two halves at the center of one coordinate
 //
-// The center is (inf + sup) / 2, as CORALean's split up to its outward rounding of the midpoint.
+// The coordinate n is cut at its center (inf + sup) / 2: the lower half has the center as upper
+// bound there, the upper half as lower bound. The other coordinates stay. The interval must be a
+// box, not an interval matrix (Error::wrong_value), and n a coordinate of it (Error::wrong_value).
 //
 // Syntax:
-//           auto [I1, I2] = I.split(n);
+//           [I1, I2] = I.split(n);
 //
 // Inputs:
-//           n - the coordinate to cut, 0-based; the box is a column (..., n, 1)
+//           I - a box of dimension d with bounds (batch..., d)
+//           n - the coordinate to cut, 0-based, in 0..d-1
 //
 // Outputs:
-//           I1, I2 - the lower half (the center as upper bound in coordinate n) and the upper half
+//           I1 - the lower half, with bounds (batch..., d)
+//           I2 - the upper half, with bounds (batch..., d)
 //
 // See also: partition, center
 
@@ -20,6 +24,7 @@
 
 // CORA authors: Niklas Kochdumper
 // CORA: contSet/@interval/split.m
+// CORALean: ContSet/Interval/Float/Operations/SplitAt.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

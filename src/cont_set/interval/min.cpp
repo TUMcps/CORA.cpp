@@ -1,18 +1,24 @@
-// min - the elementwise smaller of two boxes, as CORA's interval.min
+// min - the elementwise smaller of an interval and a set or a point, or the lower bound
 //
-// Without Y, the lower bound inf. MATLAB's dim and nanflag options are not offered.
+// For an interval Y the result is [min(inf, inf_Y), min(sup, sup_Y)], the entrywise minima of the
+// members. A set is replaced by its interval hull. Without an argument the function returns the
+// smallest value in each entry, the lower bound inf. The options dim and nanflag of MATLAB are not
+// offered.
 //
 // Syntax:
-//           Interval R = I.min(Y);
-//           Interval R = I.min(Y_tensor);
-//           Tensor lb = I.min();
+//           R = I.min(S);
+//           R = I.min(Y);
+//           lb = I.min();
 //
 // Inputs:
-//           Y - a set (its interval hull is used) or a number or array of the shape of the bounds
-//           Y_tensor - a tensor
+//           I - an interval with bounds inf, sup (batch..., elem...)
+//           S - a set of the dimension of I (Error::dimension_mismatch otherwise)
+//           Y - a number, or a point with the shape of the elements, (n) for a box and (r, c) for
+//             an interval matrix (Error::dimension_mismatch otherwise)
 //
 // Outputs:
-//           R - [min(inf, inf_Y), min(sup, sup_Y)]: exactly the entrywise minima of members
+//           R - the interval with bounds (batch..., elem...)
+//           lb - the lower bound inf (batch..., elem...)
 //
 // See also: max, unite
 
