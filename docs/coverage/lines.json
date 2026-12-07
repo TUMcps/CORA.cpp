@@ -1,14 +1,10 @@
 {
  "combined": {
-  "percent": 95.34,
-  "thin_files": 12
- },
- "oracle": {
-  "percent": 53.41,
-  "thin_files": 306
+  "percent": 95.55,
+  "thin_percent": 2.0
  },
  "unit": {
-  "percent": 87.15,
-  "thin_files": 39
+  "percent": 88.43,
+  "thin_percent": 5.99
  }
 }
