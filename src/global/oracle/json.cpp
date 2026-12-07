@@ -245,7 +245,8 @@ bool zero_valued(const Json &j) {
         for (const auto &member : j.members) {
             if (member.first == "data") {
                 return zero_valued(member.second);
-            } else if (!zero_valued(member.second)) {
+            }
+            if (!zero_valued(member.second)) {
                 return false;
             }
         }

@@ -311,8 +311,8 @@ inline std::string describe(const std::vector<int64_t> &s) {
 /// Whether two doubles agree in the running pass: the same bits on lean (so -0 differs from 0),
 /// within_tol of the pass's tolerance on another backend (two NaN agree).
 inline bool agree_value(double x, double y) {
-    // NOLINTNEXTLINE(bugprone-suspicious-memory-comparison): the bits are the point (NaN, -0)
     if (pass() == "lean") {
+        // NOLINTNEXTLINE(bugprone-suspicious-memory-comparison): the bits are the point (NaN, -0)
         return std::memcmp(&x, &y, sizeof(double)) == 0;
     }
     return (std::isnan(x) && std::isnan(y)) || cora::within_tol(x, y, tolerance());

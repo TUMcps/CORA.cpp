@@ -59,9 +59,8 @@ std::vector<uint8_t> aux_broadcast(const Shape &shape, const std::vector<uint8_t
         for (int64_t a = rank - 1; a >= 0; --a) { // the next index, row major
             if (++index[a] < batch[a]) {
                 break;
-            } else {
-                index[a] = 0;
             }
+            index[a] = 0;
         }
     }
     return out;
