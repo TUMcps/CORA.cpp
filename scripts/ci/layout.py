@@ -714,7 +714,7 @@ def check_comments(lines, lang, issues, begin, end):
         # a comment resets the run of code lines
         if kind:
             run = 0
-        elif text.strip():
+        elif text.strip() and not CLOSER.match(text):
             start = i if run == 0 else start
             run += 1
             if run == MAX_CODE_RUN + 1:
@@ -1234,6 +1234,9 @@ SETUP = re.compile(r"^const\b")
 CHECK_USE = re.compile(r"\bCORA_CHECK\b|\bchecks\.(on|hand_over)\(\)|\baux_check_inputs\(")
 
 MAX_CODE_RUN = 20  # lines of code without a comment
+
+# a line of closing brackets only (`}`, `});`) is no code of its own: the braces of every loop and branch (#444)
+CLOSER = re.compile(r"^\s*[})\]]+[;,]?\s*$")
 
 MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September",
           "October", "November", "December")
