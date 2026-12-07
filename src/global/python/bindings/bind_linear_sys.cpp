@@ -24,6 +24,10 @@
 #include <utility>
 #include <vector>
 
+#ifdef CORACPP_PYTHON_TORCH // NOLINT(backend): from_torch is declared by the torch backend
+#include "cora/global/backend/torch.h"
+#endif
+
 using namespace cora;
 using namespace cora::python;
 using namespace cora::sets;
@@ -125,7 +129,6 @@ void bind_linear_sys(py::module_ &m) {
                  // custom_backward: hand-written backward pass of the matrix exponential (torch)
                  const auto t = [&](const py::object &o, const char *what) {
 #ifdef CORACPP_PYTHON_TORCH
-#include "cora/global/backend/torch.h"
                      if (custom_backward)
                          return from_torch(py::cast<torch::Tensor>(o), true);
 #endif

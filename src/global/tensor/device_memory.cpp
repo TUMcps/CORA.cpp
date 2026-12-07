@@ -20,7 +20,6 @@
 
 #ifdef CORACPP_TORCH
 #include <ATen/DeviceAccelerator.h>
-
 #include <cstdint>
 #endif
 
