@@ -38,8 +38,8 @@ import cora
 if not cora.has_torch:
     raise unittest.SkipTest("needs a build with torch") from None
 
-import cora.nn_verify
-import cora.onnx_network
+import cora.nn.onnx_network
+import cora.nn.verify
 
 
 # Skips without CORACPP_ORACLE; with CORACPP_REQUIRE_ORACLE (CI) the tests run and fail instead.
@@ -53,7 +53,7 @@ class Layers(unittest.TestCase):
     def test_every_lowered_layer_type(self):
         # the dense layers of both graphs, on a box and on a box with one fixed input
         for m in (dense_graph(), conv_graph()):
-            layers, why = cora.onnx_network.OnnxNetwork(m).dense_layers()
+            layers, why = cora.nn.onnx_network.OnnxNetwork(m).dense_layers()
             self.assertIsNone(why)
             n = layers[0][0][0].shape[1]
             for fixed in (False, True):
@@ -69,7 +69,7 @@ class EndToEnd(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path, prop = os.path.join(folder, "net.onnx"), os.path.join(folder, "p.vnnlib")
             acas_sized(path, 2)
-            net = cora.onnx_network.OnnxNetwork.load(path, dtype=torch.float64)
+            net = cora.nn.onnx_network.OnnxNetwork.load(path, dtype=torch.float64)
             y0 = net(torch.as_tensor(np.random.default_rng(0).uniform(-0.1, 0.1, (4000, 5))))[:, 0]
             low = float(y0.min())
             layers = net.dense_layers()[0]
@@ -85,13 +85,13 @@ class EndToEnd(unittest.TestCase):
                 with open(prop, "w") as out:
                     out.write("\n".join(lines) + "\n")
                 # CORA's preset on lean (float64, the oracle's order of Fourier-Motzkin)
-                options = cora.vnncomp_options("test", dtype="float64", max_verif_iter=max_iter,
+                options = cora.nn.vnncomp_options("test", dtype="float64", max_verif_iter=max_iter,
                                                falsification_order="bound-first",
                                                falsification_method="center",
                                                fourier_motzkin_order="coralean")
                 with lean_nearest():
-                    instance = cora.nn_verify.load(path, prop)
-                    verdicts.append(cora.nn_verify.verify(instance, timeout, options).status)
+                    instance = cora.nn.verify.load(path, prop)
+                    verdicts.append(cora.nn.verify.verify(instance, timeout, options).status)
         self.assertEqual(verdicts, ["unsat", "sat", "unknown"])
 
 
@@ -195,8 +195,8 @@ def check_zonotope(test, layers, c, r, what):
     G = np.zeros((len(active), len(c)))
     G[np.arange(len(active)), active] = r[active]
     with lean_nearest():
-        nn = cora.NeuralNetwork([(W.numpy(), b.numpy()) for W, b in layers[0]], layers[1])
-        Y = nn.evaluate(cora.Zonotope(c, G))
+        nn = cora.nn.NeuralNetwork([(W.numpy(), b.numpy()) for W, b in layers[0]], layers[1])
+        Y = nn.evaluate(cora.sets.Zonotope(c, G))
         wire = lean_layers(layers)
         L = cora.lean.evaluate_network(wire, cora.lean.Zonotope(c[:, None], G.T), "singh")
         nominal, error = L.gather()

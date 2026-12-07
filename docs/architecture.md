@@ -62,7 +62,7 @@ convex_hull, cart_prod, contains and is_intersecting dispatch on the classes of 
 - If no pair exists, `detail::dispatch` raises `Error::noops` and names both classes.
   `detail::dispatch` is also the single checked entry of these operations: the dimensions
   (except for cart_prod) and `tol`.
-- Pairs registered at run time (from Python: `cora.register_binary("plus", MySet, Zonotope, fn)`)
+- Pairs registered at run time (from Python: `cora.sets.register_binary("plus", MySet, Zonotope, fn)`)
   live in a map behind a mutex. The map is consulted only after the table misses.
 - `binary_pairs()` lists everything, and `cora::Set` is the type-erased value these operations
   return.
@@ -222,8 +222,8 @@ vertices, CORA's colors, the union of overlapping sets, z-order) and puts it int
   to tables beside the file.
 - Snapshot tests keep the layers and the TikZ text of four figures; the Python test compiles them
   when LaTeX is installed.
-- Files: `include/cora/global/plot/`, `src/global/plot/`, `src/global/python/cora/plot.py`,
-  `src/global/python/cora/figure.py`.
+- Files: `include/cora/global/plot/`, `src/global/plot/`, `src/global/python/cora/plotting/plot.py`,
+  `src/global/python/cora/plotting/figure.py`.
 
 **Public headers and an installable package.**
 - The public headers live in `include/cora/`. `cora/cora.h` includes all of them, and
@@ -263,11 +263,11 @@ negative radius, an infeasible row). Files: `include/cora/cont_set/empty_mask.h`
 - Files: `include/cora/global/tensor/tolerance.h`, `include/cora/global/within_tol.h`.
 
 **Extension from Python.**
-- A Python subclass of `cora.ContSet` (through a pybind11 trampoline) implements `_dim`,
+- A Python subclass of `cora.sets.ContSet` (through a pybind11 trampoline) implements `_dim`,
   `_center`, `_support_function`, `_interval`, `_rand_point`, `_project`, `_vertices` and
   `_display`. It then passes through the same checked entries, the registry (`ClassId::custom`,
-  its pairs registered with `cora.register_binary`), plotting and specifications.
-- `@cora.register_algorithm(cora.LinearSys, "my_alg")` adds an algorithm.
+  its pairs registered with `cora.sets.register_binary`), plotting and specifications.
+- `@cora.dynamics.register_algorithm(cora.dynamics.LinearSys, "my_alg")` adds an algorithm.
   `sys.reach(X0, t_final=..., alg="my_alg", ...)` then validates the problem as for a built-in
   algorithm and calls the function with the other keywords. The result is a `ReachSet`, so
   plotting and specifications work on it.
@@ -278,7 +278,7 @@ negative radius, an infeasible row). Files: `include/cora/cont_set/empty_mask.h`
   - `expm_remainder`;
   - `input_solution` (C++).
 - Files: `src/global/python/bindings.cpp` (`PyContSet`, `run_with_kwargs`),
-  `src/global/python/cora/extend.py`.
+  `src/global/python/cora/dynamics/extend.py`.
 
 **No measurable overhead.**
 - The guard is one thread-local increment and decrement, and nothing with `CORACPP_CHECKS=OFF`.

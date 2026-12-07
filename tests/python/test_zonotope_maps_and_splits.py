@@ -37,36 +37,36 @@ import numpy as np
 
 class Origin(unittest.TestCase):
     def test_origin(self):
-        Z = cora.Zonotope.origin(3)
+        Z = cora.sets.Zonotope.origin(3)
         np.testing.assert_array_equal(Z.center, np.zeros(3))
         self.assertEqual(Z.generators.shape, (0, 3))
 
     def test_errors(self):
         for n in (0, -1):
             with self.assertRaises(cora.errors.WrongValue):
-                cora.Zonotope.origin(n)
+                cora.sets.Zonotope.origin(n)
 
 
 class Measures(unittest.TestCase):
     def test_radius(self):
         Z = zonotope([0, 0], [[1, 2], [3, 1]])
         self.assertAlmostEqual(Z.ball_radius(), 5)  # the box radius (4, 3)
-        self.assertEqual(cora.Zonotope.origin(2).ball_radius(), 0)
+        self.assertEqual(cora.sets.Zonotope.origin(2).ball_radius(), 0)
 
     def test_rank(self):
         Z = zonotope([1, 5, -1], [[2, 6, 4], [0, 0, 0], [4, 0, 8]])
         self.assertEqual(Z.rank(), 2)
-        self.assertEqual(cora.Zonotope.origin(2).rank(), 0)
+        self.assertEqual(cora.sets.Zonotope.origin(2).rank(), 0)
         thin = zonotope([0, 0], [[1, 0], [0, 1e-9]])
         self.assertEqual((thin.rank(1e-12), thin.rank(tol=1e-8)), (2, 1))
         with self.assertRaises(cora.errors.WrongValue):
             thin.rank(-1)
         with self.assertRaises(cora.errors.NotSupported):
-            cora.Zonotope.stack([thin, thin]).rank()
+            cora.sets.Zonotope.stack([thin, thin]).rank()
 
     # the special sets a zonotope can represent
     def test_representsa(self):
-        origin, seg = cora.Zonotope.origin(2), zonotope([0, 0], [[1, 0]])
+        origin, seg = cora.sets.Zonotope.origin(2), zonotope([0, 0], [[1, 0]])
         box, tilted = zonotope([0, 0], [[1, 0], [0, 2]]), zonotope([0, 0], [[1, 1], [0, 2]])
         hexagon = zonotope([0, 0], [[1, 0], [0, 1], [1, 1]])
         self.assertTrue(origin.representsa("origin", 0) and not seg.representsa("origin", 0))
@@ -145,15 +145,15 @@ class QuadMap(unittest.TestCase):
 
     def test_interval(self):
         # the quadratic map of a box
-        I = cora.Interval(np.array([-1.0]), np.array([1.0]))
+        I = cora.sets.Interval(np.array([-1.0]), np.array([1.0]))
         R = I.quad_map([np.array([[2.0]])])
         np.testing.assert_allclose((R.inf, R.sup), ([0.0], [2.0]))
-        X = cora.Interval(np.array([1.0]), np.array([2.0]))
-        Y = cora.Interval(np.array([-1.0]), np.array([3.0]))
+        X = cora.sets.Interval(np.array([1.0]), np.array([2.0]))
+        Y = cora.sets.Interval(np.array([-1.0]), np.array([3.0]))
         M = X.quad_map(Y, [np.array([[1.0]])])
         np.testing.assert_allclose((M.inf, M.sup), ([-3.0], [6.0]))
         with self.assertRaises(cora.errors.WrongValue):
-            cora.Interval(np.array([0.0]), np.array([np.inf])).quad_map([np.array([[1.0]])])
+            cora.sets.Interval(np.array([0.0]), np.array([np.inf])).quad_map([np.array([[1.0]])])
 
 
 class Splits(unittest.TestCase):
@@ -206,7 +206,7 @@ class Splits(unittest.TestCase):
             with self.assertRaises(cora.errors.WrongValue):
                 call()
         # a batch is refused
-        batch = cora.Zonotope.stack([Z, Z])
+        batch = cora.sets.Zonotope.stack([Z, Z])
         for call in (lambda: batch.split(np.ones(2)), lambda: batch.split_first_gen(),
                      lambda: batch.split_longest_gen()):
             with self.assertRaises(cora.errors.NotSupported):
@@ -214,7 +214,7 @@ class Splits(unittest.TestCase):
 
 
 def zonotope(c, G):
-    return cora.Zonotope(np.array(c, dtype=float), np.array(G, dtype=float))
+    return cora.sets.Zonotope(np.array(c, dtype=float), np.array(G, dtype=float))
 
 
 class ReduceUnderApprox(unittest.TestCase):
@@ -256,7 +256,7 @@ class Unite(unittest.TestCase):
 
     def test_other_operands(self):
         A = self.box(0, 1, 0, 1)
-        box = cora.Interval(np.array([2.0, 0.0]), np.array([3.0, 1.0]))
+        box = cora.sets.Interval(np.array([2.0, 0.0]), np.array([3.0, 1.0]))
         np.testing.assert_allclose(A.unite(box).interval().sup, [3, 1], atol=1e-9)
         np.testing.assert_allclose(A.unite(np.array([5.0, 0.5])).interval().sup, [5, 1], atol=1e-9)
         U = A.unite([self.box(2, 3, 0, 1), self.box(-4, -3, 0, 1)], "iterative")
@@ -273,7 +273,7 @@ class Unite(unittest.TestCase):
         with self.assertRaises(cora.errors.WrongValue):
             A.unite(B, "convex")
         with self.assertRaises(cora.errors.DimensionMismatch):
-            A.unite(cora.Zonotope.origin(3))
+            A.unite(cora.sets.Zonotope.origin(3))
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #

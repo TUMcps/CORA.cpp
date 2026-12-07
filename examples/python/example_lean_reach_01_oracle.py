@@ -25,7 +25,9 @@ See also: example_linear_reach_01_5dim, example_lean_reach_01_oracle of the C++ 
 import os
 import sys
 
-from cora import lean, LinearSys, Tensor, Zonotope
+from cora import lean, Tensor
+from cora.dynamics import LinearSys
+from cora.sets import Zonotope
 import numpy as np
 
 

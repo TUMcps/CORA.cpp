@@ -19,7 +19,9 @@ See also: example_linear_reach_05_batch
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
-from cora import eye, LinearSys, Tensor, Zonotope
+from cora import Tensor
+from cora.dynamics import LinearSys
+from cora.sets import Zonotope
 import torch
 
 
@@ -30,7 +32,7 @@ if not torch.cuda.is_available():
 
 # Parameters --------------------------------------------------------------------------------
 
-R0 = Zonotope(Tensor([1.0, 0.0], device="gpu"), 0.1 * eye(2, device="gpu"))
+R0 = Zonotope(Tensor([1.0, 0.0], device="gpu"), 0.1 * Tensor.eye(2, device="gpu"))
 
 
 # System Dynamics ---------------------------------------------------------------------------

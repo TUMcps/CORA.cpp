@@ -28,7 +28,7 @@ class ReachWithInputs(unittest.TestCase):
         self.enterContext(cora.backend("eigen"))
 
     def test_matches_matlab_cora(self):
-        sys = cora.LinearSys(A, B, C)
+        sys = cora.dynamics.LinearSys(A, B, C)
         for lin_alg, ref in REFERENCE.items():
             R = sys.reach(X0, time_step=0.2, t_final=1.0, taylor_terms=6, alg=lin_alg, input_set=U)
             self.assertEqual((len(R.time_interval), len(R.time_point)), (5, 6))
@@ -39,12 +39,12 @@ class ReachWithInputs(unittest.TestCase):
             np.testing.assert_allclose(supports(Y.time_point, DIRS_Y), ref["output_tp"], atol=1e-10)
 
     def test_the_correction_matrix_of_the_input_matches_matlab_cora(self):
-        G = cora.LinearSys(A).correction_matrix_input(0.2, 6)
+        G = cora.dynamics.LinearSys(A).correction_matrix_input(0.2, 6)
         np.testing.assert_allclose(G.inf, G_INF, atol=1e-12)
         np.testing.assert_allclose(G.sup, G_SUP, atol=1e-12)
 
     def test_trajectories_with_piecewise_constant_inputs_stay_inside(self):
-        sys, rng = cora.LinearSys(A, B), cora.Rng(2)
+        sys, rng = cora.dynamics.LinearSys(A, B), cora.Rng(2)
         for lin_alg in ("standard", "wrapping_free"):
             order = {"zonotope_order": 2} if lin_alg == "standard" else {}  # wrapping_free has none
             R = sys.reach(X0, time_step=0.2, t_final=1.0, taylor_terms=6, alg=lin_alg, input_set=U, **order)
@@ -56,50 +56,58 @@ class ReachWithInputs(unittest.TestCase):
                     self.assertLessEqual((x @ d).max(), R.time_point[k + 1].support_function(d) + 1e-9)
 
     def test_outputs_and_properties(self):
-        sys = cora.LinearSys(A, B, C)
+        sys = cora.dynamics.LinearSys(A, B, C)
         np.testing.assert_array_equal(sys.B, B)
         np.testing.assert_array_equal(sys.C, C)
-        self.assertIsNone(cora.LinearSys(A, B).C)
+        self.assertIsNone(cora.dynamics.LinearSys(A, B).C)
         R = sys.reach(X0, time_step=0.2, t_final=0.6, taylor_terms=6, input_set=U)
         Y = sys.output_set(R)
         np.testing.assert_allclose(Y.time_interval[1].center, C @ R.time_interval[1].center)
         self.assertEqual(Y.time_point[0].center.shape, (2,))
         # without C the output is the state
-        np.testing.assert_array_equal(cora.LinearSys(A, B).output_set(R).time_interval[2].generators,
+        np.testing.assert_array_equal(cora.dynamics.LinearSys(A, B).output_set(R).time_interval[2].generators,
                                       R.time_interval[2].generators)
 
     def test_simulate_with_inputs_follows_the_closed_form(self):
         x0 = np.array([[1.0, 0.0, 0.5], [0.0, 1.0, -0.5]])  # rows
         u = np.array([[0.4, -0.2], [-1.0, 0.5]])
-        x = np.asarray(cora.LinearSys(A, B).simulate(x0, time_step=0.15, t_final=1.0, input=u).points())
+        x = np.asarray(
+            cora.dynamics.LinearSys(A, B).simulate(x0, time_step=0.15, t_final=1.0, input=u).points()
+        )
         self.assertEqual(x.shape, (8, 2, 3))
         for k in range(8):
             E = expm(A * 0.15 * k)
             np.testing.assert_allclose(
                 x[k], (E @ x0.T + np.linalg.inv(A) @ (E - np.eye(3)) @ B @ u.T).T, atol=1e-12)
-        one = cora.LinearSys(A, B).simulate(x0, time_step=0.15, t_final=1.0, input=np.array([0.4, -0.2]))
-        both = cora.LinearSys(A, B).simulate(x0, time_step=0.15, t_final=1.0,
+        # one input for all trajectories is the same input for each
+        one = cora.dynamics.LinearSys(A, B).simulate(
+            x0, time_step=0.15, t_final=1.0, input=np.array([0.4, -0.2])
+        )
+        both = cora.dynamics.LinearSys(A, B).simulate(x0, time_step=0.15, t_final=1.0,
                                              input=np.tile([0.4, -0.2], (2, 1)))
         np.testing.assert_allclose(np.asarray(one.points()), np.asarray(both.points()), atol=1e-14)
 
     def test_simulate_random_draws_the_inputs_from_the_set(self):
-        x = cora.LinearSys(A, B).simulate_random(X0, points=6, time_step=0.1, t_final=0.5, rng=cora.Rng(4),
-                                                 input_set=U)
+        x = cora.dynamics.LinearSys(A, B).simulate_random(
+            X0, points=6, time_step=0.1, t_final=0.5, rng=cora.Rng(4), input_set=U
+        )
         self.assertEqual((x.num_trajectories, x.num_steps), (6, 6))
 
     def test_errors(self):
         # an input set needs B
         with self.assertRaises(cora.errors.CORAError):
-            cora.LinearSys(A).reach(X0, time_step=0.2, t_final=1.0, taylor_terms=6,
+            cora.dynamics.LinearSys(A).reach(X0, time_step=0.2, t_final=1.0, taylor_terms=6,
                                     input_set=U)            # U needs B
         with self.assertRaises(cora.errors.CORAError):
-            cora.LinearSys(A, B).reach(X0, time_step=0.2, t_final=1.0, taylor_terms=6,
+            cora.dynamics.LinearSys(A, B).reach(X0, time_step=0.2, t_final=1.0, taylor_terms=6,
                                        input_set=X0)        # U of the wrong dimension
         with self.assertRaises(ValueError):
-            cora.LinearSys(A, B).reach(X0, time_step=0.2, t_final=1.0, taylor_terms=6, alg="unknown",
+            cora.dynamics.LinearSys(A, B).reach(X0, time_step=0.2, t_final=1.0, taylor_terms=6, alg="unknown",
                                        input_set=U)
         with self.assertRaises(cora.errors.CORAError):
-            cora.LinearSys(A).simulate(np.zeros((2, 3)), time_step=0.1, t_final=0.5, input=np.zeros((2, 2)))
+            cora.dynamics.LinearSys(A).simulate(
+                np.zeros((2, 3)), time_step=0.1, t_final=0.5, input=np.zeros((2, 2))
+            )
 
 
 def expm(M):
@@ -116,9 +124,9 @@ B = np.array([[1, 0], [0.5, -1], [0, 0.3]])
 
 C = np.array([[1, 0, -1], [0, 1, 0.5]])
 
-X0 = cora.Zonotope(np.array([1, -0.5, 0.2]), np.array([[0.2, 0, 0.1], [0.1, 0.1, 0], [0, 0.3, 0.1]]))
+X0 = cora.sets.Zonotope(np.array([1, -0.5, 0.2]), np.array([[0.2, 0, 0.1], [0.1, 0.1, 0], [0, 0.3, 0.1]]))
 
-U = cora.Zonotope(np.array([0.4, -0.2]), np.array([[0.1, 0], [0.05, 0.1], [0, 0.02]]))
+U = cora.sets.Zonotope(np.array([0.4, -0.2]), np.array([[0.1, 0], [0.05, 0.1], [0, 0.02]]))
 
 DIRS_X = np.array([[1, 0, 0], [0, 1, 0], [1, 1, 1], [1, -2, 0.5]])
 

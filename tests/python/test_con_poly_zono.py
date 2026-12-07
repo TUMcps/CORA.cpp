@@ -55,13 +55,13 @@ class Bindings(unittest.TestCase):
         self.assertEqual(S.EC.shape, (2, 2))
         self.assertEqual(list(S.id), [1, 2])
         self.assertTrue(S.constraints.contains(np.array([[0.5, -0.4]]), tol=1e-12))
-        self.assertIsInstance(S.poly_zonotope(), cora.PolyZonotope)
-        self.assertIsInstance(S.zonotope(), cora.Zonotope)
-        Z = cora.Zonotope(np.array([1.0, 2.0]), np.eye(2))
-        self.assertEqual(cora.ConPolyZono(Z).G.shape, (2, 2))
-        self.assertEqual(cora.ConPolyZono.origin(2).dim, 2)
-        self.assertTrue(cora.ConPolyZono.empty(2).representsa("emptySet"))
-        self.assertTrue(cora.ConPolyZono.origin(2).representsa("point"))
+        self.assertIsInstance(S.poly_zonotope(), cora.sets.PolyZonotope)
+        self.assertIsInstance(S.zonotope(), cora.sets.Zonotope)
+        Z = cora.sets.Zonotope(np.array([1.0, 2.0]), np.eye(2))
+        self.assertEqual(cora.sets.ConPolyZono(Z).G.shape, (2, 2))
+        self.assertEqual(cora.sets.ConPolyZono.origin(2).dim, 2)
+        self.assertTrue(cora.sets.ConPolyZono.empty(2).representsa("emptySet"))
+        self.assertTrue(cora.sets.ConPolyZono.origin(2).representsa("point"))
         self.assertIn("constrained", S.display())
 
     # the operations: each returns a set of the class
@@ -71,7 +71,7 @@ class Bindings(unittest.TestCase):
         for R in (S.linear_map(M), S.plus(S), S.plus(np.array([1.0, 2.0])), S.exact_plus(S),
                   S.intersect(S), S.linear_combination(S), S.convex_hull(S), S.compact(),
                   S.reduce(1), S.lift(2, [1, 0]), S.get_subset(1, box(0.25, 0.75))):
-            self.assertIsInstance(R, cora.ConPolyZono)
+            self.assertIsInstance(R, cora.sets.ConPolyZono)
         self.assertEqual(S.cart_prod(S).dim, 4)
         self.assertEqual(S.project([1]).dim, 1)
         for halves in (S.split(0), S.split_dep_factor(1), S.split_longest_gen()):
@@ -90,7 +90,7 @@ class Bindings(unittest.TestCase):
 
 def known():
     """(1, 0) + a1 (1, 0.5) + a1 a2^2 (0, 1) + b (0.25, 0) with a1 - 0.5 a2 = 0.7."""
-    return cora.ConPolyZono(
+    return cora.sets.ConPolyZono(
         np.array([1.0, 0.0]),
         np.array([[1.0, 0.5], [0.0, 1.0]]),
         np.array([[1, 1], [0, 2]]),
@@ -104,7 +104,7 @@ def known():
 
 def box(lo, hi):
     """The interval [lo, hi] of one dimension."""
-    return cora.Interval(np.array([lo]), np.array([hi]))
+    return cora.sets.Interval(np.array([lo]), np.array([hi]))
 
 
 # ===========================================  MAIN  =========================================== #

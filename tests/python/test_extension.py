@@ -47,14 +47,14 @@ class Subclass(unittest.TestCase):
 
     def test_a_registered_pair_is_used_both_ways(self):
         def plus_box_zonotope(box, Z):
-            return cora.Zonotope(box.c + Z.center, np.vstack([np.diag(box.r), Z.generators]))
+            return cora.sets.Zonotope(box.c + Z.center, np.vstack([np.diag(box.r), Z.generators]))
 
-        cora.register_binary("plus", Box, cora.Zonotope, plus_box_zonotope)
-        self.assertIn(("plus", "Box", "Zonotope"), cora.binary_pairs())
-        Z = cora.Zonotope(np.array([1.0, 0.0]), np.eye(2))
+        cora.sets.register_binary("plus", Box, cora.sets.Zonotope, plus_box_zonotope)
+        self.assertIn(("plus", "Box", "Zonotope"), cora.sets.binary_pairs())
+        Z = cora.sets.Zonotope(np.array([1.0, 0.0]), np.eye(2))
         B = Box([0.0, 1.0], [0.5, 0.5])
-        for S in (B + Z, Z + B, cora.plus(B, Z)):
-            self.assertIsInstance(S, cora.Zonotope)
+        for S in (B + Z, Z + B, cora.sets.plus(B, Z)):
+            self.assertIsInstance(S, cora.sets.Zonotope)
             np.testing.assert_allclose(S.center, [1.0, 1.0])
         with self.assertRaises(cora.errors.Noops):
             B & Z
@@ -65,11 +65,11 @@ class Subclass(unittest.TestCase):
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
         _, ax = plt.subplots()
-        cora.plot(Box([0.0, 0.0], [1.0, 2.0]), ax=ax)
+        cora.plotting.plot(Box([0.0, 0.0], [1.0, 2.0]), ax=ax)
         plt.close("all")
 
 
-@cora.register_algorithm(cora.LinearSys, "euler_box")
+@cora.dynamics.register_algorithm(cora.dynamics.LinearSys, "euler_box")
 def euler_box(sys, problem, time_step=0.1):
     """A crude prototype: steps of x + dt A x on the zonotope, enlarged by a box."""
     A = np.asarray(sys.A)
@@ -77,25 +77,25 @@ def euler_box(sys, problem, time_step=0.1):
     for _ in range(int(round(problem.t_final / time_step))):
         X = (np.eye(len(A)) + time_step * A) @ X
         sets.append(X)
-    return cora.ReachSet(time_interval=sets[1:], time_point=sets)
+    return cora.dynamics.ReachSet(time_interval=sets[1:], time_point=sets)
 
 
 class RegisteredAlgorithm(unittest.TestCase):
     def setUp(self):
         self.enterContext(cora.backend("eigen"))
-        self.sys = cora.LinearSys(np.array([[-1.0, 0.0], [0.0, -2.0]]))
-        self.X0 = cora.Zonotope(np.array([1.0, 1.0]), 0.1 * np.eye(2))
+        self.sys = cora.dynamics.LinearSys(np.array([[-1.0, 0.0], [0.0, -2.0]]))
+        self.X0 = cora.sets.Zonotope(np.array([1.0, 1.0]), 0.1 * np.eye(2))
 
     def test_reach_runs_it_by_name(self):
         R = self.sys.reach(self.X0, t_final=1.0, alg="euler_box", time_step=0.25)
-        self.assertIsInstance(R, cora.ReachSet)
+        self.assertIsInstance(R, cora.dynamics.ReachSet)
         self.assertEqual(len(R.time_point), 5)
 
     def test_the_problem_is_checked_as_for_a_built_in_algorithm(self):
         with self.assertRaises(cora.errors.WrongValue):
             self.sys.reach(self.X0, t_final=-1.0, alg="euler_box")
         with self.assertRaises(cora.errors.DimensionMismatch):
-            self.sys.reach(cora.Zonotope(np.zeros(3), np.eye(3)), t_final=1.0, alg="euler_box")
+            self.sys.reach(cora.sets.Zonotope(np.zeros(3), np.eye(3)), t_final=1.0, alg="euler_box")
 
     # an unknown algorithm
     def test_an_unknown_algorithm_names_the_registered_ones(self):
@@ -110,14 +110,14 @@ class ErrorsAndSettings(unittest.TestCase):
         self.assertEqual(cora.errors.WrongValue.identifier, "CORA:wrongValue")
 
     def test_an_option_of_another_algorithm_is_named_so(self):
-        sys = cora.LinearSys(np.array([[-1.0]]))
-        X0 = cora.Zonotope(np.array([1.0]), np.array([[0.1]]))
+        sys = cora.dynamics.LinearSys(np.array([[-1.0]]))
+        X0 = cora.sets.Zonotope(np.array([1.0]), np.array([[0.1]]))
         with self.assertRaisesRegex(TypeError, "not an option of the algorithm 'wrapping_free'"):
             sys.reach(X0, t_final=1.0, alg="wrapping_free", time_step=0.1, zonotope_order=5)
 
     def test_an_unknown_keyword_is_described(self):
-        sys = cora.LinearSys(np.array([[-1.0]]))
-        X0 = cora.Zonotope(np.array([1.0]), np.array([[0.1]]))
+        sys = cora.dynamics.LinearSys(np.array([[-1.0]]))
+        X0 = cora.sets.Zonotope(np.array([1.0]), np.array([[0.1]]))
         with self.assertRaisesRegex(TypeError, "did you mean 'time_step'"):
             sys.reach(X0, t_final=1.0, time_stp=0.1)
 
@@ -144,7 +144,7 @@ class ErrorsAndSettings(unittest.TestCase):
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
-class Box(cora.ContSet):
+class Box(cora.sets.ContSet):
     """A box c + r [-1, 1]^n written in Python: only the _impl layer."""
 
     def __init__(self, c, r):
@@ -161,7 +161,7 @@ class Box(cora.ContSet):
         return float(d @ self.c + np.abs(d) @ self.r)
 
     def _interval(self):
-        return cora.Interval(self.c - self.r, self.c + self.r)
+        return cora.sets.Interval(self.c - self.r, self.c + self.r)
 
     def _rand_point(self, N, rng):
         return self.c + self.r * (2 * np.random.default_rng(0).random((N, len(self.c))) - 1)

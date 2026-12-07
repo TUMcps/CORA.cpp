@@ -1,4 +1,4 @@
-"""test_onnx_network - ONNX networks on torch against onnxruntime, and their cora.NeuralNetwork
+"""test_onnx_network - ONNX networks on torch against onnxruntime, and their cora.nn.NeuralNetwork
 
 Small graphs of every operator the loader knows, built with onnx.helper: the batched torch run
 equals onnxruntime's (float32) to float32 accuracy; a chain of affine maps and activations lowers
@@ -43,7 +43,7 @@ import cora
 if not cora.has_torch:
     raise unittest.SkipTest("needs a build with torch") from None
 
-from cora.onnx_network import OnnxNetwork, _constant_matrix
+from cora.nn.onnx_network import OnnxNetwork, _constant_matrix
 
 
 class TorchRun(unittest.TestCase):
@@ -88,7 +88,7 @@ class Lowering(unittest.TestCase):
         self.assertTrue(np.array_equal(layers[0][1][0].numpy(), W2.astype(np.float64)))
 
     def test_neural_network_evaluates_like_the_graph(self):
-        # the cora.NeuralNetwork of the chain at points
+        # the cora.nn.NeuralNetwork of the chain at points
         net = OnnxNetwork(mlp(), dtype=torch.float64)
         nn, why = net.to_neural_network()
         self.assertIsNone(why)
@@ -180,7 +180,7 @@ class Lowering(unittest.TestCase):
         A[0, 0, 0], A[0, 0, 1] = 1.0, -1.0
         low = float((y @ A[0, 0]).min())
         lo, hi = -np.ones((1, net.num_inputs)), np.ones((1, net.num_inputs))
-        out = nn.verify(lo, hi, [0], A, np.array([[low + 0.01]]), 20, cora.vnncomp_options("x"))
+        out = nn.verify(lo, hi, [0], A, np.array([[low + 0.01]]), 20, cora.nn.vnncomp_options("x"))
         self.assertEqual(out["status"], "sat")
 
     def test_wide_gemm_in_chunks(self):
@@ -190,7 +190,7 @@ class Lowering(unittest.TestCase):
             path = os.path.join(tmp, "wide.onnx")
             onnx.save(m, path)
             script = (
-                "import resource, sys; from cora.onnx_network import OnnxNetwork as N; "
+                "import resource, sys; from cora.nn.onnx_network import OnnxNetwork as N; "
                 "net = N.load(sys.argv[1]); peak = lambda: resource.getrusage("
                 "resource.RUSAGE_SELF).ru_maxrss / 1024; before = peak(); "
                 "(layers, _), _ = net.layers(); import numpy as np; "
@@ -214,7 +214,7 @@ class Lowering(unittest.TestCase):
         self.assertTrue(np.array_equal(layers[-2]["W"].numpy(), 0.5 * W1.astype(np.float64).T))
         self.assertTrue(np.array_equal(layers[-1]["W"].numpy(), W2.astype(np.float64).T))
         x = torch.as_tensor(RNG.uniform(-1, 1, (4, net.num_inputs)))
-        np.testing.assert_allclose(np.asarray(cora.NeuralNetwork(layers, acts).evaluate(x)),
+        np.testing.assert_allclose(np.asarray(cora.nn.NeuralNetwork(layers, acts).evaluate(x)),
                                    net(x).numpy(), rtol=1e-12, atol=1e-12)
         # a transA, a non-finite weight and a batch of rows keep the unit vectors
         B = torch.ones(3, 2, dtype=torch.float64)
@@ -245,7 +245,7 @@ class Lowering(unittest.TestCase):
         self.assertIsNone(why)
         self.assertTrue(any(isinstance(la, dict) and "scale" in la for la in layers))
         x = torch.as_tensor(np.concatenate([RNG.uniform(-1, 1, (3, n)), np.tile(lo[n:], (3, 1))], 1))
-        np.testing.assert_allclose(np.asarray(cora.NeuralNetwork(layers, acts).evaluate(x)),
+        np.testing.assert_allclose(np.asarray(cora.nn.NeuralNetwork(layers, acts).evaluate(x)),
                                    net(x).numpy(), rtol=1e-12, atol=1e-12)
 
     def test_relu_pairs_merge(self):
@@ -293,14 +293,14 @@ class Lowering(unittest.TestCase):
         self.assertIn("floor", acts)
         self.assertIn("square", acts)
         x = torch.as_tensor(RNG.uniform(-3, 3, (20, 2)))
-        np.testing.assert_allclose(np.asarray(cora.NeuralNetwork(layers, acts).evaluate(x)),
+        np.testing.assert_allclose(np.asarray(cora.nn.NeuralNetwork(layers, acts).evaluate(x)),
                                    net(x).numpy(), rtol=1e-9, atol=1e-9)
         # Pow(x, 3) a cube layer; Pow of another exponent runs, but does not lower
         init["two"] = np.array(3.0, np.float32)
         cube = OnnxNetwork(model(nodes, [("x", [1, 2])], [("y", [1, 3])], init), dtype=torch.float64)
         (layers, acts), _ = cube.layers()
         self.assertIn("cube", acts)
-        np.testing.assert_allclose(np.asarray(cora.NeuralNetwork(layers, acts).evaluate(x)),
+        np.testing.assert_allclose(np.asarray(cora.nn.NeuralNetwork(layers, acts).evaluate(x)),
                                    net(x).numpy() ** 1.5, rtol=1e-9, atol=1e-9)
         init["two"] = np.array(1.5, np.float32)
         other = OnnxNetwork(model(nodes, [("x", [1, 2])], [("y", [1, 3])], init), dtype=torch.float64)
@@ -314,19 +314,19 @@ class Lowering(unittest.TestCase):
         (whole, kept), _ = net.layers()  # the Softmax kept: exp and 1 / sum, like the graph
         self.assertEqual(kept[-2:], ["exp", "reciprocal"])
         x = torch.as_tensor(RNG.uniform(-1, 1, (6, net.num_inputs)))
-        np.testing.assert_allclose(np.asarray(cora.NeuralNetwork(whole, kept).evaluate(x)),
+        np.testing.assert_allclose(np.asarray(cora.nn.NeuralNetwork(whole, kept).evaluate(x)),
                                    net(x).numpy(), rtol=1e-12, atol=1e-12)
         (layers, acts), why = net.layers(drop_output_softmax=True)
         self.assertIsNone(why)
         self.assertTrue(net.dropped_softmax)
         self.assertEqual(acts.count("sign"), 2)
-        nn = cora.NeuralNetwork(layers, acts)
+        nn = cora.nn.NeuralNetwork(layers, acts)
         x = torch.as_tensor(RNG.uniform(-1, 1, (6, net.num_inputs)))
         logits = torch.softmax(torch.as_tensor(np.asarray(nn.evaluate(x))), -1)
         np.testing.assert_allclose(logits.numpy(), net(x).numpy(), rtol=1e-12, atol=1e-12)
         # a property of comparisons only keeps the order of the outputs; one with a constant not
-        from cora.nn_verify import _compares_outputs
-        from cora.vnnlib import parse_vnnlib
+        from cora.nn.verify import _compares_outputs
+        from cora.nn.vnnlib import parse_vnnlib
 
         box = "".join(f"(declare-const X_{i} Real)\n(assert (<= X_{i} 1))\n(assert (>= X_{i} 0))\n"
                       for i in range(3))
@@ -353,7 +353,7 @@ class Lowering(unittest.TestCase):
         A[0, 0, 0], A[0, 0, 1] = 1.0, -1.0
         low = float((y @ A[0, 0]).min())
         lo, hi = -np.ones((1, net.num_inputs)), np.ones((1, net.num_inputs))
-        out = nn.verify(lo, hi, [0], A, np.array([[low + 0.01]]), 20, cora.vnncomp_options("x"))
+        out = nn.verify(lo, hi, [0], A, np.array([[low + 0.01]]), 20, cora.nn.vnncomp_options("x"))
         self.assertEqual(out["status"], "sat")
 
     def test_vision_transformer(self):
@@ -391,7 +391,7 @@ class Lowering(unittest.TestCase):
             self.assertIn("inverse", acts)
             x = RNG.uniform(0.1, 1, (6, net.num_inputs))
             expected = onnxruntime_rows(m, x.astype(np.float32))
-            got = np.asarray(cora.NeuralNetwork(layers, acts).evaluate(torch.as_tensor(x)))
+            got = np.asarray(cora.nn.NeuralNetwork(layers, acts).evaluate(torch.as_tensor(x)))
             np.testing.assert_allclose(got, net(torch.as_tensor(x)).numpy(), rtol=1e-12, atol=1e-12)
             np.testing.assert_allclose(got, expected, rtol=1e-5, atol=1e-5)
         self.assertIn("cube", OnnxNetwork(pensieve_parallel_net()).layers()[0][1])
@@ -407,7 +407,7 @@ class Lowering(unittest.TestCase):
         self.assertIsNone(why)
         self.assertTrue({"sin", "cos", "product"} <= set(acts))
         x = RNG.uniform(-1, 1, (6, net.num_inputs))
-        got = np.asarray(cora.NeuralNetwork(layers, acts).evaluate(torch.as_tensor(x)))
+        got = np.asarray(cora.nn.NeuralNetwork(layers, acts).evaluate(torch.as_tensor(x)))
         np.testing.assert_allclose(got, net(torch.as_tensor(x)).numpy(), rtol=1e-12, atol=1e-12)
         np.testing.assert_allclose(got, onnxruntime_rows(m, x.astype(np.float32)), rtol=1e-5,
                                    atol=1e-5)
@@ -427,8 +427,8 @@ class Lowering(unittest.TestCase):
         self.assertIn("column", why)
 
     def test_backend_by_network(self):
-        # torch for a convolution (or a GPU), eigen for a dense network (cora.nn_verify.load)
-        from cora.nn_verify import choose_backend
+        # torch for a convolution (or a GPU), eigen for a dense network (cora.nn.verify.load)
+        from cora.nn.verify import choose_backend
 
         conv, _ = OnnxNetwork(conv_net()).layers()
         dense, _ = OnnxNetwork(mlp()).layers()
@@ -479,7 +479,7 @@ class Gaps(unittest.TestCase):
         (layers, acts), why = net.layers()
         self.assertIsNone(why)
         x = RNG.uniform(-1, 1, (6, net.num_inputs))
-        got = np.asarray(cora.NeuralNetwork(layers, acts).evaluate(torch.as_tensor(x)))
+        got = np.asarray(cora.nn.NeuralNetwork(layers, acts).evaluate(torch.as_tensor(x)))
         np.testing.assert_allclose(got, net(torch.as_tensor(x)).numpy(), rtol=1e-12, atol=1e-12)
         np.testing.assert_allclose(got, onnxruntime_rows(m, x.astype(np.float32)), rtol=1e-5,
                                    atol=1e-5)
@@ -524,7 +524,7 @@ class Gaps(unittest.TestCase):
             lo, hi = -np.ones((1, n)), np.ones((1, n))
             # well below the sampled minimum is unsat
             for bounding, refinement in LEAKY_METHODS:
-                options = cora.vnncomp_options("x")
+                options = cora.nn.vnncomp_options("x")
                 options.bounding_method, options.refinement_method = bounding, refinement
                 for rhs, never in ((low + 0.01, "unsat"), (low - 50.0, "sat")):
                     out = nn.verify(lo, hi, [0], A, np.array([[rhs]]), 10, options)
@@ -570,7 +570,7 @@ class Gaps(unittest.TestCase):
         self.assertEqual(sum(1 for la in layers if "conv2d" in la), 1)
         self.assertFalse(any("W" in la and la["W"].numel() > 2**23 for la in layers))
         x = torch.as_tensor(RNG.uniform(-1, 1, (3, net.num_inputs)))
-        np.testing.assert_allclose(np.asarray(cora.NeuralNetwork(layers, acts).evaluate(x)),
+        np.testing.assert_allclose(np.asarray(cora.nn.NeuralNetwork(layers, acts).evaluate(x)),
                                    net(x).numpy(), rtol=1e-10, atol=1e-10)
 
     def test_text_is_no_model(self):

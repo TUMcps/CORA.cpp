@@ -74,17 +74,17 @@ class Polygon(unittest.TestCase):
         self.assertAlmostEqual(float(L.support_function(np.array([1.0, 1.0]))), 3.0)
         self.assertEqual(len(L.vertices()), L.num_pieces)
         # from pieces, from a set, and the empty polygon
-        square = cora.Polytope(np.array([[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]]))
-        self.assertEqual(cora.Polygon([square]).num_pieces, 1)
-        box = cora.Interval(np.array([0.0, 0.0]), np.array([2.0, 1.0]))
-        self.assertAlmostEqual(cora.Polygon(box).volume(), 2.0)
-        self.assertTrue(cora.Polygon.empty().representsa("emptySet"))
+        square = cora.sets.Polytope(np.array([[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]]))
+        self.assertEqual(cora.sets.Polygon([square]).num_pieces, 1)
+        box = cora.sets.Interval(np.array([0.0, 0.0]), np.array([2.0, 1.0]))
+        self.assertAlmostEqual(cora.sets.Polygon(box).volume(), 2.0)
+        self.assertTrue(cora.sets.Polygon.empty().representsa("emptySet"))
         self.assertTrue(L.representsa("polygon"))
         with self.assertRaises(cora.errors.WrongInputInConstructor):
-            cora.Polygon(np.array([[0.0, 0.0, 1.0]]))
+            cora.sets.Polygon(np.array([[0.0, 0.0, 1.0]]))
         with self.assertRaises(cora.errors.NotSupported):
             nested = [[0, 0], [4, 0], [4, 4], [0, 4], [np.nan, np.nan], [1, 1], [2, 1], [1, 2]]
-            cora.Polygon(np.array(nested, dtype=float))
+            cora.sets.Polygon(np.array(nested, dtype=float))
 
     def test_the_maps_and_sums(self):
         L = l_shape()
@@ -118,7 +118,7 @@ class Polygon(unittest.TestCase):
 
     def test_plot_draws_the_union(self):
         fig, ax = plt.subplots()
-        cora.plot(l_shape(), ax=ax)
+        cora.plotting.plot(l_shape(), ax=ax)
         self.assertGreaterEqual(len(ax.patches), 1)
         plt.close(fig)
 
@@ -126,13 +126,13 @@ class Polygon(unittest.TestCase):
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
 def unit_square():
-    return cora.Polygon(np.array([[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]]))
+    return cora.sets.Polygon(np.array([[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]]))
 
 
 def l_shape():
     """The L of three unit squares: [0, 2] x [0, 1] and [0, 1] x [1, 2]."""
     rows = [[0, 0], [2, 0], [2, 1], [1, 1], [1, 2], [0, 2]]
-    return cora.Polygon(np.array(rows, dtype=float))
+    return cora.sets.Polygon(np.array(rows, dtype=float))
 
 
 if __name__ == "__main__":

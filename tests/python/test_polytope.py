@@ -47,12 +47,12 @@ class Polytope(unittest.TestCase):
         self.assertEqual(H.Ae.shape, (0, 2))
         V = square_vertices()
         self.assertEqual(V.V.shape, (4, 2))
-        eq = cora.Polytope(*SQUARE_H, np.array([[1.0, 1.0]]), np.array([1.0]))
+        eq = cora.sets.Polytope(*SQUARE_H, np.array([[1.0, 1.0]]), np.array([1.0]))
         np.testing.assert_array_equal(eq.Ae, [[1.0, 1.0]])
         np.testing.assert_array_equal(eq.be, [1.0])
-        box = cora.Polytope(cora.Interval(np.array([0.0, 1.0]), np.array([2.0, 3.0])))
+        box = cora.sets.Polytope(cora.sets.Interval(np.array([0.0, 1.0]), np.array([2.0, 3.0])))
         np.testing.assert_array_equal(box.b, [2.0, 3.0, 0.0, -1.0])
-        np.testing.assert_array_equal(cora.Polytope(np.array([[3.0], [1.0], [2.0]])).V, [[1.0], [3.0]])
+        np.testing.assert_array_equal(cora.sets.Polytope(np.array([[3.0], [1.0], [2.0]])).V, [[1.0], [3.0]])
         self.assertIn("polytope", repr(H).lower())
         with self.assertRaises(cora.errors.SpecialError):
             _ = H.V
@@ -60,21 +60,21 @@ class Polytope(unittest.TestCase):
         with self.assertRaises(cora.errors.SpecialError):
             _ = V.A
         with self.assertRaises(cora.errors.WrongInputInConstructor):
-            cora.Polytope(EYE, np.array([1.0]))
+            cora.sets.Polytope(EYE, np.array([1.0]))
         with self.assertRaises(cora.errors.WrongInputInConstructor):
-            cora.Polytope(np.array([[0.0, np.nan]]))
+            cora.sets.Polytope(np.array([[0.0, np.nan]]))
         with self.assertRaises(cora.errors.WrongInputInConstructor):
-            cora.Polytope(EYE, np.ones(2), np.ones((1, 2)))
+            cora.sets.Polytope(EYE, np.ones(2), np.ones((1, 2)))
 
     def test_empty_and_inf(self):
-        E = cora.Polytope.empty(2)
+        E = cora.sets.Polytope.empty(2)
         self.assertEqual(E.V.shape, (0, 2))
         self.assertFalse(np.all(E.contains(np.zeros(2))))
-        W = cora.Polytope.inf(2)
+        W = cora.sets.Polytope.inf(2)
         self.assertEqual(W.A.shape, (0, 2))
         self.assertTrue(np.all(W.contains(np.array([1e9, -1e9]))))
         with self.assertRaises(cora.errors.WrongValue):
-            cora.Polytope.empty(-1)
+            cora.sets.Polytope.empty(-1)
 
     def test_constraints_interval_box_center(self):
         A, b, Ae, be = square_vertices().constraints()
@@ -94,7 +94,7 @@ class Polytope(unittest.TestCase):
             T.center_by("mean")
 
     def test_compact(self):
-        P = cora.Polytope(np.array([[1.0, 0.0], [2.0, 0.0], [0.0, 1.0], [-1.0, 0.0], [0.0, -1.0],
+        P = cora.sets.Polytope(np.array([[1.0, 0.0], [2.0, 0.0], [0.0, 1.0], [-1.0, 0.0], [0.0, -1.0],
                                     [1.0, 1.0]]), np.array([1.0, 4.0, 1.0, 0.0, 0.0, 5.0]))
         self.assertEqual(P.compact().A.shape[0], 4)
         self.assertEqual(P.compact("aligned").A.shape[0], 5)
@@ -115,12 +115,12 @@ class Polytope(unittest.TestCase):
             cz = T.con_zonotope(method)
             self.assertTrue(np.all(cz.contains(point(0.5, 0.5))))
             self.assertFalse(np.all(cz.contains(point(1.5, 1.5))))
-        wide = cora.Interval(np.array([-1.0, -1.0]), np.array([3.0, 3.0]))
+        wide = cora.sets.Interval(np.array([-1.0, -1.0]), np.array([3.0, 3.0]))
         self.assertTrue(T.con_zonotope("exact:supportFunc", wide).contains(point(1.0, 0.5)))
         with self.assertRaises(cora.errors.WrongValue):
             T.con_zonotope("nope")
         with self.assertRaises(cora.errors.SpecialError):
-            cora.Polytope.inf(2).con_zonotope()
+            cora.sets.Polytope.inf(2).con_zonotope()
 
     def test_contains(self):
         # containment
@@ -131,12 +131,15 @@ class Polytope(unittest.TestCase):
             self.assertIn(np.array([0.5, 0.5]), P)
         points = np.array([[0.5, 0.5], [2.0, 0.5]])
         self.assertFalse(np.all(H.contains(points)))
+        # the methods, then boxes, zonotopes and polytopes as the argument
         for method in ("exact:venum", "exact:polymax", "approx"):
             self.assertTrue(np.all(H.contains(point(0.5, 0.5), method)))
-        self.assertTrue(np.all(H.contains(cora.Interval(np.array([0.2, 0.2]), np.array([0.8, 0.8])))))
-        self.assertFalse(np.all(H.contains(cora.Interval(np.array([0.5, 0.5]), np.array([1.5, 1.0])))))
-        self.assertTrue(np.all(H.contains(cora.Zonotope(np.array([0.5, 0.5]), 0.2 * EYE))))
-        self.assertTrue(np.all(H.contains(cora.Polytope(np.array([[0.2, 0.2], [0.8, 0.2], [0.8, 0.8]])))))
+        self.assertTrue(np.all(H.contains(cora.sets.Interval(np.array([0.2, 0.2]), np.array([0.8, 0.8])))))
+        self.assertFalse(np.all(H.contains(cora.sets.Interval(np.array([0.5, 0.5]), np.array([1.5, 1.0])))))
+        self.assertTrue(np.all(H.contains(cora.sets.Zonotope(np.array([0.5, 0.5]), 0.2 * EYE))))
+        self.assertTrue(
+            np.all(H.contains(cora.sets.Polytope(np.array([[0.2, 0.2], [0.8, 0.2], [0.8, 0.8]]))))
+        )
         self.assertTrue(np.all(H.contains(point(1.0 + 1e-6, 0.5), "exact", 1e-5)))
         with self.assertRaises(cora.errors.NoSpecificAlg):
             H.contains(point(0.5, 0.5), "nope")
@@ -146,11 +149,11 @@ class Polytope(unittest.TestCase):
     def test_set_operations(self):
         H = square_halfspaces()
         # intersection
-        Q = cora.Polytope(np.vstack([-EYE, EYE]), np.array([-0.5, -0.5, 2.0, 2.0]))
+        Q = cora.sets.Polytope(np.vstack([-EYE, EYE]), np.array([-0.5, -0.5, 2.0, 2.0]))
         R = H.intersect(Q)
         self.assertTrue(np.all(R.contains(point(0.75, 0.75))))
         self.assertFalse(np.all(R.contains(point(0.25, 0.75))))
-        clip = cora.Interval(np.array([0.5, 0.5]), np.array([3.0, 3.0]))
+        clip = cora.sets.Interval(np.array([0.5, 0.5]), np.array([3.0, 3.0]))
         self.assertTrue(np.all(H.intersect(clip).contains(point(0.75, 0.75))))
         np.testing.assert_array_equal(H.intersect(point(0.5, 0.5)).V, [[0.5, 0.5]])
         self.assertEqual(H.intersect(point(3.0, 3.0)).V.shape, (0, 2))
@@ -159,53 +162,55 @@ class Polytope(unittest.TestCase):
         self.assertEqual(product.dim, 4)
         self.assertTrue(np.all(product.contains(point(0.5, 0.5, 1.0, 1.0))))
         self.assertEqual(H.cart_prod(np.array([3.0])).dim, 3)
-        self.assertEqual(H.cart_prod(cora.Interval(np.array([0.0]), np.array([1.0]))).dim, 3)
+        self.assertEqual(H.cart_prod(cora.sets.Interval(np.array([0.0]), np.array([1.0]))).dim, 3)
         V1 = square_vertices()
-        V2 = cora.Polytope(SQUARE + np.array([2.0, 0.0]))
+        V2 = cora.sets.Polytope(SQUARE + np.array([2.0, 0.0]))
         hull = V1.convex_hull(V2)
         self.assertEqual(hull.V.shape, (4, 2))
         self.assertTrue(np.all(hull.contains(point(1.5, 0.5))))
         self.assertEqual(V1.enclose(V2).V.shape, (4, 2))
         # convex hull
         self.assertEqual(V1.convex_hull(np.array([2.0, 0.5])).V.shape, (5, 2))
-        self.assertEqual(V1.convex_hull(cora.Polytope.empty(2)).V.shape, (4, 2))
+        self.assertEqual(V1.convex_hull(cora.sets.Polytope.empty(2)).V.shape, (4, 2))
         with self.assertRaises(cora.errors.DimensionMismatch):
-            H.intersect(cora.Polytope.inf(3))
+            H.intersect(cora.sets.Polytope.inf(3))
         with self.assertRaises(cora.errors.DimensionMismatch):
             V1.convex_hull(point(1.0, 2.0, 3.0))
 
     def test_enclose_points_and_hausdorff(self):
         cloud = np.vstack([SQUARE, [[0.5, 0.5]]])
-        P = cora.Polytope.enclose_points(cloud)
+        P = cora.sets.Polytope.enclose_points(cloud)
         np.testing.assert_array_equal(P.V, SQUARE)
-        self.assertEqual(cora.Polytope.enclose_points(np.zeros((4, 3))).V.shape, (1, 3))
-        shifted = cora.Polytope(SQUARE + np.array([2.0, 0.0]))
+        self.assertEqual(cora.sets.Polytope.enclose_points(np.zeros((4, 3))).V.shape, (1, 3))
+        shifted = cora.sets.Polytope(SQUARE + np.array([2.0, 0.0]))
         self.assertAlmostEqual(square_vertices().hausdorff_distance(shifted), 2.0, places=8)
         self.assertAlmostEqual(square_halfspaces().hausdorff_distance(square_vertices()), 0.0, places=8)
-        big = cora.Interval(np.array([0.0, 0.0]), np.array([2.0, 2.0]))
+        big = cora.sets.Interval(np.array([0.0, 0.0]), np.array([2.0, 2.0]))
         self.assertAlmostEqual(square_vertices().hausdorff_distance(big), np.sqrt(2.0), places=8)
         self.assertAlmostEqual(square_vertices().hausdorff_distance(np.array([[3.0, 0.0]])), 2.0, places=8)
         with self.assertRaises(cora.errors.WrongValue):
-            cora.Polytope.enclose_points(np.zeros((2, 2, 3)))
+            cora.sets.Polytope.enclose_points(np.zeros((2, 2, 3)))
 
     def test_the_generic_interface(self):
         # through the registry
-        S = cora.intersect(square_halfspaces(), square_halfspaces())
-        self.assertIsInstance(S, cora.Polytope)
-        self.assertIsInstance(cora.convex_hull(square_vertices(), square_vertices()), cora.Polytope)
-        self.assertIsInstance(cora.cart_prod(square_halfspaces(), square_halfspaces()), cora.Polytope)
-        self.assertTrue(np.all(cora.contains(square_halfspaces(), square_vertices())))
+        S = cora.sets.intersect(square_halfspaces(), square_halfspaces())
+        self.assertIsInstance(S, cora.sets.Polytope)
+        self.assertIsInstance(cora.sets.convex_hull(square_vertices(), square_vertices()), cora.sets.Polytope)
+        self.assertIsInstance(
+            cora.sets.cart_prod(square_halfspaces(), square_halfspaces()), cora.sets.Polytope
+        )
+        self.assertTrue(np.all(cora.sets.contains(square_halfspaces(), square_vertices())))
         with cora.checks(False):
             self.assertEqual(square_vertices().interval().sup.shape, (2,))
 
     def test_batches(self):
         A = np.broadcast_to(np.vstack([EYE, -EYE]), (3, 4, 2)).copy()
         b = np.broadcast_to(np.array([1.0, 1.0, 0.0, 0.0]), (3, 4)).copy()
-        P = cora.Polytope(A, b)
+        P = cora.sets.Polytope(A, b)
         self.assertEqual(P.A.shape, (3, 4, 2))
         self.assertEqual(P.cart_prod(P).A.shape, (3, 8, 4))
         self.assertEqual(P.intersect(P).A.shape, (3, 8, 2))
-        V = cora.Polytope(np.broadcast_to(SQUARE, (3, 4, 2)).copy())
+        V = cora.sets.Polytope(np.broadcast_to(SQUARE, (3, 4, 2)).copy())
         self.assertEqual(V.interval().inf.shape, (3, 2))
 
 
@@ -219,15 +224,15 @@ SQUARE_H = (np.vstack([EYE, -EYE]), np.array([1.0, 1.0, 0.0, 0.0]))
 
 
 def square_vertices():
-    return cora.Polytope(SQUARE)
+    return cora.sets.Polytope(SQUARE)
 
 
 def square_halfspaces():
-    return cora.Polytope(*SQUARE_H)
+    return cora.sets.Polytope(*SQUARE_H)
 
 
 def triangle():
-    return cora.Polytope(np.array([[-1.0, 0.0], [0.0, -1.0], [1.0, 1.0]]), np.array([0.0, 0.0, 2.0]))
+    return cora.sets.Polytope(np.array([[-1.0, 0.0], [0.0, -1.0], [1.0, 1.0]]), np.array([0.0, 0.0, 2.0]))
 
 
 def point(*x):

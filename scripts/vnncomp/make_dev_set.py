@@ -271,8 +271,8 @@ def read_rows(path):
 def require_cora():
     """Stop before the generator runs if the cora package, which writes VNN-LIB 2.0, is missing."""
     try:
-        import cora.onnx_network  # noqa: F401
-        import cora.vnnlib  # noqa: F401
+        import cora.nn.onnx_network  # noqa: F401
+        import cora.nn.vnnlib  # noqa: F401
     except ImportError as error:
         raise SystemExit(
             f"make_dev_set: {sys.executable} cannot import cora ({error}); build a python preset "
@@ -399,14 +399,14 @@ def sampled_boxes(args, work):
     """acasxu (deterministic generator) and cctsdb_yolo (none public): every official (network, property)
     gets a random sub-box: per dimension a width of U(0.2, 1) of the original and a uniform position
     (the property 6 cases each get one; a fixed input, such as cctsdb's image, stays fixed)."""
-    import cora.vnnlib
+    import cora.nn.vnnlib
 
     rng = np.random.default_rng(args.seed)
     official = os.path.join(args.official, "benchmarks", args.benchmark, "1.0")
     os.makedirs(os.path.join(work, "vnnlib"), exist_ok=True)
     rows = []
     for k, (onnx, prop, timeout) in enumerate(read_rows(os.path.join(official, "instances.csv"))):
-        text = cora.vnnlib.read_text(os.path.join(official, prop + ".gz"))
+        text = cora.nn.vnnlib.read_text(os.path.join(official, prop + ".gz"))
         name = f"vnnlib/{os.path.basename(prop)[:-7]}_dev{k}.vnnlib"
         with open(os.path.join(work, name), "w") as out:
             out.write(_resample_boxes(text, rng))
@@ -539,8 +539,8 @@ def _close(a, b, tol=1e-5):
 def write_set(args, work, rows):
     """The set in VNN-COMP's layout, 1.0 and 2.0 (2.0 only for ONLY_2_0), the manifest and the
     expected verdicts."""
-    import cora.onnx_network
-    import cora.vnnlib
+    import cora.nn.onnx_network
+    import cora.nn.vnnlib
 
     base = os.path.join(args.out, args.benchmark)
     versions = ("2.0",) if args.benchmark in ONLY_2_0 else ("1.0", "2.0")
@@ -555,7 +555,7 @@ def write_set(args, work, rows):
             official_props.add((sha256(net), sha256(os.path.join(official, prop + ".gz"))))
             if args.benchmark in ONLY_2_0:
                 official_numbers.append(
-                    (sha256(net), _numbers(cora.vnnlib.read_text(os.path.join(official, prop + ".gz"))))
+                    (sha256(net), _numbers(cora.nn.vnnlib.read_text(os.path.join(official, prop + ".gz"))))
                 )
     shapes, overlap, expected, kept = {}, 0, [], []
     for version in ("1.0", "2.0"):
@@ -564,21 +564,21 @@ def write_set(args, work, rows):
     missing = sorted({o for o, _, _ in rows if not os.path.exists(os.path.join(work, o))})
     # a network that is text (a saved download log in place of the model): refused, as the loader
     for onnx in sorted({o for o, _, _ in rows} - set(missing)):
-        if cora.onnx_network.looks_like_text(os.path.join(work, onnx)):
+        if cora.nn.onnx_network.looks_like_text(os.path.join(work, onnx)):
             raise SystemExit(f"not an ONNX model (looks like text): {os.path.join(work, onnx)}")
     for onnx, prop, timeout in rows:
         if onnx in missing:
             continue
         if "1.0" in versions:
             if onnx not in shapes:
-                net = cora.onnx_network.OnnxNetwork.load(os.path.join(work, onnx))
+                net = cora.nn.onnx_network.OnnxNetwork.load(os.path.join(work, onnx))
                 shapes[onnx] = (net.input_shape, net.output_shape)
             # the property in 1.0 and 2.0, the network beside it
-            text = cora.vnnlib.read_text(os.path.join(work, prop))
-            bodies = (("1.0", text), ("2.0", cora.vnnlib.to_vnnlib2(text, *shapes[onnx])))
+            text = cora.nn.vnnlib.read_text(os.path.join(work, prop))
+            bodies = (("1.0", text), ("2.0", cora.nn.vnnlib.to_vnnlib2(text, *shapes[onnx])))
             key = (sha256(os.path.join(work, onnx)), hashlib.sha256(text.encode()).hexdigest())
         else:  # the generator's 2.0 file as it is (a network of several inputs has no 1.0 form)
-            text = cora.vnnlib.read_text(os.path.join(work, prop))
+            text = cora.nn.vnnlib.read_text(os.path.join(work, prop))
             bodies = (("2.0", text),)
             key = (sha256(os.path.join(work, onnx)), sha256(os.path.join(work, prop)))
             # the same clip decoded by another library version differs in the last digits only

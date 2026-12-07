@@ -21,18 +21,11 @@ See also: example_plot_reach_01_over_time of the C++ examples, example_plot_tikz
 
 import argparse
 
-from cora import (
-    eye,
-    LinearSys,
-    plot,
-    plot_over_time,
-    Polytope,
-    Rng,
-    Specification,
-    Tensor,
-    use_cora_colors,
-    Zonotope,
-)
+from cora import Rng, Tensor
+from cora.dynamics import LinearSys
+from cora.plotting import plot, plot_over_time, use_cora_colors
+from cora.sets import Polytope, Zonotope
+from cora.specification import Specification
 
 
 parser = argparse.ArgumentParser()
@@ -48,7 +41,7 @@ import matplotlib.pyplot as plt
 # Parameters --------------------------------------------------------------------------------
 
 t_final, time_step = 6, 0.1
-X0 = Zonotope(Tensor([1, 0]), 0.1 * eye(2))
+X0 = Zonotope(Tensor([1, 0]), 0.1 * Tensor.eye(2))
 sys = LinearSys(Tensor([[-0.1, 1], [-1, -0.1]]))
 
 

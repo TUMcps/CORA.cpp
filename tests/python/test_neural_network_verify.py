@@ -27,8 +27,8 @@ class Verify(unittest.TestCase):
     def test_verdicts(self):
         # far below the outputs: unsat; around the least output: sat, the output inside
         low = least_output()
-        for options in (cora.vnncomp_options("test", dtype="float64"),
-                        cora.NnVerifyOptions(falsification_order="bound-first")):
+        for options in (cora.nn.vnncomp_options("test", dtype="float64"),
+                        cora.nn.NnVerifyOptions(falsification_order="bound-first")):
             safe = NET.verify(LO, HI, [0], A, np.array([[low - 1.0]]), 10, options)
             self.assertEqual(safe["status"], "unsat")
             self.assertGreater(safe["stats"]["boxes"], 0)
@@ -45,7 +45,7 @@ class Verify(unittest.TestCase):
             calls.append(np.asarray(x).copy())
             return None
 
-        options = cora.NnVerifyOptions(falsification_method="center", bounding_method="zonotope",
+        options = cora.nn.NnVerifyOptions(falsification_method="center", bounding_method="zonotope",
                                        max_verif_iter=0)
         result = NET.verify(LO, HI, [0], A, np.array([[100.0]]), 2, options, refuse)
         self.assertEqual(result["status"], "unknown")
@@ -53,23 +53,23 @@ class Verify(unittest.TestCase):
 
     def test_options(self):
         # CORA's preset with a keyword, then the refusals
-        o = cora.vnncomp_options("cora_2024", num_approx_err=7)
+        o = cora.nn.vnncomp_options("cora_2024", num_approx_err=7)
         self.assertEqual(o.num_neuron_splits, 1)
         self.assertTrue(math.isinf(o.num_relu_constraints))
         self.assertEqual(o.num_approx_err, 7)
         self.assertEqual(o.dtype, "float32")
         # vit: the memory for all the input generators, no slope steps
-        v = cora.vnncomp_options("vit_2023")
+        v = cora.nn.vnncomp_options("vit_2023")
         self.assertEqual(v.memory_budget, 32 << 30)
         self.assertEqual(v.alpha_iterations, 0)
         with self.assertRaises(cora.CORAError):
-            cora.NnVerifyOptions(nope=1)
+            cora.nn.NnVerifyOptions(nope=1)
         with self.assertRaises(cora.CORAError):
-            cora.NnVerifyOptions(falsification_method="nope").validate()
+            cora.nn.NnVerifyOptions(falsification_method="nope").validate()
         with self.assertRaises(cora.CORAError):
-            cora.NnVerifyOptions(dtype="float16")
+            cora.nn.NnVerifyOptions(dtype="float16")
         # the registered names of the built-ins
-        names = cora.verify_strategies()
+        names = cora.nn.verify_strategies()
         self.assertEqual(len(names["heuristics"]), 11)
         self.assertIn("zonotack", names["attacks"])
         self.assertIn("conzonotope", names["boundings"])
@@ -90,7 +90,7 @@ RNG = np.random.default_rng(4)
 LAYERS = [(RNG.standard_normal((8, 2)) / 1.5, 0.3 * RNG.standard_normal(8)),
           (RNG.standard_normal((2, 8)) / 3.0, 0.3 * RNG.standard_normal(2))]
 
-NET = cora.NeuralNetwork(LAYERS)
+NET = cora.nn.NeuralNetwork(LAYERS)
 
 LO, HI = np.full((1, 2), -0.5), np.full((1, 2), 0.5)
 

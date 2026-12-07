@@ -53,8 +53,8 @@ class Docstrings(unittest.TestCase):
 
     # the help of a method and a class is its header comment
     def test_the_header_comment_is_the_help_text(self):
-        self.assertIn(DOCS["Zonotope_plus"], cora.Zonotope.plus.__doc__)
-        self.assertIn(DOCS["Zonotope"], cora.Zonotope.__doc__)
+        self.assertIn(DOCS["Zonotope_plus"], cora.sets.Zonotope.plus.__doc__)
+        self.assertIn(DOCS["Zonotope"], cora.sets.Zonotope.__doc__)
 
     def test_no_docstring_holds_an_author_block(self):
         for key, text in DOCS.items():

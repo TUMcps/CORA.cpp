@@ -35,14 +35,14 @@ class ZeroCopy(unittest.TestCase):
         self.G = rng.standard_normal((1000, 1000))
 
     def test_what_comes_in_comes_back(self):
-        Z = cora.Zonotope(self.c, self.G)
+        Z = cora.sets.Zonotope(self.c, self.G)
         self.assertTrue(np.shares_memory(Z.generators, self.G))
         self.assertTrue(np.shares_memory(Z.center, self.c))
         # the set's memory is not the caller's to change
         self.assertFalse(Z.generators.flags.writeable)
 
     def test_a_result_is_handed_over_without_a_copy(self):
-        Z = cora.Zonotope(self.c[:3], self.G[:4, :3].copy())
+        Z = cora.sets.Zonotope(self.c[:3], self.G[:4, :3].copy())
         W = Z + Z
         self.assertTrue(np.shares_memory(W.generators, W.generators))
         self.assertFalse(np.shares_memory(W.generators, Z.generators))
@@ -52,19 +52,19 @@ class ZeroCopy(unittest.TestCase):
 
     def test_only_a_strided_or_foreign_array_is_copied(self):
         Gt = self.G[:5, :5].T  # strided: copied once, with the same values
-        Z = cora.Zonotope(self.c[:5], Gt)
+        Z = cora.sets.Zonotope(self.c[:5], Gt)
         self.assertFalse(np.shares_memory(Z.generators, Gt))
         np.testing.assert_array_equal(Z.generators, Gt)
-        Z = cora.Zonotope(self.c[:2].astype(np.float32), self.G[:2, :2].astype(np.float32))
+        Z = cora.sets.Zonotope(self.c[:2].astype(np.float32), self.G[:2, :2].astype(np.float32))
         self.assertEqual(Z.generators.dtype, np.float32)
-        Zi = cora.Zonotope(np.array([1, 2]), np.array([[1, 0], [0, 1]]))
+        Zi = cora.sets.Zonotope(np.array([1, 2]), np.array([[1, 0], [0, 1]]))
         self.assertEqual(Zi.generators.dtype, np.float64)
 
     def test_benchmark_no_copy_per_call(self):
         calls = 200
         start = time.perf_counter()
         for _ in range(calls):
-            G = cora.Zonotope(self.c, self.G).generators
+            G = cora.sets.Zonotope(self.c, self.G).generators
         per_call = (time.perf_counter() - start) / calls
         start = time.perf_counter()
         for _ in range(calls):
@@ -79,7 +79,7 @@ class ZeroCopy(unittest.TestCase):
     @unittest.skipUnless(torch is not None and cora.has_torch, "needs torch")
     def test_a_torch_tensor_stays_itself(self):
         G = torch.randn(4, 3, dtype=torch.float64, requires_grad=True)
-        Z = cora.Zonotope(torch.zeros(3, dtype=torch.float64), G)
+        Z = cora.sets.Zonotope(torch.zeros(3, dtype=torch.float64), G)
         self.assertEqual(Z.generators.data_ptr(), G.data_ptr())
         Z.generators.sum().backward()
         self.assertTrue(torch.equal(G.grad, torch.ones(4, 3, dtype=torch.float64)))

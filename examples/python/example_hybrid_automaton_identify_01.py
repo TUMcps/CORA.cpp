@@ -26,8 +26,9 @@ See also: example_nonlinear_sys_dt_identify_01, example_nonlinear_sys_dt_conform
 import argparse
 import time
 
-from cora import (HybridAutomaton, LinearReset, LinearSys, Location, Polytope, Rng, Trajectory,
-                  Transition)
+from cora import Rng
+from cora.dynamics import HybridAutomaton, LinearReset, LinearSys, Location, Trajectory, Transition
+from cora.sets import Polytope
 import numpy as np
 
 

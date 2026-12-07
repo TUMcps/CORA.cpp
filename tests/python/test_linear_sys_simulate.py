@@ -32,8 +32,8 @@ if not cora.has_torch:  # torch is installed, but this build has no torch backen
 class Simulate(unittest.TestCase):
     def test_follows_the_matrix_exponential(self):
         A, c, G = system()
-        x0 = cora.Zonotope(c, G).rand_point(5, cora.Rng(1))  # rows (5, 3)
-        run = cora.LinearSys(A).simulate(x0, time_step=0.1, t_final=1.0)
+        x0 = cora.sets.Zonotope(c, G).rand_point(5, cora.Rng(1))  # rows (5, 3)
+        run = cora.dynamics.LinearSys(A).simulate(x0, time_step=0.1, t_final=1.0)
         self.assertEqual(tuple(run.x.shape), (5, 1, 11, 3))
         for k in range(11):
             expected = x0 @ torch.matrix_exp(A * 0.1 * k).T
@@ -41,44 +41,46 @@ class Simulate(unittest.TestCase):
 
     def test_numpy_agrees_with_torch(self):
         A, c, G = system()
-        x0 = cora.Zonotope(c, G).rand_point(5, cora.Rng(1))
-        on_eigen = cora.LinearSys(A.numpy()).simulate(x0.numpy(), time_step=0.1, t_final=1.0).points()
-        on_torch = cora.LinearSys(A).simulate(x0, time_step=0.1, t_final=1.0).points()
+        x0 = cora.sets.Zonotope(c, G).rand_point(5, cora.Rng(1))
+        on_eigen = (
+            cora.dynamics.LinearSys(A.numpy()).simulate(x0.numpy(), time_step=0.1, t_final=1.0).points()
+        )
+        on_torch = cora.dynamics.LinearSys(A).simulate(x0, time_step=0.1, t_final=1.0).points()
         self.assertIsInstance(on_eigen[0], np.ndarray)
         np.testing.assert_allclose(np.asarray(on_eigen), torch.stack(on_torch).numpy(), atol=1e-12)
 
     def test_a_batch_of_systems(self):
         A, c, G = system()
         As = torch.stack([A, 0.5 * A, A - 0.1 * torch.eye(3, **F64)])
-        x0 = cora.Zonotope(c, G).rand_point(4, cora.Rng(2))
-        x = torch.stack(cora.LinearSys(As).simulate(x0, time_step=0.1, t_final=0.5).points())
+        x0 = cora.sets.Zonotope(c, G).rand_point(4, cora.Rng(2))
+        x = torch.stack(cora.dynamics.LinearSys(As).simulate(x0, time_step=0.1, t_final=0.5).points())
         # a batch of systems: the trajectory holds the runs of each system one after the other
         x = x.reshape(6, 3, 4, 3)
         self.assertEqual(tuple(x.shape), (6, 3, 4, 3))
         for b in range(3):
-            one = cora.LinearSys(As[b]).simulate(x0, time_step=0.1, t_final=0.5)
+            one = cora.dynamics.LinearSys(As[b]).simulate(x0, time_step=0.1, t_final=0.5)
             torch.testing.assert_close(x[:, b], torch.stack(one.points()))
 
     def test_a_batch_of_sets(self):
         A, _, _ = system()
         c, G = torch.randn(4, 3, **F64), torch.randn(4, 2, 3, **F64)
-        Z = cora.Zonotope(c, G)
+        Z = cora.sets.Zonotope(c, G)
         # the rows (4, 6, 3)
         x0 = Z.rand_point(6, cora.Rng(0))
-        x = torch.stack(cora.LinearSys(A).simulate(x0, time_step=0.1, t_final=0.5).points())
+        x = torch.stack(cora.dynamics.LinearSys(A).simulate(x0, time_step=0.1, t_final=0.5).points())
 
         # the trajectory holds the 6 runs of each of the 4 sets one after the other
         self.assertEqual(tuple(x.shape), (6, 24, 3))
         x = x.reshape(6, 4, 6, 3)
-        one = cora.LinearSys(A).simulate(x0[1], time_step=0.1, t_final=0.5)
+        one = cora.dynamics.LinearSys(A).simulate(x0[1], time_step=0.1, t_final=0.5)
         torch.testing.assert_close(x[:, 1], torch.stack(one.points()))
 
     def test_gradient(self):
         A, c, G = system(n=2, m=2)
-        x0 = cora.Zonotope(c, G).rand_point(3, cora.Rng(1))
+        x0 = cora.sets.Zonotope(c, G).rand_point(3, cora.Rng(1))
 
         def energy(M):
-            run = cora.LinearSys(M).simulate(x0, time_step=0.2, t_final=0.6)
+            run = cora.dynamics.LinearSys(M).simulate(x0, time_step=0.2, t_final=0.6)
             return run.x.pow(2).sum()
 
         self.assertTrue(torch.autograd.gradcheck(energy, (A.clone().requires_grad_(),)))
@@ -86,7 +88,7 @@ class Simulate(unittest.TestCase):
     def test_simulations_stay_in_the_reachable_set(self):
         # The check every reachability tool is measured against, between time points too.
         A, c, G = system(seed=5)
-        Z, sys = cora.Zonotope(c, G), cora.LinearSys(A)
+        Z, sys = cora.sets.Zonotope(c, G), cora.dynamics.LinearSys(A)
         refine, dt = 5, 0.2
         for lin_alg in ("standard", "wrapping_free"):
             R = sys.reach(Z, time_step=dt, t_final=2.0, taylor_terms=8, alg=lin_alg)
@@ -104,7 +106,7 @@ class Simulate(unittest.TestCase):
 class SimulateRandom(unittest.TestCase):
     def test_a_seeded_draw_repeats(self):
         A, c, G = system()
-        Z, sys = cora.Zonotope(c, G), cora.LinearSys(A)
+        Z, sys = cora.sets.Zonotope(c, G), cora.dynamics.LinearSys(A)
 
         def draw(seed):
             run = sys.simulate_random(Z, points=8, time_step=0.1, t_final=1.0, rng=cora.Rng(seed))
@@ -118,8 +120,8 @@ class SimulateRandom(unittest.TestCase):
 
     def test_any_set_is_a_start(self):
         A, _, _ = system()
-        I = cora.Interval(torch.tensor([0.9, -0.1, -0.1], **F64), torch.tensor([1.1, 0.1, 0.1], **F64))
-        x = torch.stack(cora.LinearSys(A).simulate_random(I, points=5, time_step=0.1, t_final=0.5,
+        I = cora.sets.Interval(torch.tensor([0.9, -0.1, -0.1], **F64), torch.tensor([1.1, 0.1, 0.1], **F64))
+        x = torch.stack(cora.dynamics.LinearSys(A).simulate_random(I, points=5, time_step=0.1, t_final=0.5,
                                                    rng=cora.Rng(1)).points())
         self.assertEqual(tuple(x.shape), (6, 5, 3))
         self.assertTrue(np.all(bool(I.contains(x[0][0]))))
@@ -128,10 +130,12 @@ class SimulateRandom(unittest.TestCase):
     def test_gpu(self):
         A, c, G = system()
         # simulation on the GPU
-        x0 = cora.Zonotope(c.cuda(), G.cuda()).rand_point(5, cora.Rng(1))
-        x = cora.LinearSys(A.cuda()).simulate(x0, time_step=0.1, t_final=1.0)
+        x0 = cora.sets.Zonotope(c.cuda(), G.cuda()).rand_point(5, cora.Rng(1))
+        x = cora.dynamics.LinearSys(A.cuda()).simulate(x0, time_step=0.1, t_final=1.0)
         self.assertEqual(x.device.type, "cuda")
-        torch.testing.assert_close(x.cpu(), cora.LinearSys(A).simulate(x0.cpu(), time_step=0.1, t_final=1.0))
+        torch.testing.assert_close(
+            x.cpu(), cora.dynamics.LinearSys(A).simulate(x0.cpu(), time_step=0.1, t_final=1.0)
+        )
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #

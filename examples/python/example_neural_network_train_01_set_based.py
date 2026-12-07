@@ -31,7 +31,8 @@ See also: example_neuralNetwork_verify_01, example_linear_learn_01_dynamics
 
 import argparse
 
-from cora import NeuralNetwork, OptimizerOptions, Zonotope
+from cora.nn import NeuralNetwork, OptimizerOptions
+from cora.sets import Zonotope
 import torch
 from matplotlib.patches import Rectangle
 from torch import nn

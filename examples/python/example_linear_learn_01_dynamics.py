@@ -24,8 +24,10 @@ See also: example_linear_reach_01_5dim, example_linear_simulate_01_random
 
 import argparse
 
-from cora import (eye, LinearSys, plot, Rng, set_default_backend, Tensor, Trajectory,
-                  use_cora_colors, Zonotope)
+from cora import Rng, set_default_backend, Tensor
+from cora.dynamics import LinearSys, Trajectory
+from cora.plotting import plot, use_cora_colors
+from cora.sets import Zonotope
 import torch
 from torch import nn
 
@@ -47,7 +49,7 @@ set_default_backend("torch")  # the matrix A is a torch parameter
 
 time_step = 0.1
 t_final = 2.0
-X0 = Zonotope(Tensor([1.0, 0.0]), 0.1 * eye(2))
+X0 = Zonotope(Tensor([1.0, 0.0]), 0.1 * Tensor.eye(2))
 
 # The system that produced the data, unknown to the learner.
 A_true = Tensor([[-0.1, 1.0], [-1.0, -0.1]])

@@ -26,7 +26,7 @@ try:
 except ImportError:
     raise unittest.SkipTest("needs numpy and vnnlib") from None
 
-from cora.vnnlib import parse_vnnlib, positional, to_vnnlib2
+from cora.nn.vnnlib import parse_vnnlib, positional, to_vnnlib2
 
 
 class Version1(unittest.TestCase):
@@ -110,7 +110,7 @@ class Version2(unittest.TestCase):
         (case,) = parse_vnnlib(text, n, 1).cases
         np.testing.assert_array_equal(case.lo[:3], [0.5, -1.0, -1.0])
         np.testing.assert_array_equal(case.hi[:3], [0.5, 0.5, 1.0])
-        # a sum of inputs is a relation of the case (cora.joint_network takes it)
+        # a sum of inputs is a relation of the case (cora.nn.joint_network takes it)
         rel = head + "(assert (<= (+ X[0] X[1]) 1.0))\n(assert (== X[0] 0.5))\n"
         rel += "(assert (<= X[1] 1.0))\n(assert (>= X[1] -1.0))\n" + box + "(assert (<= Y[0] 0.0))\n"
         (case,) = parse_vnnlib(rel, n, 1).cases
@@ -118,7 +118,7 @@ class Version2(unittest.TestCase):
 
     def test_box_lines(self):
         # box lines (either bound first) read apart: the same cases as by the parser alone
-        import cora.vnnlib as reader
+        import cora.nn.vnnlib as reader
 
         head = ("(vnnlib-version <2.0>)\n(declare-network N\n (declare-input X float32 [2, 3])\n"
                 " (declare-output Y float32 [2])\n)\n")

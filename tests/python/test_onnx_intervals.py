@@ -1,4 +1,4 @@
-"""test_onnx_intervals - sound interval enclosures of ONNX graphs (cora.onnx_intervals)
+"""test_onnx_intervals - sound interval enclosures of ONNX graphs (cora.nn.onnx_intervals)
 
 A dense network with Add, Sub, Mul, Div and Sqrt encloses its exact value (rational arithmetic of
 the float64 point) at points; a convolutional network and one of YOLO's head operators (MaxPool,
@@ -34,8 +34,8 @@ import cora
 if not cora.has_torch:
     raise unittest.SkipTest("needs a build with torch") from None
 
-from cora.onnx_intervals import OnnxIntervals, Undecided, excludes
-from cora.onnx_network import OnnxNetwork
+from cora.nn.onnx_intervals import OnnxIntervals, Undecided, excludes
+from cora.nn.onnx_network import OnnxNetwork
 
 
 class Enclosures(unittest.TestCase):

@@ -23,7 +23,9 @@ See also: example_linear_sys_dt_conform_02_gray_box
 
 import time
 
-from cora import backend, LinearSysDT, Trajectory, Zonotope
+from cora import backend
+from cora.dynamics import LinearSysDT, Trajectory
+from cora.sets import Zonotope
 import torch
 
 

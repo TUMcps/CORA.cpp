@@ -35,41 +35,41 @@ class Plumbing(unittest.TestCase):
     def test_equality_compares_the_matrices_entrywise(self):
         B = np.array([[1.0], [0.5], [0.0]])
         # == compares the matrices entry by entry
-        sys = cora.LinearSys(A, B)
-        self.assertTrue(sys == cora.LinearSys(A.copy(), B.copy()))
+        sys = cora.dynamics.LinearSys(A, B)
+        self.assertTrue(sys == cora.dynamics.LinearSys(A.copy(), B.copy()))
         # a different input matrix is a different system
-        self.assertTrue(sys != cora.LinearSys(A, 2 * B))
-        self.assertTrue(sys.isequal(cora.LinearSys(A + 1e-3, B), tol=1e-1))
-        self.assertFalse(sys.isequal(cora.LinearSys(A + 1e-3, B)))
+        self.assertTrue(sys != cora.dynamics.LinearSys(A, 2 * B))
+        self.assertTrue(sys.isequal(cora.dynamics.LinearSys(A + 1e-3, B), tol=1e-1))
+        self.assertFalse(sys.isequal(cora.dynamics.LinearSys(A + 1e-3, B)))
         # CORA calls a system with permuted columns of A equal
-        self.assertTrue(cora.LinearSys(A) != cora.LinearSys(A[:, [1, 0, 2]]))
+        self.assertTrue(cora.dynamics.LinearSys(A) != cora.dynamics.LinearSys(A[:, [1, 0, 2]]))
 
     # the printout names the matrices that are present
     def test_repr_lists_the_matrices(self):
-        text = repr(cora.LinearSys(A, np.array([[1.0], [0.5], [0.0]]), np.eye(3)))
+        text = repr(cora.dynamics.LinearSys(A, np.array([[1.0], [0.5], [0.0]]), np.eye(3)))
         self.assertIn("System matrix", text)
         self.assertIn("Input matrix", text)
         self.assertIn("Output matrix", text)
 
     def test_generate_random_is_repeatable_and_stable(self):
-        a = cora.LinearSys.generate_random(cora.Rng(3), 5, 2, 1)
-        b = cora.LinearSys.generate_random(cora.Rng(3), 5, 2, 1)
+        a = cora.dynamics.LinearSys.generate_random(cora.Rng(3), 5, 2, 1)
+        b = cora.dynamics.LinearSys.generate_random(cora.Rng(3), 5, 2, 1)
         self.assertTrue(a == b)
         self.assertEqual((a.A.shape, a.B.shape, a.C.shape), ((5, 5), (5, 2), (1, 5)))
         self.assertLess(np.linalg.eigvals(a.A).real.max(), 0)
 
     def test_nonlinear_sys_has_the_same_flow(self):
-        nl = cora.LinearSys(A).nonlinear_sys()
+        nl = cora.dynamics.LinearSys(A).nonlinear_sys()
         self.assertEqual(nl.dim, 3)
         x = np.array([[1.0, 2.0, 3.0]])
         states = nl.simulate(initial_state=x, t_final=0.5, time_step=0.01)
         np.testing.assert_allclose(states.points_at(states.num_steps - 1), x @ expm(A * 0.5).T, rtol=1e-6)
         with self.assertRaises(cora.errors.CORAError):
-            cora.LinearSys(A, np.eye(3)).nonlinear_sys()
+            cora.dynamics.LinearSys(A, np.eye(3)).nonlinear_sys()
 
     def test_from_start_and_decomposition_enclose_the_simulations(self):
         # simulations every half step: the even samples are time points, the odd ones inside a step
-        sys = cora.LinearSys(A, np.eye(3))
+        sys = cora.dynamics.LinearSys(A, np.eye(3))
         rng = cora.Rng(11)
         points = X0.rand_point(30, rng, "standard")
         inputs = U.rand_point(30, rng, "standard")
@@ -95,9 +95,11 @@ def expm(M):
 # a damped oscillator coupled to a decaying state, a set and an input set
 A = np.array([[-0.1, 1.0, 0.0], [-1.0, -0.1, 0.0], [0.0, 0.0, -0.5]])
 
-X0 = cora.Zonotope(np.array([1.0, 0.5, -1.0]), np.array([[0.2, 0.0, 0.0], [0.0, 0.1, 0.0], [0.1, 0.0, 0.3]]))
+X0 = cora.sets.Zonotope(
+    np.array([1.0, 0.5, -1.0]), np.array([[0.2, 0.0, 0.0], [0.0, 0.1, 0.0], [0.1, 0.0, 0.3]])
+)
 
-U = cora.Zonotope(np.array([1.0, 2.0, 0.5]), np.array([[0.1, 0.0, 0.1], [0.0, 0.2, 0.1]]))
+U = cora.sets.Zonotope(np.array([1.0, 2.0, 0.5]), np.array([[0.1, 0.0, 0.1], [0.0, 0.2, 0.1]]))
 
 
 if __name__ == "__main__":

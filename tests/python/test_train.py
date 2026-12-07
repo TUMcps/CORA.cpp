@@ -49,7 +49,7 @@ class Methods(unittest.TestCase):
             net, x, t = problem(device)
             for method, options in METHODS.items():
                 with self.subTest(method=method, device=device):
-                    adam = cora.OptimizerOptions.adam(0.01)
+                    adam = cora.nn.OptimizerOptions.adam(0.01)
                     trained, loss = net.train(x, t, method=method, max_epoch=30, mini_batch_size=32,
                                               optim=adam, device=device, **options)
                     # the loss falls, one value per iteration
@@ -103,7 +103,7 @@ class Losses(unittest.TestCase):
         net, x, t = problem("cpu")
         params = [p.clone().requires_grad_() for p in flat(net)]
         optimizer = torch.optim.Adam(params, lr=0.01)
-        loss = cora.make_loss("set", loss="softmax+log", noise=0.03, tau=0.1)
+        loss = cora.nn.make_loss("set", loss="softmax+log", noise=0.03, tau=0.1)
         loader = torch.utils.data.DataLoader(
             torch.utils.data.TensorDataset(x, t), batch_size=32, shuffle=True
         )
@@ -134,7 +134,7 @@ class CustomBackward(unittest.TestCase):
             def zonotope_loss(params, custom, x=x, G=G, wc=wc):
                 n = network_of(params)
                 if custom:
-                    c, Gy, _ = cora.evaluate_zonotope_batch_custom(n, x, G)
+                    c, Gy, _ = cora.nn.evaluate_zonotope_batch_custom(n, x, G)
                 else:
                     c, Gy, _ = n.evaluate_zonotope_batch(x, G)
                 return (c * wc).sum() + Gy.abs().sum()
@@ -142,7 +142,7 @@ class CustomBackward(unittest.TestCase):
             # the interval pass, by autograd or the custom function
             def interval_loss(params, custom, x=x, wc=wc):
                 n = network_of(params)
-                lo, hi = (cora.evaluate_interval_batch_custom(n, x - 0.05, x + 0.05) if custom
+                lo, hi = (cora.nn.evaluate_interval_batch_custom(n, x - 0.05, x + 0.05) if custom
                           else (None, None))
                 if not custom:
                     lo, hi = interval_by_autograd(n, x - 0.05, x + 0.05)
@@ -177,10 +177,13 @@ class CustomBackward(unittest.TestCase):
                 params = [torch.tensor([[1.0], [2.0]], **o), torch.zeros(2, **o),
                           torch.tensor([[1.0, -1.0]], **o), torch.zeros(1, **o)]
                 params = [p.requires_grad_() for p in params]
-                n = cora.NeuralNetwork([(params[0], params[1]), (params[2], params[3])], ["relu", "identity"])
+                # the network, then the gradients of both passes at the point set
+                n = cora.nn.NeuralNetwork(
+                    [(params[0], params[1]), (params[2], params[3])], ["relu", "identity"]
+                )
                 c = torch.full((1, 1), c0, **o, requires_grad=True)
                 G = torch.full((1, 1, 1), r0, **o, requires_grad=True)
-                y, Gy, _ = (cora.evaluate_zonotope_batch_custom(n, c, G, exact=True) if custom
+                y, Gy, _ = (cora.nn.evaluate_zonotope_batch_custom(n, c, G, exact=True) if custom
                             else n.evaluate_zonotope_batch(c, G))
                 (y.sum() + Gy.sum()).backward()
                 grads.append([t.grad for t in [*params, c, G]])
@@ -205,7 +208,7 @@ class CustomBackward(unittest.TestCase):
                 for custom in (False, True):
                     params = [p.clone().requires_grad_() for layer in layers for p in layer]
                     n = network_of(params, [act, act, "identity"])
-                    c, Gy, _ = (cora.evaluate_zonotope_batch_custom(n, x, G, exact=exact) if custom
+                    c, Gy, _ = (cora.nn.evaluate_zonotope_batch_custom(n, x, G, exact=exact) if custom
                                 else n.evaluate_zonotope_batch(x, G, hold_lines=not exact))
                     ((c * wc).sum() + (Gy * wg).sum()).backward()
                     grads.append([p.grad for p in params])
@@ -223,7 +226,7 @@ class CustomBackward(unittest.TestCase):
         grads = []
         for custom in (False, True):
             params = [p.clone().requires_grad_() for p in flat(net)]
-            loss = cora.make_loss("set", loss="softmax+log", noise=0.03, tau=0.3,
+            loss = cora.nn.make_loss("set", loss="softmax+log", noise=0.03, tau=0.3,
                                   exact_backprop=False, custom_backward=custom)
             loss(network_of(params), xs[:8], ts[:8])[0].backward()
             grads.append([p.grad for p in params])
@@ -251,7 +254,7 @@ def problem(device):
     layers = [(torch.randn(o, i, dtype=DTYPE, device=device) / i**0.5,
                0.1 * torch.randn(o, dtype=DTYPE, device=device))
               for i, o in zip(sizes, sizes[1:], strict=False)]
-    net = cora.NeuralNetwork(layers, ["relu", "relu", "identity"])
+    net = cora.nn.NeuralNetwork(layers, ["relu", "relu", "identity"])
     torch.manual_seed(3)
     x = torch.rand(96, 2, dtype=DTYPE, device=device)
     label = ((x - 0.5) ** 2).sum(1) < 0.1
@@ -259,7 +262,7 @@ def problem(device):
 
 
 def network_of(params, activations=("relu", "relu", "identity")):
-    return cora.NeuralNetwork([(params[2 * k], params[2 * k + 1]) for k in range(len(params) // 2)],
+    return cora.nn.NeuralNetwork([(params[2 * k], params[2 * k + 1]) for k in range(len(params) // 2)],
                               list(activations))
 
 

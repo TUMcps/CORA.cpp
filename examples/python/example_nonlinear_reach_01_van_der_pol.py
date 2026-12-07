@@ -23,7 +23,10 @@ See also: example_linear_reach_01_5dim
 import argparse
 import time
 
-from cora import eye, NonlinearSys, plot, Rng, Tensor, use_cora_colors, Zonotope
+from cora import Rng, Tensor
+from cora.dynamics import NonlinearSys
+from cora.plotting import plot, use_cora_colors
+from cora.sets import Zonotope
 
 
 parser = argparse.ArgumentParser()
@@ -39,7 +42,7 @@ import matplotlib.pyplot as plt
 # Parameters --------------------------------------------------------------------------------
 
 t_final = 6.74
-R0 = Zonotope(Tensor([1.4, 2.3]), 0.05 * eye(2))
+R0 = Zonotope(Tensor([1.4, 2.3]), 0.05 * Tensor.eye(2))
 
 
 # Reachability Settings ---------------------------------------------------------------------

@@ -2,7 +2,7 @@
 
 The rules of vnncomp2026_results/SCORING/process_results.py (get_score) for one tool: a correct
 holds or violated is +10, an incorrect one -150, the rest 0. A violated counts if its
-counterexample passes the scoring's check (cora.counterexample, CORRECT or CORRECT_UP_TO_TOLERANCE);
+counterexample passes the scoring's check (cora.nn.counterexample, CORRECT or CORRECT_UP_TO_TOLERANCE);
 a missing or failing one is -150. A holds is incorrect if the expected verdicts (expected.csv of
 the dev set) say sat, or a counterexample of another run is CORRECT. A solve whose run time, less
 the overhead (the fastest solve), exceeds the instance's timeout is a timeout. Without other tools
@@ -17,7 +17,7 @@ Inputs:
 Outputs:
           per category: verified, falsified, unknown, incorrect, score, maximum, the times and peaks
 
-See also: scripts/vnncomp/run_dev_set.py, cora.counterexample
+See also: scripts/vnncomp/run_dev_set.py, cora.nn.counterexample
 """
 
 # Authors:       Claude Opus 5.5
@@ -33,7 +33,7 @@ import json
 import os
 import sys
 
-import cora.counterexample
+import cora.nn.counterexample
 
 
 def main():
@@ -124,9 +124,9 @@ def score_rows(rows, results_dir, expected):
         truth = expected.get((os.path.basename(onnx), os.path.basename(prop)))
         # the verdict against its check
         if result == "violated":
-            check, _ = cora.counterexample.check_counterexample(onnx, prop, counterexample_text(results_dir, k))
+            check, _ = cora.nn.counterexample.check_counterexample(onnx, prop, counterexample_text(results_dir, k))
             s["checks"][check] = s["checks"].get(check, 0) + 1
-            good = check in (cora.counterexample.CORRECT, cora.counterexample.CORRECT_UP_TO_TOLERANCE)
+            good = check in (cora.nn.counterexample.CORRECT, cora.nn.counterexample.CORRECT_UP_TO_TOLERANCE)
             s["falsified" if good else "incorrect"] += 1
             s["score"] += 10 if good else PENALTY_INCORRECT
         elif result == "holds":

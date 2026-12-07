@@ -32,7 +32,7 @@ import cora
 if not cora.has_torch:
     raise unittest.SkipTest("needs a build with torch") from None
 
-import cora.nn_verify as nn_verify
+import cora.nn.verify as nn_verify
 
 
 class TooLittleMemory(unittest.TestCase):
@@ -56,7 +56,7 @@ class TooLittleMemory(unittest.TestCase):
 
     def options(self, device="", **budgets):
         # crown-bab's preset (cifar100), bound first, a short attack
-        return cora.vnncomp_options("cifar100", device=device, falsification_order="bound-first",
+        return cora.nn.vnncomp_options("cifar100", device=device, falsification_order="bound-first",
                                     pgd_restarts=8, pgd_steps=20, **budgets)
 
     def test_tiny_budgets(self):

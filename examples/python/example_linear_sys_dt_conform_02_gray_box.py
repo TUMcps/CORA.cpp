@@ -23,7 +23,9 @@ See also: example_linear_sys_dt_conform_01_pedestrian, example_linear_learn_01_d
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
-from cora import backend, LinearSysDT, Trajectory, Zonotope
+from cora import backend
+from cora.dynamics import LinearSysDT, Trajectory
+from cora.sets import Zonotope
 import numpy as np
 import torch
 

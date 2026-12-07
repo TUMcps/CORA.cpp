@@ -76,21 +76,21 @@ changed, and the reasons are listed below.
 
 | CORA (MATLAB) | C++ | Python |
 |---|---|---|
-| `contSet` | `ContSet`, type-erased `Set` | `cora.ContSet` (subclass it) |
-| `zonotope(c, G)` | `Zonotope(c, G.T)`: one generator per row | `cora.Zonotope(c, G.T)` |
-| `matZonotope(C, G)` | `Zonotope::matrix(C, G)`, G (h, rows, cols) | `cora.Zonotope.matrix(C, G)` |
+| `contSet` | `ContSet`, type-erased `Set` | `cora.sets.ContSet` (subclass it) |
+| `zonotope(c, G)` | `Zonotope(c, G.T)`: one generator per row | `cora.sets.Zonotope(c, G.T)` |
+| `matZonotope(C, G)` | `Zonotope::matrix(C, G)`, G (h, rows, cols) | `cora.sets.Zonotope.matrix(C, G)` |
 | `M * Z` | `M * Z`, `matmul(M, Z)` | `M @ Z` (`*` is for numbers) |
-| `interval(inf, sup)` | `Interval(inf, sup)` | `cora.Interval(inf, sup)` |
-| `fullspace(n)`, `fullspace.Inf(n)` | `Fullspace(n)`, `Fullspace::inf(n)` | `cora.Fullspace(n)`, `cora.Fullspace.inf(n)` |
-| `intervalMatrix` | `Interval` of matrix bounds | `cora.Interval.matrix(inf, sup)` |
-| `interval(inf, sup)` of matrix bounds | `Interval` of matrix bounds | `cora.Interval.matrix(inf, sup)` |
-| `intervalMatrix(C, D)`, `intervalMatrix(C)` | `Interval::from_center_delta(C, D)`, `Interval::matrix(C, C)` | `cora.Interval.from_center_delta(C, D)`, `cora.Interval.matrix(C, C)` |
+| `interval(inf, sup)` | `Interval(inf, sup)` | `cora.sets.Interval(inf, sup)` |
+| `fullspace(n)`, `fullspace.Inf(n)` | `Fullspace(n)`, `Fullspace::inf(n)` | `cora.sets.Fullspace(n)`, `cora.sets.Fullspace.inf(n)` |
+| `intervalMatrix` | `Interval` of matrix bounds | `cora.sets.Interval.matrix(inf, sup)` |
+| `interval(inf, sup)` of matrix bounds | `Interval` of matrix bounds | `cora.sets.Interval.matrix(inf, sup)` |
+| `intervalMatrix(C, D)`, `intervalMatrix(C)` | `Interval::from_center_delta(C, D)`, `Interval::matrix(C, C)` | `cora.sets.Interval.from_center_delta(C, D)`, `cora.sets.Interval.matrix(C, C)` |
 | `abs(A)`, `center(A)`, `infimum(A)`, `contains(A, M, type, tol)` | `A.abs().sup()`, `A.center()`, `A.infimum()`, `A.contains(M, method, tol)` | `A.abs().sup`, `A.center`, `A.inf`, `A.contains(M, method, tol)` |
 | `mtimes(A, B)`, `A * B` | `A.matmul(B)`, `A * B`, `M * A`, `A * M`, `s * A`, `A * Z` | `A @ B`, `M @ A`, `A @ M`, `s * A`, `A @ Z` |
 | `mpower(A, k)`, `dim(A, rc)` | `A.matrix_power(k)`, `A.dim(rc)` | `A.matrix_power(k)` (`A ** k` is elementwise) |
 | `plus(A, B)`, `A + B` | `A.plus(B)`, `A + B`, `A + M`, `M + A`, `A + s`, `s + A` | `A + B`, `A + M`, `s + A`, `A.plus(B)` |
-| `powers(A, N, k, P)` | `mat_exp::powers(A, N)`, `mat_exp::powers(A, N, k, P)` | `cora.mat_exp.powers(A, N, k, P)` (a list, `[i]` of order `k + i`) |
-| `expm(A, ...)`, `expmInd`, `expmMixed`, `dependentTerms`, `exponentialRemainder` of an `intervalMatrix` | `mat_exp::expm(A, ...)`, `mat_exp::expm_independent`, `mat_exp::expm_mixed`, `mat_exp::dependent_terms`, `mat_exp::exponential_remainder` | `cora.mat_exp.expm(A, ...)` and the same names |
+| `powers(A, N, k, P)` | `mat_exp::powers(A, N)`, `mat_exp::powers(A, N, k, P)` | `cora.dynamics.mat_exp.powers(A, N, k, P)` (a list, `[i]` of order `k + i`) |
+| `expm(A, ...)`, `expmInd`, `expmMixed`, `dependentTerms`, `exponentialRemainder` of an `intervalMatrix` | `mat_exp::expm(A, ...)`, `mat_exp::expm_independent`, `mat_exp::expm_mixed`, `mat_exp::dependent_terms`, `mat_exp::exponential_remainder` | `cora.dynamics.mat_exp.expm(A, ...)` and the same names |
 | `rad(A)`, `supremum(A)` | `A.half_width()`, `A.supremum()` | `A.half_width`, `A.sup` |
 | `representsa(A, type, tol)`, `volume(A)`, `vertices(A)` | `A.representsa(type, tol)`, `A.volume()`, `A.vertex_matrices()` | the same |
 | `infNorm(A)`, `norm(A, type)` | `A.infinity_norm()`, `A.norm(type)` | the same |
@@ -106,27 +106,27 @@ changed, and the reasons are listed below.
 | `vertices(S)` | `S.vertices()` | `S.vertices()` |
 | `display(S)` | `S.display()`, `std::cout << S` | `repr(S)`, `print(S)` |
 | `mtimes(M, Z)`, `M * Z` | `Z.linear_map(M)`, `M * Z` | `Z.linear_map(M)`, `M @ Z` |
-| `plus(S1, S2)`, `S1 + S2` | `plus(S1, S2)`, `S1 + S2` | `cora.plus`, `S1 + S2` |
-| `and(S1, S2)`, `S1 & S2` | `intersect(S1, S2)`, `S1 & S2` | `cora.intersect`, `S1 & S2` |
-| `or(S1, S2)`, `S1 \| S2` | `unite(S1, S2)`, `S1 \| S2` | `cora.unite`, `S1 \| S2` |
-| `convHull(S1, S2)` | `convex_hull(S1, S2)` | `cora.convex_hull` |
-| `cartProd(S1, S2)` | `cart_prod(S1, S2)` | `cora.cart_prod` |
-| `contains(S1, S2, type, tol)` | `contains(S1, S2, tol)`, `I.contains(p, tol)` | `cora.contains`, `p in I` |
-| `isIntersecting(S1, S2, type, tol)` | `is_intersecting(S1, S2, tol)` | `cora.is_intersecting` |
+| `plus(S1, S2)`, `S1 + S2` | `plus(S1, S2)`, `S1 + S2` | `cora.sets.plus`, `S1 + S2` |
+| `and(S1, S2)`, `S1 & S2` | `intersect(S1, S2)`, `S1 & S2` | `cora.sets.intersect`, `S1 & S2` |
+| `or(S1, S2)`, `S1 \| S2` | `unite(S1, S2)`, `S1 \| S2` | `cora.sets.unite`, `S1 \| S2` |
+| `convHull(S1, S2)` | `convex_hull(S1, S2)` | `cora.sets.convex_hull` |
+| `cartProd(S1, S2)` | `cart_prod(S1, S2)` | `cora.sets.cart_prod` |
+| `contains(S1, S2, type, tol)` | `contains(S1, S2, tol)`, `I.contains(p, tol)` | `cora.sets.contains`, `p in I` |
+| `isIntersecting(S1, S2, type, tol)` | `is_intersecting(S1, S2, tol)` | `cora.sets.is_intersecting` |
 | `reduce(Z, 'girard', order)` | `Z.reduce(order)` | `Z.reduce(order)` |
 | `isBounded(S)`, `isFullDim(S, tol)` | `S.is_bounded()`, `S.is_full_dim(tol)` | `S.is_bounded()`, `S.is_full_dim(tol)` |
 | `enlarge(S, factor)` | `S.enlarge(factor)` | `S.enlarge(factor)` |
 | `minus(S, p)`, `minus(p, S)` | `S.minus(p)`, `ContSet::minus(p, S)` | `S.minus(p)` |
 | `minkDiff(S, S2, type)` | `S.mink_diff(S2, method)` | `S.mink_diff(S2, method)` |
 | `mldivide(P, S)` | `P.set_difference(S)` (all pieces) | `P.set_difference(S)` |
-| `isequal(S1, S2, tol)`, `eq`, `ne` | `isequal(S1, S2, tol)`, `eq`, `ne`, `S1 == S2` | `cora.isequal`, `cora.eq`, `cora.ne`, `S1 == S2` |
+| `isequal(S1, S2, tol)`, `eq`, `ne` | `isequal(S1, S2, tol)`, `eq`, `ne`, `S1 == S2` | `cora.sets.isequal`, `S1 == S2` |
 | `decompose(S, blocks)` | `S.decompose(blocks)` (0-based, inclusive) | `S.decompose(blocks)` |
 | `projectHighDim(S, N, proj)` | `S.project_high_dim(N, proj)` | `S.project_high_dim(N, proj)` |
 | `lift(S, N, proj)` | `S.lift(N, proj)` | `S.lift(N, proj)` |
 | `norm(S, type, mode)` | `S.norm(type, method)` | `S.norm(type, method)` |
 | `enclose(S1, S2)`, `enclose(Z, M, Zplus)` | `S1.enclose(S2)`, `Z.enclose(M, Zplus)` | `S1.enclose(S2)`, `Z.enclose(M, Zplus)` |
 | `projectOnHyperplane(S, hyp)` | `S.project_on_hyperplane(c, d)` (the constraint) | `S.project_on_hyperplane(c, d)` |
-| `contSet.generateRandom(...)` | `ContSet::generate_random(rng, dimension, admissible)` | `cora.generate_random(rng, dimension, admissible)` |
+| `contSet.generateRandom(...)` | `ContSet::generate_random(rng, dimension, admissible)` | `cora.sets.generate_random(rng, dimension, admissible)` |
 | `and_`, `contains_`, `isIntersecting_` | `detail::intersect_impl`, `contains_impl`, `is_intersecting_impl` | - |
 | `abs(Z)`, `box(Z)` | `Z.abs()`, `Z.box()` | `Z.abs()`, `Z.box()` |
 | `compact(Z, method, tol)` | `Z.compact(method, tol)` | `Z.compact(method, tol)` |
@@ -139,16 +139,16 @@ changed, and the reasons are listed below.
 | `dH2box(Z, method)` | `Z.hausdorff_distance_to_box(method)` | `Z.hausdorff_distance_to_box(method)` |
 | `dominantDirections(Z, l1, l2)` | `Z.dominant_directions(l1, l2)` | `Z.dominant_directions(l1, l2)` |
 | `contains(Z, S, method, tol)` | `Z.contains(S, method, tol)` | `Z.contains(S, method, tol)`, `p in Z` |
-| `conZonotope(c, G, A, b)`, `conZonotope(Z)`, `conZonotope(Z, A, b)` | `ConZonotope(c, G, A, b)`, `ConZonotope(Z)`, `ConZonotope::from_matrix(Z, A, b)` | `cora.ConZonotope(c, G, A, b)`, `cora.ConZonotope.from_matrix(Z, A, b)` |
-| `conZonotope.empty(n)` | `ConZonotope::empty(n)` | `cora.ConZonotope.empty(n)` |
-| `zonoBundle(list)`, `zB.Z`, `zB.parallelSets` | `ZonoBundle(zonotopes)`, `zB.zonotopes()`, `zB.parallel_sets()` | `cora.ZonoBundle(zonotopes)`, `zB.zonotopes`, `zB.parallel_sets` |
-| `zonoBundle.empty(n)`, `conZonotope(zB)` | `ZonoBundle::empty(n)`, `zB.con_zonotope()` | `cora.ZonoBundle.empty(n)`, `zB.con_zonotope()` |
+| `conZonotope(c, G, A, b)`, `conZonotope(Z)`, `conZonotope(Z, A, b)` | `ConZonotope(c, G, A, b)`, `ConZonotope(Z)`, `ConZonotope::from_matrix(Z, A, b)` | `cora.sets.ConZonotope(c, G, A, b)`, `cora.sets.ConZonotope.from_matrix(Z, A, b)` |
+| `conZonotope.empty(n)` | `ConZonotope::empty(n)` | `cora.sets.ConZonotope.empty(n)` |
+| `zonoBundle(list)`, `zB.Z`, `zB.parallelSets` | `ZonoBundle(zonotopes)`, `zB.zonotopes()`, `zB.parallel_sets()` | `cora.sets.ZonoBundle(zonotopes)`, `zB.zonotopes`, `zB.parallel_sets` |
+| `zonoBundle.empty(n)`, `conZonotope(zB)` | `ZonoBundle::empty(n)`, `zB.con_zonotope()` | `cora.sets.ZonoBundle.empty(n)`, `zB.con_zonotope()` |
 | `conIntersect(cZ, cZ2, M)` | `cz.con_intersect(cz2, M)` | `cz.con_intersect(cz2, M)` |
 | `intersectStrip(cZ, C, phi, y, method)` | `cz.intersect_strip(C, phi, y, method)` | `cz.intersect_strip(C, phi, y, method)` |
-| `approximateBoundsWithGPU(...)` | `ConZonotope::approximate_bounds(c, G, A, b, dr, num_union_const, options)` | `cora.ConZonotope.approximate_bounds(...)` |
-| `polytope(V)`, `polytope(A, b)`, `polytope(A, b, Ae, be)`, `polytope(I)` | `Polytope(V)`, `Polytope(A, b)`, `Polytope(A, b, Ae, be)`, `Polytope(I)` | `cora.Polytope(V)`, `cora.Polytope(A, b, Ae, be)`, `cora.Polytope(I)` |
-| `polytope.empty(n)`, `polytope.Inf(n)` | `Polytope::empty(n)`, `Polytope::inf(n)` | `cora.Polytope.empty(n)`, `cora.Polytope.inf(n)` |
-| `enclosePoints(P, points)` | `Polytope::enclose_points(points)` | `cora.Polytope.enclose_points(points)` |
+| `approximateBoundsWithGPU(...)` | `ConZonotope::approximate_bounds(c, G, A, b, dr, num_union_const, options)` | `cora.sets.ConZonotope.approximate_bounds(...)` |
+| `polytope(V)`, `polytope(A, b)`, `polytope(A, b, Ae, be)`, `polytope(I)` | `Polytope(V)`, `Polytope(A, b)`, `Polytope(A, b, Ae, be)`, `Polytope(I)` | `cora.sets.Polytope(V)`, `cora.sets.Polytope(A, b, Ae, be)`, `cora.sets.Polytope(I)` |
+| `polytope.empty(n)`, `polytope.Inf(n)` | `Polytope::empty(n)`, `Polytope::inf(n)` | `cora.sets.Polytope.empty(n)`, `cora.sets.Polytope.inf(n)` |
+| `enclosePoints(P, points)` | `Polytope::enclose_points(points)` | `cora.sets.Polytope.enclose_points(points)` |
 | `constraints(P)` | `P.constraints()` | `P.constraints()` |
 | `center(P, method)` | `P.center(method)` | `P.center` (Chebyshev), `P.center_by(method)` |
 | `compact(P, method, tol)` | `P.compact(method, tol)` | `P.compact(method, tol)` |
@@ -157,28 +157,28 @@ changed, and the reasons are listed below.
 | `cartProd(P, S)` | `P.cart_prod(S)` | `P.cart_prod(S)` |
 | `convHull(P, S)`, `enclose(P, P2)` | `P.convex_hull(S)`, `P.enclose(P2)` | `P.convex_hull(S)`, `P.enclose(P2)` |
 | `hausdorffDist(P, S)` | `P.hausdorff_distance(S)` | `P.hausdorff_distance(S)` |
-| `polygon(V)`, `polygon(S)`, `polygon.empty(2)` | `Polygon(V)` (rows, NaN rows between regions), `Polygon({P1, P2})` (convex pieces), `Polygon::from(S)`, `Polygon::empty()` | `cora.Polygon(V)`, `cora.Polygon([P1, P2])`, `cora.Polygon(S)`, `cora.Polygon.empty()` |
+| `polygon(V)`, `polygon(S)`, `polygon.empty(2)` | `Polygon(V)` (rows, NaN rows between regions), `Polygon({P1, P2})` (convex pieces), `Polygon::from(S)`, `Polygon::empty()` | `cora.sets.Polygon(V)`, `cora.sets.Polygon([P1, P2])`, `cora.sets.Polygon(S)`, `cora.sets.Polygon.empty()` |
 | `splitIntoConvexSets(pgon)`, `triangulation(pgon)`, `volume(pgon)` | `pgon.split_into_convex_sets()`, `pgon.triangulation()`, `pgon.volume()` | the same |
 | `subtract(pgon, S)`, `pgon \ S`, `linComb(pgon, S)` | `pgon.set_difference(S)`, `pgon.linear_combination(S)` | the same |
-| `ellipsoid(Q, q, TOL)`, `ellipsoid.empty(n)` | `Ellipsoid(q, Q, tol)` (the center first), `Ellipsoid(Q)`, `Ellipsoid::empty(n)` | `cora.Ellipsoid(q, Q, tol)`, `cora.Ellipsoid(Q)`, `cora.Ellipsoid.empty(n)` |
+| `ellipsoid(Q, q, TOL)`, `ellipsoid.empty(n)` | `Ellipsoid(q, Q, tol)` (the center first), `Ellipsoid(Q)`, `Ellipsoid::empty(n)` | `cora.sets.Ellipsoid(q, Q, tol)`, `cora.sets.Ellipsoid(Q)`, `cora.sets.Ellipsoid.empty(n)` |
 | `radius(E, i)`, `radius(E)` | `E.semi_axes(i)`, `E.ball_radius()` | `E.semi_axes(i)`, `E.ball_radius()` |
 | `E.Q`, `E.q`, `E.TOL`, `generators(E)`, `ellipsoidNorm(E, p)` | `E.Q()`, `E.q()`, `E.tol()`, `E.generators()`, `E.ellipsoid_norm(p)` | `E.Q`, `E.q`, `E.tol`, `E.generators()`, `E.ellipsoid_norm(p)` |
 | `isBigger(E1, E2)`, `isBadDir(E1, E2, L)` | `E1.is_bigger(E2)`, `E1.is_bad_dir(E2, L)` | the same |
-| `ellipsoid.enclosePoints(P, method)` | `Ellipsoid::enclose_points(P, method)` | `cora.Ellipsoid.enclose_points(P, method)` |
+| `ellipsoid.enclosePoints(P, method)` | `Ellipsoid::enclose_points(P, method)` | `cora.sets.Ellipsoid.enclose_points(P, method)` |
 | `intersectStrip(E, C, phi, y, sigma_sq_prev, method)` | `E.intersect_strip(C, phi, y, sigma_sq_prev)`, with a `StripMeasurement` for `phi` (the method of Liu) | `E.intersect_strip(C, phi, y, sigma_sq_prev, method)`, a dict `{V, bar_V}` for `phi` |
-| `capsule(c, g, r)`, `capsule(c)` | `Capsule(c, g, r)`, `Capsule(c)` | `cora.Capsule(c, g, r)` |
-| `capsule.empty(n)`, `capsule.origin(n)`, `capsule.enclosePoints(P)` | `Capsule::empty(n)`, `Capsule::origin(n)`, `Capsule::enclose_points(P)` | `cora.Capsule.empty(n)`, `.origin(n)`, `.enclose_points(P)` |
+| `capsule(c, g, r)`, `capsule(c)` | `Capsule(c, g, r)`, `Capsule(c)` | `cora.sets.Capsule(c, g, r)` |
+| `capsule.empty(n)`, `capsule.origin(n)`, `capsule.enclosePoints(P)` | `Capsule::empty(n)`, `Capsule::origin(n)`, `Capsule::enclose_points(P)` | `cora.sets.Capsule.empty(n)`, `.origin(n)`, `.enclose_points(P)` |
 | `contains_(C, S)`, `isIntersecting_(C, S)`, `convHull_(C, S)`, `isequal(C, S)` | `C.contains(S, tol)`, `C.is_intersecting(S, tol)`, `C.convex_hull(S)`, `C.isequal(S, tol)` | the same, `p in C`, `C == S` |
 | `mtimes(M, C)`, `lift_(C, N, proj)` | `C.linear_map(M)`, `M * C`, `C.lift(N, dims)` | `M @ C`, `C.linear_map(M)`, `C.lift(N, dims)` |
 | `boundaryPoint(Z, dir, start)` | `Z.boundary_point(dir, start)` | `Z.boundary_point(dir, start)` |
 | `linComb(Z1, Z2)` | `Z.linear_combination(Z2)` | `Z.linear_combination(Z2)` |
-| `zonotope.generateRandom` | `Zonotope::generate_random(rng, dimension, center, nr_generators, distribution)` | `cora.Zonotope.generate_random` |
-| `interval.generateRandom` | `Interval::generate_random(rng, dimension, center, max_radius)` | `cora.Interval.generate_random` |
-| `interval.Inf(n)` | `Interval::unbounded(n)` | `cora.Interval.unbounded(n)` |
-| `cat(dim, I1, I2)` | `Interval::cat(dim, {I1, I2})` | `cora.Interval.cat(dim, [I1, I2])` |
-| `horzcat(I1, I2)` | `Interval::horzcat({I1, I2})` | `cora.Interval.horzcat([I1, I2])` |
-| `interval.empty(n)` | `Interval::empty(n)` | `cora.Interval.empty(n)` |
-| `interval.enclosePoints(P)` | `Interval::enclose_points(P)` | `cora.Interval.enclose_points(P)` |
+| `zonotope.generateRandom` | `Zonotope::generate_random(rng, dimension, center, nr_generators, distribution)` | `cora.sets.Zonotope.generate_random` |
+| `interval.generateRandom` | `Interval::generate_random(rng, dimension, center, max_radius)` | `cora.sets.Interval.generate_random` |
+| `interval.Inf(n)` | `Interval::unbounded(n)` | `cora.sets.Interval.unbounded(n)` |
+| `cat(dim, I1, I2)` | `Interval::cat(dim, {I1, I2})` | `cora.sets.Interval.cat(dim, [I1, I2])` |
+| `horzcat(I1, I2)` | `Interval::horzcat({I1, I2})` | `cora.sets.Interval.horzcat([I1, I2])` |
+| `interval.empty(n)` | `Interval::empty(n)` | `cora.sets.Interval.empty(n)` |
+| `interval.enclosePoints(P)` | `Interval::enclose_points(P)` | `cora.sets.Interval.enclose_points(P)` |
 | `isFullDim(I)` | `I.is_full_dim()` | `I.is_full_dim()` |
 | `isequal(I, S, tol)` | `I.isequal(S, tol)` | `I.isequal(S, tol)` |
 | `le(I1, I2)`, `I1 <= I2` | `I.less_equal(I2)`, `I <= I2` | `I.less_equal(I2)`, `I <= I2` |
@@ -192,15 +192,15 @@ changed, and the reasons are listed below.
 | `or(I, S)` | `I.unite(S)` | `I.unite(S)` |
 | `norm_(I, type)` | `I.norm(type)` | `I.norm(type)` |
 | `lift_(I, N, proj)` | `I.lift(N, dims)` | `I.lift(N, dims)` |
-| `enclosePoints(P)`, `lift_(fs, N, dims)`, `mtimes(M, fs)` | `Fullspace::enclose_points(P)`, `F.lift(N, dims)`, `F.linear_map(M)`, `M * F` | `cora.Fullspace.enclose_points(P)`, `F.lift(N, dims)`, `F.linear_map(M)`, `M @ F` |
-| `interval.origin(n)` | `Interval::origin(n)` | `cora.Interval.origin(n)` |
+| `enclosePoints(P)`, `lift_(fs, N, dims)`, `mtimes(M, fs)` | `Fullspace::enclose_points(P)`, `F.lift(N, dims)`, `F.linear_map(M)`, `M * F` | `cora.sets.Fullspace.enclose_points(P)`, `F.lift(N, dims)`, `F.linear_map(M)`, `M @ F` |
+| `interval.origin(n)` | `Interval::origin(n)` | `cora.sets.Interval.origin(n)` |
 | `log(I)` | `I.log()` | `I.log()` |
-| `emptySet(n)`, `emptySet.empty(n)` | `EmptySet(n)`, `EmptySet::empty(n)` | `cora.EmptySet(n)`, `cora.EmptySet.empty(n)` |
+| `emptySet(n)`, `emptySet.empty(n)` | `EmptySet(n)`, `EmptySet::empty(n)` | `cora.sets.EmptySet(n)`, `cora.sets.EmptySet.empty(n)` |
 | `isBounded(E)`, `isFullDim(E)` | `E.is_bounded()`, `E.is_full_dim()` | `E.is_bounded()`, `E.is_full_dim()` |
 | `and(E, S)`, `plus(E, S)`, `convHull(E, S)` | `E.intersect(S)`, `E.plus(S)`, `E.convex_hull(S)` | the same |
 | `contains(E, S, type, tol)`, `isIntersecting(E, S, type, tol)`, `isequal(E, S, tol)` | `E.contains(S, tol)`, `E.is_intersecting(S, tol)`, `E.isequal(S, tol)` | the same |
 | `mtimes(M, E)`, `lift(E, N, dims)` | `E.linear_map(M)`, `M * E`, `E.lift(N, dims)` | `E.linear_map(M)`, `M @ E`, `E.lift(N, dims)` |
-| `zonotope.origin(n)` | `Zonotope::origin(n)` | `cora.Zonotope.origin(n)` |
+| `zonotope.origin(n)` | `Zonotope::origin(n)` | `cora.sets.Zonotope.origin(n)` |
 | `radius(Z)`, `rank(Z, tol)` | `Z.ball_radius()`, `Z.rank(tol)` | `Z.ball_radius()`, `Z.rank(tol)` |
 | `representsa(Z, type, tol)` | `Z.representsa(type, tol)` | `Z.representsa(type, tol)` |
 | `projectHighDim(Z, N, proj)` | `Z.project_high_dim(N, dims)` | `Z.project_high_dim(N, dims)` |
@@ -214,18 +214,18 @@ changed, and the reasons are listed below.
 | `not(E)`, `not(fs)` | `E.complement()`, `F.complement()` | `E.complement()`, `F.complement()` |
 | `radius(E)`, `volume_(E)`, and the same of `fullspace` | `E.ball_radius()`, `E.volume()` (a double) | `E.ball_radius()`, `E.volume()` |
 | `representsa_(E, type, tol)` | `E.representsa(type, tol)` (`Fullspace` the same) | `E.representsa(type, tol)` |
-| `projectHighDim_(E, N, proj)`, `generateRandom('Dimension', n)` | `E.project_high_dim(N, proj)`, `EmptySet::generate_random(rng, n)` | `E.project_high_dim(N, proj)`, `cora.EmptySet.generate_random(rng, n=None)` |
+| `projectHighDim_(E, N, proj)`, `generateRandom('Dimension', n)` | `E.project_high_dim(N, proj)`, `EmptySet::generate_random(rng, n)` | `E.project_high_dim(N, proj)`, `cora.sets.EmptySet.generate_random(rng, n=None)` |
 | `intervalMatrix(I)` | `I.interval_matrix()` | `I.interval_matrix()` |
 | `boundaryPoint(I, dir, start)` | `I.boundary_point(dir, start)` | `I.boundary_point(dir, start)` |
-| `linearSys(A, B, c, C)` | `LinearSys(A, B, C)` | `cora.LinearSys(A, B, C)` |
-| `nonlinearSys(f)` | `NonlinearSys(f, n)` | `cora.NonlinearSys(f, n)` |
-| `linParamSys(A, B, c, 'constParam')`, `'varParam'` | `LinParamSys(A, B, c, ParamType::constant)`, `ParamType::varying` | `cora.LinParamSys(A, B, c, type="constant")`, `"varying"` |
+| `linearSys(A, B, c, C)` | `LinearSys(A, B, C)` | `cora.dynamics.LinearSys(A, B, C)` |
+| `nonlinearSys(f)` | `NonlinearSys(f, n)` | `cora.dynamics.NonlinearSys(f, n)` |
+| `linParamSys(A, B, c, 'constParam')`, `'varParam'` | `LinParamSys(A, B, c, ParamType::constant)`, `ParamType::varying` | `cora.dynamics.LinParamSys(A, B, c, type="constant")`, `"varying"` |
 | `initReach(sys, Rinit, params, options)`, `post(sys, R, params, options)` (linParamSys) | `sys.init_reach(R_init, U, u_trans, alg)`, `sys.post(R, alg)` (`LinParamStep`) | — |
 | `options.intermediateTerms`, `options.compTimePoint` | `alg::LinParamStandard::intermediate_terms`, `comp_time_point` | `intermediate_terms`, `comp_time_point` |
-| `neuralNetwork` | `NeuralNetwork` | `cora.NeuralNetwork` |
+| `neuralNetwork` | `NeuralNetwork` | `cora.nn.NeuralNetwork` |
 | `evaluate(nn, X)` | `nn.evaluate(X)` | `nn.evaluate(X)` |
 | `nnLinearLayer`, `nnReLULayer`, `nnTanhLayer`, `nnSigmoidLayer`, `nnIdentityLayer` | `NeuralNetwork::Layer{W, b}` with an `Activation` (`identity`, `relu`, `sigmoid`, `tanh`) | `NeuralNetwork(layers, activations)` with the names as strings |
-| `neurNetContrSys(sysOL, nn, dt)` | `NeurNetContrSys(plant, nn, dt)` | `cora.NeurNetContrSys(plant, nn, dt)` |
+| `neurNetContrSys(sysOL, nn, dt)` | `NeurNetContrSys(plant, nn, dt)` | `cora.dynamics.NeurNetContrSys(plant, nn, dt)` |
 | `reach(sys, params, options)` (neurNetContrSys), `options.nn.add_approx_error_to_GI` | `sys.reach(X0, U, t_final, {.plant = alg::Linearization{...}, .nn = NnOptions{...}}, spec)` | `sys.reach(X0, t_final, time_step=..., input_set=..., add_approx_error_to_gi=...)` |
 | `reach(sys, params, options)` | `sys.reach(problem, alg)` | `sys.reach(X0, t_final=..., alg=..., ...)` |
 | `simulate(sys, params)` | `sys.simulate(problem, alg)` | `sys.simulate(x0, t_final=..., time_step=...)` |
@@ -243,7 +243,7 @@ changed, and the reasons are listed below.
 | `initReach`, `post` (with `options` as state) | `sys.init_reach(R_init, U, u_trans, alg)`, `sys.post(state, alg)` | `sys.init_reach(R_init, U, u_trans, alg=..., ...)`, `sys.post(state, alg=..., ...)` |
 | `isequal(sys, sys2, tol)`, `eq`, `ne` | `sys.isequal(sys2, tol)`, `==`, `!=` | `sys.isequal(sys2, tol=None)`, `==`, `!=` |
 | `display(sys)` | `sys.display()`, `std::cout << sys` | `repr(sys)` |
-| `generateRandom('StateDimension', n, ...)` | `LinearSys::generate_random(rng, n, m, p, ...)` | `cora.LinearSys.generate_random(rng, ...)` |
+| `generateRandom('StateDimension', n, ...)` | `LinearSys::generate_random(rng, n, m, p, ...)` | `cora.dynamics.LinearSys.generate_random(rng, ...)` |
 | `nonlinearSys(linsys)` | `sys.nonlinear_sys()` | `sys.nonlinear_sys()` |
 | `priv_expmRemainder` | `sys.expm_remainder(dt, eta)` | `sys.expm_remainder` |
 | `params.R0` | `ReachProblem::initial_set` | keyword `initial_set` (or the first argument) |
@@ -268,24 +268,24 @@ changed, and the reasons are listed below.
 | `options.alg = 'poly-adaptive'` (nonlinearSys), `options.polyZono.maxDepGenOrder`, `maxPolyZonoRatio` | `alg::PolynomializationAdaptive{...}`: `zeta_z` (`redFactor`), `decr_factor`, `zeta_phi`, `d_h_used` (`dHused`), `taylor_terms`, `max_dep_gen_order`, `max_poly_zono_ratio`; C++ only (`NonlinearSys::reach` with a `ReachProblem<PolyZonotope>`) | none |
 | `R.timeInterval.time`, `R.timePoint.time` (adaptive step sizes) | `R.time`: the step times t_0, ..., t_K | `R.time` |
 | `nonlinearSys(fun)` with `fun(x, u)`; `[A, B] = jacobian(x, u)` | `NonlinearSys(f, n, m)`, `Jacobians{A, B}` | `NonlinearSys(f, dim, inputs=m)` |
-| `reachSet` | `ReachSet<S>` (`ReachSet<>` for zonotopes) | `cora.ReachSet` |
+| `reachSet` | `ReachSet<S>` (`ReachSet<>` for zonotopes) | `cora.dynamics.ReachSet` |
 | `R.timeInterval.set` | `R.time_interval` | `R.time_interval` |
 | `R.timePoint.set` | `R.time_point` | `R.time_point` |
-| `[res, fals, savedata]` of verify | `VerifyResult{verified, falsification, ...}` | `cora.VerifyResult` |
+| `[res, fals, savedata]` of verify | `VerifyResult{verified, falsification, ...}` | `cora.nn.VerifyResult` |
 | `savedata.tComp` | `computation_time` | `computation_time` |
 | `nrSteps` | `num_steps` | `num_steps` |
-| `specification(S, 'safeSet')` | `Specification::safe_set(S)` | `cora.Specification.safe_set(S)` |
-| `specification(S, 'unsafeSet')` | `Specification::unsafe_set(S)` | `cora.Specification.unsafe_set(S)` |
+| `specification(S, 'safeSet')` | `Specification::safe_set(S)` | `cora.specification.Specification.safe_set(S)` |
+| `specification(S, 'unsafeSet')` | `Specification::unsafe_set(S)` | `cora.specification.Specification.unsafe_set(S)` |
 | `check(spec, S)` | `spec.check(S)` | `spec.check(S)` |
-| `specification(@(S) ..., 'custom')` | `Specification::custom(predicate)` | `cora.Specification.custom(predicate)` |
-| `linearReset(A, B, c)`, `evaluate(reset, X, U)` | `LinearReset(A, B, c)`, `reset.evaluate(X, U)` | `cora.LinearReset(A, B, c)`, `reset.evaluate(X, U)` |
-| `transition(guard, reset, target)` | `Transition(guard, reset, target)` (0-based target) | `cora.Transition(guard, reset, target)` |
+| `specification(@(S) ..., 'custom')` | `Specification::custom(predicate)` | `cora.specification.Specification.custom(predicate)` |
+| `linearReset(A, B, c)`, `evaluate(reset, X, U)` | `LinearReset(A, B, c)`, `reset.evaluate(X, U)` | `cora.dynamics.LinearReset(A, B, c)`, `reset.evaluate(X, U)` |
+| `transition(guard, reset, target)` | `Transition(guard, reset, target)` (0-based target) | `cora.dynamics.Transition(guard, reset, target)` |
 | `levelSet(eq, vars, compOp)`, `levelSet.empty(n)`, `levelSet.Inf(n)` | `LevelSet(eq, n, ops)` (`eq` an `Expr` of the states), `LevelSet::empty(n)`, `LevelSet::inf(n)` | - |
 | `contains_(ls, S)`, `isIntersecting_(ls, S)`, `tightenDomain(ls, I, type)`, `not(ls)`, `splitEquality(ls)` | `ls.contains(S, tol)`, `ls.is_intersecting(S, tol)`, `ls.tighten_domain(I, type)`, `ls.complement()`, `ls.split_equality()` | - |
 | `taylm(I)`, `taylm(Z)`, `interval(tay)` | `Taylm::from_interval(I)`, `Taylm::from_zonotope(Z)`, `t.bounds()`, `t.interval()` | - |
 | `funHan(x)`, `ls.der.grad` | `ls.fun_han(x)`, `ls.gradient(i, j)` | - |
-| `location(name, inv, trans, sys)` (sys with c) | `Location(name, inv, trans, flow, c)` | `cora.Location(name, inv, trans, flow, c)` |
-| `hybridAutomaton(name, loc)`, `reach(HA, params, options, spec)` | `HybridAutomaton(name, locs)`, `HA.reach(problem, alg, specs)` | `cora.HybridAutomaton`, `HA.reach(X0, t_final=..., ...)` |
+| `location(name, inv, trans, sys)` (sys with c) | `Location(name, inv, trans, flow, c)` | `cora.dynamics.Location(name, inv, trans, flow, c)` |
+| `hybridAutomaton(name, loc)`, `reach(HA, params, options, spec)` | `HybridAutomaton(name, locs)`, `HA.reach(problem, alg, specs)` | `cora.dynamics.HybridAutomaton`, `HA.reach(X0, t_final=..., ...)` |
 | `params.startLoc`, `params.finalLoc`, `params.tStart` | `HybridReachProblem::start_location`, `final_locations`, `t_start` | the same keywords |
 | `options.guardIntersect`, `options.enclose`, `options.guardOrder` | `alg::ZonoGirard`, `alg::NondetGuard`, `alg::ConZonotopeGuard{enclose, guard_order}` | `guard_intersect="zono_girard"`, `enclose=["box"]`, `guard_order` |
 | `CORAerror('CORA:wrongValue', ...)` | `cora::Error`, id `Error::wrong_value` | `cora.errors.WrongValue` (a `ValueError`) |
@@ -293,14 +293,14 @@ changed, and the reasons are listed below.
 | `CHECKS_ENABLED` | `ChecksScope`, `set_checks_enabled`, CMake `CORACPP_CHECKS` | `with cora.checks(False):` |
 | `withinTol(a, b, tol)` | `within_tol(a, b, tol)` | — |
 | default `tol` of each function (eps, 100*eps, 1e-8, ...) | `ToleranceScope`, `set_default_tolerance`, `default_tol(dtype)` | `with cora.tolerance(1e-10):`, `cora.set_default_tolerance`, `cora.default_tol(dtype)` |
-| `CORAcolor(identifier)` | `cora_color(identifier)` | `cora.cora_color` |
-| `useCORAcolors(scheme)` | `use_cora_colors(scheme)` | `cora.use_cora_colors` |
-| `plot(S, dims, ...)` | `plot(fig, S, dims, options)`, `plot(fig, S, options)` (dims 0, 1) | `cora.plot(S, dims, ...)`, `S.plot(dims, ...)` |
-| `plotOverTime(R, dim, ...)` | `plot_over_time(fig, R, dim, options)` | `cora.plot_over_time(R, dim, ...)` |
-| `plotRandPoint(S, dims, N)` | `plot_rand_point(fig, S, dims, N, rng, options)` | `cora.plot_rand_point(S, dims, N, rng)` |
+| `CORAcolor(identifier)` | `cora_color(identifier)` | `cora.plotting.cora_color` |
+| `useCORAcolors(scheme)` | `use_cora_colors(scheme)` | `cora.plotting.use_cora_colors` |
+| `plot(S, dims, ...)` | `plot(fig, S, dims, options)`, `plot(fig, S, options)` (dims 0, 1) | `cora.plotting.plot(S, dims, ...)`, `S.plot(dims, ...)` |
+| `plotOverTime(R, dim, ...)` | `plot_over_time(fig, R, dim, options)` | `cora.plotting.plot_over_time(R, dim, ...)` |
+| `plotRandPoint(S, dims, N)` | `plot_rand_point(fig, S, dims, N, rng, options)` | `cora.plotting.plot_rand_point(S, dims, N, rng)` |
 | `FaceColor`, `EdgeColor`, `FaceAlpha`, `LineWidth`, `Unify`, `Set` | `face_color`, `edge_color`, `face_alpha`, `line_width`, `unify`, `set` | the same keywords |
 | `vertices(S)` (3-D) | `S.vertices_3d()` | `S.vertices_3d()` |
-| `fig2tikz`, matlab2tikz | `fig.tikz(options)`, `fig.save_tikz(path, options)` | `fig.save_tikz(path, ...)`, `cora.save_tikz(path)`, `cora.subplots` |
+| `fig2tikz`, matlab2tikz | `fig.tikz(options)`, `fig.save_tikz(path, options)` | `fig.save_tikz(path, ...)`, `cora.plotting.save_tikz(path)`, `cora.plotting.subplots` |
 
 ## Names that differ from the rule, and why
 

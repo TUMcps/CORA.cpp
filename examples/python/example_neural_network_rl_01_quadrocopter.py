@@ -28,7 +28,9 @@ See also: example_neural_network_rl_02_pendulum, example_neural_network_rl_03_gy
 
 import argparse
 
-from cora import CtrlEnvironment, DdpgAgent, NeuralNetwork, NonlinearSys, compare_agents
+from cora.dynamics import NonlinearSys
+from cora.nn import NeuralNetwork
+from cora.nn.rl import compare_agents, CtrlEnvironment, DdpgAgent
 import torch
 
 

@@ -36,9 +36,9 @@ NeuralNetwork (dense layers) + NnProperty (boxes, unsafe polytopes A y <= b) + c
 ## The front end (Python)
 
 ```
-onnx file ──> cora.onnx_network.OnnxNetwork ──> layers() ──> cora.NeuralNetwork (eigen or torch)
-vnnlib file ─> cora.vnnlib.Property: cases = input box + union of polytopes {y : A y <= b}
-                    └── cora.nn_verify.load ──> verify(instance, timeout, cora.vnncomp_options(...))
+onnx file ──> cora.nn.onnx_network.OnnxNetwork ──> layers() ──> cora.nn.NeuralNetwork (eigen or torch)
+vnnlib file ─> cora.nn.vnnlib.Property: cases = input box + union of polytopes {y : A y <= b}
+                    └── cora.nn.verify.load ──> verify(instance, timeout, cora.nn.vnncomp_options(...))
                               └── NeuralNetwork.verify (C++), confirm = the scoring's check
 ```
 
@@ -78,7 +78,7 @@ vnnlib file ─> cora.vnnlib.Property: cases = input box + union of polytopes {y
   convolution of the rows (mscn_2048d's sets: 12288 squared, 1.2 GB, before), and the groups of a
   folded property whose layers exceed 2 GiB are built one at a time as they are verified. A file
   of text in place of the model (a saved download log) is "not an ONNX model (looks like text)".
-- **Networks C++ refuses: the attack on the ONNX model (`cora.onnx_attack`).** A network that
+- **Networks C++ refuses: the attack on the ONNX model (`cora.nn.onnx_attack`).** A network that
   does not lower or build (smart_turn's int8 QuantizeLinear chain, cctsdb_yolo's Cast of the patch
   position) is still attacked, its property read: every candidate runs through onnxruntime, the
   scoring's replay, and only a point that the confirm callback takes (the scoring's check, the
@@ -88,7 +88,7 @@ vnnlib file ─> cora.vnnlib.Property: cases = input box + union of polytopes {y
   scale + zero`, no round and no clip; the quantized network's gradient is 0 almost everywhere),
   a random corner where the surrogate has none. smart_turn's output is constant on random points
   of its box (0.918 on dev instance 0); the first step from the center reaches the unsafe 0.5.
-- **int8 networks on AVX2 (`cora.quantized_replay`).** The scorer's CPU (an AMD EPYC: AVX2,
+- **int8 networks on AVX2 (`cora.nn.quantized_replay`).** The scorer's CPU (an AMD EPYC: AVX2,
   no VNNI) computes an int8 network differently. onnxruntime with all optimizations fuses the
   QDQ chains into QLinearConv, QLinearMatMul and QGemm (uint8 activations, int8 weights); MLAS
   multiplies them by `vpmaddubsw`, which sums the products of each pair `k = 2p, 2p + 1` along K
@@ -116,12 +116,12 @@ vnnlib file ─> cora.vnnlib.Property: cases = input box + union of polytopes {y
   all their combinations up to 65536 (cctsdb's dev boxes: 408 to 1596). Each cell's point (the
   integer plus a half, clipped to the box) runs through onnxruntime first. If none is a
   counterexample, the cells are proven one by one by the interval enclosure of the graph
-  (`cora.onnx_intervals`), on two boxes per cell: the box in the reals and the float32 box, each
+  (`cora.nn.onnx_intervals`), on two boxes per cell: the box in the reals and the float32 box, each
   free input cut to the values that truncate to the cell's integer (a fixed input is then a point;
   their hull, one float32 step wide, widens through YOLO's 30 convolutions until its ArgMax no
   longer decides). `unsat` if every cell's enclosure misses the unsafe set (each polytope has a row
   whose rounded-down least value is above 0), else `unknown`; the cells on the instance's threads.
-- **Interval enclosures (`cora.onnx_intervals`).** The graph runs node by node on float64
+- **Interval enclosures (`cora.nn.onnx_intervals`).** The graph runs node by node on float64
   intervals that enclose its value in real arithmetic (the constants as the file gives them, the
   network loaded in float64). Data moves, selections and monotone operations without arithmetic
   (Reshape, Slice, Gather, Concat, ScatterND, Where, Relu, Max, Min, Clip, MaxPool, nearest
@@ -422,7 +422,7 @@ vnnlib file ─> cora.vnnlib.Property: cases = input box + union of polytopes {y
   declare networks `f` and `g` (`equal-to` or `isomorphic-to`); the instance's network field is
   then a literal list `"[('f', 'a.onnx'), ('g', 'b.onnx')]"`. Their inputs and outputs are
   stacked in the order of declaration, and an input constraint on several inputs is a relation of
-  the case. `cora.joint_network` reduces it to the single-network verify: an equality of two
+  the case. `cora.nn.joint_network` reduces it to the single-network verify: an equality of two
   inputs (`X_g[i] == X_f[i]`) makes one an affine image of the other, the boxes bound the
   representatives (tightened by the inequalities), each independent inequality (`X_g[0] <=
   X_f[0]`) is a new input (its slack, bounded by the box and its right side), and a representative
@@ -436,7 +436,7 @@ vnnlib file ─> cora.vnnlib.Property: cases = input box + union of polytopes {y
   counterexample gives per network its inputs, then its outputs (`X_f, Y_f, X_g, Y_g`), as the
   scoring reads it. One input set (one case) is supported.
 - **Nonlinear properties (adaptive_cruise_control_non_linear).** A 2.0 property with products of
-  variables, inputs compared with outputs or `!=` is no union of polytopes: `cora.nonlinear_property`
+  variables, inputs compared with outputs or `!=` is no union of polytopes: `cora.nn.nonlinear_property`
   decides it on boxes of the input. The outputs on a batch of boxes are bounded by
   `evaluate_zonotope_batch`, widened by a forward error bound of the float32 evaluation (the
   scoring's onnxruntime replay: adaptive_cruise_control's clamp to 100.001 reaches 100.0011 in
@@ -449,7 +449,7 @@ vnnlib file ─> cora.vnnlib.Property: cases = input box + union of polytopes {y
   step inside them) and random points replayed by onnxruntime, and a point that meets every
   assertion is `sat` once the scoring's check says `CORRECT`.
 - **Check.** C++ calls the Python check back for every candidate: onnxruntime's output of the
-  float32 point, then VNN-COMP's checker of the written counterexample (`cora.counterexample`); only
+  float32 point, then VNN-COMP's checker of the written counterexample (`cora.nn.counterexample`); only
   a `CORRECT` one ends the search.
 - **Backend.** `load(..., backend="eigen")` gives the network numpy weights (Eigen), `"torch"` torch
   tensors on `device`; `run_instance.py --backend` (or `CORACPP_VNNCOMP_BACKEND`) picks it, CUDA
@@ -871,7 +871,7 @@ is `unsat`; with `drop_dummy_duplicates` off some are.
 
 ## Counterexamples and their check
 
-`cora.counterexample.check_counterexample` replays a counterexample as the VNN-COMP 2026 scoring does
+`cora.nn.counterexample.check_counterexample` replays a counterexample as the VNN-COMP 2026 scoring does
 (`vnncomp2026_results/SCORING`, files `counterexamples.py`, `counterexamples_v2.py`, `vnnlib_v1.py`,
 `settings.py`). Its rules:
 
@@ -891,12 +891,12 @@ is `unsat`; with `drop_dummy_duplicates` off some are.
 **Robust witnesses.** onnxruntime's float32 outputs depend on the CPU's kernels (AVX-512 or AVX2,
 fused graphs or not), so a witness within a few roundings of a face of its polytope can be `CORRECT`
 on one machine and `spec_not_violated` on the scorer's (soundnessbench_2026: witnesses 1.5e-7 and
-4e-10 deep failed on another CPU). `cora.counterexample.RobustWitness` checks a `CORRECT` witness of a
+4e-10 deep failed on another CPU). `cora.nn.counterexample.RobustWitness` checks a `CORRECT` witness of a
 polytope property (VNN-LIB 1.0, or 2.0 of one network) once more, on the input as written (its
 decimals parsed back), in three replays: onnxruntime with all graph optimizations (the scoring's
 session, whose outputs are written), onnxruntime without any (`ORT_DISABLE_ALL`), and the network in
 float64 (`OnnxNetwork`); an int8 graph in a fourth, onnxruntime as the scorer's AVX2 CPU computes
-it (`cora.quantized_replay`, above), every row there with `need_i`, `ROBUST_TAU s_i` at least. The input must lie in a case's box with tolerance 0 and one polytope of that
+it (`cora.nn.quantized_replay`, above), every row there with `need_i`, `ROBUST_TAU s_i` at least. The input must lie in a case's box with tolerance 0 and one polytope of that
 case must hold in all three, every row with the margin `A_i y - b_i <= -need_i`:
 
 - `need_i = max(ROBUST_TAU s_i, ROBUST_SPREAD spread_i)`, `s_i = max(1, |A_i| |y|)` the size of the

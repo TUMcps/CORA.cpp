@@ -27,15 +27,41 @@ figure().save("reach.svg");                                            // C++ wr
 Python:
 
 ```python
-from cora import Tensor, Zonotope, Polytope, LinearSys, Specification, eye, plot
+from cora import Tensor
+from cora.dynamics import LinearSys
+from cora.plotting import plot
+from cora.sets import Polytope, Zonotope
+from cora.specification import Specification
 
 A = Tensor([[-0.1, 1], [-1, -0.1]])                                    # x' = A x
-X0 = Zonotope(Tensor([1, 0]), 0.1 * eye(2))                            # center, generators
+X0 = Zonotope(Tensor([1, 0]), 0.1 * Tensor.eye(2))                    # center, generators
 R = LinearSys(A).reach(X0, t_final=5.0, alg="standard", time_step=0.1)
 spec = Specification.unsafe_set(Polytope(Tensor([[1, 0]]), Tensor([-0.75])))  # stay out of x1 <= -0.75
 safe = spec.check(R.time_interval)
 plot(R)                                                                # dims default to (0, 1)
 ```
+
+### Imports
+
+Each Python name lives in exactly one module. Import it from there:
+
+| Module | What it holds |
+|---|---|
+| `cora.sets` | the sets (`Zonotope`, `Interval`, `Polytope`, ...) and the functions on sets (`plus`, `contains`, `intersect`, `unite`, `cart_prod`, `convex_hull`, `is_intersecting`, `isequal`, `generate_random`, `register_binary`) |
+| `cora.dynamics` | the systems (`LinearSys`, `NonlinearSys`, ...), hybrid automata (`HybridAutomaton`, `Location`, `Transition`, `LinearReset`), `ReachProblem`, `ReachSet` and its variants, `Trajectory`, conformance and identification, `register_algorithm`, `mat_exp` |
+| `cora.nn` | `NeuralNetwork`, verification (`NnVerifyOptions`, `VerifyResult`, `verify_strategies`, `vnncomp_options`; the helpers `vnnlib`, `onnx_network`, ...) and training (`OptimizerOptions`, `Loss`, `make_loss`) |
+| `cora.nn.rl` | agents, environments, `ReplayBuffer`, `GymEnvironment` |
+| `cora.tensor` | `Tensor`, the elementary functions (`sin`, `exp`, `sqrt`, ...), `Expr` (the symbolic state), `tensor_ops` |
+| `cora.specification` | `Specification`, `Stl`, `StlExpr`, `StlInterval` |
+| `cora.plotting` | `plot`, `plot_over_time`, `plot_rand_point`, `Figure`, `subplots`, `save_tikz`, `cora_color`, `use_cora_colors` |
+| `cora` | the settings (`backend`, `checks`, `tolerance`, `default_tol`, `strict_gradients`, `set_num_threads`, `has_torch`, ...), `Rng`, the errors (`cora.errors`, `CORAError`, `CORAWarning`) and `Tensor` |
+
+`import cora` imports all of them, so `cora.sets.Zonotope` works too. `Tensor` is the one name with two
+homes: `from cora import Tensor` and `from cora.tensor import Tensor` are the same class. The
+constructors stand on the class (`Tensor.eye(2)`, `Tensor.zeros(3)`, `Tensor.ones(2, 3)`,
+`Tensor.randn(3)`); there is no `eye` function. Names that need libtorch (`cora.nn.Loss`,
+`cora.nn.rl.Td3Agent`, ...) exist in a build with libtorch; without it, the module imports and reading
+such a name raises an error that says so.
 
 ## Install
 

@@ -29,15 +29,15 @@ except ImportError:  # numpy-only build
 class Activations(unittest.TestCase):
     def test_points_follow_the_activations(self):
         # one neuron with the weight 1
-        nn = cora.NeuralNetwork([(np.array([[1.0]]), np.array([0.0]))], ["sigmoid"])
+        nn = cora.nn.NeuralNetwork([(np.array([[1.0]]), np.array([0.0]))], ["sigmoid"])
         self.assertAlmostEqual(float(nn.evaluate(np.array([0.5]))[0]), 1 / (1 + np.exp(-0.5)), places=12)
         # and the same for tanh
-        nn = cora.NeuralNetwork([(np.array([[1.0]]), np.array([0.0]))], ["tanh"])
+        nn = cora.nn.NeuralNetwork([(np.array([[1.0]]), np.array([0.0]))], ["tanh"])
         self.assertAlmostEqual(float(nn.evaluate(np.array([0.5]))[0]), np.tanh(0.5), places=12)
 
     def test_an_unknown_activation_is_refused(self):
         with self.assertRaises(cora.errors.WrongValue):
-            cora.NeuralNetwork([(np.array([[1.0]]), np.array([0.0]))], ["swish"])
+            cora.nn.NeuralNetwork([(np.array([[1.0]]), np.array([0.0]))], ["swish"])
 
     def test_the_pairs_of_a_set_have_the_dimension_of_input_and_output(self):
         # two inputs and one output
@@ -47,7 +47,7 @@ class Activations(unittest.TestCase):
 
 class ClosedLoop(unittest.TestCase):
     def test_the_sets_hold_a_run(self):
-        sys = cora.NeurNetContrSys(plant(), network(), 0.05)
+        sys = cora.dynamics.NeurNetContrSys(plant(), network(), 0.05)
         R = sys.reach(start(), 0.5, time_step=0.025, input_set=disturbance(), zonotope_order=20)
         self.assertTrue(R.completed)
         run = sys.simulate(np.array([[1.4, 2.3]]), 0.5, 0.025, u=np.array([0.005]))
@@ -59,25 +59,31 @@ class ClosedLoop(unittest.TestCase):
             self.assertTrue(np.all(x[k, 0] >= lo - 1e-9) and np.all(x[k, 0] <= hi + 1e-9))
 
     def test_the_polynomial_zonotope_start_completes(self):
-        sys = cora.NeurNetContrSys(plant(), network(), 0.05)
-        R = sys.reach(cora.PolyZonotope(start()), 0.5, time_step=0.025, input_set=disturbance())
-        self.assertIsInstance(R, cora.ReachSetPolyZonotope)
+        sys = cora.dynamics.NeurNetContrSys(plant(), network(), 0.05)
+        R = sys.reach(cora.sets.PolyZonotope(start()), 0.5, time_step=0.025, input_set=disturbance())
+        self.assertIsInstance(R, cora.dynamics.ReachSetPolyZonotope)
         self.assertTrue(R.completed and len(R.time_interval) == 20)
 
     def test_verify_decides(self):
-        sys = cora.NeurNetContrSys(plant(), network(), 0.05)
+        sys = cora.dynamics.NeurNetContrSys(plant(), network(), 0.05)
         rng = cora.Rng(1)
         # a loose half-space is verified, one that the start violates is falsified by a run
-        loose = cora.Specification.safe_set(cora.Polytope(np.array([[1.0, 0.0]]), np.array([10.0])))
+        loose = cora.specification.Specification.safe_set(
+            cora.sets.Polytope(np.array([[1.0, 0.0]]), np.array([10.0]))
+        )
         verdict = sys.verify(start(), 0.5, 10, rng, time_step=0.025, input_set=disturbance(), spec=loose)
         self.assertEqual(verdict, "VERIFIED")
-        never = cora.Specification.safe_set(cora.Polytope(np.array([[1.0, 0.0]]), np.array([1.0])))
+        never = cora.specification.Specification.safe_set(
+            cora.sets.Polytope(np.array([[1.0, 0.0]]), np.array([1.0]))
+        )
         verdict = sys.verify(start(), 0.5, 10, rng, time_step=0.025, input_set=disturbance(), spec=never)
         self.assertEqual(verdict, "FALSIFIED")
 
     def test_verify_with_splitting_and_the_regression_line(self):
-        sys = cora.NeurNetContrSys(plant(), network(), 0.05)
-        loose = cora.Specification.safe_set(cora.Polytope(np.array([[1.0, 0.0]]), np.array([10.0])))
+        sys = cora.dynamics.NeurNetContrSys(plant(), network(), 0.05)
+        loose = cora.specification.Specification.safe_set(
+            cora.sets.Polytope(np.array([[1.0, 0.0]]), np.array([10.0]))
+        )
         options = {"time_step": 0.025, "input_set": disturbance(), "spec": loose}
         verdict = sys.verify(start(), 0.5, 10, cora.Rng(1), split_depth=3, split_threads=2,
                              poly_method="regression", **options)
@@ -87,7 +93,7 @@ class ClosedLoop(unittest.TestCase):
             sys.verify(start(), 0.5, 10, cora.Rng(1), poly_method="no-such-method", **options)
 
     def test_wrong_inputs_are_refused(self):
-        sys = cora.NeurNetContrSys(plant(), network(), 0.05)
+        sys = cora.dynamics.NeurNetContrSys(plant(), network(), 0.05)
         with self.assertRaises(cora.errors.WrongValue):
             sys.reach(start(), 0.5, time_step=0.025)  # the external input set is missing
 
@@ -98,18 +104,18 @@ class Linearization(unittest.TestCase):
 
     def setUp(self):
         self.enterContext(cora.backend("torch"))  # torch is never the default
-        self.nav = cora.NonlinearSys(
-            lambda x, u: [x[2] * cora.cos(x[3]), x[2] * cora.sin(x[3]), u[0], u[1]], 4, 2)
+        self.nav = cora.dynamics.NonlinearSys(
+            lambda x, u: [x[2] * cora.tensor.cos(x[3]), x[2] * cora.tensor.sin(x[3]), u[0], u[1]], 4, 2)
         generator = torch.Generator().manual_seed(0)
         sizes = [4, 16, 16, 2]
         self.weights = [(0.5 * torch.randn(o, i, generator=generator, dtype=torch.float64)
                          ).requires_grad_() for i, o in zip(sizes[:-1], sizes[1:], strict=True)]
         self.biases = [torch.zeros(o, dtype=torch.float64, requires_grad=True) for o in sizes[1:]]
         layers = list(zip(self.weights, self.biases, strict=True))
-        self.sys = cora.NeurNetContrSys(self.nav, cora.NeuralNetwork(layers, ["tanh"] * 3), 0.2)
+        self.sys = cora.dynamics.NeurNetContrSys(self.nav, cora.nn.NeuralNetwork(layers, ["tanh"] * 3), 0.2)
         # the start set: the box of the NAV example
         lo, hi = np.array([2.9, 2.9, 0.0, 0.0]), np.array([3.1, 3.1, 0.0, 0.0])
-        self.X0 = cora.Zonotope(cora.Tensor((lo + hi) / 2), cora.Tensor(np.diag((hi - lo) / 2)))
+        self.X0 = cora.sets.Zonotope(cora.Tensor((lo + hi) / 2), cora.Tensor(np.diag((hi - lo) / 2)))
         self.options = dict(time_step=0.1, taylor_terms=1, zonotope_order=10, tensor_order=2,
                             error_order=0, intermediate_order=0)
 
@@ -136,7 +142,7 @@ class Linearization(unittest.TestCase):
 
 def plant():
     """x' = (x2 + u_ext, (1 - x1^2) x2 - x1 + u_nn): the network drives the second input."""
-    return cora.NonlinearSys(lambda x, u: [x[1] + u[1], (1 - x[0] ** 2) * x[1] - x[0] + u[0]], 2, 2)
+    return cora.dynamics.NonlinearSys(lambda x, u: [x[1] + u[1], (1 - x[0] ** 2) * x[1] - x[0] + u[0]], 2, 2)
 
 
 def network():
@@ -144,15 +150,15 @@ def network():
         (np.array([[0.8, -0.5], [0.3, 0.9], [-0.6, 0.4]]), np.array([0.1, -0.2, 0.0])),
         (np.array([[0.7, -0.4, 0.5]]), np.array([0.05])),
     ]
-    return cora.NeuralNetwork(layers, ["tanh", "tanh"])
+    return cora.nn.NeuralNetwork(layers, ["tanh", "tanh"])
 
 
 def start():
-    return cora.Zonotope(np.array([1.4, 2.3]), np.diag([0.05, 0.04]))
+    return cora.sets.Zonotope(np.array([1.4, 2.3]), np.diag([0.05, 0.04]))
 
 
 def disturbance():
-    return cora.Zonotope(np.array([0.0]), np.array([[0.01]]))
+    return cora.sets.Zonotope(np.array([0.0]), np.array([[0.01]]))
 
 
 if __name__ == "__main__":

@@ -22,7 +22,10 @@ See also: example_linear_reach_02_algorithms
 import argparse
 import time
 
-from cora import eye, LinearSys, ones, plot, Rng, Tensor, use_cora_colors, Zonotope
+from cora import Rng, Tensor
+from cora.dynamics import LinearSys
+from cora.plotting import plot, use_cora_colors
+from cora.sets import Zonotope
 
 
 parser = argparse.ArgumentParser()
@@ -38,7 +41,7 @@ import matplotlib.pyplot as plt
 # Parameters --------------------------------------------------------------------------------
 
 t_final = 5
-R0 = Zonotope(ones(5), 0.1 * eye(5))
+R0 = Zonotope(Tensor.ones(5), 0.1 * Tensor.eye(5))
 
 
 # Reachability Settings ---------------------------------------------------------------------

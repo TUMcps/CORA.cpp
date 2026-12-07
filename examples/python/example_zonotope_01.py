@@ -22,7 +22,9 @@ See also: example_zonotope_01 of the C++ examples, example_linear_reach_01_5dim
 import argparse
 
 import matplotlib.pyplot as plt
-from cora import Tensor, Zonotope, plot, set_default_backend
+from cora import set_default_backend, Tensor
+from cora.plotting import plot
+from cora.sets import Zonotope
 
 
 parser = argparse.ArgumentParser()

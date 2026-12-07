@@ -29,8 +29,9 @@ See also: example_neural_network_rl_01_quadrocopter, docs/nn_rl.md
 
 import argparse
 
-from cora import GymEnvironment, NeuralNetwork, OptimizerOptions, Td3Agent
-from cora.gymnasium_adapter import gymnasium_available
+from cora.nn import NeuralNetwork, OptimizerOptions
+from cora.nn.rl import GymEnvironment, Td3Agent
+from cora.nn.rl.gymnasium_adapter import gymnasium_available
 import torch
 
 

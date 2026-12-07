@@ -92,7 +92,7 @@ class Volume(unittest.TestCase):
         rng = np.random.default_rng(4)
         A = zonotope(np.zeros(2), rng.uniform(-1, 1, (4, 2)))
         flat = zonotope(np.zeros(2), [[1, 2], [2, 4], [3, 6], [1, 2]])
-        batch = cora.Zonotope.stack([A, flat])
+        batch = cora.sets.Zonotope.stack([A, flat])
         for method in ("exact", "alamo"):
             np.testing.assert_allclose(batch.volume(method), [A.volume(method), 0], atol=1e-12)
 
@@ -129,7 +129,7 @@ class ZonotopeNorm(unittest.TestCase):
     def test_errors(self):
         Z = zonotope([0, 0], [[1, 0], [0, 1]])
         with self.assertRaises(cora.errors.NotSupported):
-            cora.Zonotope.stack([Z, Z]).zonotope_norm(np.array([1.0, 0]))
+            cora.sets.Zonotope.stack([Z, Z]).zonotope_norm(np.array([1.0, 0]))
         with self.assertRaises(cora.errors.DimensionMismatch):
             Z.zonotope_norm(np.ones(3))
 
@@ -137,7 +137,7 @@ class ZonotopeNorm(unittest.TestCase):
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
 def zonotope(c, G):
-    return cora.Zonotope(np.array(c, dtype=float), np.array(G, dtype=float))
+    return cora.sets.Zonotope(np.array(c, dtype=float), np.array(G, dtype=float))
 
 
 def triples(m):

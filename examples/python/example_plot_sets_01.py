@@ -1,6 +1,6 @@
 """example_plot_sets_01 - a set in one, two and three dimensions
 
-cora.plot draws the same set projected onto one dimension (a bar), two (a polygon) or three (the
+cora.plotting.plot draws the same set projected onto one dimension (a bar), two (a polygon) or three (the
 faces of a polytope; the axes need projection="3d"). The sets also plot themselves: Z.plot(dims).
 
 Syntax:
@@ -21,7 +21,8 @@ See also: example_plot_sets_01 of the C++ examples, example_plot_tikz_01_group
 
 import argparse
 
-from cora import Interval, Tensor, zeros, Zonotope
+from cora import Tensor
+from cora.sets import Interval, Zonotope
 
 
 parser = argparse.ArgumentParser()
@@ -36,7 +37,7 @@ import matplotlib.pyplot as plt
 
 # Sets --------------------------------------------------------------------------------------
 
-Z = Zonotope(zeros(3),
+Z = Zonotope(Tensor.zeros(3),
                   Tensor([[1, 0, 0], [0, 1, 0], [0.5, 0.5, 1], [0.2, -0.3, 0.4]]))
 I = Interval(Tensor([-1.5, -1, -0.5]), Tensor([0.5, 1.5, 2]))
 

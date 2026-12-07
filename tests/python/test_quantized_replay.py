@@ -34,10 +34,10 @@ try:
 except ImportError:
     raise unittest.SkipTest("needs onnx, onnxruntime and torch") from None
 
-import cora.counterexample as ce
-from cora.onnx_network import OnnxNetwork
-from cora.quantized_replay import Avx2Replay, _host_saturates
-from cora.vnnlib import parse_vnnlib
+import cora.nn.counterexample as ce
+from cora.nn.onnx_network import OnnxNetwork
+from cora.nn.quantized_replay import Avx2Replay, _host_saturates
+from cora.nn.vnnlib import parse_vnnlib
 
 
 class Replay(unittest.TestCase):
@@ -126,7 +126,7 @@ class Replay(unittest.TestCase):
 
     def test_attack(self):
         # (250, 251) . (127, 120) = 61870: Y_0 1024 here, 512 on AVX2 (the pair at 32767)
-        from cora.onnx_attack import OnnxAttack
+        from cora.nn.onnx_attack import OnnxAttack
 
         matmul_model(self.path("a.onnx"), np.int8([[127], [120]]))
         net = OnnxNetwork.load(self.path("a.onnx"))

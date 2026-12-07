@@ -39,26 +39,26 @@ import numpy as np
 class Construction(unittest.TestCase):
     def test_the_forms_and_normalizations(self):
         # point, open, half open, empty by order, infinite bound open
-        p = cora.StlInterval(1)
+        p = cora.specification.StlInterval(1)
         self.assertEqual((p.lower, p.upper, p.left_closed, p.right_closed), (1, 1, True, True))
-        self.assertFalse(cora.StlInterval(0, 1, False).left_closed)
-        self.assertTrue(cora.StlInterval(2, 1).is_empty_object)
-        self.assertTrue(cora.StlInterval(1, 1, False, True).is_empty_object)
-        self.assertFalse(cora.StlInterval(0, math.inf).right_closed)
-        self.assertTrue(cora.StlInterval.empty().is_empty_object)
-        self.assertEqual(cora.StlInterval().dim(), 1)
-        self.assertEqual(repr(cora.StlInterval(0, 2, True, False)), "StlInterval[0, 2)")
+        self.assertFalse(cora.specification.StlInterval(0, 1, False).left_closed)
+        self.assertTrue(cora.specification.StlInterval(2, 1).is_empty_object)
+        self.assertTrue(cora.specification.StlInterval(1, 1, False, True).is_empty_object)
+        self.assertFalse(cora.specification.StlInterval(0, math.inf).right_closed)
+        self.assertTrue(cora.specification.StlInterval.empty().is_empty_object)
+        self.assertEqual(cora.specification.StlInterval().dim(), 1)
+        self.assertEqual(repr(cora.specification.StlInterval(0, 2, True, False)), "StlInterval[0, 2)")
 
     def test_errors(self):
         # a negative lower bound and a dimension other than 1
         with self.assertRaises(cora.errors.WrongInputInConstructor):
-            cora.StlInterval(-1, 1)
+            cora.specification.StlInterval(-1, 1)
         with self.assertRaises(cora.errors.WrongValue):
-            cora.StlInterval.empty(2)
+            cora.specification.StlInterval.empty(2)
 
     def test_endpoints_and_interval(self):
         # the bounds with their ends, and the closed Interval of the bounds
-        I = cora.StlInterval(1, 2, False, True)
+        I = cora.specification.StlInterval(1, 2, False, True)
         self.assertEqual(I.infimum(), (1, False))
         self.assertEqual(I.supremum(), (2, True))
         J = I.interval()
@@ -68,42 +68,69 @@ class Construction(unittest.TestCase):
 class Operations(unittest.TestCase):
     def test_and_plus_minus(self):
         # intersection, sums, differences with a number and an Interval
-        self.assertEqual(cora.StlInterval(0, 2, True, False).and_(cora.StlInterval(1, 3, False, True)),
-                         cora.StlInterval(1, 2, False, False))
-        self.assertEqual(cora.StlInterval(1, 2, False, True).plus(cora.StlInterval(2, 3)),
-                         cora.StlInterval(3, 5, False, True))
-        self.assertEqual(cora.StlInterval(1, 2).plus(1.5), cora.StlInterval(2.5, 3.5))
-        J = cora.Interval(np.array([1.0]), np.array([2.0]))
-        self.assertEqual(cora.StlInterval(1, 4, False, True).plus(J), cora.StlInterval(2, 6, False, True))
-        self.assertEqual(cora.StlInterval(1, 4, False, True).minus(J), cora.StlInterval(0, 3))
-        self.assertEqual(cora.StlInterval(2, 5).minus(3.0), cora.StlInterval(0, 2))
-        self.assertEqual(cora.StlInterval(2, 5).minus(cora.StlInterval(1, 2)), cora.StlInterval(0, 4))
+        self.assertEqual(
+            cora.specification.StlInterval(0, 2, True, False).and_(
+                cora.specification.StlInterval(1, 3, False, True)
+            ),
+            cora.specification.StlInterval(1, 2, False, False),
+        )
+        self.assertEqual(
+            cora.specification.StlInterval(1, 2, False, True).plus(cora.specification.StlInterval(2, 3)),
+            cora.specification.StlInterval(3, 5, False, True),
+        )
+        self.assertEqual(
+            cora.specification.StlInterval(1, 2).plus(1.5), cora.specification.StlInterval(2.5, 3.5)
+        )
+        # sums and differences with an Interval
+        J = cora.sets.Interval(np.array([1.0]), np.array([2.0]))
+        self.assertEqual(
+            cora.specification.StlInterval(1, 4, False, True).plus(J),
+            cora.specification.StlInterval(2, 6, False, True),
+        )
+        self.assertEqual(
+            cora.specification.StlInterval(1, 4, False, True).minus(J), cora.specification.StlInterval(0, 3)
+        )
+        self.assertEqual(
+            cora.specification.StlInterval(2, 5).minus(3.0), cora.specification.StlInterval(0, 2)
+        )
+        self.assertEqual(
+            cora.specification.StlInterval(2, 5).minus(cora.specification.StlInterval(1, 2)),
+            cora.specification.StlInterval(0, 4),
+        # an infinite interval minus itself
+        )
 
     def test_minkowski_difference_and_closures(self):
-        self.assertEqual(cora.StlInterval(1, 5).minkowski_difference(cora.StlInterval(0, 2)),
-                         cora.StlInterval(1, 3))
-        inf = cora.StlInterval(0, math.inf)
+        self.assertEqual(
+            cora.specification.StlInterval(1, 5).minkowski_difference(cora.specification.StlInterval(0, 2)),
+            cora.specification.StlInterval(1, 3),
+        )
+        inf = cora.specification.StlInterval(0, math.inf)
         self.assertEqual(inf.minkowski_difference(inf), inf)
         # closures, to_left, to_right
-        self.assertEqual(cora.StlInterval(1, 2, False, False).left_closure(),
-                         cora.StlInterval(1, 2, True, False))
-        self.assertEqual(cora.StlInterval(1, 2, False, False).right_closure(),
-                         cora.StlInterval(1, 2, False, True))
-        self.assertEqual(cora.StlInterval(1, 2).to_left(), cora.StlInterval(0, 1, True, False))
-        self.assertEqual(cora.StlInterval(1, 2).to_right(), cora.StlInterval(2, math.inf, False, False))
+        self.assertEqual(cora.specification.StlInterval(1, 2, False, False).left_closure(),
+                         cora.specification.StlInterval(1, 2, True, False))
+        self.assertEqual(cora.specification.StlInterval(1, 2, False, False).right_closure(),
+                         cora.specification.StlInterval(1, 2, False, True))
+        self.assertEqual(
+            cora.specification.StlInterval(1, 2).to_left(), cora.specification.StlInterval(0, 1, True, False)
+        )
+        self.assertEqual(
+            cora.specification.StlInterval(1, 2).to_right(),
+            cora.specification.StlInterval(2, math.inf, False, False),
+        )
         with self.assertRaises(cora.errors.EmptySet):
-            cora.StlInterval().to_left()
+            cora.specification.StlInterval().to_left()
 
     def test_predicates(self):
         # contains, isequal, representsa
-        I = cora.StlInterval(1, 3, False, True)
+        I = cora.specification.StlInterval(1, 3, False, True)
         self.assertTrue(I.contains(3.0))
         self.assertFalse(I.contains(1.0))
-        self.assertTrue(I.contains(cora.StlInterval(1.5, 3)))
-        self.assertTrue(I.isequal(cora.StlInterval(1, 3, False, True)))
-        self.assertFalse(I == cora.StlInterval(1, 3))
-        self.assertTrue(cora.StlInterval(2, 2).representsa("point"))
-        self.assertTrue(cora.StlInterval(0, 0).representsa("origin"))
+        self.assertTrue(I.contains(cora.specification.StlInterval(1.5, 3)))
+        self.assertTrue(I.isequal(cora.specification.StlInterval(1, 3, False, True)))
+        self.assertFalse(I == cora.specification.StlInterval(1, 3))
+        self.assertTrue(cora.specification.StlInterval(2, 2).representsa("point"))
+        self.assertTrue(cora.specification.StlInterval(0, 0).representsa("origin"))
         with self.assertRaises(cora.errors.NotSupported):
             I.representsa("zonotope")
 

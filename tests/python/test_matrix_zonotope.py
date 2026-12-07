@@ -1,6 +1,6 @@
-"""test_matrix_zonotope - cora.Zonotope.matrix: the constructor, the box and the stacking, products
+"""test_matrix_zonotope - cora.sets.Zonotope.matrix: the constructor, the box and the stacking, products
 
-and sums, the powers and the matrix exponential (cora.mat_exp).
+and sums, the powers and the matrix exponential (cora.dynamics.mat_exp).
 """
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
@@ -44,7 +44,7 @@ class Construction(unittest.TestCase):
 
     def test_checks(self):
         with self.assertRaises(cora.errors.WrongInputInConstructor):
-            cora.Zonotope.matrix(np.ones((2, 2)), np.ones((1, 2, 3)))
+            cora.sets.Zonotope.matrix(np.ones((2, 2)), np.ones((1, 2, 3)))
 
 
 class Conversions(unittest.TestCase):
@@ -111,8 +111,8 @@ class Products(unittest.TestCase):
 
     # the product of two sets of matrices
     def test_product_of_sets(self):
-        A = cora.Zonotope.matrix(np.eye(2), np.array([[[0.0, 1.0], [0.0, 0.0]]]))
-        B = cora.Zonotope.matrix(2 * np.eye(2),
+        A = cora.sets.Zonotope.matrix(np.eye(2), np.array([[[0.0, 1.0], [0.0, 0.0]]]))
+        B = cora.sets.Zonotope.matrix(2 * np.eye(2),
                                  np.array([[[1.0, 0.0], [0.0, 0.0]], [[0.0, 0.0], [0.0, 1.0]]]))
         P = A @ B
         np.testing.assert_array_equal(P.center, 2 * np.eye(2))
@@ -130,8 +130,8 @@ class Products(unittest.TestCase):
         np.testing.assert_allclose(value, member(Q, ca) @ member(R, cb), atol=1e-12)
 
     def test_product_with_a_zonotope(self):
-        A = cora.Zonotope.matrix(np.array([[1.0, 2.0], [3.0, 4.0]]), np.array([np.eye(2)]))
-        Z = cora.Zonotope(np.array([1.0, 1.0]), np.array([[1.0, 0.0]]))
+        A = cora.sets.Zonotope.matrix(np.array([[1.0, 2.0], [3.0, 4.0]]), np.array([np.eye(2)]))
+        Z = cora.sets.Zonotope(np.array([1.0, 1.0]), np.array([[1.0, 0.0]]))
         P = A @ Z
         np.testing.assert_array_equal(P.center, [3, 7])
         np.testing.assert_array_equal(P.generators, [[1, 3], [1, 1], [1, 0]])
@@ -149,25 +149,25 @@ class Products(unittest.TestCase):
         # powers
         self.assertEqual(count(EXAMPLE ** 2), 8)
         np.testing.assert_array_equal((EXAMPLE ** 2).center, (EXAMPLE @ EXAMPLE).center)
-        powers = cora.mat_exp.powers(EXAMPLE, 3)
+        powers = cora.dynamics.mat_exp.powers(EXAMPLE, 3)
         self.assertEqual(len(powers), 3)
         np.testing.assert_array_equal(powers[2].center, (EXAMPLE ** 3).center)
         rng = np.random.default_rng(4)
         A = random_set(rng, 3, 2, 0.4)
-        later = cora.mat_exp.powers(A, 4, 2, A @ A)
+        later = cora.dynamics.mat_exp.powers(A, 4, 2, A @ A)
         self.assertEqual(len(later), 3)
         M = member(A, rng.uniform(-1, 1, 2))
         self.assertTrue(np.all(later[2].interval().contains(M @ M @ M @ M, tol=1e-12)))
         with self.assertRaises(cora.errors.WrongValue):
             EXAMPLE ** -1
         with self.assertRaises(cora.errors.WrongValue):
-            cora.mat_exp.powers(EXAMPLE, 2, 1)
+            cora.dynamics.mat_exp.powers(EXAMPLE, 2, 1)
 
 
 class Exponential(unittest.TestCase):
     def test_dependent_terms(self):
-        A = cora.Zonotope.matrix(np.array([[2.0]]), np.array([[[1.0]]]))
-        sq, H = cora.mat_exp.dependent_terms(A, 1.0)
+        A = cora.sets.Zonotope.matrix(np.array([[2.0]]), np.array([[[1.0]]]))
+        sq, H = cora.dynamics.mat_exp.dependent_terms(A, 1.0)
         np.testing.assert_allclose(sq.center, [[4.5]])
         # squares and dependent terms
         np.testing.assert_allclose(sq.generators.reshape(-1), [4, 0.5])
@@ -175,7 +175,7 @@ class Exponential(unittest.TestCase):
         np.testing.assert_allclose(H.generators.reshape(-1), [3, 0.25])
         rng = np.random.default_rng(5)
         S = random_set(rng, 3, 3, 0.5)
-        sq, H = cora.mat_exp.dependent_terms(S, 0.7)
+        sq, H = cora.dynamics.mat_exp.dependent_terms(S, 0.7)
         self.assertEqual(count(sq), 9)
         b = rng.uniform(-1, 1, 3)
         coeff = np.r_[b, 2 * b ** 2 - 1, [b[i] * b[j] for i in range(3) for j in range(i + 1, 3)]]
@@ -186,30 +186,30 @@ class Exponential(unittest.TestCase):
     # expm and expm_independent share the center; the refusals of an order and a shape
     def test_expm_and_its_refusals(self):
         A = random_set(np.random.default_rng(6), 3, 2, 0.3)
-        np.testing.assert_array_equal(cora.mat_exp.expm(A).center,
-                                      cora.mat_exp.expm_independent(A, 10).center)
+        np.testing.assert_array_equal(cora.dynamics.mat_exp.expm(A).center,
+                                      cora.dynamics.mat_exp.expm_independent(A, 10).center)
         with self.assertRaises(cora.errors.WrongValue):
-            cora.mat_exp.expm(A, -1)
+            cora.dynamics.mat_exp.expm(A, -1)
         with self.assertRaises(cora.errors.DimensionMismatch):
-            cora.mat_exp.expm(point(np.ones((1, 3))))
+            cora.dynamics.mat_exp.expm(point(np.ones((1, 3))))
 
     # the mixed form of the exponential
     def test_expm_mixed(self):
         rng = np.random.default_rng(7)
         A = random_set(rng, 3, 2, 0.3)
-        R = cora.mat_exp.expm_mixed(A, 1.0, 3, 9)
+        R = cora.dynamics.mat_exp.expm_mixed(A, 1.0, 3, 9)
         box = R.enclosure.interval() + R.enclosure_rest
         for _ in range(20):
             self.assertTrue(np.all(box.contains(exponential(member(A, rng.uniform(-1, 1, 2))), tol=1e-12)))
         self.assertEqual((len(R.powers), len(R.powers2)), (3, 6))
         with self.assertRaises(cora.errors.WrongValue):
-            cora.mat_exp.expm_mixed(A, 1.0, 1, 9)
+            cora.dynamics.mat_exp.expm_mixed(A, 1.0, 1, 9)
         with self.assertRaises(cora.errors.WrongValue):
-            cora.mat_exp.expm_mixed(A, 0.0, 2, 9)
+            cora.dynamics.mat_exp.expm_mixed(A, 0.0, 2, 9)
 
     def test_expm_one_param(self):
-        A = cora.Zonotope.matrix(np.array([[1.0]]), np.array([[[1.0]]]))
-        R = cora.mat_exp.expm_one_param(A, 1.0, 2)
+        A = cora.sets.Zonotope.matrix(np.array([[1.0]]), np.array([[[1.0]]]))
+        R = cora.dynamics.mat_exp.expm_one_param(A, 1.0, 2)
         # the exponential of one parameter
         np.testing.assert_allclose(R.enclosure.center, [[2.75]])
         np.testing.assert_allclose(R.enclosure.generators.reshape(-1), [2, 0.25])
@@ -217,7 +217,7 @@ class Exponential(unittest.TestCase):
         rng = np.random.default_rng(8)
         S = random_set(rng, 3, 1, 0.5)
         r, N = 0.6, 6
-        R = cora.mat_exp.expm_one_param(S, r, N)
+        R = cora.dynamics.mat_exp.expm_one_param(S, r, N)
         for b in (-1.0, 0.3, 1.0):
             M = member(S, np.array([b]))
             coeff = [b ** l if l % 2 else 2 * b ** l - 1 for l in range(1, N + 1)]
@@ -225,12 +225,12 @@ class Exponential(unittest.TestCase):
             np.testing.assert_allclose(member(R.enclosure, np.array(coeff)), taylor, atol=1e-12)
             self.assertTrue(np.all(R.remainder.contains(exponential(r * M) - taylor, tol=1e-12)))
         c, g = np.array([1.0, -2.0, 0.5]), np.array([0.3, 0.1, -0.4])
-        U = cora.mat_exp.expm_one_param(S, r, N, cora.Zonotope(c, g[None, :]))
-        V = cora.mat_exp.expm_one_param(S, r, N, c)
+        U = cora.dynamics.mat_exp.expm_one_param(S, r, N, cora.sets.Zonotope(c, g[None, :]))
+        V = cora.dynamics.mat_exp.expm_one_param(S, r, N, c)
         self.assertEqual(U.constant_input.generators.shape, (N, 3))
         self.assertEqual(V.constant_input.generators.shape, (N, 3))
         with self.assertRaises(cora.errors.WrongValue):
-            cora.mat_exp.expm_one_param(EXAMPLE, 1.0, 3)
+            cora.dynamics.mat_exp.expm_one_param(EXAMPLE, 1.0, 3)
 
 
 # the class below differentiates the operations through torch autograd
@@ -252,10 +252,10 @@ class Gradients(unittest.TestCase):
         generators = torch.tensor(generators, dtype=torch.float64, requires_grad=True)
 
         def result(c, g):
-            R = f(cora.Zonotope.matrix(c, g))
+            R = f(cora.sets.Zonotope.matrix(c, g))
             if isinstance(R, torch.Tensor):
                 return R
-            if isinstance(R, cora.Interval):
+            if isinstance(R, cora.sets.Interval):
                 return torch.stack([R.inf, R.sup])
             return torch.cat([R.center.reshape(-1), R.generators.reshape(-1)])
 
@@ -270,40 +270,40 @@ class Gradients(unittest.TestCase):
         self.check(lambda A: A + A, center, generators)
         self.check(lambda A: A @ A, center, generators)
         self.check(lambda A: A ** 3, center, generators)
-        self.check(lambda A: cora.mat_exp.powers(A, 3)[2], center, generators)
+        self.check(lambda A: cora.dynamics.mat_exp.powers(A, 3)[2], center, generators)
         self.check(lambda A: A.stacked().generators, center, generators)
         # the box, the norm and the series
         self.check(lambda A: A.interval(), center, generators)
         self.check(lambda A: A.norm("fro"), center, generators)
-        self.check(lambda A: cora.mat_exp.dependent_terms(A, 0.5)[1], center, generators)
-        self.check(lambda A: cora.mat_exp.expm(A, 4), center, generators)
-        self.check(lambda A: cora.mat_exp.expm_mixed(A, 1.0, 3, 6).enclosure, center, generators)
+        self.check(lambda A: cora.dynamics.mat_exp.dependent_terms(A, 0.5)[1], center, generators)
+        self.check(lambda A: cora.dynamics.mat_exp.expm(A, 4), center, generators)
+        self.check(lambda A: cora.dynamics.mat_exp.expm_mixed(A, 1.0, 3, 6).enclosure, center, generators)
 
     def test_gradient_of_one_parameter(self):
         center = [[1.0, 0.4], [0.3, 1.2]]
         generators = [[[0.2, 0.1], [0.05, 0.3]]]
-        self.check(lambda A: cora.mat_exp.expm_one_param(A, 0.5, 4).enclosure, center, generators)
+        self.check(lambda A: cora.dynamics.mat_exp.expm_one_param(A, 0.5, 4).enclosure, center, generators)
         import torch
         u = torch.tensor([1.0, 2.0], dtype=torch.float64)
-        self.check(lambda A: cora.mat_exp.expm_one_param(A, 0.5, 4, u).constant_input.generators,
+        self.check(lambda A: cora.dynamics.mat_exp.expm_one_param(A, 0.5, 4, u).constant_input.generators,
                    center, generators)
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
 # C = [[1, 2], [3, 4]] with the generators [[1, 0], [0, 1]] and [[0, 1], [1, 0]]
-EXAMPLE = cora.Zonotope.matrix(np.array([[1.0, 2.0], [3.0, 4.0]]),
+EXAMPLE = cora.sets.Zonotope.matrix(np.array([[1.0, 2.0], [3.0, 4.0]]),
                                np.array([[[1.0, 0.0], [0.0, 1.0]], [[0.0, 1.0], [1.0, 0.0]]]))
 
 
 def point(C):
     """The matrix zonotope of the one matrix C."""
     C = np.asarray(C, dtype=float)
-    return cora.Zonotope.matrix(C, np.zeros((0,) + C.shape))
+    return cora.sets.Zonotope.matrix(C, np.zeros((0,) + C.shape))
 
 
 def random_set(rng, n, h, spread):
-    return cora.Zonotope.matrix(0.5 * rng.standard_normal((n, n)),
+    return cora.sets.Zonotope.matrix(0.5 * rng.standard_normal((n, n)),
                                 rng.uniform(-spread, spread, (h, n, n)))
 
 

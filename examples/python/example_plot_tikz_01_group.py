@@ -1,6 +1,6 @@
 """example_plot_tikz_01_group - four axes written as one pgfplots group plot
 
-cora.subplots is plt.subplots that remembers what CORA drew on each axes; save_tikz writes it as one
+cora.plotting.subplots is plt.subplots that remembers what CORA drew on each axes; save_tikz writes it as one
 groupplot with shared axes, CORA's colors by their names in cora-macs and thinned coordinates. The
 text comes from the C++ core, the same as for its own figures. Without --save the figure is shown.
 
@@ -22,17 +22,10 @@ See also: example_plot_tikz_01_group of the C++ examples, example_plot_reach_01_
 
 import argparse
 
-from cora import (
-    eye,
-    LinearSys,
-    plot,
-    plot_over_time,
-    subplots,
-    Tensor,
-    use_cora_colors,
-    zeros,
-    Zonotope,
-)
+from cora import Tensor
+from cora.dynamics import LinearSys
+from cora.plotting import plot, plot_over_time, subplots, use_cora_colors
+from cora.sets import Zonotope
 
 
 parser = argparse.ArgumentParser()
@@ -47,7 +40,7 @@ import matplotlib.pyplot as plt
 
 # Reachability Analysis ---------------------------------------------------------------------
 
-X0 = Zonotope(Tensor([1, 0]), 0.1 * eye(2))
+X0 = Zonotope(Tensor([1, 0]), 0.1 * Tensor.eye(2))
 sys = LinearSys(Tensor([[-0.1, 1], [-1, -0.1]]))
 R = sys.reach(X0, time_step=0.1, t_final=3.0, taylor_terms=6)
 
@@ -69,7 +62,7 @@ fig[1, 0].set_xlabel("$t$")
 fig[1, 0].set_ylabel("$x_2$")
 
 # A three-dimensional set in the last one, whose axes were made with projection "3d".
-Z = Zonotope(zeros(3), Tensor([[1, 0, 0], [0, 1, 0], [0.5, 0.5, 1]]))
+Z = Zonotope(Tensor.zeros(3), Tensor([[1, 0, 0], [0, 1, 0], [0.5, 0.5, 1]]))
 plot(Z, (0, 1, 2), ax=fig[1, 1], face_color="CORA:blue")
 fig[1, 1].set_xlabel("$x_1$")
 fig[1, 1].set_ylabel("$x_2$")

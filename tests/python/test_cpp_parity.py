@@ -26,7 +26,7 @@ class Parity(unittest.TestCase):
         self.enterContext(cora.backend("eigen"))
 
     def test_the_shape_and_the_corners_of_a_zonotope(self):
-        Z = cora.Zonotope(np.zeros(2), np.array([[1.0, 0.0], [0.0, 2.0], [1.0, 1.0]]))
+        Z = cora.sets.Zonotope(np.zeros(2), np.array([[1.0, 0.0], [0.0, 2.0], [1.0, 1.0]]))
         self.assertEqual(tuple(Z.batch_shape), ())
         self.assertEqual(tuple(Z.elem_shape), (2,))
         self.assertEqual(Z.nr_generators, 3)
@@ -35,13 +35,13 @@ class Parity(unittest.TestCase):
     # a polytope given by halfspaces reports H, not V
     def test_the_representation_of_a_polytope(self):
         # the next step of the same case
-        P = cora.Polytope(np.array([[1.0, 0.0], [-1.0, 0.0]]), np.array([1.0, 1.0]))
+        P = cora.sets.Polytope(np.array([[1.0, 0.0], [-1.0, 0.0]]), np.array([1.0, 1.0]))
         self.assertTrue(P.is_h_rep())
         self.assertFalse(P.is_v_rep())
 
     def test_the_parts_of_a_polynomial_zonotope(self):
         # the long names and the CORA names read the same data
-        pZ = cora.PolyZonotope(cora.Zonotope(np.zeros(2), np.eye(2)))
+        pZ = cora.sets.PolyZonotope(cora.sets.Zonotope(np.zeros(2), np.eye(2)))
         self.assertEqual(pZ.num_dependent, 2)
         self.assertEqual(pZ.num_factors, 2)
         np.testing.assert_array_equal(pZ.center, pZ.c)
@@ -50,7 +50,7 @@ class Parity(unittest.TestCase):
         np.testing.assert_array_equal(pZ.exponents, pZ.E)
         self.assertEqual(list(pZ.ids), list(pZ.id))
         self.assertEqual(pZ.compact_gens().num_dependent, 2)
-        self.assertEqual(cora.PolyZonotope.origin(3).center.shape, (3,))
+        self.assertEqual(cora.sets.PolyZonotope.origin(3).center.shape, (3,))
 
 
 if __name__ == "__main__":

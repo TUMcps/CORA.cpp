@@ -47,24 +47,24 @@ class ZonoBundle(unittest.TestCase):
         self.assertIn("zonotope bundle", repr(zB))
         self.assertIn("zonotopes: 2", str(zB))
         with self.assertRaises(cora.errors.WrongInputInConstructor):
-            cora.ZonoBundle([])
+            cora.sets.ZonoBundle([])
         with self.assertRaises(cora.errors.WrongInputInConstructor):
-            cora.ZonoBundle([zonotope([0.0], [[1.0]]), zonotope([0.0, 0.0], np.eye(2))])
+            cora.sets.ZonoBundle([zonotope([0.0], [[1.0]]), zonotope([0.0, 0.0], np.eye(2))])
         with self.assertRaises(cora.errors.WrongInputInConstructor):
-            cora.ZonoBundle([1.0])
+            cora.sets.ZonoBundle([1.0])
 
     def test_empty_conversion_and_center(self):
         # the empty bundle
-        E = cora.ZonoBundle.empty(3)
+        E = cora.sets.ZonoBundle.empty(3)
         self.assertEqual(E.dim, 3)
         self.assertEqual(E.parallel_sets, 2)
         self.assertTrue(E.interval().is_empty())
         self.assertTrue(np.isnan(E.center).all())
         self.assertFalse(E.is_full_dim())
         with self.assertRaises(cora.errors.WrongValue):
-            cora.ZonoBundle.empty(0)
+            cora.sets.ZonoBundle.empty(0)
         cz = squares().con_zonotope()
-        self.assertIsInstance(cz, cora.ConZonotope)
+        self.assertIsInstance(cz, cora.sets.ConZonotope)
         box = cz.interval()
         np.testing.assert_allclose(box.inf, [0.0, 0.0], atol=1e-9)
         np.testing.assert_allclose(box.sup, [1.0, 1.0], atol=1e-9)
@@ -75,7 +75,7 @@ class ZonoBundle(unittest.TestCase):
         np.testing.assert_array_equal(box.inf, [0.0, 0.0])
         np.testing.assert_array_equal(box.sup, [1.0, 1.0])
         lifted = squares().lift(2, [1, 0])
-        self.assertIsInstance(lifted, cora.ZonoBundle)
+        self.assertIsInstance(lifted, cora.sets.ZonoBundle)
         # enlarging scales the members
         enlarged = squares().enlarge(2.0)
         np.testing.assert_array_equal(enlarged.zonotopes[0].generators, 2.0 * np.eye(2))
@@ -85,15 +85,15 @@ class ZonoBundle(unittest.TestCase):
         zB = squares()
         Z = zonotope([0.0, 1.0], [[1.0, 1.0]])
         self.assertEqual(zB.intersect(Z).parallel_sets, 3)
-        self.assertEqual(zB.intersect(cora.Interval(np.zeros(2), np.ones(2))).parallel_sets, 3)
+        self.assertEqual(zB.intersect(cora.sets.Interval(np.zeros(2), np.ones(2))).parallel_sets, 3)
         self.assertEqual(zB.intersect(zB).parallel_sets, 4)
-        self.assertIsInstance(cora.intersect(zB, Z), cora.ZonoBundle)
+        self.assertIsInstance(cora.sets.intersect(zB, Z), cora.sets.ZonoBundle)
         self.assertEqual((zB & Z).parallel_sets, 3)
         P = zB.cart_prod(zB)
         self.assertEqual((P.dim, P.parallel_sets), (4, 4))
         self.assertEqual(zB.cart_prod(np.array([5.0])).dim, 3)
         self.assertEqual(zB.cart_prod(Z).dim, 4)
-        self.assertEqual(cora.cart_prod(zB, cora.Interval(np.zeros(1), np.ones(1))).dim, 3)
+        self.assertEqual(cora.sets.cart_prod(zB, cora.sets.Interval(np.zeros(1), np.ones(1))).dim, 3)
         with self.assertRaises(cora.errors.DimensionMismatch):
             zB.intersect(zonotope([0.0], [[1.0]]))
 
@@ -102,15 +102,16 @@ class ZonoBundle(unittest.TestCase):
         zB = squares()
         R = zB.enclose(zonotope([4.0, 0.0], [[1.0, 0.5]]))
         self.assertEqual(R.parallel_sets, 2)
-        S = zB.enclose(cora.ZonoBundle([zonotope([4.0, 0.0], np.eye(2))] * 2))
+        S = zB.enclose(cora.sets.ZonoBundle([zonotope([4.0, 0.0], np.eye(2))] * 2))
         self.assertEqual(S.parallel_sets, 2)
         M = np.array([[0.0, -1.0], [1.0, 0.0]])
         self.assertEqual(zB.enclose(M, zonotope([0.5, 0.5], [[0.1, 0.0]])).parallel_sets, 2)
-        shift = cora.ZonoBundle([zonotope([0.5, 0.5], np.eye(2))] * 3)
+        shift = cora.sets.ZonoBundle([zonotope([0.5, 0.5], np.eye(2))] * 3)
         self.assertEqual(zB.enclose(M, shift).parallel_sets, 2)
-        self.assertIsInstance(zB.enclose(zonotope([0.0, 0.0], np.eye(2))), cora.ZonoBundle)
+        self.assertIsInstance(zB.enclose(zonotope([0.0, 0.0], np.eye(2))), cora.sets.ZonoBundle)
+        # a bundle of another dimension is refused
         with self.assertRaises(cora.errors.WrongValue):
-            zB.enclose(cora.ZonoBundle([zonotope([0.0, 0.0], np.eye(2))]))
+            zB.enclose(cora.sets.ZonoBundle([zonotope([0.0, 0.0], np.eye(2))]))
 
     def test_contains_intersection_tests_and_equality(self):
         zB = squares()
@@ -119,20 +120,24 @@ class ZonoBundle(unittest.TestCase):
         self.assertTrue(np.array([0.5, 0.5]) in zB)
         self.assertTrue(np.all(zB.contains(np.array([[0.5, 0.5], [0.25, 0.75]]))))
         self.assertTrue(np.all(zB.contains(zonotope([0.5, 0.5], 0.25 * np.eye(2)))))
-        self.assertTrue(np.all(zB.contains(cora.Interval(np.array([0.25, 0.25]), np.array([0.75, 0.75])))))
+        self.assertTrue(
+            np.all(zB.contains(cora.sets.Interval(np.array([0.25, 0.25]), np.array([0.75, 0.75]))))
+        )
         # containment and intersection of a bundle
         self.assertTrue(np.all(zB.contains(zB.intersect(zonotope([0.5, 0.5], 0.25 * np.eye(2))))))
-        self.assertTrue(np.all(cora.contains(zB, zonotope([0.5, 0.5], 0.25 * np.eye(2)))))
+        self.assertTrue(np.all(cora.sets.contains(zB, zonotope([0.5, 0.5], 0.25 * np.eye(2)))))
         self.assertTrue(np.all(zB.is_intersecting(zonotope([0.5, 0.5], 0.25 * np.eye(2)))))
         self.assertFalse(np.all(zB.is_intersecting(zonotope([-0.75, -0.75], 0.25 * np.eye(2)))))
         self.assertTrue(np.all(zB.is_intersecting(zB, method="approx")))
         self.assertTrue(np.all(zB.is_intersecting(np.array([0.5, 0.5]))))
-        self.assertTrue(cora.is_intersecting(zB, cora.Interval(np.array([0.9, 0.9]), np.array([3.0, 3.0]))))
+        self.assertTrue(
+            cora.sets.is_intersecting(zB, cora.sets.Interval(np.array([0.9, 0.9]), np.array([3.0, 3.0])))
+        )
         # equal bundles: the members in any order
-        self.assertTrue(zB.isequal(cora.ZonoBundle(list(reversed(zB.zonotopes)))))
-        self.assertFalse(zB.isequal(cora.ZonoBundle([zB.zonotopes[0]])))
-        self.assertTrue(cora.isequal(zB, zB))
-        self.assertTrue(zB == cora.ZonoBundle(list(reversed(zB.zonotopes))))
+        self.assertTrue(zB.isequal(cora.sets.ZonoBundle(list(reversed(zB.zonotopes)))))
+        self.assertFalse(zB.isequal(cora.sets.ZonoBundle([zB.zonotopes[0]])))
+        self.assertTrue(cora.sets.isequal(zB, zB))
+        self.assertTrue(zB == cora.sets.ZonoBundle(list(reversed(zB.zonotopes))))
         # the polytope of the bundle answers as the exact test does
         p = np.array([0.5, 0.5])
         self.assertEqual(zB.contains(p, method="exact:polytope"), zB.contains(p))
@@ -147,12 +152,12 @@ class ZonoBundle(unittest.TestCase):
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
 def zonotope(c, G):
-    return cora.Zonotope(np.array(c, dtype=float), np.array(G, dtype=float))
+    return cora.sets.Zonotope(np.array(c, dtype=float), np.array(G, dtype=float))
 
 
 def squares():
     """The squares [-1, 1]^2 and [0, 2]^2, which meet in [0, 1]^2."""
-    return cora.ZonoBundle([zonotope([0.0, 0.0], np.eye(2)), zonotope([1.0, 1.0], np.eye(2))])
+    return cora.sets.ZonoBundle([zonotope([0.0, 0.0], np.eye(2)), zonotope([1.0, 1.0], np.eye(2))])
 
 
 # ===========================================  MAIN  =========================================== #

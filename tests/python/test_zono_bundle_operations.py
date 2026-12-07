@@ -41,32 +41,32 @@ class Conversions(unittest.TestCase):
 
     def test_origin_and_the_conversions_of_one_set(self):
         # a bundle of one member from a point, a zonotope or a box
-        O = cora.ZonoBundle.origin(3)
+        O = cora.sets.ZonoBundle.origin(3)
         self.assertEqual((O.dim, O.parallel_sets), (3, 1))
         self.assertEqual(two_zonotopes().dim, 2)
         self.assertTrue(O.representsa("origin"))
         with self.assertRaises(cora.errors.WrongValue):
-            cora.ZonoBundle.origin(0)
+            cora.sets.ZonoBundle.origin(0)
         Z = zonotope([1.0, 2.0], [[1.0, 0.5], [0.0, 1.0]])
-        fromZ = cora.ZonoBundle(Z)
+        fromZ = cora.sets.ZonoBundle(Z)
         self.assertEqual(fromZ.parallel_sets, 1)
         np.testing.assert_array_equal(fromZ.zonotopes[0].generators, Z.generators)
-        fromI = cora.ZonoBundle(cora.Interval(np.array([0.0, -1.0]), np.array([2.0, 1.0])))
+        fromI = cora.sets.ZonoBundle(cora.sets.Interval(np.array([0.0, -1.0]), np.array([2.0, 1.0])))
         np.testing.assert_array_equal(fromI.zonotopes[0].center, [1.0, 0.0])
         with self.assertRaises(cora.errors.NotSupported):
-            cora.ZonoBundle(cora.Interval.empty(2))
+            cora.sets.ZonoBundle(cora.sets.Interval.empty(2))
 
     def test_zonotope_polytope_and_representsa(self):
         # the member of least volume, the halfspace form and the type tests
         zB = two_zonotopes()
         small = zonotope([0.5, 0.0], [[0.5, 0.0], [0.0, 0.25]])
-        self.assertAlmostEqual(cora.ZonoBundle([zB.zonotopes[0], small]).zonotope().center[0], 0.5)
+        self.assertAlmostEqual(cora.sets.ZonoBundle([zB.zonotopes[0], small]).zonotope().center[0], 0.5)
         P = zB.polytope()
         self.assertTrue(np.all(P.contains(np.array([2.0, 0.0]))))
         self.assertFalse(np.all(P.contains(np.array([2.5, 0.0]))))
         self.assertTrue(zB.representsa("polytope") and not zB.representsa("origin"))
-        self.assertTrue(cora.ZonoBundle.empty(2).representsa("emptySet"))
-        self.assertTrue(cora.ZonoBundle([zonotope([0.0, 0.0], np.eye(2))] * 2).representsa("interval"))
+        self.assertTrue(cora.sets.ZonoBundle.empty(2).representsa("emptySet"))
+        self.assertTrue(cora.sets.ZonoBundle([zonotope([0.0, 0.0], np.eye(2))] * 2).representsa("interval"))
         with self.assertRaises(cora.errors.NotSupported):
             zB.representsa("point")
 
@@ -94,13 +94,13 @@ class MapsAndSums(unittest.TestCase):
         np.testing.assert_array_equal((np.array([1.0, 2.0]) + zB).zonotopes[0].center, [1.0, 2.0])
         W = zonotope([0.0, 0.0], [[1.0, 0.0]])
         self.assertEqual(zB.plus(W).zonotopes[0].generators.shape, (3, 2))
-        self.assertEqual((zB + cora.Interval(np.zeros(2), np.ones(2))).parallel_sets, 2)
+        self.assertEqual((zB + cora.sets.Interval(np.zeros(2), np.ones(2))).parallel_sets, 2)
         W2 = zonotope([5.0, 5.0], [[1.0, 1.0]])
-        pairs = zB.plus(cora.ZonoBundle([W, W2]))
+        pairs = zB.plus(cora.sets.ZonoBundle([W, W2]))
         self.assertEqual(pairs.parallel_sets, 4)
         np.testing.assert_array_equal(pairs.zonotopes[3].center, [6.0, 5.0])
-        self.assertIsInstance(cora.plus(zB, W), cora.ZonoBundle)
-        self.assertTrue(zB.plus(cora.Interval.empty(2)).representsa("emptySet"))
+        self.assertIsInstance(cora.sets.plus(zB, W), cora.sets.ZonoBundle)
+        self.assertTrue(zB.plus(cora.sets.Interval.empty(2)).representsa("emptySet"))
         with self.assertRaises(cora.errors.DimensionMismatch):
             zB.plus(np.array([1.0]))
 
@@ -149,17 +149,17 @@ class QueriesAndSampling(unittest.TestCase):
 
     def test_support_function_and_vertices(self):
         # the box [-1, 2] x [-1, 1] and two unit cubes that meet in a cube
-        zB = cora.ZonoBundle([zonotope([0.0, 0.0], [[2.0, 0.0], [0.0, 1.0]]),
+        zB = cora.sets.ZonoBundle([zonotope([0.0, 0.0], [[2.0, 0.0], [0.0, 1.0]]),
                               zonotope([1.0, 0.0], [[2.0, 0.0], [0.0, 1.0]])])
         self.assertAlmostEqual(zB.support_function(np.array([1.0, 1.0])), 3.0)
         self.assertAlmostEqual(zB.support_function(np.array([-1.0, 0.0])), 1.0)
-        self.assertLess(cora.ZonoBundle.empty(2).support_function(np.array([1.0, 0.0])), -1e300)
+        self.assertLess(cora.sets.ZonoBundle.empty(2).support_function(np.array([1.0, 0.0])), -1e300)
         corners = zB.vertices()[0]
         self.assertEqual(corners.shape, (4, 2))
         self.assertAlmostEqual(corners[:, 0].max(), 2.0)
         self.assertAlmostEqual(corners[:, 0].min(), -1.0)
         cube = np.eye(3)
-        cubes = cora.ZonoBundle([zonotope(np.zeros(3), cube), zonotope(np.ones(3), cube)])
+        cubes = cora.sets.ZonoBundle([zonotope(np.zeros(3), cube), zonotope(np.ones(3), cube)])
         self.assertEqual(cubes.vertices_3d()[0].shape, (8, 3))
         with self.assertRaises(cora.errors.DimensionMismatch):
             zB.support_function(np.array([1.0]))
@@ -184,8 +184,8 @@ class QueriesAndSampling(unittest.TestCase):
         self.assertEqual(united.parallel_sets, 1)
         self.assertTrue(united.contains(np.array([5.0, 5.0])) and united.contains(np.array([0.0, 0.0])))
         self.assertTrue(np.all(zB.unite(zB).contains(np.array([2.0, 0.0]))))
-        self.assertTrue(zB.unite(cora.Interval(np.array([4.0, 4.0]), np.array([5.0, 5.0]))).dim == 2)
-        random = cora.ZonoBundle.generate_random(rng, 3, 4)
+        self.assertTrue(zB.unite(cora.sets.Interval(np.array([4.0, 4.0]), np.array([5.0, 5.0]))).dim == 2)
+        random = cora.sets.ZonoBundle.generate_random(rng, 3, 4)
         self.assertEqual((random.dim, random.parallel_sets), (3, 4))
         self.assertFalse(random.representsa("emptySet"))
         with self.assertRaises(cora.errors.WrongValue):
@@ -193,18 +193,18 @@ class QueriesAndSampling(unittest.TestCase):
         with self.assertRaises(cora.errors.DimensionMismatch):
             zB.unite(zonotope([0.0], [[1.0]]))
         with self.assertRaises(cora.errors.EmptySet):
-            cora.ZonoBundle.empty(2).split(0)
+            cora.sets.ZonoBundle.empty(2).split(0)
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
 def zonotope(c, G):
-    return cora.Zonotope(np.array(c, dtype=float), np.array(G, dtype=float))
+    return cora.sets.Zonotope(np.array(c, dtype=float), np.array(G, dtype=float))
 
 
 def two_zonotopes():
     """The box [-2, 2] x [-1, 1] and a hexagon in [-1, 3] x [-1, 1]: their boxes meet in [-1, 2] x [-1, 1]."""
-    return cora.ZonoBundle([zonotope([0.0, 0.0], [[2.0, 0.0], [0.0, 1.0]]),
+    return cora.sets.ZonoBundle([zonotope([0.0, 0.0], [[2.0, 0.0], [0.0, 1.0]]),
                             zonotope([1.0, 0.0], [[1.0, 0.0], [1.0, 1.0]])])
 
 
@@ -215,7 +215,7 @@ def common_point_bundle(rng, n, k, m):
     for _ in range(k):
         G = rng.standard_normal((m, n))
         members.append(zonotope(x0 - rng.uniform(-1, 1, m) @ G, G))
-    return cora.ZonoBundle(members), x0
+    return cora.sets.ZonoBundle(members), x0
 
 
 # ===========================================  MAIN  =========================================== #

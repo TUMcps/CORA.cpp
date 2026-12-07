@@ -75,21 +75,21 @@ class Constructor(unittest.TestCase):
         self.assertEqual(P.E.shape, (2, 2))
         self.assertEqual(list(P.id), [1, 2])
         # a zonotope and a box convert with E = I
-        Z = cora.PolyZonotope(cora.Zonotope(np.array([1.0, 2.0]), np.eye(2)))
+        Z = cora.sets.PolyZonotope(cora.sets.Zonotope(np.array([1.0, 2.0]), np.eye(2)))
         np.testing.assert_array_equal(Z.E, np.eye(2, dtype=int))
-        box = cora.PolyZonotope(cora.Interval(np.array([0.0, 0.0]), np.array([2.0, 4.0])))
+        box = cora.sets.PolyZonotope(cora.sets.Interval(np.array([0.0, 0.0]), np.array([2.0, 4.0])))
         np.testing.assert_allclose(box.c, [1, 2])
 
     # equal exponents add
     def test_merge(self):
-        P = cora.PolyZonotope(np.zeros(1), np.array([[1.0], [2.0]]), None, np.array([[1, 1]]), [1])
+        P = cora.sets.PolyZonotope(np.zeros(1), np.array([[1.0], [2.0]]), None, np.array([[1, 1]]), [1])
         self.assertEqual(P.G.shape, (1, 1))
         np.testing.assert_allclose(P.G, [[3.0]])
 
     # generators of another dimension than the center are refused
     def test_refusals(self):
         with self.assertRaises(cora.errors.WrongInputInConstructor):
-            cora.PolyZonotope(np.zeros(1), np.zeros((1, 2)), None, np.array([[1]]), [1])
+            cora.sets.PolyZonotope(np.zeros(1), np.zeros((1, 2)), None, np.array([[1]]), [1])
 
 
 class Operations(unittest.TestCase):
@@ -106,14 +106,14 @@ class Operations(unittest.TestCase):
     # the sums and the maps keep or free the factors
     def test_sums_and_maps(self):
         P = known()
-        Z = cora.Zonotope(np.array([1.0, 1.0]), np.array([[1.0, 0.0]]))
+        Z = cora.sets.Zonotope(np.array([1.0, 1.0]), np.array([[1.0, 0.0]]))
         np.testing.assert_allclose(P.plus(Z).c, [2, 1])
         self.assertEqual(P.plus(P).dim, 2)
         zero = P.exact_plus(P.linear_map(-np.eye(2)))
         self.assertEqual(zero.G.shape[0], 0)
         mapped = P.linear_map(2 * np.eye(2))
         np.testing.assert_allclose(mapped.c, [2, 0])
-        widened = P.linear_map(cora.Interval.from_center_delta(np.eye(2), 0.1 * np.eye(2)))
+        widened = P.linear_map(cora.sets.Interval.from_center_delta(np.eye(2), 0.1 * np.eye(2)))
         self.assertEqual(widened.GI.shape[0], 3)
         self.assertEqual(P.cart_prod(Z).dim, 4)
         self.assertEqual(P.enclose(P.linear_map(np.zeros((2, 2)))).dim, 2)
@@ -130,7 +130,7 @@ class Operations(unittest.TestCase):
 
     # c = 1, 2 a + 3 a^2 halved along a: 2.75 + 2.5 b + 0.75 b^2 and 0.75 - 0.5 b + 0.75 b^2
     def test_split(self):
-        P = cora.PolyZonotope(np.array([1.0]), np.array([[2.0], [3.0]]), np.zeros((0, 1)),
+        P = cora.sets.PolyZonotope(np.array([1.0]), np.array([[2.0], [3.0]]), np.zeros((0, 1)),
                               np.array([[1, 2]]), [1])
         P1, P2 = P.split_dep_factor(1)
         # the column order is CORA's hash order, so compare the terms by exponent
@@ -153,8 +153,8 @@ class Operations(unittest.TestCase):
         points = P.rand_point(30, rng)
         self.assertEqual(points.shape, (30, 2))
         self.assertTrue(np.all(P.zonotope().contains(points)))
-        miss = cora.Polytope(np.array([[1.0, 0.0]]), np.array([-1.0]))
-        hit = cora.Polytope(np.array([[1.0, 0.0]]), np.array([1.0]))
+        miss = cora.sets.Polytope(np.array([[1.0, 0.0]]), np.array([-1.0]))
+        hit = cora.sets.Polytope(np.array([[1.0, 0.0]]), np.array([1.0]))
         self.assertFalse(np.all(P.is_intersecting(miss)))
         self.assertTrue(np.all(P.is_intersecting(hit)))
 
@@ -185,9 +185,9 @@ class Factors(unittest.TestCase):
         S = P.get_subset([1], np.array([0.5]))
         # the generator on the factor alone becomes constant and joins the center
         np.testing.assert_allclose(S.c, [1.5, 0.5])
-        T = P.get_subset([1], cora.Interval(np.array([-1.0]), np.array([1.0])))
+        T = P.get_subset([1], cora.sets.Interval(np.array([-1.0]), np.array([1.0])))
         self.assertTrue(T.isequal(P))
-        U = P.get_subset([1], cora.Interval(np.array([0.0]), np.array([1.0])))
+        U = P.get_subset([1], cora.sets.Interval(np.array([0.0]), np.array([1.0])))
         self.assertEqual(U.dim, 2)
         with self.assertRaises(cora.errors.WrongValue):
             P.get_subset([5], np.array([0.5]))
@@ -198,14 +198,14 @@ class Factors(unittest.TestCase):
         self.assertTrue(P.isequal(P))
         self.assertFalse(P.isequal(P.linear_map(2 * np.eye(2))))
         self.assertTrue(P.is_bounded())
-        Z = cora.Zonotope(np.array([1.0, 1.0]), np.array([[1.0, 0.0], [0.0, 1.0]]))
-        self.assertTrue(cora.PolyZonotope(Z).isequal(Z))
+        Z = cora.sets.Zonotope(np.array([1.0, 1.0]), np.array([[1.0, 0.0], [0.0, 1.0]]))
+        self.assertTrue(cora.sets.PolyZonotope(Z).isequal(Z))
         # no proof from the dependent generators alone; independent ones of rank 2 give one
-        self.assertFalse(cora.PolyZonotope(Z).is_full_dim())
-        self.assertTrue(P.plus(cora.Zonotope(np.zeros(2), np.eye(2))).is_full_dim())
+        self.assertFalse(cora.sets.PolyZonotope(Z).is_full_dim())
+        self.assertTrue(P.plus(cora.sets.Zonotope(np.zeros(2), np.eye(2))).is_full_dim())
         self.assertFalse(P.no_indep().is_full_dim())
         with self.assertRaises(cora.errors.NotSupported):
-            cora.PolyZonotope.empty(2)
+            cora.sets.PolyZonotope.empty(2)
 
 
 class Substitution(unittest.TestCase):
@@ -214,7 +214,7 @@ class Substitution(unittest.TestCase):
         P = known()
         S = P.resolve(np.array([0.5]), [2])
         self.assertEqual(list(S.id), [1])
-        in_ = cora.PolyZonotope(np.array([0.5]), np.array([[2.0], [0.5]]), np.zeros((0, 1)),
+        in_ = cora.sets.PolyZonotope(np.array([0.5]), np.array([[2.0], [0.5]]), np.zeros((0, 1)),
                                 np.array([[1, 2]]), [7])
         # the substitution
         T = P.subs(in_, [2])
@@ -229,7 +229,7 @@ class Substitution(unittest.TestCase):
         S = P.sum([P])
         np.testing.assert_allclose(S.c, [2, 0])
         # the stacked dimension
-        T = cora.PolyZonotope.stack([P, P])
+        T = cora.sets.PolyZonotope.stack([P, P])
         self.assertEqual(T.dim, 4)
         self.assertEqual(P.restructure().dim, 2)
         self.assertTrue(P.representsa("polyZonotope"))
@@ -249,7 +249,7 @@ class Maps(unittest.TestCase):
             P.lift(1, [1, 0])
 
     def test_matrix_polynomial_and_cubic_maps(self):
-        P = cora.PolyZonotope(np.array([1.0, 2.0, 3.0, 4.0]), np.eye(4)[:2], None, None, [1, 2])
+        P = cora.sets.PolyZonotope(np.array([1.0, 2.0, 3.0, 4.0]), np.eye(4)[:2], None, None, [1, 2])
         # the matrix product and the polynomial map
         self.assertEqual(P.matrix_map(P, 2, 2, 2).dim, 4)
         coeff, E = np.array([[1.0, 2.0]]), np.array([[1, 0], [1, 1], [0, 0], [0, 0]])
@@ -286,7 +286,7 @@ class Maps(unittest.TestCase):
 
 def known():
     """(1, 0) + a (1, 1) + a b (0, 2) + (0, 1) t on the factors a (id 1) and b (id 2)."""
-    return cora.PolyZonotope(
+    return cora.sets.PolyZonotope(
         np.array([1.0, 0.0]),
         np.array([[1.0, 1.0], [0.0, 2.0]]),
         np.array([[0.0, 1.0]]),

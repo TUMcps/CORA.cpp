@@ -31,7 +31,7 @@ DdpgAgent agent(actor_nn, critic_nn, o);   RlHistory h = agent.train(env, {.epis
 ```
 
 ```python
-agent = cora.DdpgAgent(actor, critic, actor_method="set", critic_method="set", actor_omega=0.5, noise=0.1)
+agent = cora.nn.rl.DdpgAgent(actor, critic, actor_method="set", critic_method="set", actor_omega=0.5, noise=0.1)
 history = agent.train(env, episodes=300)
 ```
 
@@ -98,7 +98,7 @@ not know the difference.
 
 ## Gymnasium
 
-`cora.GymEnvironment(env)` wraps any `gymnasium.Env` whose action space is a `Box` (an instance, an id such as
+`cora.nn.rl.GymEnvironment(env)` wraps any `gymnasium.Env` whose action space is a `Box` (an instance, an id such as
 `"Pendulum-v1"`, or a factory; `num_envs` copies run in lockstep). The actor's actions in `[-1, 1]` are scaled to
 the action space, the observations can be mapped to `[-1, 1]` (`normalize_observation`), and `terminated` and
 `truncated` are Gymnasium's (the target bootstraps through a truncation). Gymnasium is optional: it is imported when
@@ -126,7 +126,7 @@ activations, the state of the optimizers (Adam's moments and step count, SGD's m
 well), the states of the agent's and the buffer's generators, and the count of updates (TD3's policy delay).
 The replay buffer's rows are written only with `save(path, true)` (Python: `buffer=True`): `train()` starts from
 an empty buffer, so they matter only to a loop of one's own that calls `update()`.
-`Agent::load(path, device)` (Python: `cora.Agent.load(path, device="")`) returns a `DdpgAgent` or a
+`Agent::load(path, device)` (Python: `cora.nn.rl.Agent.load(path, device="")`) returns a `DdpgAgent` or a
 `Td3Agent` on the saved device or the one asked for. It acts, evaluates and trains on as the saved agent would
 have: on the CPU the actions, the benchmark and further updates and episodes are bit-identical
 (`tests/nn/rl/test_rl_save_torch.cpp`). Networks with activations that carry parameters (softplus, group sort)

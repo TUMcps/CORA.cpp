@@ -40,8 +40,8 @@ class NonlinDASys(unittest.TestCase):
 
     def test_reach_encloses_the_closed_form(self):
         # x' = -x/2 + u with u = 0.2: x(t) = e^{-t/2} + 0.4 (1 - e^{-t/2}) from x(0) = 1
-        X0 = cora.Zonotope(np.array([1.0]), np.array([[0.1]]))
-        U = cora.Zonotope(np.array([0.0]), np.array([[0.1]]))
+        X0 = cora.sets.Zonotope(np.array([1.0]), np.array([[0.1]]))
+        U = cora.sets.Zonotope(np.array([0.0]), np.array([[0.1]]))
         # the constant input 0.2 and the input set [-0.1, 0.1] around it
         R = linear_system().reach(initial_set=X0, input_set=U, input=np.array([0.2]),
                                   y0_guess=np.array([0.0]), t_final=1.0, time_step=0.05,
@@ -65,7 +65,7 @@ class NonlinDASys(unittest.TestCase):
 
     def test_wrong_input_is_refused(self):
         with self.assertRaises(cora.errors.WrongValue):
-            square_system().reach(initial_set=cora.Zonotope(np.array([0.4]), np.array([[0.2]])),
+            square_system().reach(initial_set=cora.sets.Zonotope(np.array([0.4]), np.array([[0.2]])),
                                   t_final=1.0, time_step=0.01)
 
 
@@ -73,13 +73,13 @@ class NonlinDASys(unittest.TestCase):
 
 def linear_system():
     """x' = -x + y, 0 = y - x/2 - u."""
-    return cora.NonlinDASys(lambda x, y, u: [-1 * x[0] + y[0]],
+    return cora.dynamics.NonlinDASys(lambda x, y, u: [-1 * x[0] + y[0]],
                             lambda x, y, u: [y[0] - 0.5 * x[0] - u[0]], 1, inputs=1, constraints=1)
 
 
 def square_system():
     """x' = y, 0 = y - x^2."""
-    return cora.NonlinDASys(lambda x, y, u: [y[0]], lambda x, y, u: [y[0] - x[0] ** 2], 1)
+    return cora.dynamics.NonlinDASys(lambda x, y, u: [y[0]], lambda x, y, u: [y[0] - x[0] ** 2], 1)
 
 
 if __name__ == "__main__":

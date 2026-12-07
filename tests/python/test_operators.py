@@ -66,13 +66,13 @@ class ZonotopeOperators(unittest.TestCase):
 
     def test_an_interval_matrix_widens(self):
         # a [-1, 1] matrix mixes the two dimensions: 2 generators of the box become 4
-        M = cora.Interval.matrix(-torch.ones(2, 2, dtype=torch.float64),
+        M = cora.sets.Interval.matrix(-torch.ones(2, 2, dtype=torch.float64),
                                  torch.ones(2, 2, dtype=torch.float64))
         self.assertEqual(tuple((M @ box()).generators.shape), (4, 2))
 
     def test_numpy_arrays_work_on_the_eigen_backend(self):
         with cora.backend("eigen"):
-            Z = cora.Zonotope(np.array([1.0, 2.0]), np.eye(2))
+            Z = cora.sets.Zonotope(np.array([1.0, 2.0]), np.eye(2))
             R = np.array([[0.0, 1.0], [-1.0, 0.0]]) @ Z
             np.testing.assert_allclose(R.center, [2.0, -1.0])
             np.testing.assert_allclose((Z + np.array([1.0, 1.0])).center, [2.0, 3.0])
@@ -89,7 +89,7 @@ class ZonotopeOperators(unittest.TestCase):
 class IntervalOperators(unittest.TestCase):
     def setUp(self):
         self.enterContext(cora.backend("torch"))  # torch is never the default
-        self.I = cora.Interval(cora.Tensor([-1.0, 0.0]), cora.Tensor([1.0, 2.0]))
+        self.I = cora.sets.Interval(cora.Tensor([-1.0, 0.0]), cora.Tensor([1.0, 2.0]))
 
     def test_intervals_add_and_a_vector_translates(self):
         S = self.I + self.I
@@ -111,16 +111,16 @@ class IntervalOperators(unittest.TestCase):
 
     # the same widening for a zonotope with generators: 2 become 4
     def test_an_interval_matrix_times_a_zonotope(self):
-        M = cora.Interval.matrix(-torch.ones(2, 2, dtype=torch.float64),
+        M = cora.sets.Interval.matrix(-torch.ones(2, 2, dtype=torch.float64),
                                  torch.ones(2, 2, dtype=torch.float64))
-        Z = cora.Zonotope(cora.Tensor([1.0, 2.0]), cora.Tensor([[0.5, 0.0], [0.0, 0.25]]))
+        Z = cora.sets.Zonotope(cora.Tensor([1.0, 2.0]), cora.Tensor([[0.5, 0.0], [0.0, 0.25]]))
         self.assertEqual(tuple((M @ Z).generators.shape), (4, 2))
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
 def box():
-    return cora.Zonotope(cora.Tensor([1.0, 2.0]), cora.Tensor([[0.5, 0.0], [0.0, 0.25]]))
+    return cora.sets.Zonotope(cora.Tensor([1.0, 2.0]), cora.Tensor([[0.5, 0.0], [0.0, 0.25]]))
 
 
 if __name__ == "__main__":

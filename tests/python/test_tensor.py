@@ -42,8 +42,8 @@ class Constructors(unittest.TestCase):
         torch.testing.assert_close(cora.Tensor.zeros((2, 2)), torch.zeros(2, 2, dtype=torch.float64))
         torch.testing.assert_close(cora.Tensor.eye(3), torch.eye(3, dtype=torch.float64))
         self.assertEqual(tuple(cora.Tensor.randn(4, 2, seed=1).shape), (4, 2))
-        torch.testing.assert_close(cora.ones(2), cora.Tensor.ones(2))
-        torch.testing.assert_close(cora.eye(2), cora.Tensor.eye(2))
+        torch.testing.assert_close(cora.Tensor.ones(2), cora.Tensor.ones(2))
+        torch.testing.assert_close(cora.Tensor.eye(2), cora.Tensor.eye(2))
 
     def test_the_constructors_follow_the_backend(self):
         self.enterContext(cora.backend("eigen"))
@@ -61,18 +61,24 @@ class Constructors(unittest.TestCase):
         with cora.backend("torch:cuda:1"):
             self.assertEqual(cora.current_device(), "cuda:1")
         self.assertEqual(cora.current_device(), "cpu")  # the scope has ended
-        self.assertEqual(cora.eye(2).device.type, "cpu")
+        self.assertEqual(cora.Tensor.eye(2).device.type, "cpu")
         with cora.backend("eigen"):
             self.assertEqual(cora.current_device(), "cpu")
 
     @unittest.skipUnless(torch.cuda.is_available(), "needs CUDA")
     def test_constructors_create_on_the_device_of_a_cuda_backend(self):
         with cora.backend("torch:cuda"):
-            for t in (cora.Tensor([1.0]), cora.eye(2), cora.zeros(2), cora.ones(2), cora.randn(2)):
+            for t in (
+                cora.Tensor([1.0]),
+                cora.Tensor.eye(2),
+                cora.Tensor.zeros(2),
+                cora.Tensor.ones(2),
+                cora.Tensor.randn(2),
+            ):
                 self.assertEqual(t.device.type, "cuda")
-            self.assertEqual(cora.eye(2, device="cpu").device.type, "cpu")
+            self.assertEqual(cora.Tensor.eye(2, device="cpu").device.type, "cpu")
         self.assertEqual(cora.Tensor([1.0]).device.type, "cpu")
-        self.assertEqual(cora.eye(2).device.type, "cpu")
+        self.assertEqual(cora.Tensor.eye(2).device.type, "cpu")
 
     def test_a_wrong_dtype_is_described(self):
         with self.assertRaises(ValueError) as caught:
@@ -100,17 +106,17 @@ class Functions(unittest.TestCase):
                                                [-math.sin(phi), math.cos(phi)]])
 
     def test_functions_of_the_package_also_take_symbolic_states(self):
-        x = cora.Expr.var(0)
-        self.assertAlmostEqual(cora.sin(x).eval([0.3]), math.sin(0.3))
-        self.assertAlmostEqual(float(cora.sin(0.3)), math.sin(0.3))
+        x = cora.tensor.Expr.var(0)
+        self.assertAlmostEqual(cora.tensor.sin(x).eval([0.3]), math.sin(0.3))
+        self.assertAlmostEqual(float(cora.tensor.sin(0.3)), math.sin(0.3))
         # the inverse and hyperbolic functions too, and numbers still follow the backend
         for name, f in [("tan", math.tan), ("log", math.log), ("asin", math.asin),
                         ("acos", math.acos), ("atan", math.atan), ("sinh", math.sinh),
                         ("cosh", math.cosh), ("tanh", math.tanh), ("asinh", math.asinh),
                         ("acosh", lambda v: math.acosh(v + 1)), ("atanh", math.atanh)]:
             arg = 0.3 + (1 if name == "acosh" else 0)
-            self.assertAlmostEqual(getattr(cora, name)(x).eval([arg]), f(0.3), places=12)
-            self.assertAlmostEqual(float(getattr(cora, name)(arg)), f(0.3), places=12)
+            self.assertAlmostEqual(getattr(cora.tensor, name)(x).eval([arg]), f(0.3), places=12)
+            self.assertAlmostEqual(float(getattr(cora.tensor, name)(arg)), f(0.3), places=12)
 
     def test_functions_follow_the_backend(self):
         self.enterContext(cora.backend("eigen"))

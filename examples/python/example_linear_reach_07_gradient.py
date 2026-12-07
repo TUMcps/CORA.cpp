@@ -19,12 +19,14 @@ See also: example_linear_reach_05_batch
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
-from cora import eye, LinearSys, Tensor, Zonotope
+from cora import Tensor
+from cora.dynamics import LinearSys
+from cora.sets import Zonotope
 
 
 # Parameters --------------------------------------------------------------------------------
 
-R0 = Zonotope(Tensor([1.0, 0.0]), 0.1 * eye(2))
+R0 = Zonotope(Tensor([1.0, 0.0]), 0.1 * Tensor.eye(2))
 
 def total_width(A, custom_backward):
     """The total width of the enclosures for the system A: a scalar to differentiate."""

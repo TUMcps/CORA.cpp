@@ -16,7 +16,7 @@ from unittest import mock
 import cora
 
 
-# run_instance imports cora.nn_verify, which needs torch
+# run_instance imports cora.nn.verify, which needs torch
 try:
     import torch  # noqa: F401
 except ImportError:
@@ -48,10 +48,10 @@ class RunInstanceOptions(unittest.TestCase):
 
     def test_the_cpu_and_other_categories_keep_the_preset(self):
         self.assertEqual(self.script.options_for("lsnc_relu", "cpu").mini_batch_size,
-                         cora.vnncomp_options("lsnc_relu").mini_batch_size)
+                         cora.nn.vnncomp_options("lsnc_relu").mini_batch_size)
         with mock.patch.object(self.script, "batch_budget", return_value=1 << 30):
             options = self.script.options_for("acasxu", "cuda")
-        self.assertEqual(options.mini_batch_size, cora.vnncomp_options("acasxu").mini_batch_size)
+        self.assertEqual(options.mini_batch_size, cora.nn.vnncomp_options("acasxu").mini_batch_size)
 
     def test_yolos_preset_reaches_yolo_2023_only(self):
         # the category name of the VNN-COMP run: crown-bab for yolo_2023, not for cctsdb_yolo

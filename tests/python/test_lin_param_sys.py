@@ -46,9 +46,9 @@ class LinParamSys(unittest.TestCase):
 
 def oscillator(kind="constant"):
     """x' = A x + B u + c, A in [-1 2; -2 -1] +- 0.1 I."""
-    A = cora.Zonotope.matrix(np.array([[-1.0, 2.0], [-2.0, -1.0]]),
+    A = cora.sets.Zonotope.matrix(np.array([[-1.0, 2.0], [-2.0, -1.0]]),
                              np.array([[[0.1, 0.0], [0.0, 0.1]]]))
-    return cora.LinParamSys(A, np.array([[0.0], [1.0]]), np.array([0.5, 0.0]), kind)
+    return cora.dynamics.LinParamSys(A, np.array([[0.0], [1.0]]), np.array([0.5, 0.0]), kind)
 
 
 def nominal(t):
@@ -64,9 +64,9 @@ def nominal(t):
     return (total @ np.array([1.0, 0.5, 1.0]))[:2]
 
 
-X0 = cora.Zonotope(np.array([1.0, 0.5]), np.array([[0.05, 0.0], [0.0, 0.05]]))
+X0 = cora.sets.Zonotope(np.array([1.0, 0.5]), np.array([[0.05, 0.0], [0.0, 0.05]]))
 
-U = cora.Zonotope(np.array([0.05]), np.array([[0.25]]))
+U = cora.sets.Zonotope(np.array([0.05]), np.array([[0.25]]))
 
 
 if __name__ == "__main__":

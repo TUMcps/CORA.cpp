@@ -26,7 +26,10 @@ See also: example_linear_sys_dt_conform_01_pedestrian, example_hybrid_automaton_
 import argparse
 import time
 
-from cora import NonlinearSysDT, Rng, Trajectory, Zonotope, sin
+from cora import Rng
+from cora.dynamics import NonlinearSysDT, Trajectory
+from cora.sets import Zonotope
+from cora.tensor import sin
 import numpy as np
 
 

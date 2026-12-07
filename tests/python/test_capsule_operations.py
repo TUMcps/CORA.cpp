@@ -43,7 +43,7 @@ class Operations(unittest.TestCase):
         self.assertAlmostEqual(self.C.ball_radius(), 5.5)
         self.assertAlmostEqual(self.C.volume(), np.pi * 0.25 + 4 * 0.5 * 5)
         self.assertAlmostEqual(capsule([1.0], [3.0], 0.5).volume(), 7.0)
-        self.assertEqual(cora.Capsule.empty(2).volume(), 0.0)
+        self.assertEqual(cora.sets.Capsule.empty(2).volume(), 0.0)
         self.assertFalse(self.C.isnan())
         self.assertEqual(self.C.dim, 2)
         np.testing.assert_array_equal(self.C.reduce(3).c, self.C.c)
@@ -62,9 +62,9 @@ class Operations(unittest.TestCase):
         np.testing.assert_array_equal((self.C + np.array([1.0, 1.0])).c, [2, 3])
         np.testing.assert_array_equal((np.array([1.0, 1.0]) + self.C).c, [2, 3])
         # the sums with a box and a zonotope widen the radius by that of the box
-        box = cora.Interval(np.array([0.0, 0.0]), np.array([2.0, 4.0]))
+        box = cora.sets.Interval(np.array([0.0, 0.0]), np.array([2.0, 4.0]))
         self.assertAlmostEqual((self.C + box).r, 0.5 + np.sqrt(5.0))
-        Z = cora.Zonotope(np.array([1.0, 2.0]), np.array([[1.0, 0.0], [0.0, 2.0]]))
+        Z = cora.sets.Zonotope(np.array([1.0, 2.0]), np.array([[1.0, 0.0], [0.0, 2.0]]))
         self.assertAlmostEqual(self.C.plus(Z).r, 0.5 + np.sqrt(5.0))
         with self.assertRaises(cora.errors.DimensionMismatch):
             self.C.plus(np.array([1.0, 2.0, 3.0]))
@@ -94,13 +94,13 @@ class Operations(unittest.TestCase):
 
     def test_representsa(self):
         # the types CORA answers without a conversion
-        self.assertTrue(cora.Capsule(np.array([0.0, 0.0])).representsa("origin"))
+        self.assertTrue(cora.sets.Capsule(np.array([0.0, 0.0])).representsa("origin"))
         self.assertTrue(capsule([1.0, 0.0], [0.0, 0.0], 0.0).representsa("point"))
         self.assertFalse(self.C.representsa("point"))
         self.assertTrue(capsule([0.0, 0.0], [1.0, 0.0], 0.0).representsa("zonotope"))
         self.assertTrue(capsule([0.0, 0.0], [0.0, 0.0], 1.0).representsa("ellipsoid"))
         self.assertTrue(self.C.representsa("capsule"))
-        self.assertTrue(cora.Capsule.empty(2).representsa("emptySet"))
+        self.assertTrue(cora.sets.Capsule.empty(2).representsa("emptySet"))
         with self.assertRaises(cora.errors.NotSupported):
             self.C.representsa("levelSet")
         with self.assertRaises(cora.errors.WrongValue):
@@ -122,13 +122,13 @@ class Operations(unittest.TestCase):
         self.assertFalse(np.all(segment.polytope().contains(np.array([1.0, 1.5]))))
         self.assertTrue(self.C.polytope("outer").contains(sample(self.C, rng, 10)))
         # the capsules of a box and of a zonotope
-        box = cora.Interval(np.array([0.0, 0.0, 0.0]), np.array([4.0, 2.0, 1.0]))
-        from_box = cora.Capsule(box)
+        box = cora.sets.Interval(np.array([0.0, 0.0, 0.0]), np.array([4.0, 2.0, 1.0]))
+        from_box = cora.sets.Capsule(box)
         np.testing.assert_array_equal(from_box.c, [2, 1, 0.5])
         np.testing.assert_array_equal(from_box.generator, [2, 0, 0])
         self.assertAlmostEqual(from_box.r, np.sqrt(1.0 + 0.25))
-        zonotope = cora.Zonotope(np.array([1.0, 2.0, 3.0]), rng.standard_normal((4, 3)))
-        self.assertTrue(np.all(cora.Capsule(zonotope).contains(zonotope)))
+        zonotope = cora.sets.Zonotope(np.array([1.0, 2.0, 3.0]), rng.standard_normal((4, 3)))
+        self.assertTrue(np.all(cora.sets.Capsule(zonotope).contains(zonotope)))
 
     def test_vertices_and_random(self):
         # the outline has two half circles of 500 points, closed by the first
@@ -137,16 +137,18 @@ class Operations(unittest.TestCase):
         points3 = capsule([0.0, 0.0, 0.0], [0.0, 0.0, 2.0], 1.0).vertices_3d()[0]
         self.assertEqual(points3.shape, (400, 3))
         rng = cora.Rng(11)
-        R = cora.Capsule.generate_random(rng, dimension=4, center=np.array([1.0, 2.0, 3.0, 4.0]), radius=0.25)
+        R = cora.sets.Capsule.generate_random(
+            rng, dimension=4, center=np.array([1.0, 2.0, 3.0, 4.0]), radius=0.25
+        )
         np.testing.assert_array_equal(R.c, [1, 2, 3, 4])
         self.assertEqual(R.r, 0.25)
-        self.assertTrue(1 <= cora.Capsule.generate_random(rng).dim <= 10)
+        self.assertTrue(1 <= cora.sets.Capsule.generate_random(rng).dim <= 10)
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
 def capsule(c, g, r):
-    return cora.Capsule(np.array(c, dtype=float), np.array(g, dtype=float), r)
+    return cora.sets.Capsule(np.array(c, dtype=float), np.array(g, dtype=float), r)
 
 
 def sample(C, rng, count):

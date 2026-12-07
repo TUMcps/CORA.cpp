@@ -59,7 +59,7 @@ class Operations(unittest.TestCase):
         self.assertFalse(self.E.isnan())
         self.assertEqual(self.E.dim, 2)
         np.testing.assert_array_equal(self.E.reduce(2).Q, self.E.Q)
-        np.testing.assert_array_equal(cora.Ellipsoid.origin(3).Q, np.zeros((3, 3)))
+        np.testing.assert_array_equal(cora.sets.Ellipsoid.origin(3).Q, np.zeros((3, 3)))
         with self.assertRaises(cora.errors.WrongValue):
             self.E.semi_axes(3)
 
@@ -132,21 +132,23 @@ class Operations(unittest.TestCase):
         self.assertTrue(np.all(F.contains(points, tol=1e-6)))
         self.assertTrue(np.all(F.contains(F.rand_point(20, cora.Rng(8), type="extreme"), tol=1e-6)))
         # the ellipsoids of a box and of a zonotope
-        box = cora.Interval(np.array([0.0, 0.0]), np.array([2.0, 1.0]))
-        np.testing.assert_allclose(cora.Ellipsoid(box).Q, 2 * np.diag([1.0, 0.25]), atol=1e-12)
-        np.testing.assert_allclose(cora.Ellipsoid(box).q, [1.0, 0.5])
-        square = cora.Zonotope(np.array([1.0, 2.0]), np.array([[1.0, 0.0], [0.0, 2.0]]))
-        np.testing.assert_allclose(cora.Ellipsoid(square).Q, 2 * np.diag([1.0, 4.0]))
-        np.testing.assert_allclose(cora.Ellipsoid(square, "inner:norm").Q, np.diag([1.0, 4.0]))
+        box = cora.sets.Interval(np.array([0.0, 0.0]), np.array([2.0, 1.0]))
+        np.testing.assert_allclose(cora.sets.Ellipsoid(box).Q, 2 * np.diag([1.0, 0.25]), atol=1e-12)
+        np.testing.assert_allclose(cora.sets.Ellipsoid(box).q, [1.0, 0.5])
+        square = cora.sets.Zonotope(np.array([1.0, 2.0]), np.array([[1.0, 0.0], [0.0, 2.0]]))
+        np.testing.assert_allclose(cora.sets.Ellipsoid(square).Q, 2 * np.diag([1.0, 4.0]))
+        np.testing.assert_allclose(cora.sets.Ellipsoid(square, "inner:norm").Q, np.diag([1.0, 4.0]))
         with self.assertRaises(cora.errors.NotSupported):
-            cora.Ellipsoid(cora.Zonotope(np.zeros(2), rng.standard_normal((3, 2))))
+            cora.sets.Ellipsoid(cora.sets.Zonotope(np.zeros(2), rng.standard_normal((3, 2))))
         # the outline, the surface points and a random ellipsoid
         outline = ellipsoid([[4.0, 0.0], [0.0, 1.0]]).vertices()[0]
         self.assertEqual(outline.shape, (256, 2))
         self.assertEqual(ellipsoid(np.eye(3)).vertices_3d()[0].shape, (200, 3))
-        R = cora.Ellipsoid.generate_random(cora.Rng(23), dimension=4, center=np.array([1.0, 2.0, 3.0, 4.0]))
+        R = cora.sets.Ellipsoid.generate_random(
+            cora.Rng(23), dimension=4, center=np.array([1.0, 2.0, 3.0, 4.0])
+        )
         np.testing.assert_array_equal(R.q, [1, 2, 3, 4])
-        flat = cora.Ellipsoid.generate_random(cora.Rng(29), dimension=4, is_degenerate=True)
+        flat = cora.sets.Ellipsoid.generate_random(cora.Rng(29), dimension=4, is_degenerate=True)
         self.assertFalse(flat.is_full_dim())
 
 
@@ -155,15 +157,15 @@ class Operations(unittest.TestCase):
 def ellipsoid(Q, q=None, tol=None):
     """The ellipsoid of Q and q (the constructor takes the center first), or of Q around 0."""
     if q is None:
-        return cora.Ellipsoid(np.array(Q, dtype=float), tol=tol)
-    return cora.Ellipsoid(np.array(q, dtype=float), np.array(Q, dtype=float), tol)
+        return cora.sets.Ellipsoid(np.array(Q, dtype=float), tol=tol)
+    return cora.sets.Ellipsoid(np.array(q, dtype=float), np.array(Q, dtype=float), tol)
 
 
 def random_ellipsoid(rng, n):
     """Q = A A' + I/2 and a normal center."""
     A = rng.standard_normal((n, n))
     Q = A @ A.T + 0.5 * np.eye(n)
-    return cora.Ellipsoid(rng.standard_normal(n), 0.5 * (Q + Q.T))
+    return cora.sets.Ellipsoid(rng.standard_normal(n), 0.5 * (Q + Q.T))
 
 
 def boundary_points(E, rng, count):
