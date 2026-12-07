@@ -3,7 +3,7 @@
 A property whose assertions multiply variables or compare inputs with outputs (VNN-COMP 2026's
 adaptive_cruise_control_non_linear: (>= (* X[0,0] 200.0) (* X[0,1] X[0,1])), (!= Y[0,0] 0.0)) is no
 union of output polytopes. It is decided on boxes of the inputs instead: the network's outputs on
-a box are bounded by zonotopes (cora.NeuralNetwork.evaluate_zonotope_batch), every assertion is
+a box are bounded by zonotopes (cora.nn.NeuralNetwork.evaluate_zonotope_batch), every assertion is
 evaluated on the intervals of the inputs and the outputs in three-valued logic (Kleene's and, or:
 can it hold, can it fail), and a box on which some assertion cannot hold is safe. The other
 boxes are halved along their widest input (relative to the property's box) until all are safe
@@ -25,7 +25,7 @@ Syntax:
           ok = p.holds(x, y)                         (B,) bool: the points meet every assertion
           status, x, stats = branch_and_bound(p, net, (layers, acts), timeout, replay, check)
 
-See also: cora.vnnlib, cora.nn_verify, cora.counterexample
+See also: cora.nn.vnnlib, cora.nn.verify, cora.nn.counterexample
 """
 
 # Authors:       Claude Opus 5.5
@@ -181,7 +181,7 @@ class NonlinearProperty:
 def branch_and_bound(prop, net, layers, timeout, replay, check, batch=2048, samples=128,
                      max_boxes=2**22, seed=0):
     """(status, x, stats) of the property on the network within timeout seconds. net: the
-    cora.NeuralNetwork in float64 of the bounds; layers: its ([(W, b)], activations) for the
+    cora.nn.NeuralNetwork in float64 of the bounds; layers: its ([(W, b)], activations) for the
     float32 error (float32_error), by which the output bounds widen. "unsat" when every box is
     safe, "sat" with the float32 input x that check(x) accepts (the scoring's check of the written
     counterexample), else "unknown". Per step, batch boxes; the centers, corners (and those one

@@ -24,7 +24,7 @@ try:
 except ImportError:
     raise unittest.SkipTest("needs numpy") from None
 
-from cora.joint_network import InputMap, joint_layers, parse_network_field
+from cora.nn.joint_network import InputMap, joint_layers, parse_network_field
 
 
 class NetworkField(unittest.TestCase):

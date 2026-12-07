@@ -5,7 +5,7 @@ of polytopes {y : A y <= b}. The property is violated (sat) if some input of a b
 union of its case. A 2.0 property may declare several networks (VNN-COMP 2026's equal-to and
 isomorphic-to pairs): their inputs and their outputs are stacked in the order of declaration
 (Property.networks gives the offsets), and the input constraints that relate inputs (X_f[i] ==
-X_g[i], X_g[0] <= X_f[0]) are the case's relations, sum_i a_i x_i + c <= 0 (cora.joint_network
+X_g[i], X_g[0] <= X_f[0]) are the case's relations, sum_i a_i x_i + c <= 0 (cora.nn.joint_network
 turns them into a box of new inputs). VNN-LIB 1.0 is read with the semantics of the VNN-COMP
 scoring parser (vnncomp2026_results/SCORING/vnnlib_v1.py: box asserts, one top-level disjunction,
 cases of the same box merged); VNN-LIB 2.0 by the reference parser (the vnnlib package), its
@@ -15,12 +15,12 @@ their ONNX shapes.
 Syntax:
           prop = read_vnnlib("prop.vnnlib", num_inputs=5, num_outputs=5)
           prop.cases[0].lo, .hi, .polytopes          float64 arrays; [(A (k, m), b (k,))]
-          prop.specifications(0)                     cora.Specification.unsafe_set per polytope
+          prop.specifications(0)                     Specification.unsafe_set per polytope
           prop.cases[0].relations                    [({input: a_i}, c)] of sum a_i x_i + c <= 0
           prop.networks                              [NetworkInfo] of a 2.0 query (None for 1.0)
           text = to_vnnlib2(v1_text, (1, 5), (1, 5)) the 2.0 form of a 1.0 file (as VNN-COMP's)
 
-See also: cora.onnx_network, cora.counterexample, docs/nn_verification.md
+See also: cora.nn.onnx_network, cora.nn.counterexample, docs/nn_verification.md
 """
 
 # Authors:       Claude Opus 5.5
@@ -82,11 +82,11 @@ class Property:
     networks: list = None  # [NetworkInfo] of a 2.0 query
 
     def specifications(self, case=0):
-        """The unsafe sets of a case as cora.Specification objects (one per polytope)."""
+        """The unsafe sets of a case as Specification objects (one per polytope)."""
         import cora
 
         return [
-            cora.Specification.unsafe_set(cora.Polytope(A, b))
+            cora.specification.Specification.unsafe_set(cora.sets.Polytope(A, b))
             for A, b in self.cases[case].polytopes
         ]
 
@@ -399,7 +399,8 @@ def _read_v2(text, n, m):
             (np.array(case.rows, dtype=float).reshape(-1, m), np.array(case.rhs, dtype=float))
         )
     cases = [Case(np.array(lo), np.array(hi), p, rel) for (lo, hi, _), (rel, p) in merged.items()]
-    # an input bounded only through a relation (X_g[0] <= X_f[0]) is checked by cora.joint_network
+    # an input bounded only through a relation (X_g[0] <= X_f[0]) is checked by
+    # cora.nn.joint_network
     bounded = (np.isfinite(c.lo).all() and np.isfinite(c.hi).all()
                for c in cases if not c.relations)
     if not all(bounded):

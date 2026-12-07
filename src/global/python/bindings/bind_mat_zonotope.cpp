@@ -18,7 +18,8 @@
 
 // ===========================================  MAIN  =========================================== //
 
-/// The matrix exponential of a matrix zonotope (Zonotope.matrix): overloads in cora.mat_exp.
+/// The matrix exponential of a matrix zonotope (Zonotope.matrix): overloads in
+/// cora.dynamics.mat_exp.
 void bind_mat_zonotope(py::module_ &parent) {
     py::module_ m = parent.attr("mat_exp").cast<py::module_>();
     using mat_exp::ExpmOneParamResult;

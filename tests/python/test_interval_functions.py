@@ -58,7 +58,7 @@ class Functions(unittest.TestCase):
         np.testing.assert_allclose(box([4.0], [9.0]).power(0.5).sup, [3.0])
         np.testing.assert_allclose(box([2.0, -3.0], [3.0, 2.0]).power(np.array([2.0, 3.0])).inf, [4.0, -27.0])
         E = box([1.0], [3.0])
-        np.testing.assert_allclose(cora.Interval.power_of(np.array([2.0]), E).sup, [8.0])
+        np.testing.assert_allclose(cora.sets.Interval.power_of(np.array([2.0]), E).sup, [8.0])
         # powers
         np.testing.assert_allclose((2.0 ** E).sup, [8.0])
         np.testing.assert_allclose(box([2.0], [3.0]).power(box([1.0], [2.0])).sup, [9.0])
@@ -77,7 +77,7 @@ class Functions(unittest.TestCase):
         self.assertEqual(Q.sup.tolist(), [2.0, 2.0, INF])
         P = box([1.0, -2.0], [2.0, 3.0]).rdivide(box([2.0, -4.0], [4.0, -2.0]))
         np.testing.assert_allclose(P.inf, [0.25, -1.5])
-        R = cora.Interval.rdivide_of(np.array([1.0, 2.0]), box([2.0, 4.0], [4.0, 8.0]))
+        R = cora.sets.Interval.rdivide_of(np.array([1.0, 2.0]), box([2.0, 4.0], [4.0, 8.0]))
         np.testing.assert_allclose(R.sup, [0.5, 0.5])
         with self.assertRaises(cora.errors.OutOfDomain):
             1.0 / box([0.0], [0.0])
@@ -88,7 +88,7 @@ class Functions(unittest.TestCase):
     def test_prod(self):
         v = box([-3.0, 1.0, 0.5], [2.0, 3.0, 5.0])
         self.assertEqual(v.prod().inf.tolist(), [-45.0])
-        M = cora.Interval.matrix(np.array([[1.0, -1.0], [2.0, 4.0], [3.0, 1.0]]),
+        M = cora.sets.Interval.matrix(np.array([[1.0, -1.0], [2.0, 4.0], [3.0, 1.0]]),
                                  np.array([[2.0, 1.0], [3.0, 4.0], [5.0, 2.0]]))
         np.testing.assert_allclose(M.prod(1).sup, [[30.0, 8.0]])
         np.testing.assert_allclose(M.prod(dim=2).sup, [[2.0], [12.0], [10.0]])
@@ -97,7 +97,7 @@ class Functions(unittest.TestCase):
 
     def test_batches(self):
         I = box([-1.0, 0.5], [2.0, 3.0])
-        B = cora.Interval.stack([I, I])
+        B = cora.sets.Interval.stack([I, I])
         for name in ("sin", "sinh", "sign", "round"):
             self.assertEqual(getattr(B, name)().inf.shape, (2, 2), name)
         self.assertEqual(B.power(2).sup.shape, (2, 2))
@@ -109,7 +109,7 @@ INF = float("inf")
 
 
 def box(lo, hi):
-    return cora.Interval(np.array(lo, dtype=float), np.array(hi, dtype=float))
+    return cora.sets.Interval(np.array(lo, dtype=float), np.array(hi, dtype=float))
 
 
 if __name__ == "__main__":

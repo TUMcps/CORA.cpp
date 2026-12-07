@@ -47,7 +47,7 @@ class Geometry(unittest.TestCase):
         R = I.project_high_dim(4, [2, 0])
         self.assertEqual(R.inf.tolist(), [3.0, 0.0, 1.0, 0.0])
         self.assertEqual(R.sup.tolist(), [4.0, 0.0, 2.0, 0.0])
-        self.assertEqual(cora.Interval.empty(2).project_high_dim(5, [0, 3]).dim, 5)
+        self.assertEqual(cora.sets.Interval.empty(2).project_high_dim(5, [0, 3]).dim, 5)
         # invalid projections
         with self.assertRaises(cora.errors.WrongValue):
             I.project_high_dim(1, [0, 0])
@@ -63,7 +63,7 @@ class Geometry(unittest.TestCase):
         self.assertTrue(full.representsa("zonotope"))
         self.assertFalse(full.representsa("capsule"))
         self.assertTrue(box([0.0, 2.0], [1.0, 2.0]).representsa("capsule"))
-        self.assertTrue(cora.Interval.empty(2).representsa("emptySet"))
+        self.assertTrue(cora.sets.Interval.empty(2).representsa("emptySet"))
         self.assertTrue(box([-INF, -INF], [INF, INF]).representsa("fullspace"))
         with self.assertRaises(cora.errors.WrongValue):
             full.representsa("circle")
@@ -77,7 +77,7 @@ INF = float("inf")
 
 
 def box(lo, hi):
-    return cora.Interval(np.array(lo, dtype=float), np.array(hi, dtype=float))
+    return cora.sets.Interval(np.array(lo, dtype=float), np.array(hi, dtype=float))
 
 
 if __name__ == "__main__":

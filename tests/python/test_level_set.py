@@ -31,7 +31,7 @@ import numpy as np
 class Constraints(unittest.TestCase):
     # the dimension, the values and the derivative
     def test_values(self):
-        ls = cora.LevelSet(circle(), 2, "==")
+        ls = cora.sets.LevelSet(circle(), 2, "==")
         self.assertEqual(ls.dim, 2)
         self.assertEqual(ls.num_equations, 1)
         self.assertEqual(ls.comp_ops, ["=="])
@@ -44,58 +44,64 @@ class Constraints(unittest.TestCase):
     # the empty set and the whole space
     def test_empty_and_inf(self):
         pts = np.array([[0.0, 0.0]])
-        np.testing.assert_allclose(cora.LevelSet.empty(2).fun_han(pts), [[1.0]])
-        np.testing.assert_allclose(cora.LevelSet.inf(2).fun_han(pts), [[-1.0]])
+        np.testing.assert_allclose(cora.sets.LevelSet.empty(2).fun_han(pts), [[1.0]])
+        np.testing.assert_allclose(cora.sets.LevelSet.inf(2).fun_han(pts), [[-1.0]])
 
     # a wrong comparison or a state beyond the dimension
     def test_errors(self):
         with self.assertRaises(cora.errors.WrongValue):
-            cora.LevelSet(circle(), 2, "!=")
+            cora.sets.LevelSet(circle(), 2, "!=")
         with self.assertRaises(cora.errors.WrongInputInConstructor):
-            cora.LevelSet(cora.Expr.var(3), 2, "<=")
+            cora.sets.LevelSet(cora.tensor.Expr.var(3), 2, "<=")
 
 
 class Queries(unittest.TestCase):
     # points, boxes, and the box of another set
     def test_contains_and_intersecting(self):
-        disc = cora.LevelSet(circle(), 2, "<=")
+        disc = cora.sets.LevelSet(circle(), 2, "<=")
         self.assertTrue(np.all(disc.contains(np.array([0.5, 0.0]))))
         self.assertFalse(np.all(disc.contains(np.array([[2.0, 0.0]]))))
         self.assertTrue(np.all(disc.contains(box([-0.5, -0.5], [0.5, 0.5]))))
         self.assertFalse(np.all(disc.contains(box([0, 0], [1, 1]))))
-        circ = cora.LevelSet(circle(), 2, "==")
+        circ = cora.sets.LevelSet(circle(), 2, "==")
         self.assertTrue(np.all(circ.is_intersecting(box([0, 0], [2, 2]))))
-        self.assertFalse(np.all(circ.is_intersecting(cora.Zonotope(np.array([3.0, 3.0]), 0.5 * np.eye(2)))))
+        self.assertFalse(
+            np.all(circ.is_intersecting(cora.sets.Zonotope(np.array([3.0, 3.0]), 0.5 * np.eye(2))))
+        )
 
 
 class Operations(unittest.TestCase):
     # the contractor cuts to the solutions and reports an empty box as None
     def test_tighten_domain(self):
-        line = cora.LevelSet(cora.Expr.var(0) - 1.0, 1, "==")
+        line = cora.sets.LevelSet(cora.tensor.Expr.var(0) - 1.0, 1, "==")
         J = line.tighten_domain(box([0], [3]))
         np.testing.assert_allclose([J.inf[0], J.sup[0]], [1.0, 1.0])
-        sq = cora.LevelSet(cora.Expr.var(0) ** 2 - 4.0, 1, "==")
+        sq = cora.sets.LevelSet(cora.tensor.Expr.var(0) ** 2 - 4.0, 1, "==")
         self.assertIsNone(sq.tighten_domain(box([-1], [1])))
         with self.assertRaises(cora.errors.NotSupported):
             line.tighten_domain(box([0], [3]), "taylor")
 
     # x2 + x1^2 = 0 on [-1, 1] x [-2, 2] has x2 = -x1^2, in [-1, 0]; an empty contraction is None
     def test_intersect(self):
-        x1, x2 = cora.Expr.var(0), cora.Expr.var(1)
-        parabola = cora.LevelSet(x2 + x1 * x1, 2, "==")
-        R = parabola.intersect(cora.PolyZonotope(box([-1, -2], [1, 2])))
+        x1, x2 = cora.tensor.Expr.var(0), cora.tensor.Expr.var(1)
+        parabola = cora.sets.LevelSet(x2 + x1 * x1, 2, "==")
+        R = parabola.intersect(cora.sets.PolyZonotope(box([-1, -2], [1, 2])))
         np.testing.assert_allclose(np.asarray(R.interval().inf).ravel(), [-1.0, -1.0], atol=1e-12)
         np.testing.assert_allclose(np.asarray(R.interval().sup).ravel(), [1.0, 0.0], atol=1e-12)
-        self.assertIsNone(cora.LevelSet(circle(), 2, "==").intersect(cora.PolyZonotope(box([3, 3], [4, 4]))))
+        self.assertIsNone(
+            cora.sets.LevelSet(circle(), 2, "==").intersect(cora.sets.PolyZonotope(box([3, 3], [4, 4])))
+        )
 
     # complement, split, lift and the missing operations
     def test_complement_split_lift(self):
-        disc = cora.LevelSet(circle(), 2, "<=")
+        disc = cora.sets.LevelSet(circle(), 2, "<=")
         self.assertEqual(disc.complement().comp_ops, ["<"])
-        eq, ineq = cora.LevelSet([cora.Expr.var(0), cora.Expr.var(0) * 2.0], 1, ["==", "<="]).split_equality()
+        eq, ineq = cora.sets.LevelSet(
+            [cora.tensor.Expr.var(0), cora.tensor.Expr.var(0) * 2.0], 1, ["==", "<="]
+        ).split_equality()
         self.assertEqual(eq.comp_ops, ["=="])
         self.assertEqual(ineq.comp_ops, ["<="])
-        lifted = cora.LevelSet(circle(), 2, "==").lift(3, [2, 0])
+        lifted = cora.sets.LevelSet(circle(), 2, "==").lift(3, [2, 0])
         self.assertEqual(lifted.dim, 3)
         np.testing.assert_allclose(lifted.fun_han(np.array([[0.6, 7.0, 0.8]])), [[0.0]], atol=1e-12)
         with self.assertRaises(cora.errors.Noops):
@@ -107,12 +113,12 @@ class Operations(unittest.TestCase):
 
 def circle(r=1.0):
     """The constraint x^2 + y^2 - r^2 of two states."""
-    x, y = cora.Expr.var(0), cora.Expr.var(1)
+    x, y = cora.tensor.Expr.var(0), cora.tensor.Expr.var(1)
     return x ** 2 + y ** 2 - r * r
 
 
 def box(lo, hi):
-    return cora.Interval(np.array(lo, dtype=float), np.array(hi, dtype=float))
+    return cora.sets.Interval(np.array(lo, dtype=float), np.array(hi, dtype=float))
 
 
 if __name__ == "__main__":

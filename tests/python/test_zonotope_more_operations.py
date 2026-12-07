@@ -110,7 +110,7 @@ class Measures(unittest.TestCase):
     def test_minnorm_batch_is_refused(self):
         Z = zonotope([0, 0], [[1, 0], [0, 1]])
         with self.assertRaises(cora.errors.NotSupported):
-            cora.Zonotope.stack([Z, Z]).minnorm()
+            cora.sets.Zonotope.stack([Z, Z]).minnorm()
 
 
 class Equality(unittest.TestCase):
@@ -127,8 +127,8 @@ class Equality(unittest.TestCase):
 
     def test_isequal_of_a_box_and_a_point(self):
         box = zonotope([1, 1.25], [[1, 0], [0, 0.25]])
-        self.assertTrue(box.isequal(cora.Interval(np.array([0, 1.0]), np.array([2, 1.5]))))
-        self.assertFalse(box.isequal(cora.Interval(np.array([0, 1.0]), np.array([2, 2.0]))))
+        self.assertTrue(box.isequal(cora.sets.Interval(np.array([0, 1.0]), np.array([2, 1.5]))))
+        self.assertFalse(box.isequal(cora.sets.Interval(np.array([0, 1.0]), np.array([2, 2.0]))))
         point = zonotope([1, 2], np.zeros((0, 2)))
         self.assertTrue(point.isequal(np.array([1.0, 2.0])))
         self.assertFalse(point.isequal(np.array([1.0, 2.5])))
@@ -139,7 +139,7 @@ class Equality(unittest.TestCase):
         with self.assertRaises(cora.errors.WrongValue):
             Z.isequal(Z, tol=-1)
         with self.assertRaises(cora.errors.NotSupported):
-            cora.Zonotope.stack([Z, Z]).isequal(Z)
+            cora.sets.Zonotope.stack([Z, Z]).isequal(Z)
 
 
 class Intersecting(unittest.TestCase):
@@ -154,13 +154,13 @@ class Intersecting(unittest.TestCase):
         self.assertFalse(np.all(Z.is_intersecting(square(2 + 1e-6))))
         self.assertTrue(np.all(Z.is_intersecting(square(2 + 1e-6), tol=1e-5)))
         diamond = zonotope([0, 0], [[0.5, 0.5], [0.5, -0.5]])
-        corner = cora.Interval(np.array([0.6, 0.6]), np.array([1.0, 1.0]))
+        corner = cora.sets.Interval(np.array([0.6, 0.6]), np.array([1.0, 1.0]))
         self.assertFalse(np.all(diamond.is_intersecting(corner)))
         self.assertTrue(np.all(diamond.is_intersecting(corner, "approx")))
         # intersection with points and sets
         self.assertTrue(np.all(diamond.is_intersecting(np.array([0.5, 0.5]))))
         self.assertFalse(np.all(diamond.is_intersecting(np.array([[0.0, 0.0], [0.6, 0.6]]))))
-        self.assertTrue(cora.is_intersecting(Z, square(1.5)))
+        self.assertTrue(cora.sets.is_intersecting(Z, square(1.5)))
 
     def test_errors(self):
         Z = zonotope([0, 0], [[1, 0]])
@@ -169,7 +169,7 @@ class Intersecting(unittest.TestCase):
         with self.assertRaises(cora.errors.WrongValue):
             Z.is_intersecting(Z, "other")
         with self.assertRaises(cora.errors.NotSupported):
-            cora.Zonotope.stack([Z, Z]).is_intersecting(Z)
+            cora.sets.Zonotope.stack([Z, Z]).is_intersecting(Z)
 
 
 # lift by hand
@@ -233,20 +233,20 @@ class IntersectStrip(unittest.TestCase):
 class Enclosing(unittest.TestCase):
     def test_enclose_points_by_hand(self):
         points = np.array([[0.0, 0.0], [2.0, 2.0], [2.0, 0.0]])
-        Z = cora.Zonotope.enclose_points(points, np.eye(2))
+        Z = cora.sets.Zonotope.enclose_points(points, np.eye(2))
         np.testing.assert_allclose(Z.center, [1, 1])
         np.testing.assert_allclose(Z.generators, np.eye(2))
 
     # invalid methods
     def test_enclose_points_errors(self):
         with self.assertRaises(cora.errors.WrongValue):
-            cora.Zonotope.enclose_points(np.zeros((3, 2)), "other")
+            cora.sets.Zonotope.enclose_points(np.zeros((3, 2)), "other")
         with self.assertRaises(cora.errors.WrongValue):
-            cora.Zonotope.enclose_points(np.zeros((0, 2)))
+            cora.sets.Zonotope.enclose_points(np.zeros((0, 2)))
 
     def test_enclose_many(self):
         A, B = zonotope([0.5, 0.5], 0.5 * np.eye(2)), zonotope([2.5, 0.5], 0.5 * np.eye(2))
-        E, inverse = cora.Zonotope.enclose_many([A, B], np.array([1.0, 0.0]))
+        E, inverse = cora.sets.Zonotope.enclose_many([A, B], np.array([1.0, 0.0]))
         np.testing.assert_allclose(E.center, [1.5, 0.5])
         np.testing.assert_allclose(E.generators, np.diag([1.5, 0.5]))
         np.testing.assert_allclose(inverse, np.eye(2))
@@ -282,7 +282,7 @@ class MinkDiff(unittest.TestCase):
     def test_a_box_warns_and_is_enclosed(self):
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
-            box = cora.Interval(np.array([-0.5, -0.5]), np.array([0.5, 0.5]))
+            box = cora.sets.Interval(np.array([-0.5, -0.5]), np.array([0.5, 0.5]))
             D = zonotope([0, 0], 2 * np.eye(2)).mink_diff(box)
         self.assertEqual(len(caught), 1)
         np.testing.assert_allclose(D.generators, 1.5 * np.eye(2), atol=1e-9)
@@ -302,7 +302,7 @@ class MinkDiff(unittest.TestCase):
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
 def zonotope(c, G):
-    return cora.Zonotope(np.array(c, dtype=float), np.array(G, dtype=float))
+    return cora.sets.Zonotope(np.array(c, dtype=float), np.array(G, dtype=float))
 
 
 def random_zonotope(rng, n=3, m=4):

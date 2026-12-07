@@ -1,14 +1,14 @@
 // bind_rl - the Python binding of set-based reinforcement learning (nn/rl)
 //
 // The agents (DdpgAgent, Td3Agent), the control environment, the environment base class that a
-// Gymnasium adapter or a learned model implements in Python (cora.Environment: reset, step,
+// Gymnasium adapter or a learned model implements in Python (cora.nn.rl.Environment: reset, step,
 // observation_dim, action_dim, num_envs), the replay buffer, and the pieces of an update (the
 // losses, the targets) for a loop of one's own. Options are keywords, as in NeuralNetwork.train;
 // every keyword is read by one option or refused. Arrays are torch tensors on the device of the
 // agent; the file is part of the module only in a package built with torch.
 //
 // Syntax:
-//           agent = cora.DdpgAgent(actor, critic, actor_method="set", critic_method="set",
+//           agent = cora.nn.rl.DdpgAgent(actor, critic, actor_method="set", critic_method="set",
 //                                  noise=0.1)
 //           history = agent.train(env, episodes=300)
 //
@@ -49,7 +49,7 @@ torch::Tensor aux_tensor(const py::object &o) {
 }
 
 /// The environment of Python: reset, step, the dimensions and the number of environments are
-/// methods of the subclass (cora.Environment), called back by the C++ loop.
+/// methods of the subclass (cora.nn.rl.Environment), called back by the C++ loop.
 class PyEnvironment : public Environment {
   public:
     using Environment::Environment;

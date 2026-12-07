@@ -1,11 +1,11 @@
 """gymnasium_adapter - a Gymnasium environment as an environment of the agents of CORA.cpp
 
 `GymEnvironment(env)` wraps a `gymnasium.Env` (an instance, a registered id such as "Pendulum-v1",
-or a factory) as a `cora.Environment`, so that `cora.DdpgAgent` and `cora.Td3Agent` train on it with
-their own `train`: the actions of the actor, in [-1, 1], are scaled to the action space's bounds,
-and the observations and rewards are torch tensors. Several copies (`num_envs`) run in lockstep, as
-the environments of CORA.cpp's `CtrlEnvironment` do. Gymnasium is optional: it is imported when the
-adapter is built, and `cora` imports without it.
+or a factory) as a `cora.nn.rl.Environment`, so that `cora.nn.rl.DdpgAgent` and
+`cora.nn.rl.Td3Agent` train on it with their own `train`: the actions of the actor, in [-1, 1], are
+scaled to the action space's bounds, and the observations and rewards are torch tensors. Several
+copies (`num_envs`) run in lockstep, as the environments of CORA.cpp's `CtrlEnvironment` do.
+Gymnasium is optional: it is imported when the adapter is built, and `cora` imports without it.
 
 What is set-based and what is not: a Gymnasium environment is a black box (`step(action)` gives one
 next observation), so its dynamics have no set-valued version, and an agent on it is trained point-
@@ -18,8 +18,8 @@ observations the agent sees (`normalize_observation=True` maps a bounded observa
 set-valued dynamics and so a `CtrlEnvironment`.
 
 Syntax:
-          env = cora.GymEnvironment("Pendulum-v1", num_envs=1, seed=0)
-          agent = cora.DdpgAgent(actor, critic, actor_method="set", noise=0.05)
+          env = cora.nn.rl.GymEnvironment("Pendulum-v1", num_envs=1, seed=0)
+          agent = cora.nn.rl.DdpgAgent(actor, critic, actor_method="set", noise=0.05)
           history = agent.train(env, episodes=50)
 
 Inputs:
@@ -27,7 +27,7 @@ Inputs:
           num_envs - the number of copies of an id or a function
 
 Outputs:
-          env - a cora.Environment: reset() -> (N, n), step(a) -> (obs, reward, done, truncated)
+          env - a cora.nn.rl.Environment: reset() -> (N, n), step(a) -> (obs, reward, done, ...)
 
 See also: example_neural_network_rl_03_gymnasium, docs/nn_rl.md
 
@@ -44,7 +44,7 @@ References: none (an adapter; the interface is Gymnasium's)
 import numpy as np
 import torch
 
-from ._cora import Environment
+from ..._cora import Environment
 
 
 class GymEnvironment(Environment):

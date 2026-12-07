@@ -3,7 +3,8 @@
 Python follows CORA's order: BEGIN CODE, the operation or the test cases right away, then AUXILIARY
 with the helpers, then END OF CODE; there is no MAIN marker. A trailing `if __name__ == "__main__":`
 block stays last, below the helpers. Files under examples/ import with `from cora import <names>`
-(every `cora.X` becomes `X`); tests, scripts and library code keep `import cora`.
+(every `cora.X` becomes `X`; since #435 the names live in modules, so such a file needs
+`from cora.<module> import <name>` by hand); tests, scripts and library code keep `import cora`.
 
 Syntax:
           python scripts/ci/convert_python_layout.py [--check] [--force] [FILE ...]

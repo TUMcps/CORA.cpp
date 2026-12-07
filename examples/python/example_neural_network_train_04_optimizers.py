@@ -25,7 +25,8 @@ See also: example_neural_network_train_02_methods, docs/nn_training.md
 import sys
 import time
 
-from cora import NeuralNetwork, OptimizerOptions, Zonotope
+from cora.nn import NeuralNetwork, OptimizerOptions
+from cora.sets import Zonotope
 import torch
 
 

@@ -30,7 +30,7 @@ import numpy as np
 
 def run(layer, x):
     """The network of one layer without activation on the point x."""
-    net = cora.NeuralNetwork([layer], ["identity"])
+    net = cora.nn.NeuralNetwork([layer], ["identity"])
     return np.asarray(net.evaluate(np.asarray(x, dtype=float)))
 
 
@@ -67,7 +67,7 @@ class LinearLayers(unittest.TestCase):
         layer = {"lip_constr_linear": [[3.0, -1.0], [0.25, 0.25]], "bias": [4.0, 1.0],
                  "lambda": 2.0}
         np.testing.assert_allclose(run(layer, [1.0, 1.0]), [3.0, 1.5])
-        net = cora.NeuralNetwork([([[3.0, -1.0], [0.25, 0.25]], [4.0, 1.0]),
+        net = cora.nn.NeuralNetwork([([[3.0, -1.0], [0.25, 0.25]], [4.0, 1.0]),
                                   ([[1.0, 2.0]], [0.0])])
         self.assertEqual(list(net.num_neurons()), [2, 2, 1])
         self.assertEqual(net.num_params(), 9)

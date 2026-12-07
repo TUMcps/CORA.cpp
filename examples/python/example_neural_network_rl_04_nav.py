@@ -37,9 +37,13 @@ import time
 
 import numpy as np
 import torch
-from cora.errors import CORAError
-from cora import (CtrlEnvironment, DdpgAgent, NeuralNetwork, NeurNetContrSys, NonlinearSys, OptimizerOptions, Polytope, Rng,
-                  Specification, Zonotope, cos, sin)
+from cora import CORAError, Rng
+from cora.dynamics import NeurNetContrSys, NonlinearSys
+from cora.nn import NeuralNetwork, OptimizerOptions
+from cora.nn.rl import CtrlEnvironment, DdpgAgent
+from cora.sets import Polytope, Zonotope
+from cora.specification import Specification
+from cora.tensor import cos, sin
 
 
 parser = argparse.ArgumentParser()

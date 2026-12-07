@@ -54,7 +54,7 @@ class PolytopeMaps(unittest.TestCase):
 
     # the origin represents itself, the square is a box
     def test_origin_and_representsa(self):
-        P = cora.Polytope.origin(3)
+        P = cora.sets.Polytope.origin(3)
         self.assertTrue(P.representsa("origin"))
         self.assertFalse(square().representsa("origin"))
         self.assertTrue(square().representsa("interval"))
@@ -114,7 +114,7 @@ class PolytopeMaps(unittest.TestCase):
     # random sets and their samples satisfy the constraints; the zonotope contains them
     def test_random_sets_satisfy_their_constraints(self):
         rng = cora.Rng(4)
-        P = cora.Polytope.generate_random(rng, dimension=2, is_bounded=True)
+        P = cora.sets.Polytope.generate_random(rng, dimension=2, is_bounded=True)
         self.assertEqual(P.dim, 2)
         points = P.rand_point(5, rng)
         for k in range(5):
@@ -124,15 +124,15 @@ class PolytopeMaps(unittest.TestCase):
     # the pieces of the difference cover what lies outside the subtrahend
     def test_the_difference_pieces_cover_it(self):
         P = square()
-        parts = P.set_difference(cora.Polytope(np.vstack([np.eye(2), -np.eye(2)]),
+        parts = P.set_difference(cora.sets.Polytope(np.vstack([np.eye(2), -np.eye(2)]),
                                                np.array([0.5, 1.0, 0.0, 0.0])))
         self.assertGreaterEqual(len(parts), 1)
         self.assertTrue(np.all(any(p.contains(point(0.75, 0.5)) for p in parts)))
 
     # the special sets convert to polytopes
     def test_empty_and_fullspace_convert(self):
-        self.assertTrue(cora.Polytope(cora.EmptySet(2)).representsa("emptySet"))
-        self.assertTrue(cora.Polytope(cora.Fullspace(2)).representsa("fullspace"))
+        self.assertTrue(cora.sets.Polytope(cora.sets.EmptySet(2)).representsa("emptySet"))
+        self.assertTrue(cora.sets.Polytope(cora.sets.Fullspace(2)).representsa("fullspace"))
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
@@ -141,7 +141,7 @@ SQUARE_H = (np.vstack([np.eye(2), -np.eye(2)]), np.array([1.0, 1.0, 0.0, 0.0]))
 
 
 def square():
-    return cora.Polytope(*SQUARE_H)
+    return cora.sets.Polytope(*SQUARE_H)
 
 
 def point(*x):

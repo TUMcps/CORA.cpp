@@ -19,13 +19,15 @@ See also: example_linear_reach_01_5dim
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
-from cora import eye, LinearSys, Rng, Tensor, Zonotope
+from cora import Rng, Tensor
+from cora.dynamics import LinearSys
+from cora.sets import Zonotope
 
 
 # Parameters --------------------------------------------------------------------------------
 
 t_final = 1.0
-R0 = Zonotope(Tensor([1.0, 0.0]), 0.1 * eye(2))
+R0 = Zonotope(Tensor([1.0, 0.0]), 0.1 * Tensor.eye(2))
 rng = Rng(1)  # a seed makes the points repeatable
 
 

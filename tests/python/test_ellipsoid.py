@@ -60,7 +60,7 @@ class Ellipsoid(unittest.TestCase):
 
     def test_empty_bounded_and_full_dim(self):
         # the empty ellipsoid is flagged and keeps its shapes
-        E = cora.Ellipsoid.empty(3)
+        E = cora.sets.Ellipsoid.empty(3)
         self.assertEqual(E.dim, 3)
         self.assertTrue(E.is_empty())
         self.assertEqual(E.Q.shape, (3, 3))
@@ -68,7 +68,7 @@ class Ellipsoid(unittest.TestCase):
         self.assertTrue(E.is_bounded())
         self.assertFalse(E.is_full_dim())
         with self.assertRaises(cora.errors.WrongValue):
-            cora.Ellipsoid.empty(-1)
+            cora.sets.Ellipsoid.empty(-1)
         self.assertTrue(ellipsoid([[4.0, 0.0], [0.0, 1.0]]).is_full_dim())
         self.assertFalse(ellipsoid([[1.0, 0.0], [0.0, 0.0]]).is_full_dim())
         thin = [[1.0, 0.0], [0.0, 1e-8]]
@@ -87,7 +87,7 @@ class Ellipsoid(unittest.TestCase):
         np.testing.assert_array_equal(box.sup, [3.0, 3.0])
         G = E.generators()
         np.testing.assert_allclose(G.T @ G, E.Q, atol=1e-12)
-        self.assertEqual(cora.Ellipsoid.empty(2).generators().shape, (0, 2))
+        self.assertEqual(cora.sets.Ellipsoid.empty(2).generators().shape, (0, 2))
         rng = np.random.default_rng(1)
         for k in range(5):
             F = random_ellipsoid(rng, 3, 2 if k == 4 else None)
@@ -107,7 +107,7 @@ class Ellipsoid(unittest.TestCase):
         with self.assertRaises(cora.errors.WrongValue):
             E.ellipsoid_norm([1.0])
         with self.assertRaises(cora.errors.EmptySet):
-            cora.Ellipsoid.empty(2).ellipsoid_norm([0.0, 0.0])
+            cora.sets.Ellipsoid.empty(2).ellipsoid_norm([0.0, 0.0])
         rng = np.random.default_rng(2)
         for k in range(4):
             F = random_ellipsoid(rng, 3, 2 if k == 3 else None)
@@ -127,7 +127,7 @@ class Ellipsoid(unittest.TestCase):
         with self.assertRaises(cora.errors.DimensionMismatch):
             E.is_bigger(ellipsoid([[1.0]]))
         with self.assertRaises(cora.errors.EmptySet):
-            E.is_bigger(cora.Ellipsoid.empty(2))
+            E.is_bigger(cora.sets.Ellipsoid.empty(2))
         E1, E2 = ellipsoid(np.eye(2)), ellipsoid(np.diag([0.25, 1.0]))
         self.assertEqual(list(E1.is_bad_dir(E2, np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]))),
                          [True, False, True])
@@ -140,26 +140,26 @@ class Ellipsoid(unittest.TestCase):
             E1.is_bad_dir(E2, np.ones((1, 3)))
 
     def test_enclose_points(self):
-        segment = cora.Ellipsoid.enclose_points(np.array([[1.0, 0.0], [3.0, 0.0]]))
+        segment = cora.sets.Ellipsoid.enclose_points(np.array([[1.0, 0.0], [3.0, 0.0]]))
         np.testing.assert_allclose(segment.q, [2.0, 0.0], atol=1e-12)
         # enclosing points
         self.assertFalse(segment.is_full_dim())
-        point = cora.Ellipsoid.enclose_points(np.array([[2.0, 3.0], [2.0, 3.0]]))
+        point = cora.sets.Ellipsoid.enclose_points(np.array([[2.0, 3.0], [2.0, 3.0]]))
         np.testing.assert_array_equal(point.q, [2.0, 3.0])
         np.testing.assert_array_equal(point.Q, np.zeros((2, 2)))
-        line = cora.Ellipsoid.enclose_points(np.array([[1.0], [2.0], [7.0]]))
+        line = cora.sets.Ellipsoid.enclose_points(np.array([[1.0], [2.0], [7.0]]))
         np.testing.assert_allclose([line.q[0], line.Q[0, 0]], [4.0, 9.0], atol=1e-12)
         rng = np.random.default_rng(4)
         for count in (2, 3, 5, 40):
             P = rng.standard_normal((4, count)).T
-            E = cora.Ellipsoid.enclose_points(P)
+            E = cora.sets.Ellipsoid.enclose_points(P)
             self.assertTrue(np.all(E.ellipsoid_norm(P - E.q) <= 1 + 1e-9))
         with self.assertRaises(cora.errors.WrongValue):
-            cora.Ellipsoid.enclose_points(np.zeros((0, 2)))
+            cora.sets.Ellipsoid.enclose_points(np.zeros((0, 2)))
         with self.assertRaises(cora.errors.WrongValue):
-            cora.Ellipsoid.enclose_points(np.ones((3, 2)), method="mean")
+            cora.sets.Ellipsoid.enclose_points(np.ones((3, 2)), method="mean")
         with self.assertRaises(cora.errors.NotSupported):
-            cora.Ellipsoid.enclose_points(rng.standard_normal((2, 5)).T, method="min-vol")
+            cora.sets.Ellipsoid.enclose_points(rng.standard_normal((2, 5)).T, method="min-vol")
 
     def test_intersect_strip(self):
         E = ellipsoid([[1.0]])
@@ -218,17 +218,17 @@ class Ellipsoid(unittest.TestCase):
         for method in ("inner", "exact"):
             with self.assertRaises(cora.errors.NotSupported):
                 one.cart_prod(one, method=method)
-        self.assertEqual(cora.cart_prod(one, one).dim, 2)
+        self.assertEqual(cora.sets.cart_prod(one, one).dim, 2)
         self.assertTrue(np.all(E.contains(np.array([3.0, 2.0]))))
         self.assertTrue(np.array([1.0, 2.0]) in E)
         self.assertFalse(np.all(E.contains(np.array([3.0, 3.0]))))
-        inner = cora.Zonotope(np.array([1.0, 2.0]), np.array([[1.0, 0.0], [0.0, 0.5]]))
-        outer = cora.Zonotope(np.array([1.0, 2.0]), np.array([[2.5, 0.0], [0.0, 0.0]]))
+        inner = cora.sets.Zonotope(np.array([1.0, 2.0]), np.array([[1.0, 0.0], [0.0, 0.5]]))
+        outer = cora.sets.Zonotope(np.array([1.0, 2.0]), np.array([[2.5, 0.0], [0.0, 0.0]]))
         self.assertTrue(np.all(E.contains(inner)))
         self.assertFalse(np.all(E.contains(outer)))
         # containment of sets and points
-        self.assertTrue(np.all(cora.contains(E, inner)))
-        self.assertTrue(np.all(E.contains(cora.Interval(np.array([0.0, 1.5]), np.array([2.0, 2.5])))))
+        self.assertTrue(np.all(cora.sets.contains(E, inner)))
+        self.assertTrue(np.all(E.contains(cora.sets.Interval(np.array([0.0, 1.5]), np.array([2.0, 2.5])))))
         self.assertTrue(np.all(point.contains(ellipsoid(np.zeros((2, 2)), [1.0, 2.5]))))
         with self.assertRaises(cora.errors.NotSupported):
             E.contains(inner, method="approx")
@@ -239,7 +239,7 @@ class Ellipsoid(unittest.TestCase):
         with self.assertRaises(cora.errors.NotSupported):
             E.enclose(np.eye(2), point)
         with self.assertRaises(cora.errors.EmptySet):
-            E.enclose(cora.Ellipsoid.empty(2))
+            E.enclose(cora.sets.Ellipsoid.empty(2))
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
@@ -247,15 +247,15 @@ class Ellipsoid(unittest.TestCase):
 def ellipsoid(Q, q=None, tol=None):
     """The ellipsoid of Q and q (the constructor takes the center first), or of Q around 0."""
     if q is None:
-        return cora.Ellipsoid(np.array(Q, dtype=float), tol=tol)
-    return cora.Ellipsoid(np.array(q, dtype=float), np.array(Q, dtype=float), tol)
+        return cora.sets.Ellipsoid(np.array(Q, dtype=float), tol=tol)
+    return cora.sets.Ellipsoid(np.array(q, dtype=float), np.array(Q, dtype=float), tol)
 
 
 def random_ellipsoid(rng, n, rank=None):
     """Q = A A' (+ I/2 if full rank) and a normal center."""
     A = rng.standard_normal((n, n if rank is None else rank))
     Q = A @ A.T + (0.5 * np.eye(n) if rank is None else 0.0)
-    return cora.Ellipsoid(rng.standard_normal(n), 0.5 * (Q + Q.T))
+    return cora.sets.Ellipsoid(rng.standard_normal(n), 0.5 * (Q + Q.T))
 
 
 def boundary_points(E, rng, count):

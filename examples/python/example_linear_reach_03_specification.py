@@ -19,13 +19,16 @@ See also: example_linear_reach_01_5dim
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
-from cora import eye, LinearSys, Polytope, Specification, Tensor, Zonotope
+from cora import Tensor
+from cora.dynamics import LinearSys
+from cora.sets import Polytope, Zonotope
+from cora.specification import Specification
 
 
 # Parameters --------------------------------------------------------------------------------
 
 t_final = 6.0
-R0 = Zonotope(Tensor([1.0, 0.0]), 0.1 * eye(2))
+R0 = Zonotope(Tensor([1.0, 0.0]), 0.1 * Tensor.eye(2))
 
 
 # Reachability Settings ---------------------------------------------------------------------

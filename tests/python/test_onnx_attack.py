@@ -5,7 +5,7 @@ patch position) is a set of four cells: its points truncate to the cells, the ce
 value is sat and its counterexample the scoring's CORRECT, and with no violating value the cells'
 enclosures prove unsat; a free input read otherwise is no set of cells. A quantized network
 (smart_turn's QuantizeLinear chain), whose gradient is 0 almost everywhere, is falsified by the
-signed steps of its float surrogate. Through cora.nn_verify both are instances without a C++
+signed steps of its float surrogate. Through cora.nn.verify both are instances without a C++
 network, sat or unsat; a property the attack cannot read leaves them unknown at once.
 """
 
@@ -37,12 +37,12 @@ import cora
 if not cora.has_torch:
     raise unittest.SkipTest("needs a build with torch") from None
 
-import cora.counterexample as counterexample
-import cora.nn_verify as nn_verify
-from cora.onnx_attack import IntegerCells, OnnxAttack
-from cora.onnx_intervals import OnnxIntervals
-from cora.onnx_network import OnnxNetwork
-from cora.vnnlib import parse_vnnlib
+import cora.nn.counterexample as counterexample
+import cora.nn.verify as nn_verify
+from cora.nn.onnx_attack import IntegerCells, OnnxAttack
+from cora.nn.onnx_intervals import OnnxIntervals
+from cora.nn.onnx_network import OnnxNetwork
+from cora.nn.vnnlib import parse_vnnlib
 
 
 class Cells(unittest.TestCase):

@@ -20,7 +20,9 @@ See also: example_linear_reach_01_5dim
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
-from cora import LinearSys, Tensor, Zonotope
+from cora import Tensor
+from cora.dynamics import LinearSys
+from cora.sets import Zonotope
 
 
 # Parameters --------------------------------------------------------------------------------

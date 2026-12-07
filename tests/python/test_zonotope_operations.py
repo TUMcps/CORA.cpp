@@ -76,8 +76,8 @@ class Combining(unittest.TestCase):
         np.testing.assert_array_equal(P.generators, [[1, 3, 0], [2, 4, 0], [0, 0, 6], [0, 0, 7], [0, 0, 8]])
         # Cartesian products
         self.assertEqual(Z.cart_prod(np.array([9.0])).generators.shape, (2, 3))
-        self.assertEqual(Z.cart_prod(cora.Interval(np.array([0.0, -1.0]), np.array([2.0, 1.0]))).dim, 4)
-        self.assertEqual(cora.cart_prod(Z, Z).dim, 4)
+        self.assertEqual(Z.cart_prod(cora.sets.Interval(np.array([0.0, -1.0]), np.array([2.0, 1.0]))).dim, 4)
+        self.assertEqual(cora.sets.cart_prod(Z, Z).dim, 4)
 
     def test_enclose_and_convex_hull(self):
         Z = zonotope([0, 0], [[1, 0], [0, 1]])
@@ -87,7 +87,7 @@ class Combining(unittest.TestCase):
         np.testing.assert_array_equal(E.generators, [[1, 0], [-1, 0], [0, 0], [0, 1]])
         rng = np.random.default_rng(4)
         A, B = random_zonotope(rng, 3, 5), random_zonotope(rng, 3, 3)
-        box = cora.Interval(np.array([-1.0, 0.0, 0.5]), np.array([2.0, 1.0, 3.0]))
+        box = cora.sets.Interval(np.array([-1.0, 0.0, 0.5]), np.array([2.0, 1.0, 3.0]))
         d = rng.standard_normal((40, 3))
         # the hull bounds the operands
         for hull, other in ((A.convex_hull(B), B), (A.convex_hull(box), box)):
@@ -96,14 +96,14 @@ class Combining(unittest.TestCase):
         with_point = A.convex_hull(B.center)
         bound = np.maximum([A.support_function(x) for x in d], d @ B.center)
         self.assertTrue(np.all([with_point.support_function(x) for x in d] >= bound - 1e-9))
-        self.assertIsInstance(cora.convex_hull(A, B), cora.Zonotope)
+        self.assertIsInstance(cora.sets.convex_hull(A, B), cora.sets.Zonotope)
 
     def test_intersect_boxes_and_averaging(self):
         Z = zonotope([0, 0], [[1, 0], [0, 1]])
         R = Z.intersect(zonotope([1, 0], [[1, 0], [0, 0.5]]))
         np.testing.assert_array_equal(R.center, [0.5, 0])
         np.testing.assert_array_equal(R.generators, [[0.5, 0], [0, 0.5]])
-        self.assertEqual(Z.intersect(cora.Interval(np.array([0.0, -2.0]), np.array([0.5, 2.0]))).dim, 2)
+        self.assertEqual(Z.intersect(cora.sets.Interval(np.array([0.0, -2.0]), np.array([0.5, 2.0]))).dim, 2)
         A = zonotope([1, 0], [[1, 1], [1, -1]])
         B = zonotope([0, 1], [[2, 0], [0, 2]])
         M = A.intersect(B, "averaging")
@@ -201,9 +201,9 @@ class Containment(unittest.TestCase):
         for method in ("exact", "exact:venum", "exact:polymax", "approx", "approx:st"):
             self.assertTrue(np.all(Z.contains(small, method)))
             self.assertFalse(np.all(Z.contains(large, method)))
-        self.assertTrue(np.all(Z.contains(cora.Interval(np.array([-0.5, -0.5]), np.array([0.5, 0.5])))))
-        self.assertFalse(np.all(Z.contains(cora.Interval(np.array([-1.5, -1.5]), np.array([1.5, 1.5])))))
-        self.assertTrue(np.all(cora.contains(Z, small)))
+        self.assertTrue(np.all(Z.contains(cora.sets.Interval(np.array([-0.5, -0.5]), np.array([0.5, 0.5])))))
+        self.assertFalse(np.all(Z.contains(cora.sets.Interval(np.array([-1.5, -1.5]), np.array([1.5, 1.5])))))
+        self.assertTrue(np.all(cora.sets.contains(Z, small)))
         with self.assertRaises(cora.errors.NotSupported):
             Z.contains(Z, "approx:stDual")
         # an unknown algorithm
@@ -224,7 +224,7 @@ class Containment(unittest.TestCase):
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
 def zonotope(c, G):
-    return cora.Zonotope(np.array(c, dtype=float), np.array(G, dtype=float))
+    return cora.sets.Zonotope(np.array(c, dtype=float), np.array(G, dtype=float))
 
 
 def diamond():

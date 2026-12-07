@@ -38,36 +38,39 @@ def latex():
 class Tikz(unittest.TestCase):
     def setUp(self):
         # every test starts from the same colors, set and reachable set
-        cora.use_cora_colors("CORA:default")
-        self.X0 = cora.Zonotope(cora.Tensor([1.0, 0.0]), 0.1 * cora.eye(2))
-        self.sys = cora.LinearSys(cora.Tensor([[-0.1, 1.0], [-1.0, -0.1]]))
+        cora.plotting.use_cora_colors("CORA:default")
+        self.X0 = cora.sets.Zonotope(cora.Tensor([1.0, 0.0]), 0.1 * cora.Tensor.eye(2))
+        self.sys = cora.dynamics.LinearSys(cora.Tensor([[-0.1, 1.0], [-1.0, -0.1]]))
         self.R = self.sys.reach(self.X0, time_step=0.1, t_final=1.0)
 
     def tearDown(self):
-        cora.use_cora_colors("CORA:default")
+        cora.plotting.use_cora_colors("CORA:default")
         plt.close("all")
 
     def one(self):
-        fig = cora.subplots(1, 1)
-        cora.plot(self.X0, ax=fig[0, 0], label="$X_0$")
+        fig = cora.plotting.subplots(1, 1)
+        cora.plotting.plot(self.X0, ax=fig[0, 0], label="$X_0$")
         fig[0, 0].set_xlabel("$x_1$")
         fig[0, 0].set_ylabel("$x_2$")
         fig[0, 0].legend()
         return fig
 
     def group(self):
-        cora.use_cora_colors("CORA:contDynamics")
-        fig = cora.subplots(2, 2, sharex=True, projection={(1, 1): "3d"})
-        cora.plot(self.R, ax=fig[0, 0], label="reachable set")
-        cora.plot(self.X0, ax=fig[0, 0])
+        cora.plotting.use_cora_colors("CORA:contDynamics")
+        fig = cora.plotting.subplots(2, 2, sharex=True, projection={(1, 1): "3d"})
+        cora.plotting.plot(self.R, ax=fig[0, 0], label="reachable set")
+        cora.plotting.plot(self.X0, ax=fig[0, 0])
         # a grid of figures
-        cora.plot_over_time(self.R, 0, ax=fig[0, 1])
-        cora.plot_over_time(self.R, 1, ax=fig[1, 0])
+        cora.plotting.plot_over_time(self.R, 0, ax=fig[0, 1])
+        cora.plotting.plot_over_time(self.R, 1, ax=fig[1, 0])
         fig[1, 0].set_xlabel("$t$")
-        cora.plot(cora.Zonotope(cora.zeros(3), cora.eye(3)), (0, 1, 2), ax=fig[1, 1])
+        cora.plotting.plot(
+            cora.sets.Zonotope(cora.Tensor.zeros(3), cora.Tensor.eye(3)), (0, 1, 2), ax=fig[1, 1]
+        )
         return fig
 
     def test_one_axes_is_one_picture_with_an_addplot_per_set(self):
+        # the text of one axes: an addplot per set, with its labels
         text = self.one().tikz()
         self.assertIn("\\begin{axis}", text)
         self.assertNotIn("groupplot", text)
@@ -114,8 +117,8 @@ class Tikz(unittest.TestCase):
         self.assertIn("groupplots", self.group().tikz(standalone=True))
 
     def test_collinear_points_are_thinned_within_a_tolerance(self):
-        fig = cora.subplots(1, 1)
-        cora.plot(Square(), ax=fig[0, 0])
+        fig = cora.plotting.subplots(1, 1)
+        cora.plotting.plot(Square(), ax=fig[0, 0])
         thin, full = fig.tikz(), fig.tikz(thin=False)
         self.assertLess(thin.count("("), 10)
         self.assertGreater(full.count("("), 400)
@@ -141,9 +144,9 @@ class Tikz(unittest.TestCase):
         self.assertIn("standalone", str(caught.exception))
 
     def test_the_figure_of_the_current_axes_is_written_with_save_tikz(self):
-        cora.plot(self.X0)
+        cora.plotting.plot(self.X0)
         with tempfile.TemporaryDirectory() as folder:
-            cora.save_tikz(os.path.join(folder, "a.tikz"))
+            cora.plotting.save_tikz(os.path.join(folder, "a.tikz"))
             self.assertIn("\\addplot", read(os.path.join(folder, "a.tikz")))
 
     @unittest.skipIf(latex() is None, "pdflatex with pgfplots is not installed")
@@ -179,12 +182,12 @@ def read(path):
         return f.read()
 
 
-class Square(cora.ContSet):
+class Square(cora.sets.ContSet):
     """A square with many collinear points on each edge, for the thinning."""
 
     def _dim(self): return 2
     def _center(self): return cora.Tensor([0.0, 0.0])
-    def _interval(self): return cora.Interval(cora.Tensor([0.0, 0.0]), cora.Tensor([1.0, 1.0]))
+    def _interval(self): return cora.sets.Interval(cora.Tensor([0.0, 0.0]), cora.Tensor([1.0, 1.0]))
     def _project(self, dims): return self
     def _vertices(self):
         t = np.linspace(0, 1, 100, endpoint=False)

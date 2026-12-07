@@ -20,6 +20,7 @@ Exit code:
 # Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 # Written:       02-November-2026
 # Last update:   01-December-2026
+#                07-December-2026 (the modules of the Python package)
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -66,6 +67,7 @@ def main():
     # the Python files, their tests, clones, build jobs and portable types
     check_python_files(issues_by_file)
     check_python_classes(issues_by_file)
+    check_python_modules(issues_by_file)
     check_python_tests_cover_the_api(issues_by_file)
     check_clones(issues_by_file)
     check_build_jobs(issues_by_file)
@@ -322,7 +324,7 @@ def check_bindings(path, lines, issues):
 # Public classes of the Python package: a module holds one, except these (a family is one purpose).
 PY_MULTI_CLASS = {
     "errors.py": "the exception and warning classes of the package are one family",
-    "nn_verify.py": "VerifyResult and Instance are the two ends of one verification run",
+    "verify.py": "VerifyResult and Instance are the two ends of one verification run",
     "onnx_attack.py": "IntegerCells is the cell search that OnnxAttack runs",
     "onnx_intervals.py": "Iv and Undecided are the box and the refusal of OnnxIntervals",
     "vnnlib.py": "Case, NetworkInfo and Property are the parts of one parsed vnnlib file",
@@ -331,7 +333,7 @@ PY_MULTI_CLASS = {
 
 def check_python_classes(issues_by_file):
     """One module per class or purpose (#379): a module of the package holds at most one public class."""
-    for path in files("src/global/python/cora/*.py"):
+    for path in files("src/global/python/cora/**/*.py"):
         name = os.path.basename(path)
         classes = [m.group(1) for m in re.finditer(r"^class ([A-Za-z]\w*)", "\n".join(read_lines(path)), re.M)]
         if len(classes) > 1 and name not in PY_MULTI_CLASS:
@@ -339,6 +341,83 @@ def check_python_classes(issues_by_file):
                 f"it holds the classes {', '.join(classes)}: one module per class or purpose")
         if len(classes) <= 1 and name in PY_MULTI_CLASS:
             issues_by_file.setdefault(rel(path), []).append("it holds one class now: remove it from PY_MULTI_CLASS")
+
+
+# The modules of the Python package (#435): every public name has one home, and nothing writes the old form.
+PY_MODULE_FILES = {
+    "cora": "__init__.py", "cora.sets": "sets.py", "cora.dynamics": "dynamics/__init__.py",
+    "cora.nn": "nn/__init__.py", "cora.nn.rl": "nn/rl/__init__.py", "cora.tensor": "tensor.py",
+    "cora.specification": "specification.py", "cora.plotting": "plotting/__init__.py",
+}
+
+# the only name with two homes, and the files that name the old form on purpose
+PY_TWO_HOMES = {"Tensor"}
+
+PY_OLD_FORM_EXEMPT = ("tests/global/test_coding_conventions.py", "tests/python/test_modules.py",
+                      "scripts/ci/convert_python_layout.py")
+
+
+def python_all(path):
+    """The names of the literal `__all__` of a module (`=` and `+=` of a list), read without importing it."""
+    with open(path, encoding="utf-8") as f:
+        tree = ast.parse(f.read())
+    # the statements of the module and of its try blocks (the names that need libtorch stand there)
+    statements = tree.body + [n for b in tree.body if isinstance(b, ast.Try) for n in b.body]
+    names = []
+    for node in statements:
+        if isinstance(node, ast.Assign):
+            targets = node.targets
+        elif isinstance(node, ast.AugAssign):
+            targets = [node.target]
+        else:
+            continue
+        if any(isinstance(x, ast.Name) and x.id == "__all__" for x in targets) and isinstance(node.value, ast.List):
+            names += [e.value for e in node.value.elts if isinstance(e, ast.Constant)]
+    return names
+
+
+def python_homes():
+    """{module: its `__all__`} of the public modules, and the issues found in them."""
+    root = os.path.join(ROOT, "src", "global", "python", "cora")
+    return {module: python_all(os.path.join(root, name)) for module, name in PY_MODULE_FILES.items()}
+
+
+def check_python_modules(issues_by_file):
+    """Every public name has exactly one home (Tensor is the exception), the base module holds no set,
+    system or network, and examples, tests, scripts and docs write the names of their modules: a name
+    is read as `cora.<module>.<name>` or imported with `from cora.<module> import <name>`."""
+    homes = python_homes()
+    owner, found = {}, []
+    submodules = {module.split(".")[1] for module in homes if module != "cora" and "." in module}
+    for module, names in homes.items():
+        for name in names:
+            if name in owner and name not in PY_TWO_HOMES and name not in submodules:
+                found.append(f"{name} is in {owner[name]} and in {module}: a name has one home")
+            owner.setdefault(name, module)
+    if found:
+        issues_by_file["src/global/python/cora"] = found
+    # the names of the other modules: reading one from `cora` itself is the old form
+    stale = {n: m for m, names in homes.items() if m != "cora" for n in names
+             if n not in PY_TWO_HOMES and n not in submodules and n != "rl"}
+    for path in files("examples/**/*.py") + files("tests/**/*.py") + files("scripts/**/*.py") + files("docs/*.md") \
+            + files("README.md") + files("CONTRIBUTING.md") + files("src/global/python/cora/**/*.py"):
+        if rel(path) in PY_OLD_FORM_EXEMPT:
+            continue
+        found = []
+        for number, line in enumerate(read_lines(path), 1):
+            for m in re.finditer(r"(?<![\w.])cora\.([A-Za-z_]\w*)", line):
+                if m.group(1) in stale:
+                    # a name of another module read from `cora` itself is the old form
+                    found.append(f"line {number}: cora.{m.group(1)} is cora.{stale[m.group(1)][5:]}.{m.group(1)}")
+            m = re.match(r"\s*from cora import (.*)", line)
+            if m and "(" not in m.group(1):
+                for name in re.findall(r"[A-Za-z_]\w*", re.sub(r"\bas \w+", "", m.group(1))):
+                    if name in stale:
+                        found.append(f"line {number}: {name} is in {stale[name]}: from {stale[name]} import {name}")
+            if re.match(r"\s*from cora(\.\w+)* import \*", line) and "examples/" in path.replace(os.sep, "/"):
+                found.append(f"line {number}: an example imports its names, never `import *`")
+        if found:
+            issues_by_file.setdefault(rel(path), []).extend(found)
 
 
 def check_one_purpose(path, lines, issues):
@@ -842,7 +921,7 @@ def python_naming(path, lines):
 def check_python_files(issues_by_file):
     """The Python package, its tests and examples: a docstring naming the file, line lengths,
     snake_case functions."""
-    for path in (files("src/global/python/cora/*.py") + files("tests/python/test_*.py")
+    for path in (files("src/global/python/cora/**/*.py") + files("tests/python/test_*.py")
                  + files("examples/python/**/*.py") + files("scripts/**/*.py")):
         lines = read_lines(path)
         found = []

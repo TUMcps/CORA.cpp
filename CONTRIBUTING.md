@@ -75,9 +75,10 @@ checks it for all of them (rules in `scripts/ci/layout.py`, tests in `tests/glob
      value, a base class, a statement of a script) stands above the operation, not under `AUXILIARY`.
      Above `BEGIN CODE` stand the three header blocks. `scripts/ci/convert_python_layout.py`
      moves a file from the old order and checks that its AST is unchanged.
-   - Imports in Python: examples write `from cora import <names>`, so that they read like CORA's
-     MATLAB examples; tests, scripts and library code write `import cora`, so that generic names
-     (`eye`, `plot`, `Tensor`, `norm`) stay apart from numpy's, torch's and matplotlib's.
+   - Imports in Python: examples import the names they use, each from its module (README.md,
+     "Imports"): `from cora import Tensor`, `from cora.sets import Zonotope`; never `import *`. Tests,
+     scripts and library code write `import cora` and use `cora.sets.Zonotope`, so that `plot` and
+     `Tensor` stay apart from matplotlib's and torch's names.
 3. Section lines: a comment such as `// Parameters ---...` or `# Reachability ---...` (a name, a space and
    at least ten dashes) has two empty lines above and one below it, in C++, Python, shell and CMake.
    Exceptions: at the start of a block (after a `{`, an access specifier such as `public:`, or a Python
@@ -157,7 +158,9 @@ As in CORA's `@class` folders, a file of a class (every folder of `src/`, `src/g
   binders; `src/global/python/bindings/bind_<x>.cpp` binds one class or module with `bind_<x>(m)`;
   `bindings/bindings.h` holds what they share. The Python package (`src/global/python/cora`) holds at
   most one public class per module; the modules that hold a family are listed in `PY_MULTI_CLASS`
-  with the reason, and `__init__.py` keeps every public `cora.X` name.
+  with the reason. The public names stand in the modules `cora.sets`, `cora.dynamics`, `cora.nn`,
+  `cora.nn.rl`, `cora.tensor`, `cora.specification` and `cora.plotting`, each name in one of them
+  (`check_python_modules` of the convention check, `tests/python/test_modules.py`).
 - Reinforcement learning stands one level deeper, as CORA's `nn/rl/@class`: a class folder is
   `src/nn/rl/<class>/` (`NESTED_GROUPS` in the convention check), its tests `tests/nn/rl/<class>/`; the
   free functions of a header (`losses.h`, `evaluate.h`, the `validate` of `options.h`) have a folder of
@@ -396,7 +399,7 @@ Any system, any algorithm, any set representation, without changing the code aro
 `aux_build()` in `src/cont_set/registry.cpp`:
 `aux_add_set<BinaryOp::plus, Ellipsoid, Zonotope>(table, [](const Ellipsoid &E, const Zonotope &Z) { ... })`.
 The lower-precedence class comes first, and a `static_assert` says so. The entry checks the
-dimensions for every pair. From Python, `cora.register_binary("plus", MySet, cora.Zonotope, fn)`
+dimensions for every pair. From Python, `cora.sets.register_binary("plus", MySet, cora.sets.Zonotope, fn)`
 adds a pair at run time.
 
 **An algorithm** (say a new `reach` of `LinearSys`):
@@ -411,8 +414,9 @@ adds a pair at run time.
    the set type.
 
 To prototype in Python first, decorate a function with
-`@cora.register_algorithm(cora.LinearSys, "my_alg")`. `sys.reach(X0, t_final=..., alg="my_alg")`
-then checks the problem and calls it (see `src/global/python/cora/extend.py`).
+`@register_algorithm(LinearSys, "my_alg")` (`from cora.dynamics import LinearSys, register_algorithm`).
+`sys.reach(X0, t_final=..., alg="my_alg")` then checks the problem and calls it (see
+`src/global/python/cora/dynamics/extend.py`).
 
 **A backend:** implement `Tensor::Impl` and `Tensor::Backend` (`src/global/backend/eigen.cpp` is
 the model) and register it in `aux_make_backend` (`src/global/tensor/backend.cpp`). Only the backend and tensor
@@ -474,8 +478,11 @@ on small fake headers, `layout.py` checks the dividers and the functions of `bas
 ## Python stubs
 
 The build writes the type stubs of the compiled module into the package (`cora/_cora/__init__.pyi`,
-`cora/_cora/lean.pyi`, and `py.typed`, PEP 561), so editors complete and type-check `cora`. They are
-made from the bindings themselves by `scripts/stubs.py` (standard library only), which parses the
+`cora/_cora/lean.pyi`, and `py.typed`, PEP 561), so editors complete and type-check `cora`. The compiled
+module is flat; the Python files `cora/sets.py`, `cora/dynamics/`, ... import their names from it and
+list them in `__all__`, so the editor finds `cora.sets.Zonotope` through them, while `cora/_home.py`
+sets the `__module__` of each class and function to its public module. The stubs are made from the
+bindings themselves by `scripts/stubs.py` (standard library only), which parses the
 signatures pybind11 prints: an argument without `py::arg` or a function without a docstring is
 reported by `stubs.py --lacking` and fails `tests/python/test_stubs.py`, so give every binding both.
 `Array` is a numpy float64 array or a torch tensor, which is what the module takes and returns
@@ -695,9 +702,9 @@ oracle's own (`Lean.Data.Json` pulls the Lean elaborator in, 107 MB); that reach
 scheme (`use_cora_colors`), the next color of CORA's order, widths, the union of overlapping sets
 and what lies on top (`zorder`). It puts resolved layers into a `Figure` (one pair of axes); a
 `FigureGrid` holds several. The writers only draw what is in the layers:
-- `Figure::svg()` for C++ and Jupyter (`cora.Figure._repr_svg_`);
+- `Figure::svg()` for C++ and Jupyter (`cora.plotting.Figure._repr_svg_`);
 - `Figure::tikz()` (pgfplots, one `\addplot` per layer, a `groupplot` for a grid), for both languages;
-- `python/cora/plot.py` takes the layers out (`Figure.layers()`) and draws them with matplotlib.
+- `python/cora/plotting/plot.py` takes the layers out (`Figure.layers()`) and draws them with matplotlib.
 
 A new frontend or a new plot option is added to the core, never to a wrapper.
 
@@ -708,7 +715,7 @@ TikZ. The three-dimensional faces are the convex hull of the vertices (`hull_fac
 **A plot option** (say `{.dashed = true}`):
 1. add the field to `PlotOptions` in `plot.h` and use it in `plot.cpp`, so that it ends up in a layer;
 2. if it needs a new layer field, add it to `Figure::Layer` and write it in `svg.cpp`, `tikz.cpp` and
-   `_draw_*` of `python/cora/plot.py`;
+   `_draw_*` of `python/cora/plotting/plot.py`;
 3. name it in `options_of` (`src/global/python/bindings/bind_plot.cpp`) and test it in `tests/global/plot/` and
    `tests/python/test_plot.py`. A TikZ option goes into `TikzOptions` and `tikz_options_of`.
 

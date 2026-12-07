@@ -37,8 +37,8 @@ try:
 except ImportError:
     raise unittest.SkipTest("needs onnx, onnxruntime and vnnlib") from None
 
-import cora.counterexample as ce
-from cora.vnnlib import parse_vnnlib, to_vnnlib2
+import cora.nn.counterexample as ce
+from cora.nn.vnnlib import parse_vnnlib, to_vnnlib2
 
 
 class Check(unittest.TestCase):

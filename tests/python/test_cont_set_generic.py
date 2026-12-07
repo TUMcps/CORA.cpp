@@ -63,12 +63,12 @@ class Generic(unittest.TestCase):
         self.Z = zonotope([1.0, 0.0], [[0.5, 0.0], [0.0, 0.5]])
 
     def test_center_dim_and_queries(self):
-        self.assertEqual(cora.ContSet.center.fget(self.I).tolist(), [0.0, 1.0])
+        self.assertEqual(cora.sets.ContSet.center.fget(self.I).tolist(), [0.0, 1.0])
         self.assertEqual((self.I.dim, self.Z.dim), (2, 2))
-        self.assertTrue(cora.ContSet.is_bounded(self.I) and cora.ContSet.is_bounded(self.Z))
-        self.assertFalse(cora.Interval.unbounded(2).is_bounded())
-        self.assertTrue(cora.ContSet.is_full_dim(self.Z))
-        self.assertFalse(cora.ContSet.is_full_dim(zonotope([0.0, 0.0], [[1.0, 1.0]])))
+        self.assertTrue(cora.sets.ContSet.is_bounded(self.I) and cora.sets.ContSet.is_bounded(self.Z))
+        self.assertFalse(cora.sets.Interval.unbounded(2).is_bounded())
+        self.assertTrue(cora.sets.ContSet.is_full_dim(self.Z))
+        self.assertFalse(cora.sets.ContSet.is_full_dim(zonotope([0.0, 0.0], [[1.0, 1.0]])))
         thin = box([0.0], [1e-4])
         self.assertTrue(thin.is_full_dim())
         self.assertFalse(thin.is_full_dim(tol=1e-3))
@@ -77,53 +77,56 @@ class Generic(unittest.TestCase):
 
     def test_maps_and_shifts(self):
         M = np.array([[1.0, 1.0], [0.0, 1.0]])
-        R = cora.ContSet.linear_map(self.I, M)
+        R = cora.sets.ContSet.linear_map(self.I, M)
         # generic linear maps and enlarge
         self.assertEqual((R.inf.tolist(), R.sup.tolist()), ([-1.0, 0.0], [3.0, 2.0]))
-        self.assertEqual(cora.ContSet.linear_map(self.Z, M).generators.tolist(), [[0.5, 0.0], [0.5, 0.5]])
-        E = cora.ContSet.enlarge(self.Z, np.array([2.0, 3.0]))
+        self.assertEqual(
+            cora.sets.ContSet.linear_map(self.Z, M).generators.tolist(), [[0.5, 0.0], [0.5, 0.5]]
+        )
+        E = cora.sets.ContSet.enlarge(self.Z, np.array([2.0, 3.0]))
         self.assertEqual(E.center.tolist(), [1.0, 0.0])
         self.assertEqual(E.generators.tolist(), [[1.0, 0.0], [0.0, 1.5]])
-        self.assertEqual(cora.ContSet.enlarge(self.I, 2.0).sup.tolist(), [2.0, 3.0])
-        m = cora.ContSet.minus(self.Z, np.array([1.0, 1.0]))
+        self.assertEqual(cora.sets.ContSet.enlarge(self.I, 2.0).sup.tolist(), [2.0, 3.0])
+        # minus and the Minkowski difference
+        m = cora.sets.ContSet.minus(self.Z, np.array([1.0, 1.0]))
         self.assertEqual(m.center.tolist(), [0.0, -1.0])
-        d = cora.ContSet.mink_diff(self.I, box([-0.5, 0.0], [0.5, 0.5]))
+        d = cora.sets.ContSet.mink_diff(self.I, box([-0.5, 0.0], [0.5, 0.5]))
         self.assertEqual((d.inf.tolist(), d.sup.tolist()), ([-0.5, 0.0], [0.5, 1.5]))
         with self.assertRaises(cora.errors.DimensionMismatch):
-            cora.ContSet.linear_map(self.I, np.ones((1, 3)))
+            cora.sets.ContSet.linear_map(self.I, np.ones((1, 3)))
 
     def test_reduce_decompose_and_embedding(self):
-        Z = cora.Zonotope.generate_random(cora.Rng(5), 2, nr_generators=7)
-        R = cora.ContSet.reduce(Z, 1)
+        Z = cora.sets.Zonotope.generate_random(cora.Rng(5), 2, nr_generators=7)
+        R = cora.sets.ContSet.reduce(Z, 1)
         self.assertEqual(np.asarray(R.generators).shape[0], 2)
-        self.assertEqual(cora.ContSet.reduce(self.I, 3).sup.tolist(), self.I.sup.tolist())
+        self.assertEqual(cora.sets.ContSet.reduce(self.I, 3).sup.tolist(), self.I.sup.tolist())
         with self.assertRaises(cora.errors.WrongValue):
-            cora.ContSet.reduce(self.I, 0)
+            cora.sets.ContSet.reduce(self.I, 0)
         I3 = box([-1.0, 0.0, 2.0], [1.0, 2.0, 5.0])
         # decompose into blocks
-        parts = cora.ContSet.decompose(I3, [[0, 1], [2, 2]])
+        parts = cora.sets.ContSet.decompose(I3, [[0, 1], [2, 2]])
         self.assertEqual([p.dim for p in parts], [2, 1])
         self.assertEqual(parts[1].inf.tolist(), [2.0])
         with self.assertRaises(cora.errors.WrongValue):
             I3.decompose([[1, 3]])
-        H = cora.ContSet.project_high_dim(self.Z, 4, [2, 0])
+        H = cora.sets.ContSet.project_high_dim(self.Z, 4, [2, 0])
         self.assertEqual(H.center.tolist(), [0.0, 0.0, 1.0, 0.0])
         self.assertEqual(self.I.project_high_dim(4, [2, 0]).sup.tolist(), [2.0, 0.0, 1.0, 0.0])
         with self.assertRaises(cora.errors.WrongValue):
-            cora.ContSet.project_high_dim(self.Z, 1, [0, 0])
+            cora.sets.ContSet.project_high_dim(self.Z, 1, [0, 0])
 
     def test_interval_hull_and_intersection(self):
         # the interval hull of a zonotope, and the generic intersection predicate of two sets
-        H = cora.ContSet.interval(self.Z)
+        H = cora.sets.ContSet.interval(self.Z)
         np.testing.assert_array_equal((H.inf, H.sup), ([0.5, -0.5], [1.5, 0.5]))
-        self.assertTrue(cora.is_intersecting(self.I, self.Z))
-        self.assertFalse(cora.is_intersecting(self.I, zonotope([5.0, 5.0], [[0.5, 0.0], [0.0, 0.5]])))
+        self.assertTrue(cora.sets.is_intersecting(self.I, self.Z))
+        self.assertFalse(cora.sets.is_intersecting(self.I, zonotope([5.0, 5.0], [[0.5, 0.0], [0.0, 0.5]])))
         with self.assertRaises(cora.errors.DimensionMismatch):
-            cora.is_intersecting(self.I, box([0.0], [1.0]))
+            cora.sets.is_intersecting(self.I, box([0.0], [1.0]))
 
     def test_project_on_hyperplane(self):
         Z = zonotope([0.0, 0.0], [[1.0, 0.0], [0.0, 1.0]])
-        R = cora.ContSet.project_on_hyperplane(Z, np.array([3.0, 3.0]), 6.0)
+        R = cora.sets.ContSet.project_on_hyperplane(Z, np.array([3.0, 3.0]), 6.0)
         self.assertAlmostEqual(R.support_function(np.array([1.0, 1.0])), 2.0)
         self.assertAlmostEqual(R.support_function(np.array([-1.0, -1.0])), -2.0)
         self.assertAlmostEqual(R.support_function(np.array([1.0, 0.0])), 2.0)
@@ -134,47 +137,47 @@ class Generic(unittest.TestCase):
     def test_equality(self):
         # equal sets of different classes
         Zi = zonotope([0.0, 1.0], [[1.0, 0.0], [0.0, 1.0]])
-        self.assertTrue(cora.isequal(Zi, self.I) and cora.isequal(self.I, Zi))
+        self.assertTrue(cora.sets.isequal(Zi, self.I) and cora.sets.isequal(self.I, Zi))
         self.assertTrue(self.I == Zi and Zi == self.I and self.I != self.Z)
         self.assertNotEqual(self.I, box([-1.0, 0.0], [1.0, 2.001]))
-        self.assertTrue(cora.isequal(self.I, box([-1.0, 0.0], [1.0, 2.001]), tol=1e-2))
+        self.assertTrue(cora.sets.isequal(self.I, box([-1.0, 0.0], [1.0, 2.001]), tol=1e-2))
         self.assertFalse(self.I == 3)
         with self.assertRaises(cora.errors.DimensionMismatch):
-            cora.isequal(self.I, box([0.0], [1.0]))
+            cora.sets.isequal(self.I, box([0.0], [1.0]))
         with self.assertRaises(cora.errors.WrongValue):
-            cora.isequal(self.I, self.I, tol=-1.0)
+            cora.sets.isequal(self.I, self.I, tol=-1.0)
 
     def test_generate_random(self):
         rng = cora.Rng(3)
-        S = cora.generate_random(rng, 3, ["interval"])
-        self.assertTrue(isinstance(S, cora.Interval) and S.dim == 3)
-        Z = cora.generate_random(rng, 4, ["zonotope"])
+        S = cora.sets.generate_random(rng, 3, ["interval"])
+        self.assertTrue(isinstance(S, cora.sets.Interval) and S.dim == 3)
+        Z = cora.sets.generate_random(rng, 4, ["zonotope"])
         self.assertEqual(np.asarray(Z.generators).shape, (8, 4))
-        classes = {type(cora.generate_random(rng)) for _ in range(40)}
-        self.assertEqual(classes, {cora.Interval, cora.Zonotope})
+        classes = {type(cora.sets.generate_random(rng)) for _ in range(40)}
+        self.assertEqual(classes, {cora.sets.Interval, cora.sets.Zonotope})
         with self.assertRaises(cora.errors.NotSupported):
-            cora.generate_random(rng, 2, ["polytope"])
+            cora.sets.generate_random(rng, 2, ["polytope"])
 
     # intersections and pairs
     def test_unchecked_forms_and_pairs(self):
         J = box([0.5, 1.0], [3.0, 3.0])
-        X = cora.intersect(self.I, J)
+        X = cora.sets.intersect(self.I, J)
         self.assertEqual((X.inf.tolist(), X.sup.tolist()), ([0.5, 1.0], [1.0, 2.0]))
         Z = zonotope([0.0, 1.0], [[0.5, 0.0], [0.0, 0.5]])
-        self.assertTrue(np.all(cora.contains(Z, box([-0.25, 0.75], [0.25, 1.25]))))
-        self.assertFalse(np.all(cora.contains(Z, J)))
-        self.assertTrue(cora.is_intersecting(self.I, J))
-        self.assertIn(("isequal", "Zonotope", "Interval"), cora.binary_pairs())
+        self.assertTrue(np.all(cora.sets.contains(Z, box([-0.25, 0.75], [0.25, 1.25]))))
+        self.assertFalse(np.all(cora.sets.contains(Z, J)))
+        self.assertTrue(cora.sets.is_intersecting(self.I, J))
+        self.assertIn(("isequal", "Zonotope", "Interval"), cora.sets.binary_pairs())
 
     def test_support_function(self):
         d = np.array([1.0, -1.0])
-        self.assertEqual(cora.ContSet.support_function(self.I, d), 1.0)
-        self.assertEqual(cora.ContSet.support_function(self.Z, d), 2.0)
+        self.assertEqual(cora.sets.ContSet.support_function(self.I, d), 1.0)
+        self.assertEqual(cora.sets.ContSet.support_function(self.Z, d), 2.0)
         with self.assertRaises(cora.errors.DimensionMismatch):
-            cora.ContSet.support_function(self.I, np.ones(3))
+            cora.sets.ContSet.support_function(self.I, np.ones(3))
 
     def test_uminus_uplus_and_times(self):
-        N = cora.ContSet.__neg__(self.Z)
+        N = cora.sets.ContSet.__neg__(self.Z)
         self.assertEqual(N.center.tolist(), [-1.0, 0.0])
         self.assertEqual(N.generators.tolist(), [[-0.5, 0.0], [0.0, -0.5]])
         self.assertEqual((-self.I).sup.tolist(), [1.0, 0.0])
@@ -182,35 +185,35 @@ class Generic(unittest.TestCase):
         P = +self.Z
         self.assertEqual(P.center.tolist(), self.Z.center.tolist())
         self.assertEqual(P.generators.tolist(), self.Z.generators.tolist())
-        T = cora.ContSet.times(self.Z, np.array([2.0, -1.0]))
+        T = cora.sets.ContSet.times(self.Z, np.array([2.0, -1.0]))
         self.assertEqual(T.center.tolist(), [2.0, 0.0])
         self.assertEqual(T.generators.tolist(), [[1.0, 0.0], [0.0, -0.5]])
-        self.assertEqual(cora.ContSet.times(self.Z, 3.0).center.tolist(), [3.0, 0.0])
-        for E in (cora.EmptySet(2), cora.Fullspace(2)):
+        self.assertEqual(cora.sets.ContSet.times(self.Z, 3.0).center.tolist(), [3.0, 0.0])
+        for E in (cora.sets.EmptySet(2), cora.sets.Fullspace(2)):
             self.assertEqual(type(-E), type(E))
             self.assertEqual(type(+E), type(E))
-            self.assertEqual(type(cora.ContSet.times(E, np.array([1.0, 2.0]))), type(E))
+            self.assertEqual(type(cora.sets.ContSet.times(E, np.array([1.0, 2.0]))), type(E))
         with self.assertRaises(cora.errors.DimensionMismatch):
-            cora.ContSet.times(self.I, np.ones(3))
+            cora.sets.ContSet.times(self.I, np.ones(3))
         with self.assertRaises(cora.errors.Noops):
             -Custom()
         with cora.checks(False):
-            self.assertEqual(cora.ContSet.times(self.I, np.ones(2)).sup.tolist(), [1.0, 2.0])
+            self.assertEqual(cora.sets.ContSet.times(self.I, np.ones(2)).sup.tolist(), [1.0, 2.0])
 
     def test_compact(self):
         Z = zonotope([0.0, 0.0], [[1.0, 0.0], [0.0, 0.0], [2.0, 0.0], [0.0, 1.0]])
-        self.assertEqual(np.asarray(cora.ContSet.compact(Z).generators).shape, (3, 2))
+        self.assertEqual(np.asarray(cora.sets.ContSet.compact(Z).generators).shape, (3, 2))
         # compact by method
-        self.assertEqual(np.asarray(cora.ContSet.compact(Z, "all").generators).shape, (2, 2))
-        self.assertEqual(np.asarray(cora.ContSet.compact(Z, "aligned").generators).shape, (4, 2))
-        self.assertEqual(np.asarray(cora.ContSet.compact(Z, "zeros", 1.5).generators).shape, (1, 2))
-        self.assertEqual(cora.ContSet.compact(self.I, "anything", -1.0).sup.tolist(), [1.0, 2.0])
-        self.assertIsInstance(cora.ContSet.compact(cora.EmptySet(2)), cora.EmptySet)
-        self.assertIsInstance(cora.ContSet.compact(cora.Fullspace(2)), cora.Fullspace)
+        self.assertEqual(np.asarray(cora.sets.ContSet.compact(Z, "all").generators).shape, (2, 2))
+        self.assertEqual(np.asarray(cora.sets.ContSet.compact(Z, "aligned").generators).shape, (4, 2))
+        self.assertEqual(np.asarray(cora.sets.ContSet.compact(Z, "zeros", 1.5).generators).shape, (1, 2))
+        self.assertEqual(cora.sets.ContSet.compact(self.I, "anything", -1.0).sup.tolist(), [1.0, 2.0])
+        self.assertIsInstance(cora.sets.ContSet.compact(cora.sets.EmptySet(2)), cora.sets.EmptySet)
+        self.assertIsInstance(cora.sets.ContSet.compact(cora.sets.Fullspace(2)), cora.sets.Fullspace)
         with self.assertRaises(cora.errors.WrongValue):
-            cora.ContSet.compact(Z, "nonsense")
+            cora.sets.ContSet.compact(Z, "nonsense")
         with self.assertRaises(cora.errors.WrongValue):
-            cora.ContSet.compact(Z, "zeros", -1.0)
+            cora.sets.ContSet.compact(Z, "zeros", -1.0)
         with self.assertRaises(cora.errors.Noops):
             Custom().compact()
 
@@ -224,8 +227,8 @@ class Generic(unittest.TestCase):
         self.assertEqual(P.center.tolist(), [0.0, 1.0])
         # lift keeps the center
         self.assertEqual(self.Z.lift(2).center.tolist(), self.Z.center.tolist())
-        self.assertEqual(cora.EmptySet(2).lift(4, [1, 3]).dim, 4)
-        self.assertIsInstance(cora.Fullspace(2).lift(4), cora.Fullspace)
+        self.assertEqual(cora.sets.EmptySet(2).lift(4, [1, 3]).dim, 4)
+        self.assertIsInstance(cora.sets.Fullspace(2).lift(4), cora.sets.Fullspace)
         for call in (lambda: self.I.lift(1), lambda: self.I.lift(3, [0]),
                      lambda: self.I.lift(3, [0, 3]), lambda: self.I.lift(3, [-1, 0])):
             with self.assertRaises(cora.errors.WrongValue):
@@ -245,7 +248,7 @@ class Generic(unittest.TestCase):
         self.assertEqual((self.Z.norm(1), self.Z.norm(float("inf"))), (2.0, 1.5))
         self.assertAlmostEqual(self.Z.norm("fro"), 2.5 ** 0.5)
         # norms and invalid types
-        self.assertEqual(cora.EmptySet(2).norm(), -float("inf"))
+        self.assertEqual(cora.sets.EmptySet(2).norm(), -float("inf"))
         for call in (lambda: self.Z.norm(3), lambda: self.Z.norm("l2"),
                      lambda: self.Z.norm(2, "bogus")):
             with self.assertRaises(cora.errors.WrongValue):
@@ -254,7 +257,7 @@ class Generic(unittest.TestCase):
             with self.assertRaises(cora.errors.NotSupported):
                 self.Z.norm(2, method)
         with self.assertRaises(cora.errors.Noops):
-            cora.Fullspace(2).norm()
+            cora.sets.Fullspace(2).norm()
         with self.assertRaises(cora.errors.Noops):
             Custom().norm()
         with cora.checks(False):
@@ -267,7 +270,7 @@ class Generic(unittest.TestCase):
         Z2 = zonotope([0.0, 1.0], [[0.25, 0.0], [0.0, 0.25]])
         E = self.Z.enclose(Z2)
         # enclose bounds the support functions
-        self.assertIsInstance(E, cora.Zonotope)
+        self.assertIsInstance(E, cora.sets.Zonotope)
         for d in ([1.0, 0.0], [0.0, -1.0], [1.0, 1.0]):
             d = np.array(d)
             self.assertGreaterEqual(E.support_function(d), self.Z.support_function(d) - 1e-12)
@@ -280,14 +283,14 @@ class Generic(unittest.TestCase):
         with self.assertRaises(cora.errors.DimensionMismatch):
             self.I.enclose(zonotope([0.0], [[1.0]]))
         for call in (lambda: self.I.enclose(self.Z), lambda: self.Z.enclose(self.I),
-                     lambda: cora.EmptySet(2).enclose(self.I), lambda: Custom().enclose(self.I)):
+                     lambda: cora.sets.EmptySet(2).enclose(self.I), lambda: Custom().enclose(self.I)):
             with self.assertRaises(cora.errors.Noops):
                 call()
         with cora.checks(False):
-            self.assertIsInstance(self.I.enclose(J), cora.Interval)
+            self.assertIsInstance(self.I.enclose(J), cora.sets.Interval)
 
     def test_a_pair_without_an_entry_is_noops(self):
-        for operation in (cora.cart_prod, cora.convex_hull):
+        for operation in (cora.sets.cart_prod, cora.sets.convex_hull):
             # a set without operation is refused
             with self.assertRaises(cora.errors.Noops):
                 operation(self.Z, Custom())
@@ -306,14 +309,14 @@ class Generic(unittest.TestCase):
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
 def box(lo, hi):
-    return cora.Interval(np.array(lo, dtype=float), np.array(hi, dtype=float))
+    return cora.sets.Interval(np.array(lo, dtype=float), np.array(hi, dtype=float))
 
 
 def zonotope(c, G):
-    return cora.Zonotope(np.array(c, dtype=float), np.array(G, dtype=float))
+    return cora.sets.Zonotope(np.array(c, dtype=float), np.array(G, dtype=float))
 
 
-class Custom(cora.ContSet):
+class Custom(cora.sets.ContSet):
     """A set that implements only the layer the tests of the base class need."""
 
     def _dim(self):

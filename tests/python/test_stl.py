@@ -52,12 +52,12 @@ import cora
 import numpy as np
 
 
-W = cora.StlInterval(0, 2)
+W = cora.specification.StlInterval(0, 2)
 
 
 class Construction(unittest.TestCase):
     def setUp(self):
-        self.x = cora.StlExpr.variables("x", 2)
+        self.x = cora.specification.StlExpr.variables("x", 2)
 
     def test_expressions(self):
         # the operators build sums, products and powers; a number on the left works too
@@ -72,7 +72,7 @@ class Construction(unittest.TestCase):
         with self.assertRaises(cora.errors.NotSupported):
             x[0] ** 0.5
         with self.assertRaises(cora.errors.WrongInputInConstructor):
-            cora.StlExpr.variables("", 1)
+            cora.specification.StlExpr.variables("", 1)
 
     def test_formulas(self):
         # comparisons, the logic operators and the temporal operators
@@ -87,30 +87,33 @@ class Construction(unittest.TestCase):
         self.assertTrue(p.implies(q) == (~p | q))
         phi = (p & q).finally_(W)
         self.assertTrue(phi.temporal and (phi.lower, phi.upper) == (0, 2))
-        self.assertEqual(str(p.until(q, cora.StlInterval(1, 3))), "(x1 < 5 U[1, 3] x2 >= 0)")
+        self.assertEqual(str(p.until(q, cora.specification.StlInterval(1, 3))), "(x1 < 5 U[1, 3] x2 >= 0)")
         self.assertEqual(str(p.next(1)), "X[1, 1](x1 < 5)")
-        self.assertTrue(cora.Stl(True) == cora.Stl(True) and cora.Stl(True) != cora.Stl(False))
+        self.assertTrue(
+            cora.specification.Stl(True) == cora.specification.Stl(True)
+            and cora.specification.Stl(True) != cora.specification.Stl(False)
+        )
         with self.assertRaises(cora.errors.WrongValue):
-            p.finally_(cora.StlInterval())
+            p.finally_(cora.specification.StlInterval())
         with self.assertRaises(cora.errors.WrongInputInConstructor):
             p.next(-1)
 
 
 class Operations(unittest.TestCase):
     def setUp(self):
-        x = cora.StlExpr.variables("x", 2)
+        x = cora.specification.StlExpr.variables("x", 2)
         self.p, self.q, self.r = x[0] < 5, x[1] >= 0, x[0] > 1
 
     def test_normal_forms(self):
         # nnf negates the comparison, cnf and dnf distribute, desugar leaves until only
         p, q, r = self.p, self.q, self.r
-        ge5 = cora.StlExpr.variables("x", 2)[0] >= 5
+        ge5 = cora.specification.StlExpr.variables("x", 2)[0] >= 5
         self.assertTrue((~(p & q)).negation_normal_form() == (ge5 | (~q).negation_normal_form()))
         self.assertEqual(str((~p).negation_normal_form()), "x1 >= 5")
         self.assertTrue(((p & q) | r).conjunctive_normal_form() == ((r | p) & (r | q)))
         self.assertTrue(((p | q) & r).disjunctive_normal_form(nnf=True) == ((r & p) | (r & q)))
-        self.assertTrue(p.finally_(W).desugar() == cora.Stl(True).until(p, W))
-        self.assertTrue((cora.Stl(True) & p).eliminate_true_false() == p)
+        self.assertTrue(p.finally_(W).desugar() == cora.specification.Stl(True).until(p, W))
+        self.assertTrue((cora.specification.Stl(True) & p).eliminate_true_false() == p)
         self.assertTrue(p.next(1).next(2).combine_next() == p.next(3))
 
     def test_queries(self):
@@ -136,13 +139,13 @@ class Operations(unittest.TestCase):
 class Traces(unittest.TestCase):
     def test_trace_checks(self):
         # the values MATLAB's CORA gives on the trace (sin t, cos 3t), t = 0, 0.1, ..., 2
-        x1, x2 = cora.StlExpr.variables("x", 2)
+        x1, x2 = cora.specification.StlExpr.variables("x", 2)
         t = np.arange(21) * 0.1
         x = np.stack([np.sin(t), np.cos(3 * t)], axis=1)
-        phi = (x1 > 0.8).finally_(cora.StlInterval(0, 1))
+        phi = (x1 > 0.8).finally_(cora.specification.StlInterval(0, 1))
         self.assertTrue(phi.model_check_trace(x, t.tolist()))
         self.assertAlmostEqual(phi.robustness(x, t.tolist()), 0.041470984807896683, places=12)
-        psi = (x2 > -0.9).globally(cora.StlInterval(0.5, 1.2))
+        psi = (x2 > -0.9).globally(cora.specification.StlInterval(0.5, 1.2))
         self.assertFalse(psi.model_check_trace(x, t.tolist()))
         self.assertAlmostEqual(psi.robustness(x, t.tolist()), -0.089992496600445171, places=12)
 

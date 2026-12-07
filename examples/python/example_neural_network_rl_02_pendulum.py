@@ -30,7 +30,10 @@ See also: example_neural_network_rl_01_quadrocopter, example_neural_network_rl_0
 
 import argparse
 
-from cora import CtrlEnvironment, NeuralNetwork, NonlinearSys, Td3Agent, compare_agents, sin
+from cora.dynamics import NonlinearSys
+from cora.nn import NeuralNetwork
+from cora.nn.rl import compare_agents, CtrlEnvironment, Td3Agent
+from cora.tensor import sin
 import math
 
 import torch

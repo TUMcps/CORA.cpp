@@ -34,10 +34,10 @@ import numpy as np
 
 class Constructor(unittest.TestCase):
     def test_forms(self):
-        point = cora.Capsule(np.array([1.0, 2.0]))
+        point = cora.sets.Capsule(np.array([1.0, 2.0]))
         np.testing.assert_array_equal(point.generator, [0, 0])
         self.assertEqual(point.r, 0.0)
-        segment = cora.Capsule(np.array([1.0, 2.0]), np.array([3.0, 4.0]))
+        segment = cora.sets.Capsule(np.array([1.0, 2.0]), np.array([3.0, 4.0]))
         np.testing.assert_array_equal(segment.generator, [3, 4])
         full = capsule([1, 2], [3, 4], 0.5)
         self.assertEqual(full.dim, 2)
@@ -47,7 +47,7 @@ class Constructor(unittest.TestCase):
         self.assertFalse(full.is_empty())
 
     def test_batch(self):
-        C = cora.Capsule(np.zeros((3, 2)), np.ones((3, 2)), np.array([0.1, 0.2, 0.3]))
+        C = cora.sets.Capsule(np.zeros((3, 2)), np.ones((3, 2)), np.array([0.1, 0.2, 0.3]))
         self.assertEqual(C.c.shape, (3, 2))
         np.testing.assert_allclose(C.r, [0.1, 0.2, 0.3])
 
@@ -77,15 +77,15 @@ class EmptyAndOrigin(unittest.TestCase):
         self.assertTrue(np.isnan(E.center).all())
         self.assertTrue(E.interval().is_empty())
         with self.assertRaises(cora.errors.WrongValue):
-            cora.Capsule.empty(-1)
+            cora.sets.Capsule.empty(-1)
 
     def test_origin(self):
-        O = cora.Capsule.origin(3)
+        O = cora.sets.Capsule.origin(3)
         np.testing.assert_array_equal(O.c, [0, 0, 0])
         self.assertEqual(O.r, 0.0)
         # the origin of dimension 0
         with self.assertRaises(cora.errors.WrongValue):
-            cora.Capsule.origin(0)
+            cora.sets.Capsule.origin(0)
 
 
 class Queries(unittest.TestCase):
@@ -139,12 +139,16 @@ class Containment(unittest.TestCase):
         outer = capsule([0, 0], [2, 0], 1.0)
         self.assertTrue(np.all(outer.contains(capsule([0.5, 0], [1, 0], 0.5))))
         self.assertFalse(np.all(outer.contains(capsule([0, 0], [2, 0], 1.1))))
-        self.assertTrue(np.all(outer.contains(cora.Zonotope(np.zeros(2), np.diag([1.0, 0.5])))))
-        self.assertTrue(np.all(outer.contains(cora.Interval(np.array([-1.0, -0.5]), np.array([1.0, 0.5])))))
-        self.assertFalse(np.all(outer.contains(cora.Interval(np.array([-1.0, -1.5]), np.array([1.0, 0.5])))))
-        self.assertTrue(np.all(cora.contains(outer, capsule([0.5, 0], [1, 0], 0.5))))
-        self.assertTrue(np.all(cora.contains(outer, cora.EmptySet(2))))
-        self.assertFalse(np.all(cora.contains(outer, cora.Fullspace(2))))
+        self.assertTrue(np.all(outer.contains(cora.sets.Zonotope(np.zeros(2), np.diag([1.0, 0.5])))))
+        self.assertTrue(
+            np.all(outer.contains(cora.sets.Interval(np.array([-1.0, -0.5]), np.array([1.0, 0.5]))))
+        )
+        self.assertFalse(
+            np.all(outer.contains(cora.sets.Interval(np.array([-1.0, -1.5]), np.array([1.0, 0.5]))))
+        )
+        self.assertTrue(np.all(cora.sets.contains(outer, capsule([0.5, 0], [1, 0], 0.5))))
+        self.assertTrue(np.all(cora.sets.contains(outer, cora.sets.EmptySet(2))))
+        self.assertFalse(np.all(cora.sets.contains(outer, cora.sets.Fullspace(2))))
         self.assertTrue(np.all(outer.contains(empty(2))))
         self.assertFalse(np.all(empty(2).contains(outer)))
 
@@ -156,7 +160,7 @@ class Containment(unittest.TestCase):
         self.assertTrue(np.all(C1.is_intersecting(capsule([0, 1], [1, 0], 0.9))))
         self.assertTrue(np.all(C1.is_intersecting(np.array([0.5, 0.05]))))
         self.assertFalse(np.all(C1.is_intersecting(empty(2))))
-        self.assertTrue(cora.is_intersecting(C1, capsule([0.5, 0], [0, 1], 0.1)))
+        self.assertTrue(cora.sets.is_intersecting(C1, capsule([0.5, 0], [0, 1], 0.1)))
 
 
 class Combination(unittest.TestCase):
@@ -169,22 +173,22 @@ class Combination(unittest.TestCase):
         self.assertAlmostEqual(H.r, 1.5)
         # enclose of two capsules is their hull, also as a function
         self.assertTrue(C1.enclose(C2).isequal(H))
-        self.assertTrue(cora.convex_hull(C1, C2).isequal(H))
+        self.assertTrue(cora.sets.convex_hull(C1, C2).isequal(H))
         self.assertTrue(C1.convex_hull(empty(2)).isequal(C1))
         with self.assertRaises(cora.errors.DimensionMismatch):
-            C1.convex_hull(cora.Capsule(np.array([1.0])))
+            C1.convex_hull(cora.sets.Capsule(np.array([1.0])))
 
     def test_enclose_points(self):
-        line = cora.Capsule.enclose_points(np.array([[0.0, 0.0], [1.0, 1.0], [2.0, 2.0]]))
+        line = cora.sets.Capsule.enclose_points(np.array([[0.0, 0.0], [1.0, 1.0], [2.0, 2.0]]))
         np.testing.assert_allclose(line.c, [1, 1])
         np.testing.assert_allclose(line.generator, [-1, -1])
         self.assertAlmostEqual(line.r, 0.0)
-        self.assertTrue(cora.Capsule.enclose_points(np.zeros((0, 2))).is_empty())
+        self.assertTrue(cora.sets.Capsule.enclose_points(np.zeros((0, 2))).is_empty())
         rng = np.random.default_rng(11)
         points = rng.standard_normal((3, 12)).T
-        C = cora.Capsule.enclose_points(points)
+        C = cora.sets.Capsule.enclose_points(points)
         self.assertTrue(np.all(C.contains(points)))
-        self.assertFalse(np.all(cora.Capsule(C.c, C.generator, C.r * 0.999).contains(points)))
+        self.assertFalse(np.all(cora.sets.Capsule(C.c, C.generator, C.r * 0.999).contains(points)))
 
     def test_linear_map(self):
         C = capsule([1, 2], [1, -1], 0.5)
@@ -211,13 +215,13 @@ class Combination(unittest.TestCase):
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
 def capsule(c, g, r):
-    return cora.Capsule(np.array(c, dtype=float), np.array(g, dtype=float), r)
+    return cora.sets.Capsule(np.array(c, dtype=float), np.array(g, dtype=float), r)
 
 
 def empty(n):
     """The empty capsule on the backend of numpy arrays, which the other capsules here are on."""
     with cora.backend("eigen"):
-        return cora.Capsule.empty(n)
+        return cora.sets.Capsule.empty(n)
 
 
 # ===========================================  MAIN  =========================================== #

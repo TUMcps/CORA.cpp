@@ -25,7 +25,7 @@ Color color_of(const py::handle &value) {
     if (py::isinstance<py::str>(value)) return Color(py::cast<std::string>(value));
     const std::vector<double> rgb = py::cast<std::vector<double>>(value);
     if (rgb.size() != 3)
-        CORA_FAIL(Error::wrong_value, "cora.plot: a color is a CORA identifier such as "
+        CORA_FAIL(Error::wrong_value, "cora.plotting.plot: a color is a CORA identifier such as "
                                       "'CORA:red' or an (r, g, b) triple");
     return Color(rgb[0], rgb[1], rgb[2]);
 }
@@ -67,8 +67,8 @@ PlotOptions options_of(const py::kwargs &kwargs) {
         else if (key == "cidx")
             o.cidx = py::cast<int>(item.second);
         else
-            CORA_FAIL(Error::redundant_name_value_pair,
-                      "cora.plot: unknown option '" + key + "'" + did_you_mean(key, known));
+            CORA_FAIL(Error::redundant_name_value_pair, "cora.plotting.plot: unknown option '" +
+                                                            key + "'" + did_you_mean(key, known));
     }
     return o;
 }

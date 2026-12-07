@@ -99,7 +99,7 @@ class PyContSet : public ContSet {
         const py::function f = py::get_override(static_cast<const ContSet *>(this), name);
         if (!f)
             CORA_FAIL(Error::not_supported, class_name() + " does not define " + name +
-                                                "; a subclass of cora.ContSet implements it");
+                                                "; a subclass of cora.sets.ContSet implements it");
         return f(std::forward<A>(args)...);
     }
 };

@@ -15,11 +15,11 @@ checks a CORRECT counterexample of output polytopes once more, robust to other C
 kernels: the input as written in the box, and every row of a polytope with a margin in three
 replays (onnxruntime with and without graph optimizations, the network in float64), and in a
 fourth for an int8-quantized graph: onnxruntime as an AVX2 CPU without VNNI computes it (the
-scoring's, cora.quantized_replay); repair pushes a witness short of it deeper by a few steps of
+scoring's, cora.nn.quantized_replay); repair pushes a witness short of it deeper by a few steps of
 projected gradient descent.
 
 Syntax:
-          text = write_counterexample(x, y, prop)             prop: a cora.vnnlib.Property
+          text = write_counterexample(x, y, prop)             prop: a cora.nn.vnnlib.Property
           result, why = check_counterexample("net.onnx", "prop.vnnlib", text)   onnx may be .gz
           check_counterexample("[('f', 'a.onnx'), ('g', 'b.onnx')]", "prop.vnnlib", text)
           xw, y, verdict = RobustWitness("net.onnx", prop).check(x)   verdict["robust"]
@@ -28,7 +28,7 @@ Outputs:
           result - one of CORRECT, CORRECT_UP_TO_TOLERANCE, SPEC_NOT_VIOLATED, NO_CE, MALFORMED_CE,
           WRONG_SHAPE, UNSUPPORTED (the scoring's names)
 
-See also: cora.vnnlib, cora.nn_attack, docs/nn_verification.md
+See also: cora.nn.vnnlib, docs/nn_verification.md
 """
 
 # Authors:       Claude Opus 5.5
@@ -91,15 +91,15 @@ class RobustWitness:
     decimals parsed back, in the ONNX input type) must lie in a case's box with tolerance 0, and
     one polytope of that case must hold in each of three replays, onnxruntime on the CPU with all
     graph optimizations (the scoring's session, whose outputs are written) and with none, and the
-    network in float64 (cora.OnnxNetwork), every row with a margin: A_i y - b_i <= -need_i, need_i
-    = max(ROBUST_TAU s_i, ROBUST_SPREAD spread_i), s_i = max(1, |A_i| |y|) the size of the row's
-    terms and spread_i the largest difference of a float32 replay's row from the float64 one (the
-    network's own float32 error, 1e-7 to 1e-4 of s_i on VNN-COMP's networks). A row whose value is
-    the same in all three replays (no rounding: SAT encodings of 0/1 values, a ReLU's 0) needs no
-    margin. A witness short of it is pushed deeper by a short gradient descent from it (repair).
-    An int8-quantized graph has a fourth replay, onnxruntime on an AVX2 CPU (avx2_replay: its int8
-    products saturate in int16, its outputs many quantization steps off the others'): each row
-    there with a margin of need_i, ROBUST_TAU s_i at least (_avx2_slack)."""
+    network in float64 (cora.nn.onnx_network.OnnxNetwork), every row with a margin: A_i y - b_i <=
+    -need_i, need_i = max(ROBUST_TAU s_i, ROBUST_SPREAD spread_i), s_i = max(1, |A_i| |y|) the size
+    of the row's terms and spread_i the largest difference of a float32 replay's row from the
+    float64 one (the network's own float32 error, 1e-7 to 1e-4 of s_i on VNN-COMP's networks). A row
+    whose value is the same in all three replays (no rounding: SAT encodings of 0/1 values, a ReLU's
+    0) needs no margin. A witness short of it is pushed deeper by a short gradient descent from it
+    (repair). An int8-quantized graph has a fourth replay, onnxruntime on an AVX2 CPU (avx2_replay:
+    its int8 products saturate in int16, its outputs many quantization steps off the others'): each
+    row there with a margin of need_i, ROBUST_TAU s_i at least (_avx2_slack)."""
 
     def __init__(self, onnx_path, prop, network=None):
         self.onnx_path, self.prop = onnx_path, prop
@@ -379,7 +379,7 @@ def _session_unoptimized(onnx_path):
 
 
 def avx2_replay(onnx_path, network=None):
-    """The AVX2 replay (cora.quantized_replay) of an int8-quantized graph, made once per file,
+    """The AVX2 replay (cora.nn.quantized_replay) of an int8-quantized graph, made once per file,
     or None: a graph without quantized operations (no cost: the OnnxNetwork's nodes, else the
     file, are read for their types), one whose products are exact on AVX2, or one the replay
     cannot emulate."""
@@ -604,7 +604,7 @@ def _check_v2(onnx_path, vnnlib_text, content):
 
 
 def _query_v2(vnnlib_text):
-    """(query, boxes) of a 2.0 text (cora.vnnlib.parse_with_boxes, which parses it once: the
+    """(query, boxes) of a 2.0 text (cora.nn.vnnlib.parse_with_boxes, which parses it once: the
     load's parse of the property too)."""
     from .vnnlib import parse_with_boxes
 

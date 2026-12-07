@@ -49,10 +49,10 @@ class RoundTrip(unittest.TestCase):
         return c - r, c + r
 
     def box(self, n):
-        return cora.Interval(*self.bounds(n))
+        return cora.sets.Interval(*self.bounds(n))
 
     def test_zonotope(self):
-        Z = cora.Zonotope(self.rng.standard_normal(3), self.rng.standard_normal((5, 3)))
+        Z = cora.sets.Zonotope(self.rng.standard_normal(3), self.rng.standard_normal((5, 3)))
         d = self.rng.standard_normal(3)
         same_bits(self, Z.support_function(d), cora.lean.Zonotope(Z).support_function(d))
 
@@ -64,13 +64,13 @@ class RoundTrip(unittest.TestCase):
 
     # an interval matrix: its lower bounds
     def test_interval_matrix(self):
-        A = cora.Interval.matrix(*self.bounds(2, 3))
+        A = cora.sets.Interval.matrix(*self.bounds(2, 3))
         L = cora.lean.IntervalMatrix(cora.lean.Interval(A))
         same_bits(self, A.inf, np.asarray(L.infimum().gather(), dtype=np.float64))
 
     def test_empty_set_and_fullspace(self):
-        self.assertEqual(cora.lean.EmptySet.empty(3).dim, cora.EmptySet(3).dim)
-        self.assertEqual(cora.lean.Fullspace(3).is_bounded(), cora.Fullspace(3).is_bounded())
+        self.assertEqual(cora.lean.EmptySet.empty(3).dim, cora.sets.EmptySet(3).dim)
+        self.assertEqual(cora.lean.Fullspace(3).is_bounded(), cora.sets.Fullspace(3).is_bounded())
 
     def test_serves(self):
         """The op list of the oracle: a served op, and one that no oracle has."""

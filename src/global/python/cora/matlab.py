@@ -1,7 +1,7 @@
 """matlab - the bridge for MATLAB CORA (toPy, fromPy), which cannot call pybind11 classes
 
-MATLAB cannot take a pybind11 class itself (cora.Zonotope) but works with its instances, so these
-functions build the objects. Data comes as python lists or numpy arrays. The names and the
+MATLAB cannot take a pybind11 class itself (cora.sets.Zonotope) but works with its instances, so
+these functions build the objects. Data comes as python lists or numpy arrays. The names and the
 positional calls are the ones MATLAB CORA's toPy/fromPy and examples/matlab use (CORA's names:
 intervalMatrix, linearSys, reach(X0, timeStep, tFinal, ...), outputSet, timeInt, timePoint); they
 map onto the keyword API of the package and compute nothing themselves.
@@ -19,7 +19,9 @@ map onto the keyword API of the package and compute nothing themselves.
 
 import numpy as np
 
-from . import Interval, LinearSys, Tensor, Zonotope
+from .dynamics import LinearSys
+from .sets import Interval, Zonotope
+from .tensor import Tensor
 
 
 # NOLINTBEGIN(naming): the bridge keeps CORA's names (linearSys, ...), which toPy calls

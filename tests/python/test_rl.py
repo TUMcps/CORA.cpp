@@ -52,7 +52,7 @@ if not cora.has_torch:  # torch is installed, but this build has no torch backen
 DEVICES = ["cpu"] + (["cuda"] if torch.cuda.is_available() else [])
 
 
-class LineEnv(cora.Environment):
+class LineEnv(cora.nn.rl.Environment):
     """x' = x + 0.2 u on [-1, 1], reward -|x'|, 10 steps: any simulator is an Environment."""
 
     def __init__(self, device="cpu", envs=1, seed=1):
@@ -91,7 +91,7 @@ def network(sizes, activations, seed, device="cpu"):
         (torch.randn(o, i, generator=g) / i**0.5, 0.1 * torch.randn(o, generator=g))
         for i, o in zip(sizes[:-1], sizes[1:], strict=True)
     ]
-    return cora.NeuralNetwork([(W.to(device), b.to(device)) for W, b in layers], activations)
+    return cora.nn.NeuralNetwork([(W.to(device), b.to(device)) for W, b in layers], activations)
 
 
 # the agents of the tests
@@ -120,8 +120,8 @@ OPTIONS = dict(
     noise=0.05,
     exploration="gaussian",
     exploration_scale=0.3,
-    actor_optim=cora.OptimizerOptions.adam(2e-3),
-    critic_optim=cora.OptimizerOptions.adam(5e-3),
+    actor_optim=cora.nn.OptimizerOptions.adam(2e-3),
+    critic_optim=cora.nn.OptimizerOptions.adam(5e-3),
 )
 
 
@@ -132,8 +132,8 @@ class Agents(unittest.TestCase):
         for device in DEVICES:
             actor, critic = agents(device)
             for agent in (
-                cora.DdpgAgent(actor, critic, device=device, **OPTIONS),
-                cora.Td3Agent(actor, critic, critic, device=device, **OPTIONS),
+                cora.nn.rl.DdpgAgent(actor, critic, device=device, **OPTIONS),
+                cora.nn.rl.Td3Agent(actor, critic, critic, device=device, **OPTIONS),
             ):
                 with self.subTest(agent=type(agent).__name__, device=device):
                     before = evaluate_return(agent, device)
@@ -145,7 +145,7 @@ class Agents(unittest.TestCase):
 
     def test_set_based_actor_and_critic_record_the_size_of_the_sets(self):
         actor, critic = agents("cpu")
-        agent = cora.DdpgAgent(
+        agent = cora.nn.rl.DdpgAgent(
             actor,
             critic,
             actor_method="set",
@@ -169,7 +169,7 @@ class Agents(unittest.TestCase):
         # each baseline trains for a few episodes without a blow-up
         for kind in ("rand", "extreme", "naive", "grad"):
             with self.subTest(kind=kind):
-                agent = cora.DdpgAgent(actor, critic, actor_method=kind, actor_samples=10, **OPTIONS)
+                agent = cora.nn.rl.DdpgAgent(actor, critic, actor_method=kind, actor_samples=10, **OPTIONS)
                 history = agent.train(LineEnv("cpu", 1, 5), episodes=6)
                 self.assertTrue(all(abs(r) < 1e6 for r in history["reward"]))
 
@@ -180,7 +180,7 @@ class Agents(unittest.TestCase):
         before = torch.rand(3)
         runs = []
         for seed in (1, 1, 2):
-            agent = cora.Td3Agent(actor, critic, critic, seed=seed, **OPTIONS)
+            agent = cora.nn.rl.Td3Agent(actor, critic, critic, seed=seed, **OPTIONS)
             runs.append(
                 (agent.train(LineEnv("cpu", 1, 5), episodes=5)["reward"], agent.actor_network.layers[0][0])
             )
@@ -193,7 +193,7 @@ class Agents(unittest.TestCase):
 
     def test_the_pieces_of_an_update_for_a_loop_of_one_s_own(self):
         actor, critic = agents("cpu")
-        agent = cora.DdpgAgent(actor, critic, **OPTIONS)
+        agent = cora.nn.rl.DdpgAgent(actor, critic, **OPTIONS)
         self.assertFalse(agent.ready())
         s = torch.rand(40, 1)
         agent.observe(s, torch.rand(40, 1), torch.randn(40), torch.rand(40, 1), torch.zeros(40))
@@ -208,7 +208,7 @@ class Agents(unittest.TestCase):
         action = agent.explore(s[:5], 10 * torch.ones(5, 1), 1.0)
         self.assertLessEqual(action.abs().max().item(), 1.0)
         # the targets of the temporal difference
-        y = cora.td_target(
+        y = cora.nn.rl.td_target(
             torch.tensor([1.0, 2.0]), torch.tensor([0.0, 1.0]), torch.tensor([[10.0], [20.0]]), 0.9
         )
         self.assertEqual(y.flatten().tolist(), [10.0, 2.0])
@@ -220,19 +220,19 @@ class Agents(unittest.TestCase):
     def test_wrong_options_are_refused(self):
         actor, critic = agents("cpu")
         with self.assertRaisesRegex(cora.errors.WrongFieldValue, "no option 'bogus'"):
-            cora.DdpgAgent(actor, critic, bogus=1)
+            cora.nn.rl.DdpgAgent(actor, critic, bogus=1)
         with self.assertRaisesRegex(cora.errors.WrongFieldValue, "set-based actor"):
-            cora.DdpgAgent(actor, critic, critic_method="set")
+            cora.nn.rl.DdpgAgent(actor, critic, critic_method="set")
         with self.assertRaisesRegex(cora.errors.WrongFieldValue, "actor_method"):
             # an unknown method
-            cora.DdpgAgent(actor, critic, actor_method="fgsm")
+            cora.nn.rl.DdpgAgent(actor, critic, actor_method="fgsm")
         with self.assertRaises(cora.errors.OutOfDomain):
-            cora.DdpgAgent(actor, critic, gamma=2.0)
+            cora.nn.rl.DdpgAgent(actor, critic, gamma=2.0)
 
 
 class Environments(unittest.TestCase):
     def plant(self):
-        return cora.NonlinearSys(lambda x, u: [x[1], u[0]], 2, 1)
+        return cora.dynamics.NonlinearSys(lambda x, u: [x[1], u[0]], 2, 1)
 
     # the control environment of the tests
     def env(self, **options):
@@ -242,7 +242,7 @@ class Environments(unittest.TestCase):
         def collision(x):
             return (x[:, :, :2].abs() < 0.05).all(2).all(1)
 
-        return cora.CtrlEnvironment(
+        return cora.nn.rl.CtrlEnvironment(
             self.plant(),
             reward,
             collision,
@@ -295,11 +295,11 @@ class Environments(unittest.TestCase):
 
         # the reach of the plant for the set-valued step
         env = self.env(initial="inf", set_reward=set_reward, set_collision=lambda R: False)
-        agent = cora.DdpgAgent(
+        agent = cora.nn.rl.DdpgAgent(
             network([2, 8, 1], ["relu", "tanh"], 2), network([3, 8, 1], ["relu", "identity"], 3), noise=0.1
         )
         state = env.initial_set("inf")
-        action = cora.Zonotope(
+        action = cora.sets.Zonotope(
             torch.tensor([1.0], dtype=torch.float64), torch.zeros(0, 1, dtype=torch.float64)
         )
         # one set-valued step from the initial set
@@ -309,22 +309,22 @@ class Environments(unittest.TestCase):
         self.assertLess(reward, 0)
         self.assertFalse(done)
         # a plant that blows up: the reach fails, CORA's reward -1e8 and the end of the episode, flagged
-        blowup = cora.NonlinearSys(
+        blowup = cora.dynamics.NonlinearSys(
             lambda x, u: [10 * x[1] * x[1] * x[0] + u[0], 50 * x[0] * x[0] * x[1]], 2, 1
         )
-        bad = cora.CtrlEnvironment(
+        bad = cora.nn.rl.CtrlEnvironment(
             blowup, lambda x, t: -x[:, -1, 0].abs(), lambda x: x[:, :, 0] > 1e9, [-3.0, -3.0], [3.0, 3.0],
             dt=0.5, time_step=0.25, max_step=0.25, max_steps=3, set_reward=lambda R: -1.0,
             set_collision=lambda R: False,
         )
-        wide = cora.Zonotope(torch.zeros(2, dtype=torch.float64), 3 * torch.eye(2, dtype=torch.float64))
+        wide = cora.sets.Zonotope(torch.zeros(2, dtype=torch.float64), 3 * torch.eye(2, dtype=torch.float64))
         _, bad_reward, bad_done, _, bad_failed = bad.step_set(wide, action, 1)
         self.assertEqual((bad_reward, bad_done, bad_failed), (-1e8, True, True))
         zero = agent.benchmark(env, 0.0)
         big = agent.benchmark(env, 0.3)
         self.assertLessEqual(big["reward"], zero["reward"] + 1e-6)
         self.assertEqual(set(zero), {"reach", "reward", "failed", "reward_adv_naive", "reward_adv_grad"})
-        table = cora.compare_agents([agent], env, [0.0, 0.1])
+        table = cora.nn.rl.compare_agents([agent], env, [0.0, 0.1])
         self.assertEqual(table["labels"], ["PA-PC"])
         self.assertAlmostEqual(table["reward"][0][0], zero["reward"], places=9)
         self.assertEqual(table["failed"], [[False, False]])
@@ -333,7 +333,7 @@ class Environments(unittest.TestCase):
 class Buffer(unittest.TestCase):
     # the ring with seeded whole samples
     def test_a_ring_with_seeded_whole_samples(self):
-        buffer = cora.ReplayBuffer(10, 2, 1, device="cpu", seed=3)
+        buffer = cora.nn.rl.ReplayBuffer(10, 2, 1, device="cpu", seed=3)
         with self.assertRaises(cora.errors.WrongValue):
             buffer.sample(2)
         i = torch.arange(4, dtype=torch.float32)
@@ -362,8 +362,10 @@ class SaveLoad(unittest.TestCase):
     def test_a_loaded_agent_acts_and_trains_on_as_the_saved_one(self):
         actor, critic = agents("cpu")
         made = (
-            lambda: cora.DdpgAgent(actor, critic, actor_method="set", critic_method="set", **OPTIONS),
-            lambda: cora.Td3Agent(actor, critic, critic, policy_delay=2, target_noise_on="action", **OPTIONS),
+            lambda: cora.nn.rl.DdpgAgent(actor, critic, actor_method="set", critic_method="set", **OPTIONS),
+            lambda: cora.nn.rl.Td3Agent(
+                actor, critic, critic, policy_delay=2, target_noise_on="action", **OPTIONS
+            ),
         )
         for make in made:
             agent = make()
@@ -371,7 +373,7 @@ class SaveLoad(unittest.TestCase):
             with self.subTest(agent=type(agent).__name__), tempfile.TemporaryDirectory() as folder:
                 path = pathlib.Path(folder) / "agent.pt"
                 agent.save(path, buffer=True)
-                loaded = cora.Agent.load(path)
+                loaded = cora.nn.rl.Agent.load(path)
                 self.assertIs(type(loaded), type(agent))
                 self.assertEqual(len(loaded.buffer), len(agent.buffer))
                 # the same actions and the same return
@@ -387,7 +389,7 @@ class SaveLoad(unittest.TestCase):
                 self.assertTrue(torch.equal(agent.act(obs), loaded.act(obs)))
                 # without the buffer, on the device asked for
                 agent.save(str(path))
-                bare = cora.Agent.load(str(path), device="cpu")
+                bare = cora.nn.rl.Agent.load(str(path), device="cpu")
                 self.assertEqual(len(bare.buffer), 0)
                 self.assertTrue(torch.equal(agent.act(obs), bare.act(obs)))
 
@@ -396,7 +398,7 @@ class SaveLoad(unittest.TestCase):
             path = pathlib.Path(folder) / "junk.pt"
             path.write_text("not an agent")
             with self.assertRaises(cora.errors.WrongValue):
-                cora.Agent.load(path)
+                cora.nn.rl.Agent.load(path)
 
 
 if __name__ == "__main__":

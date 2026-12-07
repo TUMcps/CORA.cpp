@@ -25,7 +25,8 @@ See also: example_linear_sys_dt_conform_02_gray_box, example_linear_sys_dt_ident
 import argparse
 import time
 
-from cora import LinearSysDT, Trajectory, Zonotope
+from cora.dynamics import LinearSysDT, Trajectory
+from cora.sets import Zonotope
 import numpy as np
 
 

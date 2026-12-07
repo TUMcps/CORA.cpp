@@ -196,11 +196,11 @@ class Imports(unittest.TestCase):
         text = text.replace("plus - the sum", "example_plus - the sum")
         found = check(text, "examples/python/example_plus.py")
         self.assertTrue(any("from cora import" in issue for issue in found), found)
-        self.assertEqual(check(text.replace("import cora", "from cora import eye"),
+        self.assertEqual(check(text.replace("import cora", "from cora import Tensor"),
                                "examples/python/example_plus.py"), [])
 
     def test_tests_and_library_use_import_cora(self):
-        text = PY_MODULE.replace("import os", "from cora import eye")
+        text = PY_MODULE.replace("import os", "from cora import Tensor")
         for name in ("tests/python/plus.py", "src/global/python/cora/plus.py", "scripts/plus.py"):
             found = check(text, name)
             self.assertTrue(any("import cora" in issue for issue in found), found)

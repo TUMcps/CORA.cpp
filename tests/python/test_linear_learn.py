@@ -26,7 +26,9 @@ if not cora.has_torch:  # torch is installed, but this build has no torch backen
 class LearnDynamics(unittest.TestCase):
     def setUp(self):
         self.enterContext(cora.backend("torch"))  # torch is never the default
-        run = cora.LinearSys(A_TRUE).simulate(X0.rand_point(10, cora.Rng(0)), time_step=0.1, t_final=1.0)
+        run = cora.dynamics.LinearSys(A_TRUE).simulate(
+            X0.rand_point(10, cora.Rng(0)), time_step=0.1, t_final=1.0
+        )
         self.measurements = run  # x is (10, 1, 11, 2)
 
     def test_a_gradient_step_updates_the_matrix(self):
@@ -54,13 +56,13 @@ class LearnDynamics(unittest.TestCase):
 
 # the problem on torch, which is never the default
 with cora.backend("torch"):
-    X0 = cora.Zonotope(cora.Tensor([1.0, 0.0]), 0.1 * cora.eye(2))
+    X0 = cora.sets.Zonotope(cora.Tensor([1.0, 0.0]), 0.1 * cora.Tensor.eye(2))
     A_TRUE = cora.Tensor([[-0.1, 1.0], [-1.0, -0.1]])
 
 
 def loss(A, measurements):
     """How far the measurements (a Trajectory) leave the boxes around the time-point sets."""
-    R = cora.LinearSys(A).reach(X0, time_step=0.1, t_final=1.0, taylor_terms=6)
+    R = cora.dynamics.LinearSys(A).reach(X0, time_step=0.1, t_final=1.0, taylor_terms=6)
     boxes = [Z.interval() for Z in R.time_point]
     inf = torch.stack([b.inf for b in boxes])  # (steps + 1, 2), as the time axis of x
     sup = torch.stack([b.sup for b in boxes])

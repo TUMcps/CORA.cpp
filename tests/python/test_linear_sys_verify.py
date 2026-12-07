@@ -22,10 +22,13 @@ import numpy as np
 class Verify(unittest.TestCase):
     def setUp(self):
         self.enterContext(cora.backend("eigen"))
-        self.sys = cora.LinearSys(np.array([[-1.0]]), np.array([[1.0]]))
-        self.problem = dict(initial_set=cora.Zonotope(np.array([1.0]), np.array([[0.1]])),
-                            input_set=cora.Zonotope(np.array([0.0]), np.array([[0.1]])), t_final=1.0)
-        self.specs = [cora.Specification.safe_set(cora.Polytope(np.array([[1.0]]), np.array([5.0])))]
+        self.sys = cora.dynamics.LinearSys(np.array([[-1.0]]), np.array([[1.0]]))
+        self.problem = dict(initial_set=cora.sets.Zonotope(np.array([1.0]), np.array([[0.1]])),
+                            input_set=cora.sets.Zonotope(np.array([0.0]), np.array([[0.1]])), t_final=1.0)
+        # the safe set x <= 5
+        self.specs = [
+            cora.specification.Specification.safe_set(cora.sets.Polytope(np.array([[1.0]]), np.array([5.0])))
+        ]
 
     def test_an_unknown_algorithm_is_refused_with_the_known_names(self):
         with self.assertRaisesRegex(ValueError, "reach_avoid_zonotope"):
@@ -38,9 +41,11 @@ class Verify(unittest.TestCase):
     def test_verify_gives_a_result(self):
         for alg in ("reach_avoid_support_function", "reach_avoid_zonotope"):
             res = self.sys.verify(**self.problem, specs=self.specs, alg=alg)
-            self.assertIsInstance(res, cora.VerifyResult)
+            self.assertIsInstance(res, cora.nn.VerifyResult)
             self.assertIsInstance(res.verified, bool)
-            self.assertTrue(res.falsification is None or isinstance(res.falsification, cora.Falsification))
+            self.assertTrue(
+                res.falsification is None or isinstance(res.falsification, cora.dynamics.Falsification)
+            )
 
     def test_a_missing_specification_list_is_described(self):
         # verify needs the specifications

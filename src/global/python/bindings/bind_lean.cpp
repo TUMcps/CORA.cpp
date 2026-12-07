@@ -76,7 +76,7 @@ void bind_lean(py::module_ &top) {
 
     py::class_<LI>(m, "Interval", "A box of lean values and the oracle's operations on it")
         .def(py::init<LT, LT>(), "inf"_a, "sup"_a)
-        .def(py::init<const cora::Interval &>(), "I"_a, "The exact box of a cora.Interval")
+        .def(py::init<const cora::Interval &>(), "I"_a, "The exact box of a cora.sets.Interval")
         .def_static(
             "from_arrays",
             [](const py::object &inf, const py::object &sup) {
@@ -89,7 +89,7 @@ void bind_lean(py::module_ &top) {
                 // CORA's columns (n, 1) are a box (n), other bounds an interval matrix
                 return I.gather().first.size(-1) <= 1 ? I.gather_box() : I.gather_matrix();
             },
-            "A cora.Interval; an error if a bound is not a double")
+            "A cora.sets.Interval; an error if a bound is not a double")
         .def_property_readonly("inf", &LI::inf, "The lower bounds, exact lean values")
         .def_property_readonly("sup", &LI::sup, "The upper bounds, exact lean values")
         .def_static("empty", &LI::empty, "n"_a, "CORALean's interval.empty, run by the oracle")
@@ -293,7 +293,7 @@ void bind_lean(py::module_ &top) {
              }),
              "center"_a, "generators"_a, "An exact zonotope in the current dtype")
         // the oracle's zonotope
-        .def(py::init<const Zonotope &>(), "Z"_a, "The exact zonotope of a cora.Zonotope")
+        .def(py::init<const Zonotope &>(), "Z"_a, "The exact zonotope of a cora.sets.Zonotope")
         .def("nominal", &LZ::nominal, "c and G with an empty error box")
         .def("error", &LZ::error, "The error box")
         .def_property_readonly("center", &LZ::center, "The nominal center, exact lean values")
@@ -384,7 +384,7 @@ void bind_lean(py::module_ &top) {
         .def("interval", &LZ::interval, "CORALean's zonotope.interval, run by the oracle")
         .def(
             "gather", [](const LZ &Z) { return Z.gather(); },
-            "(cora.Zonotope, cora.Interval): the nominal part and the error, exactly");
+            "(cora.sets.Zonotope, cora.sets.Interval): the nominal part and the error, exactly");
     // the layers ("linear", W, b), ("relu",), ("leakyRelu", a), ("sigmoid",), ("tanh",) in order
     m.def(
         "evaluate_network",

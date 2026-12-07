@@ -30,7 +30,7 @@ Syntax:
           layers, activations = joint_layers(imap, [(layers, acts), ...], [slice, ...])
           pairs = parse_network_field("[('f', 'a.onnx'), ('g', 'b.onnx')]")
 
-See also: cora.vnnlib, cora.nn_verify, cora.counterexample
+See also: cora.nn.vnnlib, cora.nn.verify, cora.nn.counterexample
 """
 
 # Authors:       Claude Opus 5.5

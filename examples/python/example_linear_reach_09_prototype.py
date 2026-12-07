@@ -21,7 +21,9 @@ See also: example_linear_reach_02_algorithms, CONTRIBUTING.md (Python stubs)
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
-from cora import eye, LinearSys, ReachProblem, ReachSet, register_algorithm, Tensor, Zonotope
+from cora import Tensor
+from cora.dynamics import LinearSys, ReachProblem, ReachSet, register_algorithm
+from cora.sets import Zonotope
 
 
 # Algorithm ---------------------------------------------------------------------------------
@@ -29,7 +31,7 @@ from cora import eye, LinearSys, ReachProblem, ReachSet, register_algorithm, Ten
 @register_algorithm(LinearSys, "euler")
 def euler(sys: LinearSys, problem: ReachProblem, time_step: float = 0.1) -> ReachSet:
     """Steps x + dt A x on the zonotope of the initial set (no error term)."""
-    step = eye(sys.A.shape[-1]) + time_step * sys.A
+    step = Tensor.eye(sys.A.shape[-1]) + time_step * sys.A
     X = problem.initial_set
     assert X is not None
     sets = [X]

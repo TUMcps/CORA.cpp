@@ -54,17 +54,17 @@ class ToleranceTest(unittest.TestCase):
 
     def test_functions_and_methods_take_it(self):
         I, J = box([0.0, 0.0], [1.0, 1.0]), box([1.0 + 1e-10, 0.0], [2.0, 1.0])
-        self.assertFalse(cora.is_intersecting(I, J) or I.is_intersecting(J))
-        self.assertTrue(cora.is_intersecting(I, J, tol=1e-9) and I.is_intersecting(J, tol=1e-9))
+        self.assertFalse(cora.sets.is_intersecting(I, J) or I.is_intersecting(J))
+        self.assertTrue(cora.sets.is_intersecting(I, J, tol=1e-9) and I.is_intersecting(J, tol=1e-9))
         K = box([0.0, 0.0], [1.0 + 1e-10, 1.0])
         self.assertFalse(I.isequal(K))
         self.assertTrue(I.isequal(K, tol=1e-9))
-        Z = cora.Zonotope(np.zeros(2), np.array([[1.0, 0.5], [0.2, 1.0], [1e-12, 0.0]]))
+        Z = cora.sets.Zonotope(np.zeros(2), np.array([[1.0, 0.5], [0.2, 1.0], [1e-12, 0.0]]))
         self.assertEqual(Z.compact().generators.shape[-2], 3)
         with cora.tolerance(1e-10):
             self.assertEqual(Z.compact().generators.shape[-2], 2)
             with cora.tolerance(1e-8):
-                self.assertTrue(np.all(cora.contains(Z, Z)))
+                self.assertTrue(np.all(cora.sets.contains(Z, Z)))
         self.assertTrue(np.all(Z.contains(Z)))
         # a negative tolerance
         with self.assertRaises(ValueError):
@@ -74,7 +74,7 @@ class ToleranceTest(unittest.TestCase):
             self.assertTrue(np.all(I.contains(np.array([[0.5], [0.5]]), tol=1e-9)))
 
     def test_a_python_predicate_gets_a_number(self):
-        class Ball(cora.ContSet):
+        class Ball(cora.sets.ContSet):
             def _dim(self):
                 return 1
 
@@ -87,12 +87,12 @@ class ToleranceTest(unittest.TestCase):
             seen.append(tol)
             return True
         # the registered predicate always receives the resolved tolerance
-        cora.register_binary("contains", Ball, Ball, contains_ball)
+        cora.sets.register_binary("contains", Ball, Ball, contains_ball)
         a = b = Ball()
         with cora.tolerance(1e-7):
-            cora.contains(a, b)
-        cora.contains(a, b)
-        cora.contains(a, b, tol=1e-3)
+            cora.sets.contains(a, b)
+        cora.sets.contains(a, b)
+        cora.sets.contains(a, b, tol=1e-3)
         self.assertEqual(seen, [1e-7, cora.default_tol(), 1e-3])
 
     def test_threads_do_not_share_scopes(self):
@@ -113,7 +113,7 @@ class ToleranceTest(unittest.TestCase):
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
 def box(lo, hi, dtype="float64"):
-    return cora.Interval(np.array(lo, dtype=dtype), np.array(hi, dtype=dtype))
+    return cora.sets.Interval(np.array(lo, dtype=dtype), np.array(hi, dtype=dtype))
 
 
 # run the tests

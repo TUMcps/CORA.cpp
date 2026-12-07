@@ -271,9 +271,9 @@ struct NnVerifyOptions {
     /// The open sets whose slopes or multipliers are optimized: their worst polytope's best row is
     /// below 0 by at most this share of the row's width (inf: all).
     double optimize_gap = std::numeric_limits<double>::infinity();
-    // the front end's folded properties (cora.nn_verify, nn_verification.md "Fixed inputs")
+    // the front end's folded properties (cora.nn.verify, nn_verification.md "Fixed inputs")
     double folded_margin = numerics::kFoldedMargin; ///< a folded property's margin at most
-    bool folded_bounding = false;    ///< a folded property: cora.nn_verify's FOLDED_BOUNDING
+    bool folded_bounding = false;    ///< a folded property: cora.nn.verify's FOLDED_BOUNDING
     bool fold_one_group = false;     ///< a property folded in one group is folded as well
     bool parts_second_round = false; ///< the parts left open by their share: once more
     bool folded_rounding = false;    ///< folded_margin plus the bounds' float64 rounding bound

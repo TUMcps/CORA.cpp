@@ -30,7 +30,7 @@ TrainResult r = train(nn, x, t, val_x, val_t, set, options);   // x (N, in), t (
 
 ```python
 net, loss = net.train(x, t, val_x, val_t, method="set", loss="softmax+log", noise=0.1, tau=0.1,
-                      optim=cora.OptimizerOptions.adam(5e-3), max_epoch=50)
+                      optim=cora.nn.OptimizerOptions.adam(5e-3), max_epoch=50)
 ```
 
 **`fit`** runs the same loop for a module, a loss and any torch optimizer and `DataLoader` of your own
@@ -38,7 +38,7 @@ net, loss = net.train(x, t, val_x, val_t, method="set", loss="softmax+log", nois
 
 **The losses** are usable in your own loop: `make_loss(options)` gives a function of a network, a batch and
 targets, returning scalars with their autograd graph (`total`, `center`, `vol`). The network is built
-from your parameters (`NeuralNetworkModule::network()` in C++, `cora.NeuralNetwork([(W, b), ...])` in
+from your parameters (`NeuralNetworkModule::network()` in C++, `cora.nn.NeuralNetwork([(W, b), ...])` in
 Python) so `total.backward()` reaches them; `set_progress(scale)` ramps the noise as the trainer does.
 An actor or critic of reinforcement learning builds on the same optimizer factory and losses.
 

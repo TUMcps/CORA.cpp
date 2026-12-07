@@ -33,10 +33,14 @@ class Simulate(unittest.TestCase):
 
     # a run without a guard stops
     def test_a_run_stops(self):
-        fall = cora.Location("fall", cora.Polytope(np.array([[-1.0, 0.0]]), np.array([0.0])), [],
-                             cora.LinearSys(np.array([[0.0, 1.0], [0.0, 0.0]]), np.zeros((2, 1))),
-                             np.array([0.0, -G]))
-        runs = cora.HybridAutomaton("drop", [fall]).simulate(
+        fall = cora.dynamics.Location(
+            "fall",
+            cora.sets.Polytope(np.array([[-1.0, 0.0]]), np.array([0.0])),
+            [],
+            cora.dynamics.LinearSys(np.array([[0.0, 1.0], [0.0, 0.0]]), np.zeros((2, 1))),
+            np.array([0.0, -G]),
+        )
+        runs = cora.dynamics.HybridAutomaton("drop", [fall]).simulate(
             np.array([1.0, 0.0]), 1.0, time_step=0.1)
         self.assertTrue(np.isnan(np.asarray(runs.x)[0, 0, -1]).all())
         self.assertEqual(np.asarray(runs.locations)[0, -1], -1)
@@ -47,14 +51,14 @@ class Identify(unittest.TestCase):
     def test_the_ball(self):
         x0 = [(1.2, 0.5), (1.5, -0.3), (1.8, 0.8), (1.1, -0.6), (1.6, 0.0), (1.9, 0.4)]
         x = np.stack([ball_run(h, v, 0.01, 201) for h, v in x0])
-        HA = cora.HybridAutomaton.identify(cora.Trajectory(x=x[:, None], time_step=0.01))
+        HA = cora.dynamics.HybridAutomaton.identify(cora.dynamics.Trajectory(x=x[:, None], time_step=0.01))
         self.assertEqual(len(HA.locations), 1)
         L = HA.locations[0]
         np.testing.assert_allclose(np.asarray(L.flow.A), [[0, 1], [0, 0]], atol=1e-6)
         np.testing.assert_allclose(np.asarray(L.c), [0, -G], atol=1e-6)
         self.assertEqual(HA.best_initial_location(x[0], 0.01), 0)
         with self.assertRaises(cora.CORAError):
-            cora.HybridAutomaton.identify(cora.Trajectory(x=x[:, None], time_step=0.01),
+            cora.dynamics.HybridAutomaton.identify(cora.dynamics.Trajectory(x=x[:, None], time_step=0.01),
                                           max_locations=0)
 
 
@@ -65,13 +69,13 @@ G = 9.81
 
 def ball():
     """x' = v, v' = -g on x >= 0; at x = 0 with v <= 0 the ball bounces, v := -0.75 v."""
-    floor = cora.Polytope(np.array([[-1.0, 0.0]]), np.array([0.0]))
-    guard = cora.Polytope(np.array([[0.0, 1.0]]), np.array([0.0]), np.array([[1.0, 0.0]]),
+    floor = cora.sets.Polytope(np.array([[-1.0, 0.0]]), np.array([0.0]))
+    guard = cora.sets.Polytope(np.array([[0.0, 1.0]]), np.array([0.0]), np.array([[1.0, 0.0]]),
                           np.array([0.0]))
-    bounce = cora.LinearReset(np.array([[1.0, 0.0], [0.0, -0.75]]))
-    flow = cora.LinearSys(np.array([[0.0, 1.0], [0.0, 0.0]]), np.zeros((2, 1)))
-    return cora.HybridAutomaton("ball", [cora.Location("fall", floor,
-                                                       [cora.Transition(guard, bounce, 0)], flow,
+    bounce = cora.dynamics.LinearReset(np.array([[1.0, 0.0], [0.0, -0.75]]))
+    flow = cora.dynamics.LinearSys(np.array([[0.0, 1.0], [0.0, 0.0]]), np.zeros((2, 1)))
+    return cora.dynamics.HybridAutomaton("ball", [cora.dynamics.Location("fall", floor,
+                                                       [cora.dynamics.Transition(guard, bounce, 0)], flow,
                                                        np.array([0.0, -G]))])
 
 

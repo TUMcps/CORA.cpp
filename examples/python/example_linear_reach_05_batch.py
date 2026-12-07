@@ -20,7 +20,9 @@ See also: example_linear_reach_01_5dim, example_linear_reach_06_gpu
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
-from cora import eye, LinearSys, Tensor, Zonotope
+from cora import Tensor
+from cora.dynamics import LinearSys
+from cora.sets import Zonotope
 
 
 # Parameters --------------------------------------------------------------------------------
@@ -30,7 +32,7 @@ t_final = 3.0
 # Four initial sets: different centers, and boxes of different size.
 centers = [[1.0, 0.0], [0.0, 1.0], [-1.0, 0.0], [0.0, -2.0]]
 scales = [0.05, 0.1, 0.2, 0.4]
-singles = [Zonotope(Tensor(c), s * eye(2)) for c, s in zip(centers, scales)]
+singles = [Zonotope(Tensor(c), s * Tensor.eye(2)) for c, s in zip(centers, scales)]
 batch_r0 = Zonotope.stack(singles)
 
 

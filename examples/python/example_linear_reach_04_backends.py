@@ -20,7 +20,9 @@ See also: example_linear_reach_06_gpu
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
-from cora import backend, eye, LinearSys, Tensor, Zonotope
+from cora import backend, Tensor
+from cora.dynamics import LinearSys
+from cora.sets import Zonotope
 
 
 def reach_oscillator():
@@ -29,7 +31,7 @@ def reach_oscillator():
 
     # Parameters ----------------------------------------------------------------------------
 
-    R0 = Zonotope(Tensor([1.0, 0.0]), 0.1 * eye(2))
+    R0 = Zonotope(Tensor([1.0, 0.0]), 0.1 * Tensor.eye(2))
 
 
     # System Dynamics -----------------------------------------------------------------------

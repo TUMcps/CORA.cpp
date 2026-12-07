@@ -24,7 +24,10 @@ See also: example_linear_learn_01_dynamics, example_zonotope_01
 
 import argparse
 
-from cora import NeuralNetwork, plot, Rng, Zonotope
+from cora import Rng
+from cora.nn import NeuralNetwork
+from cora.plotting import plot
+from cora.sets import Zonotope
 import torch
 from torch import nn
 

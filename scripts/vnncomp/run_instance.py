@@ -1,8 +1,8 @@
 """run_instance - one VNN-COMP instance: the verdict of the C++ verifier into the result file
 
 The Python side of prepare_instance.sh and run_instance.sh (VNN-COMP's tool interface). It loads
-the network and the property once (cora.nn_verify.load), runs the C++ cora.NeuralNetwork.verify
-with the VNN-COMP preset of the category (cora.vnncomp_options) within the timeout (less the time spent
+the network and the property once (cora.nn.verify.load), runs the C++ cora.nn.NeuralNetwork.verify
+with the VNN-COMP preset of the category (cora.nn.vnncomp_options) within the timeout (less the time spent
 starting), and writes the result file: "sat" and the counterexample in the format of the
 property's VNN-LIB version, "unsat", or "unknown". ONNX may be VNN-COMP 2026's network field of
 several networks ("[('f', 'a.onnx'), ('g', 'b.onnx')]"). Next to it, RESULT.stats.json holds the time
@@ -14,7 +14,7 @@ Syntax:
           python scripts/vnncomp/run_instance.py CATEGORY ONNX VNNLIB RESULT TIMEOUT [--device D]
           python scripts/vnncomp/run_instance.py --prepare CATEGORY ONNX VNNLIB
 
-See also: scripts/vnncomp/run_instance.sh, scripts/vnncomp/run_dev_set.py, cora.nn_verify
+See also: scripts/vnncomp/run_instance.sh, scripts/vnncomp/run_dev_set.py, cora.nn.verify
 """
 
 # Authors:       Claude Opus 5.5
@@ -32,7 +32,7 @@ import sys
 import time
 
 import cora
-import cora.nn_verify
+import cora.nn.verify
 import torch
 
 
@@ -52,7 +52,7 @@ def main():
     start = float(os.environ.get("VNNCOMP_START", time.time() - time.process_time()))
     backend = "torch" if args.device.startswith("cuda") else args.backend
     load_start = time.monotonic()
-    instance = cora.nn_verify.load(args.onnx, args.vnnlib, backend=backend, device=args.device)
+    instance = cora.nn.verify.load(args.onnx, args.vnnlib, backend=backend, device=args.device)
     load_seconds = time.monotonic() - load_start
     # the options after the load: a torch network's device
     options = options_for(args.category, args.device if instance.backend == "torch" else "")
@@ -61,9 +61,9 @@ def main():
     # the budget: the timeout less the start and a safety margin
     budget = max(0.0, args.timeout - (time.time() - start) - SAFETY)
     try:
-        result = cora.nn_verify.verify(instance, budget, options)
+        result = cora.nn.verify.verify(instance, budget, options)
     except NotImplementedError as error:  # an operator or a property we do not support yet
-        result = cora.nn_verify.VerifyResult("unknown", stats={"unsupported": str(error)})
+        result = cora.nn.verify.VerifyResult("unknown", stats={"unsupported": str(error)})
     write_result(args.result, result)
     rss, cuda = peak_memory()
     stats = {
@@ -94,7 +94,7 @@ GPU_MINI_BATCH = {"lsnc_relu": 32768}
 
 
 def options_for(category, device):
-    """The verify options of a benchmark category: the VNN-COMP preset (cora.vnncomp_options, CORA's
+    """The verify options of a benchmark category: the VNN-COMP preset (cora.nn.vnncomp_options, CORA's
     getDefaultVNNCOMPoptions with Phase 2's bounds) with the PGD attack around it, and the overrides
     of the environment variable CORACPP_VNNCOMP_OPTIONS (a JSON object of NnVerifyOptions fields)."""
     overrides = json.loads(os.environ.get("CORACPP_VNNCOMP_OPTIONS", "{}"))
@@ -102,7 +102,7 @@ def options_for(category, device):
         overrides["batch_memory_budget"] = batch_budget(device)
     if device.startswith("cuda") and category in GPU_MINI_BATCH:
         overrides.setdefault("mini_batch_size", GPU_MINI_BATCH[category])
-    return cora.vnncomp_options(category, device=device, **overrides)
+    return cora.nn.vnncomp_options(category, device=device, **overrides)
 
 
 def batch_budget(device):

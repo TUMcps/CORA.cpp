@@ -5,13 +5,14 @@
     Tensor.eye(2), Tensor.ones(2, 3), Tensor.randn(3)
     Tensor.cos(0.2)                        # sin, cos, tan, exp, log, sqrt: no math or numpy
 
-The constructors and the functions are also plain functions of the package (`cora.zeros`,
-`cora.sin`, ...); `cora.sin`, `cos` and `exp` also take the symbolic states of a NonlinearSys.
+The constructors stand on the class only (there is no `eye` or `zeros` function). The elementary
+functions are also plain functions of this module (`cora.tensor.sin`, ...); `sin`, `cos` and `exp`
+also take the symbolic states (`cora.tensor.Expr`) of a NonlinearSys.
 """
 
 # Authors:       Claude Sonnet 5.5
 # Written:       01-October-2026
-# Last update:   ---
+# Last update:   07-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -20,7 +21,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from ._cora import Expr, _default_tol, current_backend, current_device
+from ._cora import Expr, current_backend, current_device, tensor_ops
 from ._cora import acos as _acos_expr
 from ._cora import acosh as _acosh_expr
 from ._cora import asin as _asin_expr
@@ -35,16 +36,12 @@ from ._cora import sin as _sin_expr
 from ._cora import sinh as _sinh_expr
 from ._cora import tan as _tan_expr
 from ._cora import tanh as _tanh_expr
+from ._dtypes import _dtype
+from ._home import adopt
 
 
 if TYPE_CHECKING:
     from ._cora import Array
-
-
-def default_tol(dtype="float64"):
-    """The tolerance of a dtype when no `tol`, `cora.tolerance` or `cora.set_default_tolerance`
-    says otherwise: 100 machine epsilons of the dtype."""
-    return _default_tol(_dtype(dtype))
 
 
 def _device(device):
@@ -78,36 +75,6 @@ def _make(fill, shape, dtype, device):
     return getattr(torch, fill)(shape, dtype=getattr(torch, _dtype(dtype)), device=_device(device))
 
 
-def zeros(*shape, dtype="float64", device=None):
-    """Zeros of the given shape, e.g. zeros(3, 2) or zeros((3, 2))."""
-    return _make("zeros", shape, dtype, device)
-
-
-def ones(*shape, dtype="float64", device=None):
-    """Ones of the given shape."""
-    return _make("ones", shape, dtype, device)
-
-
-def eye(n, dtype="float64", device=None):
-    """The n-by-n identity."""
-    torch = _torch()
-    if torch is None:
-        return np.eye(n, dtype=_dtype(dtype))
-    return torch.eye(n, dtype=getattr(torch, _dtype(dtype)), device=_device(device))
-
-
-def randn(*shape, dtype="float64", device=None, seed=None):
-    """Standard-normal entries; `seed` makes the draw repeatable."""
-    torch = _torch()
-    if len(shape) == 1 and isinstance(shape[0], (tuple, list)):
-        shape = tuple(shape[0])
-    if torch is None:
-        return np.random.default_rng(seed).standard_normal(shape).astype(_dtype(dtype))
-    g = None if seed is None else torch.Generator().manual_seed(seed)
-    draw = torch.randn(shape, generator=g, dtype=torch.float64)
-    return draw.to(dtype=getattr(torch, _dtype(dtype)), device=_device(device))
-
-
 _NUMPY_NAMES = {n: "arc" + n[1:] for n in ("asin", "acos", "atan", "asinh", "acosh", "atanh")}
 
 
@@ -125,7 +92,7 @@ def _function(name, expr):
             return expr(x)
         return _unary(name, x)
 
-    function.__name__ = name
+    function.__name__ = function.__qualname__ = name
     function.__doc__ = f"{name} of every element of a number or array" + (
         ", or of a symbolic expression." if expr is not None else ".")
     return function
@@ -136,17 +103,6 @@ def _torch():
         return None
     import torch
     return torch
-
-
-_NAMES = {"float64": "float64", "double": "float64", "float32": "float32", "float": "float32"}
-
-
-def _dtype(dtype):
-    """The name of a dtype given as a name ("float64", "float32"), a numpy or a torch dtype."""
-    name = str(getattr(dtype, "__name__", dtype)).replace("torch.", "")
-    if name not in _NAMES:
-        raise ValueError(f"cora: unknown dtype {dtype!r}; use 'float64' or 'float32'")
-    return _NAMES[name]
 
 
 sin = _function("sin", _sin_expr)
@@ -189,15 +145,64 @@ class Tensor:
                 requires_grad=False) -> "Array":
         return _tensor(data, dtype, device, requires_grad)
 
-    zeros = staticmethod(zeros)
-    ones = staticmethod(ones)
-    eye = staticmethod(eye)
-    randn = staticmethod(randn)
+    @staticmethod
+    def zeros(*shape, dtype="float64", device=None):
+        """Zeros of the given shape, e.g. Tensor.zeros(3, 2) or Tensor.zeros((3, 2))."""
+        return _make("zeros", shape, dtype, device)
+
+    @staticmethod
+    def ones(*shape, dtype="float64", device=None):
+        """Ones of the given shape."""
+        return _make("ones", shape, dtype, device)
+
+    @staticmethod
+    def eye(n, dtype="float64", device=None):
+        """The n-by-n identity."""
+        torch = _torch()
+        if torch is None:
+            return np.eye(n, dtype=_dtype(dtype))
+        return torch.eye(n, dtype=getattr(torch, _dtype(dtype)), device=_device(device))
+
+    @staticmethod
+    def randn(*shape, dtype="float64", device=None, seed=None):
+        """Standard-normal entries; `seed` makes the draw repeatable."""
+        torch = _torch()
+        if len(shape) == 1 and isinstance(shape[0], (tuple, list)):
+            shape = tuple(shape[0])
+        if torch is None:
+            return np.random.default_rng(seed).standard_normal(shape).astype(_dtype(dtype))
+        g = None if seed is None else torch.Generator().manual_seed(seed)
+        draw = torch.randn(shape, generator=g, dtype=torch.float64)
+        return draw.to(dtype=getattr(torch, _dtype(dtype)), device=_device(device))
+
     sin = staticmethod(sin)
     cos = staticmethod(cos)
     tan = staticmethod(tan)
     exp = staticmethod(exp)
     log = staticmethod(log)
     sqrt = staticmethod(sqrt)
+
+__all__ = [
+    "Expr",
+    "Tensor",
+    "acos",
+    "acosh",
+    "asin",
+    "asinh",
+    "atan",
+    "atanh",
+    "cos",
+    "cosh",
+    "exp",
+    "log",
+    "sin",
+    "sinh",
+    "sqrt",
+    "tan",
+    "tanh",
+    "tensor_ops",
+]
+
+adopt(__name__)
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #

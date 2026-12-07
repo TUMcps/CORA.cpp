@@ -4,7 +4,7 @@
 
 # Authors:       Claude Sonnet 5.5
 # Written:       30-September-2026
-# Last update:   ---
+# Last update:   07-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -92,15 +92,18 @@ if(python_ok)
     LIBRARY_OUTPUT_DIRECTORY_DEBUG "${module_directory}" LIBRARY_OUTPUT_DIRECTORY_RELEASE "${module_directory}"
     RUNTIME_OUTPUT_DIRECTORY_DEBUG "${module_directory}" RUNTIME_OUTPUT_DIRECTORY_RELEASE "${module_directory}")
 
-  # the Python files of the package are copied beside the module when they change
-  file(GLOB python_files CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/global/python/cora/*.py")
+  # the Python files of the package (its submodules' folders included) are copied beside the module
+  # when they change
+  set(python_source "${CMAKE_SOURCE_DIR}/src/global/python/cora")
+  file(GLOB_RECURSE python_files RELATIVE "${python_source}" CONFIGURE_DEPENDS "${python_source}/*.py")
   set(copied)
   foreach(file IN LISTS python_files)
-    get_filename_component(file_name "${file}" NAME)
-    add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/cora/${file_name}"
-                       COMMAND "${CMAKE_COMMAND}" -E copy "${file}" "${CMAKE_BINARY_DIR}/cora/${file_name}"
-                       DEPENDS "${file}")
-    list(APPEND copied "${CMAKE_BINARY_DIR}/cora/${file_name}")
+    get_filename_component(file_folder "${file}" DIRECTORY)
+    add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/cora/${file}"
+                       COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_BINARY_DIR}/cora/${file_folder}"
+                       COMMAND "${CMAKE_COMMAND}" -E copy "${python_source}/${file}" "${CMAKE_BINARY_DIR}/cora/${file}"
+                       DEPENDS "${python_source}/${file}")
+    list(APPEND copied "${CMAKE_BINARY_DIR}/cora/${file}")
   endforeach()
 
   # the type stubs, written from the signatures of the module just built (scripts/stubs.py), and

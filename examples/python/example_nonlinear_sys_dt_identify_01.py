@@ -24,7 +24,7 @@ See also: example_linear_arx_01, example_nonlinear_arx_01
 import argparse
 import time
 
-from cora import NonlinearSys, NonlinearSysDT, Trajectory
+from cora.dynamics import NonlinearSys, NonlinearSysDT, Trajectory
 import numpy as np
 
 

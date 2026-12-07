@@ -37,8 +37,8 @@ class HybridAutomaton(unittest.TestCase):
         self.enterContext(cora.backend("eigen"))
 
     def test_reset_maps_a_box_and_points(self):
-        reset = cora.LinearReset(np.array([[1.0, 0.0], [0.0, -0.5]]), c=np.array([1.0, 0.0]))
-        box = cora.Interval(np.array([0.0, 2.0]), np.array([1.0, 4.0])).zonotope()
+        reset = cora.dynamics.LinearReset(np.array([[1.0, 0.0], [0.0, -0.5]]), c=np.array([1.0, 0.0]))
+        box = cora.sets.Interval(np.array([0.0, 2.0]), np.array([1.0, 4.0])).zonotope()
         image = reset.evaluate(box).interval()
         np.testing.assert_allclose(image.inf, [1.0, -2.0])
         np.testing.assert_allclose(image.sup, [2.0, -1.0])
@@ -52,7 +52,7 @@ class HybridAutomaton(unittest.TestCase):
             R = HA.reach(DROP, t_final=1.5, time_step=0.01, taylor_terms=6, zonotope_order=20,
                          guard_intersect=method, enclose=enclose, guard_order=order)
             self.assertTrue(R.verified)
-            self.assertIsInstance(R.branches[0], cora.ReachSetSet)
+            self.assertIsInstance(R.branches[0], cora.dynamics.ReachSetSet)
             self.assertGreaterEqual(len(R.branches), 3, method)
             lo, hi = R.branches[1].time_point_times[0]
             self.assertLessEqual(lo, math.sqrt(2 / G))
@@ -69,12 +69,14 @@ class HybridAutomaton(unittest.TestCase):
             self.assertGreaterEqual(len(R.branches), 3, options)
 
     def test_specifications_stop_reach(self):
-        low = cora.Specification.safe_set(cora.Polytope(np.array([[1.0, 0.0]]), np.array([1.1])))
+        low = cora.specification.Specification.safe_set(
+            cora.sets.Polytope(np.array([[1.0, 0.0]]), np.array([1.1]))
+        )
         R = ball().reach(DROP, t_final=1.5, time_step=0.01, specs=[(low, [0])])
         self.assertFalse(R.verified)
         # a custom predicate is asked with the sets themselves
         seen = []
-        custom = cora.Specification.custom(lambda S: seen.append(S.dim) or True)
+        custom = cora.specification.Specification.custom(lambda S: seen.append(S.dim) or True)
         self.assertEqual(custom.type, "custom")
         self.assertTrue(ball().reach(DROP, t_final=0.2, time_step=0.01, specs=[custom]).verified)
         self.assertEqual(set(seen), {2})
@@ -93,15 +95,19 @@ G = 9.81
 
 def ball():
     """x' = v, v' = -g on x >= 0; at x = 0 with v <= 0 the ball bounces, v := -0.75 v."""
-    floor = cora.Polytope(np.array([[-1.0, 0.0]]), np.array([0.0]))
-    guard = cora.Polytope(np.array([[0.0, 1.0]]), np.array([0.0]), np.array([[1.0, 0.0]]), np.array([0.0]))
-    bounce = cora.LinearReset(np.array([[1.0, 0.0], [0.0, -0.75]]))
-    flow = cora.LinearSys(np.array([[0.0, 1.0], [0.0, 0.0]]), np.zeros((2, 1)))
-    fall = cora.Location("fall", floor, [cora.Transition(guard, bounce, 0)], flow, np.array([0.0, -G]))
-    return cora.HybridAutomaton("ball", [fall])
+    floor = cora.sets.Polytope(np.array([[-1.0, 0.0]]), np.array([0.0]))
+    guard = cora.sets.Polytope(
+        np.array([[0.0, 1.0]]), np.array([0.0]), np.array([[1.0, 0.0]]), np.array([0.0])
+    )
+    bounce = cora.dynamics.LinearReset(np.array([[1.0, 0.0], [0.0, -0.75]]))
+    flow = cora.dynamics.LinearSys(np.array([[0.0, 1.0], [0.0, 0.0]]), np.zeros((2, 1)))
+    fall = cora.dynamics.Location(
+        "fall", floor, [cora.dynamics.Transition(guard, bounce, 0)], flow, np.array([0.0, -G])
+    )
+    return cora.dynamics.HybridAutomaton("ball", [fall])
 
 
-DROP = cora.Interval(np.array([1.0, 0.0]), np.array([1.2, 0.0])).zonotope()
+DROP = cora.sets.Interval(np.array([1.0, 0.0]), np.array([1.2, 0.0])).zonotope()
 
 
 if __name__ == "__main__":

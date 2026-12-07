@@ -78,22 +78,22 @@ def load_instance(name, folder=DATA):
 # Running -----------------------------------------------------------------------------------
 
 def zonotope(cora, c, G):
-    """cora.Zonotope from MATLAB's center (n, 1) and generator columns (n, m); none become one zero
+    """cora.sets.Zonotope from MATLAB's center (n, 1) and generator columns (n, m); none become one zero
     generator."""
     if G.shape[1] == 0:
         G = np.zeros((c.shape[0], 1))
-    return cora.Zonotope(c[:, 0], G.T)
+    return cora.sets.Zonotope(c[:, 0], G.T)
 
 
 def specifications(cora, inst):
-    """The specifications as cora.Specification: one per entry, over the polytope {A y <= b}."""
+    """The specifications as cora.specification.Specification: one per entry, over the polytope {A y <= b}."""
     specs = []
     for spec in inst["specs"]:
-        P = cora.Polytope(np.array(spec["A"], dtype=float), np.array(spec["b"], dtype=float))
+        P = cora.sets.Polytope(np.array(spec["A"], dtype=float), np.array(spec["b"], dtype=float))
         if spec["type"] == "safeSet":
-            specs.append(cora.Specification.safe_set(P))
+            specs.append(cora.specification.Specification.safe_set(P))
         elif spec["type"] == "unsafeSet":
-            specs.append(cora.Specification.unsafe_set(P))
+            specs.append(cora.specification.Specification.unsafe_set(P))
         else:
             raise ValueError(f"benchmark data: unknown specification type {spec['type']}")
     return specs
@@ -110,7 +110,7 @@ def run_instance(name):
             "reachavoid:krylovSuppFunc": "reach_avoid_krylov"}
     if inst["verifyAlg"] not in algs:
         raise ValueError(f"benchmark data: unknown verifyAlg {inst['verifyAlg']}")
-    system = cora.LinearSys(mat["A"], mat["B"], mat["C"])
+    system = cora.dynamics.LinearSys(mat["A"], mat["B"], mat["C"])
     initial_set = zonotope(cora, mat["R0c"], mat["R0G"])
     input_set = zonotope(cora, mat["Uc"], mat["UG"])
     specs = specifications(cora, inst)

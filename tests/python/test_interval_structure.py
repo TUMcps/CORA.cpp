@@ -50,11 +50,11 @@ class Structure(unittest.TestCase):
         np.testing.assert_array_equal(M.transpose().inf, [[1.0, 4.0], [2.0, 5.0], [3.0, 6.0]])
         np.testing.assert_array_equal(M.T.sup, M.transpose().sup)
         a, b = box([0.0, 1.0], [1.0, 2.0]), box([5.0], [6.0])
-        V = cora.Interval.vertcat([a, b, np.array([9.0, 9.0])[:1]])
+        V = cora.sets.Interval.vertcat([a, b, np.array([9.0, 9.0])[:1]])
         np.testing.assert_array_equal(V.inf, [0.0, 1.0, 5.0, 9.0])
         np.testing.assert_array_equal(V.sup, [1.0, 2.0, 6.0, 9.0])
         with self.assertRaises(cora.errors.DimensionMismatch):
-            cora.Interval.vertcat([a, M])
+            cora.sets.Interval.vertcat([a, M])
 
     def test_sum_and_triangles(self):
         # sums and triangles
@@ -121,7 +121,7 @@ class Structure(unittest.TestCase):
             matrix([[0.0, 1.0]], [[1.0, 2.0]]).zonotope()
 
     def test_batches(self):
-        B = cora.Interval.stack([box([-1.0, 0.5], [2.0, 3.0])] * 2)
+        B = cora.sets.Interval.stack([box([-1.0, 0.5], [2.0, 3.0])] * 2)
         self.assertEqual((-B).inf.shape, (2, 2))
         self.assertEqual(B.abs().sqrt().inf.shape, (2, 2))
         self.assertEqual(B.tanh().sup.shape, (2, 2))
@@ -135,11 +135,11 @@ INF = float("inf")
 
 
 def box(lo, hi):
-    return cora.Interval(np.array(lo, dtype=float), np.array(hi, dtype=float))
+    return cora.sets.Interval(np.array(lo, dtype=float), np.array(hi, dtype=float))
 
 
 def matrix(lo, hi):
-    return cora.Interval.matrix(np.array(lo, dtype=float), np.array(hi, dtype=float))
+    return cora.sets.Interval.matrix(np.array(lo, dtype=float), np.array(hi, dtype=float))
 
 
 if __name__ == "__main__":

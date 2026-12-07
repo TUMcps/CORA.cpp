@@ -25,7 +25,9 @@ See also: example_linear_arx_01
 import argparse
 import time
 
-from cora import backend, LinearARX, Trajectory, Zonotope
+from cora import backend
+from cora.dynamics import LinearARX, Trajectory
+from cora.sets import Zonotope
 import torch
 
 

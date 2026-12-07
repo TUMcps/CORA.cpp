@@ -3,7 +3,7 @@
 `cora::Tensor` is the one array type that sets, systems and networks are written against. Each
 algorithm exists once; the backends (Eigen, libtorch, lean) implement a small core, and the rest is
 portable code on top of it. `include/cora/global/tensor/ops.def` is the table of operations; this
-page lists it, `tensor_ops()` (C++) and `cora.tensor_ops()` (Python) return it, and the conventions
+page lists it, `tensor_ops()` (C++) and `cora.tensor.tensor_ops()` (Python) return it, and the conventions
 test keeps all three in step.
 
 ## Rules

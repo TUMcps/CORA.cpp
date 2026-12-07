@@ -42,32 +42,32 @@ if not cora.has_torch:  # torch is installed, but this build has no torch backen
 
 class Expressions(unittest.TestCase):
     def test_python_operators_build_expressions(self):
-        x = cora.Expr.var(0)
-        e = 2 * x - 1 / (x + 3) + x ** 2 + cora.sin(x) * cora.cos(x) - cora.exp(-x)
+        x = cora.tensor.Expr.var(0)
+        e = 2 * x - 1 / (x + 3) + x ** 2 + cora.tensor.sin(x) * cora.tensor.cos(x) - cora.tensor.exp(-x)
         v = 0.7
         expected = 2 * v - 1 / (v + 3) + v ** 2 + np.sin(v) * np.cos(v) - np.exp(-v)
         self.assertAlmostEqual(e.eval([v]), expected, places=12)
 
     def test_the_derivative_is_symbolic(self):
-        x = cora.Expr.var(0)
+        x = cora.tensor.Expr.var(0)
         self.assertAlmostEqual((x ** 3).diff(0).eval([2.0]), 12.0, places=12)
-        self.assertAlmostEqual(cora.sin(x).diff(0).eval([0.0]), 1.0, places=12)
+        self.assertAlmostEqual(cora.tensor.sin(x).diff(0).eval([0.0]), 1.0, places=12)
 
     def test_dynamics_may_return_numbers(self):
-        sys = cora.NonlinearSys(lambda x: [x[1], 0.0], 2)
+        sys = cora.dynamics.NonlinearSys(lambda x: [x[1], 0.0], 2)
         x = sys.simulate(cora.Tensor([[0.0, 1.0]]), time_step=0.1, t_final=1.0).points()
         self.assertAlmostEqual(float(x[-1][0, 0]), 1.0, places=9)
 
     def test_wrong_dynamics_are_described(self):
         with self.assertRaises(ValueError) as caught:
-            cora.NonlinearSys(lambda x: [x[0]], 2)
+            cora.dynamics.NonlinearSys(lambda x: [x[0]], 2)
         self.assertIn("1 components for a system of dimension 2", str(caught.exception))
 
 
 class Simulate(unittest.TestCase):
     # the harmonic oscillator
     def test_follows_the_harmonic_oscillator(self):
-        sys = cora.NonlinearSys(lambda x: [x[1], -x[0]], 2)
+        sys = cora.dynamics.NonlinearSys(lambda x: [x[1], -x[0]], 2)
         x = np.asarray(sys.simulate(cora.Tensor([[1.0, 0.0]]), time_step=0.1, t_final=2.0).points())
         self.assertEqual(tuple(x.shape), (21, 1, 2))
         np.testing.assert_allclose(np.asarray(x[-1]).ravel(), [np.cos(2.0), -np.sin(2.0)], atol=1e-9)
@@ -109,8 +109,10 @@ class ReachSet(unittest.TestCase):
         self.assertLessEqual(max(np.asarray(Z.generators).shape[0] for Z in R.time_point[2:]), 6)
 
     def test_inputs_and_the_steps(self):
-        sys = cora.NonlinearSys(lambda x, u: [x[1], (1 - x[0] ** 2) * x[1] - x[0] + u[0]], 2, inputs=1)
-        U = cora.Zonotope(cora.Tensor([0.0]), 0.1 * cora.eye(1))
+        sys = cora.dynamics.NonlinearSys(
+            lambda x, u: [x[1], (1 - x[0] ** 2) * x[1] - x[0] + u[0]], 2, inputs=1
+        )
+        U = cora.sets.Zonotope(cora.Tensor([0.0]), 0.1 * cora.Tensor.eye(1))
         lin = sys.linearize(start(), time_step=0.01, U=U)
         self.assertEqual(np.asarray(lin.x_star).shape, (2,))
         # init_reach and post are the first two steps of reach, at tensor order 3 here
@@ -135,7 +137,7 @@ class ReachSet(unittest.TestCase):
         self.assertIn("too large", str(caught.exception))
 
     def test_reduce_encloses_the_zonotope(self):
-        Z = cora.Zonotope.generate_random(cora.Rng(1), 3, nr_generators=20)
+        Z = cora.sets.Zonotope.generate_random(cora.Rng(1), 3, nr_generators=20)
         R = Z.reduce(2)
         self.assertEqual(np.asarray(R.generators).shape, (6, 3))
         for k in range(20):
@@ -144,7 +146,7 @@ class ReachSet(unittest.TestCase):
             self.assertGreaterEqual(float(R.support_function(d)), float(Z.support_function(d)) - 1e-9)
 
     def test_reduce_adaptive_boxes_the_small_generators(self):
-        Z = cora.Zonotope(cora.Tensor([1.0, 2.0]),
+        Z = cora.sets.Zonotope(cora.Tensor([1.0, 2.0]),
                           cora.Tensor([[1.0, 1.0], [0.5, -0.4], [0.3, 0.01]]))
         # the third generator is boxed: two kept and two box generators
         self.assertEqual(np.asarray(Z.reduce_adaptive(0.05).generators).shape, (4, 2))
@@ -154,7 +156,7 @@ class ReachSet(unittest.TestCase):
             Z.reduce_adaptive(-1.0)
 
     def test_reduce_pca_boxes_the_generators(self):
-        Z = cora.Zonotope(cora.Tensor([0.0, 0.0]),
+        Z = cora.sets.Zonotope(cora.Tensor([0.0, 0.0]),
                           cora.Tensor([[3.0, 0.0], [1.0, 0.0], [0.0, 2.0]]))
         # three generators in the plane become two, the box of them
         R = Z.reduce_pca()
@@ -165,11 +167,11 @@ class ReachSet(unittest.TestCase):
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
 def van_der_pol():
-    return cora.NonlinearSys(lambda x: [x[1], (1 - x[0] ** 2) * x[1] - x[0]], 2)
+    return cora.dynamics.NonlinearSys(lambda x: [x[1], (1 - x[0] ** 2) * x[1] - x[0]], 2)
 
 
 def start():
-    return cora.Zonotope(cora.Tensor([1.4, 2.3]), 0.05 * cora.eye(2))
+    return cora.sets.Zonotope(cora.Tensor([1.4, 2.3]), 0.05 * cora.Tensor.eye(2))
 
 
 if __name__ == "__main__":

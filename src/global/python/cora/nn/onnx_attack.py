@@ -1,28 +1,29 @@
 """onnx_attack - falsification on the ONNX model itself, for a network the C++ verifier cannot take
 
-A network that does not lower to a cora.NeuralNetwork (int8 quantization, a Cast of an input to an
-integer, operators without a layer) is still attacked: every candidate runs through onnxruntime,
+A network that does not lower to a cora.nn.NeuralNetwork (int8 quantization, a Cast of an input to
+an integer, operators without a layer) is still attacked: every candidate runs through onnxruntime,
 the scoring's own replay, so the points are judged by the model exactly as the scoring computes it,
 and only a point that the confirm callback takes (the scoring's check and the robust check of
-cora.nn_verify) is sat. A case whose free inputs all reach the graph only through a Cast to an
+cora.nn.verify) is sat. A case whose free inputs all reach the graph only through a Cast to an
 integer type (cctsdb_yolo's patch position: Gather of one element, then Cast to int64) is a finite
 set of cells, on each of which the cast values are constant; each cell's point runs (IntegerCells).
 Any other case: the box's center, then signed gradient steps from it and from random points, the
-gradient that of the float surrogate of cora.OnnxNetwork (QuantizeLinear's round and clip dropped,
-the gradient of the quantized network being 0 almost everywhere), every iterate replayed by
-onnxruntime; random points alone where OnnxNetwork cannot run the graph. An int8-quantized graph's
-int8 products saturate on an AVX2 CPU (the scoring's; cora.quantized_replay), and its outputs
-there are those of another network: a candidate must lie in the unsafe set there too (the AVX2
-replay, before the confirm callback), and the gradient is that of the sum of the case's losses
-in the float surrogate and in its copy that saturates as AVX2 (Avx2Replay.surrogate), both CPUs
-at once (the float surrogate's alone reaches 0.918 on one and 0.5 on the other).
+gradient that of the float surrogate of cora.nn.onnx_network.OnnxNetwork (QuantizeLinear's round and
+clip dropped, the gradient of the quantized network being 0 almost everywhere), every iterate
+replayed by onnxruntime; random points alone where OnnxNetwork cannot run the graph. An
+int8-quantized graph's int8 products saturate on an AVX2 CPU (the scoring's;
+cora.nn.quantized_replay), and its outputs there are those of another network: a candidate must lie
+in the unsafe set there too (the AVX2 replay, before the confirm callback), and the gradient is that
+of the sum of the case's losses in the float surrogate and in its copy that saturates as AVX2
+(Avx2Replay.surrogate), both CPUs at once (the float surrogate's alone reaches 0.918 on one and 0.5
+on the other).
 
 Syntax:
           attack = OnnxAttack("net.onnx", prop, network)       network: an OnnxNetwork or None
           x, y, stats = attack.run(deadline, confirm)          x None: no counterexample found
           cells = IntegerCells.of(network, case)               None: the case is no set of cells
 
-See also: cora.nn_verify, cora.counterexample, cora.onnx_network, docs/nn_verification.md
+See also: cora.nn.verify, cora.nn.counterexample, cora.nn.onnx_network, docs/nn_verification.md
 """
 
 # Authors:       Claude Opus 5.5
@@ -42,7 +43,7 @@ from . import counterexample
 
 
 class OnnxAttack:
-    """The attack on the ONNX model of a property's cases (cora.vnnlib.Property of output
+    """The attack on the ONNX model of a property's cases (cora.nn.vnnlib.Property of output
     polytopes); network the OnnxNetwork of the file for the gradients (None: random points)."""
 
     def __init__(self, onnx_path, prop, network=None, seed=0):
@@ -58,7 +59,7 @@ class OnnxAttack:
         self.surrogate = None  # the float surrogate of the network, made at the first gradient
         self.rejected = set()  # the points that confirm did not take (a corner, met again)
         self.stats = {"onnx_attack_points": 0, "onnx_attack_gradients": 0, "onnx_attack_cells": 0}
-        # an int8 graph's AVX2 replay (cora.quantized_replay) and its saturating surrogate
+        # an int8 graph's AVX2 replay (cora.nn.quantized_replay) and its saturating surrogate
         self.avx2 = None if network is None else counterexample.avx2_replay(onnx_path, network)
         self.saturating = None
         if self.avx2 is not None:
@@ -269,7 +270,7 @@ class IntegerCells:
         float32, as the scoring reads them), each free input cut to the values that truncate
         to its integer; a box that misses the cell left out. Both, not their hull: a fixed
         input is then a point in each (a box of one float32 step loses the tightness of the
-        enclosures, cora.onnx_intervals, through deep networks)."""
+        enclosures, cora.nn.onnx_intervals, through deep networks)."""
         out = []
         for lo, hi in ((self.case.lo, self.case.hi),
                        (self.case.lo.astype(np.float32), self.case.hi.astype(np.float32))):

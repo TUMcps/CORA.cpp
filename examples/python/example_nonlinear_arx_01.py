@@ -23,7 +23,9 @@ See also: example_linear_arx_01, example_nonlinear_sys_dt_identify_01
 
 import argparse
 
-from cora import eye, NonlinearARX, Tensor, Trajectory, Zonotope
+from cora import Tensor
+from cora.dynamics import NonlinearARX, Trajectory
+from cora.sets import Zonotope
 import numpy as np
 
 
@@ -64,8 +66,8 @@ print("opt: largest error of f",
 
 # Reachability -------------------------------------------------------------------------------
 
-Y0 = Zonotope(Tensor([0.5, -0.2]), 0.05 * eye(2))
-U = Zonotope(Tensor([0.0]), 0.1 * eye(1))
+Y0 = Zonotope(Tensor([0.5, -0.2]), 0.05 * Tensor.eye(2))
+U = Zonotope(Tensor([0.0]), 0.1 * Tensor.eye(1))
 R = fit.reach(Y0, 1.0, input_set=U)
 runs = np.asarray(truth.simulate(0.05 * rng.uniform(-1, 1, (samples, 2, 1)) + [[0.5], [-0.2]],
                                  1.0, 0.1 * rng.uniform(-1, 1, (samples, 11, 1))).y)[:, 0, :, 0]

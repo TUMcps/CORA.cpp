@@ -40,15 +40,15 @@ class Evaluate(unittest.TestCase):
         # the same network in torch, on 50 points and on one
         parameters = layers([3, 8, 8, 2])
         x = torch.randn(50, 3, dtype=torch.float64)
-        y = cora.NeuralNetwork(parameters).evaluate(x)
+        y = cora.nn.NeuralNetwork(parameters).evaluate(x)
         self.assertTrue(torch.allclose(y, torch_forward(parameters, x.T).T, atol=1e-12))
-        one = cora.NeuralNetwork(parameters).evaluate(x[0])
+        one = cora.nn.NeuralNetwork(parameters).evaluate(x[0])
         self.assertEqual(one.shape, (2,))
 
     def test_the_output_set_contains_the_outputs(self):
         parameters = layers([2, 10, 10, 3])
-        net = cora.NeuralNetwork(parameters)
-        X = cora.Zonotope(torch.tensor([0.3, -0.2], dtype=torch.float64),
+        net = cora.nn.NeuralNetwork(parameters)
+        X = cora.sets.Zonotope(torch.tensor([0.3, -0.2], dtype=torch.float64),
                           0.2 * torch.eye(2, dtype=torch.float64))
         box = net.evaluate(X).interval()
         y = net.evaluate(X.rand_point(500, cora.Rng(1)))
@@ -56,8 +56,8 @@ class Evaluate(unittest.TestCase):
 
     def test_the_regression_line_contains_the_outputs_and_sensitivity_is_the_jacobian(self):
         parameters = layers([2, 10, 10, 3])
-        net = cora.NeuralNetwork(parameters)
-        X = cora.Zonotope(torch.tensor([0.3, -0.2], dtype=torch.float64),
+        net = cora.nn.NeuralNetwork(parameters)
+        X = cora.sets.Zonotope(torch.tensor([0.3, -0.2], dtype=torch.float64),
                           0.2 * torch.eye(2, dtype=torch.float64))
         # the regression line encloses the outputs of sampled points
         box = net.evaluate(X, poly_method="regression").interval()
@@ -72,8 +72,8 @@ class Evaluate(unittest.TestCase):
             net.evaluate(X, poly_method="foo")
 
     def test_the_bracket_error_contains_the_outputs(self):
-        net = cora.NeuralNetwork(layers([2, 10, 10, 3]), ["tanh", "sigmoid", "identity"])
-        X = cora.Zonotope(torch.tensor([0.3, -0.2], dtype=torch.float64),
+        net = cora.nn.NeuralNetwork(layers([2, 10, 10, 3]), ["tanh", "sigmoid", "identity"])
+        X = cora.sets.Zonotope(torch.tensor([0.3, -0.2], dtype=torch.float64),
                           0.2 * torch.eye(2, dtype=torch.float64))
         y = net.evaluate(X.rand_point(500, cora.Rng(1)))
         for error in ("extremum", "bracket"):
@@ -86,25 +86,27 @@ class Evaluate(unittest.TestCase):
         with self.assertRaises(ValueError):
             net.evaluate(X, poly_method="regression", regression_error="exact")
         # the polynomial zonotope keeps its factors and is enclosed by the zonotope's pairs
-        P = cora.PolyZonotope(X)
+        P = cora.sets.PolyZonotope(X)
         self.assertEqual(net.evaluate_with_input(P).dim, 5)
 
     def test_a_batch_of_sets_is_one_call(self):
         parameters = layers([2, 6, 2])
-        net = cora.NeuralNetwork(parameters)
+        net = cora.nn.NeuralNetwork(parameters)
         c = torch.randn(4, 2, dtype=torch.float64)
         # a batch of sets
         G = 0.1 * torch.eye(2, dtype=torch.float64).expand(4, 2, 2)
-        batch = net.evaluate(cora.Zonotope(c, G)).interval()
+        batch = net.evaluate(cora.sets.Zonotope(c, G)).interval()
         for i in range(4):
-            single = net.evaluate(cora.Zonotope(c[i], G[i])).interval()
+            single = net.evaluate(cora.sets.Zonotope(c[i], G[i])).interval()
             self.assertTrue(torch.allclose(batch.inf[i], single.inf, atol=1e-12))
             self.assertTrue(torch.allclose(batch.sup[i], single.sup, atol=1e-12))
 
     def test_gradients_reach_the_weights_and_the_set(self):
         parameters = [(W.clone().requires_grad_(), b.clone().requires_grad_()) for W, b in layers([2, 6, 2])]
         c = torch.tensor([0.3, -0.2], dtype=torch.float64, requires_grad=True)
-        Y = cora.NeuralNetwork(parameters).evaluate(cora.Zonotope(c, 0.1 * torch.eye(2, dtype=torch.float64)))
+        Y = cora.nn.NeuralNetwork(parameters).evaluate(
+            cora.sets.Zonotope(c, 0.1 * torch.eye(2, dtype=torch.float64))
+        )
         box = Y.interval()
         (box.sup - box.inf).sum().backward()
         for W, _b in parameters:
@@ -118,19 +120,19 @@ class Evaluate(unittest.TestCase):
         c = torch.tensor([0.3, -0.2], dtype=torch.float64, requires_grad=True)
         with cora.strict_gradients():
             G = 0.1 * torch.eye(2, dtype=torch.float64)
-            box = cora.NeuralNetwork(parameters).evaluate(cora.Zonotope(c, G)).interval()
+            box = cora.nn.NeuralNetwork(parameters).evaluate(cora.sets.Zonotope(c, G)).interval()
             (box.sup - box.inf).sum().backward()
         self.assertTrue(all(W.grad is not None and W.grad.abs().sum() > 0 for W, _b in parameters))
 
     def test_wrong_arguments_are_described(self):
         W = torch.ones(2, 2, dtype=torch.float64)
         with self.assertRaisesRegex(ValueError, "bias"):
-            cora.NeuralNetwork([(W, torch.zeros(3, dtype=torch.float64))])
+            cora.nn.NeuralNetwork([(W, torch.zeros(3, dtype=torch.float64))])
         with self.assertRaisesRegex(ValueError, "inputs"):
             # layers must fit
-            cora.NeuralNetwork([(W, torch.zeros(2, dtype=torch.float64)),
+            cora.nn.NeuralNetwork([(W, torch.zeros(2, dtype=torch.float64)),
                                 (torch.ones(1, 3, dtype=torch.float64), torch.zeros(1, dtype=torch.float64))])
-        net = cora.NeuralNetwork([(W, torch.zeros(2, dtype=torch.float64))])
+        net = cora.nn.NeuralNetwork([(W, torch.zeros(2, dtype=torch.float64))])
         with self.assertRaises(ValueError):
             net.evaluate(torch.ones(3, dtype=torch.float64))
 

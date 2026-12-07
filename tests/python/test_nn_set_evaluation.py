@@ -33,7 +33,7 @@ import numpy as np
 
 def network(activation):
     """Two inputs, a layer of three, an output of two."""
-    return cora.NeuralNetwork(
+    return cora.nn.NeuralNetwork(
         [
             ([[1.0, -2.0], [0.5, 1.5], [-1.0, 1.0]], [0.1, -0.2, 0.3]),
             ([[1.0, 1.0, -1.0], [0.5, -1.0, 2.0]], [0.0, 0.2]),
@@ -47,7 +47,7 @@ class SetEvaluation(unittest.TestCase):
     def test_taylm_contains_the_outputs(self):
         # the box of the inputs as models, and the models of the outputs
         nn = network("tanh")
-        x = cora.Taylm.from_interval(cora.Interval(np.array([-1.0, -1.0]), np.array([1.0, 1.0])))
+        x = cora.sets.Taylm.from_interval(cora.sets.Interval(np.array([-1.0, -1.0]), np.array([1.0, 1.0])))
         y = nn.evaluate_taylm(x, poly_method="regression", orders=[[2], None])
         for a in np.linspace(-1, 1, 5):
             for b in np.linspace(-1, 1, 5):
@@ -61,7 +61,7 @@ class SetEvaluation(unittest.TestCase):
         nn = network("relu")
         c = np.array([0.2, -0.1])
         G = np.array([[1.0, 0.5], [-0.5, 1.0], [0.3, 0.2]])
-        X = cora.ConZonotope(c, G, np.array([[1.0, 1.0, 0.0]]), np.array([0.5]))
+        X = cora.sets.ConZonotope(c, G, np.array([[1.0, 1.0, 0.0]]), np.array([0.5]))
         for approx in (True, False):
             Y = nn.evaluate(X, bound_approx=approx)
             for x1 in np.linspace(-0.5, 1.0, 7):
@@ -81,7 +81,7 @@ class SetEvaluation(unittest.TestCase):
 
     # the explanation of a linear classifier, and the attack that moves each input by epsilon
     def test_explain(self):
-        nn = cora.NeuralNetwork(
+        nn = cora.nn.NeuralNetwork(
             [([[3.0, 0.5, 0.1], [0.0, 0.0, 0.0]], [0.0, 0.0])], ["identity"]
         )
         x = np.array([1.0, 1.0, 1.0])
@@ -97,7 +97,7 @@ class SetEvaluation(unittest.TestCase):
 
     # the gradients of a loss at batched zonotopes, a random network, drawn weights and a cast
     def test_batch_backprop_and_utilities(self):
-        nn = cora.NeuralNetwork.random(inputs=3, outputs=2, layers=2, hidden=4, activation="tanh")
+        nn = cora.nn.NeuralNetwork.random(inputs=3, outputs=2, layers=2, hidden=4, activation="tanh")
         self.assertEqual(len(nn.order_pattern()), 2)
         c = np.array([[0.1, -0.2, 0.3]])
         G = 0.05 * np.ones((1, 3, 3))

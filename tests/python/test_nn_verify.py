@@ -43,8 +43,8 @@ import cora
 if not cora.has_torch:
     raise unittest.SkipTest("needs a build with torch") from None
 
-import cora.counterexample as counterexample
-import cora.nn_verify as nn_verify
+import cora.nn.counterexample as counterexample
+import cora.nn.verify as nn_verify
 
 
 class Verdicts(unittest.TestCase):
@@ -77,7 +77,7 @@ class Verdicts(unittest.TestCase):
         path = self.property("sat.vnnlib", float(self.low) + 0.05)
         for backend in ("eigen", "torch"):
             result = nn_verify.verify(nn_verify.load(self.onnx, path, backend=backend), 30,
-                                      cora.vnncomp_options("test"))
+                                      cora.nn.vnncomp_options("test"))
             self.assertEqual(result.status, "sat", backend)
             check, why = counterexample.check_counterexample(self.onnx, path, result.counterexample)
             self.assertEqual(check, counterexample.CORRECT, why)
@@ -85,7 +85,7 @@ class Verdicts(unittest.TestCase):
     def test_falsified_robust(self):
         # the attack's robust witness is written as it is: its point, onnxruntime's output
         path = self.property("robust.vnnlib", float(self.low) + 0.05)
-        result = nn_verify.verify(nn_verify.load(self.onnx, path), 30, cora.vnncomp_options("test"))
+        result = nn_verify.verify(nn_verify.load(self.onnx, path), 30, cora.nn.vnncomp_options("test"))
         self.assertEqual(result.status, "sat")
         self.assertGreaterEqual(result.stats["robust_checks"], 1)
         self.assertNotIn("repaired", result.stats)
@@ -107,7 +107,7 @@ class Verdicts(unittest.TestCase):
         corner = np.float32([-1.0, -1.0])
         path = self.property("corner.vnnlib", replayed(corner) + 2e-8)
         instance = nn_verify.load(onnx_path, path)
-        result = nn_verify.verify(instance, 3, cora.vnncomp_options("test"))
+        result = nn_verify.verify(instance, 3, cora.nn.vnncomp_options("test"))
         self.assertEqual(result.status, "unknown")
         self.assertGreaterEqual(result.stats.get("repairs", 0), 1, result.stats)
         # a witness on the face of a property 1e-5 above the least value: repaired, CORRECT
@@ -136,7 +136,7 @@ class Verdicts(unittest.TestCase):
             return xw, y, dict(verdict, robust=verdict["robust"] and len(calls) > 1)
 
         with mock.patch.object(counterexample.RobustWitness, "check", first_short):
-            result = nn_verify.verify(instance, 30, cora.vnncomp_options("test"))
+            result = nn_verify.verify(instance, 30, cora.nn.vnncomp_options("test"))
         self.assertEqual(result.status, "sat")
         self.assertEqual(result.stats["repaired"], 1)
         self.assertFalse(np.array_equal(result.x, calls[0]))
@@ -151,8 +151,8 @@ class Verdicts(unittest.TestCase):
         # both boundings and both orders verify a set below the minimum
         path = self.property("unsat.vnnlib", float(self.low) - 0.5)
         instance = nn_verify.load(self.onnx, path)
-        for options in (cora.vnncomp_options("test"),
-                        cora.NnVerifyOptions(falsification_order="bound-first")):
+        for options in (cora.nn.vnncomp_options("test"),
+                        cora.nn.NnVerifyOptions(falsification_order="bound-first")):
             result = nn_verify.verify(instance, 60, options)
             self.assertEqual(result.status, "unsat", options.bounding_method)
             self.assertGreater(result.stats["boxes"], 0)
@@ -213,8 +213,8 @@ class Verdicts(unittest.TestCase):
             return real(prop, network, cases, timeout, opts, confirm)
 
         with mock.patch.object(nn_verify, "_verify_cases", margins):
-            nn_verify.verify(instance, 5, cora.vnncomp_options("test"))
-            nn_verify.verify(instance, 5, cora.vnncomp_options("nn4sys"))
+            nn_verify.verify(instance, 5, cora.nn.vnncomp_options("test"))
+            nn_verify.verify(instance, 5, cora.nn.vnncomp_options("nn4sys"))
         rounding = nn_verify._group_rounding(instance.prop, None, instance.lowered[None])
         self.assertEqual(seen, [1e-4, 1e-6 + nn_verify.ROUNDING_CHAINS * rounding])
         # the rounding bound: below the margin, above the float64 net's error to extended precision
@@ -226,7 +226,7 @@ class Verdicts(unittest.TestCase):
             self.assertLessEqual(float(abs(got - masked_mean(x, np.longdouble)).max()),
                                  rounding)
         # the attack's counterexample passes the scoring's check
-        result = nn_verify.verify(instance, 20, cora.vnncomp_options("test"))
+        result = nn_verify.verify(instance, 20, cora.nn.vnncomp_options("test"))
         self.assertEqual(result.status, "sat")
         check, why = counterexample.check_counterexample(path, prop, result.counterexample)
         self.assertEqual(check, counterexample.CORRECT, why)
@@ -284,7 +284,7 @@ class Verdicts(unittest.TestCase):
             return real(prop, network, cases, timeout, opts, confirm)
 
         # the default options: the margin 1e-5, CORA's bounding, no second round (unknown)
-        options = cora.vnncomp_options("test")
+        options = cora.nn.vnncomp_options("test")
         with mock.patch.object(nn_verify, "_verify_cases", first_open):
             result = nn_verify.verify(instance, 30, options)
         self.assertEqual(result.status, "unknown")
@@ -292,7 +292,7 @@ class Verdicts(unittest.TestCase):
         self.assertEqual([c for c, *_ in seen], [[1], [0, 2]])
         self.assertEqual(seen[0][1:], (1e-5, "float64", options.bounding_method))
         # nn4sys' preset: the margin 1e-6, the folded bounding, the second round decides it
-        options, seen[:] = cora.vnncomp_options("nn4sys"), []
+        options, seen[:] = cora.nn.vnncomp_options("nn4sys"), []
         with mock.patch.object(nn_verify, "_verify_cases", first_open):
             result = nn_verify.verify(instance, 30, options)
         self.assertEqual(result.status, "unsat")
@@ -305,7 +305,7 @@ class Verdicts(unittest.TestCase):
         self.assertEqual((options.verified_margin, options.dtype), (1e-4, "float32"))
         # a reachable output: sat, the counterexample checked on the graph
         prop = write(-bound)
-        result = nn_verify.verify(nn_verify.load(path, prop), 30, cora.vnncomp_options("test"))
+        result = nn_verify.verify(nn_verify.load(path, prop), 30, cora.nn.vnncomp_options("test"))
         self.assertEqual(result.status, "sat")
         check, why = counterexample.check_counterexample(path, prop, result.counterexample)
         self.assertEqual(check, counterexample.CORRECT, why)
@@ -317,7 +317,7 @@ class Verdicts(unittest.TestCase):
                 prop = write(rhs)
                 instance = nn_verify.load(path, prop)
                 self.assertIsInstance(instance.parts[1][0], nn_verify._LazyPart)
-                result = nn_verify.verify(instance, 30, cora.vnncomp_options("test"))
+                result = nn_verify.verify(instance, 30, cora.nn.vnncomp_options("test"))
                 self.assertEqual(result.status, want)
                 if want == "sat":
                     check, why = counterexample.check_counterexample(path, prop,
@@ -367,7 +367,7 @@ class SeveralNetworks(unittest.TestCase):
                     "(assert (== X_f[0,1] X_g[0,1]))\n")
         field = str([("f", self.f), ("g", self.f)])
         sat = self.write(relation, f"(assert (<= (- Y_g[0,0] Y_f[0,0]) {float(low) + 0.05!r}))\n")
-        result = nn_verify.verify(nn_verify.load(field, sat), 30, cora.vnncomp_options("test"))
+        result = nn_verify.verify(nn_verify.load(field, sat), 30, cora.nn.vnncomp_options("test"))
         self.assertEqual(result.status, "sat")
         check, why = counterexample.check_counterexample(field, sat, result.counterexample)
         self.assertEqual(check, counterexample.CORRECT, why)
@@ -378,7 +378,7 @@ class SeveralNetworks(unittest.TestCase):
         heads = [line.split()[0] for line in result.counterexample.splitlines() if "[" in line]
         self.assertEqual(heads, ["X_f", "Y_f", "X_g", "Y_g"])
         unsat = self.write(relation, f"(assert (<= (- Y_g[0,0] Y_f[0,0]) {float(low) - 0.5!r}))\n")
-        result = nn_verify.verify(nn_verify.load(field, unsat), 30, cora.vnncomp_options("test"))
+        result = nn_verify.verify(nn_verify.load(field, unsat), 30, cora.nn.vnncomp_options("test"))
         self.assertEqual(result.status, "unsat")
 
     def test_isomorphic(self):
@@ -393,7 +393,7 @@ class SeveralNetworks(unittest.TestCase):
                               "isomorphic-to")
             instance = nn_verify.load(field, path)
             self.assertEqual(instance.network.input_dim, 2)  # X_g read from X_f
-            result = nn_verify.verify(instance, 30, cora.vnncomp_options("test"))
+            result = nn_verify.verify(instance, 30, cora.nn.vnncomp_options("test"))
             self.assertEqual(result.status, want)
             if want == "sat":
                 check, why = counterexample.check_counterexample(field, path, result.counterexample)
@@ -427,7 +427,7 @@ class SeveralNetworks(unittest.TestCase):
             for backend in ("eigen", "torch"):
                 instance = nn_verify.load(path, prop, backend=backend)
                 self.assertIsNotNone(instance.network, instance.why)
-                result = nn_verify.verify(instance, 30, cora.vnncomp_options("test"))
+                result = nn_verify.verify(instance, 30, cora.nn.vnncomp_options("test"))
                 self.assertEqual(result.status, want, backend)
                 if want == "sat":
                     self.assertIn("A float32 [1, 2]", result.counterexample)
@@ -477,7 +477,7 @@ class Precision(unittest.TestCase):
             "import torch, cora\n"
             "torch.backends.cudnn.allow_tf32 = True\n"
             "torch.backends.cuda.matmul.allow_tf32 = True\n"
-            "cora.Zonotope(torch.zeros(2, dtype=torch.float64), torch.eye(2, dtype=torch.float64))\n"
+            "cora.sets.Zonotope(torch.zeros(2, dtype=torch.float64), torch.eye(2, dtype=torch.float64))\n"
             "print(torch.backends.cudnn.allow_tf32, torch.backends.cuda.matmul.allow_tf32)\n"
         )
         out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,

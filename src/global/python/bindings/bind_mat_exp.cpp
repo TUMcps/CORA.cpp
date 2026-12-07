@@ -52,7 +52,7 @@ bool initial_given(const std::optional<int64_t> &order, const std::optional<Inte
 
 // ===========================================  MAIN  =========================================== //
 
-/// The matrix exponential of an interval matrix: the submodule cora.mat_exp.
+/// The matrix exponential of an interval matrix: the submodule cora.dynamics.mat_exp.
 void bind_mat_exp(py::module_ &parent) {
     // the submodule and the types of its results
     py::module_ m = parent.def_submodule(

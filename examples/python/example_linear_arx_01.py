@@ -23,7 +23,9 @@ See also: example_nonlinear_arx_01, example_arx_identify_02_gpu
 
 import argparse
 
-from cora import eye, LinearARX, LinearSysDT, Tensor, Trajectory, Zonotope
+from cora import Tensor
+from cora.dynamics import LinearARX, LinearSysDT, Trajectory
+from cora.sets import Zonotope
 import numpy as np
 
 
@@ -69,8 +71,8 @@ for alg in ("dmd", "opt"):
 # Reachability -------------------------------------------------------------------------------
 
 # the first p outputs of the first run known to 0.01, inputs in [-1, 1]
-Y0 = Zonotope(Tensor(y[0, 0, :p, 0]), 0.01 * eye(p))
-R = fit.reach(Y0, (K - 1) * 0.1, input_set=Zonotope(Tensor([0.0]), eye(1)))
+Y0 = Zonotope(Tensor(y[0, 0, :p, 0]), 0.01 * Tensor.eye(p))
+R = fit.reach(Y0, (K - 1) * 0.1, input_set=Zonotope(Tensor([0.0]), Tensor.eye(1)))
 inside = sum(bool(np.all(R.time_point[k].contains(y[0, 0, k][None], tol=1e-6))) for k in range(K))
 print(f"measured outputs in their sets: {inside} of {K}")
 

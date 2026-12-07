@@ -29,8 +29,18 @@ import numpy as np
 class NonlinearArx(unittest.TestCase):
     # simulate, compute_go, reach and the conversion
     def test_runs_and_sets(self):
-        sys = cora.NonlinearARX(lambda y, u: [y[0] + u[0] - y[1], y[2] + u[1] * cora.cos(y[0]),
-                                              y[4] + u[3] * cora.sin(y[0])], 3, 2, 2, 0.25)
+        sys = cora.dynamics.NonlinearARX(
+            lambda y, u: [
+                y[0] + u[0] - y[1],
+                y[2] + u[1] * cora.tensor.cos(y[0]),
+                y[4] + u[3] * cora.tensor.sin(y[0]),
+            ],
+            3,
+            2,
+            2,
+            0.25,
+        )
+        # a simulation from the past outputs and the inputs
         y0 = np.array([[1.0, -1.0, 0.3], [0.5, 2.0, -0.7]])
         u = np.array([[0.2, 0.5], [-0.1, 0.3], [0.4, -0.2], [0.0, 0.1], [-0.3, 0.6], [0.1, -0.4]])
         y = np.asarray(sys.simulate(y0, 1.25, u).y)[0, 0]
@@ -39,8 +49,8 @@ class NonlinearArx(unittest.TestCase):
         go = sys.compute_go(6, y0, u)
         np.testing.assert_allclose(np.asarray(go["y"])[0], y, atol=1e-12)
         self.assertEqual(np.asarray(go["E"]).shape, (6, 6, 3, 3))
-        Y0 = cora.Zonotope(cora.Tensor(y0.ravel()), 0.05 * cora.eye(6))
-        U = cora.Zonotope(cora.Tensor([0.0, 0.05]), 0.02 * cora.eye(2))
+        Y0 = cora.sets.Zonotope(cora.Tensor(y0.ravel()), 0.05 * cora.Tensor.eye(6))
+        U = cora.sets.Zonotope(cora.Tensor([0.0, 0.05]), 0.02 * cora.Tensor.eye(2))
         R = sys.reach(Y0, 1.25, input_set=U, input=u, zonotope_order=50)
         self.assertTrue(np.all(R.time_point[5].contains(y[5][None], tol=1e-9)))
         S = sys.nonlinear_sys_dt()
@@ -48,13 +58,14 @@ class NonlinearArx(unittest.TestCase):
 
     # identify recovers the equation
     def test_identify(self):
-        truth = cora.NonlinearARX(lambda y, u: [0.5 * y[1] - 0.2 * y[0] + 0.1 * y[1] * y[1]
+        truth = cora.dynamics.NonlinearARX(lambda y, u: [0.5 * y[1] - 0.2 * y[0] + 0.1 * y[1] * y[1]
                                                 + 0.3 * u[2]], 1, 1, 2, 0.1)
         rng = np.random.default_rng(2)
         u = rng.uniform(-1, 1, (5, 25, 1))
         y = np.asarray(truth.simulate(rng.uniform(-1, 1, (5, 2, 1)), 2.4, u).y)
-        fit = cora.NonlinearARX.identify(cora.Trajectory(u=u, y=y, time_step=0.1), "dmd", order=2,
-                                         basis="quad")
+        fit = cora.dynamics.NonlinearARX.identify(
+            cora.dynamics.Trajectory(u=u, y=y, time_step=0.1), "dmd", order=2, basis="quad"
+        )
         w, v = rng.uniform(-1, 1, (8, 2)), rng.uniform(-1, 1, (8, 3))
         np.testing.assert_allclose(np.asarray(fit.next_output(w, v)),
                                    np.asarray(truth.next_output(w, v)), atol=1e-7)

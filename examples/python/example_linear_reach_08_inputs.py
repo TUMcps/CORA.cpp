@@ -22,7 +22,10 @@ See also: example_linear_reach_01_5dim, example_linear_simulate_01_random
 import argparse
 import time
 
-from cora import eye, LinearSys, plot, Rng, Tensor, use_cora_colors, Zonotope
+from cora import Rng, Tensor
+from cora.dynamics import LinearSys
+from cora.plotting import plot, use_cora_colors
+from cora.sets import Zonotope
 
 
 parser = argparse.ArgumentParser()
@@ -38,7 +41,7 @@ import matplotlib.pyplot as plt
 # Parameters --------------------------------------------------------------------------------
 
 t_final = 5
-R0 = Zonotope(Tensor([0, 0]), 0.2 * eye(2))            # position, velocity
+R0 = Zonotope(Tensor([0, 0]), 0.2 * Tensor.eye(2))            # position, velocity
 U = Zonotope(Tensor([0.5]), Tensor([[0.25]]))          # force in [0.25, 0.75]
 
 

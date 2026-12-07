@@ -34,7 +34,7 @@ import numpy as np
 class Simulate(unittest.TestCase):
     # one step by hand
     def test_one_step_by_hand(self):
-        sys = cora.LinearSysDT([[0.5, 0.0], [0.1, 1.0]], 0.1, B=[[1.0], [0.0]], c=[0.1, 0.0],
+        sys = cora.dynamics.LinearSysDT([[0.5, 0.0], [0.1, 1.0]], 0.1, B=[[1.0], [0.0]], c=[0.1, 0.0],
                                C=[[1.0, 1.0]], D=[[2.0]], k=[0.5], E=[[1.0], [1.0]], F=[[1.0]])
         T = sys.simulate([[1.0, 2.0]], 0.2, u=[[1.0], [2.0], [3.0]], w=[0.1], v=[0.01])
         np.testing.assert_allclose(np.asarray(T.x)[0, 0, 1], [1.7, 2.2])
@@ -44,8 +44,8 @@ class Simulate(unittest.TestCase):
     # wrong calls raise
     def test_wrong_calls_raise(self):
         with self.assertRaises(cora.CORAError):
-            cora.LinearSysDT([[1.0, 2.0]], 0.1)
-        sys = cora.LinearSysDT([[0.5]], 1.0)
+            cora.dynamics.LinearSysDT([[1.0, 2.0]], 0.1)
+        sys = cora.dynamics.LinearSysDT([[0.5]], 1.0)
         with self.assertRaises(cora.CORAError):
             sys.simulate([[1.0]], 0.5)
 
@@ -54,18 +54,18 @@ class Reach(unittest.TestCase):
     # runs lie in the sets
     def test_the_problem_is_the_one_of_every_system(self):
         # the discrete-time systems take the one ReachProblem
-        U = cora.Zonotope(cora.Tensor([0.0]), 0.2 * cora.eye(1))
-        problem = cora.ReachProblem(input_set=U, input=[[1.0], [2.0]], t_final=0.3)
+        U = cora.sets.Zonotope(cora.Tensor([0.0]), 0.2 * cora.Tensor.eye(1))
+        problem = cora.dynamics.ReachProblem(input_set=U, input=[[1.0], [2.0]], t_final=0.3)
         np.testing.assert_allclose(np.asarray(problem.input), [[1.0], [2.0]])
         self.assertIsNone(problem.y0_guess)
         self.assertEqual(problem.t_start, 0.0)
 
     def test_runs_lie_in_the_sets(self):
         # random runs under U, the nominal input u_nom, lie in the reachable outputs
-        sys = cora.LinearSysDT([[0.9, 0.2], [-0.2, 0.9]], 0.1, B=[[0.1], [0.2]],
+        sys = cora.dynamics.LinearSysDT([[0.9, 0.2], [-0.2, 0.9]], 0.1, B=[[0.1], [0.2]],
                                C=[[1.0, 0.0]], D=[[0.5]])
-        X0 = cora.Zonotope(cora.Tensor([1.0, 0.0]), 0.1 * cora.eye(2))
-        U = cora.Zonotope(cora.Tensor([0.0]), 0.2 * cora.eye(1))
+        X0 = cora.sets.Zonotope(cora.Tensor([1.0, 0.0]), 0.1 * cora.Tensor.eye(2))
+        U = cora.sets.Zonotope(cora.Tensor([0.0]), 0.2 * cora.Tensor.eye(1))
         u_nom = np.array([[1.0], [0.0], [-1.0], [0.5]])
         R = sys.reach(X0, 0.3, input_set=U, input=u_nom)
         Y = sys.output_set(R, input_set=U, input=u_nom)
@@ -93,7 +93,7 @@ class Conformance(unittest.TestCase):
             # a measurement moved by one is outside
             y = np.array(suite.y)
             y[0, 0, 1, 0] += 1.0
-            moved = cora.Trajectory(u=suite.u, x=suite.x, y=y, time_step=0.01)
+            moved = cora.dynamics.Trajectory(u=suite.u, x=suite.x, y=y, time_step=0.01)
             self.assertFalse(sys.isconform(moved, sets.initial_set, input_set=sets.input_set))
 
     # unknown options raise
@@ -117,7 +117,7 @@ class Conformance(unittest.TestCase):
         def cost(data):
             # the measurements as a torch tensor: the cost is differentiable in them
             with cora.backend("torch"):
-                T = cora.Trajectory(u=torch.tensor(np.asarray(suite.u)),
+                T = cora.dynamics.Trajectory(u=torch.tensor(np.asarray(suite.u)),
                                     x=torch.tensor(np.asarray(suite.x)), y=data, time_step=0.01)
                 return pedestrian(torch.tensor).conform(T, R0, input_set=U).cost
 
@@ -135,25 +135,25 @@ class Conformance(unittest.TestCase):
 class Identify(unittest.TestCase):
     # recovers a discrete system
     def test_recovers_a_discrete_system(self):
-        truth = cora.LinearSysDT([[0.9, 0.1], [-0.2, 0.8]], 0.1, B=[[0.1], [0.05]], c=[0.01, -0.02])
+        truth = cora.dynamics.LinearSysDT([[0.9, 0.1], [-0.2, 0.8]], 0.1, B=[[0.1], [0.05]], c=[0.01, -0.02])
         rng = np.random.default_rng(4)
         x0 = rng.uniform(-1, 1, (4, 2))
         u = rng.uniform(-1, 1, (4, 20, 1))
         T = truth.simulate(x0, 1.9, u=u)
-        data = cora.Trajectory(u=u[:, :19], x=T.x, time_step=0.1)
+        data = cora.dynamics.Trajectory(u=u[:, :19], x=T.x, time_step=0.1)
         for alg in ("dmd", "opt"):
-            sys = cora.LinearSysDT.identify(data, alg=alg)
+            sys = cora.dynamics.LinearSysDT.identify(data, alg=alg)
             np.testing.assert_allclose(np.asarray(sys.A), [[0.9, 0.1], [-0.2, 0.8]], atol=1e-8)
             np.testing.assert_allclose(np.asarray(sys.c), [0.01, -0.02], atol=1e-8)
 
     # recovers a continuous system
     def test_recovers_a_continuous_system(self):
-        truth = cora.LinearSys([[-0.5, 1.0], [-1.0, -0.3]], [[0.0], [1.0]])
+        truth = cora.dynamics.LinearSys([[-0.5, 1.0], [-1.0, -0.3]], [[0.0], [1.0]])
         sampled = truth.linear_sys_dt(0.1)
         rng = np.random.default_rng(5)
         u = rng.uniform(-1, 1, (3, 30, 1))
         T = sampled.simulate(rng.uniform(-1, 1, (3, 2)), 2.9, u=u)
-        sys, c = cora.LinearSys.identify(cora.Trajectory(u=u, x=T.x, t=T.t), alg="opt")
+        sys, c = cora.dynamics.LinearSys.identify(cora.dynamics.Trajectory(u=u, x=T.x, t=T.t), alg="opt")
         np.testing.assert_allclose(np.asarray(sys.A), [[-0.5, 1.0], [-1.0, -0.3]], atol=1e-6)
         np.testing.assert_allclose(np.asarray(c), [0.0, 0.0], atol=1e-6)
 
@@ -167,7 +167,7 @@ def pedestrian(array=np.asarray):
     B = np.array([[5e-5, 0, 0, 0], [0, 5e-5, 0, 0], [0.01, 0, 0, 0], [0, 0.01, 0, 0]])
     C = np.eye(2, 4)
     D = np.eye(2, 4, k=2)
-    return cora.LinearSysDT(array(A), 0.01, B=array(B), C=array(C), D=array(D))
+    return cora.dynamics.LinearSysDT(array(A), 0.01, B=array(B), C=array(C), D=array(D))
 
 
 def pedestrian_suite(rng):
@@ -177,14 +177,14 @@ def pedestrian_suite(rng):
     x0 = 0.1 * rng.normal(size=(2, 4))
     ys = [np.asarray(sys.simulate(x0, 0.03, u=u + 0.2 * rng.uniform(-1, 1, u.shape)).y)[:, 0]
           for _ in range(3)]
-    return cora.Trajectory(u=u, x=x0[:, None, None], y=np.stack(ys, 1), time_step=0.01), sys
+    return cora.dynamics.Trajectory(u=u, x=x0[:, None, None], y=np.stack(ys, 1), time_step=0.01), sys
 
 
 def estimate(array=np.asarray):
     """The estimates of CORA's tests: unit generators and a diagonal one."""
     G = np.vstack([np.eye(4), np.ones((1, 4))])
-    return (cora.Zonotope(array(np.zeros(4)), array(G)),
-            cora.Zonotope(array(np.zeros(4)), array(G)))
+    return (cora.sets.Zonotope(array(np.zeros(4)), array(G)),
+            cora.sets.Zonotope(array(np.zeros(4)), array(G)))
 
 
 if __name__ == "__main__":

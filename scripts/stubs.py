@@ -19,7 +19,7 @@ See also: CONTRIBUTING.md (Python stubs), tests/python/test_stubs.py
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       04-November-2026
-# Last update:   ---
+# Last update:   07-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -220,11 +220,25 @@ def functions(name, doc, module, indent, kind, text=None):
 
 # --- modules -----------------------------------------------------------------------------------------
 
+def is_own(member, module):
+    """Whether a class is one of the compiled module `module`: made by it, and named after it or, for
+    the top module, adopted by a public module of the package (cora.sets, ... : cora/_home.py)."""
+    if not inspect.isclass(member):
+        return False
+    if member.__module__ == module:
+        return True
+    # a class that a public module adopted: its __module__ names that module, its bases are pybind11's
+    adopted = (member.__module__ == "cora" or member.__module__.startswith("cora.")) \
+        and not member.__module__.startswith(ROOT_MODULE)
+    return module == ROOT_MODULE and adopted and "pybind11_object" in [b.__name__ for b in member.__mro__]
+
+
 def class_stub(cls, module):
-    bases = [b.__name__ for b in cls.__bases__ if b.__module__ == module]
+    bases = [b.__name__ for b in cls.__bases__ if is_own(b, module)]
     out = [f"class {cls.__name__}({', '.join(bases)}):" if bases else f"class {cls.__name__}:"]
     if cls.__doc__:
         out.append(docstring(inspect.cleandoc(cls.__doc__), "    "))
+    # every attribute of the class: properties with their setters, static methods and methods
     for name, member in vars(cls).items():
         if name in INTERNAL or name.startswith("_pybind11"):
             continue
@@ -256,7 +270,7 @@ def module_stub(module):
     for name, member in sorted(vars(module).items()):
         if name.startswith("__") or isinstance(member, types.ModuleType):
             continue
-        if inspect.isclass(member) and member.__module__ == module.__name__:
+        if is_own(member, module.__name__):
             out += ["", ""] + class_stub(member, module.__name__)
         elif callable(member) and not inspect.isclass(member):
             out += [""] + functions(name, member.__doc__, module.__name__, 0, "function")
@@ -289,7 +303,7 @@ def lacking(module=None, prefix=""):
             continue
         if isinstance(member, types.ModuleType) and member.__name__.startswith(module.__name__ + "."):
             found += lacking(member, prefix + name + ".")
-        elif inspect.isclass(member) and member.__module__ == module.__name__:
+        elif is_own(member, module.__name__):
             for attribute, item in vars(member).items():
                 if is_private(attribute) or attribute in INTERNAL or attribute.startswith("_pybind11"):
                     continue

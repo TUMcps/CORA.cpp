@@ -22,7 +22,7 @@ See also: example_linear_sys_dt_conform_01_pedestrian
 
 import argparse
 
-from cora import LinearSys, LinearSysDT, Trajectory
+from cora.dynamics import LinearSys, LinearSysDT, Trajectory
 import numpy as np
 
 

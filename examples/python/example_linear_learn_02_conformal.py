@@ -27,20 +27,11 @@ See also: example_linear_learn_01_dynamics, example_nonlinear_reach_01_vanDerPol
 import argparse
 import math
 
-from cora import (
-    eye,
-    Interval,
-    LinearSys,
-    NonlinearSys,
-    plot,
-    Rng,
-    set_default_backend,
-    sin,
-    Tensor,
-    Trajectory,
-    use_cora_colors,
-    Zonotope,
-)
+from cora import Rng, set_default_backend, Tensor
+from cora.dynamics import LinearSys, NonlinearSys, Trajectory
+from cora.plotting import plot, use_cora_colors
+from cora.sets import Interval, Zonotope
+from cora.tensor import sin
 import torch
 
 
@@ -61,7 +52,7 @@ set_default_backend("torch")  # the matrix A is a torch parameter
 
 time_step = 0.1
 t_final = 3.0
-X0 = Zonotope(Tensor([1.2, 0.0]), 0.2 * eye(2))
+X0 = Zonotope(Tensor([1.2, 0.0]), 0.2 * Tensor.eye(2))
 alpha = 0.1        # the miss rate: coverage of at least 1 - alpha is guaranteed
 noise = 0.01       # standard deviation of the measurement noise
 
