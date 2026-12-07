@@ -1,11 +1,13 @@
 // mink_diff - the Minkowski difference of a constrained zonotope and a set
 //
-// "exact" intersects the translates cz - v by the corners v of S (CORA's vertices; at most 12
-// generators); "inner:vertices" translates by the center of S and intersects cz + g and cz - g
-// for each generator g, a subset of the difference; "inner:Vinod" scales the factors by one minus
-// the support of S along the directions the constraints give them (Vinod et al.), a subset, and
-// the empty set if that exceeds 1; the inner ones take a zonotope or a box. A point translates
-// the set. Not a batch.
+//                    cz - S = {x | x + S in cz}
+//
+// "exact" intersects the translates cz - v by the corners v of S (at most 12 generators).
+// "inner:vertices" translates by the center of S and intersects cz + g and cz - g for each
+// generator g, a subset of the difference. "inner:Vinod" scales the factors by one minus the
+// support of S along the directions that the constraints give them, a subset, and gives the empty
+// set if that exceeds 1. The inner methods take a zonotope or a box. A point translates the set.
+// Not a batch.
 //
 // Syntax:
 //           cZres = cz.mink_diff(S);
@@ -13,11 +15,16 @@
 //           cZres = cz.mink_diff(p);
 //
 // Inputs:
-//           S - a zonotope or a box, or a point p (n)
-//           method - "exact" (default), "inner:vertices" or "inner:Vinod"
+//           cz - constrained zonotope of dimension n
+//           S - zonotope or box of dimension n
+//           p - point (n)
+//           method - how the difference is computed:
+//             "exact" (default)   intersection of translates
+//             "inner:vertices"    inner approximation by the generators of S
+//             "inner:Vinod"       inner approximation by scaling the factors
 //
 // Outputs:
-//           cZres - {x | x + S in cz}
+//           cZres - the difference, a constrained zonotope; a subset for an inner method
 //
 // See also: plus, intersect, Zonotope::mink_diff
 //
@@ -67,7 +74,7 @@ std::vector<Tensor> aux_distinct_columns(const Tensor &V) {
     return columns;
 }
 
-/// Intersect the translates cz - v of every vertex v of S (CORA's 'exact').
+/// Intersect the translates cz - v of every vertex v of S.
 ConZonotope aux_exact(const ConZonotope &cz, const Zonotope &S) {
     // the corners of S are its vertices (CORA lists the vertices; the same translates result)
     const std::vector<Tensor> vertices = aux_distinct_columns(S.corners().matrix_transpose());

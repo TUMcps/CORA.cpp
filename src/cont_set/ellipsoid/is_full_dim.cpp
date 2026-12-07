@@ -1,17 +1,20 @@
-// is_full_dim - whether an ellipsoid has a nonempty interior, as CORA's isFullDim
+// is_full_dim - whether an ellipsoid has a nonempty interior
 //
-// The default tol is the tolerance of the ellipsoid (CORA's TOL). For a batch, true if every
-// member is.
+// The ellipsoid is full-dimensional if Q has rank n, where singular values up to tol times the
+// largest count as zero. The empty ellipsoid is not. For a batch the answer is true if every member
+// is.
 //
 // Syntax:
 //           res = E.is_full_dim();
 //           res = E.is_full_dim(tol);
 //
 // Inputs:
-//           tol - singular values of Q up to tol times the largest are zero; default: the object's
+//           E - ellipsoid of dimension n
+//           tol - relative size below which a singular value of Q is zero; default: the tolerance
+//             of E
 //
 // Outputs:
-//           res - true if the rank of Q is n; false for an empty ellipsoid
+//           res - true if the rank of Q is n
 //
 // See also: is_bounded, generators
 

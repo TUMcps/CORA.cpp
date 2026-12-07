@@ -169,6 +169,8 @@ void bind_interval(py::module_ &m) {
         .def(
             "volume", [](const Interval &I) { return values(I.volume()); }, docs::Interval_volume)
         .def("capsule", &Interval::capsule, docs::Interval_capsule)
+        .def("ellipsoid", &Interval::ellipsoid, py::arg("method") = "outer",
+             docs::Interval_ellipsoid)
         .def("zonotope", &Interval::zonotope, docs::Interval_zonotope)
         .def("sqrt", &Interval::sqrt, docs::Interval_sqrt)
         // tangent functions

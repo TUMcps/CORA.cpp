@@ -1,13 +1,13 @@
-// origin - the polytope that is the origin, as CORA's polytope.origin
+// origin - the polytope {0}
 //
-// It holds both forms: the equalities x = 0 and the vertex 0. CORA's halfspaces are the simplex
-// x >= 0, sum x <= 0, which is the same set; the equalities are CORALean's form.
+// The polytope holds both forms: the equalities x = 0 and the vertex 0. The same set as the simplex
+// x >= 0, sum x <= 0, in the form of equalities.
 //
 // Syntax:
 //           Polytope P = Polytope::origin(n);
 //
 // Inputs:
-//           n - dimension, an integer >= 1
+//           n - dimension, n >= 1
 //
 // Outputs:
 //           P - {0} in R^n

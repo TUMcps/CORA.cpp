@@ -183,6 +183,11 @@ class Zonotope : public ContSet {
     /// [-G, G], as a capsule, rotated back. Not a batch.
     Capsule capsule() const;
 
+    /// The ellipsoid through the corners of a zonotope of n independent generators G: the center of
+    /// the zonotope and Q = n G' G for the outer methods, G' G for the inner ones; a point gives
+    /// Q = 0, other zonotopes need an SDP: Error::not_supported. Not a batch.
+    Ellipsoid ellipsoid(const std::string &method = "outer:norm_bnd") const;
+
     /// The zonotope as a polynomial zonotope: its generators are dependent, with the identity as
     /// exponents and the factors 1, ..., h; no independent generators.
     PolyZonotope poly_zonotope() const;

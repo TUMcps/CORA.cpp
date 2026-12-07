@@ -1,17 +1,20 @@
-// zonotope - a zonotope that contains a constrained zonotope, as CORA's conZonotope.zonotope
+// zonotope - a zonotope that contains a constrained zonotope
 //
-// "nullSpace" solves the constraints for a particular solution p and a basis T of the null space of
-// A: the factors are p + T y, and y ranges over a box found by a linear program per bound; the
-// zonotope is the image of that box. "reduce" reduces the set to about n + 1 generators per
-// dimension (Girard) and drops the constraints. A set without constraints is its zonotope; an empty
-// set is Error::empty_set (CORA.cpp has no empty zonotope). Not a batch.
+// Method "nullSpace" solves the constraints for a particular solution p and a basis T of the null
+// space of A: the factors are p + T y, y ranges over a box found by a linear program per bound, and
+// the zonotope is the image of that box. Method "reduce" reduces the set to about n + 1 generators
+// per dimension (Girard) and drops the constraints. A set without constraints is its zonotope. An
+// empty set is Error::empty_set, there is no empty zonotope. Not a batch.
 //
 // Syntax:
-//           Zonotope Z = cz.zonotope();
-//           Zonotope Z = cz.zonotope("reduce");
+//           Z = cz.zonotope();
+//           Z = cz.zonotope(method);
 //
 // Inputs:
-//           method - "nullSpace" (default) or "reduce"
+//           cz - constrained zonotope, not a batch
+//           method - how the constraints are removed:
+//             "nullSpace" (default)   the range of the free factors
+//             "reduce"                Girard's reduction of the lifted set
 //
 // Outputs:
 //           Z - a zonotope that contains the set
@@ -75,7 +78,7 @@ Zonotope aux_null_space(const ConZonotope &cz) {
     const Tensor p = cz.A().pinv().matmul(priv_b_column(cz)), T = null_space(cz.A());
     const int64_t k = T.shape()[1];
     const auto [lb, ub] = aux_ranges(T, p);
-    // a box of one point (up to rounding) is that point, as CORA's relative spread test
+    // a box of one point (up to rounding) is that point, by the relative spread test
     double spread = 0.0, size = 0.0;
     std::vector<double> mid(static_cast<std::size_t>(k)), rad(static_cast<std::size_t>(k));
     for (int64_t j = 0; j < k; ++j) {

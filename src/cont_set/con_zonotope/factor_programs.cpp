@@ -1,15 +1,19 @@
-// factor_programs - the factor_programs of ConZonotope
+// factor_programs - the linear programs over the factors of a constrained zonotope
+//
+// The feasible set of the programs is the factor polytope {x | A x = b} inside the unit box
+// |x|_inf <= 1. Not a batch.
 //
 // Syntax:
-//           res = C.factor_programs();
+//           programs = cz.factor_programs();
 //
 // Inputs:
-//           -
+//           cz - constrained zonotope
 //
 // Outputs:
-//           res - a Polytope::LinearPrograms
+//           programs - the linear programs over the factors, which minimize or maximize a given
+//             objective
 //
-// See also: con_zonotope
+// See also: Polytope::LinearPrograms, ConZonotope::interval
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026

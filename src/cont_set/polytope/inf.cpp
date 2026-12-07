@@ -1,13 +1,12 @@
-// inf - the polytope R^n of n dimensions, as CORA's polytope.Inf
+// inf - the polytope R^n of n dimensions
 //
-// CORA also stores its 2^n vertices at infinity for n <= 8; vertices are not ported, so none are
-// held.
+// The set has no constraints. The 2^n vertices at infinity are not held.
 //
 // Syntax:
 //           Polytope P = Polytope::inf(n);
 //
 // Inputs:
-//           n - dimension, n >= 0 (default 0)
+//           n - dimension, n >= 0
 //
 // Outputs:
 //           P - the polytope without constraints, which every point satisfies

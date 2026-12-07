@@ -1,18 +1,21 @@
-// factor_polytope_of - the factor_polytope_of of ConZonotope
+// factor_polytope_of - the factor polytope of the data of a constrained zonotope
+//
+// The polytope {x | A x = b} of the equalities on the factors, without inequality rows. The data
+// c, G, A, b are checked against each other.
 //
 // Syntax:
-//           res = ConZonotope::factor_polytope_of(c, G, A, b);
+//           P = ConZonotope::factor_polytope_of(c, G, A, b);
 //
 // Inputs:
-//           c - a Tensor
-//           G - a Tensor
-//           A - a Tensor
-//           b - a Tensor
+//           c - center (batch..., n)
+//           G - generators (batch..., m, n), one per row
+//           A - constraint matrix (batch..., p, m)
+//           b - constraint offset (batch..., p)
 //
 // Outputs:
-//           res - a Polytope
+//           P - the polytope {x | A x = b} of the factors
 //
-// See also: con_zonotope
+// See also: ConZonotope::factor_polytope, ConZonotope::ConZonotope
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026

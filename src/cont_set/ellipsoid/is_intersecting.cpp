@@ -1,8 +1,9 @@
-// is_intersecting - whether an ellipsoid meets points or an ellipsoid, as CORA's isIntersecting_
+// is_intersecting - whether an ellipsoid meets points or an ellipsoid
 //
-// Points: all of them lie in the ellipsoid (contains). Ellipsoid: an empty one meets nothing; if
-// one is a point (up to tol) the other contains it; two proper ellipsoids need the distance of
-// ellipsoids, a solver: Error::not_supported (CORA: noExactAlg).
+// For points the answer is whether each lies in the ellipsoid (contains). For an ellipsoid an empty
+// one meets nothing, and if one is a point (up to tol) the other must contain it. Two proper
+// ellipsoids need the distance of ellipsoids, which needs a solver: Error::not_supported. Not a
+// batch.
 //
 // Syntax:
 //           mask = E.is_intersecting(p);
@@ -15,13 +16,17 @@
 //           res = E.is_intersecting(S, method, tol);
 //
 // Inputs:
+//           E - ellipsoid of dimension n, not a batch
 //           p - points (..., n), one per row
-//           S - ellipsoid
-//           tol - default: the repository tolerance (docs/architecture.md)
-//           method - a string
+//           S - ellipsoid of dimension n
+//           method - how the sets are compared:
+//             "exact" (default)   decided as described
+//             "approx"            the same as "exact": the ellipsoid has one algorithm
+//           tol - what counts as a point; default: the repository tolerance (docs/architecture.md)
 //
 // Outputs:
-//           res - whether they meet
+//           mask - for each point (...), whether it lies in E
+//           res - whether E and S meet
 //
 // See also: contains, distance
 

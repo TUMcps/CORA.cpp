@@ -1,17 +1,18 @@
-// semi_axes - the semi-axes of an ellipsoid, as CORA's ellipsoid.radius
+// semi_axes - the semi-axes of an ellipsoid
 //
-// The square roots of the i largest eigenvalues of Q, descending, for the shape matrix Q of the
-// ellipsoid; the empty ellipsoid has none.
+// The lengths are the square roots of the i largest eigenvalues of the shape matrix Q, in
+// descending order. The empty ellipsoid has none.
 //
 // Syntax:
 //           r = E.semi_axes();
 //           r = E.semi_axes(i);
 //
 // Inputs:
-//           i - how many axes, 1..dim (default 1)
+//           E - ellipsoid of dimension n
+//           i - how many axes, from 1 to n; default 1
 //
 // Outputs:
-//           r - the lengths, (..., i); (0) for the empty ellipsoid
+//           r - the lengths (batch..., i); (0) for the empty ellipsoid
 //
 // See also: ball_radius, volume, norm
 

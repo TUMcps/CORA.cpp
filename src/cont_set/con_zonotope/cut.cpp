@@ -1,11 +1,11 @@
 // cut - a constrained zonotope cut by a polytope, with the rows kept as rows on the factors
 //
-// CORA's polytope/and_ adds, for each inequality a'x <= b, a factor s and the equality
-// a'(c + G x) + s r = m, with a linear program for r and m. Here the inequality stays one:
+// The intersection of a polytope (intersect) adds, for each inequality a'x <= b, a factor s and the
+// equality a'(c + G x) + s r = m, with a linear program for r and m. Here the inequality stays one:
 // a'G x <= b - a'c, widened by what carrying the row onto the factors rounds off (zero when up and
 // down agree) and by the error box of the set (zero). An equality is its two halves, and no row is
-// skipped for being redundant. The result is CORALean's `ConZonotope.intersectHPolytope`, bit for
-// bit; boxing it by interval_tight keeps the rows, as the linear programs of CORA do.
+// skipped for being redundant. The result is bit-exact with the formalized float definition; boxing
+// it by interval_tight keeps the rows, as the linear programs of interval do.
 //
 // Syntax:
 //           ConZonotope::Cut K = cz.cut(P);
@@ -25,7 +25,8 @@
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: CORALean's float definition replaces CORA's slack factors
+// CORA.cpp only: the rows stay rows on the factors instead of slack factors
+// CORALean: ContSet/ConZonotope/Float/Operations/IntersectHPolytope.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

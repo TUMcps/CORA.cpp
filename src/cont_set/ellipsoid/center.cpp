@@ -1,15 +1,16 @@
-// center - the center of an ellipsoid, as CORA's ellipsoid.center
+// center - the center of an ellipsoid
 //
-// For the empty ellipsoid NaN, as for the empty box (CORA's has no entries, (n, 0)).
+// The center is the stored center q, a point of the ellipsoid. The empty ellipsoid has no center,
+// the result is NaN.
 //
 // Syntax:
-//           Tensor c = E.center();
+//           c = E.center();
 //
 // Inputs:
-//           -
+//           E - ellipsoid of dimension n
 //
 // Outputs:
-//           c - the stored center q (..., n), a point of the ellipsoid
+//           c - the center (batch..., n)
 //
 // See also: interval, ContSet::center
 

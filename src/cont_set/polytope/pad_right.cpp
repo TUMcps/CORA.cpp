@@ -1,7 +1,7 @@
-// pad_right - the polytope with new free coordinates before the old, as CORALean's padRight
+// pad_right - the polytope with new free coordinates before the old
 //
-// Every row gets k zero columns on the left, the offsets stay: R^k times the set. A polytope in
-// vertex form is converted by constraints first (not a batch). The empty-set flag is kept.
+// Every row gets k zero columns on the left and the offsets stay: R^k times the set. A polytope in
+// vertex form is converted to halfspaces first (not a batch). The empty-set flag is kept.
 //
 // Syntax:
 //           Pres = P.pad_right(k);
@@ -20,7 +20,8 @@
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: CORALean's HPolytope.padRight, the factor rows of a constrained zonotope
+// CORA.cpp only: the factor rows of a constrained zonotope
+// CORALean: ContSet/HPolytope/Float/Operations/PadRight.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

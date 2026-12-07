@@ -1,19 +1,21 @@
-// volume - the volume of an ellipsoid, as CORA's ellipsoid.volume_
+// volume - the volume of an ellipsoid
 //
-// The volume of the unit ball of n dimensions times sqrt(det Q); 0 for the empty ellipsoid.
+//                    vol = V_n sqrt(det Q)    with V_n the volume of the unit ball of n dimensions
+//
+// The empty ellipsoid has volume 0.
 //
 // Syntax:
 //           vol = E.volume();
 //
 // Inputs:
-//           -
+//           E - ellipsoid of dimension n
 //
 // Outputs:
-//           vol - the volume, (...)
+//           vol - the volume (batch...)
 //
 // See also: semi_axes, Capsule::volume
 //
-// References: none (CORA's one entry cannot be confirmed)
+// References: none (the one entry of the MATLAB file cannot be confirmed)
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026

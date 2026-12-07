@@ -1,20 +1,35 @@
 // representsa - whether a constrained zonotope is also a set of another type
 //
-// "emptySet": no factor vector satisfies the constraints (a linear program); "origin", "point":
-// the box around the set is that; "interval": no constraints and a box; "zonotope": no
-// constraints; "hyperplane": a point in one dimension (CORA says true for every set of one
-// dimension, docs/cora-differences.md); "conZonotope", "polytope", "polyZonotope", "zonoBundle",
-// "convexSet", "conPolyZono": true; "halfspace", "probZonotope", "fullspace": false.
-// "conHyperplane", "capsule", "ellipsoid", "levelSet" and "parallelotope" are
-// Error::not_supported, as in CORA, and so is "polygon", for which CORA has no case. The
-// converted set (CORA's second output) is not returned. Not a batch.
+// The answer is exact. The converted set is not returned. Not a batch.
 //
 // Syntax:
-//           bool res = cz.representsa(type);
-//           bool res = cz.representsa(type, tol);
+//           res = cz.representsa(type);
+//           res = cz.representsa(type, tol);
 //
 // Inputs:
-//           type - CORA's name of a set type ("origin", "point", "interval", "zonotope", ...)
+//           cz - constrained zonotope, not a batch
+//           type - the type to compare with:
+//             "emptySet"       no factor vector satisfies the constraints (a linear program)
+//             "origin"         the box around the set is the origin
+//             "point"          the box around the set is a point
+//             "interval"       no constraints and the generators lie on the axes
+//             "zonotope"       no constraints
+//             "hyperplane"     dimension 1 and a point
+//             "conZonotope"    always
+//             "polytope"       always
+//             "polyZonotope"   always
+//             "zonoBundle"     always
+//             "convexSet"      always
+//             "conPolyZono"    always
+//             "halfspace"      never
+//             "probZonotope"   never
+//             "fullspace"      never
+//             "capsule"        Error::not_supported
+//             "conHyperplane"  Error::not_supported
+//             "ellipsoid"      Error::not_supported
+//             "levelSet"       Error::not_supported
+//             "parallelotope"  Error::not_supported
+//             "polygon"        Error::not_supported
 //           tol - what counts as zero (as for a zonotope); default: the repository tolerance
 //
 // Outputs:

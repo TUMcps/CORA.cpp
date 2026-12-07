@@ -1,15 +1,17 @@
-// lift - an ellipsoid with its coordinates permuted, as CORA's ellipsoid.lift_
+// lift - an ellipsoid with its coordinates permuted
 //
-// New dimensions would be unbounded, which no ellipsoid represents. CORA's lift_ projects onto
-// dims, which is the inverse permutation and the same only where dims is its own inverse; CORA.cpp
-// follows the meaning of lift.
+// Coordinate i of the ellipsoid becomes coordinate dims[i] of the result. New dimensions would be
+// unbounded, which no ellipsoid represents, so dims is a permutation of N = dim() positions. The
+// MATLAB lift_ projects onto dims instead, which is the inverse permutation and the same only where
+// dims is its own inverse (docs/cora-differences.md).
 //
 // Syntax:
 //           El = E.lift(N, dims);
 //
 // Inputs:
-//           N - the dimension of the new space, N = dim()
-//           dims - the position of each coordinate, a permutation
+//           E - ellipsoid of dimension n
+//           N - the dimension of the new space, N = n
+//           dims - the position of each coordinate, a permutation of 0..N-1
 //
 // Outputs:
 //           El - the permuted ellipsoid

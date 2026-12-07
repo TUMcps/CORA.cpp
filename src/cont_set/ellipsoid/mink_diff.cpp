@@ -1,21 +1,23 @@
-// mink_diff - the Minkowski difference of an ellipsoid, as CORA's ellipsoid.minkDiff
+// mink_diff - the Minkowski difference of an ellipsoid and a vector or an ellipsoid
 //
-// A vector shifts the center by -v. For an ellipsoid S2: two points give a point, a point minuend
-// with a proper S2 the empty set, a point S2 a shift, a smaller minuend the empty set, equal shape
-// matrices a point. The general case runs over directions of the equal-area partition, which
-// CORA.cpp lacks: Error::not_supported. An empty S2 gives the whole space.
+//                    E - S2 = {x | x + S2 in E}
+//
+// A vector shifts the center by -v. For an ellipsoid S2 two points give a point, a point minuend
+// with a proper S2 the empty set, a point S2 a shift, a smaller minuend the empty set, and equal
+// shape matrices a point. The general case runs over the directions of an equal-area partition,
+// which is not available: Error::not_supported. An empty S2 gives the whole space.
 //
 // Syntax:
 //           Eres = E.mink_diff(v);
 //           Eres = E.mink_diff(S2);
-//           S = E.mink_diff(S2);
 //
 // Inputs:
+//           E - ellipsoid of dimension n
 //           v - vector (..., n)
-//           S2 - ellipsoid
+//           S2 - ellipsoid of dimension n
 //
 // Outputs:
-//           Eres - {x | x + S2 in E}
+//           Eres - the difference as an ellipsoid
 //
 // See also: plus, is_bigger
 //

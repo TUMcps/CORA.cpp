@@ -1,15 +1,15 @@
-// complement - the complement of a polytope, as CORA's polytope.not
+// complement - the complement of a polytope
 //
-// Defined for one inequality (and no equality), the empty set and R^n. The complement of
-// {a x <= b} is not closed; CORA takes the closed halfspace {-a x <= -b - eps}, which lies inside
-// it. The complement of the empty set is R^n and of R^n the empty set. Anything else is
-// Error::not_supported. Not a batch.
+// The complement is defined for one inequality (and no equality), the empty set and R^n. The
+// complement of {a x <= b} is not closed; the result is the closed halfspace {-a x <= -b - eps},
+// which lies inside it. The complement of the empty set is R^n and of R^n the empty set. Anything
+// else is Error::not_supported. Not a batch.
 //
 // Syntax:
 //           Pres = P.complement();
 //
 // Inputs:
-//           -
+//           P - polytope of dimension n, a single inequality, empty, or R^n
 //
 // Outputs:
 //           Pres - the complement, up to eps for a halfspace

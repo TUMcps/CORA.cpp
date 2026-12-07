@@ -1,25 +1,43 @@
-// con_zonotope - the constructors of a constrained zonotope, checked, as CORA's conZonotope
+// con_zonotope - the constructors of a constrained zonotope, checked
 //
-// All entries are finite and share one batch shape.
+//           cz = {c + G x | |x|_inf <= 1, A x = b}
+//
+// The factors x lie in the unit box and satisfy the equalities A x = b: a zonotope cut by linear
+// constraints. All entries are finite and share one batch shape; p = 0 gives a zonotope. The factor
+// polytope F holds the constraints.
 //
 // Syntax:
 //           ConZonotope cz(c, G);
 //           ConZonotope cz(c, G, A, b);
 //           ConZonotope cz(c, G, F);
-//           ConZonotope cz(Z);
+//           ConZonotope cz = ConZonotope::from_matrix(Zfull);
 //           ConZonotope cz = ConZonotope::from_matrix(Zfull, A, b);
+//           ConZonotope cz(Z);
+//           ConZonotope cz(I);
+//           ConZonotope cz(P);
+//           ConZonotope cz(bundle);
+//           ConZonotope cz = ConZonotope::empty(n);
+//           ConZonotope cz = ConZonotope::origin(n);
 //
 // Inputs:
-//           c - center (..., n)
-//           G - generators (..., m, n), one per row
-//           A - constraint matrix (..., p, m)
-//           b - constraint offset (..., p)
-//           F - factor polytope {x | A x = b}
+//           c - center (batch..., n)
+//           G - generators (batch..., m, n), one per row
+//           A - constraint matrix (batch..., p, m)
+//           b - constraint offset (batch..., p)
+//           F - factor polytope {x | A x = b}, equalities only, of the batch shape of c
+//           Zfull - the center and the generators side by side, [c G] (batch..., n, 1 + m)
+//           Z - a zonotope of dimension n
+//           I - a box of dimension n
+//           P - a bounded polytope of dimension n; with a method: conversions.cpp
+//           bundle - a zonotope bundle of dimension n
+//           n - the dimension
 //
 // Outputs:
-//           cz - the set {c + G x | |x|_inf <= 1, A x = b}; no constraints give p = 0
+//           cz - the constrained zonotope with center c, generators G and constraints A x = b (none
+//             without A and b); the one of Zfull; of Z or I (without constraints); the one of P or
+//             bundle; the empty set; the set {0}
 //
-// See also: empty, Zonotope::Zonotope
+// See also: empty, origin, conversions, Zonotope::Zonotope
 //
 // References:
 //    [1] J. K. Scott, D. M. Raimondo, G. R. Marseglia, R. D. Braatz. "Constrained zonotopes: a new
@@ -32,8 +50,6 @@
 
 // CORA authors: Dmitry Grebenyuk, Mark Wetzlinger, Tobias Ladner, Niklas Kochdumper
 // CORA: contSet/@conZonotope/conZonotope.m
-// CORA: contSet/@interval/conZonotope.m
-// CORA: contSet/@zonotope/conZonotope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -100,8 +116,6 @@ ConZonotope::ConZonotope(Tensor c, Tensor G, Polytope F)
 ConZonotope::ConZonotope(const Tensor &c, const Tensor &G)
     : ConZonotope(c, G, zeros_block(G, 0, G.shape()[G.ndim() - 2]),
                   zeros_block(G, 0, 1).squeeze(-1)) {}
-
-ConZonotope::ConZonotope(const Zonotope &Z) : ConZonotope(Z.center(), Z.generators()) {}
 
 ConZonotope ConZonotope::from_matrix(const Tensor &Z, const std::optional<Tensor> &A,
                                      const std::optional<Tensor> &b) {

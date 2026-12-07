@@ -1,19 +1,24 @@
-// rand_point - random points of an ellipsoid, as CORA's ellipsoid.randPoint_
+// rand_point - random points of an ellipsoid
 //
-// On the range of Q: q + G u for the factor G (n, r) and u uniform in the r-ball ("standard",
-// "uniform") or on its sphere ("extreme"). A point repeats its center. Not a batch.
+// On the range of Q the points are q + G u for the factor G (n, r) with G G' = Q and u uniform in
+// the r-ball ("standard", "uniform") or on its sphere ("extreme"). A point ellipsoid repeats its
+// center. The empty ellipsoid is Error::empty_set. Not a batch.
 //
 // Syntax:
 //           p = E.rand_point(N, rng);
 //           p = E.rand_point(N, rng, type);
 //
 // Inputs:
+//           E - ellipsoid of dimension n, not a batch
 //           N - the number of points
 //           rng - the generator of the random numbers
-//           type - "standard" (default), "uniform" or "extreme"
+//           type - which points are drawn:
+//             "standard" (default)   uniform in the volume of the ellipsoid
+//             "uniform"              the same as "standard"
+//             "extreme"              on the boundary
 //
 // Outputs:
-//           p - the points as rows (N, n)
+//           p - the points (N, n)
 //
 // See also: Zonotope::rand_point
 
@@ -107,7 +112,7 @@ Tensor Ellipsoid::rand_point_impl(int64_t N, Rng &rng) const {
 Tensor Ellipsoid::rand_point_impl(int64_t N, Rng &rng, const std::string &type) const {
     // 1. only a single, nonempty ellipsoid has points
     aux_require_single(*this);
-    // 2. CORA's columns (n, N), as rows (N, n)
+    // 2. columns (n, N), as rows (N, n)
     const Tensor q = q_.expand_dims(-1);
     // 3. a point
     if (priv_is_point(*this)) {

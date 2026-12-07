@@ -1,23 +1,27 @@
-// intersect - the intersection of an ellipsoid with a point or an ellipsoid, as CORA's and_
+// intersect - the intersection of an ellipsoid with a point or an ellipsoid
 //
 // The ellipsoids are single, not batched. A point is contained up to the machine epsilon. The
-// same when one of the ellipsoids is a point (also the second, which CORA's solver path handles),
-// and the empty ellipsoid when one is empty. The intersection of two ellipsoids that are no
-// points (the SDP-based outer and inner approximations, and the polytope and hyperplane cases) is
-// Error::not_supported.
+// intersection with an ellipsoid that is a point is that point or empty, the same for either
+// operand; the empty ellipsoid is the result when one operand is empty. The intersection of two
+// ellipsoids that are no points needs a semidefinite program (the outer and the inner
+// approximation) and is Error::not_supported.
 //
 // Syntax:
-//           Ellipsoid R = E.intersect(p);
-//           Ellipsoid R = E.intersect(S);
-//           Ellipsoid R = E.intersect(S, method);
+//           R = E.intersect(p);
+//           R = E.intersect(S);
+//           R = E.intersect(S, method);
 //
 // Inputs:
-//           p - a point (n)
-//           S - an ellipsoid
-//           method - "outer" (default) or "inner"
+//           E - ellipsoid of dimension n, not a batch
+//           p - point (n)
+//           S - ellipsoid of dimension n
+//           method - which approximation of two proper ellipsoids is asked for:
+//             "outer" (default)   Error::not_supported
+//             "inner"             Error::not_supported
 //
 // Outputs:
-//           R - the point as an ellipsoid (Q = 0) if the ellipsoid contains it, else the empty one
+//           R - the point as an ellipsoid (Q = 0) if the ellipsoid contains it, else the empty
+//             ellipsoid
 //
 // See also: contains, Zonotope::intersect
 //
@@ -89,7 +93,7 @@ Ellipsoid Ellipsoid::intersect(const Tensor &p) const {
         aux_check_inputs(*this, p);
     }
 
-    // 1. the machine epsilon is CORA's tolerance of this test
+    // 1. the machine epsilon is the tolerance of this test
     if (contains(p, "exact", machine_eps(Q_.dtype())).all()) {
         return aux_point(*this, p);
     }

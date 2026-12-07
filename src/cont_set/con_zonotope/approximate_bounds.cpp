@@ -1,15 +1,14 @@
 // approximate_bounds - bounds of a batch of constrained zonotopes with inequality constraints
 //
-// The sets are c + G x + [-dr, dr] with |x|_inf <= 1 and A x <= b (q >= m: the factors without
-// generators are padded). "fourier-motzkin" tightens the factor bounds row by row, at most
-// max_iter times (the sum of a row's other terms in CORA's order, or CORALean's with order
-// "coralean": priv_fourier_motzkin.cpp), and the box follows from them; "exact" is a linear program
-// per bound on the host. batch_union treats each union row as a batch member (else a loop), as
-// CORA's options.nn.
+//           {c + G x + [-dr, dr] | |x|_inf <= 1, A x <= b}
 //
-// NaN and 0 for a member without a point. A union takes the least and the largest bound of its
-// rows (CORA's loop over the union rows starts from -1 and 1, so it never tightens: docs/cora-
-// differences.md). Any batch shape works, the result has it too.
+// The sets of the batch are given by their parts; q >= m, the factors without generators are
+// padded. Method "fourier-motzkin" tightens the bounds of the factors row by row, at most max_iter
+// times, and the box follows from them; "exact" solves a linear program per bound on the host. The
+// first num_union_const rows of A x <= b are a union: the bounds are the least and the largest of
+// the bounds of each of these rows with the other rows. A member without a point has NaN bounds (0
+// for bl and bu). Any batch shape works, the result has it too. The union rows are treated
+// differently from the MATLAB implementation (docs/cora-differences.md).
 //
 // Syntax:
 //           Bounds r = ConZonotope::approximate_bounds(c, G, A, b);
@@ -18,15 +17,29 @@
 //           Bounds r = ConZonotope::approximate_bounds(c, G, A, b, dr, num_union_const, options);
 //
 // Inputs:
-//           c (..., n), G (..., m, n) rows, A (..., p, q), b (..., p) - the batch of the sets
-//           dr (..., n) - the interval error (default: 0)
-//           num_union_const - the first rows of A are a union, the others an intersection
-//           options - the method: "fourier-motzkin" (default) or "exact"
+//           c - centers (batch..., n)
+//           G - generators (batch..., m, n), one per row
+//           A - constraint matrices (batch..., p, q)
+//           b - constraint offsets (batch..., p)
+//           dr - radius of the interval error (batch..., n); default 0
+//           num_union_const - number of leading rows of A x <= b that form a union, from 1 to p;
+//             default 1
+//           options - the method and its parameters; default BoundsOptions{}
+//             method - how the bounds are computed:
+//               "fourier-motzkin" (default)   tightening passes over the rows
+//               "exact"                       a linear program per bound
+//               "dual-iter"                   Error::not_supported
+//             max_iter - number of passes, nonnegative; default 4
+//             batch_union - the union rows become batch members (true, default) or are looped over
+//             order - the order of the sums of a pass:
+//               "cora" (default)    as the MATLAB implementation
+//               "coralean"          the order of the formalized sums, bit-exact with the oracle
 //
 // Outputs:
-//           r - the box (l, u) (..., n) and the bounds (bl, bu) (..., q) of the factors
+//           r - the bounds: l, u box of the sets (batch..., n); bl, bu bounds of the factors
+//             (batch..., q)
 //
-// See also: interval, Koller, ICLR 2026, Prop. 3
+// See also: ConZonotope::interval, ConZonotope::interval_tight
 //
 // References:
 //    [1] L. Koller, T. Ladner, M. Althoff. "Out of the shadows: exploring a latent space for
@@ -39,6 +52,7 @@
 
 // CORA authors: Lukas Koller
 // CORA: contSet/@conZonotope/approximateBoundsWithGPU.m
+// CORALean: ContSet/ConZonotope/Float/Operations/FourierMotzkinBounds.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -344,7 +358,7 @@ ConZonotope::approximate_bounds(const Tensor &c, const Tensor &G, const Tensor &
     // 3. the batch size and the dimensions
     const int64_t B = aux_batch_size(lead), n = c.shape().back(), m = G.shape()[G.ndim() - 2],
                   p = A.shape()[A.ndim() - 2], q = A.shape().back();
-    // 4. the batch as one axis, on CORA's columns: c (B, n, 1)
+    // 4. the batch as one axis, on columns: c (B, n, 1)
     const Tensor c3 = c.reshape({B, n, 1});
     // 5. the generators as columns (B, n, m)
     const Tensor G3 = G.reshape({B, m, n}).matrix_transpose();

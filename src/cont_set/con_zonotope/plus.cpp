@@ -1,6 +1,7 @@
-// plus - the Minkowski sum of a constrained zonotope with a set or a point, as CORA's plus
+// plus - the Minkowski sum of a constrained zonotope with a set or a point
 //
-// The constraints sit on the block diagonal; a point moves the center. One batch shape.
+// The sum is exact: the centers add, the generators of both join and the constraints sit on the
+// block diagonal. A point moves the center. Both operands have one batch shape.
 //
 // Syntax:
 //           cZres = cz.plus(S);
@@ -10,13 +11,14 @@
 //           cZres = cz + S;
 //
 // Inputs:
-//           S - a constrained zonotope, a zonotope or a box of the dimension of cz
-//           v - a point (..., n)
-//           Z - a zonotope
-//           I - a box (an interval)
+//           cz - constrained zonotope of dimension n
+//           S - constrained zonotope of dimension n
+//           Z - zonotope of dimension n
+//           I - box of dimension n
+//           v - point (batch..., n)
 //
 // Outputs:
-//           cZres - exact: the centers add, the generators of both join
+//           cZres - the sum, a constrained zonotope of dimension n
 //
 // See also: linear_map, Zonotope::plus
 //

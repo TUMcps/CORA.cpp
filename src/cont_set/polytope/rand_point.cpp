@@ -1,23 +1,26 @@
-// rand_point - random points of a polytope, as CORA's polytope.randPoint_
+// rand_point - random points of a polytope
 //
-// "standard" (default) takes a random convex combination of n + 1 extreme points, "extreme" an
-// extreme point in a random direction (for an unbounded set along a random row),
-// "uniform:hitAndRun" the walk of hit and run from a "standard" point, for full-dimensional sets.
-// R^n gets Gaussian points, the empty set none (n, 0). The other uniform walks of CORA (billiard,
-// ball) are Error::not_supported. The points are drawn from rng, so they differ from MATLAB's. Not
-// a batch.
+// Type "standard" takes a random convex combination of n + 1 extreme points, "extreme" an extreme
+// point in a random direction (for an unbounded set along a random row), "uniform:hitAndRun" the
+// walk of hit and run from a "standard" point, for full-dimensional sets. R^n gets Gaussian points,
+// the empty set none (0, n). The points are drawn from rng. Not a batch.
 //
 // Syntax:
 //           p = P.rand_point(N, rng);
-//           p = P.rand_point(N, rng, "extreme");
+//           p = P.rand_point(N, rng, type);
 //
 // Inputs:
+//           P - polytope of dimension n, not a batch
 //           N - the number of points, a positive integer
-//           rng - the random numbers
-//           type - "standard" (default), "extreme", "uniform:hitAndRun"
+//           rng - the generator of the random numbers
+//           type - which points are drawn:
+//             "standard" (default)   a random convex combination of extreme points
+//             "extreme"              an extreme point in a random direction
+//             "uniform:hitAndRun"    a hit-and-run walk, uniform in the set
+//             any other "uniform:..." walk   Error::not_supported
 //
 // Outputs:
-//           p - N points, the rows of (N, n)
+//           p - the points (N, n)
 //
 // See also: Polytope::support_function, Polytope::is_full_dim
 
@@ -109,7 +112,7 @@ Row aux_standard(const Host &host, bool bounded, Rng &rng) {
 }
 
 /// N points of hit and run: a random direction, a uniform point on the chord through the current
-/// point (CORA's aux_randPointHitAndRun for a full-dimensional set).
+/// point.
 Rows aux_hit_and_run(const Host &host, int64_t N, Rng &rng) {
     const HostH &H = host.H;
     const std::size_t n = std::size_t(H.n);

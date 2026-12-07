@@ -1,13 +1,13 @@
 // is_intersecting - whether a constrained zonotope and a set or points intersect
 //
-// The sets are compared without tol (as CORA). "approx" can say true for disjoint sets. For
-// points all of them must lie in the set (CORA's call to contains_ has a missing argument and
-// fails for a constrained zonotope too). A box without points intersects nothing. Not a batch.
+// Two sets intersect if the intersection has a point (a linear program), or, for "approx", if their
+// boxes overlap, which can say true for disjoint sets. The sets are compared without tolerance. For
+// points all of them must lie in the set. A box without points intersects nothing. Not a batch.
 //
 // Syntax:
 //           res = cz.is_intersecting(S);
-//           res = cz.is_intersecting(S, "approx");
-//           res = cz.is_intersecting(points, "exact", tol);
+//           res = cz.is_intersecting(S, method);
+//           res = cz.is_intersecting(S, method, tol);
 //           res = cz.is_intersecting(Z);
 //           res = cz.is_intersecting(Z, method);
 //           res = cz.is_intersecting(Z, method, tol);
@@ -19,15 +19,19 @@
 //           res = cz.is_intersecting(p, method, tol);
 //
 // Inputs:
-//           S - a constrained zonotope, a zonotope, a box, or points (..., n), one per row
-//           method - "exact" (default) or "approx"
-//           tol - for points, the tolerance of contains; default: the repository tolerance
-//           Z - a zonotope
-//           I - a box (an interval)
-//           p - a tensor
+//           cz - constrained zonotope of dimension n
+//           S - constrained zonotope of dimension n
+//           Z - zonotope of dimension n
+//           I - box of dimension n
+//           p - points (..., n), one per row
+//           method - how the sets are compared:
+//             "exact" (default)   a linear program
+//             "approx"            the boxes overlap
+//           tol - for points, the tolerance of contains; for sets only checked; default: the
+//             repository tolerance
 //
 // Outputs:
-//           res - "exact": the intersection is not empty (a linear program); "approx": a bound
+//           res - true if the sets (all the points) intersect
 //
 // See also: intersect, contains
 

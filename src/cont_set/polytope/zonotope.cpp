@@ -1,18 +1,21 @@
-// zonotope - a zonotope that encloses a bounded polytope, as CORA's polytope.zonotope
+// zonotope - a zonotope that contains a bounded polytope
 //
-// "outer" (default) is the parallelotope along the axes of an ellipsoid E = (c, Q): with R =
-// sqrt(Q) the box of R^+ (P - c) is exact from the vertices, and the zonotope is c + R box. CORA
-// takes the largest inscribed ellipsoid, a semidefinite program; here E is the covariance ellipsoid
-// of the vertices (docs/cora-differences.md); every E gives an enclosure. "inner" (a zonotope
-// inside) and "exact" are Error::not_supported, as "exact" is in CORA. R^n and unbounded sets are
+// Method "outer" is the parallelotope along the axes of an ellipsoid E = (c, Q): with R = sqrt(Q)
+// the box of R^+ (P - c) is exact from the vertices, and the zonotope is c + R box. E is the
+// covariance ellipsoid of the vertices (docs/cora-differences.md has the largest inscribed
+// ellipsoid, a semidefinite program); every E gives an enclosure. R^n and unbounded sets are
 // Error::special_error; the empty set has no zonotope. Not a batch.
 //
 // Syntax:
-//           Zonotope Z = P.zonotope();
-//           Zonotope Z = P.zonotope("outer");
+//           Z = P.zonotope();
+//           Z = P.zonotope(method);
 //
 // Inputs:
-//           method - "outer" (default), "inner" or "exact"
+//           P - bounded polytope of dimension n, not a batch
+//           method - which zonotope is returned:
+//             "outer" (default)   a zonotope that contains the set
+//             "inner"             Error::not_supported
+//             "exact"             Error::not_supported
 //
 // Outputs:
 //           Z - a zonotope that contains the set

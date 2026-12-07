@@ -1,15 +1,15 @@
-// vertices - the vertices of a polytope in the plane and in space, as CORA's polytope.vertices_
+// vertices - the vertices of a polytope in the plane and in space
 //
-// The extreme points, found by the vertex form or by enumerating the rows. The plane gets them in
-// counter-clockwise order, space in no order. Unbounded sets have no vertex list
-// (Error::special_error); the empty set none. Not a batch.
+// The vertices are the extreme points, found by the vertex form or by enumerating the rows. In the
+// plane they come in counter-clockwise order around their mean, in space in no order. An unbounded
+// set has no vertex list (Error::special_error); the empty set has none. Not a batch.
 //
 // Syntax:
-//           std::vector<Outline> V = P.vertices();
-//           auto V = P.vertices_3d();
+//           V = P.vertices();
+//           V = P.vertices_3d();
 //
 // Inputs:
-//           -
+//           P - bounded polytope of dimension 2 or 3, not a batch
 //
 // Outputs:
 //           V - the corners of the plane figure, or the points of the solid

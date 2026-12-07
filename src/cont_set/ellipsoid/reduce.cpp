@@ -1,12 +1,13 @@
-// reduce - the order reduction of an ellipsoid, as CORA's ellipsoid.reduce
+// reduce - the order reduction of an ellipsoid
 //
-// An ellipsoid has no generators to reduce, so CORA's reduce returns it unchanged.
+// An ellipsoid has no generators to reduce, so the result is the ellipsoid itself.
 //
 // Syntax:
 //           Eres = E.reduce(order);
 //
 // Inputs:
-//           order - the target order, checked by the entry
+//           E - ellipsoid
+//           order - the target order, checked by the generic entry and otherwise ignored
 //
 // Outputs:
 //           Eres - the same ellipsoid

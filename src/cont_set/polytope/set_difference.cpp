@@ -1,17 +1,16 @@
-// set_difference - the pieces of the difference of two polytopes, as CORA's polytope.mldivide
+// set_difference - the pieces of the difference of two polytopes
 //
 // For full-dimensional sets, piece i is the part of P that lies beyond row i of S and inside the
 // rows before it: {-a_i x <= -b_i, a_j x <= b_j for j < i, rows of P}. The pieces with an interior
-// cover the closure of P \ S. CORA runs the same loop but keeps only the last piece (and compacts P
-// twice, the second time in place of S); the lower-dimensional cases of CORA (equalities, affine
-// hulls) are Error::not_supported here. The empty set minus S is empty, P minus the empty set is P.
-// Not a batch.
+// cover the closure of P \ S. The lower-dimensional cases (equalities, affine hulls) are
+// Error::not_supported. The empty set minus S is empty, P minus the empty set is P. Not a batch.
 //
 // Syntax:
-//           std::vector<Polytope> pieces = P.set_difference(S);
+//           pieces = P.set_difference(S);
 //
 // Inputs:
-//           S - a polytope of the dimension of P
+//           P - polytope of dimension n, not a batch
+//           S - polytope of dimension n
 //
 // Outputs:
 //           pieces - polytopes whose union is the closure of P \ S (none if S contains P)
@@ -67,7 +66,7 @@ void aux_check_inputs(const Polytope &self, const Polytope &S, const Tensor &A, 
     }
 }
 
-/// Fails unless both operands are full-dimensional (CORA's lower-dimensional branches are not
+/// Fails unless both operands are full-dimensional (the lower-dimensional cases are not
 /// ported).
 void aux_require_full_dim(const Polytope &P1, const Polytope &P2) {
     if (!(P1.is_full_dim() && P2.is_full_dim())) {

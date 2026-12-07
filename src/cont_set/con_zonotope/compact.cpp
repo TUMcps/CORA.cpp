@@ -1,19 +1,24 @@
-// compact - fewer rows and generators for the same constrained zonotope, as CORA's compact_
+// compact - the constrained zonotope without redundant constraint rows and generators
 //
-// "zeros" and "all" drop the constraint rows 0 = 0 and the generators that are zero in G and in
-// A; "aligned" leaves the set as it is.
+// Method "zeros" and "all" drop the constraint rows 0 = 0 and the generators that are zero in G and
+// in A; only exact zeros count. A batch drops what every member drops. Method "aligned" returns the
+// set as it is.
 //
 // Syntax:
 //           cZres = cz.compact();
-//           cZres = cz.compact("all");
-//           cZres = cz.compact("all", tol);
+//           cZres = cz.compact(method);
+//           cZres = cz.compact(method, tol);
 //
 // Inputs:
-//           method - "zeros" (default), "all" or "aligned"
-//           tol - checked only (CORA's compact_ drops exact zeros); default: the repository one
+//           cz - constrained zonotope
+//           method - what is dropped:
+//             "zeros" (default)   zero constraint rows and zero generators
+//             "all"               the same as "zeros": the constrained zonotope has one algorithm
+//             "aligned"           nothing
+//           tol - only checked, the zeros are exact; default: the repository tolerance
 //
 // Outputs:
-//           cZres - the set without them; a batch drops what every member drops
+//           cZres - the same set with fewer rows and generators
 //
 // See also: Zonotope::compact, intersect
 //

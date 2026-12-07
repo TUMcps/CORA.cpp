@@ -1,10 +1,11 @@
-// intersect - the intersection of a constrained zonotope with a set, as CORA's and_
+// intersect - the intersection of a constrained zonotope with a set
 //
-// One equality per dimension makes the points agree, c + G x = c2 + G2 x2. The result is compact,
-// without zero rows and generators. A polytope adds its equalities as constraints, and each
-// inequality a'x <= b the constraint a'(c + G x) + s r = m with a new factor s, where
-// [m - r, m + r] = [min a'x, b] (CORA's polytope/and_; for a constrained hyperplane a halfspace
-// that holds the set is skipped). The result keeps the new factors, as CORA's.
+// The intersection is exact. For a constrained zonotope, a zonotope and a box one equality per
+// dimension makes the points agree, c + G x = c2 + G2 x2; the factors of both sets stay, each with
+// its constraints, and the result has no zero rows and generators (compact). A polytope adds its
+// equalities as constraints, and each inequality a'x <= b the constraint a'(c + G x) + s r = m with
+// a new factor s, where [m - r, m + r] = [min a'x, b]; a halfspace that holds the set is skipped
+// for a constrained hyperplane. The result keeps the new factors. Not a batch for a polytope.
 //
 // Syntax:
 //           cZres = cz.intersect(S);
@@ -13,13 +14,14 @@
 //           cZres = cz.intersect(P);
 //
 // Inputs:
-//           S - a constrained zonotope, a zonotope, a box or a polytope of the same dimension
-//           Z - a zonotope
-//           I - a box (an interval)
-//           P - a polytope
+//           cz - constrained zonotope of dimension n
+//           S - constrained zonotope of dimension n
+//           Z - zonotope of dimension n
+//           I - box of dimension n
+//           P - polytope of dimension n
 //
 // Outputs:
-//           cZres - exact: the factors of both sets stay, each with its constraints
+//           cZres - the intersection as a constrained zonotope
 //
 // See also: con_intersect, compact, Zonotope::intersect
 //

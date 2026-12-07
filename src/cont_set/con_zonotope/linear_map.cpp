@@ -1,16 +1,20 @@
-// linear_map - the linear map M * cz of a constrained zonotope, as CORA's mtimes
+// linear_map - the image of a constrained zonotope under a matrix
 //
-// The constraints stay (the factors are the same).
+//                    M * cz = {M x | x in cz}
+//
+// The image is exact: the center and the generators map and the constraints stay, as the factors
+// are the same.
 //
 // Syntax:
 //           cZres = cz.linear_map(M);
 //           cZres = M * cz;
 //
 // Inputs:
-//           M - a matrix (..., m, n) with the dimension n of cz as its columns
+//           cz - constrained zonotope of dimension n
+//           M - matrix (..., m, n)
 //
 // Outputs:
-//           cZres - exact, of dimension m: the center and the generators map
+//           cZres - the image, of dimension m
 //
 // See also: plus, Zonotope::linear_map
 
@@ -65,7 +69,7 @@ Set ConZonotope::linear_map_impl(const Tensor &M) const {
     return priv_affine_image(*this, M, std::nullopt);
 }
 
-// -cz is (-1) * cz in CORA's uminus: no matrix is needed
+// -cz is (-1) * cz: no matrix is needed
 Set ConZonotope::uminus_impl() const { return ConZonotope(c_ * -1.0, G_ * -1.0, F_); }
 
 } // namespace cora::sets

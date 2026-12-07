@@ -1,14 +1,14 @@
-// polytope - the halfspace form of a constrained zonotope, as CORA's conZonotope.polytope
+// polytope - the halfspace form of a constrained zonotope
 //
-// The lifted zonotope [c; -b] + [G; A] x is the set of the points (cz point, A x - b); the facets
-// of it, restricted to the first n coordinates, bound the set. CORA takes the vertices in the
-// plane; the facets of the lifted zonotope are exact in every dimension. Not a batch.
+// The lifted zonotope [c; -b] + [G; A] x contains the points (point of the set, A x - b). Its
+// facets, cut at 0 in the last coordinates, bound the set exactly in every dimension (the MATLAB
+// implementation takes the vertices in the plane, docs/cora-differences.md). Not a batch.
 //
 // Syntax:
-//           Polytope P = cz.polytope();
+//           P = cz.polytope();
 //
 // Inputs:
-//           -
+//           cz - constrained zonotope of dimension n, not a batch
 //
 // Outputs:
 //           P - the same set as {x | C x <= d}

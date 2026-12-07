@@ -1,17 +1,20 @@
-// reduce - an enclosure of a polytope by few random halfspaces, as CORA's polytope.reduce
+// reduce - an enclosure of a polytope by few random halfspaces
 //
-// The set is compacted; the empty set stays empty. The method "rand" draws 2 * order * n Gaussian
+// The set is compacted; the empty set stays empty. Method "rand" draws 2 * order * n Gaussian
 // directions and takes the support function of the set along each as the offset, so the result
 // contains the set (a direction without bound drops its row). Not a batch.
 //
 // Syntax:
-//           Pres = P.reduce(order, "rand");
-//           Pres = P.reduce(order, "rand", &rng);
+//           Pres = P.reduce(order, method);
+//           Pres = P.reduce(order, method, rng);
 //
 // Inputs:
+//           P - polytope of dimension n, not a batch
 //           order - a positive integer: the number of rows is 2 * order * n
-//           method - "rand"
-//           rng - draws the directions (default: a generator of the seed 0)
+//           method - how the rows are chosen:
+//             "rand"   random directions
+//           rng - pointer to the generator that draws the directions; default: a generator of seed
+//             0
 //
 // Outputs:
 //           Pres - a polytope with at most 2 * order * n rows that contains P

@@ -1,17 +1,17 @@
-// rescale_cols - the polytope in the coordinates of a box, as CORALean's rescaleCols
+// rescale_cols - the polytope in the coordinates of a box
 //
-// The coordinates x = mid + diag(rad) y: the rows A diag(rad) (scale_cols) and the offsets
-// b - A mid, the equalities likewise; a constrained zonotope rescales its factors so (CORA's
-// rescale). A polytope in vertex form is converted by constraints first (not a batch). The
-// empty-set flag is kept. CORALean's float definition also bounds the rounding in a slack; the
-// nearest values are these.
+// The coordinates are x = mid + diag(rad) y: the rows become A diag(rad) (scale_cols) and the
+// offsets b - A mid, the equalities likewise. A polytope in vertex form is converted to halfspaces
+// first (not a batch). The empty-set flag is kept. The rounding of the nearest values is not
+// bounded.
 //
 // Syntax:
 //           Pres = P.rescale_cols(mid, rad);
 //
 // Inputs:
 //           P - polytope of dimension n
-//           mid, rad - the center and the radius of the box (..., n)
+//           mid - center of the box (..., n)
+//           rad - radius of the box (..., n)
 //
 // Outputs:
 //           Pres - {y | mid + diag(rad) y in P}, in halfspace form
@@ -23,7 +23,8 @@
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: CORALean's HPolytope.rescaleCols, the factor rows of a constrained zonotope
+// CORA.cpp only: the factor rows of a constrained zonotope
+// CORALean: ContSet/HPolytope/Float/Operations/RescaleCols.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

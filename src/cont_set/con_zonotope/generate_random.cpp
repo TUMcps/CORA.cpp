@@ -1,7 +1,8 @@
-// generate_random - a random constrained zonotope, as CORA's conZonotope.generateRandom
+// generate_random - a random constrained zonotope
 //
-// A random zonotope gives the center and generators. With constraints, the factors of a random
-// point of the box satisfy them: A x0 = b for a random A in [-5, 5] and x0 in [-1, 1].
+// A random zonotope gives the center and the generators. The constraints are satisfied by a random
+// point x0 of the box [-1, 1]^m of the factors: A x0 = b for a random A with entries in [-5, 5].
+// The set is therefore not empty.
 //
 // Syntax:
 //           ConZonotope cz = ConZonotope::generate_random(rng);
@@ -12,14 +13,15 @@
 //             nr_constraints);
 //
 // Inputs:
-//           rng - random numbers
-//           dimension - n (default: that of center, else 1..10)
-//           center - the center (n) (default: 5 randn)
-//           nr_generators - default 2 n
-//           nr_constraints - default random from 0 to nr_generators - n
+//           rng - the random number generator
+//           dimension - dimension n >= 1; default: that of center, else uniform in 1..10
+//           center - center (n); default: 5 times a standard normal vector
+//           nr_generators - number of generators, nonnegative; default 2 n
+//           nr_constraints - number of constraints, nonnegative; default uniform in
+//             0..nr_generators - n
 //
 // Outputs:
-//           cz - a constrained zonotope; no constraints if there are none
+//           cz - the random constrained zonotope, without constraints if there are none
 //
 // See also: Zonotope::generate_random
 
@@ -44,7 +46,7 @@ namespace cora::sets {
 namespace {
 // Steps -------------------------------------------------------------------------------------------
 
-/// The number of constraints: given, else one of 0 .. m - n (CORA's randi).
+/// The number of constraints: given, else one of 0 .. m - n.
 int64_t aux_nr_constraints(Rng &rng, const std::optional<int64_t> &given, int64_t n, int64_t m) {
     if (given) {
         return *given;

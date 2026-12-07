@@ -1,30 +1,37 @@
-// contains - whether a constrained zonotope contains a point, a zonotope or a box
+// contains - whether a constrained zonotope contains points, a zonotope or a box
 //
-// CORA's "exact:polymax" needs Polytope; "approx", "approx:st", "sampling" and "sampling:dual"
-// are not ported. tol also decides whether a set that is a point holds them. A point p is in the
-// set if (p; b) is in the zonotope (c; 0) + (G; A) [-1, 1]^m, a linear program per point. A
-// zonotope or a box is in it if its corners (the sign combinations of its generators) are; of at
-// most 12 generators. An empty set contains no point. Not a batch. CORA's second and third
-// outputs (the certificate and the scaling) are not returned.
+// A point p lies in the set if (p; b) lies in the zonotope with center (c; 0) and generators (G;
+// A), a linear program per point. A zonotope or a box lies in it if its corners (the sign
+// combinations of its generators) do, which limits the generators to at most 12. An empty set
+// contains no point. tol also decides whether a set that is a single point holds a point. Not a
+// batch. Only the verdict is returned, no certificate and no scaling.
 //
 // Syntax:
 //           res = cz.contains(p);
 //           res = cz.contains(p, method);
 //           res = cz.contains(p, method, tol);
 //           res = cz.contains(S);
-//           res = cz.contains(S, "exact");
-//           res = cz.contains(S, "exact", tol);
+//           res = cz.contains(S, method);
+//           res = cz.contains(S, method, tol);
 //           res = cz.contains(I);
 //           res = cz.contains(I, method);
 //           res = cz.contains(I, method, tol);
 //
 // Inputs:
-//           p, S, I - points (..., n), one per row, a zonotope or a box of the dimension of cz
-//           method - "exact" (default) or "exact:venum"
-//           tol - relaxes the norm of the points; default: the repository tolerance
+//           cz - constrained zonotope of dimension n
+//           p - points (..., n), one per row
+//           S - zonotope of dimension n
+//           I - box of dimension n
+//           method - how containment is decided:
+//             "exact" (default)   a linear program per point
+//             "exact:venum"       the same as "exact"
+//             "exact:polymax", "approx", "approx:st", "sampling", "sampling:primal",
+//             "sampling:dual"     Error::not_supported
+//           tol - how far a point may lie outside, in the norm of the set; default: the repository
+//             tolerance
 //
 // Outputs:
-//           res - true if all points are in the set
+//           res - true if every point, or the whole zonotope or box, is in the set
 //
 // See also: is_full_dim, Zonotope::contains
 //
@@ -193,7 +200,7 @@ bool ConZonotope::contains(const Tensor &p, const std::string &method, Tol tol_a
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
 
-    // 2. the test runs on CORA's columns (n, N)
+    // 2. the test runs on columns (n, N)
     const int64_t n = dim();
     // 3. the test on the points
     return aux_contains_points(*this, p.reshape({p.numel() / n, n}).matrix_transpose(), tol);

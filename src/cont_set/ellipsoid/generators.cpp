@@ -1,16 +1,17 @@
-// generators - the generator matrix of an ellipsoid, as CORA's ellipsoid.generators
+// generators - the generator matrix of an ellipsoid
 //
-// One generator per row, as a zonotope's (#163): CORA's matrix transposed. The empty ellipsoid
-// has none, (0, n).
+//                    G' G = Q,   G = sqrt(D) U'  for Q = U D U'
+//
+// The rows are the generators, as for a zonotope. The empty ellipsoid has none, (0, n).
 //
 // Syntax:
-//           Tensor G = E.generators();
+//           G = E.generators();
 //
 // Inputs:
-//           -
+//           E - ellipsoid of dimension n
 //
 // Outputs:
-//           G - sqrt(D) U' for the singular value decomposition Q = U D U', G' G = Q (..., n, n)
+//           G - generators (batch..., n, n), one per row
 //
 // See also: ellipsoid_norm, Zonotope::generators
 

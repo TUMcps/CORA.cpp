@@ -1,8 +1,8 @@
-// unite - an ellipsoid that holds the union of two, as CORA's ellipsoid.or
+// unite - an ellipsoid that contains the union of two ellipsoids
 //
-// Mode "inner" returns the ellipsoid itself, as CORA. "outer": an empty operand gives the other,
+// Method "inner" returns the ellipsoid itself. Method "outer": an empty operand gives the other,
 // and a point inside the other ellipsoid is absorbed. The smallest enclosing ellipsoid of two
-// proper ones is an SDP, which CORA.cpp lacks: Error::not_supported.
+// proper ellipsoids needs a semidefinite program, which is not available: Error::not_supported.
 //
 // Syntax:
 //           Eres = E.unite(S);
@@ -11,9 +11,12 @@
 //           Eres = E.unite(p, method);
 //
 // Inputs:
-//           S - ellipsoid
-//           p - a point (n)
-//           method - "outer" (default) or "inner"
+//           E - ellipsoid of dimension n
+//           S - ellipsoid of dimension n
+//           p - point (n)
+//           method - which enclosure is returned:
+//             "outer" (default)   an ellipsoid that contains the union
+//             "inner"             the ellipsoid E itself
 //
 // Outputs:
 //           Eres - the ellipsoid

@@ -1,15 +1,13 @@
-// origin - the ellipsoid that is the origin, as CORA's ellipsoid.origin
-//
-// The point ellipsoid with Q = 0 and q = 0 in n dimensions.
+// origin - the ellipsoid that is the origin
 //
 // Syntax:
-//           E = Ellipsoid::origin(n);
+//           Ellipsoid E = Ellipsoid::origin(n);
 //
 // Inputs:
-//           n - the dimension, at least 1
+//           n - dimension, n >= 1
 //
 // Outputs:
-//           E - the origin as an ellipsoid
+//           E - the point ellipsoid with Q = 0 and q = 0 in n dimensions
 //
 // See also: empty, Capsule::origin
 

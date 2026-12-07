@@ -1,7 +1,8 @@
-// intersect - the intersection of a polytope with a polytope, a box or a point, as CORA's and_
+// intersect - the intersection of a polytope with a polytope, a box or a point
 //
-// A vertex polytope is converted by constraints first, not in a batch. R^n is neutral. A point
-// gives itself as a vertex polytope if P holds it, else the empty set.
+// The intersection is exact, as halfspaces: the inequalities of both sets stacked, and the
+// equalities. A vertex polytope is converted to halfspaces first, which is not possible in a batch.
+// R^n is neutral. A point gives itself as a vertex polytope if P holds it, else the empty set.
 //
 // Syntax:
 //           Pres = P.intersect(P2);
@@ -10,12 +11,14 @@
 //           Pres = P.intersect(p, tol);
 //
 // Inputs:
-//           P2, I - a polytope or a box of the dimension of P
-//           p - a point (n)
-//           tol - how far the point may be outside P; default: the repository tolerance
+//           P - polytope of dimension n
+//           P2 - polytope of dimension n
+//           I - box of dimension n
+//           p - point (n)
+//           tol - how far the point may lie outside P; default: the repository tolerance
 //
 // Outputs:
-//           Pres - exact, as halfspaces: the inequalities of both sets stacked, and the equalities
+//           Pres - the intersection
 //
 // See also: cart_prod, Polytope::contains
 

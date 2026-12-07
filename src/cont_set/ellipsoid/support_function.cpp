@@ -1,16 +1,19 @@
-// support_function - the support function of an ellipsoid, as CORA's ellipsoid.supportFunc_
+// support_function - the support function of an ellipsoid
 //
-// The largest value of d'x over the ellipsoid: d'q + sqrt(d'Qd). A point (Q = 0 up to eps) gives
-// d'q, and the empty ellipsoid -Inf.
+//                    max_x d'x = d'q + sqrt(d' Q d)
+//
+// A point (Q = 0 up to the machine epsilon) gives d'q, the empty ellipsoid -Inf. The product d'(Q
+// d) is summed in a fixed order, so the lean backend is bit-exact with the formalized definition.
 //
 // Syntax:
 //           val = E.support_function(d);
 //
 // Inputs:
+//           E - ellipsoid of dimension n
 //           d - direction (..., n)
 //
 // Outputs:
-//           val - the maximum, (...)
+//           val - the maximum (...)
 //
 // See also: interval
 //
@@ -41,7 +44,7 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Ellipsoid::support_function_impl(const Tensor &direction) const {
-    // 1. the products of CORA's column of the direction, (..., 1, 1), then (...)
+    // 1. the products of the column of the direction, (..., 1, 1), then (...)
     const Tensor d = direction.expand_dims(-1);
     // 2. the shape
     Shape shape = direction.shape();
@@ -53,7 +56,7 @@ Tensor Ellipsoid::support_function_impl(const Tensor &direction) const {
     }
     // 5. the transposed direction
     const Tensor dt = d.matrix_transpose();
-    // 6. d'(Q d), the order of CORALean's Ellipsoid.supportFuncUp, so lean is bit for bit
+    // 6. d'(Q d), a fixed order, so lean is bit for bit
     const Tensor shift = dt.matmul(q_.expand_dims(-1)), quadratic = dt.matmul(Q_.matmul(d));
     // 7. a point has no spread; the root of the placeholder 1 keeps its gradient finite
     const Tensor point =

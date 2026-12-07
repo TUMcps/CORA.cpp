@@ -1,19 +1,19 @@
-// enclose_points - the polytope spanned by a cloud of points, as CORA's polytope.enclosePoints
+// enclose_points - the polytope spanned by a cloud of points
 //
-// Of equal points the first; a degenerate cloud (flat, a segment, a point) works as well. CORA
-// reduces the cloud to the span of its points by a QR factorization and takes the facets of its
-// convex hull with qhull, which fails for a flat cloud that does not span the origin; here a
-// point is extreme if it is no convex combination of the others (a linear program each). Not a
-// batch.
+// A point is extreme if it is no convex combination of the others (a linear program each); the
+// result has the extreme points as vertices. Of equal points the first is kept. A degenerate cloud
+// (flat, a segment, a point) works as well; the MATLAB implementation reduces the cloud by a QR
+// factorization and takes the facets of its hull, which fails for a flat cloud that does not span
+// the origin. Not a batch.
 //
 // Syntax:
-//           Polytope P = Polytope::enclose_points(points);
+//           P = Polytope::enclose_points(points);
 //
 // Inputs:
 //           points - the points (N, n), one per row, finite unless n = 1
 //
 // Outputs:
-//           P - the vertex polytope of the extreme points of the cloud in their order
+//           P - the vertex polytope of the extreme points of the cloud, in their order
 //
 // See also: convex_hull, Interval::enclose_points
 

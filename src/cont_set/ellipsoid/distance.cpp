@@ -1,17 +1,21 @@
-// distance - the distance measure of points to an ellipsoid, as CORA's ellipsoid.distance
+// distance - the distance measure of points to an ellipsoid
 //
-// (x - q)' Q^-1 (x - q) - 1 for each point: negative inside, 0 on the boundary. In a null direction
-// of Q a deviation counts 1 / tol, the tolerance of the ellipsoid. The distances to ellipsoids and
-// polytopes need a solver and are not ported.
+//                    d = (x - q)' Q^+ (x - q) - 1
+//
+// The measure is negative inside the ellipsoid and 0 on its boundary. In a direction in which Q is
+// degenerate a deviation counts 1 / tol, the tolerance of the ellipsoid. The distance to an
+// ellipsoid or a polytope needs a solver and is Error::not_supported. The empty ellipsoid is
+// Error::empty_set.
 //
 // Syntax:
 //           d = E.distance(p);
 //
 // Inputs:
+//           E - ellipsoid of dimension n
 //           p - points (..., n), one per row
 //
 // Outputs:
-//           d - (...), one value per point
+//           d - the measure of each point (...)
 //
 // See also: is_intersecting, ellipsoid_norm
 
@@ -76,7 +80,7 @@ Tensor Ellipsoid::distance(const Tensor &p) const {
     const Tensor weight =
         Tensor::where(kept, s.ones_like().divide(Tensor::where(kept, s, s.ones_like())),
                       s.full_like(s.shape(), 1.0 / tol_));
-    // 5. the points as CORA's columns (n, N), the measures back in the shape of the points
+    // 5. the points as columns (n, N), the measures back in the shape of the points
     const Shape batch(std::vector<int64_t>(p.shape().begin(), p.shape().end() - 1));
     // 6. the points as columns
     const Tensor P = p.reshape({p.numel() / dim(), dim()}).matrix_transpose();

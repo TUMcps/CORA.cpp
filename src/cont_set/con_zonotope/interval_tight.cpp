@@ -1,11 +1,11 @@
 // interval_tight - the box of a constrained zonotope that keeps the constraints, in floating point
 //
-// CORA's interval solves two linear programs per coordinate. Here the factors are bounded by
+// interval solves two linear programs per coordinate. Here the factors are bounded by
 // `passes` passes of Fourier-Motzkin contraction (Koller et al., ICLR 2026, Prop. 3) on the rows of
 // the constraints from the unit box: each row contracts the box of the previous pass alone, and the
 // contractions intersect. The box is c + G J, with J the bounds of the factors, plus the rounding
-// error. Every operation is one rounded step in CORALean's order, so the result is bit-identical
-// to its `ConZonotope.intervalTight`; it is never tighter than CORA's exact ranges.
+// error. Every operation is one rounded step in a fixed order, so the result is bit-identical
+// to the formalized definition; it is never tighter than the exact ranges of interval.
 //
 // Syntax:
 //           Interval I = cz.interval_tight(passes);
@@ -24,7 +24,8 @@
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: CORALean's float definition replaces CORA's linear programs
+// CORA.cpp only: a floating-point box by Fourier-Motzkin passes instead of linear programs
+// CORALean: ContSet/Conversion/Float/Operations/ConZonotope_to_IntervalTight.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

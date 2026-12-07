@@ -1,19 +1,22 @@
-// con_zonotope - the constrained zonotope of a polytope, as CORA's polytope.conZonotope
+// con_zonotope - the constrained zonotope of a polytope
 //
-// "exact:supportFunc" takes the box around the set (the argument, else interval()) as the
-// zonotope and the rows as constraints with slack factors; "exact:vertices" does so around the
-// box of the vertices, the slack from their extremes (Theorem 1 of Scott et al., Automatica
-// 2016). The empty set gives ConZonotope::empty(n); R^n and any unbounded set are
-// Error::special_error. Not a batch.
+// Method "exact:supportFunc" takes the box around the set (box, else the interval hull) as the
+// zonotope and the rows as constraints with slack factors. Method "exact:vertices" does so around
+// the box of the vertices, the slack from their extremes (Theorem 1 of Scott et al.). The empty set
+// gives ConZonotope::empty(n); R^n and any unbounded set are Error::special_error. Not a batch.
 //
 // Syntax:
-//           ConZonotope cz = P.con_zonotope();
-//           cz = P.con_zonotope("exact:vertices");
-//           cz = P.con_zonotope("exact:supportFunc", box);
+//           cz = P.con_zonotope();
+//           cz = P.con_zonotope(method);
+//           cz = P.con_zonotope(method, box);
 //
 // Inputs:
-//           P - bounded polytope
-//           method - "exact:supportFunc" (default) or "exact:vertices"
+//           P - bounded polytope of dimension n
+//           method - how the constrained zonotope is built:
+//             "exact:supportFunc" (default)   the box around the set, the rows as constraints
+//             "exact:vertices"                the box of the vertices, the slack from them
+//           box - a box of dimension n that contains P, used by "exact:supportFunc"; default: the
+//             interval hull of P
 //
 // Outputs:
 //           cz - the same set as a constrained zonotope
@@ -80,7 +83,7 @@ ConZonotope aux_by_vertices(const Polytope &P) {
         return ConZonotope::empty(n);
     }
     const Polytope::Constraints C = P.constraints();
-    // the vertices and the offsets as CORA's columns, the constrained zonotope's layout
+    // the vertices and the offsets as columns, the constrained zonotope's layout
     const Tensor V =
         priv_points_tensor(P.is_h_rep() ? P.A() : P.V(), n, vertices).matrix_transpose();
     const Tensor A_all = Tensor::concat({C.A, C.Ae}, 0),

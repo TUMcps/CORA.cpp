@@ -1,39 +1,41 @@
-// contains - whether an ellipsoid contains points, a zonotope or a box, as CORA's contains_
+// contains - whether an ellipsoid contains points, a zonotope, a box or an ellipsoid
 //
-// The default tol is CORA's contains default. For a set: an unbounded set is not contained, an
-// empty one is; a set that is a point as a point; else the zonotope (a box as its zonotope) is
-// contained iff all its vertices are, found by a search over the signs of the generators, longest
-// first, that cuts a branch when no completion can exceed 1 + tol. An ellipsoid that is a point
-// contains only points within tol of it, an empty one only the empty set. A set that is a point
-// is compared with the tolerance (CORA compares exactly, and passes it to a function that takes
-// fewer arguments, docs/cora-differences.md). Error::not_supported: "approx" (an SDP) and an
-// ellipsoid as the contained set unless it is a point or empty. Not a batch.
+// A point x is contained if its ellipsoid norm (x - q)' Q^+ (x - q) is at most 1 + tol. A zonotope
+// (a box is its zonotope) is contained if all its vertices are, found by a search over the signs of
+// the generators, longest first, that cuts a branch when no completion can exceed 1 + tol. An
+// unbounded set is not contained, an empty one is. An ellipsoid that is a point contains only
+// points within tol of it, an empty one only the empty set. A contained set that is a point is
+// compared with the tolerance (docs/cora-differences.md). An ellipsoid is contained only if it is a
+// point or empty, else Error::not_supported. Not a batch.
 //
 // Syntax:
-//           Mask m = E.contains(p);
-//           Mask m = E.contains(Z, method);
-//           bool res = E.contains(Z, method, tol);
-//           E.contains(I);
-//           Mask m = E.contains(I, method);
-//           Mask m = E.contains(I, method, tol);
-//           Mask m = E.contains(S_interval);
-//           Mask m = E.contains(S_interval, method);
-//           Mask m = E.contains(S_interval, method, tol);
-//           Mask m = E.contains(S_ellipsoid);
-//           Mask m = E.contains(S_ellipsoid, method);
-//           Mask m = E.contains(S_ellipsoid, method, tol);
+//           m = E.contains(p);
+//           m = E.contains(p, method);
+//           m = E.contains(p, method, tol);
+//           res = E.contains(Z);
+//           res = E.contains(Z, method);
+//           res = E.contains(Z, method, tol);
+//           res = E.contains(I);
+//           res = E.contains(I, method);
+//           res = E.contains(I, method, tol);
+//           res = E.contains(S);
+//           res = E.contains(S, method);
+//           res = E.contains(S, method, tol);
 //
 // Inputs:
-//           p - points (..., n), one per row; the mask has one flag per point
-//           Z, I - a zonotope, a box
-//           S - an ellipsoid
-//           method - "exact" (default; the points ignore it)
+//           E - ellipsoid of dimension n, not a batch
+//           p - points (..., n), one per row
+//           Z - zonotope of dimension n
+//           I - box of dimension n
+//           S - ellipsoid of dimension n
+//           method - how containment is decided:
+//             "exact" (default)   decided exactly
+//             "approx"            for points the same as "exact"; for a set Error::not_supported
 //           tol - allowed excess of the ellipsoid norm over 1; default: the repository tolerance
-//           S_interval - a box (an interval)
-//           S_ellipsoid - an ellipsoid
 //
 // Outputs:
-//           res - for points, the ellipsoid norm of p - q is at most 1 + tol
+//           m - mask with one flag per point (...): true if the point is contained
+//           res - true if the whole set is contained
 //
 // See also: ellipsoid_norm, Zonotope::contains
 //
@@ -68,7 +70,7 @@ namespace cora::sets {
 namespace {
 // Search ------------------------------------------------------------------------------------------
 
-// The search keeps CORA's layout: points and generators are the columns of P and G (n, N).
+// The search works on columns: points and generators are the columns of P and G (n, N).
 
 /// The center of E as a column (n, 1).
 Tensor aux_center(const Ellipsoid &E) { return E.q().expand_dims(-1); }
@@ -155,7 +157,7 @@ Tensor aux_point_flags(const Ellipsoid &E, const Tensor &p, double tol) {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the call is refused: a batch, a method, or the wrong dimension. Only points
-/// are decided with "approx" (exactly, as CORA does); for a set it needs an SDP.
+/// are decided with "approx" (exactly); for a set it needs an SDP.
 void aux_check_inputs(const Ellipsoid &E, int64_t n, const std::string &method, bool is_set) {
     if (E.Q().ndim() != 2) {
         CORA_FAIL(Error::not_supported, std::string("contains: it decides one ellipsoid; "

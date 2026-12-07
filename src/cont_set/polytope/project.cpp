@@ -1,16 +1,16 @@
-// project - the projection of a polytope onto some dimensions, as CORA's polytope.project
+// project - the projection of a polytope onto some dimensions
 //
-// Vertices are selected (V(dims, :), also for repeated dimensions and in a batch); halfspaces are
+// Vertices are selected (V(dims, :), also for repeated dimensions and in a batch). Halfspaces are
 // projected by Fourier-Motzkin elimination of the other coordinates, with the rows normalized and
-// compacted after every step (CORA's default 'fourier_jones' needs a compiled extension, and for
-// two dimensions of a bounded set it goes through the vertices; the result is the same set). A
+// compacted after every step; for two dimensions of a bounded set the result is the same set. A
 // repeated dimension of a halfspace set is Error::not_supported. Not a batch for halfspaces.
 //
 // Syntax:
 //           Pres = P.project(dims);
 //
 // Inputs:
-//           dims - the dimensions to keep (0-based, in the order of the result)
+//           P - polytope of dimension n
+//           dims - the dimensions to keep (0-based), in the order of the result
 //
 // Outputs:
 //           Pres - the projection; a vertex set stays a vertex set

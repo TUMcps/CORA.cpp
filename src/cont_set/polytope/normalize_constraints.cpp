@@ -1,16 +1,21 @@
-// normalize_constraints - a polytope's halfspaces scaled, as CORA's normalizeConstraints
+// normalize_constraints - the same polytope with its rows scaled
 //
-// The same set with its rows scaled: "b" (default; also "be") divides each row by the magnitude of
-// its offset so that it becomes +-1 (an equality's 1; rows with offset 0 stay), "A" (also "Ae")
-// divides each row by its Euclidean length (rows of length 0 stay). CORA applies every type to the
-// inequalities and the equalities. A vertex polytope has no rows (Error::special_error).
+// Type "b" and "be" divide each row of the inequalities and the equalities by the magnitude of its
+// offset so that it becomes +-1 (an equality's 1; rows with offset 0 stay). Type "A" and "Ae"
+// divide each row by its Euclidean length (rows of length 0 stay). A vertex polytope has no rows:
+// Error::special_error.
 //
 // Syntax:
 //           Pres = P.normalize_constraints();
-//           Pres = P.normalize_constraints("A");
+//           Pres = P.normalize_constraints(type);
 //
 // Inputs:
-//           type - "b" (default), "be", "A" or "Ae"
+//           P - polytope of dimension n in halfspace form
+//           type - what the rows are scaled by:
+//             "b" (default)   the magnitude of the offset
+//             "be"            the same as "b"
+//             "A"             the Euclidean length of the row
+//             "Ae"            the same as "A"
 //
 // Outputs:
 //           Pres - the polytope with the scaled rows

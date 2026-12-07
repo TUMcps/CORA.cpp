@@ -62,7 +62,7 @@ std::vector<bool> Ellipsoid::is_bad_dir(const Ellipsoid &E2, const Tensor &L) co
     const double tol = std::min(tol_, E2.tol());
     // 2. 1 / the largest generalized eigenvalue
     const double r = 1.0 / priv_simdiag(Q_, E2.Q(), tol).second.diagonal().max().item();
-    // 3. the directions as CORA's columns (n, k)
+    // 3. the directions as columns (n, k)
     const Tensor Lc = L.matrix_transpose();
     // 4. the first form
     const Tensor q1 = Lc.multiply(Q_.matmul(Lc)).sum(0, true);

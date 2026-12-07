@@ -1,10 +1,10 @@
 // enclose - a constrained zonotope that encloses a set and its image under an affine map
 //
-// The first columns of A and b of both sets agree up to eps; S is a constrained zonotope.
-//
-// The generators in common give (G+G2)/2 and (G-G2)/2, then come (c-c2)/2 and the extra
-// generators of the longer set; the constraints are those of cz on the first factors, none on the
-// new ones.
+// The second set is a linear image of the first: its constraints are those of cz on the common
+// factors. The enclosure has the center (c + c2)/2, the generators (G + G2)/2 and (G - G2)/2 of the
+// common factors, then (c - c2)/2 and the extra generators of the longer set. The constraints are
+// those of cz on the first factors and none on the new ones. A second set that is no image of cz
+// (different constraints, or a constraint on an extra factor) is Error::special_error.
 //
 // Syntax:
 //           cZres = cz.enclose(cz2);
@@ -12,11 +12,14 @@
 //           cZres = cz.enclose(M, t);
 //
 // Inputs:
-//           cz2 - the second set, a linear image of cz: its constraints are those of cz
-//           M, S - the second set is M cz + S, or M cz + t for a point t (n2)
+//           cz - constrained zonotope of dimension n
+//           cz2 - the second set, a linear image of cz, of dimension n
+//           M - matrix of the map (n2, n)
+//           S - constrained zonotope; the second set is M cz + S
+//           t - point (n2); the second set is M cz + t
 //
 // Outputs:
-//           cZres - encloses the union: center (c+c2)/2
+//           cZres - the constrained zonotope that contains cz and the second set
 //
 // See also: convex_hull, Zonotope::enclose
 

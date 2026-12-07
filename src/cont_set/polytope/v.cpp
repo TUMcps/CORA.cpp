@@ -1,15 +1,18 @@
-// v - the V of Polytope
+// v - the vertices of a polytope that holds them
+//
+// The vertex form must be held: a polytope given by halfspaces has no stored vertices
+// (Error::special_error), and vertices() computes them.
 //
 // Syntax:
-//           res = P.v();
+//           V = P.v();
 //
 // Inputs:
-//           -
+//           P - polytope of dimension n that holds its vertices
 //
 // Outputs:
-//           res - a Tensor
+//           V - the vertices (..., N, n), one per row
 //
-// See also: polytope
+// See also: polytope, vertices
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026

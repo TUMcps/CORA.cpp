@@ -1,20 +1,23 @@
-// rand_point - random points of a constrained zonotope, as CORA's conZonotope.randPoint
+// rand_point - random points of a constrained zonotope
 //
-// Without constraints the zonotope's. "standard" mixes the candidate vertices with random convex
-// weights; "extreme" takes the support point of random directions. CORA's "uniform" walks are not
-// ported. A set with constraints is not a batch.
+// Without constraints the points are those of the zonotope. With constraints "standard" mixes the
+// candidate vertices with random convex weights and "extreme" takes the support point of a random
+// direction. Not a batch if there are constraints. An empty set gives no points.
 //
 // Syntax:
 //           P = cz.rand_point(N, rng);
-//           P = cz.rand_point(N, rng, "extreme");
+//           P = cz.rand_point(N, rng, type);
 //
 // Inputs:
+//           cz - constrained zonotope of dimension n
 //           N - number of points
-//           rng - random numbers
-//           type - "standard" or "extreme"
+//           rng - the generator of the random numbers
+//           type - which points are drawn:
+//             "standard" (default)   a random convex combination of the candidate vertices
+//             "extreme"              the support point in a random direction
 //
 // Outputs:
-//           P - points as rows (N, n); none, (0, n), for an empty set
+//           P - the points as rows (N, n); (0, n) for an empty set
 //
 // See also: support_function, vertices
 //
@@ -120,7 +123,7 @@ Tensor ConZonotope::rand_point_impl(int64_t N, Rng &rng, const std::string &type
     if (A().shape()[A().ndim() - 2] == 0) {
         return Zonotope(c_, G_).rand_point(N, rng, type);
     }
-    // 2. the sampling runs on CORA's columns (n, N); the points are their rows
+    // 2. the sampling runs on columns (n, N); the points are their rows
     if (type == "extreme") {
         return aux_extreme(*this, N, rng).matrix_transpose();
     }

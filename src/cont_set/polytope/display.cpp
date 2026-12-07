@@ -1,19 +1,19 @@
-// display - the text that describes a polytope, as CORA's polytope.display
+// display - the text that describes a polytope
 //
-// As far as they are held (a batch: only the shapes). CORA also lists the properties it has found
-// out; here they are computed when asked for.
+// The text has the dimension, the vertices and the inequality and equality constraints, as far as
+// they are held (the other form is computed when asked for). For a batch only the shapes are shown.
 //
 // Syntax:
-//           std::string text = P.display();
+//           text = P.display();
 //           std::cout << P;
 //
 // Inputs:
 //           P - polytope
 //
 // Outputs:
-//           text - its dimension, its vertices and its inequality and equality constraints
+//           text - the description
 //
-// See also: Zonotope display, src/global/format.h
+// See also: Zonotope::display, src/global/format.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
