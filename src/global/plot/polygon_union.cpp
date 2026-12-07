@@ -35,7 +35,9 @@
 #include <optional>
 #include <unordered_map>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::plotting {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -472,6 +474,6 @@ std::vector<Outline> union_polygons(const std::vector<Outline> &given, double re
     return aux_thin_loops(*loops, eps);
 }
 
-} // namespace cora
+} // namespace cora::plotting
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

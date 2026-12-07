@@ -24,7 +24,7 @@
 
 #include "cora/specification/stl.h"
 
-namespace cora {
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -84,6 +84,6 @@ Stl Stl::negation_normal_form() const {
     return aux_push(*this, false);
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

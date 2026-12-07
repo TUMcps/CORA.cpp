@@ -28,7 +28,9 @@
 #include <algorithm>
 #include <unordered_set>
 
-namespace cora {
+using namespace cora::tensor;
+
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -108,6 +110,6 @@ Interval LevelSet::fun_han(const Interval &I) const {
     return {Tensor::concat(lo, 0).squeeze(-1), Tensor::concat(hi, 0).squeeze(-1)};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

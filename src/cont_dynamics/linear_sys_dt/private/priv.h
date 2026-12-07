@@ -27,7 +27,7 @@
 #include <optional>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 // Signals and Steps -------------------------------------------------------------------------------
 
 /// A signal of M runs over `length` time points of `dim` components (M, length, dim), from one
@@ -53,8 +53,8 @@ struct ConformDims {
 /// augment_u_with_v), the parts m, r, s of the inputs, the nominal initial states x0 (M, n) and
 /// inputs u (M, K, m + r + s), the outputs y (M, S, K, p) and the number K of time points.
 struct ConformSuite {
-    Zonotope X0;
-    std::optional<Zonotope> U = std::nullopt;
+    sets::Zonotope X0;
+    std::optional<sets::Zonotope> U = std::nullopt;
     int64_t m = 0, r = 0, s = 0;
     Tensor x0 = {}, u = {}, y = {};
     int64_t K = 0;
@@ -155,7 +155,7 @@ ConformResult priv_conform_models_result(const ReachProblem<> &problem, const Co
                                          const ConformModels &models, const alg::Conform &alg);
 
 /// The flags (N) of the points (N, d) in Z; rows with a NaN count as inside.
-Tensor priv_conform_contains(const Zonotope &Z, const Tensor &points, Tol tol);
+Tensor priv_conform_contains(const sets::Zonotope &Z, const Tensor &points, Tol tol);
 
 /// The flags (M, S, K) of the measurements inside their output set (NaN measurements inside).
 Tensor priv_conform_inside(const ConformData &data, Tol tol);
@@ -192,6 +192,6 @@ Tensor priv_simulation_fit(const Tensor &M0, const Trajectory &trajectories, int
 Tensor priv_levenberg_marquardt(const Tensor &theta0, int max_iterations,
                                 const std::function<Tensor(const Tensor &, Tensor *)> &residuals);
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

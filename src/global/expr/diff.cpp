@@ -32,7 +32,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
@@ -130,6 +130,6 @@ Expr Expr::diff(int i) const {
     return aux_diff_unary(n.op, n.a, n.index, n.value, da);
 }
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

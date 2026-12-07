@@ -29,7 +29,7 @@
 
 #include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
 
-namespace cora {
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -47,6 +47,6 @@ Tensor NonlinDASys::consistent_initial_state(const Tensor &x0, const Tensor &y0,
         .squeeze(-1);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

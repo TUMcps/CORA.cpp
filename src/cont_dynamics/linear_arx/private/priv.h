@@ -26,7 +26,7 @@
 
 #include <optional>
 
-namespace cora {
+namespace cora::dynamics {
 
 /// The first p outputs of M runs (M, p, q), from (p, q), (M, p, q) or the window (p q) or (M, p q).
 Tensor priv_arx_initial(const Tensor &y0, int64_t p, int64_t q);
@@ -57,6 +57,6 @@ ConformSuite priv_arx_conform_suite(const Trajectory &suite, const ReachProblem<
 /// The data of a linear ARX model at the centers of the sets, V entering as B_0 = I.
 ConformData priv_arx_conform_data(const LinearARX &sys, const ConformSuite &s);
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

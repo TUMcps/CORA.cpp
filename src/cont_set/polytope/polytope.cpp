@@ -41,7 +41,7 @@
 
 #include <tuple>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -276,6 +276,6 @@ Polytope::Polytope(const PolyZonotope &)
           "Polytope(PolyZonotope): CORA bounds the support function along template "
           "directions by a branch and bound (contSet/@polyZonotope/polytope.m)")) {}
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -28,7 +28,7 @@
 
 #include "cora/cont_set/polygon/polygon.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -55,6 +55,6 @@ bool Polygon::representsa(const std::string &type, Tol) const {
               "representsa: a polygon answers 'emptySet' and 'polygon' only, got '" + type + "'");
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

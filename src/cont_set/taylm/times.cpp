@@ -36,13 +36,13 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
 
-using Bounds = detail::ScalarInterval;
+using Bounds = cora::detail::ScalarInterval;
 
 /// The degree of a monomial.
 int aux_degree(const Taylm::Monomial &m) {
@@ -74,8 +74,9 @@ Bounds aux_cross_remainder(const std::array<double, 2> &p_bounds,
                            const std::array<double, 2> &q_bounds, const Bounds &r,
                            const Bounds &s) {
     const Bounds p = {p_bounds[0], p_bounds[1]}, q = {q_bounds[0], q_bounds[1]};
-    Bounds rest = detail::times_zero_inf(p, s);
-    for (const Bounds &b : {detail::times_zero_inf(q, r), detail::times_zero_inf(r, s)}) {
+    Bounds rest = cora::detail::times_zero_inf(p, s);
+    for (const Bounds &b :
+         {cora::detail::times_zero_inf(q, r), cora::detail::times_zero_inf(r, s)}) {
         rest = rest + b;
     }
     return rest;
@@ -95,7 +96,8 @@ void aux_multiply_terms(std::map<Taylm::Monomial, double> &out,
             if (aux_degree(m) <= max_order) {
                 out[m] += c1 * c2;
             } else {
-                rest = rest + detail::times_zero_inf(aux_monomial_range(m), {c1 * c2, c1 * c2});
+                rest =
+                    rest + cora::detail::times_zero_inf(aux_monomial_range(m), {c1 * c2, c1 * c2});
             }
         }
     }
@@ -153,7 +155,7 @@ Taylm Taylm::times(double s) const {
         term.second *= s;
     }
     // 3. the remainder scales: its ends swap for a negative number
-    const Bounds b = detail::times_zero_inf({rem_lo_, rem_hi_}, {s, s});
+    const Bounds b = cora::detail::times_zero_inf({rem_lo_, rem_hi_}, {s, s});
     // 4. the lower end of the remainder
     out.rem_lo_ = b.lo;
     // 5. the upper end
@@ -173,12 +175,12 @@ std::array<double, 2> Taylm::polynomial_bounds() const {
     Bounds sum = {0.0, 0.0};
     // 2. each term adds its range
     for (const auto &[m, c] : terms_) {
-        sum = sum + detail::times_zero_inf(aux_monomial_range(m), {c, c});
+        sum = sum + cora::detail::times_zero_inf(aux_monomial_range(m), {c, c});
     }
     // 3. the bounds of the polynomial part
     return {sum.lo, sum.hi};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -27,7 +27,7 @@
 #include "cora/cont_set/interval/interval.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -66,6 +66,6 @@ Interval Interval::from_center_delta(const Tensor &center, const Tensor &delta) 
     return matrix(center - R, center + R);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

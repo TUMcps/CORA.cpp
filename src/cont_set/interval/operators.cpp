@@ -11,7 +11,7 @@
 
 #include <cstdlib>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -217,6 +217,6 @@ Interval operator*(const Interval &I, const Tensor &M) { return I.matmul(M); }
 /// The product of two boxes.
 Interval operator*(const Interval &I, const Interval &I2) { return I.matmul(I2); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

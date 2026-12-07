@@ -31,7 +31,7 @@
 #include <limits>
 #include <string>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -86,6 +86,6 @@ Interval ConZonotope::support_function_range(const Tensor &d) const {
     return {Tensor::like(c_, {range->first}, {1}), Tensor::like(c_, {range->second}, {1})};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

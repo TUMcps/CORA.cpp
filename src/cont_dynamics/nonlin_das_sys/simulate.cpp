@@ -31,7 +31,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -135,6 +135,6 @@ Trajectory NonlinDASys::simulate(const Tensor &x0, const Tensor &y_guess, const 
     return Trajectory::from_points(run.xs, {}, options.time_step, run.ys);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

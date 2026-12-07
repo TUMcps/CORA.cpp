@@ -23,7 +23,7 @@
 
 #include "cora/cont_set/fullspace/fullspace.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -55,6 +55,6 @@ Fullspace Fullspace::convex_hull(const ContSet &S) const {
     return *this;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

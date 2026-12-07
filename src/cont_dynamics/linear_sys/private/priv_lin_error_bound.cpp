@@ -40,7 +40,7 @@
 #include <numeric>
 #include <stdexcept>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -602,6 +602,6 @@ double LinErrorBound::estimate_time_step_size(double t, int k, int kIter, bool f
     return time_step;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

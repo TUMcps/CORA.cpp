@@ -34,7 +34,7 @@
 #include <cmath>
 #include <limits>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -134,6 +134,6 @@ Trajectory Trajectory::concat(const std::vector<Trajectory> &parts) {
     return Trajectory(u, x, y, longest->t(), longest->time_step(), longest->name());
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

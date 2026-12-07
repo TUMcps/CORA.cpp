@@ -29,7 +29,7 @@
 
 #include "cora/global/error.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -45,6 +45,6 @@ void Td3Options::validate() const {
     }
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -57,7 +57,9 @@
 #include <limits>
 #include <optional>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -462,6 +464,6 @@ CORA_FROM_NUMBERS Explanation NeuralNetwork::explain(const Tensor &x, int64_t la
     return out;
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

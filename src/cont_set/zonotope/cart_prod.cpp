@@ -31,7 +31,7 @@
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -159,6 +159,6 @@ Zonotope Zonotope::cart_prod(const Tensor &p, const Zonotope &Z) {
             Tensor::concat({aux_zeros(Z.generators(), Z.nr_generators(), n1), Z.generators()}, -1)};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

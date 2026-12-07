@@ -15,6 +15,7 @@
 #include "testing.h"
 
 using namespace cora;
+using namespace cora::sets;
 using test::check;
 using test::random_direction;
 using test::support;

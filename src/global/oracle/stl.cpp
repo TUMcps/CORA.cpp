@@ -21,6 +21,8 @@
 #include <string>
 #include <utility>
 
+using namespace cora::specification;
+
 namespace cora::lean {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //

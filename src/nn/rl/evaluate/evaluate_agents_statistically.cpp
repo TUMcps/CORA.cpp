@@ -40,7 +40,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::nn::rl {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -153,6 +153,6 @@ Statistics evaluate_agents_statistically(const std::vector<std::vector<const Age
     return out;
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

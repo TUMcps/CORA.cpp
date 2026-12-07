@@ -17,7 +17,9 @@
 
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 
-namespace cora {
+using namespace cora::tensor;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -68,6 +70,6 @@ NonlinearSysDT::NonlinearSysDT(const InputDynamics &f, int64_t n, int64_t m, dou
                                const InputDynamics &g, int64_t r)
     : state_(f, n, m), output_(g, n, m, r), time_step_(aux_checked_time_step(time_step)) {}
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

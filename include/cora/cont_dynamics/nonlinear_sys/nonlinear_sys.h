@@ -43,15 +43,15 @@
 #include <string>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 // The dynamics and the results of its operations --------------------------------------------------
 
 /// The right-hand side of x' = f(x): the n components, given the states x[0], ..., x[n-1].
-using Dynamics = std::function<std::vector<Expr>(const std::vector<Expr> &x)>;
+using Dynamics = std::function<std::vector<tensor::Expr>(const std::vector<tensor::Expr> &x)>;
 
 /// The right-hand side of x' = f(x, u), given the states x[0..n-1] and the inputs u[0..m-1].
-using InputDynamics =
-    std::function<std::vector<Expr>(const std::vector<Expr> &x, const std::vector<Expr> &u)>;
+using InputDynamics = std::function<std::vector<tensor::Expr>(const std::vector<tensor::Expr> &x,
+                                                              const std::vector<tensor::Expr> &u)>;
 
 /// Raises if the kind of basis functions is none of the four (unless the templates are the user's).
 inline void check_basis_kind(const std::string &kind, bool has_phi) {
@@ -83,21 +83,21 @@ struct IdentifyBasis {
 /// The affine system of a step (CORA's linearize: linsys, linParams and linError): x' = A x + u
 /// with u in U + u_const, expanded at (x_star, u_star).
 struct Linearized {
-    Tensor x_star;  ///< the expansion point (n) (CORA's p.x)
-    Tensor u_star;  ///< the expansion input (m) (CORA's p.u)
-    Tensor f0;      ///< f at the expansion point (n) (CORA's f0)
-    LinearSys sys;  ///< x' = A x with the input u in the state space (B = I)
-    Zonotope U;     ///< B (U - u_star) without its center (CORA's linParams.U)
-    Tensor u_const; ///< f0 plus that center (n) (CORA's linParams.uTrans)
+    Tensor x_star;    ///< the expansion point (n) (CORA's p.x)
+    Tensor u_star;    ///< the expansion input (m) (CORA's p.u)
+    Tensor f0;        ///< f at the expansion point (n) (CORA's f0)
+    LinearSys sys;    ///< x' = A x with the input u in the state space (B = I)
+    sets::Zonotope U; ///< B (U - u_star) without its center (CORA's linParams.U)
+    Tensor u_const;   ///< f0 plus that center (n) (CORA's linParams.uTrans)
 };
 
 /// One step of reach: the set over the step and at its end, and the linearization error that
 /// the next step starts from (CORA's Rnext.ti, Rnext.tp.set and Rnext.tp.error).
 struct NonlinearStep {
     /// The set over the step.
-    Zonotope time_interval;
+    sets::Zonotope time_interval;
     /// The set at the end of the step.
-    Zonotope time_point;
+    sets::Zonotope time_point;
     /// The linearization error.
     Tensor error;
 };
@@ -108,9 +108,9 @@ struct NonlinearStep {
 /// The sets of reach with alg::Polynomialization: the same fields as NonlinearStep.
 struct PolyNonlinearStep {
     /// The polynomial set over the step.
-    PolyZonotope time_interval;
+    sets::PolyZonotope time_interval;
     /// The polynomial set at the end of the step.
-    PolyZonotope time_point;
+    sets::PolyZonotope time_point;
     /// The linearization error.
     Tensor error;
 };
@@ -126,13 +126,13 @@ class NonlinearSys {
 
     // Data ----------------------------------------------------------------------------------------
 
-    int64_t n_;                  ///< the number of states
-    int64_t m_;                  ///< the number of inputs
-    int64_t r_;                  ///< the number of components of f (the rows of the derivatives)
-    std::vector<Expr> f_;        ///< the dynamics, one expression per component
-    std::vector<Expr> jacobian_; ///< the Jacobian, row-major over (i, j)
-    std::vector<Expr> hessian_;  ///< the Hessians, row-major over (i, j, k)
-    std::shared_ptr<ThirdOrder> third_; ///< the third-order derivatives, derived on first use
+    int64_t n_;                   ///< the number of states
+    int64_t m_;                   ///< the number of inputs
+    int64_t r_;                   ///< the number of components of f (the rows of the derivatives)
+    std::vector<tensor::Expr> f_; ///< the dynamics, one expression per component
+    std::vector<tensor::Expr> jacobian_; ///< the Jacobian, row-major over (i, j)
+    std::vector<tensor::Expr> hessian_;  ///< the Hessians, row-major over (i, j, k)
+    std::shared_ptr<ThirdOrder> third_;  ///< the third-order derivatives, derived on first use
 
   public:
     // Construction --------------------------------------------------------------------------------
@@ -157,7 +157,7 @@ class NonlinearSys {
     /// Whether all second derivatives of f vanish identically (CORA's out_isLinear).
     bool is_affine() const;
     /// The components of f, as written on the symbolic states and inputs.
-    const std::vector<Expr> &expressions() const { return f_; }
+    const std::vector<tensor::Expr> &expressions() const { return f_; }
 
     /// The number m of inputs.
     int64_t input_dim() const { return m_; }
@@ -194,84 +194,90 @@ class NonlinearSys {
     // Reachability --------------------------------------------------------------------------------
 
     /// f over the box x (bounds (n, 1)) and u (bounds (m, 1)): a range of shape (n, 1).
-    Range enclosure(const Range &x, const std::optional<Range> &u = std::nullopt) const;
+    tensor::Range enclosure(const tensor::Range &x,
+                            const std::optional<tensor::Range> &u = std::nullopt) const;
 
     /// The Hessian d2f_i/dz_j dz_k over the box, row-major (i, j, k), each a range of shape (1, 1);
     /// an entry that is identically 0 is empty (CORA's hessian on intervals).
-    Hessians hessian_enclosure(const Range &x, const std::optional<Range> &u = std::nullopt) const;
+    Hessians hessian_enclosure(const tensor::Range &x,
+                               const std::optional<tensor::Range> &u = std::nullopt) const;
 
     /// The affine system of a step from R with the input set U (CORA's linearize): expanded at
     /// the center of R moved by half a step of the flow, and at the center of U.
-    Linearized linearize(const Zonotope &R, const std::optional<Zonotope> &U,
+    Linearized linearize(const sets::Zonotope &R, const std::optional<sets::Zonotope> &U,
                          double time_step) const;
 
     /// linearize from the center (n) of a set of any class, unchecked (the algorithms check).
-    Linearized linearize_impl(const Tensor &center, const std::optional<Zonotope> &U,
+    Linearized linearize_impl(const Tensor &center, const std::optional<sets::Zonotope> &U,
                               double time_step) const;
 
     /// The reachable sets from problem.initial_set with the input set problem.input_set.
     ReachSet<> reach(const ReachProblem<> &problem, const alg::NonlinearReach &alg) const;
 
     /// The first step of reach from R0 (CORA's initReach); post continues from it.
-    NonlinearStep init_reach(const Zonotope &R0, const std::optional<Zonotope> &U,
+    NonlinearStep init_reach(const sets::Zonotope &R0, const std::optional<sets::Zonotope> &U,
                              const alg::NonlinearReach &alg) const;
 
     /// The step after `step` (CORA's post): as init_reach, then both sets are reduced.
-    NonlinearStep post(const NonlinearStep &step, const std::optional<Zonotope> &U,
+    NonlinearStep post(const NonlinearStep &step, const std::optional<sets::Zonotope> &U,
                        const alg::NonlinearReach &alg) const;
 
     /// The reachable sets from a polynomial zonotope with alg "poly" (CORA's reach with R0 a
     /// polyZonotope): tensor order 3, the Hessian at the expansion point as a polynomial zonotope;
     /// or with alg "lin", which keeps the dependency through the linear part only.
-    ReachSet<PolyZonotope> reach(const ReachProblem<PolyZonotope> &problem,
-                                 const alg::PolyNonlinearReach &alg) const;
+    ReachSet<sets::PolyZonotope> reach(const ReachProblem<sets::PolyZonotope> &problem,
+                                       const alg::PolyNonlinearReach &alg) const;
 
     /// The same with CORA's alg "poly-adaptive" (CORALean's repaired version): the step size and
     /// the horizon are tuned from the abstraction error, the sets of the steps have the step times
     /// in `time`.
-    ReachSet<PolyZonotope> reach(const ReachProblem<PolyZonotope> &problem,
-                                 const alg::PolynomializationAdaptive &alg) const;
+    ReachSet<sets::PolyZonotope> reach(const ReachProblem<sets::PolyZonotope> &problem,
+                                       const alg::PolynomializationAdaptive &alg) const;
 
     /// The first step of that reach (CORA's initReach); post continues from it.
-    PolyNonlinearStep init_reach(const PolyZonotope &R0, const std::optional<Zonotope> &U,
+    PolyNonlinearStep init_reach(const sets::PolyZonotope &R0,
+                                 const std::optional<sets::Zonotope> &U,
                                  const alg::Polynomialization &alg) const;
 
     /// The step after `step` (CORA's post): as init_reach, then both sets are reduced.
-    PolyNonlinearStep post(const PolyNonlinearStep &step, const std::optional<Zonotope> &U,
+    PolyNonlinearStep post(const PolyNonlinearStep &step, const std::optional<sets::Zonotope> &U,
                            const alg::Polynomialization &alg) const;
 
     /// The same two steps for alg "lin" from a polynomial zonotope.
-    PolyNonlinearStep init_reach(const PolyZonotope &R0, const std::optional<Zonotope> &U,
+    PolyNonlinearStep init_reach(const sets::PolyZonotope &R0,
+                                 const std::optional<sets::Zonotope> &U,
                                  const alg::Linearization &alg) const;
 
     /// The next polynomial step from a step, with the input set U.
-    PolyNonlinearStep post(const PolyNonlinearStep &step, const std::optional<Zonotope> &U,
+    PolyNonlinearStep post(const PolyNonlinearStep &step, const std::optional<sets::Zonotope> &U,
                            const alg::Linearization &alg) const;
 
     /// The checks of the sets of the operation `op`: R one zonotope of the states, U one of the
     /// inputs, as for reach, linearize, init_reach and post.
-    void validate_sets(const char *op, const Zonotope &R, const std::optional<Zonotope> &U) const;
+    void validate_sets(const char *op, const sets::Zonotope &R,
+                       const std::optional<sets::Zonotope> &U) const;
 
     /// The checks of the input set U of the operation `op`: only for a system with inputs, one
     /// zonotope of them.
-    void validate_inputs(const char *op, const std::optional<Zonotope> &U) const;
+    void validate_inputs(const char *op, const std::optional<sets::Zonotope> &U) const;
 
     /// The checks of the sets of the operation `op` on polynomial zonotopes: R of the dimension of
     /// the system, and the input set U.
-    void validate_poly_sets(const char *op, const PolyZonotope &R,
-                            const std::optional<Zonotope> &U) const;
+    void validate_poly_sets(const char *op, const sets::PolyZonotope &R,
+                            const std::optional<sets::Zonotope> &U) const;
 
     /// The checks of a step of the operation `op` on polynomial zonotopes for either algorithm:
     /// the set R, the input set U, the algorithm alg and the error of the step (post only).
     template <class Alg>
-    void validate_poly_step(const char *op, const PolyZonotope &R,
-                            const std::optional<Tensor> &error, const std::optional<Zonotope> &U,
-                            const Alg &alg) const;
+    void validate_poly_step(const char *op, const sets::PolyZonotope &R,
+                            const std::optional<Tensor> &error,
+                            const std::optional<sets::Zonotope> &U, const Alg &alg) const;
 
     /// The third derivatives d3f_i/dz_j dz_k dz_l over the box, row-major (i, j, k, l), empty where
     /// identically 0 (CORA's thirdOrderTensor on intervals: T{i,j}(k,l)).
-    std::vector<std::optional<Range>>
-    third_order_enclosure(const Range &x, const std::optional<Range> &u = std::nullopt) const;
+    std::vector<std::optional<tensor::Range>>
+    third_order_enclosure(const tensor::Range &x,
+                          const std::optional<tensor::Range> &u = std::nullopt) const;
 
 
     // Conformance and identification --------------------------------------------------------------
@@ -298,7 +304,8 @@ class NonlinearSys {
 
     /// The variables of the expressions: the entries of x, then those of u.
     std::vector<Tensor> variables(const Tensor &x, const std::optional<Tensor> &u) const;
-    std::vector<Range> variables(const Range &x, const std::optional<Range> &u) const;
+    std::vector<tensor::Range> variables(const tensor::Range &x,
+                                         const std::optional<tensor::Range> &u) const;
 
     /// The checks of a point x (n) and an input u (m) of the derivatives.
     void validate_vectors(const char *op, const Tensor &x, const std::optional<Tensor> &u) const;
@@ -307,6 +314,6 @@ class NonlinearSys {
     void validate_point(const char *op, const Tensor &x, const std::optional<Tensor> &u) const;
 };
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

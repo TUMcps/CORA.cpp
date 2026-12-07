@@ -45,7 +45,7 @@
 
 #include <limits>
 
-namespace cora {
+namespace cora::nn::rl {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -155,6 +155,6 @@ torch::Tensor attack_observation(const AttackActor &attack, const Noise &noise,
     return aux_least_valued(attack, noise, observation, actor, critic, generator);
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -27,13 +27,13 @@
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
 
 Tensor ZonoBundle::center_impl() const { return con_zonotope().center(); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

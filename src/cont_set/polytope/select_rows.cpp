@@ -29,7 +29,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -91,6 +91,6 @@ Polytope Polytope::select_rows(const std::vector<int64_t> &rows,
                           all ? empty_ : EmptyMask()});
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

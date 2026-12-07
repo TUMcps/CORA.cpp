@@ -34,7 +34,9 @@
 
 #include <cmath>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -153,6 +155,6 @@ ReachSet<> NonlinearSysDT::reach(const ReachProblem<> &problem,
     return R;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

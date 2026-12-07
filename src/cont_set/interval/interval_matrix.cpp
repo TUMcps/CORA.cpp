@@ -26,7 +26,7 @@
 
 #include "cora/cont_set/interval/interval.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -42,6 +42,6 @@ Interval Interval::interval_matrix() const {
     return {c - r, c + r, 2, empty_};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

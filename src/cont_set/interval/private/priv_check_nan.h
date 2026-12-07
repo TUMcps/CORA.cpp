@@ -26,11 +26,11 @@
 
 #include <string>
 
-namespace cora {
+namespace cora::sets {
 
 void priv_check_nan(const std::string &name, const Tensor &lo, const Tensor &hi,
                     const std::string &domain);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

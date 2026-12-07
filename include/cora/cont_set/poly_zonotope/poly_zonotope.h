@@ -64,7 +64,7 @@
 #include <utility>
 #include <vector>
 
-namespace cora {
+namespace cora::sets {
 
 /// The exponent matrix E (p factors, h generators), one entry per dependent generator holding
 /// its p exponents.
@@ -410,6 +410,6 @@ class PolyZonotope : public ContSet {
     Set lift_impl(int64_t N, const std::vector<int64_t> &proj) const override;
 };
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

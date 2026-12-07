@@ -23,10 +23,10 @@
 
 #include "cora/cont_set/cont_set.h"
 
-namespace cora {
+namespace cora::sets {
 
 void priv_check_coordinate(int64_t N, int64_t n, const char *who);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

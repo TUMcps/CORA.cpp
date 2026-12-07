@@ -25,9 +25,9 @@
 namespace test {
 
 /// The center and generators of every member, as the outputs of a function.
-inline Inputs parts(const cora::ZonoBundle &bundle) {
+inline Inputs parts(const cora::sets::ZonoBundle &bundle) {
     Inputs out;
-    for (const cora::Zonotope &Z : bundle.zonotopes()) {
+    for (const cora::sets::Zonotope &Z : bundle.zonotopes()) {
         out.push_back(Z.center().expand_dims(-1));
         out.push_back(Z.generators().matrix_transpose());
     }
@@ -35,13 +35,13 @@ inline Inputs parts(const cora::ZonoBundle &bundle) {
 }
 
 /// The bundle of the k members made of the inputs from `first` on.
-inline cora::ZonoBundle bundle(const Inputs &x, std::size_t first, std::size_t k) {
-    std::vector<cora::Zonotope> members;
+inline cora::sets::ZonoBundle bundle(const Inputs &x, std::size_t first, std::size_t k) {
+    std::vector<cora::sets::Zonotope> members;
     for (std::size_t i = 0; i < k; ++i) {
-        members.push_back(
-            cora::Zonotope(x[first + 2 * i].squeeze(-1), x[first + 2 * i + 1].matrix_transpose()));
+        members.push_back(cora::sets::Zonotope(x[first + 2 * i].squeeze(-1),
+                                               x[first + 2 * i + 1].matrix_transpose()));
     }
-    return cora::ZonoBundle(std::move(members));
+    return cora::sets::ZonoBundle(std::move(members));
 }
 
 /// k members (c, G) with centers in [-0.5, 0.5] and generator entries of magnitude in [0.5, 1.5],

@@ -43,7 +43,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -181,6 +181,6 @@ Ellipsoid Ellipsoid::plus(const Ellipsoid &S, const std::string &method) const {
 Set Ellipsoid::translate_impl(const Tensor &v) const { return plus(v); }
 
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

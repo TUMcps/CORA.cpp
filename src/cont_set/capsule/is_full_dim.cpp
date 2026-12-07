@@ -27,7 +27,7 @@
 #include "cont_set/capsule/private/priv.h"
 #include "cora/cont_set/capsule/capsule.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -47,6 +47,6 @@ bool Capsule::is_full_dim_impl(Tol) const {
     return priv_all(ball.maximum(segment));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -32,7 +32,7 @@
 #include "cora/global/error.h"
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -96,6 +96,6 @@ Set ConPolyZono::project_impl(const std::vector<int64_t> &dims) const {
     return aux_take(*this, dims);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

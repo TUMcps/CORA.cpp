@@ -42,7 +42,9 @@
 
 #include <algorithm>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -159,6 +161,6 @@ std::vector<Taylm> NeuralNetwork::evaluate_taylm(const std::vector<Taylm> &x,
     return h;
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

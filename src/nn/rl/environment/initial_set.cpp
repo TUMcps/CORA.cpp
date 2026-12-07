@@ -34,7 +34,9 @@
 
 #include "cora/global/error.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::nn::rl {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -62,6 +64,6 @@ Zonotope CtrlEnvironment::initial_set(EnvOptions::Initial initial) const {
     return Zonotope(from_torch(c), from_torch(torch::zeros({0, n}, tensor_options_)));
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

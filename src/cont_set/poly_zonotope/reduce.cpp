@@ -34,7 +34,7 @@
 #include <algorithm>
 #include <numeric>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -159,6 +159,6 @@ PolyZonotope PolyZonotope::reduce(int order) const {
 
 Set PolyZonotope::reduce_impl(int order) const { return reduce(order); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

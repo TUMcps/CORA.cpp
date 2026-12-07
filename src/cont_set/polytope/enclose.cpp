@@ -29,7 +29,7 @@
 #include "cont_set/cont_set/private/priv_noops.h"
 #include "cont_set/polytope/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -79,6 +79,6 @@ Set Polytope::enclose_impl(const ContSet &S2) const {
     priv_noops("enclose", *this, &S2);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

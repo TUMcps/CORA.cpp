@@ -41,7 +41,7 @@ class Verify(unittest.TestCase):
     def test_verify_gives_a_result(self):
         for alg in ("reach_avoid_support_function", "reach_avoid_zonotope"):
             res = self.sys.verify(**self.problem, specs=self.specs, alg=alg)
-            self.assertIsInstance(res, cora.nn.VerifyResult)
+            self.assertIsInstance(res, cora.dynamics.VerifyResult)
             self.assertIsInstance(res.verified, bool)
             self.assertTrue(
                 res.falsification is None or isinstance(res.falsification, cora.dynamics.Falsification)

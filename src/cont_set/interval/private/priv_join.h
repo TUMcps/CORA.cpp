@@ -26,7 +26,7 @@
 
 #include <vector>
 
-namespace cora {
+namespace cora::sets {
 
 Tensor priv_matrix_bounds(const Interval &I, bool upper);
 
@@ -34,6 +34,6 @@ bool priv_joinable(const Interval &I, const Interval &I2, int dim);
 
 Interval priv_join(const std::vector<Interval> &Is, int dim);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

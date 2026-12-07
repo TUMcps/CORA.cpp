@@ -36,7 +36,9 @@
 
 #include "cont_dynamics/nonlinear_sys/private/priv.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -69,6 +71,6 @@ void priv_check_exploded(const Tensor &error) {
     }
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

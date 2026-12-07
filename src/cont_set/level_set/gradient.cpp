@@ -27,7 +27,9 @@
 #include <algorithm>
 #include <unordered_set>
 
-namespace cora {
+using namespace cora::tensor;
+
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -60,6 +62,6 @@ const Expr &LevelSet::gradient(int64_t i, int64_t j) const {
     return grad_[std::size_t(i)][std::size_t(j)];
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

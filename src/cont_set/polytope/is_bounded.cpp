@@ -28,13 +28,13 @@
 
 #include "cont_set/polytope/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
 
 bool Polytope::is_bounded_impl() const { return priv_polytope_is_bounded(*this); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

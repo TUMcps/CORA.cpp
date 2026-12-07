@@ -26,7 +26,7 @@ namespace cora::lean {
 namespace {
 
 /// The wire form of the exponents: p rows, h columns, row by row.
-Json aux_exponents_json(const cora::Exponents &Exp, std::size_t p) {
+Json aux_exponents_json(const cora::sets::Exponents &Exp, std::size_t p) {
     Json data = Json::array();
     for (std::size_t i = 0; i < p; ++i) {
         for (const std::vector<int> &col : Exp) {
@@ -40,10 +40,10 @@ Json aux_exponents_json(const cora::Exponents &Exp, std::size_t p) {
 }
 
 /// The exponents of the wire form, one column per generator.
-cora::Exponents aux_exponents_of(const Json &j) {
+cora::sets::Exponents aux_exponents_of(const Json &j) {
     const int64_t p = std::stoll(j.at("rows").text), h = std::stoll(j.at("cols").text);
     const Json &data = j.at("data");
-    cora::Exponents Exp(std::size_t(h), std::vector<int>(std::size_t(p), 0));
+    cora::sets::Exponents Exp(std::size_t(h), std::vector<int>(std::size_t(p), 0));
     for (int64_t i = 0; i < p; ++i) {
         for (int64_t l = 0; l < h; ++l) {
             Exp[std::size_t(l)][std::size_t(i)] =
@@ -71,30 +71,30 @@ PolyZonotope aux_set(const char *op, std::initializer_list<Operand> operands) {
 
 // Construction -------------------------------------------------------------------------------
 
-PolyZonotope::PolyZonotope(const cora::PolyZonotope &P)
+PolyZonotope::PolyZonotope(const cora::sets::PolyZonotope &P)
     : c_(Tensor::from(aux_columns(P.center()))), G_(Tensor::from(aux_columns(P.generators()))),
       GI_(Tensor::from(aux_columns(P.independent_generators()))), E_(Interval::origin(P.dim())),
       Exp_(P.exponents()), id_(P.ids()) {}
 
-PolyZonotope::PolyZonotope(Tensor c, Tensor G, Tensor GI, Interval E, cora::Exponents Exp,
+PolyZonotope::PolyZonotope(Tensor c, Tensor G, Tensor GI, Interval E, cora::sets::Exponents Exp,
                            std::vector<int64_t> id)
     : c_(std::move(c)), G_(std::move(G)), GI_(std::move(GI)), E_(std::move(E)),
       Exp_(std::move(Exp)), id_(std::move(id)) {}
 
 // the columns as given, so that the oracle's constructor does the merge and the order
 PolyZonotope PolyZonotope::construct(const cora::Tensor &c, const cora::Tensor &G,
-                                     const cora::Tensor &GI, const cora::Exponents &Exp,
+                                     const cora::Tensor &GI, const cora::sets::Exponents &Exp,
                                      const std::vector<int64_t> &id) {
     const PolyZonotope raw(Tensor::from(c), Tensor::from(G), Tensor::from(GI),
                            Interval::origin(c.shape()[0]), Exp, id);
     return aux_set("polyZonotope.constructor", {{"P", raw}});
 }
 
-PolyZonotope PolyZonotope::from_zonotope(const cora::Zonotope &Z) {
+PolyZonotope PolyZonotope::from_zonotope(const cora::sets::Zonotope &Z) {
     return aux_set("zonotope.polyZonotope", {{"Z", Zonotope(Z)}});
 }
 
-PolyZonotope PolyZonotope::from_interval(const cora::Interval &I) {
+PolyZonotope PolyZonotope::from_interval(const cora::sets::Interval &I) {
     return aux_set("interval.polyZonotope", {{"I", Interval(I)}});
 }
 
@@ -106,11 +106,11 @@ PolyZonotope PolyZonotope::plus(const PolyZonotope &Q) const {
     return aux_set("polyZonotope.plus", {{"P", *this}, {"Q", Q}});
 }
 
-PolyZonotope PolyZonotope::plus(const cora::Zonotope &Z) const {
+PolyZonotope PolyZonotope::plus(const cora::sets::Zonotope &Z) const {
     return aux_set("polyZonotope.plus", {{"P", *this}, {"Z", Zonotope(Z)}});
 }
 
-PolyZonotope PolyZonotope::plus(const cora::Interval &I) const {
+PolyZonotope PolyZonotope::plus(const cora::sets::Interval &I) const {
     return aux_set("polyZonotope.plus", {{"P", *this}, {"I", Interval(I)}});
 }
 
@@ -144,7 +144,7 @@ PolyZonotope PolyZonotope::exact_plus(const PolyZonotope &Q) const {
     return aux_set("polyZonotope.exactPlus", {{"P", *this}, {"Q", Q}});
 }
 
-PolyZonotope PolyZonotope::cart_prod(const cora::Zonotope &Z) const {
+PolyZonotope PolyZonotope::cart_prod(const cora::sets::Zonotope &Z) const {
     return aux_set("polyZonotope.cartProd", {{"P", *this}, {"Z", Zonotope(Z)}});
 }
 
@@ -161,7 +161,7 @@ PolyZonotope PolyZonotope::project(const std::vector<int64_t> &dims) const {
     return aux_set("polyZonotope.project", {{"P", *this}, {"dims", dims}});
 }
 
-bool PolyZonotope::is_intersecting(const cora::Polytope &S, double tol) const {
+bool PolyZonotope::is_intersecting(const cora::sets::Polytope &S, double tol) const {
     return ask("polyZonotope.isIntersecting", {{"P", *this}, {"S", Polytope(S)}, {"tol", tol}})
         .get<bool>("value");
 }
@@ -315,7 +315,7 @@ int64_t PolyZonotope::dim() const {
 
 // Crossing -----------------------------------------------------------------------------------
 
-cora::PolyZonotope PolyZonotope::gather() const {
+cora::sets::PolyZonotope PolyZonotope::gather() const {
     const auto [inf, sup] = E_.gather();
     const auto zero = [](const cora::Tensor &T) {
         const std::vector<double> x = T.data();
@@ -331,7 +331,7 @@ cora::PolyZonotope PolyZonotope::gather() const {
             GI_.gather().matrix_transpose(),
             Exp_,
             id_,
-            detail::Verbatim{}};
+            sets::detail::Verbatim{}};
 }
 
 // the wire form is {c, G, GI, Exp, E, id}

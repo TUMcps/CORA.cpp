@@ -29,7 +29,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -54,6 +54,6 @@ Range priv_pow(const Range &a, int n) {
     return {p.minimum(q).multiply(priv_mask(a.lo, keep)), p.maximum(q)};
 }
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

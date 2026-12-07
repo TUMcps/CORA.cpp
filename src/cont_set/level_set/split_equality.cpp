@@ -27,7 +27,9 @@
 #include "cora/cont_set/level_set/level_set.h"
 #include "global/format.h"
 
-namespace cora {
+using namespace cora::tensor;
+
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -75,6 +77,6 @@ std::pair<std::optional<LevelSet>, std::optional<LevelSet>> LevelSet::split_equa
     return out;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

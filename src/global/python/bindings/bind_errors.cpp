@@ -13,6 +13,9 @@
 
 #include "global/python/bindings/bindings.h"
 
+using namespace cora;
+using namespace cora::python;
+
 // NOLINTBEGIN(backend,clones): numpy and torch arrays are converted to Tensor; .def rows repeat
 
 

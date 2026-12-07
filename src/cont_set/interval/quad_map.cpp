@@ -28,7 +28,7 @@
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -94,6 +94,6 @@ Interval Interval::quad_map(const Interval &I2, const std::vector<Tensor> &Q) co
     return zonotope().quad_map(I2.zonotope(), Q).interval();
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -26,7 +26,7 @@
 
 #include <cstdlib>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -90,6 +90,6 @@ Interval::Interval(Tensor inf, Tensor sup, int elem_rank, EmptyMask empty)
     }
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

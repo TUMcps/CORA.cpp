@@ -50,7 +50,7 @@
 #include <string>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 // Results -----------------------------------------------------------------------------------------
 
 /// A trajectory that violates a specification: the state at time 0 and the time it is violated.
@@ -77,9 +77,9 @@ struct VerifyResult {
 /// _constant, and the curvature of the input). With U = c + U0 (U0 centered): the constant part
 /// is B c and the time-varying part B U0.
 struct InputSolution {
-    Zonotope PU;     ///< time-varying solution at t = time_step, centered at the origin
-    Tensor Pu;       ///< constant-input solution at t = time_step (n)
-    Zonotope Cinput; ///< curvature enlargement of the constant input
+    sets::Zonotope PU;     ///< time-varying solution at t = time_step, centered at the origin
+    Tensor Pu;             ///< constant-input solution at t = time_step (n)
+    sets::Zonotope Cinput; ///< curvature enlargement of the constant input
 };
 
 /// What canonical_form returns (CORA's linsys_, U_, u_): the system with B = I, the centered input
@@ -90,37 +90,37 @@ struct CanonicalForm;
 /// step, the enclosure of the whole step, and the curvature enlargement F X it contains.
 struct HomogeneousSolution {
     /// The solution at the end of the step.
-    Zonotope time_point;
+    sets::Zonotope time_point;
     /// The solution over the step.
-    Zonotope time_interval;
+    sets::Zonotope time_interval;
     /// The curvature error of the state.
-    Zonotope state_curvature;
+    sets::Zonotope state_curvature;
 };
 
 /// The solution of one step for the constant input u (CORA's Ptp, C_input, Pti): the set at the
 /// end of the step, the curvature enlargement G u, and the enclosure conv(0, Ptp) + G u.
 struct ConstantSolution {
     /// The solution at the end of the step.
-    Zonotope time_point;
+    sets::Zonotope time_point;
     /// The curvature error of the input.
-    Zonotope input_curvature;
+    sets::Zonotope input_curvature;
     /// The solution over the step.
-    Zonotope time_interval;
+    sets::Zonotope time_interval;
 };
 
 /// The solution of one step with a constant input (CORA's Htp, Pu, Hti, C_state, C_input): the
 /// set at the end, the part of the input, the enclosure of the step and the two curvatures.
 struct AffineSolution {
     /// The solution at the end of the step.
-    Zonotope time_point;
+    sets::Zonotope time_point;
     /// The constant part of the input solution.
-    Zonotope constant;
+    sets::Zonotope constant;
     /// The solution over the step.
-    Zonotope time_interval;
+    sets::Zonotope time_interval;
     /// The curvature error of the state.
-    Zonotope state_curvature;
+    sets::Zonotope state_curvature;
     /// The curvature error of the input.
-    Zonotope input_curvature;
+    sets::Zonotope input_curvature;
 };
 
 /// One step of reach (CORA's Rtp, Rti, Htp, Hti, PU, Pu, C_state, C_input): the reachable sets
@@ -128,32 +128,32 @@ struct AffineSolution {
 /// time-varying and the constant part of the input, and the two curvatures.
 struct OneStep {
     /// The solution at the end of the step.
-    Zonotope time_point;
+    sets::Zonotope time_point;
     /// The solution over the step.
-    Zonotope time_interval;
+    sets::Zonotope time_interval;
     /// The homogeneous solution at the end of the step.
-    Zonotope homogeneous_time_point;
+    sets::Zonotope homogeneous_time_point;
     /// The homogeneous solution over the step.
-    Zonotope homogeneous_time_interval;
+    sets::Zonotope homogeneous_time_interval;
     /// The time-varying part of the input solution.
-    Zonotope time_varying;
+    sets::Zonotope time_varying;
     /// The constant part of the input solution.
-    Zonotope constant;
+    sets::Zonotope constant;
     /// The curvature error of the state.
-    Zonotope state_curvature;
+    sets::Zonotope state_curvature;
     /// The curvature error of the input.
-    Zonotope input_curvature;
+    sets::Zonotope input_curvature;
 };
 
 /// What trajectory_error returns (CORA's E_err, c_tilde, d_tilde): the set that encloses the error
 /// of the linearized trajectory, and the boxes of the coefficients and the offset it gives n' x.
 struct TrajectoryError {
     /// The error set of the step.
-    Zonotope error;
+    sets::Zonotope error;
     /// The interval c-tilde of the Krylov error bound.
-    Interval c_tilde;
+    sets::Interval c_tilde;
     /// The interval d-tilde of the Krylov error bound.
-    Interval d_tilde;
+    sets::Interval d_tilde;
 };
 
 /// What a step carries to the next (CORA's options.Rhom, Rhom_tp, Raux, Rpar, Rtrans): the
@@ -161,24 +161,24 @@ struct TrajectoryError {
 /// input solutions so far (par; a box if wrapping-free) and the constant input (trans).
 struct ReachState {
     /// The homogeneous solution of the step.
-    Zonotope homogeneous;
+    sets::Zonotope homogeneous;
     /// The homogeneous solution at the end of the step.
-    Zonotope homogeneous_time_point;
+    sets::Zonotope homogeneous_time_point;
     /// The auxiliary set of the input solution.
-    Zonotope aux;
+    sets::Zonotope aux;
     /// The set of the parameter-dependent part of the input.
-    Zonotope par;
+    sets::Zonotope par;
     /// The set of the translation of the input.
-    Zonotope trans;
+    sets::Zonotope trans;
 };
 
 /// The sets of one step of init_reach or post with the state for the next (CORA's Rfirst/Rnext
 /// .ti and .tp, and the options they update).
 struct ReachStep {
     /// The reachable set over the step.
-    Zonotope time_interval;
+    sets::Zonotope time_interval;
     /// The reachable set at the end of the step.
-    Zonotope time_point;
+    sets::Zonotope time_point;
     /// The state that the next step starts from.
     ReachState state;
 };
@@ -261,8 +261,8 @@ class LinearSys {
     generate_random(Rng &rng, std::optional<int64_t> state_dimension = std::nullopt,
                     std::optional<int64_t> input_dimension = std::nullopt,
                     std::optional<int64_t> output_dimension = std::nullopt,
-                    const std::optional<Interval> &real_interval = std::nullopt,
-                    const std::optional<Interval> &imaginary_interval = std::nullopt);
+                    const std::optional<sets::Interval> &real_interval = std::nullopt,
+                    const std::optional<sets::Interval> &imaginary_interval = std::nullopt);
 
     /// Whether B = I and C = I (square, equal entries; without B, never; without C, as C = I),
     /// the form canonical_form produces (CORA's isCanonicalForm).
@@ -302,64 +302,65 @@ class LinearSys {
     // Reachability --------------------------------------------------------------------------------
 
     /// The homogeneous solution plus the constant input u (n) (CORA's affineSolution).
-    AffineSolution affine_solution(const Zonotope &X, const Tensor &u, double time_step,
+    AffineSolution affine_solution(const sets::Zonotope &X, const Tensor &u, double time_step,
                                    int taylor_terms) const;
 
     /// The system with B = I, the centered input set B (U - c) and the constant input B (c + u_vec)
     /// (CORA's canonicalForm); u_vec (m, steps) is one constant input per step (default 0).
-    CanonicalForm canonical_form(const Zonotope &U,
+    CanonicalForm canonical_form(const sets::Zonotope &U,
                                  const std::optional<Tensor> &u_vec = std::nullopt) const;
 
     /// The interval matrix G(A, time_step, taylor_terms) that encloses the curvature of the input
     /// solution: multiplied with u, it bounds what the input does between two time points.
-    Interval correction_matrix_input(double time_step, int taylor_terms) const;
+    sets::Interval correction_matrix_input(double time_step, int taylor_terms) const;
 
     /// The interval matrix F(A, time_step, taylor_terms) that encloses the curvature of the
     /// trajectories between two time points when multiplied with the set at the first.
-    Interval correction_matrix_state(double time_step, int taylor_terms) const;
+    sets::Interval correction_matrix_state(double time_step, int taylor_terms) const;
 
     /// The error that the input solution picks up over a step, enclosed adaptively (CORA's
     /// errorSolution_adaptive): the Taylor series of Vdyn is cut where the gain falls below
     /// zeta_tabs, or at taylor_terms >= 2 if given.
-    Zonotope error_solution_adaptive(const Zonotope &Vdyn, const std::optional<Zonotope> &Vstat,
-                                     double time_step, double zeta_tabs,
-                                     std::optional<int> taylor_terms = std::nullopt) const;
+    sets::Zonotope error_solution_adaptive(const sets::Zonotope &Vdyn,
+                                           const std::optional<sets::Zonotope> &Vstat,
+                                           double time_step, double zeta_tabs,
+                                           std::optional<int> taylor_terms = std::nullopt) const;
 
     /// The error box [-W, W] of the series sum_{i<=taylor_terms} |A|^i dt^i / i! against
     /// e^{|A| dt}; multiplied with dt it bounds the truncated series of the input.
-    Interval expm_remainder(double time_step, int taylor_terms) const;
+    sets::Interval expm_remainder(double time_step, int taylor_terms) const;
 
     /// e^{A dt} X, the enclosure of the step and F X (CORA's homogeneousSolution); CORA's blocks
     /// argument is what alg::Decomposition uses.
-    HomogeneousSolution homogeneous_solution(const Zonotope &X, double time_step,
+    HomogeneousSolution homogeneous_solution(const sets::Zonotope &X, double time_step,
                                              int taylor_terms) const;
 
     /// The first step of the algorithm "standard" or "wrapping_free" from Rinit with the input
     /// set U and the constant input u_trans (m) (CORA's initReach); post continues from its state.
-    ReachStep init_reach(const Zonotope &R_init, const std::optional<Zonotope> &U,
+    ReachStep init_reach(const sets::Zonotope &R_init, const std::optional<sets::Zonotope> &U,
                          const std::optional<Tensor> &u_trans, const alg::LinearReach &alg) const;
 
     /// What the input u(t) in U (needs B) adds over one step of reach.
-    InputSolution input_solution(const Zonotope &U, double time_step, int taylor_terms) const;
+    InputSolution input_solution(const sets::Zonotope &U, double time_step, int taylor_terms) const;
 
     /// One step of reach from X with the input set U and the constant input u (n) (CORA's
     /// oneStep). CORA's blocks argument is what alg::Decomposition uses; here the state is one
     /// block. Not a batch of systems.
-    OneStep one_step(const Zonotope &X, const Zonotope &U, const Tensor &u, double time_step,
-                     int taylor_terms) const;
+    OneStep one_step(const sets::Zonotope &X, const sets::Zonotope &U, const Tensor &u,
+                     double time_step, int taylor_terms) const;
 
     /// The output sets y = C x of every set of R (R itself without C), as CORA's outputSet.
     ReachSet<> output_set(const ReachSet<> &R) const;
 
     /// The solution of one step for a constant input in U (CORA's particularSolution_constant):
     /// A^-1 (e^{A dt} - I) U if A is invertible, else the truncated series. Not a batch.
-    ConstantSolution particular_solution_constant(const Zonotope &U, double time_step,
+    ConstantSolution particular_solution_constant(const sets::Zonotope &U, double time_step,
                                                   int taylor_terms) const;
 
     /// The solution at the end of the step of the input u(t) in U, whose terms A^i are kept
     /// apart (CORA's particularSolution_timeVarying); U is a set of the state space.
-    Zonotope particular_solution_time_varying(const Zonotope &U, double time_step,
-                                              int taylor_terms) const;
+    sets::Zonotope particular_solution_time_varying(const sets::Zonotope &U, double time_step,
+                                                    int taylor_terms) const;
 
     /// The step after state (CORA's post): the algorithm of alg, whose time_step and
     /// taylor_terms are those of init_reach.
@@ -377,25 +378,27 @@ class LinearSys {
     /// and nothing is stored (HEAT04's 1387 outputs over 8000 steps would take 250 GB); the
     /// returned ReachSet has no sets.
     ReachSet<> reach(const ReachProblem<> &problem, const alg::Krylov &alg,
-                     const std::function<void(const Zonotope &)> &on_time_interval) const;
+                     const std::function<void(const sets::Zonotope &)> &on_time_interval) const;
 
     /// The error of the trajectories of x' = A x + u from R0 against their linearization at t_c,
     /// for t in [t_min, t_max] (CORA's trajectoryError); f holds the flow (dim) at the start and
     /// the end (one entry: the same), the series stops at `order` >= 1; u and n are vectors (dim).
     TrajectoryError trajectory_error(const std::vector<Tensor> &f, const Tensor &u,
-                                     const Zonotope &R0, double t_min, double t_max, double t_c,
-                                     int order, const Tensor &n) const;
+                                     const sets::Zonotope &R0, double t_min, double t_max,
+                                     double t_c, int order, const Tensor &n) const;
 
     /// Checks the arguments that every step operation shares: X in the state space, time_step > 0,
     /// taylor_terms >= 1; op names the operation in the message.
-    void validate_step(const char *op, const Zonotope &X, double time_step, int taylor_terms) const;
+    void validate_step(const char *op, const sets::Zonotope &X, double time_step,
+                       int taylor_terms) const;
 
 
     // Verification --------------------------------------------------------------------------------
 
     /// Whether every specification holds for the outputs y = C x (+ B u reached from the initial
     /// set and the input set) up to t_final. `specs` are over the output space.
-    VerifyResult verify(const ReachProblem<> &problem, const std::vector<Specification> &specs,
+    VerifyResult verify(const ReachProblem<> &problem,
+                        const std::vector<specification::Specification> &specs,
                         const alg::LinearVerify &alg) const;
 
 
@@ -421,7 +424,7 @@ struct CanonicalForm {
     /// The linear system of the reach-avoid problem.
     LinearSys sys;
     /// The input set U.
-    Zonotope U;
+    sets::Zonotope U;
     /// The constant input u.
     Tensor u;
 };
@@ -434,6 +437,6 @@ struct LinearFit {
     Tensor c;
 };
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

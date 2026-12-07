@@ -29,7 +29,7 @@
 
 #include "cont_set/zono_bundle/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -98,6 +98,6 @@ ZonoBundle ZonoBundle::intersect(const Interval &I) const {
     return aux_appended(*this, {I.zonotope()});
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

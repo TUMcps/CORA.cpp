@@ -24,7 +24,7 @@
 #include <optional>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 // The Flow and the Regions ------------------------------------------------------------------------
 
 /// The state after the time tau of the flow of loc from x (n) under the constant input u (m): exact
@@ -72,6 +72,6 @@ HybridClusters priv_hybrid_clusters(const HybridData &d, const alg::HybridIdenti
 /// the source and is the guard; the reset the identity, or for a jump the affine map fit to it.
 HybridAutomaton priv_hybrid_automaton(const HybridData &d, const HybridClusters &c);
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

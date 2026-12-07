@@ -40,7 +40,9 @@
 
 #include <cmath>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -198,6 +200,6 @@ mat_exp::ExpmOneParamResult mat_exp::expm_one_param(const Zonotope &A, double r,
     return aux_expm(A, r, max_order, u_trans ? &*u_trans : nullptr);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

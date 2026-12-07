@@ -34,7 +34,9 @@
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 #include "global/format.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -99,6 +101,6 @@ mat_exp::expm_mixed(const Zonotope &A, double r, int64_t intermediate_order, int
     return {first, rest.enclosure, std::move(zonotope_powers), rest.powers, rest.remainder};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

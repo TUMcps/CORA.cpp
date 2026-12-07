@@ -39,7 +39,7 @@
 #include <variant>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 
 /// The continuous dynamics of a location.
 using Flow = std::variant<LinearSys, LinParamSys, NonlinearSys>;
@@ -104,6 +104,6 @@ class Location {
     const std::optional<Tensor> &B() const;
 };
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

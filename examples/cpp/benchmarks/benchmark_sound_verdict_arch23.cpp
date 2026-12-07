@@ -38,6 +38,8 @@
 namespace {
 
 using namespace cora;
+using namespace cora::sets;
+using namespace cora::dynamics;
 
 constexpr int kSkip = 77; // ctest's SKIP_RETURN_CODE of these tests
 

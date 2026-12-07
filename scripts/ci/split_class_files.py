@@ -223,8 +223,9 @@ class Main:
         self.aux = at["AUXILIARY"][0] if at["AUXILIARY"] else None
         namespace = next((i for i in range(self.begin, self.main) if lines[i].startswith("namespace cora")), None)
         if namespace is None:
-            raise Problem("no `namespace cora {`")
+            raise Problem("no `namespace cora::<module> {`")
         self.namespace = namespace
+        self.ns_name = re.match(r"namespace (cora[\w:]*)", lines[namespace]).group(1)  # cora::sets, cora::dynamics, ...
         self.includes = [x for x in lines[self.begin + 1:namespace] if x.strip()]
         self.include_groups = trim_blank(lines[self.begin + 1:namespace])
 # the definitions below MAIN and the helpers above it
@@ -509,9 +510,9 @@ class Plan:
             out = doc + [""] + ["// " + x for x in self.main.author] + ["", "#pragma once", "", layout.BEGIN_MARKER, "",
                   f'#include "{self.header_path[8:]}"'] + [f'#include "{self.folder[4:]}/private/{n}.h"'
                   for t, n in self.type_headers.items() if re.search(rf"\b{t}\b", it.text())] \
-                + ["", "namespace cora {", ""] \
+                + ["", f"namespace {self.main.ns_name} {{", ""] \
                 + it.comment + it.lines \
-                + ["", "} // namespace cora", "", layout.END_MARKER, ""]
+                + ["", f"}} // namespace {self.main.ns_name}", "", layout.END_MARKER, ""]
             self.emit(path + ".h", "\n".join(out))
             it.kind = "moved"
             self.type_headers[short] = name
@@ -608,8 +609,8 @@ class Plan:
                layout.BEGIN_MARKER, "", f'#include "{self.header_path[8:]}"'] \
             + [x for x in self.includes_for(chunk, [f'#include "{self.folder[4:]}/private/{o}.h"' for o in others])
                if x != f'#include "{self.header_path[8:]}"'] \
-            + ["", "namespace cora {", ""] \
-            + body + ["} // namespace cora", "", layout.END_MARKER, ""]
+            + ["", f"namespace {self.main.ns_name} {{", ""] \
+            + body + [f"}} // namespace {self.main.ns_name}", "", layout.END_MARKER, ""]
         return "\n".join(out)
 
     def private_source(self, name, chunk, others=()):
@@ -624,8 +625,8 @@ class Plan:
                "", "// CORA.cpp only: a helper of the C++ class, shared by its files", "", layout.BEGIN_MARKER, "",
                f'#include "{self.folder[4:]}/private/{name}.h"', ""] + self.includes_for(
                    "\n".join(body), [f'#include "{self.folder[4:]}/private/{o}.h"' for o in others]) \
-            + ["", "namespace cora {", "", "", layout.MAIN_MARKER, ""] + body + ["", "} // namespace cora", "",
-                                                                                 layout.END_MARKER, ""]
+            + ["", f"namespace {self.main.ns_name} {{", "", "", layout.MAIN_MARKER, ""] + body \
+            + ["", f"}} // namespace {self.main.ns_name}", "", layout.END_MARKER, ""]
         return "\n".join(out)
 
     def closure(self, text):
@@ -750,7 +751,7 @@ class Plan:
             out += [""] + ["// " + x for x in author]
         if tags:
             out += [""] + ["// " + x for x in tags]
-        out += ["", layout.BEGIN_MARKER, ""] + includes + ["", "namespace cora {", ""]
+        out += ["", layout.BEGIN_MARKER, ""] + includes + ["", f"namespace {self.main.ns_name} {{", ""]
 # the helpers go into an anonymous namespace under AUXILIARY
         if helpers:
             out += [layout.AUX_MARKER, "", "namespace {", ""]
@@ -759,7 +760,7 @@ class Plan:
             out += ["", "} // namespace", "", ""]
         else:
             out += [""]
-        out += [layout.MAIN_MARKER, ""] + body + ["", "} // namespace cora", "", layout.END_MARKER, ""]
+        out += [layout.MAIN_MARKER, ""] + body + ["", f"}} // namespace {self.main.ns_name}", "", layout.END_MARKER, ""]
         return "\n".join(out)
 
     def helper_texts(self, items):

@@ -55,7 +55,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -220,6 +220,6 @@ KrylovWindow KrylovWindows::next() {
     return window;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -31,7 +31,7 @@
 
 #include "cora/global/error.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -83,6 +83,6 @@ torch::Tensor CtrlEnvironment::reset() {
     return state_.clone();
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

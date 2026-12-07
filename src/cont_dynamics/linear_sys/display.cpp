@@ -26,7 +26,7 @@
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -55,6 +55,6 @@ std::string LinearSys::display() const {
     return text + "Output equation: y = Cx\nOutput matrix:\n" + format_matrix(*sys.C(), "    ");
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

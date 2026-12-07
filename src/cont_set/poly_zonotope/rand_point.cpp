@@ -32,7 +32,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
@@ -82,6 +82,6 @@ Tensor PolyZonotope::rand_point_impl(int64_t N, Rng &rng) const {
         .matrix_transpose();
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -40,7 +40,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -187,6 +187,6 @@ bool ConZonotope::isequal(const Interval &I, Tol tol) const {
     return isequal(I.zonotope(), tol);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

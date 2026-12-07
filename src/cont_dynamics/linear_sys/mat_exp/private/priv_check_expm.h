@@ -26,9 +26,9 @@
 #include <cstdint>
 #include <string>
 
-namespace cora {
+namespace cora::dynamics {
 
-inline void priv_check_expm(const Zonotope &A, int64_t max_order, const char *operation) {
+inline void priv_check_expm(const sets::Zonotope &A, int64_t max_order, const char *operation) {
     if (A.center().size(-2) != A.center().size(-1)) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string(operation) + ": the matrix zonotope must be square, got the shape " +
@@ -41,6 +41,6 @@ inline void priv_check_expm(const Zonotope &A, int64_t max_order, const char *op
     }
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

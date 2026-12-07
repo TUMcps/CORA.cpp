@@ -15,7 +15,7 @@
 #include "cont_set/interval/private/priv_join.h"
 #include "cont_set/interval/private/priv_times.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -53,6 +53,6 @@ Interval priv_matmul(const Interval &A, const Interval &B) {
     return Interval::matrix(low, high);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

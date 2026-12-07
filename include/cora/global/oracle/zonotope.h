@@ -14,7 +14,7 @@
 //
 // Crossing:
 //           round_to(dtype) rounds c and G and grows E; gather() returns the nominal part as
-//           a cora::Zonotope and the error as a cora::Interval, exactly or throws
+//           a cora::sets::Zonotope and the error as a cora::sets::Interval, exactly or throws
 //
 // See also: lean/tensor.h, lean/interval.h, lean/request.h, cora/cont_set/zonotope/zonotope.h
 
@@ -39,11 +39,11 @@ namespace cora::lean {
 class Zonotope {
   public:
     /// An exact zonotope (empty error box) in the current dtype, of CORA's center column (n, 1) and
-    /// generator columns (n, m), or of a cora::Zonotope (batch first, one generator per row).
+    /// generator columns (n, m), or of a cora::sets::Zonotope (batch first, one generator per row).
     Zonotope(const cora::Tensor &c, const cora::Tensor &G);
 
     /// The zonotope of a zonotope of CORA.cpp.
-    Zonotope(const cora::Zonotope &Z);
+    Zonotope(const cora::sets::Zonotope &Z);
 
     /// The zonotope of a center c, generators G and an error box E.
     Zonotope(Tensor c, Tensor G, Interval E);
@@ -305,8 +305,9 @@ class Zonotope {
     /// The interval hull of the enclosure.
     Interval interval() const;
 
-    /// The nominal part as a cora::Zonotope and the error as a cora::Interval (double, exact).
-    std::pair<cora::Zonotope, cora::Interval> gather() const;
+    /// The nominal part as a cora::sets::Zonotope and the error as a cora::sets::Interval (double,
+    /// exact).
+    std::pair<cora::sets::Zonotope, cora::sets::Interval> gather() const;
 
     /// The zonotope as JSON, the wire format of the oracle.
     Json to_json() const;

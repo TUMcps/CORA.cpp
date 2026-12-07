@@ -30,7 +30,9 @@
 
 #include "cont_dynamics/nonlinear_sys/private/priv.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -52,6 +54,6 @@ PolyStaticError priv_precomp_stat_error(const NonlinearSys &sys, const PolyZonot
     return {H, Zdelta, second.reduce(alg.intermediate_order)};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

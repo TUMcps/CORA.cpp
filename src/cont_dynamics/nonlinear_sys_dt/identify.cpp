@@ -44,7 +44,7 @@
 #include <cmath>
 #include <variant>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -93,6 +93,6 @@ NonlinearSysDT NonlinearSysDT::identify(const Trajectory &trajectories,
     return NonlinearSysDT(f, data.x.shape()[2], data.u ? data.u->shape()[2] : 0, T.time_step());
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

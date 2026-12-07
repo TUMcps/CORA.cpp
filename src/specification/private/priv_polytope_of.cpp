@@ -31,7 +31,9 @@
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::specification {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -64,6 +66,6 @@ Polytope priv_polytope_of(const Set &S) {
     }
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

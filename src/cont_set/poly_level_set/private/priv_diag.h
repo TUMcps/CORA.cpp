@@ -13,11 +13,11 @@
 
 #include "cora/cont_set/poly_level_set/poly_level_set.h"
 
-namespace cora {
+namespace cora::sets {
 
 /// The coefficient blocks A1 (m1, q1) and A2 (m2, q2) on the diagonal, +0 elsewhere.
 Tensor priv_diag(const Tensor &A1, const Tensor &A2);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

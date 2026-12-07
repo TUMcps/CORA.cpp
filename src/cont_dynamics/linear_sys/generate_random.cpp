@@ -40,7 +40,9 @@
 #include <algorithm>
 #include <cmath>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -178,6 +180,6 @@ LinearSys LinearSys::generate_random(Rng &rng, std::optional<int64_t> state_dime
     return {A, aux_normal(rng, n, m), aux_normal(rng, p, n)};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

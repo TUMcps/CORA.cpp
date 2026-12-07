@@ -40,7 +40,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -159,6 +159,6 @@ ConZonotope Polytope::con_zonotope(const std::string &method,
     return aux_by_box(*this, box);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

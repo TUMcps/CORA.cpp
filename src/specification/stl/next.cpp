@@ -27,7 +27,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -58,6 +58,6 @@ Stl Stl::next(double a) const {
     return priv_temporal(StlKind::next, *this, nullptr, StlInterval(a));
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

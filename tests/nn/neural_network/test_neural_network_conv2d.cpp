@@ -33,6 +33,7 @@
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 using namespace cora;
+using namespace cora::nn;
 using test::check;
 
 namespace {

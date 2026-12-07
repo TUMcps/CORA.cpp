@@ -50,7 +50,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -74,6 +74,6 @@ std::vector<Tensor> Expr::eval_tensor(const std::vector<Expr> &exprs,
     return out;
 }
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

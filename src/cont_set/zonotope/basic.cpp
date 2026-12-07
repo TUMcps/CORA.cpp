@@ -9,7 +9,7 @@
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -66,6 +66,6 @@ int64_t Zonotope::dim_impl() const {
     return n;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

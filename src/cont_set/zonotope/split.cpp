@@ -44,7 +44,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -283,6 +283,6 @@ std::vector<Zonotope> Zonotope::split(const Tensor &a, double d) const {
     return {lower, upper};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

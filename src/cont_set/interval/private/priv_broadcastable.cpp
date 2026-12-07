@@ -13,7 +13,7 @@
 
 #include "cont_set/interval/private/priv_broadcastable.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -43,6 +43,6 @@ bool priv_fits_elements(const Tensor &x, const Interval &I) {
     return true;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

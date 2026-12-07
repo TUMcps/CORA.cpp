@@ -10,7 +10,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::specification {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -24,6 +24,6 @@ namespace cora {
 /// Prints an interval.
 std::ostream &operator<<(std::ostream &os, const StlInterval &I) { return os << I.to_string(); }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

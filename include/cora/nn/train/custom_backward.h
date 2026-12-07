@@ -45,7 +45,7 @@
 
 #include <utility>
 
-namespace cora {
+namespace cora::nn {
 
 /// evaluate_zonotope_batch with the backward pass of CORA's backpropZonotopeBatch (exact: through
 /// the lines' bounds, CORA's exact_backprop). The gradients of dr (if any) and of the centers and
@@ -59,6 +59,6 @@ ZonotopeBatch evaluate_zonotope_batch_custom(const NeuralNetwork &nn, const Tens
 std::pair<Tensor, Tensor> evaluate_interval_batch_custom(const NeuralNetwork &nn, const Tensor &l,
                                                          const Tensor &u);
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

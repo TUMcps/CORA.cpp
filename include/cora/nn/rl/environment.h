@@ -55,7 +55,7 @@
 #include <functional>
 #include <vector>
 
-namespace cora {
+namespace cora::nn::rl {
 // The environments --------------------------------------------------------------------------------
 
 /// What one step of N environments returns: the observations (N, n), the rewards (N), and the
@@ -100,10 +100,10 @@ using CollisionFn = std::function<torch::Tensor(const torch::Tensor &x)>;
 /// The reward of the reachable set of a control step (the states and the action: n + m
 /// dimensions), and whether the set of the states (n dimensions) collides. The sets are on the
 /// environment's device: a direction or a bound made in the function belongs there too.
-using SetRewardFn = std::function<double(const ReachSet<> &R)>;
+using SetRewardFn = std::function<double(const dynamics::ReachSet<> &R)>;
 
 /// A function that tells whether a reachable set collides.
-using SetCollisionFn = std::function<bool(const ReachSet<> &R)>;
+using SetCollisionFn = std::function<bool(const dynamics::ReachSet<> &R)>;
 
 /// CORA's options.rl.env: the initial states, the time scales, the task's length, and the
 /// algorithm of the set-valued steps.
@@ -141,10 +141,10 @@ struct EnvOptions {
     /// The device of the environments.
     std::string device = "cpu";
     /// CORA's set-valued reach: alg 'lin', tensorOrder 3, taylorTerms 4, zonotopeOrder 200.
-    alg::Linearization reach = defaults();
+    dynamics::alg::Linearization reach = defaults();
 
     /// The default options of the reachability algorithm of the plant.
-    static alg::Linearization defaults();
+    static dynamics::alg::Linearization defaults();
 
     /// Refuses invalid options for a state dimension n.
     void validate(int64_t n) const;
@@ -155,13 +155,13 @@ struct EnvOptions {
 /// reachability analysis of the step failed (CORA's reward -1e8, the end of the episode).
 struct SetStep {
     /// The state set after the step.
-    Zonotope state;
+    sets::Zonotope state;
     /// The reward of the step.
     double reward = 0.0;
     /// Whether the episode is done.
     bool done = false;
     /// The reachable set of the step.
-    ReachSet<> reach;
+    dynamics::ReachSet<> reach;
     /// Whether the reachability analysis of the step failed.
     bool failed = false;
 };
@@ -174,7 +174,7 @@ class CtrlEnvironment : public Environment {
   public:
     /// The plant x' = f(x, u) (u: the action, of the size of the actions); the reward and the
     /// collision check are of the sampled trajectories of a step.
-    CtrlEnvironment(const NonlinearSys &plant, RewardFn reward, CollisionFn collision,
+    CtrlEnvironment(const dynamics::NonlinearSys &plant, RewardFn reward, CollisionFn collision,
                     const EnvOptions &options = {});
     /// The functions of the set-valued steps (CORA's reward and collision on a reachSet).
     void set_set_functions(SetRewardFn reward, SetCollisionFn collision);
@@ -204,17 +204,18 @@ class CtrlEnvironment : public Environment {
     const EnvOptions &options() const { return options_; }
 
     /// The plant of the environment.
-    const NonlinearSys &plant() const { return plant_; }
+    const dynamics::NonlinearSys &plant() const { return plant_; }
 
     /// The set of the initial states: the box of x0 as a zonotope, or its center/inf/sup point.
-    Zonotope initial_set(EnvOptions::Initial initial) const;
+    sets::Zonotope initial_set(EnvOptions::Initial initial) const;
     /// The reachable set of the control step number `step_number` from the zonotope `state` of
     /// the states with the zonotope `action` (over the same generators, then zero-padded as
     /// CORA's aux_appendAction); a step that cannot be computed is CORA's reward -1e8 and done.
-    SetStep step_set(const Zonotope &state, const Zonotope &action, int64_t step_number) const;
+    SetStep step_set(const sets::Zonotope &state, const sets::Zonotope &action,
+                     int64_t step_number) const;
 
   private:
-    NonlinearSys plant_, closed_loop_;
+    dynamics::NonlinearSys plant_, closed_loop_;
     RewardFn reward_;
     CollisionFn collision_;
     SetRewardFn set_reward_;
@@ -226,6 +227,6 @@ class CtrlEnvironment : public Environment {
     torch::TensorOptions tensor_options_;
 };
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

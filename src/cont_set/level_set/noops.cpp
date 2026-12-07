@@ -26,7 +26,7 @@
 #include "cont_set/cont_set/private/priv_noops.h"
 #include "cora/cont_set/level_set/level_set.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -51,6 +51,6 @@ std::vector<std::vector<Point3>> LevelSet::vertices_3d_impl() const {
     priv_noops("vertices_3d", *this);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

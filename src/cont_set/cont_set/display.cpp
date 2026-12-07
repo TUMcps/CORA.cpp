@@ -27,7 +27,7 @@
 #include "cora/cont_set/set.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -43,6 +43,6 @@ std::string ContSet::display() const {
     return display_impl();
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

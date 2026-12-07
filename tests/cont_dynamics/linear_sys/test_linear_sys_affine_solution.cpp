@@ -15,6 +15,7 @@
 #include "cont_dynamics/linear_sys/linear_sys_steps_testing.h"
 
 using namespace cora;
+using namespace cora::dynamics;
 using namespace test::steps;
 using test::check;
 

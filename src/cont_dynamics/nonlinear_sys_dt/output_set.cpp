@@ -32,7 +32,10 @@
 
 #include "cont_dynamics/nonlinear_sys_dt/private/priv.h"
 
-namespace cora {
+using namespace cora::sets;
+using namespace cora::tensor;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -197,6 +200,6 @@ NonlinearSysDT::output_set(const Zonotope &R, const std::optional<Zonotope> &U,
     return {(first + P.y0) + error, error};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

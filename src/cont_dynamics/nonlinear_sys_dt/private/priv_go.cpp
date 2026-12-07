@@ -31,7 +31,7 @@
 
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -106,6 +106,6 @@ GOModel priv_go_linearized(const NonlinearSysDT &sys, const Tensor &x0,
     return G;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

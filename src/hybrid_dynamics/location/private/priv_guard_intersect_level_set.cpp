@@ -32,7 +32,9 @@
 
 #include "hybrid_dynamics/location/private/priv.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -59,6 +61,6 @@ std::optional<Set> priv_guard_intersect_level_set(const std::vector<Set> &R,
     return Set(*P);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

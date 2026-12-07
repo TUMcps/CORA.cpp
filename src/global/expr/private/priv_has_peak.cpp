@@ -27,7 +27,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -37,6 +37,6 @@ bool priv_has_peak(double lo, double hi, double offset) {
     return std::ceil((lo - offset) / (2 * kPi)) <= std::floor((hi - offset) / (2 * kPi));
 }
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

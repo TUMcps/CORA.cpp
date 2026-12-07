@@ -38,7 +38,7 @@
 #include <limits>
 #include <string>
 
-namespace cora {
+namespace cora::specification {
 
 /// A bound of an interval and whether it belongs to it.
 struct StlEndpoint {
@@ -97,7 +97,7 @@ class StlInterval {
     StlEndpoint supremum() const;
 
     /// The closed one-dimensional Interval [lower, upper] of the bounds (ends ignored).
-    Interval interval() const;
+    sets::Interval interval() const;
 
 
     // Operations ----------------------------------------------------------------------------------
@@ -113,7 +113,7 @@ class StlInterval {
     StlInterval plus(double c) const;
 
     /// The bounds moved by the infimum and supremum of the one-dimensional Interval J.
-    StlInterval plus(const Interval &J) const;
+    StlInterval plus(const sets::Interval &J) const;
 
     /// The differences {s - t} of the times, the lower bound clamped to 0 (closed there).
     StlInterval minus(const StlInterval &other) const;
@@ -122,7 +122,7 @@ class StlInterval {
     StlInterval minus(double c) const;
 
     /// The times moved down by the one-dimensional Interval J, the lower bound clamped to 0.
-    StlInterval minus(const Interval &J) const;
+    StlInterval minus(const sets::Interval &J) const;
 
     /// The Minkowski difference {t | t + sub subset of this}; type "exact" or "inner" (the same
     /// result here, as CORA); unbounded this and sub give an unbounded result (CORA: NaN bound).
@@ -175,6 +175,6 @@ class StlInterval {
 /// Prints an interval.
 std::ostream &operator<<(std::ostream &os, const StlInterval &I);
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -24,7 +24,7 @@
 #include "cora/cont_set/empty_set/empty_set.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -56,6 +56,6 @@ Set EmptySet::convex_hull(const Set &S) const {
     return S;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

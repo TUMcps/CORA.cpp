@@ -46,7 +46,7 @@
 #include <limits>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -392,6 +392,6 @@ LyapunovWeight priv_lyapunov_solve(const SparseMatrix &A, LyapunovMethod method)
     return out;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

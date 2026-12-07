@@ -24,7 +24,7 @@
 
 #include "cora/cont_set/registry.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -34,6 +34,6 @@ Set unite(const ContSet &S1, const ContSet &S2) {
     return detail::dispatch(BinaryOp::unite, S1, S2);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

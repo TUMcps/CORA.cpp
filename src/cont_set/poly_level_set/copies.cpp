@@ -29,7 +29,7 @@
 #include <string>
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -66,6 +66,6 @@ PolyLevelSet PolyLevelSet::copies(int64_t a) const {
     return out;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

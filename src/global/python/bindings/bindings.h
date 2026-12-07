@@ -53,8 +53,9 @@
 #include <map>
 #include <set>
 #include <variant>
-using namespace cora;
-using namespace cora::python;
+namespace py = pybind11;
+
+namespace cora::python {
 
 // NOLINTBEGIN(backend,clones): numpy and torch arrays are converted to Tensor; .def rows repeat
 
@@ -81,7 +82,7 @@ inline void bind_scope(py::module_ &m, const char *name, const char *doc) {
 }
 
 /// A polygon as an (k, 2) array.
-inline py::array_t<double> polygon_array(const Outline &polygon) {
+inline py::array_t<double> polygon_array(const sets::Outline &polygon) {
     py::array_t<double> out({static_cast<py::ssize_t>(polygon.size()), py::ssize_t(2)});
     auto view = out.mutable_unchecked<2>();
     for (std::size_t i = 0; i < polygon.size(); ++i) {
@@ -92,7 +93,7 @@ inline py::array_t<double> polygon_array(const Outline &polygon) {
 }
 
 /// The points of space as an (k, 3) array.
-inline py::array_t<double> points3_array(const std::vector<Point3> &points) {
+inline py::array_t<double> points3_array(const std::vector<sets::Point3> &points) {
     py::array_t<double> out({static_cast<py::ssize_t>(points.size()), py::ssize_t(3)});
     auto view = out.mutable_unchecked<2>();
     for (std::size_t i = 0; i < points.size(); ++i) {
@@ -109,7 +110,7 @@ inline bool is_number(const py::handle &o) {
 }
 
 /// The empty members of a set of the batch shape `batch` as a numpy bool array of that shape.
-inline py::array_t<bool> empty_mask_array(const EmptyMask &mask, const Shape &batch) {
+inline py::array_t<bool> empty_mask_array(const sets::EmptyMask &mask, const Shape &batch) {
     const std::vector<uint8_t> f = mask.flags(batch);
     py::array_t<bool> a(std::vector<py::ssize_t>(batch.begin(), batch.end()));
     std::copy(f.begin(), f.end(), a.mutable_data());
@@ -130,7 +131,7 @@ inline py::object not_implemented() {
 }
 
 /// A set, or points as the interval [p, p], as the operand of a whole space (defined below).
-inline Set operand_set(const py::object &o);
+inline sets::Set operand_set(const py::object &o);
 
 /// The matrices of a Python list of arrays, for quad_map.
 inline std::vector<Tensor> matrix_list_of(const py::list &Q) {
@@ -142,7 +143,7 @@ inline std::vector<Tensor> matrix_list_of(const py::list &Q) {
 }
 
 /// A Python number or array as the operand of a box: a number is one entry, else as it is.
-inline Tensor operand(const Interval &I, const py::object &o, const char *what) {
+inline Tensor operand(const sets::Interval &I, const py::object &o, const char *what) {
     if (is_number(o)) {
         return I.inf().full_like({1}, py::cast<double>(o));
     }
@@ -150,12 +151,12 @@ inline Tensor operand(const Interval &I, const py::object &o, const char *what) 
 }
 
 /// A set, or points as the interval [p, p], as the operand of a whole space.
-inline Set operand_set(const py::object &o) {
-    if (py::isinstance<ContSet>(o)) {
+inline sets::Set operand_set(const py::object &o) {
+    if (py::isinstance<sets::ContSet>(o)) {
         return set_of(o);
     }
     const Tensor p = point_of(o, "the point");
-    return Set(Interval(p, p));
+    return sets::Set(sets::Interval(p, p));
 }
 
 /// The matrices of a cubic map T[i][k] from Python: a list of rows, each a list of arrays.
@@ -173,10 +174,10 @@ inline std::vector<std::vector<Tensor>> matrices_of(const py::list &T) {
 using Indices = std::vector<std::vector<int64_t>>;
 
 /// The exponent matrix E (p, h) of Python, as one column of p exponents per generator.
-inline Exponents exponents_from_python(const py::object &E, std::size_t generators) {
+inline sets::Exponents exponents_from_python(const py::object &E, std::size_t generators) {
     if (E.is_none()) {
         // CORA's default: the identity, a factor per generator
-        Exponents out(generators, std::vector<int>(generators, 0));
+        sets::Exponents out(generators, std::vector<int>(generators, 0));
         for (std::size_t j = 0; j < generators; ++j) {
             out[j][j] = 1;
         }
@@ -184,7 +185,7 @@ inline Exponents exponents_from_python(const py::object &E, std::size_t generato
     }
     const py::object rows = py::hasattr(E, "tolist") ? E.attr("tolist")() : py::object(E);
     const auto matrix = py::cast<std::vector<std::vector<int64_t>>>(rows);
-    Exponents out(generators);
+    sets::Exponents out(generators);
     for (std::size_t j = 0; j < generators; ++j) {
         for (const auto &row : matrix) {
             if (row.size() != generators) {
@@ -332,16 +333,18 @@ inline py::object optional_values(const std::optional<Tensor> &t) {
 }
 
 /// The problem of reach, from keywords.
-inline ReachProblem<> reach_problem(const std::optional<Zonotope> &initial_set,
-                                    const std::optional<Zonotope> &input_set,
-                                    const std::optional<Zonotope> &disturbance_set,
-                                    const std::optional<Zonotope> &noise_set,
-                                    const py::object &input, double t_final) {
-    return ReachProblem<>{initial_set,     input_set, t_final,
-                          disturbance_set, noise_set, optional_array(input, "input")};
+inline dynamics::ReachProblem<> reach_problem(const std::optional<sets::Zonotope> &initial_set,
+                                              const std::optional<sets::Zonotope> &input_set,
+                                              const std::optional<sets::Zonotope> &disturbance_set,
+                                              const std::optional<sets::Zonotope> &noise_set,
+                                              const py::object &input, double t_final) {
+    return dynamics::ReachProblem<>{initial_set,     input_set, t_final,
+                                    disturbance_set, noise_set, optional_array(input, "input")};
 }
 
 // The binders: each one registers one class or module of the package.
+} // namespace cora::python
+
 void bind_rng(py::module_ &m);
 void bind_errors(py::module_ &m);
 void bind_settings(py::module_ &m);

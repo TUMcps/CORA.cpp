@@ -25,7 +25,7 @@
 #include "cont_set/ellipsoid/private/priv.h"
 #include "cora/global/within_tol.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -66,6 +66,6 @@ Tensor priv_congruence(const Tensor &M, const Tensor &Q) {
     return (image + image.matrix_transpose()) * 0.5;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

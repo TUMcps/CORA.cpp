@@ -41,21 +41,21 @@
 #include <optional>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 // The state ---------------------------------------------------------------------------------------
 
 /// What a step hands the next (CORALean's LinReachPolyAdaptiveState, CORA's options): the step
 /// number and start time, the sets, the tuning and the orders of the error (-1 for Inf).
 struct PolyAdaptiveState {
     /// The state before the first step (linReachPolyAdaptiveInit): at t0 from R0.
-    PolyAdaptiveState(const PolyZonotope &R0, int64_t n, double t0)
+    PolyAdaptiveState(const sets::PolyZonotope &R0, int64_t n, double t0)
         : t(ExactTime(t0)), R(R0), Rti(R0), err_adm_horizon(std::size_t(n), 0.0),
           err_adm_deltatopt(std::size_t(n), 0.0), orders(std::size_t(n), -1),
           zero_width(std::size_t(n), 0) {}
 
     int i = 1;
     ExactTime t; ///< exact, as CORALean's rational time
-    PolyZonotope R, Rti;
+    sets::PolyZonotope R, Rti;
     double time_step = 0, finitehorizon = 0, varphi = 0;
     Vec err_adm_horizon, err_adm_deltatopt;
     std::vector<int> orders;
@@ -66,7 +66,7 @@ struct PolyAdaptiveState {
 
 /// One linearization at a fixed step size: the sets with the error and what the tuning reads of it.
 struct PolyAdaptivePass {
-    PolyZonotope Rti, Rtp;
+    sets::PolyZonotope Rti, Rtp;
     Tensor A;
     Vec xs;
     Vec true_error, abstrerr;
@@ -77,54 +77,54 @@ struct PolyAdaptivePass {
 /// zonotope over the factors of the start set, and Zdelta, the zonotope of the start set with the
 /// input.
 struct PolyStatic {
-    PolyZonotope Vstat;
-    Zonotope Zdelta;
+    sets::PolyZonotope Vstat;
+    sets::Zonotope Zdelta;
 };
 
 // The sets (priv_poly_ops.cpp) --------------------------------------------------------------------
 
 /// CORA's reduce(pZ, "adaptive", diagpercent), with CORALean's repair: the generators the rule
 /// ranks first are boxed into the independent part, an even-exponent one at its full radius.
-PolyZonotope priv_reduce_adaptive_poly(const PolyZonotope &Z, double diagpercent);
+sets::PolyZonotope priv_reduce_adaptive_poly(const sets::PolyZonotope &Z, double diagpercent);
 
 /// CORA's aux_reduceOnlyDep: past (order + 1) n dependent generators, all but the order * n longest
 /// are boxed into the independent part.
-PolyZonotope priv_reduce_only_dep(const PolyZonotope &Z, int order);
+sets::PolyZonotope priv_reduce_only_dep(const sets::PolyZonotope &Z, int order);
 
 /// CORALean's restructure: the independent part is boxed into one generator per coordinate, and
 /// those are made dependent (each on a factor of its own).
-PolyZonotope priv_restructure(const PolyZonotope &Z);
+sets::PolyZonotope priv_restructure(const sets::PolyZonotope &Z);
 
 /// Whether the independent part is too large against the dependent one (approxVolumeRatio with the
 /// interval method above ratio): the product of the radii of the box of the independent part
 /// exceeds ratio^n times that of the box of the dependent part.
-bool priv_volume_ratio_exceeds(const PolyZonotope &Z, double ratio);
+bool priv_volume_ratio_exceeds(const sets::PolyZonotope &Z, double ratio);
 
 /// The generators of the zonotope of Z (even exponents halved), the radius of its box per
 /// coordinate.
-Vec priv_poly_radius(const PolyZonotope &Z);
+Vec priv_poly_radius(const sets::PolyZonotope &Z);
 
 /// Z with each independent generator made a dependent one on a factor of its own (CORALean's
 /// absorbRounding), so that a quadratic map keeps their products. The identifiers of the new
 /// factors are above those of Z and above `above` (those of the sets it is later added to).
-PolyZonotope priv_absorb_independent(const PolyZonotope &Z, int64_t above = 0);
+sets::PolyZonotope priv_absorb_independent(const sets::PolyZonotope &Z, int64_t above = 0);
 
 /// The sets of CORALean's float layer, each as it lays its columns out (nothing merged, no zero
 /// column dropped). priv_poly_lin_comb is linComb: the factors of both sets apart and one fresh
 /// one.
-PolyZonotope priv_poly_lin_comb(const PolyZonotope &Z1, const PolyZonotope &Z2);
+sets::PolyZonotope priv_poly_lin_comb(const sets::PolyZonotope &Z1, const sets::PolyZonotope &Z2);
 
 /// [M] Z for an interval matrix (mtimesIntervalMat): mid(M) Z and the box of the residual on the
 /// free box of Z as independent generators.
-PolyZonotope priv_poly_interval_map(const Interval &M, const PolyZonotope &Z);
+sets::PolyZonotope priv_poly_interval_map(const sets::Interval &M, const sets::PolyZonotope &Z);
 
 /// Z1 + Z2 with the factors of Z2 apart (plus), Z + Z2 as independent generators (ofIndep, plus).
-PolyZonotope priv_poly_plus(const PolyZonotope &Z1, const PolyZonotope &Z2);
-PolyZonotope priv_poly_plus(const PolyZonotope &Z, const Zonotope &Z2);
+sets::PolyZonotope priv_poly_plus(const sets::PolyZonotope &Z1, const sets::PolyZonotope &Z2);
+sets::PolyZonotope priv_poly_plus(const sets::PolyZonotope &Z, const sets::Zonotope &Z2);
 
 /// The sum in which equal factors are the same (exactPlusAlign), the shorter list of factors
 /// padded.
-PolyZonotope priv_poly_exact_plus(const PolyZonotope &Z1, const PolyZonotope &Z2);
+sets::PolyZonotope priv_poly_exact_plus(const sets::PolyZonotope &Z1, const sets::PolyZonotope &Z2);
 
 
 // The errors and the linear steps -----------------------------------------------------------------
@@ -132,7 +132,7 @@ PolyZonotope priv_poly_exact_plus(const PolyZonotope &Z1, const PolyZonotope &Z2
 /// CORALean's PolyZonotope.quadMap (priv_poly_quad.cpp): the bilinear map of the set with itself
 /// after absorbRounding, all (h + 1)^2 pairs of columns apart (the n absorbed zero generators
 /// stay). Not CORA's quadMap, which merges (i, j) and (j, i).
-PolyZonotope priv_poly_quad_map(const PolyZonotope &Z, const std::vector<Tensor> &Q);
+sets::PolyZonotope priv_poly_quad_map(const sets::PolyZonotope &Z, const std::vector<Tensor> &Q);
 
 /// The generators and the center shift (zonotopeEven) of the three products with a difference
 /// in CORALean's abstrErrPolyAdaptiveFloat; structurally zero generators are left out.
@@ -140,19 +140,20 @@ struct SecondOrder {
     Tensor G; // one generator per row
     Vec shift;
 };
-SecondOrder priv_second_order_error(const Zonotope &Zdelta, const Zonotope &Zdiff,
+SecondOrder priv_second_order_error(const sets::Zonotope &Zdelta, const sets::Zonotope &Zdiff,
                                     const std::vector<Tensor> &Q);
 
 /// priv_precompStatError_adaptive for the start set Rdelta (relative to xs) and the input set U.
 PolyStatic priv_precomp_stat_error_adaptive(const NonlinearSys &sys, const Vec &xs,
-                                            const std::optional<Zonotope> &U, double red_factor,
-                                            const PolyZonotope &Rdelta);
+                                            const std::optional<sets::Zonotope> &U,
+                                            double red_factor, const sets::PolyZonotope &Rdelta);
 
 /// VerrorDyn of priv_abstractionError_adaptive at "poly", tensor order 3: the three second-order
 /// products of Zdelta and the differences Rdiff, and the Hessian remainder over the box of Rmax.
-Zonotope priv_abstr_err_poly_adaptive(const NonlinearSys &sys, const Vec &xs, const Zonotope &Rmax,
-                                      const Zonotope &Zdelta, const PolyZonotope &Rdiff,
-                                      const std::optional<Zonotope> &U, double red_factor);
+sets::Zonotope
+priv_abstr_err_poly_adaptive(const NonlinearSys &sys, const Vec &xs, const sets::Zonotope &Rmax,
+                             const sets::Zonotope &Zdelta, const sets::PolyZonotope &Rdiff,
+                             const std::optional<sets::Zonotope> &U, double red_factor);
 
 
 // The linear step ---------------------------------------------------------------------------------
@@ -168,60 +169,63 @@ class PolySeries {
                                           bool raise = true);
 
     int eta() const noexcept { return eta_; }
-    const Interval &e_adt() const noexcept { return e_adt_; }
-    const Interval &F() const noexcept { return F_; }
-    const Interval &integral() const noexcept { return integral_; }
+    const sets::Interval &e_adt() const noexcept { return e_adt_; }
+    const sets::Interval &F() const noexcept { return F_; }
+    const sets::Interval &integral() const noexcept { return integral_; }
 
     /// CORALean's inputSolutionFloat: the sum, from the order 0 up, of the boxes [A^i dt^(i+1) /
     /// (i+1)!] applied to Z, then the remainder box applied to Z. The terms stay apart, since the
     /// input of Z varies in time: a summed matrix bounds only a constant input.
-    Zonotope input_solution(const Zonotope &Z) const;
+    sets::Zonotope input_solution(const sets::Zonotope &Z) const;
 
   private:
-    PolySeries(int eta, Interval e_adt, Interval F, Interval integral, Interval spread,
-               std::vector<Interval> terms)
+    PolySeries(int eta, sets::Interval e_adt, sets::Interval F, sets::Interval integral,
+               sets::Interval spread, std::vector<sets::Interval> terms)
         : eta_(eta), e_adt_(std::move(e_adt)), F_(std::move(F)), integral_(std::move(integral)),
           spread_(std::move(spread)), terms_(std::move(terms)) {}
     int eta_ = 0;
-    Interval e_adt_, F_, integral_, spread_;
-    std::vector<Interval> terms_;
+    sets::Interval e_adt_, F_, integral_, spread_;
+    std::vector<sets::Interval> terms_;
 };
 
 /// The zonotope [M] Z for an interval matrix (CORALean's Zonotope.mtimesIntervalMat): mid(M) Z and
 /// one box generator per coordinate for what the residual M - mid(M) does to the nominal part.
-Zonotope priv_interval_map(const Interval &M, const Zonotope &Z);
+sets::Zonotope priv_interval_map(const sets::Interval &M, const sets::Zonotope &Z);
 
 /// The window over a step and the differences to its start of x' = A x + u, u in V, from X0
 /// (CORALean's polyWindowFloat, CORA's initReach_adaptive with a polynomial zonotope): V is
 /// time-varying, its center held through hull(0, u), so the window covers every time of the step.
-std::pair<PolyZonotope, PolyZonotope> priv_poly_window(const PolySeries &series, const Zonotope &V,
-                                                       const PolyZonotope &X0, double zeta_z);
+std::pair<sets::PolyZonotope, sets::PolyZonotope> priv_poly_window(const PolySeries &series,
+                                                                   const sets::Zonotope &V,
+                                                                   const sets::PolyZonotope &X0,
+                                                                   double zeta_z);
 
 /// The end set of the step with the input V and the constant input Vs (a polynomial zonotope over
 /// the factors of X0; CORALean's polyPointFloat): its dependent part through the integral of e^{As}
 /// and exact_plus, its independent part in V.
-PolyZonotope priv_poly_point(const PolySeries &series, const Zonotope &V, const PolyZonotope &X0,
-                             const PolyZonotope &Vs, double zeta_z);
+sets::PolyZonotope priv_poly_point(const PolySeries &series, const sets::Zonotope &V,
+                                   const sets::PolyZonotope &X0, const sets::PolyZonotope &Vs,
+                                   double zeta_z);
 
 /// One linearization at time_step from R: the error loop from error_adm, then the sets; none where
 /// the loop or the linear step fails.
 std::optional<PolyAdaptivePass>
-priv_lin_reach_poly_adaptive_pass(const NonlinearSys &sys, const std::optional<Zonotope> &U,
+priv_lin_reach_poly_adaptive_pass(const NonlinearSys &sys, const std::optional<sets::Zonotope> &U,
                                   const alg::PolynomializationAdaptive &alg, double time_step,
-                                  const PolyZonotope &R, const Vec &error_adm);
+                                  const sets::PolyZonotope &R, const Vec &error_adm);
 
 /// One step of CORA's linReach_adaptive at "poly" from st: the state after it, its sets unreduced.
 PolyAdaptiveState priv_lin_reach_poly_adaptive(const NonlinearSys &sys,
-                                               const std::optional<Zonotope> &U,
+                                               const std::optional<sets::Zonotope> &U,
                                                const alg::PolynomializationAdaptive &alg,
                                                bool third_order_empty, double t_final,
                                                const PolyAdaptiveState &st);
 
 /// reach for alg "poly-adaptive".
-ReachSet<PolyZonotope> priv_reach_poly_adaptive(const NonlinearSys &sys,
-                                                const ReachProblem<PolyZonotope> &problem,
-                                                const alg::PolynomializationAdaptive &alg);
+ReachSet<sets::PolyZonotope>
+priv_reach_poly_adaptive(const NonlinearSys &sys, const ReachProblem<sets::PolyZonotope> &problem,
+                         const alg::PolynomializationAdaptive &alg);
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

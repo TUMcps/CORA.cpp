@@ -31,7 +31,7 @@
 
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -93,6 +93,6 @@ Interval Interval::intersect(const Interval &I2) const {
             elem_rank_, empty_.either(I2.empty_)};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

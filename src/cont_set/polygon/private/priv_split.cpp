@@ -25,7 +25,7 @@
 #include <cstddef>
 #include <optional>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -147,6 +147,6 @@ std::vector<Piece> priv_convex_split(Piece loop) {
     return pieces;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

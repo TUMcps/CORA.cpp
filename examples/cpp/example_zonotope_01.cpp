@@ -24,6 +24,8 @@
 
 
 using namespace cora;
+using namespace cora::sets;
+using namespace cora::plotting;
 
 
 // ===========================================  MAIN  =========================================== //

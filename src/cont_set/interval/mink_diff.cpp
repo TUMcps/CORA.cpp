@@ -35,7 +35,7 @@
 #include "cora/cont_set/interval/interval.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -160,6 +160,6 @@ Set Interval::mink_diff_impl(const ContSet &S2, const std::optional<std::string>
     return mink_diff(S2, method);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

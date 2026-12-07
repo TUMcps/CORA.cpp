@@ -28,7 +28,7 @@
 
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -42,6 +42,6 @@ Tensor Capsule::center_impl() const {
     return c_;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

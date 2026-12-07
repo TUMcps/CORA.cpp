@@ -30,7 +30,9 @@
 
 #include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -125,6 +127,6 @@ DaeLinearized NonlinDASys::linearize(const Tensor &x0, const Tensor &y0,
             e.CF_inv};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -24,7 +24,7 @@
 
 #include "cora/cont_set/interval/interval.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -37,6 +37,6 @@ Tensor Interval::half_width() const {
     return (sup_ - inf_) * 0.5;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

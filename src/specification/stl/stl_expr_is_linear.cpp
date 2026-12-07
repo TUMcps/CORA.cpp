@@ -30,7 +30,7 @@
 #include <cstdio>
 #include <sstream>
 
-namespace cora {
+namespace cora::specification {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -58,6 +58,6 @@ bool StlExpr::is_linear() const {
     CORA_FAIL(Error::report_to_dev, "is_linear: an unknown expression kind");
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

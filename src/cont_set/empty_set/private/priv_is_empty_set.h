@@ -25,10 +25,10 @@
 
 #include "cora/cont_set/cont_set.h"
 
-namespace cora {
+namespace cora::sets {
 
 bool priv_is_empty_set(const ContSet &S);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

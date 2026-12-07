@@ -1,7 +1,7 @@
 // matrix_zonotope_testing - what the tests of the matrix zonotope operations share
 //
 // Syntax:
-//           const cora::Zonotope A = test::example();   A = test::random_set(rng, 3, 2, 0.2);
+//           const cora::sets::Zonotope A = test::example();   A = test::random_set(rng, 3, 2, 0.2);
 //           const Tensor M = test::member(A, b);   b = test::coefficients(rng, h);
 //
 // Provides:
@@ -30,27 +30,27 @@ inline cora::Tensor matrix(const std::vector<double> &values, int64_t rows, int6
 }
 
 /// C = [[1, 2], [3, 4]] with the generators [[1, 0], [0, 1]] and [[0, 1], [1, 0]].
-inline cora::Zonotope example() {
-    return cora::Zonotope::matrix(matrix({1, 2, 3, 4}, 2, 2),
-                                  cora::Tensor::from_data({1, 0, 0, 1, 0, 1, 1, 0}, {2, 2, 2}));
+inline cora::sets::Zonotope example() {
+    return cora::sets::Zonotope::matrix(
+        matrix({1, 2, 3, 4}, 2, 2), cora::Tensor::from_data({1, 0, 0, 1, 0, 1, 1, 0}, {2, 2, 2}));
 }
 
 /// A random n x n set of h generators: a center from N(0, 1/2) and entries from U[-spread, spread].
-inline cora::Zonotope random_set(cora::Rng &rng, int64_t n, int64_t h, double spread) {
+inline cora::sets::Zonotope random_set(cora::Rng &rng, int64_t n, int64_t h, double spread) {
     std::vector<double> c(n * n), g(h * n * n);
     rng.normal(c.data(), c.size(), 0.5);
     rng.uniform(g.data(), g.size(), -spread, spread);
-    return cora::Zonotope::matrix(matrix(c, n, n), cora::Tensor::from_data(g, {h, n, n}));
+    return cora::sets::Zonotope::matrix(matrix(c, n, n), cora::Tensor::from_data(g, {h, n, n}));
 }
 
 /// The matrix zonotope of the one matrix C (..., rows, cols): no generators.
-inline cora::Zonotope point_set(const cora::Tensor &C) {
+inline cora::sets::Zonotope point_set(const cora::Tensor &C) {
     // the shape (..., 0, rows, cols), built by appending (GCC 16 flags a vector insert at -O3)
     const std::vector<int64_t> dims = C.shape();
     std::vector<int64_t> shape(dims.begin(), dims.end() - 2);
     shape.push_back(0);
     shape.insert(shape.end(), dims.end() - 2, dims.end());
-    return cora::Zonotope::matrix(C, C.zeros_like(cora::Shape(shape)));
+    return cora::sets::Zonotope::matrix(C, C.zeros_like(cora::Shape(shape)));
 }
 
 /// h coefficients of U[-1, 1].
@@ -61,15 +61,15 @@ inline std::vector<double> coefficients(cora::Rng &rng, int64_t h) {
 }
 
 /// The matrix C + sum_i b_i G_i of the set.
-inline cora::Tensor member(const cora::Zonotope &A, const std::vector<double> &b) {
+inline cora::Tensor member(const cora::sets::Zonotope &A, const std::vector<double> &b) {
     const cora::Tensor weights = cora::Tensor::like(A.center(), b, {int64_t(b.size()), 1, 1});
     return A.center() + A.generators().multiply(weights).sum(-3);
 }
 
 /// The set of C and the generators G (h, rows, cols) given as numbers.
-inline cora::Zonotope set_of(const std::vector<double> &C, const std::vector<double> &G,
-                             int64_t rows, int64_t cols) {
-    return cora::Zonotope::matrix(
+inline cora::sets::Zonotope set_of(const std::vector<double> &C, const std::vector<double> &G,
+                                   int64_t rows, int64_t cols) {
+    return cora::sets::Zonotope::matrix(
         matrix(C, rows, cols),
         cora::Tensor::from_data(G, {int64_t(G.size()) / (rows * cols), rows, cols}));
 }
@@ -86,20 +86,21 @@ inline cora::Tensor exponential(const cora::Tensor &M) {
 }
 
 /// Whether the center and the generators of two sets agree up to tol.
-inline bool same_set(const cora::Zonotope &A, const cora::Zonotope &B, double tol = 1e-9) {
+inline bool same_set(const cora::sets::Zonotope &A, const cora::sets::Zonotope &B,
+                     double tol = 1e-9) {
     return close(A.center(), B.center(), tol) && close(A.generators(), B.generators(), tol);
 }
 
 /// The sets stacked as a batch of two (equal numbers of generators).
-inline cora::Zonotope batch_of(const cora::Zonotope &A, const cora::Zonotope &B) {
-    return cora::Zonotope::matrix(cora::Tensor::stack({A.center(), B.center()}, 0),
-                                  cora::Tensor::stack({A.generators(), B.generators()}, 0));
+inline cora::sets::Zonotope batch_of(const cora::sets::Zonotope &A, const cora::sets::Zonotope &B) {
+    return cora::sets::Zonotope::matrix(cora::Tensor::stack({A.center(), B.center()}, 0),
+                                        cora::Tensor::stack({A.generators(), B.generators()}, 0));
 }
 
 /// Member i of a batch.
-inline cora::Zonotope batch_member(const cora::Zonotope &A, int64_t i) {
-    return cora::Zonotope::matrix(A.center().slice(0, i, i + 1).squeeze(0),
-                                  A.generators().slice(0, i, i + 1).squeeze(0));
+inline cora::sets::Zonotope batch_member(const cora::sets::Zonotope &A, int64_t i) {
+    return cora::sets::Zonotope::matrix(A.center().slice(0, i, i + 1).squeeze(0),
+                                        A.generators().slice(0, i, i + 1).squeeze(0));
 }
 
 /// Runs `body(name)` on every backend of for_each_backend and on the lean one.

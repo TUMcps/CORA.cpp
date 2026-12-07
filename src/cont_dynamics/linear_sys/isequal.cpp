@@ -33,7 +33,7 @@
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/global/within_tol.h"
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -82,6 +82,6 @@ bool LinearSys::isequal(const LinearSys &other, Tol tol_arg) const {
            aux_same(output(*this), output(other), tol);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -33,7 +33,7 @@
 #include "cora/nn/train/trainer.h"
 #include <mutex>
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -155,6 +155,6 @@ TrainResult priv_train(const NeuralNetwork &nn, const Tensor &x, const Tensor &t
 
 bool priv_can_train() { return true; }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

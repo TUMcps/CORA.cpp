@@ -24,7 +24,7 @@
 
 #include "cora/cont_set/registry.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -38,6 +38,6 @@ bool contains_impl(const ContSet &S1, const ContSet &S2, Tol tol) {
 }
 
 } // namespace detail
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -14,7 +14,7 @@
 #include "cora/global/expr.h"
 #include "global/expr/private/priv_node.h"
 
-namespace cora {
+namespace cora::tensor {
 
 /// Builds the nodes, and folds constants so that derivatives stay small.
 struct ExprMaker {
@@ -29,6 +29,6 @@ struct ExprMaker {
     static bool is_const(const Expr &e) { return e.node_->op == ExprOp::constant; }
 };
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

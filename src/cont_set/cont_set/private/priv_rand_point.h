@@ -24,10 +24,10 @@
 
 #include <string>
 
-namespace cora {
+namespace cora::sets {
 
 void priv_check_rand_point(int64_t N, const std::string &type);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

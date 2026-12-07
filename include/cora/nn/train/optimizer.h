@@ -37,7 +37,7 @@
 #include <memory>
 #include <vector>
 
-namespace cora {
+namespace cora::nn {
 
 /// torch's optimizer of the options over the parameters.
 std::unique_ptr<torch::optim::Optimizer>
@@ -53,6 +53,6 @@ void scale_lr(torch::optim::Optimizer &optimizer, double factor);
 /// The learning rate of the first group.
 double current_lr(const torch::optim::Optimizer &optimizer);
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

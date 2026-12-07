@@ -16,6 +16,8 @@
 #include <cmath>
 
 using namespace cora;
+using namespace cora::sets;
+using namespace cora::tensor;
 using test::check;
 using test::close;
 using test::vec;

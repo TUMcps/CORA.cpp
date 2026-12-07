@@ -28,7 +28,7 @@
 
 #include "cont_set/capsule/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -38,6 +38,6 @@ Tensor priv_axis_distance(const Tensor &c, const Tensor &g, const Tensor &p) {
     return priv_norm(c.add(t.multiply(g)).subtract(p));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

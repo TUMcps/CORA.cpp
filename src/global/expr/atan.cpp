@@ -32,13 +32,13 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 
 // ===========================================  MAIN  =========================================== //
 
 Expr atan(const Expr &a) { return ExprMaker::make(ExprOp::atan, a); }
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

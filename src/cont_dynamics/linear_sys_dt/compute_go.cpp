@@ -43,7 +43,7 @@
 
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -169,6 +169,6 @@ GOModel LinearSysDT::compute_go(int64_t steps, const std::optional<Tensor> &x0,
     return G;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

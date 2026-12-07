@@ -28,7 +28,7 @@
 
 #include "cont_dynamics/linear_sys/private/priv.h"
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -73,6 +73,6 @@ Trajectory LinearSys::simulate_random(const RandomSimulationProblem &problem,
     return simulate({.initial_state = x0, .input = u, .t_final = problem.t_final}, alg);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

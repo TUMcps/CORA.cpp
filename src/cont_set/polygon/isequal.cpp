@@ -30,7 +30,7 @@
 #include "cont_set/polygon/private/priv.h"
 #include "cora/cont_set/polygon/polygon.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -79,6 +79,6 @@ bool Polygon::isequal(const Polygon &S, Tol tol) const {
     return aux_covered(A, B) && aux_covered(B, A);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

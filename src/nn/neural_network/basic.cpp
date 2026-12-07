@@ -13,7 +13,7 @@
 #include <string>
 #include <vector>
 
-namespace cora {
+namespace cora::nn {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -62,6 +62,6 @@ bool NeuralNetwork::is_chain() const {
 /// The output layer k reads: the index of a layer, -1 for the network's input.
 int64_t NeuralNetwork::source(std::size_t k) const { return layers_[k].source; }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

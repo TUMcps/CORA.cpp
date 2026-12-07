@@ -45,7 +45,9 @@
 #include <cmath>
 #include <numeric>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -148,7 +150,7 @@ PolyZonotope aux_reduce_by(const PolyZonotope &Z, const Host &a,
     }
     return {
         Z.center(),    aux_tensor(like, G, hk, n), aux_tensor(like, GI, qk + n, n), std::move(E),
-        std::move(id), detail::Verbatim{}};
+        std::move(id), sets::detail::Verbatim{}};
 }
 
 /// The radius per coordinate of the dependent generators `dep` and the independent ones `ind`: the
@@ -202,7 +204,7 @@ PolyZonotope aux_make_dependent(const PolyZonotope &Z, const Tensor &rows, int64
     const Tensor padding = zeros > 0 ? Z.center().zeros_like({zeros, Z.dim()}) : none;
     return {Z.center(),    Tensor::concat({Z.generators(), rows, padding}, -2),
             none,          std::move(E),
-            std::move(id), detail::Verbatim{}};
+            std::move(id), sets::detail::Verbatim{}};
 }
 
 /// a * b, a NaN corner (0 * Inf) taken as 0.
@@ -398,7 +400,7 @@ PolyZonotope priv_poly_plus(const PolyZonotope &Z1, const PolyZonotope &Z2) {
             Tensor::concat({Z1.independent_generators(), Z2.independent_generators()}, -2),
             std::move(E),
             std::move(a.id),
-            detail::Verbatim{}};
+            sets::detail::Verbatim{}};
 }
 
 PolyZonotope priv_poly_plus(const PolyZonotope &Z, const Zonotope &Z2) {
@@ -407,7 +409,7 @@ PolyZonotope priv_poly_plus(const PolyZonotope &Z, const Zonotope &Z2) {
             Tensor::concat({Z.independent_generators(), Z2.generators()}, -2),
             Z.exponents(),
             Z.ids(),
-            detail::Verbatim{}};
+            sets::detail::Verbatim{}};
 }
 
 PolyZonotope priv_poly_exact_plus(const PolyZonotope &Z1, const PolyZonotope &Z2) {
@@ -441,7 +443,7 @@ PolyZonotope priv_poly_exact_plus(const PolyZonotope &Z1, const PolyZonotope &Z2
             Tensor::concat({Z1.independent_generators(), Z2.independent_generators()}, -2),
             std::move(E),
             std::move(id),
-            detail::Verbatim{}};
+            sets::detail::Verbatim{}};
 }
 
 
@@ -511,7 +513,7 @@ PolyZonotope priv_poly_lin_comb(const PolyZonotope &Z1, const PolyZonotope &Z2) 
             aux_tensor(like, GI, q, n),
             std::move(E),
             std::move(id),
-            detail::Verbatim{}};
+            sets::detail::Verbatim{}};
 }
 
 
@@ -581,7 +583,7 @@ PolyZonotope priv_poly_interval_map(const Interval &M, const PolyZonotope &Z) {
             aux_tensor(like, GI, a.q + m, m),
             Z.exponents(),
             Z.ids(),
-            detail::Verbatim{}};
+            sets::detail::Verbatim{}};
 }
 
 
@@ -645,6 +647,6 @@ bool priv_volume_ratio_exceeds(const PolyZonotope &Z, double ratio) {
     return !(vol_ind <= priv_pow(ratio, int(a.n)) * vol_dep);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

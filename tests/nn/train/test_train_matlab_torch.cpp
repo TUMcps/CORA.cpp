@@ -26,6 +26,7 @@
 #include <cmath>
 
 using namespace cora;
+using namespace cora::nn;
 using test::check;
 namespace tt = train_test;
 namespace ref = matlab_train_reference;

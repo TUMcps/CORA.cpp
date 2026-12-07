@@ -37,7 +37,7 @@
 #include <cmath>
 #include <numeric>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -146,6 +146,6 @@ bool priv_containment_vertex_enumeration(const HostZonotope &inner, const HostZo
     return true;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

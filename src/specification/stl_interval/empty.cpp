@@ -24,7 +24,7 @@
 
 #include "cora/specification/stl_interval.h"
 
-namespace cora {
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -55,6 +55,6 @@ StlInterval StlInterval::empty(int64_t n) {
     return {};
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

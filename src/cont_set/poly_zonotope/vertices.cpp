@@ -28,7 +28,7 @@
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -47,6 +47,6 @@ std::vector<std::vector<Point3>> PolyZonotope::vertices_3d_impl() const {
         "vertices_3d: a polynomial zonotope has no vertices; use zonotope() for an enclosure");
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

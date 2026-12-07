@@ -39,7 +39,9 @@
 
 #include <cmath>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -145,6 +147,6 @@ LinParamInput priv_input_solution(const LinParamSys &sys, const LinParamSeries &
     return {(input_set + trans).reduce(zonotope_order), trans, correction};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

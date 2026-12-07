@@ -48,7 +48,9 @@
 #include <cmath>
 #include <limits>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -408,6 +410,6 @@ ConZonotope NeuralNetwork::evaluate_con_zonotope(const ConZonotope &X,
     return aux_con_zonotope(S, X.c());
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

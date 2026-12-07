@@ -35,7 +35,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -169,6 +169,6 @@ Polytope Capsule::polytope(const std::string &method) const {
     return aux_outer_polytope(*this, B);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

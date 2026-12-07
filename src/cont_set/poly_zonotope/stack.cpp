@@ -29,7 +29,7 @@
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -96,6 +96,6 @@ PolyZonotope PolyZonotope::stack(const std::vector<PolyZonotope> &sets) {
     return *result;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

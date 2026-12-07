@@ -26,7 +26,7 @@
 #include "cora/cont_set/taylm/taylm.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -56,6 +56,6 @@ std::vector<Taylm> Taylm::from_zonotope_and_box(const Zonotope &Z, const Interva
     return out;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

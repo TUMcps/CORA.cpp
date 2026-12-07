@@ -40,7 +40,7 @@
 #include <ostream>
 #include <vector>
 
-namespace cora {
+namespace cora::nn {
 
 /// CORA's loss struct: the loss of each iteration (center: of the output's center, vol: the set's
 /// size, train: total) and of each validation (at the iterations val_iter, 1-based).
@@ -83,6 +83,6 @@ TrainResult train(const NeuralNetwork &nn, const Tensor &x, const Tensor &t, con
 /// Whether this build can train (it has libtorch).
 bool can_train();
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -27,7 +27,7 @@
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -58,6 +58,6 @@ CORA_FROM_NUMBERS Ellipsoid Ellipsoid::origin(int64_t n) {
     return {Tensor::zeros({n}), Tensor::zeros({n, n})};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -37,7 +37,10 @@
 #include "cora/global/backend/torch.h"
 #include "cora/global/error.h"
 
-namespace cora {
+using namespace cora::sets;
+using namespace cora::dynamics;
+
+namespace cora::nn::rl {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -133,6 +136,6 @@ SetStep CtrlEnvironment::step_set(const Zonotope &state, const Zonotope &action,
     return out;
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

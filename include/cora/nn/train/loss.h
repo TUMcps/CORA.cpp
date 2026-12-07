@@ -50,7 +50,7 @@
 
 #include <memory>
 
-namespace cora {
+namespace cora::nn {
 
 /// The scalars of a batch's loss, with their autograd graph (center and vol for the records).
 struct LossValue {
@@ -78,6 +78,6 @@ class Loss {
 /// The loss of the options, e.g. make_loss(SetOptions{...}); the options are validated.
 std::unique_ptr<Loss> make_loss(const MethodOptions &options);
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

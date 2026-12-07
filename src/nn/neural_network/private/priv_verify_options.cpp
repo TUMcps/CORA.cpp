@@ -32,7 +32,7 @@
 #include <limits>
 #include <regex>
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -399,6 +399,6 @@ NnVerifyOptions vnncomp_options(const std::string &category) {
     return o;
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

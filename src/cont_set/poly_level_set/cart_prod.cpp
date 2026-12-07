@@ -30,7 +30,7 @@
 #include <string>
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -41,6 +41,6 @@ PolyLevelSet PolyLevelSet::cart_prod(const PolyLevelSet &P) const {
             priv_block_exponents(R_, p_, P.R_, P.p_), p_ + P.p_};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

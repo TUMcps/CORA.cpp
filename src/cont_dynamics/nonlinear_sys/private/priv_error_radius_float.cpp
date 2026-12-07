@@ -38,7 +38,9 @@
 #include <algorithm>
 #include <cmath>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -103,6 +105,6 @@ Vec priv_error_radius_float(const Tensor &A, double dt, int eta, const Zonotope 
     return radius;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

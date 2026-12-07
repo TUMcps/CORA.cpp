@@ -15,7 +15,9 @@
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_factorial.h"
 #include "global/format.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -47,6 +49,6 @@ Interval priv_power(const Interval &A, int64_t exponent) {
     return P;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -39,7 +39,7 @@
 
 #include <numeric>
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -259,6 +259,6 @@ int64_t NeuralNetwork::num_params() const {
     return count;
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

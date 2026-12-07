@@ -34,7 +34,7 @@
 #include "cont_set/zono_bundle/private/priv.h"
 #include "cora/global/tensor/tolerance.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -96,6 +96,6 @@ bool ZonoBundle::representsa(const std::string &type, Tol tol_arg) const {
     return dim() == 1 || priv_bundle_is_empty(*this) || aux_every_member_is_box(Z_, tol);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

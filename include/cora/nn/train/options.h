@@ -45,7 +45,7 @@
 #include <variant>
 #include <vector>
 
-namespace cora {
+namespace cora::nn {
 // The objective -----------------------------------------------------------------------------------
 
 /// A loss of the targets t, the centers c (B, out) and the generators G (B, q, out) of the output
@@ -315,6 +315,6 @@ struct TrainOptions {
     void validate() const;
 };
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

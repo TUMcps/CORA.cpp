@@ -28,7 +28,7 @@
 #include "cont_set/interval/private/priv_embed.h"
 #include "cora/cont_set/interval/interval.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -65,6 +65,6 @@ Set Interval::project_high_dim_impl(int64_t N, const std::vector<int64_t> &proj)
     return priv_embed(*this, N, proj, 0.0, 0.0);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

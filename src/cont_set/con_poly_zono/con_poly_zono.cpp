@@ -48,7 +48,7 @@
 #include <sstream>
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -128,6 +128,6 @@ ConPolyZono::ConPolyZono(const ConZonotope &cz)
 
 ConPolyZono::ConPolyZono(const Interval &I) : ConPolyZono(priv_box_zonotope(I)) {}
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

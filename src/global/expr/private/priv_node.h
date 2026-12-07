@@ -13,7 +13,7 @@
 
 #include "cora/global/expr.h"
 
-namespace cora {
+namespace cora::tensor {
 
 struct Expr::Node {
     ExprOp op;
@@ -22,6 +22,6 @@ struct Expr::Node {
     Expr a, b;        // the operands
 };
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

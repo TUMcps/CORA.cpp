@@ -9,7 +9,7 @@
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -30,6 +30,6 @@ const Tensor &LinearSys::A() const {
     return dense_A_->A;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

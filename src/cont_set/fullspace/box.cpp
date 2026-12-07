@@ -23,7 +23,7 @@
 
 #include "cora/cont_set/fullspace/fullspace.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -36,6 +36,6 @@ Fullspace Fullspace::box() const {
     return *this;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

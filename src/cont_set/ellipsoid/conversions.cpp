@@ -17,7 +17,7 @@
 #include "cora/global/within_tol.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -28,6 +28,6 @@ Ellipsoid::Ellipsoid(const Polytope &P, const std::string &method)
 Ellipsoid::Ellipsoid(const Capsule &C, const std::string &method)
     : Ellipsoid(C.ellipsoid(method)) {}
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

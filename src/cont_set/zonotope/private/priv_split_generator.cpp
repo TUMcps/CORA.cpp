@@ -26,7 +26,7 @@
 
 #include "cont_set/zonotope/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -47,6 +47,6 @@ std::pair<Zonotope, Zonotope> priv_split_generator(const Zonotope &Z, int64_t j)
     return {{Z.center() - shift, halved}, {Z.center() + shift, halved}};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

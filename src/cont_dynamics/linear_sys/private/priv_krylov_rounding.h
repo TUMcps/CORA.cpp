@@ -25,7 +25,7 @@
 #include <cstdint>
 #include <limits>
 
-namespace cora {
+namespace cora::dynamics {
 
 /// CORALean's `absolute`: `maximum a (-a)`, so that |0| is -0.
 inline double lean_absolute(double a) { return a <= -a ? -a : a; }
@@ -72,6 +72,6 @@ double lean_sum(int64_t n, F f) {
     return acc;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

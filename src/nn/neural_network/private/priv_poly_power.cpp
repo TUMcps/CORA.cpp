@@ -19,7 +19,9 @@
 
 #include <algorithm>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -267,6 +269,6 @@ PrivNeuron priv_eval_poly(double c, const Row &G, const Row &GI, const Row &coef
     return out;
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -38,7 +38,7 @@ cora::Tensor aux_part(const std::string &dtype, const Json &j, const char *key) 
 // Construction and crossing ------------------------------------------------------------------
 
 // the wire form {A, b, Ae, be} or {V} is CORA's: the offsets (m, 1) and the vertices (n, p)
-Polytope::Polytope(const cora::Polytope &P) : dtype_(), json_(Json::object()) {
+Polytope::Polytope(const cora::sets::Polytope &P) : dtype_(), json_(Json::object()) {
     if (P.is_h_rep()) {
         dtype_ = Tensor(P.A()).dtype();
         json_.set("A", Tensor(P.A()).to_json()).set("b", Tensor(P.b()).to_json());
@@ -60,10 +60,10 @@ bool Polytope::exact() const {
     return true;
 }
 
-CORA_FROM_NUMBERS cora::Polytope Polytope::nominal() const {
+CORA_FROM_NUMBERS cora::sets::Polytope Polytope::nominal() const {
     // back to one vertex per row and to the offset vectors (m)
     if (vertices()) {
-        return cora::Polytope(aux_part(dtype_, json_, "V").matrix_transpose());
+        return cora::sets::Polytope(aux_part(dtype_, json_, "V").matrix_transpose());
     }
     const auto offsets = [&](const char *key) {
         const cora::Tensor b = aux_part(dtype_, json_, key);
@@ -77,7 +77,7 @@ CORA_FROM_NUMBERS cora::Polytope Polytope::nominal() const {
     return {aux_part(dtype_, json_, "A"), offsets("b"), Ae, be};
 }
 
-cora::Polytope Polytope::gather() const {
+cora::sets::Polytope Polytope::gather() const {
     if (!exact()) {
         CORA_FAIL(Error::wrong_value, "lean: the oracle's polytope has a nonempty error box");
     }

@@ -32,7 +32,9 @@
 #include <algorithm>
 #include <cmath>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -166,6 +168,6 @@ std::optional<Zonotope> priv_defect(const Tensor &basis, const std::vector<Set> 
     return priv_box_zonotope(negr, r, basis, dense);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

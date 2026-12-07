@@ -30,7 +30,7 @@
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cont_set/cont_set/private/priv_coordinate.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -101,6 +101,6 @@ std::vector<std::pair<ConZonotope, ConZonotope>> ConZonotope::split() const {
     return pieces;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

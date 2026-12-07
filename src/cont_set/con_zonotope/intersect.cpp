@@ -44,7 +44,7 @@
 #include "global/blocks.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -184,6 +184,6 @@ ConZonotope ConZonotope::intersect(const Polytope &P) const {
     return aux_intersection(*this, P);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

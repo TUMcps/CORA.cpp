@@ -31,7 +31,7 @@
 
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -85,6 +85,6 @@ Tensor Polytope::support_function_impl(const Tensor &d) const {
     return aux_program(*this, d).reshape(Shape{});
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

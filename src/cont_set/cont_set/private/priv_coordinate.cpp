@@ -23,7 +23,7 @@
 
 #include "cont_set/cont_set/private/priv_coordinate.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -36,6 +36,6 @@ void priv_check_coordinate(int64_t N, int64_t n, const char *who) {
                                       " is not in [0, " + std::to_string(n) + ")");
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

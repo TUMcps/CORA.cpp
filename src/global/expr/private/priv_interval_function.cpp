@@ -26,7 +26,9 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::tensor {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -38,6 +40,6 @@ Range priv_interval_function(Interval (Interval::*function)() const, const Range
     return {R.inf(), R.sup()};
 }
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

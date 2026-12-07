@@ -44,12 +44,13 @@
 #include <utility>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 // The dynamics and the results of its operations --------------------------------------------------
 
 /// The right-hand side of f or g, given the symbolic x[0..n-1], y[0..p-1] and u[0..m-1].
-using DaeDynamics = std::function<std::vector<Expr>(
-    const std::vector<Expr> &x, const std::vector<Expr> &y, const std::vector<Expr> &u)>;
+using DaeDynamics = std::function<std::vector<tensor::Expr>(const std::vector<tensor::Expr> &x,
+                                                            const std::vector<tensor::Expr> &y,
+                                                            const std::vector<tensor::Expr> &u)>;
 
 /// The affine system of a step with the algebraic variables eliminated (CORA's priv_linearize and
 /// linError): a Linearized, with f0 = f at the point and u_const = f0 - C F^-1 g there, and what
@@ -65,11 +66,11 @@ struct DaeLinearized : Linearized {
 /// .tp.error_x and .tp.error_y).
 struct DaeStep {
     /// The reachable set over the step.
-    Zonotope time_interval;
+    sets::Zonotope time_interval;
     /// The reachable set at the end of the step.
-    Zonotope time_point;
+    sets::Zonotope time_point;
     /// The set of the algebraic variables.
-    Zonotope algebraic;
+    sets::Zonotope algebraic;
     /// The linearization error of the states.
     Tensor error_x;
     /// The linearization error of the algebraic variables.
@@ -110,8 +111,8 @@ class NonlinDASys {
 
     /// The Hessians of f and g over the box x, y, u (CORA's hessian after setHessian('int')); the
     /// symbolic second derivatives are derived by the first call that needs them.
-    std::pair<Hessians, Hessians> hessian_enclosure(const Range &x, const Range &y,
-                                                    const Range &u) const;
+    std::pair<Hessians, Hessians> hessian_enclosure(const tensor::Range &x, const tensor::Range &y,
+                                                    const tensor::Range &u) const;
 
     /// The algebraic variables y with g(x0, y, u0) = 0 by Newton's method from y0 (CORA's
     /// consistentInitialState): the end point is the last Newton step, taken when its 2-norm is
@@ -125,8 +126,9 @@ class NonlinDASys {
 
     /// The affine system of a step from the point (x0, y0), the center of the set: expanded half a
     /// step along the flow with y made consistent (CORA's priv_linearize).
-    DaeLinearized linearize(const Tensor &x0, const Tensor &y0, const std::optional<Zonotope> &U,
-                            const Tensor &u_trans, double time_step) const;
+    DaeLinearized linearize(const Tensor &x0, const Tensor &y0,
+                            const std::optional<sets::Zonotope> &U, const Tensor &u_trans,
+                            double time_step) const;
 
     /// The reachable sets from problem.initial_set with the piecewise constant inputs
     /// problem.input (a row per step), the input set and the guess y0_guess; the Lagrange remainder
@@ -172,12 +174,14 @@ class NonlinDASys {
   private:
     /// The variables of the expressions: the entries of x, then y, then u.
     std::vector<Tensor> variables(const Tensor &x, const Tensor &y, const Tensor &u) const;
-    std::vector<Range> variables(const Range &x, const Range &y, const Range &u) const;
+    std::vector<tensor::Range> variables(const tensor::Range &x, const tensor::Range &y,
+                                         const tensor::Range &u) const;
 
     struct Second; // the second derivatives, derived once on first use (nonlin_das_sys.cpp)
 
     int64_t n_, m_, p_;
-    std::vector<Expr> f_, g_, jacobian_; ///< the rows of f then g; jacobian_ row-major (i, j)
+    std::vector<tensor::Expr> f_, g_,
+        jacobian_; ///< the rows of f then g; jacobian_ row-major (i, j)
     std::shared_ptr<Second> second_;
 };
 
@@ -211,6 +215,6 @@ struct DaeDecomposition {
     Tensor v_gen; ///< the constant voltages (nv) the inputs of Uv read (CORA's options.Vgen)
 };
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

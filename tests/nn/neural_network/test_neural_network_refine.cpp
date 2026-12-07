@@ -27,6 +27,8 @@
 #include <cmath>
 
 using namespace cora;
+using namespace cora::sets;
+using namespace cora::nn;
 using test::check;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //

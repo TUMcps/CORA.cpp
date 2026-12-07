@@ -27,7 +27,7 @@
 #include <cmath>
 #include <limits>
 
-namespace cora {
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -78,6 +78,6 @@ StlInterval StlInterval::minkowski_difference(const StlInterval &sub,
     return {lb, ub, lc, rc};
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

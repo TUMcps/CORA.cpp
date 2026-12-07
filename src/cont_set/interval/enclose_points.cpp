@@ -24,7 +24,7 @@
 #include "cora/cont_set/interval/interval.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -56,6 +56,6 @@ Interval Interval::enclose_points(const Tensor &points) {
     return {points.min(-2), points.max(-2)};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

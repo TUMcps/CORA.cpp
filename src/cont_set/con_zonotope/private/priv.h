@@ -25,7 +25,7 @@
 #include <utility>
 #include <vector>
 
-namespace cora {
+namespace cora::sets {
 
 // Fourier-Motzkin ---------------------------------------------------------------------------------
 
@@ -153,6 +153,6 @@ std::pair<std::vector<double>, std::vector<double>> priv_factor_ranges(const Hos
 void priv_check_polytope(const ConZonotope &Z, const Polytope &P, const Tensor &c,
                          const char *operation, const char *single);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -27,7 +27,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -125,6 +125,6 @@ ConZonotope priv_agreement(const ConZonotope &cz1, const ConZonotope &cz2, const
             priv_factor_product(cz1, cz2).stack_rows(Polytope::equalities(agree, cz2.c() - Mc))};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

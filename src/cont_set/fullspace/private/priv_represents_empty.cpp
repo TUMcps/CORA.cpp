@@ -14,7 +14,7 @@
 #include "cont_set/fullspace/private/priv_represents_empty.h"
 #include "cora/cont_set/interval/interval.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -24,6 +24,6 @@ bool priv_represents_empty(const ContSet &S) {
            (S.class_id() == ClassId::interval && static_cast<const Interval &>(S).is_empty());
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

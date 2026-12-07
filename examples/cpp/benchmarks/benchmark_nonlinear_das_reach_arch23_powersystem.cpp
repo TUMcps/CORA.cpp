@@ -34,6 +34,8 @@
 namespace {
 
 using namespace cora;
+using namespace cora::sets;
+using namespace cora::dynamics;
 using cora::bench::column;
 
 /// The options the script gives every run, with the time step of the run.

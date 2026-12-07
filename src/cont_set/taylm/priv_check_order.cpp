@@ -25,7 +25,7 @@
 #include "cora/cont_set/taylm/taylm.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -54,6 +54,6 @@ void priv_check_order(int max_order, const char *operation) {
     }
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -36,7 +36,7 @@
 #include "cora/cont_set/taylm/taylm.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -136,6 +136,6 @@ Taylm Taylm::uminus() const {
     return out;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

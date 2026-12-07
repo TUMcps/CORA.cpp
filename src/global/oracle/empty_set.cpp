@@ -24,7 +24,7 @@ namespace cora::lean {
 namespace {
 
 // The other operand on the wire: its dimension, and whether it is empty (a center without columns).
-Wire aux_other(const cora::ContSet &S) {
+Wire aux_other(const cora::sets::ContSet &S) {
     Json j = Json::object();
     // a set with an empty mask, or one that encodes the empty set in its data
     const bool empty = priv_is_empty_set(S);
@@ -50,11 +50,11 @@ bool aux_bool(const char *op, std::initializer_list<Operand> operands, const cha
 // The result set is its dimension.
 EmptySet EmptySet::empty(int64_t n) { return aux_set("emptySet.empty", {{"n", n}}); }
 
-EmptySet EmptySet::intersect(const cora::ContSet &S) const {
+EmptySet EmptySet::intersect(const cora::sets::ContSet &S) const {
     return aux_set("emptySet.and", {{"n", n_}, {"S", aux_other(S)}});
 }
 
-EmptySet EmptySet::plus(const cora::ContSet &S) const {
+EmptySet EmptySet::plus(const cora::sets::ContSet &S) const {
     return aux_set("emptySet.plus", {{"n", n_}, {"S", aux_other(S)}});
 }
 
@@ -67,17 +67,17 @@ Zonotope EmptySet::convex_hull(const Zonotope &Z) const {
 }
 
 // The predicates, and the properties of the set.
-bool EmptySet::contains(const cora::ContSet &S, double tol) const {
+bool EmptySet::contains(const cora::sets::ContSet &S, double tol) const {
     return aux_bool("emptySet.contains", {{"n", n_}, {"S", aux_other(S)}, {"tol", number(tol)}},
                     "contains");
 }
 
-bool EmptySet::is_intersecting(const cora::ContSet &S, double tol) const {
+bool EmptySet::is_intersecting(const cora::sets::ContSet &S, double tol) const {
     return !aux_bool("emptySet.isIntersecting",
                      {{"n", n_}, {"S", aux_other(S)}, {"tol", number(tol)}}, "disjoint");
 }
 
-bool EmptySet::isequal(const cora::ContSet &S, double tol) const {
+bool EmptySet::isequal(const cora::sets::ContSet &S, double tol) const {
     return aux_bool("emptySet.isequal", {{"n", n_}, {"S", aux_other(S)}, {"tol", number(tol)}});
 }
 

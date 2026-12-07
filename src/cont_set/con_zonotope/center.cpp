@@ -30,7 +30,7 @@
 
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -96,6 +96,6 @@ Tensor ConZonotope::center_impl() const {
     return (is_full_dim() ? aux_center_full(*this) : aux_center_flat(*this, H)).squeeze(-1);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

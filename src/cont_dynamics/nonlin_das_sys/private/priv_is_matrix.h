@@ -13,11 +13,11 @@
 
 #include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
 
-namespace cora {
+namespace cora::dynamics {
 
 /// Whether x is a matrix (rows, ...) of `columns` columns (any if negative).
 bool priv_is_matrix(const Tensor &x, int64_t rows, int64_t columns);
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

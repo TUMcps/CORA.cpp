@@ -30,7 +30,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -65,6 +65,6 @@ Polytope Polytope::select_cols(const std::vector<int64_t> &cols) const {
         Parts{select_columns(C.A, cols), C.b, select_columns(C.Ae, cols), C.be, Tensor(), empty_});
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

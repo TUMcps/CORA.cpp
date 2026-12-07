@@ -24,13 +24,13 @@
 
 #include "cont_set/capsule/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
 
 Tensor priv_norm(const Tensor &x) { return x.vector_norm(Tensor::Norm::two, -2, true); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

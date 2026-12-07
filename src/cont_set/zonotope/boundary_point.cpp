@@ -32,7 +32,7 @@
 #include "cora/global/within_tol.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -150,6 +150,6 @@ Tensor Zonotope::boundary_point(const Tensor &dir, const Tensor &start) const {
     return start + dir * aux_exit_step(Z, d, s);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

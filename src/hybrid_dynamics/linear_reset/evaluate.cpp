@@ -36,7 +36,9 @@
 #include "cora/hybrid_dynamics/linear_reset/linear_reset.h"
 #include "global/format.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -160,6 +162,6 @@ Tensor LinearReset::evaluate(const Tensor &x, const std::optional<Tensor> &u) co
     return y;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

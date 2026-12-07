@@ -30,7 +30,7 @@
 
 #include "cont_set/polytope/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -108,6 +108,6 @@ std::vector<Polytope> Polytope::set_difference(const Polytope &S) const {
     return aux_pieces(P1.constraints(), P2.constraints());
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

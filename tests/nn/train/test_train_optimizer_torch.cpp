@@ -24,6 +24,7 @@
 #include "train_testing.h"
 
 using namespace cora;
+using namespace cora::nn;
 using test::check;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //

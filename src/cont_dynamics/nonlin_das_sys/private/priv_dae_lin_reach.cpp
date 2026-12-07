@@ -38,7 +38,9 @@
 #include <cmath>
 #include <limits>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -128,6 +130,6 @@ DaeStep priv_dae_lin_reach(const NonlinDASys &sys, const Zonotope &R, const Tens
             bound_x, bound_y};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

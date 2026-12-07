@@ -26,7 +26,7 @@ namespace {
 ConZonotope aux_set(const Reply &reply) { return reply.get<ConZonotope>("cZ"); }
 
 /// The multipliers of one end as the oracle's {y, zu, zl}, three columns.
-CORA_FROM_NUMBERS Json aux_end(const cora::ConZonotope::CertWeights &w) {
+CORA_FROM_NUMBERS Json aux_end(const cora::sets::ConZonotope::CertWeights &w) {
     const auto column = [](const std::vector<double> &v) {
         return Tensor::from(cora::Tensor::from_data(v, {int64_t(v.size()), 1})).to_json();
     };
@@ -36,7 +36,7 @@ CORA_FROM_NUMBERS Json aux_end(const cora::ConZonotope::CertWeights &w) {
 }
 
 /// The multipliers of one end in the response.
-cora::ConZonotope::CertWeights aux_read_end(const Reply &end) {
+cora::sets::ConZonotope::CertWeights aux_read_end(const Reply &end) {
     return {end.get<Tensor>("y").gather().data(), end.get<Tensor>("zu").gather().data(),
             end.get<Tensor>("zl").gather().data()};
 }
@@ -59,7 +59,7 @@ ConZonotope::Cert aux_cert(const Reply &reply) {
 // Construction and crossing ------------------------------------------------------------------
 
 // the wire form of an exact set is {c, G, A, b}
-ConZonotope::ConZonotope(const cora::ConZonotope &cz)
+ConZonotope::ConZonotope(const cora::sets::ConZonotope &cz)
     : dtype_(Tensor(cz.c().expand_dims(-1)).dtype()), json_(Json::object()) {
     json_.set("c", Tensor(cz.c().expand_dims(-1)).to_json())
         .set("G", Tensor(cz.generators().matrix_transpose()).to_json());
@@ -67,7 +67,7 @@ ConZonotope::ConZonotope(const cora::ConZonotope &cz)
 }
 
 // the wire form of a cut: the factor rows C x <= d are the polytope's inequalities
-ConZonotope::ConZonotope(const cora::ConZonotope::Cut &cut)
+ConZonotope::ConZonotope(const cora::sets::ConZonotope::Cut &cut)
     : dtype_(Tensor(cut.c).dtype()), json_(Json::object()) {
     // the wire form is CORA's columns
     json_.set("c", Tensor(cut.c.expand_dims(-1)).to_json())
@@ -91,7 +91,7 @@ bool ConZonotope::exact() const {
 }
 
 // The set of the result, its center (n) from CORA's column; equalities P.Ae x = P.be, or A, b
-cora::ConZonotope ConZonotope::nominal() const {
+cora::sets::ConZonotope ConZonotope::nominal() const {
     const Json *P = json_.find("P");
     const Tensor c = Tensor::from_json(dtype_, json_.at("c"));
     const Tensor G = Tensor::from_json(dtype_, json_.at("G"));
@@ -116,7 +116,7 @@ CORA_FROM_NUMBERS std::pair<cora::Tensor, cora::Tensor> ConZonotope::inequalitie
             Tensor::from_json(dtype_, P->at("b")).gather()};
 }
 
-cora::ConZonotope ConZonotope::gather() const {
+cora::sets::ConZonotope ConZonotope::gather() const {
     if (!exact()) {
         CORA_FAIL(Error::wrong_value,
                   "lean: the oracle's set has an inequality row or a nonempty error box");
@@ -142,7 +142,7 @@ Interval ConZonotope::interval_tight(int64_t k) const {
 }
 
 
-ConZonotope::Cert ConZonotope::interval_cert(const cora::ConZonotope::Certificate &w) const {
+ConZonotope::Cert ConZonotope::interval_cert(const cora::sets::ConZonotope::Certificate &w) const {
     // the multipliers of both ends of every coordinate, as the oracle's `y`
     Json y = Json::array();
     for (std::size_t i = 0; i < w.up.size(); ++i) {

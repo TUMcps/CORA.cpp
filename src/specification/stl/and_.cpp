@@ -29,7 +29,7 @@
 #include <cstdio>
 #include <sstream>
 
-namespace cora {
+namespace cora::specification {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -48,6 +48,6 @@ Stl Stl::and_(const Stl &other) const {
     return Stl(std::shared_ptr<const Node>(node));
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

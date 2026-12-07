@@ -27,7 +27,7 @@
 #include "cora/cont_set/set.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -61,6 +61,6 @@ Tensor ContSet::rand_point(int64_t N, Rng &rng) const {
     return rand_point_impl(N, rng);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

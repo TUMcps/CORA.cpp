@@ -32,7 +32,9 @@
 #include "cont_dynamics/lin_param_sys/private/priv.h"
 #include "global/format.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -85,6 +87,6 @@ LinParamStep LinParamSys::init_reach(const Zonotope &R_init, const Zonotope &U,
     return priv_first_step(R_init, curvature, std::move(mappings), a);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

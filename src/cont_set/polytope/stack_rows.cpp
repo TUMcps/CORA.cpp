@@ -29,7 +29,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -71,6 +71,6 @@ Polytope Polytope::stack_rows(const Polytope &P2) const {
                           Tensor(), empty_.either(P2.empty_mask())});
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

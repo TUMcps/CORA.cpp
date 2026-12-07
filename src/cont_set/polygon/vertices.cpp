@@ -28,7 +28,7 @@
 #include "cont_set/polygon/private/priv.h"
 #include "cora/cont_set/polygon/polygon.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -52,6 +52,6 @@ std::vector<std::vector<Point3>> Polygon::vertices_3d_impl() const {
     CORA_FAIL(Error::not_supported, "vertices_3d: a polygon is two-dimensional, use vertices");
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

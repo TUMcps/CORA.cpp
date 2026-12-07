@@ -31,7 +31,7 @@
 #include <limits>
 #include <numbers>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -53,6 +53,6 @@ Interval Interval::tan() const {
                 Tensor::where(no_pole, hi, inf_.full_like(inf_.shape(), kInf)));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

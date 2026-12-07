@@ -11,7 +11,7 @@
 #include "global/blocks.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -36,6 +36,6 @@ ConZonotope operator+(const Zonotope &Z, const ConZonotope &cz) { return cz.plus
 ConZonotope operator+(const Interval &I, const ConZonotope &cz) { return cz.plus(I); }
 
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

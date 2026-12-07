@@ -47,14 +47,15 @@ std::vector<Operand> aux_flow(const Flow &flow) {
 }
 
 /// The lean zonotopes of cora zonotopes.
-std::vector<Zonotope> aux_lean(const std::vector<cora::Zonotope> &R) {
+std::vector<Zonotope> aux_lean(const std::vector<cora::sets::Zonotope> &R) {
     return std::vector<Zonotope>(R.begin(), R.end());
 }
 
 /// The members every polytope guard op takes: the bases, the sets, the guard and the box method.
-std::vector<Operand> aux_cut_operands(const std::vector<cora::Tensor> &Bs, const cora::Zonotope &R0,
-                                      const std::vector<cora::Zonotope> &R,
-                                      const cora::Polytope &guard, const std::string &box,
+std::vector<Operand> aux_cut_operands(const std::vector<cora::Tensor> &Bs,
+                                      const cora::sets::Zonotope &R0,
+                                      const std::vector<cora::sets::Zonotope> &R,
+                                      const cora::sets::Polytope &guard, const std::string &box,
                                       int64_t fm_passes) {
     // the bases cross as lean tensors, then the sets and the guard
     std::vector<Tensor> bases;
@@ -79,10 +80,10 @@ std::vector<Operand> aux_cut_operands(const std::vector<cora::Tensor> &Bs, const
 
 // ===========================================  MAIN  =========================================== //
 
-std::vector<std::vector<int64_t>> Location::pot_int(const std::vector<cora::Polytope> &guards,
+std::vector<std::vector<int64_t>> Location::pot_int(const std::vector<cora::sets::Polytope> &guards,
                                                     const std::vector<int64_t> &targets,
                                                     int64_t final_loc,
-                                                    const std::vector<cora::Zonotope> &R) {
+                                                    const std::vector<cora::sets::Zonotope> &R) {
     // the guards and the sets travel as lists; the answer is a list of index pairs
     std::vector<Polytope> lean_guards(guards.begin(), guards.end());
     const Reply r = ask("location.potInt", {{"guards", lean_guards},
@@ -109,7 +110,7 @@ Location::guard_groups(const std::vector<std::vector<int64_t>> &hits) {
 }
 
 std::vector<cora::Tensor> Location::calc_basis(int64_t n, const std::vector<std::string> &enclose,
-                                               const std::vector<cora::Zonotope> &R,
+                                               const std::vector<cora::sets::Zonotope> &R,
                                                const std::optional<cora::Tensor> &normal) {
     Json names = Json::array();
     for (const std::string &s : enclose) {
@@ -135,7 +136,7 @@ std::vector<cora::Tensor> Location::calc_basis(int64_t n, const std::vector<std:
 }
 
 std::vector<int64_t> Location::check_flow(const Flow &flow, const cora::Tensor &normal, double d,
-                                          const std::vector<cora::Zonotope> &R) {
+                                          const std::vector<cora::sets::Zonotope> &R) {
     // the hyperplane is {normal, d}
     Json hyperplane = Json::object();
     hyperplane.set("normal", Tensor::from(normal).to_json()).set("d", Wire(d).json);
@@ -147,8 +148,8 @@ std::vector<int64_t> Location::check_flow(const Flow &flow, const cora::Tensor &
 
 // The bases, the sets, the normal and the offset of the hyperplane.
 ZonoBundle Location::guard_intersect_zono_girard(const std::vector<cora::Tensor> &Bs,
-                                                 const cora::Zonotope &R0,
-                                                 const std::vector<cora::Zonotope> &R,
+                                                 const cora::sets::Zonotope &R0,
+                                                 const std::vector<cora::sets::Zonotope> &R,
                                                  const cora::Tensor &normal, double gamma) {
     std::vector<Tensor> bases;
     bases.reserve(Bs.size());
@@ -168,20 +169,21 @@ ZonoBundle Location::guard_intersect_zono_girard(const std::vector<cora::Tensor>
 
 // The bases, the sets, the polytope guard, the box method and the passes of the box.
 ZonoBundle Location::guard_intersect_nondet_guard(const std::vector<cora::Tensor> &Bs,
-                                                  const cora::Zonotope &R0,
-                                                  const std::vector<cora::Zonotope> &R,
-                                                  const cora::Polytope &guard, int64_t fm_passes,
-                                                  const std::string &box) {
+                                                  const cora::sets::Zonotope &R0,
+                                                  const std::vector<cora::sets::Zonotope> &R,
+                                                  const cora::sets::Polytope &guard,
+                                                  int64_t fm_passes, const std::string &box) {
     return ask("location.guardIntersect_nondetGuard",
                aux_cut_operands(Bs, R0, R, guard, box, fm_passes))
         .get<ZonoBundle>("zB");
 }
 
 ZonoBundle Location::guard_intersect_con_zonotope(const std::vector<cora::Tensor> &Bs,
-                                                  const cora::Zonotope &R0,
-                                                  const std::vector<cora::Zonotope> &R,
-                                                  const cora::Polytope &guard, int64_t guard_order,
-                                                  int64_t fm_passes, const std::string &box) {
+                                                  const cora::sets::Zonotope &R0,
+                                                  const std::vector<cora::sets::Zonotope> &R,
+                                                  const cora::sets::Polytope &guard,
+                                                  int64_t guard_order, int64_t fm_passes,
+                                                  const std::string &box) {
     // the guard order is the reduction of the sets before they are cut
     std::vector<Operand> operands = aux_cut_operands(Bs, R0, R, guard, box, fm_passes);
     operands.push_back({"guardOrder", guard_order});
@@ -192,7 +194,8 @@ ZonoBundle Location::guard_intersect_con_zonotope(const std::vector<cora::Tensor
 // The reset ---------------------------------------------------------------------------------
 
 // The reset image of the guard-cut set.
-Zonotope Transition::jump(const cora::Tensor &W, const cora::Tensor &w, const cora::Zonotope &Rg) {
+Zonotope Transition::jump(const cora::Tensor &W, const cora::Tensor &w,
+                          const cora::sets::Zonotope &Rg) {
     return ask("transition.jump",
                {{"W", Tensor::from(W)}, {"w", Tensor::from(w)}, {"Rg", Zonotope(Rg)}})
         .get<Zonotope>("Z");

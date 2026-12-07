@@ -17,6 +17,8 @@
 #include "testing.h"
 
 using namespace cora;
+using namespace cora::dynamics;
+using namespace cora::tensor;
 using test::check;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //

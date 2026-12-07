@@ -25,7 +25,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -35,6 +35,6 @@ std::pair<std::vector<double>, std::vector<double>> priv_bounds(const Range &a) 
     return {a.lo.data(), a.hi.data()};
 }
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

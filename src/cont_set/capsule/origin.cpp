@@ -23,7 +23,7 @@
 
 #include "cora/cont_set/capsule/capsule.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -54,6 +54,6 @@ CORA_FROM_NUMBERS Capsule Capsule::origin(int64_t n) {
     return {Tensor::zeros({n}), Tensor::zeros({n}), 0.0};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

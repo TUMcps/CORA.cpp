@@ -34,7 +34,7 @@
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cora/global/tensor/tolerance.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -72,6 +72,6 @@ ConZonotope ConZonotope::compact(const std::optional<std::string> &method_arg, T
     return priv_compact(*this);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

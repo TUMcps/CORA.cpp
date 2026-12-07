@@ -18,12 +18,12 @@
 
 #include "cora/specification/stl.h"
 
-namespace cora {
+namespace cora::specification {
 
 /// The formula of a temporal kind (until, release, finally, globally, next) over l (and r for
 /// until and release) with the window.
 Stl priv_temporal(StlKind kind, const Stl &l, const Stl *r, const StlInterval &window);
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

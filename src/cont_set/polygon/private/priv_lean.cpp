@@ -23,7 +23,7 @@
 #include <cstddef>
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -130,6 +130,6 @@ double priv_bound_dot(const Piece &p, Point a) {
     return best + 0.0;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

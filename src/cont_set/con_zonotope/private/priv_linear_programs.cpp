@@ -27,7 +27,7 @@
 
 #include "cont_set/con_zonotope/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -111,6 +111,6 @@ std::pair<std::vector<double>, std::vector<double>> priv_factor_ranges(const Hos
     return H.factors.bounds();
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

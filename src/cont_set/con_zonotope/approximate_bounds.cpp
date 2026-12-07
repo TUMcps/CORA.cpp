@@ -51,7 +51,7 @@
 #include <cmath>
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -358,6 +358,6 @@ ConZonotope::approximate_bounds(const Tensor &c, const Tensor &G, const Tensor &
     return aux_unbatched(r, lead);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

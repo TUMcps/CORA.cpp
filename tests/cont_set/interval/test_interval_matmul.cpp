@@ -16,6 +16,7 @@
 #include "cora/cont_set/zonotope/zonotope.h"
 
 using namespace cora;
+using namespace cora::sets;
 using test::check;
 using test::close;
 

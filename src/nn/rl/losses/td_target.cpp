@@ -31,7 +31,7 @@
 
 #include "cora/global/error.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -65,6 +65,6 @@ torch::Tensor td_target(const torch::Tensor &reward, const torch::Tensor &termin
     return reward.unsqueeze(1) + (1.0 - terminated.unsqueeze(1)) * gamma * q;
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

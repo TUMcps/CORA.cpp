@@ -41,7 +41,7 @@
 #include <algorithm>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -148,6 +148,6 @@ GOModel LinearARX::compute_go(int64_t steps, const std::optional<Tensor> &y0,
     return G;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

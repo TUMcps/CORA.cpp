@@ -29,7 +29,7 @@
 
 #include "cora/global/error.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -52,6 +52,6 @@ SetValue Agent::act_set(const torch::Tensor &observation) const {
                         set->propagation);
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

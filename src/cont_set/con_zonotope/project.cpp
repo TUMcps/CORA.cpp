@@ -23,7 +23,7 @@
 
 #include "cont_set/con_zonotope/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -34,6 +34,6 @@ Set ConZonotope::project_impl(const std::vector<int64_t> &dims) const {
                        (G_.matrix_transpose().take(dims, -2)).matrix_transpose(), F_);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

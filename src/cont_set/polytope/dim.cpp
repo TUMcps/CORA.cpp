@@ -23,13 +23,13 @@
 
 #include "cora/cont_set/polytope/polytope.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
 
 int64_t Polytope::dim_impl() const { return is_h_rep() ? A_.shape().back() : V_.shape().back(); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

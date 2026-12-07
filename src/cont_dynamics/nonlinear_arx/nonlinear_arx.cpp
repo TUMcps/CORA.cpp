@@ -29,7 +29,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -69,6 +69,6 @@ NonlinearARX::NonlinearARX(const InputDynamics &f, int64_t q, int64_t m, int64_t
     : fun_(f), f_(f, aux_checked(q, m, p, time_step), (p + 1) * m, q), m_(m), p_(p),
       time_step_(time_step) {}
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -32,7 +32,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
@@ -156,6 +156,6 @@ PolyZonotope PolyZonotope::quad_map(const std::vector<Tensor> &Q) const {
     return priv_fold_constants({R.c, Gquad, R.GI, aux_exponents(Eext), id_});
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

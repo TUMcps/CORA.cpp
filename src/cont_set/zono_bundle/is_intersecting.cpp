@@ -43,7 +43,7 @@
 #include "cont_set/zono_bundle/private/priv.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -160,6 +160,6 @@ bool ZonoBundle::is_intersecting(const Tensor &p, const std::string &method, Tol
     return contains(p, "exact", tol_arg);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -32,7 +32,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -78,6 +78,6 @@ int64_t priv_steps(double dt, double t_final, const char *op) {
     return steps;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

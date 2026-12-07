@@ -48,7 +48,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -128,6 +128,6 @@ HostMatVec priv_integrator_matvec(const HostMatVec &A, const std::vector<double>
     return {A.n + 1, std::make_shared<SparseMatrix>(A.M->augment_column(u)), std::nullopt};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

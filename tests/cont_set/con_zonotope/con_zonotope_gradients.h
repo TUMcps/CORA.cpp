@@ -25,12 +25,12 @@
 namespace test {
 
 /// The center, generators, constraint matrix and offset of a set, as the outputs of a function.
-inline Inputs parts(const cora::ConZonotope &cz) {
+inline Inputs parts(const cora::sets::ConZonotope &cz) {
     return {cz.c(), cz.generators(), cz.A(), cz.b()};
 }
 
 /// The set made of the four inputs from `first` on.
-inline cora::ConZonotope set(const Inputs &x, std::size_t first = 0) {
+inline cora::sets::ConZonotope set(const Inputs &x, std::size_t first = 0) {
     return {x[first], x[first + 1], x[first + 2], x[first + 3]};
 }
 

@@ -29,7 +29,7 @@
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -134,6 +134,6 @@ LinearSys::LinearSys(SparseMatrix A, Tensor B, std::optional<Tensor> C)
     aux_check_input_output(*B_, C_, dim());
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

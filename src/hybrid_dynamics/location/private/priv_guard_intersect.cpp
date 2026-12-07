@@ -61,7 +61,9 @@
 
 #include <algorithm>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -198,6 +200,6 @@ std::vector<GuardIntersection> priv_guard_intersect(const Location &loc, const G
     return out;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

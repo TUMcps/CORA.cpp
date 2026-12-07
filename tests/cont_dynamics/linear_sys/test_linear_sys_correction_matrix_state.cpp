@@ -19,6 +19,8 @@
 #include <cmath>
 
 using namespace cora;
+using namespace cora::sets;
+using namespace cora::dynamics;
 using matlab_reference::System;
 using test::check;
 using test::close;

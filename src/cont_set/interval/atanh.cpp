@@ -24,7 +24,7 @@
 #include "cont_set/interval/private/priv_check_domain.h"
 #include "cora/cont_set/interval/interval.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -40,6 +40,6 @@ Interval Interval::atanh() const {
     return with(inf_.atanh(), sup_.atanh());
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

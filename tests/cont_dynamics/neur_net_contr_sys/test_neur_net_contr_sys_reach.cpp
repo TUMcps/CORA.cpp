@@ -23,6 +23,11 @@
 #include "testing.h"
 
 using namespace cora;
+using namespace cora::sets;
+using namespace cora::dynamics;
+using namespace cora::nn;
+using namespace cora::tensor;
+using namespace cora::specification;
 using namespace fixture;
 using test::check;
 

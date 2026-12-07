@@ -30,7 +30,7 @@
 #include "cont_set/zonotope/private/priv_stacking.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -106,6 +106,6 @@ std::vector<Tensor> Zonotope::vertex_matrices() const {
     return cora::vertex_matrices(corners, rows, cols);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -28,7 +28,7 @@
 
 #include "cora/global/backend/torch.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -40,6 +40,6 @@ torch::Tensor Actor::act(const torch::Tensor &observation) const {
     return to_torch(network().evaluate(from_torch(observation)));
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

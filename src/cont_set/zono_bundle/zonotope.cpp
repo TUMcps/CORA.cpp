@@ -26,7 +26,7 @@
 
 #include "cont_set/zono_bundle/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -54,6 +54,6 @@ Zonotope ZonoBundle::zonotope() const {
     return Z_[best];
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

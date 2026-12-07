@@ -33,7 +33,7 @@
 
 #include "cont_set/cont_set/private/priv_set_type.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -70,6 +70,6 @@ bool EmptySet::representsa(const std::string &type, Tol tol) const {
                                 "probZonotope", "fullspace"});
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

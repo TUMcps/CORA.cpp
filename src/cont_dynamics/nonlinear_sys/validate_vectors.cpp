@@ -30,7 +30,7 @@
 #include <array>
 #include <mutex>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -67,6 +67,6 @@ void NonlinearSys::validate_vectors(const char *op, const Tensor &x,
     }
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -32,7 +32,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -91,6 +91,6 @@ Interval Interval::times(const Tensor &factor) const {
 Set Interval::times_impl(const Tensor &factor) const { return times(factor); }
 
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

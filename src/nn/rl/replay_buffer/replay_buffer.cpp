@@ -38,7 +38,7 @@
 #include <initializer_list>
 #include <vector>
 
-namespace cora {
+namespace cora::nn::rl {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -79,6 +79,6 @@ ReplayBuffer::ReplayBuffer(int64_t capacity, int64_t observation_dim, int64_t ac
     terminated_ = torch::empty({capacity}, options);
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

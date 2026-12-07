@@ -25,7 +25,7 @@
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -41,6 +41,6 @@ std::string Ellipsoid::display_impl() const {
     return text + "- shape matrix Q:\n" + format_matrix(Q_, "    ");
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

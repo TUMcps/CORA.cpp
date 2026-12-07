@@ -41,7 +41,7 @@
 
 #include <variant>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -138,6 +138,6 @@ LinearFit LinearSys::identify(const Trajectory &trajectories, const alg::LinearI
     return LinearFit{LinearSys(A, M.slice(1, n + 1, q)), c};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -27,11 +27,11 @@
 
 #include <vector>
 
-namespace cora {
+namespace cora::sets {
 
 Interval priv_embed(const Interval &I, int64_t N, const std::vector<int64_t> &dims, double lower,
                     double upper);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

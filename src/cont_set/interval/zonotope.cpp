@@ -30,7 +30,7 @@
 #include "cora/cont_set/interval/interval.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -101,6 +101,6 @@ Zonotope Interval::zonotope() const {
     return Zonotope(c, priv_select_generators(r.expand_dims(-1).diag(), axes));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -32,7 +32,9 @@
 #include <string>
 #include <vector>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -453,6 +455,6 @@ ClosedFormStep ClosedFormStepper::step(const Zonotope &X, const Zonotope &U,
     return {Htp.plus(PU), Hti.plus(PU).plus(point.linear_map(m.G))};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

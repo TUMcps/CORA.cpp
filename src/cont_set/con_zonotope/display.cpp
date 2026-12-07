@@ -26,7 +26,7 @@
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -49,6 +49,6 @@ std::string ConZonotope::display_impl() const {
     return text + "- constraint offset b:\n" + format_matrix(priv_b_column(*this), "    ");
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

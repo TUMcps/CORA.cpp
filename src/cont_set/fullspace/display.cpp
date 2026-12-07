@@ -24,7 +24,7 @@
 
 #include "cora/cont_set/fullspace/fullspace.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -34,6 +34,6 @@ std::string Fullspace::display_impl() const {
     return "fullspace\n- dimension: " + std::to_string(n_) + "\n";
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

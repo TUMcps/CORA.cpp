@@ -32,7 +32,7 @@
 #include <cmath>
 #include <cstdio>
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -187,6 +187,6 @@ TrainHistory FitRun::finish() {
     return history_;
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

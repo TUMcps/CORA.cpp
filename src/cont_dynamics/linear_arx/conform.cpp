@@ -41,7 +41,7 @@
 
 #include <variant>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -81,6 +81,6 @@ ConformResult LinearARX::conform(const Trajectory &test_suite, const ReachProble
     return priv_conform_result(problem, s, data, priv_conform_program(data, a));
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

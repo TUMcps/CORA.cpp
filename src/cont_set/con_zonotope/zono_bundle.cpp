@@ -35,7 +35,7 @@
 #include <cmath>
 #include <optional>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -143,6 +143,6 @@ ZonoBundle ConZonotope::zono_bundle() const {
         .plus(shift.squeeze(-1));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

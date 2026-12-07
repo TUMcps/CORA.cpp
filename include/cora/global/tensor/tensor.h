@@ -1229,4 +1229,9 @@ std::ostream &operator<<(std::ostream &out, const Tensor &t);
 
 } // namespace cora
 
+namespace cora::tensor {
+/// cora::Tensor is also cora::tensor::Tensor, as cora.Tensor is cora.tensor.Tensor in Python.
+using cora::Tensor;
+} // namespace cora::tensor
+
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

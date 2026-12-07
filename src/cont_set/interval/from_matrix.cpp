@@ -26,7 +26,7 @@
 
 #include <cstdlib>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -40,6 +40,6 @@ Interval Interval::from_matrix(Tensor inf, Tensor sup) const {
     return {std::move(inf), std::move(sup), 2, empty_};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

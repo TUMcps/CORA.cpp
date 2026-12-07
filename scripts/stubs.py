@@ -101,6 +101,8 @@ def split_top(text, separator=","):
 def class_name(name, module):
     """A class of pybind11's signature as this stub writes it: bare in its own module, `lean.X` from
     the package's top module, `_cora.X` from a submodule."""
+    # the C++ modules (cora::sets::Zonotope) are flat in the compiled module: the class is _cora.Zonotope
+    name = re.sub(r"\bcora::(?:(?:sets|dynamics|nn|rl|tensor|specification|plotting)::)+", "cora::", name)
     name = name.replace("cora::lean::", f"{ROOT_MODULE}.lean.").replace("cora::", f"{ROOT_MODULE}.")
     if name.startswith(module + ".") and "." not in name[len(module) + 1:]:
         return name[len(module) + 1:]

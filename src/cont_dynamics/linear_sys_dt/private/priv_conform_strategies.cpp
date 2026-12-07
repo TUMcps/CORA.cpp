@@ -42,7 +42,7 @@
 #include <set>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -333,6 +333,6 @@ ConformSolution priv_conform_program(const ConformData &data, const alg::Conform
     return s;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

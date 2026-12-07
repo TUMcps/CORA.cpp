@@ -12,6 +12,8 @@
 #include "level_set_testing.h"
 
 using namespace cora;
+using namespace cora::sets;
+using namespace cora::tensor;
 using test::check;
 
 

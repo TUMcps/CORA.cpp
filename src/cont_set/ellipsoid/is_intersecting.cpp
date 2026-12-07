@@ -40,7 +40,7 @@
 #include "cora/global/within_tol.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -126,6 +126,6 @@ bool Ellipsoid::is_intersecting(const Ellipsoid &S, Tol tol_arg) const {
               "is_intersecting: the distance of two ellipsoids needs a solver");
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

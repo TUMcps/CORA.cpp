@@ -31,7 +31,7 @@
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -80,6 +80,6 @@ ZonoBundle ZonoBundle::reduce(int order, const std::string &method) const {
 
 Set ZonoBundle::reduce_impl(int order) const { return aux_reduced(Z_, order); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

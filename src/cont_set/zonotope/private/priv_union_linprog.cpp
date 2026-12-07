@@ -35,7 +35,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -86,6 +86,6 @@ Zonotope priv_union_linprog(const Zonotope &iterative,
     return Zonotope(c.squeeze(-1), G.multiply(scal).matrix_transpose());
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

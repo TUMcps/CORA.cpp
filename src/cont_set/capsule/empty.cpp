@@ -28,7 +28,7 @@
 #include "cont_set/capsule/private/priv.h"
 #include "cora/cont_set/capsule/capsule.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -62,6 +62,6 @@ CORA_FROM_NUMBERS Capsule Capsule::empty(int64_t n) {
 
 bool Capsule::is_empty() const { return empty_.all(); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

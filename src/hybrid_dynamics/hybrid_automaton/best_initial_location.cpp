@@ -34,7 +34,7 @@
 
 #include <limits>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -114,6 +114,6 @@ int64_t HybridAutomaton::best_initial_location(const Tensor &x, double time_step
     return choice;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

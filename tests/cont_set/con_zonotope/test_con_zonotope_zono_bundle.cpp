@@ -15,6 +15,7 @@
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 
 using namespace cora;
+using namespace cora::sets;
 using test::check;
 using test::close;
 using test::vec;

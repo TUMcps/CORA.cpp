@@ -60,7 +60,10 @@
 #include <optional>
 #include <stdexcept>
 
-namespace cora {
+using namespace cora::sets;
+using namespace cora::specification;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -1376,6 +1379,6 @@ VerifyResult priv_verify_ra_zonotope(const LinearSys &sys, const Zonotope &R0, c
     }
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

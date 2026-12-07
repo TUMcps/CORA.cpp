@@ -31,7 +31,7 @@
 
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -89,6 +89,6 @@ Interval Interval::dirac(int64_t n) const {
     return with(aux_where(contains_zero, -kInf), aux_where(contains_zero, kInf));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

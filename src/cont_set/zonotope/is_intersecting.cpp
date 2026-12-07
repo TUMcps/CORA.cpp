@@ -42,7 +42,7 @@
 #include "cora/global/within_tol.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -150,6 +150,6 @@ Mask Zonotope::is_intersecting(const Tensor &p, const std::string &method, Tol t
     return contains(p, "exact", tol);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

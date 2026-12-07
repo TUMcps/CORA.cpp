@@ -44,7 +44,7 @@
 #include <optional>
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -199,6 +199,6 @@ Zonotope Zonotope::enclose_points(const Tensor &points, const std::string &metho
     return aux_least_trace(columns);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

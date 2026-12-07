@@ -28,7 +28,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -53,6 +53,6 @@ Range priv_trig(const Range &a, bool cosine) {
             va.maximum(vb).multiply(priv_mask(a.lo, keep_top)) + priv_mask(a.lo, top)};
 }
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

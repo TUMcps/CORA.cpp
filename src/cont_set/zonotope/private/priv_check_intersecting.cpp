@@ -24,7 +24,7 @@
 #include "cont_set/zonotope/private/priv.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -56,6 +56,6 @@ void priv_check_intersecting_points(const std::string &method, const Tensor &c, 
     priv_check_intersecting(method, c.expand_dims(-1), c.expand_dims(-1), operation);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

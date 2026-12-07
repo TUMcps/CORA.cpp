@@ -51,7 +51,7 @@
 #include <functional>
 #include <numeric>
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -307,6 +307,6 @@ CORA_FROM_NUMBERS NeuralNetwork::Block NeuralNetwork::composite_layer(
     return block;
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -25,7 +25,9 @@
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -63,6 +65,6 @@ void LinearSys::validate_step(const char *op, const Zonotope &X, double time_ste
     }
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

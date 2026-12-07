@@ -27,7 +27,7 @@
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -37,6 +37,6 @@ Tensor PolyZonotope::support_function_impl(const Tensor &d) const {
     return zonotope().support_function(d);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

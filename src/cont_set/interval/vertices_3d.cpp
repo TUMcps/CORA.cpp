@@ -24,7 +24,7 @@
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/error.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -65,6 +65,6 @@ std::vector<std::vector<Point3>> Interval::vertices_3d_impl() const {
     return out;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

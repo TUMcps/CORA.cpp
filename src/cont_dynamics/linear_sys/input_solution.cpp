@@ -32,7 +32,9 @@
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "global/format.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -116,6 +118,6 @@ InputSolution LinearSys::input_solution(const Zonotope &U, double time_step,
     return {PU, Pu, Cinput};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

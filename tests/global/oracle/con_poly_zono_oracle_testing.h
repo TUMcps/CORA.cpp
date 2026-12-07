@@ -30,8 +30,8 @@ struct ConPolyDims {
 };
 
 /// Exponent columns of p entries in 0..2, the first column repeated last (h >= 2).
-inline cora::Exponents random_exponents(Random &rnd, int64_t count, int64_t p) {
-    cora::Exponents E;
+inline cora::sets::Exponents random_exponents(Random &rnd, int64_t count, int64_t p) {
+    cora::sets::Exponents E;
     for (int64_t l = 0; l < count; ++l) {
         std::vector<int> col(std::size_t(p), 0);
         for (int &e : col) {
@@ -46,7 +46,7 @@ inline cora::Exponents random_exponents(Random &rnd, int64_t count, int64_t p) {
 }
 
 /// A random constrained polynomial zonotope of the shape, identifiers 1..p.
-inline cora::ConPolyZono con_poly_zono(Random &rnd, const ConPolyDims &s) {
+inline cora::sets::ConPolyZono con_poly_zono(Random &rnd, const ConPolyDims &s) {
     std::vector<int64_t> id(std::size_t(s.p));
     for (int64_t i = 0; i < s.p; ++i) {
         id[std::size_t(i)] = i + 1;

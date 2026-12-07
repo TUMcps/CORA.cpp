@@ -32,13 +32,13 @@ void aux_same_dtype(const std::string &a, const std::string &b) {
     }
 }
 
-// the layouts cross here only: CORALean's columns (n, 1), (n, m); cora::Zonotope's rows (#163)
+// the layouts cross here only: CORALean's columns (n, 1), (n, m); sets::Zonotope's rows (#163)
 
 /// CORA's column of the center of Z.
-cora::Tensor aux_center_column(const cora::Zonotope &Z) { return Z.center().expand_dims(-1); }
+cora::Tensor aux_center_column(const cora::sets::Zonotope &Z) { return Z.center().expand_dims(-1); }
 
-/// The cora::Zonotope of CORA's columns c (n, 1) and G (n, m).
-cora::Zonotope aux_from_columns(const cora::Tensor &c, const cora::Tensor &G) {
+/// The cora::sets::Zonotope of CORA's columns c (n, 1) and G (n, m).
+cora::sets::Zonotope aux_from_columns(const cora::Tensor &c, const cora::Tensor &G) {
     return {c.squeeze(-1), G.matrix_transpose()};
 }
 
@@ -84,7 +84,7 @@ Certified aux_disjoint(const char *op, std::initializer_list<Operand> operands) 
 Zonotope::Zonotope(const cora::Tensor &c, const cora::Tensor &G)
     : c_(Tensor::from(c)), G_(Tensor::from(G)), E_(aux_zero_box(c.shape()[0], dtype())) {}
 
-Zonotope::Zonotope(const cora::Zonotope &Z)
+Zonotope::Zonotope(const cora::sets::Zonotope &Z)
     : Zonotope(aux_center_column(Z), Z.generators().matrix_transpose()) {}
 
 Zonotope::Zonotope(Tensor c, Tensor G, Interval E)
@@ -393,7 +393,7 @@ Interval Zonotope::interval() const {
     return ask("zonotope.box", {{"Z", *this}}).get<Interval>("I");
 }
 
-std::pair<cora::Zonotope, cora::Interval> Zonotope::gather() const {
+std::pair<cora::sets::Zonotope, cora::sets::Interval> Zonotope::gather() const {
     return {aux_from_columns(c_.gather(), G_.gather()), E_.gather_box()};
 }
 

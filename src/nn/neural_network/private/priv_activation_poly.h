@@ -38,7 +38,7 @@
 
 #include <vector>
 
-namespace cora {
+namespace cora::nn {
 
 /// A polynomial (highest power first) and the radius of its error over a range.
 struct PrivApprox {
@@ -61,6 +61,6 @@ PrivApprox priv_approx_error(Activation activation, std::vector<double> coeffs, 
 /// The values of p (highest power first) at x.
 double priv_polyval(const std::vector<double> &p, double x);
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

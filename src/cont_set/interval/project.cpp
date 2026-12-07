@@ -24,7 +24,7 @@
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/error.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -36,6 +36,6 @@ Set Interval::project_impl(const std::vector<int64_t> &dims) const {
     return with(inf_.take(dims, axis), sup_.take(dims, axis));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

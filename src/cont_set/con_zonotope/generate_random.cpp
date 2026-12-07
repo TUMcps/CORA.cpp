@@ -37,7 +37,7 @@
 #include "cont_set/cont_set/private/priv_random_dimension.h"
 #include "cora/global/rng.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -123,6 +123,6 @@ CORA_FROM_NUMBERS ConZonotope ConZonotope::generate_random(Rng &rng,
     return aux_constrain(rng, Z, p);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

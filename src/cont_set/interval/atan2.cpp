@@ -29,7 +29,7 @@
 
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -74,6 +74,6 @@ Interval Interval::atan2(const Interval &I2) const {
                 Tensor::where(off_cut, r1.maximum(r2).maximum(r3.maximum(r4)), pi));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

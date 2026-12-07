@@ -53,7 +53,7 @@
 #include <string>
 #include <vector>
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -316,6 +316,6 @@ NnVerifyResult NeuralNetwork::verify(const NnProperty &property, double timeout,
     return aux_verify(problem, start, timeout);
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

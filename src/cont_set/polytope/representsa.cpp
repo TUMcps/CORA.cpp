@@ -41,7 +41,7 @@
 #include <limits>
 #include <optional>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -302,6 +302,6 @@ bool Polytope::representsa(const std::string &type, Tol tol_arg) const {
     return aux_by_type(*this, type, tol, tol_arg);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

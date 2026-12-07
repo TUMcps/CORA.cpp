@@ -22,12 +22,12 @@
 
 #include "cora/cont_set/interval/interval.h"
 
-namespace cora {
+namespace cora::sets {
 
 void priv_check_extremum(const Interval &I, const ContSet &Y, const char *operation);
 
 void priv_check_extremum(const Interval &I, const Tensor &Y, const char *operation);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

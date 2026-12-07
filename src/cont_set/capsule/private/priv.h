@@ -18,7 +18,7 @@
 
 #include "cora/cont_set/capsule/capsule.h"
 
-namespace cora {
+namespace cora::sets {
 
 /// Why p is no matrix of points (..., n, N) of the dimension n of C, if it is none.
 void priv_check_points(const Capsule &C, const Tensor &p, const char *operation);
@@ -54,6 +54,6 @@ Tensor priv_axis_distance(const Tensor &c, const Tensor &g, const Tensor &p);
 Tensor priv_segment_distance(const Tensor &c1, const Tensor &g1, const Tensor &c2,
                              const Tensor &g2);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

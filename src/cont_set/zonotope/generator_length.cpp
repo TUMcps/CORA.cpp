@@ -23,7 +23,7 @@
 
 #include "cora/cont_set/zonotope/zonotope.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -36,6 +36,6 @@ Tensor Zonotope::generator_length() const {
     return G_.vector_norm(Tensor::Norm::two, -1).expand_dims(-2);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

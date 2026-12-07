@@ -40,7 +40,7 @@
 #include <cmath>
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -177,6 +177,6 @@ Tensor priv_zonotope_facet_normals(const Zonotope &Z) {
     return value + (projected - projected.detach());
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

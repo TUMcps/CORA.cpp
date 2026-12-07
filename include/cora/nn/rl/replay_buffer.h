@@ -48,7 +48,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace cora {
+namespace cora::nn::rl {
 
 /// N transitions: rows of states, actions, rewards, next states and terminal flags (0 or 1); the
 /// generators of the action sets (N, q, m) of a set-based critic (else undefined).
@@ -114,6 +114,6 @@ class ReplayBuffer {
     std::vector<torch::Tensor> visual_data_;
 };
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

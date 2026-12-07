@@ -26,10 +26,10 @@
 
 #include <string>
 
-namespace cora {
+namespace cora::sets {
 
 void priv_check_domain(const std::string &name, const Interval &I, double low, double high);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

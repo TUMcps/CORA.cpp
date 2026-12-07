@@ -50,7 +50,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace cora {
+namespace cora::dynamics {
 // The locals --------------------------------------------------------------------------------------
 
 /// The locals of the outer loop of a step (CORALean's LinReachAdaptiveLoop).
@@ -245,6 +245,6 @@ State priv_adaptive_step(const Tune &c, const State &st) {
     return next;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

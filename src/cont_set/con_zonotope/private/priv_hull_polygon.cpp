@@ -26,7 +26,7 @@
 #include "cont_set/con_zonotope/private/priv.h"
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -76,6 +76,6 @@ Outline priv_hull_polygon(const Tensor &V) {
     return hull;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

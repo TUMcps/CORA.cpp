@@ -32,7 +32,7 @@
 #include <string>
 #include <vector>
 
-namespace cora {
+namespace cora::specification {
 
 /// A trace on the host: m states of n components at m times, and the variable of each column.
 struct StlTrace {
@@ -51,6 +51,6 @@ StlTrace priv_trace(const Stl &phi, const Tensor &x, const std::vector<double> &
 /// The value of the expression at a state, the variables read by their column in names.
 double priv_eval(const StlExpr &e, const std::vector<std::string> &names, const double *state);
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

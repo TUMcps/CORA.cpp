@@ -32,7 +32,7 @@
 
 #include "cora/global/error.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -59,6 +59,6 @@ RlLoss Critic::train(const Batch &batch, const torch::Tensor &target, const Nois
     return loss;
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

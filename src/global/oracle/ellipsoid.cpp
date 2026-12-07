@@ -49,7 +49,7 @@ bool aux_zero(const Json &j) {
 // ===========================================  MAIN  =========================================== //
 
 // the wire form {Q, q} is CORA's: q a column (n, 1), the empty set Q (0, 0) with q (n, 0)
-Ellipsoid::Ellipsoid(const cora::Ellipsoid &E)
+Ellipsoid::Ellipsoid(const cora::sets::Ellipsoid &E)
     : dtype_(Tensor(E.Q()).dtype()), json_(Json::object()) {
     const int64_t n = E.dim();
     const cora::Tensor Q = E.is_empty() ? E.Q().zeros_like({0, 0}) : E.Q();
@@ -57,11 +57,11 @@ Ellipsoid::Ellipsoid(const cora::Ellipsoid &E)
     json_.set("Q", Tensor(Q).to_json()).set("q", Tensor(q).to_json());
 }
 
-cora::Ellipsoid Ellipsoid::nominal() const {
+cora::sets::Ellipsoid Ellipsoid::nominal() const {
     const cora::Tensor Q = Tensor::from_json(dtype_, json_.at("Q")).gather();
     const cora::Tensor q = Tensor::from_json(dtype_, json_.at("q")).gather();
     if (q.size(-1) == 0) {
-        return cora::Ellipsoid::empty(q.size(-2));
+        return cora::sets::Ellipsoid::empty(q.size(-2));
     }
     return {q.squeeze(-1), Q};
 }

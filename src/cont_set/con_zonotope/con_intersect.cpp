@@ -33,7 +33,7 @@
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -68,6 +68,6 @@ ConZonotope ConZonotope::con_intersect(const ConZonotope &cz2, const Tensor &M) 
     return priv_agreement(*this, cz2, Mc, MG);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

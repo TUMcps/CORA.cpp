@@ -19,6 +19,9 @@
 #include "cont_dynamics/linear_arx/arx_testing.h"
 
 using namespace cora;
+using namespace cora::sets;
+using namespace cora::dynamics;
+using namespace cora::tensor;
 using test::check;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //

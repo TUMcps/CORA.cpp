@@ -25,7 +25,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -63,6 +63,6 @@ double Stl::minimum_time() const {
     return aux_earliest(*this, 0.0);
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

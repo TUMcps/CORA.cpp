@@ -8,7 +8,7 @@
 
 #include "cora/nn/rl/replay_buffer.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -26,6 +26,6 @@ void ReplayBuffer::reset() {
     visual_data_.clear();
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

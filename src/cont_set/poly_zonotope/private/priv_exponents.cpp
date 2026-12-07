@@ -20,7 +20,7 @@
 #include <numeric>
 #include <random>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -456,6 +456,6 @@ int64_t priv_find_id(const std::vector<int64_t> &ids, int64_t id) {
     return it == ids.end() ? -1 : int64_t(it - ids.begin());
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

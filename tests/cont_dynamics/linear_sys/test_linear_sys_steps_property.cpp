@@ -23,6 +23,8 @@
 #include "cora/global/rng.h"
 
 using namespace cora;
+using namespace cora::sets;
+using namespace cora::dynamics;
 using namespace test::steps;
 using test::check;
 

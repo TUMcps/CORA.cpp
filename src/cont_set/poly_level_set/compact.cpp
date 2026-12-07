@@ -29,7 +29,7 @@
 #include <string>
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -52,6 +52,6 @@ PolyLevelSet PolyLevelSet::compact() const {
     return aux_of_lhs(lhs(factors).compact_gens(), b_, p_);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

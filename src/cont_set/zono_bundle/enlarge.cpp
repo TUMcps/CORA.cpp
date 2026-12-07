@@ -25,7 +25,7 @@
 
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -43,6 +43,6 @@ Set ZonoBundle::enlarge_impl(const Tensor &factor) const {
     return ZonoBundle(std::move(enlarged));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -23,7 +23,7 @@
 
 #include "cora/cont_set/empty_set/empty_set.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -31,6 +31,6 @@ namespace cora {
 /// The generic entry has checked tol; the answer does not depend on it.
 bool EmptySet::is_full_dim_impl(Tol) const { return false; }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

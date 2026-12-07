@@ -40,7 +40,9 @@
 #include <algorithm>
 #include <cmath>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -236,7 +238,7 @@ std::pair<PolyZonotope, PolyZonotope> priv_poly_window(const PolySeries &series,
     const Interval e_adt_minus_i =
         Interval::matrix(series.e_adt().inf() + eye * -1.0, series.e_adt().sup() + eye * -1.0);
     const PolyZonotope origin(zero, zero.zeros_like({0, n}), zero.zeros_like({n, n}), {}, {},
-                              detail::Verbatim{});
+                              sets::detail::Verbatim{});
     const PolyZonotope dhom = priv_reduce_adaptive_poly(
         priv_poly_plus(priv_poly_lin_comb(origin, priv_poly_interval_map(e_adt_minus_i, X0)), FX),
         zeta_z);
@@ -257,12 +259,12 @@ PolyZonotope priv_poly_point(const PolySeries &series, const Zonotope &V, const 
     const PolyZonotope e_adt_red =
         priv_reduce_adaptive_poly(priv_poly_interval_map(series.e_adt(), X0), zeta_z);
     const PolyZonotope dep(Vs.center(), Vs.generators(), zero.zeros_like({0, n}), Vs.exponents(),
-                           Vs.ids(), detail::Verbatim{});
+                           Vs.ids(), sets::detail::Verbatim{});
     const PolyZonotope Ps = priv_poly_interval_map(series.integral(), dep);
     return priv_poly_plus(priv_poly_plus(priv_poly_exact_plus(e_adt_red, Ps).compact_gens(), Pu),
                           PU);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -43,7 +43,7 @@
 #include <variant>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -122,6 +122,6 @@ ConformResult NonlinearARX::conform(const Trajectory &test_suite, const ReachPro
     return priv_conform_models_result(problem, s, models, alg);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

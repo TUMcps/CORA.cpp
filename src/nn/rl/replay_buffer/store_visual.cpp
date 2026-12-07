@@ -32,7 +32,7 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -68,6 +68,6 @@ void ReplayBuffer::store_visual(const torch::Tensor &trajectory, int64_t episode
     }
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

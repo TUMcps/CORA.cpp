@@ -37,7 +37,7 @@
 
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -212,6 +212,6 @@ GOModel NonlinearARX::compute_go(int64_t steps, const Tensor &y0,
     return aux_model(run, s);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

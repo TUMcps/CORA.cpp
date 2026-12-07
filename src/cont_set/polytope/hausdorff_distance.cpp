@@ -39,7 +39,7 @@
 #include <algorithm>
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -168,6 +168,6 @@ double Polytope::hausdorff_distance(const Interval &I) const {
     return hausdorff_distance(priv_polytope_of_interval(I));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

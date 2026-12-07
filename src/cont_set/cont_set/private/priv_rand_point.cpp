@@ -22,7 +22,7 @@
 
 #include "cont_set/cont_set/private/priv_rand_point.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -39,6 +39,6 @@ void priv_check_rand_point(int64_t N, const std::string &type) {
     }
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

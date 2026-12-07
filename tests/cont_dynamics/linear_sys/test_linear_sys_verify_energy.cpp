@@ -25,6 +25,7 @@
 #include <vector>
 
 using namespace cora;
+using namespace cora::dynamics;
 using test::check;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //

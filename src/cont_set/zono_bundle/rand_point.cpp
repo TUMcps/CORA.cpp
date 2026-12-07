@@ -31,7 +31,7 @@
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -52,6 +52,6 @@ Tensor ZonoBundle::rand_point_impl(int64_t N, Rng &rng) const {
     return con_zonotope().rand_point(N, rng);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

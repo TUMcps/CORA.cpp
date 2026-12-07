@@ -28,7 +28,7 @@
 #include "cont_set/con_poly_zono/private/priv.h"
 #include "cora/global/error.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -85,6 +85,6 @@ ConPolyZono ConPolyZono::exact_plus(const ConPolyZono &S) const {
             cons_};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

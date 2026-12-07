@@ -32,7 +32,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -40,6 +40,6 @@ namespace cora {
 // The functions are plain nodes; diff knows their derivatives.
 Expr sin(const Expr &a) { return ExprMaker::make(ExprOp::sin, a); }
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

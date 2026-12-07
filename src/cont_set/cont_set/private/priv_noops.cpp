@@ -13,7 +13,7 @@
 
 #include "cont_set/cont_set/private/priv_noops.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -23,6 +23,6 @@ void priv_noops(const char *operation, const ContSet &S, const ContSet *other) {
                                 (other ? " and " + other->class_name() : std::string()));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

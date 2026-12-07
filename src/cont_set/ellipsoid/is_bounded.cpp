@@ -23,7 +23,7 @@
 
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -38,6 +38,6 @@ bool Ellipsoid::is_bounded() const {
 
 bool Ellipsoid::is_bounded_impl() const { return is_bounded(); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

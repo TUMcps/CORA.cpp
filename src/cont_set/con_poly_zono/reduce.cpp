@@ -32,7 +32,7 @@
 #include <algorithm>
 #include <numeric>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -184,6 +184,6 @@ ConPolyZono ConPolyZono::reduce(int order) const {
     return {aux_reduced_zonotope(X, kept, r), X.cons_};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

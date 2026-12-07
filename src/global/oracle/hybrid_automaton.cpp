@@ -96,7 +96,7 @@ double aux_time(const std::string &text) {
 // The locations -----------------------------------------------------------------------------------
 
 std::vector<HybridBranch> HybridAutomaton::reach(const std::vector<HybridLocation> &locations,
-                                                 int64_t start_loc, const cora::Zonotope &R0,
+                                                 int64_t start_loc, const cora::sets::Zonotope &R0,
                                                  double t_start, double t_final,
                                                  int64_t taylor_terms, int64_t zonotope_order,
                                                  std::optional<int64_t> final_loc, bool check_flow,
@@ -134,7 +134,7 @@ std::vector<HybridBranch> HybridAutomaton::reach(const std::vector<HybridLocatio
     // one object per branch
     std::vector<HybridBranch> branches;
     for (const Reply &b : ask("hybridAutomaton.reach", operands).list("branches")) {
-        std::vector<cora::Zonotope> sets;
+        std::vector<cora::sets::Zonotope> sets;
         for (const Zonotope &Z : b.get<std::vector<Zonotope>>("timeInterval")) {
             sets.push_back(Z.gather().first);
         }
@@ -150,9 +150,9 @@ std::vector<HybridBranch> HybridAutomaton::reach(const std::vector<HybridLocatio
 
 // The automaton -----------------------------------------------------------------------------------
 
-std::vector<HybridBranch> HybridAutomaton::reach(const cora::HybridAutomaton &HA,
-                                                 const cora::HybridReachProblem &problem,
-                                                 const cora::alg::HybridStandard &alg) {
+std::vector<HybridBranch> HybridAutomaton::reach(const cora::dynamics::HybridAutomaton &HA,
+                                                 const cora::dynamics::HybridReachProblem &problem,
+                                                 const cora::dynamics::alg::HybridStandard &alg) {
     // the problem must be one the op serves
     const auto &given = HA.locations();
     aux_require(problem.initial_set && problem.final_locations.size() <= 1 &&
@@ -163,9 +163,9 @@ std::vector<HybridBranch> HybridAutomaton::reach(const cora::HybridAutomaton &HA
     // the locations with the input set and the step size of each
     std::vector<HybridLocation> locations;
     for (std::size_t i = 0; i < given.size(); ++i) {
-        const cora::Location &loc = given[i];
-        const auto *flow = std::get_if<cora::LinearSys>(&loc.flow());
-        const auto *invariant = std::get_if<cora::Polytope>(&loc.invariant());
+        const cora::dynamics::Location &loc = given[i];
+        const auto *flow = std::get_if<cora::dynamics::LinearSys>(&loc.flow());
+        const auto *invariant = std::get_if<cora::sets::Polytope>(&loc.invariant());
         aux_require(flow && invariant, "lean reach: linear flows and polytope invariants");
         // c and w go to the oracle as CORA's columns
         HybridLocation out{
@@ -175,8 +175,8 @@ std::vector<HybridBranch> HybridAutomaton::reach(const cora::HybridAutomaton &HA
         }
         out.time_step = alg.time_step[alg.time_step.size() == 1 ? 0 : i];
         // its transitions
-        for (const cora::Transition &t : loc.transitions()) {
-            const auto *guard = std::get_if<cora::Polytope>(&t.guard());
+        for (const cora::dynamics::Transition &t : loc.transitions()) {
+            const auto *guard = std::get_if<cora::sets::Polytope>(&t.guard());
             aux_require(guard && !t.reset().B(),
                         "lean reach: polytope guards, resets x -> W x + w");
             const cora::Tensor w =
@@ -186,12 +186,12 @@ std::vector<HybridBranch> HybridAutomaton::reach(const cora::HybridAutomaton &HA
         locations.push_back(std::move(out));
     }
     // the bases of zonoGirard, one name each
-    const auto *girard = std::get_if<cora::alg::ZonoGirard>(&alg.guard_intersect);
+    const auto *girard = std::get_if<cora::dynamics::alg::ZonoGirard>(&alg.guard_intersect);
     aux_require(girard && girard->enclose.size() == 1 &&
-                    girard->enclose[0] != cora::alg::Enclose::flow,
+                    girard->enclose[0] != cora::dynamics::alg::Enclose::flow,
                 "lean reach: zonoGirard with the one basis box or pca");
-    const std::vector<std::string> names{girard->enclose[0] == cora::alg::Enclose::box ? "box"
-                                                                                       : "pca"};
+    const std::vector<std::string> names{
+        girard->enclose[0] == cora::dynamics::alg::Enclose::box ? "box" : "pca"};
     // the final location and the call
     std::optional<int64_t> final_loc;
     if (!problem.final_locations.empty()) {

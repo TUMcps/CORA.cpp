@@ -6,7 +6,7 @@
 // already). A reply carries no identifiers; gather() gives them 1..p, as CORA after an operation.
 //
 // Syntax:
-//           lean::ConPolyZono S(cpz);   cora::ConPolyZono r = S.intersect(S2).gather();
+//           lean::ConPolyZono S(cpz);   cora::sets::ConPolyZono r = S.intersect(S2).gather();
 //
 // See also: con_poly_zono.h, poly_zonotope.cpp
 
@@ -51,12 +51,12 @@ int64_t aux_factors(const Json &j) { return std::stoll(j.at("Exp").at("rows").te
 // Construction and crossing ------------------------------------------------------------------
 
 // the polynomial part, then the rows as the polynomial zonotope of center b and columns A
-ConPolyZono::ConPolyZono(const cora::ConPolyZono &S)
+ConPolyZono::ConPolyZono(const cora::sets::ConPolyZono &S)
     : dtype_(Tensor(S.c().expand_dims(-1)).dtype()), json_(PolyZonotope(S.poly_part()).to_json()) {
-    const cora::PolyLevelSet &C = S.constraints();
-    const cora::PolyZonotope rows(C.b(), C.A().matrix_transpose(),
-                                  C.b().zeros_like({0, C.num_rows()}), C.exponents(), S.ids(),
-                                  detail::Verbatim{});
+    const cora::sets::PolyLevelSet &C = S.constraints();
+    const cora::sets::PolyZonotope rows(C.b(), C.A().matrix_transpose(),
+                                        C.b().zeros_like({0, C.num_rows()}), C.exponents(), S.ids(),
+                                        sets::detail::Verbatim{});
     const Json R = PolyZonotope(rows).to_json();
     json_.set("A", R.at("G")).set("b", R.at("c")).set("EC", R.at("Exp"));
 }
@@ -65,12 +65,12 @@ ConPolyZono ConPolyZono::of_reply(const Reply &r, const char *key) {
     return {cora::lean::dtype(), r.get<Json>(key)};
 }
 
-cora::ConPolyZono ConPolyZono::gather() const {
+cora::sets::ConPolyZono ConPolyZono::gather() const {
     const int64_t p = aux_factors(json_);
     // the polynomial part through lean::PolyZonotope, with the identifiers 1..p
     Json part = json_;
     part.set("id", aux_ids(p));
-    const cora::PolyZonotope P = PolyZonotope::from_json(dtype_, part).gather();
+    const cora::sets::PolyZonotope P = PolyZonotope::from_json(dtype_, part).gather();
     // the rows: their slack must be zero, as the error box
     const cora::Tensor b = Tensor::from_json(dtype_, json_.at("b")).gather().squeeze(-1);
     if (const Json *slack = json_.find("b_error")) {
@@ -84,23 +84,23 @@ cora::ConPolyZono ConPolyZono::gather() const {
     Json rows = Json::object();
     rows.set("c", json_.at("b")).set("G", json_.at("A")).set("Exp", json_.at("EC"));
     rows.set("GI", Tensor(b.zeros_like({0, b.shape()[0]})).to_json()).set("id", aux_ids(p));
-    rows.set("E", Interval(cora::Interval(b.zeros_like(), b.zeros_like())).to_json());
-    const cora::PolyZonotope R = PolyZonotope::from_json(dtype_, rows).gather();
-    return {P, cora::PolyLevelSet(R.generators().matrix_transpose(), b, R.exponents(), p)};
+    rows.set("E", Interval(cora::sets::Interval(b.zeros_like(), b.zeros_like())).to_json());
+    const cora::sets::PolyZonotope R = PolyZonotope::from_json(dtype_, rows).gather();
+    return {P, cora::sets::PolyLevelSet(R.generators().matrix_transpose(), b, R.exponents(), p)};
 }
 
 
 // The conversions and constructors -----------------------------------------------------------
 
-ConPolyZono ConPolyZono::from_zonotope(const cora::Zonotope &Z) {
+ConPolyZono ConPolyZono::from_zonotope(const cora::sets::Zonotope &Z) {
     return of_reply(ask("conPolyZono.ofZonotope", {{"Z", Zonotope(Z)}}), "cPZ");
 }
 
-ConPolyZono ConPolyZono::from_poly_zonotope(const cora::PolyZonotope &P) {
+ConPolyZono ConPolyZono::from_poly_zonotope(const cora::sets::PolyZonotope &P) {
     return of_reply(ask("conPolyZono.ofPolyZonotope", {{"P", PolyZonotope(P)}}));
 }
 
-ConPolyZono ConPolyZono::from_con_zonotope(const cora::ConZonotope &cz) {
+ConPolyZono ConPolyZono::from_con_zonotope(const cora::sets::ConZonotope &cz) {
     return of_reply(ask("conPolyZono.ofConZonotope", {{"cZ", ConZonotope(cz)}}));
 }
 

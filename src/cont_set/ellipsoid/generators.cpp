@@ -26,7 +26,7 @@
 
 #include "cont_set/ellipsoid/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -43,6 +43,6 @@ Tensor Ellipsoid::generators() const {
     return priv_generator_columns(Q_).matrix_transpose();
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

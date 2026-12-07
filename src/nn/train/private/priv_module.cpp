@@ -26,7 +26,7 @@
 #include "cora/global/backend/torch.h"
 #include "cora/global/error.h"
 
-namespace cora {
+namespace cora::nn {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -75,6 +75,6 @@ NeuralNetwork NeuralNetworkModuleImpl::trained(const std::string &device) const 
     return NeuralNetwork(layers, structure_.activations());
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

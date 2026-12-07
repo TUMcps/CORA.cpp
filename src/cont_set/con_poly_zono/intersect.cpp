@@ -31,7 +31,7 @@
 #include "cont_set/con_poly_zono/private/priv.h"
 #include "cora/global/error.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -92,6 +92,6 @@ ConPolyZono ConPolyZono::intersect(const ConPolyZono &S) const {
                     c().zeros_like({0, dim()}), E, a.cons_.cart_prod(b.cons_).and_rows(agree));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

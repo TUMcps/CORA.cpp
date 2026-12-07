@@ -27,13 +27,13 @@
 #include "cora/cont_set/empty_set/empty_set.h"
 #include "cora/cont_set/set.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
 
 Set EmptySet::compact_impl(const std::optional<std::string> &, Tol) const { return *this; }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

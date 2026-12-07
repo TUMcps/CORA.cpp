@@ -30,7 +30,7 @@
 #include <string>
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -44,6 +44,6 @@ PolyLevelSet PolyLevelSet::and_rows(const PolyLevelSet &P) const {
     return {priv_diag(A_, P.A_), Tensor::concat({b_, P.b_}, 0), std::move(R), p_};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

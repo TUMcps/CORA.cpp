@@ -22,7 +22,7 @@
 
 #include "cont_set/capsule/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -38,6 +38,6 @@ Tensor priv_empty_mask(const Capsule &C) {
         .expand_dims(-1);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -30,7 +30,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -137,6 +137,6 @@ Trajectory NonlinearSysDT::simulate(const SimulationProblem &problem) const {
     return Trajectory::from_points(xs, {}, time_step_, ys);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -31,7 +31,7 @@
 #include <string>
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -72,6 +72,6 @@ bool PolyLevelSet::contains(const Tensor &x, Tol tol) const {
     return num_rows() == 0 || level_set().contains(x, tol);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

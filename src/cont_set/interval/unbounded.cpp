@@ -23,7 +23,7 @@
 
 #include "cora/cont_set/interval/interval.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -57,6 +57,6 @@ CORA_FROM_NUMBERS Interval Interval::unbounded(int64_t n) {
             Tensor::from_data(std::vector<double>(n, kInf), {n})};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

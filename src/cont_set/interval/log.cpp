@@ -28,7 +28,7 @@
 
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -44,6 +44,6 @@ Interval Interval::log() const {
     return with(inf_.log(), sup_.log());
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

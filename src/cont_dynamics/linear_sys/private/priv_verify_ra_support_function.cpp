@@ -62,7 +62,10 @@
 #endif
 #include <stdexcept>
 
-namespace cora {
+using namespace cora::sets;
+using namespace cora::specification;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -1379,6 +1382,6 @@ VerifyResult priv_verify_ra_support_function(const LinearSys &sys, const Zonotop
     return finish();
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

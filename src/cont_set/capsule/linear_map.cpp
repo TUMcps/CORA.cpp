@@ -31,7 +31,7 @@
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -69,6 +69,6 @@ Capsule Capsule::linear_map(const Tensor &M) const {
 
 Set Capsule::linear_map_impl(const Tensor &M) const { return linear_map(M); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

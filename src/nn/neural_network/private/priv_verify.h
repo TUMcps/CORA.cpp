@@ -32,7 +32,7 @@
 #include <string>
 #include <vector>
 
-namespace cora {
+namespace cora::nn {
 
 /// Registers the built-in strategies of each file (called once by the registries).
 void priv_register_attacks();
@@ -91,6 +91,6 @@ void priv_trace_zonotack(ZonotackTrace *trace);
 /// The rows (..., S) of the indices of the flat positions in `flat` of a (rows, cols) grid.
 std::vector<int64_t> priv_rows_of(const std::vector<int64_t> &flat, int64_t cols);
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

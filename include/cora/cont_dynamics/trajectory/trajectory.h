@@ -38,7 +38,7 @@
 #include <utility>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 
 /// The data points of trajectories (CORA's getDataPoints), one per row: the states x (N, n), the
 /// successors x_next (N, n), the derivatives dx (N, n, by finite differences; empty unless asked)
@@ -157,6 +157,6 @@ class Trajectory {
     Trajectory uniform_time_step(std::optional<double> time_step = std::nullopt) const;
 };
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

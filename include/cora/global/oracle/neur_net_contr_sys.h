@@ -41,14 +41,15 @@ namespace cora::lean {
 class NeurNetContrSys {
   public:
     /// The plant, its first `controls` inputs driven by the network of `layers`, sampled every dt.
-    NeurNetContrSys(const cora::NonlinearSys &plant, std::vector<NnLayer> layers, int64_t controls,
-                    double dt);
+    NeurNetContrSys(const cora::dynamics::NonlinearSys &plant, std::vector<NnLayer> layers,
+                    int64_t controls, double dt);
 
     /// The state sets at the ends of the periods 1 ... t_final / dt from X0 and the external input
     /// set U (none: no input), the plant by alg (the error loop) and the network at poly_method;
     /// none if the oracle refuses the run.
     std::optional<std::vector<Zonotope>> reach(const Zonotope &X0, const std::optional<Zonotope> &U,
-                                               double t_final, const alg::Linearization &alg,
+                                               double t_final,
+                                               const dynamics::alg::Linearization &alg,
                                                const std::string &poly_method = "singh") const;
 
   private:

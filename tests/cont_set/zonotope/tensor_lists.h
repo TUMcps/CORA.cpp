@@ -31,8 +31,8 @@
 namespace test {
 
 /// CORA's lists for m generators.
-inline cora::Zonotope::TensorLists triples(int m) {
-    cora::Zonotope::TensorLists list;
+inline cora::sets::Zonotope::TensorLists triples(int m) {
+    cora::sets::Zonotope::TensorLists list;
     std::vector<std::array<int, 3>> sorted;
     for (int a = 0; a < m; ++a) {
         for (int b = a; b < m; ++b) {

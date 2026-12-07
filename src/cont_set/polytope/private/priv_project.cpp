@@ -33,7 +33,7 @@
 #include <algorithm>
 #include <numeric>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -151,6 +151,6 @@ std::optional<HostH> priv_plus_h(const HostH &H1, const HostH &H2) {
     return priv_project_h(both, keep);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

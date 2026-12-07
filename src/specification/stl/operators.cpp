@@ -15,7 +15,7 @@
 #include <cstdio>
 #include <sstream>
 
-namespace cora {
+namespace cora::specification {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -140,6 +140,6 @@ Stl operator|(const Stl &a, const Stl &b) { return a.or_(b); }
 /// The negation of a formula.
 Stl operator~(const Stl &a) { return a.not_(); }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -32,7 +32,7 @@
 
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -78,6 +78,6 @@ double priv_zonotope_norm(const HostZonotope &Z, const std::vector<double> &p) {
     return priv_zonotope_norm_minimizer(Z, p).value;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -3,7 +3,7 @@
 // An interval matrix is an Interval of matrix bounds (..., n, n), a matrix zonotope a Zonotope of
 // matrix elements (Zonotope::matrix). Their exponentials, remainders, dependent terms and powers
 // are the linear-system code they serve, as CORALean's LinearSys.MatExp: free functions of
-// namespace cora::mat_exp.
+// namespace cora::dynamics::mat_exp.
 //
 // Syntax:
 //           mat_exp::ExpmResult E = mat_exp::expm(A, max_order);
@@ -37,98 +37,100 @@
 #include <utility>
 #include <vector>
 
-namespace cora::mat_exp {
+namespace cora::dynamics::mat_exp {
 // Interval matrices -------------------------------------------------------------------------------
 
 /// The result of expm: the enclosure of the series, the powers of A that were multiplied
 /// (powers[k] is of order first_order + k) and the remainder box.
 struct ExpmResult {
     /// The enclosure of the exponential of an interval matrix.
-    Interval enclosure;
+    sets::Interval enclosure;
     /// The powers of the matrix.
-    std::vector<Interval> powers;
+    std::vector<sets::Interval> powers;
     /// The first order of the powers that are stored.
     int64_t first_order;
     /// The remainder of the series.
-    Interval remainder;
+    sets::Interval remainder;
 };
 
 /// The result of expm_mixed: the sum of the terms to the intermediate order, the rest of the
 /// series, the powers of both parts (orders 1.. and intermediate_order + 1..) and the remainder.
 struct ExpmMixedResult {
     /// The enclosure of the exponential of an interval matrix, independent of time.
-    Interval enclosure;
+    sets::Interval enclosure;
     /// The part of the enclosure from the rest of the series.
-    Interval enclosure_rest;
+    sets::Interval enclosure_rest;
     /// The powers of the matrix.
-    std::vector<Interval> powers;
+    std::vector<sets::Interval> powers;
     /// The squared powers of the matrix.
-    std::vector<Interval> powers2;
+    std::vector<sets::Interval> powers2;
     /// The remainder of the series.
-    Interval remainder;
+    sets::Interval remainder;
 };
 
 /// The dependent terms of the Taylor series of exp(M r): {r^2 [M]^2 (exact), I + [M] r +
 /// [M]^2 r^2 / 2 (the loop's H)}, each rebuilt from center and radius. A is square.
-std::pair<Interval, Interval> dependent_terms(const Interval &A, double r);
+std::pair<sets::Interval, sets::Interval> dependent_terms(const sets::Interval &A, double r);
 
 /// The remainder box [-W, W] of the Taylor series to order max_order: W = exp(|M|) - sum
 /// |M|^i / i!; Inf where exp(|M|) is not a number. A is square.
-Interval exponential_remainder(const Interval &A, int64_t max_order);
+sets::Interval exponential_remainder(const sets::Interval &A, int64_t max_order);
 
 /// The powers [A]^i from order initial_order (default 1, A) to max_order, each the previous
 /// times A from the right as CORA's powers; powers[k] is of order initial_order + k.
-std::vector<Interval> powers(const Interval &A, int64_t max_order);
+std::vector<sets::Interval> powers(const sets::Interval &A, int64_t max_order);
 
 /// The powers of an interval matrix up to the maximal order, from the initial order.
-std::vector<Interval> powers(const Interval &A, int64_t max_order, int64_t initial_order,
-                             const Interval &initial_power);
+std::vector<sets::Interval> powers(const sets::Interval &A, int64_t max_order,
+                                   int64_t initial_order, const sets::Interval &initial_power);
 
 /// The enclosure of exp(M) over the set: the series to order max_order (default 10) with the
 /// dependent terms of the second order and the remainder, at the step r = 1.
-ExpmResult expm(const Interval &A, int64_t max_order = 10);
+ExpmResult expm(const sets::Interval &A, int64_t max_order = 10);
 
 /// The same with the step r != 0: the dependent terms of [A] / r at the step r.
-ExpmResult expm(const Interval &A, double r, int64_t max_order);
+ExpmResult expm(const sets::Interval &A, double r, int64_t max_order);
 
 /// The series continued from initial_power = [A]^initial_order: its terms from that order on,
 /// with the remainder (the lower ones are the caller's); r is not used, as in CORA.
-ExpmResult expm(const Interval &A, double r, int64_t max_order, int64_t initial_order,
-                const Interval &initial_power);
+ExpmResult expm(const sets::Interval &A, double r, int64_t max_order, int64_t initial_order,
+                const sets::Interval &initial_power);
 
 /// The enclosure of exp(M) with every power evaluated on its own, without the dependent terms
 /// (CORA's expmInd), from order 0 with [A]^0 = I.
-ExpmResult expm_independent(const Interval &A, int64_t max_order);
+ExpmResult expm_independent(const sets::Interval &A, int64_t max_order);
 
 /// The same continued from initial_power = [A]^initial_order, as expm does.
-ExpmResult expm_independent(const Interval &A, int64_t max_order, int64_t initial_order,
-                            const Interval &initial_power);
+ExpmResult expm_independent(const sets::Interval &A, int64_t max_order, int64_t initial_order,
+                            const sets::Interval &initial_power);
 
 /// The series in two parts: the sum to intermediate_order >= 2 with the dependent terms, and the
 /// rest of it up to max_order with the remainder.
-ExpmMixedResult expm_mixed(const Interval &A, double r, int64_t intermediate_order,
+ExpmMixedResult expm_mixed(const sets::Interval &A, double r, int64_t intermediate_order,
                            int64_t max_order);
 
 /// The series in two parts with independent powers: the sum to intermediate_order >= 1, and the
 /// rest of it up to max_order with the remainder (CORA's expmIndMixed).
-ExpmMixedResult expm_independent_mixed(const Interval &A, int64_t intermediate_order,
+ExpmMixedResult expm_independent_mixed(const sets::Interval &A, int64_t intermediate_order,
                                        int64_t max_order);
 
 /// The exponential by CORA's other algorithms, for the order max_order: style 0 the Taylor series,
 /// 1 Horner's scheme, 2 Horner on [A] / 2^p squared p times. Nothing where the norm is too large.
-std::optional<Interval> expm_taylor_horner_scaling(const Interval &A, int64_t max_order,
-                                                   int64_t style, int64_t scaling_exponent = 1);
+std::optional<sets::Interval> expm_taylor_horner_scaling(const sets::Interval &A, int64_t max_order,
+                                                         int64_t style,
+                                                         int64_t scaling_exponent = 1);
 
 /// The same, and style 4: the enclosure of expm at the step 1.
-std::optional<Interval> expm_different_algorithms(const Interval &A, int64_t max_order,
-                                                  int64_t style, int64_t scaling_exponent = 1);
+std::optional<sets::Interval> expm_different_algorithms(const sets::Interval &A, int64_t max_order,
+                                                        int64_t style,
+                                                        int64_t scaling_exponent = 1);
 
 /// CORA's closed-form bound of the infinity norm of the exponential's remainder at time t
 /// (expmNormInf), and its matrix bound (expmAbsoluteBound) for square A.
-Tensor expm_norm_infinity(const Interval &A, double t);
+Tensor expm_norm_infinity(const sets::Interval &A, double t);
 
 /// The bound of the absolute value of the matrix exponential of an interval matrix at time t.
-Tensor expm_absolute_bound(const Interval &A, double t);
+Tensor expm_absolute_bound(const sets::Interval &A, double t);
 
 
 // Matrix zonotopes -------------------------------------------------------------------------------
@@ -138,15 +140,15 @@ Tensor expm_absolute_bound(const Interval &A, double t);
 /// the remainder box.
 struct ZonotopeExpmMixedResult {
     /// The enclosure of the exponential of a matrix zonotope.
-    Zonotope enclosure;
+    sets::Zonotope enclosure;
     /// The part of the enclosure from the rest of the series.
-    Interval enclosure_rest;
+    sets::Interval enclosure_rest;
     /// The powers of the matrix zonotope.
-    std::vector<Zonotope> powers;
+    std::vector<sets::Zonotope> powers;
     /// The squared powers of the matrix zonotope.
-    std::vector<Interval> powers2;
+    std::vector<sets::Interval> powers2;
     /// The remainder of the series.
-    Interval remainder;
+    sets::Interval remainder;
 };
 
 /// The result of expm_one_param: the matrix zonotope of the Taylor terms, the remainder box, the
@@ -154,53 +156,53 @@ struct ZonotopeExpmMixedResult {
 /// the zonotope of the input terms.
 struct ExpmOneParamResult {
     /// The enclosure of the exponential of a matrix zonotope.
-    Zonotope enclosure;
+    sets::Zonotope enclosure;
     /// The remainder of the series.
-    Interval remainder;
+    sets::Interval remainder;
     /// The powers of the matrix zonotope.
-    std::vector<Zonotope> powers;
+    std::vector<sets::Zonotope> powers;
     /// The part of the enclosure that holds the constant input.
-    std::optional<Zonotope> constant_input;
+    std::optional<sets::Zonotope> constant_input;
 };
 
 /// The terms of the Taylor series of exp(M r) that depend on one another, of a square matrix
 /// zonotope A: (r^2 M^2, I + M r + M^2 r^2 / 2), each an enclosure over the set.
-std::pair<Zonotope, Zonotope> dependent_terms(const Zonotope &A, double r);
+std::pair<sets::Zonotope, sets::Zonotope> dependent_terms(const sets::Zonotope &A, double r);
 
 /// The power A^k of a square matrix zonotope: the identity for k = 0, A for k = 1, else ((A A) A)
 /// ... with k factors, every product Zonotope::matmul.
-Zonotope matrix_power(const Zonotope &A, int64_t exponent);
+sets::Zonotope matrix_power(const sets::Zonotope &A, int64_t exponent);
 
 /// The powers A^i for i = initial_order (the first entry) to max_order, each the previous one
 /// times A from the right; the first is A (initial_order 1) or initial_power. A is square.
-std::vector<Zonotope> powers(const Zonotope &A, int64_t max_order);
+std::vector<sets::Zonotope> powers(const sets::Zonotope &A, int64_t max_order);
 
 /// The powers of a matrix zonotope up to the maximal order, from the initial order.
-std::vector<Zonotope> powers(const Zonotope &A, int64_t max_order, int64_t initial_order,
-                             const Zonotope &initial_power);
+std::vector<sets::Zonotope> powers(const sets::Zonotope &A, int64_t max_order,
+                                   int64_t initial_order, const sets::Zonotope &initial_power);
 
 /// An enclosure of exp(M) over the set: expm_independent (CORA's expm calls expmInd).
-Zonotope expm(const Zonotope &A, int64_t max_order = 10);
+sets::Zonotope expm(const sets::Zonotope &A, int64_t max_order = 10);
 
 /// The series to max_order with every power evaluated on its own, plus the remainder box of the
 /// interval matrix of the set.
-Zonotope expm_independent(const Zonotope &A, int64_t max_order);
+sets::Zonotope expm_independent(const sets::Zonotope &A, int64_t max_order);
 
 /// The series in two parts with independent powers: I + sum A^i / i! to intermediate_order >= 1
 /// as a matrix zonotope, the rest up to max_order as interval matrices (CORA's expmIndMixed).
-ZonotopeExpmMixedResult expm_independent_mixed(const Zonotope &A, int64_t intermediate_order,
+ZonotopeExpmMixedResult expm_independent_mixed(const sets::Zonotope &A, int64_t intermediate_order,
                                                int64_t max_order);
 
 /// The series in two parts: the terms to intermediate_order >= 2 as a matrix zonotope (with the
 /// dependent terms of the step r > 0) and the rest up to max_order as interval matrices.
-ZonotopeExpmMixedResult expm_mixed(const Zonotope &A, double r, int64_t intermediate_order,
+ZonotopeExpmMixedResult expm_mixed(const sets::Zonotope &A, double r, int64_t intermediate_order,
                                    int64_t max_order);
 
 /// The Taylor series of exp(M r) to max_order for the matrices C + b G_1 of a set with one
 /// generator (CORALean's K(r), Althoff and Dolan, ACC 2012), with the remainder box beside it.
-ExpmOneParamResult expm_one_param(const Zonotope &A, double r, int64_t max_order,
-                                  const std::optional<Zonotope> &u_trans = std::nullopt);
+ExpmOneParamResult expm_one_param(const sets::Zonotope &A, double r, int64_t max_order,
+                                  const std::optional<sets::Zonotope> &u_trans = std::nullopt);
 
-} // namespace cora::mat_exp
+} // namespace cora::dynamics::mat_exp
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

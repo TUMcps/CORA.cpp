@@ -39,9 +39,12 @@
 #include <vector>
 
 namespace cora {
+class Rng;
+} // namespace cora
+
+namespace cora::sets {
 
 class EmptySet;
-class Rng;
 
 /// The whole space R^n.
 class Fullspace : public detail::DimensionSet {
@@ -166,6 +169,6 @@ Set operator*(double s, const Fullspace &S);
 /// The whole space scaled by the number s from the right.
 Set operator*(const Fullspace &S, double s);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

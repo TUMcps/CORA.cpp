@@ -23,7 +23,7 @@
 #include "cont_set/zono_bundle/private/priv.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -87,6 +87,6 @@ void priv_check_batch(const Tensor &like, const char *who) {
                                         "set, not a batch");
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

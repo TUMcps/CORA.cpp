@@ -30,7 +30,7 @@
 
 #include "cont_set/fullspace/private/priv_represents_empty.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -70,6 +70,6 @@ Set Fullspace::plus(const ContSet &S) const {
     return Set(*this);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -30,7 +30,7 @@
 #include "cora/global/within_tol.h"
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -92,6 +92,6 @@ bool Ellipsoid::is_bigger(const Ellipsoid &E2) const {
     return aux_bigger_in_subspace(*this, E2);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

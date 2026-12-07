@@ -31,6 +31,7 @@
 #include <vector>
 
 using namespace cora;
+using namespace cora::nn;
 
 namespace oracle = test::oracle;
 using Layer = NeuralNetwork::Layer;

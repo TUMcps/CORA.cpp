@@ -14,7 +14,7 @@
 //           gives it 1..p
 //
 // Crossing:
-//           gather() returns the set as a cora::ConPolyZono, exactly, or throws
+//           gather() returns the set as a cora::sets::ConPolyZono, exactly, or throws
 //
 // See also: lean/poly_zonotope.h, lean/request.h, cora/cont_set/con_poly_zono/con_poly_zono.h
 
@@ -47,16 +47,16 @@ class Reply;
 class ConPolyZono {
   public:
     /// An exact set (empty error box, no slack) in the current dtype, with its identifiers.
-    ConPolyZono(const cora::ConPolyZono &S);
+    ConPolyZono(const cora::sets::ConPolyZono &S);
 
     /// The oracle's conversions of a zonotope, a polynomial zonotope and a constrained zonotope.
-    static ConPolyZono from_zonotope(const cora::Zonotope &Z);
+    static ConPolyZono from_zonotope(const cora::sets::Zonotope &Z);
 
     /// The set of a polynomial zonotope of CORA.cpp.
-    static ConPolyZono from_poly_zonotope(const cora::PolyZonotope &P);
+    static ConPolyZono from_poly_zonotope(const cora::sets::PolyZonotope &P);
 
     /// The set of a constrained zonotope of CORA.cpp.
-    static ConPolyZono from_con_zonotope(const cora::ConZonotope &cz);
+    static ConPolyZono from_con_zonotope(const cora::sets::ConZonotope &cz);
 
     /// The set {0} and the empty set of n dimensions.
     static ConPolyZono origin(int64_t n);
@@ -65,7 +65,7 @@ class ConPolyZono {
     static ConPolyZono empty(int64_t n);
 
     /// The set as CORA.cpp's, the identifiers 1..p; throws if the error box or a slack is not 0.
-    cora::ConPolyZono gather() const;
+    cora::sets::ConPolyZono gather() const;
 
 
     // Operations ----------------------------------------------------------------------------------

@@ -34,7 +34,9 @@
 
 #include "cont_dynamics/lin_param_sys/private/priv.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -91,6 +93,6 @@ LinParamStep priv_next_step(const LinParamStep &R, const alg::LinParamStandard &
     return out;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

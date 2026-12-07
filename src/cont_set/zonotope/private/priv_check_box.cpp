@@ -24,7 +24,7 @@
 #include "cont_set/zonotope/private/priv.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -39,6 +39,6 @@ void priv_check_box(const Zonotope &Z, const Interval &I, const char *operation,
     }
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

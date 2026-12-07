@@ -30,7 +30,7 @@
 #include <string>
 #include <utility>
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -113,6 +113,6 @@ void priv_inject_oom(const std::string &site, int64_t skip, int64_t count) {
     aux_oom_armed().fetch_add(1, std::memory_order_relaxed);
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

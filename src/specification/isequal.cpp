@@ -28,7 +28,7 @@
 #include "cora/global/within_tol.h"
 #include "cora/specification/specification.h"
 
-namespace cora {
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -78,7 +78,7 @@ bool Specification::isequal(const Specification &other, Tol tol) const {
         return false;
     }
     // 6. the same set
-    return cora::isequal(set_->get(), other.set_->get(), tol);
+    return cora::sets::isequal(set_->get(), other.set_->get(), tol);
 }
 
 bool isequal(const std::vector<Specification> &specs1, const std::vector<Specification> &specs2,
@@ -110,6 +110,6 @@ bool isequal(const std::vector<Specification> &specs1, const std::vector<Specifi
     return true;
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

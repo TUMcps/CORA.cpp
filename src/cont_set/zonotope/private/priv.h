@@ -22,7 +22,7 @@
 #include <optional>
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 // Helpers -----------------------------------------------------------------------------------------
 
 /// The given generators of G along `axis`, in that order; none is allowed: the rows of
@@ -166,6 +166,6 @@ Tensor priv_zonotope_facet_normals(const Zonotope &Z);
 /// including a degenerate one (CORA's exact polytope(Z), without the polytope class).
 std::pair<Tensor, Tensor> priv_zonotope_halfspaces(const Zonotope &Z);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

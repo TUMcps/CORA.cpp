@@ -28,7 +28,7 @@
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -119,6 +119,6 @@ Tensor Zonotope::underapproximate(const Tensor &S_rows) const {
     return both.reshape(shape).matrix_transpose();
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

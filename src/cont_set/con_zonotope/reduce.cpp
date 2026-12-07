@@ -39,7 +39,7 @@
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cont_set/zonotope/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -91,6 +91,6 @@ ConZonotope ConZonotope::reduce(int order, const std::string &method) const {
 
 Set ConZonotope::reduce_impl(int order) const { return reduce(order); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

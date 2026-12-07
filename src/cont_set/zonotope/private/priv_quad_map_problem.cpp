@@ -29,7 +29,7 @@
 #include "cont_set/zonotope/private/priv.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -47,6 +47,6 @@ std::string priv_quad_map_problem(const std::vector<Tensor> &Q, int64_t n) {
     return "";
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -30,7 +30,7 @@
 #include <sstream>
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -83,6 +83,6 @@ bool ConPolyZono::isequal(const ConPolyZono &S, Tol tol_arg) const {
            aux_close(A(), S.A(), tol) && aux_close(b(), S.b(), tol);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

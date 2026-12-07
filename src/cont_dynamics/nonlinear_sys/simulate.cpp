@@ -29,7 +29,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -151,6 +151,6 @@ Trajectory NonlinearSys::simulate(const SimulationProblem &problem,
     return Trajectory::from_points(points, {}, std::get<alg::RungeKutta4>(alg).time_step);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

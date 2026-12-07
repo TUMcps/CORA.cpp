@@ -26,7 +26,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -45,6 +45,6 @@ Range priv_div(const Range &a, const Range &b) {
     return a * Range(one.divide(b.hi), one.divide(b.lo));
 }
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

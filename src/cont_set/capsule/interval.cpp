@@ -26,7 +26,7 @@
 #include "cont_set/capsule/private/priv.h"
 #include "cora/cont_set/capsule/capsule.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -46,6 +46,6 @@ Interval Capsule::interval_impl() const {
     return {cc().subtract(reach).squeeze(-1), cc().add(reach).squeeze(-1)};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

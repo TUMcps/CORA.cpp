@@ -29,7 +29,7 @@
 #include "cora/cont_set/polygon/polygon.h"
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -78,6 +78,6 @@ Tensor Polygon::center_impl() const {
     return Tensor::like(like_, {c[0], c[1]}, {2});
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

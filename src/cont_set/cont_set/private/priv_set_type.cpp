@@ -16,7 +16,7 @@
 #include <algorithm>
 #include <iterator>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -34,6 +34,6 @@ bool priv_is_set_type(const std::string &type) {
                                "fullspace"});
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

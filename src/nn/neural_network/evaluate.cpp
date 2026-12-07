@@ -77,7 +77,9 @@
 #include <numbers>
 #include <tuple>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -1189,6 +1191,6 @@ PolyZonotope NeuralNetwork::evaluate(const PolyZonotope &X, const NnOptions &opt
             joint.independent_generators().slice(-1, n, n + m), joint.exponents(), joint.ids()};
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

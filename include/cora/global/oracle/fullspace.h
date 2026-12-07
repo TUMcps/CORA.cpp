@@ -36,7 +36,7 @@ class Fullspace {
     explicit Fullspace(int64_t n) : n_(n) {}
 
     /// The whole space of the dimension of a Fullspace of CORA.cpp.
-    Fullspace(const cora::Fullspace &F) : n_(F.dim()) {}
+    Fullspace(const cora::sets::Fullspace &F) : n_(F.dim()) {}
 
     /// The dimension.
     int64_t dim() const noexcept { return n_; }

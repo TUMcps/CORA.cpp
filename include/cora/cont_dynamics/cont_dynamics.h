@@ -38,7 +38,7 @@
 #include <string>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 // The results -------------------------------------------------------------------------------------
 
 /// The time [lower, upper] of a set; a jump of a hybrid automaton makes the times uncertain.
@@ -47,7 +47,7 @@ using TimeRange = std::array<double, 2>;
 /// The reachable sets of every system (CORA's reachSet) in the set class S: time_interval[k] over
 /// [k*time_step, (k+1)*time_step] (empty in discrete time), time_point[k] at k*time_step. The
 /// fields below `time` are for the systems that have more to say; the others leave them empty.
-template <class S = Zonotope>
+template <class S = sets::Zonotope>
 struct ReachSet {
     /// The sets over the steps (empty in discrete time).
     std::vector<S> time_interval = {};
@@ -59,9 +59,9 @@ struct ReachSet {
     std::vector<double> time = {};
     /// The linearization errors added to the sets (discrete-time nonlinear systems): error[k] is
     /// that of time_point[k], the first being 0.
-    std::vector<Zonotope> error = {};
+    std::vector<sets::Zonotope> error = {};
     /// The algebraic variables over each step (differential-algebraic systems), as time_interval.
-    std::vector<Zonotope> algebraic = {};
+    std::vector<sets::Zonotope> algebraic = {};
     /// Whether the run reached the horizon (a run of a network's closed loop may stop early).
     bool completed = true;
     /// Whether a set over a step violated the specification and stopped the run.
@@ -93,7 +93,7 @@ struct Jacobians {
 /// The second derivatives of one function over a box z = (x, [y,] u): each component row-major
 /// (i, j, k) over the variables; an entry that is identically 0 is empty (CORA's hessian on
 /// intervals, hessianTensorInt).
-using Hessians = std::vector<std::optional<Range>>;
+using Hessians = std::vector<std::optional<tensor::Range>>;
 
 
 // The problems ------------------------------------------------------------------------------------
@@ -101,15 +101,15 @@ using Hessians = std::vector<std::optional<Range>>;
 /// What reach and verify are asked of every system (CORA's params): the initial set, the inputs
 /// and the time horizon; a field is there when a system needs it, and a system rejects the
 /// fields it does not use (see reject_unused).
-template <class S = Zonotope>
+template <class S = sets::Zonotope>
 struct ReachProblem {
     std::optional<S> initial_set = std::nullopt; ///< the initial set X0 (CORA's R0), required
     /// The set U of the input u(t) (CORA's U); none: no input.
-    std::optional<Zonotope> input_set = std::nullopt;
+    std::optional<sets::Zonotope> input_set = std::nullopt;
     double t_final = 0; ///< the time horizon, positive (CORA's tFinal)
     /// The set W added to the states of a discrete-time system (CORA's W), and the set V added to
     /// its outputs (CORA's V).
-    std::optional<Zonotope> disturbance_set = std::nullopt, noise_set = std::nullopt;
+    std::optional<sets::Zonotope> disturbance_set = std::nullopt, noise_set = std::nullopt;
     /// The nominal input: (m) constant, or one row per step (K, m) (CORA's uTransVec; u_trans of
     /// a differential-algebraic system). The set U is around it.
     std::optional<Tensor> input = std::nullopt;
@@ -187,9 +187,9 @@ struct SimulationProblem {
 /// What simulate_random is asked: trajectories from random points of sets (CORA's params).
 struct RandomSimulationProblem {
     /// The initial set of any class, if the problem has one.
-    std::optional<Set> initial_set = std::nullopt;
+    std::optional<sets::Set> initial_set = std::nullopt;
     /// The input set of any class, if the problem has one.
-    std::optional<Set> input_set = std::nullopt;
+    std::optional<sets::Set> input_set = std::nullopt;
     double t_final = 0; ///< the time horizon, positive (CORA's tFinal)
 
     /// The fields of the options: their names and members, for the checks and the Python keywords.
@@ -200,6 +200,6 @@ struct RandomSimulationProblem {
     }
 };
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

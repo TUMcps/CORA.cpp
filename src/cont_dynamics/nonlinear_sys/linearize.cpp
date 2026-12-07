@@ -29,7 +29,9 @@
 
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -92,6 +94,6 @@ Linearized NonlinearSys::linearize_impl(const Tensor &center, const std::optiona
             f0 + u_center};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

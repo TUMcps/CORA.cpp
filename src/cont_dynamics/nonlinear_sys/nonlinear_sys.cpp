@@ -27,7 +27,9 @@
 #include <mutex>
 #include <tuple>
 
-namespace cora {
+using namespace cora::tensor;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -111,6 +113,6 @@ NonlinearSys::NonlinearSys(const InputDynamics &f, int64_t n, int64_t m, int64_t
     std::tie(jacobian_, hessian_) = aux_derivatives(f_, r, n + m);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

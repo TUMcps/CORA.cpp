@@ -13,7 +13,7 @@
 //           operations; at dtype nearest the box is empty (nominal())
 //
 // Crossing:
-//           gather() returns the nominal part as a cora::Capsule, exactly or throws
+//           gather() returns the nominal part as a cora::sets::Capsule, exactly or throws
 //
 // See also: lean/request.h, lean/interval.h, cora/cont_set/capsule/capsule.h
 
@@ -41,20 +41,20 @@ class Zonotope;
 class Capsule {
   public:
     /// An exact capsule (empty error box) in the current dtype.
-    Capsule(const cora::Capsule &C);
+    Capsule(const cora::sets::Capsule &C);
 
     /// The dtype of the values.
     const std::string &dtype() const noexcept { return dtype_; }
 
     /// The nominal part c, g and r as the oracle returns them; the error box is not looked at.
     /// Throws if a value is not a double.
-    cora::Capsule nominal() const;
+    cora::sets::Capsule nominal() const;
 
     /// Whether the error box is empty (all zero).
     bool exact() const;
 
     /// nominal() when the error box is empty, else it throws.
-    cora::Capsule gather() const;
+    cora::sets::Capsule gather() const;
 
 
     // Operations -------------------------------------------------------------------------------

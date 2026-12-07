@@ -50,8 +50,11 @@
 #include <vector>
 
 namespace cora {
-
 class Rng;
+} // namespace cora
+
+namespace cora::sets {
+
 class ZonoBundle;
 
 /// The constrained zonotope {c + G b | |b|_inf <= 1, A b = b'}: a zonotope cut by linear
@@ -550,6 +553,6 @@ ConZonotope operator+(const Zonotope &Z, const ConZonotope &cz);
 /// The sum of a box and a constrained zonotope.
 ConZonotope operator+(const Interval &I, const ConZonotope &cz);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

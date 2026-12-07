@@ -47,7 +47,7 @@
 #include <string>
 #include <vector>
 
-namespace cora {
+namespace cora::nn {
 // The sets ----------------------------------------------------------------------------------------
 
 /// What an activation layer saw and made, for the constraints and heuristics of verify: its input
@@ -457,6 +457,6 @@ std::pair<Tensor, Tensor> priv_box_image(const ZonoNet &net, std::size_t k, cons
 PrivLine priv_verify_line(Activation activation, const Tensor &l, const Tensor &u,
                           const std::string &poly_method);
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -24,7 +24,7 @@
 
 #include "cora/cont_set/registry.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -55,6 +55,6 @@ Set intersect(const ContSet &S1, const ContSet &S2) {
     return detail::intersect_impl(S1, S2);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

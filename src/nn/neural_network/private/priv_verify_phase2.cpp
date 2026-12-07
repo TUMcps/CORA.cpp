@@ -36,7 +36,7 @@
 #include <limits>
 #include <tuple>
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -1371,6 +1371,6 @@ void priv_register_zonotope_alpha() {
     });
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

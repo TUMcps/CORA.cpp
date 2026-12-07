@@ -21,7 +21,7 @@
 
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 // Predicates --------------------------------------------------------------------------------------
 
 /// Whether E is the empty ellipsoid: every member is flagged in its empty mask.
@@ -66,6 +66,6 @@ Tensor priv_ellipsoid_norm(const Ellipsoid &E, const Tensor &p);
 /// The shape matrix M Q M' of the image of an ellipsoid under M, symmetrized (CORA's mtimes).
 Tensor priv_congruence(const Tensor &M, const Tensor &Q);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

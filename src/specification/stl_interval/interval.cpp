@@ -23,7 +23,9 @@
 
 #include "cora/specification/stl_interval.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::specification {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -41,6 +43,6 @@ CORA_FROM_NUMBERS Interval StlInterval::interval() const {
     return {Tensor::from_data({lower_}, {1}), Tensor::from_data({upper_}, {1})};
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

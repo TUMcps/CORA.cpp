@@ -38,7 +38,7 @@
 #include "cont_set/ellipsoid/private/priv.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -124,6 +124,6 @@ Ellipsoid Ellipsoid::intersect(const Ellipsoid &S, const std::string &method) co
               "are not available");
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

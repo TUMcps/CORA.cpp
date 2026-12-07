@@ -26,7 +26,7 @@
 
 #include "specification/stl/private/priv_normal_form.h"
 
-namespace cora {
+namespace cora::specification {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -39,6 +39,6 @@ Stl Stl::conjunctive_normal_form(StlNnf nnf) const {
     return priv_normal_form(*this, StlKind::or_, StlKind::and_, nnf);
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

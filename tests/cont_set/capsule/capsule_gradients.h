@@ -24,10 +24,10 @@
 namespace test {
 
 /// The center, generator and radius of a capsule, as the outputs of a function.
-inline Inputs parts(const cora::Capsule &C) { return {C.c(), C.generator(), C.r()}; }
+inline Inputs parts(const cora::sets::Capsule &C) { return {C.c(), C.generator(), C.r()}; }
 
 /// The capsule made of the three inputs from `first` on.
-inline cora::Capsule capsule(const Inputs &x, std::size_t first = 0) {
+inline cora::sets::Capsule capsule(const Inputs &x, std::size_t first = 0) {
     return {x[first], x[first + 1], x[first + 2]};
 }
 

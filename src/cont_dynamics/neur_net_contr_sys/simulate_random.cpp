@@ -31,7 +31,9 @@
 
 #include <cmath>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -91,6 +93,6 @@ Trajectory NeurNetContrSys::simulate_random(const Zonotope &X0, const std::optio
     return simulate(x0, u, t_final, time_step);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

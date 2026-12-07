@@ -37,7 +37,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -167,6 +167,6 @@ Ellipsoid Ellipsoid::enclose_points(const Tensor &points_rows, const std::string
     return aux_rank_deficient(c, centered, T, rank, method);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

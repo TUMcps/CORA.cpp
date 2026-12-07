@@ -35,7 +35,7 @@
 #include <cmath>
 #include <limits>
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -1703,6 +1703,6 @@ Tensor priv_backward_alpha(const ZonoPropagation &out, const ZonoNet &net, const
     return best;
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

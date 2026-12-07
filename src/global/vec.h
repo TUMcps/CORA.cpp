@@ -22,24 +22,28 @@
 
 namespace cora {
 
-inline double cross(const Point &a, const Point &b) { return a[0] * b[1] - a[1] * b[0]; }
+inline double cross(const sets::Point &a, const sets::Point &b) {
+    return a[0] * b[1] - a[1] * b[0];
+}
 
-inline Point sub(const Point &a, const Point &b) { return {a[0] - b[0], a[1] - b[1]}; }
+inline sets::Point sub(const sets::Point &a, const sets::Point &b) {
+    return {a[0] - b[0], a[1] - b[1]};
+}
 
-inline double norm(const Point &a) { return std::hypot(a[0], a[1]); }
+inline double norm(const sets::Point &a) { return std::hypot(a[0], a[1]); }
 
-inline double dot(const Point &a, const Point &b) { return a[0] * b[0] + a[1] * b[1]; }
+inline double dot(const sets::Point &a, const sets::Point &b) { return a[0] * b[0] + a[1] * b[1]; }
 
 /// The distance of p to the segment ab.
-inline double segment_distance(const Point &p, const Point &a, const Point &b) {
-    const Point d = sub(b, a);
+inline double segment_distance(const sets::Point &p, const sets::Point &a, const sets::Point &b) {
+    const sets::Point d = sub(b, a);
     const double len2 = dot(d, d);
     const double t = len2 > 0 ? std::clamp(dot(sub(p, a), d) / len2, 0.0, 1.0) : 0.0;
     return norm(sub(p, {a[0] + t * d[0], a[1] + t * d[1]}));
 }
 
 /// The signed area of a polygon: positive if it runs counter-clockwise.
-inline double area(const Outline &p) {
+inline double area(const sets::Outline &p) {
     double a = 0;
     for (std::size_t i = 0; i < p.size(); ++i) {
         a += cross(p[i], p[(i + 1) % p.size()]);
@@ -47,24 +51,26 @@ inline double area(const Outline &p) {
     return a / 2;
 }
 
-inline Point3 cross(const Point3 &a, const Point3 &b) {
+inline sets::Point3 cross(const sets::Point3 &a, const sets::Point3 &b) {
     return {a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]};
 }
 
-inline double dot(const Point3 &a, const Point3 &b) {
+inline double dot(const sets::Point3 &a, const sets::Point3 &b) {
     return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 }
 
-inline double norm(const Point3 &a) { return std::sqrt(dot(a, a)); }
+inline double norm(const sets::Point3 &a) { return std::sqrt(dot(a, a)); }
 
 /// a + s * b.
-inline Point3 add(const Point3 &a, const Point3 &b, double s = 1) {
+inline sets::Point3 add(const sets::Point3 &a, const sets::Point3 &b, double s = 1) {
     return {a[0] + s * b[0], a[1] + s * b[1], a[2] + s * b[2]};
 }
 
-inline Point3 sub(const Point3 &a, const Point3 &b) { return add(a, b, -1); }
+inline sets::Point3 sub(const sets::Point3 &a, const sets::Point3 &b) { return add(a, b, -1); }
 
-inline Point3 scale(const Point3 &a, double s) { return {a[0] * s, a[1] * s, a[2] * s}; }
+inline sets::Point3 scale(const sets::Point3 &a, double s) {
+    return {a[0] * s, a[1] * s, a[2] * s};
+}
 
 } // namespace cora
 

@@ -24,11 +24,11 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 /// a^n for a tensor and an integer n, by repeated squaring.
 Tensor priv_power(const Tensor &a, int n);
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

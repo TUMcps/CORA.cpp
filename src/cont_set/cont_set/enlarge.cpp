@@ -29,7 +29,7 @@
 #include "cora/cont_set/set.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -85,6 +85,6 @@ Set ContSet::enlarge_impl(const Tensor &factor) const {
     return minus(c)->linear_map_impl(scale)->translate_impl(c);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

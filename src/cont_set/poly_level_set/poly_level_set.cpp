@@ -35,7 +35,7 @@
 #include <string>
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -79,6 +79,6 @@ PolyLevelSet PolyLevelSet::none(const Tensor &like, int64_t p) {
     return {like.zeros_like({0, 0}), like.zeros_like({0}), {}, p};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

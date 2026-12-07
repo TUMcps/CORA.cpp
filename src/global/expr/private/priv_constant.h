@@ -23,12 +23,12 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 /// A tensor of the shape and backend of `like` filled with `value`; without `like` (a constant
 /// with no state to follow), a 1x1 one on the current backend.
 CORA_FROM_NUMBERS Tensor priv_constant(const Tensor &like, double value);
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

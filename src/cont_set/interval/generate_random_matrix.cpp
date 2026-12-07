@@ -31,7 +31,7 @@
 #include "cora/global/rng.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -144,6 +144,6 @@ CORA_FROM_NUMBERS Interval Interval::generate_random_matrix(
     return from_center_delta(c, r);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

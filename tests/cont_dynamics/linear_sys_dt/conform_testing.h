@@ -17,32 +17,34 @@
 
 namespace test::conform {
 
-using namespace cora;
 
 /// CORA's pedestrian model (loadDynamics): the input is [u; v], D adds the noise v to the output.
-inline LinearSysDT pedestrian() {
+inline cora::dynamics::LinearSysDT pedestrian() {
     const double p1 = 1, p2 = 0.01, p3 = 5e-5, p4 = 0.01;
-    return LinearSysDT(Tensor({{p1, 0, p2, 0}, {0, p1, 0, p2}, {0, 0, p1, 0}, {0, 0, 0, p1}}),
-                       Tensor({{p3, 0, 0, 0}, {0, p3, 0, 0}, {p4, 0, 0, 0}, {0, p4, 0, 0}}),
-                       std::nullopt, Tensor({{1.0, 0, 0, 0}, {0, 1.0, 0, 0}}),
-                       Tensor({{0, 0, 1.0, 0}, {0, 0, 0, 1.0}}), std::nullopt, std::nullopt,
-                       std::nullopt, 0.01);
+    return cora::dynamics::LinearSysDT(
+        cora::Tensor({{p1, 0, p2, 0}, {0, p1, 0, p2}, {0, 0, p1, 0}, {0, 0, 0, p1}}),
+        cora::Tensor({{p3, 0, 0, 0}, {0, p3, 0, 0}, {p4, 0, 0, 0}, {0, p4, 0, 0}}), std::nullopt,
+        cora::Tensor({{1.0, 0, 0, 0}, {0, 1.0, 0, 0}}),
+        cora::Tensor({{0, 0, 1.0, 0}, {0, 0, 0, 1.0}}), std::nullopt, std::nullopt, std::nullopt,
+        0.01);
 }
 
 /// The pedestrian suite of the MATLAB reference (2 test cases, 3 realizations, 4 time points).
-inline Trajectory pedestrian_suite() {
+inline cora::dynamics::Trajectory pedestrian_suite() {
     namespace ref = matlab_reference_conform;
-    return Trajectory(Tensor::from_data(ref::u, {ref::M, ref::K, 2}),
-                      Tensor::from_data(ref::x0, {ref::M, 1, 1, 4}),
-                      Tensor::from_data(ref::y, {ref::M, ref::S, ref::K, 2}), {}, 0.01);
+    return cora::dynamics::Trajectory(cora::Tensor::from_data(ref::u, {ref::M, ref::K, 2}),
+                                      cora::Tensor::from_data(ref::x0, {ref::M, 1, 1, 4}),
+                                      cora::Tensor::from_data(ref::y, {ref::M, ref::S, ref::K, 2}),
+                                      {}, 0.01);
 }
 
 /// The sets of the estimate: unit generators and a diagonal one (CORA's tests).
-inline ReachProblem<> estimate(int64_t n, int64_t m) {
-    ReachProblem<> P;
+inline cora::dynamics::ReachProblem<> estimate(int64_t n, int64_t m) {
+    cora::dynamics::ReachProblem<> P;
     const auto shape = [](int64_t d) {
-        return Zonotope(Tensor::zeros({d}),
-                        Tensor::concat({Tensor::eye(d), Tensor::ones({1, d})}, 0));
+        return cora::sets::Zonotope(
+            cora::Tensor::zeros({d}),
+            cora::Tensor::concat({cora::Tensor::eye(d), cora::Tensor::ones({1, d})}, 0));
     };
     P.initial_set = shape(n);
     P.input_set = shape(m);

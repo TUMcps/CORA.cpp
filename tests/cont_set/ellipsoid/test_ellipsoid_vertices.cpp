@@ -20,6 +20,7 @@
 #include <numbers>
 
 using namespace cora;
+using namespace cora::sets;
 using test::check;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //

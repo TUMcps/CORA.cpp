@@ -32,7 +32,7 @@
 #include <algorithm>
 #include <set>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -140,6 +140,6 @@ std::pair<PolyZonotope, PolyZonotope> PolyZonotope::only_id(const std::vector<in
             PolyZonotope(c_.zeros_like(), priv_rows(G_, parts.rest), GI_, std::move(E_rest), id_)};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

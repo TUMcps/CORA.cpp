@@ -12,6 +12,7 @@
 #include "zono_bundle_gradients.h"
 
 using namespace cora;
+using namespace cora::sets;
 using test::Inputs;
 
 

@@ -27,6 +27,10 @@
 #include <fstream>
 
 using namespace cora;
+using namespace cora::dynamics;
+using namespace cora::nn;
+using namespace cora::nn::rl;
+using namespace cora::tensor;
 using test::check;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //

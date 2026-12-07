@@ -35,7 +35,7 @@
 #include "global/blocks.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -179,6 +179,6 @@ ConZonotope ConZonotope::cart_prod(const Tensor &p, const ConZonotope &cz) {
     return aux_product(S, cz);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

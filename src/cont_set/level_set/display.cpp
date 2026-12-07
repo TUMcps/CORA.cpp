@@ -27,7 +27,7 @@
 
 #include "cora/cont_set/level_set/level_set.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -43,6 +43,6 @@ std::string LevelSet::display_impl() const {
     return text + "\n";
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

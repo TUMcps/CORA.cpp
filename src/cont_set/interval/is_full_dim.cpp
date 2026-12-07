@@ -28,7 +28,7 @@
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/within_tol.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -65,6 +65,6 @@ Mask Interval::is_full_dim(Tol tol_arg) const {
 
 bool Interval::is_full_dim_impl(Tol tol) const { return is_full_dim(tol).all(); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

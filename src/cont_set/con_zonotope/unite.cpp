@@ -58,7 +58,7 @@
 #include <algorithm>
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -210,6 +210,6 @@ ConZonotope ConZonotope::unite(const Tensor &p, const std::string &method,
     return aux_unite(*this, {S});
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

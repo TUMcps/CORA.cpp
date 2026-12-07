@@ -8,7 +8,7 @@
 
 #include "cora/cont_set/fullspace/fullspace.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -32,6 +32,6 @@ Set operator*(double s, const Fullspace &S) { return static_cast<const ContSet &
 /// The whole space scaled by the number s from the right.
 Set operator*(const Fullspace &S, double s) { return s * S; }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

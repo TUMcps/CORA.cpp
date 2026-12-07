@@ -27,7 +27,7 @@
 
 #include "cora/nn/rl/actor.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -52,6 +52,6 @@ int64_t Actor::action_generators(const Noise &noise) const {
         .G.size(1);
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

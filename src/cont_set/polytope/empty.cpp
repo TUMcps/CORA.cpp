@@ -25,7 +25,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -60,6 +60,6 @@ CORA_FROM_NUMBERS Polytope Polytope::empty(int64_t n) {
                           EmptyMask::all_members()});
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

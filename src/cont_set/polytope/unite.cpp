@@ -29,7 +29,7 @@
 
 #include "cora/cont_set/polytope/polytope.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -40,6 +40,6 @@ Polytope Polytope::unite(const Interval &I) const { return convex_hull(I); }
 
 Polytope Polytope::unite(const Tensor &p) const { return convex_hull(p); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

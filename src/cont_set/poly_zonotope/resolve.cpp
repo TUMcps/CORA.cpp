@@ -35,7 +35,7 @@
 #include <algorithm>
 #include <set>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -110,6 +110,6 @@ PolyZonotope PolyZonotope::resolve(const Tensor &x,
     return get_subset(sorted.id, sorted.x);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

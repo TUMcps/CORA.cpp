@@ -33,7 +33,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -75,6 +75,6 @@ PolyZonotope PolyZonotope::compact(const std::optional<std::string> &method, Tol
             std::move(id)};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

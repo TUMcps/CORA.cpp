@@ -26,7 +26,7 @@
 #include "cora/cont_set/empty_set/empty_set.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -79,6 +79,6 @@ EmptySet EmptySet::plus(const Tensor &v) const {
     return *this;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

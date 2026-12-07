@@ -16,7 +16,7 @@
 
 #include "specification/stl/private/priv_normal_form.h"
 
-namespace cora {
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -77,6 +77,6 @@ Stl priv_normal_form(const Stl &phi, StlKind outer, StlKind inner, StlNnf nnf) {
     }
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

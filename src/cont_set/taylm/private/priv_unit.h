@@ -13,11 +13,11 @@
 
 #include "cora/cont_set/taylm/taylm.h"
 
-namespace cora {
+namespace cora::sets {
 
 /// The monomial with exponent 1 at variable i and 0 elsewhere.
 Taylm::Monomial priv_unit(int64_t vars, int64_t i);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

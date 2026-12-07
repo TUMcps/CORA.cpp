@@ -42,7 +42,7 @@
 #include <set>
 #include <type_traits>
 
-namespace cora {
+namespace cora::nn {
 
 /// The bookkeeping of fit that does not depend on the loader: the schedule, the step, the records.
 class FitRun {
@@ -125,6 +125,6 @@ TrainHistory fit(NeuralNetworkModule &model, Loss &loss, torch::optim::Optimizer
     return run.finish();
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

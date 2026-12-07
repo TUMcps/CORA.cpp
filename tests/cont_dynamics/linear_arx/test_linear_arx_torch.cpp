@@ -30,6 +30,9 @@
 #include <string>
 
 using namespace cora;
+using namespace cora::sets;
+using namespace cora::dynamics;
+using namespace cora::tensor;
 using test::check;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //

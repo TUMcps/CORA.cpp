@@ -22,7 +22,7 @@
 
 #include "cora/cont_set/interval/interval.h"
 
-namespace cora {
+namespace cora::sets {
 
 Tensor priv_present(const Interval &I);
 
@@ -30,6 +30,6 @@ Tensor priv_present(const Interval &I);
 /// per member: 1 where every entry of the member is 1.
 Tensor priv_all_entries(const Tensor &t, const Interval &I);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

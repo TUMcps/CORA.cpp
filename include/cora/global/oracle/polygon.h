@@ -12,7 +12,7 @@
 //           (at dtype nearest they are empty)
 //
 // Crossing:
-//           nominal() returns the pieces as a cora::Polygon, exactly or throws
+//           nominal() returns the pieces as a cora::sets::Polygon, exactly or throws
 //
 // See also: lean/polytope.h, lean/request.h, cora/cont_set/polygon/polygon.h
 
@@ -39,7 +39,7 @@ namespace cora::lean {
 class Polygon {
   public:
     /// An exact polygon (empty error boxes) in the current dtype, piece by piece.
-    Polygon(const cora::Polygon &pgon);
+    Polygon(const cora::sets::Polygon &pgon);
 
     /// The polygon of its convex pieces.
     Polygon(std::string dtype, std::vector<Polytope> pieces);
@@ -50,8 +50,9 @@ class Polygon {
     /// The convex pieces of the polygon.
     const std::vector<Polytope> &pieces() const noexcept { return pieces_; }
 
-    /// The pieces as a cora::Polygon; throws if an error box is not empty or a value no double.
-    cora::Polygon nominal() const;
+    /// The pieces as a cora::sets::Polygon; throws if an error box is not empty or a value no
+    /// double.
+    cora::sets::Polygon nominal() const;
 
 
     // Operations ---------------------------------------------------------------------------------

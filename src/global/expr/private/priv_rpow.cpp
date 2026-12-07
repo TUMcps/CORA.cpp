@@ -25,7 +25,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -48,6 +48,6 @@ Range priv_rpow(const Range &a, double p) {
     return {a.hi.pow(p), a.lo.pow(p)};
 }
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

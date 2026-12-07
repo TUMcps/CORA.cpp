@@ -26,7 +26,7 @@
 namespace test {
 
 /// The rows and offsets of a halfspace polytope, or its vertices, as the outputs of a function.
-inline Inputs parts(const cora::Polytope &P) {
+inline Inputs parts(const cora::sets::Polytope &P) {
     if (P.is_h_rep() && !P.is_v_rep()) {
         return {P.A(), P.b()};
     }
@@ -34,7 +34,7 @@ inline Inputs parts(const cora::Polytope &P) {
 }
 
 /// The halfspace polytope made of the two inputs from `first` on.
-inline cora::Polytope halfspaces(const Inputs &x, std::size_t first = 0) {
+inline cora::sets::Polytope halfspaces(const Inputs &x, std::size_t first = 0) {
     return {x[first], x[first + 1]};
 }
 

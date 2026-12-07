@@ -4,7 +4,7 @@
 // CORACPP_PYTHON_TORCH), a numpy array on Eigen over the array's own memory, and results come
 // back as numpy arrays over the tensor's memory: no copy either way. A vector is 1-D in Python
 // and in C++ (#163); matrix_of reads a matrix. Sets: any
-// cora set, a Python subclass of ContSet included, becomes a cora::Set and comes back as the
+// cora set, a Python subclass of ContSet included, becomes a cora::sets::Set and comes back as the
 // object of its class. Option structs: a problem and an algorithm are filled from keyword
 // arguments through their field lists; a keyword that fits none is refused with the closest name.
 // Only conversion lives here, no computation.
@@ -206,7 +206,7 @@ inline Tensor point_of(const py::handle &o, const char *what) {
 
 /// A mask in the array type of its backend: a bool for one set, a bool array of the batch shape
 /// for a batch (#163).
-inline py::object values(const Mask &m) {
+inline py::object values(const sets::Mask &m) {
     if (m.tensor().ndim() == 0) {
         return py::bool_(m.all());
     }
@@ -257,52 +257,52 @@ inline Tensor matrix_of(const py::handle &o, const char *what) {
 // Sets --------------------------------------------------------------------------------------------
 
 /// Any cora set as a Set: a copy of a library set, the object itself for a Python subclass.
-inline Set set_of(const py::handle &o) {
-    if (py::isinstance<Zonotope>(o)) {
-        return Set(py::cast<Zonotope>(o));
+inline sets::Set set_of(const py::handle &o) {
+    if (py::isinstance<sets::Zonotope>(o)) {
+        return sets::Set(py::cast<sets::Zonotope>(o));
     }
-    if (py::isinstance<ConZonotope>(o)) {
-        return Set(py::cast<ConZonotope>(o));
+    if (py::isinstance<sets::ConZonotope>(o)) {
+        return sets::Set(py::cast<sets::ConZonotope>(o));
     }
-    if (py::isinstance<ZonoBundle>(o)) {
-        return Set(py::cast<ZonoBundle>(o));
+    if (py::isinstance<sets::ZonoBundle>(o)) {
+        return sets::Set(py::cast<sets::ZonoBundle>(o));
     }
-    if (py::isinstance<Polytope>(o)) {
-        return Set(py::cast<Polytope>(o));
+    if (py::isinstance<sets::Polytope>(o)) {
+        return sets::Set(py::cast<sets::Polytope>(o));
     }
-    if (py::isinstance<Polygon>(o)) {
-        return Set(py::cast<Polygon>(o));
+    if (py::isinstance<sets::Polygon>(o)) {
+        return sets::Set(py::cast<sets::Polygon>(o));
     }
-    if (py::isinstance<Ellipsoid>(o)) {
-        return Set(py::cast<Ellipsoid>(o));
+    if (py::isinstance<sets::Ellipsoid>(o)) {
+        return sets::Set(py::cast<sets::Ellipsoid>(o));
     }
-    if (py::isinstance<Capsule>(o)) {
-        return Set(py::cast<Capsule>(o));
+    if (py::isinstance<sets::Capsule>(o)) {
+        return sets::Set(py::cast<sets::Capsule>(o));
     }
-    if (py::isinstance<PolyZonotope>(o)) {
-        return Set(py::cast<PolyZonotope>(o));
+    if (py::isinstance<sets::PolyZonotope>(o)) {
+        return sets::Set(py::cast<sets::PolyZonotope>(o));
     }
-    if (py::isinstance<ConPolyZono>(o)) {
-        return Set(py::cast<ConPolyZono>(o));
+    if (py::isinstance<sets::ConPolyZono>(o)) {
+        return sets::Set(py::cast<sets::ConPolyZono>(o));
     }
     // the remaining set classes
-    if (py::isinstance<LevelSet>(o)) {
-        return Set(py::cast<LevelSet>(o));
+    if (py::isinstance<sets::LevelSet>(o)) {
+        return sets::Set(py::cast<sets::LevelSet>(o));
     }
-    if (py::isinstance<Interval>(o)) {
-        return Set(py::cast<Interval>(o));
+    if (py::isinstance<sets::Interval>(o)) {
+        return sets::Set(py::cast<sets::Interval>(o));
     }
-    if (py::isinstance<EmptySet>(o)) {
-        return Set(py::cast<EmptySet>(o));
+    if (py::isinstance<sets::EmptySet>(o)) {
+        return sets::Set(py::cast<sets::EmptySet>(o));
     }
-    if (py::isinstance<Fullspace>(o)) {
-        return Set(py::cast<Fullspace>(o));
+    if (py::isinstance<sets::Fullspace>(o)) {
+        return sets::Set(py::cast<sets::Fullspace>(o));
     }
-    if (py::isinstance<ContSet>(o)) {
+    if (py::isinstance<sets::ContSet>(o)) {
         // the Python object owns the C++ part; the Set keeps the object alive
-        const ContSet *S = py::cast<const ContSet *>(o);
+        const sets::ContSet *S = py::cast<const sets::ContSet *>(o);
         py::object keep = py::reinterpret_borrow<py::object>(o);
-        auto release = [keep](const ContSet *) mutable {
+        auto release = [keep](const sets::ContSet *) mutable {
             if (!python_alive()) {
                 keep.release(); // the interpreter is gone: leak, as Python does at exit
                 return;
@@ -310,7 +310,7 @@ inline Set set_of(const py::handle &o) {
             py::gil_scoped_acquire gil;
             keep = py::object();
         };
-        return Set(std::shared_ptr<const ContSet>(S, release));
+        return sets::Set(std::shared_ptr<const sets::ContSet>(S, release));
     }
     // anything else is not a set
     CORA_FAIL(
@@ -322,36 +322,36 @@ inline Set set_of(const py::handle &o) {
 }
 
 /// A Set as the Python object of its class.
-inline py::object object_of(const Set &S) {
+inline py::object object_of(const sets::Set &S) {
     switch (S.class_id()) {
-    case ClassId::zonotope:
-        return py::cast(S.as<Zonotope>());
-    case ClassId::con_zonotope:
-        return py::cast(S.as<ConZonotope>());
-    case ClassId::zono_bundle:
-        return py::cast(S.as<ZonoBundle>());
-    case ClassId::polytope:
-        return py::cast(S.as<Polytope>());
+    case sets::ClassId::zonotope:
+        return py::cast(S.as<sets::Zonotope>());
+    case sets::ClassId::con_zonotope:
+        return py::cast(S.as<sets::ConZonotope>());
+    case sets::ClassId::zono_bundle:
+        return py::cast(S.as<sets::ZonoBundle>());
+    case sets::ClassId::polytope:
+        return py::cast(S.as<sets::Polytope>());
     // the vertex sets, the ellipsoids and the polynomial sets
-    case ClassId::polygon:
-        return py::cast(S.as<Polygon>());
-    case ClassId::ellipsoid:
-        return py::cast(S.as<Ellipsoid>());
-    case ClassId::capsule:
-        return py::cast(S.as<Capsule>());
-    case ClassId::poly_zonotope:
-        return py::cast(S.as<PolyZonotope>());
-    case ClassId::con_poly_zono:
-        return py::cast(S.as<ConPolyZono>());
-    case ClassId::level_set:
-        return py::cast(S.as<LevelSet>());
+    case sets::ClassId::polygon:
+        return py::cast(S.as<sets::Polygon>());
+    case sets::ClassId::ellipsoid:
+        return py::cast(S.as<sets::Ellipsoid>());
+    case sets::ClassId::capsule:
+        return py::cast(S.as<sets::Capsule>());
+    case sets::ClassId::poly_zonotope:
+        return py::cast(S.as<sets::PolyZonotope>());
+    case sets::ClassId::con_poly_zono:
+        return py::cast(S.as<sets::ConPolyZono>());
+    case sets::ClassId::level_set:
+        return py::cast(S.as<sets::LevelSet>());
     // the box and the sets that are not sums of generators
-    case ClassId::interval:
-        return py::cast(S.as<Interval>());
-    case ClassId::empty_set:
-        return py::cast(S.as<EmptySet>());
-    case ClassId::fullspace:
-        return py::cast(S.as<Fullspace>());
+    case sets::ClassId::interval:
+        return py::cast(S.as<sets::Interval>());
+    case sets::ClassId::empty_set:
+        return py::cast(S.as<sets::EmptySet>());
+    case sets::ClassId::fullspace:
+        return py::cast(S.as<sets::Fullspace>());
     // other sets stay Python references
     default:
         return py::cast(&S.get(), py::return_value_policy::reference);
@@ -371,34 +371,34 @@ T value_of(const py::handle &o, const char *name) {
             return std::nullopt;
         }
         return point_of(o, name);
-    } else if constexpr (std::is_same_v<T, std::optional<Set>>) {
+    } else if constexpr (std::is_same_v<T, std::optional<sets::Set>>) {
         if (o.is_none()) {
             return std::nullopt;
         }
         return set_of(o);
-    } else if constexpr (std::is_same_v<T, alg::LinearStep>) {
+    } else if constexpr (std::is_same_v<T, dynamics::alg::LinearStep>) {
         // "cora", "closed_form" or "coralean"
         const std::string text = py::cast<std::string>(o);
         if (text == "cora") {
-            return alg::LinearStep::cora;
+            return dynamics::alg::LinearStep::cora;
         }
         if (text == "closed_form") {
-            return alg::LinearStep::closed_form;
+            return dynamics::alg::LinearStep::closed_form;
         }
         if (text == "coralean") {
-            return alg::LinearStep::coralean;
+            return dynamics::alg::LinearStep::coralean;
         }
         CORA_FAIL(Error::wrong_value, std::string("cora: ") + name +
                                           " must be 'cora', 'closed_form' or 'coralean', got '" +
                                           text + "'");
-    } else if constexpr (std::is_same_v<T, alg::ErrorBound>) {
+    } else if constexpr (std::is_same_v<T, dynamics::alg::ErrorBound>) {
         // "region" or "loop"
         const std::string text = py::cast<std::string>(o);
         if (text == "region") {
-            return alg::ErrorBound::region;
+            return dynamics::alg::ErrorBound::region;
         }
         if (text == "loop") {
-            return alg::ErrorBound::loop;
+            return dynamics::alg::ErrorBound::loop;
         }
         CORA_FAIL(Error::wrong_value,
                   std::string("cora: ") + name + " must be 'region' or 'loop', got '" + text + "'");

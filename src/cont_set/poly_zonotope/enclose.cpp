@@ -34,7 +34,7 @@
 #include <algorithm>
 #include <numeric>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -165,6 +165,6 @@ PolyZonotope PolyZonotope::enclose(const PolyZonotope &S) const {
     return aux_enclose_other_factors(*this, S, new_id, GI);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

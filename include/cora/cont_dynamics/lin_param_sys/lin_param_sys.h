@@ -34,7 +34,7 @@
 
 #include <optional>
 
-namespace cora {
+namespace cora::dynamics {
 
 /// Whether the matrix of a LinParamSys is one of the set for all time (CORA's 'constParam') or
 /// may change at every instant ('varParam').
@@ -48,21 +48,21 @@ enum class ParamType {
 /// What one step size makes of the system and its input (CORA keeps these in the system object:
 /// mappingMatrixSet.zono and .int, F, Rinput, Rtrans and inputCorr).
 struct LinParamMappings {
-    Zonotope mapping;          ///< the series to its matrix-zonotope order, with the rest's center
-    Interval mapping_rest;     ///< the rest of the series around its center
-    Interval correction;       ///< F: the curvature between two time points
-    Zonotope input;            ///< Rinput: the input solution of one step
-    Zonotope translation;      ///< Rtrans: the part of the constant input
-    Zonotope input_correction; ///< inputCorr: the curvature of the constant input
+    sets::Zonotope mapping; ///< the series to its matrix-zonotope order, with the rest's center
+    sets::Interval mapping_rest;     ///< the rest of the series around its center
+    sets::Interval correction;       ///< F: the curvature between two time points
+    sets::Zonotope input;            ///< Rinput: the input solution of one step
+    sets::Zonotope translation;      ///< Rtrans: the part of the constant input
+    sets::Zonotope input_correction; ///< inputCorr: the curvature of the constant input
 };
 
 /// One step of reach (CORA's Rfirst/Rnext): the set over the step, the set at its end if it is
 /// computed, and the mappings of the step size.
 struct LinParamStep {
     /// The solution over the step.
-    Zonotope time_interval;
+    sets::Zonotope time_interval;
     /// The solution at the end of the step, if requested.
-    std::optional<Zonotope> time_point;
+    std::optional<sets::Zonotope> time_point;
     /// The mappings of the system's parameter sets.
     LinParamMappings mappings;
 };
@@ -72,7 +72,7 @@ class LinParamSys {
   private:
     // Data ----------------------------------------------------------------------------------------
 
-    Zonotope A_;              ///< the matrix zonotope of the possible system matrices (n, n)
+    sets::Zonotope A_;        ///< the matrix zonotope of the possible system matrices (n, n)
     std::optional<Tensor> B_; ///< the input matrix (n, m); none without inputs
     Tensor c_;                ///< the constant offset (n)
     ParamType type_; ///< whether a matrix of the set is constant over time or changes arbitrarily
@@ -81,7 +81,7 @@ class LinParamSys {
     // Construction --------------------------------------------------------------------------------
 
     /// x' = A x + B u + c for the matrices A (n, n) of the set; B (n, m) and c (n) optional.
-    explicit LinParamSys(Zonotope A, std::optional<Tensor> B = std::nullopt,
+    explicit LinParamSys(sets::Zonotope A, std::optional<Tensor> B = std::nullopt,
                          std::optional<Tensor> c = std::nullopt,
                          ParamType type = ParamType::constant);
 
@@ -89,7 +89,7 @@ class LinParamSys {
     // Basic ---------------------------------------------------------------------------------------
 
     /// The matrix set A of the system.
-    const Zonotope &A() const noexcept { return A_; }
+    const sets::Zonotope &A() const noexcept { return A_; }
 
     /// The input matrix B, if there is one.
     const std::optional<Tensor> &B() const noexcept { return B_; }
@@ -111,8 +111,8 @@ class LinParamSys {
 
     /// The first step from R_init for the inputs in U plus the constant u_trans (m); U should
     /// hold the origin, as reach makes it (CORA's initReach).
-    LinParamStep init_reach(const Zonotope &R_init, const Zonotope &U, const Tensor &u_trans,
-                            const alg::LinParamReach &alg) const;
+    LinParamStep init_reach(const sets::Zonotope &R_init, const sets::Zonotope &U,
+                            const Tensor &u_trans, const alg::LinParamReach &alg) const;
 
     /// The step after R, with its mappings (CORA's post).
     LinParamStep post(const LinParamStep &R, const alg::LinParamReach &alg) const;
@@ -123,6 +123,6 @@ class LinParamSys {
     ReachSet<> reach(const ReachProblem<> &problem, const alg::LinParamReach &alg) const;
 };
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

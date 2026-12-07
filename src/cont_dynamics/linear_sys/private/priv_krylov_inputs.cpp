@@ -48,7 +48,9 @@
 
 #include <cmath>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -154,6 +156,6 @@ Zonotope priv_krylov_input_solution(const HostMatVec &A, const Zonotope &V, cons
     return Zonotope(like.zeros_like({n}), generators) + box.zonotope();
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -24,33 +24,34 @@
 
 #include <optional>
 
-namespace cora {
+namespace cora::dynamics {
 
 /// The linearization error of a step (CORA's [Verror, error, error_x, error_y, Rti_y] of
 /// priv_linError_mixed_noInt): the set of the error of the states' flow, its bound per state, the
 /// bounds of the error of f and of g alone, and the algebraic variables over the step.
 struct DaeError {
-    Zonotope set;
+    sets::Zonotope set;
     Tensor bound, bound_x, bound_y;
-    Zonotope algebraic;
+    sets::Zonotope algebraic;
 };
 
 /// The linearization error over R, the set of the step relative to lin.x_star, with the algebraic
 /// error assumed in V_y and the centered input set U0 (CORA's priv_linError_mixed_noInt, or its
 /// _comp with a decomposition).
-DaeError priv_dae_lin_error(const NonlinDASys &sys, const DaeLinearized &lin, const Zonotope &R,
-                            const Zonotope &V_y, const std::optional<Zonotope> &U0,
+DaeError priv_dae_lin_error(const NonlinDASys &sys, const DaeLinearized &lin,
+                            const sets::Zonotope &R, const sets::Zonotope &V_y,
+                            const std::optional<sets::Zonotope> &U0,
                             const DaeDecomposition *decomposition,
                             const alg::DaeLinearization &alg);
 
 /// One step from R with the errors of the step before (CORA's linReach of nonlinDASys): the sets
 /// over the step and at its end, the algebraic variables, and the errors of this step. y0 is the
 /// guess of y at the center of R.
-DaeStep priv_dae_lin_reach(const NonlinDASys &sys, const Zonotope &R, const Tensor &y0,
+DaeStep priv_dae_lin_reach(const NonlinDASys &sys, const sets::Zonotope &R, const Tensor &y0,
                            const Tensor &error_x, const Tensor &error_y,
-                           const std::optional<Zonotope> &U, const Tensor &u_trans,
+                           const std::optional<sets::Zonotope> &U, const Tensor &u_trans,
                            const DaeDecomposition *decomposition, const alg::DaeLinearization &alg);
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

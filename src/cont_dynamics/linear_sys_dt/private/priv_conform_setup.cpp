@@ -37,7 +37,9 @@
 #include <cmath>
 #include <vector>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -396,6 +398,6 @@ Tensor priv_conform_inside(const ConformData &data, Tol tol) {
     return Tensor::stack(flags, 2);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

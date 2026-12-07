@@ -38,7 +38,7 @@
 
 #include "cora/global/error.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -103,6 +103,6 @@ RlLoss critic_loss(const NeuralNetwork &critic, const Batch &batch, const torch:
                : aux_point_loss(critic, input, target, B);
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

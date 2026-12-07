@@ -11,7 +11,7 @@
 
 #include <type_traits>
 
-namespace cora {
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -30,6 +30,6 @@ int64_t Location::input_dim() const {
     return B() ? B()->shape().back() : 0;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

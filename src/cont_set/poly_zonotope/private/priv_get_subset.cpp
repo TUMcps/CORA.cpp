@@ -26,7 +26,7 @@
 #include <cstdint>
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -104,6 +104,6 @@ Exponents priv_block_exponents(const Exponents &E1, int64_t p1, const Exponents 
     return out;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -35,7 +35,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -230,6 +230,6 @@ std::pair<Tensor, Tensor> evaluate_interval_batch_custom(const NeuralNetwork &nn
     return {from_torch(out[0]), from_torch(out[1])};
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

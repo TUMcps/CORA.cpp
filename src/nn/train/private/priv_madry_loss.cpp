@@ -26,7 +26,7 @@
 #include "nn/train/private/priv_loss_common.h"
 #include "nn/train/private/priv_losses.h"
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -64,6 +64,6 @@ std::unique_ptr<Loss> priv_madry_loss(const MadryOptions &options) {
     return std::make_unique<MadryLoss>(options);
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

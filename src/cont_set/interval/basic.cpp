@@ -11,7 +11,7 @@
 
 #include <cstdlib>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -59,6 +59,6 @@ Shape Interval::batch_shape() const {
     return s;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

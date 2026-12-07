@@ -20,7 +20,6 @@
 
 namespace test::lin {
 
-using namespace cora;
 using matlab_reference::System;
 
 /// The reach algorithms of a linear system, by their names.
@@ -29,31 +28,34 @@ inline const std::vector<std::string> kAlgorithms = {"standard", "wrapping_free"
 inline std::string name(const std::string &a) { return a; }
 
 /// The algorithm `a` ("standard" or "wrapping_free") with these options.
-inline alg::LinearReach algorithm(const std::string &a, double time_step, int taylor_terms,
-                                  int zonotope_order = 50) {
+inline cora::dynamics::alg::LinearReach algorithm(const std::string &a, double time_step,
+                                                  int taylor_terms, int zonotope_order = 50) {
     if (a == "standard") {
-        return alg::Standard{
+        return cora::dynamics::alg::Standard{
             .time_step = time_step, .taylor_terms = taylor_terms, .zonotope_order = zonotope_order};
     }
-    return alg::WrappingFree{.time_step = time_step, .taylor_terms = taylor_terms};
+    return cora::dynamics::alg::WrappingFree{.time_step = time_step, .taylor_terms = taylor_terms};
 }
 
 /// The zonotope of MATLAB's exported center and generator columns: the one place they become rows.
-inline Zonotope set_of(const System &s) {
-    return {Tensor::from_data(s.c, {s.n}), Tensor::from_data(s.G, {s.n, s.m}).matrix_transpose()};
+inline cora::sets::Zonotope set_of(const System &s) {
+    return {cora::Tensor::from_data(s.c, {s.n}),
+            cora::Tensor::from_data(s.G, {s.n, s.m}).matrix_transpose()};
 }
 
-inline Tensor system_matrix(const System &s) { return Tensor::from_data(s.A, {s.n, s.n}); }
+inline cora::Tensor system_matrix(const System &s) {
+    return cora::Tensor::from_data(s.A, {s.n, s.n});
+}
 
-inline double support(const Zonotope &Z, const Eigen::VectorXd &d) {
-    return Z.support_function(Tensor::from_data({d.data(), d.data() + d.size()}, {d.size()}))
+inline double support(const cora::sets::Zonotope &Z, const Eigen::VectorXd &d) {
+    return Z.support_function(cora::Tensor::from_data({d.data(), d.data() + d.size()}, {d.size()}))
         .data()[0];
 }
 
 /// A host matrix as a tensor on the current backend.
-inline Tensor tensor_of(const Eigen::MatrixXd &M) {
+inline cora::Tensor tensor_of(const Eigen::MatrixXd &M) {
     const Eigen::Matrix<double, -1, -1, Eigen::RowMajor> rows = M;
-    return Tensor::from_data({rows.data(), rows.data() + rows.size()}, {M.rows(), M.cols()});
+    return cora::Tensor::from_data({rows.data(), rows.data() + rows.size()}, {M.rows(), M.cols()});
 }
 
 inline Eigen::MatrixXd host_matrix(const std::vector<double> &row_major, Eigen::Index rows,
@@ -62,7 +64,7 @@ inline Eigen::MatrixXd host_matrix(const std::vector<double> &row_major, Eigen::
                                                                             cols);
 }
 
-inline Eigen::MatrixXd host_of(const Tensor &t) {
+inline Eigen::MatrixXd host_of(const cora::Tensor &t) {
     const std::vector<int64_t> s = t.shape();
     const std::vector<double> v = t.data();
     return Eigen::Map<const Eigen::Matrix<double, -1, -1, Eigen::RowMajor>>(v.data(), s[0], s[1]);

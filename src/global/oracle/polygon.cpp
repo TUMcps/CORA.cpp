@@ -3,10 +3,11 @@
 // The wire form is {"pieces": [{V, E}, ...]}, every piece a lean vertex polytope.
 //
 // Syntax:
-//           lean::Polygon r = lean::Polygon(pgon).plus(other);   cora::Polygon p = r.nominal();
+//           lean::Polygon r = lean::Polygon(pgon).plus(other);   cora::sets::Polygon p =
+//           r.nominal();
 //
 // Inputs:
-//           pgon - a cora::Polygon, or the pieces as lean vertex polytopes
+//           pgon - a cora::sets::Polygon, or the pieces as lean vertex polytopes
 //
 // Outputs:
 //           the oracle's results: polygons, polytopes, boxes, Booleans and bounds
@@ -37,9 +38,9 @@ namespace {
 // The polygon `pgon` of the response.
 Polygon aux_set(const Reply &reply) { return reply.get<Polygon>("pgon"); }
 
-std::vector<Polytope> aux_pieces(const cora::Polygon &pgon) {
+std::vector<Polytope> aux_pieces(const cora::sets::Polygon &pgon) {
     std::vector<Polytope> out;
-    for (const cora::Polytope &P : pgon.pieces()) {
+    for (const cora::sets::Polytope &P : pgon.pieces()) {
         out.emplace_back(P);
     }
     return out;
@@ -52,19 +53,19 @@ std::vector<Polytope> aux_pieces(const cora::Polygon &pgon) {
 
 // Construction and crossing ------------------------------------------------------------------
 
-Polygon::Polygon(const cora::Polygon &pgon)
+Polygon::Polygon(const cora::sets::Polygon &pgon)
     : dtype_(Tensor(pgon.like()).dtype()), pieces_(aux_pieces(pgon)) {}
 
 Polygon::Polygon(std::string dtype, std::vector<Polytope> pieces)
     : dtype_(std::move(dtype)), pieces_(std::move(pieces)) {}
 
-cora::Polygon Polygon::nominal() const {
-    std::vector<cora::Polytope> pieces;
+cora::sets::Polygon Polygon::nominal() const {
+    std::vector<cora::sets::Polytope> pieces;
     pieces.reserve(pieces_.size());
     for (const Polytope &P : pieces_) {
         pieces.push_back(P.gather());
     }
-    return cora::Polygon(pieces);
+    return cora::sets::Polygon(pieces);
 }
 
 Json Polygon::to_json() const {

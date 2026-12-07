@@ -33,7 +33,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
@@ -159,6 +159,6 @@ std::string Expr::to_json(int states, const std::function<std::string(double)> &
     return aux_call_json(n.op, n.a, n.b, states, number);
 }
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

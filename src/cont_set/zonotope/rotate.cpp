@@ -29,7 +29,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -87,6 +87,6 @@ Zonotope Zonotope::rotate(const std::vector<int64_t> &dims, double angle) const 
     return {aux_rotate_rows(c_.expand_dims(-2), R, dims).squeeze(-2), aux_rotate_rows(G_, R, dims)};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

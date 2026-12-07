@@ -30,7 +30,7 @@
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/tensor/tolerance.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -99,6 +99,6 @@ std::pair<bool, Tensor> Zonotope::is_full_dim_subspace(Tol tol_arg) const {
 
 bool Zonotope::is_full_dim_impl(Tol tol) const { return is_full_dim(tol); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

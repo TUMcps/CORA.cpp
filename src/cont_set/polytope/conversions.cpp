@@ -22,7 +22,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -35,6 +35,6 @@ Polytope::Polytope(const ZonoBundle &bundle) : Polytope(bundle.polytope()) {}
 
 Polytope::Polytope(const Capsule &C, const std::string &method) : Polytope(C.polytope(method)) {}
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

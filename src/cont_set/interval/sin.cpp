@@ -30,7 +30,7 @@
 
 #include <numbers>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -45,6 +45,6 @@ Interval Interval::sin() const {
     return with(inf_ - kHalfPi, sup_ - kHalfPi).cos();
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

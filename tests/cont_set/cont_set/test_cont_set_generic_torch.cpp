@@ -27,6 +27,7 @@
 #include "cora/cont_set/set.h"
 
 using namespace cora;
+using namespace cora::sets;
 using test::Inputs;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //

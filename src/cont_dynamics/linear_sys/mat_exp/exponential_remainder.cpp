@@ -37,7 +37,9 @@
 #include <limits>
 #include <vector>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -107,6 +109,6 @@ Interval mat_exp::exponential_remainder(const Interval &A, int64_t max_order) {
     return aux_series(M, A.inf().size(-2), max_order);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

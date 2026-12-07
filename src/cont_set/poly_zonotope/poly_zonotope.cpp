@@ -46,7 +46,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -216,6 +216,6 @@ PolyZonotope::PolyZonotope(const ZonoBundle &)
           "PolyZonotope(ZonoBundle): CORA converts through the vertices of the polytope "
           "(contSet/@zonoBundle/polyZonotope.m)")) {}
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

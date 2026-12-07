@@ -28,7 +28,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -64,6 +64,6 @@ Interval Interval::plus(const Interval &I2) const {
 Set Interval::translate_impl(const Tensor &v) const { return with(inf_ + v, sup_ + v); }
 
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

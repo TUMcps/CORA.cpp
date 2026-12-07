@@ -33,7 +33,7 @@
 
 #include <utility>
 
-namespace cora {
+namespace cora::nn {
 
 /// The outputs (B, out) of the network at the rows x (B, in).
 torch::Tensor priv_outputs(const NeuralNetwork &net, const torch::Tensor &x);
@@ -97,6 +97,6 @@ class TorchLoss : public Loss {
     torch::Generator generator_;
 };
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

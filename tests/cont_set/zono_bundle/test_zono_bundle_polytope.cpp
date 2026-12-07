@@ -15,6 +15,7 @@
 #include "zono_bundle_testing.h"
 
 using namespace cora;
+using namespace cora::sets;
 using test::check;
 using test::vec;
 

@@ -30,7 +30,7 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -92,6 +92,6 @@ std::vector<Tensor> Trajectory::points(bool outputs) const {
     return all;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

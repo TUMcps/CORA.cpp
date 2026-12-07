@@ -27,7 +27,7 @@
 #include <limits>
 #include <vector>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -41,6 +41,6 @@ CORA_FROM_NUMBERS Tensor EmptySet::center_impl() const {
 }
 
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

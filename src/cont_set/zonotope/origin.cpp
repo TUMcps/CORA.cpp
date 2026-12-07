@@ -23,7 +23,7 @@
 
 #include "cora/cont_set/zonotope/zonotope.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -54,6 +54,6 @@ CORA_FROM_NUMBERS Zonotope Zonotope::origin(int64_t n) {
     return {Tensor::zeros({n}), Tensor::zeros({0, n})};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

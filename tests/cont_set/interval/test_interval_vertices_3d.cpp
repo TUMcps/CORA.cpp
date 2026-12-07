@@ -11,6 +11,7 @@
 #include "testing.h"
 
 using namespace cora;
+using namespace cora::sets;
 using test::check;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //

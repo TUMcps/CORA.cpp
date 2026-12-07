@@ -35,7 +35,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -396,6 +396,6 @@ priv_verify_input_solution(VerifyPowers &P, const std::vector<double> &s, double
     return b;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

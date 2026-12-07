@@ -24,10 +24,10 @@
 
 #include "cora/cont_set/polytope/polytope.h"
 
-namespace cora {
+namespace cora::specification {
 
-Polytope priv_polytope_of(const Set &S);
+sets::Polytope priv_polytope_of(const sets::Set &S);
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -23,7 +23,7 @@
 
 #include "cora/specification/stl.h"
 
-namespace cora {
+namespace cora::specification {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -40,6 +40,6 @@ bool Stl::is_linear_predicate() const {
     return kind() == StlKind::and_ && lhs().is_linear_predicate() && rhs().is_linear_predicate();
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

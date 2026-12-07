@@ -39,7 +39,7 @@
 #include "cora/global/rng.h"
 #include <cmath>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -134,6 +134,6 @@ Tensor ConZonotope::rand_point_impl(int64_t N, Rng &rng, const std::string &type
     return aux_mixed(V, N, rng).matrix_transpose();
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -39,7 +39,7 @@
 #include <algorithm>
 #include <numeric>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -138,6 +138,6 @@ PolyZonotope PolyZonotope::linear_combination(const Interval &I) const {
     return linear_combination(PolyZonotope(I));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

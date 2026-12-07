@@ -22,7 +22,7 @@
 
 #include "cont_dynamics/linear_sys/private/priv.h"
 
-namespace cora {
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -32,6 +32,6 @@ bool priv_is_identity(const Tensor &M) {
     return s.size() == 2 && s[0] == s[1] && M.equal(M.eye_like()).min().item() != 0;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

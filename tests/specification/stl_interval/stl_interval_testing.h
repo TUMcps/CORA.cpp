@@ -23,7 +23,7 @@ namespace stl_test {
 inline const double kInf = std::numeric_limits<double>::infinity();
 
 /// Whether the time t is in the interval, by the definition of the ends.
-inline bool member(const cora::StlInterval &I, double t) {
+inline bool member(const cora::specification::StlInterval &I, double t) {
     if (I.is_empty_object()) {
         return false;
     }
@@ -42,9 +42,10 @@ inline std::vector<double> grid() {
 
 /// Empty, point, unbounded and bounded intervals with all open and closed ends, and random ones
 /// (drawn from rng).
-inline std::vector<cora::StlInterval> samples(cora::Rng &rng) {
-    std::vector<cora::StlInterval> out{cora::StlInterval(), cora::StlInterval(1),
-                                       cora::StlInterval(0, kInf)};
+inline std::vector<cora::specification::StlInterval> samples(cora::Rng &rng) {
+    std::vector<cora::specification::StlInterval> out{cora::specification::StlInterval(),
+                                                      cora::specification::StlInterval(1),
+                                                      cora::specification::StlInterval(0, kInf)};
     for (const double lb : {0.0, 1.0, 2.0}) {
         for (const double ub : {2.0, 3.0, 4.0}) {
             for (const bool lc : {true, false}) {

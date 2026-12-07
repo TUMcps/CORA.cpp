@@ -12,7 +12,7 @@
 //           dtype nearest the box is empty
 //
 // Crossing:
-//           nominal() returns Q and q as a cora::Ellipsoid, exactly or throws
+//           nominal() returns Q and q as a cora::sets::Ellipsoid, exactly or throws
 //
 // See also: lean/con_zonotope.h, lean/request.h, cora/cont_set/ellipsoid/ellipsoid.h
 
@@ -37,7 +37,7 @@ class Zonotope;
 class Ellipsoid {
   public:
     /// An exact ellipsoid (empty error box) in the current dtype.
-    Ellipsoid(const cora::Ellipsoid &E);
+    Ellipsoid(const cora::sets::Ellipsoid &E);
 
     /// The dtype of the values.
     const std::string &dtype() const noexcept { return dtype_; }
@@ -45,7 +45,7 @@ class Ellipsoid {
     /// The ellipsoid of the center q and the shape matrix Q the oracle returns, in CORA.cpp's
     /// layout (a vector center, CORA's empty one as the empty mask); throws if a value is not a
     /// double. The error box is not looked at.
-    cora::Ellipsoid nominal() const;
+    cora::sets::Ellipsoid nominal() const;
 
     /// Whether the error box is empty (all zero).
     bool exact() const;

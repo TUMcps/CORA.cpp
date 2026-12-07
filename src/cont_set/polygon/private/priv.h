@@ -24,7 +24,7 @@
 
 #include <vector>
 
-namespace cora {
+namespace cora::sets {
 
 /// A piece on the host: its vertices in stored order.
 using Piece = std::vector<Point>;
@@ -84,6 +84,6 @@ double priv_area(const Piece &loop);
 /// itself if it is convex, else ear-clipping triangles merged greedily into convex pieces.
 std::vector<Piece> priv_convex_split(Piece loop);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -56,7 +56,7 @@
 #include "global/format.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -148,6 +148,6 @@ ZonotopeBatch NeuralNetwork::backprop_zonotope_batch(const Tensor &c, const Tens
     return aux_backprop_zono(*this, c, G, grad_c, grad_gen, grad_dr, options, exact, &weights);
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

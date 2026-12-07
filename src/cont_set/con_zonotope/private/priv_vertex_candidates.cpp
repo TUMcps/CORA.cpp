@@ -41,7 +41,7 @@
 #include <numeric>
 #include <set>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -270,6 +270,6 @@ Tensor priv_vertex_candidates(const ConZonotope &cz) {
                                         Tensor::like(cz.c().expand_dims(-1), X, {m, count}));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

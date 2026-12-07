@@ -35,7 +35,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -67,6 +67,6 @@ Expr pow(const Expr &a, double p) {
     return ExprMaker::make(ExprOp::rpow, a, ExprMaker::make(ExprOp::constant), p);
 }
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -50,7 +50,7 @@
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -196,6 +196,6 @@ bool Capsule::contains(const Interval &I, Tol tol_arg) const {
     return priv_all(aux_points_inside(*this, Z.compact().corners().matrix_transpose(), tol));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

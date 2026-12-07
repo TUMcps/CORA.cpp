@@ -8,7 +8,7 @@
 
 #include "cora/nn/rl/environment.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -25,6 +25,6 @@ void CtrlEnvironment::set_set_functions(SetRewardFn reward, SetCollisionFn colli
     set_collision_ = std::move(collision);
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

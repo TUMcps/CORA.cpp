@@ -43,7 +43,7 @@
 
 #include <variant>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -88,6 +88,6 @@ ConformResult LinearSysDT::conform(const Trajectory &test_suite, const ReachProb
         alg);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -54,7 +54,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -865,6 +865,6 @@ bool NeuralNetwork::Layer::nonnegative() const {
     return !plan->scale.defined() || least(plan->scale) >= 0;
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

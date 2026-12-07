@@ -53,7 +53,7 @@
 #include <numeric>
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -233,6 +233,6 @@ Zonotope Zonotope::reduce_adaptive(double diag_percent) const {
     return aux_reduced(c_, gens, split.boxed);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

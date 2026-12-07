@@ -27,7 +27,7 @@
 
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -37,6 +37,6 @@ CORA_FROM_NUMBERS Tensor EmptySet::norm_impl(Tensor::Norm, const std::string &) 
     return Tensor::zeros(Shape{}).full_like(Shape{}, -std::numeric_limits<double>::infinity());
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

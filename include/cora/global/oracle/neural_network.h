@@ -43,12 +43,12 @@
 #include <utility>
 #include <vector>
 
-namespace cora {
 // verify's types (cora/nn/neural_network/verify.h), by reference only
+namespace cora::nn {
+struct HeuristicInputs;
 struct NnProperty;
 struct NnVerifyOptions;
-struct HeuristicInputs;
-} // namespace cora
+} // namespace cora::nn
 
 namespace cora::lean {
 // Layers and their lines --------------------------------------------------------------------------
@@ -94,7 +94,7 @@ struct NnLayer {
     /// ONNX's Conv of the input (C, H, W): the kernel (out, C / groups, kh, kw), one bias per
     /// output (CORA.cpp's NeuralNetwork::Layer::conv2d).
     static NnLayer conv(const cora::Tensor &kernel, const cora::Tensor &bias,
-                        const std::vector<int64_t> &input, const NeuralNetwork::Conv2d &spec);
+                        const std::vector<int64_t> &input, const nn::NeuralNetwork::Conv2d &spec);
 
     /// A polynomial layer with the coefficients coeffs and the dimensions d.
     static NnLayer poly(const cora::Tensor &coeffs, const cora::Tensor &d);
@@ -284,24 +284,24 @@ struct NnDense {
 
 /// neuralNetwork.normalForm of a chain of dense layers: the linear layers up to each activation
 /// fused, W_k W and W_k b + b_k (activations "relu", "sigmoid", "tanh", "identity" at the end).
-std::vector<NnDense> normal_form(const NeuralNetwork &nn);
+std::vector<NnDense> normal_form(const nn::NeuralNetwork &nn);
 
 /// The passes below take a chain of dense layers with ReLU or identity activations. The bounds of
 /// propagateBounds are those of each layer's outputs ((n), undefined: none), as NeuralNetwork's.
-std::vector<NnBounds> propagate_bounds(const NeuralNetwork &nn, const std::vector<NnBounds> &bounds,
-                                       int64_t i);
+std::vector<nn::NnBounds> propagate_bounds(const nn::NeuralNetwork &nn,
+                                           const std::vector<nn::NnBounds> &bounds, int64_t i);
 
 /// neuralNetwork.backpropIntervalBatch: the boxes of the input gradient's lower and upper bound
 /// over the box [l, u] (in) from the bounds [gl, gu] (out) at the output.
-std::pair<Interval, Interval> backprop_interval(const NeuralNetwork &nn, const cora::Tensor &l,
+std::pair<Interval, Interval> backprop_interval(const nn::NeuralNetwork &nn, const cora::Tensor &l,
                                                 const cora::Tensor &u, const cora::Tensor &gl,
                                                 const cora::Tensor &gu);
 
 /// neuralNetwork.backprop: the input gradient at the point x (in) of the output gradient g (out).
-Interval backprop(const NeuralNetwork &nn, const cora::Tensor &x, const cora::Tensor &g);
+Interval backprop(const nn::NeuralNetwork &nn, const cora::Tensor &x, const cora::Tensor &g);
 
 /// neuralNetwork.sensitivity: the box of the Jacobian (out, in) at the point x (in).
-Interval sensitivity(const NeuralNetwork &nn, const cora::Tensor &x);
+Interval sensitivity(const nn::NeuralNetwork &nn, const cora::Tensor &x);
 
 // The zonotope batch's gradients and the structure ------------------------------------------------
 
@@ -318,7 +318,7 @@ struct NnZonoGrad {
 
 /// neuralNetwork.backpropZonotopeBatch of a ReLU chain with the lines held: the zonotope (c (n),
 /// G (n, h)) forward, every error a generator, then grad_c (k) and grad_gen (k, q) backward.
-NnZonoGrad backprop_zonotope_batch(const NeuralNetwork &nn, const cora::Tensor &c,
+NnZonoGrad backprop_zonotope_batch(const nn::NeuralNetwork &nn, const cora::Tensor &c,
                                    const cora::Tensor &G, const cora::Tensor &grad_c,
                                    const cora::Tensor &grad_gen);
 
@@ -330,27 +330,27 @@ NnZonoGrad backprop_zonotope_batch_layer(const NnLayer &layer, const cora::Tenso
 
 /// neuralNetwork.computeFGSMAttack of a ReLU chain: x (n) moved by epsilon along the sign of the
 /// gradient of the loss whose derivative at the output is softmax(y) - t.
-Interval compute_fgsm_attack(const NeuralNetwork &nn, const cora::Tensor &x, const cora::Tensor &t,
-                             double epsilon);
+Interval compute_fgsm_attack(const nn::NeuralNetwork &nn, const cora::Tensor &x,
+                             const cora::Tensor &t, double epsilon);
 
 /// neuralNetwork.getInputNeuronOrder (0-based): "in-order", "snake" or "sensitivity" at x; the
 /// input size is (C, H, W) or empty.
-std::vector<int64_t> input_neuron_order(const NeuralNetwork &nn, const std::string &method,
+std::vector<int64_t> input_neuron_order(const nn::NeuralNetwork &nn, const std::string &method,
                                         const cora::Tensor &x,
                                         const std::vector<int64_t> &input_size = {});
 
 /// neuralNetwork.getNumNeurons, getNumParams and getRefinableLayers of a dense chain.
-std::vector<int64_t> num_neurons(const NeuralNetwork &nn);
+std::vector<int64_t> num_neurons(const nn::NeuralNetwork &nn);
 
 /// The number of parameters of a network.
-int64_t num_params(const NeuralNetwork &nn);
+int64_t num_params(const nn::NeuralNetwork &nn);
 
 /// The layers of a network that can be refined.
-std::vector<int64_t> refinable_layers(const NeuralNetwork &nn);
+std::vector<int64_t> refinable_layers(const nn::NeuralNetwork &nn);
 
 /// neuralNetwork.getOrderPattern: the orders of the refinable layers' neurons from those given per
 /// layer (none: all 1).
-std::vector<std::vector<int64_t>> order_pattern(const NeuralNetwork &nn,
+std::vector<std::vector<int64_t>> order_pattern(const nn::NeuralNetwork &nn,
                                                 const std::vector<std::vector<int64_t>> &orders);
 
 /// The generator count of a zonotope batch, and per layer the first error generator and the count
@@ -364,7 +364,7 @@ struct ZonoBatchCount {
 
 /// neuralNetwork.prepareForZonoBatchEval: the generators of the input (inf: its width) and of each
 /// activation layer's errors (at most num_approx_err; inf: all).
-ZonoBatchCount prepare_zono_batch_eval(const NeuralNetwork &nn, double num_init_gens,
+ZonoBatchCount prepare_zono_batch_eval(const nn::NeuralNetwork &nn, double num_init_gens,
                                        double num_approx_err);
 
 
@@ -372,16 +372,16 @@ ZonoBatchCount prepare_zono_batch_eval(const NeuralNetwork &nn, double num_init_
 
 /// neuralNetwork.castWeights: every W and b of the dense chain rounded to nearest in the dtype
 /// (e.g. "ieee:binary32", CORA's single), one (W, b) per layer.
-std::vector<std::pair<cora::Tensor, cora::Tensor>> cast_weights(const NeuralNetwork &nn,
+std::vector<std::pair<cora::Tensor, cora::Tensor>> cast_weights(const nn::NeuralNetwork &nn,
                                                                 const std::string &dtype);
 
 /// neuralNetwork.resetApproxOrder: the order 1 of every neuron of the refinable layers.
-std::vector<std::vector<int64_t>> reset_approx_order(const NeuralNetwork &nn);
+std::vector<std::vector<int64_t>> reset_approx_order(const nn::NeuralNetwork &nn);
 
 /// neuralNetwork.refine: the orders of every layer after one step, from the orders given per
 /// layer and the heuristic per layer (empty: none); type "all", "layer" or "neuron", kind
 /// "approx_error", "layer_bias" or "all".
-std::vector<std::vector<int64_t>> refine(const NeuralNetwork &nn,
+std::vector<std::vector<int64_t>> refine(const nn::NeuralNetwork &nn,
                                          const std::vector<std::vector<int64_t>> &orders,
                                          const std::vector<std::vector<double>> &heuristic,
                                          const std::string &type, const std::string &kind,
@@ -403,9 +403,11 @@ NnRandom generate_random(const std::array<int64_t, 4> &sizes, const std::vector<
 /// neuralNetwork.initWeights on CORA.cpp's draws: the new W (a box) of every layer in which (all
 /// if empty), none for a layer kept; per layer drawn again the units (glorot m n) or, with
 /// normals, shi's m n standard normals, which the oracle only scales.
-std::vector<std::optional<Interval>>
-init_weights(const NeuralNetwork &nn, const std::string &method, const std::vector<int64_t> &which,
-             const std::vector<cora::Tensor> &draws, bool normals = false);
+std::vector<std::optional<Interval>> init_weights(const nn::NeuralNetwork &nn,
+                                                  const std::string &method,
+                                                  const std::vector<int64_t> &which,
+                                                  const std::vector<cora::Tensor> &draws,
+                                                  bool normals = false);
 
 // The system, the explanation and the reduction ---------------------------------------------------
 
@@ -420,10 +422,11 @@ struct NnSystem {
 };
 
 /// The discrete-time nonlinear system of a network, at the point x and the input u.
-NnSystem nonlinear_sys_dt(const NeuralNetwork &nn, const cora::Tensor &x, const cora::Tensor &u);
+NnSystem nonlinear_sys_dt(const nn::NeuralNetwork &nn, const cora::Tensor &x,
+                          const cora::Tensor &u);
 
 /// neuralNetwork.explain, CORA's method standard: the features (0-based) freed in the order.
-std::vector<int64_t> explain(const NeuralNetwork &nn, const cora::Tensor &x, int64_t label,
+std::vector<int64_t> explain(const nn::NeuralNetwork &nn, const cora::Tensor &x, int64_t label,
                              double epsilon, const std::vector<int64_t> &feat_order,
                              const std::vector<int64_t> &input_size = {},
                              double output_threshold = 0.0);
@@ -445,7 +448,7 @@ struct NnReduced {
 
 /// neuralNetwork.computeReducedNetwork with static buckets on a ReLU chain: the set Z, the
 /// tolerances and the rates (one value or one per layer; empty: the defaults, no rate).
-NnReduced compute_reduced_network(const NeuralNetwork &nn, const cora::Zonotope &Z,
+NnReduced compute_reduced_network(const nn::NeuralNetwork &nn, const cora::sets::Zonotope &Z,
                                   const std::vector<double> &bucket_tol,
                                   const std::vector<double> &rate, int64_t min_searches = 10);
 
@@ -464,12 +467,13 @@ struct NnConZono {
 };
 
 /// neuralNetwork.evaluateConZonotope of a ReLU chain on the zonotope c + G x (no constraints).
-NnConZono evaluate_con_zonotope(const NeuralNetwork &nn, const cora::Tensor &c,
+NnConZono evaluate_con_zonotope(const nn::NeuralNetwork &nn, const cora::Tensor &c,
                                 const cora::Tensor &G);
 
 /// nnLayer.findRegionPolys of a ReLU (nearest only): the regions between the two outer ones, each
 /// with its polynomial (highest power first) and radius, sorted by l.
-std::vector<RegionPoly> find_region_polys(double tol, int64_t order, double l_max, double u_max);
+std::vector<nn::RegionPoly> find_region_polys(double tol, int64_t order, double l_max,
+                                              double u_max);
 
 
 // The verification --------------------------------------------------------------------------------
@@ -504,14 +508,14 @@ struct NnVerifyRun {
 /// neuralNetwork.verifyZonotack (nearest only): CORALean's Float.SetBasedNet.verify, CORA.cpp's
 /// verify at the bounding "conzonotope" with the attack "zonotack", on a dense ReLU chain, the
 /// property's boxes binary32 values and its rows finite, at the options CORA.cpp reads there.
-NnVerifyRun verify_zonotack(const NeuralNetwork &nn, const NnProperty &property,
-                            const NnVerifyOptions &options);
+NnVerifyRun verify_zonotack(const nn::NeuralNetwork &nn, const nn::NnProperty &property,
+                            const nn::NnVerifyOptions &options);
 
 /// neuralNetwork.verifyHeuristic (nearest only): CORALean's Float.SetBasedNet.computeHeuristic on
 /// one row (an undefined input is zero), the ids split before and the first id; the scores and
 /// whether each neuron is a candidate (false: CORA's -inf, its score then 0).
 std::pair<cora::Tensor, std::vector<bool>> verify_heuristic(const std::string &name,
-                                                            const HeuristicInputs &in,
+                                                            const nn::HeuristicInputs &in,
                                                             const std::vector<int64_t> &splits,
                                                             int64_t first_id, bool only_unstable);
 

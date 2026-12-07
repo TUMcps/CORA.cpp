@@ -109,7 +109,7 @@ inline bool available() {
         std::cerr << "skipped: set CORACPP_ORACLE\n";
     } else if (required()) {
         try {
-            lean::serves("ping");
+            cora::lean::serves("ping");
         } catch (const std::exception &error) {
             missing(std::string("the oracle does not answer: ") + error.what());
         }
@@ -131,7 +131,7 @@ inline void skipped(const std::string &reason) {
 
 /// Whether the oracle serves `op`; names an op it does not serve once.
 inline bool serves(const std::string &op) {
-    const bool ok = lean::serves(op);
+    const bool ok = cora::lean::serves(op);
     if (!ok) {
         skipped("the oracle does not serve " + op);
     }
@@ -142,9 +142,9 @@ inline bool serves(const std::string &op) {
 /// below itself; the checks of degenerate cases are skipped without it.
 inline bool nearest_is_strict() {
     static const bool strict = [] {
-        const lean::DTypeScope dtype("nearest");
+        const cora::lean::DTypeScope dtype("nearest");
         const cora::Tensor one = cora::Tensor::from_data({1.0}, {1, 1}), two = one + one;
-        const lean::Interval box(cora::Interval(one.squeeze(-1), two.squeeze(-1)));
+        const cora::lean::Interval box(cora::sets::Interval(one.squeeze(-1), two.squeeze(-1)));
         return !box.lt(box);
     }();
     if (!strict) {
@@ -184,14 +184,14 @@ class Random {
 
     /// A zonotope of the numbers of CORA's columns c (n, 1) and G (n, m): the center (n) and the
     /// generators (m, n), one per row.
-    cora::Zonotope zonotope(int64_t n, int64_t m) {
+    cora::sets::Zonotope zonotope(int64_t n, int64_t m) {
         const cora::Tensor c = vector(n), G = matrix(n, m);
         return {c.squeeze(-1), G.matrix_transpose()};
     }
 
     /// A constrained zonotope of n dimensions and m generators with p constraints [I B] x = b; b is
     /// the image of a factor vector inside the box, so the set is not empty.
-    cora::ConZonotope con_zonotope(int64_t n, int64_t m, int64_t p) {
+    cora::sets::ConZonotope con_zonotope(int64_t n, int64_t m, int64_t p) {
         std::vector<double> A(p * m, 0.0), xi(m), b(p, 0.0);
         for (double &x : xi) {
             x = uniform(-0.5, 0.5);
@@ -209,20 +209,20 @@ class Random {
     }
 
     /// A matrix zonotope of rows x cols matrices with h generators.
-    cora::Zonotope mat_zonotope(int64_t rows, int64_t cols, int64_t h) {
+    cora::sets::Zonotope mat_zonotope(int64_t rows, int64_t cols, int64_t h) {
         std::vector<double> data(h * rows * cols);
         for (double &x : data) {
             x = scalar();
         }
-        return cora::Zonotope::matrix(matrix(rows, cols),
-                                      cora::Tensor::from_data(data, {h, rows, cols}));
+        return cora::sets::Zonotope::matrix(matrix(rows, cols),
+                                            cora::Tensor::from_data(data, {h, rows, cols}));
     }
 
     /// A bundle of k zonotopes of n dimensions and m generators each, all containing one common
     /// point (the intersection is not empty).
-    cora::ZonoBundle zono_bundle(int64_t n, int64_t k, int64_t m) {
+    cora::sets::ZonoBundle zono_bundle(int64_t n, int64_t k, int64_t m) {
         const cora::Tensor x0 = vector(n);
-        std::vector<cora::Zonotope> members;
+        std::vector<cora::sets::Zonotope> members;
         for (int64_t i = 0; i < k; ++i) {
             const cora::Tensor G = matrix(n, m);
             std::vector<double> b(m);
@@ -232,17 +232,17 @@ class Random {
             members.emplace_back((x0 - G.matmul(cora::Tensor::from_data(b, {m, 1}))).squeeze(-1),
                                  G.matrix_transpose());
         }
-        return cora::ZonoBundle(std::move(members));
+        return cora::sets::ZonoBundle(std::move(members));
     }
 
     /// A capsule of n dimensions: a center, a generator and a radius in [0.1, 1].
-    cora::Capsule capsule(int64_t n) {
+    cora::sets::Capsule capsule(int64_t n) {
         const cora::Tensor c = point(n), g = point(n);
         return {c, g, uniform(0.1, 1.0)};
     }
 
     /// A box of n dimensions: a center and a radius in [0, 1].
-    cora::Interval box(int64_t n) {
+    cora::sets::Interval box(int64_t n) {
         const cora::Tensor c = vector(n).squeeze(-1);
         std::vector<double> r(n);
         for (double &x : r) {
@@ -253,14 +253,14 @@ class Random {
     }
 
     /// An interval matrix of rows x cols: a center and a radius in [0, 1] per entry.
-    cora::Interval box_matrix(int64_t rows, int64_t cols) {
+    cora::sets::Interval box_matrix(int64_t rows, int64_t cols) {
         const cora::Tensor c = matrix(rows, cols);
         std::vector<double> r(rows * cols);
         for (double &x : r) {
             x = uniform(0, 1);
         }
         const cora::Tensor rad = cora::Tensor::from_data(r, {rows, cols});
-        return cora::Interval::matrix(c - rad, c + rad);
+        return cora::sets::Interval::matrix(c - rad, c + rad);
     }
 
   private:
@@ -284,7 +284,7 @@ inline std::string bits(double x) {
 }
 
 inline std::vector<double> values(const cora::Tensor &T) { return T.data(); }
-inline std::vector<double> values(const lean::Tensor &T) { return T.gather().data(); }
+inline std::vector<double> values(const cora::lean::Tensor &T) { return T.gather().data(); }
 
 /// The shape of a result in the oracle's CORA layout: a point (n) of a set is the column (n, 1),
 /// a scalar result () the 1 x 1 matrix (#163).
@@ -297,7 +297,7 @@ inline std::vector<int64_t> shape(const cora::Tensor &T) {
     }
     return T.shape();
 }
-inline std::vector<int64_t> shape(const lean::Tensor &T) { return {T.rows(), T.cols()}; }
+inline std::vector<int64_t> shape(const cora::lean::Tensor &T) { return {T.rows(), T.cols()}; }
 
 inline std::string describe(const std::vector<int64_t> &s) {
     return std::to_string(s[0]) + "x" + std::to_string(s[1]);
@@ -344,7 +344,8 @@ inline bool agree(const std::string &what, double a, double b) {
     return agree(what, cora::Tensor::from_data({a}, {1, 1}), cora::Tensor::from_data({b}, {1, 1}));
 }
 
-inline bool agree(const std::string &what, const cora::Interval &a, const lean::Interval &b) {
+inline bool agree(const std::string &what, const cora::sets::Interval &a,
+                  const cora::lean::Interval &b) {
     // an empty box is CORA's bounds without columns (n, 0); CORA.cpp flags it in the mask
     if (a.is_empty() && a.elem_rank() == 1) {
         const cora::Tensor none = a.inf().zeros_like({a.dim(), 0});
@@ -356,7 +357,8 @@ inline bool agree(const std::string &what, const cora::Interval &a, const lean::
 }
 
 /// A whole space is its dimension: the same one.
-inline bool agree(const std::string &what, const cora::Fullspace &a, const lean::Fullspace &b) {
+inline bool agree(const std::string &what, const cora::sets::Fullspace &a,
+                  const cora::lean::Fullspace &b) {
     if (a.dim() != b.dim()) {
         std::cerr << "  " << what << ": R^" << a.dim() << " in CORA.cpp, R^" << b.dim()
                   << " in the oracle\n";
@@ -365,7 +367,8 @@ inline bool agree(const std::string &what, const cora::Fullspace &a, const lean:
 }
 
 /// The nominal part of the oracle's set; its error box is not compared (at nearest it is empty).
-inline bool agree(const std::string &what, const cora::Zonotope &a, const lean::Zonotope &b) {
+inline bool agree(const std::string &what, const cora::sets::Zonotope &a,
+                  const cora::lean::Zonotope &b) {
     // the oracle reports CORA's columns (n, 1) and (n, m); both parts are reported
     const bool center = agree(what + ".c", a.center().expand_dims(-1), b.center());
     return agree(what + ".G", a.generators().matrix_transpose(), b.generators()) && center;
@@ -374,9 +377,9 @@ inline bool agree(const std::string &what, const cora::Zonotope &a, const lean::
 /// The oracle's polynomial zonotope against CORA.cpp's: c, G, GI in their order, then the
 /// exponent columns and the identifiers, exactly; the error box is not compared (at nearest it is
 /// empty).
-inline bool agree(const std::string &what, const cora::PolyZonotope &a,
-                  const lean::PolyZonotope &b) {
-    const cora::PolyZonotope other = b.gather();
+inline bool agree(const std::string &what, const cora::sets::PolyZonotope &a,
+                  const cora::lean::PolyZonotope &b) {
+    const cora::sets::PolyZonotope other = b.gather();
     // CORA's columns, as the oracle reports them; all are reported
     bool same = agree(what + ".c", a.center().expand_dims(-1), other.center().expand_dims(-1));
     same = agree(what + ".G", a.generators().matrix_transpose(),
@@ -398,8 +401,9 @@ inline bool agree(const std::string &what, const cora::PolyZonotope &a,
 
 /// The nominal part of the oracle's set (c, G and the equalities); its error boxes are not
 /// compared.
-inline bool agree(const std::string &what, const cora::ConZonotope &a, const lean::ConZonotope &b) {
-    const cora::ConZonotope other = b.nominal();
+inline bool agree(const std::string &what, const cora::sets::ConZonotope &a,
+                  const cora::lean::ConZonotope &b) {
+    const cora::sets::ConZonotope other = b.nominal();
     bool same =
         agree(what + ".c", a.c().expand_dims(-1), other.c().expand_dims(-1)); // all are reported
     same = agree(what + ".G", a.generators().matrix_transpose(),
@@ -412,8 +416,9 @@ inline bool agree(const std::string &what, const cora::ConZonotope &a, const lea
 /// The oracle's constrained polynomial zonotope against CORA.cpp's: c, G, GI, A, b in CORA's
 /// columns and both exponent matrices, exactly; the identifiers are not compared (a reply has
 /// none), nor the error box and the slack (at nearest they are zero, gather() checks it).
-inline bool agree(const std::string &what, const cora::ConPolyZono &a, const lean::ConPolyZono &b) {
-    const cora::ConPolyZono o = b.gather();
+inline bool agree(const std::string &what, const cora::sets::ConPolyZono &a,
+                  const cora::lean::ConPolyZono &b) {
+    const cora::sets::ConPolyZono o = b.gather();
     // all are reported
     bool same = agree(what + ".c", a.c().expand_dims(-1), o.c().expand_dims(-1));
     same =
@@ -432,8 +437,9 @@ inline bool agree(const std::string &what, const cora::ConPolyZono &a, const lea
 }
 
 /// The nominal part of the oracle's matrix zonotope: the center and the generators in their order.
-inline bool agree(const std::string &what, const cora::Zonotope &a, const lean::MatZonotope &b) {
-    const cora::Zonotope other = b.gather().first;
+inline bool agree(const std::string &what, const cora::sets::Zonotope &a,
+                  const cora::lean::MatZonotope &b) {
+    const cora::sets::Zonotope other = b.gather().first;
     // both compared, so that both mismatches are reported
     const bool center = agree(what + ".C", a.center(), other.center());
     const bool generators = agree(what + ".G", a.generators(), other.generators());
@@ -441,7 +447,8 @@ inline bool agree(const std::string &what, const cora::Zonotope &a, const lean::
 }
 
 /// The members of a bundle, one by one, and their number.
-inline bool agree(const std::string &what, const cora::ZonoBundle &a, const lean::ZonoBundle &b) {
+inline bool agree(const std::string &what, const cora::sets::ZonoBundle &a,
+                  const cora::lean::ZonoBundle &b) {
     if (a.parallel_sets() != int64_t(b.zonotopes().size())) {
         std::cerr << "  " << what << ": " << a.parallel_sets() << " members in CORA.cpp, "
                   << b.zonotopes().size() << " in the oracle\n";
@@ -457,8 +464,9 @@ inline bool agree(const std::string &what, const cora::ZonoBundle &a, const lean
 
 /// The nominal part of the oracle's polytope (its error boxes are not compared): the vertices, or
 /// the rows and the equalities.
-inline bool agree(const std::string &what, const cora::Polytope &a, const lean::Polytope &b) {
-    const cora::Polytope other = b.nominal();
+inline bool agree(const std::string &what, const cora::sets::Polytope &a,
+                  const cora::lean::Polytope &b) {
+    const cora::sets::Polytope other = b.nominal();
     if (a.is_h_rep() != other.is_h_rep()) {
         std::cerr << "  " << what << ": the form differs\n";
         return false;
@@ -477,8 +485,9 @@ inline bool agree(const std::string &what, const cora::Polytope &a, const lean::
 
 /// The nominal part of the oracle's capsule: center, generator and radius; the error box is not
 /// compared (at nearest it is empty).
-inline bool agree(const std::string &what, const cora::Capsule &a, const lean::Capsule &b) {
-    const cora::Capsule other = b.nominal();
+inline bool agree(const std::string &what, const cora::sets::Capsule &a,
+                  const cora::lean::Capsule &b) {
+    const cora::sets::Capsule other = b.nominal();
     // all three compared, so that every mismatch is reported
     const bool center = agree(what + ".c", a.c(), other.c());
     const bool generator = agree(what + ".g", a.generator(), other.generator());
@@ -518,16 +527,17 @@ inline bool agree(const std::string &what, int64_t a, int64_t b) {
     return a == b;
 }
 
-inline bool agree(const std::string &what, bool a, const lean::Certified &b) {
+inline bool agree(const std::string &what, bool a, const cora::lean::Certified &b) {
     return agree(what, a, b.value);
 }
 
 /// A predicate of one set answers a 0-d mask, which is the oracle's bool.
-inline bool agree(const std::string &what, const cora::Mask &a, bool b) {
+inline bool agree(const std::string &what, const cora::sets::Mask &a, bool b) {
     return agree(what, static_cast<bool>(a), b);
 }
 
-inline bool agree(const std::string &what, const cora::Mask &a, const lean::Certified &b) {
+inline bool agree(const std::string &what, const cora::sets::Mask &a,
+                  const cora::lean::Certified &b) {
     return agree(what, static_cast<bool>(a), b.value);
 }
 
@@ -540,7 +550,7 @@ inline bool agree(const std::string &what, const std::vector<int64_t> &a,
 }
 
 /// A point result against a point interval of the oracle: both of its bounds.
-inline bool agree(const std::string &what, const cora::Tensor &a, const lean::Interval &b) {
+inline bool agree(const std::string &what, const cora::Tensor &a, const cora::lean::Interval &b) {
     const bool inf = agree(what + ".inf", a, b.inf()); // both are reported
     return agree(what + ".sup", a, b.sup()) && inf;
 }
@@ -553,9 +563,9 @@ inline bool agree(const std::string &what, const cora::Tensor &a, double b) {
 /// The interval hull of CORA.cpp's result against the oracle's, to a relative `rel`, for an
 /// operation that sums in another order than CORALean's (a few ulp of the sums, not bits), in
 /// every pass: the box of CORA.cpp's zonotope and of the oracle's, bound by bound.
-inline void check_hull(const cora::Zonotope &mine, const lean::Zonotope &theirs,
+inline void check_hull(const cora::sets::Zonotope &mine, const cora::lean::Zonotope &theirs,
                        double rel = 1e-10) {
-    const cora::Interval box = mine.interval();
+    const cora::sets::Interval box = mine.interval();
     const auto [inf, sup] = theirs.interval().gather();
     const std::vector<double> a = box.inf().data(), b = inf.data(), c = box.sup().data(),
                               d = sup.data();
@@ -569,7 +579,7 @@ inline void check_hull(const cora::Zonotope &mine, const lean::Zonotope &theirs,
 
 /// CORA.cpp's box inside the oracle's, for an op whose oracle answer is a wider enclosure (the
 /// tests `*_enclosure` and `*_bound`, which are not bit-exact).
-inline void check_inside(const cora::Interval &mine, const lean::Interval &theirs) {
+inline void check_inside(const cora::sets::Interval &mine, const cora::lean::Interval &theirs) {
     const std::vector<double> lo = mine.inf().data(), hi = mine.sup().data();
     const std::vector<double> blo = theirs.inf().gather().data(),
                               bhi = theirs.sup().gather().data();
@@ -633,7 +643,7 @@ void run(const std::string &op, F body, cora::Tol tol = std::nullopt) {
     for (const std::string &name : passes()) {
         pass() = name;
         const cora::BackendScope backend(name);
-        const lean::DTypeScope dtype("nearest");
+        const cora::lean::DTypeScope dtype("nearest");
         Random rnd(7);
         body(rnd);
     }

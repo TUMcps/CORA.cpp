@@ -26,7 +26,7 @@
 #include "cont_set/cont_set/private/priv_noops.h"
 #include "cora/cont_set/cont_set.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -59,6 +59,6 @@ bool ContSet::is_full_dim(Tol tol) const {
 
 bool ContSet::is_full_dim_impl(Tol) const { priv_noops("is_full_dim", *this); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

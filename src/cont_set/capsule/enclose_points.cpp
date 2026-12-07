@@ -30,7 +30,7 @@
 #include "cora/cont_set/capsule/capsule.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -106,6 +106,6 @@ Capsule Capsule::enclose_points(const Tensor &rows) {
     return {Unchecked{}, c, g, r};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

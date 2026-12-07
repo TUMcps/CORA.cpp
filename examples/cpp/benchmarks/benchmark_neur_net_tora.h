@@ -29,10 +29,10 @@ namespace cora::bench {
 
 /// example_neuralNet_reach_03_TORA.m (the output is u = f(x) - 10) and the heterogeneous ones
 /// (u = 11 f(x)).
-inline NonlinearSys tora_plant(double gain, double offset) {
-    return {[=](const std::vector<Expr> &x, const std::vector<Expr> &u) {
-                return std::vector<Expr>{x[1], -1.0 * x[0] + 0.1 * sin(x[2]), x[3],
-                                         gain * u[0] + offset};
+inline dynamics::NonlinearSys tora_plant(double gain, double offset) {
+    return {[=](const std::vector<tensor::Expr> &x, const std::vector<tensor::Expr> &u) {
+                return std::vector<tensor::Expr>{x[1], -1.0 * x[0] + 0.1 * sin(x[2]), x[3],
+                                                 gain * u[0] + offset};
             },
             4, 1};
 }

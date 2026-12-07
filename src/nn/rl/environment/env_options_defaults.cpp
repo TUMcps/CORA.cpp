@@ -28,7 +28,9 @@
 
 #include "cora/nn/rl/environment.h"
 
-namespace cora {
+using namespace cora::dynamics;
+
+namespace cora::nn::rl {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -52,6 +54,6 @@ alg::Linearization EnvOptions::defaults() {
     return alg;
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

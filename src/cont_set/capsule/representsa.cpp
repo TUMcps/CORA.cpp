@@ -34,7 +34,7 @@
 #include "cora/global/within_tol.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -119,6 +119,6 @@ bool Capsule::representsa(const std::string &type, Tol tol_arg) const {
     return aux_decided_by_shape(type, dim() == 1, ball, segment);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -27,7 +27,7 @@
 #include "cora/cont_set/capsule/capsule.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -40,6 +40,6 @@ Tensor Capsule::ball_radius() const {
     return priv_norm(gc()).add(rc()).squeeze(-1).squeeze(-1);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

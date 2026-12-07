@@ -36,7 +36,9 @@
 #include "cora/cont_dynamics/linear_arx/linear_arx.h"
 #include "cora/global/error.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -175,6 +177,6 @@ ReachSet<> LinearARX::reach(const ReachProblem<> &problem) const {
     return aux_time_points(G, Y0, Uv, K, p, time_step_);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

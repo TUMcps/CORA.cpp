@@ -34,7 +34,7 @@
 #include "global/blocks.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -176,6 +176,6 @@ Polytope Polytope::cart_prod(const Tensor &p, const Polytope &P) {
     return aux_product(P1, P);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

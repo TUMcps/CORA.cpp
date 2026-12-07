@@ -34,7 +34,7 @@
 
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -116,6 +116,6 @@ Set Fullspace::linear_map_impl(const Tensor &M) const { return linear_map(M); }
 /// A translation leaves the whole space as it is.
 Set Fullspace::translate_impl(const Tensor &) const { return *this; }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

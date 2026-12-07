@@ -27,7 +27,9 @@
 
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -77,6 +79,6 @@ Tensor mat_exp::expm_norm_infinity(const Interval &A, double t) {
     return (summand1 + (norm_s * t).divide(one_minus)).squeeze(-1).squeeze(-1);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

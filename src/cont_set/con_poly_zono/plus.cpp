@@ -31,7 +31,7 @@
 #include "cora/global/error.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -113,6 +113,6 @@ ConPolyZono ConPolyZono::plus(const Tensor &v) const {
             cons_};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

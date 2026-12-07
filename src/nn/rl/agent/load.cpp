@@ -37,7 +37,7 @@
 
 #include <torch/serialize.h>
 
-namespace cora {
+namespace cora::nn::rl {
 
 using torch::serialize::InputArchive;
 
@@ -274,6 +274,6 @@ std::unique_ptr<Agent> Agent::load(const std::string &path, const std::string &d
     return agent;
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

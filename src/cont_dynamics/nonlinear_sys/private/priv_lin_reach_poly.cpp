@@ -50,7 +50,9 @@
 #include <algorithm>
 #include <limits>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
@@ -162,6 +164,6 @@ PolyNonlinearStep priv_lin_reach_poly(const NonlinearSys &sys, const PolyZonotop
             err.bound};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

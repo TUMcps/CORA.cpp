@@ -23,7 +23,7 @@
 
 #include "cora/specification/stl_interval.h"
 
-namespace cora {
+namespace cora::specification {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -40,6 +40,6 @@ StlInterval StlInterval::left_closure() const {
     return {lower_, upper_, true, rc_};
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

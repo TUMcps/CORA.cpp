@@ -531,7 +531,7 @@ def insert_helpers(lines, helpers):
     aux = next((i for i, l in enumerate(lines) if l == layout.AUX_MARKER), None)
     # a file without an AUXILIARY section gets one, with its anonymous namespace
     if aux is None:
-        ns = max(i for i in range(main) if lines[i].startswith("namespace cora {"))
+        ns = max(i for i in range(main) if re.match(r"namespace cora[\w:]* \{", lines[i]))
         new = ["", layout.AUX_MARKER, "", "namespace {", ""] + section + helpers + ["} // namespace", "", ""]
         return lines[:ns + 1] + new + [l for l in lines[ns + 1:main] if False] + lines[main:]
     close = max(i for i in range(aux, main) if lines[i].startswith("} // namespace"))

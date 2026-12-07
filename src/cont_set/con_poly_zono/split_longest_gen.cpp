@@ -30,7 +30,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -132,6 +132,6 @@ std::pair<ConPolyZono, ConPolyZono> ConPolyZono::split_longest_gen() const {
     return split_dep_factor(ids()[best]);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

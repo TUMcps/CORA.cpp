@@ -19,6 +19,7 @@
 #include <cmath>
 
 using namespace cora;
+using namespace cora::specification;
 using test::check;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //

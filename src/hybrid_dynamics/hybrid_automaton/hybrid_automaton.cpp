@@ -24,7 +24,7 @@
 
 #include "cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h"
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -70,6 +70,6 @@ HybridAutomaton::HybridAutomaton(std::string name, std::vector<Location> locatio
     }
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

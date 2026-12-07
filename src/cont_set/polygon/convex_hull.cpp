@@ -28,7 +28,7 @@
 
 #include "cora/cont_set/polygon/polygon.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -55,6 +55,6 @@ Polytope Polygon::convex_hull() const {
 
 Polytope Polygon::polytope() const { return convex_hull(); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

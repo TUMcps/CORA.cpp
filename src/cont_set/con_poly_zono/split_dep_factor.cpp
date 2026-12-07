@@ -29,7 +29,7 @@
 
 #include <string>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -62,6 +62,6 @@ std::pair<ConPolyZono, ConPolyZono> ConPolyZono::split_dep_factor(int64_t id) co
     return {get_subset(id, Interval(lo, mid)), get_subset(id, Interval(mid, hi))};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

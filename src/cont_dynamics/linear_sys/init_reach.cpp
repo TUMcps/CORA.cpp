@@ -31,7 +31,9 @@
 #include "cont_dynamics/linear_sys/private/priv_steps.h"
 #include "global/format.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -176,6 +178,6 @@ ReachStep LinearSys::init_reach(const Zonotope &R_init, const std::optional<Zono
     return {Rhom.plus(in.RV), Rhom_tp.plus(in.RV), {Rhom, Rhom_tp, in.RV, Rpar, R_trans}};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

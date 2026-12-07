@@ -37,7 +37,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -99,6 +99,6 @@ CORA_FROM_NUMBERS Set ContSet::generate_random(Rng &rng, std::optional<int64_t> 
     return Zonotope::generate_random(rng, dim);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

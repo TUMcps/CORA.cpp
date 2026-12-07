@@ -32,7 +32,7 @@
 #include "cora/global/plot/geometry.h"
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -71,7 +71,8 @@ std::vector<std::vector<Point3>> ConZonotope::vertices_3d_impl() const {
     // 2. the corners
     std::vector<Point3> corners;
     // 3. the corners of the faces of the hull of the candidates are its vertices, each listed once
-    for (const std::vector<Point3> &face : hull_faces(aux_points(priv_vertex_candidates(*this)))) {
+    for (const std::vector<Point3> &face :
+         plotting::hull_faces(aux_points(priv_vertex_candidates(*this)))) {
         corners.insert(corners.end(), face.begin(), face.end());
     }
     // 4. sorted
@@ -82,6 +83,6 @@ std::vector<std::vector<Point3>> ConZonotope::vertices_3d_impl() const {
     return {corners};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

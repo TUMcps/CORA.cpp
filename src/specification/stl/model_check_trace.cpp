@@ -29,7 +29,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace cora {
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -201,6 +201,6 @@ bool Stl::model_check_trace(const Tensor &x, const std::vector<double> &t) const
     return aux_recursive(*this, tr)[0] != 0;
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

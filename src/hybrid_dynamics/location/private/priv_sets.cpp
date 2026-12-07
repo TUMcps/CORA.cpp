@@ -27,7 +27,9 @@
 
 #include <cmath>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -147,6 +149,6 @@ Tensor priv_flow_at(const Location &loc, const Tensor &x, const Zonotope &U_stat
     return priv_flow_matrix(loc, what).matmul(x.expand_dims(-1)).squeeze(-1) + U_state.center();
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

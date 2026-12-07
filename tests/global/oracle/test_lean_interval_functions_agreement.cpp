@@ -27,6 +27,7 @@
 #include <iostream>
 
 using namespace cora;
+using namespace cora::sets;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

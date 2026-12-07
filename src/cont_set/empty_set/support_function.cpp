@@ -25,7 +25,7 @@
 
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -39,6 +39,6 @@ Tensor EmptySet::support_function_impl(const Tensor &d) const {
     return d.full_like(shape, -std::numeric_limits<double>::infinity());
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

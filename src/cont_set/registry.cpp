@@ -46,7 +46,7 @@
 #include <mutex>
 #include <tuple>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -791,6 +791,6 @@ bool dispatch(BinaryOp op, const ContSet &S1, const ContSet &S2, Tol tol) {
 }
 
 } // namespace detail
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

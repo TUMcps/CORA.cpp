@@ -13,6 +13,7 @@
 #include "poly_zonotope_testing.h"
 
 using namespace cora;
+using namespace cora::sets;
 using test::check;
 using test::close;
 using test::vec;
@@ -29,7 +30,7 @@ int main() {
                                                {6, 2}),
                              Tensor::from_data({0.5, 0.0}, {1, 2}),
                              {{1, 0}, {0, 1}, {1, 0}, {1, 0}, {0, 0}, {2, 1}}, {1, 2},
-                             cora::detail::Verbatim{});
+                             cora::sets::detail::Verbatim{});
         const PolyZonotope C = P.compact_gens();
         check(C.num_dependent() == 4, b + ": one column per exponent column");
         const std::vector<double> g = C.generators().matrix_transpose().data();
@@ -48,7 +49,8 @@ int main() {
               b + ": compact drops what this keeps");
         // distinct exponents: the set is returned as it is
         const PolyZonotope D(vec({0.0}), Tensor::from_data({1.0, 0.0}, {2, 1}),
-                             Tensor::zeros({0, 1}), {{1}, {2}}, {1}, cora::detail::Verbatim{});
+                             Tensor::zeros({0, 1}), {{1}, {2}}, {1},
+                             cora::sets::detail::Verbatim{});
         check(D.compact_gens().num_dependent() == 2,
               b + ": distinct exponents (and a zero column) stay");
     });

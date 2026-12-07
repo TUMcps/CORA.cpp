@@ -23,11 +23,11 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 /// a^p for a real exponent: increasing for p > 0 on a >= 0, decreasing for p < 0 on a > 0.
 Range priv_rpow(const Range &a, double p);
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

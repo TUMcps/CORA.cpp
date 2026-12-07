@@ -25,7 +25,7 @@
 
 #include "global/select.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -39,6 +39,6 @@ Set Zonotope::project_impl(const std::vector<int64_t> &dims) const {
     return Zonotope(std::move(c), std::move(G));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

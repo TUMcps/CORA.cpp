@@ -26,7 +26,7 @@
 
 #include "cora/nn/rl/actor.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -36,6 +36,6 @@ bool Actor::bounded() const {
     return module_->network().activations().back() != Activation::identity;
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

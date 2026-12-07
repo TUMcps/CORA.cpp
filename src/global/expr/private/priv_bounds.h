@@ -23,11 +23,11 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 /// The host bounds of a range, for a decision on the values.
 std::pair<std::vector<double>, std::vector<double>> priv_bounds(const Range &a);
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

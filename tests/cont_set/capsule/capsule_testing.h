@@ -29,7 +29,7 @@
 namespace test {
 
 /// A random capsule of n dimensions.
-inline cora::Capsule random_capsule(cora::Rng &rng, int n) {
+inline cora::sets::Capsule random_capsule(cora::Rng &rng, int n) {
     std::vector<double> c(n), g(n), r(1);
     rng.normal(c.data(), c.size(), 1.0);
     rng.normal(g.data(), g.size(), 1.0);
@@ -39,7 +39,7 @@ inline cora::Capsule random_capsule(cora::Rng &rng, int n) {
 
 /// The distance of the point p (host values) from the segment c - g .. c + g, found by a fine grid
 /// over the parameter plus one refinement (no formula of the library).
-inline double axis_distance(const cora::Capsule &C, const std::vector<double> &p) {
+inline double axis_distance(const cora::sets::Capsule &C, const std::vector<double> &p) {
     const std::vector<double> c = C.c().data(), g = C.generator().data();
     const auto distance = [&](double t) {
         double sum = 0;
@@ -63,7 +63,7 @@ inline double axis_distance(const cora::Capsule &C, const std::vector<double> &p
 }
 
 /// N points of the capsule as rows (N, n): a point of the axis plus a point of the ball.
-inline cora::Tensor sample_points(const cora::Capsule &C, cora::Rng &rng, int N) {
+inline cora::Tensor sample_points(const cora::sets::Capsule &C, cora::Rng &rng, int N) {
     const int64_t n = C.dim();
     const std::vector<double> c = C.c().data(), g = C.generator().data();
     const double r = C.r().data()[0];

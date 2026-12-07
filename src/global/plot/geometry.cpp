@@ -29,7 +29,9 @@
 #include <cmath>
 #include <optional>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::plotting {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -413,6 +415,6 @@ int legend_corner(const std::vector<std::array<double, 4>> &boxes, double w, dou
     return pick;
 }
 
-} // namespace cora
+} // namespace cora::plotting
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

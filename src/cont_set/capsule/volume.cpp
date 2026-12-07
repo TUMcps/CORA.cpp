@@ -31,7 +31,7 @@
 #include <cmath>
 #include <numbers>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -57,6 +57,6 @@ Tensor Capsule::volume() const {
         .squeeze(-1);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

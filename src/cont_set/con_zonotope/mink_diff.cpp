@@ -42,7 +42,7 @@
 
 #include <set>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -163,6 +163,6 @@ Set ConZonotope::mink_diff_impl(const ContSet &S2,
     CORA_FAIL(Error::noops, "mink_diff is not implemented for ConZonotope and " + S2.class_name());
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

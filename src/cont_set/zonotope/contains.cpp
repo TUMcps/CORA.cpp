@@ -59,7 +59,7 @@
 #include <optional>
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -320,6 +320,6 @@ bool Zonotope::contains(const Interval &I, const std::string &method, Tol tol_ar
     return aux_contains_zonotope(*this, I.zonotope(), method, tol);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

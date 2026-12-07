@@ -24,7 +24,7 @@
 #include "nn/train/private/priv_loss_common.h"
 #include "nn/train/private/priv_losses.h"
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -48,6 +48,6 @@ std::unique_ptr<Loss> priv_point_loss(const PointOptions &options) {
     return std::make_unique<PointLoss>(options);
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -35,7 +35,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -215,6 +215,6 @@ PolyZonotope PolyZonotope::get_subset(const std::vector<int64_t> &ids, const Int
     return aux_finish(*this, s);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

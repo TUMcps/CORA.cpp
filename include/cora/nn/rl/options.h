@@ -42,7 +42,7 @@
 #include <string>
 #include <variant>
 
-namespace cora {
+namespace cora::nn::rl {
 // The set propagation -----------------------------------------------------------------------------
 
 /// How a network is propagated as a set (CORA's options.nn): lines, errors, backward pass (autograd
@@ -252,6 +252,6 @@ struct RlTrainOptions {
     void validate() const;
 };
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

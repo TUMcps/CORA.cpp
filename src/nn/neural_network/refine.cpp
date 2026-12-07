@@ -47,7 +47,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -265,6 +265,6 @@ NeuralNetwork::refine(const std::vector<std::vector<int>> &orders,
                                        : aux_refine_neurons(out, heu, refinable, options);
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -26,12 +26,12 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 /// The range of sin, or of cos (as cos x = sin(x + pi/2)), over [lo, hi]: the values at the
 /// ends, moved to +-1 where a peak lies inside.
 Range priv_trig(const Range &a, bool cosine);
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

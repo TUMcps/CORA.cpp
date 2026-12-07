@@ -42,7 +42,7 @@
 #include <utility>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 
 /// A sparse matrix by rows: (column, value) pairs in increasing columns, no zeros.
 using EnergyRows = std::vector<std::vector<std::pair<int64_t, double>>>;
@@ -61,6 +61,6 @@ std::optional<EnergyWeight> priv_verify_energy_weight(const std::vector<double> 
 std::optional<double> priv_verify_energy_growth(const std::vector<double> &a,
                                                 const std::vector<double> &s, int64_t n, double r);
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

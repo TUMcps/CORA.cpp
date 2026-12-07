@@ -27,7 +27,9 @@
 
 #include <algorithm>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -108,6 +110,6 @@ StlInterval StlInterval::plus(const Interval &J) const {
     return {lower_ + inf, upper_ + sup, lc_, rc_};
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

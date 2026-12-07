@@ -43,7 +43,7 @@
 #include <utility>
 #include <vector>
 
-namespace cora {
+namespace cora::sets {
 
 /// The comparison of a constraint with 0: CORA's '<=', '<' and '=='.
 enum class CompOp {
@@ -60,9 +60,9 @@ class LevelSet : public detail::DimensionSet {
   private:
     // Data ----------------------------------------------------------------------------------------
 
-    std::vector<Expr> eq_;    ///< the functions f_i of the constraints f_i(x) compared with 0
-    std::vector<CompOp> ops_; ///< the comparison of each function: <=, < or ==
-    std::vector<std::vector<Expr>> grad_; ///< grad_[i][j] = d f_i / d x_j
+    std::vector<tensor::Expr> eq_; ///< the functions f_i of the constraints f_i(x) compared with 0
+    std::vector<CompOp> ops_;      ///< the comparison of each function: <=, < or ==
+    std::vector<std::vector<tensor::Expr>> grad_; ///< grad_[i][j] = d f_i / d x_j
 
   public:
     /// The class id of LevelSet.
@@ -72,10 +72,10 @@ class LevelSet : public detail::DimensionSet {
     // Construction --------------------------------------------------------------------------------
 
     /// The constraints f_i(x) ops_i 0 of the n states (the variables of Expr, 0-based).
-    LevelSet(std::vector<Expr> eq, int64_t n, std::vector<CompOp> ops);
+    LevelSet(std::vector<tensor::Expr> eq, int64_t n, std::vector<CompOp> ops);
 
     /// One constraint f(x) op 0.
-    LevelSet(const Expr &eq, int64_t n, CompOp op);
+    LevelSet(const tensor::Expr &eq, int64_t n, CompOp op);
 
     /// The empty set (the constraint 1 <= 0) and the whole space (0 x - 1 <= 0) of n dimensions,
     /// as CORA's levelSet.empty and levelSet.Inf.
@@ -88,7 +88,7 @@ class LevelSet : public detail::DimensionSet {
     // Basic ---------------------------------------------------------------------------------------
 
     /// The symbolic functions f_i of the level set.
-    const std::vector<Expr> &equations() const noexcept { return eq_; }
+    const std::vector<tensor::Expr> &equations() const noexcept { return eq_; }
 
     /// The comparison of each equation.
     const std::vector<CompOp> &comp_ops() const noexcept { return ops_; }
@@ -129,7 +129,7 @@ class LevelSet : public detail::DimensionSet {
     Interval fun_han(const Interval &I) const;
 
     /// The derivative of constraint i with respect to state j (CORA's der.grad).
-    const Expr &gradient(int64_t i, int64_t j) const;
+    const tensor::Expr &gradient(int64_t i, int64_t j) const;
 
     /// A polynomial zonotope that holds the intersection with S (CORA's and_, "approx"; Kochdumper
     /// et al., HSCC 2020): f == 0 expanded to second order and solved for one state; the box if
@@ -171,6 +171,6 @@ class LevelSet : public detail::DimensionSet {
     Set lift_impl(int64_t N, const std::vector<int64_t> &proj) const override;
 };
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -32,7 +32,9 @@
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 #include "global/format.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -79,6 +81,6 @@ mat_exp::ExpmResult mat_exp::expm_independent(const Interval &A, int64_t max_ord
     return priv_expm_continued(A, max_order, initial_order, initial_power);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -47,7 +47,7 @@
 
 #include <variant>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -91,6 +91,6 @@ NonlinearSys NonlinearSys::identify(const Trajectory &trajectories,
     return NonlinearSys(f, data.x.shape()[2], data.u ? data.u->shape()[2] : 0);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

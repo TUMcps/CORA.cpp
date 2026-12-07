@@ -29,7 +29,7 @@
 #include "cont_set/con_poly_zono/private/priv.h"
 #include "cora/global/error.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -102,6 +102,6 @@ std::vector<std::vector<Point3>> ConPolyZono::vertices_3d_impl() const {
         "it into constrained zonotopes); plot zonotope() instead");
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

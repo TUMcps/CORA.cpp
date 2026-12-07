@@ -30,7 +30,7 @@
 
 #include "cont_set/polytope/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -107,6 +107,6 @@ Polytope Polytope::normalize_constraints(const std::string &type) const {
     return Polytope(std::move(parts));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

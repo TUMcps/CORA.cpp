@@ -29,7 +29,7 @@
 #include "cora/hybrid_dynamics/linear_reset/linear_reset.h"
 #include "cora/hybrid_dynamics/region.h"
 
-namespace cora {
+namespace cora::dynamics {
 
 /// A jump of a hybrid automaton: a guard, a reset and a target location.
 class Transition {
@@ -48,7 +48,7 @@ class Transition {
     Transition(Region guard, LinearReset reset, int64_t target);
 
     /// The transition of a guard, a reset and the target location.
-    Transition(const Interval &guard, LinearReset reset, int64_t target);
+    Transition(const sets::Interval &guard, LinearReset reset, int64_t target);
 
 
     // Basic ---------------------------------------------------------------------------------------
@@ -63,6 +63,6 @@ class Transition {
     int64_t target() const noexcept { return target_; }
 };
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

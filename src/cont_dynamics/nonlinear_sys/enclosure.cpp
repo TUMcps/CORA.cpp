@@ -30,7 +30,9 @@
 #include <array>
 #include <mutex>
 
-namespace cora {
+using namespace cora::tensor;
+
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -54,6 +56,6 @@ Range NonlinearSys::enclosure(const Range &x, const std::optional<Range> &u) con
     return {Tensor::concat(lo, -2), Tensor::concat(hi, -2)};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

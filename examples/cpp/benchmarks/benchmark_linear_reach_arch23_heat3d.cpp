@@ -40,6 +40,8 @@
 namespace {
 
 using namespace cora;
+using namespace cora::sets;
+using namespace cora::dynamics;
 
 /// The script's maximum of one set Z of [c G]' x: the first row of [c, G] summed plus the
 /// absolute values of the other rows (its zonotope of [sum(row 1); rows 2..p]).

@@ -33,7 +33,7 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -85,6 +85,6 @@ Trajectory Trajectory::from_points(const std::vector<Tensor> &x, std::vector<dou
                       time_step);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

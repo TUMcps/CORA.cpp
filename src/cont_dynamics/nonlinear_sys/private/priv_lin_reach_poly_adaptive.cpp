@@ -47,7 +47,9 @@
 
 #include <algorithm>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -133,6 +135,6 @@ PolyAdaptiveState priv_lin_reach_poly_adaptive(const NonlinearSys &sys,
     return priv_adaptive_step<PolyAdaptiveState, PolyAdaptivePass>(tune, st);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

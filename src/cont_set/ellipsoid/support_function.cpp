@@ -35,7 +35,7 @@
 
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -65,6 +65,6 @@ Tensor Ellipsoid::support_function_impl(const Tensor &direction) const {
     return shift.add(spread).squeeze(-1).squeeze(-1);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

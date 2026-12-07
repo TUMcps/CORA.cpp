@@ -16,7 +16,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -47,6 +47,6 @@ Tensor priv_all_entries(const Tensor &t, const Interval &I) {
     return flags;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

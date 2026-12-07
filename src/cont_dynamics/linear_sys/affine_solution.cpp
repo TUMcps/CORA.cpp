@@ -31,7 +31,9 @@
 #include "cont_dynamics/linear_sys/private/priv_steps.h"
 #include "global/format.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -90,6 +92,6 @@ AffineSolution LinearSys::affine_solution(const Zonotope &X, const Tensor &u, do
     return {Htp[0], Pu.time_point[0], Hti[0], H.state_curvature[0], Pu.input_curvature[0]};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

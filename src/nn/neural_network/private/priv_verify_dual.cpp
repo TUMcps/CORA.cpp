@@ -41,7 +41,7 @@
 #include <functional>
 #include <limits>
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -517,6 +517,6 @@ Tensor priv_dual_certificate(const Tensor &w, const Tensor &C, const Tensor &d,
     return at.maximum(w.abs().sum(-1).negative());
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

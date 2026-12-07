@@ -28,7 +28,7 @@
 
 #include "cora/cont_set/fullspace/fullspace.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -66,6 +66,6 @@ bool Fullspace::isequal(const ContSet &S, Tol tol) const {
     return static_cast<const Interval &>(S).isequal(Interval::unbounded(n_), 0.0).all();
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

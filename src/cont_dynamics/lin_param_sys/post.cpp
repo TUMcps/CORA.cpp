@@ -29,7 +29,7 @@
 #include "cont_dynamics/lin_param_sys/private/priv.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -68,6 +68,6 @@ LinParamStep LinParamSys::post(const LinParamStep &R, const alg::LinParamReach &
     return priv_next_step(R, a);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

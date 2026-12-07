@@ -49,7 +49,9 @@
 #include <tuple>
 #include <vector>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -710,6 +712,6 @@ HybridAutomaton priv_hybrid_automaton(const HybridData &d, const HybridClusters 
     return HybridAutomaton("identified", locations);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

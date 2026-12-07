@@ -16,7 +16,7 @@
 #include "cora/global/error.h"
 #include "nn/neural_network/private/priv_layers.h"
 
-namespace cora {
+namespace cora::nn {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -48,6 +48,6 @@ std::pair<Tensor, Tensor> priv_activation_box(Activation a, const Tensor &l, con
 }
 
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

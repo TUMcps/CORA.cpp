@@ -14,7 +14,7 @@
 #include "cont_set/interval/private/priv_square_terms.h"
 #include "cont_set/interval/private/priv_times.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -34,6 +34,6 @@ std::pair<Tensor, Tensor> priv_diagonal_pair_sums(const Interval &A) {
     return {lo + lo.matrix_transpose(), hi + hi.matrix_transpose()};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

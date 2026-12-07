@@ -47,8 +47,11 @@
 #include <vector>
 
 namespace cora {
-
 class Rng;
+} // namespace cora
+
+namespace cora::sets {
+
 
 class Polytope;
 class Capsule;
@@ -350,6 +353,6 @@ class Ellipsoid : public ContSet {
     Tensor rand_point_impl(int64_t N, Rng &rng, const std::string &type) const;
 };
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -38,6 +38,9 @@
 #include <sstream>
 
 using namespace cora;
+using namespace cora::sets;
+using namespace cora::dynamics;
+using namespace cora::tensor;
 
 namespace oracle = test::oracle;
 

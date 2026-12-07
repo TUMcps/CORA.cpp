@@ -51,6 +51,8 @@
 #include "../../../examples/cpp/benchmarks/benchmark_neur_net.h"
 
 using namespace cora;
+using namespace cora::sets;
+using namespace cora::nn;
 
 namespace oracle = test::oracle;
 

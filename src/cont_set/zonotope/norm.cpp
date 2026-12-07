@@ -31,7 +31,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -81,6 +81,6 @@ Tensor Zonotope::norm_impl(Tensor::Norm type, const std::string &method) const {
     return aux_norm_of_magnitudes(box, type);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

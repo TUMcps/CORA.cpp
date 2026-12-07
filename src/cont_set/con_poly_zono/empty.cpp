@@ -28,7 +28,7 @@
 #include <sstream>
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -42,6 +42,6 @@ CORA_FROM_NUMBERS ConPolyZono ConPolyZono::empty(int64_t n) {
                     PolyLevelSet(c.zeros_like({1, 0}), c.ones_like({1}), {}, 0));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

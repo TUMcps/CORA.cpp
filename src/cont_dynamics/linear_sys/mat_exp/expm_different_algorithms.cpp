@@ -30,7 +30,9 @@
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_expm_series.h"
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -65,6 +67,6 @@ std::optional<Interval> mat_exp::expm_different_algorithms(const Interval &A, in
     return expm_taylor_horner_scaling(A, max_order, style, scaling_exponent);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

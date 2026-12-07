@@ -29,7 +29,7 @@
 #include "global/format.h"
 #include "global/sphere.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -84,6 +84,6 @@ std::vector<std::vector<Point3>> Ellipsoid::vertices_3d_impl() const {
     return aux_solids(qs, Gs, sphere);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

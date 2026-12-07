@@ -34,7 +34,7 @@
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -146,6 +146,6 @@ Zonotope Zonotope::quad_map(const Zonotope &Z2, const std::vector<Tensor> &Q) co
     });
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

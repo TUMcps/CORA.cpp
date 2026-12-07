@@ -42,7 +42,10 @@
 #include <algorithm>
 #include <cmath>
 
-namespace cora {
+using namespace cora::sets;
+using namespace cora::tensor;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -260,6 +263,6 @@ DaeError priv_dae_lin_error(const NonlinDASys &sys, const DaeLinearized &lin, co
     return {error.set, aux_bound(error.set), aux_bound(error.x), aux_bound(error.y), algebraic};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

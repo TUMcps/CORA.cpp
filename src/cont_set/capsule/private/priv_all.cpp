@@ -22,13 +22,13 @@
 
 #include "cont_set/capsule/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
 
 bool priv_all(const Tensor &mask) { return mask.numel() == 0 || mask.detach().min().item() == 1.0; }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

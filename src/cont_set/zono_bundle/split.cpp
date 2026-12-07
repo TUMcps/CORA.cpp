@@ -31,7 +31,7 @@
 #include "cont_set/zono_bundle/private/priv.h"
 #include "cora/cont_set/interval/interval.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -107,6 +107,6 @@ std::vector<std::pair<ZonoBundle, ZonoBundle>> ZonoBundle::split() const {
     return pieces;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

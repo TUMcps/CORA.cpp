@@ -25,7 +25,7 @@
 
 #include "cora/cont_set/zonotope/zonotope.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -59,6 +59,6 @@ Zonotope Zonotope::mat_zonotope() const {
     return matrix(c_.expand_dims(-1), G_.reshape(shape));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

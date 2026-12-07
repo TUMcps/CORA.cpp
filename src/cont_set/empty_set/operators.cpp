@@ -8,7 +8,7 @@
 
 #include "cora/cont_set/empty_set/empty_set.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -22,6 +22,6 @@ namespace cora {
 /// Operators, as CORA writes them: a matrix or a number times the empty set.
 EmptySet operator*(double s, const EmptySet &E) { return E.linear_map(s); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -74,6 +74,7 @@ def main():
     check_portable_types(issues_by_file)
     check_nolint(issues_by_file)
     check_tensor_ops(issues_by_file)
+    check_namespaces_match_python(issues_by_file)
     # the build: every test labelled, the oracle tests bit-exact
     check_test_labels(issues_by_file)
     check_oracle_tests_are_exact(issues_by_file)
@@ -377,7 +378,7 @@ def python_all(path):
 
 
 def python_homes():
-    """{module: its `__all__`} of the public modules, and the issues found in them."""
+    """{module: its `__all__`} of the public modules, e.g. {"cora.sets": ["Zonotope", ...], ...}."""
     root = os.path.join(ROOT, "src", "global", "python", "cora")
     return {module: python_all(os.path.join(root, name)) for module, name in PY_MODULE_FILES.items()}
 
@@ -1109,6 +1110,44 @@ def check_portable_types(issues_by_file):
             if bare.search(line):
                 issues_by_file.setdefault(rel(path), []).append(
                     f"line {i + 1}: ssize_t is POSIX; use py::ssize_t or std::ptrdiff_t")
+
+
+# Python names whose C++ home is `cora` itself: Tensor and its machinery (cora::tensor::Tensor is a using-declaration)
+CPP_HOME_CORA = {"Tensor", "tensor_ops", "default_tol"}
+
+# a name that a Python module re-exports as a submodule is no declaration
+PY_SUBMODULES = {"rl", "dynamics", "nn", "sets", "tensor", "specification", "plotting", "errors", "lean"}
+
+
+def cpp_homes(name):
+    """The namespaces in which headers declare `name` (a class, struct, enum, alias or free function)."""
+    n = re.escape(name)
+    declaration = re.compile(rf"^(?:(?:class|struct|enum class|enum) {n}\b[^;]*$|using {n} =|[\w:<>,&*\s]+\b{n}\()")
+    homes = set()
+    for path in files("include/**/*.h") + files("src/**/*.h"):
+        if "/private/" in rel(path) or rel(path).startswith(("src/global/python/", "include/cora/global/oracle/")):
+            continue  # the oracle's classes of the same names are cora::lean's, not the library's
+        for line in read_lines(path):
+            if line[:1].strip() and declaration.match(line) and not line.startswith(("//", "#", "return")):
+                homes.add(layout.module_namespace(rel(path)))
+                break
+    return homes
+
+
+def check_namespaces_match_python(issues_by_file):
+    """Each public Python name is declared in C++ in the namespace that its Python module is named after:
+    cora.sets.Zonotope is cora::sets::Zonotope. A name without a C++ declaration (Python only) is skipped."""
+    found = []
+    for module, names in python_homes().items():
+        expected = module.replace(".", "::")
+        for name in names:
+            if name in PY_SUBMODULES:
+                continue
+            homes = cpp_homes(name)
+            if homes and expected not in homes and not (name in CPP_HOME_CORA and homes == {"cora"}):
+                found.append(f"{name} is in {module} but declared in {', '.join(sorted(homes))}")
+    if found:
+        issues_by_file["include/cora"] = found
 
 
 def check_layout_of_the_rest(issues_by_file):

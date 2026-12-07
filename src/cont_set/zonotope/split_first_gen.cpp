@@ -29,7 +29,7 @@
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -69,6 +69,6 @@ std::pair<Zonotope, Zonotope> Zonotope::split_first_gen() const {
     return priv_split_generator(*this, int64_t(score.argmax(0).item()));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

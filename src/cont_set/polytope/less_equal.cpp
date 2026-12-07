@@ -33,7 +33,7 @@
 
 #include <optional>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -128,6 +128,6 @@ bool Polytope::less_equal(const ContSet &S, Tol tol_arg) const {
     return aux_contains_vertices(S, *this, tol);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

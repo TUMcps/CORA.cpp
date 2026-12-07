@@ -34,6 +34,8 @@
 #include <cmath>
 
 using namespace cora;
+using namespace cora::nn;
+using namespace cora::nn::rl;
 using test::check;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //

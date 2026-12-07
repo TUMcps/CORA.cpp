@@ -34,7 +34,7 @@
 
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -120,6 +120,6 @@ Tensor Interval::boundary_point(const Tensor &dir, const std::optional<Tensor> &
     return Tensor::where(leaves, dir.multiply(step) + start, at_infinity);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

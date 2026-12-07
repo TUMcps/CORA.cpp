@@ -27,7 +27,7 @@
 #include <utility>
 #include <vector>
 
-namespace cora {
+namespace cora::sets {
 // Host form ---------------------------------------------------------------------------------------
 
 /// A row of numbers (a halfspace normal or a point), and a list of rows.
@@ -204,6 +204,6 @@ Polytope::Constraints priv_half_scaled(const Polytope::Constraints &C, int64_t k
 /// The polytope of a box (n) (CORA's interval/polytope.m for the interval's rows).
 Polytope priv_polytope_of_interval(const Interval &I);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

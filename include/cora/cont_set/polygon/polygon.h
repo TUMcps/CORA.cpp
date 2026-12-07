@@ -43,7 +43,7 @@
 #include <string>
 #include <vector>
 
-namespace cora {
+namespace cora::sets {
 
 /// The polygon: a possibly non-convex region of the plane, a union of convex pieces.
 class Polygon : public ContSet {
@@ -173,6 +173,6 @@ class Polygon : public ContSet {
     friend Polygon priv_polygon(std::vector<Polytope> pieces, const Tensor &like);
 };
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

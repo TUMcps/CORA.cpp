@@ -37,7 +37,7 @@
 #include <tuple>
 #include <vector>
 
-namespace cora {
+namespace cora::nn {
 // The rows of a batch -----------------------------------------------------------------------------
 
 /// The tensor x with its rows at the sorted indices `rows` replaced by those of v.
@@ -262,6 +262,6 @@ class ConZonotopeBounding : public Bounding {
     std::map<std::string, double> *stats_ = nullptr;
 };
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

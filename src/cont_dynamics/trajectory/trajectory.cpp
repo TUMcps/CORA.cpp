@@ -37,7 +37,7 @@
 #include <tuple>
 #include <utility>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -241,6 +241,6 @@ Trajectory::Trajectory(std::optional<Tensor> u, std::optional<Tensor> x, std::op
     constant_ = aux_is_constant(t_, time_step_);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

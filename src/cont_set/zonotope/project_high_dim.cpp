@@ -27,7 +27,7 @@
 
 #include "cora/cont_set/zonotope/zonotope.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -95,6 +95,6 @@ Zonotope Zonotope::project_high_dim(int64_t N, const std::vector<int64_t> &dims)
     return {aux_embed(c_, N, dims), aux_embed(G_, N, dims)};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

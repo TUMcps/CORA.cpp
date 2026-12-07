@@ -23,7 +23,7 @@
 
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -58,6 +58,6 @@ CORA_FROM_NUMBERS Ellipsoid Ellipsoid::empty(int64_t n) {
     return E;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

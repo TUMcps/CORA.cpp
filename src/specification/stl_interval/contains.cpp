@@ -29,7 +29,7 @@
 
 #include "cora/global/within_tol.h"
 
-namespace cora {
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -91,6 +91,6 @@ bool StlInterval::contains(const StlInterval &S, Tol tol) const {
     return lower_included && upper_included;
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

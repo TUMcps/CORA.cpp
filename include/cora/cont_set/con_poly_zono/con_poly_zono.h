@@ -48,7 +48,7 @@
 #include <utility>
 #include <vector>
 
-namespace cora {
+namespace cora::sets {
 
 /// The constrained polynomial zonotope {c + G x^E + GI y | A x^R = b}: a polynomial zonotope cut by
 /// polynomial equalities.
@@ -238,6 +238,6 @@ class ConPolyZono : public ContSet {
     }
 };
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

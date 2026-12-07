@@ -20,6 +20,8 @@
 #include <cmath>
 #include <stdexcept>
 
+using namespace cora::dynamics;
+
 namespace cora::lean {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
@@ -227,7 +229,7 @@ bool LinearSys::is_canonical_form() const {
     return ask_system("linearSys.isCanonicalForm", {}).get<bool>("value");
 }
 
-Zonotope LinearSys::output_set(const cora::Zonotope &R) const {
+Zonotope LinearSys::output_set(const cora::sets::Zonotope &R) const {
     // no input and no noise: their sets have no dimension
     const cora::Tensor none = R.center().zeros_like({0, 1});
     const Zonotope empty(none, R.center().zeros_like({0, 0}));

@@ -33,7 +33,9 @@
 
 #include "cont_dynamics/linear_sys/private/priv_steps.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -110,6 +112,6 @@ ReachStep LinearSys::post(const ReachState &state, const alg::LinearReach &alg) 
     return {hom.plus(par), hom_tp.plus(par), {hom, hom_tp, aux, par, state.trans}};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

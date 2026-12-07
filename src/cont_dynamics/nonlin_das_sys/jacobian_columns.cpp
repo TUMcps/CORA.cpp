@@ -29,7 +29,9 @@
 
 #include <mutex>
 
-namespace cora {
+using namespace cora::tensor;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -71,6 +73,6 @@ std::pair<Jacobians, Jacobians> NonlinDASys::jacobian_columns(const Tensor &x, c
                   Jg.slice(-1, n_, n_ + p_)}};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

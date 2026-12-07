@@ -47,7 +47,7 @@
 #include <limits>
 #include <set>
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -534,6 +534,6 @@ void priv_register_attacks() {
                     [](const NnVerifyOptions &o) { return std::make_unique<PgdAttack>(o, true); });
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

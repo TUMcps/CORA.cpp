@@ -29,7 +29,7 @@
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/set.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -106,6 +106,6 @@ Set ContSet::project_high_dim_impl(int64_t N, const std::vector<int64_t> &proj) 
     return linear_map_impl(Tensor::like(center_impl(), selection, {N, n}));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

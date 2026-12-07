@@ -26,7 +26,7 @@
 
 #include <string>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -61,6 +61,6 @@ int64_t Interval::dim(int rc) const {
     return inf_.size(rc == 1 ? -2 : -1);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

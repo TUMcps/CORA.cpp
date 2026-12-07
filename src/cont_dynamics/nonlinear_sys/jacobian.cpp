@@ -30,7 +30,7 @@
 #include <array>
 #include <mutex>
 
-namespace cora {
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -48,6 +48,6 @@ Jacobians NonlinearSys::jacobian(const Tensor &x, const std::optional<Tensor> &u
                             u ? std::optional<Tensor>(u->expand_dims(-1)) : std::nullopt);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -29,27 +29,17 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv.h"
+#include "cont_dynamics/neur_net_contr_sys/private/priv_time_grid.h"
 #include "cora/cont_dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
 #include "global/format.h"
 
-namespace cora {
+using namespace cora::nn;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-/// The times t0, t0 + h, ..., t1 with a shorter last step.
-std::vector<double> aux_grid(double t0, double t1, double h) {
-    const int steps = priv_num_steps(t1 - t0, h);
-    std::vector<double> t;
-    t.reserve(std::size_t(steps) + 1);
-    for (int i = 0; i < steps; ++i) {
-        t.push_back(t0 + i * h);
-    }
-    t.push_back(t1);
-    return t;
-}
-
 
 /// One control period from x: the network output at its start, held with the external input,
 /// then the plant over the substeps of the period (the last may be shorter); the end points of the
@@ -62,7 +52,7 @@ Tensor aux_period(const NonlinearSys &plant, const NeuralNetwork &nn, const Tens
     if (u) {
         input = Tensor::concat({input, u->broadcast_to({x.shape()[0], n_ext})}, -1);
     }
-    const std::vector<double> inner = aux_grid(start, end, time_step);
+    const std::vector<double> inner = priv_time_grid(start, end, time_step);
     Tensor state = x;
     for (std::size_t i = 0; i + 1 < inner.size(); ++i) {
         const double h = inner[i + 1] - inner[i];
@@ -122,7 +112,7 @@ Trajectory NeurNetContrSys::simulate(const Tensor &x0, const std::optional<Tenso
     // 3. the current states
     Tensor x = x0;
     // 4. the control periods, the last cut to the horizon
-    const std::vector<double> periods = aux_grid(0.0, t_final, dt_);
+    const std::vector<double> periods = priv_time_grid(0.0, t_final, dt_);
     // 5. each period: the output of the network is held, and the plant runs on the sampling
     for (std::size_t p = 0; p + 1 < periods.size(); ++p) {
         x = aux_period(plant_, nn_, x, u, num_external_inputs(), periods[p], periods[p + 1],
@@ -132,6 +122,6 @@ Trajectory NeurNetContrSys::simulate(const Tensor &x0, const std::optional<Tenso
     return Trajectory::from_points(points, std::move(times));
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

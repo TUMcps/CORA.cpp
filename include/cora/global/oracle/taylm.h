@@ -10,8 +10,8 @@
 //           model's)
 //
 // Parts:
-//           the terms in the oracle's order (sorted by their exponents, as cora::Taylm's map),
-//           the remainder and the error box that the sound float operations add; at dtype
+//           the terms in the oracle's order (sorted by their exponents, as cora::sets::Taylm's
+//           map), the remainder and the error box that the sound float operations add; at dtype
 //           nearest the box is zero
 //
 // See also: lean/request.h, cora/cont_set/taylm/taylm.h
@@ -39,10 +39,10 @@ namespace cora::lean {
 class Taylm {
   public:
     /// One term: the exponents of the monomial and the coefficient.
-    using Term = std::pair<cora::Taylm::Monomial, double>;
+    using Term = std::pair<cora::sets::Taylm::Monomial, double>;
 
-    /// The model of a cora::Taylm, its terms in the order of its map, no error box.
-    explicit Taylm(const cora::Taylm &T);
+    /// The model of a cora::sets::Taylm, its terms in the order of its map, no error box.
+    explicit Taylm(const cora::sets::Taylm &T);
 
     /// The number of variables.
     int64_t num_vars() const noexcept { return vars_; }

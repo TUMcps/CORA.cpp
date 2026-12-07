@@ -35,7 +35,9 @@
 #include <set>
 #include <sstream>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::plotting {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -524,6 +526,6 @@ void FigureGrid::save(const std::string &path) const {
     write_text_file(path, svg(), "FigureGrid::save");
 }
 
-} // namespace cora
+} // namespace cora::plotting
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

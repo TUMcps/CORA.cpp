@@ -29,7 +29,9 @@
 
 #include "hybrid_dynamics/location/private/priv.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -46,6 +48,6 @@ Interval priv_box_cut(const ConZonotope::Cut &cut, alg::CutBox box, int fm_passe
     CORA_FAIL(Error::wrong_value, "priv_box_cut: unknown box method");
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

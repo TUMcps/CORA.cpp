@@ -25,7 +25,9 @@
 
 #include "cora/specification/stl_interval.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -98,6 +100,6 @@ StlInterval StlInterval::minus(const Interval &J) const {
     return aux_clamped(lower_ - sup, upper_ - inf, lc_, rc_);
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

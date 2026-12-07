@@ -31,7 +31,7 @@
 #include <optional>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 
 /// The template functions phi(x, u) of n states and m inputs, evaluated on batches of points.
 class Templates {
@@ -53,7 +53,7 @@ class Templates {
 
   private:
     InputDynamics generator_;
-    std::vector<Expr> phi_, jacobian_; ///< jacobian_ row-major over (i, j)
+    std::vector<tensor::Expr> phi_, jacobian_; ///< jacobian_ row-major over (i, j)
     int64_t n_, m_;
 };
 
@@ -111,6 +111,6 @@ InputDynamics priv_identify(const alg::NonlinearIdentify &alg, const IdentifyBas
                             const Tensor &x, const Tensor &u, const Tensor &target, PrivModel model,
                             double dt, int64_t order, const PrivData &data);
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

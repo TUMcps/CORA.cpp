@@ -32,7 +32,7 @@
 #include "cont_set/zonotope/private/priv.h"
 #include "global/blocks.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -156,6 +156,6 @@ ConZonotope ConZonotope::quad_map(const ConZonotope &cz2, const std::vector<Tens
     return aux_outputs(rows, F);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

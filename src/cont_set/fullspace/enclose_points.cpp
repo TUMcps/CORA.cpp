@@ -24,7 +24,7 @@
 #include "cora/cont_set/fullspace/fullspace.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -56,6 +56,6 @@ Fullspace Fullspace::enclose_points(const Tensor &points) {
     return Fullspace(points.size(-1));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

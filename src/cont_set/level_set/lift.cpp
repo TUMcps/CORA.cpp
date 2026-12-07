@@ -30,7 +30,9 @@
 
 #include <unordered_map>
 
-namespace cora {
+using namespace cora::tensor;
+
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -126,6 +128,6 @@ Set LevelSet::lift_impl(int64_t N, const std::vector<int64_t> &proj) const {
     return LevelSet(std::move(eq), N, ops_);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

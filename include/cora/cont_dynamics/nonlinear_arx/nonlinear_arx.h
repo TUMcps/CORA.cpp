@@ -35,7 +35,7 @@
 
 #include <optional>
 
-namespace cora {
+namespace cora::dynamics {
 
 /// The nonlinear ARX model y(k) = f(y(k-p..k-1), u(k-p..k)).
 class NonlinearARX {
@@ -123,6 +123,6 @@ class NonlinearARX {
                                  std::optional<double> time_step = std::nullopt);
 };
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

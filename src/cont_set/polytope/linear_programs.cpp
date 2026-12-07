@@ -39,7 +39,7 @@
 #include <cmath>
 #include <string>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -316,6 +316,6 @@ std::optional<std::vector<double>> Polytope::LinearPrograms::chebyshev_center() 
     return priv_chebyshev_center(H);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

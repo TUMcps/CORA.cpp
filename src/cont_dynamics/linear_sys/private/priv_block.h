@@ -31,7 +31,7 @@
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 
-namespace cora {
+namespace cora::dynamics {
 
 using Blocks = std::vector<std::array<int64_t, 2>>;
 
@@ -39,28 +39,28 @@ using Blocks = std::vector<std::array<int64_t, 2>>;
 Blocks priv_one_block(int64_t n);
 
 /// The projections of X onto the blocks.
-std::vector<Zonotope> priv_decompose(const Zonotope &X, const Blocks &blocks);
+std::vector<sets::Zonotope> priv_decompose(const sets::Zonotope &X, const Blocks &blocks);
 
 /// The Cartesian product of the blocks, in order.
-Zonotope priv_recompose(const std::vector<Zonotope> &Xb);
+sets::Zonotope priv_recompose(const std::vector<sets::Zonotope> &Xb);
 
 /// M Xb for a matrix or an interval matrix, block by block.
-std::vector<Zonotope> priv_block_mtimes(const Tensor &M, const Blocks &blocks,
-                                        const std::vector<Zonotope> &Xb);
-std::vector<Zonotope> priv_block_mtimes(const Interval &M, const Blocks &blocks,
-                                        const std::vector<Zonotope> &Xb);
+std::vector<sets::Zonotope> priv_block_mtimes(const Tensor &M, const Blocks &blocks,
+                                              const std::vector<sets::Zonotope> &Xb);
+std::vector<sets::Zonotope> priv_block_mtimes(const sets::Interval &M, const Blocks &blocks,
+                                              const std::vector<sets::Zonotope> &Xb);
 
 /// The Minkowski sum of two lists, block by block.
-std::vector<Zonotope> priv_block_plus(const std::vector<Zonotope> &Xb,
-                                      const std::vector<Zonotope> &Yb);
+std::vector<sets::Zonotope> priv_block_plus(const std::vector<sets::Zonotope> &Xb,
+                                            const std::vector<sets::Zonotope> &Yb);
 
 /// enclose(Xb[i], Yb[i]) for every block.
-std::vector<Zonotope> priv_block_enclose(const std::vector<Zonotope> &Xb,
-                                         const std::vector<Zonotope> &Yb);
+std::vector<sets::Zonotope> priv_block_enclose(const std::vector<sets::Zonotope> &Xb,
+                                               const std::vector<sets::Zonotope> &Yb);
 
 /// The origin in every block, made like `like` (a tensor of the sets it is added to).
-std::vector<Zonotope> priv_block_origin(const Tensor &like, const Blocks &blocks);
+std::vector<sets::Zonotope> priv_block_origin(const Tensor &like, const Blocks &blocks);
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

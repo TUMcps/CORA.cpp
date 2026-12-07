@@ -33,7 +33,9 @@
 
 #include <unordered_map>
 
-namespace cora {
+using namespace cora::tensor;
+
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -181,6 +183,6 @@ Taylm Taylm::evaluate(const Expr &f, const std::vector<Taylm> &x) {
     return aux_eval(f, x, memo);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

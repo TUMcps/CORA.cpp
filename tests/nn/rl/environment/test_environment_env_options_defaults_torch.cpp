@@ -16,6 +16,9 @@
 #include "nn/rl/rl_testing.h"
 
 using namespace cora;
+using namespace cora::dynamics;
+using namespace cora::nn;
+using namespace cora::nn::rl;
 using test::check;
 using test::raises;
 

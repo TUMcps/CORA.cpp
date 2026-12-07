@@ -59,7 +59,7 @@
 #include <variant>
 #include <vector>
 
-namespace cora::alg {
+namespace cora::dynamics::alg {
 // The checks of the options -----------------------------------------------------------------------
 
 /// Raises if the step size is not positive and finite (the name of the algorithm in the message).
@@ -1320,6 +1320,6 @@ const char *name_of(const Variant &alg) {
     return std::visit([](const auto &a) { return std::decay_t<decltype(a)>::name; }, alg);
 }
 
-} // namespace cora::alg
+} // namespace cora::dynamics::alg
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

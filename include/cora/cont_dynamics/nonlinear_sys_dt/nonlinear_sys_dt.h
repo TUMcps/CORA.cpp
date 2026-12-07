@@ -39,7 +39,7 @@
 #include <utility>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 // The System --------------------------------------------------------------------------------------
 
 /// The discrete-time nonlinear system x(k+1) = f(x(k), u(k)).
@@ -109,8 +109,9 @@ class NonlinearSysDT {
 
     /// The set of the outputs y = g(x, u) over the states R and the inputs U, and its error (CORA's
     /// outputSet): the outputs and the error that was added.
-    std::pair<Zonotope, Zonotope> output_set(const Zonotope &R, const std::optional<Zonotope> &U,
-                                             const alg::DiscreteLinearization &alg) const;
+    std::pair<sets::Zonotope, sets::Zonotope>
+    output_set(const sets::Zonotope &R, const std::optional<sets::Zonotope> &U,
+               const alg::DiscreteLinearization &alg) const;
 
     /// The reachable states from problem.initial_set under problem.input_set at the times
     /// k*time_step, k = 0..t_final/time_step: time_point, with the errors of the linearization in
@@ -120,12 +121,14 @@ class NonlinearSysDT {
     /// The step from R with the input set U (CORA's post and linReach): linearized at the center
     /// of R; the set after the step, reduced, and the error that was added (CORA's Rnext and
     /// Verror.L_x): auto [X, error] = sys.post(R, U, alg).
-    std::pair<Zonotope, Zonotope> post(const Zonotope &R, const std::optional<Zonotope> &U,
-                                       const alg::DiscreteLinearization &alg) const;
+    std::pair<sets::Zonotope, sets::Zonotope> post(const sets::Zonotope &R,
+                                                   const std::optional<sets::Zonotope> &U,
+                                                   const alg::DiscreteLinearization &alg) const;
 
     /// The checks of the sets of the operation `op`: R one zonotope of the states, U one of the
     /// inputs.
-    void validate_sets(const char *op, const Zonotope &R, const std::optional<Zonotope> &U) const;
+    void validate_sets(const char *op, const sets::Zonotope &R,
+                       const std::optional<sets::Zonotope> &U) const;
 
 
     // Conformance and identification --------------------------------------------------------------
@@ -151,6 +154,6 @@ class NonlinearSysDT {
                                    std::optional<double> time_step = std::nullopt);
 };
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

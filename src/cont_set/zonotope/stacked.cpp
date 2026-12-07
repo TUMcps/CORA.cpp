@@ -26,7 +26,7 @@
 #include "cont_set/zonotope/private/priv_stacking.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -60,6 +60,6 @@ Zonotope Zonotope::stacked() const {
                                                     G_, 3, {h, G_.size(-2) * G_.size(-1)}))};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

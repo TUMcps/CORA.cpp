@@ -15,13 +15,13 @@
 
 #include <cstdint>
 
-namespace cora {
+namespace cora::nn::rl {
 
 /// The name and the version of the format: a file of another version is refused.
 constexpr const char *kFormat = "cora.rl.agent";
 
 constexpr int64_t kVersion = 1;
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

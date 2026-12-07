@@ -49,7 +49,7 @@
 #include <utility>
 #include <vector>
 
-namespace cora {
+namespace cora::sets {
 
 class ConZonotope;
 class Polytope;
@@ -292,6 +292,6 @@ class ZonoBundle : public ContSet {
     Set enclose_impl(const ContSet &S2) const override;
 };
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -39,7 +39,7 @@
 #include "cont_set/zono_bundle/private/priv.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -150,6 +150,6 @@ ZonoBundle ZonoBundle::plus(const Tensor &v) const {
 
 Set ZonoBundle::translate_impl(const Tensor &v) const { return plus(v); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -35,7 +35,9 @@
 
 #include <algorithm>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -124,6 +126,6 @@ Zonotope LinearSysDT::output_set(const Zonotope &R, const ReachProblem<> &proble
     return Y;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

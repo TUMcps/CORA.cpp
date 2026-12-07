@@ -35,7 +35,7 @@
 
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -134,6 +134,6 @@ Tensor Polytope::distance(const Tensor &points) const {
     return Tensor::like(like, distances, batch);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

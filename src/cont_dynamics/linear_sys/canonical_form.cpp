@@ -29,7 +29,9 @@
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "global/format.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -82,6 +84,6 @@ CanonicalForm LinearSys::canonical_form(const Zonotope &U,
     return {LinearSys(A(), A().eye_like(), C_), U_centered.linear_map(B), u};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

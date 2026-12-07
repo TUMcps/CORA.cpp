@@ -25,7 +25,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -116,6 +116,6 @@ StlTimes Stl::get_times() const {
     return {out.windows, out.points};
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

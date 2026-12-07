@@ -24,10 +24,10 @@
 
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 
-namespace cora {
+namespace cora::dynamics {
 
-Zonotope priv_from_interval_matrix(const Interval &I);
+sets::Zonotope priv_from_interval_matrix(const sets::Interval &I);
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

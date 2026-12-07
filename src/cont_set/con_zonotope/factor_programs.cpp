@@ -26,7 +26,7 @@
 #include "global/blocks.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -39,6 +39,6 @@ Polytope::LinearPrograms ConZonotope::factor_programs() const {
     return F_.linear_programs(std::vector<double>(m, -1.0), std::vector<double>(m, 1.0));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -25,7 +25,9 @@
 
 #include "cont_dynamics/linear_sys/private/priv_verify.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -52,6 +54,6 @@ CanonicalInput priv_canonical_input(const LinearSys &sys, const Zonotope &U) {
     return in;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

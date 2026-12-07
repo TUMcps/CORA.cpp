@@ -21,7 +21,7 @@
 
 #include "cora/nn/train/loss.h"
 
-namespace cora {
+namespace cora::nn {
 
 std::unique_ptr<Loss> priv_point_loss(const PointOptions &options);
 std::unique_ptr<Loss> priv_set_loss(const SetOptions &options);
@@ -30,6 +30,6 @@ std::unique_ptr<Loss> priv_gowal_loss(const GowalOptions &options);
 std::unique_ptr<Loss> priv_trades_loss(const TradesOptions &options);
 std::unique_ptr<Loss> priv_sabr_loss(const SabrOptions &options);
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

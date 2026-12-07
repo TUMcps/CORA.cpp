@@ -36,7 +36,7 @@ struct PolyDims {
 /// The columns of a random set before the constructor, CORA's (n, h) generators and the exponents.
 struct PolyColumns {
     cora::Tensor c, G, GI;
-    cora::Exponents E;
+    cora::sets::Exponents E;
     std::vector<int64_t> id;
 };
 
@@ -51,7 +51,7 @@ inline std::vector<int64_t> poly_ids(int64_t p, int64_t shift = 0) {
 
 /// The columns of a random set of the shape over the identifiers id (default: poly_ids(p)).
 inline PolyColumns poly_columns(Random &rnd, const PolyDims &s, std::vector<int64_t> id = {}) {
-    cora::Exponents E;
+    cora::sets::Exponents E;
     for (int64_t l = 0; l < s.h; ++l) {
         std::vector<int> col(std::size_t(s.p), 0);
         for (int &e : col) {
@@ -66,7 +66,7 @@ inline PolyColumns poly_columns(Random &rnd, const PolyDims &s, std::vector<int6
 }
 
 /// The set of the columns, as CORA.cpp stores it (rows).
-inline cora::PolyZonotope poly_of(const PolyColumns &r) {
+inline cora::sets::PolyZonotope poly_of(const PolyColumns &r) {
     return {r.c.squeeze(-1), r.G.matrix_transpose(), r.GI.matrix_transpose(), r.E, r.id};
 }
 

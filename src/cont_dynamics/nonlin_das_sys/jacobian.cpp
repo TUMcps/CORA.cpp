@@ -27,7 +27,7 @@
 
 #include <mutex>
 
-namespace cora {
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -38,6 +38,6 @@ std::pair<Jacobians, Jacobians> NonlinDASys::jacobian(const Tensor &x, const Ten
     return jacobian_columns(x.expand_dims(-1), y.expand_dims(-1), u.expand_dims(-1));
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

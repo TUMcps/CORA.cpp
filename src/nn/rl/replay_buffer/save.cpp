@@ -28,7 +28,7 @@
 
 #include "cora/nn/rl/replay_buffer.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -69,6 +69,6 @@ void ReplayBuffer::save(torch::serialize::OutputArchive &archive, bool contents)
     aux_save_rows(archive, size_, state_, next_state_, action_, reward_, terminated_, gens_);
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

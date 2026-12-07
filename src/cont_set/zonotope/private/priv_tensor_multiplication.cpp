@@ -29,7 +29,7 @@
 #include "cont_set/zonotope/private/priv.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -137,6 +137,6 @@ Zonotope priv_tensor_multiplication(const Zonotope &Z, const Tensor &M,
                     (tilde.matmul(Tensor::like(G, selection, {P, C}))).matrix_transpose());
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

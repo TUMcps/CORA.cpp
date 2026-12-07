@@ -23,7 +23,7 @@
 
 #include "cora/specification/specification.h"
 
-namespace cora {
+namespace cora::specification {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -37,6 +37,6 @@ bool is_empty(const std::vector<Specification> &specs) {
     return specs.empty();
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

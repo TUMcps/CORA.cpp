@@ -32,7 +32,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -51,6 +51,6 @@ CORA_FROM_NUMBERS double Expr::eval(const std::vector<double> &x) const {
     return eval_tensor(tensors).data()[0];
 }
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -39,7 +39,7 @@ namespace cora::bench {
 constexpr double kInf = std::numeric_limits<double>::infinity();
 
 /// The network <name>.nn.json / .nn.bin of examples/data/benchmarks/networks.
-inline NeuralNetwork load_network(const std::string &name) {
+inline nn::NeuralNetwork load_network(const std::string &name) {
     // the folder of the data, and the numbers of the binary file
     const std::string folder = std::getenv("CORACPP_BENCHMARK_DATA")
                                    ? std::getenv("CORACPP_BENCHMARK_DATA")
@@ -48,24 +48,24 @@ inline NeuralNetwork load_network(const std::string &name) {
     const std::string bin = read_file(folder + "/networks/" + name + ".nn.bin");
     const auto *numbers = reinterpret_cast<const double *>(bin.data());
     // a layer: W row-major and b at their offsets, and the activation by name
-    std::vector<NeuralNetwork::Layer> layers;
-    std::vector<Activation> activations;
+    std::vector<nn::NeuralNetwork::Layer> layers;
+    std::vector<nn::Activation> activations;
     for (const Json &layer : meta["layers"].array) {
         const int64_t rows = layer["out"].integer(), cols = layer["in"].integer();
         const double *W = numbers + layer["W"].integer(), *b = numbers + layer["b"].integer();
         layers.push_back({Tensor::from_data(std::vector<double>(W, W + rows * cols), {rows, cols}),
                           Tensor::from_data(std::vector<double>(b, b + rows), {rows})});
         const std::string &act = layer["activation"].string;
-        activations.push_back(act == "relu"      ? Activation::relu
-                              : act == "tanh"    ? Activation::tanh
-                              : act == "sigmoid" ? Activation::sigmoid
-                                                 : Activation::identity);
+        activations.push_back(act == "relu"      ? nn::Activation::relu
+                              : act == "tanh"    ? nn::Activation::tanh
+                              : act == "sigmoid" ? nn::Activation::sigmoid
+                                                 : nn::Activation::identity);
     }
     return {layers, activations};
 }
 
 /// The box [lo, hi] (bounds may be infinite) as the halfspaces of a polytope.
-inline Polytope box_polytope(const std::vector<double> &lo, const std::vector<double> &hi) {
+inline sets::Polytope box_polytope(const std::vector<double> &lo, const std::vector<double> &hi) {
     // one halfspace per finite bound
     const auto n = int64_t(lo.size());
     std::vector<double> A, b;
@@ -89,7 +89,7 @@ inline Polytope box_polytope(const std::vector<double> &lo, const std::vector<do
 }
 
 /// The zonotope of the box (CORA's zonotope(interval(lo, hi))).
-inline Zonotope box_zonotope(const std::vector<double> &lo, const std::vector<double> &hi) {
+inline sets::Zonotope box_zonotope(const std::vector<double> &lo, const std::vector<double> &hi) {
     const auto n = int64_t(lo.size());
     std::vector<double> c, r;
     for (std::size_t i = 0; i < lo.size(); ++i) {
@@ -100,19 +100,20 @@ inline Zonotope box_zonotope(const std::vector<double> &lo, const std::vector<do
 }
 
 /// The polynomial zonotope of the box (CORA's polyZonotope(interval(lo, hi))).
-inline PolyZonotope box_poly(const std::vector<double> &lo, const std::vector<double> &hi) {
+inline sets::PolyZonotope box_poly(const std::vector<double> &lo, const std::vector<double> &hi) {
     const auto n = int64_t(lo.size());
-    return PolyZonotope(Interval(Tensor::from_data(lo, {n}), Tensor::from_data(hi, {n})));
+    return sets::PolyZonotope(
+        sets::Interval(Tensor::from_data(lo, {n}), Tensor::from_data(hi, {n})));
 }
 
 /// The options of the scripts: alg lin with the step, orders and the method of the network's
 /// polynomials. CORACPP_AINNCS_OPTIONS = time_step,tensor_order,taylor,zonotope,error,intermediate
 /// overrides the numbers (how the tuned settings were found).
-inline ClosedLoopOptions loop_options(double time_step, int tensor_order, int taylor_terms,
-                                      int zonotope_order, int error_order = 0,
-                                      int intermediate_order = 0,
-                                      PolyMethod method = PolyMethod::singh) {
-    ClosedLoopOptions o;
+inline dynamics::ClosedLoopOptions loop_options(double time_step, int tensor_order,
+                                                int taylor_terms, int zonotope_order,
+                                                int error_order = 0, int intermediate_order = 0,
+                                                nn::PolyMethod method = nn::PolyMethod::singh) {
+    dynamics::ClosedLoopOptions o;
     if (const char *tune = std::getenv("CORACPP_AINNCS_OPTIONS")) {
         std::sscanf(tune, "%lf,%d,%d,%d,%d,%d", &time_step, &tensor_order, &taylor_terms,
                     &zonotope_order, &error_order, &intermediate_order);
@@ -128,22 +129,24 @@ inline ClosedLoopOptions loop_options(double time_step, int tensor_order, int ta
     o.nn.poly_method = method;
     // CORACPP_NN_REGRESSION = extremum | bracket: the error of the regression line
     if (const char *error = std::getenv("CORACPP_NN_REGRESSION")) {
-        o.nn.regression_error =
-            std::string(error) == "bracket" ? RegressionError::bracket : RegressionError::extremum;
+        o.nn.regression_error = std::string(error) == "bracket" ? nn::RegressionError::bracket
+                                                                : nn::RegressionError::extremum;
     }
     return o;
 }
 
-inline const char *verdict_name(Verdict v) {
-    return v == Verdict::verified ? "VERIFIED" : v == Verdict::falsified ? "FALSIFIED" : "UNKNOWN";
+inline const char *verdict_name(dynamics::Verdict v) {
+    return v == dynamics::Verdict::verified    ? "VERIFIED"
+           : v == dynamics::Verdict::falsified ? "FALSIFIED"
+                                               : "UNKNOWN";
 }
 
 /// One instance: how to verify it, and the verdict of the ARCH-COMP 2026 report (CORA).
 struct AinncsInstance {
     std::string benchmark, label;
-    Verdict expected;
+    dynamics::Verdict expected;
     double expected_time; ///< CORA's time in the report (Table 1)
-    std::function<ClosedLoopVerdict(Rng &)> run;
+    std::function<dynamics::ClosedLoopVerdict(Rng &)> run;
     std::string tuning = ""; ///< what differs from the script (settings, input), if anything
 };
 
@@ -151,16 +154,17 @@ struct AinncsInstance {
 /// copies, as the instance outlives its arguments. CORACPP_BENCHMARK_VERBOSE prints the box of
 /// every set of a reach without the specification.
 template <class S>
-std::function<ClosedLoopVerdict(Rng &)>
-make_verify(const NonlinearSys &plant, const std::string &net, double dt, const S &X0,
-            const std::optional<Zonotope> &U, double t_final, const ClosedLoopOptions &options,
-            const TimedSpecifications &specs, const VerifySplit &split = {}, int64_t points = 20) {
+std::function<dynamics::ClosedLoopVerdict(Rng &)>
+make_verify(const dynamics::NonlinearSys &plant, const std::string &net, double dt, const S &X0,
+            const std::optional<sets::Zonotope> &U, double t_final,
+            const dynamics::ClosedLoopOptions &options, const dynamics::TimedSpecifications &specs,
+            const dynamics::VerifySplit &split = {}, int64_t points = 20) {
     return [=](Rng &rng) {
-        const NeurNetContrSys sys(plant, load_network(net), dt);
+        const dynamics::NeurNetContrSys sys(plant, load_network(net), dt);
         if (cora::bench::env_flag("CORACPP_BENCHMARK_VERBOSE")) {
-            const ReachSet<S> R = sys.reach(X0, U, t_final, options);
+            const dynamics::ReachSet<S> R = sys.reach(X0, U, t_final, options);
             for (std::size_t k = 0; k < R.time_point.size(); ++k) {
-                const Interval box = R.time_point[k].interval();
+                const sets::Interval box = R.time_point[k].interval();
                 std::cerr << "  t = " << R.time[k] << ": inf";
                 for (const double d : box.inf().data()) {
                     std::cerr << ' ' << d;
@@ -173,11 +177,11 @@ make_verify(const NonlinearSys &plant, const std::string &net, double dt, const 
             }
         }
         // CORACPP_AINNCS_SPLIT = depth,threads[,rule] overrides the splitting of verify
-        VerifySplit tuned = split;
+        dynamics::VerifySplit tuned = split;
         if (const char *env = std::getenv("CORACPP_AINNCS_SPLIT")) {
             int rule = int(tuned.rule);
             std::sscanf(env, "%d,%d,%d", &tuned.depth, &tuned.max_threads, &rule);
-            tuned.rule = VerifySplit::Rule(rule);
+            tuned.rule = dynamics::VerifySplit::Rule(rule);
         }
         // CORACPP_AINNCS_POINTS = n sets the number of random runs
         int64_t runs = points;
@@ -189,12 +193,13 @@ make_verify(const NonlinearSys &plant, const std::string &net, double dt, const 
 }
 
 template <class S>
-std::function<ClosedLoopVerdict(Rng &)>
-make_verify(const NonlinearSys &plant, const std::string &net, double dt, const S &X0,
-            const std::optional<Zonotope> &U, double t_final, const ClosedLoopOptions &options,
-            const TimedSpecification &spec, const VerifySplit &split = {}, int64_t points = 20) {
-    return make_verify(plant, net, dt, X0, U, t_final, options, TimedSpecifications{spec}, split,
-                       points);
+std::function<dynamics::ClosedLoopVerdict(Rng &)>
+make_verify(const dynamics::NonlinearSys &plant, const std::string &net, double dt, const S &X0,
+            const std::optional<sets::Zonotope> &U, double t_final,
+            const dynamics::ClosedLoopOptions &options, const dynamics::TimedSpecification &spec,
+            const dynamics::VerifySplit &split = {}, int64_t points = 20) {
+    return make_verify(plant, net, dt, X0, U, t_final, options, dynamics::TimedSpecifications{spec},
+                       split, points);
 }
 
 /// Runs the instance of the name, prints the line of the scripts ('benchmark,instance,verdict,
@@ -208,13 +213,13 @@ inline bool run_instance(const std::vector<AinncsInstance> &instances, const std
         // a seeded generator, timed with the simulations as the scripts' tTotal
         Rng rng(1);
         const auto start = std::chrono::steady_clock::now();
-        const ClosedLoopVerdict out = inst.run(rng);
+        const dynamics::ClosedLoopVerdict out = inst.run(rng);
         const std::chrono::duration<double> wall = std::chrono::steady_clock::now() - start;
         // the line of the scripts, then what the run adds on stderr
         std::cout << inst.benchmark << "," << inst.label << "," << verdict_name(out.verdict) << ","
                   << wall.count() << '\n'
                   << std::flush;
-        if (out.verdict == Verdict::unknown) {
+        if (out.verdict == dynamics::Verdict::unknown) {
             std::cerr << "  reach up to t = " << out.time_reached
                       << (out.exploded   ? " (sets exploded)"
                           : out.violated ? " (violation)"

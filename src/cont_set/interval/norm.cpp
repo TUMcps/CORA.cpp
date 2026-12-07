@@ -39,7 +39,7 @@
 
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -100,6 +100,6 @@ Tensor Interval::norm_impl(Tensor::Norm type, const std::string &method) const {
 }
 
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

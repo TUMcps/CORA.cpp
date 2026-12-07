@@ -43,7 +43,10 @@
 
 #include "cont_dynamics/nonlinear_sys_dt/private/priv.h"
 
-namespace cora {
+using namespace cora::sets;
+using namespace cora::tensor;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -176,6 +179,6 @@ std::pair<Zonotope, Zonotope> priv_lin_reach(const NonlinearSysDT &sys, const Zo
     return {(Rtp + error).reduce(alg.zonotope_order), error};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

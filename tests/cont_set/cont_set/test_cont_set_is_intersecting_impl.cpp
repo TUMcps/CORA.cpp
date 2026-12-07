@@ -17,6 +17,7 @@
 #include "unregistered_set.h"
 
 using namespace cora;
+using namespace cora::sets;
 using test::check;
 using test::vec;
 
@@ -32,29 +33,33 @@ void is_intersecting_impl_agrees_with_the_entry(const std::string &b) {
     for (const ContSet *A : {static_cast<const ContSet *>(&I), static_cast<const ContSet *>(&Z)}) {
         for (const ContSet *B : {static_cast<const ContSet *>(&J), static_cast<const ContSet *>(&K),
                                  static_cast<const ContSet *>(&Z)}) {
-            check(cora::detail::is_intersecting_impl(*A, *B, std::nullopt) ==
+            check(cora::sets::detail::is_intersecting_impl(*A, *B, std::nullopt) ==
                       is_intersecting(*A, *B),
                   b + ": as the entry");
         }
     }
-    check(cora::detail::is_intersecting_impl(I, J, std::nullopt) &&
-              cora::detail::is_intersecting_impl(I, K, std::nullopt),
+    check(cora::sets::detail::is_intersecting_impl(I, J, std::nullopt) &&
+              cora::sets::detail::is_intersecting_impl(I, K, std::nullopt),
           b + ": the boxes meet");
     const Interval far(vec({5.0, 5.0}), vec({6.0, 6.0}));
-    check(!cora::detail::is_intersecting_impl(I, far, std::nullopt), b + ": far boxes do not");
+    check(!cora::sets::detail::is_intersecting_impl(I, far, std::nullopt),
+          b + ": far boxes do not");
 }
 
 /// A pair without an entry is noops; the entry checks the dimensions.
 void a_pair_without_an_entry() {
     const Interval I(vec({0.0, 0.0}), vec({1.0, 1.0})), I1(vec({0.0}), vec({1.0}));
     check(test::raises(
-              [&] { cora::detail::is_intersecting_impl(test::UnregisteredSet(), I, std::nullopt); },
+              [&] {
+                  cora::sets::detail::is_intersecting_impl(test::UnregisteredSet(), I,
+                                                           std::nullopt);
+              },
               Error::noops),
           "isIntersecting_: no pair");
     check(test::raises([&] { is_intersecting(I, I1); }, Error::dimension_mismatch),
           "the entry checks the dimensions");
     ChecksScope off(false);
-    check(cora::detail::is_intersecting_impl(I, I, std::nullopt), "the checks off");
+    check(cora::sets::detail::is_intersecting_impl(I, I, std::nullopt), "the checks off");
 }
 
 } // namespace

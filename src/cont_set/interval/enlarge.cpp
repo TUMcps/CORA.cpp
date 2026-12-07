@@ -33,7 +33,7 @@
 #include <limits>
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -121,6 +121,6 @@ Interval Interval::enlarge(double factor) const {
 Set Interval::enlarge_impl(const Tensor &factor) const { return enlarge(factor); }
 
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

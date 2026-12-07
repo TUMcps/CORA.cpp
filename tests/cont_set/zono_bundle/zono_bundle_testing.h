@@ -24,12 +24,12 @@
 namespace test {
 
 /// A bundle of k zonotopes of n dimensions and m generators, all containing `common` (n).
-inline cora::ZonoBundle random_zono_bundle(cora::Rng &rng, int n, int k, int m,
-                                           cora::Tensor *common = nullptr) {
+inline cora::sets::ZonoBundle random_zono_bundle(cora::Rng &rng, int n, int k, int m,
+                                                 cora::Tensor *common = nullptr) {
     std::vector<double> x0(n);
     rng.normal(x0.data(), x0.size(), 1.0);
     const cora::Tensor point = column(x0);
-    std::vector<cora::Zonotope> members;
+    std::vector<cora::sets::Zonotope> members;
     for (int i = 0; i < k; ++i) {
         std::vector<double> G(std::size_t(n) * m), b(m);
         rng.normal(G.data(), G.size(), 1.0);
@@ -41,20 +41,20 @@ inline cora::ZonoBundle random_zono_bundle(cora::Rng &rng, int n, int k, int m,
     if (common) {
         *common = point.squeeze(-1);
     }
-    return cora::ZonoBundle(std::move(members));
+    return cora::sets::ZonoBundle(std::move(members));
 }
 
 /// The zonotopes [-2, 2] x [-1, 1] and c = (1, 0), G = [1 1; 0 1] (a hexagon in [-1, 3] x [-1, 1]):
 /// both contain the origin, and their boxes meet in [-1, 2] x [-1, 1].
-inline cora::ZonoBundle two_zonotopes() {
-    return cora::ZonoBundle(
-        {cora::Zonotope(vec({0.0, 0.0}), cora::Tensor({{2.0, 0.0}, {0.0, 1.0}})),
-         cora::Zonotope(vec({1.0, 0.0}), cora::Tensor({{1.0, 0.0}, {1.0, 1.0}}))});
+inline cora::sets::ZonoBundle two_zonotopes() {
+    return cora::sets::ZonoBundle(
+        {cora::sets::Zonotope(vec({0.0, 0.0}), cora::Tensor({{2.0, 0.0}, {0.0, 1.0}})),
+         cora::sets::Zonotope(vec({1.0, 0.0}), cora::Tensor({{1.0, 0.0}, {1.0, 1.0}}))});
 }
 
 /// Whether the points p (..., n) lie in every member of the bundle.
-inline bool in_every_member(const cora::ZonoBundle &bundle, const cora::Tensor &p) {
-    for (const cora::Zonotope &Z : bundle.zonotopes()) {
+inline bool in_every_member(const cora::sets::ZonoBundle &bundle, const cora::Tensor &p) {
+    for (const cora::sets::Zonotope &Z : bundle.zonotopes()) {
         if (!Z.contains(p).all()) {
             return false;
         }
@@ -64,7 +64,7 @@ inline bool in_every_member(const cora::ZonoBundle &bundle, const cora::Tensor &
 
 /// N points (N, n) of the bundle: the common point (n) first, then by rejection from the first
 /// member.
-inline cora::Tensor bundle_points(const cora::ZonoBundle &bundle, cora::Rng &rng, int N,
+inline cora::Tensor bundle_points(const cora::sets::ZonoBundle &bundle, cora::Rng &rng, int N,
                                   const cora::Tensor &common) {
     std::vector<cora::Tensor> kept{common.expand_dims(0)};
     for (int round = 0; round < 200 && int(kept.size()) < N; ++round) {

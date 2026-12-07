@@ -29,7 +29,9 @@
 
 #include <mutex>
 
-namespace cora {
+using namespace cora::tensor;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -89,6 +91,6 @@ std::pair<Hessians, Hessians> NonlinDASys::hessian_enclosure(const Range &x, con
     return {Hessians(all.begin(), split), Hessians(split, all.end())};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //
