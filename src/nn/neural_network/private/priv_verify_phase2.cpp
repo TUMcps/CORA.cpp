@@ -641,6 +641,7 @@ bool ConZonotopeBounding::aux_affine_slopes(const ZonoPropagation &out, const Zo
         std::size_t(std::max<int64_t>(1, co.max_bytes / std::max<int64_t>(1, 8 * 32 * width)));
     const Tensor Aall = A_.reshape({P_ * K_, A_.shape()[2]}), ball = b_.reshape({P_ * K_});
     std::vector<std::vector<Tensor>> parts(net_->W.size());
+    // the slopes chunk by chunk, one pass each
     try {
         priv_oom_site("affine_bab_slopes");
         for (std::size_t at = 0; at < rows.size(); at += chunk) {

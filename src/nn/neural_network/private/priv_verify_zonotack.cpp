@@ -470,6 +470,7 @@ std::string ConZonotopeBounding::branch_and_bound(NnProblem &problem, double dea
     net_->deadline = std::min(deadline, problem.deadline);
     found_ = &found;
     stats_ = &stats;
+    // the memory budgets, where they are set
     if (slot_budget_ >= 0) {
         stats["slot_budget"] = slot_budget_;
     }
