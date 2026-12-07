@@ -43,7 +43,9 @@ namespace {
 /// The array a padded with NaN along `axis` to `length` entries.
 Tensor aux_pad(const Tensor &a, int axis, int64_t length) {
     const int64_t have = a.shape()[axis];
-    if (have >= length) return a;
+    if (have >= length) {
+        return a;
+    }
     std::vector<int64_t> shape = a.shape();
     shape[std::size_t(axis)] = length - have;
     return Tensor::concat({a, a.full_like(Shape(shape), std::numeric_limits<double>::quiet_NaN())},
@@ -57,22 +59,29 @@ std::optional<Tensor> aux_join(const std::vector<Trajectory> &parts,
                                int axis, int64_t K, const char *what) {
     const bool any = std::any_of(parts.begin(), parts.end(),
                                  [&](const Trajectory &T) { return (T.*get)().has_value(); });
-    if (!any) return std::nullopt;
+    if (!any) {
+        return std::nullopt;
+    }
     bool all_initial = true;
     int64_t length = 0;
     for (const Trajectory &T : parts) {
-        if (!(T.*get)())
+        if (!(T.*get)()) {
             CORA_FAIL(Error::wrong_value,
                       std::string("concat: every part needs ") + what + " if one has it");
+        }
         // the time points a part lacks to the longest are added to its own
         const int64_t have = (T.*get)()->shape()[axis];
         all_initial = all_initial && have == 1;
         length = std::max(length, have + K - T.num_steps());
     }
-    if (all_initial) length = 1;
+    if (all_initial) {
+        length = 1;
+    }
     std::vector<Tensor> padded;
     padded.reserve(parts.size());
-    for (const Trajectory &T : parts) padded.push_back(aux_pad(*(T.*get)(), axis, length));
+    for (const Trajectory &T : parts) {
+        padded.push_back(aux_pad(*(T.*get)(), axis, length));
+    }
     return Tensor::concat(padded, 0);
 }
 
@@ -81,12 +90,15 @@ std::optional<Tensor> aux_join(const std::vector<Trajectory> &parts,
 
 /// Raises if there is no part, or the parts differ in sampling time.
 void aux_check_inputs(const std::vector<Trajectory> &parts) {
-    if (!(!parts.empty()))
+    if (!(!parts.empty())) {
         CORA_FAIL(Error::wrong_value, std::string("concat: give at least one trajectory"));
-    for (const Trajectory &T : parts)
-        if (!(std::abs(T.time_step() - parts.front().time_step()) <= numerics::kSamplingMatch))
+    }
+    for (const Trajectory &T : parts) {
+        if (!(std::abs(T.time_step() - parts.front().time_step()) <= numerics::kSamplingMatch)) {
             CORA_FAIL(Error::wrong_value,
                       std::string("concat: the parts must share the sampling time"));
+        }
+    }
 }
 
 } // namespace
@@ -97,13 +109,18 @@ void aux_check_inputs(const std::vector<Trajectory> &parts) {
 Trajectory Trajectory::concat(const std::vector<Trajectory> &parts) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(parts);
+    if (checks.on()) {
+        aux_check_inputs(parts);
+    }
 
     // 1. the longest part carries the times
     const Trajectory *longest = &parts.front();
     // 2. find it
-    for (const Trajectory &T : parts)
-        if (T.num_steps() > longest->num_steps()) longest = &T;
+    for (const Trajectory &T : parts) {
+        if (T.num_steps() > longest->num_steps()) {
+            longest = &T;
+        }
+    }
 
     // 3. its number of time points
     const int64_t K = longest->num_steps();

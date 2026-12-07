@@ -32,7 +32,9 @@ namespace {
 double dot_column(const std::vector<double> &points, int n, int N, int j,
                   const std::vector<double> &d) {
     double v = 0.0;
-    for (int i = 0; i < n; ++i) v += d[i] * points[i * N + j];
+    for (int i = 0; i < n; ++i) {
+        v += d[i] * points[i * N + j];
+    }
     return v;
 }
 
@@ -51,8 +53,12 @@ void rand_point_samples_the_set(const std::string &b) {
         const std::vector<double> d = random_direction(rng, n);
         const double rho = support(Z, d);
         double best = -1e300, centre = 0.0;
-        for (int i = 0; i < n; ++i) centre += d[i] * c[i];
-        for (int j = 0; j < N; ++j) best = std::max(best, dot_column(points, n, N, j, d));
+        for (int i = 0; i < n; ++i) {
+            centre += d[i] * c[i];
+        }
+        for (int j = 0; j < N; ++j) {
+            best = std::max(best, dot_column(points, n, N, j, d));
+        }
         worst_excess = std::max(worst_excess, best - rho);
         reached = std::min(reached, (best - centre) / (rho - centre));
     }
@@ -62,7 +68,9 @@ void rand_point_samples_the_set(const std::string &b) {
     std::vector<double> mean(n, 0.0);
     // the points are centred
     for (int i = 0; i < n; ++i) {
-        for (int j = 0; j < N; ++j) mean[i] += points[i * N + j] / N;
+        for (int j = 0; j < N; ++j) {
+            mean[i] += points[i * N + j] / N;
+        }
         check(std::abs(mean[i] - c[i]) < 0.12, b + ": the points are not centred on the set");
     }
     check(!close(Z.rand_point(N, rng), P), b + ": successive draws differ");
@@ -85,7 +93,9 @@ void extreme_points_are_corners(const std::string &b) {
             double dist = 0.0;
             for (int i = 0; i < n; ++i) {
                 double x = c[i];
-                for (int k = 0; k < m; ++k) x += G[k * n + i] * ((corner >> k & 1) ? 1.0 : -1.0);
+                for (int k = 0; k < m; ++k) {
+                    x += G[k * n + i] * ((corner >> k & 1) ? 1.0 : -1.0);
+                }
                 dist += std::abs(points[i * N + j] - x);
             }
             nearest = std::min(nearest, dist);

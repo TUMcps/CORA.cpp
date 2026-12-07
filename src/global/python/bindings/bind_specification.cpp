@@ -78,7 +78,9 @@ void bind_specification(py::module_ &m) {
             .def_property_readonly(
                 "time",
                 [](const Specification &spec) -> py::object {
-                    if (!spec.time()) return py::none();
+                    if (!spec.time()) {
+                        return py::none();
+                    }
                     return py::make_tuple(spec.time()->first, spec.time()->second);
                 },
                 docs::Specification_time)
@@ -153,7 +155,9 @@ void bind_specification(py::module_ &m) {
         [](const std::vector<Specification> &specs, const py::object &points,
            const std::optional<std::vector<double>> &times) -> py::object {
             const Tensor P = matrix_of(points, "the points");
-            if (times) return py::float_(robustness(specs, P, *times));
+            if (times) {
+                return py::float_(robustness(specs, P, *times));
+            }
             return values(robustness(specs, P));
         },
         py::arg("specs"), py::arg("points"), py::arg("times") = py::none(), docs::robustness_2);

@@ -27,12 +27,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 void priv_check_points(const Capsule &C, const Tensor &p, const char *operation) {
-    if (!p.defined() || !is_vector(p, C.dim()))
+    if (!p.defined() || !is_vector(p, C.dim())) {
         CORA_FAIL(
             Error::dimension_mismatch,
             std::string(operation) + ": " +
                 ("the points must be (..., " + std::to_string(C.dim()) + "), one per row, got " +
                  (p.defined() ? "the shape " + shape_text(p.shape()) : std::string("no tensor"))));
+    }
 }
 
 } // namespace cora

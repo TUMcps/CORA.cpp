@@ -76,16 +76,22 @@ Tensor aux_seed(const Tensor &points, int64_t k, Rng &rng) {
         // the squared distance to the nearest chosen center, then a draw weighted by it
         const std::vector<double> d = aux_distances(points, points.take(chosen, 0)).min(1).data();
         double total = 0;
-        for (const double x : d) total += x;
+        for (const double x : d) {
+            total += x;
+        }
         rng.uniform(&u, 1, 0, total);
         int64_t next = 0;
         double acc = 0;
         for (; next < N - 1; ++next) {
             acc += d[std::size_t(next)];
-            if (acc > u && d[std::size_t(next)] > 0) break;
+            if (acc > u && d[std::size_t(next)] > 0) {
+                break;
+            }
         }
         // all points coincide with the centers: any further point
-        if (total == 0) next = int64_t(chosen.size()) % N;
+        if (total == 0) {
+            next = int64_t(chosen.size()) % N;
+        }
         chosen.push_back(next);
     }
     return points.take(chosen, 0);
@@ -105,7 +111,9 @@ KMeans aux_replicate(const Tensor &points, int64_t k, int iterations, Rng &rng) 
         const bool changed = labels != c.labels;
         c.labels = labels;
         c.cost = dist.min(1).sum().item();
-        if (!changed || it == iterations) break;
+        if (!changed || it == iterations) {
+            break;
+        }
         // the mean of every cluster, the old center for an empty one
         std::vector<double> onehot(std::size_t(N * k), 0.0), counts(std::size_t(k), 0.0);
         for (int64_t i = 0; i < N; ++i) {
@@ -127,10 +135,12 @@ KMeans aux_replicate(const Tensor &points, int64_t k, int iterations, Rng &rng) 
 // Raises if the points are no matrix (N, d), k is not in 1..N, or the distance is unknown.
 void aux_check_kmeans(const Tensor &points, int64_t k, const KMeansOptions &options) {
     const int64_t N = points.ndim() == 2 ? points.shape()[0] : 0;
-    if (points.ndim() != 2 || k < 1 || k > N)
+    if (points.ndim() != 2 || k < 1 || k > N) {
         CORA_FAIL(Error::wrong_value, "kmeans: needs points (N, d) and 1 <= k <= N");
-    if (options.distance != "sqeuclidean" && options.distance != "cosine")
+    }
+    if (options.distance != "sqeuclidean" && options.distance != "cosine") {
         CORA_FAIL(Error::wrong_value, "kmeans: distance must be 'sqeuclidean' or 'cosine'");
+    }
 }
 
 // The clustering of least cost among the replicates; the first one wins a tie.
@@ -139,7 +149,9 @@ KMeans aux_best_replicate(const Tensor &X, int64_t k, const KMeansOptions &optio
     best.cost = std::numeric_limits<double>::infinity();
     for (int r = 0; r < std::max(1, options.replicates); ++r) {
         KMeans c = aux_replicate(X, k, options.iterations, rng);
-        if (c.cost < best.cost) best = std::move(c);
+        if (c.cost < best.cost) {
+            best = std::move(c);
+        }
     }
     return best;
 }

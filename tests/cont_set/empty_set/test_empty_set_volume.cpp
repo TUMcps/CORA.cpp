@@ -21,8 +21,9 @@ using test::check;
 namespace {
 
 void the_volume_is_zero(const std::string &b) {
-    for (const int64_t n : {0, 1, 7})
+    for (const int64_t n : {0, 1, 7}) {
         check(EmptySet(n).volume() == 0.0, b + ": dimension " + std::to_string(n));
+    }
 }
 
 /// volume takes no input to refuse; with the checks off the answer is the same.

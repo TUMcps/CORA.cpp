@@ -42,33 +42,38 @@ namespace {
 /// Raises if the inputs of Zonotope::linear_map are wrong.
 void aux_check_inputs(const Zonotope &self, int64_t elem_rank, const Tensor &c, const Tensor &M) {
     const int64_t inner = elem_rank == 1 ? self.dim() : c.size(-2);
-    if (!(M.shape().size() >= 2 && M.shape().back() == inner))
+    if (!(M.shape().size() >= 2 && M.shape().back() == inner)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "linear_map: the matrix needs " + std::to_string(inner) +
                       " columns (the rows of the elements of Z), got the shape " +
                       shape_text(M.shape()));
-    if (!(elem_rank <= 2))
+    }
+    if (!(elem_rank <= 2)) {
         CORA_FAIL(Error::not_supported, std::string("linear_map: elements of rank 1 or 2 only"));
+    }
 }
 
 /// Raises if the inputs of Zonotope::matmul_right are wrong.
 void aux_check_inputs(const Tensor &M, const Tensor &c, int64_t elem_rank) {
-    if (!(M.shape().size() >= 2 && M.size(-2) == c.size(-1) && elem_rank <= 2))
+    if (!(M.shape().size() >= 2 && M.size(-2) == c.size(-1) && elem_rank <= 2)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "matmul: the matrix needs " + std::to_string(c.size(-1)) +
                       " rows (the last element dim of Z), got the shape " + shape_text(M.shape()));
+    }
 }
 
 /// Raises if the inputs of Zonotope::linear_map are wrong.
 void aux_check_inputs(const Zonotope &self, int64_t elem_rank, const Interval &I) {
-    if (!(elem_rank == 1))
+    if (!(elem_rank == 1)) {
         CORA_FAIL(Error::not_supported,
                   std::string("linear_map: an interval matrix maps a vector zonotope"));
-    if (!(I.elem_rank() == 2 && I.inf().shape().back() == self.dim()))
+    }
+    if (!(I.elem_rank() == 2 && I.inf().shape().back() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "linear_map: the interval matrix needs " +
                                                  std::to_string(self.dim()) +
                                                  " columns (the dimension of Z), got the shape " +
                                                  shape_text(I.inf().shape()));
+    }
 }
 
 } // namespace
@@ -79,10 +84,14 @@ void aux_check_inputs(const Zonotope &self, int64_t elem_rank, const Interval &I
 Zonotope Zonotope::linear_map(const Tensor &M) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, elem_rank_, c_, M);
+    if (checks.on()) {
+        aux_check_inputs(*this, elem_rank_, c_, M);
+    }
 
     // 1. matrix zonotope: M X for every matrix X, the plain products, the batch dims of M broadcast
-    if (elem_rank_ == 2) return {M.matmul(c_), M.expand_dims(-3).matmul(G_), 2};
+    if (elem_rank_ == 2) {
+        return {M.matmul(c_), M.expand_dims(-3).matmul(G_), 2};
+    }
     // 2. center and generators mapped
     auto [c, G] = Tensor::zonotope_linear_map(M, c_, G_);
     // 3. zonotope
@@ -92,10 +101,14 @@ Zonotope Zonotope::linear_map(const Tensor &M) const {
 Zonotope Zonotope::matmul_right(const Tensor &M) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(M, c_, elem_rank_);
+    if (checks.on()) {
+        aux_check_inputs(M, c_, elem_rank_);
+    }
 
     // 1. matrix zonotope: X M for every matrix X
-    if (elem_rank_ == 2) return {c_.matmul(M), G_.matmul(M.expand_dims(-3)), 2};
+    if (elem_rank_ == 2) {
+        return {c_.matmul(M), G_.matmul(M.expand_dims(-3)), 2};
+    }
     // 2. x M = M' x for every point x
     auto [c, G] = Tensor::zonotope_linear_map(M.matrix_transpose(), c_, G_);
     // 3. zonotope
@@ -105,7 +118,9 @@ Zonotope Zonotope::matmul_right(const Tensor &M) const {
 Zonotope Zonotope::linear_map(const Interval &I) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, elem_rank_, I);
+    if (checks.on()) {
+        aux_check_inputs(*this, elem_rank_, I);
+    }
 
     // 1. the center matrix maps Z; the radius adds one axis-aligned generator per dimension
     auto [c, G] = Tensor::zonotope_interval_map(I.inf(), I.sup(), c_, G_);

@@ -50,7 +50,9 @@ using Vars = std::vector<Expr>;
 /// A 3x3 matrix of expressions times a vector.
 Vars aux_matvec(const std::vector<Vars> &M, const Vars &v) {
     Vars out;
-    for (const Vars &row : M) out.push_back(row[0] * v[0] + row[1] * v[1] + row[2] * v[2]);
+    for (const Vars &row : M) {
+        out.push_back(row[0] * v[0] + row[1] * v[1] + row[2] * v[2]);
+    }
     return out;
 }
 
@@ -87,8 +89,9 @@ NonlinearSys aux_airplane() {
                                         {zero, zero, Expr(Iy) * one}},
                                        v);
             Vars f;
-            for (const Vars *part : {&f1, &f2, &f3, &f4})
+            for (const Vars *part : {&f1, &f2, &f3, &f4}) {
                 f.insert(f.end(), part->begin(), part->end());
+            }
             return f;
         },
         12, 6};
@@ -102,9 +105,13 @@ std::vector<AinncsInstance> aux_instances() {
     std::vector<AinncsInstance> v;
     // Airplane: y, phi, theta, psi in [-1, 1]; falsified by a simulation
     std::vector<double> lo(12, -kInf), hi(12, kInf);
-    for (const int i : {1, 6, 7, 8}) lo[std::size_t(i)] = -1, hi[std::size_t(i)] = 1;
+    for (const int i : {1, 6, 7, 8}) {
+        lo[std::size_t(i)] = -1, hi[std::size_t(i)] = 1;
+    }
     std::vector<double> a_lo(12, 0.0), a_hi(12, 0.0);
-    for (const int i : {3, 4, 5, 6, 7, 8}) a_hi[std::size_t(i)] = 1;
+    for (const int i : {3, 4, 5, 6, 7, 8}) {
+        a_hi[std::size_t(i)] = 1;
+    }
     v.push_back({"Airplane", "continuous", Verdict::falsified, 6.809,
                  make_verify(aux_airplane(), "airplane", 0.1, box_poly(a_lo, a_hi), none, 2.0,
                              loop_options(0.1, 2, 4, 10),

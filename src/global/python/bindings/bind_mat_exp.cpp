@@ -41,9 +41,10 @@ void bind_expm_results(py::module_ &m) {
 /// An optional initial order and power, given together or not at all.
 bool initial_given(const std::optional<int64_t> &order, const std::optional<Interval> &power,
                    const char *what) {
-    if (order.has_value() != power.has_value())
+    if (order.has_value() != power.has_value()) {
         CORA_FAIL(Error::wrong_value,
                   std::string(what) + ": give initial_order and initial_power together");
+    }
     return order.has_value();
 }
 
@@ -69,8 +70,9 @@ void bind_mat_exp(py::module_ &parent) {
     m.def(
         "powers",
         [](const Interval &A, int64_t max_order, Opt initial_order, const OptI &initial_power) {
-            if (initial_given(initial_order, initial_power, "powers"))
+            if (initial_given(initial_order, initial_power, "powers")) {
                 return mat_exp::powers(A, max_order, *initial_order, *initial_power);
+            }
             return mat_exp::powers(A, max_order);
         },
         py::arg("A"), py::arg("max_order"), py::arg("initial_order") = py::none(),
@@ -80,8 +82,9 @@ void bind_mat_exp(py::module_ &parent) {
         "expm",
         [](const Interval &A, int64_t max_order, std::optional<double> r, Opt initial_order,
            const OptI &initial_power) {
-            if (initial_given(initial_order, initial_power, "expm"))
+            if (initial_given(initial_order, initial_power, "expm")) {
                 return mat_exp::expm(A, r.value_or(1.0), max_order, *initial_order, *initial_power);
+            }
             return r ? mat_exp::expm(A, *r, max_order) : mat_exp::expm(A, max_order);
         },
         py::arg("A"), py::arg("max_order") = 10, py::arg("r") = py::none(),
@@ -90,8 +93,9 @@ void bind_mat_exp(py::module_ &parent) {
     m.def(
         "expm_independent",
         [](const Interval &A, int64_t max_order, Opt initial_order, const OptI &initial_power) {
-            if (initial_given(initial_order, initial_power, "expm_independent"))
+            if (initial_given(initial_order, initial_power, "expm_independent")) {
                 return mat_exp::expm_independent(A, max_order, *initial_order, *initial_power);
+            }
             return mat_exp::expm_independent(A, max_order);
         },
         py::arg("A"), py::arg("max_order"), py::arg("initial_order") = py::none(),

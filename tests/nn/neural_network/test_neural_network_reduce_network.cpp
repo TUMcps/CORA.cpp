@@ -30,7 +30,9 @@ namespace {
 NeuralNetwork aux_network(Activation a, int64_t inputs = 2) {
     std::vector<double> W, b, V;
     for (int64_t i = 0; i < 10; ++i) {
-        for (int64_t j = 0; j < inputs; ++j) W.push_back(j == 0 ? 0.001 : 0.0);
+        for (int64_t j = 0; j < inputs; ++j) {
+            W.push_back(j == 0 ? 0.001 : 0.0);
+        }
         b.push_back(0.1 * double(i));
         V.push_back(1.0 + 0.1 * double(i));
     }
@@ -54,8 +56,12 @@ bool aux_contains(const NeuralNetwork &nn, const Zonotope &X, const Zonotope &Y)
             // the point's value along the direction
             for (int j = 0; j < 50; ++j) {
                 double v = 0;
-                for (int64_t i = 0; i < m; ++i) v += d[std::size_t(i)] * y[std::size_t(j * m + i)];
-                if (v > bound + 1e-9) return false;
+                for (int64_t i = 0; i < m; ++i) {
+                    v += d[std::size_t(i)] * y[std::size_t(j * m + i)];
+                }
+                if (v > bound + 1e-9) {
+                    return false;
+                }
             }
         }
     }
@@ -64,7 +70,9 @@ bool aux_contains(const NeuralNetwork &nn, const Zonotope &X, const Zonotope &Y)
 
 int64_t aux_count(const Tensor &mask) {
     int64_t n = 0;
-    for (const double v : mask.data()) n += v != 0.0;
+    for (const double v : mask.data()) {
+        n += v != 0.0;
+    }
     return n;
 }
 

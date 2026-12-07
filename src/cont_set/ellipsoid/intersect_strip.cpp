@@ -79,7 +79,9 @@ double aux_quadratic(const Tensor &delta, const Tensor &M) {
 /// The ellipsoid with the shape Q (symmetrized) and the center c, or the empty one for a negative
 /// level, where the combination has no point.
 Ellipsoid aux_result(const Ellipsoid &E, const Tensor &Q, const Tensor &c, double sigma_sq) {
-    if (sigma_sq < 0.0) return Ellipsoid::empty(E.dim());
+    if (sigma_sq < 0.0) {
+        return Ellipsoid::empty(E.dim());
+    }
     return {c.squeeze(-1), (Q + Q.matrix_transpose()) * 0.5};
 }
 
@@ -87,7 +89,9 @@ Ellipsoid aux_result(const Ellipsoid &E, const Tensor &Q, const Tensor &c, doubl
 Ellipsoid::StripResult aux_gollamudi(const Ellipsoid &E, const Tensor &C, double phi,
                                      const Tensor &y, double sigma_sq_prev) {
     const auto [delta, squared] = aux_innovation(E, C, y);
-    if (!(sigma_sq_prev + squared > phi)) return {E, sigma_sq_prev};
+    if (!(sigma_sq_prev + squared > phi)) {
+        return {E, sigma_sq_prev};
+    }
     const double eps = machine_eps(E.Q().dtype());
     const Tensor G = C.matmul(E.Q()).matmul(C.matrix_transpose());
     const double g = aux_largest(G);
@@ -96,14 +100,17 @@ Ellipsoid::StripResult aux_gollamudi(const Ellipsoid &E, const Tensor &C, double
     if (!within_tol(delta, delta.zeros_like(), eps).min().item()) {
         const double beta = (phi - sigma_sq_prev) / squared;
         const double omega = 1.0 + beta * (g - 1.0);
-        if (within_tol(g, 1.0, eps))
+        if (within_tol(g, 1.0, eps)) {
             nu = (1.0 - beta) / 2.0;
-        else if (omega > 0.0)
+        } else if (omega > 0.0) {
             nu = 1.0 / (1.0 - g) * (1.0 - std::sqrt(g / omega));
+        }
     }
     const double lambda = std::min(numerics::kStripWeight, nu);
     // the combination needs a weight in [0, 1); NaN fails the test
-    if (!(lambda >= 0.0 && lambda < 1.0)) return {E, sigma_sq_prev};
+    if (!(lambda >= 0.0 && lambda < 1.0)) {
+        return {E, sigma_sq_prev};
+    }
     const Tensor weighted = G.eye_like(G.shape().back()) * (1.0 - lambda) + G * lambda;
     const double sigma_sq = 1.0 - lambda + lambda * phi * phi -
                             lambda * (1.0 - lambda) * aux_quadratic(delta, weighted.inv());
@@ -120,7 +127,9 @@ Ellipsoid::StripResult aux_liu(const Ellipsoid &E, const Tensor &C,
                                const Ellipsoid::StripMeasurement &sys, const Tensor &y,
                                double sigma_sq_prev) {
     const auto [delta, squared] = aux_innovation(E, C, y);
-    if (!(sigma_sq_prev + squared > 1.0)) return {E, sigma_sq_prev};
+    if (!(sigma_sq_prev + squared > 1.0)) {
+        return {E, sigma_sq_prev};
+    }
     const double eps = machine_eps(E.Q().dtype());
     const Tensor CQC = C.matmul(E.Q()).matmul(C.matrix_transpose());
     const double g = aux_largest(sys.bar_V.matmul(CQC).matmul(sys.bar_V.matrix_transpose()));
@@ -129,7 +138,9 @@ Ellipsoid::StripResult aux_liu(const Ellipsoid &E, const Tensor &C,
     const double lambda = within_tol(g, 1.0, eps) ? (1.0 - beta) / 2.0
                                                   : 1.0 / (1.0 - g) * (1.0 - std::sqrt(g / omega));
     // the combination needs a weight in (0, 1); NaN fails the test
-    if (!(lambda > 0.0 && lambda < 1.0)) return {E, sigma_sq_prev};
+    if (!(lambda > 0.0 && lambda < 1.0)) {
+        return {E, sigma_sq_prev};
+    }
     const Tensor weighted_inv = (sys.V / lambda + CQC / (1.0 - lambda)).inv();
     const Tensor K = E.Q().matmul(C.matrix_transpose()).matmul(weighted_inv) / (1.0 - lambda);
     const double sigma_sq =
@@ -142,23 +153,30 @@ Ellipsoid::StripResult aux_liu(const Ellipsoid &E, const Tensor &C,
 /// Raises if the ellipsoid, the strip or the number is refused.
 void aux_check_inputs(const Ellipsoid &E, const Tensor &C, const Tensor &y, double sigma_sq_prev) {
     const int64_t n = E.dim();
-    if (priv_is_empty(E)) CORA_FAIL(Error::empty_set, std::string("intersect_strip: E is empty"));
-    if (E.Q().ndim() != 2)
+    if (priv_is_empty(E)) {
+        CORA_FAIL(Error::empty_set, std::string("intersect_strip: E is empty"));
+    }
+    if (E.Q().ndim() != 2) {
         CORA_FAIL(Error::not_supported,
                   std::string("intersect_strip: it updates one ellipsoid, not a batch"));
-    if (!E.is_full_dim())
+    }
+    if (!E.is_full_dim()) {
         CORA_FAIL(Error::degenerate_set,
                   std::string("intersect_strip: the ellipsoid must be full-dimensional"));
-    if (!C.defined() || C.ndim() != 2 || C.shape()[1] != n)
+    }
+    if (!C.defined() || C.ndim() != 2 || C.shape()[1] != n) {
         CORA_FAIL(Error::dimension_mismatch,
                   "intersect_strip: C must be a matrix (m, " + std::to_string(n) + ")");
-    if (!y.defined() || y.ndim() != 1 || !is_vector(y, C.shape()[0]))
+    }
+    if (!y.defined() || y.ndim() != 1 || !is_vector(y, C.shape()[0])) {
         CORA_FAIL(Error::dimension_mismatch, "intersect_strip: y must be a vector (" +
                                                  std::to_string(C.shape()[0]) +
                                                  "), one center per row of C");
+    }
     // sigma_sq_prev must be finite
-    if (!std::isfinite(sigma_sq_prev))
+    if (!std::isfinite(sigma_sq_prev)) {
         CORA_FAIL(Error::wrong_value, std::string("intersect_strip: sigma_sq_prev must be finite"));
+    }
 }
 
 
@@ -168,8 +186,9 @@ void aux_check_inputs(const Ellipsoid &E, const Tensor &C, const Tensor &y, doub
 void aux_check_inputs(const Ellipsoid &self, const Tensor &C, const Tensor &y, double sigma_sq_prev,
                       double phi) {
     aux_check_inputs(self, C, y, sigma_sq_prev);
-    if (!(std::isfinite(phi)))
+    if (!(std::isfinite(phi))) {
         CORA_FAIL(Error::wrong_value, std::string("intersect_strip: phi must be finite"));
+    }
 }
 
 /// Raises if the inputs of Ellipsoid::intersect_strip are wrong.
@@ -181,9 +200,10 @@ void aux_check_inputs(const Ellipsoid &self, const Tensor &C, const Tensor &y, d
     const auto is_square = [&](const Tensor &M) {
         return M.defined() && M.ndim() == 2 && M.shape()[0] == m && M.shape()[1] == m;
     };
-    if (!(is_square(sys.V) && is_square(sys.bar_V)))
+    if (!(is_square(sys.V) && is_square(sys.bar_V))) {
         CORA_FAIL(Error::wrong_value, "intersect_strip: V and bar_V must be matrices (" +
                                           std::to_string(m) + ", " + std::to_string(m) + ")");
+    }
 }
 
 } // namespace
@@ -197,7 +217,9 @@ Ellipsoid::StripResult Ellipsoid::intersect_strip(const Tensor &C, double phi, c
                                                   double sigma_sq_prev) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, C, y, sigma_sq_prev, phi);
+    if (checks.on()) {
+        aux_check_inputs(*this, C, y, sigma_sq_prev, phi);
+    }
 
     // 1. the update of Gollamudi
     return aux_gollamudi(*this, C, phi, y, sigma_sq_prev);
@@ -207,7 +229,9 @@ Ellipsoid::StripResult Ellipsoid::intersect_strip(const Tensor &C, const StripMe
                                                   const Tensor &y, double sigma_sq_prev) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, C, y, sigma_sq_prev, sys);
+    if (checks.on()) {
+        aux_check_inputs(*this, C, y, sigma_sq_prev, sys);
+    }
 
     // 1. the update of Liu
     return aux_liu(*this, C, sys, y, sigma_sq_prev);

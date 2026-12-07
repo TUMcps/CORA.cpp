@@ -70,10 +70,11 @@ void the_line_encloses_with_the_exact_error(const std::string &b) {
             const std::string what = b + ": activation " + std::to_string(int(a)) + " on [" +
                                      std::to_string(l) + ", " + std::to_string(u) + "]";
             check(worst <= line.radius * (1 + 1e-9) + 1e-12, what + ": the line encloses");
-            if (line.radius > 0)
+            if (line.radius > 0) {
                 check(worst >= line.radius * (1 - 1e-5), what + ": the error is the maximum");
-            else
+            } else {
                 check(worst <= 1e-12, what + ": a zero error is exact");
+            }
         }
     }
 }

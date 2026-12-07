@@ -39,17 +39,21 @@ std::vector<double> aux_max_pool(const std::vector<double> &x, const std::vector
     const int64_t ho = (in[1] - pool[0]) / stride[0] + 1, wo = (in[2] - pool[1]) / stride[1] + 1;
     // the quotients
     std::vector<double> y;
-    for (int64_t c = 0; c < in[0]; ++c)
-        for (int64_t i = 0; i < ho; ++i)
+    for (int64_t c = 0; c < in[0]; ++c) {
+        for (int64_t i = 0; i < ho; ++i) {
             for (int64_t j = 0; j < wo; ++j) {
                 double best = -1e300;
-                for (int64_t a = 0; a < pool[0]; ++a)
-                    for (int64_t b = 0; b < pool[1]; ++b)
+                for (int64_t a = 0; a < pool[0]; ++a) {
+                    for (int64_t b = 0; b < pool[1]; ++b) {
                         best =
                             std::max(best, x[std::size_t((c * in[1] + i * stride[0] + a) * in[2] +
                                                          j * stride[1] + b)]);
+                    }
+                }
                 y.push_back(best);
             }
+        }
+    }
     return y;
 }
 
@@ -57,7 +61,9 @@ std::vector<double> aux_max_pool(const std::vector<double> &x, const std::vector
 std::vector<double> aux_random(std::mt19937 &gen, int64_t n) {
     std::uniform_real_distribution<double> d(-2.0, 2.0);
     std::vector<double> x(static_cast<std::size_t>(n), 0.0);
-    for (double &v : x) v = d(gen);
+    for (double &v : x) {
+        v = d(gen);
+    }
     return x;
 }
 
@@ -66,10 +72,14 @@ std::vector<double> aux_softmax(const std::vector<double> &x) {
     // shifted by the largest value, as CORA's
     const double top = *std::max_element(x.begin(), x.end());
     double total = 0;
-    for (const double v : x) total += std::exp(v - top);
+    for (const double v : x) {
+        total += std::exp(v - top);
+    }
     std::vector<double> y;
     y.reserve(x.size());
-    for (const double v : x) y.push_back(std::exp(v - top) / total);
+    for (const double v : x) {
+        y.push_back(std::exp(v - top) / total);
+    }
     return y;
 }
 
@@ -147,8 +157,9 @@ int aux_violations(const NeuralNetwork &nn, const Zonotope &X, const Zonotope &Y
         const double bound = test::support(Y, d);
         for (int j = 0; j < 100; ++j) {
             double v = 0;
-            for (int i = 0; i < out; ++i)
+            for (int i = 0; i < out; ++i) {
                 v += d[std::size_t(i)] * y[std::size_t(i) * 100 + std::size_t(j)];
+            }
             violations += v > bound + 1e-9;
         }
     }
@@ -158,7 +169,9 @@ int aux_violations(const NeuralNetwork &nn, const Zonotope &X, const Zonotope &Y
 /// The network with every layer as a matrix (sets take matrices only).
 NeuralNetwork aux_dense(const NeuralNetwork &nn) {
     std::vector<NeuralNetwork::Layer> layers;
-    for (const NeuralNetwork::Layer &L : nn.layers()) layers.push_back({L.dense(), L.b});
+    for (const NeuralNetwork::Layer &L : nn.layers()) {
+        layers.push_back({L.dense(), L.b});
+    }
     return NeuralNetwork(layers, nn.activations());
 }
 
@@ -188,10 +201,11 @@ void new_activations(const std::string &b) {
          {NeuralNetwork::softplus_layer(2, 2.0), NeuralNetwork::root_layer(2),
           NeuralNetwork::inv_sqrt_root_layer(2)}) {
         const NeuralNetwork nn(block);
-        for (const PolyMethod m : {PolyMethod::singh, PolyMethod::regression})
+        for (const PolyMethod m : {PolyMethod::singh, PolyMethod::regression}) {
             check(aux_violations(nn, X, aux_dense(nn).evaluate(X, {.poly_method = m}), 2) == 0,
                   b + ": the set through a layer of activation " +
                       std::to_string(int(nn.activations()[0])));
+        }
         const ZonotopeBatch out = nn.evaluate_zonotope_batch(
             Tensor({{1.5, 2.5}}), Tensor::from_data({0.5, 0.0, 0.0, 0.4}, {1, 2, 2}));
         const Zonotope Y(out.c.squeeze(0), out.G.squeeze(0));

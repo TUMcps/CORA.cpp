@@ -35,8 +35,9 @@ namespace {
 
 /// Raises if the inputs of Stl::release are wrong.
 void aux_check_inputs(const StlInterval &time) {
-    if (!(!time.is_empty_object()))
+    if (!(!time.is_empty_object())) {
         CORA_FAIL(Error::wrong_value, std::string("release: the time window must not be empty"));
+    }
 }
 
 } // namespace
@@ -47,7 +48,9 @@ void aux_check_inputs(const StlInterval &time) {
 Stl Stl::release(const Stl &other, const StlInterval &time) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(time);
+    if (checks.on()) {
+        aux_check_inputs(time);
+    }
 
     // 1. the temporal node of both formulas
     return priv_temporal(StlKind::release, *this, &other, time);

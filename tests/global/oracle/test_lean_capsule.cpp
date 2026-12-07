@@ -60,10 +60,13 @@ Tensor aux_point(oracle::Random &rnd, const Capsule &C, double offset) {
                               d = rnd.vector(c.size()).data();
     const double t = rnd.uniform(-1.5, 1.5), r = C.r().data()[0];
     double length = 0;
-    for (const double x : d) length += x * x;
+    for (const double x : d) {
+        length += x * x;
+    }
     std::vector<double> p(c.size());
-    for (std::size_t i = 0; i < p.size(); ++i)
+    for (std::size_t i = 0; i < p.size(); ++i) {
         p[i] = c[i] + t * g[i] + offset * r * d[i] / std::sqrt(length);
+    }
     return Tensor::from_data(p, {int64_t(p.size())});
 }
 
@@ -73,7 +76,9 @@ Tensor aux_point(oracle::Random &rnd, const Capsule &C, double offset) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("capsule.center", [](oracle::Random &rnd) {
         const Capsule C = rnd.capsule(3);
         oracle::check(C.center(), lean::Capsule(C).center());
@@ -165,8 +170,9 @@ int main() {
         const Tensor zero = C.c().zeros_like();
         const Capsule ball(C.c(), zero, C.r().item()),
             axis(C.c(), Tensor::from_data({0.0, 2.5, 0.0}, {3}), C.r().item());
-        for (const Capsule *S : {&ball, &axis, &C, &line})
+        for (const Capsule *S : {&ball, &axis, &C, &line}) {
             oracle::check(S->polytope("outer"), lean::Capsule(*S).polytope());
+        }
     });
     oracle::run("capsule.project", [](oracle::Random &rnd) {
         const Capsule C = rnd.capsule(3);
@@ -179,9 +185,11 @@ int main() {
     // the predicates on points
     oracle::run("capsule.representsa", [](oracle::Random &rnd) {
         const Capsule C = rnd.capsule(3), point(C.c()), origin = Capsule::origin(3);
-        for (const char *type : {"point", "origin"})
-            for (const Capsule *S : {&C, &point, &origin})
+        for (const char *type : {"point", "origin"}) {
+            for (const Capsule *S : {&C, &point, &origin}) {
                 oracle::check(S->representsa(type, 0.0), lean::Capsule(*S).representsa(type));
+            }
+        }
     });
     oracle::run("capsule.zonotope", [](oracle::Random &rnd) {
         const Capsule C = rnd.capsule(3), segment(C.c(), C.generator(), 0.0);

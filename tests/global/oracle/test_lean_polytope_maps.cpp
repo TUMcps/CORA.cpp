@@ -51,8 +51,12 @@ Tensor aux_sphere(oracle::Random &rnd, int64_t n, int64_t k, double shift = 0.0)
     std::vector<double> x = rnd.matrix(n, k).data();
     for (int64_t c = 0; c < k; ++c) {
         double norm = 0.0;
-        for (int64_t i = 0; i < n; ++i) norm += x[i * k + c] * x[i * k + c];
-        for (int64_t i = 0; i < n; ++i) x[i * k + c] = shift + x[i * k + c] / std::sqrt(norm);
+        for (int64_t i = 0; i < n; ++i) {
+            norm += x[i * k + c] * x[i * k + c];
+        }
+        for (int64_t i = 0; i < n; ++i) {
+            x[i * k + c] = shift + x[i * k + c] / std::sqrt(norm);
+        }
     }
     // the draws are CORA's columns (n, k); the vertices are their columns, one per row
     return Tensor::from_data(x, {n, k}).matrix_transpose();
@@ -78,13 +82,17 @@ Polytope aux_sorted(const Polytope &P) {
     std::iota(order.begin(), order.end(), int64_t{0});
     std::sort(order.begin(), order.end(), [&](int64_t a, int64_t b) {
         // the first coordinate that differs decides
-        for (int64_t i = 0; i < n; ++i)
-            if (x[a * n + i] != x[b * n + i]) return x[a * n + i] < x[b * n + i];
+        for (int64_t i = 0; i < n; ++i) {
+            if (x[a * n + i] != x[b * n + i]) {
+                return x[a * n + i] < x[b * n + i];
+            }
+        }
         return false;
     });
     std::vector<double> sorted;
-    for (const int64_t r : order)
+    for (const int64_t r : order) {
         sorted.insert(sorted.end(), x.begin() + r * n, x.begin() + (r + 1) * n);
+    }
     return Polytope(Tensor::from_data(sorted, {p, n}));
 }
 
@@ -92,7 +100,9 @@ Polytope aux_sorted(const Polytope &P) {
 /// keeps every vertex it is given); an oracle result with error boxes has none to compare.
 void aux_check_vertices(const std::string &what, const Polytope &mine,
                         const lean::Polytope &theirs) {
-    if (!theirs.exact()) return;
+    if (!theirs.exact()) {
+        return;
+    }
     test::check(oracle::agree(what, aux_sorted(aux_extreme(mine)),
                               lean::Polytope(aux_sorted(aux_extreme(theirs.gather())))),
                 what + ": the extreme vertices of the oracle's list");
@@ -104,7 +114,9 @@ void aux_check_vertices(const std::string &what, const Polytope &mine,
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("polytope.origin", [](oracle::Random &) {
         oracle::check(Polytope::origin(3), lean::Polytope::origin(3));
     });
@@ -125,7 +137,9 @@ int main() {
         const Polytope a = aux_halfspaces(rnd, 3, 2), b = aux_halfspaces(rnd, 3, 2);
         test::check(a.isequal(a) == lean::Polytope(a).isequal(a), "isequal: itself");
         // the oracle never says true for sets that differ
-        if (lean::Polytope(a).isequal(b)) test::check(a.isequal(b), "isequal: equal sets");
+        if (lean::Polytope(a).isequal(b)) {
+            test::check(a.isequal(b), "isequal: equal sets");
+        }
     });
     oracle::run("polytope.representsa", [](oracle::Random &rnd) {
         const Polytope P = aux_halfspaces(rnd, 3, 2);

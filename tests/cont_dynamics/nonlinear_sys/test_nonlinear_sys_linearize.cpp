@@ -62,7 +62,9 @@ void the_derivatives_over_a_box(const std::string &b) {
           b + ": the range of -sin x0");
     const std::vector<std::optional<Range>> T = sys.third_order_enclosure(x, u);
     int nonzero = 0;
-    for (const auto &t : T) nonzero += t.has_value();
+    for (const auto &t : T) {
+        nonzero += t.has_value();
+    }
     check(T.size() == 54 && nonzero == 1 && T[27], b + ": one third derivative");
     check(test::close(T[27]->lo, {-1.0}) && test::close(T[27]->hi, {-std::cos(1.0)}),
           b + ": the range of -cos x0");

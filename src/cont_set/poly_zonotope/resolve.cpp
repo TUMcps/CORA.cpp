@@ -51,7 +51,9 @@ struct Ascending {
 /// The factors in ascending order of their identifier, each value with its identifier.
 Ascending aux_ascending(const std::vector<int64_t> &id, const Tensor &x) {
     std::vector<std::size_t> order(id.size());
-    for (std::size_t k = 0; k < order.size(); ++k) order[k] = k;
+    for (std::size_t k = 0; k < order.size(); ++k) {
+        order[k] = k;
+    }
     std::sort(order.begin(), order.end(),
               [&](std::size_t a, std::size_t b) { return id[a] < id[b]; });
     Ascending out;
@@ -60,7 +62,9 @@ Ascending aux_ascending(const std::vector<int64_t> &id, const Tensor &x) {
         out.id.push_back(id[k]);
         sorted_x.push_back(x.slice(-1, int64_t(k), int64_t(k) + 1));
     }
-    if (!sorted_x.empty()) out.x = Tensor::concat(sorted_x, -1);
+    if (!sorted_x.empty()) {
+        out.x = Tensor::concat(sorted_x, -1);
+    }
     return out;
 }
 
@@ -70,12 +74,15 @@ Ascending aux_ascending(const std::vector<int64_t> &id, const Tensor &x) {
 /// Raises if the inputs of PolyZonotope::resolve are wrong.
 void aux_check_inputs(const Tensor &x, const std::vector<int64_t> &id,
                       const std::vector<int64_t> &id_) {
-    if (!(x.ndim() == 1 && x.shape()[0] == int64_t(id.size())))
+    if (!(x.ndim() == 1 && x.shape()[0] == int64_t(id.size()))) {
         CORA_FAIL(Error::wrong_value,
                   std::string("resolve: the length of ids should match the length of x"));
+    }
     if (!(std::set<int64_t>(id.begin(), id.end()).size() == id.size() &&
-          std::all_of(id.begin(), id.end(), [&](int64_t v) { return priv_find_id(id_, v) >= 0; })))
+          std::all_of(id.begin(), id.end(),
+                      [&](int64_t v) { return priv_find_id(id_, v) >= 0; }))) {
         CORA_FAIL(Error::wrong_value, std::string("resolve: invalid ids"));
+    }
 }
 
 } // namespace
@@ -87,14 +94,18 @@ PolyZonotope PolyZonotope::resolve(const Tensor &x,
                                    const std::optional<std::vector<int64_t>> &ids) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(x, ids ? *ids : id_, id_);
+    if (checks.on()) {
+        aux_check_inputs(x, ids ? *ids : id_, id_);
+    }
 
     // 1. the identifiers to resolve
     const std::vector<int64_t> id = ids ? *ids : id_;
     // 2. the factors in ascending order of their identifier
     const Ascending sorted = aux_ascending(id, x);
     // 3. no factor: the set as it is
-    if (sorted.id.empty()) return get_subset({}, x);
+    if (sorted.id.empty()) {
+        return get_subset({}, x);
+    }
     // 4. each factor scaled in turn as get_subset does
     return get_subset(sorted.id, sorted.x);
 }

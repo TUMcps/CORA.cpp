@@ -72,8 +72,12 @@ Run aux_runge_kutta(const Slope &slope, const Algebraic &algebraic, const Tensor
         run.ys.push_back(y);
     }
     // one run: the states and the algebraic variables as rows per sample time
-    for (Tensor &v : run.xs) v = v.matrix_transpose();
-    for (Tensor &v : run.ys) v = v.matrix_transpose();
+    for (Tensor &v : run.xs) {
+        v = v.matrix_transpose();
+    }
+    for (Tensor &v : run.ys) {
+        v = v.matrix_transpose();
+    }
     return run;
 }
 
@@ -84,13 +88,15 @@ Run aux_runge_kutta(const Slope &slope, const Algebraic &algebraic, const Tensor
 void aux_check_inputs(const NonlinDASys &self, const Tensor &x0, const Tensor &y_guess,
                       const Tensor &u, double t_final, const alg::NonlinearSimulate &alg) {
     if (!(self.input_dim() == 0 ||
-          (u.defined() && u.shape() == std::vector<int64_t>({self.input_dim()}))))
+          (u.defined() && u.shape() == std::vector<int64_t>({self.input_dim()})))) {
         CORA_FAIL(Error::dimension_mismatch, "simulate: the input must be a vector (" +
                                                  std::to_string(self.input_dim()) + ")");
+    }
     self.validate_state("simulate", x0, y_guess);
-    if (!(t_final > 0 && t_final < 1e300))
+    if (!(t_final > 0 && t_final < 1e300)) {
         CORA_FAIL(Error::wrong_value,
                   "simulate: t_final must be positive and finite, got " + std::to_string(t_final));
+    }
     std::visit([](const auto &a) { a.validate(); }, alg);
 }
 
@@ -103,7 +109,9 @@ Trajectory NonlinDASys::simulate(const Tensor &x0, const Tensor &y_guess, const 
                                  double t_final, const alg::NonlinearSimulate &alg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, x0, y_guess, u, t_final, alg);
+    if (checks.on()) {
+        aux_check_inputs(*this, x0, y_guess, u, t_final, alg);
+    }
 
     // 1. the options of the method
     const alg::RungeKutta4 &options = std::get<alg::RungeKutta4>(alg);

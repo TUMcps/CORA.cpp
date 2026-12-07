@@ -19,7 +19,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval priv_vec(const Interval &I) {
-    if (I.elem_rank() == 1) return I; // a box is its own column
+    if (I.elem_rank() == 1) {
+        return I; // a box is its own column
+    }
     // the transpose lists the columns one after the other
     std::vector<int64_t> shape = I.inf().shape();
     const int64_t entries = shape[shape.size() - 2] * shape.back();

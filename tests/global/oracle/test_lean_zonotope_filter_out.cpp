@@ -25,7 +25,9 @@ namespace oracle = test::oracle;
 std::vector<lean::Zonotope> lifted(const std::vector<Zonotope> &cells) {
     std::vector<lean::Zonotope> out;
     out.reserve(cells.size());
-    for (const Zonotope &cell : cells) out.emplace_back(cell);
+    for (const Zonotope &cell : cells) {
+        out.emplace_back(cell);
+    }
     return out;
 }
 
@@ -33,7 +35,9 @@ std::vector<lean::Zonotope> lifted(const std::vector<Zonotope> &cells) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("zonotope.filterOut", [](oracle::Random &rnd) {
         const Zonotope big = rnd.zonotope(3, 3);
         // a cell inside (small generators, the center moved a little) and a far one

@@ -50,12 +50,16 @@ void aux_check_inputs(const Tol &tol_arg, const Tensor &cc) {
 bool Capsule::isequal(const Capsule &S, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol_arg, cc());
+    if (checks.on()) {
+        aux_check_inputs(tol_arg, cc());
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, cc().dtype());
     // 2. other dimension
-    if (S.dim() != dim()) return false;
+    if (S.dim() != dim()) {
+        return false;
+    }
     // 3. fields agree within the tolerance
     const auto agree = [&](const Tensor &a, const Tensor &b) {
         return within_tol(a, b, tol).min(-2, true);

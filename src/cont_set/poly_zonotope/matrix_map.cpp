@@ -60,12 +60,15 @@ Exponents aux_pair_exponents(const Exponents &Ea, const Exponents &Eb, const Mer
         priv_extend_exponents(Eb, ids.position2, ids.id.size()), ids.id.size());
     Exponents E;
     E.reserve(E1.size() * E2.size());
-    for (const std::vector<int> &x : E1)
+    for (const std::vector<int> &x : E1) {
         for (const std::vector<int> &y : E2) {
             std::vector<int> e = x;
-            for (std::size_t r = 0; r < e.size(); ++r) e[r] += y[r];
+            for (std::size_t r = 0; r < e.size(); ++r) {
+                e[r] += y[r];
+            }
             E.push_back(std::move(e));
         }
+    }
     return E;
 }
 
@@ -75,14 +78,16 @@ Exponents aux_pair_exponents(const Exponents &Ea, const Exponents &Eb, const Mer
 /// Raises if the inputs of PolyZonotope::matrix_map are wrong.
 void aux_check_inputs(const PolyZonotope &self, int64_t n, int64_t k, int64_t m,
                       const PolyZonotope &S) {
-    if (!(n >= 0 && k >= 0 && m >= 0 && self.dim() == n * k))
+    if (!(n >= 0 && k >= 0 && m >= 0 && self.dim() == n * k)) {
         CORA_FAIL(Error::wrong_value,
                   "matrix_map: the dimension of the first set must be n * k = " +
                       std::to_string(n * k) + ", it is " + std::to_string(self.dim()));
-    if (!(S.dim() == k * m))
+    }
+    if (!(S.dim() == k * m)) {
         CORA_FAIL(Error::wrong_value,
                   "matrix_map: the dimension of the second set must be k * m = " +
                       std::to_string(k * m) + ", it is " + std::to_string(S.dim()));
+    }
 }
 
 } // namespace
@@ -94,7 +99,9 @@ PolyZonotope PolyZonotope::matrix_map(const PolyZonotope &S, int64_t n, int64_t 
                                       int64_t m) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, n, k, m, S);
+    if (checks.on()) {
+        aux_check_inputs(*this, n, k, m, S);
+    }
 
     // 1. the union of the identifiers
     const MergedIds ids = priv_merge_ids(id_, S.id_);

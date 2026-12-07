@@ -31,8 +31,9 @@ void the_parts_enclose_the_exponentials(const std::string &b) {
         const mat_exp::ExpmMixedResult R = mat_exp::expm_mixed(A, r, intermediate, 9);
         const Interval total = test::interval_matrix(R.enclosure + R.enclosure_rest);
         bool inside = true;
-        for (int trial = 0; trial < 30; ++trial)
+        for (int trial = 0; trial < 30; ++trial) {
             inside = inside && total.contains(test::member(A, rng).expm(), 1e-12);
+        }
         const std::string order = ", intermediate order " + std::to_string(intermediate);
         check(inside, b + ": exp(M) is in the sum of the parts" + order);
         check(R.powers.size() == static_cast<std::size_t>(intermediate),

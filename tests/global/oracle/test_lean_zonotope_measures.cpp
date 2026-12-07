@@ -35,15 +35,18 @@ namespace oracle = test::oracle;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     const std::vector<std::pair<int, int>> sizes{{2, 3}, {5, 30}, {20, 200}};
 
     oracle::run("zonotope.exactPlus", [&](oracle::Random &rnd) {
         for (const auto &[n, m] : sizes) {
             const Zonotope Z = rnd.zonotope(n, m), Z2 = rnd.zonotope(n, m + 2);
-            for (const int k : {0, 2, m + 5})
+            for (const int k : {0, 2, m + 5}) {
                 oracle::check(Z.exact_plus(Z2, k),
                               lean::Zonotope(Z).exact_plus(lean::Zonotope(Z2), k));
+            }
         }
     });
 
@@ -59,8 +62,10 @@ int main() {
             const std::vector<double> lo = Z.interval().inf().data();
             // the gaps at the end of the range only on lean, where both boxes are the same
             std::vector<double> gaps = {0.5, -0.5, 2.0};
-            if (oracle::pass() == "lean") gaps.insert(gaps.end(), {0.0, 0.25});
-            for (const double gap : gaps)
+            if (oracle::pass() == "lean") {
+                gaps.insert(gaps.end(), {0.0, 0.25});
+            }
+            for (const double gap : gaps) {
                 for (const double tol : {0.0, 0.25}) {
                     std::vector<double> inf(std::size_t(n), -1e3), sup(std::size_t(n), 1e3);
                     sup[0] = lo[0] - gap;
@@ -70,12 +75,14 @@ int main() {
                                     lean::Zonotope(Z).is_intersecting_approx(I, tol),
                                 "isIntersecting: the box's answer");
                 }
+            }
             // a zonotope near the set and one far from it
             const Zonotope far((Z2.center() * 40.0), Z2.generators());
-            for (const Zonotope &S : {Z2, far})
+            for (const Zonotope &S : {Z2, far}) {
                 test::check(Z.is_intersecting(S, "approx", 0.0) ==
                                 lean::Zonotope(Z).is_intersecting_approx(lean::Zonotope(S), 0.0),
                             "isIntersecting: the zonotope's answer");
+            }
         }
     });
 
@@ -83,9 +90,12 @@ int main() {
         for (const auto &[n, m] : {std::pair{2, 3}, {5, 30}, {4, 2}}) {
             const Zonotope Z = rnd.zonotope(n, m);
             // the oracle proves full dimension or says nothing: a proof is never contradicted
-            if (lean::Zonotope(Z).is_full_dim())
+            if (lean::Zonotope(Z).is_full_dim()) {
                 test::check(Z.is_full_dim(), "isFullDim: proved, so true");
-            if (m < n) test::check(!Z.is_full_dim(), "isFullDim: fewer generators than dimensions");
+            }
+            if (m < n) {
+                test::check(!Z.is_full_dim(), "isFullDim: fewer generators than dimensions");
+            }
         }
     });
 
@@ -131,7 +141,9 @@ int main() {
             const auto reference = lean::Zonotope::enclose_many(theirs, direction);
             test::check(reference.has_value(), "encloseMany: the oracle found a box");
             // the oracle reduces to order 1 with its own Girard and takes a boxed inverse
-            if (reference) oracle::check(Zonotope::enclose_many(Zs, direction).first, *reference);
+            if (reference) {
+                oracle::check(Zonotope::enclose_many(Zs, direction).first, *reference);
+            }
         }
     });
 

@@ -26,7 +26,9 @@ void the_box_shrinks_with_the_terms() {
     check(test::close(E4.inf() + E4.sup(), std::vector<double>(4, 0.0), 1e-15), "symmetric");
     bool smaller = true;
     const std::vector<double> w4 = E4.sup().data(), w8 = E8.sup().data();
-    for (std::size_t i = 0; i < w4.size(); ++i) smaller = smaller && w8[i] <= w4[i] && w8[i] >= 0;
+    for (std::size_t i = 0; i < w4.size(); ++i) {
+        smaller = smaller && w8[i] <= w4[i] && w8[i] >= 0;
+    }
     check(smaller, "8 terms leave a smaller box than 4");
 }
 

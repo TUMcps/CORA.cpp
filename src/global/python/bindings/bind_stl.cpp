@@ -21,7 +21,9 @@ namespace {
 
 /// An STL expression from a Python operand: an StlExpr, or a number as a constant.
 StlExpr stl_expr(const py::object &o) {
-    if (py::isinstance<StlExpr>(o)) return o.cast<StlExpr>();
+    if (py::isinstance<StlExpr>(o)) {
+        return o.cast<StlExpr>();
+    }
     return StlExpr(o.cast<double>());
 }
 

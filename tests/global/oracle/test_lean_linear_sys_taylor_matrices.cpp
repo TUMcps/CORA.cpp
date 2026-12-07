@@ -40,7 +40,9 @@ void aux_compare(const std::string &name, const Tensor &A, double dt, int eta) {
     const std::optional<lean::TaylorMatrices> theirs = lean::LinearSys(A).taylor_matrices(dt, eta);
     const std::optional<EntrywiseCorrections> mine = priv_entrywise_corrections(A, dt, eta);
     test::check(mine.has_value() == theirs.has_value(), name + ": the same admissibility");
-    if (!mine || !theirs) return;
+    if (!mine || !theirs) {
+        return;
+    }
     test::check(mine->order == theirs->order, name + ": the same order");
     test::oracle::check(name + " W", mine->W, theirs->W);
     test::oracle::check(name + " F", mine->F, theirs->F);
@@ -59,14 +61,20 @@ void aux_compare_cora(const std::string &name, const Tensor &A, double dt, int e
         lean::LinearSys(A).taylor_matrices_cora(dt, eta);
     const std::optional<EntrywiseCorrections> mine = priv_squaring_corrections(A, dt, eta);
     test::check(mine.has_value() == theirs.has_value(), name + ": the same halvings");
-    if (!mine || !theirs) return;
+    if (!mine || !theirs) {
+        return;
+    }
     test::oracle::check(name + " W", mine->W, theirs->W);
     test::oracle::check(name + " F", mine->F, theirs->F);
     test::oracle::check(name + " G", mine->G, theirs->G);
     // the public methods, where the powers stay finite (else they keep CORA's expm)
-    for (const Tensor &T : {mine->W, mine->F.inf(), mine->F.sup(), mine->G.inf(), mine->G.sup()})
-        for (const double x : T.data())
-            if (!std::isfinite(x)) return;
+    for (const Tensor &T : {mine->W, mine->F.inf(), mine->F.sup(), mine->G.inf(), mine->G.sup()}) {
+        for (const double x : T.data()) {
+            if (!std::isfinite(x)) {
+                return;
+            }
+        }
+    }
     const LinearSys sys(A);
     test::oracle::check(name + " expm_remainder", sys.expm_remainder(dt, eta).sup(), theirs->W);
     test::oracle::check(name + " correction_matrix_state", sys.correction_matrix_state(dt, eta),
@@ -81,15 +89,20 @@ void aux_compare_cora(const std::string &name, const Tensor &A, double dt, int e
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     // the default: CORA's matrices with the remainder by squaring
     test::oracle::run("linearSys.taylorMatrices", [](test::oracle::Random &rnd) {
-        for (const int64_t n : {2, 3, 4, 6})
-            for (const int eta : {1, 2, 4, 7})
-                for (const double dt : {0.01, 0.1, 0.5})
+        for (const int64_t n : {2, 3, 4, 6}) {
+            for (const int eta : {1, 2, 4, 7}) {
+                for (const double dt : {0.01, 0.1, 0.5}) {
                     aux_compare_cora("cora n" + std::to_string(n) + " eta" + std::to_string(eta) +
                                          " dt" + std::to_string(dt),
                                      rnd.matrix(n, n), dt, eta);
+                }
+            }
+        }
         aux_compare_cora("cora self-test", Tensor({{-1.0, 0.0}, {0.5, -2.0}}), 0.25, 4);
         aux_compare_cora("cora nilpotent",
                          Tensor({{0.0, 1.0, 0.0}, {0.0, 0.0, 1.0}, {0.0, 0.0, 0.0}}), 0.125, 2);
@@ -99,21 +112,25 @@ int main() {
         for (const auto &[scale, dt] : std::vector<std::pair<double, double>>{
                  {3.0, 0.01}, {12.0, 0.01}, {1e3, 0.01}, {1e6, 1e-5}}) {
             const Tensor A = rnd.matrix(3, 3) * scale;
-            for (const int eta : {2, 4})
+            for (const int eta : {2, 4}) {
                 aux_compare_cora("cora stiff " + std::to_string(scale) + " eta" +
                                      std::to_string(eta),
                                  A, dt, eta);
+            }
         }
     });
     // the public methods take CORALean's matrices only when asked
     test::set_env("CORACPP_TAYLOR", "entrywise");
     test::oracle::run("linearSys.taylorMatrices", [](test::oracle::Random &rnd) {
-        for (const int64_t n : {2, 3, 4, 6})
-            for (const int eta : {1, 2, 4, 7})
-                for (const double dt : {0.01, 0.1, 0.5})
+        for (const int64_t n : {2, 3, 4, 6}) {
+            for (const int eta : {1, 2, 4, 7}) {
+                for (const double dt : {0.01, 0.1, 0.5}) {
                     aux_compare("n" + std::to_string(n) + " eta" + std::to_string(eta) + " dt" +
                                     std::to_string(dt),
                                 rnd.matrix(n, n), dt, eta);
+                }
+            }
+        }
     });
     test::oracle::run("linearSys.taylorMatrices", [](test::oracle::Random &rnd) {
         // the system of the oracle's self-test, a nilpotent and a zero matrix
@@ -124,9 +141,10 @@ int main() {
         // stiff: the order is raised past the one asked for, then none is admissible
         for (const double scale : {3.0, 12.0, 1e6}) {
             const Tensor A = rnd.matrix(3, 3) * scale;
-            for (const int eta : {2, 4})
+            for (const int eta : {2, 4}) {
                 aux_compare("stiff " + std::to_string(scale) + " eta" + std::to_string(eta), A, 1.0,
                             eta);
+            }
         }
     });
     return test::finish("lean linearSys taylorMatrices");

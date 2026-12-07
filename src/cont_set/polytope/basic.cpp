@@ -29,7 +29,9 @@ std::string aux_no_halfspaces() {
 
 /// Raises if the inputs of Polytope::A are wrong.
 void aux_check_inputs(const Polytope &self) {
-    if (!(self.is_h_rep())) CORA_FAIL(Error::special_error, (aux_no_halfspaces)());
+    if (!(self.is_h_rep())) {
+        CORA_FAIL(Error::special_error, (aux_no_halfspaces)());
+    }
 }
 
 } // namespace
@@ -47,7 +49,9 @@ void aux_check_inputs(const Polytope &self) {
 const Tensor &Polytope::A() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this);
+    if (checks.on()) {
+        aux_check_inputs(*this);
+    }
 
     return A_;
 }
@@ -63,7 +67,9 @@ const Tensor &Polytope::A() const {
 const Tensor &Polytope::b() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this);
+    if (checks.on()) {
+        aux_check_inputs(*this);
+    }
 
     return b_;
 }
@@ -79,7 +85,9 @@ const Tensor &Polytope::b() const {
 const Tensor &Polytope::Ae() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this);
+    if (checks.on()) {
+        aux_check_inputs(*this);
+    }
 
     return Ae_;
 }
@@ -95,7 +103,9 @@ const Tensor &Polytope::Ae() const {
 const Tensor &Polytope::be() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this);
+    if (checks.on()) {
+        aux_check_inputs(*this);
+    }
 
     return be_;
 }

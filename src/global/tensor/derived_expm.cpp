@@ -69,7 +69,9 @@ constexpr double kTheta13 = 5.371920351148152;
 void aux_check_square(const Tensor &A) {
     priv_require_matrix(A, "expm");
     const int64_t n = A.size(-1);
-    if (A.size(-2) != n) CORA_FAIL(Error::dimension_mismatch, "CoraTensor::expm: needs n x n");
+    if (A.size(-2) != n) {
+        CORA_FAIL(Error::dimension_mismatch, "CoraTensor::expm: needs n x n");
+    }
 }
 
 // The power s of two by which A is scaled down: the least one with norm / 2^s <= theta13.
@@ -108,7 +110,9 @@ Tensor derived::expm(const Tensor &A) {
     // 4. the Pade approximant of the scaled matrix
     Tensor R = aux_pade13(X, I);
     // 5. undo the scaling by squaring
-    for (int k = 0; k < s; ++k) R = R.matmul(R);
+    for (int k = 0; k < s; ++k) {
+        R = R.matmul(R);
+    }
     // 6. result
     return R;
 }

@@ -44,10 +44,11 @@ void aux_face_corners(const Point3 &c, const std::vector<Point3> &g, const Point
     Point3 base = c;
     std::vector<Point3> flat;
     for (const Point3 &k : g) {
-        if (std::abs(dot(k, d)) <= tol * norm(k))
+        if (std::abs(dot(k, d)) <= tol * norm(k)) {
             flat.push_back(k);
-        else
+        } else {
             base = add(base, k, dot(k, d) > 0 ? 1 : -1);
+        }
     }
     const Point3 e1 = scale(flat[0], 1 / norm(flat[0]));
     const Point3 e2 = cross(d, e1);
@@ -61,11 +62,15 @@ void aux_face_corners(const Point3 &c, const std::vector<Point3> &g, const Point
     std::sort(angles.begin(), angles.end());
     for (std::size_t i = 0; i < angles.size(); ++i) {
         const double next = i + 1 < angles.size() ? angles[i + 1] : angles[0] + 2 * pi;
-        if (next - angles[i] < numerics::kAngleMerge) continue; // parallel generators flip together
+        if (next - angles[i] < numerics::kAngleMerge) {
+            continue; // parallel generators flip together
+        }
         const double phi = (angles[i] + next) / 2;
         const Point3 w = add(scale(e1, std::cos(phi)), e2, std::sin(phi));
         Point3 v = base;
-        for (const Point3 &k : flat) v = add(v, k, dot(k, w) > 0 ? 1 : -1);
+        for (const Point3 &k : flat) {
+            v = add(v, k, dot(k, w) > 0 ? 1 : -1);
+        }
         out.push_back(v);
     }
 }
@@ -77,31 +82,42 @@ void aux_face_corners(const Point3 &c, const std::vector<Point3> &g, const Point
 std::vector<Point3> aux_corners(const Point3 &c, const std::vector<Point3> &g) {
     std::vector<Point3> out;
     double extent = 0;
-    for (const Point3 &k : g) extent = std::max(extent, norm(k));
+    for (const Point3 &k : g) {
+        extent = std::max(extent, norm(k));
+    }
     bool found = false;
-    for (std::size_t i = 0; i < g.size(); ++i)
+    for (std::size_t i = 0; i < g.size(); ++i) {
         for (std::size_t j = i + 1; j < g.size(); ++j) {
             Point3 d = cross(g[i], g[j]);
             const double len = norm(d);
-            if (len <= numerics::kParallel3d * norm(g[i]) * norm(g[j])) continue; // parallel
+            if (len <= numerics::kParallel3d * norm(g[i]) * norm(g[j])) {
+                continue; // parallel
+            }
             d = scale(d, 1 / len);
             found = true;
             aux_face_corners(c, g, d, numerics::kParallel3d, out);
             aux_face_corners(c, g, scale(d, -1), numerics::kParallel3d, out);
         }
+    }
     if (!found && !g.empty()) { // all parallel: a segment
         Point3 s = {0, 0, 0};
-        for (const Point3 &k : g) s = add(s, k, dot(k, g[0]) > 0 ? 1 : -1);
+        for (const Point3 &k : g) {
+            s = add(s, k, dot(k, g[0]) > 0 ? 1 : -1);
+        }
         out = {add(c, s, -1), add(c, s)};
     }
-    if (g.empty()) out = {c};
+    if (g.empty()) {
+        out = {c};
+    }
     // Different faces share corners: keep one of each.
     std::vector<Point3> unique;
     for (const Point3 &p : out) {
         const bool seen = std::any_of(unique.begin(), unique.end(), [&](const Point3 &q) {
             return norm(sub(p, q)) <= numerics::kCornerMerge * (extent + numerics::kTiny);
         });
-        if (!seen) unique.push_back(p);
+        if (!seen) {
+            unique.push_back(p);
+        }
     }
     return unique;
 }
@@ -114,7 +130,9 @@ std::vector<Point3> aux_nonzero_generators(const double *G, int64_t m) {
     std::vector<Point3> g;
     for (int64_t j = 0; j < m; ++j) {
         const Point3 p = {G[j], G[m + j], G[2 * m + j]};
-        if (cora::norm(p) > numerics::kGeneratorZero) g.push_back(p);
+        if (cora::norm(p) > numerics::kGeneratorZero) {
+            g.push_back(p);
+        }
     }
     return g;
 }

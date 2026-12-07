@@ -48,7 +48,9 @@ Tensor Ellipsoid::support_function_impl(const Tensor &direction) const {
     // 3. batch
     shape.pop_back();
     // 4. empty: minus infinity
-    if (priv_is_empty(*this)) return d.full_like(shape, -std::numeric_limits<double>::infinity());
+    if (priv_is_empty(*this)) {
+        return d.full_like(shape, -std::numeric_limits<double>::infinity());
+    }
     // 5. the transposed direction
     const Tensor dt = d.matrix_transpose();
     // 6. d'(Q d), the order of CORALean's Ellipsoid.supportFuncUp, so lean is bit for bit

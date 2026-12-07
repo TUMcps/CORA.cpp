@@ -36,15 +36,17 @@ namespace {
 void aux_check_inputs(const LinearSys &self, const Zonotope &X, const char *op, double time_step,
                       int taylor_terms) {
     // the set lives in the state space, the step has a size and the series has terms
-    if (!(X.dim() == self.dim()))
+    if (!(X.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, std::string(op) +
                                                  ": the set must have the dimension " +
                                                  std::to_string(self.dim()) +
                                                  " of the states, got " + std::to_string(X.dim()));
-    if (!(time_step > 0 && taylor_terms >= 1))
+    }
+    if (!(time_step > 0 && taylor_terms >= 1)) {
         CORA_FAIL(Error::wrong_value,
                   std::string(op) + ": needs time_step > 0 and taylor_terms >= 1, got " +
                       std::to_string(time_step) + " and " + std::to_string(taylor_terms));
+    }
 }
 
 } // namespace
@@ -56,7 +58,9 @@ void LinearSys::validate_step(const char *op, const Zonotope &X, double time_ste
                               int taylor_terms) const {
     // check inputs
     Validation checks;
-    if (checks.on()) aux_check_inputs(*this, X, op, time_step, taylor_terms);
+    if (checks.on()) {
+        aux_check_inputs(*this, X, op, time_step, taylor_terms);
+    }
 }
 
 } // namespace cora

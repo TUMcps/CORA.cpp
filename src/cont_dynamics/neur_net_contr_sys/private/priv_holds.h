@@ -53,17 +53,20 @@ bool priv_holds_reach(const TimedSpecification &spec, const ReachSet<S> &R, Encl
         if (spec.time && spec.time->first == spec.time->second) {
             // an instant is checked at the start or the end of the step, else inside it
             const double t = spec.time->first;
-            if (std::abs(t - t0) <= tol)
+            if (std::abs(t - t0) <= tol) {
                 ok = spec.spec.check(to_zonotope(R.time_point[j]));
-            else if (std::abs(t - t1) <= tol)
+            } else if (std::abs(t - t1) <= tol) {
                 ok = spec.spec.check(to_zonotope(R.time_point[j + 1]));
-            else
+            } else {
                 ok = priv_holds(spec, to_zonotope(R.time_interval[j]), t0, t1);
+            }
         } else {
             ok = priv_holds(spec, to_zonotope(R.time_interval[j]), t0, t1);
         }
         covered = covered || priv_in_window(spec, t0, t1);
-        if (!ok) return false;
+        if (!ok) {
+            return false;
+        }
     }
     return covered;
 }
@@ -71,8 +74,11 @@ bool priv_holds_reach(const TimedSpecification &spec, const ReachSet<S> &R, Encl
 /// Whether the reachable sets satisfy every one of the specifications.
 template <class S, class Enclose>
 bool priv_holds_reach(const TimedSpecifications &specs, const ReachSet<S> &R, Enclose to_zonotope) {
-    for (const TimedSpecification &spec : specs)
-        if (!priv_holds_reach(spec, R, to_zonotope)) return false;
+    for (const TimedSpecification &spec : specs) {
+        if (!priv_holds_reach(spec, R, to_zonotope)) {
+            return false;
+        }
+    }
     return true;
 }
 

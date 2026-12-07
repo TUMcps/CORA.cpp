@@ -31,10 +31,14 @@ double aux_support(const ZonotopeBatch &Z, const std::vector<double> &d) {
     const std::vector<double> c = Z.c.data(), G = Z.G.data();
     const std::size_t n = d.size(), q = std::size_t(Z.G.shape()[1]);
     double h = 0;
-    for (std::size_t i = 0; i < n; ++i) h += d[i] * c[i];
+    for (std::size_t i = 0; i < n; ++i) {
+        h += d[i] * c[i];
+    }
     for (std::size_t k = 0; k < q; ++k) {
         double s = 0;
-        for (std::size_t i = 0; i < n; ++i) s += d[i] * G[k * n + i];
+        for (std::size_t i = 0; i < n; ++i) {
+            s += d[i] * G[k * n + i];
+        }
         h += std::abs(s);
     }
     return h;
@@ -53,8 +57,9 @@ void reduction(const std::string &b) {
           b + ": the shortest stay, the longest become a box");
     // the reduced set contains the original in every direction
     for (const std::vector<double> &d :
-         std::vector<std::vector<double>>{{1, 0}, {0, 1}, {1, 1}, {1, -2}, {-0.3, 0.9}})
+         std::vector<std::vector<double>>{{1, 0}, {0, 1}, {1, 1}, {1, -2}, {-0.3, 0.9}}) {
         check(aux_support(R, d) >= aux_support(Z, d) - 1e-12, b + ": the support is not smaller");
+    }
     // all but the box: max_gens = n
     check(NeuralNetwork::reduce_generators(Z, 2).G.shape() == std::vector<int64_t>{1, 2, 2},
           b + ": only the box");

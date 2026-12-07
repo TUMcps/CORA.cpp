@@ -42,10 +42,12 @@ namespace {
 
 /// Raises if the inputs of ConZonotope::con_intersect are wrong.
 void aux_check_inputs(const ConZonotope &self, const Tensor &M, const ConZonotope &cz2) {
-    if (!(M.ndim() >= 2 && M.shape().back() == self.dim() && M.shape()[M.ndim() - 2] == cz2.dim()))
+    if (!(M.ndim() >= 2 && M.shape().back() == self.dim() &&
+          M.shape()[M.ndim() - 2] == cz2.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
                   "con_intersect: M must be (" + std::to_string(cz2.dim()) + ", " +
                       std::to_string(self.dim()) + "), got the shape " + shape_text(M.shape()));
+    }
 }
 
 } // namespace
@@ -56,7 +58,9 @@ void aux_check_inputs(const ConZonotope &self, const Tensor &M, const ConZonotop
 ConZonotope ConZonotope::con_intersect(const ConZonotope &cz2, const Tensor &M) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, M, cz2);
+    if (checks.on()) {
+        aux_check_inputs(*this, M, cz2);
+    }
 
     // 1. the agreement of M c + M G x with the second set
     const auto [Mc, MG] = Tensor::zonotope_linear_map(M, c_, G_);

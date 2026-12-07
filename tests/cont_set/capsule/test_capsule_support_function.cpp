@@ -48,7 +48,9 @@ void support_property(const std::string &b) {
         const Tensor P = test::sample_points(C, rng, 40);
         check(P.matmul(column(d)).max().item() <= value + 1e-12, b + ": the points stay below");
         double norm = 0;
-        for (const double x : d) norm += x * x;
+        for (const double x : d) {
+            norm += x * x;
+        }
         const double along = d[0] * C.generator().data()[0] + d[1] * C.generator().data()[1] +
                              d[2] * C.generator().data()[2];
         const Tensor tip = C.c().expand_dims(-1) +

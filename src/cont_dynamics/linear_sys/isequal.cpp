@@ -66,7 +66,9 @@ void aux_check_inputs(const LinearSys &self, const Tol &tol_arg) {
 bool LinearSys::isequal(const LinearSys &other, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg);
+    }
 
     // 1. the tolerance as a number
     const double tol = resolve_tol(tol_arg, A().dtype());

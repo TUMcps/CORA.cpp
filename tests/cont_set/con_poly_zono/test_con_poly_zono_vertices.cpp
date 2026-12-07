@@ -42,7 +42,9 @@ std::vector<double> aux_draw(Rng &rng, std::size_t n) {
 /// The monomial prod_i a_i^e_i.
 double aux_mono(const std::vector<int> &e, const std::vector<double> &a) {
     double m = 1;
-    for (std::size_t i = 0; i < a.size(); ++i) m *= std::pow(a[i], e[i]);
+    for (std::size_t i = 0; i < a.size(); ++i) {
+        m *= std::pow(a[i], e[i]);
+    }
     return m;
 }
 
@@ -52,8 +54,11 @@ std::pair<ConPolyZono, std::vector<double>> aux_set(Rng &rng, const std::vector<
     const std::vector<double> c = aux_draw(rng, 2), g = aux_draw(rng, 6), A = aux_draw(rng, 2);
     const double b = A[0] * aux_mono(EC[0], a0) + A[1] * aux_mono(EC[1], a0);
     std::vector<double> x0 = c;
-    for (std::size_t j = 0; j < 3; ++j)
-        for (std::size_t r = 0; r < 2; ++r) x0[r] += aux_mono(E[j], a0) * g[j * 2 + r];
+    for (std::size_t j = 0; j < 3; ++j) {
+        for (std::size_t r = 0; r < 2; ++r) {
+            x0[r] += aux_mono(E[j], a0) * g[j * 2 + r];
+        }
+    }
     return {ConPolyZono(Tensor::from_data(c, {2}), Tensor::from_data(g, {3, 2}), E,
                         Tensor::from_data(A, {1, 2}), Tensor::from_data({b}, {1}), EC,
                         Tensor::zeros({0, 2}), {1, 2}),
@@ -79,13 +84,14 @@ int main() {
         }
         // the plot's polygons reach x0
         double lo0 = 1e300, hi0 = -1e300, lo1 = 1e300, hi1 = -1e300;
-        for (const Outline &P : S.vertices())
+        for (const Outline &P : S.vertices()) {
             for (const Point &v : P) {
                 lo0 = std::min(lo0, v[0]);
                 hi0 = std::max(hi0, v[0]);
                 lo1 = std::min(lo1, v[1]);
                 hi1 = std::max(hi1, v[1]);
             }
+        }
         check(lo0 <= x0[0] + 1e-9 && x0[0] <= hi0 + 1e-9 && lo1 <= x0[1] + 1e-9 &&
                   x0[1] <= hi1 + 1e-9,
               "vertices reach x0");

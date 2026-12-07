@@ -38,18 +38,23 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("fullspace.Inf", [](test::oracle::Random &) {
-        for (const int n : {0, 1, 5})
+        for (const int n : {0, 1, 5}) {
             test::oracle::check(Fullspace::inf(n), lean::Fullspace::inf(n));
+        }
     });
     test::oracle::run("fullspace.box", [](test::oracle::Random &) {
-        for (const int n : {1, 5})
+        for (const int n : {1, 5}) {
             test::oracle::check(Fullspace(n).box(), lean::Fullspace(n).box());
+        }
     });
     test::oracle::run("fullspace.interval", [](test::oracle::Random &) {
-        for (const int n : {1, 2, 5})
+        for (const int n : {1, 2, 5}) {
             test::oracle::check(Fullspace(n).interval(), lean::Fullspace(n).interval());
+        }
     });
     test::oracle::run("fullspace.and", [](test::oracle::Random &rnd) {
         const Fullspace F(3);
@@ -112,17 +117,20 @@ int main() {
     });
     // R^0 is left out: CORA answers NaN there, CORALean Inf
     test::oracle::run("fullspace.radius", [](test::oracle::Random &) {
-        for (const int n : {1, 2, 5})
+        for (const int n : {1, 2, 5}) {
             test::oracle::check(Fullspace(n).ball_radius(), lean::Fullspace(n).radius());
+        }
     });
     test::oracle::run("fullspace.volume", [](test::oracle::Random &) {
-        for (const int n : {1, 2, 5})
+        for (const int n : {1, 2, 5}) {
             test::oracle::check(Fullspace(n).volume(), lean::Fullspace(n).volume());
+        }
     });
     test::oracle::run("fullspace.not", [](test::oracle::Random &) {
-        for (const int n : {0, 1, 5})
+        for (const int n : {0, 1, 5}) {
             test::oracle::check(Fullspace(n).complement().dim(),
                                 lean::Fullspace(n).complement().dim());
+        }
     });
     return test::finish("lean fullspace sets");
 }

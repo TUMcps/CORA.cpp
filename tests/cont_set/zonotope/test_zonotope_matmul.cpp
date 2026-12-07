@@ -49,14 +49,18 @@ void members_multiply(const std::string &b) {
     std::vector<double> both{1.0};
     both.insert(both.end(), ca.begin(), ca.end());
     both.insert(both.end(), cb.begin(), cb.end());
-    for (const double ai : ca)
-        for (const double bj : cb) both.push_back(ai * bj);
+    for (const double ai : ca) {
+        for (const double bj : cb) {
+            both.push_back(ai * bj);
+        }
+    }
     const Tensor expected = test::member(A, ca).matmul(test::member(B, cb));
     const Tensor center = A.matmul(B).center();
     const Zonotope P = A.matmul(B);
     Tensor sum = center;
-    for (std::size_t k = 1; k < both.size(); ++k)
+    for (std::size_t k = 1; k < both.size(); ++k) {
         sum = sum + P.generators().slice(0, k - 1, k).squeeze(0) * both[k];
+    }
     check(close(sum, expected, 1e-12), b + ": the product of members");
     const Zonotope batch = test::batch_of(A, A).matmul(test::batch_of(B, B));
     check(test::same_set(test::batch_member(batch, 1), P, 1e-12), b + ": a batch");
@@ -108,8 +112,11 @@ void product_with_a_zonotope(const std::string &b) {
     std::vector<double> weights;
     weights.insert(weights.end(), cw.begin(), cw.end());
     weights.insert(weights.end(), cq.begin(), cq.end());
-    for (const double cj : cw)
-        for (const double ci : cq) weights.push_back(ci * cj);
+    for (const double cj : cw) {
+        for (const double ci : cq) {
+            weights.push_back(ci * cj);
+        }
+    }
     const int64_t count = int64_t(weights.size());
     const Tensor point = R.center().expand_dims(-1) +
                          R.generators().matrix_transpose().matmul(

@@ -47,9 +47,10 @@ namespace {
 NeuralNetwork aux_chain(oracle::Random &rnd, const std::vector<int64_t> &sizes,
                         const std::vector<Activation> &activations) {
     std::vector<Layer> layers;
-    for (std::size_t k = 0; k + 1 < sizes.size(); ++k)
+    for (std::size_t k = 0; k + 1 < sizes.size(); ++k) {
         layers.push_back(Layer::linear(rnd.matrix(sizes[k + 1], sizes[k]) * 0.5,
                                        rnd.point(sizes[k + 1]) * 0.25));
+    }
     return NeuralNetwork(layers, activations);
 }
 
@@ -78,7 +79,9 @@ lean::ZonoBatchCount aux_count(const NeuralNetwork &nn, double init, double erro
 std::vector<std::vector<int64_t>> aux_wide(const std::vector<std::vector<int>> &orders) {
     std::vector<std::vector<int64_t>> out;
     out.reserve(orders.size());
-    for (const std::vector<int> &o : orders) out.emplace_back(o.begin(), o.end());
+    for (const std::vector<int> &o : orders) {
+        out.emplace_back(o.begin(), o.end());
+    }
     return out;
 }
 
@@ -87,8 +90,9 @@ void aux_check_pattern(const std::string &what, const std::vector<std::vector<in
                        const std::vector<std::vector<int64_t>> &theirs) {
     const std::vector<std::vector<int64_t>> wide = aux_wide(mine);
     oracle::check(what + " layers", int64_t(wide.size()), int64_t(theirs.size()));
-    for (std::size_t k = 0; k < wide.size() && k < theirs.size(); ++k)
+    for (std::size_t k = 0; k < wide.size() && k < theirs.size(); ++k) {
         oracle::check(what + " layer " + std::to_string(k), wide[k], theirs[k]);
+    }
 }
 
 } // namespace
@@ -97,7 +101,9 @@ void aux_check_pattern(const std::string &what, const std::vector<std::vector<in
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     const Activation id = Activation::identity, relu = Activation::relu;
     const double inf = std::numeric_limits<double>::infinity();
 
@@ -110,10 +116,11 @@ int main() {
         for (const std::vector<int64_t> &size : sizes) {
             const NeuralNetwork nn = aux_chain(rnd, {size[0] * size[1] * size[2], 3}, {relu});
             const Tensor x = rnd.point(nn.input_dim());
-            for (const std::string method : {"in-order", "snake"})
+            for (const std::string method : {"in-order", "snake"}) {
                 oracle::check(method + " " + std::to_string(nn.input_dim()),
                               nn.input_neuron_order(method, x, size),
                               lean::input_neuron_order(nn, method, x, size));
+            }
         }
         const NeuralNetwork plain = aux_chain(rnd, {5, 3}, {relu});
         oracle::check("in-order no size", plain.input_neuron_order("in-order", Tensor(), {}),
@@ -143,19 +150,21 @@ int main() {
         {{4, 5, 3}, {relu, id}},
         {{3, 4, 4, 2}, {id, relu, id}},
         {{2, 3, 2, 3, 2}, {relu, relu, id, Activation::sigmoid}}};
-    for (const std::string op : {"getNumNeurons", "getNumParams", "getRefinableLayers"})
+    for (const std::string op : {"getNumNeurons", "getNumParams", "getRefinableLayers"}) {
         oracle::run("neuralNetwork." + op, [&](oracle::Random &rnd) {
             for (std::size_t t = 0; t < chains.size(); ++t) {
                 const NeuralNetwork nn = aux_chain(rnd, chains[t].first, chains[t].second);
                 const std::string what = op + " " + std::to_string(t);
-                if (op == "getNumNeurons")
+                if (op == "getNumNeurons") {
                     oracle::check(what, nn.num_neurons(), lean::num_neurons(nn));
-                else if (op == "getNumParams")
+                } else if (op == "getNumParams") {
                     oracle::check(what, nn.num_params(), lean::num_params(nn));
-                else
+                } else {
                     oracle::check(what, nn.refinable_layers(), lean::refinable_layers(nn));
+                }
             }
         });
+    }
 
     // no orders, then per layer none, one, one per neuron and another count (their maximum)
     oracle::run("neuralNetwork.getOrderPattern", [&](oracle::Random &rnd) {
@@ -163,15 +172,16 @@ int main() {
         aux_check_pattern("no orders", nn.order_pattern(), lean::order_pattern(nn, {}));
         const std::vector<std::vector<std::vector<int>>> cases{
             {{2}, {}, {1, 3, 2}, {4, 2}}, {{}, {5}, {3}, {1, 2}}, {{1, 2, 3, 2}, {7}}};
-        for (std::size_t t = 0; t < cases.size(); ++t)
+        for (std::size_t t = 0; t < cases.size(); ++t) {
             aux_check_pattern("orders " + std::to_string(t), nn.order_pattern(cases[t]),
                               lean::order_pattern(nn, aux_wide(cases[t])));
+        }
     });
 
     // the input's generators (inf, fewer, as many, more) and the errors' (inf, fewer, none)
     oracle::run("neuralNetwork.prepareForZonoBatchEval", [&](oracle::Random &rnd) {
         const NeuralNetwork nn = aux_chain(rnd, {4, 5, 3, 3, 2}, {relu, id, relu, id});
-        for (const double init : {inf, 2.0, 4.0, 7.0})
+        for (const double init : {inf, 2.0, 4.0, 7.0}) {
             for (const double errors : {inf, 2.0, 0.0}) {
                 const lean::ZonoBatchCount mine = aux_count(nn, init, errors);
                 const lean::ZonoBatchCount theirs = lean::prepare_zono_batch_eval(nn, init, errors);
@@ -188,6 +198,7 @@ int main() {
                                   theirs.errors[k].second);
                 }
             }
+        }
     });
     return test::finish("lean nn info");
 }

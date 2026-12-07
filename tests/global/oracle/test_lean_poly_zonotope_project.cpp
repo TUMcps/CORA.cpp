@@ -35,7 +35,9 @@ std::pair<PolyZonotope, lean::PolyZonotope> aux_sets(oracle::Random &rnd, int64_
         E.push_back(col);
     }
     std::vector<int64_t> id(std::size_t(p), 0);
-    for (int64_t i = 0; i < p; ++i) id[std::size_t(i)] = 2 * i + 3;
+    for (int64_t i = 0; i < p; ++i) {
+        id[std::size_t(i)] = 2 * i + 3;
+    }
     const Tensor c = rnd.vector(n), G = rnd.matrix(n, h), GI = rnd.matrix(n, q);
     return {PolyZonotope(c.squeeze(-1), G.matrix_transpose(), GI.matrix_transpose(), E, id),
             lean::PolyZonotope::construct(c, G, GI, E, id)};
@@ -47,13 +49,16 @@ std::pair<PolyZonotope, lean::PolyZonotope> aux_sets(oracle::Random &rnd, int64_
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("polyZonotope.project", [](oracle::Random &rnd) {
         for (const auto &[n, h, p, q] : {std::tuple{3, 4, 2, 0}, {4, 6, 3, 2}, {5, 9, 4, 3}}) {
             const auto [P, theirs] = aux_sets(rnd, n, h, p, q);
             for (const std::vector<int64_t> &dims :
-                 {std::vector<int64_t>{1}, {0, n - 1}, {n - 1, 0, 1}, {2, 2}})
+                 {std::vector<int64_t>{1}, {0, n - 1}, {n - 1, 0, 1}, {2, 2}}) {
                 oracle::check(P.project(dims).as<PolyZonotope>(), theirs.project(dims));
+            }
         }
     });
     return test::finish("lean poly_zonotope project");

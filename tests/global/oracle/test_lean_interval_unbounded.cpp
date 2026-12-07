@@ -19,10 +19,13 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("interval.Inf", [](test::oracle::Random &) {
-        for (const int n : {1, 2, 20})
+        for (const int n : {1, 2, 20}) {
             test::oracle::check(Interval::unbounded(n), lean::Interval::unbounded(n));
+        }
     });
     return test::finish("lean interval unbounded");
 }

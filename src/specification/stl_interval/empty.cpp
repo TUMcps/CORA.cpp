@@ -33,9 +33,10 @@ namespace {
 
 /// Raises if the inputs of StlInterval::empty are wrong.
 void aux_check_inputs(int64_t n) {
-    if (!(n == 1))
+    if (!(n == 1)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("empty: STL intervals are always one-dimensional"));
+    }
 }
 
 } // namespace
@@ -46,7 +47,9 @@ void aux_check_inputs(int64_t n) {
 StlInterval StlInterval::empty(int64_t n) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(n);
+    if (checks.on()) {
+        aux_check_inputs(n);
+    }
 
     // 1. the empty interval
     return {};

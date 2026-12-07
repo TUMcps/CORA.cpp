@@ -28,14 +28,20 @@ bool costly(bool value) {
 
 /// Raises if the first condition is false, then if the second (always true) is false.
 void aux_check_conditions(bool condition) {
-    if (!costly(condition)) CORA_FAIL(Error::wrong_value, std::string("first"));
-    if (!costly(true)) CORA_FAIL(Error::dimension_mismatch, std::string("second"));
+    if (!costly(condition)) {
+        CORA_FAIL(Error::wrong_value, std::string("first"));
+    }
+    if (!costly(true)) {
+        CORA_FAIL(Error::dimension_mismatch, std::string("second"));
+    }
 }
 
 /// Raises if the operands are refused.
 void aux_check_operands(bool refuse) {
     ++evaluated;
-    if (!refuse) return;
+    if (!refuse) {
+        return;
+    }
     CORA_FAIL(Error::wrong_value, std::string("refused"));
 }
 
@@ -43,9 +49,13 @@ void aux_check_operands(bool refuse) {
 void operation(bool condition, bool refuse) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_conditions(condition);
+    if (checks.on()) {
+        aux_check_conditions(condition);
+    }
 
-    if (checks.on()) aux_check_operands(refuse);
+    if (checks.on()) {
+        aux_check_operands(refuse);
+    }
 }
 
 void a_check_evaluates_only_with_the_checks_on() {

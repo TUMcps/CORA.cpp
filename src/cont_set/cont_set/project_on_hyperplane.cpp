@@ -39,22 +39,25 @@ namespace {
 
 /// Raises if the inputs of ContSet::project_on_hyperplane are wrong.
 void aux_check_inputs(const ContSet &self, const Tensor &c, const Tensor &d) {
-    if (!(is_vector(c, self.dim())))
+    if (!(is_vector(c, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "project_on_hyperplane: the normal must be a vector of the set's dimension " +
                       std::to_string(self.dim()) + ", got the shape " + shape_text(c.shape()));
-    if (!(d.numel() == 1))
+    }
+    if (!(d.numel() == 1)) {
         CORA_FAIL(Error::wrong_value,
                   "project_on_hyperplane: the offset must be a number, got the shape " +
                       shape_text(d.shape()));
+    }
 }
 
 /// Fails if the normal is zero: there is no hyperplane.
 void aux_require_normal(const Tensor &length) {
-    if (!(length.min().item() > 0))
+    if (!(length.min().item() > 0)) {
         CORA_FAIL(
             Error::wrong_value,
             std::string("project_on_hyperplane: the normal must not be zero (no hyperplane)"));
+    }
 }
 
 } // namespace
@@ -65,7 +68,9 @@ void aux_require_normal(const Tensor &length) {
 Set ContSet::project_on_hyperplane(const Tensor &c, const Tensor &d) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, c, d);
+    if (checks.on()) {
+        aux_check_inputs(*this, c, d);
+    }
 
     // 1. the normal as a column, the offset as (..., 1, 1): the products below are CORA's
     const Tensor column = c.expand_dims(-1), at = d.reshape({1, 1});

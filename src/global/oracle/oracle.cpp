@@ -73,9 +73,10 @@ Process oracle_process;
 
 const char *aux_command() {
     const char *command = std::getenv("CORACPP_ORACLE");
-    if (!command || !*command)
+    if (!command || !*command) {
         CORA_FAIL(Error::special_error, "lean: set CORACPP_ORACLE to the command that starts the "
                                         "CORALean oracle, e.g. 'cd CORALean && lake exe oracle'");
+    }
     return command;
 }
 
@@ -87,8 +88,9 @@ void aux_start(Process &oracle) {
     SECURITY_ATTRIBUTES inheritable{sizeof(SECURITY_ATTRIBUTES), nullptr, TRUE};
     HANDLE child_in, parent_out, parent_in, child_out;
     if (!CreatePipe(&child_in, &parent_out, &inheritable, 0) ||
-        !CreatePipe(&parent_in, &child_out, &inheritable, 0))
+        !CreatePipe(&parent_in, &child_out, &inheritable, 0)) {
         CORA_FAIL(Error::special_error, "lean: cannot create pipes");
+    }
     // the parent's ends must not be inherited by the child
     SetHandleInformation(parent_out, HANDLE_FLAG_INHERIT, 0);
     SetHandleInformation(parent_in, HANDLE_FLAG_INHERIT, 0);
@@ -103,8 +105,9 @@ void aux_start(Process &oracle) {
     PROCESS_INFORMATION info{};
     std::string mutable_command = command;
     if (!CreateProcessA(nullptr, mutable_command.data(), nullptr, nullptr, TRUE, 0, nullptr,
-                        nullptr, &startup, &info))
+                        nullptr, &startup, &info)) {
         CORA_FAIL(Error::special_error, "lean: cannot start the oracle process: " + command);
+    }
     CloseHandle(child_in);
     CloseHandle(child_out);
     CloseHandle(info.hThread);
@@ -127,14 +130,19 @@ void aux_wait(Process &oracle) {
 void aux_start(Process &oracle) {
     const char *command = aux_command();
     int to_child[2], from_child[2];
-    if (pipe(to_child) || pipe(from_child))
+    if (pipe(to_child) || pipe(from_child)) {
         CORA_FAIL(Error::special_error, "lean: cannot create pipes");
+    }
     oracle.pid = fork();
-    if (oracle.pid < 0) CORA_FAIL(Error::special_error, "lean: cannot start the oracle process");
+    if (oracle.pid < 0) {
+        CORA_FAIL(Error::special_error, "lean: cannot start the oracle process");
+    }
     if (oracle.pid == 0) {
         dup2(to_child[0], 0);
         dup2(from_child[1], 1);
-        for (const int fd : {to_child[0], to_child[1], from_child[0], from_child[1]}) close(fd);
+        for (const int fd : {to_child[0], to_child[1], from_child[0], from_child[1]}) {
+            close(fd);
+        }
         execl("/bin/sh", "sh", "-c", command, static_cast<char *>(nullptr));
         _exit(127);
     }
@@ -154,10 +162,15 @@ std::string aux_read_line(Process &oracle) {
     std::string line;
     int ch;
     // a response is one line
-    while ((ch = fgetc(oracle.in)) != EOF && ch != '\n') line += static_cast<char>(ch);
-    if (ch == EOF && line.empty())
+    while ((ch = fgetc(oracle.in)) != EOF && ch != '\n') {
+        line += static_cast<char>(ch);
+    }
+    if (ch == EOF && line.empty()) {
         CORA_FAIL(Error::special_error, "lean: the oracle process ended without answering");
-    if (!line.empty() && line.back() == '\r') line.pop_back();
+    }
+    if (!line.empty() && line.back() == '\r') {
+        line.pop_back();
+    }
     return line;
 }
 
@@ -166,7 +179,9 @@ std::string aux_read_line(Process &oracle) {
 
 /// Raises if the inputs of set_default_dtype are wrong.
 void aux_check_inputs(const std::string &spec) {
-    if (!(aux_known(spec))) CORA_FAIL(Error::wrong_value, aux_unknown(spec));
+    if (!(aux_known(spec))) {
+        CORA_FAIL(Error::wrong_value, aux_unknown(spec));
+    }
 }
 
 } // namespace
@@ -179,14 +194,18 @@ void aux_check_inputs(const std::string &spec) {
 void set_default_dtype(const std::string &spec) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(spec);
+    if (checks.on()) {
+        aux_check_inputs(spec);
+    }
 
     std::lock_guard<std::mutex> lock(default_mutex);
     default_dtype = spec;
 }
 
 std::string dtype() {
-    if (scoped_dtype) return *scoped_dtype;
+    if (scoped_dtype) {
+        return *scoped_dtype;
+    }
     std::lock_guard<std::mutex> lock(default_mutex);
     return default_dtype;
 }
@@ -194,11 +213,14 @@ std::string dtype() {
 DTypeScope::DTypeScope(const std::string &spec) : dtype_(spec), previous_(scoped_dtype) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(spec);
+    if (checks.on()) {
+        aux_check_inputs(spec);
+    }
 
-    if (spec == "nearest")
+    if (spec == "nearest") {
         warn("CORA:lean", "the dtype 'nearest' rounds to nearest without any guarantee; use it "
                           "only to compare with the lean backend");
+    }
     scoped_dtype = &dtype_;
 }
 
@@ -210,7 +232,9 @@ DTypeScope::~DTypeScope() { scoped_dtype = previous_; }
 // Failures of the oracle surface as exceptions with its message.
 Json call(const Json &request) {
     Process &oracle = oracle_process;
-    if (!oracle.running) aux_start(oracle);
+    if (!oracle.running) {
+        aux_start(oracle);
+    }
     fputs((request.dump() + "\n").c_str(), oracle.out);
     fflush(oracle.out);
     // one line per request, one per response
@@ -232,13 +256,17 @@ bool serves(const std::string &op) {
     std::lock_guard<std::mutex> lock(mutex);
     if (ops.empty()) {
         const Json ping = call(Json::object().set("op", "ping"));
-        for (const Json &name : ping.at("ops").items) ops.insert(name.text);
+        for (const Json &name : ping.at("ops").items) {
+            ops.insert(name.text);
+        }
     }
     return ops.count(op) > 0;
 }
 
 void shutdown() {
-    if (!oracle_process.running) return;
+    if (!oracle_process.running) {
+        return;
+    }
     fclose(oracle_process.out);
     fclose(oracle_process.in);
     aux_wait(oracle_process);

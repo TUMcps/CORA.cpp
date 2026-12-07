@@ -83,7 +83,9 @@ void warn(const std::string &identifier, const std::string &message) {
         handler = aux_warning_handler();
     }
     // 3. the handler reports, if there is one
-    if (handler) handler(identifier, message);
+    if (handler) {
+        handler(identifier, message);
+    }
 }
 
 } // namespace cora

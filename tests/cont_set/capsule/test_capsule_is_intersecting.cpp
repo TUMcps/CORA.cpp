@@ -69,7 +69,9 @@ void is_intersecting_property(const std::string &b) {
                                         C1, {c[0] + t * g[0], c[1] + t * g[1], c[2] + t * g[2]}));
         }
         const double reach = C1.r().data()[0] + C2.r().data()[0];
-        if (std::abs(least - reach) < 1e-2) continue;
+        if (std::abs(least - reach) < 1e-2) {
+            continue;
+        }
         check(C1.is_intersecting(C2) == (least < reach), b + ": agrees with the grid distance");
     }
 }

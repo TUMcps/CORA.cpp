@@ -58,13 +58,17 @@ void the_image_of_the_set_is_enclosed(const std::string &b) {
             Z.generators().matrix_transpose().pinv().matmul(point).data();
         for (int i = 0; i < n; ++i) {
             double image = 0, enclosed = 0;
-            for (int j = 0; j < n; ++j)
-                for (int k = 0; k < n; ++k)
-                    for (int l = 0; l < n; ++l)
+            for (int j = 0; j < n; ++j) {
+                for (int k = 0; k < n; ++k) {
+                    for (int l = 0; l < n; ++l) {
                         image += tensor[((i * n + j) * n + k) * n + l] * x[j] * x[k] * x[l];
-            for (int64_t q = 0; q < columns; ++q)
+                    }
+                }
+            }
+            for (int64_t q = 0; q < columns; ++q) {
                 enclosed += H[i * columns + q] * bv[list.comb[q][0]] * bv[list.comb[q][1]] *
                             bv[list.comb[q][2]];
+            }
             check(close(image, enclosed, 1e-9), b + ": H beta is the image of the point");
         }
     }

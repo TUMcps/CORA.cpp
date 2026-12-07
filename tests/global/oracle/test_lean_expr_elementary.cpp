@@ -48,7 +48,9 @@ void aux_function(const std::string &name, double low, double high, F f, G their
             for (int i = 0; i < n; ++i) {
                 a[i] = rnd.uniform(low, high);
                 b[i] = rnd.uniform(low, high);
-                if (a[i] > b[i]) std::swap(a[i], b[i]);
+                if (a[i] > b[i]) {
+                    std::swap(a[i], b[i]);
+                }
             }
             const Interval I(test::vec(a), test::vec(b));
             const Range box(I.inf().reshape({n, 1}), I.sup().reshape({n, 1}));
@@ -65,7 +67,9 @@ void aux_function(const std::string &name, double low, double high, F f, G their
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     using L = const lean::Interval &;
     using E = const Expr &;
     aux_function(

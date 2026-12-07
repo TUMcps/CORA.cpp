@@ -42,9 +42,15 @@ namespace {
 Tensor aux_augmented(const std::optional<Tensor> &J, int64_t rows, int64_t r, int64_t s, bool state,
                      const Tensor &like) {
     std::vector<Tensor> parts;
-    if (J) parts.push_back(*J);
-    if (r > 0) parts.push_back(state ? like.eye_like(rows) : like.zeros_like(Shape{rows, r}));
-    if (s > 0) parts.push_back(state ? like.zeros_like(Shape{rows, s}) : like.eye_like(rows));
+    if (J) {
+        parts.push_back(*J);
+    }
+    if (r > 0) {
+        parts.push_back(state ? like.eye_like(rows) : like.zeros_like(Shape{rows, r}));
+    }
+    if (s > 0) {
+        parts.push_back(state ? like.zeros_like(Shape{rows, s}) : like.eye_like(rows));
+    }
     return Tensor::concat(parts, 1);
 }
 
@@ -64,9 +70,15 @@ GOModel priv_go_linearized(const NonlinearSysDT &sys, const Tensor &x0,
         Tensor w = x.zeros_like(Shape{n}), v = x.zeros_like(Shape{p});
         if (u) {
             const Tensor all = u->slice(0, k, k + 1).squeeze(0);
-            if (m > 0) uk = all.slice(0, 0, m);
-            if (r > 0) w = all.slice(0, m, m + r);
-            if (s > 0) v = all.slice(0, m + r, m + r + s);
+            if (m > 0) {
+                uk = all.slice(0, 0, m);
+            }
+            if (r > 0) {
+                w = all.slice(0, m, m + r);
+            }
+            if (s > 0) {
+                v = all.slice(0, m + r, m + r + s);
+            }
         }
         // the Jacobians at the run, then the next point of it
         const Jacobians Jf = sys.state_equation().jacobian(x, uk);

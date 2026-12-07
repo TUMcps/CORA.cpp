@@ -62,27 +62,30 @@ bool aux_fits(const Tensor &n, const Interval &I) {
 
 /// Raises if the inputs of Interval::rdivide are wrong.
 void aux_check_inputs(const Tensor &inf, const Tensor &denominator) {
-    if (!(priv_broadcastable(inf.shape(), denominator.shape())))
+    if (!(priv_broadcastable(inf.shape(), denominator.shape()))) {
         CORA_FAIL(Error::special_error, "rdivide: the input size is wrong, got the bounds " +
                                             shape_text(inf.shape()) + " and the denominator " +
                                             shape_text(denominator.shape()));
+    }
 }
 
 /// Raises if the inputs of Interval::rdivide are wrong.
 void aux_check_numerator(const Tensor &numerator, const Interval &denominator) {
-    if (!(aux_fits(numerator, denominator)))
+    if (!(aux_fits(numerator, denominator))) {
         CORA_FAIL(Error::special_error, "rdivide: the input size is wrong, got the numerator " +
                                             shape_text(numerator.shape()) +
                                             " and the denominator " +
                                             shape_text(denominator.inf().shape()));
+    }
 }
 
 /// Raises if the inputs of Interval::rdivide are wrong.
 void aux_check_inputs(const Tensor &inf, const Interval &denominator) {
-    if (!(priv_broadcastable(inf.shape(), denominator.inf().shape())))
+    if (!(priv_broadcastable(inf.shape(), denominator.inf().shape()))) {
         CORA_FAIL(Error::special_error, "rdivide: the input size is wrong, got " +
                                             shape_text(inf.shape()) + " and " +
                                             shape_text(denominator.inf().shape()));
+    }
 }
 
 
@@ -96,8 +99,9 @@ std::pair<Tensor, Tensor> aux_quotient_bounds(const Tensor &numerator, const Ten
     if (aux_compare(a, Tensor::Binary::equal, 0)
             .multiply(aux_compare(b, Tensor::Binary::equal, 0))
             .max()
-            .item() != 0)
+            .item() != 0) {
         CORA_FAIL(Error::out_of_domain, "rdivide: the denominator [0, 0] has no quotient");
+    }
     const Tensor q1 = numerator.divide(b), q2 = numerator.divide(a);
     const Tensor positive = aux_compare(numerator, Tensor::Binary::greater, 0);
     const Tensor negative = aux_compare(numerator, Tensor::Binary::less, 0);
@@ -129,10 +133,14 @@ std::pair<Tensor, Tensor> aux_quotient_bounds(const Tensor &numerator, const Ten
 Interval Interval::rdivide(const Tensor &denominator) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(inf_, denominator);
+    if (checks.on()) {
+        aux_check_inputs(inf_, denominator);
+    }
 
     // 1. empty
-    if (is_empty()) return *this;
+    if (is_empty()) {
+        return *this;
+    }
     // 2. the quotients
     const Tensor q1 = inf_.divide(denominator), q2 = sup_.divide(denominator);
     // 3. a zero denominator
@@ -154,12 +162,16 @@ Interval Interval::rdivide(const Tensor &numerator, const Interval &denominator)
     // check inputs
     InputChecks checks;
 
-    if (checks.on()) aux_check_numerator(numerator, denominator);
+    if (checks.on()) {
+        aux_check_numerator(numerator, denominator);
+    }
 
     // 1. the ends of the denominator
     const Tensor &a = denominator.inf(), &b = denominator.sup();
     // 2. empty
-    if (denominator.is_empty()) return denominator;
+    if (denominator.is_empty()) {
+        return denominator;
+    }
     // 3. the quotient bounds
     const auto [lo, hi] = aux_quotient_bounds(numerator, a, b);
     // 4. nan
@@ -171,12 +183,18 @@ Interval Interval::rdivide(const Tensor &numerator, const Interval &denominator)
 Interval Interval::rdivide(const Interval &denominator) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(inf_, denominator);
+    if (checks.on()) {
+        aux_check_inputs(inf_, denominator);
+    }
 
     // 1. empty
-    if (is_empty()) return *this;
+    if (is_empty()) {
+        return *this;
+    }
     // 2. an empty denominator
-    if (denominator.is_empty()) return denominator;
+    if (denominator.is_empty()) {
+        return denominator;
+    }
     // 3. the reciprocal
     const Interval y = rdivide(denominator.inf().ones_like(), denominator);
     // 4. its product

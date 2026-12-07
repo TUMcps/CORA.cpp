@@ -104,7 +104,9 @@ void contains_property(const std::string &b) {
         for (int j = 0; j < 30; ++j) {
             const std::vector<double> p{data[j], data[30 + j], data[60 + j]};
             const double distance = test::axis_distance(C, p);
-            if (std::abs(distance - r) < 1e-3) continue;
+            if (std::abs(distance - r) < 1e-3) {
+                continue;
+            }
             check(C.contains(vec(p)).all() == (distance < r),
                   b + ": agrees with the grid distance");
         }

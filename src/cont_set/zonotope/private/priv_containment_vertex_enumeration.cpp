@@ -54,8 +54,11 @@ struct Node {
 double aux_norm_of(const HostZonotope &outer, const std::vector<double> &G, int64_t n, int64_t k,
                    const std::vector<int> &nu) {
     std::vector<double> point(n, 0.0);
-    for (int64_t i = 0; i < n; ++i)
-        for (int64_t j = 0; j < k; ++j) point[i] += G[i * k + j] * nu[j];
+    for (int64_t i = 0; i < n; ++i) {
+        for (int64_t j = 0; j < k; ++j) {
+            point[i] += G[i * k + j] * nu[j];
+        }
+    }
     return priv_zonotope_norm(outer, point);
 }
 
@@ -71,12 +74,16 @@ bool priv_containment_vertex_enumeration(const HostZonotope &inner, const HostZo
     std::vector<double> G(std::size_t(n * k));
     for (int64_t i = 0; i < n; ++i) {
         G[i * k] = inner.c[i] - outer.c[i];
-        for (int64_t j = 0; j + 1 < k; ++j) G[i * k + 1 + j] = inner.G[i * inner.m + j];
+        for (int64_t j = 0; j + 1 < k; ++j) {
+            G[i * k + 1 + j] = inner.G[i * inner.m + j];
+        }
     }
     std::vector<double> length(k);
     for (int64_t j = 0; j < k; ++j) {
         std::vector<double> column(n);
-        for (int64_t i = 0; i < n; ++i) column[i] = G[i * k + j];
+        for (int64_t i = 0; i < n; ++i) {
+            column[i] = G[i * k + j];
+        }
         length[j] = priv_zonotope_norm(outer, column);
     }
     std::vector<int64_t> order(k);
@@ -87,7 +94,9 @@ bool priv_containment_vertex_enumeration(const HostZonotope &inner, const HostZo
     for (int64_t j = 0; j < k; ++j) {
         weight[j] = length[order[j]];
         // the generators in the order of their length
-        for (int64_t i = 0; i < n; ++i) sorted[i * k + j] = G[i * k + order[j]];
+        for (int64_t i = 0; i < n; ++i) {
+            sorted[i * k + j] = G[i * k + order[j]];
+        }
     }
 
 
@@ -96,7 +105,9 @@ bool priv_containment_vertex_enumeration(const HostZonotope &inner, const HostZo
     // what a node can still add: the lengths of the generators that are not at +-1 yet
     const auto heuristic = [&](const Node &node) {
         double h = node.value;
-        for (int64_t j = 0; j < k; ++j) h += weight[j] * std::abs(std::abs(node.nu[j]) - 1);
+        for (int64_t j = 0; j < k; ++j) {
+            h += weight[j] * std::abs(std::abs(node.nu[j]) - 1);
+        }
         return h;
     };
 
@@ -105,7 +116,9 @@ bool priv_containment_vertex_enumeration(const HostZonotope &inner, const HostZo
         const Node current = queue.back();
         queue.pop_back();
         const auto free = std::find(current.nu.begin(), current.nu.end(), 0);
-        if (free == current.nu.end()) continue;
+        if (free == current.nu.end()) {
+            continue;
+        }
         Node positive = current, negative = current;
         positive.nu[free - current.nu.begin()] = 1;
         negative.nu[free - current.nu.begin()] = -1;
@@ -115,9 +128,13 @@ bool priv_containment_vertex_enumeration(const HostZonotope &inner, const HostZo
         const bool positive_first = positive.value <= negative.value;
         const Node &small = positive_first ? positive : negative;
         const Node &large = positive_first ? negative : positive;
-        if (large.value > 1 + tol) return false;
+        if (large.value > 1 + tol) {
+            return false;
+        }
         if (heuristic(small) <= 1 + tol) {
-            if (heuristic(large) > 1 + tol) queue.push_back(large);
+            if (heuristic(large) > 1 + tol) {
+                queue.push_back(large);
+            }
             continue;
         }
         // keep the queue ordered by value: small goes before the first node that is not smaller

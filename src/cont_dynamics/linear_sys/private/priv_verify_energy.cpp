@@ -86,8 +86,11 @@ double aux_dot(const Row &x, const Row &y) {
 /// The rows of a matrix by columns: cols[k] lists the rows i with an entry at k, increasing.
 std::vector<std::vector<int64_t>> aux_columns(const EnergyRows &M) {
     std::vector<std::vector<int64_t>> cols(M.size());
-    for (std::size_t i = 0; i < M.size(); ++i)
-        for (const auto &e : M[i]) cols[std::size_t(e.first)].push_back(int64_t(i));
+    for (std::size_t i = 0; i < M.size(); ++i) {
+        for (const auto &e : M[i]) {
+            cols[std::size_t(e.first)].push_back(int64_t(i));
+        }
+    }
     return cols;
 }
 
@@ -99,12 +102,13 @@ double aux_scale(double p) {
     double s = 1;
     for (int k = 0; k < kScaleFuel; ++k) {
         const double w = (s * s) * p;
-        if (2.0 <= w)
+        if (2.0 <= w) {
             s = s * 0.5;
-        else if ((2.0 * w) < 1.0)
+        } else if ((2.0 * w) < 1.0) {
             s = s + s;
-        else
+        } else {
             break;
+        }
     }
     return s;
 }
@@ -117,37 +121,53 @@ EnergyRows aux_chol(const EnergyRows &Q) {
     const int64_t n = int64_t(Q.size());
     // the entries Q_ij below the diagonal by column, and the factor's rows and columns
     std::vector<Row> below(static_cast<std::size_t>(n));
-    for (int64_t i = 0; i < n; ++i)
-        for (const auto &e : Q[std::size_t(i)])
-            if (e.first < i) below[std::size_t(e.first)].emplace_back(i, e.second);
+    for (int64_t i = 0; i < n; ++i) {
+        for (const auto &e : Q[std::size_t(i)]) {
+            if (e.first < i) {
+                below[std::size_t(e.first)].emplace_back(i, e.second);
+            }
+        }
+    }
     EnergyRows L(static_cast<std::size_t>(n));
     std::vector<std::vector<int64_t>> cols(static_cast<std::size_t>(n));
     for (int64_t j = 0; j < n; ++j) {
         // the pivot less the margin and the earlier columns' share; its root from below
         const double qjj = aux_at(Q[std::size_t(j)], j);
         double tau = aux_abs(qjj);
-        for (int k = 0; k < kMarginHalves; ++k) tau = tau * 0.5;
+        for (int k = 0; k < kMarginHalves; ++k) {
+            tau = tau * 0.5;
+        }
         const double piv = (qjj - tau) - aux_dot(L[std::size_t(j)], L[std::size_t(j)]);
         const double root = std::sqrt(piv);
         const double d = (0 < root) ? aux_max(0.0, piv) / root : 0.0;
         // the rows below that can be nonzero: Q's column j and the rows sharing a column with j
         std::vector<int64_t> rows;
-        for (const auto &e : below[std::size_t(j)]) rows.push_back(e.first);
-        for (const auto &e : L[std::size_t(j)])
-            for (int64_t i : cols[std::size_t(e.first)])
-                if (i > j) rows.push_back(i);
+        for (const auto &e : below[std::size_t(j)]) {
+            rows.push_back(e.first);
+        }
+        for (const auto &e : L[std::size_t(j)]) {
+            for (int64_t i : cols[std::size_t(e.first)]) {
+                if (i > j) {
+                    rows.push_back(i);
+                }
+            }
+        }
         // the diagonal entry, then the column below it
         if (d != 0) {
             L[std::size_t(j)].emplace_back(j, d);
             cols[std::size_t(j)].push_back(j);
         }
-        if (!(0 < d)) continue;
+        if (!(0 < d)) {
+            continue;
+        }
         std::sort(rows.begin(), rows.end());
         rows.erase(std::unique(rows.begin(), rows.end()), rows.end());
         for (int64_t i : rows) {
             const double v =
                 (aux_at(Q[std::size_t(i)], j) - aux_dot(L[std::size_t(i)], L[std::size_t(j)])) / d;
-            if (v == 0) continue;
+            if (v == 0) {
+                continue;
+            }
             L[std::size_t(i)].emplace_back(j, v);
             cols[std::size_t(j)].push_back(i);
         }
@@ -161,20 +181,29 @@ bool aux_psd_check(const EnergyRows &X, const EnergyRows &L) {
     for (std::size_t i = 0; i < X.size(); ++i) {
         // the columns j where X_ij or (L L')_ij can be nonzero
         std::vector<int64_t> js;
-        for (const auto &e : X[i]) js.push_back(e.first);
-        for (const auto &e : L[i])
-            for (int64_t j : cols[std::size_t(e.first)]) js.push_back(j);
+        for (const auto &e : X[i]) {
+            js.push_back(e.first);
+        }
+        for (const auto &e : L[i]) {
+            for (int64_t j : cols[std::size_t(e.first)]) {
+                js.push_back(j);
+            }
+        }
         std::sort(js.begin(), js.end());
         js.erase(std::unique(js.begin(), js.end()), js.end());
         double sum = 0;
         for (std::size_t m = js.size(); m-- > 0;) {
             const int64_t j = js[m];
-            if (j == int64_t(i)) continue;
+            if (j == int64_t(i)) {
+                continue;
+            }
             const double v = aux_at(X[i], j) - aux_dot(L[i], L[std::size_t(j)]);
             sum = aux_max(v, -v) + sum;
         }
         const double lo = aux_at(X[i], int64_t(i)) - aux_dot(L[i], L[i]);
-        if (!(sum <= lo)) return false;
+        if (!(sum <= lo)) {
+            return false;
+        }
     }
     return true;
 }
@@ -183,9 +212,13 @@ bool aux_psd_check(const EnergyRows &X, const EnergyRows &L) {
 /// h indices to the others.
 bool aux_energy_psd(int64_t h, const EnergyRows &X) {
     EnergyRows Q(X.size());
-    for (std::size_t i = 0; i < X.size(); ++i)
-        for (const auto &e : X[i])
-            if ((int64_t(i) < h) == (e.first < h)) Q[i].push_back(e);
+    for (std::size_t i = 0; i < X.size(); ++i) {
+        for (const auto &e : X[i]) {
+            if ((int64_t(i) < h) == (e.first < h)) {
+                Q[i].push_back(e);
+            }
+        }
+    }
     return aux_psd_check(X, aux_chol(Q));
 }
 
@@ -200,11 +233,15 @@ Row aux_with_diagonal(const Row &row, int64_t i, double v) {
         if (!done && e.first >= i) {
             out.emplace_back(i, v);
             done = true;
-            if (e.first == i) continue;
+            if (e.first == i) {
+                continue;
+            }
         }
         out.push_back(e);
     }
-    if (!done) out.emplace_back(i, v);
+    if (!done) {
+        out.emplace_back(i, v);
+    }
     return out;
 }
 
@@ -217,13 +254,17 @@ double aux_quad_bound_up(const EnergyRows &P) {
         double sum = 0;
         for (std::size_t m = P[i].size(); m-- > 0;) {
             const int64_t j = P[i][m].first;
-            if (j == int64_t(i)) continue;
+            if (j == int64_t(i)) {
+                continue;
+            }
             sum = (aux_abs(P[i][m].second) + aux_abs(aux_at(P[std::size_t(j)], int64_t(i)))) + sum;
         }
         f[i] = aux_at(P[i], int64_t(i)) + sum * 0.5;
     }
     double acc = f[n - 1];
-    for (std::size_t i = n - 1; i-- > 0;) acc = aux_max(f[i], acc);
+    for (std::size_t i = n - 1; i-- > 0;) {
+        acc = aux_max(f[i], acc);
+    }
     return acc;
 }
 
@@ -249,7 +290,9 @@ EnergyRows aux_product(const EnergyRows &P, const EnergyRows &A) {
         }
         std::sort(touched.begin(), touched.end());
         for (int64_t j : touched) {
-            if (acc[std::size_t(j)] != 0) M[i].emplace_back(j, acc[std::size_t(j)]);
+            if (acc[std::size_t(j)] != 0) {
+                M[i].emplace_back(j, acc[std::size_t(j)]);
+            }
             acc[std::size_t(j)] = 0;
             hit[std::size_t(j)] = 0;
         }
@@ -268,43 +311,60 @@ std::optional<EnergyWeight> priv_verify_energy_weight(const std::vector<double> 
                                                       double r) {
     auto at = [&](int64_t i, int64_t j) { return a[std::size_t(i * n + j)]; };
     auto zero_row = [&](int64_t i) {
-        for (int64_t j = 0; j < n; ++j)
-            if (!aux_is_zero(at(i, j))) return false;
+        for (int64_t j = 0; j < n; ++j) {
+            if (!aux_is_zero(at(i, j))) {
+                return false;
+            }
+        }
         return true;
     };
     // the trailing zero rows z, the positions h, and rows 0..h-1 a single 1 at h + i
     int64_t z = 0;
-    while (z < n && zero_row(n - 1 - z)) ++z;
+    while (z < n && zero_row(n - 1 - z)) {
+        ++z;
+    }
     const int64_t h = (n - z) / 2;
-    if (!(0 < h && 2 * h + z == n)) return std::nullopt;
-    for (int64_t i = 0; i < h; ++i)
+    if (!(0 < h && 2 * h + z == n)) {
+        return std::nullopt;
+    }
+    for (int64_t i = 0; i < h; ++i) {
         for (int64_t j = 0; j < n; ++j) {
             const double x = at(i, j);
-            if (j == h + i ? !(x <= 1.0 && 1.0 <= x) : !aux_is_zero(x)) return std::nullopt;
+            if (j == h + i ? !(x <= 1.0 && 1.0 <= x) : !aux_is_zero(x)) {
+                return std::nullopt;
+            }
         }
+    }
     // the masses from K = -A_vq: d_j = d_i K_ij / K_ji, the first i < j coupled both ways
     auto K = [&](int64_t i, int64_t j) { return -at(h + i, j); };
     std::vector<double> d;
     for (int64_t j = 0; j < h; ++j) {
         double dj = 1;
-        for (int64_t i = 0; i < j; ++i)
+        for (int64_t i = 0; i < j; ++i) {
             if (!(aux_is_zero(K(i, j)) || aux_is_zero(K(j, i)))) {
                 dj = (d[std::size_t(i)] * K(i, j)) / K(j, i);
                 break;
             }
+        }
         d.push_back(dj);
     }
     double m = d[0];
-    for (double x : d) m = aux_min(m, x);
-    for (double x : d)
-        if (!(0 < x)) return std::nullopt;
+    for (double x : d) {
+        m = aux_min(m, x);
+    }
+    for (double x : d) {
+        if (!(0 < x)) {
+            return std::nullopt;
+        }
+    }
     // beta from DF, F = A_vz; 1 if there is no coupling
     double S = 0;
-    for (int64_t i = 0; i < h; ++i)
+    for (int64_t i = 0; i < h; ++i) {
         for (int64_t k = 0; k < z; ++k) {
             const double x = d[std::size_t(i)] * at(h + i, 2 * h + k);
             S = S + x * x;
         }
+    }
     const double q = r + r;
     const double beta0 = (S + S) / ((q * q) * m);
     const double beta = beta0 <= 0 ? 1.0 : beta0;
@@ -312,15 +372,21 @@ std::optional<EnergyWeight> priv_verify_energy_weight(const std::vector<double> 
     EnergyWeight w;
     w.h = h;
     w.P.resize(std::size_t(n));
-    for (int64_t i = 0; i < h; ++i)
+    for (int64_t i = 0; i < h; ++i) {
         for (int64_t j = 0; j < h; ++j) {
             const double kij = K(i, j), kji = K(j, i);
-            if (aux_is_zero(kij) && aux_is_zero(kji) && i != j) continue;
+            if (aux_is_zero(kij) && aux_is_zero(kji) && i != j) {
+                continue;
+            }
             const double v = (d[std::size_t(i)] * kij + d[std::size_t(j)] * kji) * 0.5;
-            if (v != 0 || i == j) w.P[std::size_t(i)].emplace_back(j, v);
+            if (v != 0 || i == j) {
+                w.P[std::size_t(i)].emplace_back(j, v);
+            }
         }
-    for (int64_t i = h; i < n; ++i)
+    }
+    for (int64_t i = h; i < n; ++i) {
         w.P[std::size_t(i)].emplace_back(i, i < 2 * h ? d[std::size_t(i - h)] : beta);
+    }
     return w;
 }
 
@@ -330,33 +396,49 @@ std::optional<EnergyWeight> priv_verify_energy_weight(const std::vector<double> 
 std::optional<double> priv_verify_energy_growth(const std::vector<double> &a,
                                                 const std::vector<double> &s, int64_t n, double r) {
     const std::optional<EnergyWeight> w = priv_verify_energy_weight(a, n, r);
-    if (!w) return std::nullopt;
+    if (!w) {
+        return std::nullopt;
+    }
     const int64_t h = w->h;
     const EnergyRows &P = w->P;
     // the scales sigma ~ 1/sqrt(P_ii), A~ = Sigma^-1 A Sigma and P~ = Sigma P Sigma
     std::vector<double> sg(static_cast<std::size_t>(n));
-    for (int64_t i = 0; i < n; ++i) sg[std::size_t(i)] = aux_scale(aux_at(P[std::size_t(i)], i));
+    for (int64_t i = 0; i < n; ++i) {
+        sg[std::size_t(i)] = aux_scale(aux_at(P[std::size_t(i)], i));
+    }
     EnergyRows At(static_cast<std::size_t>(n)), Pt(static_cast<std::size_t>(n));
     for (int64_t i = 0; i < n; ++i) {
         const double si = sg[std::size_t(i)];
         for (int64_t j = 0; j < n; ++j) {
             const double x = a[std::size_t(i * n + j)];
-            if (x == 0) continue;
+            if (x == 0) {
+                continue;
+            }
             const double v = (x * sg[std::size_t(j)]) / si;
-            if (v != 0) At[std::size_t(i)].emplace_back(j, v);
+            if (v != 0) {
+                At[std::size_t(i)].emplace_back(j, v);
+            }
         }
         for (const auto &[j, p] : P[std::size_t(i)]) {
             const double v = (si * p) * sg[std::size_t(j)];
-            if (v != 0 || j == i) Pt[std::size_t(i)].emplace_back(j, v);
+            if (v != 0 || j == i) {
+                Pt[std::size_t(i)].emplace_back(j, v);
+            }
         }
     }
     // the scales positive and P~ symmetric
-    if (!(0 < n)) return std::nullopt;
+    if (!(0 < n)) {
+        return std::nullopt;
+    }
     for (int64_t i = 0; i < n; ++i) {
-        if (!(0 < sg[std::size_t(i)])) return std::nullopt;
+        if (!(0 < sg[std::size_t(i)])) {
+            return std::nullopt;
+        }
         for (const auto &[j, v] : Pt[std::size_t(i)]) {
             const double u = aux_at(Pt[std::size_t(j)], i);
-            if (!(v <= u && u <= v)) return std::nullopt;
+            if (!(v <= u && u <= v)) {
+                return std::nullopt;
+            }
         }
     }
     // P~ - aI certified, the first a = 2^-k that passes
@@ -365,40 +447,58 @@ std::optional<double> priv_verify_energy_growth(const std::vector<double> &a,
     for (int k = 1; k <= kShifts && !shift; ++k) {
         ak = ak * 0.5;
         EnergyRows X(static_cast<std::size_t>(n));
-        for (int64_t i = 0; i < n; ++i)
+        for (int64_t i = 0; i < n; ++i) {
             X[std::size_t(i)] =
                 aux_with_diagonal(Pt[std::size_t(i)], i, aux_at(Pt[std::size_t(i)], i) - ak);
-        if (aux_energy_psd(h, X)) shift = ak;
+        }
+        if (aux_energy_psd(h, X)) {
+            shift = ak;
+        }
     }
-    if (!shift) return std::nullopt;
+    if (!shift) {
+        return std::nullopt;
+    }
     // Z = 2rP~ - P~A~ - (P~A~)' certified
     const EnergyRows M = aux_product(Pt, At);
     EnergyRows Z(static_cast<std::size_t>(n));
     for (int64_t i = 0; i < n; ++i) {
         std::vector<int64_t> js{i};
-        for (const auto &e : Pt[std::size_t(i)]) js.push_back(e.first);
-        for (const auto &e : M[std::size_t(i)]) js.push_back(e.first);
+        for (const auto &e : Pt[std::size_t(i)]) {
+            js.push_back(e.first);
+        }
+        for (const auto &e : M[std::size_t(i)]) {
+            js.push_back(e.first);
+        }
         std::sort(js.begin(), js.end());
         js.erase(std::unique(js.begin(), js.end()), js.end());
         for (int64_t j : js) {
             const double p = aux_at(Pt[std::size_t(i)], j);
             const double v =
                 ((r * p + r * p) - aux_at(M[std::size_t(i)], j)) - aux_at(M[std::size_t(j)], i);
-            if (v != 0 || j == i) Z[std::size_t(i)].emplace_back(j, v);
+            if (v != 0 || j == i) {
+                Z[std::size_t(i)].emplace_back(j, v);
+            }
         }
     }
     // the entries (P~A~)_ji with no entry of row i: the transposed pattern
-    for (int64_t j = 0; j < n; ++j)
+    for (int64_t j = 0; j < n; ++j) {
         for (const auto &[i, mji] : M[std::size_t(j)]) {
             Row &row = Z[std::size_t(i)];
             const auto it = std::lower_bound(row.begin(), row.end(), j,
                                              [](const auto &e, int64_t c) { return e.first < c; });
-            if (it != row.end() && it->first == j) continue;
+            if (it != row.end() && it->first == j) {
+                continue;
+            }
             const double p = aux_at(Pt[std::size_t(i)], j);
             const double v = ((r * p + r * p) - aux_at(M[std::size_t(i)], j)) - mji;
-            if (v != 0) row.insert(it, {j, v});
+            if (v != 0) {
+                row.insert(it, {j, v});
+            }
         }
-    if (!aux_energy_psd(h, Z)) return std::nullopt;
+    }
+    if (!aux_energy_psd(h, Z)) {
+        return std::nullopt;
+    }
     // kappa = sqrt(b / a) max_i sigma_i / s_i sqrt(sum_j (s_j / sigma_j)^2)
     const double b = aux_quad_bound_up(Pt);
     double sum = 0;
@@ -407,7 +507,9 @@ std::optional<double> priv_verify_energy_growth(const std::vector<double> &a,
         sum = x * x + sum;
     }
     double mo = sg[std::size_t(n - 1)] / s[std::size_t(n - 1)];
-    for (int64_t i = n - 1; i-- > 0;) mo = aux_max(sg[std::size_t(i)] / s[std::size_t(i)], mo);
+    for (int64_t i = n - 1; i-- > 0;) {
+        mo = aux_max(sg[std::size_t(i)] / s[std::size_t(i)], mo);
+    }
     return (std::sqrt(b / *shift) * mo) * std::sqrt(sum);
 }
 

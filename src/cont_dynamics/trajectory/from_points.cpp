@@ -45,7 +45,9 @@ Tensor aux_stack(const std::vector<Tensor> &points) {
     const int64_t M = points[0].numel() / n;
     std::vector<Tensor> steps;
     steps.reserve(points.size());
-    for (const Tensor &p : points) steps.push_back(p.reshape(Shape{M, 1, 1, n}));
+    for (const Tensor &p : points) {
+        steps.push_back(p.reshape(Shape{M, 1, 1, n}));
+    }
     return Tensor::concat(steps, 2);
 }
 
@@ -54,12 +56,14 @@ Tensor aux_stack(const std::vector<Tensor> &points) {
 
 /// Raises if the inputs of Trajectory::from_points are wrong.
 void aux_check_inputs(const std::vector<Tensor> &x, const std::vector<Tensor> &y) {
-    if (!(!x.empty() && x[0].ndim() >= 2))
+    if (!(!x.empty() && x[0].ndim() >= 2)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   std::string("trajectory: from_points needs points (..., N, n) per time"));
-    if (!(y.empty() || y.size() == x.size()))
+    }
+    if (!(y.empty() || y.size() == x.size())) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   std::string("trajectory: from_points needs as many outputs as points"));
+    }
 }
 
 } // namespace
@@ -71,7 +75,9 @@ Trajectory Trajectory::from_points(const std::vector<Tensor> &x, std::vector<dou
                                    std::optional<double> time_step, const std::vector<Tensor> &y) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(x, y);
+    if (checks.on()) {
+        aux_check_inputs(x, y);
+    }
 
     // 1. the states and the outputs, every time point as (M, 1, 1, n) along the time axis
     return Trajectory(std::nullopt, aux_stack(x),

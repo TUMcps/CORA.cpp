@@ -39,11 +39,17 @@ Outline aux_polygon(const double *c, const double *G, int64_t m) {
     std::vector<Point> g; // the generators (G is row-major (2, m))
     for (int64_t j = 0; j < m; ++j) {
         Point p = {G[j], G[m + j]};
-        if (std::hypot(p[0], p[1]) <= numerics::kGeneratorZero) continue;
-        if (p[1] < 0 || (p[1] == 0 && p[0] < 0)) p = {-p[0], -p[1]};
+        if (std::hypot(p[0], p[1]) <= numerics::kGeneratorZero) {
+            continue;
+        }
+        if (p[1] < 0 || (p[1] == 0 && p[0] < 0)) {
+            p = {-p[0], -p[1]};
+        }
         g.push_back(p);
     }
-    if (g.empty()) return {{c[0], c[1]}};
+    if (g.empty()) {
+        return {{c[0], c[1]}};
+    }
     std::sort(g.begin(), g.end(), [](const Point &a, const Point &b) {
         return std::atan2(a[1], a[0]) < std::atan2(b[1], b[0]);
     });
@@ -53,10 +59,11 @@ Outline aux_polygon(const double *c, const double *G, int64_t m) {
         Point &last = merged.back();
         const double cross = last[0] * g[i][1] - last[1] * g[i][0];
         const double lengths = std::hypot(last[0], last[1]) * std::hypot(g[i][0], g[i][1]);
-        if (std::abs(cross) <= numerics::kParallel2d * lengths)
+        if (std::abs(cross) <= numerics::kParallel2d * lengths) {
             last = {last[0] + g[i][0], last[1] + g[i][1]};
-        else
+        } else {
             merged.push_back(g[i]);
+        }
     }
     g = merged;
     // a corner as CORALean's cornerLo sums it: c + (s_0 g_0 + (... + (s_(h-1) g_(h-1) + 0)))
@@ -71,8 +78,12 @@ Outline aux_polygon(const double *c, const double *G, int64_t m) {
     };
     // c - sum(g) + 2 sum_(j<k) g, the walk up to the corner c + sum(g), then its mirror image
     Outline out;
-    for (std::size_t k = 0; k <= g.size(); ++k) out.push_back(corner(k, 1.0));
-    for (std::size_t k = 1; k < g.size(); ++k) out.push_back(corner(k, -1.0));
+    for (std::size_t k = 0; k <= g.size(); ++k) {
+        out.push_back(corner(k, 1.0));
+    }
+    for (std::size_t k = 1; k < g.size(); ++k) {
+        out.push_back(corner(k, -1.0));
+    }
     return out;
 }
 
@@ -93,8 +104,9 @@ std::vector<Outline> Zonotope::vertices_impl() const {
     // 5. room for one per member
     out.reserve(batch);
     // 6. the polygon of each member
-    for (std::size_t b = 0; b < batch; ++b)
+    for (std::size_t b = 0; b < batch; ++b) {
         out.push_back(aux_polygon(&cs[2 * b], &Gs[static_cast<std::size_t>(2 * m) * b], m));
+    }
     // 7. outlines
     return out;
 }

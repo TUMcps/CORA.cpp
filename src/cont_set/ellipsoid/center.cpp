@@ -35,8 +35,9 @@ namespace cora {
 
 Tensor Ellipsoid::center_impl() const {
     // 1. empty: no center
-    if (priv_is_empty(*this))
+    if (priv_is_empty(*this)) {
         return q_.full_like(q_.shape(), std::numeric_limits<double>::quiet_NaN());
+    }
     // 2. the center
     return q_;
 }

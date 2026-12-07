@@ -48,13 +48,17 @@ namespace {
 
 /// The set reduced to the order (a bundle member by member).
 Set aux_reduced(const Set &S, int order) {
-    if (S.is<Zonotope>()) return Set(S.as<Zonotope>().reduce(order));
+    if (S.is<Zonotope>()) {
+        return Set(S.as<Zonotope>().reduce(order));
+    }
     return Set(S.as<ZonoBundle>().reduce(order));
 }
 
 /// A reduced set as a constrained zonotope (a bundle through its conversion).
 ConZonotope aux_con_zonotope(const Set &S) {
-    if (S.is<Zonotope>()) return ConZonotope(S.as<Zonotope>());
+    if (S.is<Zonotope>()) {
+        return ConZonotope(S.as<Zonotope>());
+    }
     return S.as<ZonoBundle>().con_zonotope();
 }
 
@@ -83,11 +87,17 @@ std::optional<Set> priv_guard_intersect_con_zonotope(const std::vector<Set> &R,
         std::optional<Interval> I;
         for (const ConZonotope::Cut &K : cut) {
             const Interval part = priv_box_cut(K.linear_map(Bt), box, fm_passes);
-            if (!part.is_empty()) I = I ? I->unite(part) : part;
+            if (!part.is_empty()) {
+                I = I ? I->unite(part) : part;
+            }
         }
-        if (!I) return std::nullopt;
+        if (!I) {
+            return std::nullopt;
+        }
         Zonotope member = priv_box_zonotope(*I, dense).linear_map(basis);
-        if (const auto defect = priv_defect(basis, reduced, dense)) member = member.plus(*defect);
+        if (const auto defect = priv_defect(basis, reduced, dense)) {
+            member = member.plus(*defect);
+        }
         parts.push_back(std::move(member));
     }
     return priv_bundle(std::move(parts));

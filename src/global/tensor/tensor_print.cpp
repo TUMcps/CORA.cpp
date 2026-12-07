@@ -42,7 +42,9 @@ std::ostream &tensor_print(std::ostream &out, const Tensor &t) {
     // 4. the header
     out << "Tensor(shape " << priv_text(shape) << ")";
     // 5. the entries, row by row
-    for (std::size_t i = 0; i < data.size(); ++i) out << (i % cols == 0 ? "\n  " : " ") << data[i];
+    for (std::size_t i = 0; i < data.size(); ++i) {
+        out << (i % cols == 0 ? "\n  " : " ") << data[i];
+    }
     // 6. result
     return out << "\n";
 }

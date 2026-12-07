@@ -46,15 +46,20 @@ std::vector<int64_t> aux_unique_rows(const double *values, int64_t K, int64_t n)
     };
     std::stable_sort(order.begin(), order.end(), row_less);
     std::vector<int64_t> keep;
-    for (const int64_t c : order)
-        if (keep.empty() || row_less(keep.back(), c)) keep.push_back(c);
+    for (const int64_t c : order) {
+        if (keep.empty() || row_less(keep.back(), c)) {
+            keep.push_back(c);
+        }
+    }
     return keep;
 }
 
 /// The number of batch members: the product of the dimensions before the last two.
 int64_t aux_batch_members(const Tensor &corners) {
     int64_t members = 1;
-    for (int64_t d = 0; d + 2 < corners.ndim(); ++d) members *= corners.shape()[std::size_t(d)];
+    for (int64_t d = 0; d + 2 < corners.ndim(); ++d) {
+        members *= corners.shape()[std::size_t(d)];
+    }
     return members;
 }
 
@@ -73,8 +78,9 @@ std::vector<Tensor> aux_matrices(const Tensor &flat, const std::vector<double> &
                                  int64_t cols) {
     std::vector<Tensor> out;
     out.reserve(std::size_t(members));
-    for (int64_t b = 0; b < members; ++b)
+    for (int64_t b = 0; b < members; ++b) {
         out.push_back(aux_member_matrices(flat, values, b, K, n, rows, cols));
+    }
     return out;
 }
 

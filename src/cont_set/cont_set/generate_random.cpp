@@ -56,17 +56,21 @@ int64_t aux_uniform_index(Rng &rng, int64_t count) {
 /// Raises if the inputs of ContSet::generate_random are wrong.
 void aux_check_inputs(const std::vector<std::string> &admissible,
                       const std::optional<int64_t> &dimension) {
-    if (!(!admissible.empty()))
+    if (!(!admissible.empty())) {
         CORA_FAIL(Error::wrong_value,
                   std::string("generate_random: name at least one admissible class"));
-    if (!(!dimension || *dimension >= 1))
+    }
+    if (!(!dimension || *dimension >= 1)) {
         CORA_FAIL(Error::wrong_value, "generate_random: the dimension must be at least 1, got " +
                                           std::to_string(*dimension));
-    for (const std::string &name : admissible)
-        if (!(name == "interval" || name == "zonotope"))
+    }
+    for (const std::string &name : admissible) {
+        if (!(name == "interval" || name == "zonotope")) {
             CORA_FAIL(Error::not_supported,
                       "generate_random: the class '" + name +
                           "' is not implemented; admissible are 'interval' and 'zonotope'");
+        }
+    }
 }
 
 } // namespace
@@ -78,7 +82,9 @@ CORA_FROM_NUMBERS Set ContSet::generate_random(Rng &rng, std::optional<int64_t> 
                                                const std::vector<std::string> &admissible) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(admissible, dimension);
+    if (checks.on()) {
+        aux_check_inputs(admissible, dimension);
+    }
 
     // 1. a class of the admissible ones
     const std::string &name = admissible[static_cast<std::size_t>(
@@ -86,7 +92,9 @@ CORA_FROM_NUMBERS Set ContSet::generate_random(Rng &rng, std::optional<int64_t> 
     // 2. the dimension
     const int64_t dim = dimension ? *dimension : priv_random_dimension(rng);
     // 3. an interval
-    if (name == "interval") return Interval::generate_random(rng, dim);
+    if (name == "interval") {
+        return Interval::generate_random(rng, dim);
+    }
     // 4. else a zonotope
     return Zonotope::generate_random(rng, dim);
 }

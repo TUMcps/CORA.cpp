@@ -40,7 +40,9 @@ namespace {
 /// Random values of a shape.
 Tensor aux_random(Rng &rng, const std::vector<int64_t> &shape, double scale) {
     int64_t n = 1;
-    for (const int64_t s : shape) n *= s;
+    for (const int64_t s : shape) {
+        n *= s;
+    }
     std::vector<double> v(static_cast<std::size_t>(n));
     rng.normal(v.data(), v.size(), scale);
     return Tensor::from_data(v, shape);
@@ -55,24 +57,31 @@ std::vector<double> aux_direct(const std::vector<double> &x, int64_t N,
     Wo = (W + s.pads[1] + s.pads[3] - s.dilation[1] * (kw - 1) - 1) / s.stride[1] + 1;
     const int64_t cg = cin / s.groups, og = cout / s.groups;
     std::vector<double> y(static_cast<std::size_t>(N * cout * Ho * Wo), 0.0);
-    for (int64_t r = 0; r < N; ++r)
-        for (int64_t o = 0; o < cout; ++o)
-            for (int64_t oh = 0; oh < Ho; ++oh)
+    for (int64_t r = 0; r < N; ++r) {
+        for (int64_t o = 0; o < cout; ++o) {
+            for (int64_t oh = 0; oh < Ho; ++oh) {
                 for (int64_t ow = 0; ow < Wo; ++ow) {
                     // the sum over the group's channels and the kernel's taps inside the input
                     double sum = 0;
-                    for (int64_t j = 0; j < cg; ++j)
-                        for (int64_t a = 0; a < kh; ++a)
+                    for (int64_t j = 0; j < cg; ++j) {
+                        for (int64_t a = 0; a < kh; ++a) {
                             for (int64_t c = 0; c < kw; ++c) {
                                 const int64_t ih = oh * s.stride[0] - s.pads[0] + a * s.dilation[0];
                                 const int64_t iw = ow * s.stride[1] - s.pads[1] + c * s.dilation[1];
-                                if (ih < 0 || ih >= H || iw < 0 || iw >= W) continue;
+                                if (ih < 0 || ih >= H || iw < 0 || iw >= W) {
+                                    continue;
+                                }
                                 const int64_t ci = (o / og) * cg + j;
                                 sum += k[std::size_t(((o * cg + j) * kh + a) * kw + c)] *
                                        x[std::size_t(((r * cin + ci) * H + ih) * W + iw)];
                             }
+                        }
+                    }
                     y[std::size_t(((r * cout + o) * Ho + oh) * Wo + ow)] = sum;
                 }
+            }
+        }
+    }
     return y;
 }
 
@@ -174,10 +183,11 @@ void layers(const std::string &b) {
               !N.nonnegative() && L.nonnegative() == (M.min().item() >= 0),
           b + ": whether every weight is at least 0, of each kind of layer");
     // a wrong index is refused while the checks are on
-    if (checks_enabled())
+    if (checks_enabled()) {
         check(test::raises([&] { NeuralNetwork::Layer::gather({2}, 2, Tensor({0.0})); },
                            Error::wrong_input_in_constructor),
               b + ": a gather refuses an index out of range");
+    }
 }
 
 /// A ConvTranspose by its definition: each input pixel scatters its kernel into the output.
@@ -187,22 +197,30 @@ std::vector<double> aux_scatter(const std::vector<double> &x, int64_t N,
                                 const NeuralNetwork::Conv2d &s) {
     const int64_t cg = cin / s.groups, og = cout / s.groups;
     std::vector<double> y(static_cast<std::size_t>(N * cout * H * W), 0.0);
-    for (int64_t r = 0; r < N; ++r)
-        for (int64_t i = 0; i < cin; ++i)
-            for (int64_t ih = 0; ih < Hi; ++ih)
-                for (int64_t iw = 0; iw < Wi; ++iw)
-                    for (int64_t o = 0; o < og; ++o)
-                        for (int64_t a = 0; a < kh; ++a)
+    for (int64_t r = 0; r < N; ++r) {
+        for (int64_t i = 0; i < cin; ++i) {
+            for (int64_t ih = 0; ih < Hi; ++ih) {
+                for (int64_t iw = 0; iw < Wi; ++iw) {
+                    for (int64_t o = 0; o < og; ++o) {
+                        for (int64_t a = 0; a < kh; ++a) {
                             for (int64_t c = 0; c < kw; ++c) {
                                 // the output pixel and channel this tap lands on
                                 const int64_t oh = ih * s.stride[0] - s.pads[0] + a * s.dilation[0];
                                 const int64_t ow = iw * s.stride[1] - s.pads[1] + c * s.dilation[1];
-                                if (oh < 0 || oh >= H || ow < 0 || ow >= W) continue;
+                                if (oh < 0 || oh >= H || ow < 0 || ow >= W) {
+                                    continue;
+                                }
                                 const int64_t oc = (i / cg) * og + o;
                                 y[std::size_t(((r * cout + oc) * H + oh) * W + ow)] +=
                                     x[std::size_t(((r * cin + i) * Hi + ih) * Wi + iw)] *
                                     k[std::size_t(((i * og + o) * kh + a) * kw + c)];
                             }
+                        }
+                    }
+                }
+            }
+        }
+    }
     return y;
 }
 
@@ -276,7 +294,9 @@ void networks(const std::string &b) {
         const ZonoPropagation oc = zc.forward(in.c, in.dr, in.G, Tensor(), nullptr, true);
         const ZonoPropagation od = zd.forward(in.c, in.dr, in.G, Tensor(), nullptr, true);
         bool same = aux_gap(oc.c, od.c) < 1e-12 && aux_gap(oc.G, od.G) < 1e-12;
-        if (oc.dr.defined()) same = same && aux_gap(oc.dr, od.dr) < 1e-12;
+        if (oc.dr.defined()) {
+            same = same && aux_gap(oc.dr, od.dr) < 1e-12;
+        }
         // CROWN's bound through the transposed convolutions
         const Tensor rows = Tensor({{1.0, -1.0}});
         same = same && aux_gap(priv_backward_lower(oc, zc, Tensor(), x, r, rows),
@@ -304,7 +324,9 @@ void networks(const std::string &b) {
         check(conv.verify(p, 20, o).status == dense.verify(p, 20, o).status,
               b + ": verify gives the dense network's verdict");
         // a larger batch budget: more sets per batch, the same cuts of one set
-        if (small.status == "sat") continue;
+        if (small.status == "sat") {
+            continue;
+        }
         NnVerifyOptions batched = tight;
         batched.batch_memory_budget = int64_t{1} << 30;
         const NnVerifyResult wide = conv.verify(p, 20, batched);

@@ -65,8 +65,9 @@ double aux_upper(const Zonotope &Z, const Tensor &normal, double gamma, const Te
     // the dual bound h_S(-mu, 1) + mu gamma, summed as lean's support function
     const auto dual = [&](double mu) {
         double spread = 0.0;
-        for (std::size_t j = h; j-- > 0;)
+        for (std::size_t j = h; j-- > 0;) {
             spread = std::abs(G[2 * j] * -mu + G[2 * j + 1] * 1.0) + spread;
+        }
         return (c[0] * -mu + c[1] * 1.0) + spread + mu * gamma;
     };
     // the slopes of the generators are the breakpoints of the dual
@@ -128,7 +129,9 @@ Box aux_joined(const std::vector<Set> &R, const Tensor &normal, double gamma, co
 
 /// CORA's aux_tightenSet: the zonotope cut by the inequalities P of the guard; none if it misses.
 std::optional<Zonotope> aux_tighten(const Zonotope &Z, const Polytope &P) {
-    if (!P.is_intersecting(Z, "approx", numerics::kGuardMeet)) return std::nullopt;
+    if (!P.is_intersecting(Z, "approx", numerics::kGuardMeet)) {
+        return std::nullopt;
+    }
     const ConZonotope cz = ConZonotope(Z).intersect(P);
     ConZonotope tight = cz;
     try {
@@ -159,19 +162,28 @@ std::optional<Set> priv_guard_intersect_zono_girard(const std::vector<Set> &R,
         const Box box = aux_joined(R, normal, gamma, basis);
         const std::vector<double> &lo = box.first, &hi = box.second;
         // a box with inverted ends is an empty cut
-        for (std::size_t k = 0; k < lo.size(); ++k)
-            if (lo[k] > hi[k]) return std::nullopt;
+        for (std::size_t k = 0; k < lo.size(); ++k) {
+            if (lo[k] > hi[k]) {
+                return std::nullopt;
+            }
+        }
         Zonotope Z = priv_box_zonotope(lo, hi, basis, dense).linear_map(basis);
         // a basis that is not orthogonal adds the box of (I - B B') x
-        if (const auto defect = priv_defect(basis, R, dense)) Z = Z.plus(*defect);
+        if (const auto defect = priv_defect(basis, R, dense)) {
+            Z = Z.plus(*defect);
+        }
         if (inequalities) {
             const std::optional<Zonotope> cut = aux_tighten(Z, Polytope(guard.A(), guard.b()));
-            if (!cut) continue; // CORA drops the basis
+            if (!cut) {
+                continue; // CORA drops the basis
+            }
             Z = *cut;
         }
         parts.push_back(std::move(Z));
     }
-    if (parts.empty()) return std::nullopt;
+    if (parts.empty()) {
+        return std::nullopt;
+    }
     return priv_bundle(std::move(parts));
 }
 

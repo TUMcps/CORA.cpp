@@ -50,7 +50,9 @@ PolyZonotope aux_derivative(const PolyZonotope &S, int64_t k) {
     for (std::size_t i = 0; i < E_in.size(); ++i) {
         Tensor sum = S.center().zeros_like();
         const Tensor g = S.generators().slice(-2, int64_t(i), int64_t(i) + 1).squeeze(-2);
-        for (int m = 0; m < E_in[i][std::size_t(k)]; ++m) sum = g + sum;
+        for (int m = 0; m < E_in[i][std::size_t(k)]; ++m) {
+            sum = g + sum;
+        }
         rows.push_back(sum.expand_dims(-2));
         E[i][std::size_t(k)] = std::max(E_in[i][std::size_t(k)] - 1, 0);
     }
@@ -68,7 +70,9 @@ std::vector<PolyZonotope> aux_derivatives(const PolyZonotope &S,
                                           const std::vector<int64_t> &chosen) {
     std::vector<PolyZonotope> out;
     out.reserve(chosen.size());
-    for (const int64_t id : chosen) out.push_back(aux_derivative(S, priv_find_id(S.ids(), id)));
+    for (const int64_t id : chosen) {
+        out.push_back(aux_derivative(S, priv_find_id(S.ids(), id)));
+    }
     return out;
 }
 
@@ -78,10 +82,12 @@ std::vector<PolyZonotope> aux_derivatives(const PolyZonotope &S,
 /// Raises if an identifier to differentiate by is not in the set.
 void aux_check_inputs(const std::vector<int64_t> &id,
                       const std::optional<std::vector<int64_t>> &ids) {
-    for (const int64_t one : ids ? *ids : id)
-        if (!(priv_find_id(id, one) >= 0))
+    for (const int64_t one : ids ? *ids : id) {
+        if (!(priv_find_id(id, one) >= 0)) {
             CORA_FAIL(Error::wrong_value,
                       "jacobian: the identifier " + std::to_string(one) + " is not in the set");
+        }
+    }
 }
 
 } // namespace
@@ -93,7 +99,9 @@ std::vector<PolyZonotope>
 PolyZonotope::jacobian(const std::optional<std::vector<int64_t>> &ids) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(id_, ids);
+    if (checks.on()) {
+        aux_check_inputs(id_, ids);
+    }
 
     // 1. the identifiers to differentiate by
     const std::vector<int64_t> chosen = ids ? *ids : id_;

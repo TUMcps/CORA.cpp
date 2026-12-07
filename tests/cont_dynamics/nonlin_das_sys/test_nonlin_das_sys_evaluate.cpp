@@ -59,7 +59,9 @@ void the_hessian_over_a_box(const std::string &b) {
     const auto [Hf, Hg] = sys.hessian_enclosure(x, y, u);
     // z = (x, y): row g, entry (x, x) = -2; every other entry and every entry of f is empty
     check(Hf.size() == 4 && Hg.size() == 4, b + ": one row of d x d = 4 entries each");
-    for (const auto &h : Hf) check(!h, b + ": f is linear");
+    for (const auto &h : Hf) {
+        check(!h, b + ": f is linear");
+    }
     check(Hg[0] && test::close(Hg[0]->lo, mat(-2.0)) && test::close(Hg[0]->hi, mat(-2.0)),
           b + ": d2g/dx2 = -2");
     check(!Hg[1] && !Hg[2] && !Hg[3], b + ": the other entries of g are 0");

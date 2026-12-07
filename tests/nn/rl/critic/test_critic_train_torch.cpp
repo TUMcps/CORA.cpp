@@ -30,7 +30,9 @@ int main() {
     const torch::Tensor target = torch::ones({16, 1}, rl_test::cpu64());
     const double first = critic.train(batch, target, Noise{}).center.item<double>();
     double last = first;
-    for (int k = 0; k < 50; ++k) last = critic.train(batch, target, Noise{}).center.item<double>();
+    for (int k = 0; k < 50; ++k) {
+        last = critic.train(batch, target, Noise{}).center.item<double>();
+    }
     // steps towards fixed targets lower the loss
     check(last < first, "steps lower the loss against fixed targets");
     CriticOptions set_options;

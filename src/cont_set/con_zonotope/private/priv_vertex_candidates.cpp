@@ -74,16 +74,29 @@ Echelon aux_echelon(const HostConZonotope &H) {
     int64_t rank = 0;
     for (int64_t j = 0; j < m && rank < p; ++j) {
         int64_t best = rank;
-        for (int64_t i = rank; i < p; ++i)
-            if (std::abs(M[i * width + j]) > std::abs(M[best * width + j])) best = i;
-        if (std::abs(M[best * width + j]) <= tol) continue;
-        for (int64_t k = 0; k < width; ++k) std::swap(M[rank * width + k], M[best * width + k]);
+        for (int64_t i = rank; i < p; ++i) {
+            if (std::abs(M[i * width + j]) > std::abs(M[best * width + j])) {
+                best = i;
+            }
+        }
+        if (std::abs(M[best * width + j]) <= tol) {
+            continue;
+        }
+        for (int64_t k = 0; k < width; ++k) {
+            std::swap(M[rank * width + k], M[best * width + k]);
+        }
         const double pivot = M[rank * width + j];
-        for (int64_t k = 0; k < width; ++k) M[rank * width + k] /= pivot;
+        for (int64_t k = 0; k < width; ++k) {
+            M[rank * width + k] /= pivot;
+        }
         for (int64_t i = 0; i < p; ++i) {
-            if (i == rank) continue;
+            if (i == rank) {
+                continue;
+            }
             const double factor = M[i * width + j];
-            for (int64_t k = 0; k < width; ++k) M[i * width + k] -= factor * M[rank * width + k];
+            for (int64_t k = 0; k < width; ++k) {
+                M[i * width + k] -= factor * M[rank * width + k];
+            }
         }
         ++rank;
     }
@@ -94,8 +107,9 @@ Echelon aux_echelon(const HostConZonotope &H) {
         e.R.insert(e.R.end(), M.begin() + i * width, M.begin() + i * width + m);
         e.d.push_back(M[i * width + m]);
     }
-    for (int64_t i = rank; i < p; ++i)
+    for (int64_t i = rank; i < p; ++i) {
         e.consistent = e.consistent && std::abs(M[i * width + m]) <= numerics::kSimplexFeasible;
+    }
     return e;
 }
 
@@ -105,19 +119,30 @@ Echelon aux_echelon(const HostConZonotope &H) {
 /// The LU factors (partial pivoting) of the r x r matrix B; false if it is singular.
 bool aux_lu(std::vector<double> &B, std::vector<int64_t> &perm, int64_t r) {
     perm.resize(static_cast<std::size_t>(r));
-    for (int64_t i = 0; i < r; ++i) perm[i] = i;
+    for (int64_t i = 0; i < r; ++i) {
+        perm[i] = i;
+    }
     for (int64_t k = 0; k < r; ++k) {
         int64_t best = k;
-        for (int64_t i = k; i < r; ++i)
-            if (std::abs(B[i * r + k]) > std::abs(B[best * r + k])) best = i;
-        if (std::abs(B[best * r + k]) <= numerics::kSimplexPivot) return false;
+        for (int64_t i = k; i < r; ++i) {
+            if (std::abs(B[i * r + k]) > std::abs(B[best * r + k])) {
+                best = i;
+            }
+        }
+        if (std::abs(B[best * r + k]) <= numerics::kSimplexPivot) {
+            return false;
+        }
         if (best != k) {
-            for (int64_t j = 0; j < r; ++j) std::swap(B[k * r + j], B[best * r + j]);
+            for (int64_t j = 0; j < r; ++j) {
+                std::swap(B[k * r + j], B[best * r + j]);
+            }
             std::swap(perm[k], perm[best]);
         }
         for (int64_t i = k + 1; i < r; ++i) {
             B[i * r + k] /= B[k * r + k];
-            for (int64_t j = k + 1; j < r; ++j) B[i * r + j] -= B[i * r + k] * B[k * r + j];
+            for (int64_t j = k + 1; j < r; ++j) {
+                B[i * r + j] -= B[i * r + k] * B[k * r + j];
+            }
         }
     }
     return true;
@@ -129,10 +154,14 @@ std::vector<double> aux_lu_solve(const std::vector<double> &B, const std::vector
     std::vector<double> x(static_cast<std::size_t>(r));
     for (int64_t i = 0; i < r; ++i) {
         x[i] = rhs[perm[i]];
-        for (int64_t j = 0; j < i; ++j) x[i] -= B[i * r + j] * x[j];
+        for (int64_t j = 0; j < i; ++j) {
+            x[i] -= B[i * r + j] * x[j];
+        }
     }
     for (int64_t i = r - 1; i >= 0; --i) {
-        for (int64_t j = i + 1; j < r; ++j) x[i] -= B[i * r + j] * x[j];
+        for (int64_t j = i + 1; j < r; ++j) {
+            x[i] -= B[i * r + j] * x[j];
+        }
         x[i] /= B[i * r + i];
     }
     return x;
@@ -141,7 +170,9 @@ std::vector<double> aux_lu_solve(const std::vector<double> &B, const std::vector
 /// The number of bases and sign vectors: C(m, r) 2^(m - r).
 double aux_count(int64_t m, int64_t r) {
     double count = std::ldexp(1.0, int(m - r));
-    for (int64_t i = 1; i <= r; ++i) count = count * double(m - r + i) / double(i);
+    for (int64_t i = 1; i <= r; ++i) {
+        count = count * double(m - r + i) / double(i);
+    }
     return count;
 }
 
@@ -157,11 +188,14 @@ Tensor priv_vertex_candidates(const ConZonotope &cz) {
     const HostConZonotope H = priv_host_con_zonotope(cz);
     const int64_t m = H.m;
     const Echelon e = aux_echelon(H);
-    if (!e.consistent) return cz.c().expand_dims(-1).zeros_like({H.n, 0});
+    if (!e.consistent) {
+        return cz.c().expand_dims(-1).zeros_like({H.n, 0});
+    }
     const int64_t r = e.rank;
-    if (aux_count(m, r) > double(numerics::kVertexCandidates))
+    if (aux_count(m, r) > double(numerics::kVertexCandidates)) {
         CORA_FAIL(Error::not_supported,
                   "vertices: the set has too many bases (more than 2^20) to list its vertices");
+    }
     std::set<std::vector<int64_t>> seen;
     std::vector<double> points;
     // every set B of r factors that the constraints determine, every sign vector for the others
@@ -170,11 +204,17 @@ Tensor priv_vertex_candidates(const ConZonotope &cz) {
     for (bool more = true; more;) {
         // the columns of the basic factors, factored once for all sign vectors
         std::vector<double> B(std::size_t(r * r));
-        for (int64_t i = 0; i < r; ++i)
-            for (int64_t k = 0; k < r; ++k) B[i * r + k] = e.R[i * m + basic[k]];
+        for (int64_t i = 0; i < r; ++i) {
+            for (int64_t k = 0; k < r; ++k) {
+                B[i * r + k] = e.R[i * m + basic[k]];
+            }
+        }
         std::vector<int64_t> others;
-        for (int64_t j = 0; j < m; ++j)
-            if (!std::binary_search(basic.begin(), basic.end(), j)) others.push_back(j);
+        for (int64_t j = 0; j < m; ++j) {
+            if (!std::binary_search(basic.begin(), basic.end(), j)) {
+                others.push_back(j);
+            }
+        }
         // a singular set of columns is no basis
         if (aux_lu(B, perm, r)) {
             for (int64_t mask = 0; mask < (int64_t{1} << others.size()); ++mask) {
@@ -182,7 +222,9 @@ Tensor priv_vertex_candidates(const ConZonotope &cz) {
                 std::vector<double> x(std::size_t(m), 0.0), rhs = e.d;
                 for (std::size_t k = 0; k < others.size(); ++k) {
                     x[others[k]] = ((mask >> k) & 1) ? 1.0 : -1.0;
-                    for (int64_t i = 0; i < r; ++i) rhs[i] -= e.R[i * m + others[k]] * x[others[k]];
+                    for (int64_t i = 0; i < r; ++i) {
+                        rhs[i] -= e.R[i * m + others[k]] * x[others[k]];
+                    }
                 }
                 const std::vector<double> xb = aux_lu_solve(B, perm, rhs, r);
                 bool inside = true;
@@ -191,28 +233,39 @@ Tensor priv_vertex_candidates(const ConZonotope &cz) {
                     x[basic[k]] = std::clamp(xb[k], -1.0, 1.0);
                 }
                 std::vector<int64_t> key(static_cast<std::size_t>(m));
-                for (int64_t j = 0; j < m; ++j)
+                for (int64_t j = 0; j < m; ++j) {
                     key[j] = std::llround(x[j] / numerics::kCornerMerge);
-                if (inside && seen.insert(key).second)
+                }
+                if (inside && seen.insert(key).second) {
                     points.insert(points.end(), x.begin(), x.end());
+                }
             }
         }
         // the next r-subset of {0, ..., m-1} in lexicographic order
         int64_t k = r - 1;
-        while (k >= 0 && basic[k] == m - r + k) --k;
+        while (k >= 0 && basic[k] == m - r + k) {
+            --k;
+        }
         more = k >= 0;
         if (more) {
             ++basic[k];
-            for (int64_t j = k + 1; j < r; ++j) basic[j] = basic[j - 1] + 1;
+            for (int64_t j = k + 1; j < r; ++j) {
+                basic[j] = basic[j - 1] + 1;
+            }
         }
     }
     // without factors the set is its center
-    if (m == 0) return cz.c().expand_dims(-1);
+    if (m == 0) {
+        return cz.c().expand_dims(-1);
+    }
     const int64_t count = int64_t(points.size()) / m;
     // one factor vector per row of `points`: transpose into columns (m, K)
     std::vector<double> X(points.size());
-    for (int64_t k = 0; k < count; ++k)
-        for (int64_t j = 0; j < m; ++j) X[j * count + k] = points[k * m + j];
+    for (int64_t k = 0; k < count; ++k) {
+        for (int64_t j = 0; j < m; ++j) {
+            X[j * count + k] = points[k * m + j];
+        }
+    }
     return cz.c().expand_dims(-1) + cz.generators().matrix_transpose().matmul(
                                         Tensor::like(cz.c().expand_dims(-1), X, {m, count}));
 }

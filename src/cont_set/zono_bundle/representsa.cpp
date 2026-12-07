@@ -43,21 +43,26 @@ namespace {
 
 /// Raises if the inputs of ZonoBundle::representsa are wrong.
 void aux_check_inputs(const std::string &type, const Tol &tol_arg, const std::vector<Zonotope> &Z) {
-    if (!(priv_is_set_type(type)))
+    if (!(priv_is_set_type(type))) {
         CORA_FAIL(Error::wrong_value,
                   "representsa: '" + type + "' is not a type of set that CORA knows");
+    }
     check_tol(tol_arg, Z.front().center().dtype(), "representsa");
     priv_check_batch(Z.front().center().expand_dims(-1), "representsa");
     if (!(!priv_type_in(type, {"point", "zonotope", "capsule", "ellipsoid", "conHyperplane",
-                               "parallelotope", "polygon"})))
+                               "parallelotope", "polygon"}))) {
         CORA_FAIL(Error::not_supported, "representsa: the comparison of a zonotope bundle with '" +
                                             type + "' is not supported");
+    }
 }
 
 /// Whether every member is a box.
 bool aux_every_member_is_box(const std::vector<Zonotope> &members, double tol) {
-    for (const Zonotope &Z : members)
-        if (!Z.representsa("interval", tol)) return false;
+    for (const Zonotope &Z : members) {
+        if (!Z.representsa("interval", tol)) {
+            return false;
+        }
+    }
     return true;
 }
 
@@ -69,16 +74,24 @@ bool aux_every_member_is_box(const std::vector<Zonotope> &members, double tol) {
 bool ZonoBundle::representsa(const std::string &type, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(type, tol_arg, Z_);
+    if (checks.on()) {
+        aux_check_inputs(type, tol_arg, Z_);
+    }
 
     // 1. the tolerance
     const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
     // 2. types a bundle never is
-    if (priv_type_in(type, {"halfspace", "hyperplane", "probZonotope", "fullspace"})) return false;
+    if (priv_type_in(type, {"halfspace", "hyperplane", "probZonotope", "fullspace"})) {
+        return false;
+    }
     // 3. the origin and the empty set: decided by the intersection of the members
-    if (type == "origin" || type == "emptySet") return con_zonotope().representsa(type, tol);
+    if (type == "origin" || type == "emptySet") {
+        return con_zonotope().representsa(type, tol);
+    }
     // 4. other types than the box hold for any bundle
-    if (type != "interval") return true;
+    if (type != "interval") {
+        return true;
+    }
     // 5. a box has a box for every member, and so has the empty set
     return dim() == 1 || priv_bundle_is_empty(*this) || aux_every_member_is_box(Z_, tol);
 }

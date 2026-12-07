@@ -114,9 +114,13 @@ TrainHistory fit(NeuralNetworkModule &model, Loss &loss, torch::optim::Optimizer
                     run.record_validation(sum / double(n));
                 }
             }
-            if (run.stopped()) break;
+            if (run.stopped()) {
+                break;
+            }
         }
-        if (run.end_epoch()) break;
+        if (run.end_epoch()) {
+            break;
+        }
     }
     return run.finish();
 }

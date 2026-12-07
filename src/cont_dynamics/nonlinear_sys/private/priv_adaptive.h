@@ -81,8 +81,9 @@ Vec priv_error_radius_float(const Tensor &A, double dt, int eta, const Zonotope 
 inline bool priv_adaptive_continues(const Vec &steps, const ExactTime &t, double t_final) {
     const ExactTime left = ExactTime(t_final) - t;
     ExactTime last;
-    for (std::size_t k = 0; k < std::min<std::size_t>(10, steps.size()); ++k)
+    for (std::size_t k = 0; k < std::min<std::size_t>(10, steps.size()); ++k) {
         last = last + steps[k];
+    }
     return ExactTime(numerics::kHorizonEnd) < left &&
            (steps.empty() || !(last.times(1000000000U) < left));
 }

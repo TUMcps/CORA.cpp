@@ -48,7 +48,9 @@ void aux_check_inputs(const Interval &self, int64_t N, const std::vector<int64_t
 Interval Interval::project_high_dim(int64_t N, const std::vector<int64_t> &proj) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, N, proj);
+    if (checks.on()) {
+        aux_check_inputs(*this, N, proj);
+    }
 
     // 1. lifted
     return project_high_dim_impl(N, proj).as<Interval>();
@@ -56,7 +58,9 @@ Interval Interval::project_high_dim(int64_t N, const std::vector<int64_t> &proj)
 
 Set Interval::project_high_dim_impl(int64_t N, const std::vector<int64_t> &proj) const {
     // 1. empty
-    if (is_empty()) return Interval::empty(N);
+    if (is_empty()) {
+        return Interval::empty(N);
+    }
     // 2. the embedded box
     return priv_embed(*this, N, proj, 0.0, 0.0);
 }

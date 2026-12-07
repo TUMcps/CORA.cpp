@@ -26,7 +26,9 @@ namespace oracle = test::oracle;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("polytope.normalizeConstraints", [](oracle::Random &rnd) {
         for (const int64_t n : {2, 3, 4}) {
             const int64_t m = n + 2;

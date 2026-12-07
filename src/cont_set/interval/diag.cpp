@@ -47,7 +47,9 @@ Tensor aux_diagonal_matrix(const Tensor &v, int64_t k) {
     const Tensor column = v.size(-1) == 1 ? v : v.matrix_transpose();
     const Tensor D = column.diag();
     const int64_t n = D.size(-1), m = k < 0 ? -k : k;
-    if (k == 0) return D;
+    if (k == 0) {
+        return D;
+    }
     if (k > 0) {
         const Tensor wide = Tensor::concat({aux_zeros(D, n, m), D}, -1);
         return Tensor::concat({wide, aux_zeros(D, m, n + m)}, -2);
@@ -58,8 +60,12 @@ Tensor aux_diagonal_matrix(const Tensor &v, int64_t k) {
 
 /// The k-th diagonal of a matrix as a column.
 Tensor aux_diagonal_column(const Tensor &A, int64_t k) {
-    if (k > 0) return A.slice(-1, k, A.size(-1)).diagonal();
-    if (k < 0) return A.slice(-2, -k, A.size(-2)).diagonal();
+    if (k > 0) {
+        return A.slice(-1, k, A.size(-1)).diagonal();
+    }
+    if (k < 0) {
+        return A.slice(-2, -k, A.size(-2)).diagonal();
+    }
     return A.diagonal();
 }
 
@@ -70,10 +76,11 @@ Tensor aux_diagonal_column(const Tensor &A, int64_t k) {
 void aux_check_inputs(const Interval &self, int64_t k) {
     const int64_t rows = self.dim(1), cols = self.dim(2);
     const bool vector = rows == 1 || cols == 1;
-    if (!(vector || (k < cols && -k < rows)))
+    if (!(vector || (k < cols && -k < rows))) {
         CORA_FAIL(Error::not_supported, "diag: the " + std::to_string(k) +
                                             "-th diagonal of the bounds " +
                                             shape_text(self.inf().shape()) + " is empty");
+    }
 }
 
 } // namespace
@@ -84,7 +91,9 @@ void aux_check_inputs(const Interval &self, int64_t k) {
 Interval Interval::diag(int64_t k) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, k);
+    if (checks.on()) {
+        aux_check_inputs(*this, k);
+    }
 
     // 1. the bound matrices
     const Tensor lo = inf_matrix(), hi = sup_matrix();
@@ -94,7 +103,9 @@ Interval Interval::diag(int64_t k) const {
     const bool vector = rows == 1 || cols == 1;
 
     // 4. a vector gives the matrix, a matrix the box of its diagonal
-    if (vector) return {aux_diagonal_matrix(lo, k), aux_diagonal_matrix(hi, k), 2, empty_};
+    if (vector) {
+        return {aux_diagonal_matrix(lo, k), aux_diagonal_matrix(hi, k), 2, empty_};
+    }
     // 5. the diagonal
     return {aux_diagonal_column(lo, k).squeeze(-1), aux_diagonal_column(hi, k).squeeze(-1), 1,
             empty_};

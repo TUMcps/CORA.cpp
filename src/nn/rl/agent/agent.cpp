@@ -73,16 +73,19 @@ Agent::Agent(const AgentOptions &options, const NeuralNetwork &actor,
     // 2. the dimensions of the networks
     const int64_t n = actor.input_dim(), m = actor.output_dim();
     // 3. the critics fit the actor
-    for (const NeuralNetwork &c : critics)
-        if (!(c.input_dim() == n + m && c.output_dim() == 1))
+    for (const NeuralNetwork &c : critics) {
+        if (!(c.input_dim() == n + m && c.output_dim() == 1)) {
             CORA_FAIL(Error::dimension_mismatch, "Agent: a critic maps the state and the action (" +
                                                      std::to_string(n + m) +
                                                      " inputs) to a value (1 output)");
+        }
+    }
     // 4. the actor
     actor_ = std::make_unique<Actor>(actor, options_.actor, tensor_options_);
     // 5. the critics
-    for (const NeuralNetwork &c : critics)
+    for (const NeuralNetwork &c : critics) {
         critics_.push_back(std::make_unique<Critic>(c, options_.critic, tensor_options_));
+    }
     // 6. a set-based critic stores the generators of the action sets
     const bool set_critic = std::holds_alternative<SetCritic>(options_.critic.method);
     // 7. the generators of the action set

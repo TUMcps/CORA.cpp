@@ -70,7 +70,9 @@ void aux_hull_agrees(const Zonotope &mine, const lean::Zonotope &theirs) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     const std::vector<std::pair<int, int>> sizes{{2, 3}, {5, 30}, {20, 200}};
 
     oracle::run("zonotope.minnorm", [&](oracle::Random &rnd) {
@@ -79,7 +81,9 @@ int main() {
             const std::optional<double> theirs = lean::Zonotope(Z).minnorm();
             test::check(theirs.has_value(), "minnorm: the oracle found a facet");
             // the oracle found a facet
-            if (theirs) aux_below("minnorm", Z.minnorm().first.item(), *theirs);
+            if (theirs) {
+                aux_below("minnorm", Z.minnorm().first.item(), *theirs);
+            }
         }
     });
 
@@ -102,9 +106,10 @@ int main() {
             for (const Zonotope &S : {Z2, far}) {
                 const lean::Certified r = lean::Zonotope(Z).is_intersecting(lean::Zonotope(S));
                 // a proof of disjointness is never contradicted
-                if (r.proved && !r.value)
+                if (r.proved && !r.value) {
                     test::check(!Z.is_intersecting(S, "exact", 0.0),
                                 "isIntersecting: proved disjoint");
+                }
             }
         }
     });

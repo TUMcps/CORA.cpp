@@ -43,7 +43,9 @@ namespace {
 /// The host values of an argmax per row.
 std::vector<int64_t> aux_argmax_rows(const Tensor &score) {
     std::vector<int64_t> out;
-    for (const double v : score.argmax(1).data()) out.push_back(int64_t(v));
+    for (const double v : score.argmax(1).data()) {
+        out.push_back(int64_t(v));
+    }
     return out;
 }
 
@@ -52,7 +54,9 @@ void aux_split(Tensor &lo, Tensor &hi, Tensor &cases, const std::vector<int64_t>
                int64_t pieces) {
     const int64_t B = lo.shape()[0], n = lo.shape()[1];
     std::vector<double> hot(std::size_t(B * n), 0.0);
-    for (int64_t i = 0; i < B; ++i) hot[std::size_t(i * n + dims[std::size_t(i)])] = 1.0;
+    for (int64_t i = 0; i < B; ++i) {
+        hot[std::size_t(i * n + dims[std::size_t(i)])] = 1.0;
+    }
     const Tensor mask = Tensor::like(lo, hot, {B, n});
     const Tensor width = (hi - lo) / double(pieces);
     std::vector<Tensor> los, his, cs;
@@ -84,7 +88,9 @@ class ZonotopeBounding : public Bounding {
         const auto &layers = problem.net().layers();
         for (std::size_t k = 0; k < layers.size(); ++k) {
             widest = std::max(widest, layers[k].outputs());
-            if (k + 1 < layers.size()) q += layers[k].outputs();
+            if (k + 1 < layers.size()) {
+                q += layers[k].outputs();
+            }
         }
         box_bytes_ = 8 * 3 * q * widest;
         return true;
@@ -97,11 +103,16 @@ class ZonotopeBounding : public Bounding {
         // a generator for each dimension that some box of the batch perturbs
         std::vector<int64_t> active;
         const std::vector<double> wide = r.max(0).data();
-        for (int64_t i = 0; i < n; ++i)
-            if (wide[std::size_t(i)] > 0) active.push_back(i);
+        for (int64_t i = 0; i < n; ++i) {
+            if (wide[std::size_t(i)] > 0) {
+                active.push_back(i);
+            }
+        }
         const int64_t g = int64_t(active.size());
         std::vector<double> sel(std::size_t(g * n), 0.0);
-        for (int64_t j = 0; j < g; ++j) sel[std::size_t(j * n + active[std::size_t(j)])] = 1.0;
+        for (int64_t j = 0; j < g; ++j) {
+            sel[std::size_t(j * n + active[std::size_t(j)])] = 1.0;
+        }
         const Tensor G = Tensor::like(lo, sel, {1, g, n}).multiply(r.expand_dims(1));
         // the output zonotope, and the lower bounds of its rows
         const Zonotope Y = problem.net().evaluate(Zonotope(c, G));
@@ -127,11 +138,12 @@ class ZonotopeBounding : public Bounding {
             const double started = now_seconds();
             // the next batch, from the front (breadth first) or the back (depth first)
             const int64_t N = lo.shape()[0], take = std::min(batch, N);
-            if (o_.verify_dequeue_type != "front" && o_.verify_dequeue_type != "back")
+            if (o_.verify_dequeue_type != "front" && o_.verify_dequeue_type != "back") {
                 CORA_FAIL(Error::wrong_field_value,
                           "verify: the zonotope bounding takes the verify_dequeue_type 'front' or "
                           "'back', not '" +
                               o_.verify_dequeue_type + "'");
+            }
             const bool front = o_.verify_dequeue_type == "front";
             const int64_t a = front ? 0 : N - take, e = front ? take : N;
             Tensor blo = lo.slice(0, a, e), bhi = hi.slice(0, a, e), bcase = cases.slice(0, a, e);
@@ -148,7 +160,9 @@ class ZonotopeBounding : public Bounding {
             stats["boxes"] += double(blo.shape()[0]);
             ++iteration;
             last = now_seconds() - started;
-            if (open.empty()) continue;
+            if (open.empty()) {
+                continue;
+            }
             blo = blo.take(open, 0);
             bhi = bhi.take(open, 0);
             bcase = bcase.take(open, 0);

@@ -48,7 +48,9 @@ void aux_check_inputs(const Tol &tol_arg, const ContSet &S) {
 bool EmptySet::isequal(const ContSet &S, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol_arg, S);
+    if (checks.on()) {
+        aux_check_inputs(tol_arg, S);
+    }
 
     // 1. checks tol only
     resolve_tol(tol_arg, S.center().dtype());

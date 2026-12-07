@@ -50,7 +50,9 @@ bool in_box(const Zonotope &Z, const std::vector<double> &points, int64_t j, dou
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
     for (std::size_t i = 0; i < lo.size(); ++i) {
         const double v = points[std::size_t(j) * lo.size() + i];
-        if (!(v >= lo[i] - tol && v <= hi[i] + tol)) return false; // a NaN is outside
+        if (!(v >= lo[i] - tol && v <= hi[i] + tol)) {
+            return false; // a NaN is outside
+        }
     }
     return true;
 }
@@ -98,7 +100,9 @@ void simulations_stay_in_the_enclosures(const std::string &b) {
             for (int j = 0; j < 30; ++j) {
                 outside += !in_box(R.time_interval[step], d, j, 1e-9);
                 // every sampled trajectory stays in its enclosures
-                if (k % 5 == 0) outside += !in_box(R.time_point[k / 5], d, j, 1e-9);
+                if (k % 5 == 0) {
+                    outside += !in_box(R.time_point[k / 5], d, j, 1e-9);
+                }
             }
         }
         check(outside == 0,
@@ -126,8 +130,9 @@ void the_zonotope_order_limits_the_generators(const std::string &b) {
         alg::Linearization{.time_step = 0.02, .taylor_terms = 4, .zonotope_order = 3});
     // CORA reduces in post, so the sets of the first step keep all their generators
     int64_t most = 0;
-    for (std::size_t k = 2; k < R.time_point.size(); ++k)
+    for (std::size_t k = 2; k < R.time_point.size(); ++k) {
         most = std::max(most, R.time_point[k].nr_generators());
+    }
     check(most <= 3 * 2, b + ": at most order * n = 6 generators, found " + std::to_string(most));
 }
 
@@ -158,7 +163,9 @@ void forced_simulations_stay_in_the_enclosures(const std::string &b) {
         // every sampled state lies in the box of its time-point set
         for (std::size_t k = 0; k < x.size(); ++k) {
             const std::vector<double> d = x[k].data();
-            for (int j = 0; j < 20; ++j) outside += !in_box(R.time_point[k], d, j, 1e-9);
+            for (int j = 0; j < 20; ++j) {
+                outside += !in_box(R.time_point[k], d, j, 1e-9);
+            }
         }
         check(outside == 0, b + ": tensor order " + std::to_string(order) + ": " +
                                 std::to_string(outside) + " points outside");
@@ -242,7 +249,9 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         a_linear_system_gives_the_linear_result(b);
         simulations_stay_in_the_enclosures(b);
-        if (b == "eigen") the_enclosure_stays_tight(b); // the slowest test, on one backend
+        if (b == "eigen") {
+            the_enclosure_stays_tight(b); // the slowest test, on one backend
+        }
         the_zonotope_order_limits_the_generators(b);
         forced_simulations_stay_in_the_enclosures(b);
         wrong_arguments_are_described(b);

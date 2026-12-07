@@ -38,25 +38,31 @@ namespace {
 std::vector<uint8_t> aux_broadcast(const Shape &shape, const std::vector<uint8_t> &flags,
                                    const Shape &batch) {
     const int64_t rank = batch.size(), offset = rank - shape.size();
-    if (offset < 0)
+    if (offset < 0) {
         CORA_FAIL(Error::dimension_mismatch, "EmptyMask: the batch " + shape_text(shape) +
                                                  " does not broadcast to " + shape_text(batch));
-    for (int64_t a = 0; a < shape.size(); ++a)
-        if (shape[a] != 1 && shape[a] != batch[a + offset])
+    }
+    for (int64_t a = 0; a < shape.size(); ++a) {
+        if (shape[a] != 1 && shape[a] != batch[a + offset]) {
             CORA_FAIL(Error::dimension_mismatch, "EmptyMask: the batch " + shape_text(shape) +
                                                      " does not broadcast to " + shape_text(batch));
+        }
+    }
     std::vector<uint8_t> out(batch.numel());
     std::vector<int64_t> index(rank, 0);
     for (uint8_t &flag : out) {
         int64_t source = 0;
-        for (int64_t a = 0; a < shape.size(); ++a)
+        for (int64_t a = 0; a < shape.size(); ++a) {
             source = source * shape[a] + (shape[a] == 1 ? 0 : index[a + offset]);
+        }
         flag = flags[source];
-        for (int64_t a = rank - 1; a >= 0; --a) // the next index, row major
-            if (++index[a] < batch[a])
+        for (int64_t a = rank - 1; a >= 0; --a) { // the next index, row major
+            if (++index[a] < batch[a]) {
                 break;
-            else
+            } else {
                 index[a] = 0;
+            }
+        }
     }
     return out;
 }
@@ -68,9 +74,10 @@ Shape aux_joint(const Shape &a, const Shape &b) {
     for (int64_t i = 0; i < rank; ++i) {
         const int64_t x = i - (rank - a.size()) >= 0 ? a[i - (rank - a.size())] : 1;
         const int64_t y = i - (rank - b.size()) >= 0 ? b[i - (rank - b.size())] : 1;
-        if (x != y && x != 1 && y != 1)
+        if (x != y && x != 1 && y != 1) {
             CORA_FAIL(Error::dimension_mismatch, "EmptyMask: the batches " + shape_text(a) +
                                                      " and " + shape_text(b) + " do not broadcast");
+        }
         out.push_back(x == 1 ? y : x);
     }
     return out;
@@ -78,7 +85,9 @@ Shape aux_joint(const Shape &a, const Shape &b) {
 
 /// The flags as 0 and 1.
 std::vector<uint8_t> aux_normalize(std::vector<uint8_t> flags) {
-    for (uint8_t &f : flags) f = f != 0;
+    for (uint8_t &f : flags) {
+        f = f != 0;
+    }
     return flags;
 }
 
@@ -94,9 +103,10 @@ EmptyMask::EmptyMask(const Shape &batch, std::vector<uint8_t> flags) {
     InputChecks checks;
 
     // 1. a flag per member
-    if (static_cast<int64_t>(flags.size()) != batch.numel())
+    if (static_cast<int64_t>(flags.size()) != batch.numel()) {
         CORA_FAIL(Error::dimension_mismatch, "EmptyMask: " + std::to_string(flags.size()) +
                                                  " flags for the batch " + shape_text(batch));
+    }
     // 2. the members that are empty
     const auto set = std::count_if(flags.begin(), flags.end(), [](uint8_t f) { return f != 0; });
     // 3. none or all are empty: a uniform mask, which keeps no flags
@@ -120,7 +130,9 @@ std::vector<uint8_t> EmptyMask::flags(const Shape &batch) const {
     InputChecks checks;
 
     // 1. a uniform mask
-    if (state_ != State::mixed) return std::vector<uint8_t>(batch.numel(), state_ == State::all);
+    if (state_ != State::mixed) {
+        return std::vector<uint8_t>(batch.numel(), state_ == State::all);
+    }
     // 2. the flags broadcast to the batch
     return aux_broadcast(shape_, flags_, batch);
 }
@@ -133,9 +145,13 @@ EmptyMask EmptyMask::either(const EmptyMask &other) const {
     InputChecks checks;
 
     // 1. a uniform mask decides alone; else the flags of the joint batch, or-ed
-    if (state_ == State::all || other.state_ == State::none) return *this;
+    if (state_ == State::all || other.state_ == State::none) {
+        return *this;
+    }
     // 2. a uniform mask decides
-    if (other.state_ == State::all || state_ == State::none) return other;
+    if (other.state_ == State::all || state_ == State::none) {
+        return other;
+    }
     // 3. the joint batch
     const Shape batch = aux_joint(shape_, other.shape_);
     // 4. flags of this mask
@@ -143,7 +159,9 @@ EmptyMask EmptyMask::either(const EmptyMask &other) const {
     // 5. flags of the other
     const std::vector<uint8_t> b = other.flags(batch);
     // 6. or-ed
-    for (std::size_t k = 0; k < a.size(); ++k) a[k] = a[k] | b[k];
+    for (std::size_t k = 0; k < a.size(); ++k) {
+        a[k] = a[k] | b[k];
+    }
     // 7. the mask
     return {batch, std::move(a)};
 }
@@ -153,9 +171,13 @@ EmptyMask EmptyMask::both(const EmptyMask &other) const {
     InputChecks checks;
 
     // 1. a uniform mask decides alone; else the flags of the joint batch, and-ed
-    if (state_ == State::none || other.state_ == State::all) return *this;
+    if (state_ == State::none || other.state_ == State::all) {
+        return *this;
+    }
     // 2. a uniform mask decides
-    if (other.state_ == State::none || state_ == State::all) return other;
+    if (other.state_ == State::none || state_ == State::all) {
+        return other;
+    }
     // 3. the joint batch
     const Shape batch = aux_joint(shape_, other.shape_);
     // 4. flags of this mask
@@ -163,7 +185,9 @@ EmptyMask EmptyMask::both(const EmptyMask &other) const {
     // 5. flags of the other
     const std::vector<uint8_t> b = other.flags(batch);
     // 6. and-ed
-    for (std::size_t k = 0; k < a.size(); ++k) a[k] = a[k] & b[k];
+    for (std::size_t k = 0; k < a.size(); ++k) {
+        a[k] = a[k] & b[k];
+    }
     // 7. the mask
     return {batch, std::move(a)};
 }
@@ -177,7 +201,9 @@ EmptyMask EmptyMask::stack(const std::vector<EmptyMask> &masks, const Shape &bat
     // 2. the number of masks
     stacked.push_back(static_cast<int64_t>(masks.size()));
     // 3. the batch
-    for (const int64_t d : batch) stacked.push_back(d);
+    for (const int64_t d : batch) {
+        stacked.push_back(d);
+    }
     // 4. the members' flags one after the other, each broadcast to the batch
     std::vector<uint8_t> flags;
     // 5. room for the flags

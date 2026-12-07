@@ -48,12 +48,17 @@ void run(const std::string &b) {
     Rng rng(4);
     const std::vector<StlInterval> samples = stl_test::samples(rng);
     // t + r lies in I for t in the difference and r in J
-    for (const StlInterval &I : samples)
-        for (const StlInterval &J : samples)
-            for (const double t : stl_test::grid())
-                for (const double r : stl_test::grid())
-                    if (stl_test::member(I.minkowski_difference(J), t) && stl_test::member(J, r))
+    for (const StlInterval &I : samples) {
+        for (const StlInterval &J : samples) {
+            for (const double t : stl_test::grid()) {
+                for (const double r : stl_test::grid()) {
+                    if (stl_test::member(I.minkowski_difference(J), t) && stl_test::member(J, r)) {
                         check(stl_test::member(I, t + r), b + ": minkDiff is inside");
+                    }
+                }
+            }
+        }
+    }
     // the same with the checks off
     {
         ChecksScope off(false);

@@ -32,8 +32,9 @@ void supremum_is_the_largest_member(const std::string &b) {
     const Interval A = test::random_matrix(rng, 3, 1.0);
     check(A.contains(A.supremum(), 0.0), b + ": the supremum is a member");
     bool above = true;
-    for (int trial = 0; trial < 20; ++trial)
+    for (int trial = 0; trial < 20; ++trial) {
         above = above && test::member(A, rng).less_equal(A.supremum()).min().item() != 0;
+    }
     check(above, b + ": above every member");
     const Interval T = test::random_matrix(rng, 2, 1.0);
     const Interval batch = Interval::stack({T, test::example()});

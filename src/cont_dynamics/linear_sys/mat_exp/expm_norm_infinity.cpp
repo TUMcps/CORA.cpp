@@ -36,9 +36,10 @@ namespace {
 
 /// Raises if the inputs of expm_norm_infinity are wrong.
 void aux_check_inputs(double t) {
-    if (!(t >= 0))
+    if (!(t >= 0)) {
         CORA_FAIL(Error::wrong_value,
                   "expm_norm_infinity: the time must be nonnegative, got " + std::to_string(t));
+    }
 }
 
 } // namespace
@@ -49,7 +50,9 @@ void aux_check_inputs(double t) {
 Tensor mat_exp::expm_norm_infinity(const Interval &A, double t) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(t);
+    if (checks.on()) {
+        aux_check_inputs(t);
+    }
 
     // 1. the center and the radius
     const Tensor C = A.center(), S = A.half_width();

@@ -38,21 +38,26 @@ struct Tensor4 {
 
 Tensor4 aux_tensor(oracle::Random &rnd, int n) {
     std::vector<double> data(n * n * n * n);
-    for (double &x : data) x = rnd.scalar();
+    for (double &x : data) {
+        x = rnd.scalar();
+    }
     Tensor4 result{Tensor::from_data(data, {n, n, n, n}), lean::Zonotope::Tensor3(n)};
-    for (int i = 0; i < n; ++i)
+    for (int i = 0; i < n; ++i) {
         for (int j = 0; j < n; ++j) {
             const auto first = data.begin() + (i * n + j) * n * n;
             result.blocks[i].push_back(
                 lean::Tensor::from(Tensor::from_data({first, first + n * n}, {n, n})));
         }
+    }
     return result;
 }
 
 /// The oracle's lists for CORA's: the ordered triples, the column of each, and the column count.
 lean::Zonotope::TensorLists aux_lists(const Zonotope::TensorLists &list) {
     lean::Zonotope::TensorLists result;
-    for (const auto &triple : list.perm) result.perm.push_back(triple);
+    for (const auto &triple : list.perm) {
+        result.perm.push_back(triple);
+    }
     result.map = list.map;
     result.C = static_cast<int64_t>(list.comb.size());
     return result;
@@ -69,7 +74,9 @@ Zonotope aux_origin_centered(oracle::Random &rnd, int n, int m) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("zonotope.tensorMultiplication", [](oracle::Random &rnd) {
         for (const auto &[n, m] : {std::pair{1, 2}, {2, 2}, {3, 3}}) {
             const Zonotope Z = aux_origin_centered(rnd, n, m);
@@ -98,11 +105,12 @@ int main() {
             const Zonotope Z = rnd.zonotope(n, m);
             std::vector<std::vector<Tensor>> T(2);
             std::vector<std::vector<lean::Tensor>> theirs_T(2);
-            for (std::size_t i = 0; i < 2; ++i)
+            for (std::size_t i = 0; i < 2; ++i) {
                 for (int k = 0; k < n; ++k) {
                     T[i].push_back(rnd.matrix(n, n));
                     theirs_T[i].emplace_back(T[i].back());
                 }
+            }
             // the cubic map
             oracle::check_hull(Z.cubic_map(T), lean::Zonotope(Z).cub_map(theirs_T));
         }

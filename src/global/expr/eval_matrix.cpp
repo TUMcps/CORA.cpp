@@ -53,8 +53,11 @@ std::vector<Expr> aux_entries(const std::vector<Expr> &exprs, std::size_t first,
 // The entries that are not zero.
 std::vector<Expr> aux_nonzero(const std::vector<Expr> &part) {
     std::vector<Expr> nonzero;
-    for (const Expr &e : part)
-        if (!e.is_zero()) nonzero.push_back(e);
+    for (const Expr &e : part) {
+        if (!e.is_zero()) {
+            nonzero.push_back(e);
+        }
+    }
     return nonzero;
 }
 
@@ -67,8 +70,9 @@ std::vector<Tensor> aux_row_tensors(const std::vector<Expr> &part,
     for (int64_t i = 0; i < rows; ++i) {
         std::vector<Tensor> row;
         row.reserve(std::size_t(cols));
-        for (int64_t j = 0; j < cols; ++j)
+        for (int64_t j = 0; j < cols; ++j) {
             row.push_back(part[std::size_t(i * cols + j)].is_zero() ? zero : values[next++]);
+        }
         row_tensors.push_back(Tensor::concat(row, -1));
     }
     return row_tensors;
@@ -82,7 +86,9 @@ std::vector<Tensor> aux_row_tensors(const std::vector<Expr> &part,
 Tensor Expr::eval_matrix(const std::vector<Expr> &exprs, std::size_t first, int64_t rows,
                          int64_t cols, const std::vector<Tensor> &x, const Tensor &like) {
     // 1. an empty matrix has no entries to evaluate
-    if (rows == 0 || cols == 0) return like.zeros_like({rows, cols});
+    if (rows == 0 || cols == 0) {
+        return like.zeros_like({rows, cols});
+    }
     // 2. the entries of the matrix
     const std::vector<Expr> part = aux_entries(exprs, first, rows * cols);
     // 3. every nonzero entry a (1, 1) tensor

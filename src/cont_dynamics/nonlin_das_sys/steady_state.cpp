@@ -51,7 +51,9 @@ std::pair<Tensor, Tensor> NonlinDASys::steady_state(const Tensor &x0, const Tens
                                                     const Tensor &u0) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) validate_state("steady_state", x0, y0);
+    if (checks.on()) {
+        validate_state("steady_state", x0, y0);
+    }
 
     // 1. the iteration runs on CORA's columns: the states and the algebraic variables
     Tensor x = x0.expand_dims(-1), y = y0.expand_dims(-1);
@@ -62,8 +64,9 @@ std::pair<Tensor, Tensor> NonlinDASys::steady_state(const Tensor &x0, const Tens
         const Tensor delta_z = aux_newton_step(*this, x, y, u);
         x = x + delta_z.slice(-2, 0, n_);
         y = y + delta_z.slice(-2, n_, n_ + p_);
-        if (delta_z.vector_norm(Tensor::Norm::two, -2).item() < numerics::kNewtonStep)
+        if (delta_z.vector_norm(Tensor::Norm::two, -2).item() < numerics::kNewtonStep) {
             return {x.squeeze(-1), y.squeeze(-1)};
+        }
     }
     // 4. no convergence
     CORA_FAIL(Error::not_converged, "steady_state: Newton's method did not converge in 100 steps");

@@ -45,13 +45,17 @@ std::string PolyZonotope::display_impl() const {
     // 6. one row per generator
     for (const std::vector<int> &col : E_) {
         text += "    ";
-        for (const int e : col) text += std::to_string(e) + " ";
+        for (const int e : col) {
+            text += std::to_string(e) + " ";
+        }
         text += "\n";
     }
     // 7. identifiers title
     text += "- id:";
     // 8. identifiers
-    for (const int64_t v : id_) text += " " + std::to_string(v);
+    for (const int64_t v : id_) {
+        text += " " + std::to_string(v);
+    }
     // 9. the text
     return text + "\n";
 }

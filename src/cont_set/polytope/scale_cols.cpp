@@ -36,11 +36,12 @@ namespace {
 
 /// Raises if the inputs of Polytope::scale_cols are wrong.
 void aux_check_inputs(const Polytope &self, const Tensor &d) {
-    if (!(d.defined() && is_vector(d, self.dim())))
+    if (!(d.defined() && is_vector(d, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "scale_cols: the scales must be a vector (..., " + std::to_string(self.dim()) +
                       "), got the shape " +
                       (d.defined() ? shape_text(d.shape()) : std::string("()")));
+    }
 }
 
 } // namespace
@@ -51,7 +52,9 @@ void aux_check_inputs(const Polytope &self, const Tensor &d) {
 Polytope Polytope::scale_cols(const Tensor &d) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, d);
+    if (checks.on()) {
+        aux_check_inputs(*this, d);
+    }
 
     // 1. the halfspaces
     const Constraints C = constraints();

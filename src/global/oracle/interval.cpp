@@ -53,8 +53,9 @@ Certified aux_disjoint(const char *op, std::initializer_list<Operand> operands) 
 // Construction -------------------------------------------------------------------------------
 
 Interval::Interval(Tensor inf, Tensor sup) : inf_(std::move(inf)), sup_(std::move(sup)) {
-    if (inf_.dtype() != sup_.dtype())
+    if (inf_.dtype() != sup_.dtype()) {
         CORA_FAIL(Error::wrong_value, "lean: the bounds of an interval must share one dtype");
+    }
 }
 
 // CORA's empty box has bounds without columns (n, 0); CORA.cpp's flags its members in the mask
@@ -73,7 +74,9 @@ std::pair<cora::Tensor, cora::Tensor> Interval::gather() const {
 
 cora::Interval Interval::gather_box() const {
     const auto [inf, sup] = gather();
-    if (inf.size(-1) == 0) return cora::Interval::empty(inf.size(-2)); // CORA's empty (n, 0)
+    if (inf.size(-1) == 0) {
+        return cora::Interval::empty(inf.size(-2)); // CORA's empty (n, 0)
+    }
     return {inf.squeeze(-1), sup.squeeze(-1)};
 }
 

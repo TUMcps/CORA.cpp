@@ -55,9 +55,11 @@ Tensor aux_col(const Tensor &bound) { return bound.expand_dims(-1); }
 /// max(|inf|, |sup|) of a box, as the entries (1, 1) of dz in CORA's quadratic forms.
 std::vector<Tensor> aux_abs_entries(const Interval &Ix, const std::optional<Interval> &Iu) {
     std::vector<Tensor> dz = priv_column_entries(aux_col(Ix.inf().abs().maximum(Ix.sup().abs())));
-    if (Iu)
-        for (Tensor &e : priv_column_entries(aux_col(Iu->inf().abs().maximum(Iu->sup().abs()))))
+    if (Iu) {
+        for (Tensor &e : priv_column_entries(aux_col(Iu->inf().abs().maximum(Iu->sup().abs())))) {
             dz.push_back(std::move(e));
+        }
+    }
     return dz;
 }
 
@@ -89,8 +91,12 @@ std::pair<Tensor, Tensor> aux_mid_rad(const std::vector<std::optional<Range>> &H
 std::optional<Zonotope> priv_input_set(const NonlinearSysDT &sys, const Tensor &like,
                                        const std::optional<Zonotope> &U) {
     const int64_t m = sys.input_dim();
-    if (m == 0) return std::nullopt;
-    if (U) return U;
+    if (m == 0) {
+        return std::nullopt;
+    }
+    if (U) {
+        return U;
+    }
     return Zonotope(like.zeros_like({m}), like.zeros_like({0, m}));
 }
 
@@ -101,7 +107,9 @@ Zonotope priv_lin_error(const NonlinearSys &f, const Zonotope &Rdelta,
     // the boxes of the step relative to p, and of the step itself
     const Interval IHx = Rdelta.interval();
     std::optional<Interval> IHu;
-    if (U0) IHu = U0->interval();
+    if (U0) {
+        IHu = U0->interval();
+    }
     // the set the Hessians map: the states reduced to error_order, with the inputs
     const Zonotope Rred = Rdelta.reduce(alg.error_order);
     const Zonotope Z = U0 ? Rred.cart_prod(*U0) : Rred;
@@ -119,7 +127,9 @@ Zonotope priv_lin_error(const NonlinearSys &f, const Zonotope &Rdelta,
         const Tensor x_col = aux_col(p_x), u_col = aux_col(p_u);
         const Range x_box(aux_col(IHx.inf()) + x_col, aux_col(IHx.sup()) + x_col);
         std::optional<Range> u_box;
-        if (IHu) u_box = Range(aux_col(IHu->inf()) + u_col, aux_col(IHu->sup()) + u_col);
+        if (IHu) {
+            u_box = Range(aux_col(IHu->inf()) + u_col, aux_col(IHu->sup()) + u_col);
+        }
         const std::vector<std::optional<Range>> H = f.hessian_enclosure(x_box, u_box);
         const std::vector<Tensor> dz = aux_abs_entries(IHx, IHu);
         const auto d = int64_t(dz.size());

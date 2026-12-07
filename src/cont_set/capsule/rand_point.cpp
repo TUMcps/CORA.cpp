@@ -42,12 +42,14 @@ namespace {
 /// Raises if the inputs of Capsule::rand_point are wrong.
 void aux_check_inputs(int64_t N, const std::string &type) {
     // the count and the type are checked here, the sampling is rand_point_impl
-    if (!(N >= 0))
+    if (!(N >= 0)) {
         CORA_FAIL(Error::wrong_value,
                   "rand_point: the number of points must be nonnegative, got " + std::to_string(N));
-    if (!(type == "standard" || type == "extreme"))
+    }
+    if (!(type == "standard" || type == "extreme")) {
         CORA_FAIL(Error::no_specific_alg,
                   "rand_point: unknown type '" + type + "'; use \"standard\" or \"extreme\"");
+    }
 }
 
 
@@ -86,7 +88,9 @@ Tensor aux_standard_points(const Capsule &C, Rng &rng, int64_t N, const Tensor &
 Tensor Capsule::rand_point(int64_t N, Rng &rng, const std::string &type) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(N, type);
+    if (checks.on()) {
+        aux_check_inputs(N, type);
+    }
 
     // 1. random points
     return rand_point_impl(N, rng, type);
@@ -99,17 +103,22 @@ Tensor Capsule::rand_point_impl(int64_t N, Rng &rng) const {
 
 Tensor Capsule::rand_point_impl(int64_t N, Rng &rng, const std::string &type) const {
     // 1. the empty capsule has no points
-    if (is_empty()) CORA_FAIL(Error::empty_set, "rand_point: the capsule is empty");
+    if (is_empty()) {
+        CORA_FAIL(Error::empty_set, "rand_point: the capsule is empty");
+    }
     // 2. a random direction
     const Tensor direction = aux_random_direction(*this, rng, N);
     // 3. standard: points inside the capsule
-    if (type == "standard") return aux_standard_points(*this, rng, N, direction);
+    if (type == "standard") {
+        return aux_standard_points(*this, rng, N, direction);
+    }
     // 4. extreme: points on the boundary, at the end of the axis the direction points to
-    if (type == "extreme")
+    if (type == "extreme") {
         return cc()
             .add(gc().multiply(gc().matrix_transpose().matmul(direction).sign()))
             .add(direction.multiply(rc()))
             .matrix_transpose();
+    }
     // 5. other types are not known
     CORA_FAIL(Error::no_specific_alg, "rand_point: unknown type '" + type + "'");
 }

@@ -79,12 +79,14 @@ Elimination aux_eliminate(const NonlinDASys &sys, const ExpansionPoint &point,
 
 /// Raises if the inputs of NonlinDASys::linearize are wrong.
 void aux_check_inputs(double time_step, const std::optional<Zonotope> &U, int64_t m) {
-    if (!(time_step > 0 && time_step < 1e300))
+    if (!(time_step > 0 && time_step < 1e300)) {
         CORA_FAIL(Error::wrong_value, "linearize: time_step must be positive and finite, got " +
                                           std::to_string(time_step));
-    if (!(!U || m > 0))
+    }
+    if (!(!U || m > 0)) {
         CORA_FAIL(Error::not_supported,
                   std::string("linearize: the system has no inputs; leave U empty"));
+    }
 }
 
 } // namespace
@@ -97,7 +99,9 @@ DaeLinearized NonlinDASys::linearize(const Tensor &x0, const Tensor &y0,
                                      double time_step) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(time_step, U, m_);
+    if (checks.on()) {
+        aux_check_inputs(time_step, U, m_);
+    }
 
     // 1. the center of the input set, or zero
     const Tensor u_center = U ? U->center() : x0.zeros_like({m_});

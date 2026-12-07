@@ -39,7 +39,9 @@ namespace {
 Interval aux_matrix(test::oracle::Random &rnd, int64_t rows, int64_t cols) {
     const Tensor c = rnd.matrix(rows, cols);
     std::vector<double> r(rows * cols);
-    for (double &x : r) x = rnd.uniform(0, 1);
+    for (double &x : r) {
+        x = rnd.uniform(0, 1);
+    }
     const Tensor rad = Tensor::from_data(r, {rows, cols});
     return Interval::matrix(c - rad, c + rad);
 }
@@ -50,7 +52,9 @@ Interval aux_matrix(test::oracle::Random &rnd, int64_t rows, int64_t cols) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("interval.uminus", [](test::oracle::Random &rnd) {
         for (const int n : {2, 5, 20}) {
             const Interval I = rnd.box(n);
@@ -93,13 +97,17 @@ int main() {
     test::oracle::run("interval.tril", [](test::oracle::Random &rnd) {
         for (const int n : {2, 5, 12}) {
             const Interval M = aux_matrix(rnd, n, n);
-            for (const int K : {0, 1, 3}) test::oracle::check(M.tril(K), lean::Interval(M).tril(K));
+            for (const int K : {0, 1, 3}) {
+                test::oracle::check(M.tril(K), lean::Interval(M).tril(K));
+            }
         }
     });
     test::oracle::run("interval.triu", [](test::oracle::Random &rnd) {
         for (const int n : {2, 5, 12}) {
             const Interval M = aux_matrix(rnd, n, n);
-            for (const int K : {0, 1, 3}) test::oracle::check(M.triu(K), lean::Interval(M).triu(K));
+            for (const int K : {0, 1, 3}) {
+                test::oracle::check(M.triu(K), lean::Interval(M).triu(K));
+            }
         }
     });
     // vertical concatenation
@@ -122,8 +130,9 @@ int main() {
         for (const int n : {2, 5, 20}) {
             const Interval I = rnd.box(n);
             // split at a coordinate
-            for (const int j : {0, n / 2, n - 1})
+            for (const int j : {0, n / 2, n - 1}) {
                 test::oracle::check(I.split(j), lean::Interval(I).split(j));
+            }
         }
     });
     // the box as a zonotope, up to n = 6

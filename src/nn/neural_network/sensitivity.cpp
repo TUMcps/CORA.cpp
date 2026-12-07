@@ -65,14 +65,16 @@ std::vector<Tensor> aux_slopes(const std::vector<NeuralNetwork::Layer> &layers,
 
 /// Raises if the inputs of NeuralNetwork::sensitivity are wrong.
 void aux_check_inputs(const NeuralNetwork &self, const Tensor &x) {
-    if (!(x.shape() == std::vector<int64_t>({self.input_dim()})))
+    if (!(x.shape() == std::vector<int64_t>({self.input_dim()}))) {
         CORA_FAIL(Error::dimension_mismatch, "sensitivity: the point must be a vector (" +
                                                  std::to_string(self.input_dim()) +
                                                  "), got the shape " + shape_text(x.shape()));
-    if (!(self.is_dense() && self.is_chain()))
+    }
+    if (!(self.is_dense() && self.is_chain())) {
         CORA_FAIL(
             Error::not_supported,
             std::string("sensitivity: the layers must be a chain of matrices (Layer::dense)"));
+    }
 }
 
 } // namespace
@@ -85,14 +87,18 @@ void aux_check_inputs(const NeuralNetwork &self, const Tensor &x) {
 Tensor NeuralNetwork::sensitivity(const Tensor &x) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, x);
+    if (checks.on()) {
+        aux_check_inputs(*this, x);
+    }
 
     // 1. the forward pass: the derivative of each layer's activation
     const std::vector<Tensor> slopes = aux_slopes(layers_, activations_, x);
     // 2. from the output back, J diag(a_k'(z_k)) W_k (CORALean's IntervalChain.sensitivity)
     Tensor J = x.eye_like(output_dim());
     // 3. the layers in reverse
-    for (std::size_t k = layers_.size(); k-- > 0;) J = J.multiply(slopes[k]).matmul(layers_[k].W);
+    for (std::size_t k = layers_.size(); k-- > 0;) {
+        J = J.multiply(slopes[k]).matmul(layers_[k].W);
+    }
     // 4. the Jacobian
     return J;
 }

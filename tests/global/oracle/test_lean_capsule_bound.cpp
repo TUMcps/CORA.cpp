@@ -40,7 +40,9 @@ bool aux_near(double a, double b, double ulps) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     // rational pi: ulps apart
     oracle::run("capsule.volume", [](oracle::Random &rnd) {
         const Capsule C = rnd.capsule(3);

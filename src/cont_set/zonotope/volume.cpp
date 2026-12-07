@@ -99,16 +99,19 @@ Tensor aux_zero_volumes(const Tensor &c) {
 
 /// Raises if the inputs of Zonotope::volume are wrong.
 void aux_check_inputs(const std::string &method, int order) {
-    if (!(method == "exact" || method == "reduce" || method == "alamo"))
+    if (!(method == "exact" || method == "reduce" || method == "alamo")) {
         CORA_FAIL(Error::wrong_value,
                   "volume: the method must be 'exact', 'reduce' or 'alamo', got '" + method + "'");
-    if (!(order >= 1))
+    }
+    if (!(order >= 1)) {
         CORA_FAIL(Error::wrong_value,
                   "volume: the order must be a positive integer, got " + std::to_string(order));
-    if (!(method != "reduce"))
+    }
+    if (!(method != "reduce")) {
         CORA_FAIL(Error::not_supported,
                   std::string("volume: the method 'reduce' needs the order reduction 'pca', which "
                               "reduce does not have"));
+    }
 }
 
 } // namespace
@@ -119,16 +122,22 @@ void aux_check_inputs(const std::string &method, int order) {
 Tensor Zonotope::volume(const std::string &method, int order) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(method, order);
+    if (checks.on()) {
+        aux_check_inputs(method, order);
+    }
 
     // 1. a matrix zonotope as the zonotope of its stacked matrices (CORA's matZonotope.volume)
-    if (elem_rank_ == 2) return stacked().volume(method, order);
+    if (elem_rank_ == 2) {
+        return stacked().volume(method, order);
+    }
     // 2. dimension, and number of generators
     const int64_t n = dim(), m = nr_generators();
     // 3. the volume of each member (...), computed as CORA's (..., 1, 1)
     const Tensor zero = aux_zero_volumes(c_);
     // 4. fewer generators than dimensions: no volume
-    if (m < n) return zero.squeeze(-1).squeeze(-1);
+    if (m < n) {
+        return zero.squeeze(-1).squeeze(-1);
+    }
     // 5. which members have generators of too low rank
     const Tensor deficient = aux_rank_deficient(G_.matrix_transpose());
     // 6. the exact or the Gram volume, zero if the generators are deficient

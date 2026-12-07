@@ -65,8 +65,11 @@ double aux_uniform(Rng &rng) {
 bool aux_in_hull(const Zonotope &Z, const Tensor &p) {
     const Interval I = Z.interval();
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data(), v = p.data();
-    for (std::size_t i = 0; i < v.size(); ++i)
-        if (v[i] < lo[i] - 1e-12 || v[i] > hi[i] + 1e-12) return false;
+    for (std::size_t i = 0; i < v.size(); ++i) {
+        if (v[i] < lo[i] - 1e-12 || v[i] > hi[i] + 1e-12) {
+            return false;
+        }
+    }
     return true;
 }
 
@@ -101,7 +104,7 @@ void a_linear_system_has_no_error(const std::string &b) {
 void trajectories_lie_in_the_sets(const std::string &b) {
     const NonlinearSysDT sys = aux_pendulum();
     const Zonotope X0 = aux_start(0.05), U(test::vec({0.0}), Tensor({{0.01}}));
-    for (int order : {2, 3})
+    for (int order : {2, 3}) {
         for (int order_out : {2, 3}) {
             const ReachProblem<> problem{.initial_set = X0, .input_set = U, .t_final = 0.5};
             const alg::DiscreteLinearization alg{.tensor_order = order,
@@ -124,6 +127,7 @@ void trajectories_lie_in_the_sets(const std::string &b) {
             check(inside, b + ": trajectories in the sets, orders " + std::to_string(order) + "/" +
                               std::to_string(order_out));
         }
+    }
 }
 
 /// The sets of post and reach agree, and an output skipped gives the states.

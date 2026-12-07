@@ -52,8 +52,12 @@ Tensor aux_mixed(const Tensor &V, int64_t N, Rng &rng) {
     rng.uniform(weights.data(), weights.size(), 0.0, 1.0);
     for (int64_t j = 0; j < N; ++j) {
         double total = 0.0;
-        for (int64_t k = 0; k < K; ++k) total += weights[std::size_t(k * N + j)];
-        for (int64_t k = 0; k < K; ++k) weights[std::size_t(k * N + j)] /= total;
+        for (int64_t k = 0; k < K; ++k) {
+            total += weights[std::size_t(k * N + j)];
+        }
+        for (int64_t k = 0; k < K; ++k) {
+            weights[std::size_t(k * N + j)] /= total;
+        }
     }
     return V.matmul(Tensor::like(V, weights, {K, N}));
 }
@@ -67,17 +71,25 @@ Tensor aux_extreme(const ConZonotope &cz, int64_t N, Rng &rng) {
         std::vector<double> d(static_cast<std::size_t>(H.n));
         rng.uniform(d.data(), d.size(), -0.5, 0.5);
         double norm = 0.0;
-        for (const double v : d) norm += v * v;
-        for (double &v : d) v /= std::sqrt(norm);
+        for (const double v : d) {
+            norm += v * v;
+        }
+        for (double &v : d) {
+            v /= std::sqrt(norm);
+        }
         const std::optional<PrivSupport> best = priv_support(H, d);
-        if (!best) return cz.c().expand_dims(-1).zeros_like({H.n, 0});
+        if (!best) {
+            return cz.c().expand_dims(-1).zeros_like({H.n, 0});
+        }
         points.insert(points.end(), best->point.begin(), best->point.end());
     }
     // the points were listed one after the other: transpose to columns
     std::vector<double> columns(points.size());
-    for (int64_t j = 0; j < N; ++j)
-        for (int64_t i = 0; i < H.n; ++i)
+    for (int64_t j = 0; j < N; ++j) {
+        for (int64_t i = 0; i < H.n; ++i) {
             columns[std::size_t(i * N + j)] = points[std::size_t(j * H.n + i)];
+        }
+    }
     return Tensor::like(cz.c().expand_dims(-1), columns, {H.n, N});
 }
 
@@ -89,7 +101,9 @@ Tensor aux_extreme(const ConZonotope &cz, int64_t N, Rng &rng) {
 Tensor ConZonotope::rand_point(int64_t N, Rng &rng, const std::string &type) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) priv_check_rand_point(N, type);
+    if (checks.on()) {
+        priv_check_rand_point(N, type);
+    }
 
     // 1. the points
     return rand_point_impl(N, rng, type);
@@ -103,13 +117,19 @@ Tensor ConZonotope::rand_point_impl(int64_t N, Rng &rng) const {
 // an unknown type was refused by priv_check_rand_point (CORA_FAIL) in the entry
 Tensor ConZonotope::rand_point_impl(int64_t N, Rng &rng, const std::string &type) const {
     // 1. no constraint: the zonotope
-    if (A().shape()[A().ndim() - 2] == 0) return Zonotope(c_, G_).rand_point(N, rng, type);
+    if (A().shape()[A().ndim() - 2] == 0) {
+        return Zonotope(c_, G_).rand_point(N, rng, type);
+    }
     // 2. the sampling runs on CORA's columns (n, N); the points are their rows
-    if (type == "extreme") return aux_extreme(*this, N, rng).matrix_transpose();
+    if (type == "extreme") {
+        return aux_extreme(*this, N, rng).matrix_transpose();
+    }
     // 3. the candidates are points of the set, and so are their convex combinations
     const Tensor V = priv_vertex_candidates(*this);
     // 4. nothing to mix
-    if (V.shape().back() == 0) return V.matrix_transpose();
+    if (V.shape().back() == 0) {
+        return V.matrix_transpose();
+    }
     // 5. mixed points
     return aux_mixed(V, N, rng).matrix_transpose();
 }

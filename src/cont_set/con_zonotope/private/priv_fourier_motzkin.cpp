@@ -129,7 +129,9 @@ std::pair<Tensor, Tensor> priv_fourier_motzkin(const Tensor &A, const Tensor &b,
                                .item() > 0;
         bl = next.first;
         bu = next.second;
-        if (!moved) break;
+        if (!moved) {
+            break;
+        }
     }
     return {bl, bu};
 }

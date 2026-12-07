@@ -38,12 +38,17 @@ void run(const std::string &b) {
     Rng rng(4);
     const std::vector<StlInterval> samples = stl_test::samples(rng);
     // s + r lies in the sum for s in I and r in J
-    for (const StlInterval &I : samples)
-        for (const StlInterval &S : samples)
-            for (const double s : stl_test::grid())
-                for (const double r : stl_test::grid())
-                    if (stl_test::member(I, s) && stl_test::member(S, r))
+    for (const StlInterval &I : samples) {
+        for (const StlInterval &S : samples) {
+            for (const double s : stl_test::grid()) {
+                for (const double r : stl_test::grid()) {
+                    if (stl_test::member(I, s) && stl_test::member(S, r)) {
                         check(stl_test::member(I.plus(S), s + r), b + ": plus encloses");
+                    }
+                }
+            }
+        }
+    }
     // the same with the checks off
     {
         ChecksScope off(false);

@@ -44,10 +44,13 @@ constexpr int kSkip = 77; // ctest's SKIP_RETURN_CODE of these tests
 /// Whether the oracle is configured; without it the test skips, or fails under the requirement.
 bool aux_oracle() {
     const char *command = std::getenv("CORACPP_ORACLE");
-    if (command && *command) return true;
+    if (command && *command) {
+        return true;
+    }
     const char *required = std::getenv("CORACPP_REQUIRE_ORACLE");
-    if (required && *required && std::string(required) != "0")
+    if (required && *required && std::string(required) != "0") {
         throw std::runtime_error("CORACPP_REQUIRE_ORACLE is set, but CORACPP_ORACLE is not");
+    }
     return false;
 }
 
@@ -64,7 +67,9 @@ std::vector<StateSpec> aux_state_specs(const bench::Json &meta, const Tensor &C)
         const int64_t m = static_cast<int64_t>(spec["A"].array.size());
         const int64_t p = static_cast<int64_t>(spec["A"][0].array.size());
         for (std::size_t k = 0; k < spec["A"].array.size(); ++k) {
-            for (const bench::Json &x : spec["A"][k].array) rows.push_back(x.number);
+            for (const bench::Json &x : spec["A"][k].array) {
+                rows.push_back(x.number);
+            }
             offsets.push_back(spec["b"][k].number);
         }
         out.push_back({spec["type"].string, Tensor::from_data(rows, {m, p}).matmul(C),
@@ -80,8 +85,12 @@ int aux_linear() {
     const VerifyResult mine = inst.sys->verify(*inst.params, inst.specs, inst.alg);
     std::cout << name << ": CORA.cpp verifies " << mine.verified << " in " << mine.num_steps
               << " steps\n";
-    if (!mine.verified) return 1;
-    if (!aux_oracle()) return kSkip;
+    if (!mine.verified) {
+        return 1;
+    }
+    if (!aux_oracle()) {
+        return kSkip;
+    }
 
     // the same system, in the oracle's dtype: rounded outward in every operation
     const auto [meta, bin] = bench::read_instance_files(name);
@@ -98,9 +107,11 @@ int aux_linear() {
         sys.reach(lean::Zonotope(X0), lean::Zonotope(U), t_final,
                   alg::Standard{.time_step = time_step, .taylor_terms = 8, .zonotope_order = 20});
     bool proved = true;
-    for (const lean::Zonotope &Z : R.time_interval)
-        for (const StateSpec &s : specs)
+    for (const lean::Zonotope &Z : R.time_interval) {
+        for (const StateSpec &s : specs) {
             proved = proved && lean::check_specification(s.kind, s.A, s.b, Z);
+        }
+    }
     const std::chrono::duration<double> wall = std::chrono::steady_clock::now() - start;
     std::cout << name << ": the oracle proves " << proved << " over " << R.time_interval.size()
               << " time-interval sets, step " << time_step << ", " << wall.count() << " s\n";
@@ -131,9 +142,15 @@ int aux_nonlinear() {
 int main(int argc, char **argv) {
     const std::string family = argc > 1 ? argv[1] : "";
     try {
-        if (family == "linear") return aux_linear();
-        if (family == "hybrid") return aux_hybrid();
-        if (family == "nonlinear") return aux_nonlinear();
+        if (family == "linear") {
+            return aux_linear();
+        }
+        if (family == "hybrid") {
+            return aux_hybrid();
+        }
+        if (family == "nonlinear") {
+            return aux_nonlinear();
+        }
         std::cerr << "usage: benchmark_sound_verdict_arch23 linear|hybrid|nonlinear\n";
     } catch (const std::exception &e) {
         std::cerr << family << ": " << e.what() << '\n';

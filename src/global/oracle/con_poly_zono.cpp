@@ -33,7 +33,9 @@ namespace {
 /// The identifiers 1..p as a JSON array.
 Json aux_ids(int64_t p) {
     Json ids = Json::array();
-    for (int64_t i = 1; i <= p; ++i) ids.push(Json(i));
+    for (int64_t i = 1; i <= p; ++i) {
+        ids.push(Json(i));
+    }
     return ids;
 }
 
@@ -72,9 +74,11 @@ cora::ConPolyZono ConPolyZono::gather() const {
     // the rows: their slack must be zero, as the error box
     const cora::Tensor b = Tensor::from_json(dtype_, json_.at("b")).gather().squeeze(-1);
     if (const Json *slack = json_.find("b_error")) {
-        for (const double v : Tensor::from_json(dtype_, *slack).gather().data())
-            if (v != 0.0)
+        for (const double v : Tensor::from_json(dtype_, *slack).gather().data()) {
+            if (v != 0.0) {
                 CORA_FAIL(Error::wrong_value, "lean: a constraint row with a slack does not cross");
+            }
+        }
     }
     // the exponents EC through the same reader, a set of center b and columns A
     Json rows = Json::object();

@@ -45,7 +45,9 @@ Tensor aux_point(const ConZonotope &cz, const std::vector<double> &x) {
 /// The Chebyshev center of the factors in a set with a flat image: the box and the equalities.
 Tensor aux_center_flat(const ConZonotope &cz, const HostConZonotope &H) {
     const auto x = H.factors.chebyshev_center();
-    if (!x) CORA_FAIL(Error::solver_issue, "center: the linear program of the center failed");
+    if (!x) {
+        CORA_FAIL(Error::solver_issue, "center: the linear program of the center failed");
+    }
     return aux_point(cz, *x);
 }
 
@@ -54,9 +56,10 @@ Tensor aux_center_full(const ConZonotope &cz) {
     const Tensor &A = cz.A();
     const Tensor N = null_space(A);
     // no free direction: the factors are the solution of A x = b
-    if (N.shape().back() == 0)
+    if (N.shape().back() == 0) {
         return cz.c().expand_dims(-1) +
                cz.generators().matrix_transpose().matmul(A.lstsq(priv_b_column(cz)));
+    }
     const Tensor x0 = A.pinv().matmul(priv_b_column(cz));
     const int64_t k = N.shape().back();
     // |x| <= 1 for x = N y + x0 is [N; -N] y <= [1 - x0; 1 + x0], a polytope of the y
@@ -66,7 +69,9 @@ Tensor aux_center_full(const ConZonotope &cz) {
     const auto y = Y.linear_programs(std::vector<double>(std::size_t(k), -kInf),
                                      std::vector<double>(std::size_t(k), kInf))
                        .chebyshev_center();
-    if (!y) CORA_FAIL(Error::solver_issue, "center: the linear program of the center failed");
+    if (!y) {
+        CORA_FAIL(Error::solver_issue, "center: the linear program of the center failed");
+    }
     const Tensor x = N.matmul(Tensor::like(N, *y, {k, 1})) + x0;
     return cz.c().expand_dims(-1) + cz.generators().matrix_transpose().matmul(x);
 }
@@ -78,11 +83,15 @@ Tensor aux_center_full(const ConZonotope &cz) {
 
 Tensor ConZonotope::center_impl() const {
     // 1. no constraint: the center
-    if (A().shape()[A().ndim() - 2] == 0) return c_;
+    if (A().shape()[A().ndim() - 2] == 0) {
+        return c_;
+    }
     // 2. the set on the host
     const HostConZonotope H = priv_host_con_zonotope(*this);
     // 3. an empty set has no center
-    if (priv_is_empty(H)) return c_.full_like(c_.shape(), std::numeric_limits<double>::quiet_NaN());
+    if (priv_is_empty(H)) {
+        return c_.full_like(c_.shape(), std::numeric_limits<double>::quiet_NaN());
+    }
     // 4. the products run on CORA's columns
     return (is_full_dim() ? aux_center_full(*this) : aux_center_flat(*this, H)).squeeze(-1);
 }

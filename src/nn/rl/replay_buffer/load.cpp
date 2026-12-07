@@ -37,10 +37,11 @@ namespace {
 
 /// Raises if the n rows do not fit a buffer of the capacity.
 void aux_check_rows(int64_t n, int64_t capacity) {
-    if (!(n >= 0 && n <= capacity))
+    if (!(n >= 0 && n <= capacity)) {
         CORA_FAIL(Error::wrong_value, "ReplayBuffer::load: " + std::to_string(n) +
                                           " rows do not fit a buffer of " +
                                           std::to_string(capacity));
+    }
 }
 
 /// The rows of the archive's entry into the first n rows of the ring.
@@ -74,13 +75,17 @@ Header aux_read_header(torch::serialize::InputArchive &archive) {
 void aux_load_all_rows(torch::serialize::InputArchive &archive, int64_t n, torch::Tensor &state,
                        torch::Tensor &next_state, torch::Tensor &action, torch::Tensor &reward,
                        torch::Tensor &terminated, torch::Tensor &gens) {
-    if (n <= 0) return;
+    if (n <= 0) {
+        return;
+    }
     aux_load_rows(archive, "state", state, n);
     aux_load_rows(archive, "next_state", next_state, n);
     aux_load_rows(archive, "action", action, n);
     aux_load_rows(archive, "reward", reward, n);
     aux_load_rows(archive, "terminated", terminated, n);
-    if (gens.defined()) aux_load_rows(archive, "gens", gens, n);
+    if (gens.defined()) {
+        aux_load_rows(archive, "gens", gens, n);
+    }
 }
 
 } // namespace

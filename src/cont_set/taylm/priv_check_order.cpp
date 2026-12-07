@@ -34,10 +34,11 @@ namespace {
 
 /// Raises if the inputs of priv_check_order are wrong.
 void aux_check_inputs(int max_order, const char *operation) {
-    if (!(max_order >= 1))
+    if (!(max_order >= 1)) {
         CORA_FAIL(Error::wrong_value, std::string(operation) +
                                           ": max_order must be at least 1, got " +
                                           std::to_string(max_order));
+    }
 }
 
 } // namespace
@@ -48,7 +49,9 @@ void aux_check_inputs(int max_order, const char *operation) {
 void priv_check_order(int max_order, const char *operation) {
     // 1. the order is checked when the checks are on
     Validation checks;
-    if (checks.on()) aux_check_inputs(max_order, operation);
+    if (checks.on()) {
+        aux_check_inputs(max_order, operation);
+    }
 }
 
 } // namespace cora

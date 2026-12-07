@@ -53,16 +53,21 @@ using Mat = std::vector<double>;
 std::optional<int> aux_order(const Mat &A, std::size_t n, double dt, int taylor_terms) {
     const double nrm = priv_float_dense_norm(priv_float_dense_scale(dt, A), n);
     const int first = std::max(taylor_terms, 2);
-    for (int eta = first; eta < first + 4096; ++eta)
-        if (nrm <= double(eta + 2) * 0.5) return eta;
+    for (int eta = first; eta < first + 4096; ++eta) {
+        if (nrm <= double(eta + 2) * 0.5) {
+            return eta;
+        }
+    }
     return std::nullopt;
 }
 
 /// The first number s < 128 of halvings with ||dt A / 2^s|| <= 1/2 (CORALean's halvingsFloat).
 std::optional<int> aux_halvings(const Mat &A, std::size_t n, double dt) {
-    for (int s = 0; s < 128; ++s)
-        if (priv_float_dense_norm(priv_float_dense_scale(priv_float_halved(dt, s), A), n) <= 0.5)
+    for (int s = 0; s < 128; ++s) {
+        if (priv_float_dense_norm(priv_float_dense_scale(priv_float_halved(dt, s), A), n) <= 0.5) {
             return s;
+        }
+    }
     return std::nullopt;
 }
 
@@ -86,9 +91,13 @@ std::optional<PolySeries> PolySeries::make(const Tensor &A, double dt, int taylo
     const auto n = static_cast<std::size_t>(A.size(-1));
     const Mat a = A.data();
     const std::optional<int> eta = raise ? aux_order(a, n, dt, taylor_terms) : taylor_terms;
-    if (!eta) return std::nullopt;
+    if (!eta) {
+        return std::nullopt;
+    }
     const std::optional<int> halvings = aux_halvings(a, n, dt);
-    if (!halvings) return std::nullopt;
+    if (!halvings) {
+        return std::nullopt;
+    }
     const Shape shape{A.size(-1), A.size(-1)};
     const auto box = [&](const std::pair<Mat, Mat> &b) {
         return Interval::matrix(Tensor::like(A, b.first, shape), Tensor::like(A, b.second, shape));
@@ -96,7 +105,9 @@ std::optional<PolySeries> PolySeries::make(const Tensor &A, double dt, int taylo
     Interval e_adt = box(priv_exp_squaring(a, n, dt, *halvings));
     // the powers of [A, A] by left multiplication
     std::vector<Mat> powers{priv_float_dense_identity(n)};
-    for (int i = 1; i <= *eta; ++i) powers.push_back(priv_float_dense_matmul(a, powers.back(), n));
+    for (int i = 1; i <= *eta; ++i) {
+        powers.push_back(priv_float_dense_matmul(a, powers.back(), n));
+    }
     // the box of every order of the input solution
     std::vector<Interval> terms;
     for (int i = 0; i <= *eta; ++i) {
@@ -162,22 +173,29 @@ Zonotope priv_interval_map(const Interval &M, const Zonotope &Z) {
     Vec reach(n);
     for (std::size_t j = 0; j < n; ++j) {
         double sum = 0;
-        for (std::size_t l = h; l-- > 0;) sum = std::abs(G[l * n + j]) + sum;
+        for (std::size_t l = h; l-- > 0;) {
+            sum = std::abs(G[l * n + j]) + sum;
+        }
         reach[j] = std::abs(c[j]) + sum;
     }
     const auto dot = [&](std::size_t i, auto column) {
         double sum = 0;
-        for (std::size_t k = n; k-- > 0;) sum = priv_float_mul(C[i * n + k], column(k)) + sum;
+        for (std::size_t k = n; k-- > 0;) {
+            sum = priv_float_mul(C[i * n + k], column(k)) + sum;
+        }
         return sum;
     };
     // the center and the generators mapped by mid(M), the box generators of the residual
     Vec c_out(m), G_out(m * (h + m), 0.0);
     for (std::size_t i = 0; i < m; ++i) {
         c_out[i] = dot(i, [&](std::size_t k) { return c[k]; });
-        for (std::size_t l = 0; l < h; ++l)
+        for (std::size_t l = 0; l < h; ++l) {
             G_out[l * m + i] = dot(i, [&](std::size_t k) { return G[l * n + k]; });
+        }
         double box = 0;
-        for (std::size_t k = n; k-- > 0;) box = priv_float_mul(R[i * n + k], reach[k]) + box;
+        for (std::size_t k = n; k-- > 0;) {
+            box = priv_float_mul(R[i * n + k], reach[k]) + box;
+        }
         G_out[(h + i) * m + i] = box;
     }
     return aux_zonotope(like, c_out, G_out, m, h + m);
@@ -188,7 +206,9 @@ Zonotope priv_interval_map(const Interval &M, const Zonotope &Z) {
 
 Zonotope PolySeries::input_solution(const Zonotope &Z) const {
     Zonotope S = priv_interval_map(terms_[0], Z);
-    for (std::size_t i = 1; i < terms_.size(); ++i) S = S.plus(priv_interval_map(terms_[i], Z));
+    for (std::size_t i = 1; i < terms_.size(); ++i) {
+        S = S.plus(priv_interval_map(terms_[i], Z));
+    }
     return S.plus(priv_interval_map(spread_, Z));
 }
 

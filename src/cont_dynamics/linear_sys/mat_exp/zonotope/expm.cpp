@@ -45,7 +45,9 @@ namespace cora {
 Zonotope mat_exp::expm(const Zonotope &A, int64_t max_order) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) priv_check_expm(A, max_order, "expm");
+    if (checks.on()) {
+        priv_check_expm(A, max_order, "expm");
+    }
 
     // 1. the series with independent terms
     return expm_independent(A, max_order);

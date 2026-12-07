@@ -88,10 +88,11 @@ Registries &aux_registries() {
 template <class M, class V>
 void aux_put(M &map, const std::string &name, V value) {
     const std::lock_guard<std::mutex> lock(aux_mutex());
-    if (aux_filling())
+    if (aux_filling()) {
         map.emplace(name, std::move(value));
-    else
+    } else {
         map[name] = std::move(value);
+    }
 }
 
 /// The maps to register into: the built-ins first, unless they are being registered.
@@ -102,7 +103,9 @@ template <class M>
 std::vector<std::string> aux_names(const M &map) {
     std::vector<std::string> names;
     names.reserve(map.size());
-    for (const auto &[name, value] : map) names.push_back(name);
+    for (const auto &[name, value] : map) {
+        names.push_back(name);
+    }
     return names;
 }
 
@@ -151,8 +154,9 @@ std::unique_ptr<Attack> make_attack(const std::string &name, const NnVerifyOptio
     const Registries &r = aux_registries();
     // the attack of the name, or an error
     const auto it = r.attacks.find(name);
-    if (it == r.attacks.end())
+    if (it == r.attacks.end()) {
         CORA_FAIL(Error::wrong_field_value, "verify: the attack '" + name + "' is unknown");
+    }
     return it->second(options);
 }
 
@@ -161,9 +165,10 @@ std::unique_ptr<Bounding> priv_make_bounding(const std::string &name,
     const Registries &r = aux_registries();
     // the bounding of the name, or an error
     const auto it = r.boundings.find(name);
-    if (it == r.boundings.end())
+    if (it == r.boundings.end()) {
         CORA_FAIL(Error::wrong_field_value,
                   "verify: the bounding_method '" + name + "' is unknown");
+    }
     return it->second(options);
 }
 
@@ -171,8 +176,9 @@ const Heuristic &heuristic(const std::string &name) {
     const Registries &r = aux_registries();
     // the heuristic of the name, or an error
     const auto it = r.heuristics.find(name);
-    if (it == r.heuristics.end())
+    if (it == r.heuristics.end()) {
         CORA_FAIL(Error::wrong_field_value, "verify: the heuristic '" + name + "' is unknown");
+    }
     return it->second;
 }
 
@@ -180,9 +186,10 @@ const InputSplitHeuristic &priv_input_split_heuristic(const std::string &name) {
     const Registries &r = aux_registries();
     // the input split heuristic of the name, or an error
     const auto it = r.input_splits.find(name);
-    if (it == r.input_splits.end())
+    if (it == r.input_splits.end()) {
         CORA_FAIL(Error::wrong_field_value,
                   "verify: the input_split_heuristic '" + name + "' is unknown");
+    }
     return it->second;
 }
 
@@ -192,7 +199,9 @@ double now_seconds() {
 }
 
 void check_deadline(double deadline) {
-    if (now_seconds() >= deadline) CORA_FAIL(Error::special_error, kDeadlineMessage);
+    if (now_seconds() >= deadline) {
+        CORA_FAIL(Error::special_error, kDeadlineMessage);
+    }
 }
 
 bool is_deadline(const std::exception &error) {
@@ -245,9 +254,10 @@ void priv_register_heuristics() {
 Tensor priv_compute_heuristic(const std::string &name, const HeuristicInputs &in,
                               const Tensor &splits, int64_t first_id, bool only_unstable) {
     const Heuristic &h = heuristic(name);
-    if ((h.sens && !in.sens.defined()) || (h.grad && !in.grad.defined()))
+    if ((h.sens && !in.sens.defined()) || (h.grad && !in.grad.defined())) {
         CORA_FAIL(Error::wrong_value,
                   "verify: the heuristic '" + name + "' needs what was not computed");
+    }
     Tensor score = h.score(in);
     const Tensor none = score.full_like(score.shape(), -kInf);
     // a stable neuron and a neuron split before are not candidates

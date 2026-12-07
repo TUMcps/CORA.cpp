@@ -34,8 +34,9 @@ void vertices_property(const std::string &b) {
         check(V.size() == 1001 && V.front() == V.back(),
               b + ": two half circles of 500 and the first vertex");
         bool on = true;
-        for (const Point &p : V)
+        for (const Point &p : V) {
             on = on && close(test::axis_distance(C, {p[0], p[1]}), C.r().item(), 1e-5);
+        }
         check(on, b + ": every vertex is at the radius from the axis");
     }
 }

@@ -45,7 +45,9 @@ void aux_check_inputs(const ContSet &S1, const ContSet &S2, const std::optional<
 bool contains(const ContSet &S1, const ContSet &S2, Tol tol) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(S1, S2, tol);
+    if (checks.on()) {
+        aux_check_inputs(S1, S2, tol);
+    }
 
     // 1. the class checks the rest
     checks.hand_over();

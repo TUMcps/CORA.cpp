@@ -54,9 +54,10 @@ constexpr int64_t kBudget = int64_t{1} << 30; // 1 GiB per batch, unless the opt
 std::shared_ptr<const NeuralNetwork> aux_network(const NeuralNetwork &net, DType dtype,
                                                  const std::string &device, bool native) {
     std::vector<NeuralNetwork::Layer> layers;
-    for (const NeuralNetwork::Layer &layer : net.layers())
+    for (const NeuralNetwork::Layer &layer : net.layers()) {
         layers.push_back(native ? layer.to(dtype, device).native_convolution()
                                 : layer.to(dtype, device));
+    }
     return std::make_shared<const NeuralNetwork>(layers, net.activations());
 }
 
@@ -67,8 +68,12 @@ void aux_boxes(const std::vector<double> &lo, const std::vector<double> &hi,
                std::vector<double> &out_hi) {
     for (std::size_t i = 0; i < lo.size(); ++i) {
         float a = float(lo[i]), b = float(hi[i]);
-        if (double(a) < lo[i]) a = std::nextafter(a, std::numeric_limits<float>::infinity());
-        if (double(b) > hi[i]) b = std::nextafter(b, -std::numeric_limits<float>::infinity());
+        if (double(a) < lo[i]) {
+            a = std::nextafter(a, std::numeric_limits<float>::infinity());
+        }
+        if (double(b) > hi[i]) {
+            b = std::nextafter(b, -std::numeric_limits<float>::infinity());
+        }
         const bool empty = a > b;
         in_lo.push_back(empty ? double(float(lo[i])) : double(a));
         in_hi.push_back(empty ? double(float(hi[i])) : double(b));
@@ -92,21 +97,29 @@ std::optional<std::vector<double>> aux_default_confirm(const NeuralNetwork &net,
     const std::vector<double> A = prop.A.data(), b = prop.b.data();
     for (int64_t k = 0; k < C; ++k) {
         bool inside = true;
-        for (int64_t i = 0; i < n; ++i)
+        for (int64_t i = 0; i < n; ++i) {
             inside = inside && x[std::size_t(i)] >= float(lo[std::size_t(k * n + i)]) &&
                      x[std::size_t(i)] <= float(hi[std::size_t(k * n + i)]);
-        if (!inside) continue;
+        }
+        if (!inside) {
+            continue;
+        }
         // some polytope of the case holds the output
         for (int64_t p = 0; p < P; ++p) {
-            if (prop.poly_case[std::size_t(p)] != k) continue;
+            if (prop.poly_case[std::size_t(p)] != k) {
+                continue;
+            }
             bool all = true;
             for (int64_t r = 0; r < K && all; ++r) {
                 double s = 0;
-                for (int64_t j = 0; j < m; ++j)
+                for (int64_t j = 0; j < m; ++j) {
                     s += A[std::size_t((p * K + r) * m + j)] * y[std::size_t(j)];
+                }
                 all = s <= b[std::size_t(p * K + r)];
             }
-            if (all) return y;
+            if (all) {
+                return y;
+            }
         }
     }
     return std::nullopt;
@@ -152,7 +165,9 @@ void NnProblem::aux_set_property(const NnProperty &property) {
     b = Tensor::like(like64, property.b.data(), property.b.shape());
     std::vector<double> cases;
     cases.reserve(property.poly_case.size());
-    for (const int64_t k : property.poly_case) cases.push_back(double(k));
+    for (const int64_t k : property.poly_case) {
+        cases.push_back(double(k));
+    }
     poly_case = Tensor::like(like64, cases, {int64_t(cases.size())});
     A32_ = A.to(options_.dtype);
     b32_ = b.to(options_.dtype);
@@ -160,10 +175,12 @@ void NnProblem::aux_set_property(const NnProperty &property) {
     // the polytopes of each case; per case when that is cheaper than all of them per row
     case_polys_.assign(std::size_t(box[0]), {});
     max_polys_ = 0;
-    for (std::size_t k = 0; k < property.poly_case.size(); ++k)
+    for (std::size_t k = 0; k < property.poly_case.size(); ++k) {
         case_polys_[std::size_t(property.poly_case[k])].push_back(int64_t(k));
-    for (const std::vector<int64_t> &list : case_polys_)
+    }
+    for (const std::vector<int64_t> &list : case_polys_) {
         max_polys_ = std::max(max_polys_, int64_t(list.size()));
+    }
     const int64_t P = A.shape()[0], m = A.shape()[2];
     per_case_ = box[0] > 1 && max_polys_ * m < P;
 }
@@ -177,7 +194,9 @@ std::vector<std::vector<int64_t>> NnProblem::case_chunks(int64_t max_rows) const
 
     // none for few rows: the bounding takes them all at once
     const int64_t P = A.shape()[0], K = A.shape()[1];
-    if (!per_case_ || P * K <= max_rows) return {};
+    if (!per_case_ || P * K <= max_rows) {
+        return {};
+    }
     std::vector<std::vector<int64_t>> chunks(1);
     int64_t rows = 0;
     for (std::size_t c = 0; c < case_polys_.size(); ++c) {
@@ -283,8 +302,12 @@ std::optional<std::vector<double>> NnProblem::confirm(const Tensor &x) {
     ++confirm_calls;
     // the float32 point as float64 values
     std::vector<double> point = x.data();
-    for (double &v : point) v = double(float(v));
-    if (confirm_) return confirm_(point);
+    for (double &v : point) {
+        v = double(float(v));
+    }
+    if (confirm_) {
+        return confirm_(point);
+    }
     return aux_default_confirm(*net_, property_, point);
 }
 
@@ -308,21 +331,27 @@ bool priv_confirm_rows(NnProblem &problem, const Tensor &x, const Tensor &loss,
                        AttackResult &result) {
     const std::vector<double> values = loss.data();
     std::vector<int64_t> rows;
-    for (std::size_t i = 0; i < values.size(); ++i)
-        if (values[i] <= 0) rows.push_back(int64_t(i));
+    for (std::size_t i = 0; i < values.size(); ++i) {
+        if (values[i] <= 0) {
+            rows.push_back(int64_t(i));
+        }
+    }
     // the least loss first, at most max_candidates
     std::stable_sort(rows.begin(), rows.end(), [&](int64_t a, int64_t b) {
         return values[std::size_t(a)] < values[std::size_t(b)];
     });
-    if (int64_t(rows.size()) > problem.options().max_candidates)
+    if (int64_t(rows.size()) > problem.options().max_candidates) {
         rows.resize(std::size_t(problem.options().max_candidates));
+    }
     // each candidate through the confirm check, the first that passes is the result
     for (const int64_t i : rows) {
         ++result.candidates;
         const Tensor point = x.slice(0, i, i + 1).squeeze(0);
         if (auto y = problem.confirm(point)) {
             result.x = point.data();
-            for (double &v : result.x) v = double(float(v));
+            for (double &v : result.x) {
+                v = double(float(v));
+            }
             result.y = *y;
             return true;
         }
@@ -332,7 +361,9 @@ bool priv_confirm_rows(NnProblem &problem, const Tensor &x, const Tensor &loss,
 
 bool priv_check_points(NnProblem &problem, const Tensor &x, const Tensor &cases,
                        AttackResult &result) {
-    if (x.shape()[0] == 0) return false;
+    if (x.shape()[0] == 0) {
+        return false;
+    }
     // in the search dtype, clamped into the case's float32 box
     const Tensor index = cases.to(problem.lo.dtype());
     const Tensor x32 = x.to(problem.lo.dtype())
@@ -352,7 +383,9 @@ bool priv_check_points(NnProblem &problem, const Tensor &x, const Tensor &cases,
         const Tensor xs = x32.slice(0, start, stop);
         const Tensor loss =
             problem.loss(problem.search_net().evaluate(xs), index.slice(0, start, stop));
-        if (priv_confirm_rows(problem, xs, loss, result)) return true;
+        if (priv_confirm_rows(problem, xs, loss, result)) {
+            return true;
+        }
     }
     return false;
 }
@@ -361,7 +394,9 @@ bool priv_check_points(NnProblem &problem, const Tensor &x, const Tensor &cases,
 std::vector<int64_t> priv_rows_of(const std::vector<int64_t> &flat, int64_t cols) {
     std::vector<int64_t> rows;
     rows.reserve(flat.size());
-    for (const int64_t f : flat) rows.push_back(f / cols);
+    for (const int64_t f : flat) {
+        rows.push_back(f / cols);
+    }
     return rows;
 }
 

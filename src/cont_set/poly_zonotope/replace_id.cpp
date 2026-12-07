@@ -49,8 +49,9 @@ std::vector<int64_t> aux_renamed(const std::vector<int64_t> &id,
                                  const std::vector<int64_t> &old_ids,
                                  const std::vector<int64_t> &new_ids) {
     std::vector<int64_t> renamed = id;
-    for (std::size_t i = 0; i < old_ids.size(); ++i)
+    for (std::size_t i = 0; i < old_ids.size(); ++i) {
         renamed[std::size_t(priv_find_id(id, old_ids[i]))] = new_ids[i];
+    }
     return renamed;
 }
 
@@ -61,7 +62,9 @@ Distinct aux_distinct(const std::vector<int64_t> &renamed) {
     for (std::size_t i = 0; i < renamed.size(); ++i) {
         const int64_t at = priv_find_id(out.id, renamed[i]);
         out.row[i] = at < 0 ? out.id.size() : std::size_t(at);
-        if (at < 0) out.id.push_back(renamed[i]);
+        if (at < 0) {
+            out.id.push_back(renamed[i]);
+        }
     }
     return out;
 }
@@ -70,8 +73,11 @@ Distinct aux_distinct(const std::vector<int64_t> &renamed) {
 Exponents aux_merged_exponents(const Exponents &E, const std::vector<std::size_t> &row,
                                std::size_t count) {
     Exponents out(E.size(), std::vector<int>(count, 0));
-    for (std::size_t j = 0; j < E.size(); ++j)
-        for (std::size_t i = 0; i < row.size(); ++i) out[j][row[i]] += E[j][i];
+    for (std::size_t j = 0; j < E.size(); ++j) {
+        for (std::size_t i = 0; i < row.size(); ++i) {
+            out[j][row[i]] += E[j][i];
+        }
+    }
     return out;
 }
 
@@ -83,10 +89,11 @@ void aux_check_inputs(const std::vector<int64_t> &old_ids, const std::vector<int
                       const std::vector<int64_t> &id) {
     if (!(old_ids.size() == new_ids.size() &&
           std::all_of(old_ids.begin(), old_ids.end(),
-                      [&](int64_t v) { return priv_find_id(id, v) >= 0; })))
+                      [&](int64_t v) { return priv_find_id(id, v) >= 0; }))) {
         CORA_FAIL(Error::wrong_value,
                   std::string("replace_id: old_ids and new_ids must have the same length, "
                               "and old_ids only identifiers of the set"));
+    }
 }
 
 } // namespace
@@ -106,7 +113,9 @@ PolyZonotope PolyZonotope::replace_id(const std::vector<int64_t> &old_ids,
                                       const std::vector<int64_t> &new_ids) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(old_ids, new_ids, id_);
+    if (checks.on()) {
+        aux_check_inputs(old_ids, new_ids, id_);
+    }
 
     // 1. the identifiers renamed
     const std::vector<int64_t> renamed = aux_renamed(id_, old_ids, new_ids);

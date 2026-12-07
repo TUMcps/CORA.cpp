@@ -24,9 +24,14 @@ namespace {
 /// The coefficients of the generators of the square: b_i, 2 b_i^2 - 1 and b_i b_j for i < j.
 std::vector<double> square_coefficients(const std::vector<double> &b) {
     std::vector<double> c(b);
-    for (const double bi : b) c.push_back(2 * bi * bi - 1);
-    for (std::size_t i = 0; i < b.size(); ++i)
-        for (std::size_t j = i + 1; j < b.size(); ++j) c.push_back(b[i] * b[j]);
+    for (const double bi : b) {
+        c.push_back(2 * bi * bi - 1);
+    }
+    for (std::size_t i = 0; i < b.size(); ++i) {
+        for (std::size_t j = i + 1; j < b.size(); ++j) {
+            c.push_back(b[i] * b[j]);
+        }
+    }
     return c;
 }
 

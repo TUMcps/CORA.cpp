@@ -19,7 +19,9 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("interval.kron", [](test::oracle::Random &rnd) {
         for (const auto &[m, n, p, q] : {std::tuple{2, 3, 3, 2}, {1, 4, 2, 2}, {4, 4, 3, 1}}) {
             const Tensor A = rnd.matrix(m, n), B = rnd.matrix(p, q);

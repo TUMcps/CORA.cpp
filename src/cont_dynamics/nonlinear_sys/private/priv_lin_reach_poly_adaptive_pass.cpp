@@ -58,7 +58,9 @@ priv_lin_reach_poly_adaptive_pass(const NonlinearSys &sys, const std::optional<Z
                                   const alg::PolynomializationAdaptive &alg, double dt,
                                   const PolyZonotope &R, const Vec &error_adm) {
     // a step of positive width, linearized at the center of the start set
-    if (!(dt > 0)) return std::nullopt;
+    if (!(dt > 0)) {
+        return std::nullopt;
+    }
     const Tensor like = R.center().expand_dims(-1);
     const int64_t n = sys.dim();
     const AdaptiveLinearization L = priv_linearize_adaptive(sys, U, like, dt);
@@ -67,7 +69,9 @@ priv_lin_reach_poly_adaptive_pass(const NonlinearSys &sys, const std::optional<Z
     const Jacobians &J = L.J;
     const Zonotope &Vbase = L.Vbase;
     const std::optional<PolySeries> series = PolySeries::make(J.x, dt, alg.taylor_terms);
-    if (!series) return std::nullopt;
+    if (!series) {
+        return std::nullopt;
+    }
 
 
     // The static error ----------------------------------------------------------------------------
@@ -85,7 +89,9 @@ priv_lin_reach_poly_adaptive_pass(const NonlinearSys &sys, const std::optional<Z
     const std::optional<Vec> found =
         priv_error_loop_adaptive(error_adm, alg.fuel, [&](const Vec &adm) {
             Box ebox{Vec(adm.size()), adm};
-            for (std::size_t i = 0; i < adm.size(); ++i) ebox.lo[i] = -adm[i];
+            for (std::size_t i = 0; i < adm.size(); ++i) {
+                ebox.lo[i] = -adm[i];
+            }
             const auto window = priv_poly_window(*series, Vbase + priv_box_zonotope(like, ebox),
                                                  Rdelta, alg.zeta_z);
             const Zonotope Rmax = (Rdelta.zonotope() + window.second.zonotope()) + xs_t.squeeze(-1);
@@ -93,7 +99,9 @@ priv_lin_reach_poly_adaptive_pass(const NonlinearSys &sys, const std::optional<Z
                 priv_abstr_err_poly_adaptive(sys, xs, Rmax, S.Zdelta, window.second, U, alg.zeta_z);
             return priv_norm_mag(priv_zonotope_box(*Verror + Vsz));
         });
-    if (!found) return std::nullopt;
+    if (!found) {
+        return std::nullopt;
+    }
     const Vec &true_error = *found;
 
     // the sets: the dynamic and the static error in the window, the dynamic error in the end set
@@ -113,12 +121,16 @@ priv_lin_reach_poly_adaptive_pass(const NonlinearSys &sys, const std::optional<Z
     Vec abstrerr(static_cast<std::size_t>(n));
     for (int64_t i = 0; i < n; ++i) {
         Vec row(static_cast<std::size_t>(q));
-        for (int64_t j = 0; j < q; ++j) row[std::size_t(j)] = std::abs(gi[std::size_t(j * n + i)]);
+        for (int64_t j = 0; j < q; ++j) {
+            row[std::size_t(j)] = std::abs(gi[std::size_t(j * n + i)]);
+        }
         abstrerr[std::size_t(i)] = priv_sum_up(row);
     }
     const Vec error_radius = priv_row_sums(Vdyn);
     std::vector<char> gzero(static_cast<std::size_t>(n));
-    for (std::size_t i = 0; i < gzero.size(); ++i) gzero[i] = error_radius[i] <= 0;
+    for (std::size_t i = 0; i < gzero.size(); ++i) {
+        gzero[i] = error_radius[i] <= 0;
+    }
     return PolyAdaptivePass{Rti.plus(xs_t.squeeze(-1)),
                             Rtp.plus(xs_t.squeeze(-1)),
                             J.x,

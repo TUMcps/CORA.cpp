@@ -58,10 +58,15 @@ inline bool env_flag(const char *name) {
 inline cora::alg::LinearStep linear_step() {
     const char *value = std::getenv("CORACPP_LINEAR_STEP");
     const std::string name = value ? value : "closed_form";
-    if (name == "cora") return cora::alg::LinearStep::cora;
-    if (name == "coralean") return cora::alg::LinearStep::coralean;
-    if (name != "closed_form")
+    if (name == "cora") {
+        return cora::alg::LinearStep::cora;
+    }
+    if (name == "coralean") {
+        return cora::alg::LinearStep::coralean;
+    }
+    if (name != "closed_form") {
         throw std::runtime_error("CORACPP_LINEAR_STEP must be cora, closed_form or coralean");
+    }
     return cora::alg::LinearStep::closed_form;
 }
 
@@ -71,8 +76,12 @@ inline cora::alg::LinearStep linear_step() {
 inline cora::alg::ErrorBound error_bound() {
     const char *value = std::getenv("CORACPP_ERROR_BOUND");
     const std::string name = value ? value : "loop";
-    if (name == "region") return cora::alg::ErrorBound::region;
-    if (name != "loop") throw std::runtime_error("CORACPP_ERROR_BOUND must be loop or region");
+    if (name == "region") {
+        return cora::alg::ErrorBound::region;
+    }
+    if (name != "loop") {
+        throw std::runtime_error("CORACPP_ERROR_BOUND must be loop or region");
+    }
     return cora::alg::ErrorBound::loop;
 }
 
@@ -87,13 +96,15 @@ inline void require_memory_gb(double gb) {
     std::ifstream meminfo("/proc/meminfo");
     std::string key, unit;
     double kb = 0;
-    while (meminfo >> key >> kb >> unit)
+    while (meminfo >> key >> kb >> unit) {
         if (key == "MemAvailable:") {
-            if (kb / 1048576.0 < gb)
+            if (kb / 1048576.0 < gb) {
                 throw NotEnoughMemory("skipped: needs " + std::to_string(int(gb)) + " GB, " +
                                       std::to_string(int(kb / 1048576.0)) + " GB available");
+            }
             return;
         }
+    }
 }
 
 /// Runs `run` (true: the verdict is MATLAB's) on the named instances, else on the family; the
@@ -106,7 +117,9 @@ inline int run_family(int argc, char **argv, const std::vector<std::string> &fam
     std::size_t skipped = 0;
     for (const std::string &name : names) {
         try {
-            if (!run(name)) ++differ;
+            if (!run(name)) {
+                ++differ;
+            }
         } catch (const NotEnoughMemory &e) {
             std::cerr << name << ": " << e.what() << '\n';
             ++skipped;

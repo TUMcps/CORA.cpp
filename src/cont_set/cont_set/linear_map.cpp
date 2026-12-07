@@ -36,10 +36,11 @@ namespace {
 
 /// Raises if the inputs of ContSet::linear_map are wrong.
 void aux_check_inputs(const ContSet &self, const Tensor &M) {
-    if (!(M.ndim() >= 2 && M.size(-1) == self.dim()))
+    if (!(M.ndim() >= 2 && M.size(-1) == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
                   "linear_map: the matrix needs " + std::to_string(self.dim()) +
                       " columns, the dimension of the set, got the shape " + shape_text(M.shape()));
+    }
 }
 
 } // namespace
@@ -50,7 +51,9 @@ void aux_check_inputs(const ContSet &self, const Tensor &M) {
 Set ContSet::linear_map(const Tensor &M) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, M);
+    if (checks.on()) {
+        aux_check_inputs(*this, M);
+    }
 
     // 1. the class checks the rest
     checks.hand_over();

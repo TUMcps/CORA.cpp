@@ -51,11 +51,14 @@ void the_vertices_are_in_the_zonotope(const std::string &b) {
     const Tensor S = Tensor::from_data(data, {n, 4});
     const Tensor V = Z.underapproximate(S.matrix_transpose());
     check(V.shape() == Shape{8, n}, b + ": 2k vertices");
-    for (int j = 0; j < 8; ++j)
+    for (int j = 0; j < 8; ++j) {
         check(Z.contains(V.slice(-2, j, j + 1), "exact", 1e-9), b + ": a vertex lies in Z");
+    }
     for (int i = 0; i < 4; ++i) {
         std::vector<double> d(n);
-        for (int k = 0; k < n; ++k) d[k] = data[k * 4 + i];
+        for (int k = 0; k < n; ++k) {
+            d[k] = data[k * 4 + i];
+        }
         const Tensor direction = S.slice(-1, i, i + 1), vertex = V.slice(-2, 2 * i, 2 * i + 1);
         const double reach = vertex.matmul(direction).item();
         check(close(reach, test::support(Z, d), 1e-9), b + ": the vertex attains the support");

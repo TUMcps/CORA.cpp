@@ -37,49 +37,70 @@ bool aux_is(const Stl &p, StlKind k) { return p.kind() == k; }
 /// phi and psi: false if either is false, the other if one is true.
 Stl aux_and(const Stl &f) {
     const Stl l = f.lhs().eliminate_true_false(), r = f.rhs().eliminate_true_false();
-    if (aux_is(l, StlKind::false_) || aux_is(r, StlKind::false_)) return Stl(false);
-    if (aux_is(l, StlKind::true_)) return r;
+    if (aux_is(l, StlKind::false_) || aux_is(r, StlKind::false_)) {
+        return Stl(false);
+    }
+    if (aux_is(l, StlKind::true_)) {
+        return r;
+    }
     return aux_is(r, StlKind::true_) ? l : l.and_(r);
 }
 
 /// phi or psi: true if either is true, the other if one is false.
 Stl aux_or(const Stl &f) {
     const Stl l = f.lhs().eliminate_true_false(), r = f.rhs().eliminate_true_false();
-    if (aux_is(l, StlKind::true_) || aux_is(r, StlKind::true_)) return Stl(true);
-    if (aux_is(l, StlKind::false_)) return r;
+    if (aux_is(l, StlKind::true_) || aux_is(r, StlKind::true_)) {
+        return Stl(true);
+    }
+    if (aux_is(l, StlKind::false_)) {
+        return r;
+    }
     return aux_is(r, StlKind::false_) ? l : l.or_(r);
 }
 
 /// not phi: the negated constant for a constant.
 Stl aux_not(const Stl &f) {
     const Stl in = f.lhs().eliminate_true_false();
-    if (aux_is(in, StlKind::false_) || aux_is(in, StlKind::true_))
+    if (aux_is(in, StlKind::false_) || aux_is(in, StlKind::true_)) {
         return Stl(aux_is(in, StlKind::false_));
+    }
     return in.not_();
 }
 
 /// next, finally and globally: a constant operand decides.
 Stl aux_temporal(const Stl &f) {
     const Stl in = f.lhs().eliminate_true_false();
-    if (aux_is(in, StlKind::false_) || aux_is(in, StlKind::true_)) return in;
-    if (f.kind() == StlKind::next) return in.next(f.from());
+    if (aux_is(in, StlKind::false_) || aux_is(in, StlKind::true_)) {
+        return in;
+    }
+    if (f.kind() == StlKind::next) {
+        return in.next(f.from());
+    }
     return f.kind() == StlKind::finally ? in.finally(f.interval()) : in.globally(f.interval());
 }
 
 /// phi until psi.
 Stl aux_until(const Stl &f) {
     const Stl l = f.lhs().eliminate_true_false(), r = f.rhs().eliminate_true_false();
-    if (aux_is(l, StlKind::true_)) return r.finally(f.interval());
+    if (aux_is(l, StlKind::true_)) {
+        return r.finally(f.interval());
+    }
     // CORA rewrites phi U true to true; CORALean keeps the node (see docs/cora-differences.md)
-    if (aux_is(r, StlKind::true_)) return l.until(r, f.interval());
+    if (aux_is(r, StlKind::true_)) {
+        return l.until(r, f.interval());
+    }
     return aux_is(r, StlKind::false_) ? Stl(false) : l.until(r, f.interval());
 }
 
 /// phi release psi.
 Stl aux_release(const Stl &f) {
     const Stl l = f.lhs().eliminate_true_false(), r = f.rhs().eliminate_true_false();
-    if (aux_is(l, StlKind::false_)) return r.globally(f.interval());
-    if (aux_is(r, StlKind::true_) || aux_is(l, StlKind::true_)) return Stl(true);
+    if (aux_is(l, StlKind::false_)) {
+        return r.globally(f.interval());
+    }
+    if (aux_is(r, StlKind::true_) || aux_is(l, StlKind::true_)) {
+        return Stl(true);
+    }
     return l.release(r, f.interval());
 }
 
@@ -120,7 +141,9 @@ Stl Stl::eliminate_true_false() const {
     InputChecks checks;
 
     // 1. an identified sub-formula stays as it is
-    if (id() != 0) return *this;
+    if (id() != 0) {
+        return *this;
+    }
 
     // 2. the rule of the operator: a constant operand decides
     return aux_eliminate(*this);

@@ -51,7 +51,9 @@ void aux_ball(const std::string &name, const Tensor &A, double dt) {
     const std::optional<VerifyExpBall> mine = priv_verify_exp_ball(A, s, dt);
     const std::optional<lean::VerifyExpBall> theirs = lean::LinearSys(A).exp_ball(dt);
     test::check(mine.has_value() == theirs.has_value(), name + ": both or neither");
-    if (!mine || !theirs) return;
+    if (!mine || !theirs) {
+        return;
+    }
     test::oracle::check(name + " D", mine->D, theirs->D);
     test::oracle::check(name + " r", mine->r, theirs->r);
 }
@@ -77,7 +79,9 @@ void aux_verify(const std::string &name, const Tensor &A, const std::optional<Te
     for (const Row &r : rows) {
         const Polytope H = test::halfspace(test::column(r.a), r.b);
         specs.push_back(r.safe ? Specification::safe_set(H) : Specification::unsafe_set(H));
-        for (double v : r.a) Cs.push_back(r.safe ? v : -v);
+        for (double v : r.a) {
+            Cs.push_back(r.safe ? v : -v);
+        }
         d.push_back(r.safe ? r.b : -r.b);
     }
     // CORA.cpp's verify, and the oracle's run on the same rows
@@ -95,9 +99,10 @@ void aux_verify(const std::string &name, const Tensor &A, const std::optional<Te
     test::oracle::check(name + " iterations", int64_t(mine.iterations), theirs.iterations);
     test::oracle::check(name + " steps", int64_t(mine.num_steps), theirs.num_steps);
     test::oracle::check(name + " step size", mine.time_step, theirs.time_step);
-    if (mine.falsification && theirs.fals_step)
+    if (mine.falsification && theirs.fals_step) {
         test::oracle::check(name + " falsifying time", mine.falsification->time,
                             double(*theirs.fals_step) * theirs.time_step);
+    }
 }
 
 /// The heat equation on a chain of n cells: -2 on the diagonal, 1 beside it, the ends insulated.
@@ -106,8 +111,12 @@ Tensor aux_chain(int64_t n, double k) {
     for (int64_t i = 0; i < n; ++i) {
         const double left = i > 0 ? k : 0, right = i + 1 < n ? k : 0;
         a[std::size_t(i) * n + i] = -(left + right) - (i == 0 ? k : 0);
-        if (i > 0) a[std::size_t(i) * n + i - 1] = k;
-        if (i + 1 < n) a[std::size_t(i) * n + i + 1] = k;
+        if (i > 0) {
+            a[std::size_t(i) * n + i - 1] = k;
+        }
+        if (i + 1 < n) {
+            a[std::size_t(i) * n + i + 1] = k;
+        }
     }
     return Tensor::from_data(a, {n, n});
 }
@@ -128,7 +137,9 @@ Tensor aux_beam(int64_t h, double k, const std::vector<double> &m, double alpha,
             at(h + i, h + j) = -(i == j ? alpha + beta * kij : beta * kij);
         }
     }
-    for (int64_t q = 0; q < z; ++q) at(2 * h - 1 - q, 2 * h + q) = 1.0 / double(q + 1);
+    for (int64_t q = 0; q < z; ++q) {
+        at(2 * h - 1 - q, 2 * h + q) = 1.0 / double(q + 1);
+    }
     return Tensor::from_data(a, {n, n});
 }
 
@@ -141,22 +152,29 @@ void aux_energy(const std::string &name, const Tensor &A, double t_final) {
     test::check(w.has_value() == theirs.P.has_value(), name + ": a weight on both or neither");
     if (w && theirs.P) {
         std::vector<double> P(std::size_t(n) * n, 0.0);
-        for (int64_t i = 0; i < n; ++i)
-            for (const auto &[j, v] : w->P[std::size_t(i)]) P[std::size_t(i * n + j)] = v;
+        for (int64_t i = 0; i < n; ++i) {
+            for (const auto &[j, v] : w->P[std::size_t(i)]) {
+                P[std::size_t(i * n + j)] = v;
+            }
+        }
         test::oracle::check(name + " P", Tensor::from_data(P, {n, n}), *theirs.P);
     }
     const std::vector<double> s = priv_verify_balance_scales(a, n);
     const std::optional<double> kappa = priv_verify_energy_growth(a, s, n, 1.0 / t_final);
     test::check(kappa.has_value() == theirs.kappa.has_value(),
                 name + ": accepted by both or neither");
-    if (kappa && theirs.kappa) test::oracle::check(name + " kappa", *kappa, *theirs.kappa);
+    if (kappa && theirs.kappa) {
+        test::oracle::check(name + " kappa", *kappa, *theirs.kappa);
+    }
 }
 
 /// A box about c of radius r in every coordinate.
 Zonotope aux_box(const std::vector<double> &c, double r) {
     const auto n = static_cast<int64_t>(c.size());
     std::vector<double> G(std::size_t(n) * n, 0.0);
-    for (int64_t i = 0; i < n; ++i) G[std::size_t(i) * n + i] = r;
+    for (int64_t i = 0; i < n; ++i) {
+        G[std::size_t(i) * n + i] = r;
+    }
     return {Tensor::from_data(c, {n}), Tensor::from_data(G, {n, n})};
 }
 
@@ -166,12 +184,16 @@ Zonotope aux_box(const std::vector<double> &c, double r) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("linearSys.expBall", [](test::oracle::Random &rnd) {
-        for (const int64_t n : {2, 3, 5})
-            for (const double dt : {0.01, 0.25, 2.0})
+        for (const int64_t n : {2, 3, 5}) {
+            for (const double dt : {0.01, 0.25, 2.0}) {
                 aux_ball("n" + std::to_string(n) + " dt" + std::to_string(dt),
                          rnd.matrix(n, n) - Tensor::eye(n) * 2.0, dt);
+            }
+        }
         aux_ball("chain", aux_chain(6, 3.0), 0.4);
         aux_ball("stiff", Tensor({{-1000.0, 1.0}, {0.0, -0.5}}), 0.125);
     });

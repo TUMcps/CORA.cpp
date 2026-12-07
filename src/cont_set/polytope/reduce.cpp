@@ -60,11 +60,13 @@ std::vector<double> aux_offsets(const Polytope &P, const Tensor &like,
 
 /// Raises if the inputs of Polytope::reduce are wrong.
 void aux_check_inputs(const std::string &method, int order) {
-    if (!(method == "rand"))
+    if (!(method == "rand")) {
         CORA_FAIL(Error::wrong_value, "reduce: the method must be rand, got '" + method + "'");
-    if (!(order >= 1))
+    }
+    if (!(order >= 1)) {
         CORA_FAIL(Error::wrong_value,
                   "reduce: the order must be a positive integer, got " + std::to_string(order));
+    }
 }
 
 } // namespace
@@ -75,7 +77,9 @@ void aux_check_inputs(const std::string &method, int order) {
 Polytope Polytope::reduce(int order, const std::string &method, Rng *rng_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(method, order);
+    if (checks.on()) {
+        aux_check_inputs(method, order);
+    }
 
     // 1. without a generator, a fixed seed gives the same directions every time
     Rng fallback(0);
@@ -84,7 +88,9 @@ Polytope Polytope::reduce(int order, const std::string &method, Rng *rng_arg) co
     // 3. the compact set
     const Polytope P = compact();
     // 4. the empty set stays
-    if (P.representsa("emptySet")) return empty(dim());
+    if (P.representsa("emptySet")) {
+        return empty(dim());
+    }
     // 5. the backend and the number of directions
     const Tensor &like = P.is_h_rep() ? P.A() : P.V();
     // 6. dimension and number of directions

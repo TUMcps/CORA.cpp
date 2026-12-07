@@ -37,9 +37,10 @@ namespace {
 /// Raises if the inputs of Taylm::from_interval are wrong.
 void aux_check_inputs(const Interval &I, int max_order) {
     priv_check_order(max_order, "Taylm::from_interval");
-    if (!(I.is_bounded().all() && !I.is_empty() && I.elem_rank() == 1 && I.inf().ndim() == 1))
+    if (!(I.is_bounded().all() && !I.is_empty() && I.elem_rank() == 1 && I.inf().ndim() == 1)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("Taylm::from_interval: the box must be one bounded box"));
+    }
 }
 
 /// The terms of the variable of the coordinate i of n: the center and, with the radius, the
@@ -47,8 +48,12 @@ void aux_check_inputs(const Interval &I, int max_order) {
 std::map<Taylm::Monomial, double> aux_coordinate_terms(double lo, double hi, int64_t n, int64_t i) {
     std::map<Taylm::Monomial, double> terms;
     const double mid = 0.5 * (lo + hi), rad = 0.5 * (hi - lo);
-    if (mid != 0.0) terms[Taylm::Monomial(std::size_t(n), 0)] = mid;
-    if (rad != 0.0) terms[priv_unit(n, i)] = rad;
+    if (mid != 0.0) {
+        terms[Taylm::Monomial(std::size_t(n), 0)] = mid;
+    }
+    if (rad != 0.0) {
+        terms[priv_unit(n, i)] = rad;
+    }
     return terms;
 }
 
@@ -60,7 +65,9 @@ std::map<Taylm::Monomial, double> aux_coordinate_terms(double lo, double hi, int
 std::vector<Taylm> Taylm::from_interval(const Interval &I, int max_order) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(I, max_order);
+    if (checks.on()) {
+        aux_check_inputs(I, max_order);
+    }
 
     // 1. the bounds of the box
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data();

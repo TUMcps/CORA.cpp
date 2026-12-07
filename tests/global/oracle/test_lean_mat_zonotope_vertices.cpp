@@ -35,11 +35,16 @@ std::vector<std::vector<double>> aux_sorted(const lean::MatrixVertices &L, int64
                                             int64_t cols) {
     std::vector<std::vector<double>> matrices;
     matrices.reserve(L.V.size());
-    for (const lean::Tensor &V : L.V) matrices.push_back(V.gather().data());
+    for (const lean::Tensor &V : L.V) {
+        matrices.push_back(V.gather().data());
+    }
     const auto stacked = [&](const std::vector<double> &M) {
         std::vector<double> v;
-        for (int64_t j = 0; j < cols; ++j)
-            for (int64_t i = 0; i < rows; ++i) v.push_back(M[i * cols + j]);
+        for (int64_t j = 0; j < cols; ++j) {
+            for (int64_t i = 0; i < rows; ++i) {
+                v.push_back(M[i * cols + j]);
+            }
+        }
         return v;
     };
     std::sort(matrices.begin(), matrices.end(),
@@ -54,7 +59,9 @@ std::vector<std::vector<double>> aux_sorted(const lean::MatrixVertices &L, int64
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("matZonotope.vertices", [](oracle::Random &rnd) {
         for (const auto &[m, n, h] :
              {std::tuple{2, 2, 3}, std::tuple{1, 3, 2}, std::tuple{3, 2, 4}}) {
@@ -64,8 +71,9 @@ int main() {
             // both lists as one row of entries per corner matrix
             const std::vector<double> mine = A.vertex_matrices()[0].data();
             std::vector<double> stacked;
-            for (const std::vector<double> &corner : theirs)
+            for (const std::vector<double> &corner : theirs) {
                 stacked.insert(stacked.end(), corner.begin(), corner.end());
+            }
             const int64_t entries = int64_t(m) * n;
             oracle::check(Tensor::from_data(mine, {int64_t(mine.size()) / entries, entries}),
                           Tensor::from_data(stacked, {int64_t(theirs.size()), entries}));

@@ -44,8 +44,11 @@ namespace {
 /// The rows x_k = 0 of the coordinates that dims leaves out, as (rows, N) with the batch of like.
 Tensor aux_zero_rows(const Tensor &like, int64_t N, const std::vector<int64_t> &dims) {
     std::vector<int64_t> missing;
-    for (int64_t k = 0; k < N; ++k)
-        if (std::find(dims.begin(), dims.end(), k) == dims.end()) missing.push_back(k);
+    for (int64_t k = 0; k < N; ++k) {
+        if (std::find(dims.begin(), dims.end(), k) == dims.end()) {
+            missing.push_back(k);
+        }
+    }
     return identity_block(like, N).take(missing, -2);
 }
 
@@ -71,8 +74,9 @@ void aux_check_inputs(const Polytope &self, int64_t N, const std::vector<int64_t
     detail::check_project_high_dim(self.dim(), N, dims);
     std::vector<int64_t> sorted = dims;
     std::sort(sorted.begin(), sorted.end());
-    if (!(std::adjacent_find(sorted.begin(), sorted.end()) == sorted.end()))
+    if (!(std::adjacent_find(sorted.begin(), sorted.end()) == sorted.end())) {
         CORA_FAIL(Error::wrong_value, std::string("project_high_dim: a position is used twice"));
+    }
 }
 
 } // namespace
@@ -83,16 +87,22 @@ void aux_check_inputs(const Polytope &self, int64_t N, const std::vector<int64_t
 Polytope Polytope::project_high_dim(int64_t N, const std::vector<int64_t> &dims) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, N, dims);
+    if (checks.on()) {
+        aux_check_inputs(*this, N, dims);
+    }
 
     // 1. the parts of the lifted set
     Parts parts;
     // 2. emptiness stays
     parts.empty = empty_;
     // 3. the halfspaces
-    if (is_h_rep()) std::tie(parts.A, parts.b, parts.Ae, parts.be) = aux_lifted(*this, N, dims);
+    if (is_h_rep()) {
+        std::tie(parts.A, parts.b, parts.Ae, parts.be) = aux_lifted(*this, N, dims);
+    }
     // 4. the vertices
-    if (is_v_rep()) parts.V = priv_place(V_, N, dims, -1);
+    if (is_v_rep()) {
+        parts.V = priv_place(V_, N, dims, -1);
+    }
     // 5. the lifted polytope
     return Polytope(std::move(parts));
 }

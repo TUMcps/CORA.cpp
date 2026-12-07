@@ -35,11 +35,15 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::string priv_quad_map_problem(const std::vector<Tensor> &Q, int64_t n) {
-    if (Q.empty()) return "Q needs at least one matrix";
-    for (const Tensor &M : Q)
-        if (M.shape() != Shape{n, n})
+    if (Q.empty()) {
+        return "Q needs at least one matrix";
+    }
+    for (const Tensor &M : Q) {
+        if (M.shape() != Shape{n, n}) {
             return "every matrix of Q must be (" + std::to_string(n) + ", " + std::to_string(n) +
                    "), got the shape " + shape_text(M.shape());
+        }
+    }
     return "";
 }
 

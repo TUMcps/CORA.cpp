@@ -50,9 +50,10 @@ struct State {
 /// The position of the identifier, refused if the set lacks it.
 std::size_t aux_position(const std::vector<int64_t> &ids, int64_t id) {
     const int64_t at = priv_find_id(ids, id);
-    if (at < 0)
+    if (at < 0) {
         CORA_FAIL(Error::wrong_value, "get_subset: ids must contain the identifiers of the "
                                       "factors that are changed");
+    }
     return std::size_t(at);
 }
 
@@ -63,10 +64,16 @@ std::size_t aux_position(const std::vector<int64_t> &ids, int64_t id) {
 /// the power multiplied up one factor at a time from 1 as CORALean's powDown (not by pow).
 void aux_point(State &s, std::size_t at, const Tensor &v) {
     int e_max = 0;
-    for (const std::vector<int> &col : s.E) e_max = std::max(e_max, col[at]);
-    if (e_max == 0) return;
+    for (const std::vector<int> &col : s.E) {
+        e_max = std::max(e_max, col[at]);
+    }
+    if (e_max == 0) {
+        return;
+    }
     std::vector<Tensor> powers = {v.ones_like()};
-    for (int e = 1; e <= e_max; ++e) powers.push_back(powers.back().multiply(v));
+    for (int e = 1; e <= e_max; ++e) {
+        powers.push_back(powers.back().multiply(v));
+    }
     std::vector<Tensor> scale;
     for (std::vector<int> &col : s.E) {
         scale.push_back(powers[std::size_t(col[at])]);
@@ -85,12 +92,13 @@ std::vector<std::vector<Tensor>> aux_coefficients(const Tensor &c, const Tensor 
         const std::vector<Tensor> &u = coeffs.back();
         std::vector<Tensor> y;
         for (std::size_t k = 0; k <= u.size(); ++k) {
-            if (k == 0)
+            if (k == 0) {
                 y.push_back(u[0].multiply(b));
-            else if (k == u.size())
+            } else if (k == u.size()) {
                 y.push_back(u[k - 1].multiply(c));
-            else
+            } else {
                 y.push_back(u[k - 1].multiply(c) + u[k].multiply(b));
+            }
         }
         coeffs.push_back(std::move(y));
     }
@@ -100,8 +108,12 @@ std::vector<std::vector<Tensor>> aux_coefficients(const Tensor &c, const Tensor 
 /// The factor at `at` replaced by c + r a: the binomial expansion of every generator that uses it.
 void aux_box(State &s, std::size_t at, const Tensor &c, const Tensor &r) {
     int e_max = 0;
-    for (const std::vector<int> &col : s.E) e_max = std::max(e_max, col[at]);
-    if (e_max == 0) return;
+    for (const std::vector<int> &col : s.E) {
+        e_max = std::max(e_max, col[at]);
+    }
+    if (e_max == 0) {
+        return;
+    }
     const std::vector<std::vector<Tensor>> coeffs = aux_coefficients(c, r, e_max);
     // a generator that uses the factor: the constant term stays, one column per other term
     std::vector<Tensor> scale;
@@ -140,17 +152,20 @@ PolyZonotope aux_finish(const PolyZonotope &set, State &s) {
 
 /// Raises if the inputs of PolyZonotope::get_subset are wrong.
 void aux_check_inputs(const Tensor &val, const std::vector<int64_t> &ids) {
-    if (!(val.ndim() == 1 && val.shape()[0] >= int64_t(ids.size())))
+    if (!(val.ndim() == 1 && val.shape()[0] >= int64_t(ids.size()))) {
         CORA_FAIL(Error::wrong_value,
                   std::string("get_subset: val needs one value per identifier"));
+    }
 }
 
 /// Raises if the inputs of PolyZonotope::get_subset are wrong.
 void aux_check_inputs(const Interval &val, const std::vector<int64_t> &ids) {
-    if (!(!val.is_empty()))
+    if (!(!val.is_empty())) {
         CORA_FAIL(Error::wrong_value, std::string("get_subset: val should not be empty"));
-    if (!(val.inf().ndim() == 1 && val.inf().shape()[0] >= int64_t(ids.size())))
+    }
+    if (!(val.inf().ndim() == 1 && val.inf().shape()[0] >= int64_t(ids.size()))) {
         CORA_FAIL(Error::wrong_value, std::string("get_subset: val needs one box per identifier"));
+    }
 }
 
 } // namespace
@@ -161,13 +176,16 @@ void aux_check_inputs(const Interval &val, const std::vector<int64_t> &ids) {
 PolyZonotope PolyZonotope::get_subset(const std::vector<int64_t> &ids, const Tensor &val) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(val, ids);
+    if (checks.on()) {
+        aux_check_inputs(val, ids);
+    }
 
     // 1. the generators and exponents
     State s{G_, E_};
     // 2. one factor after the other, as CORA does
-    for (std::size_t i = 0; i < ids.size(); ++i)
+    for (std::size_t i = 0; i < ids.size(); ++i) {
         aux_point(s, aux_position(id_, ids[i]), val.slice(-1, int64_t(i), int64_t(i) + 1));
+    }
     // 3. the set without the factors
     return aux_finish(*this, s);
 }
@@ -175,7 +193,9 @@ PolyZonotope PolyZonotope::get_subset(const std::vector<int64_t> &ids, const Ten
 PolyZonotope PolyZonotope::get_subset(const std::vector<int64_t> &ids, const Interval &val) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(val, ids);
+    if (checks.on()) {
+        aux_check_inputs(val, ids);
+    }
 
     // 1. the center and the radius of every box
     const Tensor center = val.center(), radius = (val.sup() - val.inf()) * 0.5;
@@ -186,7 +206,9 @@ PolyZonotope PolyZonotope::get_subset(const std::vector<int64_t> &ids, const Int
         const Tensor c = center.slice(-1, int64_t(i), int64_t(i) + 1),
                      r = radius.slice(-1, int64_t(i), int64_t(i) + 1);
         // the factor ranging over [-1, 1] itself stays
-        if (r.item() == 1.0 && c.item() == 0.0) continue;
+        if (r.item() == 1.0 && c.item() == 0.0) {
+            continue;
+        }
         aux_box(s, aux_position(id_, ids[i]), c, r);
     }
     // 4. the set without the factors

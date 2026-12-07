@@ -40,8 +40,12 @@ namespace {
 bool aux_covered(const std::vector<Piece> &A, const std::vector<Piece> &B) {
     for (const Piece &p : A) {
         bool in = false;
-        for (const Piece &q : B) in = in || priv_piece_subset(p, q);
-        if (!in) return false;
+        for (const Piece &q : B) {
+            in = in || priv_piece_subset(p, q);
+        }
+        if (!in) {
+            return false;
+        }
     }
     return true;
 }
@@ -51,9 +55,10 @@ bool aux_covered(const std::vector<Piece> &A, const std::vector<Piece> &B) {
 
 /// Raises if the inputs of Polygon::isequal are wrong.
 void aux_check_inputs(const Tol &tol) {
-    if (!(!tol || *tol == 0))
+    if (!(!tol || *tol == 0)) {
         CORA_FAIL(Error::not_supported,
                   std::string("isequal: only tol = 0 is supported, as in CORALean"));
+    }
 }
 
 } // namespace
@@ -64,7 +69,9 @@ void aux_check_inputs(const Tol &tol) {
 bool Polygon::isequal(const Polygon &S, Tol tol) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol);
+    if (checks.on()) {
+        aux_check_inputs(tol);
+    }
 
     // 1. the pieces of both
     const std::vector<Piece> A = priv_hosts(*this), B = priv_hosts(S);

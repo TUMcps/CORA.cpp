@@ -143,16 +143,21 @@ int main() {
             const std::vector<torch::Tensor> before = target->parameters(),
                                              from = source->parameters();
             std::vector<torch::Tensor> old;
-            for (auto &t : before) old.push_back(t.detach().clone());
-            for (auto &s : from) s.detach().mul_(2.0);
+            for (auto &t : before) {
+                old.push_back(t.detach().clone());
+            }
+            for (auto &s : from) {
+                s.detach().mul_(2.0);
+            }
             soft_update(target, source, 0.25);
             // soft_update is tau source + (1 - tau) target
             double gap = 0.0;
-            for (std::size_t k = 0; k < old.size(); ++k)
+            for (std::size_t k = 0; k < old.size(); ++k) {
                 gap = std::max(gap, (target->parameters()[k] - (0.25 * from[k] + 0.75 * old[k]))
                                         .abs()
                                         .max()
                                         .item<double>());
+            }
             check(gap < 1e-12, "soft_update is tau source + (1 - tau) target");
             torch::Tensor G = torch::randn({4, 3, 2}, options);
             G[2].zero_();
@@ -160,10 +165,13 @@ int main() {
             const torch::Tensor v = volume_loss(G);
             const torch::Tensor radius = G.detach().abs().sum(1);
             double expected = 0.0;
-            for (int64_t b = 0; b < 4; ++b)
-                for (int64_t k = 0; k < 2; ++k)
-                    if (radius[b][k].item<double>() > 0)
+            for (int64_t b = 0; b < 4; ++b) {
+                for (int64_t k = 0; k < 2; ++k) {
+                    if (radius[b][k].item<double>() > 0) {
                         expected += std::log(2 * radius[b][k].item<double>());
+                    }
+                }
+            }
             // volume_loss is the mean of the sum of log(2 r)
             check(std::abs(v.item<double>() - expected / 4.0) < 1e-12,
                   "volume_loss is the mean of the sum of log(2 r)");
@@ -305,9 +313,10 @@ int main() {
                 check((a - x).abs().max().item<double>() <= 0.05 + 1e-12,
                       "an attack stays in the noise ball");
                 check(torch::equal(a, b), "an attack is seeded");
-                if (kind == AttackActor::Kind::extreme)
+                if (kind == AttackActor::Kind::extreme) {
                     check(((a - x).abs() - 0.05).abs().max().item<double>() < 1e-12,
                           "an extreme attack is a corner of the ball");
+                }
                 if (kind == AttackActor::Kind::naive || kind == AttackActor::Kind::grad) {
                     // the attacked observation is valued no higher than the observation
                     torch::NoGradGuard no_grad;

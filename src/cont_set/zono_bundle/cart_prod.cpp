@@ -42,7 +42,9 @@ namespace {
 
 /// Raises if the point is refused: it has no coordinates.
 void aux_check_point(const Tensor &p) {
-    if (p.ndim() >= 1) return;
+    if (p.ndim() >= 1) {
+        return;
+    }
     CORA_FAIL(Error::dimension_mismatch,
               "cart_prod: the point must be a vector (n), got the shape " + shape_text(p.shape()));
 }
@@ -51,7 +53,9 @@ void aux_check_point(const Tensor &p) {
 template <class F>
 ZonoBundle aux_map(const ZonoBundle &bundle, F f) {
     std::vector<Zonotope> members;
-    for (const Zonotope &Z : bundle.zonotopes()) members.push_back(f(Z));
+    for (const Zonotope &Z : bundle.zonotopes()) {
+        members.push_back(f(Z));
+    }
     return ZonoBundle(std::move(members));
 }
 
@@ -72,8 +76,9 @@ void aux_check_inputs(const ZonoBundle &self, const Zonotope &Z) {
 /// Raises if the inputs of ZonoBundle::cart_prod are wrong.
 void aux_check_inputs(const ZonoBundle &self, const Interval &I) {
     priv_check_operand(self, I.dim(), I.inf().expand_dims(-1), "cart_prod", false);
-    if (!(!I.is_empty()))
+    if (!(!I.is_empty())) {
         CORA_FAIL(Error::not_supported, std::string("cart_prod: the empty box has no zonotope"));
+    }
 }
 
 } // namespace
@@ -84,13 +89,18 @@ void aux_check_inputs(const ZonoBundle &self, const Interval &I) {
 ZonoBundle ZonoBundle::cart_prod(const ZonoBundle &S) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, S);
+    if (checks.on()) {
+        aux_check_inputs(*this, S);
+    }
 
     // 1. the products
     std::vector<Zonotope> pairs;
     // 2. every member with every member of the other bundle
-    for (const Zonotope &A : Z_)
-        for (const Zonotope &B : S.zonotopes()) pairs.push_back(A.cart_prod(B));
+    for (const Zonotope &A : Z_) {
+        for (const Zonotope &B : S.zonotopes()) {
+            pairs.push_back(A.cart_prod(B));
+        }
+    }
     // 3. the bundle of the products
     return ZonoBundle(std::move(pairs));
 }
@@ -98,7 +108,9 @@ ZonoBundle ZonoBundle::cart_prod(const ZonoBundle &S) const {
 ZonoBundle ZonoBundle::cart_prod(const Zonotope &Z) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, Z);
+    if (checks.on()) {
+        aux_check_inputs(*this, Z);
+    }
 
     // 1. the zonotope goes behind every member
     return aux_map(*this, [&](const Zonotope &A) { return A.cart_prod(Z); });
@@ -107,7 +119,9 @@ ZonoBundle ZonoBundle::cart_prod(const Zonotope &Z) const {
 ZonoBundle ZonoBundle::cart_prod(const Interval &I) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, I);
+    if (checks.on()) {
+        aux_check_inputs(*this, I);
+    }
 
     // 1. so does the box, as its zonotope
     return aux_map(*this, [&](const Zonotope &A) { return A.cart_prod(I); });
@@ -116,7 +130,9 @@ ZonoBundle ZonoBundle::cart_prod(const Interval &I) const {
 ZonoBundle ZonoBundle::cart_prod(const Tensor &p) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_point(p);
+    if (checks.on()) {
+        aux_check_point(p);
+    }
 
     // 1. a point adds rows of zeros to the generators of every member
     return aux_map(*this, [&](const Zonotope &A) { return A.cart_prod(p); });
@@ -125,7 +141,9 @@ ZonoBundle ZonoBundle::cart_prod(const Tensor &p) const {
 ZonoBundle ZonoBundle::cart_prod(const Tensor &p, const ZonoBundle &bundle) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_point(p);
+    if (checks.on()) {
+        aux_check_point(p);
+    }
 
     // 1. the point goes in front of every member
     return aux_map(bundle, [&](const Zonotope &A) { return Zonotope::cart_prod(p, A); });

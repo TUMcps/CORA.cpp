@@ -57,9 +57,15 @@ lean::Zonotope aux_oracle_member(const NeuralNetwork &nn, const Tensor &c, const
     std::vector<lean::NnLayer> layers;
     for (std::size_t k = 0; k < nn.layers().size(); ++k) {
         layers.push_back(lean::NnLayer::linear(nn.layers()[k].W, nn.layers()[k].b));
-        if (nn.activations()[k] == Activation::relu) layers.push_back(lean::NnLayer::relu());
-        if (nn.activations()[k] == Activation::sigmoid) layers.push_back(lean::NnLayer::sigmoid());
-        if (nn.activations()[k] == Activation::tanh) layers.push_back(lean::NnLayer::tanh());
+        if (nn.activations()[k] == Activation::relu) {
+            layers.push_back(lean::NnLayer::relu());
+        }
+        if (nn.activations()[k] == Activation::sigmoid) {
+            layers.push_back(lean::NnLayer::sigmoid());
+        }
+        if (nn.activations()[k] == Activation::tanh) {
+            layers.push_back(lean::NnLayer::tanh());
+        }
     }
     const Zonotope Z(c.slice(0, i, i + 1).squeeze(0), G.slice(0, i, i + 1).squeeze(0));
     const lean::Zonotope Y = lean::evaluate_network(layers, lean::Zonotope(Z), "singh");
@@ -68,12 +74,16 @@ lean::Zonotope aux_oracle_member(const NeuralNetwork &nn, const Tensor &c, const
     std::vector<int64_t> keep;
     int64_t h = Z.nr_generators(), n = 0;
     keep.reserve(std::size_t(h));
-    for (int64_t j = 0; j < h; ++j) keep.push_back(j);
+    for (int64_t j = 0; j < h; ++j) {
+        keep.push_back(j);
+    }
     for (const lean::NnLayer &layer : layers) {
         if (layer.kind == "linear") {
             n = layer.W.shape()[0];
         } else {
-            for (int64_t j = 0; j < n; ++j) keep.push_back(h + j);
+            for (int64_t j = 0; j < n; ++j) {
+                keep.push_back(h + j);
+            }
         }
         h += n;
     }
@@ -86,11 +96,12 @@ void aux_check_batch(const std::string &what, const NeuralNetwork &nn, const Ten
     const ZonoNet net(nn, kInf, kInf, "singh", "length");
     const ZonoInput in = net.input_zonotope(x, r);
     const ZonoPropagation out = net.forward(in.c, in.dr, in.G, Tensor(), nullptr, false);
-    for (int64_t i = 0; i < x.shape()[0]; ++i)
+    for (int64_t i = 0; i < x.shape()[0]; ++i) {
         oracle::check(
             what + " member " + std::to_string(i),
             Zonotope(out.c.slice(0, i, i + 1).squeeze(0), out.G.slice(0, i, i + 1).squeeze(0)),
             aux_oracle_member(nn, in.c, in.G, i));
+    }
 }
 
 /// CORALean's order of Fourier-Motzkin against the oracle, member by member (finite rows only).
@@ -116,7 +127,9 @@ void aux_check_fm(const std::string &what, const Tensor &A, const Tensor &b, int
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available() || !oracle::serves("neuralNetwork.evaluate")) return 0;
+    if (!oracle::available() || !oracle::serves("neuralNetwork.evaluate")) {
+        return 0;
+    }
 
     // the batched zonotope with every slot, member by member
     oracle::run("neuralNetwork.evaluate", [&](oracle::Random &rnd) {
@@ -131,7 +144,9 @@ int main() {
 
     // a whole verify on lean, and the sets of its first batch
     oracle::run("conZonotope.fourierMotzkinBounds", [&](oracle::Random &rnd) {
-        if (oracle::pass() != "lean") return;
+        if (oracle::pass() != "lean") {
+            return;
+        }
         const NeuralNetwork nn = aux_net(rnd, {5, 24, 24, 5}, Activation::relu, 0.4);
         const Tensor lo = nn.layers()[0].W.full_like({1, 5}, -0.1), hi = lo.negative();
         // unsafe below the least sampled y_0 (a corner box of points), less a margin

@@ -46,11 +46,12 @@ struct Setup {
 double distance(const std::vector<Zonotope> &sets, const std::vector<double> &dirs, int cols,
                 const std::vector<std::vector<double>> &reference) {
     double worst = 0.0;
-    for (std::size_t k = 0; k < reference.size(); ++k)
+    for (std::size_t k = 0; k < reference.size(); ++k) {
         for (int i = 0; i < int(dirs.size()) / cols; ++i) {
             const Eigen::VectorXd d = host_matrix(dirs, dirs.size() / cols, cols).row(i);
             worst = std::max(worst, std::abs(support(sets[k], d) - reference[k][i]));
         }
+    }
     return worst;
 }
 
@@ -92,7 +93,7 @@ void simulations_stay_in_the_reachable_set(const std::string &b) {
     Eigen::MatrixXd dirs(3, 30);
     rng.normal(dirs.data(), dirs.size(), 1.0);
 
-    for (const std::string &algorithm : kAlgorithms)
+    for (const std::string &algorithm : kAlgorithms) {
         for (const int zonotope_order : {50, 2}) {
             const ReachSet<> R =
                 sys.reach({.initial_set = in.X0, .input_set = in.U, .t_final = in.t_final()},
@@ -109,10 +110,12 @@ void simulations_stay_in_the_reachable_set(const std::string &b) {
                                           .points()
                                           .back();
                     const Eigen::MatrixXd P = host_of(xr).transpose();
-                    for (int i = 0; i < dirs.cols(); ++i)
-                        for (int j = 0; j < N; ++j)
+                    for (int i = 0; i < dirs.cols(); ++i) {
+                        for (int j = 0; j < N; ++j) {
                             worst = std::max(worst, dirs.col(i).dot(P.col(j)) -
                                                         support(R.time_interval[k], dirs.col(i)));
+                        }
+                    }
                 }
                 // the points at the end of the step against the set there
                 x = sys.simulate({.initial_state = x, .input = u, .t_final = s.time_step},
@@ -120,16 +123,19 @@ void simulations_stay_in_the_reachable_set(const std::string &b) {
                         .points()
                         .back();
                 const Eigen::MatrixXd P = host_of(x).transpose();
-                for (int i = 0; i < dirs.cols(); ++i)
-                    for (int j = 0; j < N; ++j)
+                for (int i = 0; i < dirs.cols(); ++i) {
+                    for (int j = 0; j < N; ++j) {
                         worst = std::max(worst, dirs.col(i).dot(P.col(j)) -
                                                     support(R.time_point[k + 1], dirs.col(i)));
+                    }
+                }
             }
             // a trajectory stays inside the sets
             check(worst <= 1e-9, b + ": " + name(algorithm) + " order " +
                                      std::to_string(zonotope_order) +
                                      ": a trajectory leaves the sets by " + std::to_string(worst));
         }
+    }
 }
 
 /// With U = {0} the input adds nothing: wrapping-free gives the sets of the system without input.
@@ -143,11 +149,13 @@ void a_zero_input_changes_nothing(const std::string &b) {
         LinearSys(in.A).reach({.initial_set = in.X0, .t_final = 1.0},
                               alg::WrappingFree{.time_step = 0.2, .taylor_terms = 6});
     double worst = 0.0;
-    for (std::size_t k = 0; k < with.time_interval.size(); ++k)
+    for (std::size_t k = 0; k < with.time_interval.size(); ++k) {
         for (const Eigen::VectorXd &d : {Eigen::VectorXd(Eigen::Vector3d(1, 0, 0)),
-                                         Eigen::VectorXd(Eigen::Vector3d(1, -1, 2))})
+                                         Eigen::VectorXd(Eigen::Vector3d(1, -1, 2))}) {
             worst = std::max(worst, std::abs(support(with.time_interval[k], d) -
                                              support(without.time_interval[k], d)));
+        }
+    }
     check(worst < 1e-12, b + ": U = 0 changed the sets by " + std::to_string(worst));
 }
 

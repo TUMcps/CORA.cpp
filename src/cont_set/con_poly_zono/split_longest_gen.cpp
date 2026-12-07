@@ -39,19 +39,30 @@ namespace {
 /// Whether column j is factor i alone, to the power 1, and factor i appears nowhere else.
 bool aux_alone(const Exponents &E, std::size_t i, std::size_t j) {
     int total = 0;
-    for (const std::vector<int> &col : E) total += col[i];
-    if (total != 1 || E[j][i] != 1) return false;
-    for (std::size_t k = 0; k < E[j].size(); ++k)
-        if (k != i && E[j][k] != 0) return false;
+    for (const std::vector<int> &col : E) {
+        total += col[i];
+    }
+    if (total != 1 || E[j][i] != 1) {
+        return false;
+    }
+    for (std::size_t k = 0; k < E[j].size(); ++k) {
+        if (k != i && E[j][k] != 0) {
+            return false;
+        }
+    }
     return true;
 }
 
 /// The columns that are lone linear ones (a factor alone, to the power 1).
 std::vector<bool> aux_alone_columns(const Exponents &E, std::size_t p) {
     std::vector<bool> alone(E.size(), false);
-    for (std::size_t j = 0; j < E.size(); ++j)
-        for (std::size_t i = 0; i < p && !alone[j]; ++i)
-            if (aux_alone(E, i, j)) alone[j] = true;
+    for (std::size_t j = 0; j < E.size(); ++j) {
+        for (std::size_t i = 0; i < p && !alone[j]; ++i) {
+            if (aux_alone(E, i, j)) {
+                alone[j] = true;
+            }
+        }
+    }
     return alone;
 }
 
@@ -62,7 +73,9 @@ std::vector<double> aux_squared_lengths(const Exponents &E, const std::vector<do
     std::vector<double> len(E.size());
     for (std::size_t j = 0; j < E.size(); ++j) {
         bool even = true;
-        for (const int e : E[j]) even = even && e % 2 == 0;
+        for (const int e : E[j]) {
+            even = even && e % 2 == 0;
+        }
         double s = 0;
         for (std::size_t r = n; r-- > 0;) {
             const double v = even ? g[j * n + r] * 0.5 : g[j * n + r];
@@ -81,8 +94,9 @@ std::size_t aux_longest_factor(const Exponents &E, const std::vector<bool> &alon
     double best_len = 0;
     for (std::size_t i = 0; i < p; ++i) {
         double s = 0;
-        for (std::size_t j = E.size(); j-- > 0;)
+        for (std::size_t j = E.size(); j-- > 0;) {
             s = ((all || !alone[j]) && E[j][i] > 0 ? len[j] : 0.0) + s;
+        }
         if (i == 0 || !(s <= best_len)) {
             best = i;
             best_len = s;
@@ -103,7 +117,9 @@ std::pair<ConPolyZono, ConPolyZono> ConPolyZono::split_longest_gen() const {
     // 1. the exponents
     const Exponents &E = exponents();
     // 2. no factor: nothing to split
-    if (ids().empty()) return {*this, *this};
+    if (ids().empty()) {
+        return {*this, *this};
+    }
     // 3. the lone linear columns, which count only if every column is one
     const std::vector<bool> alone = aux_alone_columns(E, ids().size());
     // 4. whether every column counts

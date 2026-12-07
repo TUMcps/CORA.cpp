@@ -22,7 +22,9 @@ namespace {
 /// conv(0, Ptp) for every block.
 BlockSets aux_hull_with_origin(const BlockSets &Ptp) {
     BlockSets out;
-    for (const Zonotope &P : Ptp) out.push_back(P.convex_hull(P.center().zeros_like()));
+    for (const Zonotope &P : Ptp) {
+        out.push_back(P.convex_hull(P.center().zeros_like()));
+    }
     return out;
 }
 
@@ -34,11 +36,13 @@ BlockSets aux_hull_with_origin(const BlockSets &Ptp) {
 // Options -----------------------------------------------------------------------------------------
 
 StepAlgorithm priv_step_algorithm(const char *op, const alg::LinearReach &alg) {
-    if (const auto *a = std::get_if<alg::Standard>(&alg))
+    if (const auto *a = std::get_if<alg::Standard>(&alg)) {
         return {a->time_step, a->taylor_terms, a->zonotope_order, false};
+    }
     // CORA reduces by options.zonotopeOrder in the wrapping-free algorithm too
-    if (const auto *a = std::get_if<alg::WrappingFree>(&alg))
+    if (const auto *a = std::get_if<alg::WrappingFree>(&alg)) {
         return {a->time_step, a->taylor_terms, alg::Standard{}.zonotope_order, true};
+    }
     CORA_FAIL(Error::not_supported, std::string(op) +
                                         ": it serves the algorithms standard and "
                                         "wrapping_free, not " +
@@ -51,8 +55,9 @@ Interval priv_remainder(const LinearSys &sys, double time_step, int taylor_terms
 
 Tensor priv_series(const LinearSys &sys, TaylorLinSys &taylor, double time_step, int taylor_terms) {
     Tensor sum = sys.A().eye_like() * time_step;
-    for (int eta = 1; eta <= taylor_terms; ++eta)
+    for (int eta = 1; eta <= taylor_terms; ++eta) {
         sum = sum + taylor.Apower(eta) * taylor.dtoverfac(time_step, eta + 1);
+    }
     return sum;
 }
 
@@ -79,8 +84,9 @@ BlockSets priv_particular_time_varying(const LinearSys &sys, TaylorLinSys &taylo
                                        const Blocks &blocks, const Zonotope &U, double time_step,
                                        int taylor_terms) {
     // a batch has no single answer to representsa; its zero members give zero sets anyway
-    if (U.center().ndim() == 1 && U.representsa("origin"))
+    if (U.center().ndim() == 1 && U.representsa("origin")) {
         return priv_block_origin(U.center(), blocks);
+    }
     const BlockSets Ub = priv_decompose(U, blocks);
     // dt I U: a batch of systems batches the first term as well, like all the others
     BlockSets P = priv_block_mtimes(sys.A().eye_like() * time_step, blocks, Ub);

@@ -28,7 +28,9 @@ namespace train_test {
 /// The devices to run on: the CPU, and CUDA where there is one (the others are skipped cleanly).
 inline std::vector<std::string> devices() {
     std::vector<std::string> all{"cpu"};
-    if (torch::cuda::is_available()) all.push_back("cuda");
+    if (torch::cuda::is_available()) {
+        all.push_back("cuda");
+    }
     return all;
 }
 
@@ -39,19 +41,22 @@ inline cora::NeuralNetwork network(const std::vector<int64_t> &sizes,
     torch::manual_seed(seed);
     const auto options = torch::TensorOptions().dtype(torch::kDouble).device(torch::Device(device));
     std::vector<cora::NeuralNetwork::Layer> layers;
-    for (std::size_t k = 0; k + 1 < sizes.size(); ++k)
+    for (std::size_t k = 0; k + 1 < sizes.size(); ++k) {
         layers.push_back({cora::from_torch(torch::randn({sizes[k + 1], sizes[k]}, options) /
                                            std::sqrt(double(sizes[k]))),
                           cora::from_torch(0.1 * torch::randn({sizes[k + 1]}, options))});
+    }
     return cora::NeuralNetwork(layers, activations);
 }
 
 /// The parameters of a network as leaves with gradients (W1, b1, W2, ...), and the network on them.
 inline std::vector<torch::Tensor> parameters(const cora::NeuralNetwork &nn) {
     std::vector<torch::Tensor> params;
-    for (const auto &layer : nn.layers())
-        for (const cora::Tensor *p : {&layer.W, &layer.b})
+    for (const auto &layer : nn.layers()) {
+        for (const cora::Tensor *p : {&layer.W, &layer.b}) {
             params.push_back(cora::to_torch(*p).detach().clone().set_requires_grad(true));
+        }
+    }
     return params;
 }
 

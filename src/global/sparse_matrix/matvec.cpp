@@ -38,8 +38,9 @@ void SparseMatrix::matvec(const double *x, double *y) const {
     // 1. row by row: the sum of its entries times x
     for (int64_t r = 0; r < rows_; ++r) {
         double sum = 0.0;
-        for (int64_t k = row_start_[size_t(r)]; k < row_start_[size_t(r) + 1]; ++k)
+        for (int64_t k = row_start_[size_t(r)]; k < row_start_[size_t(r) + 1]; ++k) {
             sum += values_[size_t(k)] * x[columns_[size_t(k)]];
+        }
         y[r] = sum;
     }
 }

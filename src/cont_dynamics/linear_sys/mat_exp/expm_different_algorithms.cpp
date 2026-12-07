@@ -53,10 +53,14 @@ std::optional<Interval> mat_exp::expm_different_algorithms(const Interval &A, in
                                                            int64_t scaling_exponent) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(A, max_order, style, scaling_exponent);
+    if (checks.on()) {
+        aux_check_inputs(A, max_order, style, scaling_exponent);
+    }
 
     // 1. the interval matrix exponential for style 4
-    if (style == 4) return expm(A, 1.0, max_order).enclosure;
+    if (style == 4) {
+        return expm(A, 1.0, max_order).enclosure;
+    }
     // 2. the Taylor, Horner or scaling algorithm
     return expm_taylor_horner_scaling(A, max_order, style, scaling_exponent);
 }

@@ -32,12 +32,16 @@ using Fn = std::function<std::vector<Tensor>(const std::vector<Tensor> &)>;
 torch::Tensor aux_loss(const Fn &f, const std::vector<torch::Tensor> &x,
                        std::vector<torch::Tensor> &weights) {
     std::vector<Tensor> in;
-    for (const torch::Tensor &t : x) in.push_back(from_torch(t));
+    for (const torch::Tensor &t : x) {
+        in.push_back(from_torch(t));
+    }
     const std::vector<Tensor> out = f(in);
     torch::Tensor loss = torch::zeros({}, torch::kDouble);
     for (std::size_t i = 0; i < out.size(); ++i) {
         const torch::Tensor y = to_torch(out[i]);
-        if (weights.size() <= i) weights.push_back(torch::randn(y.sizes(), torch::kDouble));
+        if (weights.size() <= i) {
+            weights.push_back(torch::randn(y.sizes(), torch::kDouble));
+        }
         loss = loss + (y * weights[i]).sum();
     }
     return loss;
@@ -46,7 +50,9 @@ torch::Tensor aux_loss(const Fn &f, const std::vector<torch::Tensor> &x,
 /// Autograd's gradient of f at the inputs against central differences of step 1e-6.
 void gradcheck(const std::string &op, const Fn &f, const std::vector<torch::Tensor> &inputs) {
     std::vector<torch::Tensor> x, weights;
-    for (const torch::Tensor &t : inputs) x.push_back(t.detach().clone().requires_grad_(true));
+    for (const torch::Tensor &t : inputs) {
+        x.push_back(t.detach().clone().requires_grad_(true));
+    }
     const torch::Tensor loss = aux_loss(f, x, weights);
     // a mask has no graph: its gradient is 0, an undefined entry below
     const std::vector<torch::Tensor> grads =

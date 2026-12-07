@@ -42,18 +42,23 @@ namespace {
 /// Fails unless value is one of the known ones.
 void aux_one_of(const std::string &field, const std::string &value,
                 const std::vector<std::string> &known) {
-    if (std::find(known.begin(), known.end(), value) != known.end()) return;
+    if (std::find(known.begin(), known.end(), value) != known.end()) {
+        return;
+    }
     std::string list;
-    for (const std::string &k : known) list += (list.empty() ? "" : ", ") + k;
+    for (const std::string &k : known) {
+        list += (list.empty() ? "" : ", ") + k;
+    }
     CORA_FAIL(Error::wrong_field_value,
               "NnVerifyOptions: the " + field + " '" + value + "' is unknown; known: " + list);
 }
 
 /// Fails unless the count is at least `least`.
 void aux_at_least(const std::string &field, double value, double least) {
-    if (!(value >= least))
+    if (!(value >= least)) {
         CORA_FAIL(Error::wrong_field_value,
                   "NnVerifyOptions: " + field + " must be at least " + std::to_string(least));
+    }
 }
 
 } // namespace
@@ -80,10 +85,11 @@ void NnVerifyOptions::validate() const {
         aux_one_of("relu_constraint_heuristic", relu_constraint_heuristic, neuron);
         aux_one_of("input_generator_heuristic", input_generator_heuristic, neuron);
     } else {
-        if (neuron_split_heuristic != "none")
+        if (neuron_split_heuristic != "none") {
             CORA_FAIL(Error::wrong_field_value,
                       "NnVerifyOptions: neuron splits need the latent-space verifier "
                       "(bounding_method 'conzonotope')");
+        }
     }
     // the values of the other switches
     aux_one_of("falsification_order", falsification_order, {"attack-first", "bound-first"});
@@ -164,39 +170,52 @@ void NnVerifyOptions::validate() const {
     aux_at_least("dual_iterations", double(dual_iterations), 0);
     aux_at_least("dual_relu_rows", double(dual_relu_rows), 0);
     // PGD's step sizes, decay and momentum
-    for (const double f : pgd_step_sizes)
-        if (!(f > 0))
+    for (const double f : pgd_step_sizes) {
+        if (!(f > 0)) {
             CORA_FAIL(Error::wrong_field_value, "NnVerifyOptions: pgd_step_sizes must be positive");
-    if (!(pgd_step_decay > 0 && pgd_step_decay <= 1))
+        }
+    }
+    if (!(pgd_step_decay > 0 && pgd_step_decay <= 1)) {
         CORA_FAIL(Error::wrong_field_value, "NnVerifyOptions: pgd_step_decay must be in (0, 1]");
-    if (!(pgd_momentum >= 0 && pgd_momentum < 1))
+    }
+    if (!(pgd_momentum >= 0 && pgd_momentum < 1)) {
         CORA_FAIL(Error::wrong_field_value, "NnVerifyOptions: pgd_momentum must be in [0, 1)");
+    }
     // PGD's hops and polish
     aux_at_least("pgd_hops", double(pgd_hops), 0);
     aux_at_least("pgd_hop_steps", double(pgd_hop_steps), 1);
     aux_at_least("pgd_hop_keep", double(pgd_hop_keep), 1);
     // each jump positive
-    for (const double j : pgd_hop_jumps)
-        if (!(j > 0))
+    for (const double j : pgd_hop_jumps) {
+        if (!(j > 0)) {
             CORA_FAIL(Error::wrong_field_value, "NnVerifyOptions: pgd_hop_jumps must be positive");
+        }
+    }
     aux_at_least("pgd_polish_steps", double(pgd_polish_steps), 0);
     aux_at_least("pgd_polish_keep", double(pgd_polish_keep), 1);
     aux_at_least("pgd_polish_every", double(pgd_polish_every), 1);
-    if (!(pgd_polish_step > 0))
+    if (!(pgd_polish_step > 0)) {
         CORA_FAIL(Error::wrong_field_value, "NnVerifyOptions: pgd_polish_step must be positive");
-    for (const double w : pgd_sign_windows)
-        if (!(w > 0))
+    }
+    for (const double w : pgd_sign_windows) {
+        if (!(w > 0)) {
             CORA_FAIL(Error::wrong_field_value,
                       "NnVerifyOptions: pgd_sign_windows must be positive");
+        }
+    }
     // the folded properties' margin
-    if (!(folded_margin > 0))
+    if (!(folded_margin > 0)) {
         CORA_FAIL(Error::wrong_field_value, "NnVerifyOptions: folded_margin must be positive");
-    if (!(dual_step_size > 0))
+    }
+    if (!(dual_step_size > 0)) {
         CORA_FAIL(Error::wrong_field_value, "NnVerifyOptions: dual_step_size must be positive");
-    if (!(alpha_step_size > 0))
+    }
+    if (!(alpha_step_size > 0)) {
         CORA_FAIL(Error::wrong_field_value, "NnVerifyOptions: alpha_step_size must be positive");
-    if (!(attack_time_share >= 0 && attack_time_share <= 1))
+    }
+    if (!(attack_time_share >= 0 && attack_time_share <= 1)) {
         CORA_FAIL(Error::wrong_field_value, "NnVerifyOptions: attack_time_share must be in [0, 1]");
+    }
 }
 
 // CORA's presets ----------------------------------------------------------------------------------
@@ -287,8 +306,9 @@ NnVerifyOptions vnncomp_options(const std::string &category) {
         o.backward_bound = false;
     }
     // the wide conv nets whose alpha-CROWN steps cost more than they decide (the dev sets)
-    if (name == "metaroom" || name == "soundnessbench" || name == "tinyimagenet")
+    if (name == "metaroom" || name == "soundnessbench" || name == "tinyimagenet") {
         o.alpha_iterations = 0;
+    }
     // lsnc_relu: the refinement decides its boxes, the slopes none; children leave it at 0.03
     if (name == "lsnc_relu") {
         o.alpha_iterations = 0;
@@ -301,7 +321,9 @@ NnVerifyOptions vnncomp_options(const std::string &category) {
         o.pgd_sign_windows = {0.1, 5.0};
     }
     // relusplitter: the ReLU-split branch and bound (seed 213: 7 unsat of 12 against 5)
-    if (name == "relusplitter") o.refinement_method = "relu-bab";
+    if (name == "relusplitter") {
+        o.refinement_method = "relu-bab";
+    }
     // soundnessbench: planted thin basins, alpha-beta-CROWN's small momentum steps
     if (name == "soundnessbench") {
         o.attack_time_share = 0.85;
@@ -343,10 +365,13 @@ NnVerifyOptions vnncomp_options(const std::string &category) {
     }
     // the wide nets that crown-bab closes (dev seed 1001): ReLU splits under CROWN's node bound
     const bool affine = name == "safenlp" || name == "challenging_certified_training";
-    if (name == "cifar100" || name == "tinyimagenet" || name == "vit" || affine)
+    if (name == "cifar100" || name == "tinyimagenet" || name == "vit" || affine) {
         o.refinement_method = "crown-bab";
+    }
     // their ReLU nets: each open row first on the root's affine form (dev seed 1001)
-    if (name == "cifar100" || name == "tinyimagenet" || affine) o.affine_bab = true;
+    if (name == "cifar100" || name == "tinyimagenet" || affine) {
+        o.affine_bab = true;
+    }
     // the certified-training nets: the root's layer bounds on the windows, 5 slope steps
     if (name == "challenging_certified_training") {
         o.relu_bab_crown_windows = true;
@@ -365,8 +390,12 @@ NnVerifyOptions vnncomp_options(const std::string &category) {
         o.native_conv = true;
         o.relu_bab_crown_iterations = 0;
     }
-    if (name == "vit") o.relu_bab_crown_iterations = 0; // plain CROWN's layer bounds at the root
-    if (name == "tinyimagenet") o.relu_bab_init_gens = 256; // the root net within the GPU's memory
+    if (name == "vit") {
+        o.relu_bab_crown_iterations = 0; // plain CROWN's layer bounds at the root
+    }
+    if (name == "tinyimagenet") {
+        o.relu_bab_init_gens = 256; // the root net within the GPU's memory
+    }
     return o;
 }
 

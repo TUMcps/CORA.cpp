@@ -54,18 +54,28 @@ std::optional<Set> priv_guard_intersect_nondet_guard(const std::vector<Set> &R,
         std::optional<Interval> I;
         for (const Set &S : R) {
             const Interval hull = S->linear_map(Bt)->interval();
-            if (!hull.is_empty()) I = I ? I->unite(hull) : hull;
+            if (!hull.is_empty()) {
+                I = I ? I->unite(hull) : hull;
+            }
         }
-        if (!I) return std::nullopt;
+        if (!I) {
+            return std::nullopt;
+        }
         const std::optional<Zonotope> defect = priv_defect(basis, R, dense);
         Zonotope Z = priv_box_zonotope(*I, dense).linear_map(basis);
-        if (defect) Z = Z.plus(*defect);
+        if (defect) {
+            Z = Z.plus(*defect);
+        }
         // its cut by the guard, boxed in the same basis
         const ConZonotope cz(Z);
         const Interval cut = priv_box_cut(cz.cut(guard).linear_map(Bt), box, fm_passes);
-        if (cut.is_empty()) return std::nullopt; // CORA drops an empty part, and so the set
+        if (cut.is_empty()) {
+            return std::nullopt; // CORA drops an empty part, and so the set
+        }
         Zonotope member = priv_box_zonotope(cut, dense).linear_map(basis);
-        if (defect) member = member.plus(*defect);
+        if (defect) {
+            member = member.plus(*defect);
+        }
         parts.push_back(std::move(member));
     }
     return priv_bundle(std::move(parts));

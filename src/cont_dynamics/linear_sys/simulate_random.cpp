@@ -37,12 +37,14 @@ namespace {
 
 /// Raises if the inputs of LinearSys::simulate_random are wrong.
 void aux_check_inputs(const RandomSimulationProblem &problem, int64_t points) {
-    if (!(problem.initial_set.has_value()))
+    if (!(problem.initial_set.has_value())) {
         CORA_FAIL(Error::wrong_value,
                   std::string("simulate_random: the problem needs an initial_set"));
-    if (!(points >= 1))
+    }
+    if (!(points >= 1)) {
         CORA_FAIL(Error::wrong_value,
                   "simulate_random: needs at least one point, got " + std::to_string(points));
+    }
 }
 
 } // namespace
@@ -55,14 +57,18 @@ Trajectory LinearSys::simulate_random(const RandomSimulationProblem &problem,
                                       Rng &rng) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(problem, points);
+    if (checks.on()) {
+        aux_check_inputs(problem, points);
+    }
 
     // 1. the points as the rows (N, n) of the simulation
     const Tensor x0 = (*problem.initial_set)->rand_point(points, rng);
     // 2. the input points
     std::optional<Tensor> u;
     // 3. drawn from the input set, if given
-    if (problem.input_set) u = (*problem.input_set)->rand_point(points, rng);
+    if (problem.input_set) {
+        u = (*problem.input_set)->rand_point(points, rng);
+    }
     // 4. the simulation from the random points
     return simulate({.initial_state = x0, .input = u, .t_final = problem.t_final}, alg);
 }

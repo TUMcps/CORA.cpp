@@ -36,8 +36,12 @@ namespace cora {
 
 /// |a - b| <= tol, absolutely or relative to the smaller magnitude; equal infinities agree.
 inline bool within_tol(double a, double b, Tol tol = std::nullopt) noexcept {
-    if (a == b) return true; // includes the equal infinities
-    if (std::isinf(a) || std::isinf(b)) return false;
+    if (a == b) {
+        return true; // includes the equal infinities
+    }
+    if (std::isinf(a) || std::isinf(b)) {
+        return false;
+    }
     const double t = resolve_tol(tol);
     const double difference = std::abs(a - b);
     return difference <= t || difference <= t * std::fmin(std::abs(a), std::abs(b));

@@ -66,7 +66,9 @@ void aux_check_inputs(const Capsule &self, const Tol &tol_arg, const Tensor &cc,
 Mask Capsule::is_intersecting(const Tensor &p, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, cc(), p);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, cc(), p);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, cc().dtype());
@@ -77,7 +79,9 @@ Mask Capsule::is_intersecting(const Tensor &p, Tol tol_arg) const {
 bool Capsule::is_intersecting(const Capsule &S, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, cc(), S);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, cc(), S);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, cc().dtype());

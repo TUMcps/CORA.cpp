@@ -24,8 +24,9 @@ NnVerifyOptions verify_options_of(const NnVerifyOptions &o, const py::kwargs &kw
     py::object holder = py::cast(o);
     for (const auto &[key, value] : kwargs) {
         const std::string name = py::cast<std::string>(key);
-        if (!py::hasattr(holder, name.c_str()))
+        if (!py::hasattr(holder, name.c_str())) {
             CORA_FAIL(Error::wrong_field_value, "NnVerifyOptions: no option '" + name + "'");
+        }
         py::setattr(holder, name.c_str(), value);
     }
     return py::cast<NnVerifyOptions>(holder);
@@ -50,9 +51,10 @@ void bind_verify(py::module_ &m) {
         .def_property(
             "dtype", [](const NnVerifyOptions &o) { return std::string(dtype_name(o.dtype)); },
             [](NnVerifyOptions &o, const std::string &name) {
-                if (name != "float32" && name != "float64")
+                if (name != "float32" && name != "float64") {
                     CORA_FAIL(Error::wrong_field_value,
                               "NnVerifyOptions: dtype must be 'float32' or 'float64'");
+                }
                 o.dtype = name == "float32" ? DType::float32 : DType::float64;
             },
             docs::dtype);
@@ -242,14 +244,17 @@ void bind_verify(py::module_ &m) {
                                 tensor_of(A, "A"), tensor_of(b, "b")};
             // the Python check, called back for each candidate
             ConfirmFn check;
-            if (!confirm.is_none())
+            if (!confirm.is_none()) {
                 check =
                     [confirm](const std::vector<double> &x) -> std::optional<std::vector<double>> {
                     const py::object y =
                         confirm(py::array_t<double>(py::ssize_t(x.size()), x.data()));
-                    if (y.is_none()) return std::nullopt;
+                    if (y.is_none()) {
+                        return std::nullopt;
+                    }
                     return py::cast<std::vector<double>>(y);
                 };
+            }
             const NnVerifyResult r =
                 net.verify(property, timeout, verify_options.value_or(NnVerifyOptions{}), check);
             py::dict out;

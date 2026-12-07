@@ -57,7 +57,9 @@ void the_model_is_the_first_order(const std::string &b) {
         const Tensor du = test::vec({e[2], e[3], e[4], e[5], e[6], 0.0}).reshape(Shape{6, 1}) * h;
         std::vector<Tensor> signal;
         signal.reserve(5);
-        for (int64_t k = 0; k < 5; ++k) signal.push_back((u + du).slice(0, k, k + 1));
+        for (int64_t k = 0; k < 5; ++k) {
+            signal.push_back((u + du).slice(0, k, k + 1));
+        }
         const Trajectory run = sys.simulate({.initial_state = (x0 + dx).reshape(Shape{1, 2}),
                                              .t_final = 0.4,
                                              .input_signal = signal,

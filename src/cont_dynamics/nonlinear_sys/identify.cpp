@@ -59,9 +59,10 @@ void aux_check_inputs(const Trajectory &trajectories, const alg::NonlinearIdenti
                       const IdentifyBasis &basis) {
     std::visit([](const auto &a) { a.validate(); }, alg);
     basis.validate();
-    if (!(trajectories.x() && trajectories.num_steps() >= 2 && !trajectories.t().empty()))
+    if (!(trajectories.x() && trajectories.num_steps() >= 2 && !trajectories.t().empty())) {
         CORA_FAIL(Error::wrong_value,
                   std::string("identify: needs states and times at two or more points"));
+    }
 }
 
 } // namespace
@@ -73,7 +74,9 @@ NonlinearSys NonlinearSys::identify(const Trajectory &trajectories,
                                     const alg::NonlinearIdentify &alg, const IdentifyBasis &basis) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(trajectories, alg, basis);
+    if (checks.on()) {
+        aux_check_inputs(trajectories, alg, basis);
+    }
 
     // 1. the derivatives from the data as measured
     const DataPoints points = trajectories.data_points(true);

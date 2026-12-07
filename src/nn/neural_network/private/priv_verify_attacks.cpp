@@ -93,8 +93,11 @@ class PgdAttack : public Attack {
           hop_jumps_(o.pgd_hop_jumps.empty() ? std::vector<double>{0.4} : o.pgd_hop_jumps),
           polish_steps_(fgsm ? 0 : o.pgd_polish_steps), polish_step_(o.pgd_polish_step),
           polish_keep_(o.pgd_polish_keep), polish_every_(o.pgd_polish_every) {
-        if (!fgsm)
-            for (const double f : o.pgd_decay_at) decay_steps_.insert(int64_t(f * double(steps_)));
+        if (!fgsm) {
+            for (const double f : o.pgd_decay_at) {
+                decay_steps_.insert(int64_t(f * double(steps_)));
+            }
+        }
     }
 
     AttackResult run(NnProblem &problem, double deadline, int64_t rounds) override {
@@ -103,7 +106,9 @@ class PgdAttack : public Attack {
         try {
             aux_search(problem, deadline, rounds, result);
         } catch (const Error &error) {
-            if (!is_deadline(error)) std::rethrow_exception(std::current_exception());
+            if (!is_deadline(error)) {
+                std::rethrow_exception(std::current_exception());
+            }
         }
         return result;
     }
@@ -134,17 +139,24 @@ class PgdAttack : public Attack {
             std::vector<double> u(std::size_t(r.lo.numel()));
             rng.uniform(u.data(), u.size(), 0.0, 1.0);
             Tensor x = r.lo + Tensor::like(r.lo, u, r.lo.shape()).multiply(r.hi - r.lo);
-            if (round == 0) x = Tensor::where(r.is_first, r.center, x);
+            if (round == 0) {
+                x = Tensor::where(r.is_first, r.center, x);
+            }
             const double window = windows_[std::size_t(round) % windows_.size()];
             Tensor best_x = x, best_loss = x.full_like({x.shape()[0]}, kInfinity);
             const std::set<int64_t> *decay = &decay_steps_;
             if (aux_descend(problem, deadline, r, x, best_x, best_loss, steps_, decay, window,
-                            {&groups, &per_box}, result))
+                            {&groups, &per_box}, result)) {
                 return;
+            }
             // the last iterate too
             const Tensor loss = problem.loss(problem.search_net().evaluate(x), r.cases);
-            if (priv_confirm_rows(problem, x, loss, result)) return;
-            if (aux_polish(problem, deadline, r, best_x, best_loss, window, result)) return;
+            if (priv_confirm_rows(problem, x, loss, result)) {
+                return;
+            }
+            if (aux_polish(problem, deadline, r, best_x, best_loss, window, result)) {
+                return;
+            }
             // hops: the best points jump out of their basin and descend again, the best kept
             for (int64_t hop = 0; hop < hops_ && now_seconds() < deadline; ++hop) {
                 const int64_t keep = std::min<int64_t>(hop_keep_, r.lo.shape()[0]);
@@ -160,11 +172,13 @@ class PgdAttack : public Attack {
                 Tensor hbest_x = hx, hbest_loss = best_loss.full_like({keep}, kInfinity);
                 const std::set<int64_t> none;
                 if (aux_descend(problem, deadline, h, hx, hbest_x, hbest_loss, hop_steps_, &none,
-                                window, {nullptr, nullptr}, result))
+                                window, {nullptr, nullptr}, result)) {
                     return;
+                }
                 if ((hop + 1) % polish_every_ == 0 &&
-                    aux_polish(problem, deadline, h, hbest_x, hbest_loss, window, result))
+                    aux_polish(problem, deadline, h, hbest_x, hbest_loss, window, result)) {
                     return;
+                }
                 // the elite: the hop's points replace the worst ones of the round
                 const Tensor all_loss = Tensor::concat({best_loss, hbest_loss}, 0);
                 const Tensor all_x = Tensor::concat({best_x, hbest_x}, 0);
@@ -179,7 +193,9 @@ class PgdAttack : public Attack {
     /// 1e-4 of the unsafe set; true once a candidate passes the confirm check.
     bool aux_polish(NnProblem &problem, double deadline, const Rows &r, const Tensor &best_x,
                     const Tensor &best_loss, double window, AttackResult &result) {
-        if (polish_steps_ <= 0 || best_loss.min(0).data()[0] > kPolishGate) return false;
+        if (polish_steps_ <= 0 || best_loss.min(0).data()[0] > kPolishGate) {
+            return false;
+        }
         const Tensor order = best_loss.argsort(0, false).slice(0, 0, polish_keep_);
         Rows p = aux_take(r, order);
         Tensor px = best_x.take(order, 0), pbest_x = px, pbest_loss = best_loss.take(order, 0);
@@ -203,7 +219,9 @@ class PgdAttack : public Attack {
         Tensor alpha = r.radius.multiply(adam ? r.radius.ones_like() * polish_step_ : r.fraction);
         Tensor mean = x.zeros_like(), square = x.zeros_like();
         for (int64_t step = 0; step < steps; ++step) {
-            if (decay->count(step)) alpha = alpha * decay_;
+            if (decay->count(step)) {
+                alpha = alpha * decay_;
+            }
             // one sign step on the objective, projected back into the box
             const double started = now_seconds();
             Tensor loss;
@@ -233,12 +251,18 @@ class PgdAttack : public Attack {
             } else {
                 x = priv_sign_step(x, g, alpha).maximum(r.lo).minimum(r.hi);
             }
-            if (!adam && step_decay_ < 1.0) alpha = alpha * step_decay_;
+            if (!adam && step_decay_ < 1.0) {
+                alpha = alpha * step_decay_;
+            }
             // the counts, and the candidates of this step's points
             ++result.iterations;
             result.evaluations += x.shape()[0];
-            if (priv_confirm_rows(problem, before, loss, result)) return true;
-            if (now_seconds() >= deadline) break;
+            if (priv_confirm_rows(problem, before, loss, result)) {
+                return true;
+            }
+            if (now_seconds() >= deadline) {
+                break;
+            }
             // too slow for pgd_min_steps steps in the time left: fewer restarts per box
             const double took = now_seconds() - started, left = deadline - now_seconds();
             // the shrunk rows, each state with them
@@ -249,8 +273,11 @@ class PgdAttack : public Attack {
                 const int64_t keep = std::max<int64_t>(1, int64_t(double(per_box) * share));
                 std::vector<int64_t> kept;
                 const int64_t boxes = int64_t(shrink.groups->size());
-                for (int64_t k = 0; k < boxes; ++k)
-                    for (int64_t j = 0; j < keep; ++j) kept.push_back(k * per_box + j);
+                for (int64_t k = 0; k < boxes; ++k) {
+                    for (int64_t j = 0; j < keep; ++j) {
+                        kept.push_back(k * per_box + j);
+                    }
+                }
                 per_box = keep;
                 r = aux_rows(problem, *shrink.groups, per_box);
                 x = x.take(kept, 0);
@@ -282,14 +309,20 @@ class PgdAttack : public Attack {
         std::vector<Group> groups;
         const int64_t boxes = problem.num_boxes();
         if (!targeted_) {
-            for (int64_t k = 0; k < boxes; ++k) groups.push_back({k, -1});
+            for (int64_t k = 0; k < boxes; ++k) {
+                groups.push_back({k, -1});
+            }
             return groups;
         }
         const std::vector<double> box_case = problem.box_case.data();
         const std::vector<double> poly_case = problem.poly_case.data();
-        for (int64_t k = 0; k < boxes; ++k)
-            for (std::size_t p = 0; p < poly_case.size(); ++p)
-                if (poly_case[p] == box_case[std::size_t(k)]) groups.push_back({k, int64_t(p)});
+        for (int64_t k = 0; k < boxes; ++k) {
+            for (std::size_t p = 0; p < poly_case.size(); ++p) {
+                if (poly_case[p] == box_case[std::size_t(k)]) {
+                    groups.push_back({k, int64_t(p)});
+                }
+            }
+        }
         return groups;
     }
 
@@ -298,7 +331,7 @@ class PgdAttack : public Attack {
                   int64_t per_box) const {
         std::vector<int64_t> rows;
         std::vector<double> first, target, fraction;
-        for (std::size_t g = 0; g < groups.size(); ++g)
+        for (std::size_t g = 0; g < groups.size(); ++g) {
             for (int64_t j = 0; j < per_box; ++j) {
                 rows.push_back(groups[g].box);
                 // the center once per box: its first group's first sample
@@ -308,6 +341,7 @@ class PgdAttack : public Attack {
                 // the step of this restart, cycled over the sizes
                 fraction.push_back(sizes_[std::size_t(j) % sizes_.size()]);
             }
+        }
         // their boxes, centers and radii
         Rows r;
         r.lo = problem.lo.take(rows, 0);
@@ -378,7 +412,9 @@ Tensor NnProblem::objective_gradient(const Tensor &x, const Tensor &cases, Tenso
     // the margins of the rows of every polytope (or of the case's own, per_case_)
     const int64_t S = x.shape()[0], P = A32_.shape()[0], K = A32_.shape()[1];
     CaseMargins cm;
-    if (per_case_) cm = aux_case_margins(h, cases);
+    if (per_case_) {
+        cm = aux_case_margins(h, cases);
+    }
     const Tensor margin = per_case_
                               ? cm.margin
                               : h.matmul(A32_.reshape({P * K, A32_.shape()[2]}).matrix_transpose())
@@ -388,9 +424,10 @@ Tensor NnProblem::objective_gradient(const Tensor &x, const Tensor &cases, Tenso
     const Tensor value = margin.maximum(0.0).sum(2) + margin.max(2) * 0.1;
     const Tensor mine =
         per_case_ ? cm.valid : cases.expand_dims(1).equal(poly_case32_.expand_dims(0));
-    if (loss)
+    if (loss) {
         *loss =
             Tensor::where(mine, margin.max(2), value.full_like(value.shape(), kInfinity)).min(1);
+    }
     // the polytope a sample aims at (targets, (S, 1)), else the best one of its case
     const Tensor best =
         targets
@@ -406,8 +443,9 @@ Tensor NnProblem::objective_gradient(const Tensor &x, const Tensor &cases, Tenso
         // the slot's polytope
         const std::vector<double> slot = best.squeeze(1).data();
         std::vector<int64_t> ids(slot.size());
-        for (std::size_t s = 0; s < slot.size(); ++s)
+        for (std::size_t s = 0; s < slot.size(); ++s) {
             ids[s] = cm.poly[s * std::size_t(max_polys_) + std::size_t(slot[s])];
+        }
         chosen = A32_.take(ids, 0);
     } else {
         chosen = A32_.take(best.squeeze(1), 0);
@@ -425,10 +463,18 @@ Tensor NnProblem::objective_gradient(const Tensor &x, const Tensor &cases, Tenso
         // through the activation, then the maps' transposes to the outputs read
         const Activation a = net.activations()[k];
         const Tensor &z = pre[k];
-        if (a == Activation::relu) g = g.multiply(z.greater(z.zeros_like()));
-        if (a == Activation::sigmoid) g = g.multiply(z.sigmoid().multiply(1.0 - z.sigmoid()));
-        if (a == Activation::tanh) g = g.multiply(1.0 - z.tanh().square());
-        if (a == Activation::square) g = g.multiply(z + z);
+        if (a == Activation::relu) {
+            g = g.multiply(z.greater(z.zeros_like()));
+        }
+        if (a == Activation::sigmoid) {
+            g = g.multiply(z.sigmoid().multiply(1.0 - z.sigmoid()));
+        }
+        if (a == Activation::tanh) {
+            g = g.multiply(1.0 - z.tanh().square());
+        }
+        if (a == Activation::square) {
+            g = g.multiply(z + z);
+        }
         // sign: straight-through on [-w, w]; a merged sign(sign(x) + 0.1) passes all
         if (a == Activation::sign) {
             const int64_t src = net.source(k);
@@ -437,11 +483,17 @@ Tensor NnProblem::objective_gradient(const Tensor &x, const Tensor &cases, Tenso
                 src >= 0 && net.activations()[std::size_t(src)] == Activation::sign &&
                 in.shape() == z.shape() &&
                 (z - in - layers[k].b).abs().max().data()[0] <= default_tol(z.dtype());
-            if (!merged) g = g.multiply(z.abs().less_equal(z.ones_like() * sign_window));
+            if (!merged) {
+                g = g.multiply(z.abs().less_equal(z.ones_like() * sign_window));
+            }
         }
         // floor: the straight-through estimator (1), as x - frac(x)
-        if (a == Activation::floor) g = g.multiply(z.ones_like());
-        if (a == Activation::exp) g = g.multiply(z.exp());
+        if (a == Activation::floor) {
+            g = g.multiply(z.ones_like());
+        }
+        if (a == Activation::exp) {
+            g = g.multiply(z.exp());
+        }
         if (a == Activation::reciprocal) {
             // -1 / x^2 above 1, else 0
             const Tensor y = z.ones_like().divide(z.maximum(1.0));
@@ -449,11 +501,15 @@ Tensor NnProblem::objective_gradient(const Tensor &x, const Tensor &cases, Tenso
                 Tensor::where(z.greater(z.ones_like()), y.square().negative(), z.zeros_like()));
         }
         if (a == Activation::cube || a == Activation::inverse || a == Activation::sin ||
-            a == Activation::cos)
+            a == Activation::cos) {
             g = g.multiply(priv_derivative(a, z));
-        if (a == Activation::product) g = priv_slope_times_t(a, priv_derivative(a, z), g);
-        for (const NeuralNetwork::Residual &r : layers[k].residuals)
+        }
+        if (a == Activation::product) {
+            g = priv_slope_times_t(a, priv_derivative(a, z), g);
+        }
+        for (const NeuralNetwork::Residual &r : layers[k].residuals) {
             add(r.source, r.map ? r.map->rows_t(g) : g);
+        }
         add(net.source(k), layers[k].rows_t(g));
     }
     return acc[0];

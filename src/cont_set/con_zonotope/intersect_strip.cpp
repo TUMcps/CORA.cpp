@@ -75,27 +75,32 @@ void aux_check_method(const ConZonotope &cz, const Tensor &C, const std::string 
                       const char *operation) {
     const bool known = method == "normGen" || method == "svd" || method == "radius" ||
                        method == "alamo-FRad" || method == "wang-FRad" || method == "bravo";
-    if (!known)
+    if (!known) {
         CORA_FAIL(Error::wrong_value,
                   std::string(operation) + ": " + "unknown method '" + method + "'");
+    }
     // the methods that need more than the set
-    if (method == "svd" || method == "radius")
+    if (method == "svd" || method == "radius") {
         CORA_FAIL(Error::not_supported,
                   std::string(operation) + ": " +
                       ("the method '" + method + "' needs an unconstrained optimizer"));
-    if (method == "wang-FRad")
+    }
+    if (method == "wang-FRad") {
         CORA_FAIL(Error::wrong_value,
                   std::string(operation) + ": " +
                       (std::string("the method 'wang-FRad' needs the matrices E, F, A, C of the "
                                    "observer: pass a StripObserver")));
-    if (method == "alamo-FRad" && C.shape()[0] != 1)
+    }
+    if (method == "alamo-FRad" && C.shape()[0] != 1) {
         CORA_FAIL(Error::special_error,
                   std::string(operation) + ": " + "'" + method + "' is for a single strip");
-    if (method == "bravo" && cz.c().ndim() != 1)
+    }
+    if (method == "bravo" && cz.c().ndim() != 1) {
         CORA_FAIL(Error::not_supported,
                   std::string(operation) + ": " +
                       (std::string("'bravo' chooses among candidates per set; it supports a "
                                    "single set, not a batch")));
+    }
 }
 
 
@@ -133,12 +138,16 @@ ConZonotope ConZonotope::intersect_strip(const Tensor &C, const Tensor &phi, con
                                          const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, C, phi, y, method);
+    if (checks.on()) {
+        aux_check_inputs(*this, C, phi, y, method);
+    }
 
     // 1. the zonotope around the strip
     const Zonotope Z = Zonotope(c_, G_).intersect_strip(C, phi, y, method);
     // 2. CORA's 'bravo' returns the zonotope around the strip, without the constraints
-    if (method == "bravo") return ConZonotope(Z);
+    if (method == "bravo") {
+        return ConZonotope(Z);
+    }
     // 3. the set with the strip constraints
     return aux_with_strips(*this, Z, C, phi, y);
 }
@@ -147,7 +156,9 @@ ConZonotope ConZonotope::intersect_strip(const Tensor &C, const Tensor &phi, con
                                          const Tensor &lambda) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, C, phi, y, lambda);
+    if (checks.on()) {
+        aux_check_inputs(*this, C, phi, y, lambda);
+    }
 
     // 1. CORALean's order: c + L (y - C c), G - L (C G) and L diag(phi), not (I - L C) G
     const Zonotope image = Zonotope(c_, G_).linear_map(C);
@@ -170,7 +181,9 @@ ConZonotope ConZonotope::intersect_strip(const Tensor &C, const Tensor &phi, con
                                          const StripObserver &aux) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, C, phi, y, aux);
+    if (checks.on()) {
+        aux_check_inputs(*this, C, phi, y, aux);
+    }
 
     // 1. the set with the strip constraints
     return aux_with_strips(*this, Zonotope(c_, G_).intersect_strip(C, phi, y, aux), C, phi, y);

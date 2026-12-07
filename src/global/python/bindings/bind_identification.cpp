@@ -53,7 +53,9 @@ IdentifyBasis identify_basis(const std::string &basis, bool input_affine, const 
 /// The keywords as a dict (the options of an algorithm).
 py::dict algorithm_options(const py::kwargs &kwargs) {
     py::dict options;
-    for (const auto &item : kwargs) options[item.first] = item.second;
+    for (const auto &item : kwargs) {
+        options[item.first] = item.second;
+    }
     return options;
 }
 

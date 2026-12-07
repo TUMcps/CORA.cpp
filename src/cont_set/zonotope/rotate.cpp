@@ -40,7 +40,9 @@ Tensor aux_rotate_rows(const Tensor &M, const Tensor &R, const std::vector<int64
     const int64_t n = M.size(-1);
     const Tensor turned = M.take(dims, -1).matmul(R.matrix_transpose());
     std::vector<int64_t> source(n);
-    for (int64_t i = 0; i < n; ++i) source[i] = i;
+    for (int64_t i = 0; i < n; ++i) {
+        source[i] = i;
+    }
     source[dims[0]] = n;
     source[dims[1]] = n + 1;
     return Tensor::concat({M, turned}, -1).take(source, -1);
@@ -51,14 +53,18 @@ Tensor aux_rotate_rows(const Tensor &M, const Tensor &R, const std::vector<int64
 
 /// Raises if the inputs of Zonotope::rotate are wrong.
 void aux_check_inputs(const Zonotope &self, const std::vector<int64_t> &dims, double angle) {
-    if (!(dims.size() == 2 && dims[0] != dims[1]))
+    if (!(dims.size() == 2 && dims[0] != dims[1])) {
         CORA_FAIL(Error::wrong_value, std::string("rotate: dims must be two different states"));
-    for (const int64_t d : dims)
-        if (!(d >= 0 && d < self.dim()))
+    }
+    for (const int64_t d : dims) {
+        if (!(d >= 0 && d < self.dim())) {
             CORA_FAIL(Error::wrong_value, "rotate: the state " + std::to_string(d) +
                                               " is not in [0, " + std::to_string(self.dim()) + ")");
-    if (!(!std::isnan(angle)))
+        }
+    }
+    if (!(!std::isnan(angle))) {
         CORA_FAIL(Error::wrong_value, std::string("rotate: the angle must not be NaN"));
+    }
 }
 
 } // namespace
@@ -69,7 +75,9 @@ void aux_check_inputs(const Zonotope &self, const std::vector<int64_t> &dims, do
 Zonotope Zonotope::rotate(const std::vector<int64_t> &dims, double angle) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, dims, angle);
+    if (checks.on()) {
+        aux_check_inputs(*this, dims, angle);
+    }
 
     // 1. cosine and sine of the angle
     const double cosine = std::cos(angle), sine = std::sin(angle);

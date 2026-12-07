@@ -44,7 +44,9 @@ Zonotope LinearSys::particular_solution_time_varying(const Zonotope &U, double t
                                                      int taylor_terms) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) validate_step("particular_solution_time_varying", U, time_step, taylor_terms);
+    if (checks.on()) {
+        validate_step("particular_solution_time_varying", U, time_step, taylor_terms);
+    }
 
     // 1. the powers of A
     TaylorLinSys taylor(A());

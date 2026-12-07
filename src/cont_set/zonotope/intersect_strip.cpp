@@ -124,7 +124,9 @@ Zonotope aux_bravo(const Zonotope &Z, const Tensor &C, const Tensor &phi, const 
     Zonotope best = Z;
     double least = volume(G);
     for (int64_t j = 0; j < m; ++j) {
-        if (!(std::abs(a[j]) > limit)) continue; // the candidate is Z itself, no better than it
+        if (!(std::abs(a[j]) > limit)) {
+            continue; // the candidate is Z itself, no better than it
+        }
         const Tensor gj = G.slice(-1, j, j + 1), aj = along.slice(-1, j, j + 1);
         // every generator minus its share along g_j, and g_j scaled to the width of the strip
         const Tensor shifted = G - gj.matmul(along.divide(aj));
@@ -152,25 +154,31 @@ void aux_check_inputs(const Zonotope &self, const Tensor &C, const Tensor &phi, 
     const bool known = method == "normGen" || method == "svd" || method == "radius" ||
                        method == "alamo-FRad" || method == "alamo-volume" ||
                        method == "wang-FRad" || method == "bravo";
-    if (!(known)) CORA_FAIL(Error::wrong_value, "intersect_strip: unknown method '" + method + "'");
-    if (!(method != "svd" && method != "radius" && method != "alamo-volume"))
+    if (!(known)) {
+        CORA_FAIL(Error::wrong_value, "intersect_strip: unknown method '" + method + "'");
+    }
+    if (!(method != "svd" && method != "radius" && method != "alamo-volume")) {
         CORA_FAIL(Error::not_supported,
                   "intersect_strip: the method '" + method + "' needs an " +
                       (method == "alamo-volume" ? "enumeration of the generator subsets"
                                                 : "unconstrained optimizer"));
-    if (!(method != "wang-FRad"))
+    }
+    if (!(method != "wang-FRad")) {
         CORA_FAIL(Error::wrong_value,
                   std::string("intersect_strip: the method 'wang-FRad' needs the matrices E, F, A, "
                               "C of the observer: pass a StripObserver"));
-    if (!(method == "normGen" || method == "bravo" || C.shape()[0] == 1))
+    }
+    if (!(method == "normGen" || method == "bravo" || C.shape()[0] == 1)) {
         CORA_FAIL(Error::special_error, "intersect_strip: '" + method + "' is for a single strip");
-    if (!(method != "bravo" || self.center().ndim() == 1))
+    }
+    if (!(method != "bravo" || self.center().ndim() == 1)) {
         CORA_FAIL(Error::not_supported, ([] {
                       // a single strip: the other methods differ in the gain only
                       return std::string(
                           "intersect_strip: 'bravo' chooses among candidates per zonotope; it "
                           "supports a single zonotope, not a batch");
                   })());
+    }
 }
 
 /// Raises if the inputs of Zonotope::intersect_strip are wrong.
@@ -198,12 +206,15 @@ Zonotope Zonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Ten
                                    const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, C, phi, y, method);
+    if (checks.on()) {
+        aux_check_inputs(*this, C, phi, y, method);
+    }
 
     // 1. "bravo" builds the zonotope itself; the others differ in the gain only
     if (method == "bravo") {
-        if (C.shape()[0] > 1)
+        if (C.shape()[0] > 1) {
             warn("CORA:contSet", "intersect_strip: 'bravo' only uses the first strip");
+        }
         return aux_bravo(*this, C, phi.expand_dims(-1), y.expand_dims(-1));
     }
     // 2. the gains run on CORA's columns (k, 1)
@@ -218,7 +229,9 @@ Zonotope Zonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Ten
                                    const Tensor &lambda) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, C, phi, y, lambda);
+    if (checks.on()) {
+        aux_check_inputs(*this, C, phi, y, lambda);
+    }
 
     // 1. zonotope: intersected with the strip by the given gain
     return aux_from_lambda(*this, phi.expand_dims(-1), C, y.expand_dims(-1), lambda);
@@ -228,7 +241,9 @@ Zonotope Zonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Ten
                                    const StripObserver &aux) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, C, phi, y, aux);
+    if (checks.on()) {
+        aux_check_inputs(*this, C, phi, y, aux);
+    }
 
     // 1. gain: from the observer's matrices
     const Tensor lambda = aux_gain_wang_frad(*this, C, aux);

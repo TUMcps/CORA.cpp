@@ -57,7 +57,9 @@ void regions(const std::string &b) {
     // contiguous regions, each within the tolerance and enclosing the sigmoid
     bool contiguous = true, within = true, encloses = true;
     for (std::size_t i = 0; i < R.size(); ++i) {
-        if (i > 0) contiguous = contiguous && R[i].l == R[i - 1].u;
+        if (i > 0) {
+            contiguous = contiguous && R[i].l == R[i - 1].u;
+        }
         within = within && R[i].d <= tol + 1e-12;
         const double lo = std::max(R[i].l, -8.0), hi = std::min(R[i].u, 8.0);
         for (int j = 0; j <= 100 && lo < hi; ++j) {
@@ -111,7 +113,9 @@ void property(const std::string &b) {
             NeuralNetwork::find_region_polys(a, tol, 2, -e, e, {lo_lim}, 0.0, {1.0}, 0.0);
         for (const RegionPoly &r : R) {
             // the outer regions are the polynomials given
-            if (!std::isfinite(r.l) || !std::isfinite(r.u)) continue;
+            if (!std::isfinite(r.l) || !std::isfinite(r.u)) {
+                continue;
+            }
             within = within && r.d <= tol;
             constant = constant || r.p.size() == 1;
             for (int j = 0; j <= 50; ++j) {

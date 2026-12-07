@@ -28,8 +28,9 @@ namespace cora {
 /// A shape as text, "(2, 3)", for the messages of the checks.
 inline std::string shape_text(const std::vector<int64_t> &shape) {
     std::string text = "(";
-    for (std::size_t i = 0; i < shape.size(); ++i)
+    for (std::size_t i = 0; i < shape.size(); ++i) {
         text += (i ? ", " : "") + std::to_string(shape[i]);
+    }
     return text + ")";
 }
 
@@ -47,7 +48,9 @@ inline std::string format_number(double x) {
 inline void write_text_file(const std::string &path, const std::string &text,
                             const std::string &who) {
     std::ofstream file(path);
-    if (!file) CORA_FAIL(Error::special_error, who + ": cannot write '" + path + "'");
+    if (!file) {
+        CORA_FAIL(Error::special_error, who + ": cannot write '" + path + "'");
+    }
     file << text;
 }
 
@@ -57,13 +60,16 @@ inline std::string format_matrix(const Tensor &t, const std::string &indent) {
     const std::vector<int64_t> shape = t.shape();
     if (shape.size() != 2) {
         std::string text = indent + "batch of shape (";
-        for (std::size_t i = 0; i < shape.size(); ++i)
+        for (std::size_t i = 0; i < shape.size(); ++i) {
             text += (i ? ", " : "") + std::to_string(shape[i]);
+        }
         return text + ")\n";
     }
     const std::vector<double> values = t.data();
     std::size_t width = 0;
-    for (const double v : values) width = std::max(width, format_number(v).size());
+    for (const double v : values) {
+        width = std::max(width, format_number(v).size());
+    }
     std::string text;
     for (int64_t i = 0; i < shape[0]; ++i) {
         text += indent;

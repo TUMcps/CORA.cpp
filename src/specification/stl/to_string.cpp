@@ -39,8 +39,12 @@ bool aux_bare(const Stl &p) {
 
 /// A constant or a comparison, written plainly.
 std::string aux_leaf(const Stl &phi) {
-    if (phi.kind() == StlKind::true_) return "true";
-    if (phi.kind() == StlKind::false_) return "false";
+    if (phi.kind() == StlKind::true_) {
+        return "true";
+    }
+    if (phi.kind() == StlKind::false_) {
+        return "false";
+    }
     const StlCmp op = phi.cmp();
     return phi.expr_lhs().to_string() +
            (op == StlCmp::lt   ? " < "
@@ -53,9 +57,10 @@ std::string aux_leaf(const Stl &phi) {
 /// ~, & and |: ~ brackets its operand unless that is a temporal operator or a constant, and an
 /// operand of & and | is bracketed unless it is one.
 std::string aux_connective(const Stl &phi) {
-    if (phi.kind() == StlKind::not_)
+    if (phi.kind() == StlKind::not_) {
         return (aux_bare(phi.lhs()) ? "~" : "~(") + phi.lhs().to_string() +
                (aux_bare(phi.lhs()) ? "" : ")");
+    }
     const auto side = [](const Stl &p) {
         return aux_bare(p) ? p.to_string() : "(" + p.to_string() + ")";
     };

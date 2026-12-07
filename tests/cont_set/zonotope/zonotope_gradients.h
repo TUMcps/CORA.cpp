@@ -36,12 +36,16 @@ using Function = std::function<Inputs(const Inputs &)>;
 inline torch::Tensor weighted_sum(const Function &f, const std::vector<torch::Tensor> &x,
                                   std::vector<torch::Tensor> &weights) {
     Inputs in;
-    for (const torch::Tensor &t : x) in.push_back(cora::from_torch(t));
+    for (const torch::Tensor &t : x) {
+        in.push_back(cora::from_torch(t));
+    }
     const Inputs out = f(in);
     torch::Tensor loss = torch::zeros({}, torch::kDouble);
     for (std::size_t i = 0; i < out.size(); ++i) {
         const torch::Tensor y = cora::to_torch(out[i]);
-        if (weights.size() <= i) weights.push_back(torch::randn(y.sizes(), torch::kDouble));
+        if (weights.size() <= i) {
+            weights.push_back(torch::randn(y.sizes(), torch::kDouble));
+        }
         loss = loss + (y * weights[i]).sum();
     }
     return loss;
@@ -51,7 +55,9 @@ inline torch::Tensor weighted_sum(const Function &f, const std::vector<torch::Te
 inline void gradcheck(const std::string &name, const Function &f,
                       const std::vector<torch::Tensor> &inputs) {
     std::vector<torch::Tensor> x, weights;
-    for (const torch::Tensor &t : inputs) x.push_back(t.detach().clone().requires_grad_(true));
+    for (const torch::Tensor &t : inputs) {
+        x.push_back(t.detach().clone().requires_grad_(true));
+    }
     const torch::Tensor loss = weighted_sum(f, x, weights);
     const std::vector<torch::Tensor> grads =
         torch::autograd::grad({loss}, x, {}, false, false, true);

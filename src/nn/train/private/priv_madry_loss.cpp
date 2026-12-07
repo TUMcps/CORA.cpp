@@ -41,7 +41,9 @@ class MadryLoss final : public TorchLoss {
         const torch::Tensor x = to_torch(xt), t = to_torch(tt);
         const double noise = o_.perturbation.noise * scale_;
         // without noise every method is the point loss (CORA)
-        if (noise == 0.0) return priv_point_value(objective_, net, xt, tt);
+        if (noise == 0.0) {
+            return priv_point_value(objective_, net, xt, tt);
+        }
         const auto [l, u] = priv_input_box(o_.perturbation, x, noise);
         const torch::Tensor start = x + noise * (2.0 * priv_uniform_like(generator_, x) - 1.0);
         const torch::Tensor adversarial = priv_pgd_attack(net, start, t, noise, o_.pgd, l, u);

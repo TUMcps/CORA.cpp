@@ -52,14 +52,15 @@ std::string aux_num(double v) {
 std::string aux_escape(const std::string &s) {
     std::string out;
     for (char c : s) {
-        if (c == '&')
+        if (c == '&') {
             out += "&amp;";
-        else if (c == '<')
+        } else if (c == '<') {
             out += "&lt;";
-        else if (c == '>')
+        } else if (c == '>') {
             out += "&gt;";
-        else
+        } else {
             out += c;
+        }
     }
     return out;
 }
@@ -70,22 +71,30 @@ std::string aux_token(const std::string &s, size_t &i) {
         {"alpha", "α"}, {"beta", "β"},   {"gamma", "γ"}, {"delta", "δ"}, {"epsilon", "ε"},
         {"theta", "θ"}, {"lambda", "λ"}, {"mu", "μ"},    {"pi", "π"},    {"sigma", "σ"},
         {"tau", "τ"},   {"phi", "φ"},    {"omega", "ω"}, {"Delta", "Δ"}};
-    if (i >= s.size()) return "";
+    if (i >= s.size()) {
+        return "";
+    }
     if (s[i] == '{') {
         std::string group;
-        for (++i; i < s.size() && s[i] != '}';) group += aux_token(s, i);
+        for (++i; i < s.size() && s[i] != '}';) {
+            group += aux_token(s, i);
+        }
         ++i;
         return group;
     }
     if (s[i] == '\\') {
         size_t j = i + 1;
-        while (j < s.size() && std::isalpha(static_cast<unsigned char>(s[j])) != 0) ++j;
+        while (j < s.size() && std::isalpha(static_cast<unsigned char>(s[j])) != 0) {
+            ++j;
+        }
         const std::string name = s.substr(i + 1, j - i - 1);
         i = j;
         // a font command (\mathcal{I}) keeps only its argument; SVG text has no such fonts
         static const std::set<std::string> fonts = {"mathcal", "mathrm", "mathbf",      "mathit",
                                                     "mathbb",  "text",   "operatorname"};
-        if (fonts.count(name) != 0) return aux_token(s, i);
+        if (fonts.count(name) != 0) {
+            return aux_token(s, i);
+        }
         const auto g = greek.find(name);
         return g != greek.end() ? g->second : aux_escape(name);
     }
@@ -110,7 +119,9 @@ std::string aux_text(const std::string &s) {
             out += aux_token(s, i);
         }
     }
-    if (math) out += "</tspan>";
+    if (math) {
+        out += "</tspan>";
+    }
     return out;
 }
 
@@ -123,8 +134,9 @@ std::vector<double> aux_ticks(double lo, double hi) {
                                            : 10) *
                         mag;
     std::vector<double> ticks;
-    for (double t = std::ceil(lo / step) * step; t <= hi + numerics::kTickSlack * step; t += step)
+    for (double t = std::ceil(lo / step) * step; t <= hi + numerics::kTickSlack * step; t += step) {
         ticks.push_back(t);
+    }
     return ticks;
 }
 
@@ -142,8 +154,9 @@ struct Frame {
 // The path of a polygon in the frame, closed or not.
 std::string aux_path(const Frame &f, const Outline &p, bool close) {
     std::string d;
-    for (std::size_t i = 0; i < p.size(); ++i)
+    for (std::size_t i = 0; i < p.size(); ++i) {
         d += (i ? " L" : "M") + aux_num(f.X(p[i][0])) + " " + aux_num(f.Y(p[i][1]));
+    }
     return d + (close ? " Z" : "");
 }
 
@@ -151,7 +164,9 @@ std::string aux_path(const Frame &f, const Outline &p, bool close) {
 std::vector<const Figure::Layer *> aux_stacked(const std::vector<Figure::Layer> &layers) {
     std::vector<const Figure::Layer *> stacked;
     stacked.reserve(layers.size());
-    for (const Figure::Layer &l : layers) stacked.push_back(&l);
+    for (const Figure::Layer &l : layers) {
+        stacked.push_back(&l);
+    }
     std::stable_sort(
         stacked.begin(), stacked.end(),
         [](const Figure::Layer *p, const Figure::Layer *q) { return p->zorder < q->zorder; });
@@ -166,20 +181,28 @@ void aux_layer(std::ostringstream &out, const Frame &f, const Figure::Layer &l) 
         const Outline box = {
             {lim.x0, lim.y0}, {lim.x1, lim.y0}, {lim.x1, lim.y1}, {lim.x0, lim.y1}};
         const Outline r = Figure::clip_region(box, l.a, l.b, l.sign);
-        if (r.size() >= 3)
+        if (r.size() >= 3) {
             out << "<path d=\"" << aux_path(f, r, true) << "\" fill=\"" << l.face.hex()
                 << "\" stroke=\"" << l.edge.hex() << "\" stroke-width=\"1.2\"/>\n";
+        }
         break;
     }
     case Figure::Kind::polygons: {
         std::string d; // all polygons in one path: its fill is their union
-        for (const Outline &p : l.polygons)
-            if (p.size() >= 2) d += aux_path(f, p, true) + " ";
-        for (const Outline &p : l.polygons)
-            if (p.size() == 1)
+        for (const Outline &p : l.polygons) {
+            if (p.size() >= 2) {
+                d += aux_path(f, p, true) + " ";
+            }
+        }
+        for (const Outline &p : l.polygons) {
+            if (p.size() == 1) {
                 out << "<circle cx=\"" << aux_num(f.X(p[0][0])) << "\" cy=\""
                     << aux_num(f.Y(p[0][1])) << "\" r=\"1.5\" fill=\"" << l.edge.hex() << "\"/>\n";
-        if (d.empty()) break;
+            }
+        }
+        if (d.empty()) {
+            break;
+        }
         out << "<path d=\"" << d << "\" fill=\"" << (l.filled ? l.face.hex() : std::string("none"))
             << "\" fill-opacity=\"" << (l.filled ? l.face_alpha : 1.0) << "\" stroke=\""
             << l.edge.hex() << "\" stroke-width=\"" << l.line_width
@@ -194,9 +217,10 @@ void aux_layer(std::ostringstream &out, const Frame &f, const Figure::Layer &l) 
         break;
     // A dot per point.
     case Figure::Kind::points:
-        for (const Point &p : l.polygons[0])
+        for (const Point &p : l.polygons[0]) {
             out << "<circle cx=\"" << aux_num(f.X(p[0])) << "\" cy=\"" << aux_num(f.Y(p[1]))
                 << "\" r=\"" << l.radius << "\" fill=\"" << l.edge.hex() << "\"/>\n";
+        }
         break;
     default:
         CORA_FAIL(Error::report_to_dev, "Figure::svg: unknown layer kind; this is a bug in Figure");
@@ -212,7 +236,7 @@ void aux_surfaces(std::ostringstream &out, const Figure &fig, const Frame &f) {
     };
     // Each face with its mean depth, so that the far ones are drawn first.
     std::vector<Face> faces;
-    for (const Figure::Layer &l : fig.layers())
+    for (const Figure::Layer &l : fig.layers()) {
         for (const std::vector<Point3> &face : l.faces) {
             double depth = 0;
             Face item{0, &l, {}};
@@ -225,6 +249,7 @@ void aux_surfaces(std::ostringstream &out, const Figure &fig, const Frame &f) {
             item.depth = depth;
             faces.push_back(std::move(item));
         }
+    }
     std::stable_sort(faces.begin(), faces.end(),
                      [](const Face &a, const Face &b) { return a.depth < b.depth; });
     // The layer decides how a face looks; the faces of one layer share it.
@@ -250,25 +275,29 @@ void aux_axes(std::ostringstream &out, const Figure &fig, const Frame &f, double
     for (double t : aux_ticks(f.lim.x0, f.lim.x1)) {
         out << "<line x1=\"" << aux_num(f.X(t)) << "\" y1=\"" << top + ph << "\" x2=\""
             << aux_num(f.X(t)) << "\" y2=\"" << top + ph + 5 << "\" stroke=\"black\"/>\n";
-        if (x_ticks)
+        if (x_ticks) {
             out << "<text x=\"" << aux_num(f.X(t)) << "\" y=\"" << top + ph + 19
                 << "\" text-anchor=\"middle\">" << aux_num(t) << "</text>\n";
+        }
     }
     // The same for the y axis, on the left.
     for (double t : aux_ticks(f.lim.y0, f.lim.y1)) {
         out << "<line x1=\"" << left - 5 << "\" y1=\"" << aux_num(f.Y(t)) << "\" x2=\"" << left
             << "\" y2=\"" << aux_num(f.Y(t)) << "\" stroke=\"black\"/>\n";
-        if (y_ticks)
+        if (y_ticks) {
             out << "<text x=\"" << left - 9 << "\" y=\"" << aux_num(f.Y(t) + 4)
                 << "\" text-anchor=\"end\">" << aux_num(t) << "</text>\n";
+        }
     }
     // The titles of the axes.
-    if (x_ticks)
+    if (x_ticks) {
         out << "<text x=\"" << left + pw / 2 << "\" y=\"" << height - 12
             << "\" text-anchor=\"middle\" font-size=\"14\">" << aux_text(fig.xlabel) << "</text>\n";
-    if (y_ticks)
+    }
+    if (y_ticks) {
         out << "<text transform=\"translate(16 " << top + ph / 2 << ") rotate(-90)\" "
             << "text-anchor=\"middle\" font-size=\"14\">" << aux_text(fig.ylabel) << "</text>\n";
+    }
 }
 
 
@@ -279,10 +308,14 @@ double aux_text_width(const std::string &s) {
     double n = 0;
     for (std::size_t i = 0; i < s.size(); ++i) {
         if (s[i] == '\\') {
-            while (i + 1 < s.size() && std::isalpha(static_cast<unsigned char>(s[i + 1])) != 0) ++i;
+            while (i + 1 < s.size() && std::isalpha(static_cast<unsigned char>(s[i + 1])) != 0) {
+                ++i;
+            }
             continue;
         }
-        if (s[i] != '$' && s[i] != '{' && s[i] != '}' && s[i] != '_' && s[i] != '^') n += 1;
+        if (s[i] != '$' && s[i] != '{' && s[i] != '}' && s[i] != '_' && s[i] != '^') {
+            n += 1;
+        }
     }
     return 7.5 * n;
 }
@@ -291,17 +324,22 @@ double aux_text_width(const std::string &s) {
 void aux_legend(std::ostringstream &out, const Figure &fig, const Frame &f) {
     std::vector<const Figure::Layer *> rows;
     double text = 0;
-    for (const Figure::Layer &l : fig.layers())
+    for (const Figure::Layer &l : fig.layers()) {
         if (!l.label.empty()) {
             rows.push_back(&l);
             text = std::max(text, aux_text_width(l.label));
         }
-    if (rows.empty()) return;
+    }
+    if (rows.empty()) {
+        return;
+    }
     const double margin = 8, w = 8 + 14 + 6 + text + 8,
                  h = 16 * static_cast<double>(rows.size()) + 8;
     // the corner, in the unit square of the axes; the legend keeps a margin to the axes
     std::vector<std::vector<Outline>> layers;
-    for (const Figure::Layer &l : fig.layers()) layers.push_back(l.polygons);
+    for (const Figure::Layer &l : fig.layers()) {
+        layers.push_back(l.polygons);
+    }
     const int k = legend_corner(unit_boxes(layers, f.lim.x0, f.lim.x1, f.lim.y0, f.lim.y1),
                                 (w + 2 * margin) / f.pw, (h + 2 * margin) / f.ph);
     const double x = k == 1 || k == 2 ? f.left + margin : f.left + f.pw - margin - w;
@@ -323,20 +361,24 @@ void aux_legend(std::ostringstream &out, const Figure &fig, const Frame &f) {
 // The wire frame of the limits box of a three-dimensional figure, and the names of the axes.
 void aux_box(std::ostringstream &out, const Figure &fig, const Frame &f, const Figure::Limits &l) {
     auto at = [&](double x, double y, double z) { return fig.view({x, y, z}); };
-    for (int k = 0; k < 8; ++k)
+    for (int k = 0; k < 8; ++k) {
         for (int axis = 0; axis < 3; ++axis) {
-            if (k & (1 << axis)) continue; // each of the 12 edges once, from its lower end
+            if (k & (1 << axis)) {
+                continue; // each of the 12 edges once, from its lower end
+            }
             Point3 a = {k & 1 ? l.x1 : l.x0, k & 2 ? l.y1 : l.y0, k & 4 ? l.z1 : l.z0}, b = a;
             b[static_cast<std::size_t>(axis)] = axis == 0 ? l.x1 : axis == 1 ? l.y1 : l.z1;
             out << "<path d=\"" << aux_path(f, {at(a[0], a[1], a[2]), at(b[0], b[1], b[2])}, false)
                 << "\" fill=\"none\" stroke=\"#bbbbbb\"/>\n";
         }
+    }
     const std::string names[3] = {fig.xlabel, fig.ylabel, fig.zlabel};
     const Point ends[3] = {at(l.x1, l.y0, l.z0), at(l.x1, l.y1, l.z0), at(l.x0, l.y0, l.z1)};
-    for (int axis = 0; axis < 3; ++axis)
+    for (int axis = 0; axis < 3; ++axis) {
         out << "<text x=\"" << aux_num(f.X(ends[axis][0])) << "\" y=\""
             << aux_num(f.Y(ends[axis][1]) + 14) << "\" text-anchor=\"middle\" font-size=\"14\">"
             << aux_text(names[axis]) << "</text>\n";
+    }
 }
 
 // The axes of a 3-D figure: box and surfaces scaled to the area, one scale on both plane axes.
@@ -375,14 +417,21 @@ std::string aux_figure(const Figure &fig, double x, double y, double width, doub
         out << "<clipPath id=\"area" << x << "_" << y << "\"><rect x=\"" << left << "\" y=\"" << top
             << "\" width=\"" << f.pw << "\" height=\"" << f.ph
             << "\"/></clipPath>\n<g clip-path=\"url(#area" << x << "_" << y << ")\">\n";
-        for (const Figure::Layer *layer : aux_stacked(fig.layers())) aux_layer(out, f, *layer);
+        for (const Figure::Layer *layer : aux_stacked(fig.layers())) {
+            aux_layer(out, f, *layer);
+        }
         out << "</g>\n";
     }
-    if (fig.dimension != 3) aux_axes(out, fig, f, height, x_ticks, y_ticks);
-    if (!fig.title.empty())
+    if (fig.dimension != 3) {
+        aux_axes(out, fig, f, height, x_ticks, y_ticks);
+    }
+    if (!fig.title.empty()) {
         out << "<text x=\"" << left + f.pw / 2 << "\" y=\"22\" text-anchor=\"middle\" "
             << "font-size=\"15\">" << aux_text(fig.title) << "</text>\n";
-    if (fig.legend_on) aux_legend(out, fig, f);
+    }
+    if (fig.legend_on) {
+        aux_legend(out, fig, f);
+    }
     out << "</g>\n";
     return out.str();
 }
@@ -459,8 +508,11 @@ std::string FigureGrid::svg() const {
     // 4. the frame
     out << aux_root(width, height);
     // 5. cell by cell
-    for (int r = 0; r < rows_; ++r)
-        for (int c = 0; c < cols_; ++c) out << aux_grid_cell(*this, r, c, shared, cw, ch);
+    for (int r = 0; r < rows_; ++r) {
+        for (int c = 0; c < cols_; ++c) {
+            out << aux_grid_cell(*this, r, c, shared, cw, ch);
+        }
+    }
     // 6. the end of the picture
     out << "</svg>\n";
     // 7. result

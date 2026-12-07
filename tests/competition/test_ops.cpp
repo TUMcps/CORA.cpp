@@ -66,7 +66,9 @@ void the_operations_match_their_definitions() {
         std::vector<Eigen::Vector3d> vertices;
         for (int mask = 0; mask < 8; ++mask) {
             Eigen::Vector3d v;
-            for (Index i = 0; i < n; ++i) v(i) = (mask >> i & 1) ? box.hi(i, b) : box.lo(i, b);
+            for (Index i = 0; i < n; ++i) {
+                v(i) = (mask >> i & 1) ? box.hi(i, b) : box.lo(i, b);
+            }
             vertices.push_back(v);
             best = std::max(best, d.col(b).dot(v));
         }
@@ -177,7 +179,9 @@ int main() {
     the_operations_match_their_definitions();
     zonotope_containment_is_exact();
     the_random_numbers_are_what_they_claim();
-    if (failures == 0) std::cout << "all tests passed\n";
+    if (failures == 0) {
+        std::cout << "all tests passed\n";
+    }
     return failures == 0 ? 0 : 1;
 }
 

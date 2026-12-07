@@ -35,11 +35,18 @@ namespace {
 double aux_earliest(const Stl &phi, double time) {
     const StlKind k = phi.kind();
     // the operators that move the time on, in the order of CORA's branches
-    if (k == StlKind::next) return aux_earliest(phi.lhs(), phi.from() + time);
-    if (k == StlKind::not_) return aux_earliest(phi.lhs(), time);
-    if (k == StlKind::and_ || k == StlKind::or_)
+    if (k == StlKind::next) {
+        return aux_earliest(phi.lhs(), phi.from() + time);
+    }
+    if (k == StlKind::not_) {
+        return aux_earliest(phi.lhs(), time);
+    }
+    if (k == StlKind::and_ || k == StlKind::or_) {
         return std::min(aux_earliest(phi.lhs(), time), aux_earliest(phi.rhs(), time));
-    if (k == StlKind::finally || k == StlKind::globally) return phi.from() + time;
+    }
+    if (k == StlKind::finally || k == StlKind::globally) {
+        return phi.from() + time;
+    }
     return time;
 }
 

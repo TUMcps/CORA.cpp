@@ -38,7 +38,9 @@ namespace cora {
 std::vector<Tensor> NonlinearSys::hessian(const Tensor &x, const std::optional<Tensor> &u) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) validate_vectors("hessian", x, u);
+    if (checks.on()) {
+        validate_vectors("hessian", x, u);
+    }
 
     // 1. the number of variables
     const int64_t d = n_ + m_;
@@ -53,8 +55,9 @@ std::vector<Tensor> NonlinearSys::hessian(const Tensor &x, const std::optional<T
     // 6. room for one per output
     out.reserve(std::size_t(r_));
     // 7. the Hessian of each output
-    for (int64_t i = 0; i < r_; ++i)
+    for (int64_t i = 0; i < r_; ++i) {
         out.push_back(Expr::eval_matrix(hessian_, std::size_t(i * d * d), d, d, z, xc));
+    }
     // 8. the Hessians
     return out;
 }

@@ -40,13 +40,15 @@ namespace {
 /// Raises if the inputs of Trajectory::points_at are wrong: the array asked for, and the time
 /// point against its length.
 void aux_check_inputs(const std::optional<Tensor> &a, int64_t k, bool outputs) {
-    if (!(a.has_value()))
+    if (!(a.has_value())) {
         CORA_FAIL(Error::empty_property, std::string("trajectory: points_at needs the ") +
                                              (outputs ? "outputs y" : "states x") +
                                              " of the trajectories");
-    if (!(k >= 0 && k < a->shape()[2]))
+    }
+    if (!(k >= 0 && k < a->shape()[2])) {
         CORA_FAIL(Error::wrong_value, "trajectory: the time point " + std::to_string(k) +
                                           " is not in 0.." + std::to_string(a->shape()[2] - 1));
+    }
 }
 
 } // namespace
@@ -57,7 +59,9 @@ void aux_check_inputs(const std::optional<Tensor> &a, int64_t k, bool outputs) {
 Tensor Trajectory::points_at(int64_t k, bool outputs) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(outputs ? y_ : x_, k, outputs);
+    if (checks.on()) {
+        aux_check_inputs(outputs ? y_ : x_, k, outputs);
+    }
 
     // 1. the array asked for
     const std::optional<Tensor> &a = outputs ? y_ : x_;
@@ -80,7 +84,9 @@ std::vector<Tensor> Trajectory::points(bool outputs) const {
     all.reserve(std::size_t(K));
 
     // 2. the points of every time point
-    for (int64_t k = 0; k < K; ++k) all.push_back(points_at(k, outputs));
+    for (int64_t k = 0; k < K; ++k) {
+        all.push_back(points_at(k, outputs));
+    }
 
     // 3. the points
     return all;

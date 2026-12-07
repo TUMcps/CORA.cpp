@@ -38,8 +38,12 @@ namespace {
 
 /// MATLAB's num2str of a scalar: integers plainly, else at least 5 significant digits.
 std::string aux_num2str(double x) {
-    if (std::isnan(x)) return "NaN";
-    if (std::isinf(x)) return x < 0 ? "-Inf" : "Inf";
+    if (std::isnan(x)) {
+        return "NaN";
+    }
+    if (std::isinf(x)) {
+        return x < 0 ? "-Inf" : "Inf";
+    }
     char buf[64];
     if (x == std::floor(x) && std::fabs(x) < 1e15) {
         std::snprintf(buf, sizeof buf, "%.0f", x == 0 ? 0.0 : x);

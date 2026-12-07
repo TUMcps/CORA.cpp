@@ -91,8 +91,9 @@ int main(int argc, char **argv) {
             Zonotope(from_torch(torch::zeros({1}, gpu)), from_torch(torch::ones({1, 1}, gpu))),
         .t_final = double(K - 1) * 0.1};
     torch::Tensor size = torch::zeros({}, gpu);
-    for (const Zonotope &Y : model.reach(problem).time_point)
+    for (const Zonotope &Y : model.reach(problem).time_point) {
         size = size + to_torch(Y.generators()).abs().sum();
+    }
     size.backward();
     std::cout << "size of the sets " << size.item<double>() << ", its gradient by A_1 "
               << Ag.grad()[0].cpu() << " ("

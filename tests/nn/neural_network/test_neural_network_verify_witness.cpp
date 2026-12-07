@@ -56,8 +56,12 @@ Instance aux_instance(int seed) {
         rng.normal(W.data(), W.size(), 1.0 / std::sqrt(double(sizes[i])));
         rng.normal(b.data(), b.size(), 0.5);
         // float32 weights, as an ONNX network has
-        for (double &w : W) w = double(float(w));
-        for (double &v : b) v = double(float(v));
+        for (double &w : W) {
+            w = double(float(w));
+        }
+        for (double &v : b) {
+            v = double(float(v));
+        }
         layers.push_back(
             {Tensor::from_data(W, {sizes[i + 1], sizes[i]}), Tensor::from_data(b, {sizes[i + 1]})});
     }
@@ -67,7 +71,9 @@ Instance aux_instance(int seed) {
     rng.uniform(x.data(), x.size(), -1.0, 1.0);
     const std::vector<double> y = net.evaluate(Tensor::from_data(x, {kSamples, 2})).data();
     std::vector<double> diff(static_cast<std::size_t>(kSamples), 0.0);
-    for (std::size_t i = 0; i < diff.size(); ++i) diff[i] = y[2 * i] - y[2 * i + 1];
+    for (std::size_t i = 0; i < diff.size(); ++i) {
+        diff[i] = y[2 * i] - y[2 * i + 1];
+    }
     std::nth_element(diff.begin(), diff.begin() + kSamples / 500, diff.end());
     NnProperty p;
     p.lo = Tensor::from_data(std::vector<double>{-1.0, -1.0}, {1, 2});
@@ -97,7 +103,9 @@ int aux_wrong(const NnVerifyOptions &o) {
     int wrong = 0;
     for (int seed = 0; seed < kNetworks; ++seed) {
         const Instance inst = aux_instance(seed);
-        if (inst.net.verify(inst.property, 20, o).status == "unsat") ++wrong;
+        if (inst.net.verify(inst.property, 20, o).status == "unsat") {
+            ++wrong;
+        }
     }
     return wrong;
 }

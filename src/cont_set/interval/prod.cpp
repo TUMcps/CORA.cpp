@@ -40,9 +40,10 @@ namespace {
 /// Raises if the inputs of Interval::prod are wrong.
 void aux_check_inputs(const Interval &self, std::optional<int> dim) {
     const int along = dim.value_or(self.dim(1) == 1 ? 2 : 1);
-    if (!(along == 1 || along == 2))
+    if (!(along == 1 || along == 2)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("prod: the second argument must be either 1 or 2"));
+    }
 }
 
 } // namespace
@@ -53,7 +54,9 @@ void aux_check_inputs(const Interval &self, std::optional<int> dim) {
 Interval Interval::prod(std::optional<int> dim) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, dim);
+    if (checks.on()) {
+        aux_check_inputs(*this, dim);
+    }
 
     // 1. the dimension
     const int along = dim.value_or(this->dim(1) == 1 ? 2 : 1);
@@ -65,8 +68,9 @@ Interval Interval::prod(std::optional<int> dim) const {
     // 4. the products
     Tensor lo = a.slice(-2, 0, 1).ones_like(), hi = lo;
     // 5. one factor after the other
-    for (int64_t i = a.size(-2) - 1; i >= 0; --i)
+    for (int64_t i = a.size(-2) - 1; i >= 0; --i) {
         std::tie(lo, hi) = priv_times(a.slice(-2, i, i + 1), b.slice(-2, i, i + 1), lo, hi);
+    }
     // 6. the box
     return along == 1 ? from_matrix(lo, hi)
                       : from_matrix(lo.matrix_transpose(), hi.matrix_transpose());

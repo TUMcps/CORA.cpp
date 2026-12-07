@@ -50,8 +50,9 @@ void powers_from_an_initial_power(const std::string &b) {
     for (int trial = 0; trial < 20; ++trial) {
         const Tensor M = test::member(Q, test::coefficients(rng, 2));
         Tensor power = M;
-        for (std::size_t k = 0; k < R.size(); ++k, power = power.matmul(M))
+        for (std::size_t k = 0; k < R.size(); ++k, power = power.matmul(M)) {
             inside = inside && R[k].interval().contains(power, 1e-12);
+        }
     }
     check(inside, b + ": the powers of every member are inside");
 }

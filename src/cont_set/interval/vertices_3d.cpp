@@ -36,9 +36,10 @@ std::vector<Point3> aux_corners(const std::vector<double> &lo, const std::vector
                                 std::size_t b) {
     std::vector<Point3> corners;
     corners.reserve(8);
-    for (int k = 0; k < 8; ++k)
+    for (int k = 0; k < 8; ++k) {
         corners.push_back(
             {(k & 1 ? hi : lo)[b], (k & 2 ? hi : lo)[b + 1], (k & 4 ? hi : lo)[b + 2]});
+    }
     return corners;
 }
 
@@ -55,8 +56,11 @@ std::vector<std::vector<Point3>> Interval::vertices_3d_impl() const {
     // 3. the solids
     std::vector<std::vector<Point3>> out;
     // 4. one per member that is not empty
-    for (std::size_t b = 0; b + 2 < lo.size(); b += 3) // (x, y, z) of each batch member
-        if (!empty[b / 3]) out.push_back(aux_corners(lo, hi, b));
+    for (std::size_t b = 0; b + 2 < lo.size(); b += 3) { // (x, y, z) of each batch member
+        if (!empty[b / 3]) {
+            out.push_back(aux_corners(lo, hi, b));
+        }
+    }
     // 5. the solids
     return out;
 }

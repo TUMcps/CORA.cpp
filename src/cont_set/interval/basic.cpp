@@ -37,7 +37,9 @@ Interval Interval::with(Tensor inf, Tensor sup) const {
 // the element axes are the last elem_rank_, the batch axes the ones before
 Shape Interval::elem_shape() const {
     Shape s;
-    for (int64_t a = inf_.ndim() - elem_rank_; a < inf_.ndim(); ++a) s.push_back(inf_.shape()[a]);
+    for (int64_t a = inf_.ndim() - elem_rank_; a < inf_.ndim(); ++a) {
+        s.push_back(inf_.shape()[a]);
+    }
     return s;
 }
 
@@ -51,7 +53,9 @@ Shape Interval::elem_shape() const {
 /// The shape of the batch of boxes, () for one box.
 Shape Interval::batch_shape() const {
     Shape s;
-    for (int64_t a = 0; a < inf_.ndim() - elem_rank_; ++a) s.push_back(inf_.shape()[a]);
+    for (int64_t a = 0; a < inf_.ndim() - elem_rank_; ++a) {
+        s.push_back(inf_.shape()[a]);
+    }
     return s;
 }
 

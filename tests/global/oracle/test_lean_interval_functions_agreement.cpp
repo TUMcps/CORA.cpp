@@ -41,7 +41,9 @@ Interval aux_box(test::oracle::Random &rnd, int n, double low, double high) {
     for (int i = 0; i < n; ++i) {
         a[i] = rnd.uniform(low, high);
         b[i] = rnd.uniform(low, high);
-        if (a[i] > b[i]) std::swap(a[i], b[i]);
+        if (a[i] > b[i]) {
+            std::swap(a[i], b[i]);
+        }
     }
     return {test::vec(a), test::vec(b)};
 }
@@ -52,13 +54,15 @@ bool aux_agree(const std::string &what, const Interval &a, const lean::Interval 
     const std::pair<std::vector<double>, std::vector<double>> mine{a.inf().data(), a.sup().data()};
     const std::pair<Tensor, Tensor> theirs = b.gather();
     const std::vector<double> lo = theirs.first.data(), hi = theirs.second.data();
-    for (std::size_t i = 0; i < lo.size(); ++i)
-        for (const auto &[x, y] : {std::pair{mine.first[i], lo[i]}, {mine.second[i], hi[i]}})
+    for (std::size_t i = 0; i < lo.size(); ++i) {
+        for (const auto &[x, y] : {std::pair{mine.first[i], lo[i]}, {mine.second[i], hi[i]}}) {
             if (std::abs(x - y) > agree * std::max(1.0, std::abs(y))) {
                 std::cerr << "  " << what << ": " << x << " in CORA.cpp, " << y
                           << " in the oracle\n";
                 ok = false;
             }
+        }
+    }
     return ok;
 }
 
@@ -83,7 +87,9 @@ void aux_function(const std::string &name, double agree, double low, double high
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     aux_function(
         "exp", kLooseAgree, -5, 5, [](const Interval &I) { return I.exp(); },
         [](const lean::Interval &I) { return I.exp(kTerms); });

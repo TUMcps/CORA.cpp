@@ -50,8 +50,9 @@ std::vector<double> aux_lengths(const PolyZonotope &S) {
     std::vector<double> len(static_cast<std::size_t>(m), 0.0);
     for (int64_t j = 0; j < m; ++j) {
         const double w = (j < h && priv_is_even(S.exponents()[std::size_t(j)])) ? 0.25 : 1.0;
-        for (int64_t i = 0; i < n; ++i)
+        for (int64_t i = 0; i < n; ++i) {
             len[std::size_t(j)] += w * g[std::size_t(j * n + i)] * g[std::size_t(j * n + i)];
+        }
     }
     return len;
 }
@@ -74,22 +75,31 @@ Split aux_split(const std::vector<double> &len, int64_t h, int64_t q, std::size_
     // the generators after the first order * n - n by length are boxed
     for (std::size_t k = keep; k < by_length.size(); ++k) {
         boxed[std::size_t(by_length[k])] = 1;
-        if (by_length[k] < h)
+        if (by_length[k] < h) {
             sp.boxed_dep.push_back(by_length[k]);
-        else
+        } else {
             sp.boxed_ind.push_back(by_length[k] - h);
+        }
     }
-    for (int64_t j = 0; j < h; ++j)
-        if (!boxed[std::size_t(j)]) sp.kept_dep.push_back(j);
-    for (int64_t j = 0; j < q; ++j)
-        if (!boxed[std::size_t(h + j)]) sp.kept_ind.push_back(j);
+    for (int64_t j = 0; j < h; ++j) {
+        if (!boxed[std::size_t(j)]) {
+            sp.kept_dep.push_back(j);
+        }
+    }
+    for (int64_t j = 0; j < q; ++j) {
+        if (!boxed[std::size_t(h + j)]) {
+            sp.kept_ind.push_back(j);
+        }
+    }
     return sp;
 }
 
 /// The exponents of the columns.
 Exponents aux_exponents_of(const Exponents &E, const std::vector<int64_t> &columns) {
     Exponents out;
-    for (const int64_t j : columns) out.push_back(E[std::size_t(j)]);
+    for (const int64_t j : columns) {
+        out.push_back(E[std::size_t(j)]);
+    }
     return out;
 }
 
@@ -113,9 +123,10 @@ PolyZonotope aux_box_shortest(const PolyZonotope &S, int order) {
 
 /// Raises if the inputs of PolyZonotope::reduce are wrong.
 void aux_check_inputs(int order) {
-    if (!(order >= 1))
+    if (!(order >= 1)) {
         CORA_FAIL(Error::wrong_value,
                   "reduce: the order must be at least 1, got " + std::to_string(order));
+    }
 }
 
 } // namespace
@@ -126,7 +137,9 @@ void aux_check_inputs(int order) {
 PolyZonotope PolyZonotope::reduce(int order) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(order);
+    if (checks.on()) {
+        aux_check_inputs(order);
+    }
 
     // 1. too many generators: the shortest ones are enclosed by a zonotope
     const int64_t m = num_dependent() + GI_.shape()[0];

@@ -60,7 +60,7 @@ void taylm_contains(const std::string &b, Activation a, const NnOptions &options
     Rng rng(4);
     std::vector<double> random(40);
     rng.uniform(random.data(), random.size(), lo, hi);
-    for (int i = 0; i < 9 + 20; ++i)
+    for (int i = 0; i < 9 + 20; ++i) {
         for (int j = 0; j <= (i < 9 ? 8 : 0); ++j) {
             const double x = i < 9 ? lo + (hi - lo) * i / 8.0 : random[2 * std::size_t(i - 9)],
                          z = i < 9 ? lo + (hi - lo) * j / 8.0 : random[2 * std::size_t(i - 9) + 1];
@@ -71,6 +71,7 @@ void taylm_contains(const std::string &b, Activation a, const NnOptions &options
                 inside = inside && r[0] <= v[k] + 1e-12 && v[k] - 1e-12 <= r[1];
             }
         }
+    }
     check(inside, b + ": the sampled outputs lie in the bounds");
 }
 
@@ -186,7 +187,9 @@ std::pair<long double, long double> aux_parabola(long double a, long double b1, 
     const auto q = [&](long double x) { return (a * x + b1) * x + c; };
     long double lo = std::min(q(x0), q(x1));
     const long double hi = std::max(q(x0), q(x1)), vertex = -b1 / (2.0L * a);
-    if (x0 <= vertex && vertex <= x1) lo = std::min(lo, q(vertex));
+    if (x0 <= vertex && vertex <= x1) {
+        lo = std::min(lo, q(vertex));
+    }
     return {lo, hi};
 }
 

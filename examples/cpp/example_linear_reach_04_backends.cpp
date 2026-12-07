@@ -75,11 +75,12 @@ int main() {
 
     // Evaluation ------------------------------------------------------------------------------
 
-    for (std::size_t i = 1; i < centers.size(); ++i)
+    for (std::size_t i = 1; i < centers.size(); ++i) {
         std::cout << "eigen and " << backends[i] << " differ by "
                   << std::max(std::abs(centers[0][0] - centers[i][0]),
                               std::abs(centers[0][1] - centers[i][1]))
                   << "\n";
+    }
 
     // example completed
     return 0;

@@ -38,12 +38,15 @@ namespace cora {
 
 NeuralNetwork cast_network(const NeuralNetwork &nn, const torch::TensorOptions &options) {
     // 1. fail if the network is not a dense chain
-    if (!(nn.is_dense() && nn.is_chain()))
+    if (!(nn.is_dense() && nn.is_chain())) {
         CORA_FAIL(Error::not_supported, "the network of an agent must be dense layers in a chain");
+    }
     // 2. the weights as torch tensors of the agent's dtype and device, whatever backend they are on
     const auto torch_weights = [&](const Tensor &t) {
         // NOLINTNEXTLINE(backend): a network built on another backend is moved to libtorch here
-        if (is_torch(t)) return to_torch(t).detach().to(options);
+        if (is_torch(t)) {
+            return to_torch(t).detach().to(options);
+        }
         const std::vector<double> values = t.data();
         std::vector<int64_t> shape(t.shape().begin(), t.shape().end());
         return torch::from_blob(const_cast<double *>(values.data()), shape, torch::kFloat64)
@@ -53,8 +56,9 @@ NeuralNetwork cast_network(const NeuralNetwork &nn, const torch::TensorOptions &
     // 3. the layers of the network
     std::vector<NeuralNetwork::Layer> layers;
     // 4. the layers cast
-    for (const NeuralNetwork::Layer &layer : nn.layers())
+    for (const NeuralNetwork::Layer &layer : nn.layers()) {
         layers.push_back({from_torch(torch_weights(layer.W)), from_torch(torch_weights(layer.b))});
+    }
     // 5. the cast network
     return NeuralNetwork(layers, nn.activations());
 }

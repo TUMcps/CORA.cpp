@@ -50,9 +50,15 @@ std::vector<double> aux_uniform(Rng &rng, int64_t count, double low, double high
 std::optional<int64_t> aux_given_dimension(const std::optional<int64_t> &dimension,
                                            const std::optional<Tensor> &center,
                                            const std::optional<Tensor> &max_radius) {
-    if (dimension) return dimension;
-    if (center) return center->size(-1);
-    if (max_radius && max_radius->numel() > 1) return max_radius->size(-1);
+    if (dimension) {
+        return dimension;
+    }
+    if (center) {
+        return center->size(-1);
+    }
+    if (max_radius && max_radius->numel() > 1) {
+        return max_radius->size(-1);
+    }
     return std::nullopt;
 }
 
@@ -78,22 +84,27 @@ CORA_FROM_NUMBERS Tensor aux_draw(Rng &rng, int64_t n, const Tensor *given, doub
 /// Raises if the inputs of Interval::generate_random are wrong.
 void aux_check_inputs(const std::optional<int64_t> &dimension, const std::optional<Tensor> &center,
                       const std::optional<Tensor> &max_radius) {
-    if (!(!dimension || *dimension >= 1))
+    if (!(!dimension || *dimension >= 1)) {
         CORA_FAIL(Error::wrong_value, "generate_random: the dimension must be at least 1, got " +
                                           std::to_string(*dimension));
-    if (!(!max_radius || max_radius->min().item() >= 0))
+    }
+    if (!(!max_radius || max_radius->min().item() >= 0)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("generate_random: max_radius must be nonnegative"));
+    }
     // the given center and radii are vectors of the dimension (a single radius is repeated)
     const std::optional<int64_t> n = aux_given_dimension(dimension, center, max_radius);
-    if (!n) return;
+    if (!n) {
+        return;
+    }
     const Shape vector{*n};
     if (!((!center || center->shape() == vector) &&
-          (!max_radius || max_radius->numel() == 1 || max_radius->shape() == vector)))
+          (!max_radius || max_radius->numel() == 1 || max_radius->shape() == vector))) {
         CORA_FAIL(Error::wrong_value,
                   "generate_random: the center and max_radius must be vectors of the "
                   "dimension " +
                       std::to_string(*n));
+    }
 }
 
 } // namespace
@@ -106,7 +117,9 @@ CORA_FROM_NUMBERS Interval Interval::generate_random(Rng &rng, std::optional<int
                                                      const std::optional<Tensor> &max_radius) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(dimension, center, max_radius);
+    if (checks.on()) {
+        aux_check_inputs(dimension, center, max_radius);
+    }
 
     // 1. the dimension: given, else that of the center or the radii, else random
     const int64_t n = aux_dimension(rng, dimension, center, max_radius);
@@ -117,7 +130,9 @@ CORA_FROM_NUMBERS Interval Interval::generate_random(Rng &rng, std::optional<int
     // 4. the radius: given or randomly drawn
     Tensor r = max_radius ? *max_radius : aux_draw(rng, n, given, 0.0, 10.0);
     // 5. one radius for all
-    if (r.numel() == 1) r = r.reshape({1}).tile({n});
+    if (r.numel() == 1) {
+        r = r.reshape({1}).tile({n});
+    }
     // 6. the radius, symmetric to keep the center
     const Tensor radius = (r * 0.5).multiply(aux_draw(rng, n, given, 0.0, 1.0));
     // 7. the box

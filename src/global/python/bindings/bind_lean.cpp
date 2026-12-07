@@ -396,19 +396,20 @@ void bind_lean(py::module_ &top) {
                 const py::tuple layer = py::cast<py::tuple>(item);
                 const std::string kind = py::cast<std::string>(layer[0]);
                 // the layer of the name, with its weights or its slope
-                if (kind == "linear")
+                if (kind == "linear") {
                     out.push_back(
                         lean::NnLayer::linear(tensor_of(layer[1], "W"), tensor_of(layer[2], "b")));
-                else if (kind == "relu")
+                } else if (kind == "relu") {
                     out.push_back(lean::NnLayer::relu());
-                else if (kind == "leakyRelu")
+                } else if (kind == "leakyRelu") {
                     out.push_back(lean::NnLayer::leaky_relu(py::cast<double>(layer[1])));
-                else if (kind == "sigmoid")
+                } else if (kind == "sigmoid") {
                     out.push_back(lean::NnLayer::sigmoid());
-                else if (kind == "tanh")
+                } else if (kind == "tanh") {
                     out.push_back(lean::NnLayer::tanh());
-                else
+                } else {
                     CORA_FAIL(Error::wrong_value, "evaluate_network: unknown layer " + kind);
+                }
             }
             // nnLayer.evaluateZonotope per layer at the poly_method
             return lean::evaluate_network(out, Z, poly_method);
@@ -464,7 +465,9 @@ void bind_lean(py::module_ &top) {
             [](const lean::LinearSys &sys, const lean::Zonotope &initial_set, double t_final,
                const py::kwargs &kwargs) {
                 py::dict rest;
-                for (const auto &item : kwargs) rest[item.first] = item.second;
+                for (const auto &item : kwargs) {
+                    rest[item.first] = item.second;
+                }
                 alg::Standard standard;
                 standard.zonotope_order = 10;
                 const alg::Standard a = fill(standard, rest);

@@ -62,9 +62,15 @@ bool aux_empty_object(const Polytope &P) {
 
 /// The answer for an empty object, by CORA's table (representsa_emptyObject).
 bool aux_empty_object_answer(const Polytope &P, const std::string &type) {
-    if (type == "polytope" || type == "hyperplane" || type == "interval") return true;
-    if (type == "origin" || type == "point" || type == "parallelotope") return false;
-    if (type == "fullspace") return P.is_h_rep();
+    if (type == "polytope" || type == "hyperplane" || type == "interval") {
+        return true;
+    }
+    if (type == "origin" || type == "point" || type == "parallelotope") {
+        return false;
+    }
+    if (type == "fullspace") {
+        return P.is_h_rep();
+    }
     return P.dim() == 0 || (P.is_v_rep() && P.V().numel() == 0);
 }
 
@@ -75,8 +81,11 @@ bool aux_empty_object_answer(const Polytope &P, const std::string &type) {
 double aux_box_support(const Tensor &like, const Row &lb, const Row &ub, const Row &a, bool upper) {
     const Interval box(priv_vector_tensor(like, lb), priv_vector_tensor(like, ub));
     Row direction = a;
-    if (!upper)
-        for (double &x : direction) x = -x;
+    if (!upper) {
+        for (double &x : direction) {
+            x = -x;
+        }
+    }
     const double value = box.support_function(priv_vector_tensor(like, direction)).item();
     return upper ? value : -value;
 }
@@ -91,27 +100,37 @@ bool aux_is_interval(const Polytope &P, double tol) {
     std::vector<bool> check(rows.size(), false);
     for (std::size_t c = 0; c < rows.size(); ++c) {
         const Row &a = rows[c];
-        if (std::all_of(a.begin(), a.end(), [](double x) { return x == 0.0; })) continue;
+        if (std::all_of(a.begin(), a.end(), [](double x) { return x == 0.0; })) {
+            continue;
+        }
         // the single nonzero entry, if there is one, bounds its coordinate
         std::vector<std::size_t> nonzero;
-        for (std::size_t i = 0; i < n; ++i)
-            if (!within_tol(a[i], 0.0, tol)) nonzero.push_back(i);
+        for (std::size_t i = 0; i < n; ++i) {
+            if (!within_tol(a[i], 0.0, tol)) {
+                nonzero.push_back(i);
+            }
+        }
         if (nonzero.size() != 1) {
             check[c] = true;
             continue;
         }
         const std::size_t i = nonzero[0];
-        if (a[i] > 0)
+        if (a[i] > 0) {
             ub[i] = std::min(offsets[c] / priv_norm(a), ub[i]);
-        else
+        } else {
             lb[i] = std::max(-offsets[c] / priv_norm(a), lb[i]);
+        }
     }
     // a row with several entries must not cut the box
     const Tensor &like = P.is_h_rep() ? P.A() : P.V();
     for (std::size_t c = 0; c < rows.size(); ++c) {
-        if (!check[c] || aux_box_support(like, lb, ub, rows[c], true) <= offsets[c]) continue;
+        if (!check[c] || aux_box_support(like, lb, ub, rows[c], true) <= offsets[c]) {
+            continue;
+        }
         // the box is empty if it is beyond the row, else the row decides about emptiness
-        if (aux_box_support(like, lb, ub, rows[c], false) > offsets[c]) return true;
+        if (aux_box_support(like, lb, ub, rows[c], false) > offsets[c]) {
+            return true;
+        }
         return P.representsa("emptySet", tol);
     }
     return true;
@@ -121,8 +140,12 @@ bool aux_is_interval(const Polytope &P, double tol) {
 /// aux_isConHyperplane): after normalization the equalities are one.
 bool aux_is_con_hyperplane(const Polytope &P, double tol) {
     HostH H = priv_host_h(P.constraints());
-    if (H.Ae.size() == 1) return true;
-    if (priv_compact_zeros(H, tol)) return false;
+    if (H.Ae.size() == 1) {
+        return true;
+    }
+    if (priv_compact_zeros(H, tol)) {
+        return false;
+    }
     priv_normalize_rows(H);
     priv_compact_to_equality(H, tol);
     return H.Ae.size() == 1;
@@ -132,7 +155,9 @@ bool aux_is_con_hyperplane(const Polytope &P, double tol) {
 bool aux_is_halfspace(const Polytope &P, double tol) {
     if (P.is_v_rep() && !P.is_h_rep()) {
         // in 1D a half-line has its infinite vertices of one sign
-        if (P.dim() != 1) return false;
+        if (P.dim() != 1) {
+            return false;
+        }
         bool negative = false, positive = false;
         for (const double x : P.V().data()) {
             negative = negative || x == -kInf;
@@ -140,23 +165,34 @@ bool aux_is_halfspace(const Polytope &P, double tol) {
         }
         return negative != positive;
     }
-    if (P.b().numel() == 1 && P.be().numel() == 0) return true;
-    if (P.be().numel() > 0) return false;
+    if (P.b().numel() == 1 && P.be().numel() == 0) {
+        return true;
+    }
+    if (P.be().numel() > 0) {
+        return false;
+    }
     HostH H = priv_host_h(P.constraints());
     priv_compact_zeros(H, tol);
     priv_normalize_rows(H);
     // all pairs of unit rows are equal
     bool parallel = !H.A.empty();
-    for (const Row &a : H.A)
-        for (const Row &c : H.A) parallel = parallel && within_tol(priv_dot(a, c), 1.0, tol);
+    for (const Row &a : H.A) {
+        for (const Row &c : H.A) {
+            parallel = parallel && within_tol(priv_dot(a, c), 1.0, tol);
+        }
+    }
     return parallel;
 }
 
 /// Whether the set is a single point (CORA's 'point'): one vertex in 1D, else a set without
 /// interior whose affine subspace has dimension zero. The empty set is no point.
 bool aux_is_point(const Polytope &P, Tol tol) {
-    if (priv_polytope_is_empty(P)) return false;
-    if (P.dim() == 1) return priv_polytope_vertices(P).size() == 1;
+    if (priv_polytope_is_empty(P)) {
+        return false;
+    }
+    if (P.dim() == 1) {
+        return priv_polytope_vertices(P).size() == 1;
+    }
     const auto [full, subspace] = P.is_full_dim_subspace(tol);
     return !full && subspace.shape().back() == 0;
 }
@@ -164,7 +200,9 @@ bool aux_is_point(const Polytope &P, Tol tol) {
 /// Whether the origin is the set: it contains the origin and its box is smaller than tol.
 bool aux_is_origin(const Polytope &P, double tol) {
     const Tensor &like = P.is_h_rep() ? P.A() : P.V();
-    if (!P.contains(zeros_block(like, P.dim(), 1).squeeze(-1), "exact", tol)) return false;
+    if (!P.contains(zeros_block(like, P.dim(), 1).squeeze(-1), "exact", tol)) {
+        return false;
+    }
     return P.interval().norm(Tensor::Norm::two).item() <= tol;
 }
 
@@ -173,27 +211,49 @@ bool aux_is_origin(const Polytope &P, double tol) {
 
 /// The types that every set answers alike; nothing for the others.
 std::optional<bool> aux_same_for_all(const std::string &type) {
-    if (type == "polytope" || type == "convexSet" || type == "levelSet") return true;
-    if (type == "probZonotope") return false;
+    if (type == "polytope" || type == "convexSet" || type == "levelSet") {
+        return true;
+    }
+    if (type == "probZonotope") {
+        return false;
+    }
     return std::nullopt;
 }
 
 /// Whether the polytope represents the type, by the test of that type.
 bool aux_by_type(const Polytope &P, const std::string &type, double tol, const Tol &tol_arg) {
-    if (type == "origin") return aux_is_origin(P, tol);
-    if (type == "point") return aux_is_point(P, tol_arg);
-    if (type == "fullspace") return priv_is_fullspace(P, tol);
-    if (type == "emptySet") return priv_polytope_is_empty(P);
-    if (type == "conHyperplane") return aux_is_con_hyperplane(P, tol);
-    if (type == "halfspace") return aux_is_halfspace(P, tol);
-    if (type == "interval") return aux_is_interval(P, tol);
-    if (type == "hyperplane")
+    if (type == "origin") {
+        return aux_is_origin(P, tol);
+    }
+    if (type == "point") {
+        return aux_is_point(P, tol_arg);
+    }
+    if (type == "fullspace") {
+        return priv_is_fullspace(P, tol);
+    }
+    if (type == "emptySet") {
+        return priv_polytope_is_empty(P);
+    }
+    if (type == "conHyperplane") {
+        return aux_is_con_hyperplane(P, tol);
+    }
+    if (type == "halfspace") {
+        return aux_is_halfspace(P, tol);
+    }
+    if (type == "interval") {
+        return aux_is_interval(P, tol);
+    }
+    if (type == "hyperplane") {
         return P.is_h_rep() && P.A().shape()[P.A().ndim() - 2] == 0 && P.Ae().shape()[0] == 1;
-    if (type == "ellipsoid")
+    }
+    if (type == "ellipsoid") {
         return (P.dim() == 1 && P.is_bounded() && !priv_polytope_is_empty(P)) ||
                aux_is_point(P, tol_arg);
+    }
     // a capsule is a bounded segment in 1D; the other types are the bounded sets
-    if (type == "capsule") return P.dim() == 1 && P.is_bounded();
+    if (type == "capsule") {
+        return P.dim() == 1 && P.is_bounded();
+    }
     return P.is_bounded();
 }
 
@@ -203,13 +263,15 @@ bool aux_by_type(const Polytope &P, const std::string &type, double tol, const T
 /// Raises if the inputs of Polytope::representsa are wrong.
 void aux_check_inputs(const Polytope &self, const std::string &type, const Tol &tol_arg,
                       const Tensor &A, const Tensor &V) {
-    if (!(priv_is_set_type(type)))
+    if (!(priv_is_set_type(type))) {
         CORA_FAIL(Error::wrong_value,
                   "representsa: '" + type + "' is not a type of set that CORA knows");
+    }
     check_tol(tol_arg, (self.is_h_rep() ? A : V).dtype(), "representsa");
-    if (!(type != "zonotope" && type != "parallelotope"))
+    if (!(type != "zonotope" && type != "parallelotope")) {
         CORA_FAIL(Error::not_supported,
                   "representsa: the comparison of a polytope with '" + type + "' is not supported");
+    }
 }
 
 } // namespace
@@ -220,16 +282,22 @@ void aux_check_inputs(const Polytope &self, const std::string &type, const Tol &
 bool Polytope::representsa(const std::string &type, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, type, tol_arg, A_, V_);
+    if (checks.on()) {
+        aux_check_inputs(*this, type, tol_arg, A_, V_);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
     // 2. an empty object: the table of CORA
-    if (aux_empty_object(*this)) return aux_empty_object_answer(*this, type);
+    if (aux_empty_object(*this)) {
+        return aux_empty_object_answer(*this, type);
+    }
     // 3. the types that every set answers alike
     const std::optional<bool> same = aux_same_for_all(type);
     // 4. the answer, if there is one
-    if (same) return *same;
+    if (same) {
+        return *same;
+    }
     // 5. the test of the type
     return aux_by_type(*this, type, tol, tol_arg);
 }

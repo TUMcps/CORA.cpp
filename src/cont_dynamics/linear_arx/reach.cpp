@@ -53,7 +53,9 @@ Zonotope aux_input_set(const ReachProblem<> &problem, const Tensor &like, int64_
 /// the input set themselves.
 std::pair<LinearARX, Zonotope> aux_noisy_model(const LinearARX &self, const ReachProblem<> &problem,
                                                const Zonotope &U, const Tensor &like) {
-    if (!problem.noise_set) return {self, U};
+    if (!problem.noise_set) {
+        return {self, U};
+    }
     const int64_t q = self.output_dim(), p = self.order();
     const Tensor I = like.eye_like(q).expand_dims(0);
     const Tensor Z = like.zeros_like(Shape{p, q, q});
@@ -67,7 +69,9 @@ std::pair<LinearARX, Zonotope> aux_noisy_model(const LinearARX &self, const Reac
 Tensor aux_nominal_input(const ReachProblem<> &problem, const Zonotope &U, const Tensor &like,
                          int64_t K, int64_t m, int64_t q) {
     Tensor u = problem.input ? *problem.input : like.zeros_like(Shape{m});
-    if (u.ndim() == 2) u = u.slice(0, 0, K);
+    if (u.ndim() == 2) {
+        u = u.slice(0, 0, K);
+    }
     u = u + U.center();
     if (problem.noise_set) {
         const Tensor v = problem.noise_set->center();
@@ -109,28 +113,34 @@ void aux_check_inputs(const ReachProblem<> &problem, int64_t p, int64_t q, int64
                       double time_step) {
     // the fields the system uses, and the initial window
     reject_unused("reach", problem, Uses::noise_set | Uses::input);
-    if (!(problem.initial_set && problem.initial_set->dim() == p * q))
+    if (!(problem.initial_set && problem.initial_set->dim() == p * q)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "reach: the initial set is the window of the first p outputs (" +
                       std::to_string(p * q) + ")");
+    }
     // the sets of the inputs and of the noise, then the horizon and the nominal input
-    if (!(!problem.input_set || problem.input_set->dim() == m))
+    if (!(!problem.input_set || problem.input_set->dim() == m)) {
         CORA_FAIL(Error::dimension_mismatch, std::string("reach: U must have the input dimension"));
-    if (!(!problem.noise_set || problem.noise_set->dim() == q))
+    }
+    if (!(!problem.noise_set || problem.noise_set->dim() == q)) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("reach: V must have the output dimension"));
-    if (!(!problem.disturbance_set))
+    }
+    if (!(!problem.disturbance_set)) {
         CORA_FAIL(Error::not_supported,
                   std::string("reach: a linear ARX model has no disturbance W"));
+    }
     // the horizon holds the given outputs, the nominal input has a row per time point
     const int64_t K = priv_steps(time_step, problem.t_final, "reach") + 1;
-    if (!(K >= p))
+    if (!(K >= p)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("reach: the horizon must hold the given outputs"));
+    }
     if (!(!problem.input || (problem.input->shape().back() == m &&
-                             (problem.input->ndim() == 1 || problem.input->shape()[0] >= K))))
+                             (problem.input->ndim() == 1 || problem.input->shape()[0] >= K)))) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("reach: input must be (m) or one row per time point"));
+    }
 }
 
 
@@ -142,7 +152,9 @@ void aux_check_inputs(const ReachProblem<> &problem, int64_t p, int64_t q, int64
 ReachSet<> LinearARX::reach(const ReachProblem<> &problem) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(problem, order(), output_dim(), input_dim(), time_step_);
+    if (checks.on()) {
+        aux_check_inputs(problem, order(), output_dim(), input_dim(), time_step_);
+    }
 
     // 1. the sizes: order, outputs, inputs
     const int64_t p = order(), q = output_dim(), m = input_dim();

@@ -27,10 +27,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 void priv_check_capsules(const Capsule &C, const Capsule &S, const char *operation) {
-    if (S.dim() != C.dim())
+    if (S.dim() != C.dim()) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string(operation) + ": the capsules differ in dimension, " +
                       std::to_string(C.dim()) + " and " + std::to_string(S.dim()));
+    }
 }
 
 } // namespace cora

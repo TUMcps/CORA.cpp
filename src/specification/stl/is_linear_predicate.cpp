@@ -33,7 +33,9 @@ bool Stl::is_linear_predicate() const {
     InputChecks checks;
 
     // 1. a comparison: linear sides
-    if (kind() == StlKind::comparison) return expr_lhs().is_linear() && expr_rhs().is_linear();
+    if (kind() == StlKind::comparison) {
+        return expr_lhs().is_linear() && expr_rhs().is_linear();
+    }
     // 2. a conjunction of linear predicates
     return kind() == StlKind::and_ && lhs().is_linear_predicate() && rhs().is_linear_predicate();
 }

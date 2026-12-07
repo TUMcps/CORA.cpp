@@ -187,11 +187,15 @@ template <class F>
 void parallel_for(int64_t count, long long work, F f) {
     const int threads = threads_for(count, work);
     if (threads <= 1) {
-        for (int64_t i = 0; i < count; ++i) f(i);
+        for (int64_t i = 0; i < count; ++i) {
+            f(i);
+        }
         return;
     }
 #pragma omp parallel for num_threads(threads) schedule(static)
-    for (int64_t i = 0; i < count; ++i) f(i);
+    for (int64_t i = 0; i < count; ++i) {
+        f(i);
+    }
 }
 
 } // namespace cora::host

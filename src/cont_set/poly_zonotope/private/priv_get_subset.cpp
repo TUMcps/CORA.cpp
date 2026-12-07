@@ -35,15 +35,21 @@ namespace {
 /// a^k by repeated products from 1 (CORALean's powDown at nearest).
 double aux_power(double a, int k) {
     double r = 1.0;
-    for (int t = 0; t < k; ++t) r = a * r;
+    for (int t = 0; t < k; ++t) {
+        r = a * r;
+    }
     return r;
 }
 
 /// The binomial coefficient C(e, j), 0 for j > e, exact for the exponents of a set.
 double aux_choose(int e, int j) {
-    if (j > e) return 0.0;
+    if (j > e) {
+        return 0.0;
+    }
     double r = 1.0;
-    for (int t = 1; t <= j; ++t) r = r * double(e - j + t) / double(t);
+    for (int t = 1; t <= j; ++t) {
+        r = r * double(e - j + t) / double(t);
+    }
     return r;
 }
 
@@ -56,7 +62,9 @@ ExpandedColumns priv_get_subset_expand(const Tensor &G, const Exponents &E, std:
                                        double cen, double rad) {
     const int64_t h = int64_t(E.size()), n = G.shape()[1];
     int e_max = 0;
-    for (const std::vector<int> &col : E) e_max = std::max(e_max, col[k]);
+    for (const std::vector<int> &col : E) {
+        e_max = std::max(e_max, col[k]);
+    }
     const int64_t w = e_max + 1;
     const std::vector<double> g = G.data();
     std::vector<double> out(std::size_t(h * w * n));
@@ -69,8 +77,9 @@ ExpandedColumns priv_get_subset_expand(const Tensor &G, const Exponents &E, std:
             const double f =
                 aux_choose(e, j) * aux_power(cen, std::max(e - j, 0)) * aux_power(rad, j);
             const int64_t col = i * w + j;
-            for (int64_t r = 0; r < n; ++r)
+            for (int64_t r = 0; r < n; ++r) {
                 out[std::size_t(col * n + r)] = f * g[std::size_t(i * n + r)] + 0.0;
+            }
             Ex.push_back(E[std::size_t(i)]);
             Ex.back()[k] = j;
         }

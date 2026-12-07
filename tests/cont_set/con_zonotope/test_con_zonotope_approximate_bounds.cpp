@@ -70,7 +70,9 @@ void bounds_property(const std::string &b) {
         std::vector<double> extra(B * p);
         rng.normal(extra.data(), extra.size(), 1.0);
         // offsets that keep the origin inside, so no member is empty
-        for (int i = 0; i < B * p; ++i) rhs[i] = 0.5 + std::abs(extra[i]);
+        for (int i = 0; i < B * p; ++i) {
+            rhs[i] = 0.5 + std::abs(extra[i]);
+        }
         // the generators drawn as CORA's columns (B, n, m), one per row for the call
         const Tensor ct = Tensor::from_data(c, {B, n}),
                      Gt = Tensor::from_data(G, {B, n, m}).matrix_transpose(),

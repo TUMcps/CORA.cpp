@@ -77,8 +77,9 @@ Tensor aux_center(const Ellipsoid &E) { return E.q().expand_dims(-1); }
 std::vector<double> aux_norms(const Ellipsoid &E, const Tensor &P) {
     std::vector<double> norms;
     norms.reserve(std::size_t(P.shape()[1]));
-    for (int64_t j = 0; j < P.shape()[1]; ++j)
+    for (int64_t j = 0; j < P.shape()[1]; ++j) {
         norms.push_back(priv_ellipsoid_norm(E, P.slice(1, j, j + 1) - aux_center(E)).item());
+    }
     return norms;
 }
 
@@ -95,8 +96,12 @@ bool aux_inside(const Ellipsoid &E, const Tensor &G, const std::vector<double> &
                 double tol) {
     const double value = priv_ellipsoid_norm(E, sum).item();
     // a partial sum is a point of the set
-    if (value > 1.0 + tol) return false;
-    if (next == order.size() || value + rest <= 1.0 + tol) return true;
+    if (value > 1.0 + tol) {
+        return false;
+    }
+    if (next == order.size() || value + rest <= 1.0 + tol) {
+        return true;
+    }
     const int64_t j = order[next];
     const double remaining = rest - norms[j];
     const Tensor column = G.slice(1, j, j + 1);
@@ -130,13 +135,17 @@ Tensor aux_point_flags(const Ellipsoid &E, const Tensor &p, double tol) {
             const std::vector<double> x = p.data(), c = E.q().data();
             for (int64_t k = 0; k < N; ++k) {
                 double far = 0.0;
-                for (int64_t i = 0; i < n; ++i) far = std::max(far, std::abs(x[k * n + i] - c[i]));
+                for (int64_t i = 0; i < n; ++i) {
+                    far = std::max(far, std::abs(x[k * n + i] - c[i]));
+                }
                 flags[k] = far <= tol ? 1.0 : 0.0;
             }
         } else {
             // else the ellipsoid norm of each point at most 1 + tol
             const std::vector<double> norms = aux_norms(E, p.reshape({N, n}).matrix_transpose());
-            for (int64_t k = 0; k < N; ++k) flags[k] = norms[k] <= 1.0 + tol ? 1.0 : 0.0;
+            for (int64_t k = 0; k < N; ++k) {
+                flags[k] = norms[k] <= 1.0 + tol ? 1.0 : 0.0;
+            }
         }
     }
     return Tensor::like(E.Q(), flags, batch);
@@ -148,28 +157,38 @@ Tensor aux_point_flags(const Ellipsoid &E, const Tensor &p, double tol) {
 /// Raises if the call is refused: a batch, a method, or the wrong dimension. Only points
 /// are decided with "approx" (exactly, as CORA does); for a set it needs an SDP.
 void aux_check_inputs(const Ellipsoid &E, int64_t n, const std::string &method, bool is_set) {
-    if (E.Q().ndim() != 2)
+    if (E.Q().ndim() != 2) {
         CORA_FAIL(Error::not_supported, std::string("contains: it decides one ellipsoid; "
                                                     "a batch is not supported"));
-    if (method != "exact" && method != "approx")
+    }
+    if (method != "exact" && method != "approx") {
         CORA_FAIL(Error::wrong_value,
                   "contains: the method must be 'exact' or 'approx', got '" + method + "'");
-    if (is_set && method == "approx")
+    }
+    if (is_set && method == "approx") {
         CORA_FAIL(Error::not_supported,
                   std::string("contains: the method 'approx' needs an SDP solver"));
-    if (n != E.dim())
+    }
+    if (n != E.dim()) {
         CORA_FAIL(Error::dimension_mismatch, "contains: the set has dimension " +
                                                  std::to_string(n) + ", the ellipsoid " +
                                                  std::to_string(E.dim()));
+    }
 }
 
 /// The outcome for an ellipsoid that is a point p0 or empty, if it is one: whether the set
 /// (a point `q`, a column, empty, or neither) is contained.
 std::optional<bool> aux_degenerate(const Ellipsoid &E, bool s_empty, const Tensor *s_point,
                                    double tol) {
-    if (priv_is_empty(E)) return s_empty;
-    if (!priv_is_point(E)) return std::nullopt;
-    if (s_point) return (*s_point - aux_center(E)).abs().max().item() <= tol;
+    if (priv_is_empty(E)) {
+        return s_empty;
+    }
+    if (!priv_is_point(E)) {
+        return std::nullopt;
+    }
+    if (s_point) {
+        return (*s_point - aux_center(E)).abs().max().item() <= tol;
+    }
     return s_empty;
 }
 
@@ -180,9 +199,10 @@ std::optional<bool> aux_degenerate(const Ellipsoid &E, bool s_empty, const Tenso
 void aux_check_inputs(const Ellipsoid &self, const Tol &tol_arg, const Tensor &Q, const Tensor &p,
                       const std::string &method) {
     check_tol(tol_arg, Q.dtype(), "contains");
-    if (!(p.defined() && p.ndim() >= 1))
+    if (!(p.defined() && p.ndim() >= 1)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("contains: the points must be (..., n), one point per row"));
+    }
     aux_check_inputs(self, p.size(-1), method, false);
 }
 
@@ -205,9 +225,10 @@ void aux_check_inputs(const Ellipsoid &self, const Tol &tol_arg, const Tensor &Q
                       const Ellipsoid &S, const std::string &method) {
     check_tol(tol_arg, Q.dtype(), "contains");
     aux_check_inputs(self, S.dim(), method, true);
-    if (!(S.Q().ndim() == 2))
+    if (!(S.Q().ndim() == 2)) {
         CORA_FAIL(Error::not_supported,
                   std::string("contains: it decides one ellipsoid; a batch is not supported"));
+    }
 }
 
 } // namespace
@@ -220,7 +241,9 @@ void aux_check_inputs(const Ellipsoid &self, const Tol &tol_arg, const Tensor &Q
 Mask Ellipsoid::contains(const Tensor &p, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, Q_, p, method);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, Q_, p, method);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, Q_.dtype());
@@ -234,7 +257,9 @@ Mask Ellipsoid::contains(const Tensor &p, const std::string &method, Tol tol_arg
 bool Ellipsoid::contains(const Zonotope &S, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, Q_, S, method);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, Q_, S, method);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, Q_.dtype());
@@ -244,9 +269,13 @@ bool Ellipsoid::contains(const Zonotope &S, const std::string &method, Tol tol_a
     // 3. a point
     const bool s_point = S.representsa("point");
     // 4. degenerate cases
-    if (const auto done = aux_degenerate(*this, false, s_point ? &c : nullptr, tol)) return *done;
+    if (const auto done = aux_degenerate(*this, false, s_point ? &c : nullptr, tol)) {
+        return *done;
+    }
     // 5. a point zonotope
-    if (s_point) return aux_contains_points(*this, c, tol);
+    if (s_point) {
+        return aux_contains_points(*this, c, tol);
+    }
     // 6. the zonotope
     return aux_contains_zonotope(*this, c, S.generators().matrix_transpose(), tol);
 }
@@ -254,12 +283,18 @@ bool Ellipsoid::contains(const Zonotope &S, const std::string &method, Tol tol_a
 bool Ellipsoid::contains(const Interval &S, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, Q_, S, method);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, Q_, S, method);
+    }
 
     // 1. an empty box is contained anywhere, an unbounded one nowhere (E is bounded)
-    if (S.is_empty()) return true;
+    if (S.is_empty()) {
+        return true;
+    }
     // 2. unbounded: not contained
-    if (!S.is_bounded().all()) return false;
+    if (!S.is_bounded().all()) {
+        return false;
+    }
     // 3. via the zonotope
     return contains(S.zonotope(), method, tol_arg);
 }
@@ -267,7 +302,9 @@ bool Ellipsoid::contains(const Interval &S, const std::string &method, Tol tol_a
 bool Ellipsoid::contains(const Ellipsoid &S, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, Q_, S, method);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, Q_, S, method);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, Q_.dtype());
@@ -277,12 +314,17 @@ bool Ellipsoid::contains(const Ellipsoid &S, const std::string &method, Tol tol_
     // 3. its center
     const Tensor c = aux_center(S);
     // 4. degenerate cases
-    if (const auto done = aux_degenerate(*this, priv_is_empty(S), s_point ? &c : nullptr, tol))
+    if (const auto done = aux_degenerate(*this, priv_is_empty(S), s_point ? &c : nullptr, tol)) {
         return *done;
+    }
     // 5. empty: contained
-    if (priv_is_empty(S)) return true;
+    if (priv_is_empty(S)) {
+        return true;
+    }
     // 6. a point
-    if (s_point) return aux_contains_points(*this, c, tol);
+    if (s_point) {
+        return aux_contains_points(*this, c, tol);
+    }
     // 7. an ellipsoid in an ellipsoid needs an SDP
     CORA_FAIL(
         Error::not_supported,

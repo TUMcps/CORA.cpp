@@ -40,8 +40,11 @@ namespace cora {
 ZonotopeNorm priv_zonotope_norm_minimizer(const HostZonotope &Z, const std::vector<double> &p) {
     constexpr double kInf = std::numeric_limits<double>::infinity();
     if (Z.m == 0) {
-        for (const double x : p)
-            if (x != 0) return {kInf, {}};
+        for (const double x : p) {
+            if (x != 0) {
+                return {kInf, {}};
+            }
+        }
         return {0.0, {}};
     }
     // variables (s, beta): min s, G beta = p, -s <= beta_i <= s
@@ -50,8 +53,11 @@ ZonotopeNorm priv_zonotope_norm_minimizer(const HostZonotope &Z, const std::vect
     lp.f.assign(lp.n, 0.0);
     lp.f[0] = 1.0;
     lp.Aeq.assign(std::size_t(Z.n * lp.n), 0.0);
-    for (int64_t i = 0; i < Z.n; ++i)
-        for (int64_t j = 0; j < Z.m; ++j) lp.Aeq[i * lp.n + 1 + j] = Z.G[i * Z.m + j];
+    for (int64_t i = 0; i < Z.n; ++i) {
+        for (int64_t j = 0; j < Z.m; ++j) {
+            lp.Aeq[i * lp.n + 1 + j] = Z.G[i * Z.m + j];
+        }
+    }
     lp.beq = p;
     lp.Aineq.assign(std::size_t(2 * Z.m * lp.n), 0.0);
     lp.bineq.assign(std::size_t(2 * Z.m), 0.0);
@@ -61,7 +67,9 @@ ZonotopeNorm priv_zonotope_norm_minimizer(const HostZonotope &Z, const std::vect
         lp.Aineq[(2 * j + 1) * lp.n + 1 + j] = -1.0;
     }
     const LinProgResult r = linprog(lp);
-    if (r.status != LinProgResult::Status::optimal) return {kInf, {}};
+    if (r.status != LinProgResult::Status::optimal) {
+        return {kInf, {}};
+    }
     return {r.fval, std::vector<double>(r.x.begin() + 1, r.x.end())};
 }
 

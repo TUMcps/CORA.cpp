@@ -36,9 +36,10 @@ namespace {
 
 /// Raises if the inputs of ContSet::rand_point are wrong.
 void aux_check_inputs(int64_t N) {
-    if (!(N >= 0))
+    if (!(N >= 0)) {
         CORA_FAIL(Error::wrong_value,
                   "rand_point: the number of points must be nonnegative, got " + std::to_string(N));
+    }
 }
 
 } // namespace
@@ -49,7 +50,9 @@ void aux_check_inputs(int64_t N) {
 Tensor ContSet::rand_point(int64_t N, Rng &rng) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(N);
+    if (checks.on()) {
+        aux_check_inputs(N);
+    }
 
     // 1. the class checks the rest
     checks.hand_over();

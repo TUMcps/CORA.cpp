@@ -32,8 +32,9 @@ void infimum_is_the_smallest_member(const std::string &b) {
     const Interval A = test::random_matrix(rng, 3, 1.0);
     check(A.contains(A.infimum(), 0.0), b + ": the infimum is a member");
     bool below = true;
-    for (int trial = 0; trial < 20; ++trial)
+    for (int trial = 0; trial < 20; ++trial) {
         below = below && A.infimum().less_equal(test::member(A, rng)).min().item() != 0;
+    }
     check(below, b + ": below every member");
     const Interval T = test::random_matrix(rng, 2, 1.0);
     const Interval batch = Interval::stack({T, test::example()});

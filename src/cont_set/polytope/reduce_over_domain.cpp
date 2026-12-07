@@ -41,17 +41,20 @@ namespace {
 /// Raises if the inputs of Polytope::reduce_over_domain are wrong.
 void aux_check_inputs(const Polytope &self, const std::string &type, const Tensor &A,
                       const Interval &dom) {
-    if (!(type == "outer" || type == "inner"))
+    if (!(type == "outer" || type == "inner")) {
         CORA_FAIL(Error::wrong_value,
                   "reduce_over_domain: the type must be outer or inner, got '" + type + "'");
-    if (!(self.is_h_rep() && A.ndim() == 2 && A.shape()[0] > 0))
+    }
+    if (!(self.is_h_rep() && A.ndim() == 2 && A.shape()[0] > 0)) {
         CORA_FAIL(Error::special_error,
                   std::string("reduce_over_domain: it needs a single polytope with halfspaces"));
-    if (!(dom.dim() == self.dim() && dom.elem_rank() == 1))
+    }
+    if (!(dom.dim() == self.dim() && dom.elem_rank() == 1)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "reduce_over_domain: the domain must be a box of dimension " +
                       std::to_string(self.dim()) + ", got the shape " +
                       shape_text(dom.inf().shape()));
+    }
 }
 
 } // namespace
@@ -62,7 +65,9 @@ void aux_check_inputs(const Polytope &self, const std::string &type, const Tenso
 Polytope Polytope::reduce_over_domain(const Interval &dom, const std::string &type) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, type, A_, dom);
+    if (checks.on()) {
+        aux_check_inputs(*this, type, A_, dom);
+    }
 
     // 1. the unit rows, the ranges of their entries and of their offsets
     const Polytope unit = normalize_constraints("A");

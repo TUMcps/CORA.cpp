@@ -40,13 +40,19 @@ std::vector<Tensor> NonlinearSys::variables(const Tensor &x, const std::optional
     // 1. the columns of the states
     std::vector<Tensor> z = variable_columns(x);
     // 2. no inputs: the states
-    if (m_ == 0) return z;
+    if (m_ == 0) {
+        return z;
+    }
     // 3. the inputs
     Tensor U = *u;
     // 4. a single input column serves every point
-    if (U.shape()[1] == 1 && x.shape()[1] != 1) U = U.matmul(x.ones_like({1, x.shape()[1]}));
+    if (U.shape()[1] == 1 && x.shape()[1] != 1) {
+        U = U.matmul(x.ones_like({1, x.shape()[1]}));
+    }
     // 5. the inputs follow the states
-    for (Tensor &column : variable_columns(U)) z.push_back(std::move(column));
+    for (Tensor &column : variable_columns(U)) {
+        z.push_back(std::move(column));
+    }
     // 6. the variables
     return z;
 }
@@ -61,7 +67,9 @@ std::vector<Range> NonlinearSys::variables(const Range &x, const std::optional<R
     // 4. room for one per variable
     out.reserve(lo.size());
     // 5. range of each variable
-    for (std::size_t i = 0; i < lo.size(); ++i) out.emplace_back(lo[i], hi[i]);
+    for (std::size_t i = 0; i < lo.size(); ++i) {
+        out.emplace_back(lo[i], hi[i]);
+    }
     // 6. the ranges
     return out;
 }

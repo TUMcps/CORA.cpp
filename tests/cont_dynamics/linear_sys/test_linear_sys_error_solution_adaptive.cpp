@@ -31,9 +31,10 @@ void a_given_order_is_the_series(const std::string &b) {
         const Zonotope R =
             sys.error_solution_adaptive(dynamic_part(), std::nullopt, kStep, 1e-3, terms);
         const Zonotope PU = sys.particular_solution_time_varying(dynamic_part(), kStep, terms);
-        for (const std::vector<double> &d : {std::vector<double>{1, 0}, {0, 1}, {1, -2}})
+        for (const std::vector<double> &d : {std::vector<double>{1, 0}, {0, 1}, {1, -2}}) {
             check(test::close(support(R, d), support(PU, d), 1e-13),
                   b + ": order " + std::to_string(terms));
+        }
     }
 }
 

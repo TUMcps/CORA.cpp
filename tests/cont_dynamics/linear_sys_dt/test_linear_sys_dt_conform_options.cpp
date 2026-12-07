@@ -71,8 +71,9 @@ void the_frobenius_cost_matches_matlab_cora(const std::string &b) {
         // the factors the outputs see (any value of the others is optimal, see the docstring)
         const std::vector<double> alpha = r.scaling.data();
         bool factors = true;
-        for (const std::size_t i : {0, 1, 4, 7, 8, 9})
+        for (const std::size_t i : {0, 1, 4, 7, 8, 9}) {
             factors = factors && std::abs(alpha[i] - p[i]) <= 1e-4;
+        }
         check(factors, b + " " + constraints + ": the factors");
         check(sys.isconform(suite, r.sets, 1e-7).conform, b + " " + constraints + ": conformant");
     }
@@ -126,8 +127,9 @@ void the_outliers_match_matlab_cora(const std::string &b) {
         const ConformCheck c = sys.isconform(suite, s.sets, 1e-7);
         const std::vector<double> inside = c.inside.data();
         bool others = true;
-        for (int64_t m = 0; m < 12; ++m)
+        for (int64_t m = 0; m < 12; ++m) {
             others = others && (m == 3 || m == 8 || inside[std::size_t(m)] > 0);
+        }
         check(others, b + " " + method + ": the others are inside");
     }
 }

@@ -35,8 +35,9 @@ class PyContSet : public ContSet {
     Tensor support_function_impl(const Tensor &d) const override {
         py::gil_scoped_acquire gil;
         const py::object value = call("_support_function", values(d));
-        if (py::isinstance<py::float_>(value) || py::isinstance<py::int_>(value))
+        if (py::isinstance<py::float_>(value) || py::isinstance<py::int_>(value)) {
             return Tensor::like(d, {py::cast<double>(value)}, Shape{});
+        }
         return tensor_of(value, "_support_function");
     }
     Interval interval_impl() const override { return py::cast<Interval>(call("_interval")); }
@@ -57,8 +58,9 @@ class PyContSet : public ContSet {
             const auto a = py::array_t < double,
                        py::array::c_style | py::array::forcecast > ::ensure(p);
             Outline polygon;
-            for (py::ssize_t i = 0; i < a.shape(0); ++i)
+            for (py::ssize_t i = 0; i < a.shape(0); ++i) {
                 polygon.push_back({a.at(i, 0), a.at(i, 1)});
+            }
             out.push_back(polygon);
         }
         return out;
@@ -72,8 +74,9 @@ class PyContSet : public ContSet {
                        py::array::c_style | py::array::forcecast > ::ensure(p);
             std::vector<Point3> corners;
             corners.reserve(static_cast<std::size_t>(a.shape(0)));
-            for (py::ssize_t i = 0; i < a.shape(0); ++i)
+            for (py::ssize_t i = 0; i < a.shape(0); ++i) {
                 corners.push_back({a.at(i, 0), a.at(i, 1), a.at(i, 2)});
+            }
             out.push_back(corners);
         }
         return out;
@@ -81,7 +84,9 @@ class PyContSet : public ContSet {
     std::string display_impl() const override {
         py::gil_scoped_acquire gil;
         const py::function f = py::get_override(static_cast<const ContSet *>(this), "_display");
-        if (f) return py::cast<std::string>(f());
+        if (f) {
+            return py::cast<std::string>(f());
+        }
         // the default display
         return class_name() + " of dimension " + std::to_string(dim());
     }
@@ -97,9 +102,10 @@ class PyContSet : public ContSet {
     py::object call(const char *name, A &&...args) const {
         py::gil_scoped_acquire gil;
         const py::function f = py::get_override(static_cast<const ContSet *>(this), name);
-        if (!f)
+        if (!f) {
             CORA_FAIL(Error::not_supported, class_name() + " does not define " + name +
                                                 "; a subclass of cora.sets.ContSet implements it");
+        }
         return f(std::forward<A>(args)...);
     }
 };
@@ -140,8 +146,9 @@ void bind_registry(py::module_ &m) {
         "binary_pairs",
         [] {
             py::list out;
-            for (const BinaryPair &p : binary_pairs())
+            for (const BinaryPair &p : binary_pairs()) {
                 out.append(py::make_tuple(binary_op_name(p.op), p.left, p.right));
+            }
             // the pairs as (op, left, right) tuples
             return out;
         },
@@ -191,12 +198,20 @@ Tensor::Norm norm_of(const py::object &type);
 /// The norm of a Python value: 1, 2, inf or "fro".
 Tensor::Norm norm_of(const py::object &type) {
     if (py::isinstance<py::str>(type)) {
-        if (py::cast<std::string>(type) == "fro") return Tensor::Norm::fro;
+        if (py::cast<std::string>(type) == "fro") {
+            return Tensor::Norm::fro;
+        }
     } else if (is_number(type)) {
         const double p = py::cast<double>(type);
-        if (p == 1) return Tensor::Norm::one;
-        if (p == 2) return Tensor::Norm::two;
-        if (std::isinf(p) && p > 0) return Tensor::Norm::inf;
+        if (p == 1) {
+            return Tensor::Norm::one;
+        }
+        if (p == 2) {
+            return Tensor::Norm::two;
+        }
+        if (std::isinf(p) && p > 0) {
+            return Tensor::Norm::inf;
+        }
     }
     CORA_FAIL(Error::wrong_value, "cora: the norm type must be 1, 2, inf or 'fro'");
 }
@@ -237,10 +252,11 @@ void bind_cont_set(py::module_ &m) {
             "rand_point",
             [](const ContSet &S, int64_t N, cora::Rng &rng, const std::string &type) {
                 // a class with one sampler answers 'standard' only, as every class takes the type
-                if (type != "standard")
+                if (type != "standard") {
                     CORA_FAIL(Error::not_supported,
                               "rand_point: this class samples with type 'standard' only, got '" +
                                   type + "'");
+                }
                 return values(S.rand_point(N, rng));
             },
             py::arg("N"), py::arg("rng"), py::arg("type") = "standard", docs::ContSet_rand_point)
@@ -255,7 +271,9 @@ void bind_cont_set(py::module_ &m) {
             "vertices",
             [](const ContSet &S) {
                 py::list polygons;
-                for (const Outline &p : S.vertices()) polygons.append(polygon_array(p));
+                for (const Outline &p : S.vertices()) {
+                    polygons.append(polygon_array(p));
+                }
                 return polygons;
             },
             docs::ContSet_vertices)
@@ -264,8 +282,9 @@ void bind_cont_set(py::module_ &m) {
             [](const ContSet &S) {
                 // the corner lists of the faces
                 py::list corners;
-                for (const std::vector<Point3> &p : S.vertices_3d())
+                for (const std::vector<Point3> &p : S.vertices_3d()) {
                     corners.append(points3_array(p));
+                }
                 return corners;
             },
             docs::ContSet_vertices_3d)
@@ -301,7 +320,9 @@ void bind_cont_set(py::module_ &m) {
             "enlarge",
             [](const ContSet &S, const py::object &factor) {
                 // enlarge by a number or per dimension
-                if (is_number(factor)) return object_of(S.enlarge(py::cast<double>(factor)));
+                if (is_number(factor)) {
+                    return object_of(S.enlarge(py::cast<double>(factor)));
+                }
                 return object_of(S.enlarge(point_of(factor, "the factor")));
             },
             py::arg("factor"), docs::ContSet_enlarge)
@@ -314,7 +335,9 @@ void bind_cont_set(py::module_ &m) {
         .def(
             "times",
             [](const ContSet &S, const py::object &factor) {
-                if (is_number(factor)) return object_of(S.times(py::cast<double>(factor)));
+                if (is_number(factor)) {
+                    return object_of(S.times(py::cast<double>(factor)));
+                }
                 return object_of(S.times(point_of(factor, "the factor")));
             },
             py::arg("factor"), docs::ContSet_times)
@@ -340,7 +363,9 @@ void bind_cont_set(py::module_ &m) {
             [](const ContSet &S, const std::vector<std::array<int64_t, 2>> &blocks) {
                 py::list parts;
                 // the parts of a decomposition
-                for (const Set &part : S.decompose(blocks)) parts.append(object_of(part));
+                for (const Set &part : S.decompose(blocks)) {
+                    parts.append(object_of(part));
+                }
                 return parts;
             },
             py::arg("blocks"), docs::ContSet_decompose)
@@ -363,12 +388,16 @@ void bind_cont_set(py::module_ &m) {
             py::arg("c"), py::arg("d"), docs::ContSet_project_on_hyperplane)
         .def("__eq__",
              [](const py::object &S1, const py::object &S2) -> py::object {
-                 if (!py::isinstance<ContSet>(S2)) return not_implemented();
+                 if (!py::isinstance<ContSet>(S2)) {
+                     return not_implemented();
+                 }
                  return py::cast(eq(set_of(S1), set_of(S2)));
              })
         .def("__ne__",
              [](const py::object &S1, const py::object &S2) -> py::object {
-                 if (!py::isinstance<ContSet>(S2)) return not_implemented();
+                 if (!py::isinstance<ContSet>(S2)) {
+                     return not_implemented();
+                 }
                  return py::cast(ne(set_of(S1), set_of(S2)));
              })
         .def("display", &ContSet::display, docs::ContSet_display)
@@ -377,49 +406,66 @@ void bind_cont_set(py::module_ &m) {
         .def("__add__",
              [](const py::object &S1, const py::object &S2) -> py::object {
                  // operators with other sets
-                 if (!py::isinstance<ContSet>(S2)) return not_implemented();
+                 if (!py::isinstance<ContSet>(S2)) {
+                     return not_implemented();
+                 }
                  return binary<&plus>(S1, S2);
              })
         .def("__and__",
              [](const py::object &S1, const py::object &S2) -> py::object {
-                 if (!py::isinstance<ContSet>(S2)) return not_implemented();
+                 if (!py::isinstance<ContSet>(S2)) {
+                     return not_implemented();
+                 }
                  return binary<&intersect>(S1, S2);
              })
         .def("__or__",
              [](const py::object &S1, const py::object &S2) -> py::object {
-                 if (!py::isinstance<ContSet>(S2)) return not_implemented();
+                 if (!py::isinstance<ContSet>(S2)) {
+                     return not_implemented();
+                 }
                  return binary<&unite>(S1, S2);
              })
         .def(
             "__contains__",
             [](const py::object &S1, const py::object &S2) {
-                if (py::isinstance<ContSet>(S2)) return contains(set_of(S1), set_of(S2));
+                if (py::isinstance<ContSet>(S2)) {
+                    return contains(set_of(S1), set_of(S2));
+                }
                 // a point is tested by the class of the first set
-                if (py::isinstance<Interval>(S1))
+                if (py::isinstance<Interval>(S1)) {
                     return py::cast<const Interval &>(S1).contains(point_of(S2, "the point")).all();
+                }
                 // a zonotope answers a mask: one flag per point
-                if (py::isinstance<Zonotope>(S1))
+                if (py::isinstance<Zonotope>(S1)) {
                     return py::cast<const Zonotope &>(S1)
                         .contains(point_of(S2, "the points"))
                         .all();
+                }
                 // contains dispatches on the class of the first set
-                if (py::isinstance<ConZonotope>(S1))
+                if (py::isinstance<ConZonotope>(S1)) {
                     return py::cast<const ConZonotope &>(S1).contains(point_of(S2, "the points"));
-                if (py::isinstance<ZonoBundle>(S1))
+                }
+                if (py::isinstance<ZonoBundle>(S1)) {
                     return py::cast<const ZonoBundle &>(S1).contains(point_of(S2, "the points"));
-                if (py::isinstance<Polytope>(S1))
+                }
+                if (py::isinstance<Polytope>(S1)) {
                     return py::cast<const Polytope &>(S1).contains(point_of(S2, "the points"));
-                if (py::isinstance<Ellipsoid>(S1))
+                }
+                if (py::isinstance<Ellipsoid>(S1)) {
                     return py::cast<const Ellipsoid &>(S1)
                         .contains(point_of(S2, "the points"))
                         .all();
+                }
                 // the batch tests answer all() of the mask
-                if (py::isinstance<Capsule>(S1))
+                if (py::isinstance<Capsule>(S1)) {
                     return py::cast<const Capsule &>(S1).contains(point_of(S2, "the points")).all();
-                if (py::isinstance<EmptySet>(S1))
+                }
+                if (py::isinstance<EmptySet>(S1)) {
                     return py::cast<const EmptySet &>(S1).contains(point_of(S2, "the points"));
-                if (py::isinstance<Fullspace>(S1))
+                }
+                if (py::isinstance<Fullspace>(S1)) {
                     return py::cast<const Fullspace &>(S1).contains(operand_set(S2).get());
+                }
                 CORA_FAIL(
                     Error::not_supported,
                     "point containment is implemented for intervals, zonotopes, constrained "
@@ -429,11 +475,15 @@ void bind_cont_set(py::module_ &m) {
         // A <= B is B.contains(A), A >= B is A.contains(B) (a class with its own <= keeps it)
         .def("__le__",
              [](const py::object &S1, const py::object &S2) -> py::object {
-                 if (!py::isinstance<ContSet>(S2)) return not_implemented();
+                 if (!py::isinstance<ContSet>(S2)) {
+                     return not_implemented();
+                 }
                  return py::cast(contains(set_of(S2), set_of(S1)));
              })
         .def("__ge__", [](const py::object &S1, const py::object &S2) -> py::object {
-            if (!py::isinstance<ContSet>(S2)) return not_implemented();
+            if (!py::isinstance<ContSet>(S2)) {
+                return not_implemented();
+            }
             return py::cast(contains(set_of(S1), set_of(S2)));
         });
     bind_registry(m);

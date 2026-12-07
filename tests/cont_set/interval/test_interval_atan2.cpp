@@ -76,11 +76,12 @@ void atan2_encloses_the_image_off_the_cut(const std::string &b) {
         const Tensor y = Y.rand_point(15, rng).matrix_transpose(),
                      x = X.rand_point(15, rng).matrix_transpose();
         bool inside = true;
-        for (int k = 0; k < 15; ++k)
+        for (int k = 0; k < 15; ++k) {
             inside =
                 inside &&
                 R.contains(
                     y.slice(-1, k, k + 1).squeeze(-1).atan2(x.slice(-1, k, k + 1).squeeze(-1)));
+        }
         check(inside, b + ": atan2 of a sample is in the result");
     }
 }

@@ -55,9 +55,10 @@ void shapes(const std::string &b) {
     check(plane.representsa("conHyperplane") && !test::square_h().representsa("conHyperplane"),
           b + ": conHyperplane");
     // the bounded sets are constrained zonotopes and bundles
-    for (const char *type : {"conZonotope", "zonoBundle", "polyZonotope", "conPolyZono"})
+    for (const char *type : {"conZonotope", "zonoBundle", "polyZonotope", "conPolyZono"}) {
         check(test::square_h().representsa(type) && !halfspace.representsa(type),
               b + ": bounded: " + std::string(type));
+    }
     check(Polytope(Tensor({{-1.0}, {1.0}}), vec({0.0, 1.0})).representsa("capsule") &&
               !test::square_h().representsa("capsule"),
           b + ": capsule");

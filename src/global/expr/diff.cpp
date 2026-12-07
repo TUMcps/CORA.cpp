@@ -113,14 +113,19 @@ Expr Expr::diff(int i) const {
     // 1. the node
     const Node &n = *node_;
     // 2. a constant does not change
-    if (n.op == ExprOp::constant) return Expr(0.0);
+    if (n.op == ExprOp::constant) {
+        return Expr(0.0);
+    }
     // 3. a variable changes by one if it is the one
-    if (n.op == ExprOp::var) return Expr(n.index == i ? 1.0 : 0.0);
+    if (n.op == ExprOp::var) {
+        return Expr(n.index == i ? 1.0 : 0.0);
+    }
     // 4. the chain rule needs the inner derivative for every operation
     const Expr da = n.a.diff(i);
     // 5. sum, difference, product and quotient rule
-    if (n.op == ExprOp::add || n.op == ExprOp::sub || n.op == ExprOp::mul || n.op == ExprOp::div)
+    if (n.op == ExprOp::add || n.op == ExprOp::sub || n.op == ExprOp::mul || n.op == ExprOp::div) {
         return aux_diff_binary(n.op, n.a, n.b, i, da);
+    }
     // 6. the chain rule of the elementary functions
     return aux_diff_unary(n.op, n.a, n.index, n.value, da);
 }

@@ -106,7 +106,9 @@ inline Stl random_formula(cora::Rng &rng, int depth) {
     }
     // an inner node: ~a, a & b or a | b
     const Stl a = random_formula(rng, depth - 1);
-    if (u[1] < 0.3) return ~a;
+    if (u[1] < 0.3) {
+        return ~a;
+    }
     const Stl b = random_formula(rng, depth - 1);
     return u[1] < 0.65 ? (a & b) : (a | b);
 }
@@ -114,15 +116,21 @@ inline Stl random_formula(cora::Rng &rng, int depth) {
 /// The states with coordinates in {-1.5, -1, ..., 1.5}: they meet every comparison's boundary.
 inline std::vector<std::vector<double>> states() {
     std::vector<std::vector<double>> out;
-    for (int i = -3; i <= 3; ++i)
-        for (int j = -3; j <= 3; ++j) out.push_back({i / 2.0, j / 2.0});
+    for (int i = -3; i <= 3; ++i) {
+        for (int j = -3; j <= 3; ++j) {
+            out.push_back({i / 2.0, j / 2.0});
+        }
+    }
     return out;
 }
 
 /// Whether two formulas without temporal operators hold at the same states.
 inline bool equivalent(const Stl &a, const Stl &b) {
-    for (const auto &s : states())
-        if (holds(a, s) != holds(b, s)) return false;
+    for (const auto &s : states()) {
+        if (holds(a, s) != holds(b, s)) {
+            return false;
+        }
+    }
     return true;
 }
 

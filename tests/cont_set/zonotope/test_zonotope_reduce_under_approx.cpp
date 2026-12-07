@@ -79,7 +79,7 @@ void nothing_to_reduce(const std::string &b) {
 /// contains with tol 1e-10), for random zonotopes and orders.
 void result_is_inside(const std::string &b) {
     cora::Rng rng(121);
-    for (const char *name : {"yang", "raghuraman", "kochdumper"})
+    for (const char *name : {"yang", "raghuraman", "kochdumper"}) {
         for (const auto &[n, m, order] : {std::tuple{2, 8, 1.0}, {3, 9, 2.0}, {2, 12, 2.5}}) {
             const Zonotope Z = Zonotope::generate_random(rng, n, std::nullopt, m);
             const Zonotope R = Z.reduce_under_approx(name, order);
@@ -88,6 +88,7 @@ void result_is_inside(const std::string &b) {
             check(close(R.center(), Z.center(), 0), b + ": " + name + ": the center");
             check(Z.contains(R, "exact", 1e-10), b + ": " + name + ": the result is inside Z");
         }
+    }
 }
 
 /// Unsupported methods, unknown ones, a bad order and a batch are refused; with the checks off
@@ -95,9 +96,10 @@ void result_is_inside(const std::string &b) {
 void checks_and_their_switch() {
     const Zonotope Z = example();
     for (const char *name : {"sadraddini", "scale", "boxLP", "boxCone", "boxWetzlinger", "nlp",
-                             "cluster", "linProg", "wetzlinger"})
+                             "cluster", "linProg", "wetzlinger"}) {
         check(test::raises([&] { Z.reduce_under_approx(name, 1); }, Error::not_supported),
               std::string("reduce_under_approx: ") + name);
+    }
     check(test::raises([&] { Z.reduce_under_approx("boxNLP", 1); }, Error::wrong_value),
           "an unknown method");
     check(test::raises([&] { Z.reduce_under_approx("yang", 0); }, Error::wrong_value), "order 0");

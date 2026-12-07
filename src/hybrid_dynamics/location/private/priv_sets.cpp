@@ -33,22 +33,31 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::vector<Zonotope> priv_zonotopes(const Set &S) {
-    if (S.is<Zonotope>()) return {S.as<Zonotope>()};
+    if (S.is<Zonotope>()) {
+        return {S.as<Zonotope>()};
+    }
     // CORA's guard code works on zonotope(R) of a polynomial zonotope
-    if (S.is<PolyZonotope>()) return {S.as<PolyZonotope>().zonotope()};
+    if (S.is<PolyZonotope>()) {
+        return {S.as<PolyZonotope>().zonotope()};
+    }
     return S.as<ZonoBundle>().zonotopes();
 }
 
 Set priv_bundle(std::vector<Zonotope> parts) {
-    if (parts.size() == 1) return std::move(parts.front());
+    if (parts.size() == 1) {
+        return std::move(parts.front());
+    }
     return ZonoBundle(std::move(parts));
 }
 
 bool priv_meets(const Polytope &P, const Set &S) {
     // CORA's isIntersecting_(P, S, 'approx', 1e-8) for the two classes a location holds
-    if (S.is<Zonotope>())
+    if (S.is<Zonotope>()) {
         return P.is_intersecting(S.as<Zonotope>(), "approx", numerics::kGuardMeet);
-    if (S.is<PolyZonotope>()) return S.as<PolyZonotope>().is_intersecting(P, numerics::kGuardMeet);
+    }
+    if (S.is<PolyZonotope>()) {
+        return S.as<PolyZonotope>().is_intersecting(P, numerics::kGuardMeet);
+    }
     return P.is_intersecting(S.as<ZonoBundle>(), "approx", numerics::kGuardMeet);
 }
 
@@ -56,12 +65,16 @@ bool priv_meets(const Polytope &P, const Set &S) {
 // The regions ----------------------------------------------------------------------------------
 
 bool priv_meets(const Region &R, const Set &S) {
-    if (const auto *P = std::get_if<Polytope>(&R)) return priv_meets(*P, S);
+    if (const auto *P = std::get_if<Polytope>(&R)) {
+        return priv_meets(*P, S);
+    }
     return std::get<LevelSet>(R).is_intersecting(*S, numerics::kGuardMeet);
 }
 
 bool priv_region_empty(const Region &R) {
-    if (const auto *P = std::get_if<Polytope>(&R)) return P->representsa("emptySet");
+    if (const auto *P = std::get_if<Polytope>(&R)) {
+        return P->representsa("emptySet");
+    }
     // a constraint with no solution anywhere leaves nothing (an unevaluable range proves nothing)
     const LevelSet &L = std::get<LevelSet>(R);
     try {
@@ -70,9 +83,15 @@ bool priv_region_empty(const Region &R) {
         // one constraint that no point can satisfy is enough
         for (std::size_t i = 0; i < lo.size(); ++i) {
             const CompOp op = L.comp_ops()[i];
-            if (op == CompOp::le && lo[i] > 0) return true;
-            if (op == CompOp::lt && lo[i] >= 0) return true;
-            if (op == CompOp::eq && (lo[i] > 0 || hi[i] < 0)) return true;
+            if (op == CompOp::le && lo[i] > 0) {
+                return true;
+            }
+            if (op == CompOp::lt && lo[i] >= 0) {
+                return true;
+            }
+            if (op == CompOp::eq && (lo[i] > 0 || hi[i] < 0)) {
+                return true;
+            }
         }
     } catch (const Error &) {
         return false;
@@ -84,8 +103,9 @@ bool priv_region_empty(const Region &R) {
 // The point test ----------------------------------------------------------------------------------
 
 bool priv_region_contains(const Region &R, const Tensor &c) {
-    if (const auto *P = std::get_if<Polytope>(&R))
+    if (const auto *P = std::get_if<Polytope>(&R)) {
         return P->contains(c, "exact", numerics::kGuardSide);
+    }
     return std::get<LevelSet>(R).contains(c, numerics::kGuardSide);
 }
 
@@ -94,8 +114,11 @@ Tensor priv_basis_of(const Tensor &a) {
     const std::size_t n = Q.size();
     // the vectors are the columns
     std::vector<double> B(n * n);
-    for (std::size_t j = 0; j < n; ++j)
-        for (std::size_t i = 0; i < n; ++i) B[i * n + j] = Q[j][i];
+    for (std::size_t j = 0; j < n; ++j) {
+        for (std::size_t i = 0; i < n; ++i) {
+            B[i * n + j] = Q[j][i];
+        }
+    }
     return Tensor::like(a, B, {int64_t(n), int64_t(n)});
 }
 
@@ -107,7 +130,9 @@ std::pair<Tensor, double> priv_hyperplane(const Polytope &guard) {
 }
 
 const Tensor &priv_flow_matrix(const Location &loc, const char *what) {
-    if (const auto *sys = std::get_if<LinearSys>(&loc.flow())) return sys->A();
+    if (const auto *sys = std::get_if<LinearSys>(&loc.flow())) {
+        return sys->A();
+    }
     CORA_FAIL(Error::not_supported,
               std::string(what) + ": the flow of a LinParamSys cannot be evaluated during reach, "
                                   "nor a nonlinear flow as a matrix");
@@ -116,8 +141,9 @@ const Tensor &priv_flow_matrix(const Location &loc, const char *what) {
 // A nonlinear flow evaluates f; a linear one is A x plus the center of its input.
 Tensor priv_flow_at(const Location &loc, const Tensor &x, const Zonotope &U_state,
                     const char *what) {
-    if (const auto *sys = std::get_if<NonlinearSys>(&loc.flow()))
+    if (const auto *sys = std::get_if<NonlinearSys>(&loc.flow())) {
         return sys->input_dim() == 0 ? sys->dynamics(x) : sys->dynamics(x, U_state.center());
+    }
     return priv_flow_matrix(loc, what).matmul(x.expand_dims(-1)).squeeze(-1) + U_state.center();
 }
 

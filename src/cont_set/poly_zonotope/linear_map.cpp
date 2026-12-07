@@ -39,18 +39,20 @@ namespace {
 
 /// Raises if the inputs of PolyZonotope::linear_map are wrong.
 void aux_check_inputs(const PolyZonotope &self, const Tensor &M) {
-    if (!(M.ndim() == 2 && M.shape()[1] == self.dim()))
+    if (!(M.ndim() == 2 && M.shape()[1] == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
                   "linear_map: the matrix needs " + std::to_string(self.dim()) +
                       " columns, got the shape " + shape_text(M.shape()));
+    }
 }
 
 /// Raises if the inputs of PolyZonotope::linear_map are wrong.
 void aux_check_inputs(const PolyZonotope &self, const Interval &M) {
-    if (!(M.elem_rank() == 2 && M.inf().ndim() == 2 && M.inf().shape()[1] == self.dim()))
+    if (!(M.elem_rank() == 2 && M.inf().ndim() == 2 && M.inf().shape()[1] == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "linear_map: the interval matrix needs " +
                                                  std::to_string(self.dim()) + " columns, got " +
                                                  shape_text(M.inf().shape()));
+    }
 }
 
 } // namespace
@@ -61,7 +63,9 @@ void aux_check_inputs(const PolyZonotope &self, const Interval &M) {
 PolyZonotope PolyZonotope::linear_map(const Tensor &M) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, M);
+    if (checks.on()) {
+        aux_check_inputs(*this, M);
+    }
 
     // 1. on the rows: c M' and G M', GI M'
     const auto [c, G] = Tensor::zonotope_linear_map(M, c_, G_);
@@ -72,7 +76,9 @@ PolyZonotope PolyZonotope::linear_map(const Tensor &M) const {
 PolyZonotope PolyZonotope::linear_map(const Interval &M) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, M);
+    if (checks.on()) {
+        aux_check_inputs(*this, M);
+    }
 
     // 1. the center and radius of the matrix; the largest |x| of the set, |center| + rad of its box
     const Tensor Mc = (M.sup() + M.inf()) * 0.5, R = M.half_width();

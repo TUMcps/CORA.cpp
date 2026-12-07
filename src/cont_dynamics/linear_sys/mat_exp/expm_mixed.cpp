@@ -44,14 +44,18 @@ namespace {
 
 /// Raises if the inputs of expm_mixed are wrong.
 void aux_check_inputs(const Interval &A, double r, int64_t intermediate_order) {
-    if (!(A.inf().size(-2) == A.inf().size(-1)))
+    if (!(A.inf().size(-2) == A.inf().size(-1))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "expm_mixed: the matrix must be square, got the shape " +
                       shape_text(A.inf().shape()));
-    if (!(r != 0)) CORA_FAIL(Error::wrong_value, std::string("expm_mixed: the step must not be 0"));
-    if (!(intermediate_order >= 2))
+    }
+    if (!(r != 0)) {
+        CORA_FAIL(Error::wrong_value, std::string("expm_mixed: the step must not be 0"));
+    }
+    if (!(intermediate_order >= 2)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("expm_mixed: the intermediate order is too low, give at least 2"));
+    }
 }
 
 } // namespace
@@ -63,7 +67,9 @@ mat_exp::ExpmMixedResult mat_exp::expm_mixed(const Interval &A, double r,
                                              int64_t intermediate_order, int64_t max_order) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(A, r, intermediate_order);
+    if (checks.on()) {
+        aux_check_inputs(A, r, intermediate_order);
+    }
 
     // 1. the second order terms
     const auto [square, H] = dependent_terms(A * (1.0 / r), r);

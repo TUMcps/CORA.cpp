@@ -41,8 +41,11 @@ Specification aux_box_spec(const Tensor &C, const Tensor &d) {
     return Specification::custom([C, d](const ContSet &S) {
         const Interval I = S.linear_map(C)->interval();
         const std::vector<double> sup = I.sup().data(), b = d.data();
-        for (std::size_t i = 0; i < b.size(); ++i)
-            if (sup[i] - b[i] > 0) return false;
+        for (std::size_t i = 0; i < b.size(); ++i) {
+            if (sup[i] - b[i] > 0) {
+                return false;
+            }
+        }
         return true;
     });
 }
@@ -59,7 +62,9 @@ Specification aux_station() {
         const Interval station(vec({-0.1, -0.1}), vec({0.1, 0.1}));
         // the box of the projection decides most sets, the order-3 zonotope the rest
         const Set proj = S.project({0, 1});
-        if (!is_intersecting(station, proj->interval())) return true;
+        if (!is_intersecting(station, proj->interval())) {
+            return true;
+        }
         return !is_intersecting(station, *proj->reduce(3));
     });
 }
@@ -85,7 +90,9 @@ std::vector<HybridSpecification> aux_specs(const std::string &name) {
         specs.push_back({aux_safe(Cv, dv), {1}});
         specs.push_back({aux_safe(Cl, dl), {1}});
     }
-    if (name != "SRNA01") specs.push_back({aux_station(), {2}});
+    if (name != "SRNA01") {
+        specs.push_back({aux_station(), {2}});
+    }
     return specs;
 }
 

@@ -36,7 +36,9 @@ namespace cora {
 
 bool StlExpr::isequal(const StlExpr &other) const {
     // 1. different kinds differ
-    if (kind() != other.kind()) return false;
+    if (kind() != other.kind()) {
+        return false;
+    }
     // 2. equal by kind
     switch (kind()) {
     case StlExprKind::variable:

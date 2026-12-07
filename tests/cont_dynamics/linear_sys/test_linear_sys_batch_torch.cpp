@@ -48,13 +48,16 @@ bool member_is(const ReachSet<> &batched, int64_t b, const ReachSet<> &single) {
         if (max_diff(to_torch(batched.time_interval[k].center())[b],
                      to_torch(single.time_interval[k].center())) > 1e-12 ||
             max_diff(to_torch(batched.time_interval[k].generators())[b],
-                     to_torch(single.time_interval[k].generators())) > 1e-12)
+                     to_torch(single.time_interval[k].generators())) > 1e-12) {
             return false;
+        }
     }
-    for (std::size_t k = 0; k < single.time_point.size(); ++k)
+    for (std::size_t k = 0; k < single.time_point.size(); ++k) {
         if (max_diff(to_torch(batched.time_point[k].generators())[b],
-                     to_torch(single.time_point[k].generators())) > 1e-12)
+                     to_torch(single.time_point[k].generators())) > 1e-12) {
             return false;
+        }
+    }
     return true;
 }
 

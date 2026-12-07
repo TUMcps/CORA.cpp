@@ -115,16 +115,20 @@ std::array<double, 2> aux_exact(double x, double t) {
 
 /// Whether some set of R whose time range holds t contains the point (up to tol).
 bool aux_covered(const HybridReachSet &R, double t, const Tensor &p) {
-    for (const ReachSet<Set> &b : R.branches)
+    for (const ReachSet<Set> &b : R.branches) {
         for (std::size_t k = 0; k < b.time_interval.size(); ++k) {
             const TimeRange &range = b.time_interval_times[k];
-            if (t < range[0] || t > range[1]) continue;
+            if (t < range[0] || t > range[1]) {
+                continue;
+            }
             const Interval box = b.time_interval[k]->interval();
             // the box first, then the set
             if ((box.inf() - p).max().item() <= 1e-9 && (p - box.sup()).max().item() <= 1e-9 &&
-                contains(*b.time_interval[k], Zonotope(p, p.zeros_like({0, 2})), 1e-9))
+                contains(*b.time_interval[k], Zonotope(p, p.zeros_like({0, 2})), 1e-9)) {
                 return true;
+            }
         }
+    }
     return false;
 }
 
@@ -181,7 +185,7 @@ void ball_poly() {
         const double t = 1.45 * u[1];
         const std::array<double, 2> exact = aux_exact(1.0 + 0.2 * u[0], t);
         bool covered = false;
-        for (const ReachSet<Set> &b : R.branches)
+        for (const ReachSet<Set> &b : R.branches) {
             for (std::size_t j = 0; j < b.time_interval.size() && !covered; ++j) {
                 const Interval box = b.time_interval[j]->interval();
                 const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
@@ -189,6 +193,7 @@ void ball_poly() {
                           exact[0] >= lo[0] - 1e-9 && exact[0] <= hi[0] + 1e-9 &&
                           exact[1] >= lo[1] - 1e-9 && exact[1] <= hi[1] + 1e-9;
             }
+        }
         missed += covered ? 0 : 1;
     }
     check(missed == 0, "poly ball: exact states lie in the boxes");
@@ -247,7 +252,9 @@ void specifications() {
     const Specification count = Specification::custom([&](const ContSet &) { return ++asked > 0; });
     const HybridReachSet all = HA.reach(aux_drop(), a, {{count, {}}});
     std::size_t sets = 0;
-    for (const ReachSet<Set> &b : all.branches) sets += b.time_interval.size();
+    for (const ReachSet<Set> &b : all.branches) {
+        sets += b.time_interval.size();
+    }
     check(all.verified && std::size_t(asked) == sets, "specs: a custom check on every set");
 }
 

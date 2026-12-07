@@ -41,10 +41,11 @@ void follows_the_matrix_exponential(const std::string &b) {
     check(x.size() == 8, b + ": ceil(1.0 / 0.15) + 1 time points");
     check(close(x[0], tensor_of(x0)), b + ": the start is the start");
     double worst = 0.0;
-    for (std::size_t k = 0; k < x.size(); ++k)
+    for (std::size_t k = 0; k < x.size(); ++k) {
         worst = std::max(
             worst,
             (host_of(x[k]) - x0 * (A * dt * double(k)).exp().transpose()).cwiseAbs().maxCoeff());
+    }
     check(worst < 1e-12, b + ": a trajectory differs from e^{A t} x0 by " + std::to_string(worst));
 }
 

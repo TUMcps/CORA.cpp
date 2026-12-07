@@ -35,7 +35,9 @@ using test::oracle::Random;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     // (rows, cols, generators)
     const std::vector<std::array<int64_t, 3>> shapes{{2, 2, 1}, {3, 2, 2}, {4, 4, 3}};
     test::oracle::run("matZonotope.center", [&](Random &rnd) {
@@ -73,8 +75,9 @@ int main() {
     test::oracle::run("matZonotope.mpower", [&](Random &rnd) {
         for (const auto &[n, unused, h] : shapes) {
             const Zonotope A = rnd.mat_zonotope(n, n, std::min<int64_t>(h, 2));
-            for (const int k : {0, 1, 2, 3})
+            for (const int k : {0, 1, 2, 3}) {
                 check(mat_exp::matrix_power(A, k), lean::MatZonotope(A).matrix_power(k));
+            }
         }
     });
     // CORA.cpp lists the powers P, P A, P A^2 (orders 1 to 3); the oracle gives the one at offset k
@@ -82,8 +85,9 @@ int main() {
         for (const int64_t n : {2, 3}) {
             const Zonotope A = rnd.mat_zonotope(n, n, 2), P = rnd.mat_zonotope(n, n, 1);
             const std::vector<Zonotope> powers = mat_exp::powers(A, 3, 1, P);
-            for (int k = 0; k < 3; ++k)
+            for (int k = 0; k < 3; ++k) {
                 check(powers[k], lean::MatZonotope(A).powers(lean::MatZonotope(P), k));
+            }
         }
     });
     // the matrix zonotope as a vector zonotope
@@ -98,19 +102,22 @@ int main() {
             const Tensor zeros = Tensor::zeros({h, r, c}), C = rnd.matrix(r, c);
             const Zonotope random = rnd.mat_zonotope(r, c, h), point = Zonotope::matrix(C, zeros),
                            origin = Zonotope::matrix(C.zeros_like(), zeros);
-            for (const char *type : {"point", "origin"})
-                for (const Zonotope &A : {random, point, origin})
+            for (const char *type : {"point", "origin"}) {
+                for (const Zonotope &A : {random, point, origin}) {
                     check(A.representsa(type, 0.0), lean::MatZonotope(A).representsa(type));
+                }
+            }
         }
     });
     // Girard's reduction of the stacked set, unstacked: CORA's reduce as it is meant to run
     test::oracle::run("matZonotope.reduce", [&](Random &rnd) {
         for (const auto &[r, c, h, order] : std::vector<std::array<int64_t, 4>>{
-                 {2, 2, 9, 1}, {2, 3, 14, 2}, {3, 3, 20, 2}, {2, 2, 3, 1}})
+                 {2, 2, 9, 1}, {2, 3, 14, 2}, {3, 3, 20, 2}, {2, 2, 3, 1}}) {
             for (int trial = 0; trial < 2; ++trial) {
                 const Zonotope A = rnd.mat_zonotope(r, c, h);
                 check(A.reduce(int(order)), lean::MatZonotope(A).reduce(order));
             }
+        }
     });
     return test::finish("lean mat_zonotope");
 }

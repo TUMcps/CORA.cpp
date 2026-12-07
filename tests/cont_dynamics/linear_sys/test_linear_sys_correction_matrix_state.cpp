@@ -31,7 +31,9 @@ LinearSys system_of(const System &s) { return LinearSys(Tensor::from_data(s.A, {
 
 double max_abs(const Tensor &t) {
     double m = 0.0;
-    for (const double v : t.data()) m = std::max(m, std::abs(v));
+    for (const double v : t.data()) {
+        m = std::max(m, std::abs(v));
+    }
     return m;
 }
 
@@ -56,7 +58,9 @@ void is_an_interval(const std::string &b) {
     const System &s = matlab_reference::three_dimensional();
     const Interval F = system_of(s).correction_matrix_state(s.time_step, s.taylor_terms);
     bool ordered = true;
-    for (const double r : F.half_width().data()) ordered &= r >= 0.0;
+    for (const double r : F.half_width().data()) {
+        ordered &= r >= 0.0;
+    }
     check(ordered, b + ": the radius is not negative");
 }
 

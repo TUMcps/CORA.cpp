@@ -24,7 +24,9 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("location.calcBasis", [](test::oracle::Random &rnd) {
         for (const int64_t n : {2, 5}) {
             const Location loc("l", Polytope::inf(n), {}, LinearSys(rnd.matrix(n, n)));
@@ -34,7 +36,9 @@ int main() {
                 priv_calc_basis(loc, R, guard, {alg::Enclose::box, alg::Enclose::box},
                                 Zonotope(loc.c(), loc.c().zeros_like({0, n})));
             const std::vector<Tensor> theirs = lean::Location::calc_basis(n, {"box", "box"});
-            for (std::size_t k = 0; k < mine.size(); ++k) test::oracle::check(mine[k], theirs[k]);
+            for (std::size_t k = 0; k < mine.size(); ++k) {
+                test::oracle::check(mine[k], theirs[k]);
+            }
         }
         // pca: the sets of a crossing, with and without a hyperplane guard
         for (const int64_t n : {2, 3, 5}) {
@@ -51,7 +55,9 @@ int main() {
                 loc, R, Polytope::inf(n), {alg::Enclose::box, alg::Enclose::pca}, U);
             const std::vector<Tensor> theirs =
                 lean::Location::calc_basis(n, {"box", "pca"}, sets, std::nullopt);
-            for (std::size_t k = 0; k < mine.size(); ++k) test::oracle::check(mine[k], theirs[k]);
+            for (std::size_t k = 0; k < mine.size(); ++k) {
+                test::oracle::check(mine[k], theirs[k]);
+            }
             // a hyperplane guard
             Tensor normal = rnd.vector(n);
             const Polytope guard(Tensor::zeros({0, n}), Tensor::zeros({0}),

@@ -63,11 +63,17 @@ namespace {
 /// Whether the generators of both are the same up to a common scaling (CORA's aux_areAligned):
 /// the same shape, and equal columns after dividing by the longest.
 bool aux_are_aligned(const Tensor &Gmin, const Tensor &Gsub) {
-    if (Gmin.shape() != Gsub.shape()) return false;
+    if (Gmin.shape() != Gsub.shape()) {
+        return false;
+    }
     const double norm_min = Gmin.vector_norm(Tensor::Norm::two, -2).max().item(),
                  norm_sub = Gsub.vector_norm(Tensor::Norm::two, -2).max().item();
-    if (within_tol(norm_min, 0) && within_tol(norm_sub, 0)) return true;
-    if (within_tol(norm_min, 0) || within_tol(norm_sub, 0)) return false;
+    if (within_tol(norm_min, 0) && within_tol(norm_sub, 0)) {
+        return true;
+    }
+    if (within_tol(norm_min, 0) || within_tol(norm_sub, 0)) {
+        return false;
+    }
     return (Gmin / norm_min - Gsub / norm_sub).abs().max().item() <= machine_eps(Gmin.dtype());
 }
 
@@ -92,8 +98,12 @@ std::optional<std::vector<double>> aux_solve(const std::vector<double> &f, const
     lp.Aineq = A.data;
     lp.bineq = b;
     const LinProgResult r = linprog(lp);
-    if (r.status != LinProgResult::Status::optimal) return std::nullopt;
-    if (fval) *fval = r.fval;
+    if (r.status != LinProgResult::Status::optimal) {
+        return std::nullopt;
+    }
+    if (fval) {
+        *fval = r.fval;
+    }
     return r.x;
 }
 
@@ -110,7 +120,9 @@ Tensor aux_scalings(const std::string &method, const Zonotope &minuend, const Zo
         return d.slice(0, 0, k) - C.matmul(minuend.center().expand_dims(-1)) +
                C.matmul(subtrahend.center().expand_dims(-1));
     };
-    if (method == "approx") return A_abs.pinv().matmul(slack(K_new)).matrix_transpose();
+    if (method == "approx") {
+        return A_abs.pinv().matmul(slack(K_new)).matrix_transpose();
+    }
     const auto row = [&](const std::vector<double> &alpha) {
         return Tensor::like(Gm, alpha, {1, m});
     };
@@ -121,16 +133,24 @@ Tensor aux_scalings(const std::string &method, const Zonotope &minuend, const Zo
         HostMatrix S{k + m, m, std::vector<double>((k + m) * m, 0.0)};
         std::vector<double> b(k + m, 0.0);
         for (int64_t i = 0; i < k; ++i) {
-            for (int64_t j = 0; j < m; ++j) S.data[i * m + j] = sign * A.data[i * m + j];
+            for (int64_t j = 0; j < m; ++j) {
+                S.data[i * m + j] = sign * A.data[i * m + j];
+            }
             b[i] = sign * delta[i];
         }
-        for (int64_t j = 0; j < m; ++j) S.data[(k + j) * m + j] = -1.0;
+        for (int64_t j = 0; j < m; ++j) {
+            S.data[(k + j) * m + j] = -1.0;
+        }
         return std::make_pair(S, b);
     };
     if (method == "inner" || method == "exact") {
-        for (double &x : f) x = -x;
+        for (double &x : f) {
+            x = -x;
+        }
         const auto [S, b] = stacked(1.0, slack(K_new).data());
-        if (const auto alpha = aux_solve(f, S, b)) return row(*alpha);
+        if (const auto alpha = aux_solve(f, S, b)) {
+            return row(*alpha);
+        }
         aux_empty("the inner approximation does not exist");
     }
     // "outer": each offset tightened to its row's maximum over the polytope; "outer:coarse" not
@@ -141,15 +161,21 @@ Tensor aux_scalings(const std::string &method, const Zonotope &minuend, const Zo
         std::vector<double> tight(2 * k);
         for (int64_t i = 0; i < 2 * k; ++i) {
             std::vector<double> objective(n);
-            for (int64_t j = 0; j < n; ++j) objective[j] = -H.data[i * n + j];
+            for (int64_t j = 0; j < n; ++j) {
+                objective[j] = -H.data[i * n + j];
+            }
             double fval = 0;
-            if (!aux_solve(objective, H, K, &fval)) aux_empty("the difference is empty");
+            if (!aux_solve(objective, H, K, &fval)) {
+                aux_empty("the difference is empty");
+            }
             tight[i] = -fval;
         }
         offsets = Tensor::like(K_new, tight, {2 * k, 1});
     }
     const auto [S, b] = stacked(-1.0, slack(offsets).data());
-    if (const auto alpha = aux_solve(f, S, b)) return row(*alpha);
+    if (const auto alpha = aux_solve(f, S, b)) {
+        return row(*alpha);
+    }
     aux_empty("the outer approximation has no solution");
 }
 
@@ -172,8 +198,9 @@ Zonotope aux_mink_diff_zono(const Zonotope &minuend, const Zonotope &subtrahend,
     const Tensor K = Tensor::concat({Cc + width, Cc.negative() + width}, 0);
     const Tensor H = Tensor::concat({C, C.negative()}, 0);
     Tensor delta_K = H.matmul(cs);
-    for (int64_t i = 0; i < Gs.shape().back(); ++i)
+    for (int64_t i = 0; i < Gs.shape().back(); ++i) {
         delta_K = delta_K + H.matmul(Gs.slice(-1, i, i + 1)).abs();
+    }
 
     const Tensor alpha = aux_scalings(method, minuend, subtrahend, C, K - delta_K);
     const Tensor scaled = Gm.multiply(alpha);
@@ -190,8 +217,11 @@ Zonotope aux_mink_diff_zono(const Zonotope &minuend, const Zonotope &subtrahend,
 /// Raises if the method is refused: CORA's list of methods.
 void aux_check_inputs(const std::string &method, const char *operation) {
     for (const char *known : {"exact", "inner", "outer", "outer:coarse", "outer:scaling", "approx",
-                              "inner:conZonotope", "inner:RaghuramanKoeln"})
-        if (method == known) return;
+                              "inner:conZonotope", "inner:RaghuramanKoeln"}) {
+        if (method == known) {
+            return;
+        }
+    }
     CORA_FAIL(Error::wrong_value,
               std::string(operation) + ": " +
                   ("the method must be one of exact, inner, outer, outer:coarse, "
@@ -202,30 +232,39 @@ void aux_check_inputs(const std::string &method, const char *operation) {
 /// CORA's minkDiff of two zonotopes, after the checks.
 Zonotope aux_mink_diff(const Zonotope &minuend, const Zonotope &subtrahend,
                        const std::string &method) {
-    if (subtrahend.nr_generators() == 0) return minuend - subtrahend.center();
+    if (subtrahend.nr_generators() == 0) {
+        return minuend - subtrahend.center();
+    }
     if (!minuend.is_full_dim()) {
-        if (subtrahend.is_full_dim())
+        if (subtrahend.is_full_dim()) {
             aux_empty("the difference of a flat set and a full-dimensional one is empty");
+        }
         CORA_FAIL(Error::not_supported,
                   "mink_diff: a minuend that is not full-dimensional is not supported");
     }
     // two dimensions always take the exact algorithm
     const std::string used = minuend.dim() == 2 ? "exact" : method;
-    if (used == "inner:conZonotope")
+    if (used == "inner:conZonotope") {
         CORA_FAIL(Error::not_supported,
                   "mink_diff: the method 'inner:conZonotope' needs ConZonotope");
-    if (used == "inner:RaghuramanKoeln" || used == "outer:scaling")
+    }
+    if (used == "inner:RaghuramanKoeln" || used == "outer:scaling") {
         CORA_FAIL(Error::not_supported, "mink_diff: the method '" + used + "' is not supported");
-    if (used != "exact") return aux_mink_diff_zono(minuend, subtrahend, used);
+    }
+    if (used != "exact") {
+        return aux_mink_diff_zono(minuend, subtrahend, used);
+    }
     if (aux_are_aligned(minuend.generators().matrix_transpose(),
-                        subtrahend.generators().matrix_transpose()))
+                        subtrahend.generators().matrix_transpose())) {
         return Zonotope(
             minuend.center() - subtrahend.center(),
             (minuend.generators().matrix_transpose() - subtrahend.generators().matrix_transpose())
                 .matrix_transpose());
-    if (minuend.dim() != 2)
+    }
+    if (minuend.dim() != 2) {
         CORA_FAIL(Error::wrong_value, "mink_diff: no exact algorithm found: the sets have to be "
                                       "2-dimensional or aligned");
+    }
     return aux_mink_diff_zono(minuend, subtrahend, "exact");
 }
 
@@ -242,15 +281,17 @@ Zonotope aux_subtrahend_of_box(const Interval &I) {
 void aux_check_inputs(const Zonotope &self, const Zonotope &subtrahend, const std::string &method,
                       const Tensor &c) {
     // the dimension, the method, then the batch
-    if (!(subtrahend.dim() == self.dim()))
+    if (!(subtrahend.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "mink_diff: the zonotopes differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(subtrahend.dim()));
+    }
     aux_check_inputs(method, "mink_diff");
-    if (!(c.ndim() == 1 && subtrahend.center().ndim() == 1))
+    if (!(c.ndim() == 1 && subtrahend.center().ndim() == 1)) {
         CORA_FAIL(Error::not_supported,
                   std::string("mink_diff: facets of one zonotope at a time; it supports single "
                               "zonotopes, not a batch"));
+    }
 }
 
 /// Raises if the inputs of Zonotope::mink_diff are wrong.
@@ -258,26 +299,30 @@ void aux_check_inputs(const Zonotope &self, const Interval &subtrahend, const st
                       const Tensor &c) {
     // a box is enclosed by a zonotope
     if (!(subtrahend.dim() == self.dim() && subtrahend.elem_rank() == 1 &&
-          subtrahend.inf().ndim() == 1))
+          subtrahend.inf().ndim() == 1)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "mink_diff: the interval must be a single box of the dimension " +
                       std::to_string(self.dim()) + " of the zonotope");
+    }
     aux_check_inputs(method, "mink_diff");
-    if (!(c.ndim() == 1))
+    if (!(c.ndim() == 1)) {
         CORA_FAIL(Error::not_supported,
                   std::string("mink_diff: facets of one zonotope at a time; it supports a single "
                               "zonotope, not a batch"));
-    if (!(!subtrahend.is_empty()))
+    }
+    if (!(!subtrahend.is_empty())) {
         CORA_FAIL(Error::empty_set, std::string("mink_diff: the subtrahend is the empty set"));
+    }
 }
 
 /// Raises if the inputs of Zonotope::mink_diff are wrong.
 void aux_check_inputs(const Zonotope &self, const Tensor &p, const std::string &method) {
     // a point shifts the center whatever the method
-    if (!(p.ndim() == 1 && p.shape()[0] == self.dim()))
+    if (!(p.ndim() == 1 && p.shape()[0] == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "mink_diff: the point must be a vector (" +
                                                  std::to_string(self.dim()) + "), got the shape " +
                                                  shape_text(p.shape()));
+    }
     aux_check_inputs(method, "mink_diff");
 }
 
@@ -289,7 +334,9 @@ void aux_check_inputs(const Zonotope &self, const Tensor &p, const std::string &
 Zonotope Zonotope::mink_diff(const Zonotope &subtrahend, const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, subtrahend, method, c_);
+    if (checks.on()) {
+        aux_check_inputs(*this, subtrahend, method, c_);
+    }
 
     // 1. difference by the method
     return aux_mink_diff(*this, subtrahend, method);
@@ -298,7 +345,9 @@ Zonotope Zonotope::mink_diff(const Zonotope &subtrahend, const std::string &meth
 Zonotope Zonotope::mink_diff(const Interval &subtrahend, const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, subtrahend, method, c_);
+    if (checks.on()) {
+        aux_check_inputs(*this, subtrahend, method, c_);
+    }
 
     // 1. difference by the method, the box as a zonotope
     return aux_mink_diff(*this, aux_subtrahend_of_box(subtrahend), method);
@@ -307,7 +356,9 @@ Zonotope Zonotope::mink_diff(const Interval &subtrahend, const std::string &meth
 Zonotope Zonotope::mink_diff(const Tensor &p, const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, p, method);
+    if (checks.on()) {
+        aux_check_inputs(*this, p, method);
+    }
 
     // 1. a point is subtracted by shifting
     return *this - p;
@@ -317,11 +368,13 @@ Set Zonotope::mink_diff_impl(const ContSet &S2, const std::optional<std::string>
     // 1. method: given, or approx
     const std::string method = type.value_or("approx");
     // 2. zonotope
-    if (S2.class_id() == ClassId::zonotope)
+    if (S2.class_id() == ClassId::zonotope) {
         return mink_diff(static_cast<const Zonotope &>(S2), method);
+    }
     // 3. interval
-    if (S2.class_id() == ClassId::interval)
+    if (S2.class_id() == ClassId::interval) {
         return mink_diff(static_cast<const Interval &>(S2), method);
+    }
     // 4. other classes are not handled
     CORA_FAIL(Error::noops, "mink_diff is not implemented for Zonotope and " + S2.class_name());
 }

@@ -47,7 +47,9 @@ using Pattern = std::vector<int>;
 /// The factors of the identifiers that are grouped.
 std::vector<bool> aux_chosen(const std::vector<int64_t> &id, const std::vector<int64_t> &ids) {
     std::vector<bool> chosen(id.size(), false);
-    for (const int64_t one : ids) chosen[std::size_t(priv_find_id(id, one))] = true;
+    for (const int64_t one : ids) {
+        chosen[std::size_t(priv_find_id(id, one))] = true;
+    }
     return chosen;
 }
 
@@ -55,9 +57,13 @@ std::vector<bool> aux_chosen(const std::vector<int64_t> &id, const std::vector<i
 std::vector<Pattern> aux_patterns(const Exponents &E, const std::vector<bool> &chosen, int64_t h) {
     const std::size_t p = chosen.size();
     std::vector<Pattern> pattern(std::size_t(h), Pattern(p, 0));
-    for (int64_t j = 0; j < h; ++j)
-        for (std::size_t k = 0; k < p; ++k)
-            if (chosen[k]) pattern[std::size_t(j)][k] = E[std::size_t(j)][k];
+    for (int64_t j = 0; j < h; ++j) {
+        for (std::size_t k = 0; k < p; ++k) {
+            if (chosen[k]) {
+                pattern[std::size_t(j)][k] = E[std::size_t(j)][k];
+            }
+        }
+    }
     return pattern;
 }
 
@@ -66,7 +72,9 @@ std::vector<Pattern> aux_groups(const std::vector<Pattern> &pattern) {
     std::vector<Pattern> groups;
     for (const Pattern &one : pattern) {
         const auto it = std::find(groups.begin(), groups.end(), one);
-        if (it != groups.end()) groups.erase(it);
+        if (it != groups.end()) {
+            groups.erase(it);
+        }
         groups.push_back(one);
     }
     return groups;
@@ -93,10 +101,15 @@ Blocks aux_blocks(const Exponents &E_, const std::vector<Pattern> &pattern,
         const bool zero = std::all_of(pat.begin(), pat.end(), [](int e) { return e == 0; });
         const bool even = std::all_of(pat.begin(), pat.end(), [](int e) { return e % 2 == 0; });
         b.halve[j] = even && !zero ? 0.5 : 1.0;
-        if (even && !zero) std::fill_n(b.shifted.begin() + int64_t(j) * n, n, 1.0);
+        if (even && !zero) {
+            std::fill_n(b.shifted.begin() + int64_t(j) * n, n, 1.0);
+        }
         Pattern e = E_[j];
-        for (std::size_t k = 0; k < p; ++k)
-            if (chosen[k]) e[k] = 0;
+        for (std::size_t k = 0; k < p; ++k) {
+            if (chosen[k]) {
+                e[k] = 0;
+            }
+        }
         // the first block's column: the new factor of the pattern
         Pattern col = e;
         col.resize(p + g, 0);
@@ -119,10 +132,12 @@ Blocks aux_blocks(const Exponents &E_, const std::vector<Pattern> &pattern,
 
 /// Raises if an identifier is not in the set.
 void aux_check_inputs(const std::vector<int64_t> &id, const std::vector<int64_t> &ids) {
-    for (const int64_t one : ids)
-        if (!(priv_find_id(id, one) >= 0))
+    for (const int64_t one : ids) {
+        if (!(priv_find_id(id, one) >= 0)) {
             CORA_FAIL(Error::wrong_value, "part_zonotope: the identifier " + std::to_string(one) +
                                               " is not in the set");
+        }
+    }
 }
 
 } // namespace
@@ -133,7 +148,9 @@ void aux_check_inputs(const std::vector<int64_t> &id, const std::vector<int64_t>
 PolyZonotope PolyZonotope::part_zonotope(const std::vector<int64_t> &ids) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(id_, ids);
+    if (checks.on()) {
+        aux_check_inputs(id_, ids);
+    }
 
     // 1. the factors that are grouped, and the pattern of every generator in them
     const int64_t h = num_dependent();

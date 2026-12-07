@@ -34,7 +34,9 @@ int main() {
     const torch::Tensor before = critic.value_target(s, a);
     {
         torch::NoGradGuard no_grad;
-        for (torch::Tensor &p : critic.module()->parameters()) p.add_(0.5);
+        for (torch::Tensor &p : critic.module()->parameters()) {
+            p.add_(0.5);
+        }
     }
     critic.update_target(0.0);
     check(torch::equal(critic.value_target(s, a), before),

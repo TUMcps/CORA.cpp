@@ -36,10 +36,11 @@ namespace {
 /// Raises if the inputs of Zonotope::rank are wrong.
 void aux_check_inputs(const Tol &tol_arg, const Tensor &G) {
     check_tol(tol_arg, G.dtype(), "rank");
-    if (!(G.ndim() == 2))
+    if (!(G.ndim() == 2)) {
         CORA_FAIL(
             Error::not_supported,
             std::string("rank: a rank per zonotope: it supports a single zonotope, not a batch"));
+    }
 }
 
 } // namespace
@@ -50,7 +51,9 @@ void aux_check_inputs(const Tol &tol_arg, const Tensor &G) {
 int64_t Zonotope::rank(Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol_arg, G_);
+    if (checks.on()) {
+        aux_check_inputs(tol_arg, G_);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, G_.dtype());

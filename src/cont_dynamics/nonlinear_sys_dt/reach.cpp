@@ -57,19 +57,22 @@ ReachSet<> aux_initial_sets(const Zonotope &X0, double time_step, int64_t n) {
 void aux_check_inputs(const NonlinearSysDT &self, const Zonotope &R, const char *op,
                       const std::optional<Zonotope> &U) {
     // one zonotope of the states and, if any, one of the inputs
-    if (!(R.center().shape() == std::vector<int64_t>({self.dim()})))
+    if (!(R.center().shape() == std::vector<int64_t>({self.dim()}))) {
         CORA_FAIL(Error::not_supported,
                   std::string(op) +
                       ": the set of a nonlinear system is one zonotope of the dimension " +
                       std::to_string(self.dim()) + "; batches are not supported");
+    }
     // the input set exists only for a system with inputs, and has their number
-    if (!(!U || self.input_dim() > 0))
+    if (!(!U || self.input_dim() > 0)) {
         CORA_FAIL(Error::not_supported,
                   std::string(op) + ": the system has no inputs; leave the input set empty");
-    if (!(!U || U->center().shape() == std::vector<int64_t>({self.input_dim()})))
+    }
+    if (!(!U || U->center().shape() == std::vector<int64_t>({self.input_dim()}))) {
         CORA_FAIL(Error::dimension_mismatch, std::string(op) +
                                                  ": the input set must be one zonotope of the " +
                                                  std::to_string(self.input_dim()) + " inputs");
+    }
 }
 
 /// Raises if the inputs of NonlinearSysDT::post are wrong.
@@ -84,14 +87,16 @@ void aux_check_inputs(const NonlinearSysDT &self, const ReachProblem<> &problem,
                       const alg::DiscreteLinearization &alg) {
     // the fields the system uses, and the start set
     reject_unused("reach", problem, Uses::nothing);
-    if (!(problem.initial_set.has_value()))
+    if (!(problem.initial_set.has_value())) {
         CORA_FAIL(Error::wrong_value, std::string("reach: the initial set is required"));
+    }
     // the sets against the system and the options, then the horizon
     self.validate_sets("reach", *problem.initial_set, problem.input_set);
     alg.validate();
-    if (!(problem.t_final > 0 && problem.t_final < 1e300))
+    if (!(problem.t_final > 0 && problem.t_final < 1e300)) {
         CORA_FAIL(Error::wrong_value, "reach: t_final must be positive and finite, got " +
                                           std::to_string(problem.t_final));
+    }
 }
 
 } // namespace
@@ -103,7 +108,9 @@ void NonlinearSysDT::validate_sets(const char *op, const Zonotope &R,
                                    const std::optional<Zonotope> &U) const {
     // check inputs
     Validation checks;
-    if (checks.on()) aux_check_inputs(*this, R, op, U);
+    if (checks.on()) {
+        aux_check_inputs(*this, R, op, U);
+    }
 }
 
 std::pair<Zonotope, Zonotope> NonlinearSysDT::post(const Zonotope &R,
@@ -111,7 +118,9 @@ std::pair<Zonotope, Zonotope> NonlinearSysDT::post(const Zonotope &R,
                                                    const alg::DiscreteLinearization &alg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, R, U, alg);
+    if (checks.on()) {
+        aux_check_inputs(*this, R, U, alg);
+    }
     // 1. the set after one linearized step
     return priv_lin_reach(*this, R, U, alg);
 }
@@ -120,7 +129,9 @@ ReachSet<> NonlinearSysDT::reach(const ReachProblem<> &problem,
                                  const alg::DiscreteLinearization &alg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, problem, alg);
+    if (checks.on()) {
+        aux_check_inputs(*this, problem, alg);
+    }
     // 1. the number of steps: the times 0, dt, ..., as MATLAB's colon
     const int steps =
         static_cast<int>(std::floor(problem.t_final / time_step_ + numerics::kStepCount));

@@ -56,14 +56,16 @@ namespace {
 
 /// Raises if the inputs of Zonotope::reduce are wrong.
 void aux_check_inputs(const Zonotope &self, int order) {
-    if (!(order >= 1))
+    if (!(order >= 1)) {
         CORA_FAIL(Error::wrong_value,
                   "reduce: the zonotope order must be at least 1, got " + std::to_string(order));
+    }
     // a matrix zonotope as its stacked matrices (CORA's matZonotope.reduce), back column by column
     const bool reduced = self.nr_generators() > order * self.dim();
-    if (self.elem_rank() == 2 && reduced && self.center().ndim() != 2)
+    if (self.elem_rank() == 2 && reduced && self.center().ndim() != 2) {
         CORA_FAIL(Error::not_supported,
                   std::string("reduce: it supports a single set, not a batch"));
+    }
 }
 
 } // namespace
@@ -74,14 +76,20 @@ void aux_check_inputs(const Zonotope &self, int order) {
 Zonotope Zonotope::reduce(int order) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, order);
+    if (checks.on()) {
+        aux_check_inputs(*this, order);
+    }
 
     // 1. dimension, and number of generators
     const int64_t n = dim(), m = nr_generators();
     // 2. few generators: nothing to reduce
-    if (m <= order * n) return *this;
+    if (m <= order * n) {
+        return *this;
+    }
     // 3. the longest generators stay and the rest becomes a box
-    if (elem_rank_ == 1) return {c_, priv_girard_generators(G_, order * n - n)};
+    if (elem_rank_ == 1) {
+        return {c_, priv_girard_generators(G_, order * n - n)};
+    }
     // 4. a matrix zonotope as its stacked matrices (CORA's matZonotope.reduce)
     const Zonotope Z = stacked().reduce(order);
     // 5. sizes of the matrices

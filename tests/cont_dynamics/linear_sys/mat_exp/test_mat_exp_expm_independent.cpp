@@ -29,8 +29,9 @@ void expm_independent_encloses(const std::string &b) {
     const Interval A = test::random_matrix(rng, 3, 0.3);
     const mat_exp::ExpmResult R = mat_exp::expm_independent(A, 8);
     bool inside = true;
-    for (int trial = 0; trial < 30; ++trial)
+    for (int trial = 0; trial < 30; ++trial) {
         inside = inside && R.enclosure.contains(test::member(A, rng).expm(), 1e-12);
+    }
     check(inside, b + ": exp(M) of every member is inside");
     // continued from [A]^3, the result is the series from the third order: exp(M) - I - M - M^2 / 2
     const mat_exp::ExpmResult from_third = mat_exp::expm_independent(A, 8, 3, A.matrix_power(3));

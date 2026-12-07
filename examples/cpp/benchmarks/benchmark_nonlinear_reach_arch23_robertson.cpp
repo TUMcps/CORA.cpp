@@ -63,21 +63,27 @@ NonlinearSys aux_robertson(double beta, double gamma) {
 void aux_print_details(const ReachSet<> &R) {
     std::cerr.precision(17);
     std::cerr << "    first steps:";
-    for (std::size_t k = 0; k < 4 && k + 1 < R.time.size(); ++k)
+    for (std::size_t k = 0; k < 4 && k + 1 < R.time.size(); ++k) {
         std::cerr << " " << R.time[k + 1] - R.time[k];
+    }
     // the boxes of the first and of the last set over a step
     for (const auto &[label, Z] :
          {std::pair<const char *, const Zonotope *>{"first", &R.time_interval.front()},
           {"last", &R.time_interval.back()}}) {
         const Interval I = Z->interval();
         std::cerr << "\n    " << label << " box inf:";
-        for (const double v : I.inf().data()) std::cerr << " " << v;
+        for (const double v : I.inf().data()) {
+            std::cerr << " " << v;
+        }
         std::cerr << "\n    " << label << " box sup:";
-        for (const double v : I.sup().data()) std::cerr << " " << v;
+        for (const double v : I.sup().data()) {
+            std::cerr << " " << v;
+        }
     }
     std::cerr << "\n    steps:";
-    for (std::size_t k = 0; k < R.time.size() - 1; ++k)
+    for (std::size_t k = 0; k < R.time.size() - 1; ++k) {
         std::cerr << " " << R.time[k + 1] - R.time[k];
+    }
     std::cerr << "\n    generators of the last point set: " << R.time_point.back().nr_generators()
               << '\n';
 }
@@ -86,9 +92,14 @@ void aux_print_details(const ReachSet<> &R) {
 bool aux_run(const std::string &name) {
     // the case of the name
     const Case *c = nullptr;
-    for (const Case &k : kCases)
-        if (name == k.name) c = &k;
-    if (!c) CORA_FAIL(Error::wrong_value, "Robertson: unknown instance " + name);
+    for (const Case &k : kCases) {
+        if (name == k.name) {
+            c = &k;
+        }
+    }
+    if (!c) {
+        CORA_FAIL(Error::wrong_value, "Robertson: unknown instance " + name);
+    }
 
     // the start set, the (unused) input set, and reach until t = 40
     const NonlinearSys sys = aux_robertson(c->beta, c->gamma);
@@ -103,15 +114,21 @@ bool aux_run(const std::string &name) {
     // the width of s = x + y + z: 2 rad of the interval sum of the last set over a step
     const Interval last = R.time_interval.back().interval();
     double lo = 0, hi = 0;
-    for (const double v : last.inf().data()) lo += v;
-    for (const double v : last.sup().data()) hi += v;
+    for (const double v : last.inf().data()) {
+        lo += v;
+    }
+    for (const double v : last.sup().data()) {
+        hi += v;
+    }
     const double width = hi - lo;
     const bool verified = width < 1e-5;
     cora::bench::print_line("Robertson", name, verified, wall.count());
     std::cerr << "  " << R.time_interval.size() << " sets, width of s at t = 40: " << width
               << (verified ? " (verified: below" : " (not verified: not below")
               << " the 1e-5 of ARCH 2026)\n";
-    if (cora::bench::env_flag("CORACPP_BENCHMARK_VERBOSE")) aux_print_details(R);
+    if (cora::bench::env_flag("CORACPP_BENCHMARK_VERBOSE")) {
+        aux_print_details(R);
+    }
     return verified;
 }
 

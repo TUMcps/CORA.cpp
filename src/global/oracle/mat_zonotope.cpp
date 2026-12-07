@@ -26,7 +26,9 @@ namespace {
 // The error box of an exact set: a rows x cols matrix of zeros in the current dtype.
 Interval aux_zero_box(int64_t rows, int64_t cols, const std::string &dtype) {
     Json zero = Json::object(), data = Json::array();
-    for (int64_t i = 0; i < rows * cols; ++i) data.push("0*2^0");
+    for (int64_t i = 0; i < rows * cols; ++i) {
+        data.push("0*2^0");
+    }
     zero.set("rows", rows).set("cols", cols).set("data", data);
     return Interval::from_json(dtype, Json::object().set("inf", zero).set("sup", zero));
 }
@@ -35,8 +37,9 @@ Interval aux_zero_box(int64_t rows, int64_t cols, const std::string &dtype) {
 std::vector<Tensor> aux_generators(const cora::Tensor &G) {
     std::vector<Tensor> list;
     list.reserve(static_cast<std::size_t>(G.size(-3)));
-    for (int64_t i = 0; i < G.size(-3); ++i)
+    for (int64_t i = 0; i < G.size(-3); ++i) {
         list.push_back(Tensor::from(G.slice(-3, i, i + 1).reshape({G.size(-2), G.size(-1)})));
+    }
     return list;
 }
 
@@ -124,7 +127,9 @@ Zonotope MatZonotope::zonotope() const {
 // The wire form is {c, G, E}: the center, a list of generator matrices and the error box.
 Json MatZonotope::to_json() const {
     Json generators = Json::array();
-    for (const Tensor &G : G_) generators.push(G.to_json());
+    for (const Tensor &G : G_) {
+        generators.push(G.to_json());
+    }
     Json j = Json::object();
     j.set("c", c_.to_json()).set("G", generators).set("E", E_.to_json());
     return j;
@@ -132,7 +137,9 @@ Json MatZonotope::to_json() const {
 
 MatZonotope MatZonotope::from_json(const std::string &dtype, const Json &j) {
     std::vector<Tensor> generators;
-    for (const Json &G : j.at("G").items) generators.push_back(Tensor::from_json(dtype, G));
+    for (const Json &G : j.at("G").items) {
+        generators.push_back(Tensor::from_json(dtype, G));
+    }
     return {Tensor::from_json(dtype, j.at("c")), std::move(generators),
             Interval::from_json(dtype, j.at("E"))};
 }
@@ -142,7 +149,9 @@ std::pair<cora::Zonotope, cora::Interval> MatZonotope::gather() const {
     const cora::Tensor c = c_.gather();
     std::vector<cora::Tensor> parts;
     parts.reserve(G_.size());
-    for (const Tensor &G : G_) parts.push_back(G.gather());
+    for (const Tensor &G : G_) {
+        parts.push_back(G.gather());
+    }
     const cora::Tensor G =
         parts.empty() ? c.zeros_like({0, c.size(-2), c.size(-1)}) : cora::Tensor::stack(parts, 0);
     return {cora::Zonotope::matrix(c, G), E_.gather_matrix()};

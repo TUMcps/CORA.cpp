@@ -60,8 +60,9 @@ ReplayBuffer::ReplayBuffer(int64_t capacity, int64_t observation_dim, int64_t ac
                            int64_t gens, const torch::TensorOptions &options, uint64_t seed)
     : capacity_(capacity), generator_(torch::make_generator<torch::CPUGeneratorImpl>(seed)) {
     // 1. fail for an empty buffer
-    if (!(capacity > 0 && observation_dim > 0 && action_dim > 0 && gens >= 0))
+    if (!(capacity > 0 && observation_dim > 0 && action_dim > 0 && gens >= 0)) {
         CORA_FAIL(Error::wrong_value, std::string("ReplayBuffer: sizes must be positive"));
+    }
     // 2. the states
     state_ = torch::empty(aux_shape(capacity, {observation_dim}), options);
     // 3. the next states
@@ -69,7 +70,9 @@ ReplayBuffer::ReplayBuffer(int64_t capacity, int64_t observation_dim, int64_t ac
     // 4. the actions
     action_ = torch::empty(aux_shape(capacity, {action_dim}), options);
     // 5. the action generators, if any
-    if (gens > 0) gens_ = torch::empty(aux_shape(capacity, {gens, action_dim}), options);
+    if (gens > 0) {
+        gens_ = torch::empty(aux_shape(capacity, {gens, action_dim}), options);
+    }
     // 6. the scalars of a transition
     reward_ = torch::empty({capacity}, options);
     // 7. the terminations

@@ -37,7 +37,9 @@ void aux_compare(const std::string &what, const Zonotope &Z, const std::vector<T
     const std::vector<lean::Tensor> theirs_Q(Q.begin(), Q.end());
     const lean::Zonotope theirs = lean::Zonotope(Z).quad_map_tri(theirs_Q);
     int nonzero = 0;
-    for (const Tensor &M : Q) nonzero += M.abs().sum().item() != 0 ? 1 : 0;
+    for (const Tensor &M : Q) {
+        nonzero += M.abs().sum().item() != 0 ? 1 : 0;
+    }
     const Zonotope mine = Z.quad_map(Q);
     if (nonzero >= 2) {
         oracle::check(what, mine, theirs.compact("zeros", 0.0));
@@ -63,14 +65,20 @@ void aux_recorded(const std::string &name) {
     std::string line, section;
     const auto read = [&](int64_t count) {
         std::vector<double> v(static_cast<size_t>(count));
-        for (double &x : v) in >> x;
+        for (double &x : v) {
+            in >> x;
+        }
         return v;
     };
     // each call of the section: its header line, the center, the generators and the matrices
     int index = 0;
     while (std::getline(in, line)) {
-        if (line.rfind("# ", 0) == 0) section = line.substr(2);
-        if (line.rfind("Z ", 0) != 0 || section != name) continue;
+        if (line.rfind("# ", 0) == 0) {
+            section = line.substr(2);
+        }
+        if (line.rfind("Z ", 0) != 0 || section != name) {
+            continue;
+        }
         int64_t n = 0, N = 0, k = 0;
         char tag = 0;
         std::istringstream(line) >> tag >> n >> N >> k;
@@ -79,7 +87,9 @@ void aux_recorded(const std::string &name) {
                                     Tensor::from_data(G, {n, N}).matrix_transpose());
         std::vector<Tensor> Q;
         Q.reserve(size_t(k));
-        for (int64_t i = 0; i < k; ++i) Q.push_back(Tensor::from_data(read(n * n), {n, n}));
+        for (int64_t i = 0; i < k; ++i) {
+            Q.push_back(Tensor::from_data(read(n * n), {n, n}));
+        }
         in >> std::ws;
         aux_compare(name + " call " + std::to_string(index++), Z, Q);
     }
@@ -92,7 +102,9 @@ void aux_recorded(const std::string &name) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("zonotope.quadMapTri", [](oracle::Random &rnd) {
         for (const auto &[n, m, k] : std::vector<std::tuple<int, int, int>>{{1, 1, 2},
                                                                             {2, 3, 2},
@@ -106,7 +118,9 @@ int main() {
             const Zonotope Z = rnd.zonotope(n, m);
             std::vector<Tensor> Q;
             Q.reserve(std::size_t(k));
-            for (int i = 0; i < k; ++i) Q.push_back(rnd.matrix(n, n));
+            for (int i = 0; i < k; ++i) {
+                Q.push_back(rnd.matrix(n, n));
+            }
             aux_compare("n = " + std::to_string(n) + ", m = " + std::to_string(m) +
                             ", k = " + std::to_string(k),
                         Z, Q);

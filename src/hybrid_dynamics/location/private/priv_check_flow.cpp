@@ -66,7 +66,9 @@ std::pair<Tensor, double> aux_outward(const Location &loc, const Polytope &guard
     const Tensor c = first->center();
     const bool inside = priv_region_contains(loc.invariant(), c);
     // CORA flips when the center is inside the invariant xor below the hyperplane
-    if (inside != aux_below(a, d, c.expand_dims(-1))) return {-a, -d};
+    if (inside != aux_below(a, d, c.expand_dims(-1))) {
+        return {-a, -d};
+    }
     return {a, d};
 }
 
@@ -76,7 +78,9 @@ std::pair<Tensor, double> aux_outward(const Location &loc, const Polytope &guard
 std::optional<std::pair<Tensor, double>> aux_oriented_by_row(const Location &loc,
                                                              const Polytope &guard) {
     const auto *inv = std::get_if<Polytope>(&loc.invariant());
-    if (inv == nullptr) return std::nullopt;
+    if (inv == nullptr) {
+        return std::nullopt;
+    }
     const Tensor n = guard.Ae().slice(-2, 0, 1).matrix_transpose();
     const double g = guard.be().data()[0];
     const std::vector<double> nv = n.data();
@@ -86,13 +90,21 @@ std::optional<std::pair<Tensor, double>> aux_oriented_by_row(const Location &loc
     const auto certifies = [&](double s) {
         for (std::size_t i = 0; i < rows; ++i) {
             bool same = true;
-            for (std::size_t j = 0; j < dim && same; ++j) same = A[i * dim + j] == s * nv[j];
-            if (same && b[i] <= s * g) return true;
+            for (std::size_t j = 0; j < dim && same; ++j) {
+                same = A[i * dim + j] == s * nv[j];
+            }
+            if (same && b[i] <= s * g) {
+                return true;
+            }
         }
         return false;
     };
-    if (certifies(1.0)) return std::make_pair(n, g);
-    if (certifies(-1.0)) return std::make_pair(-n, -g);
+    if (certifies(1.0)) {
+        return std::make_pair(n, g);
+    }
+    if (certifies(-1.0)) {
+        return std::make_pair(-n, -g);
+    }
     return std::nullopt;
 }
 
@@ -126,13 +138,17 @@ double aux_nonlinear_flow_bound(const NonlinearSys &sys, const Tensor &a, const 
                : std::nullopt;
     const std::vector<std::optional<Range>> H = sys.hessian_enclosure(x_box, u_box);
     const std::vector<double> g = Z.generators().matrix_transpose().abs_sum().data(), w = a.data();
-    for (int64_t i = 0; i < n; ++i)
-        for (int64_t j = 0; j < dz; ++j)
-            for (int64_t k = 0; k < dz; ++k)
-                if (const auto &h = H[std::size_t((i * dz + j) * dz + k)])
+    for (int64_t i = 0; i < n; ++i) {
+        for (int64_t j = 0; j < dz; ++j) {
+            for (int64_t k = 0; k < dz; ++k) {
+                if (const auto &h = H[std::size_t((i * dz + j) * dz + k)]) {
                     bound += 0.5 * std::abs(w[std::size_t(i)]) * g[std::size_t(j)] *
                              g[std::size_t(k)] *
                              std::max(std::abs(h->lo.item()), std::abs(h->hi.item()));
+                }
+            }
+        }
+    }
     return bound;
 }
 
@@ -149,8 +165,9 @@ bool aux_flow_along(const Location &loc, const Tensor &a, double d, const Set &S
         const Tensor c = P.matmul(S->center().expand_dims(-1)) + a * d;
         if (a.matrix_transpose()
                 .matmul(priv_flow_at(loc, c.squeeze(-1), U_state, "checkFlow").expand_dims(-1))
-                .item() > 0)
+                .item() > 0) {
             return true;
+        }
         const Zonotope Z = priv_zonotopes(S).front().linear_map(P) + (a * d).squeeze(-1);
         const Tensor B = priv_basis_of(a);
         const Zonotope R = Z.linear_map(B.matrix_transpose()).reduce_pca().linear_map(B);
@@ -169,14 +186,19 @@ bool aux_flow_along(const Location &loc, const Tensor &a, double d, const Set &S
         double outward = 0;
         for (int64_t i = n - 1; i >= 0; --i) {
             double row = 0;
-            for (int64_t j = n - 1; j >= 0; --j)
+            for (int64_t j = n - 1; j >= 0; --j) {
                 row = flow[std::size_t(i * n + j)] * m[std::size_t(j)] + row;
+            }
             outward = nv[std::size_t(i)] * (row + uc[std::size_t(i)]) + outward;
         }
-        if (!(outward <= 0)) continue;
+        if (!(outward <= 0)) {
+            continue;
+        }
         // the flow set A proj + V, bounded from above along the normal
         const double up = proj.linear_map(A).plus(U_state).support_function(a.squeeze(-1)).item();
-        if (strict ? up < 0 : up <= 0) return false;
+        if (strict ? up < 0 : up <= 0) {
+            return false;
+        }
     }
     return true;
 }
@@ -188,7 +210,9 @@ bool aux_flow_along(const Location &loc, const Tensor &a, double d, const Set &S
 double aux_outside(const Location &loc, const LevelSet &guard, const Set &first) {
     const Tensor c = first->center();
     const double g = guard.fun_han(c).item();
-    if (priv_region_contains(loc.invariant(), c)) return g > 0 ? -1.0 : 1.0;
+    if (priv_region_contains(loc.invariant(), c)) {
+        return g > 0 ? -1.0 : 1.0;
+    }
     return g <= 0 ? -1.0 : 1.0;
 }
 
@@ -200,8 +224,9 @@ double aux_level_flow_at(const NonlinearSys &sys, const LevelSet &guard, double 
         (sys.input_dim() == 0 ? sys.dynamics(c) : sys.dynamics(c, U_state.center())).data();
     double flow = 0;
     // sum_j dg/dx_j f_j
-    for (int64_t j = 0; j < sys.dim(); ++j)
+    for (int64_t j = 0; j < sys.dim(); ++j) {
         flow += guard.gradient(0, j).eval(x) * f[std::size_t(j)];
+    }
     return outside * flow;
 }
 
@@ -210,10 +235,13 @@ double aux_level_flow_at(const NonlinearSys &sys, const LevelSet &guard, double 
 bool aux_level_flow_along(const Location &loc, const LevelSet &guard, double outside, const Set &S,
                           const Zonotope &U_state) {
     const auto *sys = std::get_if<NonlinearSys>(&loc.flow());
-    if (sys == nullptr)
+    if (sys == nullptr) {
         CORA_FAIL(Error::not_supported,
                   "checkFlow: a level set guard is supported for a nonlinear flow only");
-    if (aux_level_flow_at(*sys, guard, outside, S->center(), U_state) > 0) return true;
+    }
+    if (aux_level_flow_at(*sys, guard, outside, S->center(), U_state) > 0) {
+        return true;
+    }
     // the models of the states and, if there are inputs, of the input box
     const Zonotope R = priv_zonotopes(S).front().reduce_pca();
     const std::vector<Taylm> t = sys->input_dim() > 0
@@ -221,9 +249,10 @@ bool aux_level_flow_along(const Location &loc, const LevelSet &guard, double out
                                      : Taylm::from_zonotope(R);
     // outside * sum_j grad_j(tay) f_j(tay, u)
     Taylm flow = Taylm::constant(0.0, t.front().num_vars());
-    for (int64_t j = 0; j < sys->dim(); ++j)
+    for (int64_t j = 0; j < sys->dim(); ++j) {
         flow = flow.plus(Taylm::evaluate(guard.gradient(0, j), t)
                              .times(Taylm::evaluate(sys->expressions()[std::size_t(j)], t)));
+    }
     // the upper bound of outside * flow, from the bound of flow on the side of its sign
     const std::array<double, 2> range = flow.bounds();
     return (outside > 0 ? range[1] : -range[0]) > 0;
@@ -238,21 +267,28 @@ std::vector<Set> priv_check_flow_outward(const Location &loc, const Tensor &a, d
                                          const std::vector<Set> &R, const Zonotope &U_state,
                                          bool strict) {
     std::vector<Set> out;
-    for (const Set &S : R)
-        if (aux_flow_along(loc, a, d, S, U_state, strict)) out.push_back(S);
+    for (const Set &S : R) {
+        if (aux_flow_along(loc, a, d, S, U_state, strict)) {
+            out.push_back(S);
+        }
+    }
     return out;
 }
 
 std::vector<Set> priv_check_flow(const Location &loc, const LevelSet &guard,
                                  const std::vector<Set> &R, const Zonotope &U_state) {
-    if (guard.num_equations() != 1)
+    if (guard.num_equations() != 1) {
         CORA_FAIL(Error::not_supported,
                   "checkFlow: a level set guard needs exactly one constraint");
+    }
     // the orientation of the guard by the first set, then each set against it
     const double outside = aux_outside(loc, guard, R.front());
     std::vector<Set> out;
-    for (const Set &S : R)
-        if (aux_level_flow_along(loc, guard, outside, S, U_state)) out.push_back(S);
+    for (const Set &S : R) {
+        if (aux_level_flow_along(loc, guard, outside, S, U_state)) {
+            out.push_back(S);
+        }
+    }
     return out;
 }
 
@@ -262,7 +298,9 @@ std::vector<Set> priv_check_flow(const Location &loc, const Polytope &guard,
     if (certified && std::holds_alternative<LinearSys>(loc.flow())) {
         // no row of the invariant certifies a side: no filtering
         const auto oriented = aux_oriented_by_row(loc, guard);
-        if (!oriented) return R;
+        if (!oriented) {
+            return R;
+        }
         return priv_check_flow_outward(loc, oriented->first, oriented->second, R, U_state, true);
     }
     const auto [a, d] = aux_outward(loc, guard, R.front());

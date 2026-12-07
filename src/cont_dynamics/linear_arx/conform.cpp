@@ -51,9 +51,10 @@ namespace {
 /// Raises if the inputs of LinearARX::conform are wrong.
 void aux_check_inputs(const ReachProblem<> &problem, const alg::Conform &alg) {
     std::visit([](const auto &a) { a.validate(); }, alg);
-    if (!(problem.t_final >= 0))
+    if (!(problem.t_final >= 0)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("conform: t_final must be >= 0 (0: the whole suite)"));
+    }
 }
 
 } // namespace
@@ -65,7 +66,9 @@ ConformResult LinearARX::conform(const Trajectory &test_suite, const ReachProble
                                  const alg::Conform &alg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(problem, alg);
+    if (checks.on()) {
+        aux_check_inputs(problem, alg);
+    }
 
     // 1. the test suite with the windows of outputs and inputs
     const ConformSuite s = priv_arx_conform_suite(test_suite, problem, order(), output_dim(),

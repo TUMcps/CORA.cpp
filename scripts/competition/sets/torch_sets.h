@@ -35,9 +35,12 @@ inline torch::Tensor draw(torch::IntArrayRef shape, const torch::TensorOptions &
     constexpr int64_t kGrain = 1 << 16;
 
     int64_t n = 1;
-    for (const int64_t d : shape) n *= d;
-    if (!opts.device().is_cpu() || n <= kGrain || opts.dtype() != torch::kDouble)
+    for (const int64_t d : shape) {
+        n *= d;
+    }
+    if (!opts.device().is_cpu() || n <= kGrain || opts.dtype() != torch::kDouble) {
         return normal ? torch::randn(shape, opts) : torch::rand(shape, opts);
+    }
 
     // One stream for the process; `Rng` draws fixed chunks, independent of the thread count.
     static Rng rng(kSeed);

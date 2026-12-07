@@ -80,7 +80,9 @@ void the_room_heating_switches(const std::string &b) {
         inside = inside && inv.contains(point, "exact", 1e-6);
         switched = switched || (i % 601 > 0 && loc[i] != loc[i - 1]);
         // once room 1 is at 20, it stays in [20 - eps, 21 + eps]
-        if (i % 601 > 300) band = band && x[2 * i] > 19.9 && x[2 * i] < 21.1;
+        if (i % 601 > 300) {
+            band = band && x[2 * i] > 19.9 && x[2 * i] < 21.1;
+        }
     }
     check(inside, b + ": every point in its invariant");
     check(switched, b + ": the heaters switch");

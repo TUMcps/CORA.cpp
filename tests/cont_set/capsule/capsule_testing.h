@@ -52,10 +52,13 @@ inline double axis_distance(const cora::Capsule &C, const std::vector<double> &p
     double best = 1e300, at = 0;
     for (int k = 0; k <= 2000; ++k) {
         const double t = -1.0 + 2.0 * k / 2000.0, d = distance(t);
-        if (d < best) best = d, at = t;
+        if (d < best) {
+            best = d, at = t;
+        }
     }
-    for (int k = -100; k <= 100; ++k)
+    for (int k = -100; k <= 100; ++k) {
         best = std::min(best, distance(std::max(-1.0, std::min(1.0, at + k * 1e-5))));
+    }
     return best;
 }
 
@@ -70,11 +73,14 @@ inline cora::Tensor sample_points(const cora::Capsule &C, cora::Rng &rng, int N)
         rng.uniform(t.data(), 1, -1.0, 1.0);
         rng.uniform(radius.data(), 1, 0.0, 1.0);
         double length = 0;
-        for (const double d : direction) length += d * d;
+        for (const double d : direction) {
+            length += d * d;
+        }
         // a point of the ball of radius r (not uniform in volume)
         const double scale = r * radius[0] / std::sqrt(length);
-        for (int64_t i = 0; i < n; ++i)
+        for (int64_t i = 0; i < n; ++i) {
             points[k * n + i] = c[i] + t[0] * g[i] + scale * direction[i];
+        }
     }
     return cora::Tensor::from_data(points, {int64_t(N), n});
 }

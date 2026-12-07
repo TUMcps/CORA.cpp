@@ -54,14 +54,18 @@ namespace {
 
 /// Whether the boxes of two sets overlap in every coordinate (an empty box overlaps nothing).
 bool aux_boxes_overlap(const Interval &a, const Interval &b) {
-    if (a.is_empty() || b.is_empty()) return false;
+    if (a.is_empty() || b.is_empty()) {
+        return false;
+    }
     return a.inf().subtract(b.sup()).maximum(b.inf().subtract(a.sup())).max().item() <= 0;
 }
 
 /// Whether a constrained zonotope and a set meet, by the method (the checks are the caller's).
 bool aux_meets(const ConZonotope &cz, const ConZonotope &S, const std::string &method) {
     // the exact test: the intersection has a point; the approximate one: the boxes overlap
-    if (method == "approx") return aux_boxes_overlap(cz.interval(), S.interval());
+    if (method == "approx") {
+        return aux_boxes_overlap(cz.interval(), S.interval());
+    }
     return !priv_is_empty(priv_host_con_zonotope(cz.intersect(S)));
 }
 
@@ -93,12 +97,15 @@ void aux_check_inputs(const ConZonotope &self, const Tol &tol, const Tensor &c, 
 void aux_check_inputs(const ConZonotope &self, const Tol &tol, const Tensor &c, const Interval &I,
                       const std::string &method) {
     check_tol(tol, c.dtype(), "is_intersecting");
-    if (!(I.elem_rank() == 1))
+    if (!(I.elem_rank() == 1)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "is_intersecting: the interval must be a box with column bounds, got the shape " +
                       shape_text(I.inf().shape()));
+    }
     // an empty box meets nothing, and is not checked against the set
-    if (!I.is_empty()) aux_check_inputs(self, ConZonotope(I), method, "is_intersecting");
+    if (!I.is_empty()) {
+        aux_check_inputs(self, ConZonotope(I), method, "is_intersecting");
+    }
 }
 
 /// Raises if the inputs of ConZonotope::is_intersecting are wrong.
@@ -119,7 +126,9 @@ void aux_check_inputs(const Tol &tol_arg, const Tensor &c, const std::string &me
 bool ConZonotope::is_intersecting(const ConZonotope &S, const std::string &method, Tol tol) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol, c_, S, method);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol, c_, S, method);
+    }
 
     // 1. CORA compares the sets without a tolerance; it is only checked
     static_cast<void>(resolve_tol(tol, c_.dtype()));
@@ -132,7 +141,9 @@ bool ConZonotope::is_intersecting(const ConZonotope &S, const std::string &metho
 bool ConZonotope::is_intersecting(const Zonotope &Z, const std::string &method, Tol tol) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol, c_, Z, method);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol, c_, Z, method);
+    }
 
     // 1. a zonotope is a set without constraints
     const ConZonotope S(Z);
@@ -144,10 +155,14 @@ bool ConZonotope::is_intersecting(const Zonotope &Z, const std::string &method, 
 bool ConZonotope::is_intersecting(const Interval &I, const std::string &method, Tol tol) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol, c_, I, method);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol, c_, I, method);
+    }
 
     // 1. an empty box meets nothing
-    if (I.is_empty()) return false;
+    if (I.is_empty()) {
+        return false;
+    }
     // 2. a box is a set without constraints
     const ConZonotope S(I);
     // 3. whether they meet
@@ -157,7 +172,9 @@ bool ConZonotope::is_intersecting(const Interval &I, const std::string &method, 
 bool ConZonotope::is_intersecting(const Tensor &p, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol_arg, c_, method, p);
+    if (checks.on()) {
+        aux_check_inputs(tol_arg, c_, method, p);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());

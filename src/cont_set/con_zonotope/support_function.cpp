@@ -40,10 +40,11 @@ namespace {
 
 /// Raises if the inputs of ConZonotope::support_function_range are wrong.
 void aux_check_inputs(const ConZonotope &self, const Tensor &d) {
-    if (!(d.ndim() == 1 && d.shape()[0] == self.dim()))
+    if (!(d.ndim() == 1 && d.shape()[0] == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
                   "support_function_range: the direction must be a vector (" +
                       std::to_string(self.dim()) + "), got " + shape_text(d.shape()));
+    }
 }
 
 } // namespace
@@ -53,10 +54,13 @@ void aux_check_inputs(const ConZonotope &self, const Tensor &d) {
 
 Tensor ConZonotope::support_function_impl(const Tensor &d) const {
     // 1. no constraint: the zonotope
-    if (A().shape()[A().ndim() - 2] == 0) return Zonotope(c_, G_).support_function(d);
+    if (A().shape()[A().ndim() - 2] == 0) {
+        return Zonotope(c_, G_).support_function(d);
+    }
     // 2. a single direction
-    if (d.ndim() != 1)
+    if (d.ndim() != 1) {
         CORA_FAIL(Error::not_supported, "support_function: a constrained set takes one direction");
+    }
     // 3. the best point
     const std::optional<PrivSupport> best = priv_support(priv_host_con_zonotope(*this), d.data());
     // 4. its value
@@ -68,12 +72,16 @@ Tensor ConZonotope::support_function_impl(const Tensor &d) const {
 Interval ConZonotope::support_function_range(const Tensor &d) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, d);
+    if (checks.on()) {
+        aux_check_inputs(*this, d);
+    }
 
     // 1. both ends from the programs over the factors; none if the set is empty
     const auto range = priv_range(priv_host_con_zonotope(*this), d.data());
     // 2. empty set
-    if (!range) return Interval::empty(1);
+    if (!range) {
+        return Interval::empty(1);
+    }
     // 3. the range
     return {Tensor::like(c_, {range->first}, {1}), Tensor::like(c_, {range->second}, {1})};
 }

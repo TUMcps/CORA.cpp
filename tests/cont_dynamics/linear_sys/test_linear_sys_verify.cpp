@@ -80,8 +80,9 @@ void matches(const char *name, const VerifyResult &r, const Expected &e) {
     check(r.falsification.has_value() == (e.fals_t >= 0), w + "falsification found");
     if (r.falsification && e.fals_t >= 0) {
         check(test::close(r.falsification->time, e.fals_t, 1e-12), w + "falsification time");
-        if (!e.x0.empty())
+        if (!e.x0.empty()) {
             check(test::close(r.falsification->x0, e.x0, 1e-12), w + "falsifying initial state");
+        }
     }
 }
 
@@ -196,7 +197,9 @@ int main() {
     std::vector<double> Ach(n * n, 0.0), c0(n, 0.0), G0(n * 2, 0.0), Cch(n, 0.0), B1(n, 0.0);
     for (int i = 0; i < n; ++i) {
         Ach[i * n + i] = -10;
-        if (i + 1 < n) Ach[i * n + i + 1] = 5, Ach[(i + 1) * n + i] = 5;
+        if (i + 1 < n) {
+            Ach[i * n + i + 1] = 5, Ach[(i + 1) * n + i] = 5;
+        }
     }
     Ach[1] = 7;
     c0[0] = 1, G0[0] = 0.2, G0[3] = 0.1, Cch[9] = 1, B1[0] = 1;

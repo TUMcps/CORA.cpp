@@ -39,9 +39,10 @@ namespace {
 NeuralNetwork aux_chain(oracle::Random &rnd, const std::vector<int64_t> &sizes,
                         const std::vector<Activation> &activations, double shift = 0.0) {
     std::vector<Layer> layers;
-    for (std::size_t k = 0; k + 1 < sizes.size(); ++k)
+    for (std::size_t k = 0; k + 1 < sizes.size(); ++k) {
         layers.push_back(Layer::linear(rnd.matrix(sizes[k + 1], sizes[k]) * 0.5,
                                        rnd.point(sizes[k + 1]) * 0.25 + shift));
+    }
     return NeuralNetwork(layers, activations);
 }
 
@@ -71,7 +72,9 @@ void aux_check_reduced(const std::string &what, const NeuralNetwork &nn, const Z
         // the merged neurons, 1 for merged
         if (k + 1 < theirs.layers.size() && mine.merged[k].defined()) {
             std::vector<int64_t> mask;
-            for (const double v : mine.merged[k].data()) mask.push_back(v != 0.0 ? 1 : 0);
+            for (const double v : mine.merged[k].data()) {
+                mask.push_back(v != 0.0 ? 1 : 0);
+            }
             oracle::check(at + " merged", mask, theirs.merged[k]);
         }
     }
@@ -89,7 +92,9 @@ void aux_check_reduced(const std::string &what, const NeuralNetwork &nn, const Z
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     const Activation id = Activation::identity, relu = Activation::relu;
     const std::vector<std::pair<std::vector<int64_t>, std::vector<Activation>>> chains{
         {{3, 6, 2}, {relu, id}}, {{2, 8, 5, 2}, {relu, relu, id}}, {{4, 10, 3}, {relu, id}}};
@@ -128,7 +133,9 @@ int main() {
                 const bool empty = Y.nr_generators() == 0 && Y.A().size(-2) == 1;
                 test::check(empty == theirs.empty, what + ": empty in both or neither");
                 // the center, the generators and the constraints, where there are any
-                if (theirs.empty) continue;
+                if (theirs.empty) {
+                    continue;
+                }
                 aux_check(what + " c", Y.c(), theirs.c);
                 aux_check(what + " G", Y.generators().matrix_transpose(), theirs.G);
                 if (theirs.A.numel() > 0) {

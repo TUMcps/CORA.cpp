@@ -74,9 +74,13 @@ inline Polytope box_polytope(const std::vector<double> &lo, const std::vector<do
     for (int64_t i = 0; i < n; ++i) {
         for (const double sign : {1.0, -1.0}) {
             const double bound = sign > 0 ? hi[std::size_t(i)] : -lo[std::size_t(i)];
-            if (std::isinf(bound)) continue;
+            if (std::isinf(bound)) {
+                continue;
+            }
             // the row of the halfspace
-            for (int64_t j = 0; j < n; ++j) A.push_back(j == i ? sign : 0.0);
+            for (int64_t j = 0; j < n; ++j) {
+                A.push_back(j == i ? sign : 0.0);
+            }
             b.push_back(bound);
             ++rows;
         }
@@ -123,9 +127,10 @@ inline ClosedLoopOptions loop_options(double time_step, int tensor_order, int ta
                .error_bound = cora::bench::error_bound()};
     o.nn.poly_method = method;
     // CORACPP_NN_REGRESSION = extremum | bracket: the error of the regression line
-    if (const char *error = std::getenv("CORACPP_NN_REGRESSION"))
+    if (const char *error = std::getenv("CORACPP_NN_REGRESSION")) {
         o.nn.regression_error =
             std::string(error) == "bracket" ? RegressionError::bracket : RegressionError::extremum;
+    }
     return o;
 }
 
@@ -157,9 +162,13 @@ make_verify(const NonlinearSys &plant, const std::string &net, double dt, const 
             for (std::size_t k = 0; k < R.time_point.size(); ++k) {
                 const Interval box = R.time_point[k].interval();
                 std::cerr << "  t = " << R.time[k] << ": inf";
-                for (const double d : box.inf().data()) std::cerr << ' ' << d;
+                for (const double d : box.inf().data()) {
+                    std::cerr << ' ' << d;
+                }
                 std::cerr << " sup";
-                for (const double d : box.sup().data()) std::cerr << ' ' << d;
+                for (const double d : box.sup().data()) {
+                    std::cerr << ' ' << d;
+                }
                 std::cerr << '\n';
             }
         }
@@ -172,7 +181,9 @@ make_verify(const NonlinearSys &plant, const std::string &net, double dt, const 
         }
         // CORACPP_AINNCS_POINTS = n sets the number of random runs
         int64_t runs = points;
-        if (const char *env = std::getenv("CORACPP_AINNCS_POINTS")) runs = std::atoll(env);
+        if (const char *env = std::getenv("CORACPP_AINNCS_POINTS")) {
+            runs = std::atoll(env);
+        }
         return sys.verify(X0, U, t_final, options, specs, runs, rng, tuned);
     };
 }
@@ -191,7 +202,9 @@ make_verify(const NonlinearSys &plant, const std::string &net, double dt, const 
 /// the verdict is the expected one.
 inline bool run_instance(const std::vector<AinncsInstance> &instances, const std::string &name) {
     for (const AinncsInstance &inst : instances) {
-        if (inst.benchmark + "-" + inst.label != name) continue;
+        if (inst.benchmark + "-" + inst.label != name) {
+            continue;
+        }
         // a seeded generator, timed with the simulations as the scripts' tTotal
         Rng rng(1);
         const auto start = std::chrono::steady_clock::now();
@@ -201,22 +214,27 @@ inline bool run_instance(const std::vector<AinncsInstance> &instances, const std
         std::cout << inst.benchmark << "," << inst.label << "," << verdict_name(out.verdict) << ","
                   << wall.count() << '\n'
                   << std::flush;
-        if (out.verdict == Verdict::unknown)
+        if (out.verdict == Verdict::unknown) {
             std::cerr << "  reach up to t = " << out.time_reached
                       << (out.exploded   ? " (sets exploded)"
                           : out.violated ? " (violation)"
                                          : "")
                       << '\n';
+        }
         // the splitting and the simulated run of a falsification
-        if (out.pieces_reached > 1)
+        if (out.pieces_reached > 1) {
             std::cerr << "  split: " << out.pieces_reached << " pieces reached, "
                       << out.pieces_verified << " leaves verified, at most " << out.max_splits
                       << " splits deep\n";
-        if (out.violating_start)
+        }
+        if (out.violating_start) {
             std::cerr << "  a simulated run from " << *out.violating_start
                       << " violates at t = " << out.violation_time << " in " << *out.violating_state
                       << '\n';
-        if (!inst.tuning.empty()) std::cerr << "  differs from the script: " << inst.tuning << '\n';
+        }
+        if (!inst.tuning.empty()) {
+            std::cerr << "  differs from the script: " << inst.tuning << '\n';
+        }
         std::cerr << "  " << name << ": ARCH26 report (CORA): " << verdict_name(inst.expected)
                   << ", " << inst.expected_time << " s\n";
         return out.verdict == inst.expected;
@@ -229,7 +247,9 @@ inline bool run_instance(const std::vector<AinncsInstance> &instances, const std
 inline int run_instances(int argc, char **argv,
                          const std::function<std::vector<AinncsInstance>()> &make) {
     std::vector<std::string> names;
-    for (const AinncsInstance &inst : make()) names.push_back(inst.benchmark + "-" + inst.label);
+    for (const AinncsInstance &inst : make()) {
+        names.push_back(inst.benchmark + "-" + inst.label);
+    }
     return run_family(argc, argv, names,
                       [&](const std::string &name) { return run_instance(make(), name); });
 }

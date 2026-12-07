@@ -62,7 +62,9 @@ Polytope aux_halfspace_sum(const Polytope &P, const Polytope &S) {
     const Polytope::Constraints C1 = P.constraints(), C2 = S.constraints();
     const int64_t n = P.dim();
     const std::optional<HostH> sum = priv_plus_h(priv_host_h(C1), priv_host_h(C2));
-    if (!sum) return Polytope::empty(n);
+    if (!sum) {
+        return Polytope::empty(n);
+    }
     const Polytope::Constraints C = priv_tensors_h(C1.A, *sum);
     return {C.A, C.b, C.Ae, C.be};
 }
@@ -72,12 +74,22 @@ Polytope aux_halfspace_sum(const Polytope &P, const Polytope &S) {
 Polytope aux_single_sum(const Polytope &P, const Polytope &S) {
     const double tol = numerics::kPolytopeSum;
     const int64_t n = P.dim();
-    if (priv_is_fullspace(P, tol) || priv_is_fullspace(S, tol)) return Polytope::inf(n);
-    if (P.representsa("emptySet", tol) || S.representsa("emptySet", tol)) return Polytope::empty(n);
+    if (priv_is_fullspace(P, tol) || priv_is_fullspace(S, tol)) {
+        return Polytope::inf(n);
+    }
+    if (P.representsa("emptySet", tol) || S.representsa("emptySet", tol)) {
+        return Polytope::empty(n);
+    }
     // the origin changes nothing
-    if (P.representsa("origin", tol)) return S;
-    if (S.representsa("origin", tol)) return P;
-    if (P.is_v_rep() && S.is_v_rep()) return Polytope(aux_vertex_sums(P.V(), S.V()));
+    if (P.representsa("origin", tol)) {
+        return S;
+    }
+    if (S.representsa("origin", tol)) {
+        return P;
+    }
+    if (P.is_v_rep() && S.is_v_rep()) {
+        return Polytope(aux_vertex_sums(P.V(), S.V()));
+    }
     return aux_halfspace_sum(P, S);
 }
 
@@ -103,24 +115,27 @@ std::tuple<Tensor, Tensor, Tensor, Tensor> aux_shifted_halfspaces(const Polytope
 
 /// Raises if the inputs of Polytope::plus are wrong.
 void aux_check_inputs(const Polytope &self, const Polytope &S) {
-    if (!(S.dim() == self.dim()))
+    if (!(S.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "plus: the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
+    }
     // a batch: all sums of the vertices
-    if (!(aux_is_single(self, S) || (self.is_v_rep() && S.is_v_rep())))
+    if (!(aux_is_single(self, S) || (self.is_v_rep() && S.is_v_rep()))) {
         CORA_FAIL(
             Error::not_supported,
             std::string("plus: the sum of halfspaces supports a single polytope, not a batch"));
+    }
 }
 
 /// Raises if the inputs of Polytope::plus are wrong.
 void aux_check_inputs(const Polytope &self, const Tensor &v) {
-    if (!(v.defined() && is_vector(v, self.dim())))
+    if (!(v.defined() && is_vector(v, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "plus: the point must be a vector (..., " + std::to_string(self.dim()) +
                       "), got the shape " +
                       (v.defined() ? shape_text(v.shape()) : std::string("()")));
+    }
 }
 
 } // namespace
@@ -133,10 +148,14 @@ void aux_check_inputs(const Polytope &self, const Tensor &v) {
 Polytope Polytope::plus(const Polytope &S) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, S);
+    if (checks.on()) {
+        aux_check_inputs(*this, S);
+    }
 
     // 1. single polytopes: the sum of the rows or the vertices
-    if (aux_is_single(*this, S)) return aux_single_sum(*this, S);
+    if (aux_is_single(*this, S)) {
+        return aux_single_sum(*this, S);
+    }
     // 2. a batch: all sums of the vertices
     return Polytope(aux_vertex_sums(V_, S.V()));
 }
@@ -150,17 +169,22 @@ Polytope Polytope::plus(const Interval &I) const { return plus(Polytope(I)); }
 Polytope Polytope::plus(const Tensor &v) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, v);
+    if (checks.on()) {
+        aux_check_inputs(*this, v);
+    }
 
     // 1. the parts of the shifted set
     Parts parts;
     // 2. emptiness stays
     parts.empty = empty_;
     // 3. the halfspaces shifted
-    if (is_h_rep())
+    if (is_h_rep()) {
         std::tie(parts.A, parts.b, parts.Ae, parts.be) = aux_shifted_halfspaces(*this, v);
+    }
     // 4. the vertices shifted
-    if (is_v_rep()) parts.V = V_ + v.expand_dims(-2);
+    if (is_v_rep()) {
+        parts.V = V_ + v.expand_dims(-2);
+    }
     // 5. the shifted polytope
     return Polytope(std::move(parts));
 }

@@ -51,17 +51,20 @@ namespace {
 std::vector<std::vector<Tensor>> aux_coefficients(const Tensor &C, const Tensor &G, int64_t N) {
     std::vector<std::vector<Tensor>> T(N + 1);
     T[0] = {C.eye_like(C.size(-1)) + C.zeros_like()};
-    for (int64_t k = 1; k <= N; ++k)
+    for (int64_t k = 1; k <= N; ++k) {
         for (int64_t i = 0; i <= k; ++i) {
             // the power one lower, times G (one more b) or times C
             Tensor term;
-            if (i >= 1) term = T[k - 1][i - 1].matmul(G);
+            if (i >= 1) {
+                term = T[k - 1][i - 1].matmul(G);
+            }
             if (i <= k - 1) {
                 const Tensor with_center = T[k - 1][i].matmul(C);
                 term = term.defined() ? term + with_center : with_center;
             }
             T[k].push_back(term);
         }
+    }
     return T;
 }
 
@@ -69,16 +72,19 @@ std::vector<std::vector<Tensor>> aux_coefficients(const Tensor &C, const Tensor 
 std::vector<std::vector<Tensor>> aux_input_coefficients(const std::vector<std::vector<Tensor>> &T,
                                                         const Tensor &c, const Tensor &g) {
     std::vector<std::vector<Tensor>> U(T.size());
-    for (std::size_t k = 1; k < T.size(); ++k)
+    for (std::size_t k = 1; k < T.size(); ++k) {
         for (std::size_t i = 0; i <= k; ++i) {
             Tensor term;
-            if (i >= 1) term = T[k - 1][i - 1].matmul(g);
+            if (i >= 1) {
+                term = T[k - 1][i - 1].matmul(g);
+            }
             if (i <= k - 1) {
                 const Tensor with_center = T[k - 1][i].matmul(c);
                 term = term.defined() ? term + with_center : with_center;
             }
             U[k].push_back(term);
         }
+    }
     return U;
 }
 
@@ -92,12 +98,18 @@ std::pair<Tensor, Tensor> aux_taylor_terms(const std::vector<std::vector<Tensor>
                                            int64_t N, const Tensor &start) {
     const auto factor = [&](int64_t k) { return std::pow(r, double(k)) / priv_factorial(k); };
     Tensor center = T[1][0] * r;
-    if (start.defined()) center = start + center;
-    for (int64_t k = 2; k <= N; ++k) center = center + T[k][0] * factor(k);
+    if (start.defined()) {
+        center = start + center;
+    }
+    for (int64_t k = 2; k <= N; ++k) {
+        center = center + T[k][0] * factor(k);
+    }
     std::vector<Tensor> generators;
     for (int64_t l = 1; l <= N; ++l) {
         Tensor sum = T[l][l] * factor(l);
-        for (int64_t k = l + 1; k <= N; ++k) sum = sum + T[k][l] * factor(k);
+        for (int64_t k = l + 1; k <= N; ++k) {
+            sum = sum + T[k][l] * factor(k);
+        }
         if (l % 2 == 0) {
             sum = sum * 0.5;
             center = center + sum;
@@ -141,27 +153,32 @@ mat_exp::ExpmOneParamResult aux_expm(const Zonotope &A, double r, int64_t N, con
 void aux_check_inputs(const Zonotope &A, int64_t max_order,
                       const std::optional<Zonotope> &u_trans) {
     // a square set with one generator, an order, and an input that fits
-    if (!(A.center().size(-2) == A.center().size(-1)))
+    if (!(A.center().size(-2) == A.center().size(-1))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "expm_one_param: the matrix zonotope must be square, got " +
                       std::to_string(A.center().size(-2)) + " x " +
                       std::to_string(A.center().size(-1)));
-    if (!(A.nr_generators() == 1))
+    }
+    if (!(A.nr_generators() == 1)) {
         CORA_FAIL(Error::wrong_value,
                   "expm_one_param: the matrix zonotope needs exactly one generator, got " +
                       std::to_string(A.nr_generators()));
-    if (!(max_order >= 1))
+    }
+    if (!(max_order >= 1)) {
         CORA_FAIL(Error::wrong_value,
                   "expm_one_param: the order must be at least 1, got " + std::to_string(max_order));
+    }
     // an input of the dimension of the matrices, with at most one generator
-    if (!(!u_trans || u_trans->dim() == A.center().size(-2)))
+    if (!(!u_trans || u_trans->dim() == A.center().size(-2))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "expm_one_param: the input needs " + std::to_string(A.center().size(-2)) +
                       " dimensions, got " + std::to_string(u_trans->dim()));
-    if (!(!u_trans || u_trans->nr_generators() <= 1))
+    }
+    if (!(!u_trans || u_trans->nr_generators() <= 1)) {
         CORA_FAIL(Error::not_supported,
                   std::string("expm_one_param: an input with more than one generator is not "
                               "supported, as in CORA the set it gives is meant for one"));
+    }
 }
 
 } // namespace
@@ -173,7 +190,9 @@ mat_exp::ExpmOneParamResult mat_exp::expm_one_param(const Zonotope &A, double r,
                                                     const std::optional<Zonotope> &u_trans) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(A, max_order, u_trans);
+    if (checks.on()) {
+        aux_check_inputs(A, max_order, u_trans);
+    }
 
     // 1. without an input the series is the matrix exponential only
     return aux_expm(A, r, max_order, u_trans ? &*u_trans : nullptr);

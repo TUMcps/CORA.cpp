@@ -31,17 +31,23 @@ const char *const kFalse[] = {"origin",      "point",        "capsule",       "c
 
 void the_table_of_cora(const std::string &b) {
     const Fullspace F(3);
-    for (const char *type : kTrue) check(F.representsa(type), b + ": true for " + type);
-    for (const char *type : kFalse) check(!F.representsa(type), b + ": false for " + type);
+    for (const char *type : kTrue) {
+        check(F.representsa(type), b + ": true for " + type);
+    }
+    for (const char *type : kFalse) {
+        check(!F.representsa(type), b + ": false for " + type);
+    }
 }
 
 /// In R^0 CORA's emptyObject rule answers: everything but origin, point and parallelotope.
 void the_empty_space_is_every_type_but_a_point(const std::string &b) {
     const Fullspace F(0);
-    for (const char *type : {"origin", "point", "parallelotope"})
+    for (const char *type : {"origin", "point", "parallelotope"}) {
         check(!F.representsa(type), b + ": R^0 is not " + type);
-    for (const char *type : {"zonotope", "emptySet", "fullspace", "interval", "polytope"})
+    }
+    for (const char *type : {"zonotope", "emptySet", "fullspace", "interval", "polytope"}) {
         check(F.representsa(type), b + ": R^0 is " + type);
+    }
     check(F.representsa("levelSet") && F.representsa("polygon"), b + ": no refusal in R^0");
 }
 
@@ -52,15 +58,19 @@ void the_answer_depends_on_the_type_alone() {
     for (int trial = 0; trial < 20; ++trial) {
         Fullspace F = Fullspace::generate_random(rng);
         const double tol = 1e-3 * trial;
-        for (const char *type : kTrue)
+        for (const char *type : kTrue) {
             check(F.representsa(type, tol), std::string("true: ") + type);
-        for (const char *type : kFalse)
+        }
+        for (const char *type : kFalse) {
             check(!F.representsa(type, tol), std::string("false: ") + type);
+        }
         const EmptySet E = F.complement();
-        for (const char *type : {"fullspace", "emptySet"})
+        for (const char *type : {"fullspace", "emptySet"}) {
             check(F.representsa(type) != E.representsa(type), std::string("opposite: ") + type);
-        for (const char *type : {"origin", "point"})
+        }
+        for (const char *type : {"origin", "point"}) {
             check(!F.representsa(type) && !E.representsa(type), std::string("neither: ") + type);
+        }
     }
 }
 

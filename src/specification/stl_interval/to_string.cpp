@@ -37,7 +37,9 @@ std::string StlInterval::to_string() const {
     InputChecks checks;
 
     // 1. the empty interval
-    if (empty_) return "{}";
+    if (empty_) {
+        return "{}";
+    }
     // 2. a stream
     std::ostringstream os;
     // 3. bounds with brackets for closed or open ends

@@ -23,22 +23,37 @@ namespace {
 /// a box.
 Polytope polytope_of(const py::object &first, const py::object &b, const py::object &Ae,
                      const py::object &be) {
-    if (Ae.is_none() != be.is_none())
+    if (Ae.is_none() != be.is_none()) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   "Polytope: give the equality matrix and the offset together");
-    if (py::isinstance<Interval>(first)) return Polytope(py::cast<Interval>(first));
-    if (py::isinstance<EmptySet>(first)) return Polytope(py::cast<EmptySet>(first));
-    if (py::isinstance<Fullspace>(first)) return Polytope(py::cast<Fullspace>(first));
-    if (b.is_none()) return Polytope(tensor_of(first, "the vertices V"));
-    if (Ae.is_none()) return Polytope(tensor_of(first, "A"), point_of(b, "b"));
+    }
+    if (py::isinstance<Interval>(first)) {
+        return Polytope(py::cast<Interval>(first));
+    }
+    if (py::isinstance<EmptySet>(first)) {
+        return Polytope(py::cast<EmptySet>(first));
+    }
+    if (py::isinstance<Fullspace>(first)) {
+        return Polytope(py::cast<Fullspace>(first));
+    }
+    if (b.is_none()) {
+        return Polytope(tensor_of(first, "the vertices V"));
+    }
+    if (Ae.is_none()) {
+        return Polytope(tensor_of(first, "A"), point_of(b, "b"));
+    }
     return Polytope(tensor_of(first, "A"), point_of(b, "b"), tensor_of(Ae, "Ae"),
                     point_of(be, "be"));
 }
 
 /// A polytope from Python: a Polytope, or a box as one.
 Polytope polytope_arg(const py::handle &o) {
-    if (py::isinstance<Polytope>(o)) return py::cast<Polytope>(o);
-    if (py::isinstance<Interval>(o)) return Polytope(py::cast<Interval>(o));
+    if (py::isinstance<Polytope>(o)) {
+        return py::cast<Polytope>(o);
+    }
+    if (py::isinstance<Interval>(o)) {
+        return Polytope(py::cast<Interval>(o));
+    }
     CORA_FAIL(Error::wrong_value, "cora: expected a Polytope or an Interval");
 }
 
@@ -114,8 +129,9 @@ void bind_polytope(py::module_ &m) {
         .def(
             "contains",
             [](const Polytope &P, const py::object &S, const std::string &method, Tol tol) {
-                if (py::isinstance<ContSet>(S))
+                if (py::isinstance<ContSet>(S)) {
                     return P.contains(py::cast<const ContSet &>(S), method, tol);
+                }
                 return P.contains(point_of(S, "the points"), method, tol);
             },
             py::arg("S"), py::arg("method") = "exact", py::arg("tol") = py::none(),
@@ -123,7 +139,9 @@ void bind_polytope(py::module_ &m) {
         .def(
             "intersect",
             [](const Polytope &P, const py::object &S, Tol tol) {
-                if (py::isinstance<ContSet>(S)) return P.intersect(polytope_arg(S));
+                if (py::isinstance<ContSet>(S)) {
+                    return P.intersect(polytope_arg(S));
+                }
                 // intersection with a polytope, a box or a point
                 return P.intersect(point_of(S, "the point"), tol);
             },
@@ -131,14 +149,18 @@ void bind_polytope(py::module_ &m) {
         .def(
             "cart_prod",
             [](const Polytope &P, const py::object &S) {
-                if (py::isinstance<ContSet>(S)) return P.cart_prod(polytope_arg(S));
+                if (py::isinstance<ContSet>(S)) {
+                    return P.cart_prod(polytope_arg(S));
+                }
                 return P.cart_prod(point_of(S, "the point"));
             },
             py::arg("S"), docs::Polytope_cart_prod)
         .def(
             "convex_hull",
             [](const Polytope &P, const py::object &S) {
-                if (py::isinstance<ContSet>(S)) return P.convex_hull(polytope_arg(S));
+                if (py::isinstance<ContSet>(S)) {
+                    return P.convex_hull(polytope_arg(S));
+                }
                 return P.convex_hull(point_of(S, "the point"));
             },
             py::arg("S"), docs::Polytope_convex_hull)
@@ -152,8 +174,12 @@ void bind_polytope(py::module_ &m) {
         .def(
             "hausdorff_distance",
             [](const Polytope &P, const py::object &S) {
-                if (py::isinstance<Interval>(S)) return P.hausdorff_distance(py::cast<Interval>(S));
-                if (py::isinstance<Polytope>(S)) return P.hausdorff_distance(py::cast<Polytope>(S));
+                if (py::isinstance<Interval>(S)) {
+                    return P.hausdorff_distance(py::cast<Interval>(S));
+                }
+                if (py::isinstance<Polytope>(S)) {
+                    return P.hausdorff_distance(py::cast<Polytope>(S));
+                }
                 return P.hausdorff_distance(point_of(S, "the points"));
             },
             py::arg("S"), docs::Polytope_hausdorff_distance)
@@ -185,8 +211,12 @@ void bind_polytope(py::module_ &m) {
         .def(
             "isequal",
             [](const Polytope &P, const py::object &S, Tol tol) {
-                if (py::isinstance<Polytope>(S)) return P.isequal(py::cast<Polytope>(S), tol);
-                if (py::isinstance<ContSet>(S)) return P.isequal(py::cast<const ContSet &>(S), tol);
+                if (py::isinstance<Polytope>(S)) {
+                    return P.isequal(py::cast<Polytope>(S), tol);
+                }
+                if (py::isinstance<ContSet>(S)) {
+                    return P.isequal(py::cast<const ContSet &>(S), tol);
+                }
                 return P.isequal(point_of(S, "the point"), tol);
             },
             py::arg("S"), py::arg("tol") = py::none(), docs::Polytope_isequal)
@@ -194,16 +224,21 @@ void bind_polytope(py::module_ &m) {
         .def(
             "is_intersecting",
             [](const Polytope &P, const py::object &S, const std::string &method, Tol tol) {
-                if (py::isinstance<Polytope>(S))
+                if (py::isinstance<Polytope>(S)) {
                     return P.is_intersecting(py::cast<Polytope>(S), method, tol);
-                if (py::isinstance<Interval>(S))
+                }
+                if (py::isinstance<Interval>(S)) {
                     return P.is_intersecting(py::cast<Interval>(S), method, tol);
-                if (py::isinstance<Zonotope>(S))
+                }
+                if (py::isinstance<Zonotope>(S)) {
                     return P.is_intersecting(py::cast<Zonotope>(S), method, tol);
-                if (py::isinstance<ConZonotope>(S))
+                }
+                if (py::isinstance<ConZonotope>(S)) {
                     return P.is_intersecting(py::cast<ConZonotope>(S), method, tol);
-                if (py::isinstance<ZonoBundle>(S))
+                }
+                if (py::isinstance<ZonoBundle>(S)) {
                     return P.is_intersecting(py::cast<ZonoBundle>(S), method, tol);
+                }
                 return P.is_intersecting(point_of(S, "the point"), method, tol);
             },
             py::arg("S"), py::arg("method") = "exact", py::arg("tol") = py::none(),
@@ -218,7 +253,9 @@ void bind_polytope(py::module_ &m) {
         .def(
             "distance",
             [](const Polytope &P, const py::object &S) -> py::object {
-                if (py::isinstance<Polytope>(S)) return py::cast(P.distance(py::cast<Polytope>(S)));
+                if (py::isinstance<Polytope>(S)) {
+                    return py::cast(P.distance(py::cast<Polytope>(S)));
+                }
                 return values(P.distance(point_of(S, "the points")));
             },
             py::arg("S"), docs::Polytope_distance)
@@ -226,8 +263,12 @@ void bind_polytope(py::module_ &m) {
         .def(
             "unite",
             [](const Polytope &P, const py::object &S) {
-                if (py::isinstance<Polytope>(S)) return P.unite(py::cast<Polytope>(S));
-                if (py::isinstance<Interval>(S)) return P.unite(py::cast<Interval>(S));
+                if (py::isinstance<Polytope>(S)) {
+                    return P.unite(py::cast<Polytope>(S));
+                }
+                if (py::isinstance<Interval>(S)) {
+                    return P.unite(py::cast<Interval>(S));
+                }
                 return P.unite(point_of(S, "the point"));
             },
             py::arg("S"), docs::Polytope_unite)
@@ -251,7 +292,9 @@ void bind_polytope(py::module_ &m) {
             [](const Polytope &P, const Polytope &S) {
                 py::list parts;
                 // the pieces of the difference
-                for (const Polytope &part : P.set_difference(S)) parts.append(part);
+                for (const Polytope &part : P.set_difference(S)) {
+                    parts.append(part);
+                }
                 return parts;
             },
             py::arg("S"), docs::Polytope_set_difference)

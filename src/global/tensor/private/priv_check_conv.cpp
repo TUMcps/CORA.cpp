@@ -48,11 +48,12 @@ void priv_check_conv(const Tensor &x, const Tensor &kernel, const Tensor::ConvSp
                           spec.dilation[0] >= 1 && spec.dilation[1] >= 1 && spec.pads[0] >= 0 &&
                           spec.pads[1] >= 0 && spec.pads[2] >= 0 && spec.pads[3] >= 0;
     if (x.ndim() != 4 || kernel.ndim() != 4 || !positive || kernel.size(0) % spec.groups != 0 ||
-        x.size(1) != (transposed ? kernel.size(0) : kernel.size(1) * spec.groups))
+        x.size(1) != (transposed ? kernel.size(0) : kernel.size(1) * spec.groups)) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("CoraTensor::") + op +
                       ": needs (N, C, H, W), a kernel (O, C / groups, kh, kw) whose channels fit, "
                       "strides, dilations and groups of at least 1 and padding of at least 0");
+    }
 }
 
 } // namespace cora

@@ -29,14 +29,18 @@ namespace oracle = test::oracle;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("zonotope.quadMap", [](oracle::Random &rnd) {
         for (const auto &[n, m, k] : std::vector<std::tuple<int, int, int>>{
                  {1, 1, 1}, {2, 3, 2}, {3, 5, 3}, {4, 6, 1}, {6, 4, 6}}) {
             const Zonotope Z = rnd.zonotope(n, m);
             std::vector<Tensor> Q;
             Q.reserve(std::size_t(k));
-            for (int i = 0; i < k; ++i) Q.push_back(rnd.matrix(n, n));
+            for (int i = 0; i < k; ++i) {
+                Q.push_back(rnd.matrix(n, n));
+            }
             const std::vector<lean::Tensor> theirs_Q(Q.begin(), Q.end());
             // inside up to the rounding of the bounds: both sum the same products in other orders
             const Interval mine = Z.quad_map(Q).interval();
@@ -44,9 +48,10 @@ int main() {
             const std::vector<double> lo = mine.inf().data(), hi = mine.sup().data(),
                                       blo = inf.data(), bhi = sup.data();
             bool inside = lo.size() == blo.size();
-            for (std::size_t i = 0; inside && i < lo.size(); ++i)
+            for (std::size_t i = 0; inside && i < lo.size(); ++i) {
                 inside = lo[i] >= blo[i] - 1e-12 * (1 + std::abs(blo[i])) &&
                          hi[i] <= bhi[i] + 1e-12 * (1 + std::abs(bhi[i]));
+            }
             test::check(inside, "zonotope.quadMap: the box inside the oracle's");
         }
     });

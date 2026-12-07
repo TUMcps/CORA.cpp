@@ -90,9 +90,10 @@ using Line = PrivLine;
 std::pair<Tensor, Tensor> aux_halves(const Tensor &x, int axis) {
     const int a = axis < 0 ? int(x.ndim()) + axis : axis;
     const int64_t n = x.shape()[std::size_t(a)];
-    if (n % 2 != 0)
+    if (n % 2 != 0) {
         CORA_FAIL(Error::dimension_mismatch,
                   "a product layer needs an even number of outputs, got " + std::to_string(n));
+    }
     return {x.slice(a, 0, n / 2), x.slice(a, n / 2, n)};
 }
 
@@ -345,10 +346,12 @@ Line aux_line(Activation activation, const Tensor &l, const Tensor &u, const NnO
     if (activation == Activation::exp || activation == Activation::reciprocal ||
         activation == Activation::cube || activation == Activation::inverse ||
         activation == Activation::sin || activation == Activation::cos ||
-        options.poly_method == PolyMethod::singh)
+        options.poly_method == PolyMethod::singh) {
         return aux_line_singh(activation, l, u);
-    if (options.poly_method == PolyMethod::regression)
+    }
+    if (options.poly_method == PolyMethod::regression) {
         return aux_line_regression(activation, l, u, options.regression_error);
+    }
     CORA_FAIL(Error::not_supported, "evaluate: this poly_method is for polynomial zonotopes");
 }
 
@@ -376,11 +379,16 @@ std::pair<Tensor, Tensor> aux_bounds(const Rows &r) {
 /// The columns of diag(radius) with a positive radius (all of them with keep_zero).
 Tensor aux_error_columns(const Tensor &radius, bool keep_zero) {
     const Tensor D = radius.diag();
-    if (keep_zero) return D;
+    if (keep_zero) {
+        return D;
+    }
     std::vector<int64_t> positive;
     const std::vector<double> values = radius.data();
-    for (std::size_t i = 0; i < values.size(); ++i)
-        if (values[i] > 0) positive.push_back(static_cast<int64_t>(i));
+    for (std::size_t i = 0; i < values.size(); ++i) {
+        if (values[i] > 0) {
+            positive.push_back(static_cast<int64_t>(i));
+        }
+    }
     return D.take(positive, -1);
 }
 
@@ -389,9 +397,12 @@ Tensor aux_error_columns(const Tensor &radius, bool keep_zero) {
 /// The tracked exponents and identifiers after count new factors, whose generators were appended.
 void aux_track_factors(Rows &r, int64_t count) {
     const std::size_t p = r.ids.size(), c = std::size_t(count);
-    for (std::vector<int> &column : r.E) column.resize(p + c, 0);
-    if (!r.ids.empty())
+    for (std::vector<int> &column : r.E) {
+        column.resize(p + c, 0);
+    }
+    if (!r.ids.empty()) {
         r.last_id = std::max(r.last_id, *std::max_element(r.ids.begin(), r.ids.end()));
+    }
     for (std::size_t j = 0; j < c; ++j) {
         std::vector<int> column(p + c, 0);
         column[p + j] = 1;
@@ -405,8 +416,12 @@ void aux_track_factors(Rows &r, int64_t count) {
 std::vector<int> aux_orders(const NnOptions &options, std::size_t k, int64_t neurons) {
     const std::vector<int> given =
         k < options.orders.size() ? options.orders[k] : std::vector<int>{};
-    if (given.empty()) return std::vector<int>(std::size_t(neurons), 1);
-    if (int64_t(given.size()) == neurons) return given;
+    if (given.empty()) {
+        return std::vector<int>(std::size_t(neurons), 1);
+    }
+    if (int64_t(given.size()) == neurons) {
+        return given;
+    }
     return std::vector<int>(std::size_t(neurons), *std::max_element(given.begin(), given.end()));
 }
 
@@ -414,7 +429,9 @@ std::vector<int> aux_orders(const NnOptions &options, std::size_t k, int64_t neu
 /// or a poly_method that is not a line.
 bool aux_is_poly_layer(Activation activation, const std::vector<int> &orders,
                        const NnOptions &options) {
-    if (activation == Activation::identity) return false;
+    if (activation == Activation::identity) {
+        return false;
+    }
     const bool line_method =
         options.poly_method == PolyMethod::singh || options.poly_method == PolyMethod::regression;
     return !line_method || options.num_generators > 0 ||
@@ -430,14 +447,16 @@ Rows aux_layers(const std::vector<NeuralNetwork::Layer> &layers,
                 std::vector<std::vector<double>> *errors = nullptr) {
     for (std::size_t k = 0; k < layers.size(); ++k) {
         // a set goes through a chain of matrices only (a convolution, a graph: points or verify)
-        if (layers[k].plan)
+        if (layers[k].plan) {
             CORA_FAIL(Error::not_supported,
                       "evaluate: layer " + std::to_string(k) +
                           " is a convolution or a gather; sets take matrices (Layer::dense)");
-        if (layers[k].source != int64_t(k) - 1 || !layers[k].residuals.empty())
+        }
+        if (layers[k].source != int64_t(k) - 1 || !layers[k].residuals.empty()) {
             CORA_FAIL(Error::not_supported,
                       "evaluate: layer " + std::to_string(k) +
                           " reads another layer than the one before; sets take a chain");
+        }
         r.c = layers[k].W.matmul(r.c) + layers[k].b.expand_dims(-1);
         r.G = layers[k].W.matmul(r.G);
         r.GI = layers[k].W.matmul(r.GI);
@@ -446,7 +465,9 @@ Rows aux_layers(const std::vector<NeuralNetwork::Layer> &layers,
         if (r.track && aux_is_poly_layer(activations[k], orders, options)) {
             std::vector<double> d;
             priv_layer_poly(r, activations[k], orders, errors_in_gi, options, &d);
-            if (errors) errors->push_back(d);
+            if (errors) {
+                errors->push_back(d);
+            }
             continue;
         }
         // the range of every neuron, the line over it, and the set it maps to
@@ -460,22 +481,32 @@ Rows aux_layers(const std::vector<NeuralNetwork::Layer> &layers,
         r.GI = line.slope.multiply(r.GI) + 0.0;
         // the identity has no error
         if (activations[k] == Activation::identity) {
-            if (errors) errors->emplace_back();
+            if (errors) {
+                errors->emplace_back();
+            }
             continue;
         }
-        if (errors) errors->push_back(reach.data());
-        if (!options.use_approx_error) continue;
+        if (errors) {
+            errors->push_back(reach.data());
+        }
+        if (!options.use_approx_error) {
+            continue;
+        }
         // the error, as independent generators or as new factors
         const Tensor D = aux_error_columns(reach, keep_zero);
         const int64_t count = D.shape().back();
         if (errors_in_gi) {
             r.GI = Tensor::concat({r.GI, D}, -1);
-            if (r.track) r.gi_src.insert(r.gi_src.end(), std::size_t(count), -1);
+            if (r.track) {
+                r.gi_src.insert(r.gi_src.end(), std::size_t(count), -1);
+            }
         } else {
             r.G = Tensor::concat({r.G, D}, -1);
             r.even = Tensor::concat({r.even, D.slice(-2, 0, 1).zeros_like()}, -1);
             r.new_factors += count;
-            if (r.track) aux_track_factors(r, count);
+            if (r.track) {
+                aux_track_factors(r, count);
+            }
         }
     }
     return r;
@@ -516,20 +547,28 @@ Rows aux_tracked_rows(const PolyZonotope &X) {
     r.E = X.exponents();
     r.ids = X.ids();
     r.last_id = X.ids().empty() ? 0 : *std::max_element(X.ids().begin(), X.ids().end());
-    for (int64_t j = 0; j < x.GI.shape()[1]; ++j) r.gi_src.push_back(j);
+    for (int64_t j = 0; j < x.GI.shape()[1]; ++j) {
+        r.gi_src.push_back(j);
+    }
     return r;
 }
 
 /// The set with its independent generators made dependent, each with a factor of its own.
 PolyZonotope aux_restructured(const PolyZonotope &X) {
     const int64_t q = X.independent_generators().shape()[0];
-    if (q == 0) return X;
+    if (q == 0) {
+        return X;
+    }
     // the factors of the independent generators follow the old ones
     std::vector<int64_t> ids = X.ids();
     const int64_t first = ids.empty() ? 1 : *std::max_element(ids.begin(), ids.end()) + 1;
-    for (int64_t j = 0; j < q; ++j) ids.push_back(first + j);
+    for (int64_t j = 0; j < q; ++j) {
+        ids.push_back(first + j);
+    }
     Exponents E = X.exponents();
-    for (std::vector<int> &column : E) column.resize(ids.size(), 0);
+    for (std::vector<int> &column : E) {
+        column.resize(ids.size(), 0);
+    }
     for (int64_t j = 0; j < q; ++j) {
         std::vector<int> column(ids.size(), 0);
         column[X.ids().size() + std::size_t(j)] = 1;
@@ -543,10 +582,12 @@ PolyZonotope aux_restructured(const PolyZonotope &X) {
 /// poly_method of another kind than a line).
 bool aux_needs_tracking(const std::vector<NeuralNetwork::Layer> &layers,
                         const std::vector<Activation> &activations, const NnOptions &options) {
-    for (std::size_t k = 0; k < layers.size(); ++k)
+    for (std::size_t k = 0; k < layers.size(); ++k) {
         if (aux_is_poly_layer(activations[k], aux_orders(options, k, layers[k].W.shape()[0]),
-                              options))
+                              options)) {
             return true;
+        }
+    }
     return false;
 }
 
@@ -558,15 +599,19 @@ bool aux_needs_tracking(const std::vector<NeuralNetwork::Layer> &layers,
 PolyZonotope aux_joint(const PolyZonotope &X, const Rows &r) {
     // the factors of X, then those that only the layers added
     std::vector<int64_t> ids = X.ids();
-    for (const int64_t id : r.ids)
-        if (std::find(ids.begin(), ids.end(), id) == ids.end()) ids.push_back(id);
+    for (const int64_t id : r.ids) {
+        if (std::find(ids.begin(), ids.end(), id) == ids.end()) {
+            ids.push_back(id);
+        }
+    }
     const auto widen = [&](const Exponents &E, const std::vector<int64_t> &own) {
         Exponents out;
         for (const std::vector<int> &column : E) {
             std::vector<int> wide(ids.size(), 0);
-            for (std::size_t i = 0; i < own.size(); ++i)
+            for (std::size_t i = 0; i < own.size(); ++i) {
                 wide[std::size_t(std::find(ids.begin(), ids.end(), own[i]) - ids.begin())] =
                     column[i];
+            }
             out.push_back(wide);
         }
         return out;
@@ -585,29 +630,36 @@ PolyZonotope aux_joint(const PolyZonotope &X, const Rows &r) {
     std::vector<int64_t> extra;
     std::vector<Tensor> images(std::size_t(q), r.c.zeros_like({m, 1}));
     for (int64_t j = 0; j < qr; ++j) {
-        if (r.gi_src[std::size_t(j)] >= 0)
+        if (r.gi_src[std::size_t(j)] >= 0) {
             images[std::size_t(r.gi_src[std::size_t(j)])] = r.GI.slice(-1, j, j + 1);
-        else
+        } else {
             extra.push_back(j);
+        }
     }
     Tensor GI = Tensor::concat({x.GI, r.c.zeros_like({n, int64_t(extra.size())})}, 1);
     Tensor below = q > 0 ? Tensor::concat(images, 1) : r.c.zeros_like({m, 0});
-    if (!extra.empty()) below = Tensor::concat({below, r.GI.take(extra, -1)}, 1);
+    if (!extra.empty()) {
+        below = Tensor::concat({below, r.GI.take(extra, -1)}, 1);
+    }
     GI = Tensor::concat({GI, below}, 0);
     return aux_of_columns(Tensor::concat({x.c, r.c}, 0), G, GI, E, ids);
 }
 
 /// The options of a set evaluation: an order is at least 1.
 void aux_check_options(const NnOptions &options) {
-    for (const std::vector<int> &layer : options.orders)
-        for (const int order : layer)
-            if (order < 1)
+    for (const std::vector<int> &layer : options.orders) {
+        for (const int order : layer) {
+            if (order < 1) {
                 CORA_FAIL(Error::wrong_value,
                           "evaluate: the order of a neuron must be at least 1, got " +
                               std::to_string(order));
-    if (options.num_generators < 0)
+            }
+        }
+    }
+    if (options.num_generators < 0) {
         CORA_FAIL(Error::wrong_value, "evaluate: num_generators must not be negative, got " +
                                           std::to_string(options.num_generators));
+    }
 }
 
 /// The set of the pairs (x, N(x)) of X, collecting the errors of the activations if asked.
@@ -632,9 +684,13 @@ PolyZonotope aux_evaluate(const std::vector<NeuralNetwork::Layer> &layers,
     // the new factors follow the old ones, with identifiers beyond all of them
     std::vector<int64_t> ids = X.ids();
     const int64_t first = ids.empty() ? 1 : *std::max_element(ids.begin(), ids.end()) + 1;
-    for (int64_t j = 0; j < r.new_factors; ++j) ids.push_back(first + j);
+    for (int64_t j = 0; j < r.new_factors; ++j) {
+        ids.push_back(first + j);
+    }
     Exponents E = X.exponents();
-    for (std::vector<int> &column : E) column.resize(ids.size(), 0);
+    for (std::vector<int> &column : E) {
+        column.resize(ids.size(), 0);
+    }
     for (int64_t j = 0; j < r.new_factors; ++j) {
         std::vector<int> column(ids.size(), 0);
         column[X.ids().size() + std::size_t(j)] = 1;
@@ -669,7 +725,9 @@ Tensor aux_layer_forward(const std::vector<NeuralNetwork::Layer> &layers,
         activations[k] == Activation::group_sort
             ? priv_group_sort(pre.matrix_transpose(), L.group_size).matrix_transpose()
             : aux_apply(activations[k], pre, 0);
-    if (!outs.empty()) outs[k + 1] = out;
+    if (!outs.empty()) {
+        outs[k + 1] = out;
+    }
     return out;
 }
 
@@ -678,38 +736,43 @@ Tensor aux_layer_forward(const std::vector<NeuralNetwork::Layer> &layers,
 
 /// Raises if the inputs of NeuralNetwork::evaluate are wrong.
 void aux_check_inputs(const NeuralNetwork &self, const Tensor &x) {
-    if (!(x.shape().size() == 2 && x.shape()[1] == self.input_dim()))
+    if (!(x.shape().size() == 2 && x.shape()[1] == self.input_dim())) {
         CORA_FAIL(Error::dimension_mismatch, "evaluate: the points must be rows (N, " +
                                                  std::to_string(self.input_dim()) +
                                                  "), got the shape " + shape_text(x.shape()));
+    }
 }
 
 /// Raises if the inputs of NeuralNetwork::evaluate are wrong.
 void aux_check_inputs(const NeuralNetwork &self, const Zonotope &X, const NnOptions &options) {
-    if (!(X.dim() == self.input_dim()))
+    if (!(X.dim() == self.input_dim())) {
         CORA_FAIL(Error::dimension_mismatch, "evaluate: the set has the dimension " +
                                                  std::to_string(X.dim()) + ", the network takes " +
                                                  std::to_string(self.input_dim()));
+    }
     if (!(options.poly_method == PolyMethod::singh ||
-          options.poly_method == PolyMethod::regression))
+          options.poly_method == PolyMethod::regression)) {
         CORA_FAIL(Error::not_supported,
                   std::string("evaluate: a zonotope takes the poly_method singh or regression"));
+    }
 }
 
 /// Raises if the inputs of NeuralNetwork::evaluate_with_input are wrong.
 void aux_check_inputs(const NeuralNetwork &self, const PolyZonotope &X) {
-    if (!(X.dim() == self.input_dim()))
+    if (!(X.dim() == self.input_dim())) {
         CORA_FAIL(Error::dimension_mismatch, "evaluate_with_input: the set has the dimension " +
                                                  std::to_string(X.dim()) + ", the network takes " +
                                                  std::to_string(self.input_dim()));
+    }
 }
 
 /// Raises if the inputs of NeuralNetwork::approx_errors are wrong.
 void aux_check_approx_errors(const NeuralNetwork &self, const PolyZonotope &X) {
-    if (!(X.dim() == self.input_dim()))
+    if (!(X.dim() == self.input_dim())) {
         CORA_FAIL(Error::dimension_mismatch, "approx_errors: the set has the dimension " +
                                                  std::to_string(X.dim()) + ", the network takes " +
                                                  std::to_string(self.input_dim()));
+    }
 }
 
 } // namespace
@@ -733,7 +796,9 @@ std::pair<Tensor, Tensor> priv_halves(const Tensor &x, int axis) {
 
 Tensor priv_slope_times(Activation activation, const Tensor &m, const Tensor &x) {
     // neuron by neuron: the slope times x
-    if (activation != Activation::product) return m.multiply(x);
+    if (activation != Activation::product) {
+        return m.multiply(x);
+    }
     // [m_a a + m_b b; 0]
     const auto [ma, mb] = aux_halves(m, -1);
     const auto [a, b] = aux_halves(x, -1);
@@ -743,7 +808,9 @@ Tensor priv_slope_times(Activation activation, const Tensor &m, const Tensor &x)
 
 Tensor priv_slope_times_t(Activation activation, const Tensor &m, const Tensor &g) {
     // neuron by neuron: the slope times g
-    if (activation != Activation::product) return m.multiply(g);
+    if (activation != Activation::product) {
+        return m.multiply(g);
+    }
     // [m_a g_a; m_b g_a]: the second half's outputs are 0
     const auto [ma, mb] = aux_halves(m, -1);
     const Tensor ga = aux_halves(g, -1).first;
@@ -807,7 +874,9 @@ PrivLine priv_product_line(const Tensor &c, const Tensor &G, const Tensor &dr) {
     const auto [ca, cb] = aux_halves(c, -1);
     const auto [Ga, Gb] = aux_halves(G, -1);
     Tensor ra, rb;
-    if (dr.defined()) std::tie(ra, rb) = aux_halves(dr, -1);
+    if (dr.defined()) {
+        std::tie(ra, rb) = aux_halves(dr, -1);
+    }
     // the L1 radii of the rests x = G_a beta and y = G_b beta (the interval center's own factors)
     const auto plus = [&](const Tensor &t, const Tensor &r) { return r.defined() ? t + r : t; };
     const Tensor A = plus(Ga.abs().sum(1), ra), Bn = plus(Gb.abs().sum(1), rb);
@@ -850,8 +919,9 @@ PrivLine priv_line(Activation activation, const Tensor &l, const Tensor &u,
 void priv_check_finite(const Tensor &l, const Tensor &u) {
     // one flag for the whole batch: a bound beyond the float range has no line
     const Tensor finite = l.isfinite().multiply(u.isfinite());
-    if (finite.numel() > 0 && finite.reshape({finite.numel()}).min(0).item() < 1)
+    if (finite.numel() > 0 && finite.reshape({finite.numel()}).min(0).item() < 1) {
         CORA_FAIL(Error::special_error, kOutOfRangeMessage);
+    }
 }
 
 bool priv_is_out_of_range(const std::exception &error) {
@@ -899,8 +969,9 @@ PrivLine priv_reciprocal_line(const Tensor &l, const Tensor &u) {
 PrivLine priv_inverse_line(const Tensor &l, const Tensor &u) {
     // 1 / x for x > 0 only: a bound at or below 0 (or NaN) has no line
     const Tensor positive = l.zeros_like().less(l);
-    if (positive.numel() > 0 && positive.reshape({positive.numel()}).min(0).item() < 1)
+    if (positive.numel() > 0 && positive.reshape({positive.numel()}).min(0).item() < 1) {
         CORA_FAIL(Error::special_error, kOutOfRangeMessage);
+    }
     const Tensor one = l.ones_like(), il = one.divide(l), iu = one.divide(u);
     // the chord's slope -1 / (l u); g convex: at most g(l) or g(u), at least 2 sqrt(-m) (CORALean)
     const Tensor m = il.multiply(iu).negative();
@@ -995,10 +1066,11 @@ PrivLine priv_trig_line(const Tensor &l, const Tensor &u, bool cosine) {
 
 Tensor priv_even_mask(const Tensor &like, const Exponents &E) {
     std::vector<double> even;
-    for (const std::vector<int> &column : E)
+    for (const std::vector<int> &column : E) {
         even.push_back(std::all_of(column.begin(), column.end(), [](int e) { return e % 2 == 0; })
                            ? 1.0
                            : 0.0);
+    }
     return Tensor::like(like, even, {1, static_cast<int64_t>(even.size())});
 }
 
@@ -1010,19 +1082,26 @@ Tensor priv_even_mask(const Tensor &like, const Exponents &E) {
 Tensor NeuralNetwork::evaluate(const Tensor &x) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, x);
+    if (checks.on()) {
+        aux_check_inputs(*this, x);
+    }
 
     // 1. the outputs of a graph's layers (outs[j + 1] is layer j's, outs[0] the input)
     std::vector<Tensor> outs;
     // 2. a chain keeps only the last
-    if (!is_chain()) outs.resize(layers_.size() + 1);
+    if (!is_chain()) {
+        outs.resize(layers_.size() + 1);
+    }
     // 3. the points as columns
     Tensor h = x.matrix_transpose();
     // 4. the input of the graph
-    if (!outs.empty()) outs[0] = h;
+    if (!outs.empty()) {
+        outs[0] = h;
+    }
     // 5. the layers in turn: the map, then the activation
-    for (std::size_t k = 0; k < layers_.size(); ++k)
+    for (std::size_t k = 0; k < layers_.size(); ++k) {
         h = aux_layer_forward(layers_, activations_, k, h, outs);
+    }
     // 6. the outputs as rows
     return h.matrix_transpose();
 }
@@ -1033,7 +1112,9 @@ Tensor NeuralNetwork::evaluate(const Tensor &x) const {
 Zonotope NeuralNetwork::evaluate(const Zonotope &X, const NnOptions &options) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, X, options);
+    if (checks.on()) {
+        aux_check_inputs(*this, X, options);
+    }
 
     // 1. no dependent generators: those of a zonotope are independent
     const Tensor none = X.generators().matrix_transpose().slice(-1, 0, 0);
@@ -1067,7 +1148,9 @@ PolyZonotope NeuralNetwork::evaluate_with_input(const PolyZonotope &X,
                                                 const NnOptions &options) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, X);
+    if (checks.on()) {
+        aux_check_inputs(*this, X);
+    }
 
     // 1. the options are valid, and the layers run on the set
     aux_check_options(options);
@@ -1079,7 +1162,9 @@ std::vector<std::vector<double>> NeuralNetwork::approx_errors(const PolyZonotope
                                                               const NnOptions &options) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_approx_errors(*this, X);
+    if (checks.on()) {
+        aux_check_approx_errors(*this, X);
+    }
 
     // 1. the options are valid
     aux_check_options(options);

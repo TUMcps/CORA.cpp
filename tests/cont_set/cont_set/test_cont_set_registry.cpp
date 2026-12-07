@@ -30,13 +30,15 @@ namespace {
 /// The built-in pairs are listed, lower precedence first; the names round-trip.
 void the_table_lists_its_pairs() {
     bool found = false;
-    for (const BinaryPair &p : binary_pairs())
+    for (const BinaryPair &p : binary_pairs()) {
         found = found || (p.op == BinaryOp::plus && p.left == "Zonotope" && p.right == "Interval");
+    }
     check(found, "plus(Zonotope, Interval) is listed");
     check(precedence(ClassId::zonotope) < precedence(ClassId::interval), "CORA's precedence");
-    for (int op = 0; op < static_cast<int>(BinaryOp::count); ++op)
+    for (int op = 0; op < static_cast<int>(BinaryOp::count); ++op) {
         check(binary_op(binary_op_name(static_cast<BinaryOp>(op))) == static_cast<BinaryOp>(op),
               std::string("the name ") + binary_op_name(static_cast<BinaryOp>(op)));
+    }
     check(test::raises([] { binary_op("minus"); }, Error::wrong_value), "an unknown name");
 }
 

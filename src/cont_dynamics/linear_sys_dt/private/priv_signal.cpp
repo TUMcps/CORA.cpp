@@ -49,9 +49,15 @@ Tensor priv_signal(const Tensor &a, int64_t M, int64_t length, int64_t dim, cons
         a.shape().back() == dim &&
         (a.ndim() == 1 || (a.ndim() == 2 && a.shape()[0] == length) ||
          (a.ndim() == 3 && a.shape()[1] == length && (a.shape()[0] == M || a.shape()[0] == 1)));
-    if (!ok) CORA_FAIL(Error::dimension_mismatch, wrong());
-    if (a.ndim() == 1) return a.reshape(Shape{1, 1, dim}).broadcast_to(Shape{M, length, dim});
-    if (a.ndim() == 2) return a.reshape(Shape{1, length, dim}).broadcast_to(Shape{M, length, dim});
+    if (!ok) {
+        CORA_FAIL(Error::dimension_mismatch, wrong());
+    }
+    if (a.ndim() == 1) {
+        return a.reshape(Shape{1, 1, dim}).broadcast_to(Shape{M, length, dim});
+    }
+    if (a.ndim() == 2) {
+        return a.reshape(Shape{1, length, dim}).broadcast_to(Shape{M, length, dim});
+    }
     return a.broadcast_to(Shape{M, length, dim});
 }
 
@@ -60,13 +66,15 @@ int64_t priv_steps(const LinearSysDT &sys, double t_final, const char *op) {
 }
 
 int64_t priv_steps(double dt, double t_final, const char *op) {
-    if (!(t_final >= 0) || !std::isfinite(t_final))
+    if (!(t_final >= 0) || !std::isfinite(t_final)) {
         CORA_FAIL(Error::wrong_value, std::string(op) + ": t_final must be finite and >= 0");
+    }
     const auto steps = int64_t(std::floor(t_final / dt + numerics::kStepCount));
     // the final time is a multiple of the sampling time
-    if (std::abs(double(steps) * dt - t_final) > numerics::kStepCount * dt)
+    if (std::abs(double(steps) * dt - t_final) > numerics::kStepCount * dt) {
         CORA_FAIL(Error::wrong_value,
                   std::string(op) + ": the final time has to be a multiple of the sampling time");
+    }
     return steps;
 }
 

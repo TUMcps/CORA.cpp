@@ -39,11 +39,13 @@ ConformSuite priv_arx_conform_suite(const Trajectory &suite, const ReachProblem<
                                     int64_t p, int64_t q, int64_t m, double time_step,
                                     const Tensor &like, const char *op) {
     const std::string name = op;
-    if (problem.disturbance_set)
+    if (problem.disturbance_set) {
         CORA_FAIL(Error::not_supported, name + ": an ARX model has no disturbance W (CORA)");
-    if (!suite.y() || suite.y()->shape()[2] < p)
+    }
+    if (!suite.y() || suite.y()->shape()[2] < p) {
         CORA_FAIL(Error::wrong_value,
                   name + ": the test cases need the outputs of at least p time points");
+    }
     // the window of the first p outputs of the first sample of every test case
     const int64_t M = suite.num_trajectories();
     const Tensor window = suite.y()->slice(1, 0, 1).slice(2, 0, p).reshape(Shape{M, p * q});
@@ -58,18 +60,23 @@ ConformData priv_arx_conform_data(const LinearARX &sys, const ConformSuite &s) {
     Tensor B_bar = sys.B_bar();
     if (s.s > 0) {
         std::vector<Tensor> blocks;
-        for (int64_t j = 0; j <= p; ++j)
+        for (int64_t j = 0; j <= p; ++j) {
             blocks.push_back(j == 0 ? B_bar.eye_like(q) : B_bar.zeros_like(Shape{q, q}));
+        }
         B_bar = Tensor::concat({B_bar, Tensor::stack(blocks, 0)}, 2);
     }
     const LinearARX model(sys.A_bar(), B_bar, sys.time_step());
     // the GO model at the centers of the sets
     std::optional<Tensor> u_nom;
-    if (s.U) u_nom = s.u + s.U->center();
+    if (s.U) {
+        u_nom = s.u + s.U->center();
+    }
     const Tensor y0 = (s.x0 + s.X0.center()).reshape(Shape{M, p, q});
     const GOModel G = model.compute_go(s.K, y0, m + s.s > 0 ? u_nom : std::nullopt);
     std::optional<Tensor> D;
-    if (s.U) D = G.D.expand_dims(0);
+    if (s.U) {
+        D = G.D.expand_dims(0);
+    }
     return priv_conform_data(s, G.C.expand_dims(0), D, *G.y, true);
 }
 

@@ -46,7 +46,9 @@ void powers_enclose_the_members(const std::string &b) {
         bool inside = true;
         for (int trial = 0; trial < 20; ++trial) {
             Tensor M = test::member(A, test::coefficients(rng, 2)), power = M;
-            for (int64_t i = 1; i < k; ++i) power = power.matmul(M);
+            for (int64_t i = 1; i < k; ++i) {
+                power = power.matmul(M);
+            }
             inside = inside && box.contains(power, 1e-12);
         }
         check(inside, b + ": the k-th power of every member is inside, k = " + std::to_string(k));

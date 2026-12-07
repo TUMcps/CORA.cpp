@@ -73,10 +73,11 @@ RlLoss aux_set_loss(const NeuralNetwork &critic, const Batch &batch, const torch
 
 /// Raises if a set-based critic gets no generators of the actions.
 void aux_check_action_gens(const CriticMethod &method, const Batch &batch) {
-    if (!(!std::holds_alternative<SetCritic>(method) || batch.action_gens.defined()))
+    if (!(!std::holds_alternative<SetCritic>(method) || batch.action_gens.defined())) {
         CORA_FAIL(Error::wrong_value,
                   "critic_loss: a set-based critic needs the generators of the actions "
                   "(Batch::action_gens)");
+    }
 }
 
 } // namespace

@@ -29,7 +29,9 @@ namespace {
 /// The body at nearest on the default backend, for the oracle op `op` (skipped if it lacks it).
 template <class F>
 void aux_run(const std::string &op, F body) {
-    if (!test::oracle::serves(op)) return;
+    if (!test::oracle::serves(op)) {
+        return;
+    }
     test::oracle::op_name() = op;
     const lean::DTypeScope dtype("nearest");
     test::oracle::Random rnd(11);
@@ -47,7 +49,9 @@ void aux_same(const std::string &what, double mine, double theirs) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     const alg::LinearizationAdaptive alg;
 
     // the gain from a step size to a smaller one: the step sizes are a ratio of decr^k apart
@@ -97,8 +101,9 @@ int main() {
         for (int k = 0; k < 10; ++k) {
             // three generators of each size, so that some are boxed and some kept
             std::vector<double> g = rnd.matrix(3, 9).data();
-            for (std::size_t i = 0; i < g.size(); ++i)
+            for (std::size_t i = 0; i < g.size(); ++i) {
                 g[i] *= i % 9 < 3 ? 1.0 : (i % 9 < 6 ? 0.01 : 0.001);
+            }
             const Tensor G =
                 Tensor::from_data(g, {3, 9}).matrix_transpose(); // CORA's columns, as rows
             const Zonotope Z(rnd.point(3), G);

@@ -45,8 +45,9 @@ namespace {
 /// The radius of the independent part, the sum from the last generator to the first.
 Tensor aux_radius(const Tensor &c, const Tensor &GI) {
     Tensor radius = c.zeros_like();
-    for (int64_t j = GI.shape()[0]; j-- > 0;)
+    for (int64_t j = GI.shape()[0]; j-- > 0;) {
         radius = GI.slice(-2, j, j + 1).squeeze(-2).abs() + radius;
+    }
     return radius;
 }
 

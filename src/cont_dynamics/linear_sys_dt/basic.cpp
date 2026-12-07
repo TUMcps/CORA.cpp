@@ -25,7 +25,9 @@ namespace cora {
 
 /// The number m of inputs (0 without B and D).
 int64_t LinearSysDT::input_dim() const {
-    if (B_) return B_->shape()[1];
+    if (B_) {
+        return B_->shape()[1];
+    }
     return D_ ? D_->shape()[1] : 0;
 }
 

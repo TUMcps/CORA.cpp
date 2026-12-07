@@ -79,7 +79,9 @@ void strip_encloses_the_intersection(const std::string &b) {
                                const std::string &what) {
         int count = 0;
         for (int k = 0; k < 3000; ++k) {
-            if (keep[k] == 0) continue;
+            if (keep[k] == 0) {
+                continue;
+            }
             ++count;
             check(result.contains(points.slice(-1, k, k + 1).matrix_transpose(), "exact", 1e-9),
                   b + ": " + what + ": a point of the intersection leaves the result");
@@ -99,10 +101,11 @@ void strip_encloses_the_intersection(const std::string &b) {
 /// The refusals of CORA's unsupported methods and wrong inputs, and the call with the checks off.
 void strip_refuses() {
     const Strip s;
-    for (const char *method : {"svd", "radius", "alamo-volume"})
+    for (const char *method : {"svd", "radius", "alamo-volume"}) {
         check(test::raises([&] { s.Z.intersect_strip(s.C, s.phi, s.y, method); },
                            Error::not_supported),
               std::string("intersect_strip: ") + method);
+    }
     check(test::raises([&] { s.Z.intersect_strip(s.C, s.phi, s.y, "other"); }, Error::wrong_value),
           "intersect_strip: unknown method");
     check(test::raises([&] { s.Z.intersect_strip(s.C, s.phi, s.y, "wang-FRad"); },

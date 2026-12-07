@@ -81,10 +81,11 @@ std::pair<Tensor, Tensor> aux_second_order(const Interval &A, double r) {
 
 /// Raises if the inputs of dependent_terms are wrong.
 void aux_check_inputs(const Interval &A) {
-    if (!(A.inf().size(-2) == A.inf().size(-1)))
+    if (!(A.inf().size(-2) == A.inf().size(-1))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "dependent_terms: the matrix must be square, got the shape " +
                       shape_text(A.inf().shape()));
+    }
 }
 
 } // namespace
@@ -95,7 +96,9 @@ void aux_check_inputs(const Interval &A) {
 std::pair<Interval, Interval> mat_exp::dependent_terms(const Interval &A, double r) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(A);
+    if (checks.on()) {
+        aux_check_inputs(A);
+    }
 
     // 1. the exact square of the matrix
     const Interval square = A.exact_square();

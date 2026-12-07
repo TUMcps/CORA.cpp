@@ -37,9 +37,10 @@ namespace {
 
 /// Raises if the inputs of ConPolyZono::cart_prod are wrong.
 void aux_check_inputs(const ConPolyZono &self, const ConPolyZono &S) {
-    if (!(self.dim() > 0 && S.dim() > 0))
+    if (!(self.dim() > 0 && S.dim() > 0)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("cart_prod: a set of no dimension has no product"));
+    }
 }
 
 } // namespace
@@ -50,7 +51,9 @@ void aux_check_inputs(const ConPolyZono &self, const ConPolyZono &S) {
 ConPolyZono ConPolyZono::cart_prod(const ConPolyZono &S) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, S);
+    if (checks.on()) {
+        aux_check_inputs(*this, S);
+    }
 
     // 1. the number of factors of each set
     const int64_t p1 = int64_t(ids().size()), p2 = int64_t(S.ids().size());

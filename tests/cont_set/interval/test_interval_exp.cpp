@@ -46,13 +46,17 @@ void exp_encloses_the_image(const std::string &b) {
         std::vector<double> lo(3), hi(3);
         rng.uniform(lo.data(), 3, -4, 4);
         rng.uniform(hi.data(), 3, -4, 4);
-        for (int i = 0; i < 3; ++i)
-            if (lo[i] > hi[i]) std::swap(lo[i], hi[i]);
+        for (int i = 0; i < 3; ++i) {
+            if (lo[i] > hi[i]) {
+                std::swap(lo[i], hi[i]);
+            }
+        }
         const Interval I(vec(lo), vec(hi)), R = I.exp();
         const Tensor x = I.rand_point(20, rng).matrix_transpose();
         bool inside = true;
-        for (int k = 0; k < 20; ++k)
+        for (int k = 0; k < 20; ++k) {
             inside = inside && R.contains(x.slice(-1, k, k + 1).squeeze(-1).exp());
+        }
         check(inside, b + ": exp of a sample is in the result");
         check(close(R.inf(), I.inf().exp(), 0) && close(R.sup(), I.sup().exp(), 0),
               b + ": the bounds are the images of the bounds");

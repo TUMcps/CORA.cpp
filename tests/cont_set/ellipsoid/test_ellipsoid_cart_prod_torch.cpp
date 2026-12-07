@@ -33,7 +33,9 @@ int main() {
         },
         x);
     std::vector<torch::Tensor> y = test::random_ellipsoid_factors(2);
-    for (const torch::Tensor &t : test::random_ellipsoid_factors(3)) y.push_back(t);
+    for (const torch::Tensor &t : test::random_ellipsoid_factors(3)) {
+        y.push_back(t);
+    }
     test::gradcheck(
         "cart_prod (ellipsoid)",
         [](const Inputs &xs) {

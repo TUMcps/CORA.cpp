@@ -85,7 +85,9 @@ std::vector<AinncsInstance> aux_instances() {
     // QUAD: x3 in [0.94, 1.06] at t = 5, from x1..x6 in [-0.4, 0.4]
     {
         std::vector<double> lo(12, 0.0), hi(12, 0.0), lo_g(12, -kInf), hi_g(12, kInf);
-        for (int i = 0; i < 6; ++i) lo[std::size_t(i)] = -0.4, hi[std::size_t(i)] = 0.4;
+        for (int i = 0; i < 6; ++i) {
+            lo[std::size_t(i)] = -0.4, hi[std::size_t(i)] = 0.4;
+        }
         lo_g[2] = 0.94, hi_g[2] = 1.06;
         v.push_back(
             {"QUAD", "reach", Verdict::verified, 33.415,

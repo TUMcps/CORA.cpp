@@ -51,7 +51,9 @@ struct Json {
 
     const Json &operator[](const std::string &key) const {
         const auto it = object.find(key);
-        if (it == object.end()) throw std::runtime_error("benchmark json: missing key " + key);
+        if (it == object.end()) {
+            throw std::runtime_error("benchmark json: missing key " + key);
+        }
         return it->second;
     }
     const Json &operator[](std::size_t i) const { return array.at(i); }
@@ -67,7 +69,9 @@ class JsonParser {
     Json parse() {
         Json value = value_();
         skip_();
-        if (i_ != s_.size()) fail_("trailing characters");
+        if (i_ != s_.size()) {
+            fail_("trailing characters");
+        }
         return value;
     }
 
@@ -80,18 +84,24 @@ class JsonParser {
     }
     // whitespace is skipped before every token
     void skip_() {
-        while (i_ < s_.size() && std::isspace(static_cast<unsigned char>(s_[i_]))) ++i_;
+        while (i_ < s_.size() && std::isspace(static_cast<unsigned char>(s_[i_]))) {
+            ++i_;
+        }
     }
     void expect_(char c) {
         skip_();
-        if (i_ >= s_.size() || s_[i_] != c) fail_(std::string("expected '") + c + "'");
+        if (i_ >= s_.size() || s_[i_] != c) {
+            fail_(std::string("expected '") + c + "'");
+        }
         ++i_;
     }
     std::string string_() {
         expect_('"');
         std::string out;
         while (i_ < s_.size() && s_[i_] != '"') {
-            if (s_[i_] == '\\') ++i_;
+            if (s_[i_] == '\\') {
+                ++i_;
+            }
             out += s_.at(i_++);
         }
         expect_('"');
@@ -101,7 +111,9 @@ class JsonParser {
         skip_();
         // one value, by its first character
         Json v;
-        if (i_ >= s_.size()) fail_("unexpected end");
+        if (i_ >= s_.size()) {
+            fail_("unexpected end");
+        }
         const char c = s_[i_];
         // objects and arrays take their members until the closing bracket
         if (c == '{') {
@@ -113,7 +125,9 @@ class JsonParser {
                 expect_(':');
                 v.object[key] = value_();
                 skip_();
-                if (s_.at(i_) == ',') ++i_;
+                if (s_.at(i_) == ',') {
+                    ++i_;
+                }
                 skip_();
             }
             expect_('}');
@@ -125,7 +139,9 @@ class JsonParser {
                 v.array.push_back(value_());
                 skip_();
                 // members are separated by commas
-                if (s_.at(i_) == ',') ++i_;
+                if (s_.at(i_) == ',') {
+                    ++i_;
+                }
                 skip_();
             }
             expect_(']');
@@ -140,7 +156,9 @@ class JsonParser {
             char *end = nullptr;
             v.kind = Json::Kind::number;
             v.number = std::strtod(s_.c_str() + i_, &end);
-            if (end == s_.c_str() + i_) fail_("unexpected character");
+            if (end == s_.c_str() + i_) {
+                fail_("unexpected character");
+            }
             i_ = static_cast<std::size_t>(end - s_.c_str());
         }
         return v;
@@ -162,7 +180,9 @@ struct Instance {
 
 inline std::string read_file(const std::string &path) {
     std::ifstream in(path, std::ios::binary);
-    if (!in) throw std::runtime_error("benchmark data: cannot read " + path);
+    if (!in) {
+        throw std::runtime_error("benchmark data: cannot read " + path);
+    }
     std::ostringstream buffer;
     buffer << in.rdbuf();
     return buffer.str();
@@ -182,15 +202,18 @@ inline std::vector<double> read_matrix(const Json &entry, const std::string &bin
     const auto *ri = reinterpret_cast<const int32_t *>(p);
     const auto *ci = ri + nnz;
     const auto *vals = reinterpret_cast<const double *>(p + 8 * nnz);
-    for (int64_t k = 0; k < nnz; ++k) dense[ri[k] * cols + ci[k]] = vals[k];
+    for (int64_t k = 0; k < nnz; ++k) {
+        dense[ri[k] * cols + ci[k]] = vals[k];
+    }
     return dense;
 }
 
 /// The matrix of a "coo" entry as a sparse matrix (the large state matrices).
 inline SparseMatrix read_sparse(const Json &entry, const std::string &bin) {
     const int64_t nnz = entry["nnz"].integer(), offset = entry["offset"].integer();
-    if (entry["storage"].string != "coo")
+    if (entry["storage"].string != "coo") {
         throw std::runtime_error("benchmark data: a sparse matrix must be stored as coo");
+    }
     const auto *ri = reinterpret_cast<const int32_t *>(bin.data() + offset);
     const auto *vals = reinterpret_cast<const double *>(bin.data() + offset + 8 * nnz);
     return {entry["shape"][0].integer(), entry["shape"][1].integer(),
@@ -204,7 +227,9 @@ inline Zonotope read_zonotope(const Json &matrices, const std::string &bin, cons
                               const std::string &G) {
     const int64_t n = matrices[c]["shape"][0].integer(), m = matrices[G]["shape"][1].integer();
     const Tensor center = Tensor::from_data(read_matrix(matrices[c], bin), {n});
-    if (m == 0) return Zonotope(center, Tensor::zeros({1, n}));
+    if (m == 0) {
+        return Zonotope(center, Tensor::zeros({1, n}));
+    }
     return Zonotope(center,
                     Tensor::from_data(read_matrix(matrices[G], bin), {n, m}).matrix_transpose());
 }
@@ -227,14 +252,19 @@ inline Specification read_spec(const Json &spec) {
     std::vector<double> offsets;
     for (std::size_t k = 0; k < spec["A"].array.size(); ++k) {
         n = static_cast<int64_t>(spec["A"][k].array.size());
-        for (const Json &x : spec["A"][k].array) rows.push_back(x.number);
+        for (const Json &x : spec["A"][k].array) {
+            rows.push_back(x.number);
+        }
         offsets.push_back(spec["b"][k].number);
     }
     const Polytope P(Tensor::from_data(rows, {m, n}), Tensor::from_data(offsets, {m}));
-    if (spec["type"].string == "safeSet") return Specification::safe_set(P);
-    if (spec["type"].string != "unsafeSet")
+    if (spec["type"].string == "safeSet") {
+        return Specification::safe_set(P);
+    }
+    if (spec["type"].string != "unsafeSet") {
         throw std::runtime_error("benchmark data: unknown specification type " +
                                  spec["type"].string);
+    }
     return Specification::unsafe_set(P);
 }
 
@@ -259,21 +289,25 @@ inline Instance load_instance(const std::string &name) {
     inst.benchmark = meta["benchmark"].string;
     inst.label = meta["label"].string;
     const std::string verify_alg = meta["verifyAlg"].string;
-    if (verify_alg == "reachavoid:supportFunc")
+    if (verify_alg == "reachavoid:supportFunc") {
         inst.alg = alg::ReachAvoidSupportFunction{};
-    else if (verify_alg == "reachavoid:zonotope")
+    } else if (verify_alg == "reachavoid:zonotope") {
         inst.alg = alg::ReachAvoidZonotope{};
+    }
     // the Krylov support function algorithm of the scripts of RAND04-06 of the ARCH26 package
-    else if (verify_alg == "reachavoid:krylovSuppFunc")
+    else if (verify_alg == "reachavoid:krylovSuppFunc") {
         inst.alg = alg::ReachAvoidKrylov{};
-    else
+    } else {
         throw std::runtime_error("benchmark data: unknown verifyAlg " + verify_alg);
+    }
     inst.sys = std::make_unique<LinearSys>(read_tensor(mat, bin, "A"), read_tensor(mat, bin, "B"),
                                            read_tensor(mat, bin, "C"));
     inst.params = std::make_unique<ReachProblem<>>(
         ReachProblem<>{read_zonotope(mat, bin, "R0c", "R0G"), read_zonotope(mat, bin, "Uc", "UG"),
                        meta["tFinal"].number});
-    for (const Json &spec : meta["specs"].array) inst.specs.push_back(read_spec(spec));
+    for (const Json &spec : meta["specs"].array) {
+        inst.specs.push_back(read_spec(spec));
+    }
     inst.expected = meta["expected"];
     return inst;
 }
@@ -298,12 +332,15 @@ inline bool run_instance(const std::string &name) {
                res.computation_time > 0 ? res.computation_time : wall.count());
     std::cerr << "  iterations " << res.iterations << ", nrSteps " << res.num_steps << ", timeStep "
               << res.time_step;
-    if (!inst.expected.is_null() && inst.expected.object.count("nrSteps"))
+    if (!inst.expected.is_null() && inst.expected.object.count("nrSteps")) {
         std::cerr << "  (MATLAB: iterations " << inst.expected["iterations"].integer()
                   << ", nrSteps " << inst.expected["nrSteps"].integer() << ", timeStep "
                   << inst.expected["timeStep"].number << ")";
+    }
     std::cerr << '\n';
-    if (inst.expected.is_null() || !inst.expected.object.count("verified")) return true;
+    if (inst.expected.is_null() || !inst.expected.object.count("verified")) {
+        return true;
+    }
     return res.verified == (inst.expected["verified"].number != 0);
 }
 

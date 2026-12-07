@@ -59,20 +59,26 @@ Tensor aux_abs_max(const Tensor &lo, const Tensor &hi) { return lo.abs().maximum
 std::vector<Range> aux_dz(const Interval &IHx, const std::optional<Interval> &IHu) {
     std::vector<Range> dz;
     for (const Interval *I : {&IHx, IHu ? &*IHu : nullptr}) {
-        if (!I) continue;
+        if (!I) {
+            continue;
+        }
         const std::vector<Tensor> lo = priv_column_entries(I->inf().expand_dims(-1)),
                                   hi = priv_column_entries(I->sup().expand_dims(-1));
-        for (std::size_t j = 0; j < lo.size(); ++j) dz.emplace_back(lo[j], hi[j]);
+        for (std::size_t j = 0; j < lo.size(); ++j) {
+            dz.emplace_back(lo[j], hi[j]);
+        }
     }
     return dz;
 }
 
 /// A NaN or infinite remainder fails as CORA's reachSetExplosion.
 void aux_check_finite(const Tensor &l) {
-    for (const double v : l.data())
-        if (!std::isfinite(v))
+    for (const double v : l.data()) {
+        if (!std::isfinite(v)) {
             CORA_FAIL(Error::reach_set_explosion,
                       "cora: the Lagrange remainder exploded (the time_step may be too large)");
+        }
+    }
 }
 
 /// tensorOrder 3: the box 1/6 sum_j dz_j (dz' T_ij dz) per component, over the j with an entry
@@ -88,15 +94,22 @@ std::optional<Interval> aux_third_order(const std::vector<std::optional<Range>> 
         for (int64_t j = 0; j < d; ++j) {
             const std::size_t base = std::size_t((i * d + j) * d * d);
             bool nonzero = false;
-            for (int64_t kl = 0; kl < d * d && !nonzero; ++kl) nonzero = T[base + kl].has_value();
-            if (!nonzero) continue;
+            for (int64_t kl = 0; kl < d * d && !nonzero; ++kl) {
+                nonzero = T[base + kl].has_value();
+            }
+            if (!nonzero) {
+                continue;
+            }
             any = true;
             // (dz' T_ij) dz, the row first
             Range quad = zero;
             for (int64_t l = 0; l < d; ++l) {
                 Range r = zero;
-                for (int64_t k = 0; k < d; ++k)
-                    if (const auto &t = T[base + std::size_t(k * d + l)]) r = r + dz[k] * *t;
+                for (int64_t k = 0; k < d; ++k) {
+                    if (const auto &t = T[base + std::size_t(k * d + l)]) {
+                        r = r + dz[k] * *t;
+                    }
+                }
                 quad = quad + r * dz[std::size_t(l)];
             }
             sum = sum + quad * dz[std::size_t(j)];
@@ -105,7 +118,9 @@ std::optional<Interval> aux_third_order(const std::vector<std::optional<Range>> 
         lo.push_back(sum.lo);
         hi.push_back(sum.hi);
     }
-    if (!any) return std::nullopt;
+    if (!any) {
+        return std::nullopt;
+    }
     return Interval(aux_column(lo).squeeze(-1), aux_column(hi).squeeze(-1));
 }
 
@@ -120,7 +135,9 @@ std::vector<Tensor> priv_column_entries(const Tensor &column) {
     const Tensor row = column.matrix_transpose();
     std::vector<Tensor> out;
     out.reserve(std::size_t(column.shape()[0]));
-    for (int64_t i = 0; i < column.shape()[0]; ++i) out.push_back(row.slice(-1, i, i + 1));
+    for (int64_t i = 0; i < column.shape()[0]; ++i) {
+        out.push_back(row.slice(-1, i, i + 1));
+    }
     return out;
 }
 
@@ -140,9 +157,11 @@ Tensor priv_second_order_remainder(const std::vector<std::optional<Range>> &H,
         Tensor sum = dz[0].zeros_like();
         for (int64_t k = 0; k < d; ++k) {
             Tensor row = dz[0].zeros_like();
-            for (int64_t j = 0; j < d; ++j)
-                if (const auto &h = H[std::size_t((i * d + j) * d + k)])
+            for (int64_t j = 0; j < d; ++j) {
+                if (const auto &h = H[std::size_t((i * d + j) * d + k)]) {
                     row = row + dz[std::size_t(j)].multiply(aux_abs_max(h->lo, h->hi));
+                }
+            }
             sum = sum + row.multiply(dz[std::size_t(k)]);
         }
         l.push_back(sum * 0.5);
@@ -171,12 +190,16 @@ std::optional<Interval> priv_third_order_box(const NonlinearSys &sys, const Inte
     // the boxes joined with the linearization point (CORALean's Hessian-region repair)
     const Interval IHx = priv_with_origin(IHx0);
     std::optional<Interval> IHu;
-    if (IHu0) IHu = priv_with_origin(*IHu0);
+    if (IHu0) {
+        IHu = priv_with_origin(*IHu0);
+    }
     // the Ranges are columns
     const Tensor x_col = x_star.expand_dims(-1), u_col = u_star.expand_dims(-1);
     const Range x_box(aux_col(IHx.inf()) + x_col, aux_col(IHx.sup()) + x_col);
     std::optional<Range> u_box;
-    if (IHu) u_box = Range(aux_col(IHu->inf()) + u_col, aux_col(IHu->sup()) + u_col);
+    if (IHu) {
+        u_box = Range(aux_col(IHu->inf()) + u_col, aux_col(IHu->sup()) + u_col);
+    }
     return aux_third_order(sys.third_order_enclosure(x_box, u_box), aux_dz(IHx, IHu),
                            sys.output_dim());
 }
@@ -199,9 +222,11 @@ AbstractionError priv_abstrerr_lin(const NonlinearSys &sys, const Zonotope &R,
     if (alg.tensor_order == 2) {
         // the Hessian over the box, and the largest |z - z*| per coordinate
         std::vector<Tensor> dz = priv_column_entries(aux_col(aux_abs_max(IHx.inf(), IHx.sup())));
-        if (IHu)
-            for (Tensor &e : priv_column_entries(aux_col(aux_abs_max(IHu->inf(), IHu->sup()))))
+        if (IHu) {
+            for (Tensor &e : priv_column_entries(aux_col(aux_abs_max(IHu->inf(), IHu->sup())))) {
                 dz.push_back(std::move(e));
+            }
+        }
         const Tensor l = priv_second_order_remainder(sys.hessian_enclosure(x_box, u_box), dz, n);
         aux_check_finite(l);
         return {l, Zonotope(l.zeros_like().squeeze(-1), l.diag())};

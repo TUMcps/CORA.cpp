@@ -70,8 +70,9 @@ int main() {
         std::vector<double> d(2);
         rng.normal(d.data(), d.size(), 1.0);
         const double bound = Y.support_function(Tensor::from_data({d[0], d[1]}, {2})).data()[0];
-        for (int j = 0; j < 500; ++j)
+        for (int j = 0; j < 500; ++j) {
             outside += d[0] * y[2 * j] + d[1] * y[2 * j + 1] > bound + 1e-9;
+        }
     }
     std::cout << "sampled outputs outside the output set: " << outside << " of 10000 checks\n";
 

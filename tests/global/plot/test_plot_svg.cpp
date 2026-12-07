@@ -28,8 +28,9 @@ namespace {
 
 std::size_t count(const std::string &text, const std::string &what) {
     std::size_t n = 0;
-    for (std::size_t at = text.find(what); at != std::string::npos; at = text.find(what, at + 1))
+    for (std::size_t at = text.find(what); at != std::string::npos; at = text.find(what, at + 1)) {
         ++n;
+    }
     return n;
 }
 
@@ -59,7 +60,9 @@ void sets_take_the_colors_of_cora_in_turn(const std::string &b) {
     check(layers.size() == 3 && layers[1].face.hex() == cora_color("CORA:red").hex() &&
               layers[2].face.hex() == cora_color("CORA:yellow").hex(),
           b + ": then red, then yellow");
-    for (int i = 0; i < 6; ++i) plot(initial_set()); // the ninth set
+    for (int i = 0; i < 6; ++i) {
+        plot(initial_set()); // the ninth set
+    }
     check(figure().layers().back().face.hex() == cora_color("CORA:red").hex(),
           b + ": the ninth set is red again: the order repeats after seven colors");
     figure().clear();

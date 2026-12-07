@@ -34,11 +34,13 @@ namespace cora {
 Range priv_div(const Range &a, const Range &b) {
     const std::vector<double> lo = b.lo.data(), hi = b.hi.data();
     // A divisor range that contains 0 has no enclosure.
-    for (std::size_t i = 0; i < lo.size(); ++i)
-        if (lo[i] <= 0 && hi[i] >= 0)
+    for (std::size_t i = 0; i < lo.size(); ++i) {
+        if (lo[i] <= 0 && hi[i] >= 0) {
             CORA_FAIL(Error::out_of_domain,
                       "cora: an expression divides by a range that contains 0; "
                       "the box is too large for this dynamics");
+        }
+    }
     const Tensor one = priv_constant(b.lo, 1.0);
     return a * Range(one.divide(b.hi), one.divide(b.lo));
 }

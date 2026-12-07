@@ -69,9 +69,10 @@ int main(int argc, char **argv) {
     const NonlinearARX opt = NonlinearARX::identify(data, alg::SimulationFit{}, 2, quad);
     const Tensor w = Zonotope(Tensor::zeros({2}), Tensor::eye(2)).rand_point(100, rng);
     const Tensor v = Zonotope(Tensor::zeros({3}), Tensor::eye(3)).rand_point(100, rng);
-    for (const auto &[name, fit] : {std::pair{"dmd", &dmd}, std::pair{"opt", &opt}})
+    for (const auto &[name, fit] : {std::pair{"dmd", &dmd}, std::pair{"opt", &opt}}) {
         std::cout << name << ": largest error of f "
                   << (fit->next_output(w, v) - truth.next_output(w, v)).abs().max().item() << "\n";
+    }
 
 
     // Reachability ----------------------------------------------------------------------------

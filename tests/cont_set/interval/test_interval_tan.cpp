@@ -53,12 +53,15 @@ void tan_encloses_the_image(const std::string &b) {
         std::vector<double> lo(3), hi(3);
         rng.uniform(lo.data(), 3, -4, 4);
         rng.uniform(hi.data(), 3, 0, 2);
-        for (int i = 0; i < 3; ++i) hi[i] += lo[i];
+        for (int i = 0; i < 3; ++i) {
+            hi[i] += lo[i];
+        }
         const Interval I(vec(lo), vec(hi)), R = I.tan();
         const Tensor x = I.rand_point(20, rng).matrix_transpose();
         bool inside = true;
-        for (int k = 0; k < 20; ++k)
+        for (int k = 0; k < 20; ++k) {
             inside = inside && R.contains(x.slice(-1, k, k + 1).squeeze(-1).tan());
+        }
         check(inside, b + ": tan of a sample is in the result");
     }
 }

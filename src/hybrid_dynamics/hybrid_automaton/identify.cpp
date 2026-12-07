@@ -51,11 +51,13 @@ namespace {
 /// Raises if the inputs of HybridAutomaton::identify are wrong.
 void aux_check_inputs(const Trajectory &trajectories, const alg::HybridIdentify &alg) {
     alg.validate();
-    if (!(trajectories.x().has_value()))
+    if (!(trajectories.x().has_value())) {
         CORA_FAIL(Error::wrong_value, std::string("identify: the trajectories need the states x"));
-    if (!(trajectories.num_steps() >= 3))
+    }
+    if (!(trajectories.num_steps() >= 3)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("identify: the trajectories need three time points"));
+    }
 }
 
 } // namespace
@@ -67,7 +69,9 @@ HybridAutomaton HybridAutomaton::identify(const Trajectory &trajectories,
                                           const alg::HybridIdentify &alg) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(trajectories, alg);
+    if (checks.on()) {
+        aux_check_inputs(trajectories, alg);
+    }
 
     // 1. the data: the points and the jumps
     const HybridData data = priv_hybrid_data(trajectories, alg.jump_factor);

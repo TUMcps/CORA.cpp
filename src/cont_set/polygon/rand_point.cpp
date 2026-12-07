@@ -45,14 +45,16 @@ struct Triangles {
 /// The triangles that cover the polygon; a polygon without area has none to sample.
 Triangles aux_triangles(const Polygon &P) {
     Triangles triangles;
-    for (const Piece &part : priv_disjoint(priv_hosts(P)))
+    for (const Piece &part : priv_disjoint(priv_hosts(P))) {
         for (std::size_t i = 1; i + 1 < part.size(); ++i) {
             triangles.corners.push_back({part[0], part[i], part[i + 1]});
             triangles.total += priv_area({part[0], part[i], part[i + 1]});
             triangles.cumulative.push_back(triangles.total);
         }
-    if (triangles.corners.empty())
+    }
+    if (triangles.corners.empty()) {
         CORA_FAIL(Error::empty_set, "rand_point: the polygon has no area to sample");
+    }
     return triangles;
 }
 
@@ -64,9 +66,13 @@ std::vector<double> aux_fold_into_triangles(const Triangles &T, const std::vecto
     for (int64_t k = 0; k < N; ++k) {
         const double pick = u[3 * k] * T.total;
         std::size_t t = 0;
-        while (t + 1 < T.cumulative.size() && T.cumulative[t] < pick) ++t;
+        while (t + 1 < T.cumulative.size() && T.cumulative[t] < pick) {
+            ++t;
+        }
         double s = u[3 * k + 1], r = u[3 * k + 2];
-        if (s + r > 1) s = 1 - s, r = 1 - r;
+        if (s + r > 1) {
+            s = 1 - s, r = 1 - r;
+        }
         const auto &[a, b, c] = T.corners[t];
         out.insert(out.end(), {a[0] + s * (b[0] - a[0]) + r * (c[0] - a[0]),
                                a[1] + s * (b[1] - a[1]) + r * (c[1] - a[1])});

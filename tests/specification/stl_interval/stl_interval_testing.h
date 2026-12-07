@@ -24,7 +24,9 @@ inline const double kInf = std::numeric_limits<double>::infinity();
 
 /// Whether the time t is in the interval, by the definition of the ends.
 inline bool member(const cora::StlInterval &I, double t) {
-    if (I.is_empty_object()) return false;
+    if (I.is_empty_object()) {
+        return false;
+    }
     return (I.lower() < t || (I.left_closed() && I.lower() == t)) &&
            (t < I.upper() || (I.right_closed() && I.upper() == t));
 }
@@ -32,7 +34,9 @@ inline bool member(const cora::StlInterval &I, double t) {
 /// The times 0, 1/4, ..., 9: sums and differences of them are exact.
 inline std::vector<double> grid() {
     std::vector<double> times;
-    for (int k = 0; k <= 36; ++k) times.push_back(k / 4.0);
+    for (int k = 0; k <= 36; ++k) {
+        times.push_back(k / 4.0);
+    }
     return times;
 }
 
@@ -41,10 +45,15 @@ inline std::vector<double> grid() {
 inline std::vector<cora::StlInterval> samples(cora::Rng &rng) {
     std::vector<cora::StlInterval> out{cora::StlInterval(), cora::StlInterval(1),
                                        cora::StlInterval(0, kInf)};
-    for (const double lb : {0.0, 1.0, 2.0})
-        for (const double ub : {2.0, 3.0, 4.0})
-            for (const bool lc : {true, false})
-                for (const bool rc : {true, false}) out.emplace_back(lb, ub, lc, rc);
+    for (const double lb : {0.0, 1.0, 2.0}) {
+        for (const double ub : {2.0, 3.0, 4.0}) {
+            for (const bool lc : {true, false}) {
+                for (const bool rc : {true, false}) {
+                    out.emplace_back(lb, ub, lc, rc);
+                }
+            }
+        }
+    }
     out.emplace_back(1.0, kInf, true, true);
     // random intervals with bounds on the grid of quarters
     std::vector<double> u(4 * 12);

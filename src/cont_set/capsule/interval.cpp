@@ -34,9 +34,10 @@ namespace cora {
 Interval Capsule::interval_impl() const {
     // 1. an empty member gives the empty box
     if (empty_.any()) {
-        if (cc().ndim() != 2)
+        if (cc().ndim() != 2) {
             CORA_FAIL(Error::not_supported,
                       "interval: the box of a batch with an empty capsule is not supported");
+        }
         return Interval::empty(dim());
     }
     // 2. CORA reads the range of each coordinate from the support function: c_i +- (|g_i| + r)

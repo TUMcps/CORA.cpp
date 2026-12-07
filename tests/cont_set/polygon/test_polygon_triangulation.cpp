@@ -31,7 +31,9 @@ void triangles() {
         const std::vector<Polytope> T = pgon.triangulation();
         double sum = 0;
         bool three = true;
-        for (const Polytope &P : T) sum += P.volume(), three = three && P.V().size(0) == 3;
+        for (const Polytope &P : T) {
+            sum += P.volume(), three = three && P.V().size(0) == 3;
+        }
         check(three && close(sum, pgon.volume(), 1e-9) && close(Polygon(T).volume(), sum, 1e-9),
               "triangulation: triangles of the area, without overlap");
     }

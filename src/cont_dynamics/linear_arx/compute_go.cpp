@@ -65,7 +65,9 @@ GOModel aux_output_coefficients(const Tensor &A_bar, const Tensor &B_bar, int64_
         // the recursion of the model on the coefficients, all inputs j at once
         std::vector<int64_t> lag;
         lag.reserve(std::size_t(K));
-        for (int64_t j = 0; j < K; ++j) lag.push_back(k - j >= 0 && k - j <= p ? k - j : p + 1);
+        for (int64_t j = 0; j < K; ++j) {
+            lag.push_back(k - j >= 0 && k - j <= p ? k - j : p + 1);
+        }
         Tensor Ck = A_bar.slice(0, 0, 1).squeeze(0).matmul(C[std::size_t(k - 1)]);
         Tensor Dk =
             Bpad.take(lag, 0) + A_bar.slice(0, 0, 1).squeeze(0).matmul(D[std::size_t(k - 1)]);
@@ -106,9 +108,10 @@ void aux_window(GOModel &G, const Tensor &A_bar, int64_t K, int64_t p, int64_t q
 
 /// Raises if the inputs of LinearARX::compute_go are wrong.
 void aux_check_inputs(int64_t K, int64_t p) {
-    if (!(K >= p))
+    if (!(K >= p)) {
         CORA_FAIL(Error::wrong_value,
                   "compute_go: needs at least the " + std::to_string(p) + " given time points");
+    }
 }
 
 } // namespace
@@ -121,7 +124,9 @@ GOModel LinearARX::compute_go(int64_t steps, const std::optional<Tensor> &y0,
     // check inputs
     InputChecks checks;
 
-    if (checks.on()) aux_check_inputs(steps, order());
+    if (checks.on()) {
+        aux_check_inputs(steps, order());
+    }
 
     // 1. the sizes: order, outputs, inputs, time points
     const int64_t p = order(), q = output_dim(), m = input_dim(), K = steps;
@@ -132,7 +137,9 @@ GOModel LinearARX::compute_go(int64_t steps, const std::optional<Tensor> &y0,
     aux_window(G, A_bar_, K, p, q, m);
 
     // 4. without an initial output, no nominal trajectory
-    if (!y0) return G;
+    if (!y0) {
+        return G;
+    }
     // 5. the nominal trajectory of the initial output
     const Trajectory run = simulate(*y0, double(K - 1) * time_step_, u);
     // 6. its outputs

@@ -43,9 +43,10 @@ namespace {
 void aux_check_inputs(const ConPolyZono &self, const Tol &tol,
                       const std::optional<std::string> &method) {
     check_tol(tol, self.c().dtype(), "compact");
-    if (!(!method || *method == "all"))
+    if (!(!method || *method == "all")) {
         CORA_FAIL(Error::no_specific_alg,
                   "compact: the method must be \"all\", got \"" + *method + "\"");
+    }
 }
 
 /// The factors (positions and ids) that some generator or monomial of P or C reads, in their
@@ -55,8 +56,12 @@ aux_used_factors(const PolyZonotope &P, const PolyLevelSet &C, const std::vector
     std::vector<int64_t> kept, id;
     for (std::size_t k = 0; k < ids.size(); ++k) {
         bool used = false;
-        for (const std::vector<int> &col : P.exponents()) used = used || col[k] != 0;
-        for (const std::vector<int> &col : C.exponents()) used = used || col[k] != 0;
+        for (const std::vector<int> &col : P.exponents()) {
+            used = used || col[k] != 0;
+        }
+        for (const std::vector<int> &col : C.exponents()) {
+            used = used || col[k] != 0;
+        }
         if (used) {
             kept.push_back(int64_t(k));
             id.push_back(ids[k]);
@@ -71,7 +76,9 @@ Exponents aux_exponents_on(const PolyZonotope &P, const std::vector<int64_t> &ke
     for (const std::vector<int> &col : P.exponents()) {
         std::vector<int> e;
         e.reserve(kept.size());
-        for (const int64_t k : kept) e.push_back(col[std::size_t(k)]);
+        for (const int64_t k : kept) {
+            e.push_back(col[std::size_t(k)]);
+        }
         E.push_back(std::move(e));
     }
     return E;
@@ -85,7 +92,9 @@ Exponents aux_exponents_on(const PolyZonotope &P, const std::vector<int64_t> &ke
 ConPolyZono ConPolyZono::compact(const std::optional<std::string> &method, Tol tol) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol, method);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol, method);
+    }
 
     // 1. the tolerance is resolved
     (void)resolve_tol(tol, c().dtype());

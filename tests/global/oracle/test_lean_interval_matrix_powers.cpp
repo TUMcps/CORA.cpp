@@ -21,7 +21,9 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("intervalMatrix.powers", [](test::oracle::Random &rnd) {
         for (const int n : {2, 3, 4}) {
             const Interval A = rnd.box_matrix(n, n), X(rnd.box_matrix(n, n));

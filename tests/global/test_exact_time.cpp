@@ -25,7 +25,9 @@ using test::check;
 int main() {
     // exact sums and differences, and the comparisons on them
     ExactTime t;
-    for (int k = 0; k < 10; ++k) t = t + 0.1;
+    for (int k = 0; k < 10; ++k) {
+        t = t + 0.1;
+    }
     check(!(t <= ExactTime(1.0)) || !(ExactTime(1.0) <= t), "ten times 0.1 is not 1");
     check(t.nearest() == 1.0, "ten times 0.1 rounds to 1");
     const ExactTime tiny = ExactTime(1.0) + std::ldexp(1.0, -60) - ExactTime(1.0);

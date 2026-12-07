@@ -30,17 +30,20 @@ namespace {
 /// Raises if the inputs of aux_closed_loop are wrong.
 void aux_check_inputs(double dt, const NeuralNetwork &nn, const NonlinearSys &plant) {
     // the sampling time, and the sizes of the network and the plant
-    if (!(dt > 0 && dt < 1e300))
+    if (!(dt > 0 && dt < 1e300)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   "NeurNetContrSys: the sampling time must be positive, got " + std::to_string(dt));
-    if (!(nn.input_dim() == plant.dim()))
+    }
+    if (!(nn.input_dim() == plant.dim())) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   "NeurNetContrSys: the network takes " + std::to_string(nn.input_dim()) +
                       " inputs, the plant has " + std::to_string(plant.dim()) + " states");
-    if (!(plant.input_dim() >= nn.output_dim()))
+    }
+    if (!(plant.input_dim() >= nn.output_dim())) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   "NeurNetContrSys: the network gives " + std::to_string(nn.output_dim()) +
                       " outputs, the plant takes " + std::to_string(plant.input_dim()) + " inputs");
+    }
 }
 
 /// The checks of the constructor, then the plant with the m controlled inputs as states of zero
@@ -48,13 +51,17 @@ void aux_check_inputs(double dt, const NeuralNetwork &nn, const NonlinearSys &pl
 NonlinearSys aux_closed_loop(const NonlinearSys &plant, const NeuralNetwork &nn, double dt) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(dt, nn, plant);
+    if (checks.on()) {
+        aux_check_inputs(dt, nn, plant);
+    }
 
     // the plant's expressions already index the extended system, so only the zeros are added
     const int64_t m = nn.output_dim();
     return {[&](const std::vector<Expr> &, const std::vector<Expr> &) {
                 std::vector<Expr> f = plant.expressions();
-                for (int64_t j = 0; j < m; ++j) f.emplace_back(0.0);
+                for (int64_t j = 0; j < m; ++j) {
+                    f.emplace_back(0.0);
+                }
                 return f;
             },
             plant.dim() + m, plant.input_dim() - m};

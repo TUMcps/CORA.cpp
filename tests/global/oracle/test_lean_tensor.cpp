@@ -25,7 +25,9 @@ using test::throws;
 
 static lean::Json matrix(int64_t rows, int64_t cols, const std::vector<std::string> &values) {
     lean::Json j = lean::Json::object(), data = lean::Json::array();
-    for (const std::string &v : values) data.push(v);
+    for (const std::string &v : values) {
+        data.push(v);
+    }
     j.set("rows", rows).set("cols", cols).set("data", data);
     return j;
 }
@@ -76,7 +78,9 @@ int main() {
                     "plus of mixed throws");
         test::check(throws([&] { lean::Zonotope(a, a, box).reduce(1, "pca"); }), "unknown method");
 
-        if (!test::oracle::available()) return;
+        if (!test::oracle::available()) {
+            return;
+        }
 
         // round_to: 0.1 into dyadic:3 (3 significand bits: 0.09375); the error encloses x - value
         const lean::Tensor tenth = lean::Tensor::from(Tensor({{0.1}}));

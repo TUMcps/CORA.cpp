@@ -53,7 +53,9 @@ Polytope aux_halfspaces(oracle::Random &rnd, int64_t n, int64_t m) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
 
     // the polytope of a box: two rows per dimension
     oracle::run("interval.polytope", [](oracle::Random &rnd) {

@@ -36,18 +36,20 @@ namespace {
 
 /// Raises if the inputs of Polygon::from are wrong.
 void aux_check_inputs(const ContSet &S) {
-    if (!(S.dim() == 2))
+    if (!(S.dim() == 2)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "from: a polygon is two-dimensional, the set has dimension " +
                       std::to_string(S.dim()));
+    }
 }
 
 /// The outlines of the set; a batch of sets fails, checks or not, as the algorithm cannot go on.
 std::vector<Outline> aux_single_outlines(const ContSet &S) {
     std::vector<Outline> outlines = S.vertices();
-    if (!(outlines.size() <= 1))
+    if (!(outlines.size() <= 1)) {
         CORA_FAIL(Error::not_supported,
                   std::string("from: the set must be a single set, not a batch"));
+    }
     return outlines;
 }
 
@@ -59,10 +61,14 @@ std::vector<Outline> aux_single_outlines(const ContSet &S) {
 Polygon Polygon::from(const ContSet &S) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(S);
+    if (checks.on()) {
+        aux_check_inputs(S);
+    }
 
     // 1. a polygon already
-    if (S.class_id() == kClassId) return static_cast<const Polygon &>(S);
+    if (S.class_id() == kClassId) {
+        return static_cast<const Polygon &>(S);
+    }
     // 2. the outlines
     const std::vector<Outline> outlines = aux_single_outlines(S);
 
@@ -71,8 +77,9 @@ Polygon Polygon::from(const ContSet &S) {
     // 4. the pieces
     std::vector<Piece> pieces;
     // 5. each outline
-    if (!outlines.empty())
+    if (!outlines.empty()) {
         pieces = priv_convex_split(Piece(outlines.front().begin(), outlines.front().end()));
+    }
     // 6. the polygon
     return priv_polygon_of(pieces, like);
 }

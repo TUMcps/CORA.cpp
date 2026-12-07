@@ -67,7 +67,9 @@ KrylovSearch priv_krylov_search(const HostMatVec &A, const std::vector<double> &
         out.order = k;
         out.ok = priv_krylov_order_ok(out.state, mu_A, k, tf, tol, q);
         out.bound = priv_krylov_error_bound(out.state, mu_A, k, tf, q);
-        if (out.ok || A.n <= k || tries >= fuel) break;
+        if (out.ok || A.n <= k || tries >= fuel) {
+            break;
+        }
         k = std::min(k + step, A.n);
     }
     return out;
@@ -86,9 +88,12 @@ KrylovSubspace priv_krylov_subspace(const HostMatVec &A, const std::vector<doubl
     // V (n, k) and H (k, k) from the first k vectors and columns
     std::vector<double> V(size_t(n * k)), H(size_t(k * k), 0.0);
     for (int64_t j = 0; j < k; ++j) {
-        for (int64_t r = 0; r < n; ++r) V[size_t(r * k + j)] = s.V[size_t(j)][size_t(r)];
-        for (int64_t i = 0; i <= std::min(j + 1, k - 1); ++i)
+        for (int64_t r = 0; r < n; ++r) {
+            V[size_t(r * k + j)] = s.V[size_t(j)][size_t(r)];
+        }
+        for (int64_t i = 0; i <= std::min(j + 1, k - 1); ++i) {
             H[size_t(i * k + j)] = s.H[size_t(j)][size_t(i)];
+        }
     }
     // the tensors like `like`, with the scale, the order and the bound
     return {Tensor::like(like, V, {n, k}),
@@ -100,7 +105,9 @@ KrylovSubspace priv_krylov_subspace(const HostMatVec &A, const std::vector<doubl
 }
 
 void priv_krylov_require_ok(const KrylovSubspace &S, double krylov_error, const char *caller) {
-    if (S.ok) return;
+    if (S.ok) {
+        return;
+    }
     CORA_FAIL(Error::not_converged,
               std::string(caller) + ": the Krylov subspace of order " + std::to_string(S.order) +
                   " has the error bound " + std::to_string(S.bound) + ", above krylov_error " +
@@ -110,8 +117,9 @@ void priv_krylov_require_ok(const KrylovSubspace &S, double krylov_error, const 
 HostMatVec priv_state_matvec(const LinearSys &sys) {
     const int64_t n = sys.dim();
     // a dense A through the kernel of a sparse one: the same sets on every compiler (a*b + c fuses)
-    if (const SparseMatrix *S = sys.A_sparse())
+    if (const SparseMatrix *S = sys.A_sparse()) {
         return {n, std::make_shared<SparseMatrix>(*S), std::nullopt};
+    }
     auto dense = std::make_shared<SparseMatrix>(SparseMatrix::from_dense(sys.A()));
     return {n, dense, std::nullopt};
 }

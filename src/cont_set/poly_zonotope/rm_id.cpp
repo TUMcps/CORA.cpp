@@ -41,8 +41,11 @@ namespace {
 std::vector<std::size_t> aux_remaining(const std::vector<int64_t> &id,
                                        const std::vector<int64_t> &ids) {
     std::vector<std::size_t> keep;
-    for (std::size_t i = 0; i < id.size(); ++i)
-        if (std::find(ids.begin(), ids.end(), id[i]) == ids.end()) keep.push_back(i);
+    for (std::size_t i = 0; i < id.size(); ++i) {
+        if (std::find(ids.begin(), ids.end(), id[i]) == ids.end()) {
+            keep.push_back(i);
+        }
+    }
     return keep;
 }
 
@@ -51,7 +54,9 @@ std::vector<int64_t> aux_remaining_ids(const std::vector<int64_t> &id,
                                        const std::vector<std::size_t> &keep) {
     std::vector<int64_t> out;
     out.reserve(keep.size());
-    for (const std::size_t i : keep) out.push_back(id[i]);
+    for (const std::size_t i : keep) {
+        out.push_back(id[i]);
+    }
     return out;
 }
 
@@ -62,7 +67,9 @@ Exponents aux_remaining_exponents(const Exponents &E, const std::vector<std::siz
     for (const std::vector<int> &col : E) {
         std::vector<int> kept;
         kept.reserve(keep.size());
-        for (const std::size_t i : keep) kept.push_back(col[i]);
+        for (const std::size_t i : keep) {
+            kept.push_back(col[i]);
+        }
         out.push_back(std::move(kept));
     }
     return out;
@@ -73,9 +80,11 @@ Exponents aux_remaining_exponents(const Exponents &E, const std::vector<std::siz
 
 /// Raises if the inputs of PolyZonotope::rm_id are wrong.
 void aux_check_inputs(const std::vector<int64_t> &ids, const std::vector<int64_t> &id) {
-    if (!(std::all_of(ids.begin(), ids.end(), [&](int64_t v) { return priv_find_id(id, v) >= 0; })))
+    if (!(std::all_of(ids.begin(), ids.end(),
+                      [&](int64_t v) { return priv_find_id(id, v) >= 0; }))) {
         CORA_FAIL(Error::wrong_value,
                   std::string("rm_id: ids must only contain identifiers of the set"));
+    }
 }
 
 } // namespace
@@ -86,7 +95,9 @@ void aux_check_inputs(const std::vector<int64_t> &ids, const std::vector<int64_t
 PolyZonotope PolyZonotope::rm_id(const std::vector<int64_t> &ids) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(ids, id_);
+    if (checks.on()) {
+        aux_check_inputs(ids, id_);
+    }
 
     // 1. the factors that stay
     const std::vector<std::size_t> keep = aux_remaining(id_, ids);

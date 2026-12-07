@@ -65,18 +65,21 @@ namespace {
 /// Raises if the inputs of aux_backprop_zono are wrong.
 void aux_check_inputs(WeightGradients *weights, const NeuralNetwork &nn, const Tensor &c,
                       const Tensor &G) {
-    if (weights)
-        if (!(nn.is_dense() && nn.is_chain()))
+    if (weights) {
+        if (!(nn.is_dense() && nn.is_chain())) {
             CORA_FAIL(
                 Error::not_supported,
                 std::string(
                     "backprop_zonotope_batch with weights: the layers must be a dense chain"));
+        }
+    }
     if (!(c.ndim() == 2 && G.ndim() == 3 && c.shape()[1] == nn.input_dim() &&
-          G.shape()[2] == nn.input_dim() && G.shape()[0] == c.shape()[0]))
+          G.shape()[2] == nn.input_dim() && G.shape()[0] == c.shape()[0])) {
         CORA_FAIL(Error::dimension_mismatch,
                   "backprop_zonotope_batch: the input sets are (B, n) and (B, q, n) with n = " +
                       std::to_string(nn.input_dim()) + ", not " + shape_text(c.shape()) + " and " +
                       shape_text(G.shape()));
+    }
 }
 
 /// Raises if the inputs of aux_backprop_zono are wrong.
@@ -84,12 +87,13 @@ void aux_check_gradients(const Tensor &grad_c, const ZonoPropagation &out, const
                          const Tensor &grad_dr) {
     // the gradients are those of the output's center, generators and radius
     if (!(grad_c.shape() == out.c.shape() && grad_gen.shape() == out.G.shape() &&
-          (!grad_dr.defined() || (out.dr.defined() && grad_dr.shape() == out.dr.shape()))))
+          (!grad_dr.defined() || (out.dr.defined() && grad_dr.shape() == out.dr.shape())))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "backprop_zonotope_batch: the output's gradients are " +
                       shape_text(out.c.shape()) + " and " + shape_text(out.G.shape()) +
                       " (and the radius's, if an error has no generator), got " +
                       shape_text(grad_c.shape()) + " and " + shape_text(grad_gen.shape()));
+    }
 }
 
 /// The backward pass of both overloads: with the weights' gradients when `weights` is given.
@@ -99,7 +103,9 @@ ZonotopeBatch aux_backprop_zono(const NeuralNetwork &nn, const Tensor &c, const 
                                 WeightGradients *weights) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(weights, nn, c, G);
+    if (checks.on()) {
+        aux_check_inputs(weights, nn, c, G);
+    }
 
     // the forward pass, recorded (with the inputs of the layers when the weights ask for them)
     ZonoNet zono = priv_batch_net(nn, G.shape()[1], options);

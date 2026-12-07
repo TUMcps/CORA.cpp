@@ -52,17 +52,19 @@ void properties(const std::string &b) {
         const Tensor points = test::sample_points(A, rng, 80);
         for (int64_t j = 0; j < points.shape()[1]; ++j) {
             const Tensor p = points.slice(1, j, j + 1);
-            if (P.contains(p.squeeze(-1), "exact", 0.0))
+            if (P.contains(p.squeeze(-1), "exact", 0.0)) {
                 check(!I.is_empty() && test::inside_box(p, I), b + ": a point of both is boxed");
+            }
         }
         // the image under M: its box holds M p
         const Tensor M = Tensor({{0.5, 1.0}, {-1.0, 0.2}});
         const Interval IM = K.linear_map(M).interval_tight(5);
         for (int64_t j = 0; j < points.shape()[1]; ++j) {
             const Tensor p = points.slice(1, j, j + 1);
-            if (P.contains(p.squeeze(-1), "exact", 0.0))
+            if (P.contains(p.squeeze(-1), "exact", 0.0)) {
                 check(!IM.is_empty() && test::inside_box(M.matmul(p), IM),
                       b + ": the image of a point of both is boxed");
+            }
         }
     }
 }

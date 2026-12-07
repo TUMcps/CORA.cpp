@@ -53,9 +53,10 @@ Tensor aux_output(const Tensor &Zext, const std::vector<Tensor> &Ti,
     const Tensor Zt = Zext.matrix_transpose();
     // the forms b' T c of the columns, one row per k; a missing k is a zero row
     std::vector<Tensor> rows(std::size_t(n), Zext.zeros_like({1, N * N}));
-    for (const int64_t k : ind)
+    for (const int64_t k : ind) {
         rows[std::size_t(k)] = priv_matmul_nested(Zext, priv_matmul_nested(Ti[std::size_t(k)], Zt))
                                    .reshape({1, N * N});
+    }
     const Tensor forms = Tensor::concat(rows, -2);
     return priv_matmul_nested(Zext, forms).reshape({1, N * N * N});
 }
@@ -68,11 +69,14 @@ Tensor aux_outputs(const Tensor &Zext, const std::vector<std::vector<Tensor>> &T
                    const std::vector<std::vector<int64_t>> &ind) {
     std::vector<int64_t> all;
     all.reserve(std::size_t(Zext.shape()[1]));
-    for (int64_t k = 0; k < Zext.shape()[1]; ++k) all.push_back(k);
+    for (int64_t k = 0; k < Zext.shape()[1]; ++k) {
+        all.push_back(k);
+    }
     std::vector<Tensor> outputs;
     outputs.reserve(T.size());
-    for (std::size_t i = 0; i < T.size(); ++i)
+    for (std::size_t i = 0; i < T.size(); ++i) {
         outputs.push_back(aux_output(Zext, T[i], ind.empty() ? all : ind[i]));
+    }
     return Tensor::concat(outputs, -2).matrix_transpose();
 }
 
@@ -80,13 +84,17 @@ Tensor aux_outputs(const Tensor &Zext, const std::vector<std::vector<Tensor>> &T
 Exponents aux_triple_exponents(const Exponents &Ee) {
     Exponents E;
     E.reserve(Ee.size() * Ee.size() * Ee.size());
-    for (const std::vector<int> &a : Ee)
-        for (const std::vector<int> &b : Ee)
+    for (const std::vector<int> &a : Ee) {
+        for (const std::vector<int> &b : Ee) {
             for (const std::vector<int> &c : Ee) {
                 std::vector<int> e = a;
-                for (std::size_t r = 0; r < e.size(); ++r) e[r] += b[r] + c[r];
+                for (std::size_t r = 0; r < e.size(); ++r) {
+                    e[r] += b[r] + c[r];
+                }
                 E.push_back(std::move(e));
             }
+        }
+    }
     return E;
 }
 
@@ -96,28 +104,36 @@ Exponents aux_triple_exponents(const Exponents &Ee) {
 /// Raises if the inputs of PolyZonotope::cubic_map are wrong.
 void aux_check_inputs(const std::vector<std::vector<Tensor>> &T, int64_t n,
                       const std::vector<std::vector<int64_t>> &ind) {
-    if (!(!T.empty()))
+    if (!(!T.empty())) {
         CORA_FAIL(Error::wrong_value, std::string("cubic_map: T needs at least one output"));
+    }
     // the matrices: one per output and coordinate, each (n, n)
     for (const std::vector<Tensor> &Ti : T) {
-        if (!(int64_t(Ti.size()) == n))
+        if (!(int64_t(Ti.size()) == n)) {
             CORA_FAIL(Error::dimension_mismatch, "cubic_map: every output needs " +
                                                      std::to_string(n) + " matrices, got " +
                                                      std::to_string(Ti.size()));
-        for (const Tensor &M : Ti)
-            if (!(M.ndim() == 2 && M.shape()[0] == n && M.shape()[1] == n))
+        }
+        for (const Tensor &M : Ti) {
+            if (!(M.ndim() == 2 && M.shape()[0] == n && M.shape()[1] == n)) {
                 CORA_FAIL(Error::dimension_mismatch,
                           "cubic_map: the matrices must be (" + std::to_string(n) + ", " +
                               std::to_string(n) + "), got " + shape_text(M.shape()));
+            }
+        }
     }
-    if (!(ind.empty() || ind.size() == T.size()))
+    if (!(ind.empty() || ind.size() == T.size())) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("cubic_map: ind needs one list per output"));
+    }
     // a k outside the matrices is refused
-    for (const std::vector<int64_t> &list : ind)
-        for (const int64_t k : list)
-            if (!(k >= 0 && k < n))
+    for (const std::vector<int64_t> &list : ind) {
+        for (const int64_t k : list) {
+            if (!(k >= 0 && k < n)) {
                 CORA_FAIL(Error::wrong_value, std::string("cubic_map: ind outside the matrices"));
+            }
+        }
+    }
 }
 
 } // namespace
@@ -129,7 +145,9 @@ PolyZonotope PolyZonotope::cubic_map(const std::vector<std::vector<Tensor>> &T,
                                      const std::vector<std::vector<int64_t>> &ind) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(T, dim(), ind);
+    if (checks.on()) {
+        aux_check_inputs(T, dim(), ind);
+    }
 
     // 1. the exact image of the dependent set
     const PolyZonotope D = priv_absorb_rounding(*this);

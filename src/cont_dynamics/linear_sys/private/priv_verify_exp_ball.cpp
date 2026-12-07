@@ -64,11 +64,12 @@ Rows aux_rows(const std::vector<double> &m, int64_t n) {
     Rows r;
     r.ptr.assign(1, 0);
     for (int64_t i = 0; i < n; ++i) {
-        for (int64_t j = 0; j < n; ++j)
+        for (int64_t j = 0; j < n; ++j) {
             if (m[std::size_t(i) * n + j] != 0) {
                 r.col.push_back(j);
                 r.val.push_back(m[std::size_t(i) * n + j]);
             }
+        }
         r.ptr.push_back(static_cast<int64_t>(r.val.size()));
     }
     return r;
@@ -88,7 +89,9 @@ std::vector<double> aux_rows_times(const Rows &X, const std::vector<double> &P, 
         for (int64_t q = X.ptr[i + 1] - 1; q >= X.ptr[i]; --q) {
             const double x = X.val[q];
             const double *p = &P[std::size_t(X.col[q]) * n];
-            for (int64_t j = 0; j < n; ++j) row[j] = x * p[j] + row[j];
+            for (int64_t j = 0; j < n; ++j) {
+                row[j] = x * p[j] + row[j];
+            }
         }
     }
     return out;
@@ -102,7 +105,9 @@ bool aux_sparse(const Rows &r, int64_t n) {
 /// X P, as host rows of nonzeros if X is sparse, else as the backend's product.
 std::vector<double> aux_times(const Tensor &like, const std::vector<double> &X, const Rows &rows,
                               const std::vector<double> &P, int64_t n) {
-    if (aux_sparse(rows, n)) return aux_rows_times(rows, P, n);
+    if (aux_sparse(rows, n)) {
+        return aux_rows_times(rows, P, n);
+    }
     return Tensor::like(like, X, {n, n}).matmul(Tensor::like(like, P, {n, n})).data();
 }
 
@@ -119,8 +124,9 @@ double priv_verify_scaled_norm_up(const std::vector<double> &m, const std::vecto
     double out = 0;
     for (int64_t j = 0; j < n; ++j) {
         double sum = 0;
-        for (int64_t k = n - 1; k >= 0; --k)
+        for (int64_t k = n - 1; k >= 0; --k) {
             sum = (std::abs(m[std::size_t(j) * n + k]) * s[k]) / s[j] + sum;
+        }
         out = std::max(out, sum);
     }
     return out;
@@ -132,8 +138,11 @@ double priv_verify_log_norm_up(const std::vector<double> &a, const std::vector<d
     double out = 0;
     for (int64_t j = 0; j < n; ++j) {
         double sum = 0;
-        for (int64_t k = n - 1; k >= 0; --k)
-            if (k != j) sum = (std::abs(a[std::size_t(j) * n + k]) * s[k]) / s[j] + sum;
+        for (int64_t k = n - 1; k >= 0; --k) {
+            if (k != j) {
+                sum = (std::abs(a[std::size_t(j) * n + k]) * s[k]) / s[j] + sum;
+            }
+        }
         const double row = a[std::size_t(j) * n + j] + sum;
         out = j == 0 ? row : std::max(out, row);
     }
@@ -157,23 +166,34 @@ std::optional<VerifyExpBall> priv_verify_exp_ball(const Tensor &A, const std::ve
         h *= 0.5;
         nu_h *= 0.5;
     }
-    if (sigma == kHalvings) return std::nullopt;
+    if (sigma == kHalvings) {
+        return std::nullopt;
+    }
     // the order: the first from 6 whose remainder bound is at most 2^-80
     int order = kFirstOrder;
     while (order <= kOrders &&
-           !(priv_float_remainder_bound(nu_h, order) <= std::ldexp(1.0, kTolExp)))
+           !(priv_float_remainder_bound(nu_h, order) <= std::ldexp(1.0, kTolExp))) {
         ++order;
-    if (order > kOrders) return std::nullopt;
+    }
+    if (order > kOrders) {
+        return std::nullopt;
+    }
     // the Taylor sum of A h: the powers X^i, X = A h, each term (1/i!) X^i added in front
     std::vector<double> X(a.size()), P(a.size(), 0.0);
-    for (std::size_t e = 0; e < a.size(); ++e) X[e] = h * a[e];
-    for (int64_t i = 0; i < n; ++i) P[std::size_t(i) * n + i] = 1.0;
+    for (std::size_t e = 0; e < a.size(); ++e) {
+        X[e] = h * a[e];
+    }
+    for (int64_t i = 0; i < n; ++i) {
+        P[std::size_t(i) * n + i] = 1.0;
+    }
     std::vector<double> S = P;
     const Rows Xrows = aux_rows(X, n);
     for (int i = 1; i <= order; ++i) {
         P = aux_times(A, X, Xrows, P, n);
         const double c = 1.0 / priv_float_factorial(i);
-        for (std::size_t e = 0; e < S.size(); ++e) S[e] = c * P[e] + S[e];
+        for (std::size_t e = 0; e < S.size(); ++e) {
+            S[e] = c * P[e] + S[e];
+        }
     }
     // the radius of the sum: the remainder (its box is a point at nearest, of width 0)
     double r = priv_float_remainder_bound(nu_h, order);

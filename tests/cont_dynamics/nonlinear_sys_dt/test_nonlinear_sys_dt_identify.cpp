@@ -51,17 +51,22 @@ Trajectory aux_runs(const NonlinearSysDT &sys, Rng &rng, double noise, int64_t M
         u = Zonotope(Tensor::zeros({m}), Tensor::eye(m))
                 .rand_point(M * (K - 1), rng)
                 .reshape(Shape{M, K - 1, m});
-        for (int64_t k = 0; k + 1 < K; ++k) signal.push_back(u->slice(1, k, k + 1).squeeze(1));
+        for (int64_t k = 0; k + 1 < K; ++k) {
+            signal.push_back(u->slice(1, k, k + 1).squeeze(1));
+        }
     }
     // the runs, and the noise on the measured states
     SimulationProblem problem{.initial_state = x0, .t_final = double(K - 1) * sys.time_step()};
-    if (m > 0) problem.input_signal = signal;
+    if (m > 0) {
+        problem.input_signal = signal;
+    }
     const Trajectory run = sys.simulate(problem);
     Tensor x = *run.x();
-    if (noise > 0)
+    if (noise > 0) {
         x = x + Zonotope(Tensor::zeros({n}), Tensor::eye(n) * noise)
                     .rand_point(M * K, rng)
                     .reshape(Shape{M, 1, K, n});
+    }
     return Trajectory(u, x, std::nullopt, {}, sys.time_step());
 }
 
@@ -69,9 +74,10 @@ Trajectory aux_runs(const NonlinearSysDT &sys, Rng &rng, double noise, int64_t M
 double aux_distance(const NonlinearSysDT &a, const NonlinearSysDT &b, Rng &rng) {
     const Tensor x = Zonotope(Tensor::zeros({a.dim()}), Tensor::eye(a.dim())).rand_point(20, rng);
     std::optional<Tensor> u;
-    if (a.input_dim() > 0)
+    if (a.input_dim() > 0) {
         u = Zonotope(Tensor::zeros({a.input_dim()}), Tensor::eye(a.input_dim()))
                 .rand_point(20, rng);
+    }
     return (a.next_state(x, u) - b.next_state(x, u)).abs().max().item();
 }
 
@@ -119,7 +125,9 @@ void the_fit_is_no_worse(const std::string &b) {
     const auto error = [&](const NonlinearSysDT &sys) {
         std::vector<Tensor> signal;
         signal.reserve(19);
-        for (int64_t k = 0; k < 19; ++k) signal.push_back(T.u()->slice(1, k, k + 1).squeeze(1));
+        for (int64_t k = 0; k < 19; ++k) {
+            signal.push_back(T.u()->slice(1, k, k + 1).squeeze(1));
+        }
         const Trajectory run = sys.simulate({.initial_state = T.initial_state(),
                                              .t_final = 19 * sys.time_step(),
                                              .input_signal = signal});

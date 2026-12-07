@@ -35,8 +35,9 @@ Tensor aux_nonzero_rows(const Tensor &G) {
     std::vector<double> kept;
     for (std::size_t row = 0; row * n < data.size(); ++row) {
         const auto first = data.begin() + row * n;
-        if (std::any_of(first, first + n, [](double x) { return x != 0.0; }))
+        if (std::any_of(first, first + n, [](double x) { return x != 0.0; })) {
             kept.insert(kept.end(), first, first + n);
+        }
     }
     return Tensor::from_data(kept, {int64_t(kept.size()) / n, n});
 }
@@ -47,7 +48,9 @@ Tensor aux_nonzero_rows(const Tensor &G) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("zonotope.intersectStripCora", [](oracle::Random &rnd) {
         for (const auto &[n, m, k] : {std::tuple{2, 3, 1}, {3, 5, 2}, {5, 12, 3}}) {
             const Zonotope Z = rnd.zonotope(n, m);

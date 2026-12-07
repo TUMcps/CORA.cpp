@@ -38,7 +38,9 @@ void rand_point_property(const std::string &b) {
               b + ": uniform points are inside");
         const Tensor P = E.rand_point(30, rng, "extreme");
         bool boundary = true;
-        for (const double x : test::norms_of(E, P)) boundary = boundary && std::abs(x - 1.0) < 1e-6;
+        for (const double x : test::norms_of(E, P)) {
+            boundary = boundary && std::abs(x - 1.0) < 1e-6;
+        }
         check(P.shape() == Shape({30, 3}) && boundary, b + ": extreme points are on the boundary");
     }
     const Ellipsoid point(vec({1.0, 2.0}), Tensor::zeros({2, 2}));

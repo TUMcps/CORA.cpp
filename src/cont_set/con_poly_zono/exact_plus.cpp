@@ -37,13 +37,15 @@ namespace {
 
 /// Raises if the inputs of ConPolyZono::exact_plus are wrong.
 void aux_check_inputs(const ConPolyZono &self, const ConPolyZono &S) {
-    if (!(S.dim() == self.dim()))
+    if (!(S.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("exact_plus: the sets differ in dimension"));
-    if (!(S.ids() == self.ids()))
+    }
+    if (!(S.ids() == self.ids())) {
         CORA_FAIL(
             Error::wrong_value,
             std::string("exact_plus: both sets need the same identifiers, in the same order"));
+    }
 }
 
 /// Fails unless both sets have identical constraints; an algorithm that cannot go on fails, checks
@@ -52,9 +54,10 @@ void aux_require_same_constraints(const ConPolyZono &self, const ConPolyZono &S)
     const ConPolyZono other(PolyZonotope(self.c(), self.generators(), self.independent_generators(),
                                          self.exponents(), self.ids(), detail::Verbatim{}),
                             S.constraints());
-    if (!(other.isequal(self, 0.0)))
+    if (!(other.isequal(self, 0.0))) {
         CORA_FAIL(Error::wrong_value,
                   std::string("exact_plus: only defined for sets with identical constraints"));
+    }
 }
 
 } // namespace
@@ -65,7 +68,9 @@ void aux_require_same_constraints(const ConPolyZono &self, const ConPolyZono &S)
 ConPolyZono ConPolyZono::exact_plus(const ConPolyZono &S) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, S);
+    if (checks.on()) {
+        aux_check_inputs(*this, S);
+    }
 
     // 1. only sets with identical constraints
     aux_require_same_constraints(*this, S);

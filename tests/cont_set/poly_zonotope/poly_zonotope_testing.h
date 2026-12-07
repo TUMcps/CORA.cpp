@@ -64,11 +64,15 @@ inline std::vector<double> point(const cora::PolyZonotope &P,
             monomial *=
                 std::pow(at == alpha.end() ? 0.0 : at->second, P.exponents()[std::size_t(j)][r]);
         }
-        for (int64_t i = 0; i < n; ++i) p[std::size_t(i)] += G[std::size_t(j * n + i)] * monomial;
+        for (int64_t i = 0; i < n; ++i) {
+            p[std::size_t(i)] += G[std::size_t(j * n + i)] * monomial;
+        }
     }
-    for (std::size_t k = 0; k < beta.size(); ++k)
-        for (int64_t i = 0; i < n; ++i)
+    for (std::size_t k = 0; k < beta.size(); ++k) {
+        for (int64_t i = 0; i < n; ++i) {
             p[std::size_t(i)] += GI[k * std::size_t(n) + std::size_t(i)] * beta[k];
+        }
+    }
     return p;
 }
 

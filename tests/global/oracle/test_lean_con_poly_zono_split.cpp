@@ -30,7 +30,9 @@ namespace oracle = test::oracle;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     // the halves of CORA.cpp's box, in every coordinate
     oracle::run("conPolyZono.split", [](oracle::Random &rnd) {
         const ConPolyZono S = oracle::con_poly_zono(rnd, {2, 3, 2, 1, 1, 2});

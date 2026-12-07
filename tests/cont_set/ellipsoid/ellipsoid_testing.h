@@ -40,7 +40,9 @@ inline cora::Ellipsoid random_ellipsoid(cora::Rng &rng, int64_t n, int64_t rank 
     const int64_t r = rank < 0 ? n : rank;
     const cora::Tensor A = normal_matrix(rng, n, r);
     cora::Tensor Q = A.matmul(A.matrix_transpose());
-    if (rank < 0) Q = Q + A.eye_like(n) * 0.5;
+    if (rank < 0) {
+        Q = Q + A.eye_like(n) * 0.5;
+    }
     return {normal_matrix(rng, n, 1).squeeze(-1), (Q + Q.matrix_transpose()) * 0.5};
 }
 
@@ -52,8 +54,11 @@ inline bool finite_near(const cora::Tensor &t, double x, double tol = 1e-8) {
 /// The rows of P (N, n) whose mask entries are set, as one matrix (k, n).
 inline cora::Tensor select_rows(const cora::Tensor &P, const std::vector<bool> &keep) {
     std::vector<int64_t> rows;
-    for (std::size_t j = 0; j < keep.size(); ++j)
-        if (keep[j]) rows.push_back(int64_t(j));
+    for (std::size_t j = 0; j < keep.size(); ++j) {
+        if (keep[j]) {
+            rows.push_back(int64_t(j));
+        }
+    }
     return P.take(rows, 0);
 }
 
@@ -64,13 +69,16 @@ inline cora::Tensor ellipsoid_points(const cora::Ellipsoid &E, cora::Rng &rng, i
                                      bool boundary = false) {
     cora::Tensor G = E.generators();
     std::vector<bool> long_enough;
-    for (const double length : G.square().sum(-1, false).sqrt().data())
+    for (const double length : G.square().sum(-1, false).sqrt().data()) {
         long_enough.push_back(length > 1e-6);
+    }
     G = select_rows(G, long_enough);
     cora::Tensor U = normal_matrix(rng, G.shape()[0], N);
     U = U.divide(U.square().sum(0, true).sqrt());
     std::vector<double> radius(std::size_t(N), 1.0);
-    if (!boundary) rng.uniform(radius.data(), radius.size(), 0.0, 1.0);
+    if (!boundary) {
+        rng.uniform(radius.data(), radius.size(), 0.0, 1.0);
+    }
     const cora::Tensor r = cora::Tensor::from_data(radius, {1, N});
     return E.q() + U.multiply(r).matrix_transpose().matmul(G);
 }
@@ -82,8 +90,11 @@ inline std::vector<double> norms_of(const cora::Ellipsoid &E, const cora::Tensor
 
 /// Whether every row of P is in E up to the slack in its norm.
 inline bool all_inside(const cora::Ellipsoid &E, const cora::Tensor &P, double slack = 1e-9) {
-    for (const double x : norms_of(E, P))
-        if (!(x <= 1.0 + slack)) return false;
+    for (const double x : norms_of(E, P)) {
+        if (!(x <= 1.0 + slack)) {
+            return false;
+        }
+    }
     return true;
 }
 

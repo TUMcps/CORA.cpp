@@ -55,7 +55,9 @@ std::string ZonoBundle::display_impl() const {
     // 3. the number of members
     text += "- zonotopes: " + std::to_string(parallel_sets()) + "\n";
     // 4. the member's own text, indented under its number
-    for (std::size_t i = 0; i < Z_.size(); ++i) text += aux_member_text(Z_[i], i);
+    for (std::size_t i = 0; i < Z_.size(); ++i) {
+        text += aux_member_text(Z_[i], i);
+    }
     // 5. the text
     return text;
 }

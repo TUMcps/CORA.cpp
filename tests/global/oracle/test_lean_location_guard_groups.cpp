@@ -25,20 +25,24 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("location.guardGroups", [](test::oracle::Random &rnd) {
         std::size_t split = 0; // the groups that came from a gap
         for (int trial = 0; trial < 6; ++trial) {
             // up to three guards, each hit by a random subset of ten sets
             GuardHits hits;
             std::vector<std::vector<int64_t>> pairs;
-            for (int64_t g = 0; g < 3; ++g)
-                for (int64_t k = 0; k < 10; ++k)
+            for (int64_t g = 0; g < 3; ++g) {
+                for (int64_t k = 0; k < 10; ++k) {
                     if (rnd.uniform(0, 1) < 0.5 + 0.1 * double(g)) {
                         hits.transitions.push_back(g);
                         hits.sets.push_back(k);
                         pairs.push_back({g, k});
                     }
+                }
+            }
             std::vector<int64_t> mine, theirs;
             const std::vector<GuardGroup> groups = priv_guard_groups(hits);
             for (const GuardGroup &group : groups) {

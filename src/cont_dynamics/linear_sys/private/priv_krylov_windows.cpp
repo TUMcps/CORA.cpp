@@ -63,7 +63,9 @@ namespace {
 
 /// The most steps m <= most whose bound at m dt meets the tolerance (the bound grows with m).
 int64_t aux_valid_steps(const KrylovBoundFn &bound, double dt, int64_t most, double tol) {
-    if (bound.ok(double(most) * dt, tol, kKrylovSquarings)) return most;
+    if (bound.ok(double(most) * dt, tol, kKrylovSquarings)) {
+        return most;
+    }
     int64_t low = 0, high = most;
     while (high - low > 1) {
         const int64_t mid = low + (high - low) / 2;
@@ -90,7 +92,9 @@ KrylovWindows::KrylovWindows(HostMatVec A, std::vector<double> v, double time_st
         certificate_ = c;
         const RestartedBound candidate(c);
         // a weight that fails Krylov.windowErrorOkFloat (rate <= 0) is not accepted
-        if (candidate.windows_ok()) weighted_.emplace(candidate);
+        if (candidate.windows_ok()) {
+            weighted_.emplace(candidate);
+        }
     }
 }
 
@@ -113,45 +117,59 @@ KrylovWindow KrylovWindows::next() {
         const int64_t before = tried.empty() ? 0 : tried.back().m;
         tried.push_back({k, aux_valid_steps(bound, dt_, remaining, tol_)});
         const int64_t m = tried.back().m;
-        if (m >= remaining || k >= cap || (before >= 1 && double(m) < 1.1 * double(before))) break;
+        if (m >= remaining || k >= cap || (before >= 1 && double(m) < 1.1 * double(before))) {
+            break;
+        }
     }
     // the smallest order within 3 % of the longest window
     int64_t best = 0;
-    for (const Try &t : tried) best = std::max(best, t.m);
+    for (const Try &t : tried) {
+        best = std::max(best, t.m);
+    }
     Try chosen = tried.back();
     for (const Try &t : tried) {
-        if (double(t.m) < 0.97 * double(best)) continue;
+        if (double(t.m) < 0.97 * double(best)) {
+            continue;
+        }
         chosen = t;
         break;
     }
     k = chosen.k;
     const int64_t m = chosen.m;
-    if (m < 1)
+    if (m < 1) {
         CORA_FAIL(Error::not_converged,
                   "Krylov: not even one step of " + std::to_string(dt_) +
                       " meets the error bound krylov_error = " + std::to_string(tol_) +
                       " with order " + std::to_string(k) + " (growth rate " +
                       std::to_string(KrylovBoundFn(state, A_.quad_bound(), k).mu()) +
                       "); raise krylov_error or lower time_step");
+    }
     // the window: V (n, k) and H (k, k) of the first k vectors and columns
     const int64_t n = A_.n;
     std::vector<double> V(size_t(n * k)), H(size_t(k * k), 0.0);
     for (int64_t j = 0; j < k; ++j) {
-        for (int64_t r = 0; r < n; ++r) V[size_t(r * k + j)] = state.V[size_t(j)][size_t(r)];
-        for (int64_t i = 0; i <= std::min(j + 1, k - 1); ++i)
+        for (int64_t r = 0; r < n; ++r) {
+            V[size_t(r * k + j)] = state.V[size_t(j)][size_t(r)];
+        }
+        for (int64_t i = 0; i <= std::min(j + 1, k - 1); ++i) {
             H[size_t(i * k + j)] = state.H[size_t(j)][size_t(i)];
+        }
     }
     KrylovWindow window{
         Tensor::like(like_, V, {n, k}), Tensor::like(like_, H, {k, k}), state.nu, k, m, 0.0, V, H};
     // LinearSys.step_verifyKrylovWindowFloat: the length m dt and its range checks
     double length = 0.0, length_down = 0.0;
-    for (int64_t i = 0; i < m; ++i) length = dt_ + length;
+    for (int64_t i = 0; i < m; ++i) {
+        length = dt_ + length;
+    }
     length_down = length;
     const double mu_raw = A_.quad_bound();
     const double mu = lean_maximum(0.0, lean_maximum(mu_raw, priv_hessenberg_quad_bound(state, k)));
     const double mu_plus = lean_maximum(mu_raw, 0.0);
     double range = 1.0;
-    for (int i = 0; i < 29; ++i) range = range + range;
+    for (int i = 0; i < 29; ++i) {
+        range = range + range;
+    }
     const double squarings = double(int64_t(1) << (kKrylovSquarings - 1));
     sound_ = sound_ && length <= length_down && 0.0 <= dt_ && length * mu <= squarings &&
              length * mu_plus <= range;
@@ -177,7 +195,9 @@ KrylovWindow KrylovWindows::next() {
         // |nu| r times the norms of V's columns, and the width of the start
         const double cols = lean_sum(k, [&](int64_t l) {
             std::vector<double> col(static_cast<size_t>(n));
-            for (int64_t i = 0; i < n; ++i) col[size_t(i)] = V[size_t(i * k + l)];
+            for (int64_t i = 0; i < n; ++i) {
+                col[size_t(i)] = V[size_t(i * k + l)];
+            }
             return priv_krylov_norm_up(col);
         });
         start_error = (lean_absolute(state.nu) * ball->r) * cols;

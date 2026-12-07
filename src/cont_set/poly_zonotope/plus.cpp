@@ -42,26 +42,29 @@ namespace {
 /// Raises if the inputs of PolyZonotope::plus are wrong.
 void aux_check_inputs(const PolyZonotope &self, const Zonotope &Z) {
     // a single set of the dimension of (&self) one
-    if (!(Z.dim() == self.dim() && Z.center().ndim() == 1))
+    if (!(Z.dim() == self.dim() && Z.center().ndim() == 1)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "plus: the zonotope must be a single set of the dimension " +
                       std::to_string(self.dim()));
+    }
 }
 
 /// Raises if the inputs of PolyZonotope::plus are wrong.
 void aux_check_inputs(const PolyZonotope &self, const Tensor &v) {
     // a point moves the center
-    if (!(v.ndim() == 1 && v.shape()[0] == self.dim()))
+    if (!(v.ndim() == 1 && v.shape()[0] == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "plus: the point must be a vector of the dimension " +
                                                  std::to_string(self.dim()));
+    }
 }
 
 /// Raises if the inputs of PolyZonotope::plus are wrong.
 void aux_check_inputs(const PolyZonotope &self, const PolyZonotope &S) {
-    if (!(S.dim() == self.dim()))
+    if (!(S.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "plus: the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
+    }
 }
 
 } // namespace
@@ -72,7 +75,9 @@ void aux_check_inputs(const PolyZonotope &self, const PolyZonotope &S) {
 PolyZonotope PolyZonotope::plus(const Zonotope &Z) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, Z);
+    if (checks.on()) {
+        aux_check_inputs(*this, Z);
+    }
 
     // 1. the sum
     return {c_ + Z.center(),     G_, Tensor::concat({GI_, Z.generators()}, -2), E_, id_,
@@ -85,7 +90,9 @@ PolyZonotope PolyZonotope::plus(const Interval &I) const { return plus(I.zonotop
 PolyZonotope PolyZonotope::plus(const Tensor &v) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, v);
+    if (checks.on()) {
+        aux_check_inputs(*this, v);
+    }
 
     // 1. the sum
     return {c_ + v, G_, GI_, E_, id_, detail::Normalized{}};
@@ -94,14 +101,18 @@ PolyZonotope PolyZonotope::plus(const Tensor &v) const {
 PolyZonotope PolyZonotope::plus(const PolyZonotope &S) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, S);
+    if (checks.on()) {
+        aux_check_inputs(*this, S);
+    }
 
     // 1. the factors of S get the identifiers above those of this set, as blkdiag of the exponents
     const int64_t shift = id_.empty() ? 0 : *std::max_element(id_.begin(), id_.end());
     // 2. identifiers
     std::vector<int64_t> id = id_;
     // 3. shifted identifiers of the other set
-    for (const int64_t v : S.id_) id.push_back(shift + v);
+    for (const int64_t v : S.id_) {
+        id.push_back(shift + v);
+    }
     // 4. the exponents of this set, then of S, each over all identifiers (0 for those of the other)
     Exponents E;
     // 5. exponents of this set

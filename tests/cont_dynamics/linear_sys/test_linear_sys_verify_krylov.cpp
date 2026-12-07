@@ -72,7 +72,9 @@ double exact_maximum(const Tensor &A, const Tensor &B, const Tensor &C, const Zo
         const Tensor zb = B.matrix_transpose().matmul(z);
         const double f = zb.matrix_transpose().matmul(U.center().expand_dims(-1)).item() +
                          zb.matrix_transpose().matmul(GU).abs().sum().item();
-        if (i > 0) integral += 0.5 * (f + previous_f) * t_final / n;
+        if (i > 0) {
+            integral += 0.5 * (f + previous_f) * t_final / n;
+        }
         previous_f = f;
         const double h = z.matrix_transpose().matmul(R0.center().expand_dims(-1)).item() +
                          z.matrix_transpose().matmul(G0).abs().sum().item() + integral;

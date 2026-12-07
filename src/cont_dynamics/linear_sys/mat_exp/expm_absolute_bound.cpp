@@ -55,13 +55,15 @@ bool aux_spectral_radius_below_one(const Tensor &B, const Tensor &I) {
 
 /// Raises if the inputs of expm_absolute_bound are wrong.
 void aux_check_inputs(const Interval &A, double t) {
-    if (!(A.inf().size(-2) == A.inf().size(-1)))
+    if (!(A.inf().size(-2) == A.inf().size(-1))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "expm_absolute_bound: the matrix must be square, got the shape " +
                       shape_text(A.inf().shape()));
-    if (!(t >= 0))
+    }
+    if (!(t >= 0)) {
         CORA_FAIL(Error::wrong_value,
                   "expm_absolute_bound: the time must be nonnegative, got " + std::to_string(t));
+    }
 }
 
 } // namespace
@@ -72,7 +74,9 @@ void aux_check_inputs(const Interval &A, double t) {
 Tensor mat_exp::expm_absolute_bound(const Interval &A, double t) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(A, t);
+    if (checks.on()) {
+        aux_check_inputs(A, t);
+    }
 
     // 1. the center, the radius and the identity
     const Tensor C = A.center(), S = A.half_width(), I = C.eye_like(A.inf().size(-2));
@@ -84,9 +88,10 @@ Tensor mat_exp::expm_absolute_bound(const Interval &A, double t) {
     const Tensor B1 = abs_C * t / j, B2 = (abs_C + S) * t / j, C21 = S * t / j;
 
     // 5. the spectral radius of (|C| + S) t / 2 is below 1
-    if (!(aux_spectral_radius_below_one(B2, I)))
+    if (!(aux_spectral_radius_below_one(B2, I))) {
         CORA_FAIL(Error::wrong_value,
                   "expm_absolute_bound: the spectral radius of (|C| + S) t / 2 must be below 1");
+    }
     // 6. the sum of the first sequence
     const Tensor Y = (I - B1).solve(abs_C * t);
     // 7. the bound on the matrix exponential

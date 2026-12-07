@@ -60,13 +60,17 @@ Tensor aux_regressors(const Tensor &x, const std::optional<Tensor> &u) {
     std::vector<int64_t> shape = x.shape();
     shape.back() = 1;
     std::vector<Tensor> parts{x, x.ones_like(Shape(shape))};
-    if (u) parts.push_back(*u);
+    if (u) {
+        parts.push_back(*u);
+    }
     return Tensor::concat(parts, -1);
 }
 
 /// The inputs of the trajectories at time point k (M, m), or none.
 std::optional<Tensor> aux_input(const Trajectory &T, int64_t k) {
-    if (!T.u() || T.u()->shape()[2] == 0) return std::nullopt;
+    if (!T.u() || T.u()->shape()[2] == 0) {
+        return std::nullopt;
+    }
     const int64_t last = std::min(k, T.u()->shape()[1] - 1);
     return T.u()->slice(1, last, last + 1).squeeze(1);
 }
@@ -98,8 +102,12 @@ Tensor priv_dmd_candidates_of(const Tensor &z, const Tensor &next) {
         s.empty() ? 0.0
                   : s[0] * machine_eps(X1.dtype()) * double(std::max(X1.shape()[0], X1.shape()[1]));
     int64_t rank = 0;
-    for (const double v : s) rank += v > bound ? 1 : 0;
-    if (rank == 0) CORA_FAIL(Error::wrong_value, "identify: the data points are all zero");
+    for (const double v : s) {
+        rank += v > bound ? 1 : 0;
+    }
+    if (rank == 0) {
+        CORA_FAIL(Error::wrong_value, "identify: the data points are all zero");
+    }
     const Tensor Vr = V.slice(1, 0, rank), Wr = W.slice(1, 0, rank);
     const Tensor Sr = S.reshape(Shape{int64_t(s.size())}).slice(0, 0, rank);
     // the rank-one terms (X2 w_i / s_i) v_i^T, (r, n, q), summed up to every rank
@@ -120,7 +128,9 @@ Tensor priv_simulation_error(const Tensor &M, const Trajectory &trajectories) {
     for (int64_t k = 1; k < K; ++k) {
         // the input of the step, the same for every candidate
         std::optional<Tensor> u = aux_input(trajectories, k - 1);
-        if (u) u = u->expand_dims(0).broadcast_to(Shape{R, Mt, u->shape()[1]});
+        if (u) {
+            u = u->expand_dims(0).broadcast_to(Shape{R, Mt, u->shape()[1]});
+        }
         const Tensor z = aux_regressors(x, u);
         x = x.matmul(A.matrix_transpose()) +
             z.slice(2, n, z.shape()[2]).matmul(rest.matrix_transpose());
@@ -155,11 +165,14 @@ Tensor priv_simulation_fit(const Tensor &M0, const Trajectory &trajectories, int
             // unmeasured states (NaN) leave the sum
             const Tensor nan = r.detach().isnan();
             residuals.push_back(Tensor::where(nan, r.zeros_like(), r).reshape(Shape{Mt * n}));
-            if (jacobian)
+            if (jacobian) {
                 rows.push_back(
                     Tensor::where(nan.expand_dims(2), S.zeros_like(), S).reshape(Shape{Mt * n, P}));
+            }
         }
-        if (jacobian) *jacobian = Tensor::concat(rows, 0);
+        if (jacobian) {
+            *jacobian = Tensor::concat(rows, 0);
+        }
         return Tensor::concat(residuals, 0);
     };
     return priv_levenberg_marquardt(M0, max_iterations, evaluate);
@@ -192,10 +205,14 @@ Tensor priv_levenberg_marquardt(const Tensor &theta0, int max_iterations,
             J = J_trial;
             cost = trial_cost;
             damping = std::max(damping / 10, numerics::kTiny);
-            if (gain < numerics::kLevenbergStop) break;
+            if (gain < numerics::kLevenbergStop) {
+                break;
+            }
         } else {
             damping *= 10;
-            if (damping > 1 / numerics::kLevenbergStop) break;
+            if (damping > 1 / numerics::kLevenbergStop) {
+                break;
+            }
         }
     }
     return theta;

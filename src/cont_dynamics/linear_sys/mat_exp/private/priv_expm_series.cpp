@@ -25,8 +25,9 @@ mat_exp::ExpmResult priv_expm_series(const Interval &A, const Interval &start, i
                                      int64_t max_order) {
     std::vector<Interval> powers = mat_exp::powers(A, max_order, first_order, first_power);
     Interval sum = start;
-    for (int64_t order = loop_from; order <= max_order; ++order)
+    for (int64_t order = loop_from; order <= max_order; ++order) {
         sum = priv_sum(sum, powers[order - first_order] * (1.0 / priv_factorial(order)));
+    }
     const Interval remainder = mat_exp::exponential_remainder(A, max_order);
     return {priv_sum(sum, remainder), std::move(powers), first_order, remainder};
 }
@@ -40,7 +41,9 @@ mat_exp::ExpmResult priv_expm_continued(const Interval &A, int64_t max_order, in
 Interval priv_power(const Interval &A, int64_t exponent) {
     // the power A (A (... A)) of the interval matrix products, a 1 x 1 matrix as well
     Interval P = A;
-    for (int64_t i = 1; i < exponent; ++i) P = A.matmul(P);
+    for (int64_t i = 1; i < exponent; ++i) {
+        P = A.matmul(P);
+    }
     return P;
 }
 

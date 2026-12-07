@@ -37,9 +37,10 @@ inline Inputs parts(const cora::ZonoBundle &bundle) {
 /// The bundle of the k members made of the inputs from `first` on.
 inline cora::ZonoBundle bundle(const Inputs &x, std::size_t first, std::size_t k) {
     std::vector<cora::Zonotope> members;
-    for (std::size_t i = 0; i < k; ++i)
+    for (std::size_t i = 0; i < k; ++i) {
         members.push_back(
             cora::Zonotope(x[first + 2 * i].squeeze(-1), x[first + 2 * i + 1].matrix_transpose()));
+    }
     return cora::ZonoBundle(std::move(members));
 }
 

@@ -40,9 +40,10 @@ namespace {
 
 /// Raises if the inputs of ContSet::norm are wrong.
 void aux_check_inputs(const std::string &method) {
-    if (!(method == "exact" || method == "ub" || method == "ub_convex"))
+    if (!(method == "exact" || method == "ub" || method == "ub_convex")) {
         CORA_FAIL(Error::wrong_value,
                   "norm: the method must be 'exact', 'ub' or 'ub_convex', got '" + method + "'");
+    }
 }
 
 } // namespace
@@ -53,7 +54,9 @@ void aux_check_inputs(const std::string &method) {
 Tensor ContSet::norm(Tensor::Norm type, const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(method);
+    if (checks.on()) {
+        aux_check_inputs(method);
+    }
 
     // 1. the class checks the rest
     checks.hand_over();

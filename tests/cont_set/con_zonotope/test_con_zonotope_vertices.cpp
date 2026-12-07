@@ -24,8 +24,11 @@ namespace {
 
 /// Whether the polygon has the corner (x, y).
 bool aux_has(const Outline &polygon, double x, double y) {
-    for (const Point &p : polygon)
-        if (close(p[0], x, 1e-9) && close(p[1], y, 1e-9)) return true;
+    for (const Point &p : polygon) {
+        if (close(p[0], x, 1e-9) && close(p[1], y, 1e-9)) {
+            return true;
+        }
+    }
     return false;
 }
 
@@ -56,13 +59,14 @@ void vertices_property(const std::string &b) {
     const Tensor points = test::sample_points(cz, rng, 30);
     const std::vector<double> xy = points.data();
     bool inside = true;
-    for (int64_t k = 0; k < 30; ++k)
+    for (int64_t k = 0; k < 30; ++k) {
         for (std::size_t i = 0; i < polygon.size(); ++i) {
             const Point &p = polygon[i], &q = polygon[(i + 1) % polygon.size()];
             const double cross =
                 (q[0] - p[0]) * (xy[30 + k] - p[1]) - (q[1] - p[1]) * (xy[k] - p[0]);
             inside = inside && cross >= -1e-9;
         }
+    }
     check(inside, b + ": the sampled points are inside the polygon");
 }
 

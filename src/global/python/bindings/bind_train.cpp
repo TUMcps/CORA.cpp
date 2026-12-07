@@ -24,8 +24,9 @@ class PyStdout : public std::streambuf {
   protected:
     int_type overflow(int_type c) override {
         const py::gil_scoped_acquire acquire;
-        if (c != traits_type::eof())
+        if (c != traits_type::eof()) {
             py::module_::import("sys").attr("stdout").attr("write")(std::string(1, char(c)));
+        }
         return c;
     }
     std::streamsize xsputn(const char *s, std::streamsize n) override {
@@ -37,7 +38,9 @@ class PyStdout : public std::streambuf {
 
 /// The objective of the keyword `loss`: 'mse', 'softmax+log' or a function of (t, c, G).
 Objective objective_from(const py::object &loss) {
-    if (py::isinstance<py::str>(loss)) return objective_of(loss.cast<std::string>());
+    if (py::isinstance<py::str>(loss)) {
+        return objective_of(loss.cast<std::string>());
+    }
     py::function f = py::reinterpret_borrow<py::function>(loss);
     return Objective::function([f](const Tensor &t, const Tensor &c, const Tensor &G) {
         const py::gil_scoped_acquire acquire; // training runs without the GIL (autograd's engine)
@@ -58,34 +61,44 @@ TrainKeywords train_keywords(const std::string &method_name_, const py::kwargs &
     TrainKeywords out{method_of(method_name_), {}};
     std::set<std::string> used;
     const auto take = [&](const char *name) -> std::optional<py::object> {
-        for (const auto &item : kwargs)
+        for (const auto &item : kwargs) {
             if (item.first.cast<std::string>() == name) {
                 used.insert(name);
                 return py::reinterpret_borrow<py::object>(item.second);
             }
+        }
         return std::nullopt;
     };
     const auto number = [&](const char *name, auto &field) {
-        if (auto v = take(name)) field = v->cast<std::remove_reference_t<decltype(field)>>();
+        if (auto v = take(name)) {
+            field = v->cast<std::remove_reference_t<decltype(field)>>();
+        }
     };
     // the method's
     std::visit(
         [&](auto &o) {
             using T = std::decay_t<decltype(o)>;
-            if (auto v = take("loss")) o.objective = objective_from(*v);
+            if (auto v = take("loss")) {
+                o.objective = objective_from(*v);
+            }
             if constexpr (!std::is_same_v<T, PointOptions>) {
                 number("noise", o.perturbation.noise);
-                if (auto v = take("input_space_inf"))
+                if (auto v = take("input_space_inf")) {
                     o.perturbation.input_inf = tensor_of(*v, "input_space_inf");
-                if (auto v = take("input_space_sup"))
+                }
+                if (auto v = take("input_space_sup")) {
                     o.perturbation.input_sup = tensor_of(*v, "input_space_sup");
+                }
             }
             // the set-based options
             if constexpr (std::is_same_v<T, SetOptions>) {
                 number("tau", o.tau);
-                if (auto v = take("volume_heuristic"))
+                if (auto v = take("volume_heuristic")) {
                     o.volume_heuristic = volume_heuristic_of(v->cast<std::string>());
-                if (auto v = take("init_gens")) o.init_gens = init_gens_of(v->cast<std::string>());
+                }
+                if (auto v = take("init_gens")) {
+                    o.init_gens = init_gens_of(v->cast<std::string>());
+                }
                 number("num_init_gens", o.num_init_gens);
                 number("num_approx_err", o.num_approx_err);
                 number("poly_method", o.poly_method);
@@ -112,10 +125,12 @@ TrainKeywords train_keywords(const std::string &method_name_, const py::kwargs &
                 number("lambda_", o.lambda);
                 number("lambda", o.lambda);
             }
-            if constexpr (std::is_same_v<T, SabrOptions>)
+            if constexpr (std::is_same_v<T, SabrOptions>) {
                 number("custom_backward", o.custom_backward);
-            if constexpr (!std::is_same_v<T, PointOptions> && !std::is_same_v<T, GowalOptions>)
+            }
+            if constexpr (!std::is_same_v<T, PointOptions> && !std::is_same_v<T, GowalOptions>) {
                 number("seed", o.seed);
+            }
         },
         out.method);
     // the trainer's
@@ -147,17 +162,20 @@ TrainKeywords train_keywords(const std::string &method_name_, const py::kwargs &
         std::visit(
             [&](auto &o) {
                 using T = std::decay_t<decltype(o)>;
-                if constexpr (!std::is_same_v<T, PointOptions> && !std::is_same_v<T, GowalOptions>)
+                if constexpr (!std::is_same_v<T, PointOptions> &&
+                              !std::is_same_v<T, GowalOptions>) {
                     o.seed = t.seed;
+                }
             },
             out.method);
     }
     for (const auto &item : kwargs) {
         // every other keyword is an error, not ignored
         const std::string name = item.first.cast<std::string>();
-        if (!used.count(name))
+        if (!used.count(name)) {
             CORA_FAIL(Error::wrong_field_value,
                       "train: the method '" + method_name_ + "' has no option '" + name + "'");
+        }
     }
     return out;
 }
@@ -201,8 +219,9 @@ void bind_train(py::module_ &m) {
     cls.attr("layers") = property(py::cpp_function(
         [](const NeuralNetwork &nn) {
             py::list out;
-            for (const NeuralNetwork::Layer &layer : nn.layers())
+            for (const NeuralNetwork::Layer &layer : nn.layers()) {
                 out.append(py::make_tuple(values(layer.W), values(layer.b)));
+            }
             return out;
         },
         py::is_method(cls)));
@@ -214,7 +233,9 @@ void bind_train(py::module_ &m) {
                 "exp",      "reciprocal", "product",  "floor", "cube",          "inverse",
                 "sin",      "cos",        "softplus", "root",  "inv_sqrt_root", "group_sort"};
             std::vector<std::string> out;
-            for (const Activation a : nn.activations()) out.emplace_back(names[int(a)]);
+            for (const Activation a : nn.activations()) {
+                out.emplace_back(names[int(a)]);
+            }
             return out;
         },
         py::is_method(cls)));

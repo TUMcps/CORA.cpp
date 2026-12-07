@@ -83,8 +83,12 @@ Monotone aux_inv_sqrt() {
 }
 
 Monotone aux_function(Activation a) {
-    if (a == Activation::softplus) return aux_softplus();
-    if (a == Activation::root) return aux_root();
+    if (a == Activation::softplus) {
+        return aux_softplus();
+    }
+    if (a == Activation::root) {
+        return aux_root();
+    }
     return aux_inv_sqrt();
 }
 
@@ -126,15 +130,18 @@ constexpr int64_t kPoints = 20;
 /// The row (1, 20) of the index i of the points, or of their weights 2 i - 19.
 Tensor aux_points_row(const Tensor &like, bool weights) {
     std::vector<double> row(kPoints);
-    for (int64_t i = 0; i < kPoints; ++i)
+    for (int64_t i = 0; i < kPoints; ++i) {
         row[std::size_t(i)] = weights ? double(2 * i - (kPoints - 1)) : double(i);
+    }
     return Tensor::like(like, row, {1, kPoints});
 }
 
 /// The sum over the points, from the right.
 Tensor aux_sum_from_right(const Tensor &T, const Tensor &zero) {
     Tensor S = zero;
-    for (int64_t i = kPoints - 1; i >= 0; --i) S = T.slice(-1, i, i + 1) + S;
+    for (int64_t i = kPoints - 1; i >= 0; --i) {
+        S = T.slice(-1, i, i + 1) + S;
+    }
     return S;
 }
 
@@ -152,9 +159,10 @@ Tensor aux_fit_slope(const Tensor &S, const Tensor &l, const Tensor &u) {
 /// Raises if the inputs of priv_monotone_line are wrong.
 void aux_check_inputs(Activation activation) {
     if (!(activation == Activation::softplus || activation == Activation::root ||
-          activation == Activation::inv_sqrt_root))
+          activation == Activation::inv_sqrt_root)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("priv_monotone_line: softplus, root or inv_sqrt_root"));
+    }
 }
 
 /// Raises if a neuron's lower bound is outside the domain of the activation: root takes x >= 0,
@@ -163,11 +171,12 @@ void aux_check_domain(Activation activation, const Tensor &l) {
     const Tensor inside = activation == Activation::root ? l.greater_equal(l.zeros_like())
                                                          : l.greater(l.zeros_like());
     if (activation != Activation::softplus && inside.numel() > 0 &&
-        inside.reshape({inside.numel()}).min(0).item() < 1)
+        inside.reshape({inside.numel()}).min(0).item() < 1) {
         CORA_FAIL(Error::out_of_domain,
                   activation == Activation::root
                       ? "evaluate: root needs x >= 0 at every neuron"
                       : "evaluate: inv_sqrt_root needs x > 0 at every neuron");
+    }
 }
 
 } // namespace
@@ -198,7 +207,9 @@ PrivLine priv_monotone_line(Activation activation, const Tensor &l, const Tensor
                             bool regression) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(activation);
+    if (checks.on()) {
+        aux_check_inputs(activation);
+    }
 
     // 1. fail outside the domain of the activation
     aux_check_domain(activation, l);

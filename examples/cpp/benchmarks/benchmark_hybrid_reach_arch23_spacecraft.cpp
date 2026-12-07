@@ -100,7 +100,9 @@ Specification aux_station() {
     return Specification::custom([](const ContSet &S) {
         const Interval station(vec({-1, -1}), vec({1, 1}));
         const Set proj = S.project({0, 1});
-        if (!is_intersecting(station, proj->interval())) return true;
+        if (!is_intersecting(station, proj->interval())) {
+            return true;
+        }
         return !is_intersecting(station, *proj->reduce(3));
     });
 }
@@ -119,7 +121,9 @@ std::vector<HybridSpecification> aux_specs() {
 }
 
 cora::bench::HybridInstance aux_instance(const std::string &name) {
-    if (name != "SPRE22") CORA_FAIL(Error::wrong_value, "spacecraft: unknown instance " + name);
+    if (name != "SPRE22") {
+        CORA_FAIL(Error::wrong_value, "spacecraft: unknown instance " + name);
+    }
     HybridReachProblem problem;
     problem.initial_set = Zonotope(vec({-900, -400, 2.5, 2.5, 0}),
                                    matrix(5, 5, {25, 0, 0, 0, 0, 0,   25, 0, 0, 0, 0, 0, 2.5,
@@ -132,8 +136,9 @@ cora::bench::HybridInstance aux_instance(const std::string &name) {
                       ? std::vector<double>{0.2, 0.05, 0.2}
                       : std::vector<double>{0.05, 0.025, 0.05};
     // CORACPP_SPACECRAFT_STEPS = a,b,c overrides the step sizes of the three locations (tuning)
-    if (const char *tune = std::getenv("CORACPP_SPACECRAFT_STEPS"))
+    if (const char *tune = std::getenv("CORACPP_SPACECRAFT_STEPS")) {
         std::sscanf(tune, "%lf,%lf,%lf", &a.time_step[0], &a.time_step[1], &a.time_step[2]);
+    }
     a.taylor_terms = 10;
     a.zonotope_order = 10;
     a.tensor_order = 2;

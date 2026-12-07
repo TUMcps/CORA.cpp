@@ -38,8 +38,9 @@ std::string Polygon::display_impl() const {
         // the vertices of the piece, one per line
         text += "- piece " + std::to_string(i + 1) + ":\n";
         const std::vector<double> v = pieces_[i].V().data();
-        for (std::size_t l = 0; 2 * l < v.size(); ++l)
+        for (std::size_t l = 0; 2 * l < v.size(); ++l) {
             text += "    " + std::to_string(v[2 * l]) + "  " + std::to_string(v[2 * l + 1]) + "\n";
+        }
     }
     // 3. the text
     return text;

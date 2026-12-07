@@ -43,7 +43,9 @@ std::vector<Point3> aux_points(const Tensor &V) {
     const std::vector<double> x = V.data();
     const std::size_t K = x.size() / 3;
     std::vector<Point3> points(K);
-    for (std::size_t k = 0; k < K; ++k) points[k] = {x[k], x[K + k], x[2 * K + k]};
+    for (std::size_t k = 0; k < K; ++k) {
+        points[k] = {x[k], x[K + k], x[2 * K + k]};
+    }
     return points;
 }
 
@@ -54,19 +56,24 @@ std::vector<Point3> aux_points(const Tensor &V) {
 
 std::vector<Outline> ConZonotope::vertices_impl() const {
     // 1. no constraint: the zonotope
-    if (A().shape()[A().ndim() - 2] == 0) return Zonotope(c_, G_).vertices();
+    if (A().shape()[A().ndim() - 2] == 0) {
+        return Zonotope(c_, G_).vertices();
+    }
     // 2. the hull of the candidates
     return {priv_hull_polygon(priv_vertex_candidates(*this))};
 }
 
 std::vector<std::vector<Point3>> ConZonotope::vertices_3d_impl() const {
     // 1. no constraint: the zonotope
-    if (A().shape()[A().ndim() - 2] == 0) return Zonotope(c_, G_).vertices_3d();
+    if (A().shape()[A().ndim() - 2] == 0) {
+        return Zonotope(c_, G_).vertices_3d();
+    }
     // 2. the corners
     std::vector<Point3> corners;
     // 3. the corners of the faces of the hull of the candidates are its vertices, each listed once
-    for (const std::vector<Point3> &face : hull_faces(aux_points(priv_vertex_candidates(*this))))
+    for (const std::vector<Point3> &face : hull_faces(aux_points(priv_vertex_candidates(*this)))) {
         corners.insert(corners.end(), face.begin(), face.end());
+    }
     // 4. sorted
     std::sort(corners.begin(), corners.end());
     // 5. each listed once

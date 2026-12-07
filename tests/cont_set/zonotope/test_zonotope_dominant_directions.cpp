@@ -47,9 +47,10 @@ void the_parallelotope_encloses_the_zonotope(const std::string &b) {
         P.inv().matmul(Z.generators().matrix_transpose()).abs_sum(); // radius of the box of P^-1 Z
     for (int k = 0; k < n; ++k) {
         bool found = false;
-        for (int j = 0; j < m; ++j)
+        for (int j = 0; j < m; ++j) {
             found = found || close(P.slice(-1, k, k + 1),
                                    Z.generators().slice(-2, j, j + 1).matrix_transpose(), 0);
+        }
         check(found, b + ": every column is a generator of Z");
     }
     for (int k = 0; k < 40; ++k) {

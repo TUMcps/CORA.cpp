@@ -25,7 +25,9 @@ int main() {
     int warnings = 0;
     const WarningHandler previous =
         set_warning_handler([&](const std::string &id, const std::string &) {
-            if (id == "CORA:notDifferentiable") ++warnings;
+            if (id == "CORA:notDifferentiable") {
+                ++warnings;
+            }
         });
     const Tensor x = from_torch(torch::randn({3, 4}, torch::kDouble).requires_grad_(true));
     check(x.requires_grad(), "a tensor that needs gradients");
@@ -51,8 +53,9 @@ int main() {
         const Tensor mask = x.less_equal(y);
         check(!mask.requires_grad(), "a mask carries no gradient");
         for (const Tensor &t : {x.less(y), x.greater(y), x.equal(y), x.not_equal(y),
-                                x.greater_equal(y), x.isfinite(), x.isnan(), x.isinf()})
+                                x.greater_equal(y), x.isfinite(), x.isnan(), x.isinf()}) {
             check(!t.requires_grad(), "every mask carries no gradient");
+        }
         // where picks x where the mask holds, else y: each gets the gradient of its entries
         const Tensor m = Tensor::where(mask, x, y);
         check(m.requires_grad(), "where through a mask keeps the gradient of its branches");
@@ -67,7 +70,9 @@ int main() {
     // none of the masks warned
     check(warnings == 2, "comparisons give no warning: " + std::to_string(warnings));
     std::size_t tagged = 0;
-    for (const OpInfo &op : tensor_ops()) tagged += op.gradient == Gradient::not_differentiable;
+    for (const OpInfo &op : tensor_ops()) {
+        tagged += op.gradient == Gradient::not_differentiable;
+    }
     check(tagged > 0 && tensor_ops().size() == kOpCount, "the table lists every operation");
     set_warning_handler(previous);
     return test::finish("tensor gradients (libtorch)");

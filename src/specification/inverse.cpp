@@ -52,11 +52,14 @@ std::vector<Polytope> aux_safe_to_unsafe(const std::vector<Set> &sets) {
     std::vector<Polytope> F = aux_unsafe_sets(sets[0]);
     for (std::size_t i = 1; i < sets.size(); ++i) {
         std::vector<Polytope> next;
-        for (const Polytope &Fj : F)
+        for (const Polytope &Fj : F) {
             for (const Polytope &Fk : aux_unsafe_sets(sets[i])) {
                 Polytope P = Fj.intersect(Fk);
-                if (!P.representsa("emptySet")) next.push_back(std::move(P));
+                if (!P.representsa("emptySet")) {
+                    next.push_back(std::move(P));
+                }
             }
+        }
         F = std::move(next);
     }
     return F;
@@ -66,15 +69,18 @@ std::vector<Polytope> aux_safe_to_unsafe(const std::vector<Set> &sets) {
 /// The intersection of the safe sets, as one polytope.
 Polytope aux_intersection(const std::vector<Set> &safe) {
     Polytope P = priv_polytope_of(safe[0]);
-    for (std::size_t i = 1; i < safe.size(); ++i) P = P.intersect(priv_polytope_of(safe[i]));
+    for (std::size_t i = 1; i < safe.size(); ++i) {
+        P = P.intersect(priv_polytope_of(safe[i]));
+    }
     return P;
 }
 
 /// The unsafe-set specifications of the complement of the union of the unsafe sets.
 std::vector<Specification> aux_unsafe_specifications(const std::vector<Set> &unsafe) {
     std::vector<Specification> out;
-    for (const Polytope &P : aux_safe_to_unsafe(unsafe))
+    for (const Polytope &P : aux_safe_to_unsafe(unsafe)) {
         out.push_back(Specification::unsafe_set(P));
+    }
     return out;
 }
 
@@ -86,20 +92,24 @@ std::vector<Specification> aux_unsafe_specifications(const std::vector<Set> &uns
 void aux_check_inputs(const std::vector<Specification> &specs) {
     bool safe = false, unsafe = false;
     for (const Specification &spec : specs) {
-        if (!(!spec.time()))
+        if (!(!spec.time())) {
             CORA_FAIL(
                 Error::not_supported,
                 std::string("inverse: the inverse of a timed specification is not supported"));
-        if (!(spec.type() == SpecType::safe_set || spec.type() == SpecType::unsafe_set))
+        }
+        if (!(spec.type() == SpecType::safe_set || spec.type() == SpecType::unsafe_set)) {
             CORA_FAIL(Error::not_supported,
                       std::string("inverse: only safe sets and unsafe sets are supported"));
+        }
         (spec.type() == SpecType::safe_set ? safe : unsafe) = true;
     }
-    if (!(!safe || !unsafe))
+    if (!(!safe || !unsafe)) {
         CORA_FAIL(Error::not_supported,
                   std::string("inverse: mixed safe sets and unsafe sets are not supported"));
-    if (!(safe || unsafe))
+    }
+    if (!(safe || unsafe)) {
         CORA_FAIL(Error::not_supported, std::string("inverse: give at least one specification"));
+    }
 }
 
 } // namespace
@@ -110,19 +120,26 @@ void aux_check_inputs(const std::vector<Specification> &specs) {
 std::vector<Specification> inverse(const std::vector<Specification> &specs) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(specs);
+    if (checks.on()) {
+        aux_check_inputs(specs);
+    }
 
     // 1. the safe sets and the unsafe sets
     std::vector<Set> safe, unsafe;
     // 2. sort the specifications into them
-    for (const Specification &spec : specs)
+    for (const Specification &spec : specs) {
         (spec.type() == SpecType::safe_set ? safe : unsafe).push_back(spec.set());
+    }
     // 3. the polytope operations check their operands
     checks.hand_over();
     // 4. safe sets: they hold on their intersection, one unsafe set
-    if (!safe.empty()) return {Specification::unsafe_set(aux_intersection(safe))};
+    if (!safe.empty()) {
+        return {Specification::unsafe_set(aux_intersection(safe))};
+    }
     // 5. one unsafe set: its complement is safe
-    if (unsafe.size() == 1) return {Specification::safe_set(unsafe[0])};
+    if (unsafe.size() == 1) {
+        return {Specification::safe_set(unsafe[0])};
+    }
     // 6. unsafe sets: the unsafe sets that cover the complement of their union
     return aux_unsafe_specifications(unsafe);
 }

@@ -33,7 +33,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool priv_is_box(const Zonotope &Z, double tol) {
-    if (Z.dim() == 1) return true;
+    if (Z.dim() == 1) {
+        return true;
+    }
     const Tensor G = Z.generators().detach();
     const Tensor beyond = within_tol(G, G.zeros_like(), tol).negative() + 1.0;
     const Tensor per_generator = beyond.sum(-1);

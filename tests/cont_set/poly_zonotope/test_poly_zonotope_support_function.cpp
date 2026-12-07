@@ -39,9 +39,10 @@ void bound_property(const std::string &b) {
         const std::vector<double> d = test::random_direction(rng, 3);
         const double value = test::support(P, d);
         const std::vector<double> x = test::sample(P, rng, 30).data();
-        for (std::size_t j = 0; j < 30; ++j)
+        for (std::size_t j = 0; j < 30; ++j) {
             check(d[0] * x[3 * j] + d[1] * x[3 * j + 1] + d[2] * x[3 * j + 2] <= value + 1e-9,
                   b + ": the bound holds");
+        }
     }
 }
 

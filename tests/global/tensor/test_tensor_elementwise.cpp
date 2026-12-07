@@ -31,7 +31,9 @@ void functions_apply_to_every_element(const std::string &b) {
     const auto apply = [&](double (*f)(double)) {
         std::vector<double> y;
         y.reserve(x.size());
-        for (const double v : x) y.push_back(f(v));
+        for (const double v : x) {
+            y.push_back(f(v));
+        }
         return y;
     };
     check(test::close(t.sin(), apply(std::sin)), b + ": sin");

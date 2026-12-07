@@ -89,7 +89,9 @@ std::string aux_fixed(double v, int decimals) {
     std::string s = out;
     if (s.find('.') != std::string::npos) {
         s.erase(s.find_last_not_of('0') + 1);
-        if (s.back() == '.') s.pop_back();
+        if (s.back() == '.') {
+            s.pop_back();
+        }
     }
     return s == "-0" ? "0" : s;
 }
@@ -105,12 +107,14 @@ struct Writer {
 
     // A color as pgfplots reads it: its name in cora-macs, or its RGB value.
     std::string color(const Color &c) {
-        if (options.coramacs)
-            for (const NamedColor &named : aux_named_colors())
+        if (options.coramacs) {
+            for (const NamedColor &named : aux_named_colors()) {
                 if (aux_same_color(c, cora_color(named.identifier))) {
                     used[named.macro] = named.rgb;
                     return named.macro;
                 }
+            }
+        }
         return "{rgb,1:red," + aux_fixed(c.r, 4) + ";green," + aux_fixed(c.g, 4) + ";blue," +
                aux_fixed(c.b, 4) + "}";
     }
@@ -149,15 +153,24 @@ std::string aux_style(Writer &w, const Figure::Layer &l) {
         o.push_back("draw=" + w.color(l.edge));
         if (l.filled) {
             o.push_back("fill=" + w.color(l.face));
-            if (l.face_alpha < 1) o.push_back("fill opacity=" + aux_fixed(l.face_alpha, 4));
-            if (!l.label.empty()) o.emplace_back("area legend");
+            if (l.face_alpha < 1) {
+                o.push_back("fill opacity=" + aux_fixed(l.face_alpha, 4));
+            }
+            if (!l.label.empty()) {
+                o.emplace_back("area legend");
+            }
         }
     }
-    if (std::abs(l.line_width - 1) > numerics::kPlotEqual)
+    if (std::abs(l.line_width - 1) > numerics::kPlotEqual) {
         o.push_back("line width=" + aux_fixed(0.4 * l.line_width, 3) + "pt");
-    if (l.dashed) o.emplace_back("dashed");
+    }
+    if (l.dashed) {
+        o.emplace_back("dashed");
+    }
     std::string text;
-    for (std::size_t i = 0; i < o.size(); ++i) text += (i ? ", " : "") + o[i];
+    for (std::size_t i = 0; i < o.size(); ++i) {
+        text += (i ? ", " : "") + o[i];
+    }
     // the pgfplots option list, as the options in order
     return text;
 }
@@ -170,8 +183,12 @@ Path aux_path(const Outline &p, bool closed, const Axes &a, const TikzOptions &o
                                                 closed)
                                  : p;
     Path path;
-    for (const Point &v : shown) path.push_back({v[0], v[1], 0});
-    if (closed && shown.size() >= 3) path.push_back(path.front());
+    for (const Point &v : shown) {
+        path.push_back({v[0], v[1], 0});
+    }
+    if (closed && shown.size() >= 3) {
+        path.push_back(path.front());
+    }
     return path;
 }
 
@@ -179,7 +196,9 @@ Path aux_path(const Outline &p, bool closed, const Axes &a, const TikzOptions &o
 Path aux_marks(const Outline &p) {
     Path path;
     path.reserve(p.size());
-    for (const Point &v : p) path.push_back({v[0], v[1], 0});
+    for (const Point &v : p) {
+        path.push_back({v[0], v[1], 0});
+    }
     return path;
 }
 
@@ -202,22 +221,30 @@ void aux_addplot(std::ostringstream &out, Writer &w, const std::string &options,
     auto rows = [&](const std::string &separator) { // all coordinates, a jump between paths
         std::string text;
         for (std::size_t k = 0; k < paths.size(); ++k) {
-            if (k) text += (three ? "nan nan nan" : "nan nan") + separator;
-            for (const auto &p : paths[k]) text += aux_coordinate(p, three, a, " ") + separator;
+            if (k) {
+                text += (three ? "nan nan nan" : "nan nan") + separator;
+            }
+            for (const auto &p : paths[k]) {
+                text += aux_coordinate(p, three, a, " ") + separator;
+            }
         }
         return text;
     };
     // With external data the table goes to a file and the picture reads it.
     if (w.options.external_data) {
         const std::string file = w.table_prefix + "_" + std::to_string(++w.plots) + ".dat";
-        if (w.tables) w.tables->emplace_back(file, names + "\n" + rows("\n"));
+        if (w.tables) {
+            w.tables->emplace_back(file, names + "\n" + rows("\n"));
+        }
         out << "  " << cmd << "[" << opts << jump << "] table[x=x, y=y" << (three ? ", z=z" : "")
             << "] {" << file << "};\n";
     } else if (paths.size() == 1) {
         // One path: inline coordinates, four to a line.
         out << "  " << cmd << "[" << opts << "] coordinates {";
         for (std::size_t i = 0; i < paths[0].size(); ++i) {
-            if (i % 4 == 0) out << "\n    ";
+            if (i % 4 == 0) {
+                out << "\n    ";
+            }
             out << (i % 4 ? " " : "") << "(" << aux_coordinate(paths[0][i], three, a, ",") << ")";
         }
         out << "\n  };\n";
@@ -228,7 +255,9 @@ void aux_addplot(std::ostringstream &out, Writer &w, const std::string &options,
         std::string text = rows("\\\\\n    ");
         out << "    " << text.substr(0, text.size() - 4) << "  };\n";
     }
-    if (w.legend && !label.empty()) out << "  \\addlegendentry{" << label << "}\n";
+    if (w.legend && !label.empty()) {
+        out << "  \\addlegendentry{" << label << "}\n";
+    }
 }
 
 
@@ -240,15 +269,22 @@ void aux_polygon_layer(std::ostringstream &out, Writer &w, const Figure::Layer &
     std::vector<Path> paths;
     std::vector<Path> dots;
     for (const Outline &p : l.polygons) {
-        if (p.size() == 1)
+        if (p.size() == 1) {
             dots.push_back(aux_path(p, false, a, w.options));
-        else
+        } else {
             paths.push_back(aux_path(p, p.size() >= 3, a, w.options));
+        }
     }
-    if (!paths.empty()) aux_addplot(out, w, options, paths, false, a, l.label);
-    if (dots.empty()) return;
+    if (!paths.empty()) {
+        aux_addplot(out, w, options, paths, false, a, l.label);
+    }
+    if (dots.empty()) {
+        return;
+    }
     Path all;
-    for (const Path &d : dots) all.push_back(d[0]);
+    for (const Path &d : dots) {
+        all.push_back(d[0]);
+    }
     aux_addplot(out, w, "only marks, mark=*, mark size=0.5pt, color=" + w.color(l.edge), {all},
                 false, a, paths.empty() ? l.label : "");
 }
@@ -274,8 +310,12 @@ void aux_surface_layer(std::ostringstream &out, Writer &w, const Figure &fig,
     for (const auto &entry : faces) {
         const std::vector<Point3> *face = entry.second;
         Path path;
-        for (const Point3 &p : *face) path.push_back(p);
-        if (face->size() >= 3) path.push_back(path.front());
+        for (const Point3 &p : *face) {
+            path.push_back(p);
+        }
+        if (face->size() >= 3) {
+            path.push_back(path.front());
+        }
         aux_addplot(out, w, options, {path}, true, a, first ? l.label : "");
         first = false;
     }
@@ -285,7 +325,9 @@ void aux_surface_layer(std::ostringstream &out, Writer &w, const Figure &fig,
 void aux_layers(std::ostringstream &out, Writer &w, const Figure &fig, const Axes &a) {
     w.legend = fig.legend_on;
     std::vector<const Figure::Layer *> stacked;
-    for (const Figure::Layer &l : fig.layers()) stacked.push_back(&l);
+    for (const Figure::Layer &l : fig.layers()) {
+        stacked.push_back(&l);
+    }
     std::stable_sort(
         stacked.begin(), stacked.end(),
         [](const Figure::Layer *p, const Figure::Layer *q) { return p->zorder < q->zorder; });
@@ -299,7 +341,9 @@ void aux_layers(std::ostringstream &out, Writer &w, const Figure &fig, const Axe
                                  {a.lim.x1, a.lim.y1},
                                  {a.lim.x0, a.lim.y1}};
             const Outline r = Figure::clip_region(box, l.a, l.b, l.sign);
-            if (r.size() < 3) break;
+            if (r.size() < 3) {
+                break;
+            }
             Figure::Layer shape = l;
             shape.filled = true;
             shape.face_alpha = 1;
@@ -347,7 +391,9 @@ std::string aux_legend_pos(const Figure &fig, const Axes &a) {
         rows += l.label.empty() ? 0 : 1;
         layers.push_back(l.polygons);
     }
-    if (fig.dimension == 3 || rows == 0 || !fig.legend_on) return "";
+    if (fig.dimension == 3 || rows == 0 || !fig.legend_on) {
+        return "";
+    }
     const double h = std::min(0.9, 0.08 * static_cast<double>(rows) + 0.04);
     const int k = legend_corner(unit_boxes(layers, a.lim.x0, a.lim.x1, a.lim.y0, a.lim.y1), 0.3, h);
     static const char *const names[4] = {"", "north west", "south west", "south east"};
@@ -357,10 +403,18 @@ std::string aux_legend_pos(const Figure &fig, const Axes &a) {
 // The options of one axes: its texts, its limits, and what a group shares.
 std::string aux_axis_options(const Figure &fig, const Axes &a, bool x_label, bool y_label) {
     std::vector<std::string> o;
-    if (!fig.title.empty()) o.push_back("title={" + fig.title + "}");
-    if (x_label && !fig.xlabel.empty()) o.push_back("xlabel={" + fig.xlabel + "}");
-    if (y_label && !fig.ylabel.empty()) o.push_back("ylabel={" + fig.ylabel + "}");
-    if (fig.dimension == 3 && !fig.zlabel.empty()) o.push_back("zlabel={" + fig.zlabel + "}");
+    if (!fig.title.empty()) {
+        o.push_back("title={" + fig.title + "}");
+    }
+    if (x_label && !fig.xlabel.empty()) {
+        o.push_back("xlabel={" + fig.xlabel + "}");
+    }
+    if (y_label && !fig.ylabel.empty()) {
+        o.push_back("ylabel={" + fig.ylabel + "}");
+    }
+    if (fig.dimension == 3 && !fig.zlabel.empty()) {
+        o.push_back("zlabel={" + fig.zlabel + "}");
+    }
     o.push_back("xmin=" + aux_fixed(a.lim.x0, a.dx) + ", xmax=" + aux_fixed(a.lim.x1, a.dx));
     o.push_back("ymin=" + aux_fixed(a.lim.y0, a.dy) + ", ymax=" + aux_fixed(a.lim.y1, a.dy));
     if (fig.dimension == 3) {
@@ -370,11 +424,17 @@ std::string aux_axis_options(const Figure &fig, const Axes &a, bool x_label, boo
     } else if (fig.equal_axes) {
         o.emplace_back("axis equal image");
     }
-    if (const std::string pos = aux_legend_pos(fig, a); !pos.empty()) o.push_back(pos);
+    if (const std::string pos = aux_legend_pos(fig, a); !pos.empty()) {
+        o.push_back(pos);
+    }
     // labels left-aligned, as matplotlib and the SVG export do (pgfplots centres them)
-    if (fig.legend_on) o.emplace_back("legend cell align=left");
+    if (fig.legend_on) {
+        o.emplace_back("legend cell align=left");
+    }
     std::string text;
-    for (const std::string &s : o) text += "  " + s + ",\n";
+    for (const std::string &s : o) {
+        text += "  " + s + ",\n";
+    }
     return text;
 }
 
@@ -382,14 +442,18 @@ std::string aux_axis_options(const Figure &fig, const Axes &a, bool x_label, boo
 std::string aux_preamble(const Writer &w, bool groups) {
     std::ostringstream out;
     out << "\\documentclass{article}\n\\usepackage[margin=1cm]{geometry}\n\\usepackage{pgfplots}\n";
-    if (groups) out << "\\usepgfplotslibrary{groupplots}\n";
+    if (groups) {
+        out << "\\usepgfplotslibrary{groupplots}\n";
+    }
     out << "\\pgfplotsset{compat=1.18}\n\\pagestyle{empty}\n";
-    for (const auto &[name, c] : w.used)
+    for (const auto &[name, c] : w.used) {
         out << "\\definecolor{" << name << "}{rgb}{" << aux_fixed(c.r, 4) << ","
             << aux_fixed(c.g, 4) << "," << aux_fixed(c.b, 4) << "}\n";
-    if (w.options.coramacs)
+    }
+    if (w.options.coramacs) {
         out << "\\pgfplotsset{plot filled/.style={area legend, draw=#1, fill=#1, fill "
                "opacity=0.2}}\n";
+    }
     return out.str() + "\\begin{document}\n";
 }
 
@@ -400,16 +464,19 @@ std::string aux_preamble(const Writer &w, bool groups) {
 std::string aux_tikz(const std::vector<const Figure *> &figures, int rows, int cols, bool share_x,
                      bool share_y, const TikzOptions &options, const std::string &table_prefix,
                      std::vector<std::pair<std::string, std::string>> *tables) {
-    if (options.external_data && !tables)
+    if (options.external_data && !tables) {
         CORA_FAIL(Error::wrong_value, "tikz: external_data writes tables, so use save_tikz; tikz "
                                       "returns the text only");
+    }
     Writer w{options, {}, table_prefix, tables};
     const bool group = rows * cols > 1;
     // The limits of the cells; a shared axis has the union of the limits of all of them.
     std::vector<Figure::Limits> limits;
     limits.reserve(figures.size());
-    for (const Figure *f : figures) limits.push_back(f->limits());
-    for (Figure::Limits &l : limits)
+    for (const Figure *f : figures) {
+        limits.push_back(f->limits());
+    }
+    for (Figure::Limits &l : limits) {
         for (const Figure::Limits &o : limits) {
             if (share_x) {
                 l.x0 = std::min(l.x0, o.x0);
@@ -420,20 +487,27 @@ std::string aux_tikz(const std::vector<const Figure *> &figures, int rows, int c
                 l.y1 = std::max(l.y1, o.y1);
             }
         }
+    }
     std::ostringstream body;
     body << "\\begin{tikzpicture}\n";
     // The size of every axes: as asked, else pgfplots's (in a group 5cm by 4cm).
     std::string size;
-    if (!options.width.empty() || group)
+    if (!options.width.empty() || group) {
         size += "  width=" + (options.width.empty() ? std::string("5cm") : options.width) + ",\n";
-    if (!options.height.empty() || group)
+    }
+    if (!options.height.empty() || group) {
         size +=
             "  height=" + (options.height.empty() ? std::string("4cm") : options.height) + ",\n";
+    }
     if (group) {
         body << "\\begin{groupplot}[\n  group style={\n    group size=" << cols << " by " << rows
              << ",\n    horizontal sep=1.6cm, vertical sep=1.6cm";
-        if (share_x) body << ",\n    x descriptions at=edge bottom";
-        if (share_y) body << ",\n    y descriptions at=edge left";
+        if (share_x) {
+            body << ",\n    x descriptions at=edge bottom";
+        }
+        if (share_y) {
+            body << ",\n    y descriptions at=edge left";
+        }
         body << "\n  },\n";
         body << size << "]\n";
     }
@@ -444,14 +518,17 @@ std::string aux_tikz(const std::vector<const Figure *> &figures, int rows, int c
         const Axes a = aux_axes(limits[k]);
         const std::string opts =
             aux_axis_options(fig, a, !share_x || r == rows - 1, !share_y || c == 0);
-        if (group)
+        if (group) {
             body << "\\nextgroupplot[\n" << opts << "]\n";
-        else
+        } else {
             body << "\\begin{axis}[\n" << size << opts << "]\n";
+        }
         aux_layers(body, w, fig, a);
     }
     body << (group ? "\\end{groupplot}\n" : "\\end{axis}\n") << "\\end{tikzpicture}\n";
-    if (options.standalone) return aux_preamble(w, group) + body.str() + "\\end{document}\n";
+    if (options.standalone) {
+        return aux_preamble(w, group) + body.str() + "\\end{document}\n";
+    }
     return std::string("% pgfplots") + (group ? " with \\usepgfplotslibrary{groupplots}" : "") +
            "; CORA's colors and `plot filled` are those of cora-macs\n" + body.str();
 }
@@ -468,14 +545,18 @@ std::string aux_stem(const std::string &path) {
 void aux_save(const std::string &path, const std::string &who, const std::string &text,
               const std::vector<std::pair<std::string, std::string>> &tables) {
     write_text_file(path, text, who);
-    for (const auto &[file, content] : tables) write_text_file(file, content, who);
+    for (const auto &[file, content] : tables) {
+        write_text_file(file, content, who);
+    }
 }
 
 // The cells as pointers.
 std::vector<const Figure *> aux_pointers(const std::vector<Figure> &cells) {
     std::vector<const Figure *> figures;
     figures.reserve(cells.size());
-    for (const Figure &f : cells) figures.push_back(&f);
+    for (const Figure &f : cells) {
+        figures.push_back(&f);
+    }
     return figures;
 }
 

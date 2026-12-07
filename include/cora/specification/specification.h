@@ -133,8 +133,11 @@ class Specification {
     /// The index of the first set that violates the specification, or -1.
     template <class S>
     int first_violation(const std::vector<S> &sets) const {
-        for (std::size_t k = 0; k < sets.size(); ++k)
-            if (!check(sets[k])) return static_cast<int>(k);
+        for (std::size_t k = 0; k < sets.size(); ++k) {
+            if (!check(sets[k])) {
+                return static_cast<int>(k);
+            }
+        }
         return -1;
     }
 

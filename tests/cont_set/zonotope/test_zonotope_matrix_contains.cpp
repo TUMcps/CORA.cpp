@@ -51,8 +51,9 @@ void random_members(const std::string &b) {
     Rng rng(9);
     const Zonotope A = test::random_set(rng, 3, 5, 0.4);
     bool all = true;
-    for (int trial = 0; trial < 20; ++trial)
+    for (int trial = 0; trial < 20; ++trial) {
         all = all && A.contains(test::member(A, test::coefficients(rng, 5)), "exact", 1e-9).all();
+    }
     check(all, b + ": members of a random set");
 }
 

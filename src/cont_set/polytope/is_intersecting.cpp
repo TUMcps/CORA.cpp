@@ -80,7 +80,9 @@ using Status = LinProgResult::Status;
 /// Appends the row (a followed by zeros up to `width`, with a placed at `offset`) to a flat matrix.
 void aux_add_row(std::vector<double> &flat, const Row &a, std::size_t offset, std::size_t width) {
     Row row(width, 0.0);
-    for (std::size_t i = 0; i < a.size(); ++i) row[offset + i] = a[i];
+    for (std::size_t i = 0; i < a.size(); ++i) {
+        row[offset + i] = a[i];
+    }
     flat.insert(flat.end(), row.begin(), row.end());
 }
 
@@ -109,26 +111,36 @@ bool aux_meets_con_zonotope(const HostH &H, const ConZonotope &cz) {
             lp.bineq.push_back(1.0);
         }
     }
-    for (const Row &a : H.Ae) aux_add_row(lp.Aeq, a, 1, width);
+    for (const Row &a : H.Ae) {
+        aux_add_row(lp.Aeq, a, 1, width);
+    }
     lp.beq = H.be;
     // x - G xi = c, and the constraints A xi = b of the set
     for (std::size_t i = 0; i < n; ++i) {
         Row row(width, 0.0);
         row[1 + i] = 1.0;
-        for (std::size_t j = 0; j < m; ++j) row[1 + n + j] = -Z.G[i * m + j];
+        for (std::size_t j = 0; j < m; ++j) {
+            row[1 + n + j] = -Z.G[i * m + j];
+        }
         lp.Aeq.insert(lp.Aeq.end(), row.begin(), row.end());
         lp.beq.push_back(Z.c[i]);
     }
     for (int64_t i = 0; i < Z.p; ++i) {
         Row row(width, 0.0);
-        for (std::size_t j = 0; j < m; ++j) row[1 + n + j] = Z.A()[std::size_t(i) * m + j];
+        for (std::size_t j = 0; j < m; ++j) {
+            row[1 + n + j] = Z.A()[std::size_t(i) * m + j];
+        }
         lp.Aeq.insert(lp.Aeq.end(), row.begin(), row.end());
         lp.beq.push_back(Z.b()[std::size_t(i)]);
     }
     lp.lb.assign(width, -kInf);
     const LinProgResult r = linprog(lp);
-    if (r.status == Status::infeasible) return false;
-    if (r.status == Status::unbounded) return true;
+    if (r.status == Status::infeasible) {
+        return false;
+    }
+    if (r.status == Status::unbounded) {
+        return true;
+    }
     return r.fval < numerics::kPolytopeMeet;
 }
 
@@ -138,7 +150,9 @@ bool aux_meets_con_zonotope(const HostH &H, const ConZonotope &cz) {
 bool aux_meets_bundle(const HostH &H, const ZonoBundle &bundle) {
     const std::size_t n = std::size_t(H.n), p = H.A.size();
     std::size_t width = n + p;
-    for (const Zonotope &Z : bundle.zonotopes()) width += std::size_t(Z.nr_generators());
+    for (const Zonotope &Z : bundle.zonotopes()) {
+        width += std::size_t(Z.nr_generators());
+    }
     LinProg lp;
     lp.n = int(width);
     lp.f.assign(width, 0.0);
@@ -155,7 +169,9 @@ bool aux_meets_bundle(const HostH &H, const ZonoBundle &bundle) {
         lp.Aineq.insert(lp.Aineq.end(), slack.begin(), slack.end());
         lp.bineq.push_back(0.0);
     }
-    for (const Row &a : H.Ae) aux_add_row(lp.Aeq, a, 0, width);
+    for (const Row &a : H.Ae) {
+        aux_add_row(lp.Aeq, a, 0, width);
+    }
     lp.beq = H.be;
     std::size_t offset = n + p;
     for (const Zonotope &Z : bundle.zonotopes()) {
@@ -166,7 +182,9 @@ bool aux_meets_bundle(const HostH &H, const ZonoBundle &bundle) {
         for (std::size_t i = 0; i < n; ++i) {
             Row row(width, 0.0);
             row[i] = 1.0;
-            for (std::size_t j = 0; j < m; ++j) row[offset + j] = -G[i * m + j];
+            for (std::size_t j = 0; j < m; ++j) {
+                row[offset + j] = -G[i * m + j];
+            }
             lp.Aeq.insert(lp.Aeq.end(), row.begin(), row.end());
             lp.beq.push_back(c[i]);
         }
@@ -194,7 +212,9 @@ bool aux_meets_vertices(const HostH &H, const Rows &V) {
     LinProg lp;
     lp.n = int(n + p);
     lp.f.assign(n + p, 0.0);
-    for (const Row &a : H.A) aux_add_row(lp.Aineq, a, 0, n + p);
+    for (const Row &a : H.A) {
+        aux_add_row(lp.Aineq, a, 0, n + p);
+    }
     lp.bineq = H.b;
     for (std::size_t k = 0; k < p; ++k) {
         Row row(n + p, 0.0);
@@ -202,13 +222,17 @@ bool aux_meets_vertices(const HostH &H, const Rows &V) {
         lp.Aineq.insert(lp.Aineq.end(), row.begin(), row.end());
         lp.bineq.push_back(0.0);
     }
-    for (const Row &a : H.Ae) aux_add_row(lp.Aeq, a, 0, n + p);
+    for (const Row &a : H.Ae) {
+        aux_add_row(lp.Aeq, a, 0, n + p);
+    }
     lp.beq = H.be;
     // x = sum of weighted vertices, and the weights sum to one
     for (std::size_t i = 0; i < n; ++i) {
         Row row(n + p, 0.0);
         row[i] = -1.0;
-        for (std::size_t k = 0; k < p; ++k) row[n + k] = V[k][i];
+        for (std::size_t k = 0; k < p; ++k) {
+            row[n + k] = V[k][i];
+        }
         lp.Aeq.insert(lp.Aeq.end(), row.begin(), row.end());
         lp.beq.push_back(0.0);
     }
@@ -226,15 +250,20 @@ bool aux_meets_vertices(const HostH &H, const Rows &V) {
 /// The least value of a'x over the set (the support function of -a, negated).
 double aux_lowest(const ContSet &S, const Row &a, const Tensor &like) {
     Row negated = a;
-    for (double &x : negated) x = -x;
+    for (double &x : negated) {
+        x = -x;
+    }
     return -S.support_function(priv_vector_tensor(like, negated)).item();
 }
 
 /// Whether two polytopes meet, by the forms they hold.
 bool aux_meets_polytope(const Polytope &P, const Polytope &S) {
-    if (priv_is_fullspace(P) || priv_is_fullspace(S)) return true;
-    if (P.is_v_rep() && S.is_v_rep())
+    if (priv_is_fullspace(P) || priv_is_fullspace(S)) {
+        return true;
+    }
+    if (P.is_v_rep() && S.is_v_rep()) {
         return aux_meets_vertices(priv_host_h(S.constraints()), priv_host_points(P.V()));
+    }
     if (P.is_h_rep() && S.is_h_rep()) {
         const Polytope::Constraints C1 = P.constraints(), C2 = S.constraints();
         HostH both = priv_host_h(C1);
@@ -255,15 +284,19 @@ bool aux_meets_polytope(const Polytope &P, const Polytope &S) {
 bool aux_not_beyond(const Polytope &P, const ContSet &S, double tol) {
     const Polytope::Constraints C = P.constraints();
     const HostH H = priv_host_h(C);
-    for (std::size_t i = 0; i < H.A.size(); ++i)
-        if (H.b[i] < aux_lowest(S, H.A[i], C.A)) return false;
+    for (std::size_t i = 0; i < H.A.size(); ++i) {
+        if (H.b[i] < aux_lowest(S, H.A[i], C.A)) {
+            return false;
+        }
+    }
     // an equality row needs its offset inside the range of S
     for (std::size_t i = 0; i < H.Ae.size(); ++i) {
         const double low = aux_lowest(S, H.Ae[i], C.A);
         const double high = S.support_function(priv_vector_tensor(C.A, H.Ae[i])).item();
         if (!(low <= H.be[i] && H.be[i] <= high) && !within_tol(H.be[i], low, tol) &&
-            !within_tol(H.be[i], high, tol))
+            !within_tol(H.be[i], high, tol)) {
             return false;
+        }
     }
     return true;
 }
@@ -282,10 +315,18 @@ template <class Convert>
 bool aux_meets_set(const Polytope &P, const ContSet &S, const std::string &method, double tol,
                    Convert convert) {
     // R^n meets every set that is not empty
-    if (priv_is_fullspace(P)) return !S.interval().is_empty();
-    if (P.dim() == 1) return P.interval().is_intersecting(S.interval(), tol).all();
-    if (P.representsa("halfspace", tol)) return aux_halfspace_meets(P, S, tol);
-    if (method == "approx") return aux_not_beyond(P, S, tol);
+    if (priv_is_fullspace(P)) {
+        return !S.interval().is_empty();
+    }
+    if (P.dim() == 1) {
+        return P.interval().is_intersecting(S.interval(), tol).all();
+    }
+    if (P.representsa("halfspace", tol)) {
+        return aux_halfspace_meets(P, S, tol);
+    }
+    if (method == "approx") {
+        return aux_not_beyond(P, S, tol);
+    }
     return convert(priv_host_h(P.constraints()));
 }
 
@@ -294,14 +335,16 @@ void aux_check_inputs(const Polytope &P, const ContSet &S, const std::string &me
                       const char *operation) {
     const Tensor &like = P.is_h_rep() ? P.A() : P.V();
     priv_check_intersecting(method, like, like, operation);
-    if (like.ndim() != 2)
+    if (like.ndim() != 2) {
         CORA_FAIL(Error::not_supported, std::string(operation) + ": " +
                                             (std::string("a linear program per set: single sets")));
-    if (S.dim() != P.dim())
+    }
+    if (S.dim() != P.dim()) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string(operation) + ": " +
                       ("the sets differ in dimension, " + std::to_string(P.dim()) + " and " +
                        std::to_string(S.dim())));
+    }
 }
 
 
@@ -320,11 +363,12 @@ void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &A,
     check_tol(tol_arg, (self.is_h_rep() ? A : V).dtype(), "is_intersecting");
     aux_check_inputs(self, S, method, "is_intersecting");
     // the bounds of "approx" are support functions, which a constrained zonotope does not have yet
-    if (!(method == "exact"))
+    if (!(method == "exact")) {
         CORA_FAIL(
             Error::not_supported,
             std::string("is_intersecting: 'approx' needs the support function of a constrained "
                         "zonotope, which is not ported"));
+    }
 }
 
 /// Raises if the inputs of Polytope::is_intersecting are wrong.
@@ -338,12 +382,15 @@ void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &A,
 void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &A, const Tensor &V,
                       const Interval &I, const std::string &method) {
     check_tol(tol_arg, (self.is_h_rep() ? A : V).dtype(), "is_intersecting");
-    if (!(I.elem_rank() == 1))
+    if (!(I.elem_rank() == 1)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "is_intersecting: the interval must be a box with column bounds, got the shape " +
                       shape_text(I.inf().shape()));
+    }
     // an empty box meets nothing, and is not checked against the set
-    if (!I.is_empty()) aux_check_inputs(self, I, method, "is_intersecting");
+    if (!I.is_empty()) {
+        aux_check_inputs(self, I, method, "is_intersecting");
+    }
 }
 
 /// Raises if the inputs of Polytope::is_intersecting are wrong.
@@ -357,17 +404,20 @@ void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &A,
 void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &like,
                       const std::string &method, const Tensor &p) {
     check_tol(tol_arg, like.dtype(), "is_intersecting");
-    if (!(method == "exact" || method == "approx"))
+    if (!(method == "exact" || method == "approx")) {
         CORA_FAIL(Error::wrong_value,
                   "is_intersecting: the method must be 'exact' or 'approx', got '" + method + "'");
-    if (!(p.defined() && is_vector(p, self.dim())))
+    }
+    if (!(p.defined() && is_vector(p, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch, "is_intersecting: the points must be (..., " +
                                                  std::to_string(self.dim()) +
                                                  "), one per row, got the shape " +
                                                  (p.defined() ? shape_text(p.shape()) : "()"));
-    if (!(like.ndim() == 2))
+    }
+    if (!(like.ndim() == 2)) {
         CORA_FAIL(Error::not_supported,
                   std::string("is_intersecting: it supports single sets, not a batch"));
+    }
 }
 
 } // namespace
@@ -380,19 +430,29 @@ void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &li
 bool Polytope::is_intersecting(const Polytope &S, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, A_, V_, S, method);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, A_, V_, S, method);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
 
     // 2. the whole space meets every set that is not empty
-    if (priv_is_fullspace(*this)) return !S.representsa("emptySet", machine_eps());
+    if (priv_is_fullspace(*this)) {
+        return !S.representsa("emptySet", machine_eps());
+    }
     // 3. the whole space
-    if (priv_is_fullspace(S)) return !representsa("emptySet", machine_eps());
+    if (priv_is_fullspace(S)) {
+        return !representsa("emptySet", machine_eps());
+    }
     // 4. in 1D by the boxes
-    if (dim() == 1) return interval().is_intersecting(S.interval(), tol).all();
+    if (dim() == 1) {
+        return interval().is_intersecting(S.interval(), tol).all();
+    }
     // 5. a halfspace
-    if (representsa("halfspace", tol)) return aux_halfspace_meets(*this, S, tol);
+    if (representsa("halfspace", tol)) {
+        return aux_halfspace_meets(*this, S, tol);
+    }
     // 6. else by the program over both
     return aux_meets_polytope(*this, S);
 }
@@ -402,13 +462,17 @@ bool Polytope::is_intersecting(const Polytope &S, const std::string &method, Tol
 bool Polytope::is_intersecting(const ConZonotope &S, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, A_, V_, S, method);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, A_, V_, S, method);
+    }
 
     // 1. the tolerance is checked; the exact test needs none
     static_cast<void>(resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype()));
 
     // 2. R^n meets every set that is not empty; else the program over both
-    if (priv_is_fullspace(*this)) return !S.interval().is_empty();
+    if (priv_is_fullspace(*this)) {
+        return !S.interval().is_empty();
+    }
     // 3. the program over both
     return aux_meets_con_zonotope(priv_host_h(constraints()), S);
 }
@@ -416,7 +480,9 @@ bool Polytope::is_intersecting(const ConZonotope &S, const std::string &method, 
 bool Polytope::is_intersecting(const Zonotope &Z, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, A_, V_, Z, method);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, A_, V_, Z, method);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
@@ -429,12 +495,16 @@ bool Polytope::is_intersecting(const Zonotope &Z, const std::string &method, Tol
 bool Polytope::is_intersecting(const Interval &I, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, A_, V_, I, method);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, A_, V_, I, method);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
     // 2. an empty box meets nothing
-    if (I.is_empty()) return false;
+    if (I.is_empty()) {
+        return false;
+    }
     // 3. whether they meet
     return aux_meets_set(*this, I, method, tol,
                          [&](const HostH &H) { return aux_meets_con_zonotope(H, ConZonotope(I)); });
@@ -443,7 +513,9 @@ bool Polytope::is_intersecting(const Interval &I, const std::string &method, Tol
 bool Polytope::is_intersecting(const ZonoBundle &S, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, A_, V_, S, method);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, A_, V_, S, method);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
@@ -459,7 +531,9 @@ bool Polytope::is_intersecting(const ZonoBundle &S, const std::string &method, T
 bool Polytope::is_intersecting(const Tensor &p, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, is_h_rep() ? A_ : V_, method, p);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, is_h_rep() ? A_ : V_, method, p);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());

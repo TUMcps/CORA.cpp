@@ -109,12 +109,13 @@ ZHost aux_zhost(const Zonotope &Z) {
 /// The vertices of the cross polytope of radius rho in q dimensions, flattened (2q x q).
 std::vector<std::vector<double>> aux_cross_vertices(int q, double rho) {
     std::vector<std::vector<double>> v;
-    for (int i = 0; i < q; ++i)
+    for (int i = 0; i < q; ++i) {
         for (double s : {1.0, -1.0}) {
             std::vector<double> x(q, 0.0);
             x[i] = s * rho;
             v.push_back(x);
         }
+    }
     return v;
 }
 
@@ -123,7 +124,9 @@ double aux_row_abs_sum(const Poly &P, int row, const ZHost &Z) {
     double s = 0;
     for (int j = 0; j < Z.m; ++j) {
         double v = 0;
-        for (int k = 0; k < Z.n; ++k) v += P.A[row * P.dim + k] * Z.G[k * Z.m + j];
+        for (int k = 0; k < Z.n; ++k) {
+            v += P.A[row * P.dim + k] * Z.G[k * Z.m + j];
+        }
         s += std::abs(v);
     }
     return s;
@@ -131,7 +134,9 @@ double aux_row_abs_sum(const Poly &P, int row, const ZHost &Z) {
 
 double aux_row_dot(const Poly &P, int row, const std::vector<double> &x) {
     double v = 0;
-    for (int k = 0; k < P.dim; ++k) v += P.A[row * P.dim + k] * x[k];
+    for (int k = 0; k < P.dim; ++k) {
+        v += P.A[row * P.dim + k] * x[k];
+    }
     return v;
 }
 
@@ -142,8 +147,9 @@ double aux_row_dot(const Poly &P, int row, const std::vector<double> &x) {
 /// is <= 0 iff it is contained.
 double aux_containment_check_zono(const ZHost &Z, const Poly &P) {
     double dist = -kInf;
-    for (int i = 0; i < P.rows; ++i)
+    for (int i = 0; i < P.rows; ++i) {
         dist = std::max(dist, -P.b[i] + aux_row_dot(P, i, Z.c) + aux_row_abs_sum(P, i, Z));
+    }
     return dist;
 }
 
@@ -153,7 +159,7 @@ double aux_containment_check_zono(const ZHost &Z, const Poly &P) {
 void aux_inner_equalities(const InnerSet &R, const std::vector<std::vector<double>> &V, int n_vars,
                           const std::function<int(int)> &offset, LinProg &lp) {
     const int n = R.Z.n, m = R.Z.m;
-    for (std::size_t k = 1; k < V.size(); ++k)
+    for (std::size_t k = 1; k < V.size(); ++k) {
         for (int r = 0; r < n; ++r) {
             std::vector<double> row(n_vars, 0.0);
             for (int j = 0; j < m; ++j) {
@@ -163,6 +169,7 @@ void aux_inner_equalities(const InnerSet &R, const std::vector<std::vector<doubl
             lp.Aeq.insert(lp.Aeq.end(), row.begin(), row.end());
             lp.beq.push_back(V[k][r] - V[0][r]);
         }
+    }
 }
 
 /// The distance of the inner set from being inside the polytope: max over the rows of
@@ -170,11 +177,15 @@ void aux_inner_equalities(const InnerSet &R, const std::vector<std::vector<doubl
 double aux_containment_check_inner(const InnerSet &R, const Poly &P) {
     std::vector<std::vector<double>> V = aux_cross_vertices(R.Z.n, R.rho);
     // Without a ball there is one copy of the zonotope.
-    if (R.rho <= 0) V.resize(1);
+    if (R.rho <= 0) {
+        V.resize(1);
+    }
     const int n = R.Z.n, m = R.Z.m, n_v = static_cast<int>(V.size());
     // The point is c - v_0 + G a_0.
     std::vector<double> c0(n);
-    for (int i = 0; i < n; ++i) c0[i] = R.Z.c[i] - V[0][i];
+    for (int i = 0; i < n; ++i) {
+        c0[i] = R.Z.c[i] - V[0][i];
+    }
     double dist = -kInf;
     for (int i = 0; i < P.rows; ++i) {
         LinProg lp;
@@ -182,14 +193,18 @@ double aux_containment_check_inner(const InnerSet &R, const Poly &P) {
         lp.f.assign(lp.n, 0.0);
         for (int j = 0; j < m; ++j) {
             double v = 0;
-            for (int k = 0; k < n; ++k) v += P.A[i * P.dim + k] * R.Z.G[k * m + j];
+            for (int k = 0; k < n; ++k) {
+                v += P.A[i * P.dim + k] * R.Z.G[k * m + j];
+            }
             lp.f[j] = -v;
         }
         lp.lb.assign(lp.n, -1.0);
         lp.ub.assign(lp.n, 1.0);
         aux_inner_equalities(R, V, lp.n, [&](int k) { return k * m; }, lp);
         const LinProgResult r = linprog(lp);
-        if (r.status != LinProgResult::Status::optimal) return kNaN;
+        if (r.status != LinProgResult::Status::optimal) {
+            return kNaN;
+        }
         dist = std::max(dist, aux_row_dot(P, i, c0) - P.b[i] - r.fval);
     }
     // no program failed (that returned NaN above): the distance is the largest row violation
@@ -209,28 +224,39 @@ double aux_intersection_check_inner(const InnerSet &R, const Poly &P) {
     LinProg lp;
     lp.n = n_vars;
     lp.f.assign(n_vars, 0.0);
-    for (int i = 0; i < n; ++i) lp.f[i] = 1.0;
+    for (int i = 0; i < n; ++i) {
+        lp.f[i] = 1.0;
+    }
     lp.lb.assign(n_vars, -kInf);
     lp.ub.assign(n_vars, kInf);
-    for (int i = 0; i < n; ++i) lp.lb[i] = 0.0;
-    for (int i = n; i < x_off; ++i) lp.lb[i] = -1.0, lp.ub[i] = 1.0;
+    for (int i = 0; i < n; ++i) {
+        lp.lb[i] = 0.0;
+    }
+    for (int i = n; i < x_off; ++i) {
+        lp.lb[i] = -1.0, lp.ub[i] = 1.0;
+    }
     // The polytope contains x.
     for (int i = 0; i < P.rows; ++i) {
         std::vector<double> row(n_vars, 0.0);
-        for (int k = 0; k < n; ++k) row[x_off + k] = P.A[i * P.dim + k];
+        for (int k = 0; k < n; ++k) {
+            row[x_off + k] = P.A[i * P.dim + k];
+        }
         lp.Aineq.insert(lp.Aineq.end(), row.begin(), row.end());
         lp.bineq.push_back(P.b[i]);
     }
     // |c_0 + G a_0 - x| <= a with the point c_0 = c - v_0 of the inner set.
-    for (int r = 0; r < n; ++r)
+    for (int r = 0; r < n; ++r) {
         for (double s : {1.0, -1.0}) {
             std::vector<double> row(n_vars, 0.0);
             row[r] = -1.0;
-            for (int j = 0; j < m; ++j) row[n + j] = s * R.Z.G[r * m + j];
+            for (int j = 0; j < m; ++j) {
+                row[n + j] = s * R.Z.G[r * m + j];
+            }
             row[x_off + r] = -s;
             lp.Aineq.insert(lp.Aineq.end(), row.begin(), row.end());
             lp.bineq.push_back(-s * (R.Z.c[r] - V[0][r]));
         }
+    }
     if (n_v > 1) {
         const std::vector<std::vector<double>> &all = V;
         aux_inner_equalities(R, all, n_vars, [&](int k) { return n + k * m; }, lp);
@@ -251,24 +277,31 @@ bool aux_intersection_hull(const ZHost &Z, const Poly &P, std::vector<double> &l
     for (int i = 0; i < P.rows; ++i) {
         for (int j = 0; j < m; ++j) {
             double v = 0;
-            for (int k = 0; k < n; ++k) v += P.A[i * P.dim + k] * Z.G[k * m + j];
+            for (int k = 0; k < n; ++k) {
+                v += P.A[i * P.dim + k] * Z.G[k * m + j];
+            }
             base.Aineq.push_back(v);
         }
         base.bineq.push_back(P.b[i] - aux_row_dot(P, i, Z.c));
     }
     lo.assign(n, 0.0);
     hi.assign(n, 0.0);
-    for (int d = 0; d < n; ++d)
+    for (int d = 0; d < n; ++d) {
         for (double s : {1.0, -1.0}) {
             LinProg lp = base;
             // a linear program per direction and sign
             lp.f.assign(m, 0.0);
-            for (int j = 0; j < m; ++j) lp.f[j] = s * Z.G[d * m + j];
+            for (int j = 0; j < m; ++j) {
+                lp.f[j] = s * Z.G[d * m + j];
+            }
             const LinProgResult r = linprog(lp);
-            if (r.status != LinProgResult::Status::optimal) return false;
+            if (r.status != LinProgResult::Status::optimal) {
+                return false;
+            }
             // min of s x_d: the lower bound for s = 1, minus the upper bound for s = -1.
             (s > 0 ? lo[d] : hi[d]) = s > 0 ? Z.c[d] + r.fval : Z.c[d] - r.fval;
         }
+    }
     return true;
 }
 
@@ -276,23 +309,34 @@ bool aux_intersection_hull(const ZHost &Z, const Poly &P, std::vector<double> &l
 /// the radius of the interval hull of their intersection.
 double aux_distance_intersection_zono(const ZHost &Z, const Poly &P) {
     std::vector<double> lo, hi;
-    if (!aux_intersection_hull(Z, P, lo, hi)) return kNaN;
+    if (!aux_intersection_hull(Z, P, lo, hi)) {
+        return kNaN;
+    }
     double s = 0;
-    for (int i = 0; i < Z.n; ++i) s += 0.25 * (hi[i] - lo[i]) * (hi[i] - lo[i]);
+    for (int i = 0; i < Z.n; ++i) {
+        s += 0.25 * (hi[i] - lo[i]) * (hi[i] - lo[i]);
+    }
     return 2 * std::sqrt(s);
 }
 
 /// A quick hierarchical test whether a zonotope intersects the unsafe set: a separating
 /// halfspace, then the interval hulls, then the linear program.
 bool aux_intersection_check_fast(const ZHost &Z, const Poly &F) {
-    for (int i = 0; i < F.rows; ++i)
-        if (aux_row_dot(F, i, Z.c) - aux_row_abs_sum(F, i, Z) - F.b[i] > 0) return false;
+    for (int i = 0; i < F.rows; ++i) {
+        if (aux_row_dot(F, i, Z.c) - aux_row_abs_sum(F, i, Z) - F.b[i] > 0) {
+            return false;
+        }
+    }
     if (F.is_bounded) {
         // The hull of the zonotope must meet the hull of the polytope.
         for (int d = 0; d < Z.n; ++d) {
             double rad = 0;
-            for (int j = 0; j < Z.m; ++j) rad += std::abs(Z.G[d * Z.m + j]);
-            if (Z.c[d] - rad > F.hi[d] || Z.c[d] + rad < F.lo[d]) return false;
+            for (int j = 0; j < Z.m; ++j) {
+                rad += std::abs(Z.G[d * Z.m + j]);
+            }
+            if (Z.c[d] - rad > F.hi[d] || Z.c[d] + rad < F.lo[d]) {
+                return false;
+            }
         }
     }
     // The LP distance is zero iff they intersect (up to the solver accuracy).
@@ -312,9 +356,13 @@ Poly aux_polytope(const std::vector<SpecRow> &halfspaces, int64_t p, double sign
     for (const SpecRow &h : halfspaces) {
         const std::vector<double> &a = h.a; // a nonzero row of p entries (checked by verify)
         double norm = 0;
-        for (double v : a) norm += v * v;
+        for (double v : a) {
+            norm += v * v;
+        }
         norm = std::sqrt(norm);
-        for (double v : a) P.A.push_back(sign * v / norm);
+        for (double v : a) {
+            P.A.push_back(sign * v / norm);
+        }
         P.b.push_back(sign * h.b / norm);
         ++P.rows;
     }
@@ -331,16 +379,20 @@ bool aux_polytope_hull(Poly &P) {
     lp.ub.assign(P.dim, kInf);
     P.lo.assign(P.dim, 0.0);
     P.hi.assign(P.dim, 0.0);
-    for (int d = 0; d < P.dim; ++d)
+    for (int d = 0; d < P.dim; ++d) {
         for (double s : {1.0, -1.0}) {
             lp.f.assign(P.dim, 0.0);
             lp.f[d] = s;
             const LinProgResult r = linprog(lp);
-            if (r.status == LinProgResult::Status::unbounded) return false;
-            if (r.status == LinProgResult::Status::infeasible)
+            if (r.status == LinProgResult::Status::unbounded) {
+                return false;
+            }
+            if (r.status == LinProgResult::Status::infeasible) {
                 CORA_FAIL(Error::wrong_value, "LinearSys::verify: an unsafe set is empty");
+            }
             (s > 0 ? P.lo[d] : P.hi[d]) = s * r.fval;
         }
+    }
     // the bounds are those of the linear programs
     return true;
 }
@@ -374,13 +426,16 @@ void aux_get_sets_from_spec(const std::vector<Specification> &specs, int64_t p, 
         }
     }
     // Every set is verified over the whole horizon; an axis-aligned halfspace needs no inner set.
-    for (std::vector<Poly> *sets : {&safe_sets, &unsafe_sets})
+    for (std::vector<Poly> *sets : {&safe_sets, &unsafe_sets}) {
         for (Poly &P : *sets) {
             int nnz = 0;
-            for (double v : P.A) nnz += v != 0;
+            for (double v : P.A) {
+                nnz += v != 0;
+            }
             P.fast_inner = P.rows == 1 && nnz == 1;
             P.time = VerifyTime({{0.0, t_final}});
         }
+    }
 }
 
 
@@ -388,8 +443,11 @@ void aux_get_sets_from_spec(const std::vector<Specification> &specs, int64_t p, 
 
 /// Whether the point is in the polytope (up to kPolytopeContains).
 bool aux_contains(const Poly &P, const std::vector<double> &y) {
-    for (int i = 0; i < P.rows; ++i)
-        if (aux_row_dot(P, i, y) > P.b[i] + numerics::kPolytopeContains) return false;
+    for (int i = 0; i < P.rows; ++i) {
+        if (aux_row_dot(P, i, y) > P.b[i] + numerics::kPolytopeContains) {
+            return false;
+        }
+    }
     return true;
 }
 
@@ -397,17 +455,20 @@ bool aux_contains(const Poly &P, const std::vector<double> &y) {
 /// The distance of a point inside P to the nearest of its halfspace boundaries.
 double aux_distance_to_boundary(const Poly &P, const std::vector<double> &y) {
     double est = kInf;
-    for (int r = 0; r < P.rows; ++r) est = std::min(est, std::abs(aux_row_dot(P, r, y) - P.b[r]));
+    for (int r = 0; r < P.rows; ++r) {
+        est = std::min(est, std::abs(aux_row_dot(P, r, y) - P.b[r]));
+    }
     return est;
 }
 
 double aux_distance_interval_point(const Poly &P, const std::vector<double> &p) {
     double d = 0;
     for (int i = 0; i < P.dim; ++i) {
-        if (p[i] > P.hi[i])
+        if (p[i] > P.hi[i]) {
             d += P.hi[i] - p[i];
-        else if (p[i] < P.lo[i])
+        } else if (p[i] < P.lo[i]) {
             d += P.lo[i] - p[i];
+        }
     }
     return d;
 }
@@ -420,48 +481,69 @@ double aux_distance_poly_point(const Poly &P, const std::vector<double> &p) {
     std::vector<double> offset(P.rows);
     for (int i = 0; i < P.rows; ++i) {
         offset[i] = aux_row_dot(P, i, p) - P.b[i];
-        if (offset[i] > 0) violated.push_back(i);
+        if (offset[i] > 0) {
+            violated.push_back(i);
+        }
     }
-    if (violated.size() == 1) return offset[violated[0]];
+    if (violated.size() == 1) {
+        return offset[violated[0]];
+    }
     if (static_cast<int>(violated.size()) == n) {
         // The vertex of the violated halfspaces: solve C_ind v = d_ind by Gauss elimination.
         std::vector<std::vector<double>> M(n, std::vector<double>(n + 1));
         for (int r = 0; r < n; ++r) {
-            for (int c = 0; c < n; ++c) M[r][c] = P.A[violated[r] * n + c];
+            for (int c = 0; c < n; ++c) {
+                M[r][c] = P.A[violated[r] * n + c];
+            }
             M[r][n] = P.b[violated[r]];
         }
         for (int c = 0; c < n; ++c) {
             int piv = c;
-            for (int r = c + 1; r < n; ++r)
-                if (std::abs(M[r][c]) > std::abs(M[piv][c])) piv = r;
+            for (int r = c + 1; r < n; ++r) {
+                if (std::abs(M[r][c]) > std::abs(M[piv][c])) {
+                    piv = r;
+                }
+            }
             std::swap(M[c], M[piv]);
             for (int r = c + 1; r < n; ++r) {
                 const double f = M[r][c] / M[c][c];
-                for (int k = c; k <= n; ++k) M[r][k] -= f * M[c][k];
+                for (int k = c; k <= n; ++k) {
+                    M[r][k] -= f * M[c][k];
+                }
             }
         }
         std::vector<double> v(n);
         for (int r = n - 1; r >= 0; --r) {
             double s = M[r][n];
-            for (int c = r + 1; c < n; ++c) s -= M[r][c] * v[c];
+            for (int c = r + 1; c < n; ++c) {
+                s -= M[r][c] * v[c];
+            }
             // back substitution, then the distance to the point p
             v[r] = s / M[r][r];
         }
         double s = 0;
-        for (int i = 0; i < n; ++i) s += (v[i] - p[i]) * (v[i] - p[i]);
+        for (int i = 0; i < n; ++i) {
+            s += (v[i] - p[i]) * (v[i] - p[i]);
+        }
         return std::sqrt(s);
     }
     // min |p - x|_1 s.t. C x <= d, with x + u - w = p and u, w >= 0.
     LinProg lp;
     lp.n = 3 * n;
     lp.f.assign(lp.n, 0.0);
-    for (int i = n; i < 3 * n; ++i) lp.f[i] = 1.0;
+    for (int i = n; i < 3 * n; ++i) {
+        lp.f[i] = 1.0;
+    }
     lp.lb.assign(lp.n, 0.0);
-    for (int i = 0; i < n; ++i) lp.lb[i] = -kInf;
+    for (int i = 0; i < n; ++i) {
+        lp.lb[i] = -kInf;
+    }
     lp.ub.assign(lp.n, kInf);
     for (int i = 0; i < P.rows; ++i) {
         std::vector<double> row(lp.n, 0.0);
-        for (int k = 0; k < n; ++k) row[k] = P.A[i * n + k];
+        for (int k = 0; k < n; ++k) {
+            row[k] = P.A[i * n + k];
+        }
         lp.Aineq.insert(lp.Aineq.end(), row.begin(), row.end());
         lp.bineq.push_back(P.b[i]);
     }
@@ -501,8 +583,11 @@ void aux_ode45(const std::vector<double> &A, int n, const std::vector<double> &b
     const double threshold = numerics::kOdeAbsTol / rtol;
     auto f = [&](const std::vector<double> &x) {
         std::vector<double> dx(b);
-        for (int i = 0; i < n; ++i)
-            for (int j = 0; j < n; ++j) dx[i] += A[i * n + j] * x[j];
+        for (int i = 0; i < n; ++i) {
+            for (int j = 0; j < n; ++j) {
+                dx[i] += A[i * n + j] * x[j];
+            }
+        }
         // the right-hand side of x' = A x
         return dx;
     };
@@ -513,10 +598,13 @@ void aux_ode45(const std::vector<double> &A, int n, const std::vector<double> &b
     k[0] = f(y);
     // The initial step size from the size of the derivative.
     double rh = 0;
-    for (int i = 0; i < n; ++i)
+    for (int i = 0; i < n; ++i) {
         rh = std::max(rh, std::abs(k[0][i]) / std::max(std::abs(y[i]), threshold));
+    }
     rh /= 0.8 * std::pow(rtol, pow5);
-    if (absh * rh > 1) absh = 1 / rh;
+    if (absh * rh > 1) {
+        absh = 1 / rh;
+    }
 
     // The coefficients of the dense output (MATLAB's ntrp45).
     static const double BI[7][4] = {{1, -183.0 / 64, 37.0 / 12, -145.0 / 128},
@@ -545,9 +633,14 @@ void aux_ode45(const std::vector<double> &A, int n, const std::vector<double> &b
         while (true) {
             for (int s = 1; s < 7; ++s) {
                 std::vector<double> ys(y);
-                for (int i = 0; i < n; ++i)
-                    for (int q = 0; q < s; ++q) ys[i] += h * a[s][q] * k[q][i];
-                if (s == 6) ynew = ys;
+                for (int i = 0; i < n; ++i) {
+                    for (int q = 0; q < s; ++q) {
+                        ys[i] += h * a[s][q] * k[q][i];
+                    }
+                }
+                if (s == 6) {
+                    ynew = ys;
+                }
                 k[s] = f(ys);
             }
             tnew = done ? t_final : t + h * c[5];
@@ -556,13 +649,19 @@ void aux_ode45(const std::vector<double> &A, int n, const std::vector<double> &b
             err = 0;
             for (int i = 0; i < n; ++i) {
                 double fe = 0;
-                for (int s = 0; s < 7; ++s) fe += k[s][i] * E[s];
+                for (int s = 0; s < 7; ++s) {
+                    fe += k[s][i] * E[s];
+                }
                 const double wt = std::max(std::max(std::abs(y[i]), std::abs(ynew[i])), threshold);
                 err = std::max(err, absh * std::abs(fe) / wt);
             }
             accept = err <= rtol;
-            if (accept) break;
-            if (absh <= hmin) break;
+            if (accept) {
+                break;
+            }
+            if (absh <= hmin) {
+                break;
+            }
             if (nofailed) {
                 nofailed = false;
                 absh = std::max(hmin, absh * std::max(0.1, 0.8 * std::pow(rtol / err, pow5)));
@@ -576,11 +675,13 @@ void aux_ode45(const std::vector<double> &A, int n, const std::vector<double> &b
         for (int r = 1; r <= 3; ++r) {
             const double s = r / 4.0;
             std::vector<double> yi(y);
-            for (int i = 0; i < n; ++i)
-                for (int q = 0; q < 7; ++q)
+            for (int i = 0; i < n; ++i) {
+                for (int q = 0; q < 7; ++q) {
                     yi[i] += h * k[q][i] *
                              (BI[q][0] * s + BI[q][1] * s * s + BI[q][2] * s * s * s +
                               BI[q][3] * s * s * s * s);
+                }
+            }
             times.push_back(t + (tnew - t) * r / 4.0);
             states.push_back(yi);
         }
@@ -600,7 +701,9 @@ void aux_ode45(const std::vector<double> &A, int n, const std::vector<double> &b
 /// The smallest value of the error scale 10 - 9 t / t_end over the time points.
 double aux_scale_min(const std::vector<double> &t) {
     double lo = kInf;
-    for (double v : t) lo = std::min(lo, 10 - 9 / t.back() * v);
+    for (double v : t) {
+        lo = std::min(lo, 10 - 9 / t.back() * v);
+    }
     return lo;
 }
 
@@ -613,42 +716,58 @@ double aux_init_error(const Tensor &A, const std::optional<Tensor> &C, const Ten
     const std::vector<double> c = R0.center().data(), Gd = R0.generators().data();
     const int m0 = static_cast<int>(R0.nr_generators());
     std::vector<double> rad(n, 0.0);
-    for (int i = 0; i < n; ++i)
-        for (int j = 0; j < m0; ++j) rad[i] += std::abs(Gd[j * n + i]);
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < m0; ++j) {
+            rad[i] += std::abs(Gd[j * n + i]);
+        }
+    }
 
     // The points: centers of the facets of the interval hull (the 10 longest edges at most).
     std::vector<int> dims;
-    for (int i = 0; i < n; ++i)
-        if (rad[i] != 0) dims.push_back(i);
+    for (int i = 0; i < n; ++i) {
+        if (rad[i] != 0) {
+            dims.push_back(i);
+        }
+    }
     if (dims.size() > 10) {
         std::stable_sort(dims.begin(), dims.end(), [&](int p, int q) { return rad[p] > rad[q]; });
         dims.resize(10);
     }
     std::vector<std::vector<double>> points;
-    if (dims.empty()) points.push_back(c);
-    for (double s : {1.0, -1.0})
+    if (dims.empty()) {
+        points.push_back(c);
+    }
+    for (double s : {1.0, -1.0}) {
         for (int d : dims) {
             std::vector<double> x(c);
             x[d] += s * rad[d];
             points.push_back(x);
         }
+    }
 
     // The augmented system [x; 1]' = [A b; 0 0] [x; 1] gives the exact solution by expm.
     const int N = n + 1;
     std::vector<double> Aaug(N * N, 0.0);
     const std::vector<double> Ad = A.data(), bd = u_offset.data();
     for (int i = 0; i < n; ++i) {
-        for (int j = 0; j < n; ++j) Aaug[i * N + j] = Ad[i * n + j];
+        for (int j = 0; j < n; ++j) {
+            Aaug[i * N + j] = Ad[i * n + j];
+        }
         Aaug[i * N + n] = bd[i];
     }
     const Tensor Maug = Tensor::like(A, Aaug, {N, N});
     auto to_output = [&](const std::vector<double> &x) {
-        if (!C) return x;
+        if (!C) {
+            return x;
+        }
         const std::vector<int64_t> cs = C->shape();
         const std::vector<double> Cd = C->data();
         std::vector<double> y(cs[0], 0.0);
-        for (int64_t i = 0; i < cs[0]; ++i)
-            for (int64_t j = 0; j < cs[1]; ++j) y[i] += Cd[i * cs[1] + j] * x[j];
+        for (int64_t i = 0; i < cs[0]; ++i) {
+            for (int64_t j = 0; j < cs[1]; ++j) {
+                y[i] += Cd[i * cs[1] + j] * x[j];
+            }
+        }
         return y;
     };
     // The exact trajectory through x0, at time t, as an output.
@@ -657,7 +776,9 @@ double aux_init_error(const Tensor &A, const std::optional<Tensor> &C, const Ten
         std::vector<double> x(n);
         for (int i = 0; i < n; ++i) {
             x[i] = E[i * N + n];
-            for (int j = 0; j < n; ++j) x[i] += E[i * N + j] * x0[j];
+            for (int j = 0; j < n; ++j) {
+                x[i] += E[i * N + j] * x0[j];
+            }
         }
         return to_output(x);
     };
@@ -673,36 +794,48 @@ double aux_init_error(const Tensor &A, const std::optional<Tensor> &C, const Ten
             dt = t_final / std::ceil(t_final / (2 * mean_step));
         } else {
             const int steps = static_cast<int>(std::round(t_final / dt));
-            for (int j = 0; j <= steps; ++j) t.push_back(j * dt);
+            for (int j = 0; j <= steps; ++j) {
+                t.push_back(j * dt);
+            }
         }
         const double scale_min = aux_scale_min(t);
         std::vector<std::vector<double>> y;
         y.reserve(t.size());
-        for (std::size_t j = 0; j < t.size(); ++j)
+        for (std::size_t j = 0; j < t.size(); ++j) {
             y.push_back(i == 0 ? to_output(x0states[j]) : output_at(points[i], t[j]));
+        }
 
         // The distance of the output trajectory to the unsafe sets.
-        for (const Poly &P : unsafe_sets)
+        for (const Poly &P : unsafe_sets) {
             for (std::size_t j = 0; j < t.size(); ++j) {
-                if (!P.time.contains(t[j])) continue;
+                if (!P.time.contains(t[j])) {
+                    continue;
+                }
                 double est;
                 if (aux_contains(P, y[j])) {
                     est = aux_distance_to_boundary(P, y[j]);
                 } else if (P.is_bounded) {
                     // The distance to the interval hull is counted negative: always smaller.
-                    if (!(aux_distance_interval_point(P, y[j]) < err)) continue;
+                    if (!(aux_distance_interval_point(P, y[j]) < err)) {
+                        continue;
+                    }
                     est = aux_distance_poly_point(P, y[j]);
                 } else {
                     est = P.rows == 1 ? aux_row_dot(P, 0, y[j]) - P.b[0]
                                       : aux_distance_poly_point(P, y[j]);
                 }
-                if (!std::isnan(est)) err = std::min(err, est * scale_min);
+                if (!std::isnan(est)) {
+                    err = std::min(err, est * scale_min);
+                }
             }
+        }
 
         // The distance to the safe sets.
-        for (const Poly &P : safe_sets)
+        for (const Poly &P : safe_sets) {
             for (std::size_t j = 0; j < t.size(); ++j) {
-                if (!P.time.contains(t[j])) continue;
+                if (!P.time.contains(t[j])) {
+                    continue;
+                }
                 double est;
                 if (aux_contains(P, y[j])) {
                     est = aux_distance_to_boundary(P, y[j]);
@@ -712,8 +845,11 @@ double aux_init_error(const Tensor &A, const std::optional<Tensor> &C, const Ten
                     est = aux_distance_poly_point(P, y[j]);
                 }
                 // Each point is weighted by the scale at its own time (unlike the unsafe sets).
-                if (!std::isnan(est)) err = std::min(err, est * (10 - 9 / t.back() * t[j]));
+                if (!std::isnan(est)) {
+                    err = std::min(err, est * (10 - 9 / t.back() * t[j]));
+                }
             }
+        }
     }
     return err;
 }
@@ -739,8 +875,11 @@ constexpr double kWitnessShares[] = {1.0, 0.0, 0.5, 0.25, 0.75};
 /// The total length of the unverified times, rounded: whether a pass made progress.
 double aux_unverified_length(const std::vector<ExactIntervals> &unsat) {
     double total = 0;
-    for (const ExactIntervals &U : unsat)
-        for (const auto &iv : U) total += (iv[1] - iv[0]).nearest();
+    for (const ExactIntervals &U : unsat) {
+        for (const auto &iv : U) {
+            total += (iv[1] - iv[0]).nearest();
+        }
+    }
     return total;
 }
 
@@ -768,7 +907,9 @@ VerifyZonoSystem aux_sound_system(const LinearSys &sys, const Zonotope &R0, cons
         S.C = sys.C()->data();
     } else {
         S.C.assign(std::size_t(S.n * S.n), 0.0);
-        for (int64_t i = 0; i < S.n; ++i) S.C[std::size_t(i * S.n + i)] = 1.0;
+        for (int64_t i = 0; i < S.n; ++i) {
+            S.C[std::size_t(i * S.n + i)] = 1.0;
+        }
     }
     return S;
 }
@@ -780,12 +921,16 @@ void aux_attach_weight(VerifyZonotopePass &pass, double t_final) {
     const VerifyZonoSystem &S = pass.system();
     const std::vector<double> a = S.A.data();
     const std::vector<double> s = priv_verify_balance_scales(a, S.n);
-    if (!(priv_verify_log_norm_up(a, s, S.n) * t_final > kWeightGrowth)) return;
+    if (!(priv_verify_log_norm_up(a, s, S.n) * t_final > kWeightGrowth)) {
+        return;
+    }
     const SparseMatrix A = SparseMatrix::from_dense(S.A);
     for (const LyapunovMethod method :
          {LyapunovMethod::sign_single, LyapunovMethod::sign, LyapunovMethod::schur}) {
         LyapunovWeight w = priv_lyapunov_solve(A, method);
-        if (w.P.empty() || !priv_lyapunov_certificate(A, w.P, w.L, w.a).ok) continue;
+        if (w.P.empty() || !priv_lyapunov_certificate(A, w.P, w.L, w.a).ok) {
+            continue;
+        }
         pass.set_weight(std::move(w.P), std::move(w.L), w.a);
         return;
     }
@@ -812,10 +957,11 @@ VerifyTime aux_tuning_time(const ExactIntervals &U, double margin, double t_fina
     for (const auto &iv : U) {
         const double lo = std::max(0.0, iv[0].nearest() - margin);
         const double hi = std::min(t_final, iv[1].nearest() + margin);
-        if (!out.bounds.empty() && lo <= out.bounds.back()[1])
+        if (!out.bounds.empty() && lo <= out.bounds.back()[1]) {
             out.bounds.back()[1] = std::max(out.bounds.back()[1], hi);
-        else
+        } else {
             out.bounds.push_back({lo, hi});
+        }
     }
     return out;
 }
@@ -828,12 +974,16 @@ std::vector<VerifyGridStep> aux_grid(const AdaptiveResult &R, const ExactTime &T
     ExactTime t;
     for (std::size_t j = 0; j < R.time_step.size(); ++j) {
         grid.push_back({R.time_step[j], R.time_interval[j].has_value(), R.budget[j]});
-        if (j + 1 < R.time_step.size()) t = t + ExactTime(R.time_step[j]);
+        if (j + 1 < R.time_step.size()) {
+            t = t + ExactTime(R.time_step[j]);
+        }
     }
     if (!grid.empty() && R.time.back() >= t_final - margin) {
         const ExactTime rest = T - t;
         double dt = rest.nearest();
-        if (ExactTime(dt) < rest) dt = std::nextafter(dt, kInf);
+        if (ExactTime(dt) < rest) {
+            dt = std::nextafter(dt, kInf);
+        }
         grid.back().dt = std::max(grid.back().dt, dt);
     }
     return grid;
@@ -845,7 +995,9 @@ std::vector<VerifyGridStep> aux_grid(const AdaptiveResult &R, const ExactTime &T
 /// The point of the box [-1, 1]^m that is extreme along v: the signs of v (1 for 0).
 std::vector<double> aux_signs(const std::vector<double> &v) {
     std::vector<double> s(v.size());
-    for (std::size_t i = 0; i < v.size(); ++i) s[i] = v[i] < 0 ? -1.0 : 1.0;
+    for (std::size_t i = 0; i < v.size(); ++i) {
+        s[i] = v[i] < 0 ? -1.0 : 1.0;
+    }
     return s;
 }
 
@@ -858,9 +1010,12 @@ aux_witness_candidates(const VerifyZonoSystem &S, const VerifySpecSet &spec, dou
     std::vector<double> aug(std::size_t(N * N), 0.0);
     const std::vector<double> a = S.A.data();
     for (int64_t i = 0; i < n; ++i) {
-        for (int64_t j = 0; j < n; ++j) aug[std::size_t(i * N + j)] = a[std::size_t(i * n + j)] * t;
-        for (int64_t j = 0; j < k; ++j)
+        for (int64_t j = 0; j < n; ++j) {
+            aug[std::size_t(i * N + j)] = a[std::size_t(i * n + j)] * t;
+        }
+        for (int64_t j = 0; j < k; ++j) {
             aug[std::size_t(i * N + n + j)] = S.B[std::size_t(i * k + j)] * t;
+        }
     }
     const std::vector<double> E = Tensor::like(S.A, aug, {N, N}).expm().data();
     // y0 = C (Phi x0 + Gamma uc), Mb = C Phi G0, Mu = C Gamma GU
@@ -869,14 +1024,16 @@ aux_witness_candidates(const VerifyZonoSystem &S, const VerifySpecSet &spec, dou
         for (int64_t j = 0; j < n; ++j) {
             const double e = E[std::size_t(i * N + j)];
             x[i] += e * S.x0[j];
-            for (int64_t c = 0; c < m; ++c)
+            for (int64_t c = 0; c < m; ++c) {
                 Xb[std::size_t(i * m + c)] += e * S.G0[std::size_t(j * m + c)];
+            }
         }
         for (int64_t j = 0; j < k; ++j) {
             const double g = E[std::size_t(i * N + n + j)];
             x[i] += g * S.uc[j];
-            for (int64_t c = 0; c < p; ++c)
+            for (int64_t c = 0; c < p; ++c) {
                 Xu[std::size_t(i * p + c)] += g * S.GU[std::size_t(j * p + c)];
+            }
         }
     }
     // the rows of the specification on the coefficients: h'y = h'y0 + (h'Mb) b + (h'Mu) beta
@@ -884,17 +1041,25 @@ aux_witness_candidates(const VerifyZonoSystem &S, const VerifySpecSet &spec, dou
     std::vector<double> off(rows, 0.0);
     std::vector<std::vector<double>> rb(rows, std::vector<double>(m, 0.0)),
         ru(rows, std::vector<double>(p, 0.0));
-    for (std::size_t r = 0; r < rows; ++r)
-        for (int64_t l = 0; l < q; ++l)
+    for (std::size_t r = 0; r < rows; ++r) {
+        for (int64_t l = 0; l < q; ++l) {
             for (int64_t i = 0; i < n; ++i) {
                 const double hc = spec.a[r][l] * S.C[std::size_t(l * n + i)];
                 off[r] += hc * x[i];
-                for (int64_t c = 0; c < m; ++c) rb[r][c] += hc * Xb[std::size_t(i * m + c)];
-                for (int64_t c = 0; c < p; ++c) ru[r][c] += hc * Xu[std::size_t(i * p + c)];
+                for (int64_t c = 0; c < m; ++c) {
+                    rb[r][c] += hc * Xb[std::size_t(i * m + c)];
+                }
+                for (int64_t c = 0; c < p; ++c) {
+                    ru[r][c] += hc * Xu[std::size_t(i * p + c)];
+                }
             }
+        }
+    }
     std::vector<std::pair<std::vector<double>, std::vector<double>>> out;
     if (spec.safe) {
-        for (std::size_t r = 0; r < rows; ++r) out.emplace_back(aux_signs(rb[r]), aux_signs(ru[r]));
+        for (std::size_t r = 0; r < rows; ++r) {
+            out.emplace_back(aux_signs(rb[r]), aux_signs(ru[r]));
+        }
         return out;
     }
     // max s subject to the rows h_r'y + s <= b_r over the box of the coefficients
@@ -915,11 +1080,17 @@ aux_witness_candidates(const VerifyZonoSystem &S, const VerifySpecSet &spec, dou
         lp.bineq.push_back(spec.b[r] - off[r]);
     }
     const LinProgResult res = linprog(lp);
-    if (res.status != LinProgResult::Status::optimal || !(res.fval < 0)) return out;
+    if (res.status != LinProgResult::Status::optimal || !(res.fval < 0)) {
+        return out;
+    }
     auto clamp = [](double v) { return std::min(1.0, std::max(-1.0, v)); };
     std::vector<double> b(m), beta(p);
-    for (int64_t c = 0; c < m; ++c) b[c] = clamp(res.x[c]);
-    for (int64_t c = 0; c < p; ++c) beta[c] = clamp(res.x[m + c]);
+    for (int64_t c = 0; c < m; ++c) {
+        b[c] = clamp(res.x[c]);
+    }
+    for (int64_t c = 0; c < p; ++c) {
+        beta[c] = clamp(res.x[m + c]);
+    }
     out.emplace_back(std::move(b), std::move(beta));
     return out;
 }
@@ -933,13 +1104,22 @@ std::optional<Falsification> aux_falsify(VerifyZonotopePass &pass,
     const VerifyZonoSystem &S = pass.system();
     for (const double share : kWitnessShares) {
         const double t = std::min(t_final, t0 + share * (t1 - t0));
-        if (!(t > 0)) continue;
+        if (!(t > 0)) {
+            continue;
+        }
         for (const auto &[b, beta] : aux_witness_candidates(S, specs[spec], t)) {
-            if (trace) trace->witnesses.push_back({spec, t, b, beta});
-            if (!pass.witness(specs[spec], t, b, beta)) continue;
+            if (trace) {
+                trace->witnesses.push_back({spec, t, b, beta});
+            }
+            if (!pass.witness(specs[spec], t, b, beta)) {
+                continue;
+            }
             std::vector<double> x0(S.x0);
-            for (int64_t i = 0; i < S.n; ++i)
-                for (int64_t c = 0; c < S.m; ++c) x0[i] += S.G0[std::size_t(i * S.m + c)] * b[c];
+            for (int64_t i = 0; i < S.n; ++i) {
+                for (int64_t c = 0; c < S.m; ++c) {
+                    x0[i] += S.G0[std::size_t(i * S.m + c)] * b[c];
+                }
+            }
             return Falsification{Tensor::like(S.A, x0, {S.n}), t};
         }
     }
@@ -976,7 +1156,9 @@ VerifyResult priv_verify_ra_zonotope(const LinearSys &sys, const Zonotope &R0, c
     // The sound pass, the specifications as it checks them and their exact unverified times
     VerifyZonotopePass pass(aux_sound_system(sys, R0, U));
     aux_attach_weight(pass, t_final);
-    if (trace) trace->weight = pass.weight();
+    if (trace) {
+        trace->weight = pass.weight();
+    }
     const std::vector<VerifySpecSet> sound_specs = aux_sound_specs(specs);
     const ExactTime T(t_final);
     std::vector<ExactIntervals> unsat(specs.size(), ExactIntervals{{ExactTime(), T}});
@@ -994,23 +1176,26 @@ VerifyResult priv_verify_ra_zonotope(const LinearSys &sys, const Zonotope &R0, c
     int sound_refinements = 0;
     while (true) {
         ++res.iterations;
-        if (!(emax > 0) || !std::isfinite(emax))
+        if (!(emax > 0) || !std::isfinite(emax)) {
             CORA_FAIL(Error::special_error,
                       "LinearSys::verify: the error bound left the valid range");
+        }
 
         // The tuning's outer approximation with the bound emax, where the flags have not verified.
         std::vector<VerifyTime> times;
         times.reserve(unsafe_sets.size() + safe_sets.size());
-        for (std::vector<Poly> *sets : {&unsafe_sets, &safe_sets})
+        for (std::vector<Poly> *sets : {&unsafe_sets, &safe_sets}) {
             for (Poly &P : *sets) {
                 P.time = aux_tuning_time(unsat[P.spec], margin, t_final);
                 times.push_back(P.time);
             }
+        }
         const AdaptiveResult R = priv_reach_adaptive(taylor, ap, times, emax, true, savedata);
         res.num_steps = static_cast<int>(R.time_interval.size());
         res.time_step = kInf;
-        for (std::size_t j = 0; j + 1 < R.time.size(); ++j)
+        for (std::size_t j = 0; j + 1 < R.time.size(); ++j) {
             res.time_step = std::min(res.time_step, R.time[j + 1] - R.time[j]);
+        }
 
         // The sound pass on the tuning's grid: its flags remove the verified steps.
         std::vector<VerifyGridStep> grid = aux_grid(R, T, margin, t_final);
@@ -1032,20 +1217,28 @@ VerifyResult priv_verify_ra_zonotope(const LinearSys &sys, const Zonotope &R0, c
             steps = pass.run(sound_specs, grid, &failed);
         }
         // the flags remove the verified steps of every specification
-        if (trace) trace->passes.push_back(grid);
+        if (trace) {
+            trace->passes.push_back(grid);
+        }
         const double left_before = aux_unverified_length(unsat);
         if (steps) {
             ExactTime t0;
             for (std::size_t j = 0; j < grid.size(); ++j) {
                 const ExactTime t1 = t0 + ExactTime(grid[j].dt);
-                if ((*steps)[j])
-                    for (std::size_t s = 0; s < specs.size(); ++s)
-                        if ((*steps)[j]->flags[s]) priv_verify_setdiff_exact(unsat[s], t0, t1);
+                if ((*steps)[j]) {
+                    for (std::size_t s = 0; s < specs.size(); ++s) {
+                        if ((*steps)[j]->flags[s]) {
+                            priv_verify_setdiff_exact(unsat[s], t0, t1);
+                        }
+                    }
+                }
                 t0 = t1;
             }
         }
         bool all_verified = true;
-        for (const ExactIntervals &u : unsat) all_verified = all_verified && u.empty();
+        for (const ExactIntervals &u : unsat) {
+            all_verified = all_verified && u.empty();
+        }
         if (all_verified) {
             res.verified = true;
             return finish();
@@ -1076,55 +1269,82 @@ VerifyResult priv_verify_ra_zonotope(const LinearSys &sys, const Zonotope &R0, c
         // Safe sets -------------------------------------------------------------------------------
 
         // The outer approximation inside the safe sets, the inner one not inside: unsafe.
-        for (const Poly &P : safe_sets)
+        for (const Poly &P : safe_sets) {
             for (std::size_t j = 0; j < R.time_interval.size(); ++j) {
-                if (!R.time_interval[j] || !P.time.is_intersecting(R.time[j], R.time[j + 1]))
+                if (!R.time_interval[j] || !P.time.is_intersecting(R.time[j], R.time[j + 1])) {
                     continue;
+                }
                 const ZHost Z = aux_zhost(*R.time_interval[j]);
                 const double err = R.time_interval_error[j];
                 double d = aux_containment_check_zono(Z, P);
-                if (d > d_go) d_go = d, ind_go = static_cast<int>(j);
+                if (d > d_go) {
+                    d_go = d, ind_go = static_cast<int>(j);
+                }
                 // One halfspace perpendicular to an axis: no need for the inner approximation.
-                if (P.fast_inner && d > err) return falsified(P, j);
+                if (P.fast_inner && d > err) {
+                    return falsified(P, j);
+                }
                 if (d > err) {
                     d = aux_containment_check_inner(inner_of(j), P);
-                    if (d > 0) return falsified(P, j);
+                    if (d > 0) {
+                        return falsified(P, j);
+                    }
                 } else {
                     d = d - err;
                 }
-                if (d > d_gi) d_gi = d, ind_gi = static_cast<int>(j);
+                if (d > d_gi) {
+                    d_gi = d, ind_gi = static_cast<int>(j);
+                }
             }
+        }
 
 
         // Unsafe sets -----------------------------------------------------------------------------
 
         // The outer approximation outside the unsafe sets, the inner one inside: unsafe.
-        for (const Poly &P : unsafe_sets)
+        for (const Poly &P : unsafe_sets) {
             for (std::size_t j = 0; j < R.time_interval.size(); ++j) {
-                if (!R.time_interval[j] || !P.time.is_intersecting(R.time[j], R.time[j + 1]))
+                if (!R.time_interval[j] || !P.time.is_intersecting(R.time[j], R.time[j + 1])) {
                     continue;
+                }
                 const ZHost Z = aux_zhost(*R.time_interval[j]);
-                if (!aux_intersection_check_fast(Z, P)) continue;
+                if (!aux_intersection_check_fast(Z, P)) {
+                    continue;
+                }
                 double d = aux_distance_intersection_zono(Z, P);
-                if (d > d_fo) d_fo = d, ind_fo = static_cast<int>(j);
-                if (P.fast_inner && d > R.time_interval_error[j]) return falsified(P, j);
+                if (d > d_fo) {
+                    d_fo = d, ind_fo = static_cast<int>(j);
+                }
+                if (P.fast_inner && d > R.time_interval_error[j]) {
+                    return falsified(P, j);
+                }
                 d = aux_intersection_check_inner(inner_of(j), P);
                 // The program returns 0 for an intersection up to its accuracy.
-                if (d <= numerics::kLpDistanceZero) d = 0;
-                if (d < 0) return falsified(P, j);
-                if (d < d_fi) d_fi = d, ind_fi = static_cast<int>(j), poly_fi = &P;
+                if (d <= numerics::kLpDistanceZero) {
+                    d = 0;
+                }
+                if (d < 0) {
+                    return falsified(P, j);
+                }
+                if (d < d_fi) {
+                    d_fi = d, ind_fi = static_cast<int>(j), poly_fi = &P;
+                }
             }
+        }
 
         // Decided by the tuning: a violation to witness, or verified where the flags are not yet.
-        if (d_fi == 0 && !(d_go <= 0 && d_fo <= 0)) return falsified(*poly_fi, std::size_t(ind_fi));
+        if (d_fi == 0 && !(d_go <= 0 && d_fo <= 0)) {
+            return falsified(*poly_fi, std::size_t(ind_fi));
+        }
         if (d_go <= 0 && d_fo <= 0) {
             // the sound pass gained nothing on a finer bound: the error carry it cannot shrink
             const bool progress = aux_unverified_length(unsat) < left_before;
             ++sound_refinements;
             // the cap (tuning): undecided once the refinements are spent, gain nothing or take long
             if (sound_refinements > kSoundRefinements || (sound_refinements > 1 && !progress) ||
-                priv_seconds_since(start) > kSoundRefineSeconds)
+                priv_seconds_since(start) > kSoundRefineSeconds) {
                 return finish();
+            }
             emax *= 0.1;
             continue;
         }
@@ -1140,11 +1360,16 @@ VerifyResult priv_verify_ra_zonotope(const LinearSys &sys, const Zonotope &R0, c
             ind = ind_fi;
         }
         // an outer distance counts only where some step met the set (else it is -Inf)
-        if (ind_fo >= 0 && d_fo != 0 && d_fo < d) d = d_fo, ind = ind_fo;
-        if (ind_go >= 0 && d_go >= 0 && d_go < d) d = d_go, ind = ind_go;
-        if (ind < 0)
+        if (ind_fo >= 0 && d_fo != 0 && d_fo < d) {
+            d = d_fo, ind = ind_fo;
+        }
+        if (ind_go >= 0 && d_go >= 0 && d_go < d) {
+            d = d_go, ind = ind_go;
+        }
+        if (ind < 0) {
             CORA_FAIL(Error::special_error,
                       "LinearSys::verify: no step to refine the error bound by");
+        }
         emax = std::max(0.1 * emax, std::min(d * emax / R.time_interval_error[ind], 0.9 * emax));
     }
 }

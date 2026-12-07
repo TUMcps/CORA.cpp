@@ -19,7 +19,9 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     // on three sizes
     test::oracle::run("zonotope.supportFunc", [](test::oracle::Random &rnd) {
         for (const auto &[n, m] : {std::pair{2, 3}, {5, 30}, {20, 200}}) {

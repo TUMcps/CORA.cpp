@@ -44,7 +44,9 @@ Tensor Ellipsoid::volume() const {
     // 1. batch shape
     const Shape batch(std::vector<int64_t>(q_.shape().begin(), q_.shape().end() - 1));
     // 2. empty: zero
-    if (priv_is_empty(*this)) return q_.zeros_like(batch);
+    if (priv_is_empty(*this)) {
+        return q_.zeros_like(batch);
+    }
     // 3. dimension
     const double n = static_cast<double>(dim());
     // 4. the unit ball volume

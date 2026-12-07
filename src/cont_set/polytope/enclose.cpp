@@ -38,10 +38,11 @@ namespace {
 
 /// Raises if the inputs of Polytope::enclose are wrong.
 void aux_check_inputs(const Polytope &self, const Polytope &P2) {
-    if (!(P2.dim() == self.dim()))
+    if (!(P2.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "enclose: the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(P2.dim()));
+    }
 }
 
 } // namespace
@@ -52,7 +53,9 @@ void aux_check_inputs(const Polytope &self, const Polytope &P2) {
 Polytope Polytope::enclose(const Polytope &P2) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, P2);
+    if (checks.on()) {
+        aux_check_inputs(*this, P2);
+    }
 
     // 1. the convex hull
     return convex_hull(P2);
@@ -69,7 +72,9 @@ Polytope Polytope::enclose(const Tensor &, const Polytope &) const {
 
 Set Polytope::enclose_impl(const ContSet &S2) const {
     // 1. a polytope
-    if (S2.class_id() == ClassId::polytope) return enclose(static_cast<const Polytope &>(S2));
+    if (S2.class_id() == ClassId::polytope) {
+        return enclose(static_cast<const Polytope &>(S2));
+    }
     // 2. no other set
     priv_noops("enclose", *this, &S2);
 }

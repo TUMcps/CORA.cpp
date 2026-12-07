@@ -41,11 +41,12 @@ SparseMatrix SparseMatrix::transpose() const {
     // 3. room for them
     j.reserve(values_.size());
     // 4. each entry (r, c) becomes (c, r)
-    for (int64_t r = 0; r < rows_; ++r)
+    for (int64_t r = 0; r < rows_; ++r) {
         for (int64_t k = row_start_[size_t(r)]; k < row_start_[size_t(r) + 1]; ++k) {
             i.push_back(columns_[size_t(k)]);
             j.push_back(r);
         }
+    }
     // 5. the transposed matrix
     return {cols_, rows_, i, j, values_};
 }

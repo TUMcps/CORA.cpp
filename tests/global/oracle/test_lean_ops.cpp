@@ -43,7 +43,9 @@ bool aux_shape(const lean::Zonotope &Z, int64_t n, int64_t m) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     const lean::DTypeScope binary64("binary64");
     const lean::Interval I(aux_matrix(2, 1, {1, -2}), aux_matrix(2, 1, {3, 4}));
     const lean::Interval J(aux_matrix(2, 1, {0.5, -1}), aux_matrix(2, 1, {2, 3}));
@@ -65,8 +67,9 @@ int main() {
           I.tanh(),       P.log(),    U.asin(),   U.acos(),       I.atan(),     I.asinh(),
           G.acosh(),      U.atanh(),  I.atan2(P), I.enlarge(2),   I.power(3),   I.rdivide(P),
           I.mrdivide(4),  I.plus(J),  I.minus(J), I.times(J),     I.unite(J),   I.convex_hull(J),
-          I.mink_diff(J), I.min(J),   I.max(J),   I.intersect(J), I.enclose(J), I.reduce(1)})
+          I.mink_diff(J), I.min(J),   I.max(J),   I.intersect(J), I.enclose(J), I.reduce(1)}) {
         test::check(aux_shape(R, 2, 1), "an elementwise operation keeps the shape");
+    }
     test::check(I.plus(J).inf().gather().data()[0] == 1.5, "plus adds the infima");
     test::check(I.cart_prod(J).inf().rows() == 4, "cart_prod stacks");
     test::check(aux_shape(I.linear_map(M), 2, 1) && aux_shape(I.linear_map(A), 2, 1),

@@ -40,9 +40,10 @@ namespace {
 
 /// Raises if the inputs of ConPolyZono::intersect are wrong.
 void aux_check_inputs(const ConPolyZono &self, const ConPolyZono &S) {
-    if (!(S.dim() == self.dim()))
+    if (!(S.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("intersect: the sets differ in dimension"));
+    }
 }
 
 } // namespace
@@ -68,7 +69,9 @@ ConPolyZono ConPolyZono::dependent() const {
 ConPolyZono ConPolyZono::intersect(const ConPolyZono &S) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, S);
+    if (checks.on()) {
+        aux_check_inputs(*this, S);
+    }
 
     // 1. both sets in dependent form
     const ConPolyZono a = dependent(), b = S.dependent();

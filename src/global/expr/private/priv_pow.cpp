@@ -35,14 +35,22 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Range priv_pow(const Range &a, int n) {
-    if (n < 0) return priv_div(Range(priv_constant(a.lo, 1.0)), priv_pow(a, -n));
-    if (n == 0) return Range(priv_constant(a.lo, 1.0));
+    if (n < 0) {
+        return priv_div(Range(priv_constant(a.lo, 1.0)), priv_pow(a, -n));
+    }
+    if (n == 0) {
+        return Range(priv_constant(a.lo, 1.0));
+    }
     const Tensor p = priv_power(a.lo, n), q = priv_power(a.hi, n);
-    if (n % 2 == 1) return {p, q}; // odd powers grow
+    if (n % 2 == 1) {
+        return {p, q}; // odd powers grow
+    }
     // An even power dips to 0 where the range contains 0.
     const std::vector<double> lo = a.lo.data(), hi = a.hi.data();
     std::vector<double> keep(lo.size());
-    for (std::size_t i = 0; i < lo.size(); ++i) keep[i] = !(lo[i] <= 0 && hi[i] >= 0);
+    for (std::size_t i = 0; i < lo.size(); ++i) {
+        keep[i] = !(lo[i] <= 0 && hi[i] >= 0);
+    }
     return {p.minimum(q).multiply(priv_mask(a.lo, keep)), p.maximum(q)};
 }
 

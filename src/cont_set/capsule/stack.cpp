@@ -35,13 +35,16 @@ namespace {
 
 /// Raises if the inputs of Capsule::stack are wrong.
 void aux_check_inputs(const std::vector<Capsule> &Cs) {
-    if (!(!Cs.empty()))
+    if (!(!Cs.empty())) {
         CORA_FAIL(Error::wrong_value, std::string("stack: give at least one capsule"));
-    for (const Capsule &C : Cs)
-        if (!(C.c().shape() == Cs[0].c().shape()))
+    }
+    for (const Capsule &C : Cs) {
+        if (!(C.c().shape() == Cs[0].c().shape())) {
             CORA_FAIL(Error::dimension_mismatch,
                       "stack: the capsules must have one shape, got the centers " +
                           shape_text(Cs[0].c().shape()) + " and " + shape_text(C.c().shape()));
+        }
+    }
 }
 
 } // namespace
@@ -52,7 +55,9 @@ void aux_check_inputs(const std::vector<Capsule> &Cs) {
 Capsule Capsule::stack(const std::vector<Capsule> &Cs) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(Cs);
+    if (checks.on()) {
+        aux_check_inputs(Cs);
+    }
 
     // 1. centers, generators and radii of the members
     std::vector<Tensor> cs, gs, rs;

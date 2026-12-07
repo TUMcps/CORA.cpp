@@ -31,7 +31,9 @@ namespace {
 
 double max_abs(const Tensor &t) {
     double m = 0.0;
-    for (const double v : t.data()) m = std::max(m, std::abs(v));
+    for (const double v : t.data()) {
+        m = std::max(m, std::abs(v));
+    }
     return m;
 }
 

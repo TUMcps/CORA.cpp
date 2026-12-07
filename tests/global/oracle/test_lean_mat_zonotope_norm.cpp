@@ -32,7 +32,9 @@ Tensor set_norm(const ContSet &S, Tensor::Norm type) { return S.norm(type); }
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("matZonotope.norm", [](test::oracle::Random &rnd) {
         for (const auto &[r, c, h] : {std::array<int64_t, 3>{2, 2, 1}, {3, 4, 2}, {5, 1, 3}}) {
             const Zonotope A = rnd.mat_zonotope(r, c, h);

@@ -75,13 +75,17 @@ LinProgResult aux_no_variables(const LinProg &lp) {
 /// The program with each of the costs (they share phase 1).
 std::vector<LinProgResult> aux_solve(const LinProg &lp,
                                      const std::vector<std::vector<double>> &costs) {
-    if (lp.n > 0) return linprog_costs(lp, costs);
+    if (lp.n > 0) {
+        return linprog_costs(lp, costs);
+    }
     return std::vector<LinProgResult>(costs.size(), aux_no_variables(lp));
 }
 
 /// The program with the one cost f.
 LinProgResult aux_solve(LinProg lp, const std::vector<double> &f) {
-    if (lp.n == 0) return aux_no_variables(lp);
+    if (lp.n == 0) {
+        return aux_no_variables(lp);
+    }
     lp.f = f;
     return linprog(lp);
 }
@@ -133,15 +137,18 @@ HostH aux_halfspaces(const LinProg &lp) {
     const std::size_t n = std::size_t(lp.n);
     HostH H;
     H.n = lp.n;
-    for (std::size_t i = 0; i < lp.bineq.size(); ++i)
+    for (std::size_t i = 0; i < lp.bineq.size(); ++i) {
         H.A.emplace_back(lp.Aineq.begin() + std::ptrdiff_t(i * n),
                          lp.Aineq.begin() + std::ptrdiff_t((i + 1) * n));
+    }
     H.b = lp.bineq;
     // the finite sides of the box as rows
     for (const double sign : {-1.0, 1.0}) {
         const std::vector<double> &side = sign < 0 ? lp.lb : lp.ub;
         for (std::size_t j = 0; j < n; ++j) {
-            if (std::isinf(side[j])) continue;
+            if (std::isinf(side[j])) {
+                continue;
+            }
             Row row(n, 0.0);
             row[j] = sign;
             H.A.push_back(row);
@@ -149,18 +156,20 @@ HostH aux_halfspaces(const LinProg &lp) {
         }
     }
     // the equalities
-    for (std::size_t i = 0; i < lp.beq.size(); ++i)
+    for (std::size_t i = 0; i < lp.beq.size(); ++i) {
         H.Ae.emplace_back(lp.Aeq.begin() + std::ptrdiff_t(i * n),
                           lp.Aeq.begin() + std::ptrdiff_t((i + 1) * n));
+    }
     H.be = lp.beq;
     return H;
 }
 
 /// Fails unless the programs run on one polytope in halfspace form.
 void aux_require_single_h(const Polytope &P) {
-    if (!P.is_h_rep() || P.A().ndim() != 2)
+    if (!P.is_h_rep() || P.A().ndim() != 2) {
         CORA_FAIL(Error::not_supported,
                   "LinearPrograms: a single polytope in halfspace form, not a batch");
+    }
 }
 
 
@@ -168,14 +177,17 @@ void aux_require_single_h(const Polytope &P) {
 
 /// Raises if the inputs of LinearPrograms::LinearPrograms are wrong.
 void aux_check_inputs(const std::vector<double> &lb, const std::vector<double> &ub, int64_t n) {
-    if (!(aux_box_fits(lb, ub, n))) CORA_FAIL(Error::dimension_mismatch, aux_box_text(lb, ub, n));
+    if (!(aux_box_fits(lb, ub, n))) {
+        CORA_FAIL(Error::dimension_mismatch, aux_box_text(lb, ub, n));
+    }
 }
 
 /// Raises if the inputs of Polytope::linear_programs are wrong.
 void aux_check_inputs(const Polytope &self, const std::vector<double> &lb,
                       const std::vector<double> &ub) {
-    if (!(aux_box_fits(lb, ub, self.dim())))
+    if (!(aux_box_fits(lb, ub, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch, aux_box_text(lb, ub, self.dim()));
+    }
 }
 
 } // namespace
@@ -190,7 +202,9 @@ Polytope::LinearPrograms::LinearPrograms(const Polytope &P, std::vector<double> 
     // check inputs
     InputChecks checks;
 
-    if (checks.on()) aux_check_inputs(lb, ub, P.dim());
+    if (checks.on()) {
+        aux_check_inputs(lb, ub, P.dim());
+    }
 
     // 1. the programs run on one set, checked even inside another operation
     aux_require_single_h(P);
@@ -202,7 +216,9 @@ Polytope::LinearPrograms Polytope::linear_programs(std::vector<double> lb,
                                                    std::vector<double> ub) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, lb, ub);
+    if (checks.on()) {
+        aux_check_inputs(*this, lb, ub);
+    }
 
     // 1. the programs
     return {*this, std::move(lb), std::move(ub)};
@@ -216,7 +232,9 @@ bool Polytope::LinearPrograms::is_empty() const {
     InputChecks checks;
 
     // 1. the box alone has a point
-    if (lp_.bineq.empty() && lp_.beq.empty()) return false;
+    if (lp_.bineq.empty() && lp_.beq.empty()) {
+        return false;
+    }
     // 2. a program for the point
     return aux_solve(lp_, std::vector<double>(std::size_t(lp_.n), 0.0)).status !=
            LinProgResult::Status::optimal;
@@ -233,15 +251,21 @@ Polytope::LinearPrograms::range(const std::vector<double> &f) const {
     // 1. both ends from the programs of f and -f
     std::vector<double> neg = f;
     // 2. the negated cost
-    for (double &x : neg) x = -x;
+    for (double &x : neg) {
+        x = -x;
+    }
     // 3. both programs
     const std::vector<LinProgResult> both = aux_solve(lp_, {f, neg});
     // 4. the two ends
     const LinProgResult &lower = both[0], &upper = both[1];
     // 5. no lower end
-    if (lower.status != LinProgResult::Status::optimal) return std::nullopt;
+    if (lower.status != LinProgResult::Status::optimal) {
+        return std::nullopt;
+    }
     // 6. no upper end
-    if (upper.status != LinProgResult::Status::optimal) return std::nullopt;
+    if (upper.status != LinProgResult::Status::optimal) {
+        return std::nullopt;
+    }
     // 7. the range
     return std::pair{lower.fval, -upper.fval};
 }
@@ -254,11 +278,15 @@ Polytope::LinearPrograms::maximum(const std::vector<double> &f) const {
     // 1. the maximum of f is the negated minimum of -f
     std::vector<double> neg = f;
     // 2. the negated cost
-    for (double &x : neg) x = -x;
+    for (double &x : neg) {
+        x = -x;
+    }
     // 3. the program
     LinProgResult best = aux_solve(lp_, neg);
     // 4. no maximum
-    if (best.status != LinProgResult::Status::optimal) return std::nullopt;
+    if (best.status != LinProgResult::Status::optimal) {
+        return std::nullopt;
+    }
     // 5. the maximum
     return Maximum{-best.fval, std::move(best.x)};
 }

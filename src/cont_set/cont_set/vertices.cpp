@@ -36,11 +36,12 @@ namespace {
 
 /// Raises if the inputs of ContSet::vertices are wrong.
 void aux_check_inputs(const ContSet &self) {
-    if (!(self.dim() == 2 && !priv_is_matrix_set(self)))
+    if (!(self.dim() == 2 && !priv_is_matrix_set(self))) {
         CORA_FAIL(Error::not_supported,
                   "vertices: needs a two-dimensional set of vectors, (&self) one has " +
                       std::to_string(self.dim()) +
                       " dimensions; project it first, e.g. S.project({0, 1})");
+    }
 }
 
 } // namespace
@@ -51,7 +52,9 @@ void aux_check_inputs(const ContSet &self) {
 std::vector<Outline> ContSet::vertices() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this);
+    if (checks.on()) {
+        aux_check_inputs(*this);
+    }
 
     // 1. the class checks the rest
     checks.hand_over();

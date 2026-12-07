@@ -74,12 +74,14 @@ Sums aux_extremal_sums(const Tensor &A, const Tensor &Aabs, double time_step, in
 
 /// Raises if the inputs of LinearSys::correction_matrix_state are wrong.
 void aux_check_inputs(double time_step, int taylor_terms) {
-    if (!(time_step > 0))
+    if (!(time_step > 0)) {
         CORA_FAIL(Error::wrong_value, "correction matrix: time_step must be positive, got " +
                                           std::to_string(time_step));
-    if (!(taylor_terms >= 1))
+    }
+    if (!(taylor_terms >= 1)) {
         CORA_FAIL(Error::wrong_value, "correction matrix: taylor_terms must be at least 1, got " +
                                           std::to_string(taylor_terms));
+    }
 }
 
 } // namespace
@@ -90,10 +92,14 @@ void aux_check_inputs(double time_step, int taylor_terms) {
 Interval LinearSys::correction_matrix_state(double time_step, int taylor_terms) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(time_step, taylor_terms);
+    if (checks.on()) {
+        aux_check_inputs(time_step, taylor_terms);
+    }
 
     // 1. CORALean's taylorMatricesFloat (or the entrywise matrices when asked for)
-    if (const auto c = priv_taylor_corrections(A(), time_step, taylor_terms)) return c->F;
+    if (const auto c = priv_taylor_corrections(A(), time_step, taylor_terms)) {
+        return c->F;
+    }
     // 2. the absolute values of A
     const Tensor Aabs = A().abs();
     // 3. the sums of the extremal terms of the series

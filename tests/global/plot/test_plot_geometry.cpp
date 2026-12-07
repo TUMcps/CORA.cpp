@@ -35,7 +35,9 @@ double area(const Outline &p) {
 
 double total_area(const std::vector<Outline> &loops) {
     double a = 0;
-    for (const Outline &p : loops) a += area(p);
+    for (const Outline &p : loops) {
+        a += area(p);
+    }
     return a;
 }
 
@@ -154,8 +156,9 @@ void thinning_removes_needless_vertices() {
 std::vector<Point3> cube_corners() {
     std::vector<Point3> p;
     p.reserve(8);
-    for (int k = 0; k < 8; ++k)
+    for (int k = 0; k < 8; ++k) {
         p.push_back({double(k & 1), double((k >> 1) & 1), double((k >> 2) & 1)});
+    }
     return p;
 }
 
@@ -180,8 +183,9 @@ bool faces_outward(const std::vector<std::vector<Point3>> &faces, const Point3 &
                           u[0] * v[1] - u[1] * v[0]};
         if (n[0] * (f[0][0] - center[0]) + n[1] * (f[0][1] - center[1]) +
                 n[2] * (f[0][2] - center[2]) <=
-            0)
+            0) {
             return false;
+        }
     }
     return true;
 }
@@ -192,8 +196,9 @@ void the_hull_of_a_cube_is_six_squares() {
     points.push_back({0.5, 0.5, 0});   // on a face
     const std::vector<std::vector<Point3>> faces = hull_faces(points);
     check(faces.size() == 6, "six faces");
-    for (const auto &f : faces)
+    for (const auto &f : faces) {
         check(f.size() == 4 && close(face_area(f), 1), "each a unit square");
+    }
     check(faces_outward(faces, {0.5, 0.5, 0.5}), "counter-clockwise seen from outside");
 }
 
@@ -222,16 +227,20 @@ void the_hull_of_a_zonotope() {
         const std::vector<Point3> corners = Z.vertices_3d()[0];
         const std::vector<std::vector<Point3>> faces = hull_faces(corners);
         std::size_t edges = 0;
-        for (const auto &f : faces) edges += f.size();
+        for (const auto &f : faces) {
+            edges += f.size();
+        }
         check(corners.size() - edges / 2 + faces.size() == 2,
               "Euler's formula for m = " + std::to_string(m));
         check(faces.size() == static_cast<std::size_t>(m) * static_cast<std::size_t>(m - 1),
               "m (m - 1) faces for generic generators");
         Point3 c = {0, 0, 0};
-        for (const Point3 &p : corners)
-            for (int k = 0; k < 3; ++k)
+        for (const Point3 &p : corners) {
+            for (int k = 0; k < 3; ++k) {
                 c[static_cast<std::size_t>(k)] +=
                     p[static_cast<std::size_t>(k)] / double(corners.size());
+            }
+        }
         check(faces_outward(faces, c), "outward for m = " + std::to_string(m));
     }
 }

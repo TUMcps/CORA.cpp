@@ -100,19 +100,22 @@ Zonotope aux_null_space(const ConZonotope &cz) {
 
 /// Raises if the inputs of ConZonotope::zonotope are wrong.
 void aux_check_inputs(const std::string &method, const Tensor &c) {
-    if (!(method == "nullSpace" || method == "reduce"))
+    if (!(method == "nullSpace" || method == "reduce")) {
         CORA_FAIL(Error::wrong_value,
                   "zonotope: the method must be 'nullSpace' or 'reduce', got '" + method + "'");
-    if (!(c.ndim() == 1))
+    }
+    if (!(c.ndim() == 1)) {
         CORA_FAIL(Error::not_supported,
                   std::string("zonotope: it supports a single set, not a batch"));
+    }
 }
 
 /// Fails if the set is empty: CORA.cpp has no empty zonotope.
 void aux_require_points(const ConZonotope &self) {
-    if (priv_is_empty(priv_host_con_zonotope(self)))
+    if (priv_is_empty(priv_host_con_zonotope(self))) {
         CORA_FAIL(Error::empty_set,
                   std::string("zonotope: the set is empty and CORA.cpp has no empty zonotope"));
+    }
 }
 
 } // namespace
@@ -123,14 +126,20 @@ void aux_require_points(const ConZonotope &self) {
 Zonotope ConZonotope::zonotope(const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(method, c_);
+    if (checks.on()) {
+        aux_check_inputs(method, c_);
+    }
 
     // 1. no constraint: the zonotope as it is
-    if (A().shape()[A().ndim() - 2] == 0) return Zonotope(c_, G_);
+    if (A().shape()[A().ndim() - 2] == 0) {
+        return Zonotope(c_, G_);
+    }
     // 2. a set without points has no zonotope
     aux_require_points(*this);
     // 3. the null space of the constraints
-    if (method == "nullSpace") return aux_null_space(*this);
+    if (method == "nullSpace") {
+        return aux_null_space(*this);
+    }
     // 4. else the reduced set
     const ConZonotope reduced = reduce(int(G_.size(-2) / dim()) + 1);
     // 5. its zonotope

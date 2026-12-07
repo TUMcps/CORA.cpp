@@ -32,10 +32,14 @@ void vertices_3d_property(const std::string &b) {
     const Ellipsoid E = test::random_ellipsoid(rng, 3);
     const std::vector<Point3> V = E.vertices_3d()[0];
     std::vector<double> flat;
-    for (const Point3 &p : V) flat.insert(flat.end(), {p[0], p[1], p[2]});
+    for (const Point3 &p : V) {
+        flat.insert(flat.end(), {p[0], p[1], p[2]});
+    }
     const Tensor P = Tensor::from_data(flat, {int64_t(V.size()), 3});
     bool boundary = V.size() == 200;
-    for (const double x : test::norms_of(E, P)) boundary = boundary && std::abs(x - 1.0) < 1e-6;
+    for (const double x : test::norms_of(E, P)) {
+        boundary = boundary && std::abs(x - 1.0) < 1e-6;
+    }
     check(boundary, b + ": 200 points on the boundary");
 }
 

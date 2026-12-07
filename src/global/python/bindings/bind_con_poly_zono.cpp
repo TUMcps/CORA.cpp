@@ -24,20 +24,27 @@ py::array_t<int64_t> exponents_to_python(const Exponents &E, int64_t p) {
     const auto cols = int64_t(E.size());
     py::array_t<int64_t> out({p, cols});
     auto view = out.mutable_unchecked<2>();
-    for (int64_t i = 0; i < p; ++i)
-        for (int64_t j = 0; j < cols; ++j) view(i, j) = E[std::size_t(j)][std::size_t(i)];
+    for (int64_t i = 0; i < p; ++i) {
+        for (int64_t j = 0; j < cols; ++j) {
+            view(i, j) = E[std::size_t(j)][std::size_t(i)];
+        }
+    }
     return out;
 }
 
 /// The exponents of Python for `cols` columns of p entries: none is no column (p entries each).
 Exponents exponents_or_none(const py::object &E, std::size_t cols, std::size_t p) {
-    if (E.is_none() && cols == 0) return {};
+    if (E.is_none() && cols == 0) {
+        return {};
+    }
     Exponents out = exponents_from_python(E, cols);
     // every column has an entry per factor
-    for (const std::vector<int> &col : out)
-        if (col.size() != p)
+    for (const std::vector<int> &col : out) {
+        if (col.size() != p) {
             CORA_FAIL(Error::wrong_input_in_constructor,
                       "ConPolyZono: every exponent column needs one entry per factor");
+        }
+    }
     return out;
 }
 
@@ -103,7 +110,9 @@ void bind_con_poly_zono(py::module_ &m) {
                  std::vector<int64_t> ids;
                  if (id.is_none()) {
                      const std::size_t p = exps.empty() ? 0 : exps.front().size();
-                     for (std::size_t i = 0; i < p; ++i) ids.push_back(int64_t(i) + 1);
+                     for (std::size_t i = 0; i < p; ++i) {
+                         ids.push_back(int64_t(i) + 1);
+                     }
                  } else {
                      ids = py::cast<std::vector<int64_t>>(id);
                  }
@@ -164,8 +173,12 @@ void bind_con_poly_zono(py::module_ &m) {
         .def(
             "plus",
             [](const ConPolyZono &S, const py::object &T) {
-                if (py::isinstance<ConPolyZono>(T)) return S.plus(py::cast<ConPolyZono>(T));
-                if (py::isinstance<Zonotope>(T)) return S.plus(py::cast<Zonotope>(T));
+                if (py::isinstance<ConPolyZono>(T)) {
+                    return S.plus(py::cast<ConPolyZono>(T));
+                }
+                if (py::isinstance<Zonotope>(T)) {
+                    return S.plus(py::cast<Zonotope>(T));
+                }
                 return S.plus(point_of(T, "the point"));
             },
             py::arg("S"), docs::ConPolyZono_plus)

@@ -46,7 +46,9 @@ namespace {
 torch::Tensor aux_stack(const std::vector<Tensor> &trajectory) {
     std::vector<torch::Tensor> rows;
     rows.reserve(trajectory.size());
-    for (const Tensor &x : trajectory) rows.push_back(to_torch(x));
+    for (const Tensor &x : trajectory) {
+        rows.push_back(to_torch(x));
+    }
     return torch::stack(rows, 1);
 }
 
@@ -92,12 +94,14 @@ torch::Tensor aux_times(const EnvOptions &options, int64_t step_number, int64_t 
 /// Raises if the environment was not reset or the action is not (num_envs, inputs).
 void aux_check_step(const torch::Tensor &state, const torch::Tensor &action,
                     const EnvOptions &options, int64_t inputs) {
-    if (!(state.defined()))
+    if (!(state.defined())) {
         CORA_FAIL(Error::wrong_value, std::string("CtrlEnvironment::step: call reset first"));
-    if (!(action.dim() == 2 && action.size(0) == options.num_envs && action.size(1) == inputs))
+    }
+    if (!(action.dim() == 2 && action.size(0) == options.num_envs && action.size(1) == inputs)) {
         CORA_FAIL(Error::dimension_mismatch, "CtrlEnvironment::step: the action is (" +
                                                  std::to_string(options.num_envs) + ", " +
                                                  std::to_string(inputs) + ")");
+    }
 }
 
 } // namespace

@@ -64,7 +64,9 @@ namespace {
 /// square is rounded before it is added (this file is compiled without fused multiply-add).
 double aux_norm(const std::vector<double> &v) {
     double sum = 0;
-    for (std::size_t i = v.size(); i-- > 0;) sum = std::abs(v[i]) * std::abs(v[i]) + sum;
+    for (std::size_t i = v.size(); i-- > 0;) {
+        sum = std::abs(v[i]) * std::abs(v[i]) + sum;
+    }
     return std::sqrt(sum);
 }
 
@@ -116,10 +118,11 @@ Split aux_split(const Sums &sums, int64_t h) {
     sp.rest.reserve(static_cast<std::size_t>(h));
     for (int64_t j = 0; j < h; ++j) {
         const double m = sums.metric[std::size_t(j)] - sums.largest[std::size_t(j)];
-        if (m <= 0)
+        if (m <= 0) {
             sp.boxed[std::size_t(j)] = 1;
-        else
+        } else {
             sp.rest.emplace_back(m, std::size_t(j));
+        }
     }
     return sp;
 }
@@ -136,11 +139,18 @@ void aux_box_prefix(const Gens &gens, Split &sp, double d_h_max) {
         std::size_t top = 0;
         for (std::size_t i = 0; i < col.size(); ++i) {
             col[i] = gens.mag(int64_t(i), int64_t(j));
-            if (col[top] < col[i]) top = i;
+            if (col[top] < col[i]) {
+                top = i;
+            }
         }
-        for (std::size_t i = 0; i < col.size(); ++i)
-            if (i != top) cumulated[i] = cumulated[i] + col[i];
-        if (!(2 * aux_norm(cumulated) <= d_h_max)) break;
+        for (std::size_t i = 0; i < col.size(); ++i) {
+            if (i != top) {
+                cumulated[i] = cumulated[i] + col[i];
+            }
+        }
+        if (!(2 * aux_norm(cumulated) <= d_h_max)) {
+            break;
+        }
         sp.boxed[j] = 1;
         rank.pop();
     }
@@ -152,18 +162,26 @@ Zonotope aux_reduced(const Tensor &c, const Gens &gens, const std::vector<char> 
     const int64_t n = gens.n, h = gens.h;
     std::vector<int64_t> kept;
     kept.reserve(static_cast<std::size_t>(h));
-    for (int64_t j = 0; j < h; ++j)
-        if (!boxed[std::size_t(j)]) kept.push_back(j);
+    for (int64_t j = 0; j < h; ++j) {
+        if (!boxed[std::size_t(j)]) {
+            kept.push_back(j);
+        }
+    }
     const int64_t q = static_cast<int64_t>(kept.size());
     // the rows (q + n, n): the kept generators, then one box row per dimension
     std::vector<double> out(static_cast<std::size_t>(n * (q + n)), 0.0);
-    for (int64_t l = 0; l < q; ++l)
-        for (int64_t i = 0; i < n; ++i)
+    for (int64_t l = 0; l < q; ++l) {
+        for (int64_t i = 0; i < n; ++i) {
             out[std::size_t(l * n + i)] = gens.g[std::size_t(kept[std::size_t(l)] * n + i)];
+        }
+    }
     for (int64_t i = 0; i < n; ++i) {
         double sum = 0;
-        for (int64_t j = h; j-- > 0;)
-            if (boxed[std::size_t(j)]) sum = gens.mag(i, j) + sum;
+        for (int64_t j = h; j-- > 0;) {
+            if (boxed[std::size_t(j)]) {
+                sum = gens.mag(i, j) + sum;
+            }
+        }
         out[std::size_t((q + i) * n + i)] = sum;
     }
     return {c, Tensor::like(c, out, {q + n, n})};
@@ -174,13 +192,15 @@ Zonotope aux_reduced(const Tensor &c, const Gens &gens, const std::vector<char> 
 
 /// Raises if the inputs of Zonotope::reduce_adaptive are wrong.
 void aux_check_inputs(double diag_percent, const Tensor &c, const Tensor &G) {
-    if (!(diag_percent >= 0 && diag_percent < 1e300))
+    if (!(diag_percent >= 0 && diag_percent < 1e300)) {
         CORA_FAIL(Error::wrong_value,
                   "reduce_adaptive: diag_percent must be nonnegative and finite, got " +
                       std::to_string(diag_percent));
-    if (!(c.ndim() == 1 && G.ndim() == 2))
+    }
+    if (!(c.ndim() == 1 && G.ndim() == 2)) {
         CORA_FAIL(Error::not_supported,
                   std::string("reduce_adaptive: a batch of zonotopes is not supported"));
+    }
 }
 
 } // namespace
@@ -193,7 +213,9 @@ void aux_check_inputs(double diag_percent, const Tensor &c, const Tensor &G) {
 Zonotope Zonotope::reduce_adaptive(double diag_percent) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(diag_percent, c_, G_);
+    if (checks.on()) {
+        aux_check_inputs(diag_percent, c_, G_);
+    }
 
     // 1. the generators as numbers
     const std::vector<double> g = G_.data();

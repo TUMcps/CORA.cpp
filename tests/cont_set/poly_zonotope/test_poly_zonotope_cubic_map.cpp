@@ -35,8 +35,11 @@ std::vector<double> cubic(const std::vector<std::vector<Tensor>> &T, const std::
         for (const int64_t k : ind[i]) {
             const std::vector<double> M = T[i][std::size_t(k)].data();
             double quad = 0.0;
-            for (std::size_t r = 0; r < 2; ++r)
-                for (std::size_t c = 0; c < 2; ++c) quad += x[r] * M[2 * r + c] * x[c];
+            for (std::size_t r = 0; r < 2; ++r) {
+                for (std::size_t c = 0; c < 2; ++c) {
+                    quad += x[r] * M[2 * r + c] * x[c];
+                }
+            }
             sum += x[std::size_t(k)] * quad;
         }
         z.push_back(sum);
@@ -56,7 +59,9 @@ int main() {
         std::vector<std::vector<Tensor>> T;
         for (int i = 0; i < 2; ++i) {
             T.emplace_back();
-            for (int k = 0; k < 2; ++k) T.back().push_back(test::normal(rng, 2, 2));
+            for (int k = 0; k < 2; ++k) {
+                T.back().push_back(test::normal(rng, 2, 2));
+            }
         }
         // the exact image
         const PolyZonotope S = P.cubic_map(T);

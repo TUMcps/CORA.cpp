@@ -36,7 +36,9 @@ bool LinearSys::is_canonical_form() const {
     InputChecks checks;
 
     // 1. the input matrix is n x n, so the system has as many inputs as states
-    if (!B_ || !priv_is_identity(*B_) || B_->shape()[0] != dim()) return false;
+    if (!B_ || !priv_is_identity(*B_) || B_->shape()[0] != dim()) {
+        return false;
+    }
     // 2. the output matrix is the identity too
     return !C_ || (priv_is_identity(*C_) && C_->shape()[0] == dim());
 }

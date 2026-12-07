@@ -36,8 +36,9 @@ namespace {
 
 /// Raises if the inputs of StlExpr::power are wrong.
 void aux_check_inputs(double k) {
-    if (!(k == std::floor(k) && std::fabs(k) < 1e15))
+    if (!(k == std::floor(k) && std::fabs(k) < 1e15)) {
         CORA_FAIL(Error::not_supported, std::string("power: only integer exponents are supported"));
+    }
 }
 
 } // namespace
@@ -48,7 +49,9 @@ void aux_check_inputs(double k) {
 StlExpr StlExpr::power(double k) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(k);
+    if (checks.on()) {
+        aux_check_inputs(k);
+    }
 
     // 1. the power node
     auto node = std::make_shared<StlExpr::Node>();

@@ -38,7 +38,9 @@ namespace cora {
 // Same structure; and and or commute, the windows compare by their bounds (CORA's isequal).
 bool Stl::isequal(const Stl &other) const {
     // 1. different kinds differ
-    if (kind() != other.kind()) return false;
+    if (kind() != other.kind()) {
+        return false;
+    }
     // 2. compare by kind
     switch (kind()) {
     case StlKind::true_:

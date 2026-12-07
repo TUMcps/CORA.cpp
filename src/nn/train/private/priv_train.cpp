@@ -73,7 +73,9 @@ class RowsDataset : public torch::data::datasets::BatchDataset<RowsDataset, torc
         std::vector<int64_t> rows(indices.begin(), indices.end());
         torch::Tensor at = torch::tensor(rows, torch::kLong);
         // to a GPU from pinned memory, without waiting for the copy
-        if (x_.is_cuda()) at = at.pin_memory().to(x_.device(), true);
+        if (x_.is_cuda()) {
+            at = at.pin_memory().to(x_.device(), true);
+        }
         return {x_.index_select(0, at), t_.index_select(0, at)};
     }
     std::optional<size_t> size() const override { return size_t(x_.size(0)); }
@@ -96,10 +98,11 @@ TrainResult priv_train(const NeuralNetwork &nn, const Tensor &x, const Tensor &t
     const bool torch_data = is_torch(x) && is_torch(t) && (!val_x.defined() || is_torch(val_x)) &&
                             (!val_t.defined() || is_torch(val_t));
     // NOLINTEND(backend)
-    if (!torch_data)
+    if (!torch_data) {
         CORA_FAIL(Error::not_supported,
                   "train: the data must be tensors of the torch backend (autograd); "
                   "use BackendScope(\"torch\")");
+    }
     NeuralNetworkModule model(nn);
     const torch::Device home = model->parameters().front().device();
     const torch::Device device = options.device.empty() ? home : torch_device(options.device);
@@ -108,10 +111,11 @@ TrainResult priv_train(const NeuralNetwork &nn, const Tensor &x, const Tensor &t
         return to_torch(a).to(model->parameters().front().options());
     };
     if (!(x.ndim() == 2 && t.ndim() == 2 && x.shape()[0] == t.shape()[0] &&
-          x.shape()[1] == nn.input_dim() && t.shape()[1] == nn.output_dim()))
+          x.shape()[1] == nn.input_dim() && t.shape()[1] == nn.output_dim())) {
         CORA_FAIL(Error::dimension_mismatch, "train: the data are rows, x (N, " +
                                                  std::to_string(nn.input_dim()) + ") and t (N, " +
                                                  std::to_string(nn.output_dim()) + ")");
+    }
     // torch's data pipeline: a dataset of the rows, a loader that stacks batches
     const torch::Tensor xs = data_on(x), ts = data_on(t);
     const int64_t N = xs.size(0), batch = std::min<int64_t>(options.mini_batch_size, N);

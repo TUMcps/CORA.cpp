@@ -49,45 +49,63 @@ constexpr double kMinPoints = 1e4, kMaxPoints = 2e7;
 Poly aux_derivative(const Poly &p) {
     Poly out;
     const std::size_t n = p.size();
-    for (std::size_t i = 0; i + 1 < n; ++i) out.push_back(p[i] * double(n - 1 - i));
+    for (std::size_t i = 0; i + 1 < n; ++i) {
+        out.push_back(p[i] * double(n - 1 - i));
+    }
     return out.empty() ? Poly{0.0} : out;
 }
 
 /// The real roots of p in [a, b]: the roots of p' cut [a, b] into monotone pieces, and a piece
 /// with a sign change is bisected.
 std::vector<double> aux_roots(Poly p, double a, double b) {
-    while (p.size() > 1 && p.front() == 0.0) p.erase(p.begin());
-    if (p.size() <= 1) return {};
+    while (p.size() > 1 && p.front() == 0.0) {
+        p.erase(p.begin());
+    }
+    if (p.size() <= 1) {
+        return {};
+    }
     if (p.size() == 2) {
         const double r = -p[1] / p[0];
         return a <= r && r <= b ? std::vector<double>{r} : std::vector<double>{};
     }
     // the pieces between the ends and the roots of the derivative
     std::vector<double> pieces{a};
-    for (const double x : aux_roots(aux_derivative(p), a, b)) pieces.push_back(x);
+    for (const double x : aux_roots(aux_derivative(p), a, b)) {
+        pieces.push_back(x);
+    }
     pieces.push_back(b);
     std::vector<double> out;
     for (std::size_t i = 0; i + 1 < pieces.size(); ++i) {
         double lo = pieces[i], hi = pieces[i + 1];
         const double f_lo = priv_polyval(p, lo), f_hi = priv_polyval(p, hi);
-        if (f_lo == 0.0) out.push_back(lo);
-        if (f_lo * f_hi >= 0.0) continue;
+        if (f_lo == 0.0) {
+            out.push_back(lo);
+        }
+        if (f_lo * f_hi >= 0.0) {
+            continue;
+        }
         // bisect the sign change until the ends meet
         for (int it = 0; it < 200; ++it) {
             const double mid = lo + (hi - lo) * 0.5;
-            if (mid <= lo || mid >= hi) break;
+            if (mid <= lo || mid >= hi) {
+                break;
+            }
             (priv_polyval(p, mid) * f_lo > 0 ? lo : hi) = mid;
         }
         out.push_back(lo + (hi - lo) * 0.5);
     }
-    if (priv_polyval(p, b) == 0.0) out.push_back(b);
+    if (priv_polyval(p, b) == 0.0) {
+        out.push_back(b);
+    }
     return out;
 }
 
 /// The least and largest value of p at the ends and at the roots of its derivative.
 std::pair<double, double> aux_range(const Poly &p, double a, double b) {
     std::vector<double> points{a, b};
-    for (const double r : aux_roots(aux_derivative(p), a, b)) points.push_back(r);
+    for (const double r : aux_roots(aux_derivative(p), a, b)) {
+        points.push_back(r);
+    }
     double lo = std::numeric_limits<double>::infinity(), hi = -lo;
     for (const double x : points) {
         lo = std::min(lo, priv_polyval(p, x));
@@ -102,27 +120,43 @@ Poly aux_solve(std::vector<std::vector<double>> A, std::vector<double> b) {
     for (std::size_t j = 0; j < k && j < rows; ++j) {
         // the reflection that clears the column j below the diagonal
         double norm = 0;
-        for (std::size_t i = j; i < rows; ++i) norm += A[i][j] * A[i][j];
+        for (std::size_t i = j; i < rows; ++i) {
+            norm += A[i][j] * A[i][j];
+        }
         norm = std::sqrt(norm);
-        if (norm == 0) continue;
+        if (norm == 0) {
+            continue;
+        }
         std::vector<double> v(rows, 0.0);
-        for (std::size_t i = j; i < rows; ++i) v[i] = A[i][j];
+        for (std::size_t i = j; i < rows; ++i) {
+            v[i] = A[i][j];
+        }
         v[j] -= A[j][j] > 0 ? -norm : norm;
         double vv = 0;
-        for (std::size_t i = j; i < rows; ++i) vv += v[i] * v[i];
-        if (vv == 0) continue;
+        for (std::size_t i = j; i < rows; ++i) {
+            vv += v[i] * v[i];
+        }
+        if (vv == 0) {
+            continue;
+        }
         // applied to the columns j.. and to b (the column k)
         for (std::size_t c = j; c <= k; ++c) {
             double dot = 0;
-            for (std::size_t i = j; i < rows; ++i) dot += v[i] * (c < k ? A[i][c] : b[i]);
-            for (std::size_t i = j; i < rows; ++i) (c < k ? A[i][c] : b[i]) -= 2 * dot / vv * v[i];
+            for (std::size_t i = j; i < rows; ++i) {
+                dot += v[i] * (c < k ? A[i][c] : b[i]);
+            }
+            for (std::size_t i = j; i < rows; ++i) {
+                (c < k ? A[i][c] : b[i]) -= 2 * dot / vv * v[i];
+            }
         }
     }
     // back substitution
     Poly x(k, 0.0);
     for (std::size_t j = std::min(k, rows); j-- > 0;) {
         double s = b[j];
-        for (std::size_t c = j + 1; c < k; ++c) s -= A[j][c] * x[c];
+        for (std::size_t c = j + 1; c < k; ++c) {
+            s -= A[j][c] * x[c];
+        }
         x[j] = A[j][j] != 0 ? s / A[j][j] : 0.0;
     }
     return x;
@@ -155,7 +189,9 @@ Poly aux_least_squares(const std::vector<double> &x, const std::vector<double> &
 std::vector<double> aux_linspace(double l, double u, std::size_t n) {
     // equidistant points, the last one exactly u
     std::vector<double> x(n);
-    for (std::size_t i = 0; i < n; ++i) x[i] = l + double(i) * ((u - l) / double(n - 1));
+    for (std::size_t i = 0; i < n; ++i) {
+        x[i] = l + double(i) * ((u - l) / double(n - 1));
+    }
     x.back() = u;
     return x;
 }
@@ -163,7 +199,9 @@ std::vector<double> aux_linspace(double l, double u, std::size_t n) {
 double aux_choose(int n, int k) {
     // the product form, rounded to the integer
     double r = 1;
-    for (int i = 1; i <= k; ++i) r = r * double(n - k + i) / double(i);
+    for (int i = 1; i <= k; ++i) {
+        r = r * double(n - k + i) / double(i);
+    }
     return std::round(r);
 }
 
@@ -217,26 +255,45 @@ double aux_f(Activation a, double x) {
 /// the value s, with d/dx P(s) = P'(s) s (1 - s) for the sigmoid and P'(s) (1 - s^2) for the tanh.
 double aux_df(Activation a, int i, double x) {
     if (i == 0 || a == Activation::product || a == Activation::floor || a == Activation::cube ||
-        a == Activation::inverse || a == Activation::sin || a == Activation::cos)
+        a == Activation::inverse || a == Activation::sin || a == Activation::cos) {
         return aux_f(a, x);
-    if (a == Activation::identity) return i == 1 ? 1.0 : 0.0;
-    if (a == Activation::relu) return i == 1 && x > 0 ? 1.0 : 0.0;
-    if (a == Activation::square) return i == 1 ? 2.0 * x : i == 2 ? 2.0 : 0.0;
-    if (a == Activation::sign) return 0.0;
-    if (a == Activation::exp) return std::exp(x);
+    }
+    if (a == Activation::identity) {
+        return i == 1 ? 1.0 : 0.0;
+    }
+    if (a == Activation::relu) {
+        return i == 1 && x > 0 ? 1.0 : 0.0;
+    }
+    if (a == Activation::square) {
+        return i == 1 ? 2.0 * x : i == 2 ? 2.0 : 0.0;
+    }
+    if (a == Activation::sign) {
+        return 0.0;
+    }
+    if (a == Activation::exp) {
+        return std::exp(x);
+    }
     // the derivatives of softplus are the sigmoid's, those of a power are a product of exponents
-    if (a == Activation::softplus) return aux_df(Activation::sigmoid, i - 1, x);
+    if (a == Activation::softplus) {
+        return aux_df(Activation::sigmoid, i - 1, x);
+    }
     if (a == Activation::root || a == Activation::inv_sqrt_root) {
         const double p = a == Activation::root ? 0.5 : -0.5;
         double d = 1.0;
-        for (int k = 0; k < i; ++k) d *= p - double(k);
+        for (int k = 0; k < i; ++k) {
+            d *= p - double(k);
+        }
         return d * std::pow(x, p - double(i));
     }
     if (a == Activation::reciprocal) {
         // (-1)^i i! / x^(i + 1) above 1, else 0
-        if (x <= 1.0) return 0.0;
+        if (x <= 1.0) {
+            return 0.0;
+        }
         double d = 1.0 / x;
-        for (int k = 1; k <= i; ++k) d *= -double(k) / x;
+        for (int k = 1; k <= i; ++k) {
+            d *= -double(k) / x;
+        }
         return d;
     }
     // P as ascending coefficients, starting with P(s) = s
@@ -246,14 +303,19 @@ double aux_df(Activation a, int i, double x) {
                                            : std::vector<double>{1.0, 0.0, -1.0};
     for (int k = 1; k <= i; ++k) {
         std::vector<double> next(P.size() + 1, 0.0);
-        for (std::size_t j = 1; j < P.size(); ++j)
-            for (std::size_t m = 0; m < 3; ++m) next[j - 1 + m] += P[j] * double(j) * factor[m];
+        for (std::size_t j = 1; j < P.size(); ++j) {
+            for (std::size_t m = 0; m < 3; ++m) {
+                next[j - 1 + m] += P[j] * double(j) * factor[m];
+            }
+        }
         P = next;
     }
     // Horner at the value s
     const double s = aux_f(a, x);
     double v = 0;
-    for (std::size_t j = P.size(); j-- > 0;) v = v * s + P[j];
+    for (std::size_t j = P.size(); j-- > 0;) {
+        v = v * s + P[j];
+    }
     return v;
 }
 
@@ -261,10 +323,18 @@ double aux_df(Activation a, int i, double x) {
 std::pair<double, double> aux_der_bounds(Activation a, double l, double u) {
     const auto df = [&](double x) { return aux_df(a, 1, x); };
     // the derivative of softplus and of x^(-1/2) rises, that of sqrt falls
-    if (a == Activation::softplus || a == Activation::inv_sqrt_root) return {df(l), df(u)};
-    if (a == Activation::root) return {df(u), df(l)};
-    if (l <= 0 && u >= 0) return {df(std::abs(l) >= std::abs(u) ? l : u), df(0.0)};
-    if (l > 0) return {df(u), df(l)};
+    if (a == Activation::softplus || a == Activation::inv_sqrt_root) {
+        return {df(l), df(u)};
+    }
+    if (a == Activation::root) {
+        return {df(u), df(l)};
+    }
+    if (l <= 0 && u >= 0) {
+        return {df(std::abs(l) >= std::abs(u) ? l : u), df(0.0)};
+    }
+    if (l > 0) {
+        return {df(u), df(l)};
+    }
     return {df(l), df(u)};
 }
 
@@ -274,8 +344,12 @@ std::pair<double, double> aux_der_bounds(Activation a, double l, double u) {
 /// The least and largest value of p1 - p2 over [a, b] (CORA's minMaxDiffPoly).
 std::pair<double, double> aux_min_max_diff(const Poly &p1, const Poly &p2, double a, double b) {
     Poly p(std::max(p1.size(), p2.size()), 0.0);
-    for (std::size_t i = 0; i < p1.size(); ++i) p[p.size() - p1.size() + i] = p1[i];
-    for (std::size_t i = 0; i < p2.size(); ++i) p[p.size() - p2.size() + i] -= p2[i];
+    for (std::size_t i = 0; i < p1.size(); ++i) {
+        p[p.size() - p1.size() + i] = p1[i];
+    }
+    for (std::size_t i = 0; i < p2.size(); ++i) {
+        p[p.size() - p2.size() + i] -= p2[i];
+    }
     return aux_range(p, a, b);
 }
 
@@ -299,7 +373,9 @@ std::pair<double, double> aux_parabola_range(double a, double b, double c, doubl
     double lo = std::min(v0, v1);
     const double hi = std::max(v0, v1);
     const double vertex = -b / (a * 2.0);
-    if (x0 <= vertex && vertex <= x1) lo = std::min(lo, c - b * b / a * 0.25);
+    if (x0 <= vertex && vertex <= x1) {
+        lo = std::min(lo, c - b * b / a * 0.25);
+    }
     return {lo, hi};
 }
 
@@ -335,8 +411,9 @@ double aux_sampled_error(Activation a, Poly &coeffs, double l, double u) {
     };
     visit(l);
     visit(u);
-    for (std::size_t i = 0, n = std::size_t(count); i < n; ++i)
+    for (std::size_t i = 0, n = std::size_t(count); i < n; ++i) {
         visit(l + double(i) * ((u - l) / double(n - 1)));
+    }
     lo -= tol;
     hi += tol;
     coeffs.back() += (lo + hi) / 2;
@@ -352,12 +429,15 @@ Poly aux_taylor(Activation a, double l, double u, int order) {
     Poly coeffs(std::size_t(order) + 1, 0.0);
     double factorial = 1.0;
     for (int i = 0; i <= order; ++i) {
-        if (i > 0) factorial *= double(i);
+        if (i > 0) {
+            factorial *= double(i);
+        }
         // (x - c)^i f^(i)(c) / i! into the coefficients x^i .. x^0
         const double df = aux_df(a, i, c) / factorial;
-        for (int k = 0; k <= i; ++k)
+        for (int k = 0; k <= i; ++k) {
             coeffs[std::size_t(order - i) + std::size_t(k)] +=
                 aux_choose(i, k) * std::pow(-c, k) * df;
+        }
     }
     return coeffs;
 }
@@ -369,16 +449,19 @@ Poly aux_bernstein(Activation a, double l, double u, int n) {
     std::vector<double> asc(std::size_t(n) + 1, 0.0);
     for (int v = 0; v <= n; ++v) {
         const double fv = aux_f(a, l + (u - l) * (double(v) / double(n)));
-        for (int k = v; k <= n; ++k)
+        for (int k = v; k <= n; ++k) {
             asc[std::size_t(k)] +=
                 fv * aux_choose(n, k) * aux_choose(k, v) * ((k - v) % 2 ? -1.0 : 1.0);
+        }
     }
     // t^k = sum_j C(k, j) x^(k-j) (-l)^j / w^k with w = u - l
     Poly coeffs(std::size_t(n) + 1, 0.0);
-    for (int k = 0; k <= n; ++k)
-        for (int j = 0; j <= k; ++j)
+    for (int k = 0; k <= n; ++k) {
+        for (int j = 0; j <= k; ++j) {
             coeffs[std::size_t(n - (k - j))] +=
                 asc[std::size_t(k)] * aux_choose(k, j) * std::pow(-l, j) / std::pow(u - l, k);
+        }
+    }
     return coeffs;
 }
 
@@ -386,18 +469,26 @@ Poly aux_bernstein(Activation a, double l, double u, int n) {
 /// calcAlternatingDerCoeffs, as written there): the value and slope at l, then for every higher
 /// derivative one row at u and one at l, solved in the least-squares sense.
 Poly aux_throw_catch(Activation a, double l, double u, int order) {
-    if (aux_df(a, 1, l) > aux_df(a, 1, u)) return aux_throw_catch(a, u, l, order);
+    if (aux_df(a, 1, l) > aux_df(a, 1, u)) {
+        return aux_throw_catch(a, u, l, order);
+    }
     const std::size_t k = std::size_t(order) + 1;
     // the exponents order..0 and the weights 1; a derivative lowers them (not below 0)
     std::vector<double> exponents(k), weights(k, 1.0), coeffs(k, 1.0);
-    for (std::size_t j = 0; j < k; ++j) exponents[j] = double(order) - double(j);
+    for (std::size_t j = 0; j < k; ++j) {
+        exponents[j] = double(order) - double(j);
+    }
     const auto row = [&](double x) {
         std::vector<double> r(k);
-        for (std::size_t j = 0; j < k; ++j) r[j] = weights[j] * std::pow(x, exponents[j]);
+        for (std::size_t j = 0; j < k; ++j) {
+            r[j] = weights[j] * std::pow(x, exponents[j]);
+        }
         return r;
     };
     const auto next = [&]() {
-        for (double &e : exponents) e = std::max(0.0, e - 1);
+        for (double &e : exponents) {
+            e = std::max(0.0, e - 1);
+        }
         coeffs = aux_derivative(coeffs);
         weights = coeffs;
         weights.resize(k, 0.0);
@@ -424,7 +515,9 @@ Poly aux_fit(Activation a, double l, double u, int order, double ridge) {
     const std::vector<double> x = aux_linspace(l, u, 10 * (std::size_t(order) + 1));
     std::vector<double> y;
     y.reserve(x.size());
-    for (const double xi : x) y.push_back(aux_f(a, xi));
+    for (const double xi : x) {
+        y.push_back(aux_f(a, xi));
+    }
     return aux_least_squares(x, y, order, ridge);
 }
 
@@ -437,7 +530,9 @@ Poly aux_fit(Activation a, double l, double u, int order, double ridge) {
 
 double priv_polyval(const std::vector<double> &p, double x) {
     double v = 0;
-    for (const double c : p) v = v * x + c;
+    for (const double c : p) {
+        v = v * x + c;
+    }
     return v;
 }
 
@@ -455,12 +550,20 @@ PrivApprox priv_approx_error(Activation a, std::vector<double> coeffs, double l,
 }
 
 PrivApprox priv_approx_poly(Activation a, double l, double u, int order, PolyMethod method) {
-    if (!(l <= u)) CORA_FAIL(Error::wrong_value, "computeApproxPoly: the range must have l <= u");
+    if (!(l <= u)) {
+        CORA_FAIL(Error::wrong_value, "computeApproxPoly: the range must have l <= u");
+    }
     const bool relu = a == Activation::relu;
     // a range on which the activation is linear, and a range of one point (the tangent)
-    if (a == Activation::identity) return {{1.0, 0.0}, 0.0};
-    if (relu && u <= 0) return {{0.0, 0.0}, 0.0};
-    if (relu && 0 <= l) return {{1.0, 0.0}, 0.0};
+    if (a == Activation::identity) {
+        return {{1.0, 0.0}, 0.0};
+    }
+    if (relu && u <= 0) {
+        return {{0.0, 0.0}, 0.0};
+    }
+    if (relu && 0 <= l) {
+        return {{1.0, 0.0}, 0.0};
+    }
     if (l == u) {
         const double slope = aux_df(a, 1, l);
         return {{slope, aux_f(a, l) - slope * l}, 0.0};
@@ -490,8 +593,9 @@ PrivApprox priv_approx_poly(Activation a, double l, double u, int order, PolyMet
             const double ca = u / ((u - l) * (u - l));
             coeffs = {ca, -2 * ca * l, ca * l * l};
             // (u - l)^2 beyond the float range: the line of order 1 (CORALean's case 3)
-            if (!(ca > 0.0) || !std::isfinite(coeffs[1]) || !std::isfinite(coeffs[2]))
+            if (!(ca > 0.0) || !std::isfinite(coeffs[1]) || !std::isfinite(coeffs[2])) {
                 return priv_line_fit(a, l, u, NnOptions{});
+            }
             d = aux_relu_quad_error(coeffs, l, u);
         }
         break;
@@ -506,13 +610,18 @@ PrivApprox priv_approx_poly(Activation a, double l, double u, int order, PolyMet
         coeffs = {(aux_f(a, u) - aux_f(a, l)) / (u - l), 0.0};
         break;
     case PolyMethod::throw_catch:
-        if (!relu) coeffs = aux_throw_catch(a, l, u, order);
+        if (!relu) {
+            coeffs = aux_throw_catch(a, l, u, order);
+        }
         break;
     }
-    if (coeffs.empty())
+    if (coeffs.empty()) {
         CORA_FAIL(Error::nn_layer_not_supported,
                   "computeApproxPoly: this poly_method has no polynomial of this order");
-    if (d) return {coeffs, *d};
+    }
+    if (d) {
+        return {coeffs, *d};
+    }
     // the error of the polynomial, which moves by the middle of the difference
     const double radius = relu ? aux_relu_error(coeffs, l, u) : aux_sampled_error(a, coeffs, l, u);
     return {coeffs, radius};

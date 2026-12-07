@@ -60,9 +60,10 @@ void aux_check_cub_map(const ConZonotope &mine, const lean::ConZonotope &theirs)
                               d = sup.data();
     constexpr double slack = 1e-10;
     bool ok = a.size() == b.size();
-    for (std::size_t i = 0; ok && i < a.size(); ++i)
+    for (std::size_t i = 0; ok && i < a.size(); ++i) {
         ok = a[i] >= b[i] - slack * (1 + std::abs(b[i])) &&
              c[i] <= d[i] + slack * (1 + std::abs(d[i]));
+    }
     test::check(ok, oracle::op_name() + ": the hull inside the oracle's up to a relative 1e-10");
 }
 
@@ -72,7 +73,9 @@ void aux_check_cub_map(const ConZonotope &mine, const lean::ConZonotope &theirs)
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("conZonotope.convHull", [](oracle::Random &rnd) {
         const ConZonotope a = rnd.con_zonotope(3, 5, 2), b = rnd.con_zonotope(3, 4, 1);
         aux_check_hull(a.convex_hull(b), lean::ConZonotope(a).convex_hull(b));
@@ -95,11 +98,12 @@ int main() {
         const ConZonotope a = rnd.con_zonotope(2, 3, 0);
         std::vector<std::vector<Tensor>> T(2);
         std::vector<std::vector<lean::Tensor>> theirs_T(2);
-        for (int i = 0; i < 2; ++i)
+        for (int i = 0; i < 2; ++i) {
             for (int k = 0; k < 2; ++k) {
                 T[i].push_back(rnd.matrix(2, 2));
                 theirs_T[i].emplace_back(T[i].back());
             }
+        }
         aux_check_cub_map(a.cubic_map(T), lean::ConZonotope(a).cub_map(theirs_T));
     });
     oracle::run("conZonotope.interval", [](oracle::Random &rnd) {

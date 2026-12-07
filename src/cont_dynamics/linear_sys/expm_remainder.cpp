@@ -55,10 +55,11 @@ Tensor aux_series(const Tensor &Aabs, double time_step, int taylor_terms) {
 
 /// Raises if the inputs of LinearSys::expm_remainder are wrong.
 void aux_check_inputs(double time_step, int taylor_terms) {
-    if (!(time_step > 0 && taylor_terms >= 1))
+    if (!(time_step > 0 && taylor_terms >= 1)) {
         CORA_FAIL(Error::wrong_value,
                   "expm_remainder: needs time_step > 0 and taylor_terms >= 1, got " +
                       std::to_string(time_step) + " and " + std::to_string(taylor_terms));
+    }
 }
 
 } // namespace
@@ -69,12 +70,15 @@ void aux_check_inputs(double time_step, int taylor_terms) {
 Interval LinearSys::expm_remainder(double time_step, int taylor_terms) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(time_step, taylor_terms);
+    if (checks.on()) {
+        aux_check_inputs(time_step, taylor_terms);
+    }
 
     // 1. CORALean's remainder by scaling and squaring, at the order asked for
     if (const auto c = priv_taylor_corrections(A(), time_step, taylor_terms);
-        c && c->order == taylor_terms)
+        c && c->order == taylor_terms) {
         return Interval::matrix(c->W * -1.0, c->W);
+    }
     // 2. the absolute values of A
     const Tensor Aabs = A().abs();
     // 3. the series up to the order

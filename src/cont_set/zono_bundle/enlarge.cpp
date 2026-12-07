@@ -36,7 +36,9 @@ Set ZonoBundle::enlarge_impl(const Tensor &factor) const {
     // 2. room for one result per member
     enlarged.reserve(Z_.size());
     // 3. each member enlarged
-    for (const Zonotope &Z : Z_) enlarged.push_back(Z.enlarge(factor).as<Zonotope>());
+    for (const Zonotope &Z : Z_) {
+        enlarged.push_back(Z.enlarge(factor).as<Zonotope>());
+    }
     // 4. the bundle
     return ZonoBundle(std::move(enlarged));
 }

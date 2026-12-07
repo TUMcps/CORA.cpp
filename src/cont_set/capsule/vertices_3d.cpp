@@ -45,13 +45,17 @@ std::vector<std::vector<Point3>> Capsule::vertices_3d_impl() const {
     std::vector<std::vector<Point3>> out;
     // 5. a sphere around each end of the axis, for each nonempty member
     for (std::size_t b = 0; b < rs.size(); ++b) {
-        if (empty[b]) continue;
+        if (empty[b]) {
+            continue;
+        }
         std::vector<Point3> points;
-        for (const double sign : {1.0, -1.0})
-            for (const Point3 &u : sphere)
+        for (const double sign : {1.0, -1.0}) {
+            for (const Point3 &u : sphere) {
                 points.push_back({cs[3 * b] + sign * gs[3 * b] + rs[b] * u[0],
                                   cs[3 * b + 1] + sign * gs[3 * b + 1] + rs[b] * u[1],
                                   cs[3 * b + 2] + sign * gs[3 * b + 2] + rs[b] * u[2]});
+            }
+        }
         out.push_back(points);
     }
     // 6. point sets

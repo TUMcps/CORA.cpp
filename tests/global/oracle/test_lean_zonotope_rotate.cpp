@@ -33,8 +33,9 @@ Tensor aux_nonzero_rows(const Tensor &G) {
     std::vector<double> kept;
     for (std::size_t row = 0; row * n < data.size(); ++row) {
         const auto first = data.begin() + row * n;
-        if (std::any_of(first, first + n, [](double x) { return x != 0.0; }))
+        if (std::any_of(first, first + n, [](double x) { return x != 0.0; })) {
             kept.insert(kept.end(), first, first + n);
+        }
     }
     return Tensor::from_data(kept, {int64_t(kept.size()) / n, n});
 }
@@ -45,7 +46,9 @@ Tensor aux_nonzero_rows(const Tensor &G) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("zonotope.rotate", [](test::oracle::Random &rnd) {
         for (const auto &[n, m] : {std::pair{2, 3}, {5, 30}, {20, 50}}) {
             const Zonotope Z = rnd.zonotope(n, m);

@@ -40,7 +40,9 @@ ZonoBundle::ZonoBundle(std::vector<Zonotope> zonotopes)
     : ContSet(kClassId), Z_(std::move(zonotopes)) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) priv_check_members(Z_);
+    if (checks.on()) {
+        priv_check_members(Z_);
+    }
 }
 
 } // namespace cora

@@ -83,10 +83,17 @@ struct Convex {
 // Counter-clockwise, without repeated neighbors.
 Outline aux_ccw(const Outline &polygon, double eps) {
     Outline p;
-    for (const Point &v : polygon)
-        if (p.empty() || norm(sub(v, p.back())) > eps) p.push_back(v);
-    while (p.size() > 1 && norm(sub(p.front(), p.back())) <= eps) p.pop_back();
-    if (area(p) < 0) std::reverse(p.begin(), p.end());
+    for (const Point &v : polygon) {
+        if (p.empty() || norm(sub(v, p.back())) > eps) {
+            p.push_back(v);
+        }
+    }
+    while (p.size() > 1 && norm(sub(p.front(), p.back())) <= eps) {
+        p.pop_back();
+    }
+    if (area(p) < 0) {
+        std::reverse(p.begin(), p.end());
+    }
     return p;
 }
 
@@ -94,7 +101,9 @@ Outline aux_ccw(const Outline &polygon, double eps) {
 bool aux_is_convex(const Outline &p, double eps) {
     for (std::size_t i = 0; i < p.size(); ++i) {
         const Point &a = p[i], &b = p[(i + 1) % p.size()], &c = p[(i + 2) % p.size()];
-        if (cross(sub(b, a), sub(c, b)) < -eps * norm(sub(b, a)) * norm(sub(c, b))) return false;
+        if (cross(sub(b, a), sub(c, b)) < -eps * norm(sub(b, a)) * norm(sub(c, b))) {
+            return false;
+        }
     }
     return true;
 }
@@ -108,24 +117,34 @@ bool aux_in_triangle(const Point &p, const Point &a, const Point &b, const Point
 // The triangles of a simple polygon by cutting off ears; none if it is not simple.
 std::vector<Outline> aux_triangles(const Outline &p, double eps) {
     std::vector<std::size_t> idx(p.size());
-    for (std::size_t i = 0; i < p.size(); ++i) idx[i] = i;
+    for (std::size_t i = 0; i < p.size(); ++i) {
+        idx[i] = i;
+    }
     std::vector<Outline> out;
     while (idx.size() > 3) {
         bool cut = false;
         for (std::size_t k = 0; k < idx.size() && !cut; ++k) {
             const Point &a = p[idx[(k + idx.size() - 1) % idx.size()]], &b = p[idx[k]],
                         &c = p[idx[(k + 1) % idx.size()]];
-            if (cross(sub(b, a), sub(c, b)) <= eps * eps) continue; // not a convex corner
+            if (cross(sub(b, a), sub(c, b)) <= eps * eps) {
+                continue; // not a convex corner
+            }
             bool empty = true;
-            for (std::size_t j : idx)
-                if (&p[j] != &a && &p[j] != &b && &p[j] != &c && aux_in_triangle(p[j], a, b, c))
+            for (std::size_t j : idx) {
+                if (&p[j] != &a && &p[j] != &b && &p[j] != &c && aux_in_triangle(p[j], a, b, c)) {
                     empty = false;
-            if (!empty) continue;
+                }
+            }
+            if (!empty) {
+                continue;
+            }
             out.push_back({a, b, c});
             idx.erase(idx.begin() + static_cast<std::ptrdiff_t>(k));
             cut = true;
         }
-        if (!cut) return {};
+        if (!cut) {
+            return {};
+        }
     }
     out.push_back({p[idx[0]], p[idx[1]], p[idx[2]]});
     return out;
@@ -137,15 +156,22 @@ std::optional<std::vector<Convex>> aux_convex_polygons(const std::vector<Outline
     std::vector<Convex> out;
     for (const Outline &given : polygons) {
         const Outline p = aux_ccw(given, eps);
-        if (p.size() < 3 || std::abs(area(p)) <= eps * eps) continue;
+        if (p.size() < 3 || std::abs(area(p)) <= eps * eps) {
+            continue;
+        }
         if (aux_is_convex(p, numerics::kConvexCorner)) {
             out.emplace_back(p);
             continue;
         }
         const std::vector<Outline> parts = aux_triangles(p, eps);
-        if (parts.empty()) return std::nullopt;
-        for (const Outline &t : parts)
-            if (area(t) > eps * eps) out.emplace_back(t);
+        if (parts.empty()) {
+            return std::nullopt;
+        }
+        for (const Outline &t : parts) {
+            if (area(t) > eps * eps) {
+                out.emplace_back(t);
+            }
+        }
     }
     return out;
 }
@@ -157,7 +183,9 @@ std::optional<std::vector<Convex>> aux_convex_polygons(const std::vector<Outline
 bool aux_deep_inside(const Point &p, const Outline &poly, double eps) {
     for (std::size_t i = 0; i < poly.size(); ++i) {
         const Point &a = poly[i], &b = poly[(i + 1) % poly.size()];
-        if (cross(sub(b, a), sub(p, a)) <= eps * norm(sub(b, a))) return false;
+        if (cross(sub(b, a), sub(p, a)) <= eps * norm(sub(b, a))) {
+            return false;
+        }
     }
     return true;
 }
@@ -174,11 +202,15 @@ bool aux_inside(const Point &P, const Point &d, const Convex &J, bool lower, dou
         t1 = 1;
         return true;
     }
-    if (segment_distance(J.center, P, Q) > J.outer + eps) return false;
+    if (segment_distance(J.center, P, Q) > J.outer + eps) {
+        return false;
+    }
     for (const auto &[a, b] : J.lines) { // beyond one of the lines of the polygon: outside it
         const Point f = sub(b, a);
         const double len = norm(f);
-        if (cross(f, sub(P, a)) < -eps * len && cross(f, sub(Q, a)) < -eps * len) return false;
+        if (cross(f, sub(P, a)) < -eps * len && cross(f, sub(Q, a)) < -eps * len) {
+            return false;
+        }
     }
     t0 = 0;
     t1 = 1;
@@ -188,18 +220,27 @@ bool aux_inside(const Point &P, const Point &d, const Convex &J, bool lower, dou
         const double len = norm(f);
         const double g0 = cross(f, sub(P, a)) / len, g1 = cross(f, sub(Q, a)) / len;
         if (std::abs(g0) <= eps && std::abs(g1) <= eps) { // along the edge
-            if (dot(f, d) > 0 && !lower) return false;
+            if (dot(f, d) > 0 && !lower) {
+                return false;
+            }
             continue;
         }
-        if (g0 < -eps && g1 < -eps) return false;
-        if (g1 == g0) continue;
+        if (g0 < -eps && g1 < -eps) {
+            return false;
+        }
+        if (g1 == g0) {
+            continue;
+        }
         // The edge crosses the line at t: it is inside after t if the distance rises, else before.
         const double t = -g0 / (g1 - g0);
-        if (g1 > g0)
+        if (g1 > g0) {
             t0 = std::max(t0, t);
-        else
+        } else {
             t1 = std::min(t1, t);
-        if (t1 <= t0) return false;
+        }
+        if (t1 <= t0) {
+            return false;
+        }
     }
     return true;
 }
@@ -211,17 +252,21 @@ struct Piece {
 // The polygons whose bounds meet those of each polygon, by a sweep over the left bounds.
 std::vector<std::vector<std::size_t>> aux_neighbors(const std::vector<Convex> &polys, double eps) {
     std::vector<std::size_t> order(polys.size());
-    for (std::size_t i = 0; i < order.size(); ++i) order[i] = i;
+    for (std::size_t i = 0; i < order.size(); ++i) {
+        order[i] = i;
+    }
     std::sort(order.begin(), order.end(),
               [&](std::size_t p, std::size_t q) { return polys[p].x0 < polys[q].x0; });
     std::vector<std::vector<std::size_t>> near(polys.size());
-    for (std::size_t a = 0; a < order.size(); ++a)
+    for (std::size_t a = 0; a < order.size(); ++a) {
         for (std::size_t b = a + 1;
-             b < order.size() && polys[order[b]].x0 <= polys[order[a]].x1 + eps; ++b)
+             b < order.size() && polys[order[b]].x0 <= polys[order[a]].x1 + eps; ++b) {
             if (polys[order[a]].meets(polys[order[b]], eps)) {
                 near[order[a]].push_back(order[b]);
                 near[order[b]].push_back(order[a]);
             }
+        }
+    }
     return near;
 }
 
@@ -236,18 +281,23 @@ void aux_boundary_pieces(const std::vector<Convex> &polys, const std::vector<std
         std::vector<std::pair<double, double>> covered;
         for (std::size_t j : near) {
             double t0 = 0, t1 = 0;
-            if (aux_inside(p, d, polys[j], j < i, eps, t0, t1)) covered.emplace_back(t0, t1);
+            if (aux_inside(p, d, polys[j], j < i, eps, t0, t1)) {
+                covered.emplace_back(t0, t1);
+            }
         }
         std::sort(covered.begin(), covered.end());
         // Walk along the edge: what lies before the next covered interval is a piece.
         double at = 0;
         auto emit = [&](double from, double to) {
-            if (to - from > slack)
+            if (to - from > slack) {
                 out.push_back({{p[0] + from * d[0], p[1] + from * d[1]},
                                {p[0] + to * d[0], p[1] + to * d[1]}});
+            }
         };
         for (const auto &[t0, t1] : covered) {
-            if (t0 > at) emit(at, t0);
+            if (t0 > at) {
+                emit(at, t0);
+            }
             at = std::max(at, t1);
         }
         emit(at, 1.0);
@@ -269,30 +319,41 @@ bool aux_chain(const std::vector<Piece> &pieces, double eps, std::vector<Outline
     };
     std::unordered_map<std::pair<long long, long long>, std::vector<std::size_t>, decltype(hash)>
         starts(16, hash);
-    for (std::size_t i = 0; i < pieces.size(); ++i) starts[key(pieces[i].a)].push_back(i);
+    for (std::size_t i = 0; i < pieces.size(); ++i) {
+        starts[key(pieces[i].a)].push_back(i);
+    }
     std::vector<bool> used(pieces.size(), false);
     // The first unused piece that starts within 4 eps of p.
     auto next_from = [&](const Point &p) -> long {
         const auto [kx, ky] = key(p);
-        for (long long dx = -1; dx <= 1; ++dx)
+        for (long long dx = -1; dx <= 1; ++dx) {
             for (long long dy = -1; dy <= 1; ++dy) {
                 const auto found = starts.find({kx + dx, ky + dy});
-                if (found == starts.end()) continue;
-                for (std::size_t i : found->second)
-                    if (!used[i] && norm(sub(pieces[i].a, p)) <= 4 * eps)
+                if (found == starts.end()) {
+                    continue;
+                }
+                for (std::size_t i : found->second) {
+                    if (!used[i] && norm(sub(pieces[i].a, p)) <= 4 * eps) {
                         return static_cast<long>(i);
+                    }
+                }
             }
+        }
         return -1;
     };
     // Start a loop at every unused piece and follow it until it comes back.
     for (std::size_t first = 0; first < pieces.size(); ++first) {
-        if (used[first]) continue;
+        if (used[first]) {
+            continue;
+        }
         Outline loop = {pieces[first].a};
         used[first] = true;
         Point end = pieces[first].b;
         while (norm(sub(end, loop[0])) > 4 * eps) {
             const long i = next_from(end);
-            if (i < 0) return false;
+            if (i < 0) {
+                return false;
+            }
             used[static_cast<std::size_t>(i)] = true;
             loop.push_back(pieces[static_cast<std::size_t>(i)].a);
             end = pieces[static_cast<std::size_t>(i)].b;
@@ -308,13 +369,14 @@ bool aux_chain(const std::vector<Piece> &pieces, double eps, std::vector<Outline
 // The bounds x0, x1, y0, y1 of all points.
 std::array<double, 4> aux_bounds(const std::vector<Outline> &polygons) {
     double x0 = 1e300, x1 = -1e300, y0 = 1e300, y1 = -1e300;
-    for (const Outline &p : polygons)
+    for (const Outline &p : polygons) {
         for (const Point &v : p) {
             x0 = std::min(x0, v[0]);
             x1 = std::max(x1, v[0]);
             y0 = std::min(y0, v[1]);
             y1 = std::max(y1, v[1]);
         }
+    }
     return {x0, x1, y0, y1};
 }
 
@@ -323,17 +385,21 @@ std::vector<Outline> aux_thinned(const std::vector<Outline> &given, double resol
                                  const std::array<double, 4> &bounds) {
     std::vector<Outline> polygons;
     polygons.reserve(given.size());
-    for (const Outline &p : given)
+    for (const Outline &p : given) {
         polygons.push_back(thin_polygon(
             p, {resolution * (bounds[1] - bounds[0]), resolution * (bounds[3] - bounds[2])}));
+    }
     return polygons;
 }
 
 // The polygons with an area, as they are drawn, without repeated neighbors.
 std::vector<Outline> aux_visible(const std::vector<Outline> &polygons, double eps) {
     std::vector<Outline> same;
-    for (const Outline &p : polygons)
-        if (const Outline q = aux_ccw(p, eps); q.size() >= 3) same.push_back(q);
+    for (const Outline &p : polygons) {
+        if (const Outline q = aux_ccw(p, eps); q.size() >= 3) {
+            same.push_back(q);
+        }
+    }
     return same;
 }
 
@@ -343,10 +409,13 @@ std::optional<std::vector<Outline>> aux_boundary_loops(const std::vector<Convex>
                                                        double eps) {
     const std::vector<std::vector<std::size_t>> near = aux_neighbors(polys, eps);
     std::vector<Piece> pieces;
-    for (std::size_t i = 0; i < polys.size(); ++i)
+    for (std::size_t i = 0; i < polys.size(); ++i) {
         aux_boundary_pieces(polys, near[i], i, eps, pieces);
+    }
     std::vector<Outline> loops;
-    if (!aux_chain(pieces, eps, loops)) return std::nullopt;
+    if (!aux_chain(pieces, eps, loops)) {
+        return std::nullopt;
+    }
     return loops;
 }
 
@@ -354,7 +423,9 @@ std::optional<std::vector<Outline>> aux_boundary_loops(const std::vector<Convex>
 std::vector<Outline> aux_corners(const std::vector<Convex> &polys) {
     std::vector<Outline> same;
     same.reserve(polys.size());
-    for (const Convex &c : polys) same.push_back(c.corners);
+    for (const Convex &c : polys) {
+        same.push_back(c.corners);
+    }
     return same;
 }
 
@@ -363,7 +434,9 @@ std::vector<Outline> aux_thin_loops(const std::vector<Outline> &loops, double ep
     std::vector<Outline> out;
     for (const Outline &loop : loops) {
         Outline thin = thin_polygon(loop, {eps, eps});
-        if (thin.size() >= 3) out.push_back(std::move(thin));
+        if (thin.size() >= 3) {
+            out.push_back(std::move(thin));
+        }
     }
     return out;
 }
@@ -386,11 +459,15 @@ std::vector<Outline> union_polygons(const std::vector<Outline> &given, double re
     // 4. the polygons with an area, convex and counter-clockwise
     const std::optional<std::vector<Convex>> polys = aux_convex_polygons(polygons, eps);
     // 5. nothing to unite: the polygons as they are
-    if (!polys || polys->size() < 2) return aux_visible(polygons, eps);
+    if (!polys || polys->size() < 2) {
+        return aux_visible(polygons, eps);
+    }
     // 6. the boundary of the union, chained into loops
     const std::optional<std::vector<Outline>> loops = aux_boundary_loops(*polys, eps);
     // 7. the loops do not close: the input polygons
-    if (!loops) return aux_corners(*polys);
+    if (!loops) {
+        return aux_corners(*polys);
+    }
     // 8. the loops that the picture can show
     return aux_thin_loops(*loops, eps);
 }

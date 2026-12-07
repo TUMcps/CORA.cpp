@@ -65,7 +65,9 @@ Expansion aux_point(const NonlinearSysDT &sys, const Zonotope &R,
 /// The linear part: the set around the point mapped by the Jacobians.
 Zonotope aux_linear_part(const Expansion &P, const Zonotope &R) {
     Zonotope first = (R - P.p_x).linear_map(P.J.x);
-    if (P.Uset) first = first + (*P.Uset - P.p_u).linear_map(P.J.u);
+    if (P.Uset) {
+        first = first + (*P.Uset - P.p_u).linear_map(P.J.u);
+    }
     return first;
 }
 
@@ -74,12 +76,16 @@ Zonotope aux_error_second_order(const NonlinearSys &g, const Expansion &P, const
                                 const std::optional<Interval> &Iu, int64_t r) {
     const Tensor x_col = Ix.inf().expand_dims(-1), x_hi = Ix.sup().expand_dims(-1);
     std::optional<Range> u_box;
-    if (Iu) u_box = Range(Iu->inf().expand_dims(-1), Iu->sup().expand_dims(-1));
+    if (Iu) {
+        u_box = Range(Iu->inf().expand_dims(-1), Iu->sup().expand_dims(-1));
+    }
     std::vector<Tensor> dz = priv_column_entries(x_col.abs().maximum(x_hi.abs()));
-    if (Iu)
+    if (Iu) {
         for (Tensor &e : priv_column_entries(
-                 Iu->inf().expand_dims(-1).abs().maximum(Iu->sup().expand_dims(-1).abs())))
+                 Iu->inf().expand_dims(-1).abs().maximum(Iu->sup().expand_dims(-1).abs()))) {
             dz.push_back(std::move(e));
+        }
+    }
     const Tensor l =
         priv_second_order_remainder(g.hessian_enclosure(Range(x_col, x_hi), u_box), dz, r);
     return Zonotope(P.y0.zeros_like({r}), l.diag());
@@ -93,20 +99,28 @@ Zonotope aux_error_third_order(const NonlinearSys &g, const Expansion &P, const 
     const Tensor p = P.Uset ? Tensor::concat({P.p_x, P.p_u}, -1) : P.p_x;
     Zonotope error = (Z - p).quad_map(g.hessian(P.p_x, P.u_point)) * 0.5;
     std::optional<Interval> IUr;
-    if (Iu) IUr = Interval(Iu->inf() - P.p_u, Iu->sup() - P.p_u);
+    if (Iu) {
+        IUr = Interval(Iu->inf() - P.p_u, Iu->sup() - P.p_u);
+    }
     const std::optional<Interval> third =
         priv_third_order_box(g, Interval(Ix.inf() - P.p_x, Ix.sup() - P.p_x), IUr, P.p_x, P.p_u);
-    if (third) error = error + *third;
+    if (third) {
+        error = error + *third;
+    }
     return error;
 }
 
 /// The error: none for a linear output equation.
 Zonotope aux_error(const NonlinearSys &g, const Expansion &P, const Zonotope &R,
                    const alg::DiscreteLinearization &alg, int64_t r) {
-    if (g.is_affine()) return Zonotope(P.y0.zeros_like({r}), P.y0.zeros_like({0, r}));
+    if (g.is_affine()) {
+        return Zonotope(P.y0.zeros_like({r}), P.y0.zeros_like({0, r}));
+    }
     const Interval Ix = R.interval();
     std::optional<Interval> Iu;
-    if (P.Uset) Iu = P.Uset->interval();
+    if (P.Uset) {
+        Iu = P.Uset->interval();
+    }
     return alg.tensor_order_output == 2 ? aux_error_second_order(g, P, Ix, Iu, r)
                                         : aux_error_third_order(g, P, R, Ix, Iu);
 }
@@ -116,9 +130,10 @@ Zonotope aux_error(const NonlinearSys &g, const Expansion &P, const Zonotope &R,
 
 /// Raises if the inputs of NonlinearSysDT::output_set of the reachable sets are wrong.
 void aux_check_inputs(const ReachSet<> &R) {
-    if (!(!R.time_point.empty()))
+    if (!(!R.time_point.empty())) {
         CORA_FAIL(Error::wrong_value,
                   std::string("output_set: the reachable set has no time points"));
+    }
 }
 
 } // namespace
@@ -130,7 +145,9 @@ ReachSet<> NonlinearSysDT::output_set(const ReachSet<> &R, const ReachProblem<> 
                                       const alg::DiscreteLinearization &alg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(R);
+    if (checks.on()) {
+        aux_check_inputs(R);
+    }
 
     // 1.a a tensor of the type of the sets
     const Tensor &like = R.time_point[0].center();

@@ -56,7 +56,9 @@ void exact_plus_is_inside_the_plus(const std::string &b) {
             check(test::support(S, d) <= test::support(P, d) + 1e-9,
                   b + ": exact_plus leaves the plus");
         }
-        if (k == 0) check(close(S.generators(), P.generators(), 0), b + ": k = 0 is the plus");
+        if (k == 0) {
+            check(close(S.generators(), P.generators(), 0), b + ": k = 0 is the plus");
+        }
     }
     const Zonotope batch =
         Zonotope::stack({Z, Z + vec({1.0, 1.0, 1.0})}).exact_plus(Zonotope::stack({Z2, Z2}));

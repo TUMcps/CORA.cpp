@@ -45,7 +45,9 @@ namespace {
 std::vector<std::string> aux_split(const std::string &s) {
     std::vector<std::string> parts;
     std::stringstream in(s);
-    for (std::string part; std::getline(in, part, ':');) parts.push_back(part);
+    for (std::string part; std::getline(in, part, ':');) {
+        parts.push_back(part);
+    }
     return parts;
 }
 
@@ -68,12 +70,17 @@ Color aux_named(const std::string &name, const std::string &identifier, int num_
         {"highlight2", {0.6235, 0.7294, 0.2118}}};
     const Color main(0.2706, 0.5882, 1.0), worse(0.6902, 0.8235, 1.0);
     if (name == "reachSet") {
-        if (cidx > num_colors)
+        if (cidx > num_colors) {
             CORA_FAIL(Error::wrong_value, "cora_color: the color index must not exceed the number "
                                           "of colors");
+        }
         // the first and last color are the extremes
-        if (cidx == num_colors) return main;
-        if (cidx == 1) return worse;
+        if (cidx == num_colors) {
+            return main;
+        }
+        if (cidx == 1) {
+            return worse;
+        }
         // In between, the shade moves linearly from the light to the full blue.
         const double t = (cidx - 1.0) / (num_colors - 1.0);
         return {worse.r + (main.r - worse.r) * t, worse.g + (main.g - worse.g) * t,
@@ -81,11 +88,17 @@ Color aux_named(const std::string &name, const std::string &identifier, int num_
     }
     // The remaining names: "next", the special colors, and the palette by name or number.
     const auto &palette = aux_palette();
-    if (name == "next") return palette[static_cast<std::size_t>((cidx - 1) % 7)].second;
-    if (special.count(name)) return special.at(name);
-    for (std::size_t i = 0; i < palette.size(); ++i)
-        if (name == palette[i].first || name == "color" + std::to_string(i + 1))
+    if (name == "next") {
+        return palette[static_cast<std::size_t>((cidx - 1) % 7)].second;
+    }
+    if (special.count(name)) {
+        return special.at(name);
+    }
+    for (std::size_t i = 0; i < palette.size(); ++i) {
+        if (name == palette[i].first || name == "color" + std::to_string(i + 1)) {
             return palette[i].second;
+        }
+    }
     CORA_FAIL(Error::wrong_value, "cora_color: not a CORA color: '" + identifier +
                                       "' is not a CORA color; see the "
                                       "list in cora/global/plot/color.h");
@@ -94,10 +107,11 @@ Color aux_named(const std::string &name, const std::string &identifier, int num_
 // The parts of "CORA:<name>" or "CORA:<name>:<variant>".
 std::vector<std::string> aux_color_parts(const std::string &identifier) {
     const std::vector<std::string> parts = aux_split(identifier);
-    if (parts.size() < 2 || parts[0] != "CORA")
+    if (parts.size() < 2 || parts[0] != "CORA") {
         CORA_FAIL(Error::wrong_value,
                   "cora_color: not a CORA color: '" + identifier +
                       "' is not a CORA color; use \"CORA:<name>\", e.g. \"CORA:blue\"");
+    }
     return parts;
 }
 
@@ -107,13 +121,14 @@ Color aux_variant(Color c, const std::string &variant, double alpha) {
         c = Color(base * (1 - alpha) + c.r * alpha, base * (1 - alpha) + c.g * alpha,
                   base * (1 - alpha) + c.b * alpha);
     };
-    if (variant == "light")
+    if (variant == "light") {
         mix(1.0);
-    else if (variant == "dark")
+    } else if (variant == "dark") {
         mix(0.0);
-    else if (variant != "none")
+    } else if (variant != "none") {
         CORA_FAIL(Error::wrong_value, "cora_color: unknown color variant '" + variant +
                                           "'; use \":light\" or \":dark\"");
+    }
     return c;
 }
 

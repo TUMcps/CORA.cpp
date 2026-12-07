@@ -27,7 +27,9 @@ namespace test {
 
 /// The rows and offsets of a halfspace polytope, or its vertices, as the outputs of a function.
 inline Inputs parts(const cora::Polytope &P) {
-    if (P.is_h_rep() && !P.is_v_rep()) return {P.A(), P.b()};
+    if (P.is_h_rep() && !P.is_v_rep()) {
+        return {P.A(), P.b()};
+    }
     return {P.V()};
 }
 

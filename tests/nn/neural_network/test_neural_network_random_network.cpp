@@ -72,8 +72,9 @@ void random_networks(const std::string &b) {
         ranges = ranges && r.input_dim() >= 1 && r.input_dim() <= 5 && r.output_dim() >= 1 &&
                  r.output_dim() <= 5 && r.num_layers() >= 1 && r.num_layers() <= 5 &&
                  r.activations().front() == Activation::sigmoid;
-        if (r.num_layers() > 1)
+        if (r.num_layers() > 1) {
             ranges = ranges && r.layers()[0].outputs() >= 2 && r.layers()[0].outputs() <= 20;
+        }
     }
     check(ranges, b + ": the sizes not given are drawn in CORA's ranges");
     check(test::raises([] { NeuralNetwork::random({.inputs = -1}); }, Error::wrong_value),

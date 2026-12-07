@@ -56,16 +56,22 @@ Polytope aux_exact(const Polytope &P, const ContSet &S) {
     const int64_t n = P.dim();
     for (std::size_t i = 0; i < H.A.size(); ++i) {
         const double upper = S.support_function(priv_vector_tensor(C.A, H.A[i])).item();
-        if (std::isinf(upper)) return Polytope::empty(n);
+        if (std::isinf(upper)) {
+            return Polytope::empty(n);
+        }
         H.b[i] -= upper;
     }
     for (std::size_t i = 0; i < H.Ae.size(); ++i) {
         // an equality needs S flat along it: the least and the largest value agree
         Row negated = H.Ae[i];
-        for (double &x : negated) x = -x;
+        for (double &x : negated) {
+            x = -x;
+        }
         const double upper = S.support_function(priv_vector_tensor(C.A, H.Ae[i])).item();
         const double lower = -S.support_function(priv_vector_tensor(C.A, negated)).item();
-        if (!within_tol(lower, upper)) return Polytope::empty(n);
+        if (!within_tol(lower, upper)) {
+            return Polytope::empty(n);
+        }
         H.be[i] -= lower;
     }
     const Polytope::Constraints R = priv_tensors_h(C.A, H);
@@ -78,8 +84,9 @@ Polytope aux_exact(const Polytope &P, const ContSet &S) {
 /// The intersection of the translates P - v of the vertices v (rows of V).
 Polytope aux_vertex_translates(const Polytope &P, const Tensor &V) {
     Polytope result = P.minus(V.slice(-2, 0, 1).squeeze(-2));
-    for (int64_t k = 1; k < V.size(-2); ++k)
+    for (int64_t k = 1; k < V.size(-2); ++k) {
         result = result.intersect(P.minus(V.slice(-2, k, k + 1).squeeze(-2)));
+    }
     return result;
 }
 
@@ -121,14 +128,18 @@ Set Polytope::mink_diff_impl(const ContSet &S2,
     // 1. method
     const std::string method = method_arg.value_or("exact");
     // 2. the generic entry checks only the dimension: the method and the batch are this class's
-    if (method != "exact" && method != "exact:vertices")
+    if (method != "exact" && method != "exact:vertices") {
         CORA_FAIL(Error::wrong_value,
                   "mink_diff: the method must be exact or exact:vertices, got '" + method + "'");
+    }
     // 3. a single polytope
-    if ((is_h_rep() ? A_ : V_).ndim() != 2)
+    if ((is_h_rep() ? A_ : V_).ndim() != 2) {
         CORA_FAIL(Error::not_supported, "mink_diff: it supports a single polytope, not a batch");
+    }
     // 4. R^n
-    if (priv_is_fullspace(*this)) return inf(dim());
+    if (priv_is_fullspace(*this)) {
+        return inf(dim());
+    }
     // 5. exact or by the vertices
     return method == "exact" ? aux_exact(*this, S2) : aux_by_vertices(*this, S2);
 }

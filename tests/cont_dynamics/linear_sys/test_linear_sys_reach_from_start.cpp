@@ -62,9 +62,10 @@ void the_time_points_are_exact(const std::string &b) {
     for (std::size_t k = 0; k < R.time_point.size(); ++k) {
         check(same_box(D.time_point[k], R.time_point[k], 1e-12),
               b + ": decomposed point " + std::to_string(k));
-        if (k < R.time_interval.size())
+        if (k < R.time_interval.size()) {
             check(same_box(D.time_interval[k], R.time_interval[k], 1e-12),
                   b + ": decomposed interval " + std::to_string(k));
+        }
     }
 }
 
@@ -78,10 +79,12 @@ void the_partition_loses_the_coupling(const std::string &b) {
         problem, alg::Decomposition{.time_step = 0.1, .taylor_terms = 8, .partition = kBlocks});
     // the product of the blocks holds the coupled set: a larger support in every direction
     const std::vector<std::vector<double>> directions{{1, 0, 0}, {0, 1, 1}, {1, 0, 1}, {-1, 2, 1}};
-    for (std::size_t k = 0; k < R.time_interval.size(); ++k)
-        for (const std::vector<double> &d : directions)
+    for (std::size_t k = 0; k < R.time_interval.size(); ++k) {
+        for (const std::vector<double> &d : directions) {
             check(support(D.time_interval[k], d) >= support(R.time_interval[k], d) - 1e-12,
                   b + ": the interval grows");
+        }
+    }
     // along (1, 0, -1) the coupling of the first and the last state cancels in the coupled set
     const std::vector<double> across{1, 0, -1};
     const bool larger =
@@ -110,12 +113,13 @@ void simulations_stay_inside(const std::string &b) {
                                 alg::Exact{.time_step = dt / 2}, 40, rng)
                 .points();
         for (std::size_t k = 0; k < x.size(); ++k) {
-            if (k % 2 == 0)
+            if (k % 2 == 0) {
                 check(R.time_point[k / 2].contains(x[k]).all(),
                       b + ": time point " + std::to_string(k / 2));
-            else
+            } else {
                 check(R.time_interval[k / 2].contains(x[k]).all(),
                       b + ": inside step " + std::to_string(k / 2));
+            }
         }
     }
 }

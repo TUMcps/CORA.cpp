@@ -33,7 +33,9 @@ Polytope aux_guard(test::oracle::Random &rnd, const Tensor &x0, int64_t n, bool 
         const Tensor row = A.slice(-2, int64_t(i), int64_t(i) + 1);
         b[i] = row.matmul(x0.expand_dims(-1)).item() + rnd.uniform(0.0, 0.3);
     }
-    if (!hyperplane) return {A, Tensor::from_data(b, {2})};
+    if (!hyperplane) {
+        return {A, Tensor::from_data(b, {2})};
+    }
     const Tensor Ae = A.slice(-2, 0, 1);
     return {A, Tensor::from_data(b, {2}), Ae, Ae.matmul(x0.expand_dims(-1)).squeeze(-1)};
 }
@@ -51,11 +53,14 @@ void aux_sets(test::oracle::Random &rnd, const Tensor &x0, int64_t n, std::vecto
 /// exact simplex's, CORA.cpp's the float simplex's).
 void aux_check_hulls(const std::optional<Set> &mine, const lean::ZonoBundle &theirs) {
     test::check(mine.has_value(), "the cut is not empty");
-    if (!mine) return;
+    if (!mine) {
+        return;
+    }
     const ZonoBundle &bundle = mine->as<ZonoBundle>();
     test::check(bundle.zonotopes().size() == theirs.zonotopes().size(), "one box per basis");
-    for (std::size_t i = 0; i < bundle.zonotopes().size(); ++i)
+    for (std::size_t i = 0; i < bundle.zonotopes().size(); ++i) {
         test::oracle::check_hull(bundle.zonotopes()[i], theirs.zonotopes()[i], 1e-8);
+    }
 }
 
 } // namespace
@@ -64,7 +69,9 @@ void aux_check_hulls(const std::optional<Set> &mine, const lean::ZonoBundle &the
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     // random sets: the hulls agree to the last bits of the multipliers
     test::oracle::run("location.guardIntersect_nondetGuard", [](test::oracle::Random &rnd) {
         // random sets cut by a hyperplane with a halfspace, in two bases

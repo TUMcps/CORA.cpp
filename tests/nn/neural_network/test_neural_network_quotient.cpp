@@ -182,7 +182,9 @@ void verify_decides(const std::string &b) {
         options.push_back(o);
     }
     for (NnVerifyOptions o : options) {
-        if (b == "lean") o.dtype = DType::float64;
+        if (b == "lean") {
+            o.dtype = DType::float64;
+        }
         const std::string name = b + " " + o.bounding_method;
         check(nn.verify(aux_below(0.5, 1.0, -1.5), 20, o).status == "unsat",
               name + ": y <= -1.5 is unsat on [0.5, 1]^2");

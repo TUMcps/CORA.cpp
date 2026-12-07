@@ -40,11 +40,15 @@ void center_is_the_midpoint(const std::string &b) {
     for (int k = 0; k < 10; ++k) {
         const std::vector<double> d = test::random_direction(rng, 3);
         std::vector<double> minus(d);
-        for (double &x : minus) x = -x;
+        for (double &x : minus) {
+            x = -x;
+        }
         const double mid = (test::support(Z, d) - test::support(Z, minus)) / 2;
         const std::vector<double> c = Z.center().data();
         double dot = 0;
-        for (std::size_t i = 0; i < d.size(); ++i) dot += c[i] * d[i];
+        for (std::size_t i = 0; i < d.size(); ++i) {
+            dot += c[i] * d[i];
+        }
         check(close(mid, dot, 1e-9), b + ": midpoint");
     }
 }

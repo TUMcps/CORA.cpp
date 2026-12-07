@@ -336,10 +336,11 @@ template <class T>
 /// Refuses a method of contains or is_intersecting other than CORA's "exact" and "approx" (a
 /// class with one algorithm answers both alike); `operation` names the predicate.
 inline void check_predicate_method(const std::string &method, const char *operation) {
-    if (method != "exact" && method != "approx")
+    if (method != "exact" && method != "approx") {
         CORA_FAIL(Error::wrong_value, std::string(operation) +
                                           ": the method must be 'exact' or 'approx', got '" +
                                           method + "'");
+    }
 }
 
 

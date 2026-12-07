@@ -40,12 +40,20 @@ Wire aux_location(const HybridLocation &loc) {
     std::string dtype;
     const auto put = [&](const char *key, const Wire &w) {
         json.set(key, w.json);
-        if (dtype.empty()) dtype = w.dtype;
+        if (dtype.empty()) {
+            dtype = w.dtype;
+        }
     };
     put("A", Tensor::from(loc.flow.A));
-    if (loc.flow.B) put("B", Tensor::from(*loc.flow.B));
-    if (loc.flow.c) put("c", Tensor::from(*loc.flow.c));
-    if (loc.flow.U) put("U", Zonotope(*loc.flow.U));
+    if (loc.flow.B) {
+        put("B", Tensor::from(*loc.flow.B));
+    }
+    if (loc.flow.c) {
+        put("c", Tensor::from(*loc.flow.c));
+    }
+    if (loc.flow.U) {
+        put("U", Zonotope(*loc.flow.U));
+    }
     put("invariant", Polytope(loc.invariant));
     put("timeStep", Wire(loc.time_step));
     // the transitions: guard, reset x -> W x + w and target
@@ -64,15 +72,18 @@ Wire aux_location(const HybridLocation &loc) {
 
 /// Fails with not_supported unless `ok`.
 void aux_require(bool ok, const char *message) {
-    if (!ok) CORA_FAIL(Error::not_supported, message);
+    if (!ok) {
+        CORA_FAIL(Error::not_supported, message);
+    }
 }
 
 /// The time m*2^e of the oracle, rounded to the nearest double: a time k dt of a step size that is
 /// not a power of two is exact there and has more than 53 bits.
 double aux_time(const std::string &text) {
     const std::size_t star = text.find("*2^");
-    if (star == std::string::npos)
+    if (star == std::string::npos) {
         CORA_FAIL(Error::wrong_value, "lean: expected a time m*2^e, got '" + text + "'");
+    }
     return static_cast<double>(
         std::ldexp(std::stold(text.substr(0, star)), std::stoi(text.substr(star + 3))));
 }
@@ -95,11 +106,15 @@ std::vector<HybridBranch> HybridAutomaton::reach(const std::vector<HybridLocatio
     std::string dtype;
     for (const HybridLocation &loc : locations) {
         const Wire w = aux_location(loc);
-        if (dtype.empty()) dtype = w.dtype;
+        if (dtype.empty()) {
+            dtype = w.dtype;
+        }
         list.push(w.json);
     }
     Json enclose = Json::array();
-    for (const std::string &name : names) enclose.push(Json(name));
+    for (const std::string &name : names) {
+        enclose.push(Json(name));
+    }
     std::vector<Operand> operands = {{"locations", Wire(std::move(list), dtype)},
                                      {"startLoc", start_loc},
                                      {"R0", Zonotope(R0)},
@@ -109,14 +124,19 @@ std::vector<HybridBranch> HybridAutomaton::reach(const std::vector<HybridLocatio
                                      {"zonotopeOrder", zonotope_order},
                                      {"guardIntersect", "zonoGirard"},
                                      {"enclose", Wire(std::move(enclose), "")}};
-    if (final_loc) operands.push_back({"finalLoc", *final_loc});
-    if (check_flow) operands.push_back({"checkFlow", true});
+    if (final_loc) {
+        operands.push_back({"finalLoc", *final_loc});
+    }
+    if (check_flow) {
+        operands.push_back({"checkFlow", true});
+    }
     // one object per branch
     std::vector<HybridBranch> branches;
     for (const Reply &b : ask("hybridAutomaton.reach", operands).list("branches")) {
         std::vector<cora::Zonotope> sets;
-        for (const Zonotope &Z : b.get<std::vector<Zonotope>>("timeInterval"))
+        for (const Zonotope &Z : b.get<std::vector<Zonotope>>("timeInterval")) {
             sets.push_back(Z.gather().first);
+        }
         const std::vector<std::string> t = b.get<std::vector<std::string>>("tStart");
         branches.push_back({b.get<int64_t>("loc"),
                             b.get<std::optional<int64_t>>("parent"),
@@ -149,8 +169,9 @@ std::vector<HybridBranch> HybridAutomaton::reach(const cora::HybridAutomaton &HA
         // c and w go to the oracle as CORA's columns
         HybridLocation out{
             {flow->A(), loc.B(), loc.c().expand_dims(-1), std::nullopt}, *invariant, {}, 0};
-        if (!problem.input_set.empty())
+        if (!problem.input_set.empty()) {
             out.flow.U = problem.input_set[problem.input_set.size() == 1 ? 0 : i];
+        }
         out.time_step = alg.time_step[alg.time_step.size() == 1 ? 0 : i];
         // its transitions
         for (const cora::Transition &t : loc.transitions()) {
@@ -172,7 +193,9 @@ std::vector<HybridBranch> HybridAutomaton::reach(const cora::HybridAutomaton &HA
                                                                                        : "pca"};
     // the final location and the call
     std::optional<int64_t> final_loc;
-    if (!problem.final_locations.empty()) final_loc = problem.final_locations.front();
+    if (!problem.final_locations.empty()) {
+        final_loc = problem.final_locations.front();
+    }
     return reach(locations, problem.start_location, *problem.initial_set, problem.t_start,
                  problem.t_final, alg.taylor_terms, alg.zonotope_order, final_loc, alg.check_flow,
                  names);

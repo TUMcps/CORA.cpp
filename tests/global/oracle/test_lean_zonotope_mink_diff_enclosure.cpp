@@ -28,7 +28,9 @@ namespace oracle = test::oracle;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("zonotope.minkDiff", [](oracle::Random &rnd) {
         int certified = 0;
         for (const int n : {2, 3}) {
@@ -39,7 +41,9 @@ int main() {
                     Zonotope((rnd.vector(n) * 0.1).squeeze(-1), G2.matrix_transpose());
                 const std::optional<lean::Zonotope> theirs =
                     lean::Zonotope(Z).mink_diff_aligned(lean::Zonotope(Z2), 0.99);
-                if (!theirs) continue;
+                if (!theirs) {
+                    continue;
+                }
                 ++certified;
                 // the oracle certified a difference: it must lie in CORA.cpp's
                 const Zonotope mine = Z.mink_diff(Z2, "exact");

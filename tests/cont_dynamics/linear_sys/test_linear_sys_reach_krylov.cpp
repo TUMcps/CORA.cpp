@@ -40,15 +40,18 @@ SparseMatrix heat_grid(int64_t k) {
         const int64_t stride[3] = {1, k, k * k};
         double diag = 0;
         // a neighbor on each side that is inside the grid
-        for (int d = 0; d < 3; ++d)
+        for (int d = 0; d < 3; ++d) {
             for (const int64_t s : {-1, 1}) {
                 const int64_t q = coord[d] + s;
-                if (q < 0 || q >= k) continue;
+                if (q < 0 || q >= k) {
+                    continue;
+                }
                 rows.push_back(i);
                 cols.push_back(i + s * stride[d]);
                 vals.push_back(0.5);
                 diag -= 0.5;
             }
+        }
         rows.push_back(i);
         cols.push_back(i);
         vals.push_back(diag - 0.1); // a little loss everywhere, so the flow decays
@@ -176,8 +179,12 @@ void restarted_windows_enclose_trajectories() {
     Eigen::MatrixXd A = Eigen::MatrixXd::Zero(n, n);
     for (int i = 0; i < n; ++i) {
         A(i, i) = -1.0;
-        if (i > 0) A(i, i - 1) = 0.6;
-        if (i + 1 < n) A(i, i + 1) = -0.5;
+        if (i > 0) {
+            A(i, i - 1) = 0.6;
+        }
+        if (i + 1 < n) {
+            A(i, i + 1) = -0.5;
+        }
     }
     cora::Rng rng(3);
     const Zonotope R0 = Zonotope::generate_random(rng, n, std::nullopt, 2);

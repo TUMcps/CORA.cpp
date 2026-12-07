@@ -66,11 +66,12 @@ Hessian priv_hessian(const NonlinearSys &sys, const Tensor &like, const Box &x,
     const auto H =
         sys.hessian_enclosure(range(x), u ? std::optional<Range>(range(*u)) : std::nullopt);
     Hessian out{Vec(H.size(), 0.0), Vec(H.size(), 0.0)};
-    for (std::size_t k = 0; k < H.size(); ++k)
+    for (std::size_t k = 0; k < H.size(); ++k) {
         if (H[k]) {
             out.lo[k] = H[k]->lo.item();
             out.hi[k] = H[k]->hi.item();
         }
+    }
     return out;
 }
 
@@ -119,7 +120,9 @@ Box priv_zonotope_box(const Zonotope &Z) {
     Box b{Vec(static_cast<std::size_t>(n)), Vec(static_cast<std::size_t>(n))};
     for (int64_t i = 0; i < n; ++i) {
         Vec row(static_cast<std::size_t>(h));
-        for (int64_t j = 0; j < h; ++j) row[std::size_t(j)] = a[std::size_t(j * n + i)];
+        for (int64_t j = 0; j < h; ++j) {
+            row[std::size_t(j)] = a[std::size_t(j * n + i)];
+        }
         const double radius = priv_sum_up(row);
         b.lo[std::size_t(i)] = c[std::size_t(i)] - radius;
         b.hi[std::size_t(i)] = c[std::size_t(i)] + radius;
@@ -154,7 +157,9 @@ Vec priv_row_sums(const Zonotope &Z) {
     Vec out(static_cast<std::size_t>(n));
     for (int64_t i = 0; i < n; ++i) {
         Vec row(static_cast<std::size_t>(h));
-        for (int64_t j = 0; j < h; ++j) row[std::size_t(j)] = a[std::size_t(j * n + i)];
+        for (int64_t j = 0; j < h; ++j) {
+            row[std::size_t(j)] = a[std::size_t(j * n + i)];
+        }
         out[std::size_t(i)] = priv_sum_up(row);
     }
     return out;
@@ -162,8 +167,9 @@ Vec priv_row_sums(const Zonotope &Z) {
 
 Vec priv_norm_mag(const Box &b) {
     Vec out(b.lo.size());
-    for (std::size_t i = 0; i < out.size(); ++i)
+    for (std::size_t i = 0; i < out.size(); ++i) {
         out[i] = std::max(std::abs(b.lo[i]), std::abs(b.hi[i]));
+    }
     return out;
 }
 
@@ -173,8 +179,9 @@ std::vector<Tensor> priv_half_hessians(const Tensor &like, const Hessian &Hp, in
     std::vector<Tensor> Q;
     for (int64_t i = 0; i < n; ++i) {
         Vec q(static_cast<std::size_t>(d * d));
-        for (int64_t k = 0; k < d * d; ++k)
+        for (int64_t k = 0; k < d * d; ++k) {
             q[std::size_t(k)] = 0.5 * Hp.lo[std::size_t(i * d * d + k)];
+        }
         Q.push_back(Tensor::like(like, q, {d, d}));
     }
     return Q;
@@ -194,16 +201,19 @@ AdaptiveLinearization priv_linearize_adaptive(const NonlinearSys &sys,
     };
     const Box fc = priv_enclosure(sys, like, Box{center, center}, point_u(us));
     Vec xs(static_cast<std::size_t>(n));
-    for (int64_t i = 0; i < n; ++i)
+    for (int64_t i = 0; i < n; ++i) {
         xs[std::size_t(i)] = center[std::size_t(i)] +
                              (0.5 * dt) * (0.5 * (fc.lo[std::size_t(i)] + fc.hi[std::size_t(i)]));
+    }
     // the Jacobians there and the input of the linear system without the error
     Tensor xs_t = priv_column(like, xs);
     Jacobians J = sys.jacobian(xs_t.squeeze(-1),
                                m > 0 ? std::optional<Tensor>(priv_column(like, us).squeeze(-1))
                                      : std::nullopt);
     Zonotope Vbase = priv_box_zonotope(like, priv_enclosure(sys, like, Box{xs, xs}, point_u(us)));
-    if (m > 0) Vbase = Vbase + (*U - U->center()).linear_map(J.u);
+    if (m > 0) {
+        Vbase = Vbase + (*U - U->center()).linear_map(J.u);
+    }
     return {xs, std::move(xs_t), std::move(J), std::move(Vbase)};
 }
 
@@ -220,10 +230,16 @@ std::optional<Vec> priv_error_loop_adaptive(const Vec &error_adm, int fuel,
             current = std::max(current, true_error[i] <= 0 ? 0.0 : true_error[i] / admissible[i]);
             within = within && true_error[i] <= admissible[i];
         }
-        if (within) return true_error;
-        if (2 < counter && !(current <= previous)) return std::nullopt;
+        if (within) {
+            return true_error;
+        }
+        if (2 < counter && !(current <= previous)) {
+            return std::nullopt;
+        }
         previous = current;
-        for (std::size_t i = 0; i < admissible.size(); ++i) admissible[i] = 1.1 * true_error[i];
+        for (std::size_t i = 0; i < admissible.size(); ++i) {
+            admissible[i] = 1.1 * true_error[i];
+        }
     }
     return std::nullopt;
 }
@@ -244,7 +260,9 @@ Zonotope priv_abstr_err_adaptive(const NonlinearSys &sys, int kappa, const Tenso
     const std::optional<Box> Ub =
         m > 0 ? std::optional<Box>(priv_hull(priv_zonotope_box(*U), us)) : std::nullopt;
     const Hessian H = priv_hessian(sys, like, X, Ub);
-    if (kappa != 3) return priv_box_zonotope(like, priv_hessian_remainder(H, {}, X, Ub, xs, us, n));
+    if (kappa != 3) {
+        return priv_box_zonotope(like, priv_hessian_remainder(H, {}, X, Ub, xs, us, n));
+    }
 
     // the Hessian at the point, the quadratic form on the reduced set, and the rest
     const Box point_x{xs, xs};

@@ -43,10 +43,11 @@ namespace {
 /// Raises if the inputs of PolyZonotope::compact are wrong.
 void aux_check_inputs(const Tol &tol, const Tensor &c, const std::optional<std::string> &method) {
     check_tol(tol, c.dtype(), "compact");
-    if (!(!method || *method == "all"))
+    if (!(!method || *method == "all")) {
         CORA_FAIL(Error::no_specific_alg,
                   "compact: a polynomial zonotope has the method 'all' only, got '" + *method +
                       "'");
+    }
 }
 
 } // namespace
@@ -57,7 +58,9 @@ void aux_check_inputs(const Tol &tol, const Tensor &c, const std::optional<std::
 PolyZonotope PolyZonotope::compact(const std::optional<std::string> &method, Tol tol) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol, c_, method);
+    if (checks.on()) {
+        aux_check_inputs(tol, c_, method);
+    }
 
     // 1. constants into the center
     PolyZonotope folded = priv_fold_constants(*this);

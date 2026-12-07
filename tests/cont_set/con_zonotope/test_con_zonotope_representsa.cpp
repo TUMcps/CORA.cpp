@@ -58,9 +58,11 @@ int main() {
     const ConZonotope box(vec({0.0}), Tensor({{1.0}}));
     check(test::raises([&] { box.representsa("cube"); }, Error::wrong_value),
           "representsa: a type");
-    for (const char *type : {"conHyperplane", "capsule", "ellipsoid", "levelSet", "parallelotope"})
+    for (const char *type :
+         {"conHyperplane", "capsule", "ellipsoid", "levelSet", "parallelotope"}) {
         check(test::raises([&] { box.representsa(type); }, Error::not_supported),
               std::string("representsa: ") + type);
+    }
     check(test::raises([&] { box.representsa("point", -1.0); }, Error::wrong_value),
           "representsa: tol");
     ChecksScope off(false);

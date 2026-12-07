@@ -49,14 +49,16 @@ namespace {
 /// Raises if the inputs of Interval::norm are wrong.
 void aux_check_inputs(const std::string &method, int elem_rank, const Tensor &inf,
                       Tensor::Norm type) {
-    if (!(method == "exact" || method == "ub" || method == "ub_convex"))
+    if (!(method == "exact" || method == "ub" || method == "ub_convex")) {
         CORA_FAIL(Error::wrong_value,
                   "norm: the method must be 'exact', 'ub' or 'ub_convex', got '" + method + "'");
+    }
     const bool column = elem_rank == 1 || inf.size(-1) == 1;
-    if (!(type != Tensor::Norm::two || column))
+    if (!(type != Tensor::Norm::two || column)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("norm: the 2-norm of an interval matrix is not supported, "
                               "use 1, Inf or 'fro'"));
+    }
 }
 
 } // namespace
@@ -67,10 +69,14 @@ void aux_check_inputs(const std::string &method, int elem_rank, const Tensor &in
 Tensor Interval::norm(Tensor::Norm type, const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(method, elem_rank_, inf_, type);
+    if (checks.on()) {
+        aux_check_inputs(method, elem_rank_, inf_, type);
+    }
 
     // 1. empty
-    if (is_empty()) return inf_.full_like(batch_shape(), -std::numeric_limits<double>::infinity());
+    if (is_empty()) {
+        return inf_.full_like(batch_shape(), -std::numeric_limits<double>::infinity());
+    }
     // 2. other norms
     if (type != Tensor::Norm::two) {
         // the matrix norm of the bounds as matrices (a box is a column)
@@ -81,7 +87,9 @@ Tensor Interval::norm(Tensor::Norm type, const std::string &method) const {
     // 3. a column is a vector: its 2-norm
     const Tensor largest = inf_.abs().maximum(sup_.abs());
     // 4. a vector
-    if (elem_rank_ == 1) return largest.vector_norm(Tensor::Norm::two, -1);
+    if (elem_rank_ == 1) {
+        return largest.vector_norm(Tensor::Norm::two, -1);
+    }
     // 5. a matrix
     return largest.vector_norm(Tensor::Norm::two, -2).squeeze(-1);
 }

@@ -74,21 +74,31 @@ void aux_pivot(std::vector<double> &T, int m, int W, int row, int col) {
     runs.clear();
     for (int j = 0; j < W; ++j) {
         prow[j] /= p;
-        if (prow[j] == 0) continue;
-        if (!runs.empty() && runs.back().second == j)
+        if (prow[j] == 0) {
+            continue;
+        }
+        if (!runs.empty() && runs.back().second == j) {
             ++runs.back().second;
-        else
+        } else {
             runs.emplace_back(j, j + 1);
+        }
     }
     // every row with an entry in the column loses its multiple of the (nonzero) pivot row
     const double *__restrict pr = prow;
     for (int i = 0; i < m; ++i) {
-        if (i == row) continue;
+        if (i == row) {
+            continue;
+        }
         double *__restrict irow = &T[std::size_t(i) * W];
         const double f = irow[col];
-        if (f == 0) continue;
-        for (const auto &[first, last] : runs)
-            for (int j = first; j < last; ++j) irow[j] -= f * pr[j];
+        if (f == 0) {
+            continue;
+        }
+        for (const auto &[first, last] : runs) {
+            for (int j = first; j < last; ++j) {
+                irow[j] -= f * pr[j];
+            }
+        }
         irow[col] = 0;
     }
 }
@@ -109,26 +119,38 @@ int aux_simplex(std::vector<double> &T, std::vector<int> &basis, int m, int W,
         red = cost;
         for (int i = 0; i < m; ++i) {
             const double cb = cost[basis[i]];
-            if (cb == 0) continue;
+            if (cb == 0) {
+                continue;
+            }
             const double *irow = &T[std::size_t(i) * W];
-            for (int j = 0; j < N; ++j) red[j] -= cb * irow[j];
+            for (int j = 0; j < N; ++j) {
+                red[j] -= cb * irow[j];
+            }
         }
         for (int j = 0; j < N; ++j) {
-            if (!allowed[j]) continue;
+            if (!allowed[j]) {
+                continue;
+            }
             const double r = red[j];
             if (bland ? r < -numerics::kSimplexOptimal : r < best) {
                 best = r;
                 enter = j;
-                if (bland) break;
+                if (bland) {
+                    break;
+                }
             }
         }
-        if (enter < 0) return 0;
+        if (enter < 0) {
+            return 0;
+        }
         // Ratio test; ties go to the larger pivot (Bland: the lowest basis index).
         int leave = -1;
         double min_ratio = kInf;
         for (int i = 0; i < m; ++i) {
             const double a = T[std::size_t(i) * W + enter];
-            if (a <= numerics::kSimplexPivot) continue;
+            if (a <= numerics::kSimplexPivot) {
+                continue;
+            }
             const double ratio = std::max(T[std::size_t(i) * W + N], 0.0) / a;
             if (leave < 0 || ratio < min_ratio - numerics::kSimplexTie * (1 + min_ratio)) {
                 min_ratio = ratio;
@@ -139,7 +161,9 @@ int aux_simplex(std::vector<double> &T, std::vector<int> &basis, int m, int W,
                 leave = i;
             }
         }
-        if (leave < 0) return 1;
+        if (leave < 0) {
+            return 1;
+        }
         stall = min_ratio < numerics::kSimplexTie ? stall + 1 : 0;
         aux_pivot(T, m, W, leave, enter);
         basis[leave] = enter;
@@ -163,11 +187,14 @@ Standard aux_standard_form(const LinProg &lp, std::vector<VarMap> &map) {
     for (int j = 0; j < n; ++j) {
         const double lo = lp.lb.empty() ? -kInf : lp.lb[j];
         const double hi = lp.ub.empty() ? kInf : lp.ub[j];
-        if (lo > hi)
+        if (lo > hi) {
             CORA_FAIL(Error::wrong_value, "linprog: a lower bound exceeds its upper bound");
+        }
         if (std::isfinite(lo)) {
             map[j] = {lo, cols, -1, 1.0, 0.0};
-            if (std::isfinite(hi)) bound_rows.emplace_back(cols, hi - lo);
+            if (std::isfinite(hi)) {
+                bound_rows.emplace_back(cols, hi - lo);
+            }
             ++cols;
         } else if (std::isfinite(hi)) {
             map[j] = {hi, cols++, -1, -1.0, 0.0};
@@ -186,8 +213,12 @@ Standard aux_standard_form(const LinProg &lp, std::vector<VarMap> &map) {
     s.flipped.assign(std::size_t(s.m), 0);
     auto fill_row = [&](int row, const double *a, double rhs) {
         for (int j = 0; j < n; ++j) {
-            if (map[j].c1 >= 0) s.M[std::size_t(row) * s.N + map[j].c1] += a[j] * map[j].s1;
-            if (map[j].c2 >= 0) s.M[std::size_t(row) * s.N + map[j].c2] += a[j] * map[j].s2;
+            if (map[j].c1 >= 0) {
+                s.M[std::size_t(row) * s.N + map[j].c1] += a[j] * map[j].s1;
+            }
+            if (map[j].c2 >= 0) {
+                s.M[std::size_t(row) * s.N + map[j].c2] += a[j] * map[j].s2;
+            }
             rhs -= a[j] * map[j].offset;
         }
         s.r[row] = rhs;
@@ -198,7 +229,9 @@ Standard aux_standard_form(const LinProg &lp, std::vector<VarMap> &map) {
         fill_row(row, &lp.Aineq[std::size_t(i) * n], lp.bineq[i]);
         s.M[std::size_t(row) * s.N + n_var + i] = 1.0;
     }
-    for (int i = 0; i < m_eq; ++i, ++row) fill_row(row, &lp.Aeq[std::size_t(i) * n], lp.beq[i]);
+    for (int i = 0; i < m_eq; ++i, ++row) {
+        fill_row(row, &lp.Aeq[std::size_t(i) * n], lp.beq[i]);
+    }
     for (std::size_t b = 0; b < bound_rows.size(); ++b, ++row) {
         s.M[std::size_t(row) * s.N + bound_rows[b].first] = 1.0;
         s.M[std::size_t(row) * s.N + n_var + m_ineq + b] = 1.0;
@@ -207,17 +240,25 @@ Standard aux_standard_form(const LinProg &lp, std::vector<VarMap> &map) {
     // A row with a nonnegative right-hand side and its own slack starts with that slack basic.
     for (int i = 0; i < s.m; ++i) {
         if (s.r[i] < 0) {
-            for (int j = 0; j < s.N; ++j) s.M[std::size_t(i) * s.N + j] *= -1;
+            for (int j = 0; j < s.N; ++j) {
+                s.M[std::size_t(i) * s.N + j] *= -1;
+            }
             s.r[i] *= -1;
             s.flipped[std::size_t(i)] = 1;
         }
-        for (int j = n_var; j < s.N; ++j)
+        for (int j = n_var; j < s.N; ++j) {
             if (s.M[std::size_t(i) * s.N + j] == 1.0) {
                 bool unique = true;
-                for (int k = 0; k < s.m; ++k)
-                    if (k != i && s.M[std::size_t(k) * s.N + j] != 0) unique = false;
-                if (unique) s.basis[i] = j;
+                for (int k = 0; k < s.m; ++k) {
+                    if (k != i && s.M[std::size_t(k) * s.N + j] != 0) {
+                        unique = false;
+                    }
+                }
+                if (unique) {
+                    s.basis[i] = j;
+                }
             }
+        }
     }
     return s;
 }
@@ -244,7 +285,9 @@ Prepared aux_prepare(const LinProg &lp) {
     P.s = aux_standard_form(lp, P.map);
     const Standard &s = P.s;
     // Tableau with one artificial column per row that has no basic slack, then the rhs.
-    for (int i = 0; i < s.m; ++i) P.n_art += s.basis[i] < 0;
+    for (int i = 0; i < s.m; ++i) {
+        P.n_art += s.basis[i] < 0;
+    }
     const int W = P.W = s.N + P.n_art + 1;
     P.T.assign(std::size_t(std::max(s.m, 1)) * W, 0.0);
     std::vector<double> &T = P.T;
@@ -255,7 +298,9 @@ Prepared aux_prepare(const LinProg &lp) {
     int art = s.N;
     // each row: the standard form and rhs, then its basic column (the slack, else an artificial)
     for (int i = 0; i < s.m; ++i) {
-        for (int j = 0; j < s.N; ++j) T[std::size_t(i) * W + j] = s.M[std::size_t(i) * s.N + j];
+        for (int j = 0; j < s.N; ++j) {
+            T[std::size_t(i) * W + j] = s.M[std::size_t(i) * s.N + j];
+        }
         T[std::size_t(i) * W + W - 1] = s.r[i];
         if (s.basis[i] >= 0) {
             basis[i] = s.basis[i];
@@ -270,23 +315,31 @@ Prepared aux_prepare(const LinProg &lp) {
     // Phase 1 (the basis columns are unit columns already): drive the artificials to zero.
     if (P.n_art > 0) {
         std::vector<char> all(s.N + P.n_art, 1);
-        if (aux_simplex(T, basis, s.m, W, phase1, all) == 2)
+        if (aux_simplex(T, basis, s.m, W, phase1, all) == 2) {
             CORA_FAIL(Error::special_error, "linprog: the simplex method did not finish (phase 1)");
+        }
         double infeasibility = 0, scale = 1;
         for (int i = 0; i < s.m; ++i) {
-            if (basis[i] >= s.N) infeasibility += std::abs(T[std::size_t(i) * W + W - 1]);
+            if (basis[i] >= s.N) {
+                infeasibility += std::abs(T[std::size_t(i) * W + W - 1]);
+            }
             scale = std::max(scale, std::abs(s.r[i]));
         }
-        if (infeasibility > numerics::kSimplexFeasible * scale) return P;
+        if (infeasibility > numerics::kSimplexFeasible * scale) {
+            return P;
+        }
         // Basic artificials at zero leave if a real column replaces them, else the row is dropped.
         for (int i = 0; i < s.m; ++i) {
-            if (basis[i] < s.N) continue;
-            for (int j = 0; j < s.N; ++j)
+            if (basis[i] < s.N) {
+                continue;
+            }
+            for (int j = 0; j < s.N; ++j) {
                 if (std::abs(T[std::size_t(i) * W + j]) > numerics::kSimplexDrive) {
                     aux_pivot(T, s.m, W, i, j);
                     basis[i] = j;
                     break;
                 }
+            }
         }
     }
     P.feasible = true;
@@ -304,15 +357,20 @@ LinProgResult aux_optimize(const LinProg &lp, const Prepared &P, const std::vect
     std::vector<double> cost(s.N + n_art, 0.0);
     for (int j = 0; j < lp.n; ++j) {
         const double fj = f.empty() ? 0.0 : f[j];
-        if (P.map[j].c1 >= 0) cost[P.map[j].c1] += fj * P.map[j].s1;
-        if (P.map[j].c2 >= 0) cost[P.map[j].c2] += fj * P.map[j].s2;
+        if (P.map[j].c1 >= 0) {
+            cost[P.map[j].c1] += fj * P.map[j].s1;
+        }
+        if (P.map[j].c2 >= 0) {
+            cost[P.map[j].c2] += fj * P.map[j].s2;
+        }
     }
     // Phase 2: the cost over the real columns only.
     std::vector<char> real(s.N + n_art, 0);
     std::fill(real.begin(), real.begin() + s.N, 1);
     const int status = aux_simplex(T, basis, s.m, W, cost, real);
-    if (status == 2)
+    if (status == 2) {
         CORA_FAIL(Error::special_error, "linprog: the simplex method did not finish (phase 2)");
+    }
     if (status == 1) {
         result.status = LinProgResult::Status::unbounded;
         return result;
@@ -320,22 +378,32 @@ LinProgResult aux_optimize(const LinProg &lp, const Prepared &P, const std::vect
 
     // Back to the original variables.
     std::vector<double> y(s.N + n_art, 0.0);
-    for (int i = 0; i < s.m; ++i) y[basis[i]] = std::max(T[std::size_t(i) * W + W - 1], 0.0);
+    for (int i = 0; i < s.m; ++i) {
+        y[basis[i]] = std::max(T[std::size_t(i) * W + W - 1], 0.0);
+    }
     result.x.assign(lp.n, 0.0);
     result.fval = 0;
     for (int j = 0; j < lp.n; ++j) {
         double v = P.map[j].offset;
-        if (P.map[j].c1 >= 0) v += P.map[j].s1 * y[P.map[j].c1];
-        if (P.map[j].c2 >= 0) v += P.map[j].s2 * y[P.map[j].c2];
+        if (P.map[j].c1 >= 0) {
+            v += P.map[j].s1 * y[P.map[j].c1];
+        }
+        if (P.map[j].c2 >= 0) {
+            v += P.map[j].s2 * y[P.map[j].c2];
+        }
         result.x[j] = v;
-        if (!f.empty()) result.fval += f[j] * v;
+        if (!f.empty()) {
+            result.fval += f[j] * v;
+        }
     }
     // A row's multiplier is -pi (+pi if flipped), pi = c_B' B^-1 read at the starting unit column.
     const int m_ineq = lp.Aineq.empty() ? 0 : static_cast<int>(lp.bineq.size());
     const int m_eq = lp.Aeq.empty() ? 0 : static_cast<int>(lp.beq.size());
     for (int k = 0; k < m_ineq + m_eq; ++k) {
         double pi = 0.0;
-        for (int i = 0; i < s.m; ++i) pi += cost[basis[i]] * T[std::size_t(i) * W + P.start[k]];
+        for (int i = 0; i < s.m; ++i) {
+            pi += cost[basis[i]] * T[std::size_t(i) * W + P.start[k]];
+        }
         const double lambda = s.flipped[std::size_t(k)] ? pi : -pi;
         (k < m_ineq ? result.dual_ineq : result.dual_eq).push_back(lambda);
     }
@@ -358,8 +426,9 @@ LinProgResult linprog(const LinProg &lp) {
 std::vector<LinProgResult> linprog_costs(const LinProg &lp,
                                          const std::vector<std::vector<double>> &costs) {
     // 1. the program has a variable
-    if (lp.n <= 0)
+    if (lp.n <= 0) {
         CORA_FAIL(Error::wrong_value, "linprog: the program needs at least one variable");
+    }
     // 2. the constraints prepared once for all costs
     const Prepared P = aux_prepare(lp);
     // 3. one result per cost
@@ -367,8 +436,9 @@ std::vector<LinProgResult> linprog_costs(const LinProg &lp,
     // 4. its size
     out.reserve(costs.size());
     // 5. each cost is solved on the prepared constraints
-    for (const std::vector<double> &f : costs)
+    for (const std::vector<double> &f : costs) {
         out.push_back(P.feasible ? aux_optimize(lp, P, f) : LinProgResult{});
+    }
     // 6. result
     return out;
 }

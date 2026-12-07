@@ -35,7 +35,9 @@ StlEndpoint StlInterval::supremum() const {
     InputChecks checks;
 
     // 1. the empty interval has no supremum
-    if (empty_) return {std::nan(""), true};
+    if (empty_) {
+        return {std::nan(""), true};
+    }
     // 2. the upper bound and whether it is attained
     return {upper_, rc_};
 }

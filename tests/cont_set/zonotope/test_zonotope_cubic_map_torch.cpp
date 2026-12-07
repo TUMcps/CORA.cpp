@@ -23,8 +23,11 @@ void cubic_map_gradient() {
     const torch::Tensor T = torch::randn({2, 2, 2, 2}, torch::kDouble);
     const auto grid = [](const Tensor &t) {
         std::vector<std::vector<Tensor>> out(2);
-        for (int64_t i = 0; i < 2; ++i)
-            for (int64_t k = 0; k < 2; ++k) out[i].push_back(from_torch(to_torch(t)[i][k]));
+        for (int64_t i = 0; i < 2; ++i) {
+            for (int64_t k = 0; k < 2; ++k) {
+                out[i].push_back(from_torch(to_torch(t)[i][k]));
+            }
+        }
         return out;
     };
     test::gradcheck(
@@ -44,7 +47,9 @@ void cubic_map_of_a_batch() {
     const std::vector<torch::Tensor> Z = test::random_zonotope_rows(2, 3);
     const torch::Tensor T = torch::randn({1, 2, 2, 2}, torch::kDouble);
     std::vector<std::vector<Tensor>> grid(1);
-    for (int64_t k = 0; k < 2; ++k) grid[0].push_back(from_torch(T[0][k]));
+    for (int64_t k = 0; k < 2; ++k) {
+        grid[0].push_back(from_torch(T[0][k]));
+    }
     const Zonotope batch(from_torch(torch::stack({Z[0], 2 * Z[0]})),
                          from_torch(torch::stack({Z[1], Z[1] * 0.5})));
     const torch::Tensor G = to_torch(batch.cubic_map(grid).generators());

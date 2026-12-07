@@ -33,10 +33,11 @@ namespace {
 
 /// Raises if the inputs of Fullspace::enclose_points are wrong.
 void aux_check_inputs(const Tensor &points) {
-    if (!(points.ndim() >= 2))
+    if (!(points.ndim() >= 2)) {
         CORA_FAIL(Error::wrong_value,
                   "enclose_points: give the points as rows (..., N, n), got the shape " +
                       shape_text(points.shape()));
+    }
 }
 
 } // namespace
@@ -47,7 +48,9 @@ void aux_check_inputs(const Tensor &points) {
 Fullspace Fullspace::enclose_points(const Tensor &points) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(points);
+    if (checks.on()) {
+        aux_check_inputs(points);
+    }
 
     // 1. the whole space
     return Fullspace(points.size(-1));

@@ -40,10 +40,11 @@ namespace {
 
 /// Raises if the inputs of Interval::intersect are wrong.
 void aux_check_inputs(const Interval &self, const Interval &I2) {
-    if (!(I2.dim() == self.dim()))
+    if (!(I2.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "intersect: the intervals differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(I2.dim()));
+    }
 }
 
 /// The bounds of the meet of two nonempty boxes, or nothing if they are apart (by more than eps);
@@ -54,11 +55,14 @@ std::optional<std::pair<Tensor, Tensor>> aux_meet_bounds(const Interval &I1, con
     // 1 where a member's boxes meet, 0 where they are apart by more than eps
     const Tensor close = (lb - ub).less_equal(lb.full_like(lb.shape(), kEps));
     const Tensor meet = I1.elem_rank() == 1 ? close.all(-1) : close.all(-1).all(-1);
-    if (meet.max().item() == 0) return std::nullopt;
-    if (!(meet.min().item() != 0))
+    if (meet.max().item() == 0) {
+        return std::nullopt;
+    }
+    if (!(meet.min().item() != 0)) {
         CORA_FAIL(
             Error::not_supported,
             std::string("intersect: the members of a batch must all meet or all be disjoint"));
+    }
     return std::make_pair(lb, ub);
 }
 
@@ -70,14 +74,20 @@ std::optional<std::pair<Tensor, Tensor>> aux_meet_bounds(const Interval &I1, con
 Interval Interval::intersect(const Interval &I2) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, I2);
+    if (checks.on()) {
+        aux_check_inputs(*this, I2);
+    }
 
     // 1. an empty operand
-    if (is_empty() || I2.is_empty()) return priv_empty(is_empty() ? *this : I2);
+    if (is_empty() || I2.is_empty()) {
+        return priv_empty(is_empty() ? *this : I2);
+    }
     // 2. the bounds of the meet, if the boxes meet
     const auto bounds = aux_meet_bounds(*this, I2);
     // 3. apart
-    if (!bounds) return priv_empty(*this);
+    if (!bounds) {
+        return priv_empty(*this);
+    }
     // 4. the intersection
     return {bounds->first.minimum(bounds->second), bounds->first.maximum(bounds->second),
             elem_rank_, empty_.either(I2.empty_)};

@@ -32,7 +32,9 @@ double max_diff(const torch::Tensor &a, const torch::Tensor &b) {
 /// dimensions of a batch are flattened into the trajectories).
 std::vector<Tensor> aux_points(const Trajectory &T, const torch::Tensor &x0) {
     std::vector<Tensor> points;
-    for (const Tensor &p : T.points()) points.push_back(p.reshape(Shape(x0.sizes().vec())));
+    for (const Tensor &p : T.points()) {
+        points.push_back(p.reshape(Shape(x0.sizes().vec())));
+    }
     return points;
 }
 
@@ -56,8 +58,9 @@ void batched_simulate(const torch::TensorOptions &opts, const std::string &where
                                      alg::Exact{.time_step = 0.1}),
                        x0[b]);
         double worst = 0.0;
-        for (std::size_t k = 0; k < all.size(); ++k)
+        for (std::size_t k = 0; k < all.size(); ++k) {
             worst = std::max(worst, max_diff(to_torch(all[k])[b], to_torch(one[k])));
+        }
         check(worst < 1e-12, where + ": a batched trajectory differs from its own run, member " +
                                  std::to_string(b));
     }

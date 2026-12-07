@@ -45,13 +45,17 @@ void aux_check_inputs(const Tol &tol, const Tensor &Q) { check_tol(tol, Q.dtype(
 bool Ellipsoid::is_full_dim(Tol tol) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol, Q_);
+    if (checks.on()) {
+        aux_check_inputs(tol, Q_);
+    }
 
     // 1. tolerance
     const double t = tol ? resolve_tol(tol, Q_.dtype()) : tol_;
 
     // 2. empty: no
-    if (priv_is_empty(*this)) return false;
+    if (priv_is_empty(*this)) {
+        return false;
+    }
     // 3. full rank
     const Tensor full = priv_rank(Q_, t).equal(Q_.ones_like({1, 1}) * double(dim()));
     // 4. all members

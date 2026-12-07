@@ -70,40 +70,46 @@ Tensor aux_forward(const NeuralNetwork &net, const Tensor &x, const Tensor &u,
 
 /// Raises if the inputs of NetworkSystemDT::NetworkSystemDT are wrong.
 void aux_check_inputs(const NeuralNetwork &net_) {
-    if (!(net_.is_dense() && net_.is_chain()))
+    if (!(net_.is_dense() && net_.is_chain())) {
         CORA_FAIL(Error::not_supported,
                   std::string("nonlinear_sys_dt: the layers must be a chain of matrices"));
+    }
     // the activations CORA converts
-    for (const Activation a : net_.activations())
+    for (const Activation a : net_.activations()) {
         if (!(a == Activation::identity || a == Activation::relu || a == Activation::sigmoid ||
-              a == Activation::tanh))
+              a == Activation::tanh)) {
             CORA_FAIL(Error::not_supported,
                       std::string("nonlinear_sys_dt: the activations are identity, ReLU, "
                                   "sigmoid and tanh (CORA's notSupported)"));
+        }
+    }
 }
 
 /// Raises if the inputs of NetworkSystemDT::next_state are wrong.
 void aux_check_inputs(const NetworkSystemDT &self, const Tensor &x, const Tensor &u) {
     if (!(x.shape() == std::vector<int64_t>{self.num_states()} &&
-          u.shape() == std::vector<int64_t>{self.num_inputs()}))
+          u.shape() == std::vector<int64_t>{self.num_inputs()})) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("next_state: x must be (states) and u (inputs)"));
+    }
 }
 
 /// Raises if the inputs of NetworkSystemDT::output are wrong.
 void aux_check_output(const NetworkSystemDT &self, const Tensor &x, const Tensor &u) {
     if (!(x.shape() == std::vector<int64_t>{self.num_states()} &&
-          u.shape() == std::vector<int64_t>{self.num_inputs()}))
+          u.shape() == std::vector<int64_t>{self.num_inputs()})) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("output: x must be (states) and u (inputs)"));
+    }
 }
 
 /// Raises if the inputs of NetworkSystemDT::output_jacobian_u are wrong.
 void aux_check_output_jacobian_u(const NetworkSystemDT &self, const Tensor &x, const Tensor &u) {
     if (!(x.shape() == std::vector<int64_t>{self.num_states()} &&
-          u.shape() == std::vector<int64_t>{self.num_inputs()}))
+          u.shape() == std::vector<int64_t>{self.num_inputs()})) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("output_jacobian_u: x must be (states) and u (inputs)"));
+    }
 }
 
 } // namespace
@@ -118,16 +124,22 @@ NetworkSystemDT NeuralNetwork::nonlinear_sys_dt() const { return NetworkSystemDT
 NetworkSystemDT::NetworkSystemDT(NeuralNetwork net) : net_(std::move(net)) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(net_);
+    if (checks.on()) {
+        aux_check_inputs(net_);
+    }
 
     // 1. the inputs counted over the layers
-    for (const NeuralNetwork::Layer &L : net_.layers()) num_inputs_ += L.b.shape()[0];
+    for (const NeuralNetwork::Layer &L : net_.layers()) {
+        num_inputs_ += L.b.shape()[0];
+    }
 }
 
 Tensor NetworkSystemDT::next_state(const Tensor &x, const Tensor &u) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, x, u);
+    if (checks.on()) {
+        aux_check_inputs(*this, x, u);
+    }
 
     // 1. the network adds no dynamics: the state is the input
     return x;
@@ -139,7 +151,9 @@ Tensor NetworkSystemDT::next_state(const Tensor &x, const Tensor &u) const {
 Tensor NetworkSystemDT::output(const Tensor &x, const Tensor &u) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_output(*this, x, u);
+    if (checks.on()) {
+        aux_check_output(*this, x, u);
+    }
 
     // 1. the derivatives of the layers
     std::vector<Tensor> derivative;
@@ -158,7 +172,9 @@ Tensor NetworkSystemDT::output_jacobian_x(const Tensor &x) const {
 Tensor NetworkSystemDT::output_jacobian_u(const Tensor &x, const Tensor &u) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_output_jacobian_u(*this, x, u);
+    if (checks.on()) {
+        aux_check_output_jacobian_u(*this, x, u);
+    }
 
     // 1. the forward pass gives the derivative of each layer's activation
     std::vector<Tensor> derivative;

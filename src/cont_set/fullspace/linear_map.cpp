@@ -43,7 +43,9 @@ namespace {
 
 /// The image by a number: the whole space, or the origin for 0.
 Set aux_scalar_image(const Fullspace &S, const Tensor &M) {
-    if (!within_tol(M.item(), 0.0, machine_eps(M.dtype()))) return S;
+    if (!within_tol(M.item(), 0.0, machine_eps(M.dtype()))) {
+        return S;
+    }
     const Tensor origin = M.zeros_like({S.dim()});
     return Interval(origin, origin);
 }
@@ -52,7 +54,9 @@ Set aux_scalar_image(const Fullspace &S, const Tensor &M) {
 Set aux_matrix_image(const Fullspace &S, const Tensor &M) {
     const int64_t m = M.size(-2);
     const Tensor zero_row = M.abs().max(-1, true).equal(M.zeros_like({m, 1}));
-    if (zero_row.max().item() == 0) return m == S.dim() ? Set(S) : Set(Fullspace(m));
+    if (zero_row.max().item() == 0) {
+        return m == S.dim() ? Set(S) : Set(Fullspace(m));
+    }
     const double kInf = std::numeric_limits<double>::infinity();
     const Tensor zero = M.zeros_like({m}), zero_rows = zero_row.squeeze(-1);
     return Interval(Tensor::where(zero_rows, zero, zero.full_like({m}, -kInf)),
@@ -64,13 +68,15 @@ Set aux_matrix_image(const Fullspace &S, const Tensor &M) {
 
 /// Raises if the inputs of Fullspace::linear_map are wrong.
 void aux_check_inputs(const Tensor &M, bool scalar, int64_t n) {
-    if (!(M.ndim() == 2 && (scalar || M.size(-1) == n)))
+    if (!(M.ndim() == 2 && (scalar || M.size(-1) == n))) {
         CORA_FAIL(Error::dimension_mismatch, "linear_map: the matrix must have " +
                                                  std::to_string(n) + " columns, got the shape " +
                                                  shape_text(M.shape()));
-    if (!(n > 0))
+    }
+    if (!(n > 0)) {
         CORA_FAIL(Error::not_supported,
                   std::string("linear_map: the linear map of R^0 is not supported"));
+    }
 }
 
 } // namespace
@@ -82,12 +88,16 @@ Set Fullspace::linear_map(const Tensor &M) const {
     // check inputs
     InputChecks checks;
 
-    if (checks.on()) aux_check_inputs(M, M.numel() == 1, n_);
+    if (checks.on()) {
+        aux_check_inputs(M, M.numel() == 1, n_);
+    }
 
     // 1. a number or a matrix
     const bool scalar = M.numel() == 1;
     // 2. a number keeps the space or maps it to 0
-    if (scalar) return aux_scalar_image(*this, M);
+    if (scalar) {
+        return aux_scalar_image(*this, M);
+    }
     // 3. a matrix
     return aux_matrix_image(*this, M);
 }

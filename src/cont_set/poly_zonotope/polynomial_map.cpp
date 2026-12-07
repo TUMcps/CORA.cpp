@@ -60,22 +60,24 @@ struct Terms {
 /// Splits the terms by whether all their exponents are 0.
 Terms aux_split_terms(const Exponents &E) {
     Terms out;
-    for (std::size_t t = 0; t < E.size(); ++t)
+    for (std::size_t t = 0; t < E.size(); ++t) {
         (std::all_of(E[t].begin(), E[t].end(), [](int e) { return e == 0; }) ? out.constant
                                                                              : out.other)
             .push_back(int64_t(t));
+    }
     return out;
 }
 
 /// The product of the coordinates of D, each as often as the exponents say.
 PolyZonotope aux_monomial(const PolyZonotope &D, const std::vector<int> &exponents) {
     std::optional<PolyZonotope> product;
-    for (int64_t j = 0; j < D.dim(); ++j)
+    for (int64_t j = 0; j < D.dim(); ++j) {
         for (int e = 0; e < exponents[std::size_t(j)]; ++e) {
             const PolyZonotope xj = D.project({j}).as<PolyZonotope>();
             // the product, its equal exponents merged and its constants in the center
             product = product ? aux_tidy(priv_multiply(*product, xj)) : xj;
         }
+    }
     return *product;
 }
 
@@ -96,18 +98,21 @@ std::optional<PolyZonotope> aux_sum_terms(const PolyZonotope &D, const Tensor &c
 
 /// Raises if the inputs of PolyZonotope::polynomial_map are wrong.
 void aux_check_inputs(const Tensor &coeff, const Exponents &E, int64_t n) {
-    if (!(coeff.ndim() == 2 && coeff.shape()[1] == int64_t(E.size())))
+    if (!(coeff.ndim() == 2 && coeff.shape()[1] == int64_t(E.size()))) {
         CORA_FAIL(Error::wrong_value, "polynomial_map: coeff must have one column per term (" +
                                           std::to_string(E.size()) + "), got " +
                                           shape_text(coeff.shape()));
+    }
     for (const std::vector<int> &term : E) {
-        if (!(int64_t(term.size()) == n))
+        if (!(int64_t(term.size()) == n)) {
             CORA_FAIL(Error::wrong_value,
                       "polynomial_map: every term needs one exponent per coordinate (" +
                           std::to_string(n) + ")");
-        if (!(std::all_of(term.begin(), term.end(), [](int e) { return e >= 0; })))
+        }
+        if (!(std::all_of(term.begin(), term.end(), [](int e) { return e >= 0; }))) {
             CORA_FAIL(Error::wrong_value,
                       std::string("polynomial_map: the exponents must be nonnegative"));
+        }
     }
 }
 
@@ -119,7 +124,9 @@ void aux_check_inputs(const Tensor &coeff, const Exponents &E, int64_t n) {
 PolyZonotope PolyZonotope::polynomial_map(const Tensor &coeff, const Exponents &E) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(coeff, E, dim());
+    if (checks.on()) {
+        aux_check_inputs(coeff, E, dim());
+    }
 
     // 1. the rounding absorbed
     const PolyZonotope D = priv_absorb_rounding(*this);
@@ -132,9 +139,10 @@ PolyZonotope PolyZonotope::polynomial_map(const Tensor &coeff, const Exponents &
     // 4. the other terms, summed
     const std::optional<PolyZonotope> result = aux_sum_terms(D, coeff, E, terms.other);
     // 5. no other term: the constant alone
-    if (!result)
+    if (!result) {
         return {
             c, G_.zeros_like({0, coeff.shape()[0]}), G_.zeros_like({0, coeff.shape()[0]}), {}, id_};
+    }
     // 6. the constant added
     return result->plus(c);
 }

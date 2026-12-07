@@ -53,7 +53,9 @@ bool aux_converges(const Tensor &a, int64_t N) { return a.max().item() < double(
 /// The Taylor remainder box [-f, f] (CORA's priv_intervalMatrixRemainder) for the norm bound a.
 Interval aux_remainder(const Interval &A, const Tensor &a, int64_t N) {
     Tensor factor = a.ones_like();
-    for (int64_t i = 1; i <= N + 1; ++i) factor = factor.multiply(a / double(i));
+    for (int64_t i = 1; i <= N + 1; ++i) {
+        factor = factor.multiply(a / double(i));
+    }
     factor = factor.divide((a / double(N + 2)).scalar_op(Tensor::Binary::subtract, 1.0, true));
     const Tensor zero = A.inf().zeros_like();
     // the norm bound is one number per batch member, (...); the matrix is (..., n, n)
@@ -78,7 +80,9 @@ Interval aux_taylor(const Interval &A, const Tensor &a, int64_t N) {
 Interval aux_horner(const Interval &A, const Tensor &a, int64_t N) {
     const Tensor eye = A.inf().eye_like(A.inf().size(-2));
     Interval horner = (A * (1.0 / double(N))) + eye;
-    for (int64_t i = 1; i < N; ++i) horner = (A.matmul(horner) * (1.0 / double(N - i))) + eye;
+    for (int64_t i = 1; i < N; ++i) {
+        horner = (A.matmul(horner) * (1.0 / double(N - i))) + eye;
+    }
     return horner.plus(aux_remainder(A, a, N));
 }
 
@@ -88,7 +92,9 @@ Interval aux_horner(const Interval &A, const Tensor &a, int64_t N) {
 std::optional<Interval> aux_scaling(const Interval &A, const Tensor &a, int64_t max_order,
                                     int64_t scaling_exponent) {
     const double potential = std::ldexp(1.0, int(scaling_exponent));
-    if (a.max().item() >= double(max_order + 2) * potential) return std::nullopt;
+    if (a.max().item() >= double(max_order + 2) * potential) {
+        return std::nullopt;
+    }
     const Interval scaled = A * (1.0 / potential);
     const Interval horner = aux_horner(scaled, scaled.norm(Tensor::Norm::inf), max_order);
     return priv_power(horner, int64_t(potential));
@@ -106,23 +112,27 @@ void aux_check_inputs(const Interval &A, int64_t max_order, int64_t style,
 /// Raises if the inputs of check_series_input are wrong.
 void aux_check_inputs(const Interval &A, int64_t style, bool allow_expm, int64_t max_order,
                       int64_t scaling_exponent) {
-    if (!(A.inf().size(-2) == A.inf().size(-1)))
+    if (!(A.inf().size(-2) == A.inf().size(-1))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "expm: the matrix must be square, got the shape " + shape_text(A.inf().shape()));
+    }
     // the styles of CORA's switch: 4 only where expm is one of them
-    if (!(style == 0 || style == 1 || style == 2 || (allow_expm && style == 4)))
+    if (!(style == 0 || style == 1 || style == 2 || (allow_expm && style == 4))) {
         CORA_FAIL(Error::wrong_value,
                   "expm: the style must be 0 (Taylor), 1 (Horner), 2 (scaling)" +
                       std::string(allow_expm ? " or 4 (expm)" : "") + ", got " +
                       std::to_string(style));
+    }
     // Horner divides by the order
     const int64_t lowest = style == 1 || style == 2 ? 1 : 0;
-    if (!(max_order >= lowest))
+    if (!(max_order >= lowest)) {
         CORA_FAIL(Error::wrong_value, "expm: the order must be at least " + std::to_string(lowest) +
                                           ", got " + std::to_string(max_order));
-    if (!(scaling_exponent >= 0 && scaling_exponent <= 20))
+    }
+    if (!(scaling_exponent >= 0 && scaling_exponent <= 20)) {
         CORA_FAIL(Error::wrong_value, "expm: the scaling exponent must be in 0..20, got " +
                                           std::to_string(scaling_exponent));
+    }
 }
 
 } // namespace
@@ -137,13 +147,17 @@ std::optional<Interval> mat_exp::expm_taylor_horner_scaling(const Interval &A, i
                                                             int64_t scaling_exponent) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(A, max_order, style, scaling_exponent);
+    if (checks.on()) {
+        aux_check_inputs(A, max_order, style, scaling_exponent);
+    }
 
     // 1. the norm of the matrix
     const Tensor a = A.norm(Tensor::Norm::inf);
     // 2. Taylor or Horner, if the series converges
     if (style == 0 || style == 1) {
-        if (!aux_converges(a, max_order)) return std::nullopt;
+        if (!aux_converges(a, max_order)) {
+            return std::nullopt;
+        }
         return style == 0 ? aux_taylor(A, a, max_order) : aux_horner(A, a, max_order);
     }
     // 3. scaling and squaring
@@ -154,7 +168,9 @@ void mat_exp::check_series_input(const Interval &A, int64_t max_order, int64_t s
                                  int64_t scaling_exponent, bool allow_expm) {
     // check inputs
     Validation checks;
-    if (checks.on()) aux_check_inputs(A, style, allow_expm, max_order, scaling_exponent);
+    if (checks.on()) {
+        aux_check_inputs(A, style, allow_expm, max_order, scaling_exponent);
+    }
 }
 
 } // namespace cora

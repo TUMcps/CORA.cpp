@@ -43,9 +43,10 @@ namespace {
 
 /// Raises if the inputs of Agent::next_exploration are wrong.
 void aux_check_inputs(const torch::Tensor &previous, int64_t m) {
-    if (!(previous.dim() == 2 && previous.size(1) == m))
+    if (!(previous.dim() == 2 && previous.size(1) == m)) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("Agent::next_exploration: the previous noise is (N, m)"));
+    }
 }
 
 } // namespace
@@ -56,14 +57,18 @@ void aux_check_inputs(const torch::Tensor &previous, int64_t m) {
 torch::Tensor Agent::next_exploration(const torch::Tensor &previous) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(previous, actor_->network().output_dim());
+    if (checks.on()) {
+        aux_check_inputs(previous, actor_->network().output_dim());
+    }
 
     // 1. the exploration options
     const Exploration &e = options_.exploration;
     // 2. a fresh normal draw
     const torch::Tensor w = priv_randn(previous.sizes(), generator_, tensor_options_);
     // 3. the next exploration noise by type
-    if (e.type == Exploration::Type::gaussian) return w * e.scale;
+    if (e.type == Exploration::Type::gaussian) {
+        return w * e.scale;
+    }
     // 4. CORA's Ornstein-Uhlenbeck: theta 0.15, step 0.01
     return previous - 0.15 * previous * 0.01 + e.scale * std::sqrt(0.01) * w;
 }

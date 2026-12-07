@@ -65,8 +65,9 @@ double aux_quad_bound(const std::vector<double> &M, int64_t n) {
         rows[size_t(i)] = M[size_t(i * n + i)] + lean_half(other);
     }
     double bound = 0.0;
-    for (int64_t i = n; i-- > 0;)
+    for (int64_t i = n; i-- > 0;) {
         bound = i == n - 1 ? rows[size_t(i)] : lean_maximum(rows[size_t(i)], bound);
+    }
     return n == 0 ? 0.0 : bound;
 }
 
@@ -88,7 +89,9 @@ std::vector<double> aux_error_bounds(const std::vector<double> &P, const std::ve
                 const int64_t stop = std::min(start + chunk, n);
                 for (int64_t i = first; i < last; ++i) {
                     const double factor = Lk[i];
-                    if (factor == 0.0) continue;
+                    if (factor == 0.0) {
+                        continue;
+                    }
                     double *row = &C[size_t(i * n)];
                     for (int64_t j = start; j < stop; ++j) {
                         const double product = factor * Lk[j];
@@ -123,7 +126,9 @@ std::vector<double> aux_flow_bounds(const std::vector<double> &P, const SparseMa
         // (PA)_ij = sum over k from the last of P_ik A_kj
         for (int64_t k = n; k-- > 0;) {
             const double factor = P[size_t(i * n + k)];
-            if (factor == 0.0) continue;
+            if (factor == 0.0) {
+                continue;
+            }
             for (int64_t e = start[size_t(k)]; e < start[size_t(k) + 1]; ++e) {
                 const double product = factor * vals[size_t(e)];
                 row[cols[size_t(e)]] = product + row[cols[size_t(e)]];
@@ -163,13 +168,15 @@ LyapunovCertificate priv_lyapunov_certificate(const SparseMatrix &A, const std::
     c.rate = -(gap / (c.upper + c.upper));
     // 5. P exactly symmetric, and lower, gap, upper positive
     bool symmetric = true;
-    for (int64_t i = 0; i < n && symmetric; ++i)
-        for (int64_t j = 0; j < n; ++j)
+    for (int64_t i = 0; i < n && symmetric; ++i) {
+        for (int64_t j = 0; j < n; ++j) {
             if (!(P[size_t(i * n + j)] <= P[size_t(j * n + i)] &&
                   P[size_t(j * n + i)] <= P[size_t(i * n + j)])) {
                 symmetric = false;
                 break;
             }
+        }
+    }
     c.ok = symmetric && 0.0 < c.lower && 0.0 < gap && 0.0 < c.upper;
     return c;
 }
@@ -179,7 +186,9 @@ LyapunovCertificate priv_lyapunov_certificate(const SparseMatrix &A, const std::
 
 const LyapunovCertificate &HostMatVec::lyapunov() const {
     LyapunovSlot &slot = *lyapunov_slot;
-    if (slot.formed) return slot.certificate;
+    if (slot.formed) {
+        return slot.certificate;
+    }
     // single precision if the check accepts it, else double, else the Schur solve
     double solve = 0.0, check = 0.0;
     for (const LyapunovMethod method :

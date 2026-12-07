@@ -19,12 +19,15 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("interval.enlarge", [](test::oracle::Random &rnd) {
         for (const int n : {2, 5, 20}) {
             const Interval I = rnd.box(n);
-            for (const double factor : {0.0, 0.5, 1.0, 2.5})
+            for (const double factor : {0.0, 0.5, 1.0, 2.5}) {
                 test::oracle::check(I.enlarge(factor), lean::Interval(I).enlarge(factor));
+            }
         }
     });
     return test::finish("lean interval enlarge");

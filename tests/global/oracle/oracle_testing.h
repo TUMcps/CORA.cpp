@@ -103,7 +103,9 @@ inline bool required() {
 inline bool available() {
     const bool ok = std::getenv("CORACPP_ORACLE") != nullptr;
     if (!ok) {
-        if (required()) missing("CORACPP_ORACLE is not set");
+        if (required()) {
+            missing("CORACPP_ORACLE is not set");
+        }
         std::cerr << "skipped: set CORACPP_ORACLE\n";
     } else if (required()) {
         try {
@@ -118,15 +120,21 @@ inline bool available() {
 /// Says on stderr that a check is skipped, once per reason: an older oracle is still a valid one,
 /// its tests skip what it lacks (with CORACPP_REQUIRE_ORACLE, that is a failure).
 inline void skipped(const std::string &reason) {
-    if (required()) missing(reason);
+    if (required()) {
+        missing(reason);
+    }
     static std::set<std::string> said;
-    if (said.insert(reason).second) std::cerr << "skipped: " << reason << "\n";
+    if (said.insert(reason).second) {
+        std::cerr << "skipped: " << reason << "\n";
+    }
 }
 
 /// Whether the oracle serves `op`; names an op it does not serve once.
 inline bool serves(const std::string &op) {
     const bool ok = lean::serves(op);
-    if (!ok) skipped("the oracle does not serve " + op);
+    if (!ok) {
+        skipped("the oracle does not serve " + op);
+    }
     return ok;
 }
 
@@ -139,7 +147,9 @@ inline bool nearest_is_strict() {
         const lean::Interval box(cora::Interval(one.squeeze(-1), two.squeeze(-1)));
         return !box.lt(box);
     }();
-    if (!strict) skipped("the oracle's strict order at nearest has a margin (older oracle)");
+    if (!strict) {
+        skipped("the oracle's strict order at nearest has a margin (older oracle)");
+    }
     return strict;
 }
 
@@ -158,7 +168,9 @@ class Random {
 
     cora::Tensor matrix(int64_t rows, int64_t cols) {
         std::vector<double> data(rows * cols);
-        for (double &x : data) x = scalar();
+        for (double &x : data) {
+            x = scalar();
+        }
         return cora::Tensor::from_data(data, {rows, cols});
     }
     /// CORA's column (n, 1) of n numbers, for the dynamics and the internal arithmetic.
@@ -181,7 +193,9 @@ class Random {
     /// the image of a factor vector inside the box, so the set is not empty.
     cora::ConZonotope con_zonotope(int64_t n, int64_t m, int64_t p) {
         std::vector<double> A(p * m, 0.0), xi(m), b(p, 0.0);
-        for (double &x : xi) x = uniform(-0.5, 0.5);
+        for (double &x : xi) {
+            x = uniform(-0.5, 0.5);
+        }
         for (int64_t i = 0; i < p; ++i) {
             A[i * m + i] = 1.0;
             b[i] = xi[i];
@@ -197,7 +211,9 @@ class Random {
     /// A matrix zonotope of rows x cols matrices with h generators.
     cora::Zonotope mat_zonotope(int64_t rows, int64_t cols, int64_t h) {
         std::vector<double> data(h * rows * cols);
-        for (double &x : data) x = scalar();
+        for (double &x : data) {
+            x = scalar();
+        }
         return cora::Zonotope::matrix(matrix(rows, cols),
                                       cora::Tensor::from_data(data, {h, rows, cols}));
     }
@@ -210,7 +226,9 @@ class Random {
         for (int64_t i = 0; i < k; ++i) {
             const cora::Tensor G = matrix(n, m);
             std::vector<double> b(m);
-            for (double &x : b) x = uniform(-1, 1);
+            for (double &x : b) {
+                x = uniform(-1, 1);
+            }
             members.emplace_back((x0 - G.matmul(cora::Tensor::from_data(b, {m, 1}))).squeeze(-1),
                                  G.matrix_transpose());
         }
@@ -227,7 +245,9 @@ class Random {
     cora::Interval box(int64_t n) {
         const cora::Tensor c = vector(n).squeeze(-1);
         std::vector<double> r(n);
-        for (double &x : r) x = uniform(0, 1);
+        for (double &x : r) {
+            x = uniform(0, 1);
+        }
         const cora::Tensor rad = cora::Tensor::from_data(r, {n});
         return {c - rad, c + rad};
     }
@@ -236,7 +256,9 @@ class Random {
     cora::Interval box_matrix(int64_t rows, int64_t cols) {
         const cora::Tensor c = matrix(rows, cols);
         std::vector<double> r(rows * cols);
-        for (double &x : r) x = uniform(0, 1);
+        for (double &x : r) {
+            x = uniform(0, 1);
+        }
         const cora::Tensor rad = cora::Tensor::from_data(r, {rows, cols});
         return cora::Interval::matrix(c - rad, c + rad);
     }
@@ -267,8 +289,12 @@ inline std::vector<double> values(const lean::Tensor &T) { return T.gather().dat
 /// The shape of a result in the oracle's CORA layout: a point (n) of a set is the column (n, 1),
 /// a scalar result () the 1 x 1 matrix (#163).
 inline std::vector<int64_t> shape(const cora::Tensor &T) {
-    if (T.ndim() == 0) return {1, 1};
-    if (T.ndim() == 1) return {T.shape()[0], 1};
+    if (T.ndim() == 0) {
+        return {1, 1};
+    }
+    if (T.ndim() == 1) {
+        return {T.shape()[0], 1};
+    }
     return T.shape();
 }
 inline std::vector<int64_t> shape(const lean::Tensor &T) { return {T.rows(), T.cols()}; }
@@ -286,7 +312,9 @@ inline std::string describe(const std::vector<int64_t> &s) {
 /// within_tol of the pass's tolerance on another backend (two NaN agree).
 inline bool agree_value(double x, double y) {
     // NOLINTNEXTLINE(bugprone-suspicious-memory-comparison): the bits are the point (NaN, -0)
-    if (pass() == "lean") return std::memcmp(&x, &y, sizeof(double)) == 0;
+    if (pass() == "lean") {
+        return std::memcmp(&x, &y, sizeof(double)) == 0;
+    }
     return (std::isnan(x) && std::isnan(y)) || cora::within_tol(x, y, tolerance());
 }
 
@@ -300,13 +328,14 @@ bool agree(const std::string &what, const A &cora_result, const B &lean_result) 
                   << " in the oracle\n";
         return false;
     }
-    for (std::size_t i = 0; i < x.size(); ++i)
+    for (std::size_t i = 0; i < x.size(); ++i) {
         if (!agree_value(x[i], y[i])) {
             std::cerr << "  " << what << " [" << i << "]: " << detail::bits(x[i])
                       << " in CORA.cpp on " << pass() << ", " << detail::bits(y[i])
                       << " in the oracle\n";
             return false;
         }
+    }
     return true;
 }
 
@@ -328,9 +357,10 @@ inline bool agree(const std::string &what, const cora::Interval &a, const lean::
 
 /// A whole space is its dimension: the same one.
 inline bool agree(const std::string &what, const cora::Fullspace &a, const lean::Fullspace &b) {
-    if (a.dim() != b.dim())
+    if (a.dim() != b.dim()) {
         std::cerr << "  " << what << ": R^" << a.dim() << " in CORA.cpp, R^" << b.dim()
                   << " in the oracle\n";
+    }
     return a.dim() == b.dim();
 }
 
@@ -418,8 +448,9 @@ inline bool agree(const std::string &what, const cora::ZonoBundle &a, const lean
         return false;
     }
     bool ok = true;
-    for (std::size_t i = 0; i < b.zonotopes().size(); ++i)
+    for (std::size_t i = 0; i < b.zonotopes().size(); ++i) {
         ok &= agree(what + "[" + std::to_string(i) + "]", a.zonotopes()[i], b.zonotopes()[i]);
+    }
     return ok;
 }
 
@@ -432,7 +463,9 @@ inline bool agree(const std::string &what, const cora::Polytope &a, const lean::
         std::cerr << "  " << what << ": the form differs\n";
         return false;
     }
-    if (!a.is_h_rep()) return agree(what + ".V", a.V(), other.V());
+    if (!a.is_h_rep()) {
+        return agree(what + ".V", a.V(), other.V());
+    }
     // all four compared, so that every mismatch is reported
     const bool rows = agree(what + ".A", a.A(), other.A());
     const bool offsets = agree(what + ".b", a.b(), other.b());
@@ -471,15 +504,17 @@ bool agree(const std::string &what, const std::optional<A> &a, const std::option
 }
 
 inline bool agree(const std::string &what, bool a, bool b) {
-    if (a != b)
+    if (a != b) {
         std::cerr << "  " << what << ": " << a << " in CORA.cpp, " << b << " in the oracle\n";
+    }
     return a == b;
 }
 
 /// A dimension or a count, exact.
 inline bool agree(const std::string &what, int64_t a, int64_t b) {
-    if (a != b)
+    if (a != b) {
         std::cerr << "  " << what << ": " << a << " in CORA.cpp, " << b << " in the oracle\n";
+    }
     return a == b;
 }
 
@@ -498,7 +533,9 @@ inline bool agree(const std::string &what, const cora::Mask &a, const lean::Cert
 
 inline bool agree(const std::string &what, const std::vector<int64_t> &a,
                   const std::vector<int64_t> &b) {
-    if (a != b) std::cerr << "  " << what << ": the indices differ\n";
+    if (a != b) {
+        std::cerr << "  " << what << ": the indices differ\n";
+    }
     return a == b;
 }
 
@@ -523,9 +560,10 @@ inline void check_hull(const cora::Zonotope &mine, const lean::Zonotope &theirs,
     const std::vector<double> a = box.inf().data(), b = inf.data(), c = box.sup().data(),
                               d = sup.data();
     bool ok = a.size() == b.size();
-    for (std::size_t i = 0; ok && i < a.size(); ++i)
+    for (std::size_t i = 0; ok && i < a.size(); ++i) {
         ok = std::abs(a[i] - b[i]) <= rel * (1 + std::abs(b[i])) &&
              std::abs(c[i] - d[i]) <= rel * (1 + std::abs(d[i]));
+    }
     test::check(ok, op_name() + ": the box of the oracle's result");
 }
 
@@ -542,10 +580,11 @@ inline void check_inside(const cora::Interval &mine, const lean::Interval &their
             return x <= y || (pass() != "lean" && cora::within_tol(x, y, tolerance()));
         };
         ok = below(blo[i], lo[i]) && below(hi[i], bhi[i]);
-        if (!ok)
+        if (!ok) {
             std::cerr << "  " << op_name() << " [" << i << "]: [" << detail::bits(lo[i]) << ", "
                       << detail::bits(hi[i]) << "] is not inside [" << detail::bits(blo[i]) << ", "
                       << detail::bits(bhi[i]) << "]\n";
+        }
     }
     test::check(ok, op_name() + ": inside the oracle's box");
 }
@@ -571,9 +610,13 @@ void check(const A &cora_result, const B &lean_result) {
 /// The passes to run: $CORACPP_ORACLE_PASS, else lean and the default backend (if not lean).
 inline std::vector<std::string> passes() {
     const char *only = std::getenv("CORACPP_ORACLE_PASS");
-    if (only && *only) return {only};
+    if (only && *only) {
+        return {only};
+    }
     const std::string other = cora::backend().name();
-    if (other == "lean") return {"lean"};
+    if (other == "lean") {
+        return {"lean"};
+    }
     return {"lean", other};
 }
 
@@ -582,7 +625,9 @@ inline std::vector<std::string> passes() {
 template <class F>
 void run(const std::string &op, F body, cora::Tol tol = std::nullopt) {
     // a name with a dot is an op of the oracle (`zonotope.enlarge`); one without is a generic test
-    if (op.find('.') != std::string::npos && !serves(op)) return;
+    if (op.find('.') != std::string::npos && !serves(op)) {
+        return;
+    }
     op_name() = op;
     tolerance() = tol;
     for (const std::string &name : passes()) {

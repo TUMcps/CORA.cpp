@@ -69,20 +69,26 @@ namespace {
 /// or another batch shape or dimension.
 void aux_check_inputs(const ConZonotope &cz, const std::vector<ConZonotope> &others,
                       const std::string &method, std::optional<int> order) {
-    if (method != "linprog" && method != "tedrake")
+    if (method != "linprog" && method != "tedrake") {
         CORA_FAIL(Error::wrong_value,
                   "unite: the method must be 'linprog' or 'tedrake', got '" + method + "'");
-    if (method == "tedrake")
+    }
+    if (method == "tedrake") {
         CORA_FAIL(Error::not_supported,
                   std::string("unite: the method 'tedrake' fails in CORA and is not "
                               "supported"));
-    if (order)
+    }
+    if (order) {
         CORA_FAIL(Error::not_supported,
                   std::string("unite: reducing the order needs the reduction methods "
                               "'methC' and 'pca', which are not supported"));
-    if (cz.c().ndim() != 1)
+    }
+    if (cz.c().ndim() != 1) {
         CORA_FAIL(Error::not_supported, std::string("unite: it supports single sets, not a batch"));
-    for (const ConZonotope &S : others) priv_check_pair("unite", cz, S, true);
+    }
+    for (const ConZonotope &S : others) {
+        priv_check_pair("unite", cz, S, true);
+    }
 }
 
 /// The point p (n) as a set without generators.
@@ -110,17 +116,22 @@ ConZonotope aux_unite(const ConZonotope &cz, const std::vector<ConZonotope> &oth
     // the support value of every set along every row of A, and the largest of them
     std::vector<HostConZonotope> hosts;
     hosts.reserve(sets.size());
-    for (const ConZonotope &S : sets) hosts.push_back(priv_host_con_zonotope(S));
+    for (const ConZonotope &S : sets) {
+        hosts.push_back(priv_host_con_zonotope(S));
+    }
     const auto support = [&](const Tensor &A) {
         const int64_t k = A.shape()[0], n = A.shape()[1];
         const std::vector<double> rows = A.data();
         std::vector<double> d(std::size_t(k), -std::numeric_limits<double>::infinity());
-        for (int64_t i = 0; i < k; ++i)
+        for (int64_t i = 0; i < k; ++i) {
             for (const HostConZonotope &H : hosts) {
                 const auto range = priv_range(
                     H, std::vector<double>(rows.begin() + i * n, rows.begin() + (i + 1) * n));
-                if (range) d[i] = std::max(d[i], range->second);
+                if (range) {
+                    d[i] = std::max(d[i], range->second);
+                }
             }
+        }
         return Tensor::like(A, d, {k, 1});
     };
     const Zonotope Z = priv_union_linprog(iterative, support);
@@ -138,7 +149,9 @@ ConZonotope ConZonotope::unite(const std::vector<ConZonotope> &others, const std
                                std::optional<int> order) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, others, method, order);
+    if (checks.on()) {
+        aux_check_inputs(*this, others, method, order);
+    }
 
     // 1. the union
     return aux_unite(*this, others);
@@ -148,7 +161,9 @@ ConZonotope ConZonotope::unite(const ConZonotope &S, const std::string &method,
                                std::optional<int> order) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, {S}, method, order);
+    if (checks.on()) {
+        aux_check_inputs(*this, {S}, method, order);
+    }
 
     // 1. the union
     return aux_unite(*this, {S});
@@ -159,7 +174,9 @@ ConZonotope ConZonotope::unite(const Zonotope &Z, const std::string &method,
                                std::optional<int> order) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, {ConZonotope(Z)}, method, order);
+    if (checks.on()) {
+        aux_check_inputs(*this, {ConZonotope(Z)}, method, order);
+    }
 
     // 1. the union
     return aux_unite(*this, {ConZonotope(Z)});
@@ -170,7 +187,9 @@ ConZonotope ConZonotope::unite(const Interval &I, const std::string &method,
                                std::optional<int> order) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, {ConZonotope(I)}, method, order);
+    if (checks.on()) {
+        aux_check_inputs(*this, {ConZonotope(I)}, method, order);
+    }
 
     // 1. the union
     return aux_unite(*this, {ConZonotope(I)});
@@ -181,7 +200,9 @@ ConZonotope ConZonotope::unite(const Tensor &p, const std::string &method,
                                std::optional<int> order) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, {aux_point(p)}, method, order);
+    if (checks.on()) {
+        aux_check_inputs(*this, {aux_point(p)}, method, order);
+    }
 
     // 1. the point as a set
     const ConZonotope S = aux_point(p);

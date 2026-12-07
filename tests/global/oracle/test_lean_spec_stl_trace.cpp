@@ -40,14 +40,20 @@ double aux_time(oracle::Random &rnd) { return aux_pick(rnd, 32) / 16.0; }
 /// A random predicate: a linear or quadratic expression of x against a number.
 Stl aux_predicate(oracle::Random &rnd, const std::vector<StlExpr> &x) {
     StlExpr e = x[aux_pick(rnd, 2)];
-    if (aux_pick(rnd, 2) == 0) e = e.times(StlExpr(rnd.scalar())).plus(x[aux_pick(rnd, 2)]);
-    if (aux_pick(rnd, 3) == 0) e = e.power(2.0 + aux_pick(rnd, 2));
+    if (aux_pick(rnd, 2) == 0) {
+        e = e.times(StlExpr(rnd.scalar())).plus(x[aux_pick(rnd, 2)]);
+    }
+    if (aux_pick(rnd, 3) == 0) {
+        e = e.power(2.0 + aux_pick(rnd, 2));
+    }
     return Stl::compare(static_cast<StlCmp>(aux_pick(rnd, 4)), e, StlExpr(rnd.scalar()));
 }
 
 /// A random formula of the given depth, its windows on the grid of aux_time.
 Stl aux_formula(oracle::Random &rnd, const std::vector<StlExpr> &x, int depth) {
-    if (depth == 0) return aux_predicate(rnd, x);
+    if (depth == 0) {
+        return aux_predicate(rnd, x);
+    }
     // an operator over two random sub-formulas, its window from..to
     const Stl a = aux_formula(rnd, x, depth - 1), b = aux_formula(rnd, x, depth - 1);
     const double from = aux_time(rnd), to = from + aux_time(rnd);
@@ -75,14 +81,18 @@ Stl aux_formula(oracle::Random &rnd, const std::vector<StlExpr> &x, int depth) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     const std::vector<StlExpr> x = StlExpr::variables("x", 2);
     oracle::run("stl.modelCheckTrace", [&](oracle::Random &rnd) {
         for (int trial = 0; trial < 40; ++trial) {
             // a trace of m samples every 1/8, the states random
             const int64_t m = 8 + aux_pick(rnd, 24);
             std::vector<double> t(m);
-            for (int64_t i = 0; i < m; ++i) t[i] = static_cast<double>(i) / 8;
+            for (int64_t i = 0; i < m; ++i) {
+                t[i] = static_cast<double>(i) / 8;
+            }
             const Tensor states = rnd.matrix(m, 2);
             const Stl phi = aux_formula(rnd, x, 1 + aux_pick(rnd, 2));
             const Tensor times = Tensor::from_data(t, {m, 1});

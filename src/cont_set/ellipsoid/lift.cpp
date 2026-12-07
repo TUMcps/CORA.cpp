@@ -42,7 +42,9 @@ Ellipsoid Ellipsoid::lift(int64_t N, const std::vector<int64_t> &dims) const {
     // 1. where the dimensions go
     const detail::LiftPlan plan = detail::lift_plan(dim(), N, dims);
     // 2. lift_plan fails checks on or off: the generic checks do not see the permutation
-    if (priv_is_empty(*this)) return *this;
+    if (priv_is_empty(*this)) {
+        return *this;
+    }
     // 3. the lifted ellipsoid
     return {q_.take(plan.source, -1), Q_.take(plan.source, -2).take(plan.source, -1), tol_};
 }

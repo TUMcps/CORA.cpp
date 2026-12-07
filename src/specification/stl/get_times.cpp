@@ -64,13 +64,19 @@ void aux_walk(const Stl &phi, const Time &time, Collected &out) {
         aux_walk(phi.rhs(), time, out);
     } else if (!phi.temporal()) {
         // an identified part records the time it is looked at
-        if (phi.id() == 0) return;
+        if (phi.id() == 0) {
+            return;
+        }
         const std::size_t k = static_cast<std::size_t>(phi.id());
         if (time.point) {
-            if (out.points.size() < k) out.points.resize(k);
+            if (out.points.size() < k) {
+                out.points.resize(k);
+            }
             out.points[k - 1].push_back(time.t);
         } else {
-            if (out.windows.size() < k) out.windows.resize(k);
+            if (out.windows.size() < k) {
+                out.windows.resize(k);
+            }
             out.windows[k - 1].push_back(time.window);
         }
     } else if (phi.kind() == StlKind::next) {

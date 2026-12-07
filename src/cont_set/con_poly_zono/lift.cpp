@@ -54,11 +54,14 @@ void aux_check_inputs(const ConPolyZono &self, int64_t N, const std::vector<int6
     std::vector<int64_t> sorted = dims;
     std::sort(sorted.begin(), sorted.end());
     bool perm = N == self.dim() && int64_t(dims.size()) == N;
-    for (int64_t i = 0; perm && i < N; ++i) perm = sorted[std::size_t(i)] == i;
-    if (!(perm))
+    for (int64_t i = 0; perm && i < N; ++i) {
+        perm = sorted[std::size_t(i)] == i;
+    }
+    if (!(perm)) {
         CORA_FAIL(Error::not_supported,
                   std::string("lift: only a permutation of the coordinates (N = n), as CORALean's "
                               "reindex"));
+    }
 }
 
 } // namespace
@@ -69,12 +72,16 @@ void aux_check_inputs(const ConPolyZono &self, int64_t N, const std::vector<int6
 ConPolyZono ConPolyZono::lift(int64_t N, const std::vector<int64_t> &dims) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, N, dims);
+    if (checks.on()) {
+        aux_check_inputs(*this, N, dims);
+    }
 
     // 1. the inverse permutation: position dims[i] reads state i
     std::vector<int64_t> inv(dims.size());
     // 2. each position reads its state
-    for (std::size_t i = 0; i < dims.size(); ++i) inv[std::size_t(dims[i])] = int64_t(i);
+    for (std::size_t i = 0; i < dims.size(); ++i) {
+        inv[std::size_t(dims[i])] = int64_t(i);
+    }
     // 3. the permuted set
     return aux_take(*this, inv);
 }

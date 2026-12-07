@@ -47,7 +47,9 @@ bool StlExpr::is_linear() const {
         return left().is_linear() && right().is_linear();
     case StlExprKind::mul:
         // a product is linear with a number as one factor
-        if (left().kind() == StlExprKind::number) return right().is_linear();
+        if (left().kind() == StlExprKind::number) {
+            return right().is_linear();
+        }
         return right().kind() == StlExprKind::number && left().is_linear();
     case StlExprKind::pow:
         return false;

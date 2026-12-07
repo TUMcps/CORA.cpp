@@ -96,8 +96,12 @@ std::vector<double> aux_gradient(const Witness &w, bool custom, const torch::Ten
     };
     std::vector<double> out;
     std::vector<torch::Tensor> p;
-    for (const auto &e : start) p.push_back(e.clone().set_requires_grad(true));
-    if (!finite_differences) value(p).backward();
+    for (const auto &e : start) {
+        p.push_back(e.clone().set_requires_grad(true));
+    }
+    if (!finite_differences) {
+        value(p).backward();
+    }
     for (std::size_t k = 0; k < p.size(); ++k) {
         for (int64_t i = 0; i < p[k].numel(); ++i) {
             if (!finite_differences) {
@@ -120,7 +124,9 @@ std::vector<double> aux_gradient(const Witness &w, bool custom, const torch::Ten
 
 double aux_gap(const std::vector<double> &a, const std::vector<double> &b) {
     double gap = 0.0;
-    for (std::size_t i = 0; i < a.size(); ++i) gap = std::max(gap, std::abs(a[i] - b[i]));
+    for (std::size_t i = 0; i < a.size(); ++i) {
+        gap = std::max(gap, std::abs(a[i] - b[i]));
+    }
     return gap;
 }
 
@@ -148,8 +154,9 @@ int main() {
                 check(aux_gap(custom, fd) < 1e-6, "custom pass = finite differences, " + what + at);
             }
             // and MATLAB's, where MATLAB's pass is the gradient of its loss
-            if (!w.gradient.empty())
+            if (!w.gradient.empty()) {
                 check(aux_gap(custom, w.gradient) < 1e-6, "custom pass = MATLAB's, " + what + at);
+            }
         }
     }
     return test::finish("train gradients against MATLAB CORA (libtorch)");

@@ -55,7 +55,9 @@ HybridAutomaton aux_automaton() {
     const double d = -0.9811;
     std::vector<double> minus_c;
     minus_c.reserve(c.size());
-    for (const double v : c) minus_c.push_back(-v);
+    for (const double v : c) {
+        minus_c.push_back(-v);
+    }
     const NonlinearSys sys(aux_dynamics, 5, 1);
     const LinearReset id(Tensor::eye(5), std::nullopt, Tensor::zeros({5}));
     Location loc1("loc1", Polytope(matrix(1, 5, c), vec({d})),
@@ -79,8 +81,12 @@ std::vector<Interval> aux_initial_sets() {
     std::vector<Interval> sets;
     sets.reserve(x5.size() + x5_2.size());
     // (x1, x2) in [1.25, 1.4] x [2.35, 2.45] for the first seven, [1.4, 1.55] x ... for the rest
-    for (const auto &b : x5) sets.push_back(box(1.25, 1.4, 2.35, 2.45, b[0], b[1]));
-    for (const auto &b : x5_2) sets.push_back(box(1.4, 1.55, 2.35, 2.45, b[0], b[1]));
+    for (const auto &b : x5) {
+        sets.push_back(box(1.25, 1.4, 2.35, 2.45, b[0], b[1]));
+    }
+    for (const auto &b : x5_2) {
+        sets.push_back(box(1.4, 1.55, 2.35, 2.45, b[0], b[1]));
+    }
     return sets;
 }
 
@@ -113,18 +119,22 @@ bool aux_reach_box(const HybridAutomaton &HA, const alg::HybridStandard &a,
     problem.start_location = 0;
     problem.t_final = 7;
     const HybridReachSet R = HA.reach(problem, a, specs);
-    if (cora::bench::env_flag("CORACPP_BENCHMARK_VERBOSE"))
-        for (const ReachSet<Set> &b : R.branches)
+    if (cora::bench::env_flag("CORACPP_BENCHMARK_VERBOSE")) {
+        for (const ReachSet<Set> &b : R.branches) {
             std::cerr << "    location " << b.location << ": " << b.time_interval.size()
                       << " sets from " << b.time_point_times.front()[0] << " to "
                       << b.time_point_times.back()[1] << '\n';
+        }
+    }
     return R.verified;
 }
 
 /// Runs the 13 boxes (they are independent, on up to 8 threads, the pools inside an operation at
 /// one thread) and prints the line of the script: the verdict is all of them.
 bool aux_run(const std::string &name) {
-    if (name != "CVDP23") CORA_FAIL(Error::wrong_value, "vanderpol: unknown instance " + name);
+    if (name != "CVDP23") {
+        CORA_FAIL(Error::wrong_value, "vanderpol: unknown instance " + name);
+    }
     const HybridAutomaton HA = aux_automaton();
     const alg::HybridStandard a = aux_alg();
     const std::vector<HybridSpecification> specs = aux_specs();
@@ -141,7 +151,9 @@ bool aux_run(const std::string &name) {
                 verified[i] = aux_reach_box(HA, a, specs, boxes[i]);
             } catch (...) {
                 const std::lock_guard lock(mutex);
-                if (!failure) failure = std::current_exception();
+                if (!failure) {
+                    failure = std::current_exception();
+                }
             }
         }
     };
@@ -149,13 +161,23 @@ bool aux_run(const std::string &name) {
     const int threads =
         int(std::min<std::size_t>({boxes.size(), std::size_t(max_threads()), std::size_t(8)}));
     const int previous = max_threads();
-    if (threads > 1) set_num_threads(1);
+    if (threads > 1) {
+        set_num_threads(1);
+    }
     std::vector<std::thread> pool;
     pool.reserve(std::size_t(threads));
-    for (int t = 0; t < threads; ++t) pool.emplace_back(work);
-    for (std::thread &th : pool) th.join();
-    if (threads > 1) set_num_threads(previous);
-    if (failure) std::rethrow_exception(failure);
+    for (int t = 0; t < threads; ++t) {
+        pool.emplace_back(work);
+    }
+    for (std::thread &th : pool) {
+        th.join();
+    }
+    if (threads > 1) {
+        set_num_threads(previous);
+    }
+    if (failure) {
+        std::rethrow_exception(failure);
+    }
     bool all_verified = true;
     for (std::size_t i = 0; i < boxes.size(); ++i) {
         std::cerr << "  split " << i + 1 << "/13: " << (verified[i] ? "verified" : "not verified")

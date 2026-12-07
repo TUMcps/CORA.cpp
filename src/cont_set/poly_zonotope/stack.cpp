@@ -52,12 +52,14 @@ PolyZonotope aux_extend(const PolyZonotope &S, int64_t before, int64_t after) {
 /// CORA's aux_stack2: the two sets one below the other.
 PolyZonotope aux_stack2(const PolyZonotope &A, const PolyZonotope &B) {
     const PolyZonotope a = aux_extend(A, 0, B.dim()), b = aux_extend(B, A.dim(), 0);
-    if (a.num_dependent() == 0)
+    if (a.num_dependent() == 0) {
         return {b.center() + a.center(), b.generators(), b.independent_generators(), b.exponents(),
                 b.ids()};
-    if (b.num_dependent() == 0)
+    }
+    if (b.num_dependent() == 0) {
         return {a.center() + b.center(), a.generators(), a.independent_generators(), a.exponents(),
                 a.ids()};
+    }
     return a.exact_plus(b);
 }
 
@@ -66,8 +68,9 @@ PolyZonotope aux_stack2(const PolyZonotope &A, const PolyZonotope &B) {
 
 /// Raises if the inputs of PolyZonotope::stack are wrong.
 void aux_check_inputs(const std::vector<PolyZonotope> &sets) {
-    if (!(!sets.empty()))
+    if (!(!sets.empty())) {
         CORA_FAIL(Error::wrong_value, std::string("stack: at least one set is needed"));
+    }
 }
 
 } // namespace
@@ -78,7 +81,9 @@ void aux_check_inputs(const std::vector<PolyZonotope> &sets) {
 PolyZonotope PolyZonotope::stack(const std::vector<PolyZonotope> &sets) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(sets);
+    if (checks.on()) {
+        aux_check_inputs(sets);
+    }
 
     // 1. the stacked set
     std::optional<PolyZonotope> result;

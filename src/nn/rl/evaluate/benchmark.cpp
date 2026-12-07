@@ -123,7 +123,9 @@ BenchmarkResult aux_set_run(const Agent &agent, CtrlEnvironment &env, double per
 void aux_attacked_runs(const Agent &agent, CtrlEnvironment &env, double perturbation,
                        EnvOptions::Initial initial, BenchmarkResult &out) {
     AttackActor attack;
-    if (const auto *own = std::get_if<AttackActor>(&agent.options().actor.method)) attack = *own;
+    if (const auto *own = std::get_if<AttackActor>(&agent.options().actor.method)) {
+        attack = *own;
+    }
     Noise ball;
     ball.radius = perturbation;
     torch::Generator generator =
@@ -140,8 +142,9 @@ void aux_attacked_runs(const Agent &agent, CtrlEnvironment &env, double perturba
 
 /// Raises if the perturbation is negative.
 void aux_check_perturbation(double perturbation) {
-    if (!(perturbation >= 0))
+    if (!(perturbation >= 0)) {
         CORA_FAIL(Error::out_of_domain, std::string("benchmark: the perturbation is not negative"));
+    }
 }
 
 } // namespace

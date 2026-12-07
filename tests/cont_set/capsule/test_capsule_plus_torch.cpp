@@ -19,7 +19,9 @@ int main() {
     const BackendScope backend_scope("torch");
     torch::manual_seed(213);
     std::vector<torch::Tensor> pair = test::random_capsule_parts(3);
-    for (const torch::Tensor &t : test::random_capsule_parts(3)) pair.push_back(t);
+    for (const torch::Tensor &t : test::random_capsule_parts(3)) {
+        pair.push_back(t);
+    }
     test::gradcheck(
         "plus",
         [](const Inputs &x) { return test::parts(test::capsule(x).plus(test::capsule(x, 3))); },

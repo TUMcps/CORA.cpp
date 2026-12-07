@@ -21,7 +21,9 @@ namespace {
 
 /// An invariant or a guard from Python: a level set or a polytope.
 Region region_of(const py::object &o) {
-    if (py::isinstance<LevelSet>(o)) return py::cast<LevelSet>(o);
+    if (py::isinstance<LevelSet>(o)) {
+        return py::cast<LevelSet>(o);
+    }
     return py::cast<Polytope>(o);
 }
 
@@ -32,29 +34,36 @@ alg::GuardIntersect hybrid_guard_method(const std::string &name,
     // the enclosure methods by their names
     std::vector<alg::Enclose> methods;
     for (const std::string &e : enclose) {
-        if (e == "box")
+        if (e == "box") {
             methods.push_back(alg::Enclose::box);
-        else if (e == "pca")
+        } else if (e == "pca") {
             methods.push_back(alg::Enclose::pca);
-        else if (e == "flow")
+        } else if (e == "flow") {
             methods.push_back(alg::Enclose::flow);
-        else
+        } else {
             CORA_FAIL(Error::wrong_value,
                       "reach: enclose is 'box', 'pca' or 'flow', got '" + e + "'");
+        }
     }
     // how a cut by a polytope guard is boxed
     alg::CutBox boxing = alg::CutBox::fm;
-    if (box == "cert")
+    if (box == "cert") {
         boxing = alg::CutBox::cert;
-    else if (box == "both")
+    } else if (box == "both") {
         boxing = alg::CutBox::both;
-    else if (box != "fm")
+    } else if (box != "fm") {
         CORA_FAIL(Error::wrong_value, "reach: box is 'fm', 'cert' or 'both', got '" + box + "'");
+    }
     // the guard intersection by its name
-    if (name == "zono_girard") return alg::ZonoGirard{methods};
-    if (name == "nondet_guard") return alg::NondetGuard{methods, boxing, fm_passes};
-    if (name == "con_zonotope")
+    if (name == "zono_girard") {
+        return alg::ZonoGirard{methods};
+    }
+    if (name == "nondet_guard") {
+        return alg::NondetGuard{methods, boxing, fm_passes};
+    }
+    if (name == "con_zonotope") {
         return alg::ConZonotopeGuard{methods, guard_order, boxing, fm_passes};
+    }
     CORA_FAIL(Error::wrong_value, "reach: guard_intersect is 'zono_girard', 'nondet_guard' or "
                                   "'con_zonotope', got '" +
                                       name + "'");
@@ -71,7 +80,9 @@ void bind_hybrid(py::module_ &m) {
         .def(py::init([](const Array &A, const py::object &B, const py::object &c) {
                  const auto opt = [](const py::object &o, const char *what,
                                      bool is_matrix) -> std::optional<Tensor> {
-                     if (o.is_none()) return std::nullopt;
+                     if (o.is_none()) {
+                         return std::nullopt;
+                     }
                      return is_matrix ? matrix_of(o, what) : point_of(o, what);
                  };
                  return LinearReset(tensor_of(A, "A"), opt(B, "B", true), opt(c, "c", false));
@@ -84,17 +95,21 @@ void bind_hybrid(py::module_ &m) {
             "evaluate",
             [](const LinearReset &r, const py::object &X, const std::optional<Zonotope> &U) {
                 // a set maps to a set, points (..., n) to points
-                if (py::isinstance<ContSet>(X)) return object_of(r.evaluate(*set_of(X), U));
+                if (py::isinstance<ContSet>(X)) {
+                    return object_of(r.evaluate(*set_of(X), U));
+                }
                 return py::object(values(r.evaluate(point_of(X, "x"))));
             },
             py::arg("X"), py::arg("U") = py::none(), docs::LinearReset_evaluate);
     py::class_<Transition>(m, "Transition", docs::Transition)
         .def(py::init([](const py::object &guard, const LinearReset &reset, int64_t target) {
                  // a box guard is held as its polytope
-                 if (py::isinstance<Interval>(guard))
+                 if (py::isinstance<Interval>(guard)) {
                      return Transition(py::cast<Interval>(guard), reset, target);
-                 if (py::isinstance<LevelSet>(guard))
+                 }
+                 if (py::isinstance<LevelSet>(guard)) {
                      return Transition(py::cast<LevelSet>(guard), reset, target);
+                 }
                  return Transition(py::cast<Polytope>(guard), reset, target);
              }),
              py::arg("guard"), py::arg("reset"), py::arg("target"), docs::Transition_Transition)
@@ -163,10 +178,11 @@ void bind_hybrid(py::module_ &m) {
                 p.t_start = t_start;
                 p.final_locations = final_locations;
                 // one input set, or a list of one per location
-                if (py::isinstance<Zonotope>(input_set))
+                if (py::isinstance<Zonotope>(input_set)) {
                     p.input_set = {py::cast<Zonotope>(input_set)};
-                else if (!input_set.is_none())
+                } else if (!input_set.is_none()) {
                     p.input_set = py::cast<std::vector<Zonotope>>(input_set);
+                }
                 alg::HybridStandard a;
                 a.time_step = is_number(time_step)
                                   ? std::vector<double>{py::cast<double>(time_step)}
@@ -179,11 +195,12 @@ void bind_hybrid(py::module_ &m) {
                 // a specification, or (specification, locations)
                 std::vector<HybridSpecification> hs;
                 for (const py::handle &s : specs) {
-                    if (py::isinstance<Specification>(s))
+                    if (py::isinstance<Specification>(s)) {
                         hs.push_back({py::cast<Specification>(s), {}});
-                    else
+                    } else {
                         hs.push_back({py::cast<Specification>(s[py::int_(0)]),
                                       py::cast<std::vector<int64_t>>(s[py::int_(1)])});
+                    }
                 }
                 return HA.reach(p, a, hs);
             },
@@ -209,10 +226,11 @@ void bind_hybrid(py::module_ &m) {
                                           .input = optional_array(input, "input"),
                                           .time_step = time_step};
                 // one location for every run, or one per run
-                if (is_number(start_location))
+                if (is_number(start_location)) {
                     p.start_location = py::cast<int64_t>(start_location);
-                else
+                } else {
                     p.start_locations = py::cast<std::vector<int64_t>>(start_location);
+                }
                 return HA.simulate(p);
             },
             py::arg("initial_state"), py::arg("t_final"), py::arg("start_location") = 0,

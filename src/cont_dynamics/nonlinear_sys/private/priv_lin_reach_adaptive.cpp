@@ -86,7 +86,9 @@ Tensor aux_B(const Tune &c, const Tensor &like, const Vec &xs, const Vec &us) {
 /// above zeta_k times the second-order one in every dimension that has one
 /// (aux_initStepTensorOrder).
 int aux_init_tensor_order(const Tune &c, const Zonotope &R) {
-    if (R.nr_generators() == 0) return 2;
+    if (R.nr_generators() == 0) {
+        return 2;
+    }
     const Vec xs = R.center().data(), us = c.m > 0 ? c.U->center().expand_dims(-1).data() : Vec{};
     const Tensor &like = R.center().expand_dims(-1);
     const Jacobians J = c.sys.jacobian(
@@ -96,8 +98,11 @@ int aux_init_tensor_order(const Tune &c, const Zonotope &R) {
         priv_zonotope_box(priv_abstr_err_adaptive(c.sys, 2, J.x, J.u, xs, R, c.U, c.alg.zeta_z)));
     const Vec L3 = priv_norm_mag(
         priv_zonotope_box(priv_abstr_err_adaptive(c.sys, 3, J.x, J.u, xs, R, c.U, c.alg.zeta_z)));
-    for (std::size_t i = 0; i < L2.size(); ++i)
-        if (L2[i] <= 0 || !(L3[i] / L2[i] <= c.alg.zeta_k)) return 2;
+    for (std::size_t i = 0; i < L2.size(); ++i) {
+        if (L2[i] <= 0 || !(L3[i] / L2[i] <= c.alg.zeta_k)) {
+            return 2;
+        }
+    }
     return 3;
 }
 
@@ -110,7 +115,9 @@ AdaptiveState aux_next_tensor_order(const Tune &c, const AdaptiveState &st, cons
     const double total =
         priv_varphi_total(st.varphi, lim, st.kappa_deltat, time_step, c.alg.decr_factor);
     const double abstrerr = priv_norm_up(P.abstrerr);
-    if (std::abs((total * abstrerr) / st.kappa_abstrerr - 1) <= 1 - c.alg.zeta_k) return st;
+    if (std::abs((total * abstrerr) / st.kappa_abstrerr - 1) <= 1 - c.alg.zeta_k) {
+        return st;
+    }
     // the other order's error at the same Rmax, through the linear step
     const Tensor &like = st.R.center().expand_dims(-1);
     const int other_order = st.tensor_order == 2 ? 3 : 2;
@@ -122,7 +129,9 @@ AdaptiveState aux_next_tensor_order(const Tune &c, const AdaptiveState &st, cons
         priv_norm_up(priv_error_radius_float(P.A, time_step, c.alg.taylor_terms, V));
     const double ratio = st.tensor_order == 2 ? other / abstrerr : abstrerr / other;
     const bool switches = st.tensor_order == 2 ? ratio <= c.alg.zeta_k : !(ratio <= c.alg.zeta_k);
-    if (!switches) return st;
+    if (!switches) {
+        return st;
+    }
     // the switch: the errors of the new order start the tuning again
     AdaptiveState out = st;
     out.tensor_order = other_order;
@@ -143,7 +152,9 @@ AdaptiveState aux_next_tensor_order(const Tune &c, const AdaptiveState &st, cons
 AdaptiveState Tune::start(const AdaptiveState &st, bool) const {
     // the very first step chooses the tensor order from the two errors
     AdaptiveState out = st;
-    if (st.i == 1) out.tensor_order = aux_init_tensor_order(*this, st.R);
+    if (st.i == 1) {
+        out.tensor_order = aux_init_tensor_order(*this, st.R);
+    }
     return out;
 }
 

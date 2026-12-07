@@ -38,10 +38,11 @@ namespace {
 
 /// Raises if the inputs of ContSet::enlarge are wrong.
 void aux_check_inputs(const ContSet &self, const Tensor &factor) {
-    if (!(is_vector(factor, self.dim()) || factor.numel() == 1))
+    if (!(is_vector(factor, self.dim()) || factor.numel() == 1)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "enlarge: the factor must be a number or a vector of the set's dimension " +
                       std::to_string(self.dim()) + ", got the shape " + shape_text(factor.shape()));
+    }
 }
 
 } // namespace
@@ -52,7 +53,9 @@ void aux_check_inputs(const ContSet &self, const Tensor &factor) {
 Set ContSet::enlarge(const Tensor &factor) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, factor);
+    if (checks.on()) {
+        aux_check_inputs(*this, factor);
+    }
 
     // 1. the class checks the rest
     checks.hand_over();

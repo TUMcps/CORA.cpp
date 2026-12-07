@@ -94,7 +94,9 @@ ArnoldiFloat priv_arnoldi_start(const std::vector<double> &c) {
     s.c = c;
     s.nu = priv_krylov_norm_up(c);
     std::vector<double> v(c.size());
-    for (size_t r = 0; r < c.size(); ++r) v[r] = c[r] / s.nu;
+    for (size_t r = 0; r < c.size(); ++r) {
+        v[r] = c[r] / s.nu;
+    }
     s.V.push_back(std::move(v));
     return s;
 }
@@ -122,8 +124,11 @@ void priv_arnoldi_extend(ArnoldiFloat &s, const HostMatVec &A, int64_t passes, d
             }
             // 8. h_{k+1,k} = |w|, 9.-12. v(k+2) = w / h_{k+1,k} unless a happy breakdown
             h[k + 1] = priv_krylov_norm_up(w);
-            if (!(h[k + 1] <= breakdown))
-                for (size_t r = 0; r < n; ++r) vnext[r] = w[r] / h[k + 1];
+            if (!(h[k + 1] <= breakdown)) {
+                for (size_t r = 0; r < n; ++r) {
+                    vnext[r] = w[r] / h[k + 1];
+                }
+            }
             // the residual of the column, A v(k) - sum_i h_{i,k} v(i), each sum from its last term
             std::vector<double> column(n, 0.0);
             for (size_t i = k + 2; i-- > 0;) {
@@ -133,7 +138,9 @@ void priv_arnoldi_extend(ArnoldiFloat &s, const HostMatVec &A, int64_t passes, d
                     column[r] = term + column[r];
                 }
             }
-            for (size_t r = 0; r < n; ++r) column[r] = lean_absolute(w0[r] - column[r]);
+            for (size_t r = 0; r < n; ++r) {
+                column[r] = lean_absolute(w0[r] - column[r]);
+            }
             epsilon = priv_krylov_norm_up(column);
         }
         s.H.push_back(std::move(h));
@@ -146,7 +153,9 @@ void priv_arnoldi_extend(ArnoldiFloat &s, const HostMatVec &A, int64_t passes, d
 // The bound ---------------------------------------------------------------------------------------
 
 double priv_hessenberg_quad_bound(const ArnoldiFloat &s, int64_t k) {
-    if (k == 0) return 0.0;
+    if (k == 0) {
+        return 0.0;
+    }
     double bound = 0.0;
     for (int64_t i = k; i-- > 0;) {
         const double other = lean_sum(k, [&](int64_t j) {
@@ -186,7 +195,9 @@ double KrylovBoundFn::at(double t) const {
 }
 
 bool KrylovBoundFn::ok(double t, double tol, int q) const {
-    if (k_ < 1) return false;
+    if (k_ < 1) {
+        return false;
+    }
     const double range = double(int64_t(1) << std::max(q - 1, 0));
     return t * mu_ <= range && at(t) <= tol;
 }

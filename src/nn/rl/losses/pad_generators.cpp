@@ -39,9 +39,10 @@ namespace {
 
 /// Raises if the inputs of pad_generators are wrong.
 void aux_check_inputs(const torch::Tensor &G, int64_t q_total) {
-    if (!(G.dim() == 3 && q_total >= 0))
+    if (!(G.dim() == 3 && q_total >= 0)) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("pad_generators: the generators are (B, q, k) and q_total >= 0"));
+    }
 }
 
 } // namespace
@@ -52,10 +53,14 @@ void aux_check_inputs(const torch::Tensor &G, int64_t q_total) {
 torch::Tensor pad_generators(const torch::Tensor &G, int64_t q_total) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(G, q_total);
+    if (checks.on()) {
+        aux_check_inputs(G, q_total);
+    }
 
     // 1. too many generators: cut
-    if (G.size(1) >= q_total) return G.slice(1, 0, q_total);
+    if (G.size(1) >= q_total) {
+        return G.slice(1, 0, q_total);
+    }
     // 2. too few: pad with zeros
     return torch::cat({G, torch::zeros({G.size(0), q_total - G.size(1), G.size(2)}, G.options())},
                       1);

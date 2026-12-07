@@ -42,7 +42,9 @@ namespace {
 Outline aux_outline(const Point &c, const Point &g, double r) {
     constexpr int kPoints = 500; // per half circle, as CORA
     const double length = std::hypot(g[0], g[1]);
-    if (length <= numerics::kVerticesPoint && r <= numerics::kVerticesPoint) return {c};
+    if (length <= numerics::kVerticesPoint && r <= numerics::kVerticesPoint) {
+        return {c};
+    }
     // the half circle around `from` that starts at `start` and turns by half a circle
     const double angle0 = length > 0 ? std::atan2(g[1], g[0]) : 0.0;
     Outline outline;
@@ -73,7 +75,9 @@ std::vector<Outline> Capsule::vertices_impl() const {
     std::vector<Outline> out;
     // 4. the outline of each nonempty member
     for (std::size_t b = 0; b < rs.size(); ++b) {
-        if (empty[b]) continue;
+        if (empty[b]) {
+            continue;
+        }
         out.push_back(aux_outline({cs[2 * b], cs[2 * b + 1]}, {gs[2 * b], gs[2 * b + 1]}, rs[b]));
     }
     // 5. outlines

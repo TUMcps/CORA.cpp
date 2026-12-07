@@ -39,11 +39,13 @@ namespace {
 /// Raises if the inputs of ConPolyZono::get_subset are wrong.
 void aux_check_inputs(const ConPolyZono &self, int64_t id, const Interval &val) {
     const int64_t k = priv_find_id(self.ids(), id);
-    if (!(k >= 0))
+    if (!(k >= 0)) {
         CORA_FAIL(Error::wrong_value,
                   "get_subset: " + std::to_string(id) + " is not an identifier of the set");
-    if (!(!val.is_empty() && val.inf().numel() == 1))
+    }
+    if (!(!val.is_empty() && val.inf().numel() == 1)) {
         CORA_FAIL(Error::wrong_value, std::string("get_subset: val must be one nonempty interval"));
+    }
 }
 
 } // namespace
@@ -54,7 +56,9 @@ void aux_check_inputs(const ConPolyZono &self, int64_t id, const Interval &val) 
 ConPolyZono ConPolyZono::get_subset(int64_t id, const Interval &val) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, id, val);
+    if (checks.on()) {
+        aux_check_inputs(*this, id, val);
+    }
 
     // 1. the position of the factor
     const int64_t k = priv_find_id(ids(), id);

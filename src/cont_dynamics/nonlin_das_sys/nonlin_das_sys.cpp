@@ -32,15 +32,21 @@ namespace {
 std::vector<Expr> aux_variables(int64_t first, int64_t count) {
     std::vector<Expr> variables;
     variables.reserve(std::size_t(count));
-    for (int64_t i = 0; i < count; ++i) variables.push_back(Expr::var(int(first + i)));
+    for (int64_t i = 0; i < count; ++i) {
+        variables.push_back(Expr::var(int(first + i)));
+    }
     return variables;
 }
 /// The Jacobian of (f, g) over the d variables, row-major.
 std::vector<Expr> aux_jacobian(const std::vector<Expr> &f, const std::vector<Expr> &g, int64_t d) {
     std::vector<Expr> jacobian;
-    for (const std::vector<Expr> *rows : {&f, &g})
-        for (const Expr &row : *rows)
-            for (int64_t j = 0; j < d; ++j) jacobian.push_back(row.diff(int(j)));
+    for (const std::vector<Expr> *rows : {&f, &g}) {
+        for (const Expr &row : *rows) {
+            for (int64_t j = 0; j < d; ++j) {
+                jacobian.push_back(row.diff(int(j)));
+            }
+        }
+    }
     return jacobian;
 }
 
@@ -49,12 +55,13 @@ std::vector<Expr> aux_jacobian(const std::vector<Expr> &f, const std::vector<Exp
 
 /// Raises if the inputs of NonlinDASys::NonlinDASys are wrong.
 void aux_check_inputs(int64_t n, int64_t m, int64_t p) {
-    if (!(n >= 1 && m >= 0 && p >= 1))
+    if (!(n >= 1 && m >= 0 && p >= 1)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   "NonlinDASys: needs at least one state and one algebraic variable and m >= 0 "
                   "inputs, got n = " +
                       std::to_string(n) + ", m = " + std::to_string(m) +
                       ", p = " + std::to_string(p));
+    }
 }
 
 } // namespace
@@ -67,7 +74,9 @@ NonlinDASys::NonlinDASys(const DaeDynamics &f, const DaeDynamics &g, int64_t n, 
     : n_(n), m_(m), p_(p), second_(std::make_shared<Second>()) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(n, m, p);
+    if (checks.on()) {
+        aux_check_inputs(n, m, p);
+    }
 
     // 1. the symbolic states
     const std::vector<Expr> x = aux_variables(0, n);
@@ -80,11 +89,12 @@ NonlinDASys::NonlinDASys(const DaeDynamics &f, const DaeDynamics &g, int64_t n, 
     // 5. g on them
     g_ = g(x, y, u);
     // 6. f and g give a component per state and per constraint
-    if (!(static_cast<int64_t>(f_.size()) == n && static_cast<int64_t>(g_.size()) == p))
+    if (!(static_cast<int64_t>(f_.size()) == n && static_cast<int64_t>(g_.size()) == p)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   "NonlinDASys: f returned " + std::to_string(f_.size()) + " components for " +
                       std::to_string(n) + " states and g " + std::to_string(g_.size()) + " for " +
                       std::to_string(p) + " constraints");
+    }
     // 7. the Jacobian of (f, g) over z, row-major
     jacobian_ = aux_jacobian(f_, g_, n + p + m);
 }

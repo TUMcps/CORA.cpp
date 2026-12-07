@@ -41,9 +41,10 @@ namespace {
 
 /// Raises if the inputs of ReplayBuffer::store_visual are wrong.
 void aux_check_inputs(const torch::Tensor &trajectory) {
-    if (!(trajectory.dim() == 2))
+    if (!(trajectory.dim() == 2)) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("ReplayBuffer::store_visual: a trajectory is (T, n)"));
+    }
 }
 
 } // namespace
@@ -54,7 +55,9 @@ void aux_check_inputs(const torch::Tensor &trajectory) {
 void ReplayBuffer::store_visual(const torch::Tensor &trajectory, int64_t episode) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(trajectory);
+    if (checks.on()) {
+        aux_check_inputs(trajectory);
+    }
 
     // 1. a new episode starts a new entry, the same one continues the last
     if (visual_episode_.empty() || episode > visual_episode_.back()) {

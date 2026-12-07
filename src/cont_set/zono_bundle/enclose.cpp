@@ -47,7 +47,9 @@ namespace {
 
 /// Raises if M is refused: it is not (..., n, n) of the dimension of the bundle.
 void aux_check_matrix(const ZonoBundle &bundle, const Tensor &M) {
-    if (M.ndim() >= 2 && M.size(-2) == bundle.dim() && M.size(-1) == bundle.dim()) return;
+    if (M.ndim() >= 2 && M.size(-2) == bundle.dim() && M.size(-1) == bundle.dim()) {
+        return;
+    }
     CORA_FAIL(Error::dimension_mismatch,
               "enclose: M must be square of the dimension " + std::to_string(bundle.dim()) +
                   " of the bundle, got the shape " + shape_text(M.shape()));
@@ -55,7 +57,9 @@ void aux_check_matrix(const ZonoBundle &bundle, const Tensor &M) {
 
 /// Why a bundle S with as many members is required, if it is not given.
 void aux_check_count(const ZonoBundle &bundle, const ZonoBundle &S) {
-    if (S.parallel_sets() == bundle.parallel_sets()) return;
+    if (S.parallel_sets() == bundle.parallel_sets()) {
+        return;
+    }
     CORA_FAIL(Error::wrong_value,
               "enclose: the bundles must have the same number of zonotopes, got " +
                   std::to_string(bundle.parallel_sets()) + " and " +
@@ -87,8 +91,9 @@ void aux_check_inputs(const ZonoBundle &self, const ZonoBundle &S, const Tensor 
 /// fails, checks or not, as the algorithm cannot go on.
 Zonotope aux_box_zonotope(const ZonoBundle &S) {
     const Interval box = S.interval();
-    if (!(!box.is_empty()))
+    if (!(!box.is_empty())) {
         CORA_FAIL(Error::not_supported, std::string("enclose: the second bundle is empty"));
+    }
     return box.zonotope();
 }
 
@@ -102,14 +107,18 @@ Zonotope aux_box_zonotope(const ZonoBundle &S) {
 ZonoBundle ZonoBundle::enclose(const ZonoBundle &S) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, S);
+    if (checks.on()) {
+        aux_check_inputs(*this, S);
+    }
 
     // 1. member i of the result encloses member i of both bundles
     std::vector<Zonotope> hulls;
     // 2. room for one hull per member
     hulls.reserve(Z_.size());
     // 3. the hull of each pair of members
-    for (std::size_t i = 0; i < Z_.size(); ++i) hulls.push_back(Z_[i].enclose(S.zonotopes()[i]));
+    for (std::size_t i = 0; i < Z_.size(); ++i) {
+        hulls.push_back(Z_[i].enclose(S.zonotopes()[i]));
+    }
     // 4. the bundle of the hulls
     return ZonoBundle(std::move(hulls));
 }
@@ -117,14 +126,18 @@ ZonoBundle ZonoBundle::enclose(const ZonoBundle &S) const {
 ZonoBundle ZonoBundle::enclose(const Zonotope &Z) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) priv_check_operand(*this, Z.dim(), Z.center().expand_dims(-1), "enclose");
+    if (checks.on()) {
+        priv_check_operand(*this, Z.dim(), Z.center().expand_dims(-1), "enclose");
+    }
 
     // 1. the zonotope is enclosed with every member
     std::vector<Zonotope> hulls;
     // 2. room for one result per member
     hulls.reserve(Z_.size());
     // 3. the hull of each member with the zonotope
-    for (const Zonotope &A : Z_) hulls.push_back(A.enclose(Z));
+    for (const Zonotope &A : Z_) {
+        hulls.push_back(A.enclose(Z));
+    }
     // 4. the bundle of the hulls
     return ZonoBundle(std::move(hulls));
 }
@@ -135,14 +148,18 @@ ZonoBundle ZonoBundle::enclose(const Zonotope &Z) const {
 ZonoBundle ZonoBundle::enclose(const Tensor &M, const Zonotope &Zplus) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, Zplus, M);
+    if (checks.on()) {
+        aux_check_inputs(*this, Zplus, M);
+    }
 
     // 1. member i of the second set is M Z_i + Zplus
     std::vector<Zonotope> hulls;
     // 2. room for one result per member
     hulls.reserve(Z_.size());
     // 3. the hull of each member and its image
-    for (const Zonotope &A : Z_) hulls.push_back(A.enclose(M, Zplus));
+    for (const Zonotope &A : Z_) {
+        hulls.push_back(A.enclose(M, Zplus));
+    }
     // 4. the bundle of the hulls
     return ZonoBundle(std::move(hulls));
 }
@@ -150,7 +167,9 @@ ZonoBundle ZonoBundle::enclose(const Tensor &M, const Zonotope &Zplus) const {
 ZonoBundle ZonoBundle::enclose(const Tensor &M, const ZonoBundle &S) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, S, M);
+    if (checks.on()) {
+        aux_check_inputs(*this, S, M);
+    }
 
     // 1. CORA's plus replaces the bundle by the zonotope of its box
     const Zonotope around = aux_box_zonotope(S);
@@ -159,7 +178,9 @@ ZonoBundle ZonoBundle::enclose(const Tensor &M, const ZonoBundle &S) const {
     // 3. room for one result per member
     hulls.reserve(Z_.size());
     // 4. the hull of each member and its image
-    for (const Zonotope &A : Z_) hulls.push_back(A.enclose(M, around));
+    for (const Zonotope &A : Z_) {
+        hulls.push_back(A.enclose(M, around));
+    }
     // 5. the bundle of the hulls
     return ZonoBundle(std::move(hulls));
 }

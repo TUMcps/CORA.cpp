@@ -44,10 +44,11 @@ namespace {
 
 /// Raises if the inputs of Interval::matmul are wrong.
 void aux_check_inputs(const Interval &self, const Tensor &M) {
-    if (!(M.ndim() >= 2 && M.size(-2) == self.dim(2)))
+    if (!(M.ndim() >= 2 && M.size(-2) == self.dim(2))) {
         CORA_FAIL(Error::dimension_mismatch, "matmul: the matrix needs " +
                                                  std::to_string(self.dim(2)) +
                                                  " rows, got the shape " + shape_text(M.shape()));
+    }
 }
 
 
@@ -55,10 +56,11 @@ void aux_check_inputs(const Interval &self, const Tensor &M) {
 
 /// Raises if the inputs of Interval::matmul are wrong.
 void aux_check_inputs(const Interval &self, const Interval &B, const Tensor &inf) {
-    if (!(self.dim(2) == B.dim(1)))
+    if (!(self.dim(2) == B.dim(1))) {
         CORA_FAIL(Error::dimension_mismatch, "matmul: the inner dimensions differ, " +
                                                  shape_text(inf.shape()) + " times " +
                                                  shape_text(B.inf().shape()));
+    }
 }
 
 } // namespace
@@ -69,7 +71,9 @@ void aux_check_inputs(const Interval &self, const Interval &B, const Tensor &inf
 Interval Interval::matmul(const Interval &B) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, B, inf_);
+    if (checks.on()) {
+        aux_check_inputs(*this, B, inf_);
+    }
 
     // 1. the product
     return priv_matmul(*this, B);
@@ -79,7 +83,9 @@ Interval Interval::matmul(const Interval &B) const {
 Interval Interval::matmul(const Tensor &M) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, M);
+    if (checks.on()) {
+        aux_check_inputs(*this, M);
+    }
 
     // 1. the product with the matrix
     auto [lo, hi] = Tensor::interval_matmul(inf_matrix(), sup_matrix(), M);

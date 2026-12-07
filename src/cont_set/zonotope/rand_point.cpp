@@ -48,12 +48,17 @@ Tensor aux_factors(const Tensor &like, const Tensor &G, int64_t N, Rng &rng, boo
     shape[shape.size() - 2] = shape.back();
     shape.back() = N;
     int64_t count = 1;
-    for (const int64_t d : shape) count *= d;
+    for (const int64_t d : shape) {
+        count *= d;
+    }
 
     std::vector<double> b(count);
     rng.uniform(b.data(), b.size(), -1.0, 1.0);
-    if (extreme)
-        for (double &v : b) v = v < 0.0 ? -1.0 : 1.0; // snap to the corners
+    if (extreme) {
+        for (double &v : b) {
+            v = v < 0.0 ? -1.0 : 1.0; // snap to the corners
+        }
+    }
     return Tensor::like(like, b, shape);
 }
 
@@ -65,7 +70,9 @@ Tensor aux_factors(const Tensor &like, const Tensor &G, int64_t N, Rng &rng, boo
 Tensor Zonotope::rand_point(int64_t N, Rng &rng, const std::string &type) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) priv_check_rand_point(N, type);
+    if (checks.on()) {
+        priv_check_rand_point(N, type);
+    }
 
     // 1. random points
     return rand_point_impl(N, rng, type);
@@ -80,11 +87,13 @@ Tensor Zonotope::rand_point_impl(int64_t N, Rng &rng, const std::string &type) c
     // 1. CORA's columns: center and generators, drawn in CORA's order
     const Tensor c = c_.expand_dims(-1), G = G_.matrix_transpose();
     // 2. standard: c + G b with factors in [-1, 1], as rows (..., N, n)
-    if (type == "standard")
+    if (type == "standard") {
         return (c + G.matmul(aux_factors(c, G, N, rng, false))).matrix_transpose();
+    }
     // 3. extreme: c + G b with factors at the ends, as rows (..., N, n)
-    if (type == "extreme")
+    if (type == "extreme") {
         return (c + G.matmul(aux_factors(c, G, N, rng, true))).matrix_transpose();
+    }
     // 4. other types are not known
     CORA_FAIL(Error::wrong_value,
               "rand_point: unknown type '" + type + "'; use \"standard\" or \"extreme\"");

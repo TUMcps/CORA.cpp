@@ -40,9 +40,10 @@ namespace {
 /// Raises if the inputs of Polytope::select_cols are wrong.
 void aux_check_inputs(const Polytope &self, const std::vector<int64_t> &cols) {
     const int64_t n = self.dim();
-    if (!(std::all_of(cols.begin(), cols.end(), [n](int64_t j) { return j >= 0 && j < n; })))
+    if (!(std::all_of(cols.begin(), cols.end(), [n](int64_t j) { return j >= 0 && j < n; }))) {
         CORA_FAIL(Error::wrong_value,
                   "select_cols: the positions must be in [0, " + std::to_string(n) + ")");
+    }
 }
 
 } // namespace
@@ -53,7 +54,9 @@ void aux_check_inputs(const Polytope &self, const std::vector<int64_t> &cols) {
 Polytope Polytope::select_cols(const std::vector<int64_t> &cols) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, cols);
+    if (checks.on()) {
+        aux_check_inputs(*this, cols);
+    }
 
     // 1. the halfspaces
     const Constraints C = constraints();

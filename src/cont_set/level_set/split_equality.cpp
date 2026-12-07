@@ -39,11 +39,12 @@ aux_constraints(const std::vector<Expr> &constraints, const std::vector<CompOp> 
                 bool equalities) {
     std::vector<Expr> part;
     std::vector<CompOp> part_ops;
-    for (std::size_t i = 0; i < constraints.size(); ++i)
+    for (std::size_t i = 0; i < constraints.size(); ++i) {
         if ((ops[i] == CompOp::eq) == equalities) {
             part.push_back(constraints[i]);
             part_ops.push_back(ops[i]);
         }
+    }
     return {part, part_ops};
 }
 
@@ -63,9 +64,13 @@ std::pair<std::optional<LevelSet>, std::optional<LevelSet>> LevelSet::split_equa
     // 3. the parts
     std::pair<std::optional<LevelSet>, std::optional<LevelSet>> out;
     // 4. the equalities
-    if (!eq_part.empty()) out.first.emplace(eq_part, dim(), eq_ops);
+    if (!eq_part.empty()) {
+        out.first.emplace(eq_part, dim(), eq_ops);
+    }
     // 5. the inequalities
-    if (!ineq_part.empty()) out.second.emplace(ineq_part, dim(), ineq_ops);
+    if (!ineq_part.empty()) {
+        out.second.emplace(ineq_part, dim(), ineq_ops);
+    }
     // 6. both parts
     return out;
 }

@@ -44,12 +44,16 @@ Polytope aux_member(const Zonotope &Z) { return Z.polytope(); }
 Polytope ZonoBundle::polytope() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) priv_check_batch(Z_.front().center().expand_dims(-1), "polytope");
+    if (checks.on()) {
+        priv_check_batch(Z_.front().center().expand_dims(-1), "polytope");
+    }
 
     // 1. the polytope of the first member
     Polytope P = aux_member(Z_.front());
     // 2. intersect it with the polytope of each further member
-    for (std::size_t i = 1; i < Z_.size(); ++i) P = P.intersect(aux_member(Z_[i]));
+    for (std::size_t i = 1; i < Z_.size(); ++i) {
+        P = P.intersect(aux_member(Z_[i]));
+    }
     // 3. the polytope
     return P;
 }

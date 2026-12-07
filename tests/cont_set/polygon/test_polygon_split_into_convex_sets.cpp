@@ -25,7 +25,9 @@ namespace {
 void split() {
     const std::vector<Polytope> pieces = test::l_shape().split_into_convex_sets();
     double area = 0;
-    for (const Polytope &P : pieces) area += P.volume();
+    for (const Polytope &P : pieces) {
+        area += P.volume();
+    }
     check(pieces.size() >= 2 && close(area, 3.0), "split_into_convex_sets: the L's pieces, area 3");
 }
 

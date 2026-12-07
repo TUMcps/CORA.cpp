@@ -39,9 +39,10 @@ namespace {
 
 /// Raises if the inputs of Capsule::enclose_points are wrong.
 void aux_check_inputs(const Tensor &rows) {
-    if (!(rows.defined() && rows.ndim() >= 2))
+    if (!(rows.defined() && rows.ndim() >= 2)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("enclose_points: the points must be a matrix (..., N, n) of rows"));
+    }
 }
 
 
@@ -77,17 +78,20 @@ Tensor aux_farthest_generator(const Tensor &d) {
 Capsule Capsule::enclose_points(const Tensor &rows) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(rows);
+    if (checks.on()) {
+        aux_check_inputs(rows);
+    }
 
     // 1. points as CORA's columns (..., n, N)
     const Tensor points = rows.matrix_transpose();
     // 2. number of points
     const int64_t N = points.size(-1);
     // 3. no points: the empty capsule
-    if (N == 0)
+    if (N == 0) {
         return {Unchecked{}, points.zeros_like(aux_column_shape(points)),
                 points.zeros_like(aux_column_shape(points)),
                 points.zeros_like(aux_radius_shape(points)), EmptyMask::all_members()};
+    }
     // 4. center: the mean
     const Tensor c = points.sum(-1, true) / double(N);
     // 5. points relative to the mean

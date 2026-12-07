@@ -51,8 +51,9 @@ Zonotope CtrlEnvironment::initial_set(EnvOptions::Initial initial) const {
     // 3. the backend of the device
     const BackendScope scope(priv_backend(tensor_options_.device()));
     // 4. the box of the options
-    if (initial == EnvOptions::Initial::uniform || initial == EnvOptions::Initial::symmetric)
+    if (initial == EnvOptions::Initial::uniform || initial == EnvOptions::Initial::symmetric) {
         return Zonotope(from_torch(0.5 * (inf + sup)), from_torch(torch::diag(0.5 * (sup - inf))));
+    }
     // 5. a point: a zonotope without generators
     const torch::Tensor c = initial == EnvOptions::Initial::inf   ? inf
                             : initial == EnvOptions::Initial::sup ? sup

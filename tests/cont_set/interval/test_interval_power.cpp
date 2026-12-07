@@ -122,23 +122,31 @@ void power_with_box_exponents(const std::string &b) {
 /// Every power of a sampled point is in the result of the exponents -3..4.
 void power_encloses_the_image(const std::string &b) {
     cora::Rng rng(41);
-    for (int e = -3; e <= 4; ++e)
+    for (int e = -3; e <= 4; ++e) {
         for (int trial = 0; trial < 10; ++trial) {
             std::vector<double> lo(2), hi(2);
             rng.uniform(lo.data(), 2, 0.5, 2);
             rng.uniform(hi.data(), 2, 0.5, 2);
             for (int i = 0; i < 2; ++i) {
-                if (lo[i] > hi[i]) std::swap(lo[i], hi[i]);
-                if (trial % 2) lo[i] = -lo[i];
+                if (lo[i] > hi[i]) {
+                    std::swap(lo[i], hi[i]);
+                }
+                if (trial % 2) {
+                    lo[i] = -lo[i];
+                }
             }
-            if (e < 0 && (lo[0] < 0 || lo[1] < 0)) continue;
+            if (e < 0 && (lo[0] < 0 || lo[1] < 0)) {
+                continue;
+            }
             const Interval I(vec(lo), vec(hi)), R = I.power(e);
             const Tensor x = I.rand_point(20, rng).matrix_transpose();
             bool inside = true;
-            for (int k = 0; k < 20; ++k)
+            for (int k = 0; k < 20; ++k) {
                 inside = inside && R.contains(x.slice(-1, k, k + 1).squeeze(-1).pow(double(e)));
+            }
             check(inside, b + ": the e-th power of a sample is in the result");
         }
+    }
 }
 
 /// A negative base with a fractional exponent, a base without a value, and exponents of the wrong

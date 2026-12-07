@@ -153,9 +153,10 @@ constexpr Uses operator|(Uses a, Uses b) {
 template <class S>
 void reject_unused(const char *op, const ReachProblem<S> &p, Uses uses) {
     const auto reject = [&](bool set, Uses u, const char *name) {
-        if (set && (static_cast<unsigned>(uses) & static_cast<unsigned>(u)) == 0)
+        if (set && (static_cast<unsigned>(uses) & static_cast<unsigned>(u)) == 0) {
             CORA_FAIL(Error::not_supported,
                       std::string(op) + ": the system does not use the field " + name);
+        }
     };
     reject(p.disturbance_set.has_value(), Uses::disturbance_set, "disturbance_set");
     reject(p.noise_set.has_value(), Uses::noise_set, "noise_set");

@@ -48,7 +48,9 @@ inline Tensor identity_block(const Tensor &like, int64_t k) {
 
 /// The columns of A (..., p, m) at the positions of `columns` kept, the others dropped.
 inline Tensor select_columns(const Tensor &A, const std::vector<int64_t> &columns) {
-    if (columns.empty()) return zeros_block(A, A.shape()[A.ndim() - 2], 0);
+    if (columns.empty()) {
+        return zeros_block(A, A.shape()[A.ndim() - 2], 0);
+    }
     return A.take(columns, -1);
 }
 

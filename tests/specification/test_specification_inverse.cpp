@@ -48,7 +48,9 @@ void inverses(const std::string &b) {
     // a point violates when one of the unsafe sets contains it
     const auto violated = [&](double x, double y) {
         bool bad = false;
-        for (const Specification &spec : many) bad = bad || !spec.check_points(Tensor({{x, y}}));
+        for (const Specification &spec : many) {
+            bad = bad || !spec.check_points(Tensor({{x, y}}));
+        }
         return bad;
     };
     // the points the sets allow and the ones they violate
@@ -58,8 +60,9 @@ void inverses(const std::string &b) {
     check(!violated(1.5, 0.5), b + ": inside the other: allowed");
     check(violated(3.0, 3.0), b + ": outside both: violated");
     check(violated(-1.0, 0.5), b + ": left of both: violated");
-    for (const Specification &spec : many)
+    for (const Specification &spec : many) {
         check(spec.type() == SpecType::unsafe_set, b + ": all unsafe");
+    }
 }
 
 void errors(const std::string &b) {

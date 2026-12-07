@@ -92,7 +92,9 @@ Zonotope StandardSteps::next() {
 ReachSet<> priv_reach_standard(const Zonotope &X0, const Tensor &e_adt, const Interval &F,
                                const InputSolution &in, int steps, int zonotope_order) {
     StandardSteps step(X0, e_adt, F, in, zonotope_order);
-    if (steps < 1) return {{}, {step.time_point()}};
+    if (steps < 1) {
+        return {{}, {step.time_point()}};
+    }
     ReachSet<> R;
     R.time_interval.reserve(steps);
     R.time_point.reserve(steps + 1);

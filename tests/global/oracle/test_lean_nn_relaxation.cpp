@@ -155,7 +155,9 @@ void aux_check(const std::string &kind, const PrivLine &line, const lean::NnLine
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available() || !oracle::serves("nnLayer.relaxation")) return 0;
+    if (!oracle::available() || !oracle::serves("nnLayer.relaxation")) {
+        return 0;
+    }
     oracle::run("nnLayer.relaxation", [&](oracle::Random &rnd) {
         for (const int64_t n : {1, 6, 40}) {
             const auto [l, u] = aux_boxes(rnd, n);
@@ -188,7 +190,7 @@ int main() {
 
     // the monotone lines at both slopes (the default is regression) on boxes of every scale
     oracle::run("nnLayer.relaxation", [&](oracle::Random &rnd) {
-        for (const int64_t n : {1, 6, 60})
+        for (const int64_t n : {1, 6, 60}) {
             for (const auto &[kind, a] : std::vector<std::pair<std::string, Activation>>{
                      {"softplus", Activation::softplus},
                      {"root", Activation::root},
@@ -201,6 +203,7 @@ int main() {
                           lean::relaxation(kind, l, u, Tensor(), "regression"), l, u);
                 aux_check(kind + " default", line, lean::relaxation(kind, l, u), l, u);
             }
+        }
     });
 
     // the monotone layers on a zonotope in their domains, at both methods

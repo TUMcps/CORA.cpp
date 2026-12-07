@@ -81,7 +81,9 @@ NnVerifyOptions aux_options(const std::string &b) {
     o.crown_bab_fsb = 3;
     o.pgd_restarts = 8;
     o.pgd_steps = 20;
-    if (b == "lean") o.dtype = DType::float64;
+    if (b == "lean") {
+        o.dtype = DType::float64;
+    }
     return o;
 }
 
@@ -94,7 +96,9 @@ class OomBounding : public Bounding {
   public:
     explicit OomBounding(bool in_prepare) : in_prepare_(in_prepare) {}
     bool prepare(NnProblem &) override {
-        if (in_prepare_) throw std::bad_alloc();
+        if (in_prepare_) {
+            throw std::bad_alloc();
+        }
         return true;
     }
     std::string branch_and_bound(NnProblem &, double, std::map<std::string, double> &,
@@ -108,7 +112,9 @@ class OomBounding : public Bounding {
 
 /// Each allocation of crown-bab out of memory once (or always): an answer, sound, and counted.
 void injected(const std::string &b) {
-    if (b == "lean") return; // many small verifications: slow on lean
+    if (b == "lean") {
+        return; // many small verifications: slow on lean
+    }
     struct Site {
         const char *name;
         int64_t skip, count;
@@ -162,9 +168,11 @@ void injected(const std::string &b) {
                 answered += !threw && (r.status == "unsat" || r.status == "unknown") ? 1 : 0;
                 counted[si] += !threw && r.stats.count(site.stat) ? 1 : 0;
                 proved += !threw && r.status == "unsat" ? 1 : 0;
-                if (!threw && r.status == "unsat")
-                    for (std::size_t i = 0; i < 20000; ++i)
+                if (!threw && r.status == "unsat") {
+                    for (std::size_t i = 0; i < 20000; ++i) {
                         wrong += y[i * 2] <= t || (two && y[i * 2] >= far) ? 1 : 0;
+                    }
+                }
             }
         }
     }
@@ -172,7 +180,9 @@ void injected(const std::string &b) {
     const int runs = 2 * int(sites.size());
     check(answered == runs, b + ": out of memory anywhere in crown-bab, verify still answers");
     int sites_hit = 0;
-    for (const int c : counted) sites_hit += c > 0 ? 1 : 0;
+    for (const int c : counted) {
+        sites_hit += c > 0 ? 1 : 0;
+    }
     check(sites_hit == int(sites.size()), b + ": each site's out of memory backs off, counted");
     check(wrong == 0, b + ": no unsat out of memory where a sample violates the property");
     check(proved > 0, b + ": a back-off that completes still proves");
@@ -180,14 +190,18 @@ void injected(const std::string &b) {
 
 /// The lean root check out of memory: the usual search answers, the back-off counted.
 void lean_root_out_of_memory(const std::string &b) {
-    if (b == "lean") return;
+    if (b == "lean") {
+        return;
+    }
     Rng rng(47);
     const NeuralNetwork nn = aux_network(rng, {2, 12, 12, 2});
     std::vector<double> xs(std::size_t(20000 * 2));
     rng.uniform(xs.data(), xs.size(), -1.0, 1.0);
     const std::vector<double> y = nn.evaluate(Tensor::from_data(xs, {20000, 2})).data();
     double least = kInf;
-    for (std::size_t i = 0; i < 20000; ++i) least = std::min(least, y[i * 2]);
+    for (std::size_t i = 0; i < 20000; ++i) {
+        least = std::min(least, y[i * 2]);
+    }
     // zonotack with the lean root check, its pass out of memory
     NnVerifyOptions o = aux_options(b);
     o.refinement_method = "zonotack";
@@ -196,8 +210,11 @@ void lean_root_out_of_memory(const std::string &b) {
     const NnVerifyResult r = nn.verify(aux_below(2, -1.0, 1.0, least - 0.3), kTimeout, o);
     priv_inject_oom("lean_root", 0, 0);
     int wrong = 0;
-    if (r.status == "unsat")
-        for (std::size_t i = 0; i < 20000; ++i) wrong += y[i * 2] <= least - 0.3 ? 1 : 0;
+    if (r.status == "unsat") {
+        for (std::size_t i = 0; i < 20000; ++i) {
+            wrong += y[i * 2] <= least - 0.3 ? 1 : 0;
+        }
+    }
     check(r.stats.count("lean_root_oom") > 0 && wrong == 0 &&
               (r.status == "unsat" || r.status == "unknown"),
           b + ": the lean root check out of memory leaves the usual search");
@@ -205,14 +222,18 @@ void lean_root_out_of_memory(const std::string &b) {
 
 /// Budgets of one byte: the smallest root net, row chunks and batches of one, a sound answer.
 void tiny_budgets(const std::string &b) {
-    if (b == "lean") return;
+    if (b == "lean") {
+        return;
+    }
     Rng rng(43);
     const NeuralNetwork nn = aux_network(rng, {2, 12, 12, 2});
     std::vector<double> xs(std::size_t(20000 * 2));
     rng.uniform(xs.data(), xs.size(), -1.0, 1.0);
     const std::vector<double> y = nn.evaluate(Tensor::from_data(xs, {20000, 2})).data();
     double least = kInf;
-    for (std::size_t i = 0; i < 20000; ++i) least = std::min(least, y[i * 2]);
+    for (std::size_t i = 0; i < 20000; ++i) {
+        least = std::min(least, y[i * 2]);
+    }
     // every budget one byte: unsat, unknown or a counterexample, never an unsound unsat
     NnVerifyOptions o = aux_options(b);
     o.memory_budget = o.batch_memory_budget = o.relu_bab_memory_budget = 1;
@@ -221,8 +242,11 @@ void tiny_budgets(const std::string &b) {
     for (const double t : {least - 0.3, least - 0.02, least + 0.05}) {
         const NnVerifyResult r = nn.verify(aux_below(2, -1.0, 1.0, t), kTimeout, o);
         answered += r.status == "unsat" || r.status == "unknown" || r.status == "sat" ? 1 : 0;
-        if (r.status == "unsat")
-            for (std::size_t i = 0; i < 20000; ++i) wrong += y[i * 2] <= t ? 1 : 0;
+        if (r.status == "unsat") {
+            for (std::size_t i = 0; i < 20000; ++i) {
+                wrong += y[i * 2] <= t ? 1 : 0;
+            }
+        }
     }
     check(answered == 3 && wrong == 0, b + ": budgets of one byte give a sound answer");
 }

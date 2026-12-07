@@ -41,19 +41,24 @@ Polygon Polygon::intersect(const Polygon &S) const {
     // 1. the parts
     std::vector<Piece> parts;
     // 2. every pair of pieces
-    for (const Piece &p : priv_hosts(*this))
+    for (const Piece &p : priv_hosts(*this)) {
         for (const Piece &q : priv_hosts(S)) {
             Piece part = priv_hull(p);
             const Piece hull = priv_hull(q);
-            if (hull.size() < 3) continue;
+            if (hull.size() < 3) {
+                continue;
+            }
             // inside every edge of q's hull
             for (std::size_t i = 0; i < hull.size() && !part.empty(); ++i) {
                 const Point a = hull[i], b = hull[(i + 1) % hull.size()];
                 const Point n = {b[1] - a[1], a[0] - b[0]};
                 part = priv_clip(part, n, n[0] * a[0] + n[1] * a[1]);
             }
-            if (part.size() >= 3) parts.push_back(std::move(part));
+            if (part.size() >= 3) {
+                parts.push_back(std::move(part));
+            }
         }
+    }
     // 3. the polygon
     return priv_polygon_of(parts, like_);
 }

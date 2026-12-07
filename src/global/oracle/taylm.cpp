@@ -58,7 +58,9 @@ Json Taylm::to_json() const {
     Json terms = Json::array();
     for (const auto &[m, c] : terms_) {
         Json e = Json::array();
-        for (const int x : m) e.push(int64_t(x));
+        for (const int x : m) {
+            e.push(int64_t(x));
+        }
         Json term = Json::object();
         term.set("c", Tensor::encode(c)).set("e", std::move(e));
         terms.push(std::move(term));
@@ -78,7 +80,9 @@ Taylm Taylm::from_model(const Reply &T) {
     out.max_order_ = int(T.get<int64_t>("maxOrder"));
     for (const Reply &term : T.list("terms")) {
         cora::Taylm::Monomial m;
-        for (const int64_t e : term.get<std::vector<int64_t>>("e")) m.push_back(int(e));
+        for (const int64_t e : term.get<std::vector<int64_t>>("e")) {
+            m.push_back(int(e));
+        }
         out.terms_.emplace_back(std::move(m), term.get<double>("c"));
     }
     out.rem_ = aux_read_interval(T.member("rem"));

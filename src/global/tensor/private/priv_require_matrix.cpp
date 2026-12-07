@@ -40,9 +40,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 void priv_require_matrix(const Tensor &t, const char *op) {
-    if (t.ndim() < 2)
+    if (t.ndim() < 2) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("CoraTensor::") + op + ": needs a matrix (..., n, m)");
+    }
 }
 
 } // namespace cora

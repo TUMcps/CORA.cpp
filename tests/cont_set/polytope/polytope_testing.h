@@ -33,7 +33,9 @@ inline cora::Polytope random_polytope(cora::Rng &rng, int n, int m) {
     rng.uniform(b.data(), b.size(), 0.5, 2.0);
     for (int i = 0; i < n; ++i) {
         for (const double sign : {1.0, -1.0}) {
-            for (int j = 0; j < n; ++j) A.push_back(i == j ? sign : 0.0);
+            for (int j = 0; j < n; ++j) {
+                A.push_back(i == j ? sign : 0.0);
+            }
             b.push_back(3.0);
         }
     }
@@ -77,11 +79,13 @@ inline cora::Tensor sphere_points(cora::Rng &rng, int n, int k, double radius = 
     // the draws fill CORA's columns (n, k); the points are their columns
     for (int c = 0; c < k; ++c) {
         double norm = 0.0;
-        for (int i = 0; i < n; ++i)
+        for (int i = 0; i < n; ++i) {
             norm += points[std::size_t(i) * k + c] * points[std::size_t(i) * k + c];
+        }
         norm = std::sqrt(norm);
-        for (int i = 0; i < n; ++i)
+        for (int i = 0; i < n; ++i) {
             points[std::size_t(i) * k + c] = shift + radius * points[std::size_t(i) * k + c] / norm;
+        }
     }
     return cora::Tensor::from_data(points, {n, k}).matrix_transpose();
 }
@@ -96,16 +100,21 @@ inline cora::Tensor sample_points(const cora::Polytope &P, cora::Rng &rng, int N
     std::vector<double> flat;
     while (int64_t(flat.size()) < n * N) {
         std::vector<double> x(static_cast<std::size_t>(n));
-        for (int64_t i = 0; i < n; ++i)
+        for (int64_t i = 0; i < n; ++i) {
             rng.uniform(&x[std::size_t(i)], 1, lo[std::size_t(i)], hi[std::size_t(i)]);
+        }
         bool inside = true;
         for (int64_t r = 0; r < m && inside; ++r) {
             double value = 0.0;
-            for (int64_t i = 0; i < n; ++i) value += A[std::size_t(r * n + i)] * x[std::size_t(i)];
+            for (int64_t i = 0; i < n; ++i) {
+                value += A[std::size_t(r * n + i)] * x[std::size_t(i)];
+            }
             inside = value <= b[std::size_t(r)];
         }
         // a kept point is the next row
-        if (inside) flat.insert(flat.end(), x.begin(), x.end());
+        if (inside) {
+            flat.insert(flat.end(), x.begin(), x.end());
+        }
     }
     return cora::Tensor::from_data(flat, {int64_t(N), n});
 }
@@ -115,7 +124,9 @@ inline bool inside_halfspaces(const cora::Tensor &points, const cora::Polytope::
                               double slack = 1e-8) {
     const cora::Tensor columns = points.matrix_transpose();
     const cora::Tensor ineq = C.A.matmul(columns) - C.b.expand_dims(-1);
-    if (ineq.numel() > 0 && ineq.max().item() > slack) return false;
+    if (ineq.numel() > 0 && ineq.max().item() > slack) {
+        return false;
+    }
     const cora::Tensor eq = (C.Ae.matmul(columns) - C.be.expand_dims(-1)).abs();
     return eq.numel() == 0 || eq.max().item() <= slack;
 }
@@ -126,19 +137,26 @@ inline std::vector<std::vector<double>> rows_sorted(const cora::Tensor &V) {
     const int64_t p = V.shape()[0], n = V.shape()[1];
     const std::vector<double> flat = V.data();
     std::vector<std::vector<double>> rows(static_cast<std::size_t>(p));
-    for (int64_t k = 0; k < p; ++k)
+    for (int64_t k = 0; k < p; ++k) {
         rows[std::size_t(k)].assign(flat.begin() + k * n, flat.begin() + (k + 1) * n);
+    }
     std::sort(rows.begin(), rows.end());
     return rows;
 }
 
 /// Whether two sets of rows (vertices) agree up to tol, whatever the order.
 inline bool same_rows(const cora::Tensor &A, const cora::Tensor &B, double tol = 1e-9) {
-    if (A.shape() != B.shape()) return false;
+    if (A.shape() != B.shape()) {
+        return false;
+    }
     const auto a = rows_sorted(A), b = rows_sorted(B);
-    for (std::size_t k = 0; k < a.size(); ++k)
-        for (std::size_t i = 0; i < a[k].size(); ++i)
-            if (!close(a[k][i], b[k][i], tol)) return false;
+    for (std::size_t k = 0; k < a.size(); ++k) {
+        for (std::size_t i = 0; i < a[k].size(); ++i) {
+            if (!close(a[k][i], b[k][i], tol)) {
+                return false;
+            }
+        }
+    }
     return true;
 }
 

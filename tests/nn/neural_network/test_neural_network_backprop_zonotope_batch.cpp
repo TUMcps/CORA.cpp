@@ -42,7 +42,9 @@ namespace {
 /// Random values of a shape.
 Tensor aux_random(Rng &rng, const std::vector<int64_t> &shape, double scale) {
     int64_t n = 1;
-    for (const int64_t s : shape) n *= s;
+    for (const int64_t s : shape) {
+        n *= s;
+    }
     std::vector<double> v(static_cast<std::size_t>(n));
     rng.normal(v.data(), v.size(), scale);
     return Tensor::from_data(v, shape);
@@ -60,7 +62,9 @@ double aux_loss(const NeuralNetwork &nn, const Tensor &c, const Tensor &G, const
                 const Tensor &w_gen, const Tensor &w_dr, const ZonotopeBatchOptions &o) {
     const ZonotopeBatch Y = nn.evaluate_zonotope_batch(c, G, o);
     double loss = Y.c.multiply(w_c).sum().item() + Y.G.multiply(w_gen).sum().item();
-    if (Y.dr.defined()) loss += Y.dr.multiply(w_dr).sum().item();
+    if (Y.dr.defined()) {
+        loss += Y.dr.multiply(w_dr).sum().item();
+    }
     return loss;
 }
 

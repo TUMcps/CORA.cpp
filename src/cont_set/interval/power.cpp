@@ -67,10 +67,13 @@ Tensor aux_integer_power(const Tensor &x, const Tensor &k) {
     const double most = k.max().item();
     const int64_t steps =
         most > numerics::kPowerProduct ? numerics::kPowerProduct : static_cast<int64_t>(most);
-    for (int64_t j = 1; j <= steps; ++j)
+    for (int64_t j = 1; j <= steps; ++j) {
         product = Tensor::where(aux_compare(k, Tensor::Binary::greater_equal, double(j)),
                                 product.multiply(x), product);
-    if (most <= numerics::kPowerProduct) return product;
+    }
+    if (most <= numerics::kPowerProduct) {
+        return product;
+    }
     return Tensor::where(aux_compare(k, Tensor::Binary::greater, numerics::kPowerProduct), x.pow(k),
                          product);
 }
@@ -105,10 +108,12 @@ Bounds aux_numeric_power(const Tensor &a, const Tensor &b, const Tensor &e) {
 Bounds aux_hull_power(const std::vector<Tensor> &bases, const std::vector<Tensor> &exponents) {
     const double quiet_nan = std::numeric_limits<double>::quiet_NaN();
     std::vector<Tensor> values;
-    for (const Tensor &a : bases)
-        for (const Tensor &e : exponents)
+    for (const Tensor &a : bases) {
+        for (const Tensor &e : exponents) {
             values.push_back(Tensor::where(aux_compare(a, Tensor::Binary::less, 0),
                                            aux_fill(a.pow(e), quiet_nan), a.pow(e)));
+        }
+    }
     Tensor lo = values[0], hi = values[0];
     for (std::size_t i = 1; i < values.size(); ++i) {
         lo = lo.minimum(values[i]);
@@ -123,27 +128,30 @@ Bounds aux_hull_power(const std::vector<Tensor> &bases, const std::vector<Tensor
 /// Raises if the inputs of Interval::power are wrong.
 void aux_check_inputs(const Interval &self, const Tensor &inf, const Tensor &exponent) {
     const bool scalar_base = inf.numel() == 1;
-    if (!(scalar_base || aux_fits(exponent, self)))
+    if (!(scalar_base || aux_fits(exponent, self))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "power: the exponents " + shape_text(exponent.shape()) +
                       " must be one number or match the bounds " + shape_text(inf.shape()));
+    }
 }
 
 /// Raises if the inputs of Interval::power are wrong.
 void aux_check_inputs(const Tensor &base, const Interval &exponent) {
     // the base is one number or has the shape of the exponents
-    if (!(aux_fits(base, exponent) || exponent.inf().numel() == 1))
+    if (!(aux_fits(base, exponent) || exponent.inf().numel() == 1)) {
         CORA_FAIL(Error::dimension_mismatch, "power: the base " + shape_text(base.shape()) +
                                                  " must be one number or match the exponents " +
                                                  shape_text(exponent.inf().shape()));
+    }
 }
 
 /// Raises if the inputs of Interval::power are wrong.
 void aux_check_power_interval(const Tensor &inf, const Interval &exponent) {
-    if (!(priv_broadcastable(inf.shape(), exponent.inf().shape())))
+    if (!(priv_broadcastable(inf.shape(), exponent.inf().shape()))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "power: the bounds " + shape_text(inf.shape()) + " and the exponents " +
                       shape_text(exponent.inf().shape()) + " must have one shape");
+    }
 }
 
 } // namespace
@@ -164,10 +172,14 @@ Interval Interval::power(double exponent) const {
 Interval Interval::power(const Tensor &exponent) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, inf_, exponent);
+    if (checks.on()) {
+        aux_check_inputs(*this, inf_, exponent);
+    }
 
     // 1. empty
-    if (is_empty()) return *this;
+    if (is_empty()) {
+        return *this;
+    }
     // 2. the numeric power
     const auto [lo, hi] = aux_numeric_power(inf_, sup_, exponent);
     // 3. nan
@@ -182,7 +194,9 @@ Interval Interval::power(const Tensor &exponent) const {
 Interval Interval::power(const Tensor &base, const Interval &exponent) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(base, exponent);
+    if (checks.on()) {
+        aux_check_inputs(base, exponent);
+    }
 
     // 1. the hull of the powers at the two ends of the exponent
     const auto [lo, hi] = aux_hull_power({base}, {exponent.inf(), exponent.sup()});
@@ -196,7 +210,9 @@ Interval Interval::power(const Tensor &base, const Interval &exponent) {
 Interval Interval::power(const Interval &exponent) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_power_interval(inf_, exponent);
+    if (checks.on()) {
+        aux_check_power_interval(inf_, exponent);
+    }
 
     // 1. the hull of the powers
     const auto [lo, hi] = aux_hull_power({inf_, sup_}, {exponent.inf(), exponent.sup()});

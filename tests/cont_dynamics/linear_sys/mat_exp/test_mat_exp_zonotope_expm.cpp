@@ -32,10 +32,11 @@ void expm_is_the_independent_series(const std::string &b) {
           b + ": the order given");
     const Interval box = mat_exp::expm(A).interval();
     bool inside = true;
-    for (int trial = 0; trial < 20; ++trial)
+    for (int trial = 0; trial < 20; ++trial) {
         inside =
             inside &&
             box.contains(test::exponential(test::member(A, test::coefficients(rng, 2))), 1e-12);
+    }
     check(inside, b + ": exp(M) of every member is inside");
     const Zonotope point = test::point_set(test::matrix({0, 0, 0, 0}, 2, 2));
     check(close(mat_exp::expm(point).center(), {1, 0, 0, 1}, 1e-12), b + ": exp(0) = I");

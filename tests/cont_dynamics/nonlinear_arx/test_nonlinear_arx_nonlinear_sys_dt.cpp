@@ -28,7 +28,9 @@ namespace {
 Tensor aux_last_window(const NonlinearSysDT &S) {
     const Tensor u = test::arx::nonlinear_inputs();
     std::vector<Tensor> signal;
-    for (int64_t k = 2; k < 6; ++k) signal.push_back(u.slice(0, k - 2, k + 1).reshape(Shape{1, 6}));
+    for (int64_t k = 2; k < 6; ++k) {
+        signal.push_back(u.slice(0, k - 2, k + 1).reshape(Shape{1, 6}));
+    }
     const Trajectory run =
         S.simulate({.initial_state = test::arx::nonlinear_y0().reshape(Shape{1, 6}),
                     .t_final = 1.0,

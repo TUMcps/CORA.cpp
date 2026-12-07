@@ -61,8 +61,9 @@ Bounds aux_quad_eval(const std::vector<std::vector<Bounds>> &Q, const std::vecto
     Bounds res;
     for (std::size_t k = 0; k < d.size(); ++k) {
         Bounds cross;
-        for (std::size_t l = k + 1; l < d.size(); ++l)
+        for (std::size_t l = k + 1; l < d.size(); ++l) {
             cross = cross + detail::times(Q[k][l] + Q[l][k], d[l]);
+        }
         res = res + (detail::times(Q[k][k], detail::square(d[k])) + detail::times(cross, d[k]));
     }
     return res;
@@ -86,12 +87,21 @@ Derivatives aux_derivatives(const LevelSet &ls, const std::vector<double> &m,
     const auto n = std::size_t(ls.dim());
     // the expressions: f, f_i, f_ij and f_ijk
     std::vector<Expr> grad, hess, third;
-    for (std::size_t i = 0; i < n; ++i) grad.push_back(ls.gradient(0, int64_t(i)));
-    for (std::size_t i = 0; i < n; ++i)
-        for (std::size_t j = 0; j < n; ++j) hess.push_back(grad[i].diff(int(j)));
-    for (std::size_t k = 0; k < n; ++k)
-        for (std::size_t i = 0; i < n; ++i)
-            for (std::size_t j = 0; j < n; ++j) third.push_back(hess[i * n + j].diff(int(k)));
+    for (std::size_t i = 0; i < n; ++i) {
+        grad.push_back(ls.gradient(0, int64_t(i)));
+    }
+    for (std::size_t i = 0; i < n; ++i) {
+        for (std::size_t j = 0; j < n; ++j) {
+            hess.push_back(grad[i].diff(int(j)));
+        }
+    }
+    for (std::size_t k = 0; k < n; ++k) {
+        for (std::size_t i = 0; i < n; ++i) {
+            for (std::size_t j = 0; j < n; ++j) {
+                third.push_back(hess[i * n + j].diff(int(k)));
+            }
+        }
+    }
     // the values at the center, one scalar per state
     std::vector<Tensor> at;
     std::vector<Range> box;
@@ -101,15 +111,20 @@ Derivatives aux_derivatives(const LevelSet &ls, const std::vector<double> &m,
     }
     Derivatives d;
     d.f = Expr::eval_tensor(ls.equations(), at).front().item();
-    for (const Tensor &g : Expr::eval_tensor(grad, at)) d.grad.push_back(g.item());
+    for (const Tensor &g : Expr::eval_tensor(grad, at)) {
+        d.grad.push_back(g.item());
+    }
     const std::vector<Tensor> h = Expr::eval_tensor(hess, at);
     d.hess.assign(n, std::vector<double>(n, 0.0));
-    for (std::size_t i = 0; i < n * n; ++i) d.hess[i / n][i % n] = h[i].item();
+    for (std::size_t i = 0; i < n * n; ++i) {
+        d.hess[i / n][i % n] = h[i].item();
+    }
     // the third derivatives over the box
     const std::vector<Range> t = Expr::enclose(third, box);
     d.third.assign(n, std::vector<std::vector<Bounds>>(n, std::vector<Bounds>(n)));
-    for (std::size_t i = 0; i < n * n * n; ++i)
+    for (std::size_t i = 0; i < n * n * n; ++i) {
         d.third[i / (n * n)][(i / n) % n][i % n] = {t[i].lo.item(), t[i].hi.item()};
+    }
     return d;
 }
 
@@ -135,7 +150,9 @@ Exponents aux_quadratic_exponents(std::size_t n) {
 /// The point of the set if it has no extent: no independent generator, and no dependent one with
 /// an exponent (CORA's aux_isavector).
 bool aux_is_point(const PolyZonotope &S) {
-    if (S.independent_generators().shape()[0] > 0) return false;
+    if (S.independent_generators().shape()[0] > 0) {
+        return false;
+    }
     const auto zero = [](const std::vector<int> &e) {
         return std::all_of(e.begin(), e.end(), [](int x) { return x == 0; });
     };
@@ -146,7 +163,9 @@ bool aux_is_point(const PolyZonotope &S) {
 std::optional<PolyZonotope> aux_point_inside(const LevelSet &ls, const PolyZonotope &S) {
     const Tensor c = S.center() + S.generators().sum(-2);
     const double g = ls.fun_han(c).item();
-    if (g < 0 || within_tol(g, 0.0)) return PolyZonotope(Zonotope(c, c.zeros_like({0, ls.dim()})));
+    if (g < 0 || within_tol(g, 0.0)) {
+        return PolyZonotope(Zonotope(c, c.zeros_like({0, ls.dim()})));
+    }
     return std::nullopt;
 }
 
@@ -178,19 +197,28 @@ Expansion aux_expansion(const LevelSet &ls, const Interval &I) {
     }
     // the derivatives at the center, the state to solve for
     X.D = aux_derivatives(ls, X.m, lo, hi, I.inf());
-    for (std::size_t i = 1; i < n; ++i)
-        if (std::abs(X.D.grad[i]) > std::abs(X.D.grad[X.var])) X.var = i;
+    for (std::size_t i = 1; i < n; ++i) {
+        if (std::abs(X.D.grad[i]) > std::abs(X.D.grad[X.var])) {
+            X.var = i;
+        }
+    }
     X.flat = X.D.grad[X.var] == 0;
     // the Lagrange remainder
     std::vector<Bounds> dev(n);
-    for (std::size_t i = 0; i < n; ++i) dev[i] = {lo[i] - X.m[i], hi[i] - X.m[i]};
-    for (std::size_t i = 0; i < n; ++i)
+    for (std::size_t i = 0; i < n; ++i) {
+        dev[i] = {lo[i] - X.m[i], hi[i] - X.m[i]};
+    }
+    for (std::size_t i = 0; i < n; ++i) {
         X.rem = X.rem + detail::times(detail::times({1.0 / 6.0, 1.0 / 6.0}, dev[i]),
                                       aux_quad_eval(X.D.third[i], dev));
+    }
     // the error of the expansion: 2 rad(rem + 1/2 d' H d), too large for the box to gain
     std::vector<std::vector<Bounds>> H(n, std::vector<Bounds>(n));
-    for (std::size_t i = 0; i < n; ++i)
-        for (std::size_t j = 0; j < n; ++j) H[i][j] = {X.D.hess[i][j], X.D.hess[i][j]};
+    for (std::size_t i = 0; i < n; ++i) {
+        for (std::size_t j = 0; j < n; ++j) {
+            H[i][j] = {X.D.hess[i][j], X.D.hess[i][j]};
+        }
+    }
     // the quadratic form of the Hessian over the deviations
     const Bounds quad = aux_quad_eval(H, dev);
     const Bounds total = X.rem + detail::times({0.5, 0.5}, quad);
@@ -214,13 +242,19 @@ Terms aux_terms(const Expansion &X) {
     t.E = aux_quadratic_exponents(n);
     for (std::size_t i = 0; i < n; ++i) {
         t.g_var.push_back(X.r[i] * X.r[i] * D.hess[i][i]);
-        for (std::size_t j = i + 1; j < n; ++j)
+        for (std::size_t j = i + 1; j < n; ++j) {
             t.g_var.push_back(X.r[i] * X.r[j] * (D.hess[i][j] + D.hess[j][i]));
+        }
     }
     // the Taylor terms enter with -1/2
-    for (double &g : t.g_var) g = -(0.5 * g);
-    for (std::size_t i = 0; i < n; ++i)
-        if (i != X.var) t.others.push_back(i);
+    for (double &g : t.g_var) {
+        g = -(0.5 * g);
+    }
+    for (std::size_t i = 0; i < n; ++i) {
+        if (i != X.var) {
+            t.others.push_back(i);
+        }
+    }
     for (std::size_t i : t.others) {
         t.g_var.push_back(-(D.grad[i] * X.r[i]));
         std::vector<int> e(n, 0);
@@ -239,7 +273,9 @@ PolyZonotope aux_solved_set(const Expansion &X, const Interval &I) {
     Terms t = aux_terms(X);
     const std::size_t h = t.g_var.size() + t.others.size();
     std::vector<double> G(n * h, 0.0), c(n);
-    for (std::size_t k = 0; k < t.g_var.size(); ++k) G[k * n + var] = t.g_var[k] / D.grad[var];
+    for (std::size_t k = 0; k < t.g_var.size(); ++k) {
+        G[k * n + var] = t.g_var[k] / D.grad[var];
+    }
     for (std::size_t k = 0; k < t.others.size(); ++k) {
         G[(t.g_var.size() + k) * n + t.others[k]] = X.r[t.others[k]];
         std::vector<int> e(n, 0);
@@ -252,7 +288,9 @@ PolyZonotope aux_solved_set(const Expansion &X, const Interval &I) {
     std::vector<double> GI(n, 0.0);
     GI[var] = X.rem.rad() / D.grad[var];
     std::vector<int64_t> ids(n);
-    for (std::size_t i = 0; i < n; ++i) ids[i] = int64_t(i) + 1;
+    for (std::size_t i = 0; i < n; ++i) {
+        ids[i] = int64_t(i) + 1;
+    }
     return PolyZonotope(Tensor::like(I.inf(), c, {int64_t(n)}),
                         Tensor::like(I.inf(), G, {int64_t(h), int64_t(n)}),
                         Tensor::like(I.inf(), GI, {1, int64_t(n)}), std::move(t.E), std::move(ids));
@@ -263,13 +301,15 @@ PolyZonotope aux_solved_set(const Expansion &X, const Interval &I) {
 
 /// Raises if the inputs of LevelSet::intersect are wrong.
 void aux_check_inputs(const LevelSet &self, const std::vector<CompOp> &ops, const PolyZonotope &S) {
-    if (!(self.num_equations() == 1 && ops[0] == CompOp::eq))
+    if (!(self.num_equations() == 1 && ops[0] == CompOp::eq)) {
         CORA_FAIL(Error::not_supported,
                   std::string("LevelSet::intersect: one constraint f(x) == 0 is supported"));
-    if (!(S.dim() == self.dim()))
+    }
+    if (!(S.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "LevelSet::intersect: the set has the dimension " +
                                                  std::to_string(S.dim()) + ", the level set " +
                                                  std::to_string(self.dim()));
+    }
 }
 
 } // namespace
@@ -280,21 +320,29 @@ void aux_check_inputs(const LevelSet &self, const std::vector<CompOp> &ops, cons
 std::optional<PolyZonotope> LevelSet::intersect(const PolyZonotope &S) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, ops_, S);
+    if (checks.on()) {
+        aux_check_inputs(*this, ops_, S);
+    }
 
     // 1. a set with no extent is a point: kept if it fulfills f <= 0 (CORA's "< 0 or within tol")
-    if (aux_is_point(S)) return aux_point_inside(*this, S);
+    if (aux_is_point(S)) {
+        return aux_point_inside(*this, S);
+    }
 
     // 2. the box of the set, contracted to the level set
     const std::optional<Interval> box = tighten_domain(S.interval());
     // 3. nothing without a box
-    if (!box) return std::nullopt;
+    if (!box) {
+        return std::nullopt;
+    }
 
     // 4. f expanded to second order about the center of the box, with the Lagrange remainder
     const Expansion X = aux_expansion(*this, *box);
 
     // 5. a flat constraint cannot be solved, and a coarse expansion gains nothing: the box stays
-    if (X.flat || X.coarse) return PolyZonotope(*box);
+    if (X.flat || X.coarse) {
+        return PolyZonotope(*box);
+    }
 
     // 6. the set that solves f = 0 for the state with the largest partial derivative
     return aux_solved_set(X, *box);

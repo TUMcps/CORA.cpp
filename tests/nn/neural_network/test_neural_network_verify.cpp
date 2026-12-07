@@ -67,7 +67,9 @@ NeuralNetwork aux_softmax_network(Rng &rng, double scale, bool softmax_out) {
     const NeuralNetwork front = aux_network(rng, {3, 5, 4}, Activation::relu);
     std::vector<NeuralNetwork::Layer> layers = front.layers();
     std::vector<Activation> acts = front.activations();
-    for (NeuralNetwork::Layer &layer : layers) layer.W = layer.W * scale;
+    for (NeuralNetwork::Layer &layer : layers) {
+        layer.W = layer.W * scale;
+    }
     const NeuralNetwork::Block soft = NeuralNetwork::softmax_layer(4, 1);
     layers.insert(layers.end(), soft.layers.begin(), soft.layers.end());
     acts.insert(acts.end(), soft.activations.begin(), soft.activations.end());
@@ -103,7 +105,9 @@ double aux_least_output(const NeuralNetwork &nn, Rng &rng, int64_t n, double lo,
     const std::vector<double> y = nn.evaluate(Tensor::from_data(x, {4000, n})).data();
     double least = std::numeric_limits<double>::infinity();
     const std::size_t m = y.size() / 4000;
-    for (std::size_t i = 0; i < 4000; ++i) least = std::min(least, y[i * m]);
+    for (std::size_t i = 0; i < 4000; ++i) {
+        least = std::min(least, y[i * m]);
+    }
     return least;
 }
 
@@ -112,7 +116,9 @@ NnVerifyOptions aux_options(const std::string &bounding, const std::string &b) {
     NnVerifyOptions o = bounding == "zonotope" ? NnVerifyOptions{} : cora_vnncomp_options("test");
     o.bounding_method = bounding;
     o.alpha_iterations = 5;
-    if (b == "lean") o.dtype = DType::float64;
+    if (b == "lean") {
+        o.dtype = DType::float64;
+    }
     o.pgd_restarts = 8;
     o.pgd_steps = 20;
     o.mini_batch_size = 16;
@@ -259,7 +265,9 @@ double aux_alpha_lower(const ZonoNet &net, const ZonoInput &in, const Tensor &sp
                        const std::vector<Tensor> &alpha, const Tensor &a, int64_t i) {
     const ZonoPropagation out = net.forward(in.c, in.dr, in.G, splits, nullptr, false, &alpha);
     Tensor lower = out.c.matmul(a) - out.G.matmul(a).abs().sum(1);
-    if (out.dr.defined()) lower = lower - out.dr.matmul(a.abs());
+    if (out.dr.defined()) {
+        lower = lower - out.dr.matmul(a.abs());
+    }
     return lower.data()[std::size_t(i)];
 }
 
@@ -278,7 +286,9 @@ void alpha_gradients(const std::string &b) {
         const ZonoPropagation first = net.forward(in.c, in.dr, in.G, splits, nullptr, true);
         std::vector<Tensor> alpha = priv_alpha_start(first, net, splits);
         for (Tensor &t : alpha) {
-            if (!t.defined()) continue;
+            if (!t.defined()) {
+                continue;
+            }
             std::vector<double> v(t.data().size());
             rng.uniform(v.data(), v.size(), 0.1, 0.9);
             t = Tensor::like(t, v, t.shape());
@@ -294,7 +304,9 @@ void alpha_gradients(const std::string &b) {
         bool close = true;
         int64_t compared = 0;
         for (std::size_t k = 0; k < alpha.size(); ++k) {
-            if (!alpha[k].defined()) continue;
+            if (!alpha[k].defined()) {
+                continue;
+            }
             const std::vector<double> gk = g[k].data(), ak = alpha[k].data();
             for (std::size_t j = 0; j < ak.size(); ++j) {
                 const double h = 1e-6;
@@ -322,8 +334,11 @@ void alpha_gradients(const std::string &b) {
         const Tensor h1 = xs.matmul(net.W[0]) + net.b[0];
         const std::vector<double> hv = h1.data(), y = nn.evaluate(xs).matmul(a).data();
         double least = std::numeric_limits<double>::infinity();
-        for (std::size_t p = 0; p < 2000; ++p)
-            if (hv[p * 6 + 2] >= 0 && hv[p * 6 + 4] <= 0) least = std::min(least, y[p]);
+        for (std::size_t p = 0; p < 2000; ++p) {
+            if (hv[p * 6 + 2] >= 0 && hv[p * 6 + 4] <= 0) {
+                least = std::min(least, y[p]);
+            }
+        }
         check(aux_alpha_lower(net, in, splits, alpha, a, 0) <= least,
               b + ": the slopes' zonotope holds the sampled outputs");
     }
@@ -395,8 +410,9 @@ void backward_bit_identical(const std::string &b) {
                  rows = Tensor({{1.0, -0.7}, {-0.3, 1.0}, {0.2, 0.9}});
     // a net of each activation
     std::vector<NeuralNetwork> nets;
-    for (const Activation a : {Activation::relu, Activation::sigmoid, Activation::tanh})
+    for (const Activation a : {Activation::relu, Activation::sigmoid, Activation::tanh}) {
         nets.push_back(aux_network(rng, {3, 6, 5, 2}, a));
+    }
     {
         // a product layer between two ReLU layers
         NeuralNetwork base = aux_network(rng, {3, 6, 4, 2}, Activation::relu);
@@ -415,8 +431,11 @@ void backward_bit_identical(const std::string &b) {
             const ZonoPropagation out = net.forward(in.c, in.dr, in.G, si, nullptr, true);
             // the slopes 0.375 where given, CROWN's otherwise
             std::vector<Tensor> half = priv_alpha_start(out, net, si);
-            for (Tensor &t : half)
-                if (t.defined()) t = t.full_like(t.shape(), 0.375);
+            for (Tensor &t : half) {
+                if (t.defined()) {
+                    t = t.full_like(t.shape(), 0.375);
+                }
+            }
             for (const std::vector<Tensor> *alpha :
                  {(const std::vector<Tensor> *)nullptr, (const std::vector<Tensor> *)&half}) {
                 const std::vector<double> got =
@@ -438,8 +457,11 @@ void backward_bit_identical(const std::string &b) {
                 node.corner = &corner;
                 // the rows' Lambda at every neuron asked for too
                 std::vector<std::vector<int64_t>> every(net.W.size());
-                for (std::size_t k = 0; k < net.W.size(); ++k)
-                    for (int64_t i = 0; i < net.widths[k]; ++i) every[k].push_back(i);
+                for (std::size_t k = 0; k < net.W.size(); ++k) {
+                    for (int64_t i = 0; i < net.widths[k]; ++i) {
+                        every[k].push_back(i);
+                    }
+                }
                 ZonoAffineRows affine;
                 node.affine_at = &every;
                 node.affine = &affine;
@@ -450,10 +472,11 @@ void backward_bit_identical(const std::string &b) {
                 // the other layers' lines kept from the first pass: the second's bits the same
                 ZonoLineCache kept;
                 node.lines = &kept;
-                for (int pass = 0; pass < 2; ++pass)
+                for (int pass = 0; pass < 2; ++pass) {
                     same =
                         same &&
                         priv_backward_lower(out, net, si, x, r, rows, alpha, &node).data() == want;
+                }
             }
         }
     }
@@ -486,7 +509,9 @@ void crown_split_nodes(const std::string &b) {
         rng.uniform(coin.data(), coin.size(), 0.0, 1.0);
         for (std::size_t i = 0; i < sv[k].size(); ++i) {
             const std::size_t j = i % std::size_t(n);
-            if (l[j] < 0 && u[j] > 0 && coin[i] < 0.4) sv[k][i] = coin[i] < 0.2 ? -1.0 : 1.0;
+            if (l[j] < 0 && u[j] > 0 && coin[i] < 0.4) {
+                sv[k][i] = coin[i] < 0.2 ? -1.0 : 1.0;
+            }
         }
         sign[k] = Tensor::from_data(sv[k], {B, n});
         std::vector<double> a(std::size_t(B * R * n)), m(a.size());
@@ -523,10 +548,13 @@ void crown_split_nodes(const std::string &b) {
                 const std::size_t at = std::size_t(node * 8 + i), pi = std::size_t(p * 8 + i);
                 inside = inside && sv[0][at] * hv0[pi] <= 0 && sv[1][at] * hv1[pi] <= 0;
             }
-            if (!inside) continue;
+            if (!inside) {
+                continue;
+            }
             ++counted;
-            for (int64_t j = 0; j < R; ++j)
+            for (int64_t j = 0; j < R; ++j) {
                 holds = holds && lower[std::size_t(node * R + j)] <= y[std::size_t(p * R + j)];
+            }
         }
     }
     check(holds && counted > 0, b + ": a node's beta-CROWN bound holds its sampled inputs");
@@ -534,7 +562,9 @@ void crown_split_nodes(const std::string &b) {
     int64_t close = 0, compared = 0;
     const std::vector<double> g1 = gb[1].data(), m1 = beta[1].data();
     for (std::size_t i = 0; i < g1.size() && compared < 12; ++i) {
-        if (g1[i] == 0 || m1[i] <= 0.01) continue;
+        if (g1[i] == 0 || m1[i] <= 0.01) {
+            continue;
+        }
         // the bound at beta +- h in one entry
         const double h = 1e-6;
         std::vector<double> up = m1, down = m1;
@@ -584,14 +614,17 @@ void affine_forms(const std::string &b) {
             net.forward(in.c, in.dr, in.G, x.zeros_like({1, 0}), nullptr, true);
         // the chords, or random slopes (below 0: the chord; above 1: clamped)
         std::vector<Tensor> slopes;
-        if (net_i >= 2)
+        if (net_i >= 2) {
             for (std::size_t k = 0; k < net.W.size(); ++k) {
                 std::vector<double> a(std::size_t(net.widths[k]));
                 rng.uniform(a.data(), a.size(), -0.3, 1.2);
                 slopes.push_back(Tensor::from_data(a, {1, net.widths[k]}));
             }
+        }
         const AffineTable t = priv_affine_table(out, net, ZonoBounds{}, x, r, slopes, 1 << 30);
-        if (!t.applicable || t.pos[0].empty() || t.pos[1].empty()) continue;
+        if (!t.applicable || t.pos[0].empty() || t.pos[1].empty()) {
+            continue;
+        }
         const Tensor rows = Tensor({{1.0, -0.7}, {-0.3, 1.0}});
         const auto [D, dc] = priv_affine_rows(t, out, net, ZonoBounds{}, rows);
         // the samples, their layers' inputs and outputs
@@ -626,7 +659,9 @@ void affine_forms(const std::string &b) {
             const int64_t N = 8;
             std::vector<double> coin(std::size_t(N * depth));
             rng.uniform(coin.data(), coin.size(), -1.0, 1.0);
-            for (double &c : coin) c = c < 0 ? -1.0 : 1.0;
+            for (double &c : coin) {
+                c = c < 0 ? -1.0 : 1.0;
+            }
             const Tensor sides = Tensor::from_data(coin, {N, depth});
             // the nodes' bounds at multipliers 0, then after steps
             std::vector<int64_t> order;
@@ -647,12 +682,15 @@ void affine_forms(const std::string &b) {
                     for (int64_t p = 0; p < P; ++p) {
                         // on the node's sides: sigma z <= 0 for every split
                         bool inside = true;
-                        for (int64_t j = 0; j < depth; ++j)
+                        for (int64_t j = 0; j < depth; ++j) {
                             inside = inside &&
                                      coin[std::size_t(node * depth + j)] *
                                              zv[std::size_t(p * t.U + order[std::size_t(j)])] <=
                                          0;
-                        if (!inside) continue;
+                        }
+                        if (!inside) {
+                            continue;
+                        }
                         // the sample's row is at least the node's bound
                         ++counted;
                         nodes_hold =
@@ -688,7 +726,9 @@ void affine_bab_verdicts(const std::string &b) {
         const std::vector<double> y =
             nn.evaluate(Tensor::from_data(pts, {4000, 3}).multiply(r) + x).data();
         double least = kInfinity;
-        for (std::size_t i = 0; i < 4000; ++i) least = std::min(least, y[i * 2]);
+        for (std::size_t i = 0; i < 4000; ++i) {
+            least = std::min(least, y[i * 2]);
+        }
         const Tensor row = Tensor({{1.0, 0.0}});
         std::map<std::string, double> stats;
         // the row's slopes at the root (crown-bab's), or the chords
@@ -710,8 +750,11 @@ void affine_bab_verdicts(const std::string &b) {
             o.deadline = now_seconds() + 5;
             const int res = priv_affine_bab(t, out, net, ZonoBounds{}, row, offset, o, stats);
             decided += res;
-            if (res == 1)
-                for (std::size_t i = 0; i < 4000; ++i) wrong += y[i * 2] <= least - gap;
+            if (res == 1) {
+                for (std::size_t i = 0; i < 4000; ++i) {
+                    wrong += y[i * 2] <= least - gap;
+                }
+            }
             // its limits leave the row open: no time, no bytes for the open nodes
             AffineBabOptions late = o, small = o;
             late.deadline = now_seconds() - 1;
@@ -726,7 +769,9 @@ void affine_bab_verdicts(const std::string &b) {
                     priv_affine_bab(t, out, net, ZonoBounds{}, row, hard, small, s2) == 0;
             }
         }
-        if (stats.count("affine_bab_nodes")) nodes += stats.at("affine_bab_nodes");
+        if (stats.count("affine_bab_nodes")) {
+            nodes += stats.at("affine_bab_nodes");
+        }
         // not applicable: rows beyond the budget, a layer that is not a ReLU
         const AffineTable none = priv_affine_table(out, net, ZonoBounds{}, x, r, {}, 1);
         std::vector<Activation> acts = nn.activations();
@@ -790,7 +835,9 @@ void product_planes(const std::string &b) {
         // mix 0: the set's line, up to the sums' order
         const std::vector<double> zero =
             bound(std::vector<double>(4, 0.0), {0.3, 0.6, 0.1, 0.9}, nullptr, nullptr);
-        for (std::size_t j = 0; j < 2; ++j) same = same && std::abs(zero[j] - plain[j]) <= 1e-9;
+        for (std::size_t j = 0; j < 2; ++j) {
+            same = same && std::abs(zero[j] - plain[j]) <= 1e-9;
+        }
         for (int trial = 0; trial < 6; ++trial) {
             // random mixes and sides (beyond [0, 1]: clamped)
             std::vector<double> mv(4), sv(4);
@@ -798,11 +845,17 @@ void product_planes(const std::string &b) {
             rng.uniform(sv.data(), sv.size(), trial < 2 ? -0.2 : 0.05, trial < 2 ? 1.2 : 0.95);
             std::vector<Tensor> gm, gs;
             const std::vector<double> low = bound(mv, sv, &gm, &gs);
-            for (int64_t p = 0; p < P; ++p)
-                for (int64_t j = 0; j < R; ++j)
+            for (int64_t p = 0; p < P; ++p) {
+                for (int64_t j = 0; j < R; ++j) {
                     holds = holds && low[std::size_t(j)] <= y[std::size_t(p * R + j)] + 1e-9;
-            for (std::size_t j = 0; j < 2; ++j) moved += std::abs(low[j] - plain[j]) > 1e-6;
-            if (trial < 2) continue;
+                }
+            }
+            for (std::size_t j = 0; j < 2; ++j) {
+                moved += std::abs(low[j] - plain[j]) > 1e-6;
+            }
+            if (trial < 2) {
+                continue;
+            }
             // the gradients: the difference quotients where the pass is smooth
             const std::vector<double> g1 = gm[1].data(), g2 = gs[1].data();
             for (std::size_t i = 0; i < 4; ++i) {
@@ -849,8 +902,9 @@ void lean_root(const std::string &b) {
         // the samples of the box and their least y_0
         std::vector<double> xs(std::size_t(4000 * 6));
         rng.uniform(xs.data(), xs.size(), 0.0, 1.0);
-        for (std::size_t i = 0; i < xs.size(); ++i)
+        for (std::size_t i = 0; i < xs.size(); ++i) {
             xs[i] = lo[i % 6] + xs[i] * (hi[i % 6] - lo[i % 6]);
+        }
         const std::vector<double> y = nn.evaluate(Tensor::from_data(xs, {4000, 6})).data();
         double least = kInfinity, most = -kInfinity;
         for (std::size_t i = 0; i < 4000; ++i) {
@@ -875,8 +929,11 @@ void lean_root(const std::string &b) {
         for (const double t : {least - 3.0, least - 0.05, least + 0.05}) {
             p.b = Tensor::from_data(std::vector<double>{t}, {1, 1});
             const NnVerifyResult res = nn.verify(p, 20, o);
-            if (res.status == "unsat")
-                for (std::size_t i = 0; i < 4000; ++i) wrong += y[i * 2] <= t ? 1 : 0;
+            if (res.status == "unsat") {
+                for (std::size_t i = 0; i < 4000; ++i) {
+                    wrong += y[i * 2] <= t ? 1 : 0;
+                }
+            }
             lean += res.stats.count("lean_root_verified") ? 1 : 0;
             proved += t == least - 3.0 && res.status == "unsat" ? 1 : 0;
         }
@@ -939,14 +996,18 @@ NeuralNetwork aux_conv_chain(Rng &rng) {
 /// and the attack on a convolution chain give no unsat where a sample violates, prove a wide
 /// margin and find the counterexample of a violated property, as with the patches' products.
 void native_convolutions(const std::string &b) {
-    if (b == "lean") return; // many small verifications: slow on lean
+    if (b == "lean") {
+        return; // many small verifications: slow on lean
+    }
     Rng rng(83);
     const NeuralNetwork nn = aux_conv_chain(rng);
     std::vector<double> xs(std::size_t(8000 * 72));
     rng.uniform(xs.data(), xs.size(), -0.2, 0.2);
     const std::vector<double> y = nn.evaluate(Tensor::from_data(xs, {8000, 72})).data();
     double least = kInfinity;
-    for (std::size_t i = 0; i < 8000; ++i) least = std::min(least, y[i * 2]);
+    for (std::size_t i = 0; i < 8000; ++i) {
+        least = std::min(least, y[i * 2]);
+    }
     int wrong = 0, proved = 0, sat = 0, runs = 0;
     for (const std::string method : {"crown-bab", "zonotack"}) {
         for (const bool native : {false, true}) {
@@ -959,8 +1020,11 @@ void native_convolutions(const std::string &b) {
             // far below, just below and above the least sample
             for (const double t : {least - 2.0, least - 0.05, least + 0.05}) {
                 const NnVerifyResult r = nn.verify(aux_below(72, 2, -0.2, 0.2, t), 30, o);
-                if (r.status == "unsat")
-                    for (std::size_t i = 0; i < 8000; ++i) wrong += y[i * 2] <= t ? 1 : 0;
+                if (r.status == "unsat") {
+                    for (std::size_t i = 0; i < 8000; ++i) {
+                        wrong += y[i * 2] <= t ? 1 : 0;
+                    }
+                }
                 proved += t == least - 2.0 && r.status == "unsat" ? 1 : 0;
                 sat += t == least + 0.05 && r.status == "sat" ? 1 : 0;
             }
@@ -1022,10 +1086,11 @@ void crown_windows(const std::string &b) {
         const ZonoBounds wins = priv_crown_bounds(out, net, x, r, 0, 0.25, int64_t(1) << 30, inf,
                                                   false, &backoffs, false, 1.0, inf, true);
         priv_inject_oom("crown_windows", 0, 0);
-        for (std::size_t k = 0; k < 3; ++k)
+        for (std::size_t k = 0; k < 3; ++k) {
             backed = backed && backoffs > 0 &&
                      (wins.l[k] - whole.l[k]).abs().max().item() <= 1e-9 &&
                      (wins.u[k] - whole.u[k]).abs().max().item() <= 1e-9;
+        }
     }
     check(backed, b + ": the windows out of memory back off to the whole layers' bounds");
     check(same, b + ": CROWN's bounds on the windows are the whole layers' bounds");
@@ -1066,7 +1131,9 @@ void crown_bab_other_layers(const std::string &b) {
             const Tensor xs = Tensor::from_data(pts, {4000, 3}).multiply(r) + x;
             const std::vector<double> y = nn.evaluate(xs).data();
             double least = kInfinity;
-            for (std::size_t i = 0; i < 4000; ++i) least = std::min(least, y[i * 2]);
+            for (std::size_t i = 0; i < 4000; ++i) {
+                least = std::min(least, y[i * 2]);
+            }
             for (const double gap : {0.4, 0.05}) {
                 CrownBabOptions o;
                 // a few steps, small batches and the look-ahead
@@ -1091,9 +1158,14 @@ void crown_bab_other_layers(const std::string &b) {
                     [](const Tensor &) { return false; }, stats,
                     b != "lean" && lse ? &search : nullptr);
                 decided += res == 1 ? 1 : 0;
-                if (res == 1)
-                    for (std::size_t i = 0; i < 4000; ++i) wrong += y[i * 2] <= least - gap;
-                if (stats.count("crown_bab_nodes")) nodes += stats.at("crown_bab_nodes");
+                if (res == 1) {
+                    for (std::size_t i = 0; i < 4000; ++i) {
+                        wrong += y[i * 2] <= least - gap;
+                    }
+                }
+                if (stats.count("crown_bab_nodes")) {
+                    nodes += stats.at("crown_bab_nodes");
+                }
             }
         }
     }
@@ -1104,7 +1176,9 @@ void crown_bab_other_layers(const std::string &b) {
 /// crown-bab is never unsat where a sample violates the property, proves most properties of a
 /// wide margin, and finds a checked counterexample of a violated one.
 void crown_bab_verdicts(const std::string &b) {
-    if (b == "lean") return; // many small verifications: slow on lean
+    if (b == "lean") {
+        return; // many small verifications: slow on lean
+    }
     Rng rng(37);
     int wrong = 0, proved = 0, wide = 0, sat = 0, violated = 0, two_roots = 0;
     double nodes = 0, affine = 0;
@@ -1114,7 +1188,9 @@ void crown_bab_verdicts(const std::string &b) {
         rng.uniform(xs.data(), xs.size(), -1.0, 1.0);
         const std::vector<double> y = nn.evaluate(Tensor::from_data(xs, {20000, 2})).data();
         double least = std::numeric_limits<double>::infinity();
-        for (std::size_t i = 0; i < 20000; ++i) least = std::min(least, y[i * 2]);
+        for (std::size_t i = 0; i < 20000; ++i) {
+            least = std::min(least, y[i * 2]);
+        }
         NnVerifyOptions o = aux_options("zonotope-alpha", b);
         o.refinement_method = "crown-bab";
         o.falsification_order = "bound-first";
@@ -1126,15 +1202,24 @@ void crown_bab_verdicts(const std::string &b) {
         o.affine_bab_batch = 16;
         for (const double t : {least - 0.3, least - 0.02, least + 0.05}) {
             const NnVerifyResult r = nn.verify(aux_below(2, 2, -1.0, 1.0, t), 30, o);
-            if (r.status == "unsat")
-                for (std::size_t i = 0; i < 20000; ++i) wrong += y[i * 2] <= t ? 1 : 0;
-            if (r.stats.count("crown_bab_nodes")) nodes += r.stats.at("crown_bab_nodes");
-            if (r.stats.count("affine_bab_verified")) affine += r.stats.at("affine_bab_verified");
+            if (r.status == "unsat") {
+                for (std::size_t i = 0; i < 20000; ++i) {
+                    wrong += y[i * 2] <= t ? 1 : 0;
+                }
+            }
+            if (r.stats.count("crown_bab_nodes")) {
+                nodes += r.stats.at("crown_bab_nodes");
+            }
+            if (r.stats.count("affine_bab_verified")) {
+                affine += r.stats.at("affine_bab_verified");
+            }
             if (t == least + 0.05) {
                 ++violated;
                 sat += r.status == "sat" ? 1 : 0;
             }
-            if (t != least - 0.3) continue;
+            if (t != least - 0.3) {
+                continue;
+            }
             ++wide;
             proved += r.status == "unsat" ? 1 : 0;
             // two polytopes, y_0 <= t or -y_0 <= -(least + 2): their roots at once first
@@ -1143,10 +1228,14 @@ void crown_bab_verdicts(const std::string &b) {
             two.b = Tensor({{t}, {-(least + 2.0)}});
             two.poly_case = {0, 0};
             const NnVerifyResult r2 = nn.verify(two, 30, o);
-            if (r2.status == "unsat")
-                for (std::size_t i = 0; i < 20000; ++i)
+            if (r2.status == "unsat") {
+                for (std::size_t i = 0; i < 20000; ++i) {
                     wrong += y[i * 2] <= t || y[i * 2] >= least + 2.0 ? 1 : 0;
-            if (r2.stats.count("crown_bab_roots_seconds")) ++two_roots;
+                }
+            }
+            if (r2.stats.count("crown_bab_roots_seconds")) {
+                ++two_roots;
+            }
         }
     }
     check(wrong == 0, b + ": crown-bab is never unsat where a sample violates the property");
@@ -1173,12 +1262,19 @@ void backward_bounds(const std::string &b) {
         const ZonoInput in = net.input_zonotope(x, r);
         const ZonoPropagation out = net.forward(in.c, in.dr, in.G, splits, nullptr, true);
         std::vector<Tensor> half;
-        if (a == Activation::relu) half = priv_alpha_start(out, net, splits);
-        for (Tensor &t : half)
-            if (t.defined()) t = t.full_like(t.shape(), 0.5);
+        if (a == Activation::relu) {
+            half = priv_alpha_start(out, net, splits);
+        }
+        for (Tensor &t : half) {
+            if (t.defined()) {
+                t = t.full_like(t.shape(), 0.5);
+            }
+        }
         // CROWN's slopes, then the given ones (ReLU only)
         for (const bool given : {false, true}) {
-            if (given && a != Activation::relu) continue;
+            if (given && a != Activation::relu) {
+                continue;
+            }
             const std::vector<double> lower =
                 priv_backward_lower(out, net, splits, x, r, rows, given ? &half : nullptr).data();
             bool holds = true;
@@ -1190,9 +1286,12 @@ void backward_bounds(const std::string &b) {
                     nn.evaluate(xs).matmul(rows.matrix_transpose()).data();
                 for (std::size_t p = 0; p < 3000; ++p) {
                     // set 0 holds neuron 3 at least 0 and neuron 5 at most 0
-                    if (i == 0 && (hv[p * 6 + 2] < 0 || hv[p * 6 + 4] > 0)) continue;
-                    for (std::size_t j = 0; j < 2; ++j)
+                    if (i == 0 && (hv[p * 6 + 2] < 0 || hv[p * 6 + 4] > 0)) {
+                        continue;
+                    }
+                    for (std::size_t j = 0; j < 2; ++j) {
                         holds = holds && lower[std::size_t(i) * 2 + j] <= y[p * 2 + j];
+                    }
                 }
             }
             check(holds, b + ": CROWN's backward bound holds the sampled outputs" +
@@ -1209,9 +1308,12 @@ void backward_bounds(const std::string &b) {
             const std::vector<double> hv = (xs.matmul(net.W[0]) + net.b[0]).data();
             const std::vector<double> y = nn.evaluate(xs).matmul(rows.matrix_transpose()).data();
             for (std::size_t p = 0; p < 3000; ++p) {
-                if (i == 0 && (hv[p * 6 + 2] < 0 || hv[p * 6 + 4] > 0)) continue;
-                for (std::size_t j = 0; j < 2; ++j)
+                if (i == 0 && (hv[p * 6 + 2] < 0 || hv[p * 6 + 4] > 0)) {
+                    continue;
+                }
+                for (std::size_t j = 0; j < 2; ++j) {
                     holds = holds && lower[std::size_t(i) * 2 + j] <= y[p * 2 + j];
+                }
             }
         }
         check(holds, b + ": alpha-CROWN holds the sampled outputs, at least CROWN's bound");
@@ -1230,8 +1332,9 @@ void relu_chord_both_ends(const std::string &b) {
     check(s * uv + o >= (long double)uv && s * lv + o >= 0.0L,
           b + ": the ReLU's chord above holds at both ends at the witness");
     // Only an extended long double sees the 1.9e-19 shortfall (MSVC's long double is double).
-    if (sizeof(long double) > sizeof(double))
+    if (sizeof(long double) > sizeof(double)) {
         check(s * uv + old < (long double)uv, b + ": -chord l alone is short at the witness");
+    }
 }
 
 /// The dual rows' chord face y <= s x + o holds at both ends at the stored slope in long double at
@@ -1252,7 +1355,9 @@ void dual_chord_face(const std::string &b) {
     out.layers.push_back(rec);
     const auto [C, d] = priv_dual_rows(out, net, Tensor(), 1);
     check(d.defined() && d.shape()[1] == 3, b + ": the three faces of the crossing neuron");
-    if (!d.defined() || d.shape()[1] != 3) return;
+    if (!d.defined() || d.shape()[1] != 3) {
+        return;
+    }
     // the third face y - s x <= o at (u, u) and (l, 0); its row G_out - s G_in is -s exactly
     const long double o = d.slice(1, 2, 3).item(), s = -C.slice(1, 2, 3).slice(2, 0, 1).item();
     check(s * uv + o >= (long double)uv && s * lv + o >= 0.0L,
@@ -1279,8 +1384,12 @@ void dual_unscaled_rows(const std::string &b) {
             c.push_back(ci);
             d.push_back(std::max(di, ci * beta0));
             const long double r = (long double)(d.back()) / ci;
-            if (ci > 0) hi = std::min(hi, r);
-            if (ci < 0) lo = std::max(lo, r);
+            if (ci > 0) {
+                hi = std::min(hi, r);
+            }
+            if (ci < 0) {
+                lo = std::max(lo, r);
+            }
         }
         // the optimum at an end of the feasible interval, and the certificate
         const long double opt = w > 0 ? w * lo : w * hi;
@@ -1307,8 +1416,9 @@ void softmax_lse(const std::string &b) {
         for (const double scale : {0.5, 2.0}) {
             const NeuralNetwork nn = aux_softmax_network(rng, scale, softmax_out);
             const ZonoNet net(nn, 3, 4, "bounds", "length");
-            for (std::size_t k = 0; k < net.softmax.size(); ++k)
+            for (std::size_t k = 0; k < net.softmax.size(); ++k) {
                 found = found && net.softmax[k] == (k == 3);
+            }
             const ZonoInput in = net.input_zonotope(x, r);
             const ZonoPropagation out =
                 net.forward(in.c, in.dr, in.G, x.zeros_like({2, 0}), nullptr, true);
@@ -1336,15 +1446,18 @@ void softmax_lse(const std::string &b) {
                            x.slice(0, i, i + 1);
                 const Tensor y = nn.evaluate(h);
                 const Tensor ys = Tensor::concat({y, y.negative()}, 1);
-                for (const Tensor *bound : {&lse, &at})
+                for (const Tensor *bound : {&lse, &at}) {
                     holds = holds && ys.greater_equal(bound->slice(0, i, i + 1)).min().item() > 0;
+                }
                 // every activation layer's sampled inputs inside its bounds
                 std::size_t next = 0;
                 std::vector<Tensor> outs{h};
                 for (std::size_t k = 0; k < net.W.size(); ++k) {
                     const Tensor z = net.linear(k, outs) + net.b[k];
                     outs.push_back(priv_apply(net.activations[k], z));
-                    if (net.activations[k] == Activation::identity) continue;
+                    if (net.activations[k] == Activation::identity) {
+                        continue;
+                    }
                     const ZonoLayerRecord &rec = out.layers[next++];
                     // inside CROWN's bounds, which lie inside the zonotope's
                     for (const ZonoBounds *bd : {&crown, &steps}) {
@@ -1435,11 +1548,12 @@ void crown_bounds(const std::string &b) {
             priv_crown_bounds(out, net, x, r, 4, 0.25, int64_t(1) << 30, inf, false, nullptr, true);
         const ZonoBounds plain = priv_crown_bounds(out, net, x, r, 4, 0.25, int64_t(1) << 30, inf,
                                                    false, nullptr, true, 0.3, now_seconds() - 1);
-        if (nn == &copies)
+        if (nn == &copies) {
             copied = (planes.u[5].slice(1, 0, 1) - planes.u[5].slice(1, 1, 2)).abs().max().item() <=
                          1e-9 &&
                      (planes.l[5].slice(1, 2, 3) - planes.l[5].slice(1, 3, 4)).abs().max().item() <=
                          1e-9;
+        }
         const ZonoPropagation with =
             net.forward(in.c, in.dr, in.G, x.zeros_like({2, 0}), nullptr, true, nullptr, &crown);
         for (int64_t i = 0; i < 2; ++i) {
@@ -1451,7 +1565,9 @@ void crown_bounds(const std::string &b) {
             for (std::size_t k = 0; k < net.W.size(); ++k) {
                 const Tensor z = h.matmul(net.W[k]) + net.b[k];
                 h = priv_apply(net.activations[k], z);
-                if (net.activations[k] == Activation::identity) continue;
+                if (net.activations[k] == Activation::identity) {
+                    continue;
+                }
                 const ZonoLayerRecord &rec = out.layers[next++];
                 for (const ZonoBounds *bd : {&crown, &alpha, &planes, &plain}) {
                     const Tensor l = bd->l[k].slice(0, i, i + 1), u = bd->u[k].slice(0, i, i + 1);
@@ -1461,10 +1577,11 @@ void crown_bounds(const std::string &b) {
                              u.less_equal(rec.u.slice(0, i, i + 1)).min().item() > 0;
                 }
                 // the second activation layer: the same relaxation below, alpha-CROWN from CROWN's
-                if (next == 2)
+                if (next == 2) {
                     tighter = tighter &&
                               alpha.l[k].greater_equal(crown.l[k] - 1e-9).min().item() > 0 &&
                               alpha.u[k].less_equal(crown.u[k] + 1e-9).min().item() > 0;
+                }
                 narrower = narrower || (crown.u[k] - crown.l[k]).sum().item() <
                                            (rec.u - rec.l).sum().item() - 1e-6;
             }
@@ -1523,7 +1640,9 @@ void dual_bounds(const std::string &b) {
         // the zonotope's bound of the rows and the dual one
         const Tensor wr = out.G.matmul(rows.matrix_transpose()).permute_dims({0, 2, 1});
         Tensor base = out.c.matmul(rows.matrix_transpose());
-        if (out.dr.defined()) base = base - out.dr.matmul(rows.abs().matrix_transpose());
+        if (out.dr.defined()) {
+            base = base - out.dr.matmul(rows.abs().matrix_transpose());
+        }
         const Tensor zono = base - wr.abs().sum(-1);
         const Tensor dual = base + priv_dual_lower(wr, Cr, dr, 30, 0.1, DType::float32);
         const std::vector<double> lower = dual.data();
@@ -1535,9 +1654,12 @@ void dual_bounds(const std::string &b) {
             const std::vector<double> y = nn.evaluate(xs).matmul(rows.matrix_transpose()).data();
             for (std::size_t p = 0; p < 3000; ++p) {
                 // set 0 holds neuron 3 at least 0 and neuron 5 at most 0
-                if (i == 0 && (hv[p * 6 + 2] < 0 || hv[p * 6 + 4] > 0)) continue;
-                for (std::size_t j = 0; j < 2; ++j)
+                if (i == 0 && (hv[p * 6 + 2] < 0 || hv[p * 6 + 4] > 0)) {
+                    continue;
+                }
+                for (std::size_t j = 0; j < 2; ++j) {
                     holds = holds && lower[std::size_t(i) * 2 + j] <= y[p * 2 + j];
+                }
             }
         }
         check(holds, b + ": the dual certificate holds the sampled outputs, above the zonotope's");
@@ -1551,7 +1673,9 @@ void dual_bounds(const std::string &b) {
     const std::vector<double> ids = table.ids.data();
     const int64_t U = int64_t(ids.size());
     check(U >= 2, b + ": the set has crossing neurons to split");
-    if (U < 2) return;
+    if (U < 2) {
+        return;
+    }
     // the first and the last crossing neuron, below and above 0: priv_dual_rows' -id and +id
     const Tensor some = Tensor::like(x0, {-ids.front(), ids.back()}, {1, 2});
     const auto [Cd, dd] = priv_dual_rows(root, net, some, 0);
@@ -1594,7 +1718,7 @@ void dual_bounds(const std::string &b) {
                               rad = dr.data();
     const int64_t K = wr.shape()[0];
     bool sound = true;
-    for (int64_t k = 0; k < 3; ++k)
+    for (int64_t k = 0; k < 3; ++k) {
         for (int64_t p = 0; p < 20000; ++p) {
             bool in_node = true;
             for (int64_t j = 0; j < 2; ++j) {
@@ -1602,10 +1726,14 @@ void dual_bounds(const std::string &b) {
                 const double sj = ns[std::size_t(k * 2 + j)];
                 in_node = in_node && sj * z[std::size_t(p * 2 + j)] <= rad[std::size_t(j)];
             }
-            if (!in_node) continue;
-            for (int64_t i = 0; i < K; ++i)
+            if (!in_node) {
+                continue;
+            }
+            for (int64_t i = 0; i < K; ++i) {
                 sound = sound && lo[std::size_t(k * K + i)] <= v[std::size_t(p * K + i)] + 1e-9;
+            }
         }
+    }
     check(sound, b + ": the nodes' bound holds the sampled factors in each node");
     // z = beta, y = 2 beta - 0.5: inactive is infeasible by its y rows only (y = 0 at beta = 0.25)
     PrivSplitTable one;
@@ -1669,7 +1797,7 @@ void dual_bounds_unscaled(const std::string &b) {
     const std::vector<double> nv = nu.data(), lv = lam.data();
     const auto norm = [](double a0, double a1) { return std::abs(a0) + std::abs(a1); };
     bool same = true;
-    for (std::size_t n = 0; n < 4; ++n)
+    for (std::size_t n = 0; n < 4; ++n) {
         for (std::size_t k = 0; k < 2; ++k) {
             // the halfspaces s_j (R_j beta + c_j) <= dr_j; the phases' rows of either side
             double tp[2] = {wv[k * 2], wv[k * 2 + 1]}, ts[2] = {tp[0], tp[1]}, op = 0, os = 0;
@@ -1699,6 +1827,7 @@ void dual_bounds_unscaled(const std::string &b) {
             same = same && std::abs(ep - phases[n * 2 + k]) <= 1e-12 * (1 + std::abs(ep)) &&
                    std::abs(es - signs[n * 2 + k]) <= 1e-12 * (1 + std::abs(es));
         }
+    }
     check(same, b + ": the nodes' bounds are the Lagrangian on the unscaled rows");
     // sound: below w beta at the sampled factors and input errors of the points of each node
     std::vector<double> bs(std::size_t(200000 * 2)), ds(std::size_t(200000 * 2));
@@ -1721,8 +1850,12 @@ void dual_bounds_unscaled(const std::string &b) {
             }
             for (std::size_t k = 0; k < 2; ++k) {
                 const double v = wv[k * 2] * b0 + wv[k * 2 + 1] * b1;
-                if (in_node) sound = sound && phases[n * 2 + k] <= v + 1e-9;
-                if (in_half) sound = sound && signs[n * 2 + k] <= v + 1e-9;
+                if (in_node) {
+                    sound = sound && phases[n * 2 + k] <= v + 1e-9;
+                }
+                if (in_half) {
+                    sound = sound && signs[n * 2 + k] <= v + 1e-9;
+                }
             }
             hits += in_node ? 1 : 0;
         }
@@ -1738,13 +1871,15 @@ void fourier_motzkin(const std::string &b) {
     rng.normal(A.data(), A.size(), 1.0);
     rng.uniform(x0.data(), x0.size(), -0.5, 0.5);
     // the offsets: a feasible point x0 and a slack
-    for (int64_t m = 0; m < M; ++m)
+    for (int64_t m = 0; m < M; ++m) {
         for (int64_t i = 0; i < p; ++i) {
             double s = 0.2;
-            for (int64_t j = 0; j < q; ++j)
+            for (int64_t j = 0; j < q; ++j) {
                 s += A[std::size_t((m * p + i) * q + j)] * x0[std::size_t(m * q + j)];
+            }
             d[std::size_t(m * p + i)] = s;
         }
+    }
     const Tensor At = Tensor::from_data(A, {M, p, q}), bt = Tensor::from_data(d, {M, p});
     const Tensor one = Tensor::ones({M, q});
     const auto [l1, u1] = priv_fourier_motzkin(At, bt, -one, one, 6, FmOrder::cora, 0.0);
@@ -1771,19 +1906,38 @@ void switches(const std::string &b) {
         o.num_neuron_splits = 1;
         o.num_relu_constraints = 4;
         o.num_approx_err = 3;
-        if (variant == 1)
+        if (variant == 1) {
             o.project_stale_factors = o.drop_dummy_duplicates = o.remember_point_splits_only =
                 false;
+        }
         // one switch per variant, the repairs off in the first
-        if (variant == 2) o.refinement_method = "naive";
-        if (variant == 3) o.bab_falsification_method = "fgsm";
-        if (variant == 4) o.neuron_split_position = "middle";
-        if (variant == 5) o.verify_enqueue_type = "append";
-        if (variant == 6) o.fourier_motzkin_order = "coralean";
-        if (variant == 7) o.num_init_gens = 2;
-        if (variant == 8) o.exact_backprop = false;
-        if (variant == 9) o.verify_dequeue_type = "front";
-        if (variant == 10) o.refinement_min_move = 0.05;
+        if (variant == 2) {
+            o.refinement_method = "naive";
+        }
+        if (variant == 3) {
+            o.bab_falsification_method = "fgsm";
+        }
+        if (variant == 4) {
+            o.neuron_split_position = "middle";
+        }
+        if (variant == 5) {
+            o.verify_enqueue_type = "append";
+        }
+        if (variant == 6) {
+            o.fourier_motzkin_order = "coralean";
+        }
+        if (variant == 7) {
+            o.num_init_gens = 2;
+        }
+        if (variant == 8) {
+            o.exact_backprop = false;
+        }
+        if (variant == 9) {
+            o.verify_dequeue_type = "front";
+        }
+        if (variant == 10) {
+            o.refinement_min_move = 0.05;
+        }
         // close enough to the outputs that the first box needs the refinement
         const NnVerifyResult r = nn.verify(aux_below(3, 2, -0.3, 0.3, least - 0.1), 20, o);
         check(r.status == "unsat" && r.stats.count("artifacts_seconds") == 1,
@@ -1870,7 +2024,9 @@ void deadlines(const std::string &b) {
     check(shrunk.iterations == pgd.pgd_steps &&
               shrunk.evaluations == pgd.pgd_restarts + (pgd.pgd_steps - 1),
           b + ": PGD keeps one restart when its steps would not fit");
-    if (b == "lean") return; // the wide network is slow on lean
+    if (b == "lean") {
+        return; // the wide network is slow on lean
+    }
     // a wide network whose box is not decided quickly: back within a second of the timeout
     const NeuralNetwork wide = aux_network(rng, {40, 400, 400, 400, 400, 2}, Activation::relu);
     const double least = aux_least_output(wide, rng, 40, -1.0, 1.0);
@@ -1910,7 +2066,9 @@ void targeted_attacks(const std::string &b) {
     rng.uniform(xs.data(), xs.size(), -0.2, 0.2);
     const std::vector<double> y = nn.evaluate(Tensor::from_data(xs, {4000, 3})).data();
     double low = std::numeric_limits<double>::infinity();
-    for (std::size_t i = 0; i < 4000; ++i) low = std::min(low, y[i * 2 + 1]);
+    for (std::size_t i = 0; i < 4000; ++i) {
+        low = std::min(low, y[i * 2 + 1]);
+    }
     both.b = Tensor::from_data({-1000.0, low + 0.01}, {2, 1});
     NnProblem reach(nn, both, o, ConfirmFn{});
     check(!make_attack("pgd", o)->run(reach, now_seconds() + 10.0, 2).x.empty(),
@@ -2080,7 +2238,9 @@ void pgd_momentum_steps(const std::string &b) {
 /// property or zonotack confirms a counterexample; unsat where the margin is wide; nodes pruned as
 /// infeasible (Farkas) on some networks.
 void relu_bab_verdicts(const std::string &b) {
-    if (b == "lean") return; // many small verifications: slow on lean
+    if (b == "lean") {
+        return; // many small verifications: slow on lean
+    }
     Rng rng(31);
     int wrong = 0, against_zonotack = 0, proved = 0, wide = 0;
     bool slotted = true;
@@ -2092,7 +2252,9 @@ void relu_bab_verdicts(const std::string &b) {
         rng.uniform(xs.data(), xs.size(), -1.0, 1.0);
         const std::vector<double> y = nn.evaluate(Tensor::from_data(xs, {20000, 2})).data();
         double least = std::numeric_limits<double>::infinity();
-        for (std::size_t i = 0; i < 20000; ++i) least = std::min(least, y[i * 2]);
+        for (std::size_t i = 0; i < 20000; ++i) {
+            least = std::min(least, y[i * 2]);
+        }
         // relu-bab, zonotack, and relu-bab without faces from a net of one slot per layer
         NnVerifyOptions o = aux_options("zonotope-alpha", b);
         o.refinement_method = "relu-bab";
@@ -2111,23 +2273,33 @@ void relu_bab_verdicts(const std::string &b) {
             const double timeout = t == least - 0.5 ? 120 : 3;
             const NnVerifyResult r = nn.verify(aux_below(2, 2, -1.0, 1.0, t), timeout, o);
             // a sample at most t makes an unsat wrong
-            if (r.status == "unsat")
-                for (std::size_t i = 0; i < 20000; ++i) wrong += y[i * 2] <= t ? 1 : 0;
-            if (r.status == "unsat")
+            if (r.status == "unsat") {
+                for (std::size_t i = 0; i < 20000; ++i) {
+                    wrong += y[i * 2] <= t ? 1 : 0;
+                }
+            }
+            if (r.status == "unsat") {
                 against_zonotack +=
                     nn.verify(aux_below(2, 2, -1.0, 1.0, t), 3, z).status == "sat" ? 1 : 0;
+            }
             // the wide margin: proved; without faces from the root's own net, Farkas prunes
-            if (t != least - 0.5) continue;
+            if (t != least - 0.5) {
+                continue;
+            }
             ++wide;
             proved += r.status == "unsat" ? 1 : 0;
             const NnVerifyResult r0 = nn.verify(aux_below(2, 2, -1.0, 1.0, t), timeout, plain);
-            if (r0.status == "unsat")
-                for (std::size_t i = 0; i < 20000; ++i) wrong += y[i * 2] <= t ? 1 : 0;
+            if (r0.status == "unsat") {
+                for (std::size_t i = 0; i < 20000; ++i) {
+                    wrong += y[i * 2] <= t ? 1 : 0;
+                }
+            }
             // every crossing neuron with a slot, and the nodes Farkas pruned
             slotted = slotted && r0.stats.count("relu_bab_slotless") &&
                       r0.stats.at("relu_bab_slotless") == 0;
-            if (r0.stats.count("relu_bab_infeasible_nodes"))
+            if (r0.stats.count("relu_bab_infeasible_nodes")) {
                 infeasible += r0.stats.at("relu_bab_infeasible_nodes");
+            }
         }
     }
     check(wrong == 0, b + ": relu-bab is never unsat where a sample violates the property");

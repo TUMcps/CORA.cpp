@@ -53,8 +53,9 @@ void van_der_pol_stays_on_its_limit_cycle(const std::string &b) {
                      alg::RungeKutta4{.time_step = 0.05})
             .points();
     double amplitude = 0;
-    for (std::size_t k = x.size() / 2; k < x.size(); ++k)
+    for (std::size_t k = x.size() / 2; k < x.size(); ++k) {
         amplitude = std::max(amplitude, std::abs(x[k].data()[0]));
+    }
     check(amplitude > 1.9 && amplitude < 2.2,
           b + ": the amplitude is " + std::to_string(amplitude));
 }

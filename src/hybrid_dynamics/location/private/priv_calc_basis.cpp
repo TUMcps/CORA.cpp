@@ -62,14 +62,18 @@ using Column = std::vector<double>;
 /// The sum f(0) + (f(1) + (... + (f(n-1) + 0))), nested to the right as CORALean's sumUp.
 double aux_sum_right(const std::vector<double> &f) {
     double acc = 0.0;
-    for (std::size_t k = f.size(); k-- > 0;) acc = f[k] + acc;
+    for (std::size_t k = f.size(); k-- > 0;) {
+        acc = f[k] + acc;
+    }
     return acc;
 }
 
 /// The dot product of two vectors, summed from the last entry (CORALean's dotUp).
 double aux_dot(const Column &a, const Column &b) {
     std::vector<double> f(a.size());
-    for (std::size_t k = 0; k < a.size(); ++k) f[k] = a[k] * b[k];
+    for (std::size_t k = 0; k < a.size(); ++k) {
+        f[k] = a[k] * b[k];
+    }
     return aux_sum_right(f);
 }
 
@@ -84,7 +88,9 @@ std::vector<Column> aux_generators(const std::vector<Set> &R, const Column &nv, 
             const std::vector<double> d = G.data();
             for (int64_t j = 0; j < h; ++j) {
                 Column g(static_cast<std::size_t>(n));
-                for (int64_t i = 0; i < n; ++i) g[std::size_t(i)] = d[std::size_t(i * h + j)];
+                for (int64_t i = 0; i < n; ++i) {
+                    g[std::size_t(i)] = d[std::size_t(i * h + j)];
+                }
                 cols.push_back(std::move(g));
             }
         }
@@ -94,7 +100,9 @@ std::vector<Column> aux_generators(const std::vector<Set> &R, const Column &nv, 
         const Column &v = nv;
         const double len = std::sqrt(aux_dot(v, v));
         Column c(v.size());
-        for (std::size_t i = 0; i < v.size(); ++i) c[i] = v[i] / len;
+        for (std::size_t i = 0; i < v.size(); ++i) {
+            c[i] = v[i] / len;
+        }
         // g - c (c'g), each product rounded on its own
         for (Column &g : cols) {
             const double dg = aux_dot(c, g);
@@ -105,9 +113,13 @@ std::vector<Column> aux_generators(const std::vector<Set> &R, const Column &nv, 
         }
     }
     // the longest generators by the squared length, a stable sort
-    if (static_cast<int64_t>(cols.size()) <= kMaxPcaGenerators) return cols;
+    if (static_cast<int64_t>(cols.size()) <= kMaxPcaGenerators) {
+        return cols;
+    }
     std::vector<double> len(cols.size());
-    for (std::size_t j = 0; j < cols.size(); ++j) len[j] = aux_dot(cols[j], cols[j]);
+    for (std::size_t j = 0; j < cols.size(); ++j) {
+        len[j] = aux_dot(cols[j], cols[j]);
+    }
     std::vector<std::size_t> order(cols.size());
     std::iota(order.begin(), order.end(), std::size_t{0});
     // ties keep their order: the comparison is a total order
@@ -116,8 +128,9 @@ std::vector<Column> aux_generators(const std::vector<Set> &R, const Column &nv, 
     });
     std::vector<Column> kept;
     kept.reserve(static_cast<std::size_t>(kMaxPcaGenerators));
-    for (std::size_t k = 0; k < static_cast<std::size_t>(kMaxPcaGenerators); ++k)
+    for (std::size_t k = 0; k < static_cast<std::size_t>(kMaxPcaGenerators); ++k) {
         kept.push_back(cols[order[k]]);
+    }
     return kept;
 }
 
@@ -152,7 +165,9 @@ void aux_rotate(std::size_t p, std::size_t q, Columns &W, Columns &V) {
     const double gamma = aux_col_dot(W[p], W[q]);
     const double gg = gamma * gamma;
     const double ab = alpha * beta;
-    if (gg <= std::ldexp(1.0, -104) * ab) return;
+    if (gg <= std::ldexp(1.0, -104) * ab) {
+        return;
+    }
     const double zeta = (beta - alpha) / (gamma + gamma);
     const double root = std::sqrt(1.0 + zeta * zeta);
     const double t = (0.0 <= zeta ? 1.0 : -1.0) / (std::fabs(zeta) + root);
@@ -178,23 +193,34 @@ Tensor aux_pca(const std::vector<Column> &G, int64_t n, const Tensor &like) {
     Columns W(m, std::vector<double>(G.size())), V(m, std::vector<double>(m, 0.0));
     for (std::size_t i = 0; i < m; ++i) {
         V[i][i] = 1.0;
-        for (std::size_t k = 0; k < G.size(); ++k) W[i][k] = G[k][i];
+        for (std::size_t k = 0; k < G.size(); ++k) {
+            W[i][k] = G[k][i];
+        }
     }
     // ten cyclic sweeps over the pairs p < q
-    for (int sweep = 0; sweep < 10; ++sweep)
-        for (std::size_t p = 0; p < m; ++p)
-            for (std::size_t q = p + 1; q < m; ++q) aux_rotate(p, q, W, V);
+    for (int sweep = 0; sweep < 10; ++sweep) {
+        for (std::size_t p = 0; p < m; ++p) {
+            for (std::size_t q = p + 1; q < m; ++q) {
+                aux_rotate(p, q, W, V);
+            }
+        }
+    }
     // the columns by decreasing length, ties in order
     std::vector<double> len(m);
-    for (std::size_t i = 0; i < m; ++i) len[i] = aux_col_dot(W[i], W[i]);
+    for (std::size_t i = 0; i < m; ++i) {
+        len[i] = aux_col_dot(W[i], W[i]);
+    }
     std::vector<std::size_t> order(m);
     std::iota(order.begin(), order.end(), std::size_t{0});
     std::sort(order.begin(), order.end(), [&](std::size_t i, std::size_t j) {
         return len[i] > len[j] || (len[i] == len[j] && i < j);
     });
     std::vector<double> data(m * m);
-    for (std::size_t r = 0; r < m; ++r)
-        for (std::size_t k = 0; k < m; ++k) data[r * m + k] = V[order[k]][r];
+    for (std::size_t r = 0; r < m; ++r) {
+        for (std::size_t k = 0; k < m; ++k) {
+            data[r * m + k] = V[order[k]][r];
+        }
+    }
     return Tensor::like(like, data, {n, n});
 }
 
@@ -204,8 +230,11 @@ Tensor aux_pca(const std::vector<Column> &G, int64_t n, const Tensor &like) {
 /// The mean of the centers of the sets (each zonotope of a bundle counts).
 Tensor aux_mean_center(const std::vector<Set> &R) {
     std::vector<Tensor> c;
-    for (const Set &S : R)
-        for (const Zonotope &Z : priv_zonotopes(S)) c.push_back(Z.center().expand_dims(-1));
+    for (const Set &S : R) {
+        for (const Zonotope &Z : priv_zonotopes(S)) {
+            c.push_back(Z.center().expand_dims(-1));
+        }
+    }
     return Tensor::concat(c, -1).mean(-1, true);
 }
 

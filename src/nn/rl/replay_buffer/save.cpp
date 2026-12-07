@@ -44,7 +44,9 @@ void aux_save_rows(torch::serialize::OutputArchive &archive, int64_t size,
     archive.write("action", action.slice(0, 0, size));
     archive.write("reward", reward.slice(0, 0, size));
     archive.write("terminated", terminated.slice(0, 0, size));
-    if (gens.defined()) archive.write("gens", gens.slice(0, 0, size));
+    if (gens.defined()) {
+        archive.write("gens", gens.slice(0, 0, size));
+    }
 }
 
 } // namespace
@@ -60,7 +62,9 @@ void ReplayBuffer::save(torch::serialize::OutputArchive &archive, bool contents)
     // 3. the position
     archive.write("position", c10::IValue(contents ? position_ : int64_t(0)));
     // 4. without contents, no rows
-    if (!contents) return;
+    if (!contents) {
+        return;
+    }
     // 5. the stored rows
     aux_save_rows(archive, size_, state_, next_state_, action_, reward_, terminated_, gens_);
 }

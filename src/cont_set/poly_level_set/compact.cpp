@@ -49,7 +49,9 @@ PolyLevelSet PolyLevelSet::compact() const {
     // 1. the merge of the monomials as the merge of the generators of lhs
     std::vector<int64_t> factors(static_cast<std::size_t>(p_));
     // 2. the factors
-    for (int64_t i = 0; i < p_; ++i) factors[std::size_t(i)] = i + 1;
+    for (int64_t i = 0; i < p_; ++i) {
+        factors[std::size_t(i)] = i + 1;
+    }
     // 3. the compact system
     return aux_of_lhs(lhs(factors).compact_gens(), b_, p_);
 }

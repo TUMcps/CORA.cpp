@@ -30,7 +30,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 void priv_check_domain(const std::string &name, const Interval &I, double low, double high) {
-    if (I.is_empty()) return;
+    if (I.is_empty()) {
+        return;
+    }
     // a NaN bound fails both comparisons, as it makes CORA's result NaN
     bool inside = true;
     if (!I.empty_mask().any()) {
@@ -39,10 +41,15 @@ void priv_check_domain(const std::string &name, const Interval &I, double low, d
         const std::vector<uint8_t> empty = I.empty_mask().flags(I.batch_shape());
         const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
         const std::size_t per = lo.size() / empty.size(); // the entries of one member
-        for (std::size_t k = 0; k < lo.size(); ++k)
-            if (!empty[k / per] && !(lo[k] >= low && hi[k] <= high)) inside = false;
+        for (std::size_t k = 0; k < lo.size(); ++k) {
+            if (!empty[k / per] && !(lo[k] >= low && hi[k] <= high)) {
+                inside = false;
+            }
+        }
     }
-    if (inside) return;
+    if (inside) {
+        return;
+    }
     CORA_FAIL(Error::out_of_domain, name + ": the bounds must lie in [" + std::to_string(low) +
                                         ", " + std::to_string(high) + "] (validDomain)");
 }

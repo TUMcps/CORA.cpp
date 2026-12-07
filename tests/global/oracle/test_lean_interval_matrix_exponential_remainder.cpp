@@ -27,10 +27,12 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("intervalMatrix.exponentialRemainder", [](test::oracle::Random &rnd) {
         // small and large norms: no halvings and several
-        for (const int n : {2, 3, 5})
+        for (const int n : {2, 3, 5}) {
             for (const double scale : {0.125, 1.0, 8.0}) {
                 const Interval A = rnd.box_matrix(n, n) * scale;
                 const lean::IntervalMatrix L{lean::Interval(A)};
@@ -38,10 +40,12 @@ int main() {
                     const auto theirs = L.exponential_remainder(eta);
                     test::check(theirs.has_value(),
                                 "exponentialRemainder: the oracle has halvings");
-                    if (theirs)
+                    if (theirs) {
                         test::oracle::check(mat_exp::exponential_remainder(A, eta), *theirs);
+                    }
                 }
             }
+        }
         // a norm no halving count below 128 brings to 1/2: unbounded, the oracle has none
         const Interval huge = rnd.box_matrix(2, 2) * 1e300;
         test::check(!lean::IntervalMatrix{lean::Interval(huge)}.exponential_remainder(2),

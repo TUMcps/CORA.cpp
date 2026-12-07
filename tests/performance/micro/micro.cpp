@@ -52,7 +52,9 @@ template <class F>
 Work aux_repeat(int calls, F f) {
     return Work([=] {
         double s = 0;
-        for (int k = 0; k < calls; ++k) s += f();
+        for (int k = 0; k < calls; ++k) {
+            s += f();
+        }
         return s;
     });
 }
@@ -141,7 +143,9 @@ const std::map<std::string, Benchmark> &benchmarks() {
                  const Tensor M = Zonotope::generate_random(rng, 10, std::nullopt, 10).generators();
                  return Work([=] {
                      double s = 0;
-                     for (int k = 0; k < 2000; ++k) s += sum_of(Z.linear_map(M).generators());
+                     for (int k = 0; k < 2000; ++k) {
+                         s += sum_of(Z.linear_map(M).generators());
+                     }
                      return s;
                  });
              }},
@@ -153,7 +157,9 @@ const std::map<std::string, Benchmark> &benchmarks() {
                                 B = Zonotope::generate_random(rng, 10, std::nullopt, 40);
                  return Work([=] {
                      double s = 0;
-                     for (int k = 0; k < 20000; ++k) s += sum_of(A.plus(B).generators());
+                     for (int k = 0; k < 20000; ++k) {
+                         s += sum_of(A.plus(B).generators());
+                     }
                      return s;
                  });
              }},
@@ -163,7 +169,9 @@ const std::map<std::string, Benchmark> &benchmarks() {
                  const Zonotope Z = Zonotope::generate_random(rng, 10, std::nullopt, 100);
                  return Work([=] {
                      double s = 0;
-                     for (int k = 0; k < 1000; ++k) s += sum_of(Z.reduce(2).generators());
+                     for (int k = 0; k < 1000; ++k) {
+                         s += sum_of(Z.reduce(2).generators());
+                     }
                      // the sum of two zonotopes, 1000 reductions
                      return s;
                  });
@@ -197,7 +205,9 @@ const std::map<std::string, Benchmark> &benchmarks() {
                  const Interval I = Interval::matrix(C - w, C + w);
                  return Work([=] {
                      double s = 0;
-                     for (int k = 0; k < 5000; ++k) s += sum_of(I.linear_map(M).sup());
+                     for (int k = 0; k < 5000; ++k) {
+                         s += sum_of(I.linear_map(M).sup());
+                     }
                      return s;
                  });
              }},
@@ -223,7 +233,9 @@ extern "C" __attribute__((noinline)) double micro_measured_region(const Work &wo
 
 int main(int argc, char **argv) {
     if (argc < 2) {
-        for (const auto &entry : benchmarks()) std::cout << entry.first << "\n";
+        for (const auto &entry : benchmarks()) {
+            std::cout << entry.first << "\n";
+        }
         return 0;
     }
     const auto found = benchmarks().find(argv[1]);

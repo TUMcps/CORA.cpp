@@ -43,9 +43,10 @@ namespace {
 NeuralNetwork aux_chain(oracle::Random &rnd, const std::vector<int64_t> &sizes,
                         const std::vector<Activation> &activations) {
     std::vector<Layer> layers;
-    for (std::size_t k = 0; k + 1 < sizes.size(); ++k)
+    for (std::size_t k = 0; k + 1 < sizes.size(); ++k) {
         layers.push_back(Layer::linear(rnd.matrix(sizes[k + 1], sizes[k]) * 0.5,
                                        rnd.point(sizes[k + 1]) * 0.25));
+    }
     return NeuralNetwork(layers, activations);
 }
 
@@ -70,7 +71,9 @@ std::pair<std::vector<Tensor>, int64_t> aux_slopes(const NeuralNetwork &nn, cons
     std::vector<Tensor> slopes(nn.layers().size());
     std::size_t next = 0;
     for (std::size_t k = 0; k < slopes.size(); ++k) {
-        if (nn.activations()[k] != Activation::relu) continue;
+        if (nn.activations()[k] != Activation::relu) {
+            continue;
+        }
         const ZonoLayerRecord &rec = out.layers[next++];
         slopes[k] = priv_verify_line(Activation::relu, rec.l, rec.u, net.poly_method).slope;
     }
@@ -84,7 +87,9 @@ void aux_check_slopes(const std::string &what, const std::vector<Tensor> &mine,
     for (std::size_t k = 0; k < mine.size() && k < theirs.size(); ++k) {
         const std::string at = what + " slope " + std::to_string(k);
         oracle::check(at + " set", theirs[k].defined(), mine[k].defined());
-        if (!mine[k].defined() || !theirs[k].defined()) continue;
+        if (!mine[k].defined() || !theirs[k].defined()) {
+            continue;
+        }
         const Tensor &lean_s = theirs[k];
         oracle::check(at, aux_zero(mine[k].reshape(lean_s.shape())), aux_zero(lean_s));
     }
@@ -111,7 +116,9 @@ void aux_check_net(const std::string &what, oracle::Random &rnd, const NeuralNet
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     const Activation id = Activation::identity, relu = Activation::relu;
 
 

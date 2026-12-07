@@ -46,9 +46,11 @@ void interval_property(const std::string &b) {
         const Tensor P = test::ellipsoid_points(E, rng, 50, true);
         const std::vector<double> lo = I.inf().data(), hi = I.sup().data(), x = P.data();
         bool inside = true;
-        for (int64_t i = 0; i < 3; ++i)
-            for (int64_t j = 0; j < 50; ++j)
+        for (int64_t i = 0; i < 3; ++i) {
+            for (int64_t j = 0; j < 50; ++j) {
                 inside = inside && x[j * 3 + i] >= lo[i] - 1e-12 && x[j * 3 + i] <= hi[i] + 1e-12;
+            }
+        }
         check(inside, b + ": boundary points are in the box");
         const Tensor r = (I.sup() - I.inf()) * 0.5;
         for (int i = 0; i < 3; ++i) {

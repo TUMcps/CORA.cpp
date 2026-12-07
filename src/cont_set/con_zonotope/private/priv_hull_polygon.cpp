@@ -41,8 +41,9 @@ double aux_cross(const Point &o, const Point &a, const Point &b) {
 Outline aux_chain(const std::vector<Point> &points) {
     Outline chain;
     for (const Point &p : points) {
-        while (chain.size() >= 2 && aux_cross(chain[chain.size() - 2], chain.back(), p) <= 0.0)
+        while (chain.size() >= 2 && aux_cross(chain[chain.size() - 2], chain.back(), p) <= 0.0) {
             chain.pop_back();
+        }
         chain.push_back(p);
     }
     return chain;
@@ -57,10 +58,14 @@ Outline priv_hull_polygon(const Tensor &V) {
     const std::vector<double> x = V.data();
     const std::size_t K = x.size() / 2;
     std::vector<Point> points(K);
-    for (std::size_t k = 0; k < K; ++k) points[k] = {x[k], x[K + k]};
+    for (std::size_t k = 0; k < K; ++k) {
+        points[k] = {x[k], x[K + k]};
+    }
     std::sort(points.begin(), points.end());
     points.erase(std::unique(points.begin(), points.end()), points.end());
-    if (points.size() <= 2) return points;
+    if (points.size() <= 2) {
+        return points;
+    }
     // the lower chain from the left to the right, the upper chain back
     Outline hull = aux_chain(points);
     hull.pop_back();

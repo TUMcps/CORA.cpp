@@ -30,12 +30,16 @@ void generate_random_follows_cora(const std::string &b) {
     check(I.inf().shape() == std::vector<int64_t>({6}), b + ": shape");
     bool ordered = true;
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
-    for (int i = 0; i < 6; ++i) ordered &= lo[i] <= hi[i];
+    for (int i = 0; i < 6; ++i) {
+        ordered &= lo[i] <= hi[i];
+    }
     check(ordered, b + ": inf <= sup");
     // Centre in [-2, 2], radius at most 5.
     const std::vector<double> c = I.center().data(), r = I.half_width().data();
     bool in_range = true;
-    for (int i = 0; i < 6; ++i) in_range &= std::abs(c[i]) <= 2.0 && r[i] >= 0.0 && r[i] <= 5.0;
+    for (int i = 0; i < 6; ++i) {
+        in_range &= std::abs(c[i]) <= 2.0 && r[i] >= 0.0 && r[i] <= 5.0;
+    }
     check(in_range, b + ": centre and radius ranges");
 }
 
@@ -51,7 +55,9 @@ void generate_random_options(const std::string &b) {
     const Interval S =
         Interval::generate_random(rng, 4, std::nullopt, Tensor::from_data({6.0}, {1}));
     bool small = true;
-    for (const double x : S.half_width().data()) small &= x >= 0.0 && x <= 3.0;
+    for (const double x : S.half_width().data()) {
+        small &= x >= 0.0 && x <= 3.0;
+    }
     check(S.dim() == 4 && small, b + ": one number for all radii");
     check(test::raises([&] { Interval::generate_random(rng, 2, center); }, Error::wrong_value),
           b + ": the center does not match the dimension");

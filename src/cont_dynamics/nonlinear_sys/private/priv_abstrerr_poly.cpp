@@ -52,7 +52,9 @@ PolyAbstractionError priv_abstrerr_poly(const NonlinearSys &sys, const PolyZonot
     const Tensor origin = Rall.center().zeros_like();
     const Interval IHx = Rall.interval().enclose(Interval(origin, origin));
     std::optional<Interval> IHu;
-    if (U0) IHu = U0->interval();
+    if (U0) {
+        IHu = U0->interval();
+    }
     // the differences as a zonotope with the inputs
     const Zonotope Zred = Rdiff.zonotope().reduce(alg.error_order);
     const Zonotope Zdiff = U0 ? Zred.cart_prod(*U0) : Zred;

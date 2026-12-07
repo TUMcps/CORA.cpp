@@ -73,9 +73,13 @@ std::vector<double> aux_contains_points(const HostZonotope &Z, const std::vector
     std::vector<double> flags(N, 1.0);
     for (int64_t k = 0; k < N; ++k) {
         std::vector<double> shifted(Z.n);
-        for (int64_t i = 0; i < Z.n; ++i) shifted[i] = p[i * N + k] - Z.c[i];
+        for (int64_t i = 0; i < Z.n; ++i) {
+            shifted[i] = p[i * N + k] - Z.c[i];
+        }
         const double scaling = priv_zonotope_norm(Z, shifted);
-        if (!(scaling <= 1 || within_tol(scaling, 1, tol))) flags[k] = 0.0;
+        if (!(scaling <= 1 || within_tol(scaling, 1, tol))) {
+            flags[k] = 0.0;
+        }
     }
     return flags;
 }
@@ -85,7 +89,9 @@ std::vector<double> aux_contains_points(const HostZonotope &Z, const std::vector
 Zonotope aux_prepared(const Zonotope &Z, double tol) {
     const Zonotope compacted = Z.compact();
     const int64_t m = compacted.nr_generators();
-    if (m > 0 && compacted.generators().matrix_rank(tol) == Z.dim()) return compacted;
+    if (m > 0 && compacted.generators().matrix_rank(tol) == Z.dim()) {
+        return compacted;
+    }
     const Tensor &c = compacted.center();
     const Tensor r = c.full_like(c.shape(), tol);
     return compacted.plus(Interval(r.negative(), r));
@@ -99,15 +105,22 @@ std::vector<double> aux_contains_matrix(const Zonotope &Z, const Tensor &p, doub
     std::vector<double> flags(N, 1.0);
     if (compacted.nr_generators() == 0) { // a point
         const std::vector<double> c = compacted.center().data(), x = p.data();
-        for (int64_t i = 0; i < Z.dim(); ++i)
-            for (int64_t k = 0; k < N; ++k)
-                if (!within_tol(x[i * N + k], c[i], tol)) flags[k] = 0.0;
+        for (int64_t i = 0; i < Z.dim(); ++i) {
+            for (int64_t k = 0; k < N; ++k) {
+                if (!within_tol(x[i * N + k], c[i], tol)) {
+                    flags[k] = 0.0;
+                }
+            }
+        }
         return flags;
     }
     if (priv_is_box(compacted, tol)) { // a box: every point by its bounds
         const Interval box = compacted.interval();
-        for (int64_t k = 0; k < N; ++k)
-            if (!box.contains(p.slice(-1, k, k + 1).squeeze(-1), tol).all()) flags[k] = 0.0;
+        for (int64_t k = 0; k < N; ++k) {
+            if (!box.contains(p.slice(-1, k, k + 1).squeeze(-1), tol).all()) {
+                flags[k] = 0.0;
+            }
+        }
         return flags;
     }
     return aux_contains_points(priv_host_zonotope(aux_prepared(Z, tol)), p.data(), N, tol);
@@ -124,8 +137,11 @@ bool aux_contains_polymax(const Zonotope &Z, const Zonotope &S, double tol) {
     const Tensor support = C.matmul(S.center().expand_dims(-1)) +
                            C.matmul(S.generators().matrix_transpose()).abs_sum();
     const std::vector<double> b = d.data(), b_ = support.data();
-    for (size_t i = 0; i < b.size(); ++i)
-        if (b_[i] > b[i] && !within_tol(b[i], b_[i], tol)) return false;
+    for (size_t i = 0; i < b.size(); ++i) {
+        if (b_[i] > b[i] && !within_tol(b[i], b_[i], tol)) {
+            return false;
+        }
+    }
     return true;
 }
 
@@ -133,10 +149,13 @@ bool aux_contains_polymax(const Zonotope &Z, const Zonotope &S, double tol) {
 bool aux_contains_zonotope(const Zonotope &Z, const Zonotope &S, const std::string &method,
                            double tol) {
     const Zonotope inner = S.compact();
-    if (inner.nr_generators() == 0)
+    if (inner.nr_generators() == 0) {
         return aux_contains_matrix(Z, inner.center().expand_dims(-1), tol)[0] != 0.0;
+    }
     const Zonotope compacted = Z.compact();
-    if (compacted.nr_generators() == 0) return false; // a point holds no set
+    if (compacted.nr_generators() == 0) {
+        return false; // a point holds no set
+    }
     if (priv_is_box(compacted, tol)) { // a box contains S iff it contains the box around S
         const Interval box = compacted.interval(), around = inner.interval();
         return box.contains(around.inf(), tol).all() && box.contains(around.sup(), tol).all();
@@ -144,10 +163,13 @@ bool aux_contains_zonotope(const Zonotope &Z, const Zonotope &S, const std::stri
     const Zonotope outer = aux_prepared(Z, tol);
     // "exact" is the vertex search from dimension 4 on, as CORA's aux_exactParser decides
     const bool polymax = method == "exact:polymax" || (method == "exact" && Z.dim() < 4);
-    if (polymax) return aux_contains_polymax(outer, inner, tol);
-    if (method == "exact" || method == "exact:venum")
+    if (polymax) {
+        return aux_contains_polymax(outer, inner, tol);
+    }
+    if (method == "exact" || method == "exact:venum") {
         return priv_containment_vertex_enumeration(priv_host_zonotope(inner),
                                                    priv_host_zonotope(outer), tol);
+    }
     const double scaling =
         priv_containment_sadraddini_tedrake(priv_host_zonotope(inner), priv_host_zonotope(outer));
     return scaling <= 1 + tol;
@@ -157,18 +179,21 @@ bool aux_contains_zonotope(const Zonotope &Z, const Zonotope &S, const std::stri
 /// set) or not supported.
 void aux_check_inputs(bool batch, const std::string &method, bool points, const char *operation) {
     const std::string name = operation;
-    if (batch)
+    if (batch) {
         CORA_FAIL(Error::not_supported, name + ": a linear program per set: it supports a single "
                                                "zonotope, not a batch");
+    }
     const bool for_sets = method == "approx:st" || method == "approx:stDual" ||
                           method == "sampling" || method == "sampling:primal" ||
                           method == "sampling:dual" || method == "opt";
     const bool known = method == "exact" || method == "exact:venum" || method == "exact:polymax" ||
                        method == "approx" || (!points && for_sets);
-    if (!known)
+    if (!known) {
         CORA_FAIL(Error::no_specific_alg, name + ": no algorithm '" + method + "' for this set");
-    if (method == "approx:stDual" || method == "opt" || method.rfind("sampling", 0) == 0)
+    }
+    if (method == "approx:stDual" || method == "opt" || method.rfind("sampling", 0) == 0) {
         CORA_FAIL(Error::not_supported, name + ": the method '" + method + "' is not supported");
+    }
 }
 
 
@@ -212,27 +237,31 @@ void aux_check_points(const Zonotope &self, const Tensor &p, const std::string &
     const Tensor &c = self.center();
     check_tol(tol_arg, c.dtype(), "contains");
     if (self.elem_rank() == 2) {
-        if (!(method == "exact" || method == "approx"))
+        if (!(method == "exact" || method == "approx")) {
             CORA_FAIL(Error::wrong_value,
                       "contains: the type must be 'exact' or 'approx', got '" + method + "'");
-        if (!(c.ndim() == 2))
+        }
+        if (!(c.ndim() == 2)) {
             CORA_FAIL(Error::not_supported,
                       std::string("contains: not supported for a batch of sets"));
+        }
 
         // matrices of the shape of the set, one or a list
         const int64_t rows = c.size(-2), cols = c.size(-1);
         if (!((p.ndim() == 2 || p.ndim() == 3) && p.numel() > 0 && p.size(-2) == rows &&
-              p.size(-1) == cols))
+              p.size(-1) == cols)) {
             CORA_FAIL(Error::dimension_mismatch,
                       "contains: the matrices must be (" + std::to_string(rows) + ", " +
                           std::to_string(cols) + ") or (p, rows, cols), got the shape " +
                           shape_text(p.shape()));
+        }
         return;
     }
-    if (!is_vector(p, self.dim()))
+    if (!is_vector(p, self.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
                   "contains: the points must be (..., " + std::to_string(self.dim()) +
                       "), one per row, got the shape " + shape_text(p.shape()));
+    }
     aux_check_inputs(c.ndim() != 1, method, true, "contains");
 }
 
@@ -244,12 +273,16 @@ void aux_check_points(const Zonotope &self, const Tensor &p, const std::string &
 Mask Zonotope::contains(const Tensor &p, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_points(*this, p, method, tol_arg);
+    if (checks.on()) {
+        aux_check_points(*this, p, method, tol_arg);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
     // 2. matrices in a matrix zonotope: one set, matrices of its shape, CORA's types
-    if (elem_rank_ == 2) return aux_contains_matrices(*this, p, method, tol);
+    if (elem_rank_ == 2) {
+        return aux_contains_matrices(*this, p, method, tol);
+    }
     // 3. points of a vector zonotope: rows (..., n), the batch shape of the flags
     Shape batch = p.shape();
     // 4. the point rows without their entries
@@ -264,7 +297,9 @@ Mask Zonotope::contains(const Tensor &p, const std::string &method, Tol tol_arg)
 bool Zonotope::contains(const Zonotope &S, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, c_, S, method);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, c_, S, method);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
@@ -275,7 +310,9 @@ bool Zonotope::contains(const Zonotope &S, const std::string &method, Tol tol_ar
 bool Zonotope::contains(const Interval &I, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, c_, I, method);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, c_, I, method);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());

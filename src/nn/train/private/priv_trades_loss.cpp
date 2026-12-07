@@ -43,7 +43,9 @@ class TradesLoss final : public TorchLoss {
         const torch::Tensor x = to_torch(xt), t = to_torch(tt);
         const double noise = o_.perturbation.noise * scale_;
         // without noise every method is the point loss (CORA)
-        if (noise == 0.0) return priv_point_value(objective_, net, xt, tt);
+        if (noise == 0.0) {
+            return priv_point_value(objective_, net, xt, tt);
+        }
         const torch::Tensor y = priv_outputs(net, x);
         torch::Tensor total = priv_objective(objective_, t, y);
         if (o_.lambda > 0.0) {

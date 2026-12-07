@@ -47,7 +47,9 @@ void batches_broadcast() {
     // The exponential of a batch is the batch of exponentials.
     const torch::Tensor e = to_torch(B.expm());
     bool same = true;
-    for (int i = 0; i < 3; ++i) same &= max_diff(e[i], torch::matrix_exp(batch[i])) < 1e-13;
+    for (int i = 0; i < 3; ++i) {
+        same &= max_diff(e[i], torch::matrix_exp(batch[i])) < 1e-13;
+    }
     check(same, "expm per batch element");
 }
 

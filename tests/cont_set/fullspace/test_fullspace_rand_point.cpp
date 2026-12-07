@@ -27,7 +27,9 @@ void the_points_are_standard_normal(const std::string &b) {
     check(P.shape() == std::vector<int64_t>({2000, 3}), b + ": shape (N, n)");
     const std::vector<double> x = P.data();
     double sum = 0.0, square = 0.0;
-    for (const double v : x) sum += v, square += v * v;
+    for (const double v : x) {
+        sum += v, square += v * v;
+    }
     check(std::abs(sum / x.size()) < 0.05 && std::abs(square / x.size() - 1.0) < 0.1,
           b + ": mean 0 and variance 1");
     check(Fullspace(2).rand_point(0, rng).shape() == std::vector<int64_t>({0, 2}), b + ": N = 0");

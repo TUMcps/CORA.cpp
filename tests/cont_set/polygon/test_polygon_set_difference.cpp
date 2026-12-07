@@ -29,8 +29,11 @@ namespace {
 template <class F>
 bool aux_classifies(const Polygon &R, Rng &rng, F in) {
     const Tensor X = test::random_points(rng, 300, -4, 4);
-    for (int i = 0; i < 300; ++i)
-        if (R.contains(test::row(X, i)) != in(test::row(X, i))) return false;
+    for (int i = 0; i < 300; ++i) {
+        if (R.contains(test::row(X, i)) != in(test::row(X, i))) {
+            return false;
+        }
+    }
     return true;
 }
 
@@ -42,7 +45,9 @@ void defining_properties() {
         const Polygon A = test::random_polygon(rng, 2), B = test::random_polygon(rng, 2);
         const Polygon R = A.set_difference(B);
         double sum = 0;
-        for (const Polytope &P : R.pieces()) sum += P.volume();
+        for (const Polytope &P : R.pieces()) {
+            sum += P.volume();
+        }
         check(close(sum, R.volume(), 1e-9), "set_difference: the parts do not overlap");
         check(close(R.volume(), A.volume() - A.intersect(B).volume(), 1e-9),
               "set_difference: |A \\ B| = |A| - |A n B|");

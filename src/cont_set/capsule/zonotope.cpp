@@ -39,8 +39,9 @@ namespace {
 
 /// Raises if the inputs of Capsule::zonotope are wrong.
 void aux_check_inputs(const Capsule &self) {
-    if (!(!self.is_empty()))
+    if (!(!self.is_empty())) {
         CORA_FAIL(Error::empty_set, std::string("zonotope: the capsule is empty"));
+    }
 }
 
 } // namespace
@@ -51,10 +52,14 @@ void aux_check_inputs(const Capsule &self) {
 Zonotope Capsule::zonotope() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this);
+    if (checks.on()) {
+        aux_check_inputs(*this);
+    }
 
     // 1. without radius: the generator row (a symmetric matrix, its rows are its columns)
-    if (priv_all(rc().equal(rc().zeros_like()))) return Zonotope(c_, g_.expand_dims(-2));
+    if (priv_all(rc().equal(rc().zeros_like()))) {
+        return Zonotope(c_, g_.expand_dims(-2));
+    }
     // 2. the generator row, then r times the axes
     return Zonotope(c_,
                     Tensor::concat({g_.expand_dims(-2), rc().multiply(c_.eye_like(dim()))}, -2));

@@ -45,8 +45,9 @@ Tensor Polygon::support_function_impl(const Tensor &d) const {
         const Point dir = {a[0], a[1]};
         // foldr maximum over the pieces, seeded with the first one's bound
         best = priv_bound_dot(hosts.front(), dir);
-        for (std::size_t i = hosts.size(); i-- > 0;)
+        for (std::size_t i = hosts.size(); i-- > 0;) {
             best = priv_maximum(priv_bound_dot(hosts[i], dir), best);
+        }
     }
     // 4. the value
     return Tensor::like(d, {best}, {});

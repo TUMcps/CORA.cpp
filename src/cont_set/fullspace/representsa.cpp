@@ -42,12 +42,14 @@ namespace {
 
 /// Raises if the inputs of Fullspace::representsa are wrong.
 void aux_check_inputs(const std::string &type, int64_t n, const Tol &tol) {
-    if (!(priv_is_set_type(type)))
+    if (!(priv_is_set_type(type))) {
         CORA_FAIL(Error::wrong_value,
                   "representsa: '" + type + "' is not a type of set that CORA knows");
-    if (!(n == 0 || !priv_type_in(type, {"levelSet", "polygon"})))
+    }
+    if (!(n == 0 || !priv_type_in(type, {"levelSet", "polygon"}))) {
         CORA_FAIL(Error::not_supported, "representsa: the comparison of the whole space to '" +
                                             type + "' is not supported");
+    }
     check_tol(tol, "representsa");
 }
 
@@ -59,10 +61,14 @@ void aux_check_inputs(const std::string &type, int64_t n, const Tol &tol) {
 bool Fullspace::representsa(const std::string &type, Tol tol) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(type, n_, tol);
+    if (checks.on()) {
+        aux_check_inputs(type, n_, tol);
+    }
 
     // 1. R^0
-    if (n_ == 0) return !priv_type_in(type, {"origin", "point", "parallelotope"});
+    if (n_ == 0) {
+        return !priv_type_in(type, {"origin", "point", "parallelotope"});
+    }
     // 2. the types of the whole space
     return priv_type_in(type, {"interval", "convexSet", "fullspace"});
 }

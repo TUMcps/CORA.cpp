@@ -52,7 +52,9 @@ std::vector<double> aux_pascal(int i) {
     std::vector<double> row = {1.0};
     for (int k = 0; k < i; ++k) {
         std::vector<double> next(row.size() + 1, 1.0);
-        for (std::size_t m = 1; m < row.size(); ++m) next[m] = row[m - 1] + row[m];
+        for (std::size_t m = 1; m < row.size(); ++m) {
+            next[m] = row[m - 1] + row[m];
+        }
         row = std::move(next);
     }
     return row;
@@ -67,7 +69,9 @@ CORA_FROM_NUMBERS PolyZonotope aux_assemble(const PolyZonotope &base, const Colu
     for (std::size_t k = 0; k < cols.g.size(); ++k) {
         const std::vector<int> &e = cols.E[k];
         if (std::all_of(e.begin(), e.end(), [](int x) { return x == 0; })) {
-            for (int64_t r = 0; r < n; ++r) c[std::size_t(r)] += cols.g[k][std::size_t(r)];
+            for (int64_t r = 0; r < n; ++r) {
+                c[std::size_t(r)] += cols.g[k][std::size_t(r)];
+            }
         } else {
             g.push_back(cols.g[k]);
             E.push_back(e);
@@ -77,7 +81,9 @@ CORA_FROM_NUMBERS PolyZonotope aux_assemble(const PolyZonotope &base, const Colu
     const auto h = int64_t(g.size());
     std::vector<double> G;
     G.reserve(std::size_t(n * h));
-    for (const std::vector<double> &row : g) G.insert(G.end(), row.begin(), row.end());
+    for (const std::vector<double> &row : g) {
+        G.insert(G.end(), row.begin(), row.end());
+    }
     return {Tensor::from_data(c, {n}), Tensor::from_data(G, {h, n}), base.independent_generators(),
             std::move(E), base.ids()};
 }
@@ -90,7 +96,9 @@ std::vector<std::vector<double>> aux_columns(const std::vector<double> &G, int64
     std::vector<std::vector<double>> columns;
     for (int64_t j = 0; j < h; ++j) {
         std::vector<double> col(static_cast<std::size_t>(n));
-        for (int64_t r = 0; r < n; ++r) col[std::size_t(r)] = G[std::size_t(j * n + r)];
+        for (int64_t r = 0; r < n; ++r) {
+            col[std::size_t(r)] = G[std::size_t(j * n + r)];
+        }
         columns.push_back(std::move(col));
     }
     return columns;
@@ -100,11 +108,12 @@ std::vector<std::vector<double>> aux_columns(const std::vector<double> &G, int64
 Columns aux_without_factor(const std::vector<std::vector<double>> &columns, const Exponents &E,
                            std::size_t row) {
     Columns kept;
-    for (std::size_t j = 0; j < columns.size(); ++j)
+    for (std::size_t j = 0; j < columns.size(); ++j) {
         if (E[j][row] == 0) {
             kept.g.push_back(columns[j]);
             kept.E.push_back(E[j]);
         }
+    }
     return kept;
 }
 
@@ -113,14 +122,18 @@ Columns aux_without_factor(const std::vector<std::vector<double>> &columns, cons
 void aux_expand_powers(const std::vector<std::vector<double>> &columns, const Exponents &E,
                        std::size_t row, Columns &first, Columns &second) {
     int order = 0;
-    for (const std::vector<int> &e : E) order = std::max(order, e[row]);
+    for (const std::vector<int> &e : E) {
+        order = std::max(order, e[row]);
+    }
     for (int i = 1; i <= order; ++i) {
         const std::vector<double> binom = aux_pascal(i);
         for (int m = 0; m <= i; ++m) {
             const double c1 = std::pow(0.5, i) * binom[std::size_t(m)];
             const double c2 = c1 * ((i - m) % 2 == 0 ? 1.0 : -1.0);
             for (std::size_t j = 0; j < columns.size(); ++j) {
-                if (E[j][row] != i) continue;
+                if (E[j][row] != i) {
+                    continue;
+                }
                 // the generator scaled for each half, with the exponent m of the factor
                 std::vector<double> g1 = columns[j], g2 = columns[j];
                 for (std::size_t r = 0; r < g1.size(); ++r) {
@@ -143,9 +156,10 @@ void aux_expand_powers(const std::vector<std::vector<double>> &columns, const Ex
 
 /// Raises if the identifier is not a factor of the set.
 void aux_check_inputs(const std::vector<int64_t> &ids, int64_t id) {
-    if (!(std::find(ids.begin(), ids.end(), id) != ids.end()))
+    if (!(std::find(ids.begin(), ids.end(), id) != ids.end())) {
         CORA_FAIL(Error::wrong_value,
                   "split_dep_factor: the identifier " + std::to_string(id) + " is not a factor");
+    }
 }
 
 } // namespace
@@ -158,7 +172,9 @@ void aux_check_inputs(const std::vector<int64_t> &ids, int64_t id) {
 std::pair<PolyZonotope, PolyZonotope> PolyZonotope::split_dep_factor(int64_t id) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(id_, id);
+    if (checks.on()) {
+        aux_check_inputs(id_, id);
+    }
 
     // 1. the position of the factor
     const auto row = std::size_t(std::find(id_.begin(), id_.end(), id) - id_.begin());

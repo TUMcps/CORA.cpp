@@ -52,31 +52,35 @@ namespace {
 
 /// Raises if the inputs of Ellipsoid::plus are wrong.
 void aux_check_inputs(const Ellipsoid &self, const Tensor &v) {
-    if (!(v.defined() && is_vector(v, self.dim())))
+    if (!(v.defined() && is_vector(v, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch, "plus: the vector must be (..., " +
                                                  std::to_string(self.dim()) + "), got the shape " +
                                                  (v.defined() ? shape_text(v.shape()) : "()"));
+    }
 }
 
 /// Raises if the method of plus is unknown, or the ellipsoids differ in dimension.
 void aux_check_inputs(const Ellipsoid &self, const Ellipsoid &S, const std::string &method) {
-    if (!(method == "outer" || method == "outer:halder" || method == "inner"))
+    if (!(method == "outer" || method == "outer:halder" || method == "inner")) {
         CORA_FAIL(Error::wrong_value,
                   "plus: the method must be 'outer', 'outer:halder' or 'inner', got '" + method +
                       "'");
-    if (!(S.dim() == self.dim()))
+    }
+    if (!(S.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "plus: the ellipsoids differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
+    }
 }
 
 /// Raises if the inputs of Ellipsoid::plus are wrong: a batch of ellipsoids.
 void aux_check_inputs(const Ellipsoid &self, const Ellipsoid &S, const std::string &method,
                       bool single) {
     aux_check_inputs(self, S, method);
-    if (!(single))
+    if (!(single)) {
         CORA_FAIL(Error::not_supported,
                   std::string("plus: it supports single ellipsoids, not a batch"));
+    }
 }
 
 /// The weight beta of Halder's enclosure: the fixed point of the eigenvalues l of Q1^-1 Q2. It
@@ -84,12 +88,14 @@ void aux_check_inputs(const Ellipsoid &self, const Ellipsoid &S, const std::stri
 /// fails, checks or not.
 double aux_halder_weight(const Ellipsoid &self, const Ellipsoid &S, const std::string &method,
                          double tol) {
-    if (!(method == "outer:halder"))
+    if (!(method == "outer:halder")) {
         CORA_FAIL(Error::not_supported,
                   "plus: the method '" + method + "' needs an SDP solver; use 'outer:halder'");
-    if (!(self.is_full_dim() && S.is_full_dim()))
+    }
+    if (!(self.is_full_dim() && S.is_full_dim())) {
         CORA_FAIL(Error::not_supported,
                   std::string("plus: the enclosure of two degenerate ellipsoids is not supported"));
+    }
     // the eigenvalues l of Q1^-1 Q2, from the simultaneous diagonalization
     const std::vector<double> l = priv_simdiag(self.Q(), S.Q(), tol).second.diagonal().data();
     // the fixed point of the weight
@@ -101,14 +107,18 @@ double aux_halder_weight(const Ellipsoid &self, const Ellipsoid &S, const std::s
             denominator += li / (1.0 + beta * li);
         }
         next = std::sqrt(numerator / denominator);
-        if (within_tol(beta, next, tol)) break;
-        if (step >= numerics::kFixedPointSteps)
+        if (within_tol(beta, next, tol)) {
+            break;
+        }
+        if (step >= numerics::kFixedPointSteps) {
             CORA_FAIL(Error::not_supported,
                       std::string("plus: the fixed point of Halder did not converge"));
+        }
         beta = next;
     }
-    if (!(next > 0.0 && !within_tol(next, 0.0, tol)))
+    if (!(next > 0.0 && !within_tol(next, 0.0, tol))) {
         CORA_FAIL(Error::special_error, std::string("plus: the weight of Halder is almost zero"));
+    }
     return next;
 }
 
@@ -129,10 +139,14 @@ Ellipsoid aux_enclosure(const Ellipsoid &self, const Ellipsoid &S, const std::st
 Ellipsoid Ellipsoid::plus(const Tensor &v) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, v);
+    if (checks.on()) {
+        aux_check_inputs(*this, v);
+    }
 
     // 1. the sum with an empty set is empty
-    if (priv_is_empty(*this)) return *this;
+    if (priv_is_empty(*this)) {
+        return *this;
+    }
     // 2. shifted
     return {q_ + v, Q_, tol_};
 }
@@ -140,16 +154,26 @@ Ellipsoid Ellipsoid::plus(const Tensor &v) const {
 Ellipsoid Ellipsoid::plus(const Ellipsoid &S, const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, S, method, Q_.ndim() == 2 && S.Q().ndim() == 2);
+    if (checks.on()) {
+        aux_check_inputs(*this, S, method, Q_.ndim() == 2 && S.Q().ndim() == 2);
+    }
 
     // 1. the sum with an empty set is empty
-    if (priv_is_empty(*this) || priv_is_empty(S)) return Ellipsoid::empty(dim());
+    if (priv_is_empty(*this) || priv_is_empty(S)) {
+        return Ellipsoid::empty(dim());
+    }
     // 2. points add exactly: the sum with a point is a shift, with the origin the ellipsoid itself
-    if (priv_is_point(S)) return {q_ + S.q_, Q_, tol_};
+    if (priv_is_point(S)) {
+        return {q_ + S.q_, Q_, tol_};
+    }
     // 3. a point
-    if (priv_is_point(*this)) return {q_ + S.q_, S.Q_, S.tol_};
+    if (priv_is_point(*this)) {
+        return {q_ + S.q_, S.Q_, S.tol_};
+    }
     // 4. in one dimension the sum of the intervals is the sum of the radii
-    if (dim() == 1) return {q_ + S.q_, (Q_.sqrt() + S.Q_.sqrt()).square(), std::min(tol_, S.tol_)};
+    if (dim() == 1) {
+        return {q_ + S.q_, (Q_.sqrt() + S.Q_.sqrt()).square(), std::min(tol_, S.tol_)};
+    }
     // 5. otherwise the enclosure of the sum
     return aux_enclosure(*this, S, method);
 }

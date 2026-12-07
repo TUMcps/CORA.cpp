@@ -50,16 +50,19 @@ Tensor aux_fullspace(const Tensor &d) {
 Tensor aux_vertices(const Tensor &V, const Tensor &d) {
     Shape shape = d.shape();
     shape.pop_back();
-    if (V.size(-2) == 0) return d.full_like(shape, -kInf);
+    if (V.size(-2) == 0) {
+        return d.full_like(shape, -kInf);
+    }
     // d' V' on CORA's columns, the order of CORALean's product
     return d.expand_dims(-2).matmul(V.matrix_transpose()).max(-1).squeeze(-1);
 }
 
 /// The value of the linear program along a single direction.
 Tensor aux_program(const Polytope &P, const Tensor &d) {
-    if (d.ndim() != 1)
+    if (d.ndim() != 1) {
         CORA_FAIL(Error::not_supported, "support_function: a linear program per direction: it "
                                         "supports a single direction for halfspaces");
+    }
     const HostH H = priv_host_h(P.constraints());
     return priv_vector_tensor(P.A(), {priv_support(H, d.data(), true).value});
 }
@@ -71,9 +74,13 @@ Tensor aux_program(const Polytope &P, const Tensor &d) {
 
 Tensor Polytope::support_function_impl(const Tensor &d) const {
     // 1. R^n answers without a program, the vertices by their dot products
-    if (priv_is_fullspace(*this) && !is_v_rep()) return aux_fullspace(d);
+    if (priv_is_fullspace(*this) && !is_v_rep()) {
+        return aux_fullspace(d);
+    }
     // 2. vertices
-    if (is_v_rep()) return aux_vertices(V_, d);
+    if (is_v_rep()) {
+        return aux_vertices(V_, d);
+    }
     // 3. the program
     return aux_program(*this, d).reshape(Shape{});
 }

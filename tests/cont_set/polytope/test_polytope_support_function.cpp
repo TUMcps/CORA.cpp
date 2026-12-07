@@ -60,7 +60,9 @@ void properties(const std::string &b) {
         const std::vector<double> d = test::random_direction(rng, n);
         const double h = test::support(P, d);
         const std::vector<double> values = points.matmul(column(d)).data();
-        for (const double v : values) below = below && v <= h + 1e-9;
+        for (const double v : values) {
+            below = below && v <= h + 1e-9;
+        }
         // the vertex form agrees
         attained = attained && close(test::support(test::as_vertices(P), d), h, 1e-8);
     }

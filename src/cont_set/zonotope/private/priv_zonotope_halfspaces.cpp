@@ -48,8 +48,9 @@ std::pair<Tensor, Tensor> aux_full_dim(const Zonotope &Z) {
     const Tensor &c = Z.center().expand_dims(-1), &G = Z.generators().matrix_transpose();
     const Tensor facets = priv_zonotope_facet_normals(Z);
     std::vector<int64_t> reversed(std::size_t(facets.shape()[0]));
-    for (std::size_t i = 0; i < reversed.size(); ++i)
+    for (std::size_t i = 0; i < reversed.size(); ++i) {
         reversed[i] = int64_t(reversed.size() - 1 - i);
+    }
     const Tensor C0 = facets.take(reversed, 0);
     const Tensor shift = C0.matmul(c), spread = C0.matmul(G).abs_sum();
     return {Tensor::concat({C0, C0.negative()}, 0),
@@ -71,8 +72,12 @@ std::pair<Tensor, Tensor> priv_zonotope_halfspaces(const Zonotope &Z_in) {
     const Zonotope Z = Z_in.compact("zeros", machine_eps(Z_in.center().dtype()));
     const Tensor &c = Z.center().expand_dims(-1), &G = Z.generators().matrix_transpose();
     const int64_t n = Z.dim(), m = G.shape().back();
-    if (m == 0) return aux_point(c);
-    if (Z.is_full_dim(numerics::kDegenerateZonotope)) return aux_full_dim(Z);
+    if (m == 0) {
+        return aux_point(c);
+    }
+    if (Z.is_full_dim(numerics::kDegenerateZonotope)) {
+        return aux_full_dim(Z);
+    }
 
     // degenerate: the rotated frame U' x, whose last coordinates are flat
     const Tensor padded = m < n ? Tensor::concat({G, G.zeros_like({n, n - m})}, -1) : G;
@@ -80,8 +85,12 @@ std::pair<Tensor, Tensor> priv_zonotope_halfspaces(const Zonotope &Z_in) {
     const Tensor &U = svd[0];
     const std::vector<double> s = svd[1].data();
     int64_t span = 0; // the singular values come in descending order
-    while (span < n && s[span] > 2 * numerics::kDegenerateZonotope) ++span;
-    if (span == 0) return aux_point(c);
+    while (span < n && s[span] > 2 * numerics::kDegenerateZonotope) {
+        ++span;
+    }
+    if (span == 0) {
+        return aux_point(c);
+    }
     const Tensor Ut = U.matrix_transpose();
     const Tensor rows = Ut.slice(0, 0, span), flat = U.slice(1, span, n).matrix_transpose();
     const auto [Cs, ds] =

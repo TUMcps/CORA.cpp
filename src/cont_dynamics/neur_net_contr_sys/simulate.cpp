@@ -43,7 +43,9 @@ std::vector<double> aux_grid(double t0, double t1, double h) {
     const int steps = priv_num_steps(t1 - t0, h);
     std::vector<double> t;
     t.reserve(std::size_t(steps) + 1);
-    for (int i = 0; i < steps; ++i) t.push_back(t0 + i * h);
+    for (int i = 0; i < steps; ++i) {
+        t.push_back(t0 + i * h);
+    }
     t.push_back(t1);
     return t;
 }
@@ -57,7 +59,9 @@ Tensor aux_period(const NonlinearSys &plant, const NeuralNetwork &nn, const Tens
                   double time_step, std::vector<Tensor> &points, std::vector<double> &times) {
     // the network output of the start of the period, held, and the external input
     Tensor input = nn.evaluate(x); // the states (N, n)
-    if (u) input = Tensor::concat({input, u->broadcast_to({x.shape()[0], n_ext})}, -1);
+    if (u) {
+        input = Tensor::concat({input, u->broadcast_to({x.shape()[0], n_ext})}, -1);
+    }
     const std::vector<double> inner = aux_grid(start, end, time_step);
     Tensor state = x;
     for (std::size_t i = 0; i + 1 < inner.size(); ++i) {
@@ -79,20 +83,23 @@ Tensor aux_period(const NonlinearSys &plant, const NeuralNetwork &nn, const Tens
 void aux_check_inputs(const NeurNetContrSys &self, const Tensor &x0, double t_final,
                       double time_step, const std::optional<Tensor> &u) {
     const int64_t n_ext = self.num_external_inputs();
-    if (!(x0.defined() && x0.shape().size() == 2 && x0.shape()[1] == self.dim()))
+    if (!(x0.defined() && x0.shape().size() == 2 && x0.shape()[1] == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "simulate: the start points must be rows (N, " +
                                                  std::to_string(self.dim()) + ")");
-    if (!(t_final > 0 && t_final < 1e300 && time_step > 0))
+    }
+    if (!(t_final > 0 && t_final < 1e300 && time_step > 0)) {
         CORA_FAIL(Error::wrong_value, "simulate: t_final and time_step must be positive, got " +
                                           std::to_string(t_final) + " and " +
                                           std::to_string(time_step));
+    }
     if (!(bool(u) == (n_ext > 0) &&
           (!u || (u->defined() && ((u->shape().size() == 1 && u->shape()[0] == n_ext) ||
                                    (u->shape().size() == 2 && u->shape()[1] == n_ext &&
-                                    (u->shape()[0] == 1 || u->shape()[0] == x0.shape()[0])))))))
+                                    (u->shape()[0] == 1 || u->shape()[0] == x0.shape()[0]))))))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "simulate: the external input must be rows (N, " + std::to_string(n_ext) +
                       ") or one vector, exactly when the system " + "has external inputs");
+    }
 }
 
 } // namespace
@@ -104,7 +111,9 @@ Trajectory NeurNetContrSys::simulate(const Tensor &x0, const std::optional<Tenso
                                      double t_final, double time_step) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, x0, t_final, time_step, u);
+    if (checks.on()) {
+        aux_check_inputs(*this, x0, t_final, time_step, u);
+    }
 
     // 1. the points at the sample times, from the start points
     std::vector<Tensor> points{x0};
@@ -115,9 +124,10 @@ Trajectory NeurNetContrSys::simulate(const Tensor &x0, const std::optional<Tenso
     // 4. the control periods, the last cut to the horizon
     const std::vector<double> periods = aux_grid(0.0, t_final, dt_);
     // 5. each period: the output of the network is held, and the plant runs on the sampling
-    for (std::size_t p = 0; p + 1 < periods.size(); ++p)
+    for (std::size_t p = 0; p + 1 < periods.size(); ++p) {
         x = aux_period(plant_, nn_, x, u, num_external_inputs(), periods[p], periods[p + 1],
                        time_step, points, times);
+    }
     // 6. the points as a trajectory
     return Trajectory::from_points(points, std::move(times));
 }

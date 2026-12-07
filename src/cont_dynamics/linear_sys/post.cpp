@@ -76,9 +76,10 @@ void aux_check_inputs(const LinearSys &self, const ReachState &state, const alg:
     const StepAlgorithm o = priv_step_algorithm("post", alg);
     std::visit([](const auto &a) { a.validate(); }, alg);
     self.validate_step("post", state.homogeneous, o.time_step, o.taylor_terms);
-    if (!(self.A().ndim() == 2))
+    if (!(self.A().ndim() == 2)) {
         CORA_FAIL(Error::not_supported,
                   std::string("post: it supports a single system, not a batch of matrices A"));
+    }
 }
 
 } // namespace
@@ -89,7 +90,9 @@ void aux_check_inputs(const LinearSys &self, const ReachState &state, const alg:
 ReachStep LinearSys::post(const ReachState &state, const alg::LinearReach &alg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, state, alg);
+    if (checks.on()) {
+        aux_check_inputs(*this, state, alg);
+    }
 
     // 1. the algorithm and its options
     const StepAlgorithm o = priv_step_algorithm("post", alg);

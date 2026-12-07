@@ -42,9 +42,11 @@ Expr aux_row(const std::vector<double> &a, double b_i, int64_t i, int64_t q, int
     Expr f(-b_i);
     for (int64_t k = 0; k < q; ++k) {
         Expr mono(a[std::size_t(i * q + k)]);
-        for (int64_t j = 0; j < p; ++j)
-            if (const int e = R[std::size_t(k)][std::size_t(j)]; e > 0)
+        for (int64_t j = 0; j < p; ++j) {
+            if (const int e = R[std::size_t(k)][std::size_t(j)]; e > 0) {
                 mono = mono * pow(Expr::var(int(j)), e);
+            }
+        }
         f = f + mono;
     }
     return f;
@@ -55,7 +57,9 @@ std::vector<Expr> aux_rows(const std::vector<double> &a, const std::vector<doubl
                            int64_t q, int64_t p, const Exponents &R) {
     std::vector<Expr> rows;
     rows.reserve(std::size_t(m));
-    for (int64_t i = 0; i < m; ++i) rows.push_back(aux_row(a, b[std::size_t(i)], i, q, p, R));
+    for (int64_t i = 0; i < m; ++i) {
+        rows.push_back(aux_row(a, b[std::size_t(i)], i, q, p, R));
+    }
     return rows;
 }
 

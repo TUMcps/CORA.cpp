@@ -22,7 +22,9 @@ namespace cora {
 
 /// The dense A (formed on first use for a sparse system).
 const Tensor &LinearSys::A() const {
-    if (!A_sparse_) return A_;
+    if (!A_sparse_) {
+        return A_;
+    }
     // the first caller forms the dense matrix; the others wait for it
     std::call_once(dense_A_->once, [this] { dense_A_->A = A_sparse_->dense_like(*B_); });
     return dense_A_->A;

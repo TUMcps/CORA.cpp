@@ -47,7 +47,9 @@ void backend_specs() {
 
 /// float32 products on CUDA in full precision: TensorFloat-32 would be about 1e-3 off.
 void float32_products_on_cuda() {
-    if (!torch::cuda::is_available()) return;
+    if (!torch::cuda::is_available()) {
+        return;
+    }
     const BackendScope scope("torch:cuda");
     std::vector<double> a(256 * 256), b(256 * 256);
     for (std::size_t i = 0; i < a.size(); ++i) {

@@ -53,16 +53,22 @@ namespace {
 std::vector<int64_t> aux_snake(int64_t h, int64_t w) {
     std::vector<std::vector<int64_t>> A(static_cast<std::size_t>(h),
                                         std::vector<int64_t>(static_cast<std::size_t>(w)));
-    for (int64_t y = 0; y < h; ++y)
-        for (int64_t x = 0; x < w; ++x) A[size_t(y)][size_t(x)] = y * w + x;
+    for (int64_t y = 0; y < h; ++y) {
+        for (int64_t x = 0; x < w; ++x) {
+            A[size_t(y)][size_t(x)] = y * w + x;
+        }
+    }
     std::vector<int64_t> order;
     while (!A.empty() && !A.front().empty()) {
         order.insert(order.end(), A.front().begin(), A.front().end());
         // the rest, columns reversed, transposed: row j is the rest's column (width - 1 - j)
         const std::size_t rows = A.size() - 1, cols = A.front().size();
         std::vector<std::vector<int64_t>> turned(cols, std::vector<int64_t>(rows));
-        for (std::size_t j = 0; j < cols; ++j)
-            for (std::size_t i = 0; i < rows; ++i) turned[j][i] = A[i + 1][cols - 1 - j];
+        for (std::size_t j = 0; j < cols; ++j) {
+            for (std::size_t i = 0; i < rows; ++i) {
+                turned[j][i] = A[i + 1][cols - 1 - j];
+            }
+        }
         A = rows == 0 ? std::vector<std::vector<int64_t>>{} : turned;
     }
     return order;
@@ -80,7 +86,9 @@ std::vector<int64_t> aux_sort_by_sensitivity(const Tensor &sens, std::vector<int
                                              const std::vector<int64_t> &input_size,
                                              int64_t pixels) {
     Tensor S = sens.abs().mean(0);
-    if (!input_size.empty()) S = S.reshape(input_size).mean(0).reshape({pixels});
+    if (!input_size.empty()) {
+        S = S.reshape(input_size).mean(0).reshape({pixels});
+    }
     const std::vector<double> s = S.data();
     std::sort(order.begin(), order.end(), [&](int64_t a, int64_t b) {
         return s[size_t(a)] < s[size_t(b)] || (s[size_t(a)] == s[size_t(b)] && a < b);
@@ -116,7 +124,9 @@ void aux_merge_layer(const NeuralNetwork::Layer &layer, Activation activation,
 void aux_flush_pending(const std::optional<NeuralNetwork::Layer> &pending,
                        std::vector<NeuralNetwork::Layer> &layers,
                        std::vector<Activation> &activations) {
-    if (!pending) return;
+    if (!pending) {
+        return;
+    }
     layers.push_back(*pending);
     activations.push_back(Activation::identity);
 }
@@ -128,26 +138,30 @@ void aux_flush_pending(const std::optional<NeuralNetwork::Layer> &pending,
 void aux_check_inputs(const NeuralNetwork &self, const std::string &method,
                       const std::vector<int64_t> &input_size) {
     // the method and the sizes
-    if (!(method == "in-order" || method == "snake" || method == "sensitivity"))
+    if (!(method == "in-order" || method == "snake" || method == "sensitivity")) {
         CORA_FAIL(Error::wrong_value, "input_neuron_order: the method is 'in-order', 'snake' or "
                                       "'sensitivity', got '" +
                                           method + "'");
+    }
     if (!(input_size.empty() ||
           (input_size.size() == 3 &&
-           input_size[0] * input_size[1] * input_size[2] == self.input_dim())))
+           input_size[0] * input_size[1] * input_size[2] == self.input_dim()))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "input_neuron_order: the input size (C, H, W) " + shape_text(input_size) +
                       " must have the network's " + std::to_string(self.input_dim()) + " inputs");
-    if (!(method != "snake" || !input_size.empty()))
+    }
+    if (!(method != "snake" || !input_size.empty())) {
         CORA_FAIL(Error::wrong_value,
                   std::string("input_neuron_order: a snake needs the input size"));
+    }
 }
 
 /// Raises if the inputs of NeuralNetwork::normal_form are wrong.
 void aux_check_inputs(const NeuralNetwork &self) {
-    if (!(self.is_chain()))
+    if (!(self.is_chain())) {
         CORA_FAIL(Error::not_supported,
                   std::string("normal_form: the layers must be a chain (no residuals or skips)"));
+    }
 }
 
 } // namespace
@@ -162,18 +176,24 @@ NeuralNetwork::input_neuron_order(const std::string &method, const Tensor &x,
                                   const std::vector<int64_t> &input_size) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, method, input_size);
+    if (checks.on()) {
+        aux_check_inputs(*this, method, input_size);
+    }
 
     // 1. the number of pixels of the order
     const int64_t pixels = input_size.empty() ? input_dim() : input_size[1] * input_size[2];
     // 2. the snake's order
-    if (method == "snake") return aux_snake(input_size[1], input_size[2]);
+    if (method == "snake") {
+        return aux_snake(input_size[1], input_size[2]);
+    }
     // 3. the pixels in order
     std::vector<int64_t> order(static_cast<std::size_t>(pixels));
     // 4. their indices
     std::iota(order.begin(), order.end(), int64_t(0));
     // 5. the order as it is
-    if (method == "in-order") return order;
+    if (method == "in-order") {
+        return order;
+    }
     // 6. the pixels by their sensitivity
     return aux_sort_by_sensitivity(sensitivity(x), order, input_size, pixels);
 }
@@ -184,7 +204,9 @@ NeuralNetwork::input_neuron_order(const std::string &method, const Tensor &x,
 NeuralNetwork NeuralNetwork::normal_form() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this);
+    if (checks.on()) {
+        aux_check_inputs(*this);
+    }
 
     // 1. the layers of the normal form
     std::vector<Layer> layers;
@@ -193,8 +215,9 @@ NeuralNetwork NeuralNetwork::normal_form() const {
     // 3. the linear layers merged so far (none: the next layer starts a new one)
     std::optional<Layer> pending;
     // 4. each layer merged into the pending ones until an activation closes them
-    for (std::size_t k = 0; k < layers_.size(); ++k)
+    for (std::size_t k = 0; k < layers_.size(); ++k) {
         aux_merge_layer(layers_[k], activations_[k], pending, layers, activations);
+    }
     // 5. linear layers after the last activation
     aux_flush_pending(pending, layers, activations);
     // 6. the network of the merged layers

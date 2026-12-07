@@ -71,8 +71,9 @@ HybridAutomaton aux_build(const std::vector<Spec> &specs) {
     for (const Spec &s : specs) {
         std::vector<Transition> transitions;
         transitions.reserve(s.edges.size());
-        for (const Edge &e : s.edges)
+        for (const Edge &e : s.edges) {
             transitions.emplace_back(e.guard, LinearReset(e.W, std::nullopt, e.w), e.target);
+        }
         const int64_t n = s.A.shape()[0];
         locations.emplace_back("l" + std::to_string(k++), s.invariant, transitions,
                                LinearSys(s.A, Tensor::zeros({n, 1})), s.c);
@@ -130,10 +131,11 @@ std::pair<std::size_t, std::size_t> aux_compare(const HybridAutomaton &HA,
         test::oracle::check(name + ".sets", int64_t(m.time_interval.size()),
                             int64_t(t.time_interval.size()));
         // the times of a step size that is not a power of two are rounded in the oracle's answer
-        for (const int k : {0, 1})
+        for (const int k : {0, 1}) {
             test::check(std::abs(m.time_point_times.front()[std::size_t(k)] -
                                  t.t_start[std::size_t(k)]) <= 1e-9,
                         name + ": the start time");
+        }
         for (std::size_t k = 0; k < t.time_interval.size() && k < m.time_interval.size(); ++k) {
             const std::string set = name + ".R[" + std::to_string(k) + "]";
             const auto &Z = m.time_interval[k].as<Zonotope>();
@@ -170,7 +172,9 @@ std::vector<Spec> aux_flow_specs(double flow, bool bounded) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("hybridAutomaton.reach", [](test::oracle::Random &rnd) {
         std::size_t stays = 0, sets = 0;
         // small random automata: three locations, two guards of the first, a step size 1/8 and 1/16
@@ -200,7 +204,7 @@ int main() {
             sets += m;
         }
         // the rendezvous instances that the op serves, with coarse steps (the oracle is slow)
-        if (std::getenv("CORACPP_ORACLE_SLOW") != nullptr)
+        if (std::getenv("CORACPP_ORACLE_SLOW") != nullptr) {
             for (const char *name : {"SRA01", "SRNA01", "SRU01"}) {
                 auto [problem, alg] = cora::bench::rendezvous::options(name);
                 // a start near the docking guard x = -100 and a short horizon
@@ -215,6 +219,7 @@ int main() {
                                                 problem, alg);
                 test::check(n >= 2 && m > 50, std::string("hybridAutomaton.reach: ") + name);
             }
+        }
     });
     return test::finish("lean hybrid automaton reach");
 }

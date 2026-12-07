@@ -55,8 +55,11 @@ double aux_determinant(const std::vector<double> &A, int64_t k) {
     det[0] = 1.0;
     for (std::size_t mask = 1; mask < det.size(); ++mask) {
         std::vector<int64_t> columns;
-        for (int64_t j = 0; j < k; ++j)
-            if (mask >> j & 1) columns.push_back(j);
+        for (int64_t j = 0; j < k; ++j) {
+            if (mask >> j & 1) {
+                columns.push_back(j);
+            }
+        }
         const int64_t left = int64_t(columns.size()), row = k - left;
         double sum = 0.0;
         for (int64_t p = left - 1; p >= 0; --p) {
@@ -76,8 +79,12 @@ std::vector<double> aux_cross(const std::vector<double> &Q, int64_t n) {
     for (int64_t i = 0; i < n; ++i) {
         int64_t row = 0;
         for (int64_t r = 0; r < n; ++r) {
-            if (r == i) continue;
-            for (int64_t j = 0; j < k; ++j) minor[row * k + j] = Q[r * k + j];
+            if (r == i) {
+                continue;
+            }
+            for (int64_t j = 0; j < k; ++j) {
+                minor[row * k + j] = Q[r * k + j];
+            }
             ++row;
         }
         const double det = aux_determinant(minor, k);
@@ -93,9 +100,13 @@ std::vector<double> aux_cross(const std::vector<double> &Q, int64_t n) {
 /// right.
 void aux_normalize(std::vector<double> &v) {
     double sum = 0.0;
-    for (std::size_t i = v.size(); i-- > 0;) sum = std::abs(v[i]) * std::abs(v[i]) + sum;
+    for (std::size_t i = v.size(); i-- > 0;) {
+        sum = std::abs(v[i]) * std::abs(v[i]) + sum;
+    }
     const double length = std::sqrt(sum);
-    for (double &x : v) x /= length;
+    for (double &x : v) {
+        x /= length;
+    }
 }
 
 } // namespace
@@ -106,37 +117,56 @@ void aux_normalize(std::vector<double> &v) {
 Tensor priv_zonotope_facet_normals(const Zonotope &Z) {
     const HostZonotope H = priv_host_zonotope(Z);
     const Tensor &G = Z.generators().matrix_transpose();
-    if (H.n == 1) return Tensor::like(G, {1.0}, {1, 1});
+    if (H.n == 1) {
+        return Tensor::like(G, {1.0}, {1, 1});
+    }
     const int64_t k = H.n - 1;
     // the subsets of k generators in lexicographic order, CORA's
     std::vector<int64_t> subsets, subset(k);
-    for (int64_t i = 0; i < k; ++i) subset[i] = i;
+    for (int64_t i = 0; i < k; ++i) {
+        subset[i] = i;
+    }
     while (H.m >= k) {
         subsets.insert(subsets.end(), subset.begin(), subset.end());
         int64_t i = k - 1;
-        while (i >= 0 && subset[i] == H.m - k + i) --i;
-        if (i < 0) break;
+        while (i >= 0 && subset[i] == H.m - k + i) {
+            --i;
+        }
+        if (i < 0) {
+            break;
+        }
         ++subset[i];
-        for (int64_t j = i + 1; j < k; ++j) subset[j] = subset[j - 1] + 1;
+        for (int64_t j = i + 1; j < k; ++j) {
+            subset[j] = subset[j - 1] + 1;
+        }
     }
     // the subsets whose cross product is not zero, with the normalized product on the host
     std::vector<int64_t> columns;
     std::vector<double> unit, cross;
     for (int64_t s = 0; s < int64_t(subsets.size()) / std::max<int64_t>(k, 1); ++s) {
         std::vector<double> Q(H.n * k);
-        for (int64_t r = 0; r < H.n; ++r)
-            for (int64_t j = 0; j < k; ++j) Q[r * k + j] = H.G[r * H.m + subsets[s * k + j]];
+        for (int64_t r = 0; r < H.n; ++r) {
+            for (int64_t j = 0; j < k; ++j) {
+                Q[r * k + j] = H.G[r * H.m + subsets[s * k + j]];
+            }
+        }
         std::vector<double> v = aux_cross(Q, H.n);
-        if (std::all_of(v.begin(), v.end(), [](double x) { return x == 0.0; })) continue;
+        if (std::all_of(v.begin(), v.end(), [](double x) { return x == 0.0; })) {
+            continue;
+        }
         columns.insert(columns.end(), subsets.begin() + s * k, subsets.begin() + (s + 1) * k);
         cross.insert(cross.end(), v.begin(), v.end());
         aux_normalize(v);
         unit.insert(unit.end(), v.begin(), v.end());
     }
     const int64_t rows = int64_t(columns.size()) / k;
-    if (rows == 0) return G.zeros_like({0, H.n});
+    if (rows == 0) {
+        return G.zeros_like({0, H.n});
+    }
     const Tensor value = Tensor::like(G, unit, {rows, H.n});
-    if (!G.requires_grad()) return value;
+    if (!G.requires_grad()) {
+        return value;
+    }
     // the gradient: w - Q (Q'Q)^-1 Q' w, normalized, is the normal up to rounding; only it enters
     const Tensor Q = G.take(columns, -1).reshape({H.n, rows, k}).permute_dims({1, 0, 2});
     const Tensor w = Tensor::like(G, cross, {rows, H.n, 1});

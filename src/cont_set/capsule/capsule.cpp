@@ -49,7 +49,9 @@ bool aux_finite(const Tensor &t) { return priv_all(t.detach().isfinite()); }
 /// The batch shape of a center (..., n): (...), the shape of the radius.
 Shape aux_radius_shape(const Tensor &c) {
     std::vector<int64_t> shape = c.shape();
-    if (!shape.empty()) shape.pop_back();
+    if (!shape.empty()) {
+        shape.pop_back();
+    }
     return Shape(shape);
 }
 
@@ -64,26 +66,33 @@ void aux_check_inputs(const Tensor &c, const Tensor &g, const Tensor &r) {
     const auto wrong_value = [](const std::string &text) {
         CORA_FAIL(Error::wrong_value, "Capsule: " + text);
     };
-    if (!c.defined() || !g.defined() || !r.defined())
+    if (!c.defined() || !g.defined() || !r.defined()) {
         return wrong_value("the center, the generator and the radius must be tensors");
+    }
     // the center and the generator are vectors of at least one entry
-    for (const Tensor *vector : {&c, &g})
-        if (vector->ndim() < 1 || vector->shape().back() < 1)
+    for (const Tensor *vector : {&c, &g}) {
+        if (vector->ndim() < 1 || vector->shape().back() < 1) {
             return wrong_value("the center and the generator must be nonempty vectors (..., n), "
                                "got the shape " +
                                shape_text(vector->shape()));
-    if (c.shape() != g.shape())
+        }
+    }
+    if (c.shape() != g.shape()) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   std::string("Capsule: Dimension of center and generator do "
                               "not match."));
+    }
     // one radius per capsule of the batch
-    if (r.shape() != aux_radius_shape(c))
+    if (r.shape() != aux_radius_shape(c)) {
         return wrong_value("the radius must be a number (...) per capsule, got the shape " +
                            shape_text(r.shape()));
-    if (!aux_finite(c) || !aux_finite(g) || !aux_finite(r))
+    }
+    if (!aux_finite(c) || !aux_finite(g) || !aux_finite(r)) {
         return wrong_value("the entries must be finite");
-    if (!priv_all(r.detach().greater_equal(r.zeros_like())))
+    }
+    if (!priv_all(r.detach().greater_equal(r.zeros_like()))) {
         return wrong_value("the radius must be nonnegative");
+    }
 }
 
 
@@ -91,17 +100,21 @@ void aux_check_inputs(const Tensor &c, const Tensor &g, const Tensor &r) {
 
 /// Raises if the inputs of Capsule::Capsule are wrong.
 void aux_check_inputs(const Interval &I) {
-    if (!(!I.is_empty())) CORA_FAIL(Error::empty_set, std::string("Capsule: the box is empty"));
-    if (!(I.elem_rank() == 1))
+    if (!(!I.is_empty())) {
+        CORA_FAIL(Error::empty_set, std::string("Capsule: the box is empty"));
+    }
+    if (!(I.elem_rank() == 1)) {
         CORA_FAIL(Error::not_supported,
                   std::string("Capsule: the box must be a vector, not an interval matrix"));
+    }
 }
 
 /// Raises if the inputs of Capsule::Capsule are wrong.
 void aux_check_inputs(const Zonotope &Z) {
-    if (!(Z.center().ndim() == 1))
+    if (!(Z.center().ndim() == 1)) {
         CORA_FAIL(Error::not_supported,
                   std::string("Capsule: a zonotope converts one at a time, not as a batch"));
+    }
 }
 
 } // namespace
@@ -119,7 +132,9 @@ Capsule::Capsule(const Tensor &c, const Tensor &g, Tensor r)
     : ContSet(kClassId), c_(c), g_(g), r_(std::move(r)) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(c_, g_, r_);
+    if (checks.on()) {
+        aux_check_inputs(c_, g_, r_);
+    }
 }
 
 Capsule::Capsule(const Tensor &c, const Tensor &g, double r)
@@ -135,7 +150,9 @@ Capsule::Capsule(const Tensor &c) : Capsule(c, c.defined() ? c.zeros_like() : Te
 Capsule::Capsule(const Interval &I) : ContSet(kClassId) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(I);
+    if (checks.on()) {
+        aux_check_inputs(I);
+    }
 
     // 1. half widths of the box, as a column
     const Tensor rad = I.half_width().expand_dims(-1);
@@ -160,7 +177,9 @@ Capsule::Capsule(const Interval &I) : ContSet(kClassId) {
 Capsule::Capsule(const Zonotope &Z) : ContSet(kClassId) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(Z);
+    if (checks.on()) {
+        aux_check_inputs(Z);
+    }
 
     // 1. dimension
     const int64_t n = Z.dim();
@@ -169,7 +188,9 @@ Capsule::Capsule(const Zonotope &Z) : ContSet(kClassId) {
     // 3. B: the left singular vectors of [-G, G]
     Tensor B = Tensor::concat({G.negative(), G}, 1).svd()[0];
     // 4. complete B to n columns
-    if (B.shape().back() < n) B = Tensor::concat({B, G.eye_like(n)}, 1).qr().first;
+    if (B.shape().back() < n) {
+        B = Tensor::concat({B, G.eye_like(n)}, 1).qr().first;
+    }
     // 5. the box of the rotated zonotope as a capsule
     const Capsule rotated(Z.linear_map(B.matrix_transpose()).interval());
     // 6. center: rotated back

@@ -32,8 +32,9 @@ namespace {
 
 /// Raises if the inputs of Zonotope::box are wrong.
 void aux_check_inputs(int64_t elem_rank) {
-    if (!(elem_rank == 1))
+    if (!(elem_rank == 1)) {
         CORA_FAIL(Error::not_supported, std::string("box: not for a matrix zonotope"));
+    }
 }
 
 } // namespace
@@ -44,7 +45,9 @@ void aux_check_inputs(int64_t elem_rank) {
 Zonotope Zonotope::box() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(elem_rank_);
+    if (checks.on()) {
+        aux_check_inputs(elem_rank_);
+    }
 
     // 1. one axis generator per dimension: the radius, summed over the generators
     return {c_, G_.abs_sum_rows().diag()};

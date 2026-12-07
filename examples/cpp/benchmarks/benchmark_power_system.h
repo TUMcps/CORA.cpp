@@ -47,7 +47,9 @@ class EquationParser {
         // the sum, then nothing but blanks
         const Expr e = sum_();
         skip_();
-        if (i_ != s_.size()) fail_("trailing characters");
+        if (i_ != s_.size()) {
+            fail_("trailing characters");
+        }
         return e;
     }
 
@@ -63,7 +65,9 @@ class EquationParser {
                                  s_);
     }
     void skip_() {
-        while (i_ < s_.size() && std::isspace(static_cast<unsigned char>(s_[i_]))) ++i_;
+        while (i_ < s_.size() && std::isspace(static_cast<unsigned char>(s_[i_]))) {
+            ++i_;
+        }
     }
     bool take_(char c) {
         skip_();
@@ -77,30 +81,36 @@ class EquationParser {
     Expr sum_() {
         Expr e = product_();
         for (;;) {
-            if (take_('+'))
+            if (take_('+')) {
                 e = e + product_();
-            else if (take_('-'))
+            } else if (take_('-')) {
                 e = e - product_();
-            else
+            } else {
                 return e;
+            }
         }
     }
     // product := unary (('*' | '/') unary)*
     Expr product_() {
         Expr e = unary_();
         for (;;) {
-            if (take_('*'))
+            if (take_('*')) {
                 e = e * unary_();
-            else if (take_('/'))
+            } else if (take_('/')) {
                 e = e / unary_();
-            else
+            } else {
                 return e;
+            }
         }
     }
     // unary := ('-' | '+') unary | power
     Expr unary_() {
-        if (take_('-')) return -unary_();
-        if (take_('+')) return unary_();
+        if (take_('-')) {
+            return -unary_();
+        }
+        if (take_('+')) {
+            return unary_();
+        }
         return power_();
     }
     // power := atom ('^' exponent)*, left associative; the exponent is a number
@@ -119,39 +129,62 @@ class EquationParser {
         skip_();
         char *end = nullptr;
         const double v = std::strtod(s_.c_str() + i_, &end);
-        if (end == s_.c_str() + i_) fail_("a number is expected");
+        if (end == s_.c_str() + i_) {
+            fail_("a number is expected");
+        }
         i_ = static_cast<std::size_t>(end - s_.c_str());
         return v;
     }
     // atom := number | pi | name '(' argument ')' | '(' sum ')'
     Expr atom_() {
         skip_();
-        if (i_ >= s_.size()) fail_("unexpected end");
+        if (i_ >= s_.size()) {
+            fail_("unexpected end");
+        }
         if (take_('(')) {
             const Expr e = sum_();
-            if (!take_(')')) fail_("')' is expected");
+            if (!take_(')')) {
+                fail_("')' is expected");
+            }
             return e;
         }
-        if (std::isdigit(static_cast<unsigned char>(s_[i_])) || s_[i_] == '.')
+        if (std::isdigit(static_cast<unsigned char>(s_[i_])) || s_[i_] == '.') {
             return Expr(number_());
+        }
         std::size_t j = i_;
-        while (j < s_.size() && std::isalpha(static_cast<unsigned char>(s_[j]))) ++j;
+        while (j < s_.size() && std::isalpha(static_cast<unsigned char>(s_[j]))) {
+            ++j;
+        }
         const std::string name = s_.substr(i_, j - i_);
         i_ = j;
-        if (name == "pi") return Expr(3.141592653589793);
-        if (!take_('(')) fail_("'(' is expected after " + name);
+        if (name == "pi") {
+            return Expr(3.141592653589793);
+        }
+        if (!take_('(')) {
+            fail_("'(' is expected after " + name);
+        }
         // x(i), y(i), u(i) index (1-based); sin and cos take an expression
         if (name == "x" || name == "y" || name == "u") {
             const auto k = static_cast<std::size_t>(number_());
-            if (!take_(')')) fail_("')' is expected");
+            if (!take_(')')) {
+                fail_("')' is expected");
+            }
             const std::vector<Expr> &v = name == "x" ? x_ : name == "y" ? y_ : u_;
-            if (k < 1 || k > v.size()) fail_("the index " + std::to_string(k) + " of " + name);
+            if (k < 1 || k > v.size()) {
+                fail_("the index " + std::to_string(k) + " of " + name);
+            }
             return v[k - 1];
         }
         const Expr arg = sum_();
-        if (!take_(')')) fail_("')' is expected");
-        if (name == "sin") return sin(arg);
-        if (name == "cos") return cos(arg);
+        if (!take_(')')) {
+            fail_("')' is expected");
+        }
+        if (name == "sin") {
+            return sin(arg);
+        }
+        if (name == "cos") {
+            return cos(arg);
+        }
         fail_("the function " + name);
     }
 };
@@ -188,25 +221,37 @@ class PowerSystemData {
                               {},
                               {}};
             // the equations as text
-            for (const Json &e : m["dyn"].array) c.dyn.push_back(e.string);
-            for (const Json &e : m["con"].array) c.con.push_back(e.string);
+            for (const Json &e : m["dyn"].array) {
+                c.dyn.push_back(e.string);
+            }
+            for (const Json &e : m["con"].array) {
+                c.con.push_back(e.string);
+            }
             const Json &b = m["bus"];
             for (const auto &[key, set] :
                  {std::pair<const char *, std::vector<int> *>{"generator", &c.bus.generator},
                   {"load", &c.bus.load},
                   {"slack", &c.bus.slack},
                   {"input", &c.bus.input},
-                  {"fault", &c.bus.fault}})
-                for (const Json &v : b[key].array) set->push_back(static_cast<int>(v.integer()));
-            for (const Json &v : m["VM"].array) c.VM.push_back(v.number);
+                  {"fault", &c.bus.fault}}) {
+                for (const Json &v : b[key].array) {
+                    set->push_back(static_cast<int>(v.integer()));
+                }
+            }
+            for (const Json &v : m["VM"].array) {
+                c.VM.push_back(v.number);
+            }
             cases_.push_back(std::move(c));
         }
     }
 
     /// The case of that name.
     const PowerSystemCase &at(const std::string &name) const {
-        for (const PowerSystemCase &c : cases_)
-            if (c.name == name) return c;
+        for (const PowerSystemCase &c : cases_) {
+            if (c.name == name) {
+                return c;
+            }
+        }
         throw std::runtime_error("TSPS25: no case " + name);
     }
 
@@ -218,8 +263,9 @@ class PowerSystemData {
             return [&rows](const std::vector<Expr> &x, const std::vector<Expr> &y,
                            const std::vector<Expr> &u) {
                 std::vector<Expr> out;
-                for (const std::string &row : rows)
+                for (const std::string &row : rows) {
                     out.push_back(EquationParser(row, x, y, u).parse());
+                }
                 return out;
             };
         };
@@ -243,8 +289,11 @@ inline PowerSystemData load_power_system() {
 
 /// The 1-based position of `bus` in the list, as MATLAB's find.
 inline int find_bus(const std::vector<int> &all, int bus) {
-    for (std::size_t i = 0; i < all.size(); ++i)
-        if (all[i] == bus) return static_cast<int>(i) + 1;
+    for (std::size_t i = 0; i < all.size(); ++i) {
+        if (all[i] == bus) {
+            return static_cast<int>(i) + 1;
+        }
+    }
     throw std::runtime_error("indexForSubsystems: bus " + std::to_string(bus) +
                              " is not in the system");
 }
@@ -278,8 +327,9 @@ inline DaeSubsystem subsystem_index(const PowerSystemData &data, const PowerSyst
     // the generators: three states each, the generator's input
     for (int i = 1; i <= sGen; ++i) {
         const int global = find_bus(all, sub.bus.generator[std::size_t(i - 1)]);
-        for (int k = 1; k <= 3; ++k)
+        for (int k = 1; k <= 3; ++k) {
             set(X, full.states, sGen * (k - 1) + i, nGen * (k - 1) + global);
+        }
         set(Uu, full.inputs, i, global);
     }
     // the buses: the voltage and the angle, and the load input
@@ -301,10 +351,11 @@ inline DaeSubsystem subsystem_index(const PowerSystemData &data, const PowerSyst
         const bool generator = std::find(full.bus.generator.begin(), full.bus.generator.end(),
                                          bus) != full.bus.generator.end();
         if (global != 1) {
-            if (generator)
+            if (generator) {
                 set(Uv, nGen, sGen + i, global);
-            else
+            } else {
                 set(Uy, full.constraints, sGen + i, global);
+            }
             set(Uy, full.constraints, sGen + sInput + i, nBus + global - 1);
         } else {
             set(Uv, nGen, sGen + 1, 1); // CORA writes the first input here, whichever i is

@@ -36,7 +36,9 @@ Polytope aux_guard(test::oracle::Random &rnd, const std::vector<Zonotope> &sets,
         const Tensor row = A.slice(-2, i, i + 1).squeeze(-2);
         b[std::size_t(i)] = -S.support_function(-row).item() + rnd.uniform(-1, 1);
     }
-    if (!equality) return {A, Tensor::from_data(b, {p})};
+    if (!equality) {
+        return {A, Tensor::from_data(b, {p})};
+    }
     const Tensor Ae = rnd.matrix(1, n);
     const Tensor be =
         Ae.matmul(sets.front().center().expand_dims(-1)).squeeze(-1) + rnd.uniform(-2.0, 2.0);
@@ -49,7 +51,9 @@ Polytope aux_guard(test::oracle::Random &rnd, const std::vector<Zonotope> &sets,
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("location.potInt", [](test::oracle::Random &rnd) {
         std::size_t hit = 0, scanned = 0; // the pairs found, and those of the two scanned guards
         for (const int64_t n : {2, 3}) {
@@ -79,8 +83,9 @@ int main() {
                 mine.push_back(hits.sets[k]);
             }
             for (const std::vector<int64_t> &pair :
-                 lean::Location::pot_int(guards, targets, 2, sets))
+                 lean::Location::pot_int(guards, targets, 2, sets)) {
                 theirs.insert(theirs.end(), pair.begin(), pair.end());
+            }
             test::oracle::check(mine, theirs);
             hit += mine.size() / 2;
             scanned += 2 * sets.size();

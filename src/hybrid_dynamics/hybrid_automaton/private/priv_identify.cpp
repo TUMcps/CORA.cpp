@@ -62,7 +62,9 @@ constexpr double kInfinity = std::numeric_limits<double>::infinity();
 
 /// The median of the values (0 for none).
 double aux_median(std::vector<double> v) {
-    if (v.empty()) return 0;
+    if (v.empty()) {
+        return 0;
+    }
     std::nth_element(v.begin(), v.begin() + long(v.size() / 2), v.end());
     return v[v.size() / 2];
 }
@@ -73,12 +75,15 @@ std::vector<std::tuple<int64_t, int64_t, int64_t>> aux_stretches(const HybridDat
     for (int64_t r = 0; r < d.R; ++r) {
         int64_t start = 0;
         const int64_t L = d.length[std::size_t(r)];
-        for (int64_t k = 0; k + 1 < L; ++k)
+        for (int64_t k = 0; k + 1 < L; ++k) {
             if (d.jump[std::size_t(r * (d.K - 1) + k)]) {
                 out.emplace_back(r, start, k + 1);
                 start = k + 1;
             }
-        if (L > start) out.emplace_back(r, start, L);
+        }
+        if (L > start) {
+            out.emplace_back(r, start, L);
+        }
     }
     return out;
 }
@@ -86,7 +91,9 @@ std::vector<std::tuple<int64_t, int64_t, int64_t>> aux_stretches(const HybridDat
 /// The regressors [x; 1; u] (R, K, q) of every point.
 Tensor aux_regressors(const HybridData &d) {
     std::vector<Tensor> parts{d.x, d.x.ones_like(Shape{d.R, d.K, 1})};
-    if (d.m > 0) parts.push_back(d.u);
+    if (d.m > 0) {
+        parts.push_back(d.u);
+    }
     return Tensor::concat(parts, 2);
 }
 
@@ -111,14 +118,22 @@ std::pair<Tensor, std::vector<int64_t>> aux_local_models(const HybridData &d, co
                                                          int64_t W) {
     const int64_t q = Z.shape()[2];
     std::vector<int64_t> starts; // the first point (r K + k) of every window
-    for (const auto &[r, s0, s1] : aux_stretches(d))
-        for (int64_t k = s0; k + W <= s1; ++k) starts.push_back(r * d.K + k);
+    for (const auto &[r, s0, s1] : aux_stretches(d)) {
+        for (int64_t k = s0; k + W <= s1; ++k) {
+            starts.push_back(r * d.K + k);
+        }
+    }
     std::vector<int64_t> points;
-    if (starts.empty()) return {Tensor(), points};
+    if (starts.empty()) {
+        return {Tensor(), points};
+    }
     // the windows as one batch: their regressors and derivatives
     std::vector<int64_t> idx;
-    for (const int64_t s : starts)
-        for (int64_t j = 0; j < W; ++j) idx.push_back(s + j);
+    for (const int64_t s : starts) {
+        for (int64_t j = 0; j < W; ++j) {
+            idx.push_back(s + j);
+        }
+    }
     const int64_t N = int64_t(starts.size());
     const Tensor Zw = Z.reshape(Shape{d.R * d.K, q}).take(idx, 0).reshape(Shape{N, W, q});
     const Tensor Dw = d.dx.reshape(Shape{d.R * d.K, d.n}).take(idx, 0).reshape(Shape{N, W, d.n});
@@ -126,13 +141,15 @@ std::pair<Tensor, std::vector<int64_t>> aux_local_models(const HybridData &d, co
     const std::vector<double> err = residual.data();
     // every point takes the window of the least error that holds it
     std::map<int64_t, std::pair<double, int64_t>> best;
-    for (int64_t w = 0; w < N; ++w)
+    for (int64_t w = 0; w < N; ++w) {
         for (int64_t j = 0; j < W; ++j) {
             const int64_t pt = starts[std::size_t(w)] + j;
             const auto it = best.find(pt);
-            if (it == best.end() || err[std::size_t(w)] < it->second.first)
+            if (it == best.end() || err[std::size_t(w)] < it->second.first) {
                 best[pt] = {err[std::size_t(w)], w};
+            }
         }
+    }
     std::vector<int64_t> chosen;
     for (const auto &[pt, ew] : best) {
         points.push_back(pt);
@@ -168,15 +185,21 @@ void aux_smooth(const HybridData &d, std::vector<int64_t> &labels, int64_t dwell
                     continue;
                 }
                 int64_t e = k;
-                while (e < L && lab[e] == lab[k]) ++e;
+                while (e < L && lab[e] == lab[k]) {
+                    ++e;
+                }
                 const bool whole = k == 0 && e == L;
                 if (e - k < dwell && !whole) {
                     // the label before (skipping unlabeled points), else the one after
                     int64_t before = -1;
-                    for (int64_t j = k - 1; j >= 0 && before < 0; --j) before = lab[j];
+                    for (int64_t j = k - 1; j >= 0 && before < 0; --j) {
+                        before = lab[j];
+                    }
                     const int64_t to = before >= 0 ? before : (e < L ? lab[e] : -1);
                     if (to >= 0 && to != lab[k]) {
-                        for (int64_t j = k; j < e; ++j) lab[j] = to;
+                        for (int64_t j = k; j < e; ++j) {
+                            lab[j] = to;
+                        }
                         again = true;
                     }
                 }
@@ -193,8 +216,11 @@ Tensor aux_refine(const HybridData &d, const Tensor &Z, std::vector<int64_t> &la
     const Tensor Zf = Z.reshape(Shape{P, q}), Df = d.dx.reshape(Shape{P, d.n});
     const std::vector<double> nan = Df.isnan().any(1).data();
     std::vector<int64_t> valid;
-    for (int64_t i = 0; i < P; ++i)
-        if (nan[std::size_t(i)] == 0) valid.push_back(i);
+    for (int64_t i = 0; i < P; ++i) {
+        if (nan[std::size_t(i)] == 0) {
+            valid.push_back(i);
+        }
+    }
     const Tensor Zv = Zf.take(valid, 0), Dv = Df.take(valid, 0);
     Tensor models = Z.zeros_like(Shape{C, d.n, q});
     for (int it = 0; it < 20; ++it) {
@@ -202,8 +228,11 @@ Tensor aux_refine(const HybridData &d, const Tensor &Z, std::vector<int64_t> &la
         std::vector<Tensor> fits;
         for (int64_t c = 0; c < C; ++c) {
             std::vector<int64_t> mine;
-            for (std::size_t i = 0; i < valid.size(); ++i)
-                if (labels[std::size_t(valid[i])] == c) mine.push_back(int64_t(i));
+            for (std::size_t i = 0; i < valid.size(); ++i) {
+                if (labels[std::size_t(valid[i])] == c) {
+                    mine.push_back(int64_t(i));
+                }
+            }
             if (int64_t(mine.size()) < q) {
                 fits.push_back(models.slice(0, c, c + 1).squeeze(0));
                 continue;
@@ -220,12 +249,15 @@ Tensor aux_refine(const HybridData &d, const Tensor &Z, std::vector<int64_t> &la
         const std::vector<double> best =
             (pred - Dv.expand_dims(1)).square().sum(2).argmin(1).data();
         std::vector<int64_t> next = labels;
-        for (std::size_t i = 0; i < valid.size(); ++i)
+        for (std::size_t i = 0; i < valid.size(); ++i) {
             next[std::size_t(valid[i])] = int64_t(best[i]);
+        }
         aux_smooth(d, next, q);
         const bool changed = next != labels;
         labels = std::move(next);
-        if (!changed) break;
+        if (!changed) {
+            break;
+        }
     }
     return models;
 }
@@ -237,13 +269,20 @@ std::vector<int64_t> aux_split(const HybridData &d, const Tensor &Z, const Hybri
     const int64_t q = Z.shape()[2], P = d.R * d.K;
     const Tensor Zf = Z.reshape(Shape{P, q, 1}), Df = d.dx.reshape(Shape{P, d.n});
     std::vector<int64_t> labels = c.labels, valid;
-    for (int64_t i = 0; i < P; ++i)
-        if (labels[std::size_t(i)] >= 0) valid.push_back(i);
-    if (valid.empty()) return labels;
+    for (int64_t i = 0; i < P; ++i) {
+        if (labels[std::size_t(i)] >= 0) {
+            valid.push_back(i);
+        }
+    }
+    if (valid.empty()) {
+        return labels;
+    }
     // the residual of every point under its own model; the largest one in C + 1 split off
     std::vector<int64_t> own;
     own.reserve(valid.size());
-    for (const int64_t i : valid) own.push_back(labels[std::size_t(i)]);
+    for (const int64_t i : valid) {
+        own.push_back(labels[std::size_t(i)]);
+    }
     const Tensor pred = c.models.take(own, 0).matmul(Zf.take(valid, 0)).squeeze(-1);
     const std::vector<double> res = (pred - Df.take(valid, 0)).square().sum(1).data();
     std::vector<double> sorted = res;
@@ -251,8 +290,11 @@ std::vector<int64_t> aux_split(const HybridData &d, const Tensor &Z, const Hybri
     std::nth_element(sorted.begin(), sorted.begin() + long(std::min(cut, sorted.size() - 1)),
                      sorted.end());
     const double threshold = sorted[std::min(cut, sorted.size() - 1)];
-    for (std::size_t i = 0; i < valid.size(); ++i)
-        if (res[i] >= threshold && res[i] > 0) labels[std::size_t(valid[i])] = C;
+    for (std::size_t i = 0; i < valid.size(); ++i) {
+        if (res[i] >= threshold && res[i] > 0) {
+            labels[std::size_t(valid[i])] = C;
+        }
+    }
     return labels;
 }
 
@@ -260,9 +302,11 @@ std::vector<int64_t> aux_split(const HybridData &d, const Tensor &Z, const Hybri
 /// run.
 std::vector<int64_t> aux_filled(const HybridData &d, const std::vector<int64_t> &labels) {
     std::vector<int64_t> out = labels;
-    for (int64_t r = 0; r < d.R; ++r)
+    for (int64_t r = 0; r < d.R; ++r) {
         for (int64_t k = 0; k < d.length[std::size_t(r)]; ++k) {
-            if (out[std::size_t(r * d.K + k)] >= 0) continue;
+            if (out[std::size_t(r * d.K + k)] >= 0) {
+                continue;
+            }
             for (int64_t off = 1; off < d.K; ++off) {
                 const int64_t a = k - off, b = k + off;
                 if (a >= 0 && labels[std::size_t(r * d.K + a)] >= 0) {
@@ -275,6 +319,7 @@ std::vector<int64_t> aux_filled(const HybridData &d, const std::vector<int64_t> 
                 }
             }
         }
+    }
     return out;
 }
 
@@ -289,13 +334,16 @@ double aux_error(const HybridData &d, const Tensor &models, const std::vector<in
     for (int64_t k = 0; k + 1 < d.K; ++k) {
         // the model of every run at step k, then one RK4 step
         std::vector<int64_t> lab(static_cast<std::size_t>(d.R));
-        for (int64_t r = 0; r < d.R; ++r)
+        for (int64_t r = 0; r < d.R; ++r) {
             lab[std::size_t(r)] = std::max<int64_t>(0, filled[std::size_t(r * d.K + k)]);
+        }
         const Tensor Th = models.take(lab, 0); // (R, n, q)
         const Tensor uk = d.m > 0 ? d.u.slice(1, k, k + 1).squeeze(1) : Tensor();
         const auto f = [&](const Tensor &z) {
             std::vector<Tensor> parts{z, z.ones_like(Shape{d.R, 1})};
-            if (d.m > 0) parts.push_back(uk);
+            if (d.m > 0) {
+                parts.push_back(uk);
+            }
             return Th.matmul(Tensor::concat(parts, 1).reshape(Shape{d.R, q, 1})).squeeze(-1);
         };
         const double h = d.time_step;
@@ -305,17 +353,19 @@ double aux_error(const HybridData &d, const Tensor &models, const std::vector<in
         // the runs that jump restart from the data; the distance of the others
         const Tensor next = d.x.slice(1, k + 1, k + 2).squeeze(1);
         std::vector<double> restart(std::size_t(d.R), 0.0);
-        for (int64_t r = 0; r < d.R; ++r)
+        for (int64_t r = 0; r < d.R; ++r) {
             restart[std::size_t(r)] =
                 k + 1 >= d.length[std::size_t(r)] || d.jump[std::size_t(r * (d.K - 1) + k)];
+        }
         const Tensor flag = Tensor::like(x, restart, {d.R, 1});
         x = Tensor::where(flag, Tensor::where(next.isnan(), x.zeros_like(), next), x);
         const std::vector<double> dist = (x - next).square().sum(1).sqrt().data();
-        for (int64_t r = 0; r < d.R; ++r)
+        for (int64_t r = 0; r < d.R; ++r) {
             if (k + 1 < d.length[std::size_t(r)]) {
                 total += dist[std::size_t(r)];
                 ++count;
             }
+        }
     }
     return count > 0 ? total / double(count) : 0.0;
 }
@@ -332,7 +382,9 @@ struct Crossing {
 /// The rows of the points (N, n) as a tensor like `like`.
 Tensor aux_rows(const Tensor &like, const std::vector<std::vector<double>> &pts, int64_t n) {
     std::vector<double> flat;
-    for (const std::vector<double> &p : pts) flat.insert(flat.end(), p.begin(), p.end());
+    for (const std::vector<double> &p : pts) {
+        flat.insert(flat.end(), p.begin(), p.end());
+    }
     return Tensor::like(like, flat, {int64_t(pts.size()), n});
 }
 
@@ -358,10 +410,14 @@ std::pair<std::vector<double>, double> aux_surface(const Tensor &like,
     // the side of the inside points
     const std::vector<double> side = inside.matmul(w.reshape(Shape{n, 1})).squeeze(-1).data();
     int64_t below = 0;
-    for (const double s : side) below += s <= d ? 1 : 0;
+    for (const double s : side) {
+        below += s <= d ? 1 : 0;
+    }
     std::vector<double> wv = w.data();
     if (2 * below < int64_t(side.size())) {
-        for (double &x : wv) x = -x;
+        for (double &x : wv) {
+            x = -x;
+        }
         d = -d;
     }
     return {wv, d};
@@ -370,7 +426,9 @@ std::pair<std::vector<double>, double> aux_surface(const Tensor &like,
 /// The reset x+ = R x + r fit to the states before and after the jumps (minimum norm).
 LinearReset aux_reset(const Tensor &like, const Crossing &c, int64_t n) {
     std::vector<std::vector<double>> before = c.before;
-    for (std::vector<double> &b : before) b.push_back(1.0);
+    for (std::vector<double> &b : before) {
+        b.push_back(1.0);
+    }
     const Tensor X1 = aux_rows(like, before, n + 1), X2 = aux_rows(like, c.after, n);
     const Tensor M = X1.pinv().matmul(X2).matrix_transpose(); // (n, n + 1)
     return LinearReset(M.slice(1, 0, n), std::nullopt, M.slice(1, n, n + 1).reshape(Shape{n}));
@@ -386,7 +444,9 @@ LinearReset aux_reset(const Tensor &like, const Crossing &c, int64_t n) {
 HybridData priv_hybrid_data(const Trajectory &trajectories, double jump_factor) {
     const Trajectory T =
         trajectories.constant_time_step() ? trajectories : trajectories.uniform_time_step();
-    if (!T.x()) CORA_FAIL(Error::wrong_value, "identify: the trajectories need the states");
+    if (!T.x()) {
+        CORA_FAIL(Error::wrong_value, "identify: the trajectories need the states");
+    }
     HybridData d;
     const int64_t M = T.num_trajectories(), S = T.num_samples();
     d.K = T.num_steps();
@@ -398,8 +458,9 @@ HybridData priv_hybrid_data(const Trajectory &trajectories, double jump_factor) 
     if (T.u()) {
         d.m = T.u()->shape()[2];
         Tensor u = T.u()->slice(1, 0, std::min(d.K, T.u()->shape()[1]));
-        if (u.shape()[1] < d.K)
+        if (u.shape()[1] < d.K) {
             u = Tensor::concat({u, u.slice(1, u.shape()[1] - 1, u.shape()[1])}, 1);
+        }
         d.u = u.expand_dims(1).broadcast_to(Shape{M, S, d.K, d.m}).reshape(Shape{d.R, d.K, d.m});
     }
     // the valid points of every run and the spread of every state
@@ -411,13 +472,16 @@ HybridData priv_hybrid_data(const Trajectory &trajectories, double jump_factor) 
     int64_t count = 0;
     for (int64_t r = 0; r < d.R; ++r) {
         int64_t L = 0;
-        while (L < d.K && !std::isnan(at(r, L, 0))) ++L;
+        while (L < d.K && !std::isnan(at(r, L, 0))) {
+            ++L;
+        }
         d.length.push_back(L);
-        for (int64_t k = 0; k < L; ++k, ++count)
+        for (int64_t k = 0; k < L; ++k, ++count) {
             for (int64_t j = 0; j < d.n; ++j) {
                 sum[std::size_t(j)] += at(r, k, j);
                 sq[std::size_t(j)] += at(r, k, j) * at(r, k, j);
             }
+        }
     }
     // the spread of every state
     std::vector<double> sd(std::size_t(d.n), 1.0);
@@ -428,7 +492,7 @@ HybridData priv_hybrid_data(const Trajectory &trajectories, double jump_factor) 
     }
     // the jumps: steps longer than jump_factor times the median step
     std::vector<double> steps(std::size_t(d.R * std::max<int64_t>(d.K - 1, 0)), 0.0), all;
-    for (int64_t r = 0; r < d.R; ++r)
+    for (int64_t r = 0; r < d.R; ++r) {
         for (int64_t k = 0; k + 1 < d.length[std::size_t(r)]; ++k) {
             double s = 0;
             for (int64_t j = 0; j < d.n; ++j) {
@@ -436,8 +500,11 @@ HybridData priv_hybrid_data(const Trajectory &trajectories, double jump_factor) 
                 s += e * e;
             }
             steps[std::size_t(r * (d.K - 1) + k)] = std::sqrt(s);
-            if (s > 0) all.push_back(std::sqrt(s));
+            if (s > 0) {
+                all.push_back(std::sqrt(s));
+            }
         }
+    }
     // a jump: longer than jump_factor times the median of the four steps around it
     const double median = aux_median(all);
     d.jump.assign(steps.size(), 0);
@@ -445,9 +512,11 @@ HybridData priv_hybrid_data(const Trajectory &trajectories, double jump_factor) 
         const int64_t last = d.length[std::size_t(r)] - 1; // the steps of the run: 0 .. last - 1
         for (int64_t k = 0; k < last; ++k) {
             std::vector<double> around;
-            for (int64_t o = k - 2; o <= k + 2; ++o)
-                if (o != k && o >= 0 && o < last)
+            for (int64_t o = k - 2; o <= k + 2; ++o) {
+                if (o != k && o >= 0 && o < last) {
                     around.push_back(steps[std::size_t(r * (d.K - 1) + o)]);
+                }
+            }
             const double local = std::max(aux_median(around), 1e-3 * median);
             d.jump[std::size_t(r * (d.K - 1) + k)] =
                 median > 0 && steps[std::size_t(r * (d.K - 1) + k)] > jump_factor * local;
@@ -457,21 +526,25 @@ HybridData priv_hybrid_data(const Trajectory &trajectories, double jump_factor) 
     std::vector<double> dx(std::size_t(d.R * d.K * d.n), std::nan(""));
     // (second order: central inside, one-sided of three points at the ends; two points: first)
     for (const auto &[r, s0, s1] : aux_stretches(d)) {
-        if (s1 - s0 < 2) continue;
+        if (s1 - s0 < 2) {
+            continue;
+        }
         const double h = d.time_step;
-        for (int64_t k = s0; k < s1; ++k)
+        for (int64_t k = s0; k < s1; ++k) {
             for (int64_t j = 0; j < d.n; ++j) {
                 double v;
-                if (s1 - s0 == 2)
+                if (s1 - s0 == 2) {
                     v = (at(r, s0 + 1, j) - at(r, s0, j)) / h;
-                else if (k == s0)
+                } else if (k == s0) {
                     v = (-3 * at(r, k, j) + 4 * at(r, k + 1, j) - at(r, k + 2, j)) / (2 * h);
-                else if (k == s1 - 1)
+                } else if (k == s1 - 1) {
                     v = (3 * at(r, k, j) - 4 * at(r, k - 1, j) + at(r, k - 2, j)) / (2 * h);
-                else
+                } else {
                     v = (at(r, k + 1, j) - at(r, k - 1, j)) / (2 * h);
+                }
                 dx[std::size_t((r * d.K + k) * d.n + j)] = v;
             }
+        }
     }
     d.dx = Tensor::like(d.x, dx, {d.R, d.K, d.n});
     return d;
@@ -485,9 +558,10 @@ HybridClusters priv_hybrid_clusters(const HybridData &d, const alg::HybridIdenti
     const int64_t q = Z.shape()[2], P = d.R * d.K;
     const int64_t W = alg.window > 0 ? alg.window : 2 * q + 1;
     const auto [local, points] = aux_local_models(d, Z, W);
-    if (points.empty())
+    if (points.empty()) {
         CORA_FAIL(Error::wrong_value, "identify: no stretch between jumps holds a window of " +
                                           std::to_string(W) + " points");
+    }
     const Tensor F = aux_standardized(local);
     // more clusters until the error improves by less than the threshold
     HybridClusters best;
@@ -503,15 +577,20 @@ HybridClusters priv_hybrid_clusters(const HybridData &d, const alg::HybridIdenti
     for (int64_t C = 1; C <= std::min<int64_t>(alg.max_locations, int64_t(points.size())); ++C) {
         const KMeans km = kmeans(F, C, {.replicates = alg.replicates, .seed = uint64_t(alg.seed)});
         std::vector<int64_t> labels(std::size_t(P), -1);
-        for (std::size_t i = 0; i < points.size(); ++i)
+        for (std::size_t i = 0; i < points.size(); ++i) {
             labels[std::size_t(points[i])] = km.labels[i];
+        }
         HybridClusters c = refined(labels, C);
         if (C > 1) {
             HybridClusters split = refined(aux_split(d, Z, best, C - 1), C);
-            if (split.error < c.error) c = std::move(split);
+            if (split.error < c.error) {
+                c = std::move(split);
+            }
             const double gain =
                 (previous - c.error) / std::max(0.5 * (previous + c.error), numerics::kTiny);
-            if (previous <= numerics::kZeroError || gain <= alg.threshold) break;
+            if (previous <= numerics::kZeroError || gain <= alg.threshold) {
+                break;
+            }
         }
         previous = c.error;
         best = std::move(c);
@@ -533,19 +612,26 @@ HybridAutomaton priv_hybrid_automaton(const HybridData &d, const HybridClusters 
     // the crossings: (from, to, jump) and their points; the points of every cluster
     std::map<std::tuple<int64_t, int64_t, bool>, Crossing> crossings;
     std::vector<std::vector<std::vector<double>>> members(static_cast<std::size_t>(C));
-    for (int64_t r = 0; r < d.R; ++r)
+    for (int64_t r = 0; r < d.R; ++r) {
         for (int64_t k = 0; k < d.length[std::size_t(r)]; ++k) {
             const int64_t li = labels[std::size_t(r * d.K + k)];
-            if (li < 0) continue;
+            if (li < 0) {
+                continue;
+            }
             members[std::size_t(li)].push_back(point(r, k));
-            if (k + 1 >= d.length[std::size_t(r)]) continue;
+            if (k + 1 >= d.length[std::size_t(r)]) {
+                continue;
+            }
             const int64_t lj = labels[std::size_t(r * d.K + k + 1)];
             const bool jump = d.jump[std::size_t(r * (d.K - 1) + k)];
-            if (lj < 0 || (lj == li && !jump)) continue;
+            if (lj < 0 || (lj == li && !jump)) {
+                continue;
+            }
             Crossing &cr = crossings[{li, lj, jump}];
             cr.before.push_back(point(r, k));
             cr.after.push_back(point(r, k + 1));
         }
+    }
     // the exit surface of every crossing: the midpoints of a switch, the points before a jump
     struct Exit {
         int64_t from, to;
@@ -557,11 +643,14 @@ HybridAutomaton priv_hybrid_automaton(const HybridData &d, const HybridClusters 
     for (const auto &[key, cr] : crossings) {
         const auto [from, to, jump] = key;
         std::vector<std::vector<double>> on = cr.before;
-        if (!jump)
-            for (std::size_t i = 0; i < on.size(); ++i)
-                for (int64_t j = 0; j < n; ++j)
+        if (!jump) {
+            for (std::size_t i = 0; i < on.size(); ++i) {
+                for (int64_t j = 0; j < n; ++j) {
                     on[i][std::size_t(j)] =
                         0.5 * (on[i][std::size_t(j)] + cr.after[i][std::size_t(j)]);
+                }
+            }
+        }
         // the plane of the points, oriented by those of the location and beyond it
         const Tensor inside = aux_rows(d.x, members[std::size_t(from)], n);
         const Tensor outside = aux_rows(d.x, jump ? cr.after : members[std::size_t(to)], n);
@@ -571,14 +660,17 @@ HybridAutomaton priv_hybrid_automaton(const HybridData &d, const HybridClusters 
     }
     // every exit moved out to hold the points of its location and the states it is entered with
     std::vector<std::vector<std::vector<double>>> held = members;
-    for (const auto &[key, cr] : crossings)
+    for (const auto &[key, cr] : crossings) {
         held[std::size_t(std::get<1>(key))].insert(held[std::size_t(std::get<1>(key))].end(),
                                                    cr.after.begin(), cr.after.end());
+    }
     for (Exit &e : exits) {
         double most = -kInfinity;
         for (const std::vector<double> &pt : held[std::size_t(e.from)]) {
             double v = 0;
-            for (int64_t j = 0; j < n; ++j) v += e.w[std::size_t(j)] * pt[std::size_t(j)];
+            for (int64_t j = 0; j < n; ++j) {
+                v += e.w[std::size_t(j)] * pt[std::size_t(j)];
+            }
             most = std::max(most, v);
         }
         e.d = std::max(e.d, most);
@@ -588,12 +680,13 @@ HybridAutomaton priv_hybrid_automaton(const HybridData &d, const HybridClusters 
     for (int64_t l = 0; l < C; ++l) {
         std::vector<double> A, b;
         std::vector<std::size_t> mine;
-        for (std::size_t e = 0; e < exits.size(); ++e)
+        for (std::size_t e = 0; e < exits.size(); ++e) {
             if (exits[e].from == l) {
                 mine.push_back(e);
                 A.insert(A.end(), exits[e].w.begin(), exits[e].w.end());
                 b.push_back(exits[e].d);
             }
+        }
         const int64_t rows = int64_t(mine.size());
         const Polytope invariant(Tensor::like(d.x, A, {rows, n}), Tensor::like(d.x, b, {rows}));
         std::vector<Transition> transitions;

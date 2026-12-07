@@ -55,7 +55,9 @@ void aux_simplify(const std::vector<Point> &pts, const std::vector<std::size_t> 
                 at = k;
             }
         }
-        if (at == 0) continue;
+        if (at == 0) {
+            continue;
+        }
         keep[idx[at]] = true;
         stack.emplace_back(lo, at);
         stack.emplace_back(at, hi);
@@ -88,11 +90,12 @@ template <class F>
 std::pair<std::size_t, double> aux_farthest(std::size_t count, F far) {
     std::size_t best = 0;
     double value = -1;
-    for (std::size_t i = 0; i < count; ++i)
+    for (std::size_t i = 0; i < count; ++i) {
         if (const double v = far(i); v > value) {
             value = v;
             best = i;
         }
+    }
     return {best, value};
 }
 
@@ -102,7 +105,9 @@ std::vector<Point3> aux_planar_hull(const std::vector<Point3> &pts, const Point3
     const Point3 e2 = cross(n, e1);
     std::vector<std::pair<Point, Point3>> q;
     q.reserve(pts.size());
-    for (const Point3 &p : pts) q.push_back({{dot(sub(p, o), e1), dot(sub(p, o), e2)}, p});
+    for (const Point3 &p : pts) {
+        q.push_back({{dot(sub(p, o), e1), dot(sub(p, o), e2)}, p});
+    }
     std::sort(q.begin(), q.end(), [](const auto &x, const auto &y) { return x.first < y.first; });
     std::vector<std::pair<Point, Point3>> h(2 * q.size());
     std::size_t k = 0;
@@ -111,15 +116,21 @@ std::vector<Point3> aux_planar_hull(const std::vector<Point3> &pts, const Point3
         return cross(ab, sub(c, h[i].first)) - eps * norm(ab); // positive: a left turn
     };
     for (auto &i : q) { // lower chain
-        while (k >= 2 && turn(k - 2, k - 1, i.first) <= 0) --k;
+        while (k >= 2 && turn(k - 2, k - 1, i.first) <= 0) {
+            --k;
+        }
         h[k++] = i;
     }
     for (std::size_t i = q.size() - 1, t = k + 1; i > 0; --i) { // upper chain
-        while (k >= t && turn(k - 2, k - 1, q[i - 1].first) <= 0) --k;
+        while (k >= t && turn(k - 2, k - 1, q[i - 1].first) <= 0) {
+            --k;
+        }
         h[k++] = q[i - 1];
     }
     std::vector<Point3> out;
-    for (std::size_t i = 0; i + 1 < k; ++i) out.push_back(h[i].second);
+    for (std::size_t i = 0; i + 1 < k; ++i) {
+        out.push_back(h[i].second);
+    }
     return out;
 }
 
@@ -128,12 +139,14 @@ std::vector<Point3> aux_merge(const std::vector<Point3> &p, const std::vector<Tr
                               const std::vector<std::size_t> &group, double eps) {
     std::vector<Point3> pts;
     std::vector<std::size_t> ids;
-    for (std::size_t t : group)
-        for (std::size_t v : {tris[t].a, tris[t].b, tris[t].c})
+    for (std::size_t t : group) {
+        for (std::size_t v : {tris[t].a, tris[t].b, tris[t].c}) {
             if (std::find(ids.begin(), ids.end(), v) == ids.end()) {
                 ids.push_back(v);
                 pts.push_back(p[v]);
             }
+        }
+    }
     const Triangle &first = tris[group[0]];
     const Point3 e1 = scale(sub(p[first.b], p[first.a]), 1 / norm(sub(p[first.b], p[first.a])));
     return aux_planar_hull(pts, p[first.a], first.n, e1, eps);
@@ -147,11 +160,12 @@ using Faces = std::vector<std::vector<Point3>>;
 // The tolerance of the hull: a share of the largest extent of the points.
 double aux_hull_tolerance(const std::vector<Point3> &p) {
     Point3 lo = p[0], hi = p[0];
-    for (const Point3 &v : p)
+    for (const Point3 &v : p) {
         for (int k = 0; k < 3; ++k) {
             lo[k] = std::min(lo[k], v[k]);
             hi[k] = std::max(hi[k], v[k]);
         }
+    }
     return numerics::kHullExtent *
            std::max({hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2], numerics::kTiny});
 }
@@ -167,7 +181,9 @@ std::optional<Faces> aux_simplex(const std::vector<Point3> &p, double eps, Simpl
     const std::size_t i0 = 0;
     const auto [i1, d1] =
         aux_farthest(p.size(), [&](std::size_t i) { return norm(sub(p[i], p[i0])); });
-    if (d1 <= eps) return Faces{{p[i0]}};
+    if (d1 <= eps) {
+        return Faces{{p[i0]}};
+    }
     const Point3 u = scale(sub(p[i1], p[i0]), 1 / d1);
     const auto [i2, d2] =
         aux_farthest(p.size(), [&](std::size_t i) { return norm(cross(u, sub(p[i], p[i0]))); });
@@ -182,7 +198,9 @@ std::optional<Faces> aux_simplex(const std::vector<Point3> &p, double eps, Simpl
     n = scale(n, 1 / norm(n));
     const auto [i3, d3] =
         aux_farthest(p.size(), [&](std::size_t i) { return std::abs(dot(n, sub(p[i], p[i0]))); });
-    if (d3 <= eps) return Faces{aux_planar_hull(p, p[i0], n, u, eps)};
+    if (d3 <= eps) {
+        return Faces{aux_planar_hull(p, p[i0], n, u, eps)};
+    }
     s = {i0, i1, i2, i3, scale(add(add(p[i0], p[i1]), add(p[i2], p[i3])), 0.25)};
     return std::nullopt;
 }
@@ -195,24 +213,37 @@ std::vector<Triangle> aux_grow(const std::vector<Point3> &p, const Simplex &s, d
         aux_triangle(p, i0, i1, i2, inside), aux_triangle(p, i0, i1, i3, inside),
         aux_triangle(p, i0, i2, i3, inside), aux_triangle(p, i1, i2, i3, inside)};
     for (std::size_t k = 0; k < p.size(); ++k) {
-        if (k == i0 || k == i1 || k == i2 || k == i3) continue;
+        if (k == i0 || k == i1 || k == i2 || k == i3) {
+            continue;
+        }
         std::vector<std::size_t> visible;
-        for (std::size_t t = 0; t < tris.size(); ++t)
-            if (tris[t].alive && dot(tris[t].n, p[k]) - tris[t].d > eps) visible.push_back(t);
+        for (std::size_t t = 0; t < tris.size(); ++t) {
+            if (tris[t].alive && dot(tris[t].n, p[k]) - tris[t].d > eps) {
+                visible.push_back(t);
+            }
+        }
         // a point is visible if it lies above a face
-        if (visible.empty()) continue;
+        if (visible.empty()) {
+            continue;
+        }
         // the edges of the visible part whose neighbor across is not visible form the horizon
         std::vector<std::pair<std::size_t, std::size_t>> edges;
-        for (std::size_t t : visible)
+        for (std::size_t t : visible) {
             for (const auto &e :
                  {std::make_pair(tris[t].a, tris[t].b), std::make_pair(tris[t].b, tris[t].c),
-                  std::make_pair(tris[t].c, tris[t].a)})
+                  std::make_pair(tris[t].c, tris[t].a)}) {
                 edges.push_back(e);
-        for (std::size_t t : visible) tris[t].alive = false;
+            }
+        }
+        for (std::size_t t : visible) {
+            tris[t].alive = false;
+        }
         for (const auto &[a, b] : edges) {
             const bool twin =
                 std::find(edges.begin(), edges.end(), std::make_pair(b, a)) != edges.end();
-            if (!twin) tris.push_back(aux_triangle(p, a, b, k, inside));
+            if (!twin) {
+                tris.push_back(aux_triangle(p, a, b, k, inside));
+            }
         }
     }
     return tris;
@@ -223,13 +254,19 @@ Faces aux_faces(const std::vector<Point3> &p, const std::vector<Triangle> &tris,
     Faces faces;
     std::vector<bool> done(tris.size(), false);
     for (std::size_t t = 0; t < tris.size(); ++t) {
-        if (!tris[t].alive || done[t]) continue;
+        if (!tris[t].alive || done[t]) {
+            continue;
+        }
         std::vector<std::size_t> group = {t};
-        for (std::size_t s = t + 1; s < tris.size(); ++s)
+        for (std::size_t s = t + 1; s < tris.size(); ++s) {
             if (tris[s].alive && !done[s] && dot(tris[t].n, tris[s].n) > 1 - numerics::kCoplanar &&
-                std::abs(tris[t].d - tris[s].d) <= 10 * eps)
+                std::abs(tris[t].d - tris[s].d) <= 10 * eps) {
                 group.push_back(s);
-        for (std::size_t s : group) done[s] = true;
+            }
+        }
+        for (std::size_t s : group) {
+            done[s] = true;
+        }
         faces.push_back(aux_merge(p, tris, group, eps));
     }
     return faces;
@@ -241,9 +278,10 @@ Faces aux_faces(const std::vector<Point3> &p, const std::vector<Triangle> &tris,
 // The points in units of the resolution.
 std::vector<Point> aux_scaled(const Outline &polygon, const Point &resolution) {
     std::vector<Point> pts;
-    for (const Point &p : polygon)
+    for (const Point &p : polygon) {
         pts.push_back({p[0] / std::max(resolution[0], numerics::kTiny),
                        p[1] / std::max(resolution[1], numerics::kTiny)});
+    }
     return pts;
 }
 
@@ -253,13 +291,17 @@ std::vector<bool> aux_kept(const std::vector<Point> &pts, bool closed) {
     const std::size_t n = pts.size();
     std::vector<bool> keep(n, false);
     std::vector<std::size_t> idx(n);
-    for (std::size_t i = 0; i < n; ++i) idx[i] = i;
+    for (std::size_t i = 0; i < n; ++i) {
+        idx[i] = i;
+    }
     if (!closed) {
         aux_simplify(pts, idx, keep);
         return keep;
     }
     const auto far = aux_farthest(n, [&](std::size_t i) { return norm(sub(pts[i], pts[0])); });
-    if (far.second <= 1.0) return {};
+    if (far.second <= 1.0) {
+        return {};
+    }
     const std::vector<std::size_t> first(idx.begin(), idx.begin() + far.first + 1);
     std::vector<std::size_t> second(idx.begin() + far.first, idx.end());
     second.push_back(0);
@@ -271,8 +313,11 @@ std::vector<bool> aux_kept(const std::vector<Point> &pts, bool closed) {
 // The points of the polygon that are kept.
 Outline aux_select(const Outline &polygon, const std::vector<bool> &keep) {
     Outline out;
-    for (std::size_t i = 0; i < polygon.size(); ++i)
-        if (keep[i]) out.push_back(polygon[i]);
+    for (std::size_t i = 0; i < polygon.size(); ++i) {
+        if (keep[i]) {
+            out.push_back(polygon[i]);
+        }
+    }
     return out;
 }
 
@@ -287,13 +332,17 @@ Outline thin_polygon(const Outline &polygon, Point resolution, bool closed) {
     // 1. the number of points
     const std::size_t n = polygon.size();
     // 2. too few points to thin
-    if (n < (closed ? 4u : 3u)) return polygon;
+    if (n < (closed ? 4u : 3u)) {
+        return polygon;
+    }
     // 3. the points in units of the resolution, so that the limit is 1
     const std::vector<Point> pts = aux_scaled(polygon, resolution);
     // 4. the points that stay
     const std::vector<bool> keep = aux_kept(pts, closed);
     // 5. a loop that is small in all directions stays as it is
-    if (keep.empty()) return polygon;
+    if (keep.empty()) {
+        return polygon;
+    }
     // 6. the kept points
     const Outline out = aux_select(polygon, keep);
     // 7. a loop of fewer than three points stays as it is
@@ -302,13 +351,17 @@ Outline thin_polygon(const Outline &polygon, Point resolution, bool closed) {
 
 std::vector<std::vector<Point3>> hull_faces(const std::vector<Point3> &p) {
     // 1. no points, no faces
-    if (p.empty()) return {};
+    if (p.empty()) {
+        return {};
+    }
     // 2. the tolerance is a share of the extent
     const double eps = aux_hull_tolerance(p);
     // 3. the corners of a start tetrahedron
     Simplex simplex;
     // 4. a point, a segment or a planar set is its own hull
-    if (const std::optional<Faces> flat = aux_simplex(p, eps, simplex)) return *flat;
+    if (const std::optional<Faces> flat = aux_simplex(p, eps, simplex)) {
+        return *flat;
+    }
     // 5. the triangles of the hull, merged into one face per plane
     return aux_faces(p, aux_grow(p, simplex, eps), eps);
 }
@@ -318,9 +371,11 @@ std::vector<std::array<double, 4>> unit_boxes(const std::vector<std::vector<Outl
     // 1. the boxes
     std::vector<std::array<double, 4>> boxes;
     // 2. the bounding box of each polygon, in units of the axes
-    for (const std::vector<Outline> &polygons : layers)
+    for (const std::vector<Outline> &polygons : layers) {
         for (const Outline &p : polygons) {
-            if (p.empty()) continue;
+            if (p.empty()) {
+                continue;
+            }
             std::array<double, 4> b = {1e300, -1e300, 1e300, -1e300};
             for (const Point &q : p) {
                 const double u = (q[0] - x0) / (x1 - x0), v = (q[1] - y0) / (y1 - y0);
@@ -328,6 +383,7 @@ std::vector<std::array<double, 4>> unit_boxes(const std::vector<std::vector<Outl
             }
             boxes.push_back(b);
         }
+    }
     // 3. result
     return boxes;
 }
@@ -344,9 +400,10 @@ int legend_corner(const std::vector<std::array<double, 4>> &boxes, double w, dou
     for (int k = 0; k < 4; ++k) {
         const auto &c = corners[static_cast<std::size_t>(k)];
         double covered = 0;
-        for (const auto &b : boxes)
+        for (const auto &b : boxes) {
             covered += std::max(0.0, std::min(c[0] + w, b[1]) - std::max(c[0], b[0])) *
                        std::max(0.0, std::min(c[1] + h, b[3]) - std::max(c[1], b[2]));
+        }
         if (covered < best) {
             best = covered;
             pick = k;

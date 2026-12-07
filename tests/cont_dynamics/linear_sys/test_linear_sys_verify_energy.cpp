@@ -47,7 +47,9 @@ std::vector<double> aux_beam(int64_t h, double k, const std::vector<double> &m, 
             at(h + i, h + j) = -(i == j ? alpha + beta * kij : beta * kij);
         }
     }
-    for (int64_t q = 0; q < z; ++q) at(2 * h - 1 - q, 2 * h + q) = 1.0 / double(q + 1);
+    for (int64_t q = 0; q < z; ++q) {
+        at(2 * h - 1 - q, 2 * h + q) = 1.0 / double(q + 1);
+    }
     return a;
 }
 
@@ -60,13 +62,19 @@ void aux_beam_check(const std::string &name, int64_t h, double k, double alpha, 
     const double r = 1.0 / t_final;
     const std::optional<EnergyWeight> w = priv_verify_energy_weight(a, n, r);
     check(w.has_value(), name + ": a weight");
-    if (!w) return;
+    if (!w) {
+        return;
+    }
     check(w->h == h, name + ": the positions");
     check(w->P.size() == std::size_t(n), name + ": a row per state");
     bool positive = true;
-    for (int64_t i = 0; i < n; ++i)
-        for (const auto &[j, v] : w->P[std::size_t(i)])
-            if (i == j && !(v > 0)) positive = false;
+    for (int64_t i = 0; i < n; ++i) {
+        for (const auto &[j, v] : w->P[std::size_t(i)]) {
+            if (i == j && !(v > 0)) {
+                positive = false;
+            }
+        }
+    }
     check(positive, name + ": a positive diagonal");
     const std::optional<double> kappa =
         priv_verify_energy_growth(a, priv_verify_balance_scales(a, n), n, r);

@@ -36,9 +36,10 @@ namespace {
 
 /// Raises if the inputs of StlInterval::minkowski_difference are wrong.
 void aux_check_inputs(const std::string &type) {
-    if (!(type == "exact" || type == "inner"))
+    if (!(type == "exact" || type == "inner")) {
         CORA_FAIL(Error::wrong_value,
                   std::string("minkowski_difference: type is 'exact' or 'inner'"));
+    }
 }
 
 } // namespace
@@ -51,12 +52,18 @@ StlInterval StlInterval::minkowski_difference(const StlInterval &sub,
                                               const std::string &type) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(type);
+    if (checks.on()) {
+        aux_check_inputs(type);
+    }
 
     // 1. subtracting nothing: all times from zero on
-    if (sub.empty_) return {0, std::numeric_limits<double>::infinity(), true, false};
+    if (sub.empty_) {
+        return {0, std::numeric_limits<double>::infinity(), true, false};
+    }
     // 2. nothing is left
-    if (empty_ || (!std::isinf(upper_) && std::isinf(sub.upper_))) return {};
+    if (empty_ || (!std::isinf(upper_) && std::isinf(sub.upper_))) {
+        return {};
+    }
     // 3. lower bound
     const double lb = lower_ - sub.lower_;
     // 4. upper bound
@@ -64,7 +71,9 @@ StlInterval StlInterval::minkowski_difference(const StlInterval &sub,
     // 5. closures
     const bool lc = lc_ || !sub.lc_, rc = rc_ || !sub.rc_;
     // 6. clamped at zero
-    if (lb < 0) return {0, ub, true, rc};
+    if (lb < 0) {
+        return {0, ub, true, rc};
+    }
     // 7. the difference
     return {lb, ub, lc, rc};
 }

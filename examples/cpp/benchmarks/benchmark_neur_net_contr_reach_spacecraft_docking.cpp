@@ -80,8 +80,12 @@ bool aux_docking_safe(const PolyZonotope &P, double n, int depth) {
     const auto [vx_small, vx_big] = aux_square_range(lo[2], hi[2]);
     const auto [vy_small, vy_big] = aux_square_range(lo[3], hi[3]);
     (void)sx_big, (void)sy_big, (void)vx_small, (void)vy_small;
-    if (0.2 + 2 * n * std::sqrt(sx_small + sy_small) - std::sqrt(vx_big + vy_big) >= 0) return true;
-    if (depth == 0 || P.num_dependent() == 0) return false;
+    if (0.2 + 2 * n * std::sqrt(sx_small + sy_small) - std::sqrt(vx_big + vy_big) >= 0) {
+        return true;
+    }
+    if (depth == 0 || P.num_dependent() == 0) {
+        return false;
+    }
     const auto [a, b] = P.split_longest_gen();
     return aux_docking_safe(a, n, depth - 1) && aux_docking_safe(b, n, depth - 1);
 }
@@ -129,7 +133,9 @@ ClosedLoopVerdict aux_docking_run(Rng &rng, bool polygon) {
     const ClosedLoopOptions options = loop_options(0.1, 2, 4, 20, 0, 0, PolyMethod::regression);
     ClosedLoopVerdict out;
     out.simulations = 20;
-    if (const char *env = std::getenv("CORACPP_AINNCS_POINTS")) out.simulations = std::atoi(env);
+    if (const char *env = std::getenv("CORACPP_AINNCS_POINTS")) {
+        out.simulations = std::atoi(env);
+    }
     // the random runs, the constraint at every sample
     const Trajectory traj = sys.simulate_random(X0.zonotope(), std::nullopt, 40.0,
                                                 options.plant.time_step, out.simulations, 0.5, rng);
@@ -144,7 +150,9 @@ ClosedLoopVerdict aux_docking_run(Rng &rng, bool polygon) {
             if (verbose) {
                 const double margin = 0.2 + 2 * n * std::hypot(x[4 * j], x[4 * j + 1]) -
                                       std::hypot(x[4 * j + 2], x[4 * j + 3]);
-                if (margin < worst) worst = margin, worst_time = traj.t()[k];
+                if (margin < worst) {
+                    worst = margin, worst_time = traj.t()[k];
+                }
             }
             // a sample outside the constraint is a violation
             if (!aux_docking_point_safe({x[4 * j], x[4 * j + 1], x[4 * j + 2], x[4 * j + 3]}, n)) {
@@ -154,21 +162,27 @@ ClosedLoopVerdict aux_docking_run(Rng &rng, bool polygon) {
             }
         }
     }
-    if (verbose)
+    if (verbose) {
         std::cerr << "  smallest margin of the runs " << worst << " at t = " << worst_time << '\n';
+    }
     // the polygon: verify with the splitting, against the polytope inside the constraint
     if (polygon) {
         VerifySplit split{.depth = 11, .rule = VerifySplit::Rule::widest};
-        if (const char *env = std::getenv("CORACPP_AINNCS_SPLIT"))
+        if (const char *env = std::getenv("CORACPP_AINNCS_SPLIT")) {
             std::sscanf(env, "%d,%d", &split.depth, &split.max_threads);
+        }
         int sides = 32;
-        if (const char *env = std::getenv("CORACPP_DOCKING_SIDES")) sides = std::atoi(env);
+        if (const char *env = std::getenv("CORACPP_DOCKING_SIDES")) {
+            sides = std::atoi(env);
+        }
         out =
             sys.verify(X0, std::nullopt, 40.0, options,
                        TimedSpecification{Specification::safe_set(aux_docking_polytope(n, sides))},
                        1, rng, split);
         out.simulations = 20;
-        if (out.verdict == Verdict::falsified) out.verdict = Verdict::unknown;
+        if (out.verdict == Verdict::falsified) {
+            out.verdict = Verdict::unknown;
+        }
         return out;
     }
     // the reach, and the check of the sets over the steps
@@ -176,12 +190,15 @@ ClosedLoopVerdict aux_docking_run(Rng &rng, bool polygon) {
     out.time_reached = R.time.back();
     out.exploded = R.exploded;
     out.verdict = Verdict::verified;
-    for (std::size_t j = 0; j < R.time_interval.size() && out.verdict == Verdict::verified; ++j)
+    for (std::size_t j = 0; j < R.time_interval.size() && out.verdict == Verdict::verified; ++j) {
         if (!aux_docking_safe(R.time_interval[j], n, 10)) {
             std::cerr << "  unable to verify t in [" << R.time[j] << ", " << R.time[j + 1] << "]\n";
             out.verdict = Verdict::unknown;
         }
-    if (!R.completed) out.verdict = Verdict::unknown;
+    }
+    if (!R.completed) {
+        out.verdict = Verdict::unknown;
+    }
     return out;
 }
 

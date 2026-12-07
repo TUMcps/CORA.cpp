@@ -30,7 +30,9 @@ namespace {
 /// The monomial of generator j of P at the factor values alpha (0 where not given); j = -1 is the
 /// center column, whose monomial is 1.
 double monomial(const PolyZonotope &P, int64_t j, const std::map<int64_t, double> &alpha) {
-    if (j < 0) return 1.0;
+    if (j < 0) {
+        return 1.0;
+    }
     double m = 1.0;
     for (std::size_t r = 0; r < P.ids().size(); ++r) {
         const auto at = alpha.find(P.ids()[r]);
@@ -43,9 +45,13 @@ double monomial(const PolyZonotope &P, int64_t j, const std::map<int64_t, double
 std::vector<double> product(const std::vector<double> &a, const std::vector<double> &b,
                             std::size_t n, std::size_t k, std::size_t m) {
     std::vector<double> c(n * m, 0.0);
-    for (std::size_t i = 0; i < n; ++i)
-        for (std::size_t j = 0; j < m; ++j)
-            for (std::size_t l = 0; l < k; ++l) c[i + n * j] += a[i + n * l] * b[l + k * j];
+    for (std::size_t i = 0; i < n; ++i) {
+        for (std::size_t j = 0; j < m; ++j) {
+            for (std::size_t l = 0; l < k; ++l) {
+                c[i + n * j] += a[i + n * l] * b[l + k * j];
+            }
+        }
+    }
     return c;
 }
 
@@ -54,14 +60,27 @@ std::vector<double> pair_betas(const PolyZonotope &P1, const PolyZonotope &P2,
                                const std::map<int64_t, double> &alpha,
                                const std::vector<double> &b1, const std::vector<double> &b2) {
     std::vector<double> ext1{1.0}, ext2{1.0}, out;
-    for (int64_t j = 0; j < P1.num_dependent(); ++j) ext1.push_back(monomial(P1, j, alpha));
-    for (int64_t j = 0; j < P2.num_dependent(); ++j) ext2.push_back(monomial(P2, j, alpha));
-    for (const double x : b1)
-        for (const double y : ext2) out.push_back(x * y);
-    for (const double x : b1)
-        for (const double y : b2) out.push_back(x * y);
-    for (const double x : ext1)
-        for (const double y : b2) out.push_back(x * y);
+    for (int64_t j = 0; j < P1.num_dependent(); ++j) {
+        ext1.push_back(monomial(P1, j, alpha));
+    }
+    for (int64_t j = 0; j < P2.num_dependent(); ++j) {
+        ext2.push_back(monomial(P2, j, alpha));
+    }
+    for (const double x : b1) {
+        for (const double y : ext2) {
+            out.push_back(x * y);
+        }
+    }
+    for (const double x : b1) {
+        for (const double y : b2) {
+            out.push_back(x * y);
+        }
+    }
+    for (const double x : ext1) {
+        for (const double y : b2) {
+            out.push_back(x * y);
+        }
+    }
     return out;
 }
 

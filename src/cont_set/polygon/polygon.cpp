@@ -44,7 +44,9 @@ Tensor aux_like(const Tensor &t) { return t.zeros_like({0, 2}); }
 
 /// The piece as a vertex polytope of two dimensions (a halfspace one by its outline).
 Polytope aux_vertex_piece(const Polytope &P) {
-    if (P.is_v_rep()) return P;
+    if (P.is_v_rep()) {
+        return P;
+    }
     const std::vector<Outline> outlines = P.vertices();
     Piece v = outlines.empty() ? Piece{} : Piece(outlines.front().begin(), outlines.front().end());
     return priv_piece(v, P.A());
@@ -56,12 +58,16 @@ std::vector<Piece> aux_regions(const std::vector<double> &data) {
     for (std::size_t r = 0; 2 * r < data.size(); ++r) {
         const Point x = {data[2 * r], data[2 * r + 1]};
         if (std::isnan(x[0]) || std::isnan(x[1])) {
-            if (!regions.back().empty()) regions.emplace_back();
+            if (!regions.back().empty()) {
+                regions.emplace_back();
+            }
         } else {
             regions.back().push_back(x);
         }
     }
-    if (regions.back().empty()) regions.pop_back();
+    if (regions.back().empty()) {
+        regions.pop_back();
+    }
     return regions;
 }
 
@@ -69,8 +75,12 @@ std::vector<Piece> aux_regions(const std::vector<double> &data) {
 bool aux_inside(const Piece &region, const std::vector<Piece> &pieces) {
     for (const Point &x : region) {
         bool held = false;
-        for (const Piece &p : pieces) held = held || priv_piece_holds(p, x);
-        if (!held) return false;
+        for (const Piece &p : pieces) {
+            held = held || priv_piece_holds(p, x);
+        }
+        if (!held) {
+            return false;
+        }
     }
     return true;
 }
@@ -81,29 +91,35 @@ bool aux_inside(const Piece &region, const std::vector<Piece> &pieces) {
 /// Raises if the inputs of Polygon::Polygon are wrong.
 void aux_check_inputs(const std::vector<Polytope> &pieces) {
     for (const Polytope &P : pieces) {
-        if (!(P.dim() == 2))
+        if (!(P.dim() == 2)) {
             CORA_FAIL(Error::dimension_mismatch,
                       "polygon: every piece must be two-dimensional, got one of dimension " +
                           std::to_string(P.dim()));
-        if (!((P.is_v_rep() ? P.V() : P.A()).ndim() == 2))
+        }
+        if (!((P.is_v_rep() ? P.V() : P.A()).ndim() == 2)) {
             CORA_FAIL(Error::not_supported,
                       std::string("polygon: a piece must be a single polytope, not a batch"));
-        if (!(P.is_bounded()))
+        }
+        if (!(P.is_bounded())) {
             CORA_FAIL(Error::wrong_input_in_constructor,
                       std::string("polygon: every piece must be bounded"));
+        }
     }
 }
 
 /// Raises if the inputs of Polygon::Polygon are wrong.
 void aux_check_inputs(const Tensor &V) {
-    if (!(V.defined() && V.ndim() == 2 && V.size(-1) == 2))
+    if (!(V.defined() && V.ndim() == 2 && V.size(-1) == 2)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   "polygon: the boundary must be a matrix (p, 2), one vertex per row");
-    for (const double x : V.data())
-        if (!(std::isfinite(x) || std::isnan(x)))
+    }
+    for (const double x : V.data()) {
+        if (!(std::isfinite(x) || std::isnan(x))) {
             CORA_FAIL(
                 Error::wrong_input_in_constructor,
                 std::string("polygon: the boundary must be finite (NaN rows separate regions)"));
+        }
+    }
 }
 
 /// The convex parts of every region of the boundary rows. A region inside another is a hole in
@@ -112,13 +128,18 @@ std::vector<std::vector<Piece>> aux_convex_regions(const std::vector<double> &da
     const std::vector<Piece> regions = aux_regions(data);
     std::vector<std::vector<Piece>> split;
     split.reserve(regions.size());
-    for (const Piece &region : regions) split.push_back(priv_convex_split(region));
-    for (std::size_t i = 0; i < split.size(); ++i)
-        for (std::size_t j = 0; j < regions.size(); ++j)
-            if (!(i == j || !aux_inside(regions[j], split[i])))
+    for (const Piece &region : regions) {
+        split.push_back(priv_convex_split(region));
+    }
+    for (std::size_t i = 0; i < split.size(); ++i) {
+        for (std::size_t j = 0; j < regions.size(); ++j) {
+            if (!(i == j || !aux_inside(regions[j], split[i]))) {
                 CORA_FAIL(
                     Error::not_supported,
                     std::string("polygon: a region inside another (a hole) is not supported"));
+            }
+        }
+    }
     return split;
 }
 
@@ -135,12 +156,16 @@ Polygon::Polygon(Unchecked, std::vector<Polytope> pieces, Tensor like)
 Polygon::Polygon(const std::vector<Polytope> &pieces) : ContSet(kClassId) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(pieces);
+    if (checks.on()) {
+        aux_check_inputs(pieces);
+    }
 
     // 1. the pieces in vertex form
     pieces_.reserve(pieces.size());
     // 2. each in vertex form
-    for (const Polytope &P : pieces) pieces_.push_back(aux_vertex_piece(P));
+    for (const Polytope &P : pieces) {
+        pieces_.push_back(aux_vertex_piece(P));
+    }
     // 3. the backend
     like_ =
         pieces_.empty() ? Polytope::empty(2).A().zeros_like({0, 2}) : aux_like(pieces_.front().V());
@@ -149,15 +174,20 @@ Polygon::Polygon(const std::vector<Polytope> &pieces) : ContSet(kClassId) {
 Polygon::Polygon(const Tensor &V) : ContSet(kClassId) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(V);
+    if (checks.on()) {
+        aux_check_inputs(V);
+    }
 
     // 1. the backend
     like_ = aux_like(V);
     // 2. the convex parts of every region
     const std::vector<std::vector<Piece>> split = aux_convex_regions(V.data());
     // 3. the pieces
-    for (const std::vector<Piece> &pieces : split)
-        for (const Piece &piece : pieces) pieces_.push_back(priv_piece(piece, like_));
+    for (const std::vector<Piece> &pieces : split) {
+        for (const Piece &piece : pieces) {
+            pieces_.push_back(priv_piece(piece, like_));
+        }
+    }
 }
 
 } // namespace cora

@@ -60,18 +60,23 @@ bool aux_sound(const NeuralNetwork &nn, const Tensor &x, int64_t label, double e
     for (int k = 0; k < 200; ++k) {
         std::vector<double> u(static_cast<std::size_t>(n));
         rng.uniform(u.data(), u.size(), -eps, eps);
-        for (int64_t i = 0; i < n; ++i)
+        for (int64_t i = 0; i < n; ++i) {
             points.push_back(x0[std::size_t(i)] +
                              (std::find(freed.begin(), freed.end(), i) != freed.end()
                                   ? u[std::size_t(i)]
                                   : 0.0));
+        }
     }
     // no output beats the label's at any sample
     const std::vector<double> y = nn.evaluate(Tensor::from_data(points, {200, n})).data();
     const int64_t m = nn.output_dim();
-    for (int k = 0; k < 200; ++k)
-        for (int64_t j = 0; j < m; ++j)
-            if (y[std::size_t(k * m + j)] > y[std::size_t(k * m + label)] + 1e-12) return false;
+    for (int k = 0; k < 200; ++k) {
+        for (int64_t j = 0; j < m; ++j) {
+            if (y[std::size_t(k * m + j)] > y[std::size_t(k * m + label)] + 1e-12) {
+                return false;
+            }
+        }
+    }
     return true;
 }
 

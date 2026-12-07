@@ -42,13 +42,17 @@ namespace {
 /// The shape of a matrix in a message, "(r, c)".
 std::string aux_shape(const Tensor &M) {
     std::string out = "(";
-    for (int64_t i = 0; i < M.ndim(); ++i) out += (i ? ", " : "") + std::to_string(M.shape()[i]);
+    for (int64_t i = 0; i < M.ndim(); ++i) {
+        out += (i ? ", " : "") + std::to_string(M.shape()[i]);
+    }
     return out + ")";
 }
 
 /// An offset as a vector: (n) or (n, 1) become (n).
 std::optional<Tensor> aux_vector(std::optional<Tensor> v) {
-    if (!v || v->ndim() != 2 || v->shape()[1] != 1) return v;
+    if (!v || v->ndim() != 2 || v->shape()[1] != 1) {
+        return v;
+    }
     return v->reshape(Shape{v->shape()[0]});
 }
 
@@ -63,35 +67,44 @@ void aux_check_inputs(const Tensor &A_, double time_step_, const std::optional<T
     const auto fail = [](const std::string &what) {
         return [what] { return "linearSysDT: " + what; };
     };
-    if (!(A_.defined() && A_.ndim() == 2 && A_.shape()[0] == A_.shape()[1]))
+    if (!(A_.defined() && A_.ndim() == 2 && A_.shape()[0] == A_.shape()[1])) {
         CORA_FAIL(Error::wrong_input_in_constructor, (fail("A must be a square matrix (n, n)"))());
-    if (!(time_step_ > 0 && std::isfinite(time_step_)))
+    }
+    if (!(time_step_ > 0 && std::isfinite(time_step_))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   (fail("the sampling time must be positive"))());
+    }
     const int64_t n = A_.ndim() == 2 ? A_.shape()[0] : 0;
     const int64_t p = C_ ? (C_->ndim() == 2 ? C_->shape()[0] : -1) : n;
     // the matrices of the states, then those of the outputs
-    if (!(!B_ || (B_->ndim() == 2 && B_->shape()[0] == n)))
+    if (!(!B_ || (B_->ndim() == 2 && B_->shape()[0] == n))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   "linearSysDT: B must have the n rows of A, got " + aux_shape(*B_));
-    if (!(!c_ || (c_->ndim() == 1 && c_->shape()[0] == n)))
+    }
+    if (!(!c_ || (c_->ndim() == 1 && c_->shape()[0] == n))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   (fail("the offset c must be a vector of the length of A"))());
-    if (!(!E_ || (E_->ndim() == 2 && E_->shape()[0] == n)))
+    }
+    if (!(!E_ || (E_->ndim() == 2 && E_->shape()[0] == n))) {
         CORA_FAIL(Error::wrong_input_in_constructor, (fail("E must have the n rows of A"))());
-    if (!(!C_ || (C_->ndim() == 2 && C_->shape()[1] == n)))
+    }
+    if (!(!C_ || (C_->ndim() == 2 && C_->shape()[1] == n))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   "linearSysDT: C must have the n columns of A, got " + aux_shape(*C_));
+    }
     if (!(!D_ ||
-          (D_->ndim() == 2 && D_->shape()[0] == p && (!B_ || D_->shape()[1] == B_->shape()[1]))))
+          (D_->ndim() == 2 && D_->shape()[0] == p && (!B_ || D_->shape()[1] == B_->shape()[1])))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   (fail("D must have the rows of C and the columns of B"))());
+    }
     // the offset and the noise of the outputs
-    if (!(!k_ || (k_->ndim() == 1 && k_->shape()[0] == p)))
+    if (!(!k_ || (k_->ndim() == 1 && k_->shape()[0] == p))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   (fail("the offset k must be a vector of the output dimension"))());
-    if (!(!F_ || (F_->ndim() == 2 && F_->shape()[0] == p)))
+    }
+    if (!(!F_ || (F_->ndim() == 2 && F_->shape()[0] == p))) {
         CORA_FAIL(Error::wrong_input_in_constructor, (fail("F must have the rows of C"))());
+    }
 }
 
 } // namespace
@@ -111,7 +124,9 @@ LinearSysDT::LinearSysDT(Tensor A, std::optional<Tensor> B, std::optional<Tensor
       time_step_(time_step) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(A_, time_step_, C_, B_, c_, E_, D_, k_, F_);
+    if (checks.on()) {
+        aux_check_inputs(A_, time_step_, C_, B_, c_, E_, D_, k_, F_);
+    }
 }
 
 } // namespace cora

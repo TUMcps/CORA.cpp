@@ -58,8 +58,12 @@ void bind_interval(py::module_ &m) {
                const py::object &max_radius) {
                 // a random box
                 std::optional<Tensor> c, r;
-                if (!center.is_none()) c = point_of(center, "center");
-                if (!max_radius.is_none()) r = point_of(max_radius, "max_radius");
+                if (!center.is_none()) {
+                    c = point_of(center, "center");
+                }
+                if (!max_radius.is_none()) {
+                    r = point_of(max_radius, "max_radius");
+                }
                 return Interval::generate_random(rng, dimension, c, r);
             },
             py::arg("rng"), py::arg("dimension") = py::none(), py::arg("center") = py::none(),
@@ -93,7 +97,9 @@ void bind_interval(py::module_ &m) {
         .def(
             "cart_prod",
             [](const Interval &I, const py::object &other) {
-                if (py::isinstance<Interval>(other)) return I.cart_prod(py::cast<Interval>(other));
+                if (py::isinstance<Interval>(other)) {
+                    return I.cart_prod(py::cast<Interval>(other));
+                }
                 return I.cart_prod(point_of(other, "the point"));
             },
             py::arg("other"), docs::Interval_cart_prod)
@@ -103,7 +109,9 @@ void bind_interval(py::module_ &m) {
             [](const Interval &I, const py::object &dir, const py::object &start) {
                 std::optional<Tensor> from;
                 // the start point defaults to the center
-                if (!start.is_none()) from = point_of(start, "the start point");
+                if (!start.is_none()) {
+                    from = point_of(start, "the start point");
+                }
                 return values(I.boundary_point(point_of(dir, "dir"), from));
             },
             py::arg("dir"), py::arg("start") = py::none(), docs::Interval_boundary_point)
@@ -135,7 +143,9 @@ void bind_interval(py::module_ &m) {
         .def(
             "enlarge",
             [](const Interval &I, const py::object &factor) {
-                if (is_number(factor)) return I.enlarge(py::cast<double>(factor));
+                if (is_number(factor)) {
+                    return I.enlarge(py::cast<double>(factor));
+                }
                 return I.enlarge(point_of(factor, "the factor"));
             },
             py::arg("factor"), docs::Interval_enlarge)
@@ -162,7 +172,9 @@ void bind_interval(py::module_ &m) {
         .def(
             "times",
             [](const Interval &I, const py::object &other) {
-                if (py::isinstance<Interval>(other)) return I.times(py::cast<Interval>(other));
+                if (py::isinstance<Interval>(other)) {
+                    return I.times(py::cast<Interval>(other));
+                }
                 return I.times(operand(I, other, "the factor"));
             },
             py::arg("other"), docs::Interval_times)
@@ -185,8 +197,9 @@ void bind_interval(py::module_ &m) {
         .def(
             "is_intersecting",
             [](const Interval &I, const py::object &other, const std::string &method, Tol tol) {
-                if (py::isinstance<Interval>(other))
+                if (py::isinstance<Interval>(other)) {
                     return values(I.is_intersecting(py::cast<Interval>(other), method, tol));
+                }
                 return values(I.is_intersecting(point_of(other, "the point"), method, tol));
             },
             py::arg("other"), py::arg("method") = "exact", py::arg("tol") = py::none(),
@@ -194,8 +207,9 @@ void bind_interval(py::module_ &m) {
         .def(
             "isequal",
             [](const Interval &I, const py::object &other, Tol tol) {
-                if (py::isinstance<Interval>(other))
+                if (py::isinstance<Interval>(other)) {
                     return values(I.isequal(py::cast<Interval>(other), tol));
+                }
                 return values(I.isequal(point_of(other, "the point"), tol));
             },
             py::arg("other"), py::arg("tol") = py::none(), docs::Interval_isequal)
@@ -205,7 +219,9 @@ void bind_interval(py::module_ &m) {
         .def(
             "minus",
             [](const Interval &I, const py::object &other) {
-                if (py::isinstance<Interval>(other)) return I.minus(py::cast<Interval>(other));
+                if (py::isinstance<Interval>(other)) {
+                    return I.minus(py::cast<Interval>(other));
+                }
                 return I.minus(operand(I, other, "the subtrahend"));
             },
             py::arg("other"), docs::Interval_minus)
@@ -213,7 +229,9 @@ void bind_interval(py::module_ &m) {
         .def(
             "kron",
             [](const Interval &I, const py::object &other, bool left) {
-                if (py::isinstance<Interval>(other)) return I.kron(py::cast<Interval>(other));
+                if (py::isinstance<Interval>(other)) {
+                    return I.kron(py::cast<Interval>(other));
+                }
                 const Tensor A = matrix_of(other, "the factor");
                 return left ? Interval::kron(A, I) : I.kron(A);
             },
@@ -224,18 +242,24 @@ void bind_interval(py::module_ &m) {
         .def(
             "max",
             [](const Interval &I, const py::object &other) -> py::object {
-                if (other.is_none()) return values(I.max());
-                if (py::isinstance<ContSet>(other))
+                if (other.is_none()) {
+                    return values(I.max());
+                }
+                if (py::isinstance<ContSet>(other)) {
                     return py::cast(I.max(py::cast<const ContSet &>(other)));
+                }
                 return py::cast(I.max(operand(I, other, "the operand")));
             },
             py::arg("other") = py::none(), docs::Interval_max)
         .def(
             "min",
             [](const Interval &I, const py::object &other) -> py::object {
-                if (other.is_none()) return values(I.min());
-                if (py::isinstance<ContSet>(other))
+                if (other.is_none()) {
+                    return values(I.min());
+                }
+                if (py::isinstance<ContSet>(other)) {
                     return py::cast(I.min(py::cast<const ContSet &>(other)));
+                }
                 // minima of two boxes
                 return py::cast(I.min(operand(I, other, "the operand")));
             },
@@ -243,16 +267,21 @@ void bind_interval(py::module_ &m) {
         .def(
             "mink_diff",
             [](const Interval &I, const py::object &S, const std::optional<std::string> &method) {
-                if (py::isinstance<Interval>(S)) return I.mink_diff(py::cast<Interval>(S));
-                if (py::isinstance<ContSet>(S))
+                if (py::isinstance<Interval>(S)) {
+                    return I.mink_diff(py::cast<Interval>(S));
+                }
+                if (py::isinstance<ContSet>(S)) {
                     return I.mink_diff(py::cast<const ContSet &>(S), method);
+                }
                 return I.mink_diff(point_of(S, "the point"));
             },
             py::arg("S"), py::arg("method") = py::none(), docs::Interval_mink_diff_3)
         .def(
             "unite",
             [](const Interval &I, const py::object &other) {
-                if (py::isinstance<Interval>(other)) return I.unite(py::cast<Interval>(other));
+                if (py::isinstance<Interval>(other)) {
+                    return I.unite(py::cast<Interval>(other));
+                }
                 // union with a box or a point
                 return I.unite(point_of(other, "the point"));
             },
@@ -285,8 +314,12 @@ void bind_interval(py::module_ &m) {
         .def(
             "power",
             [](const Interval &I, const py::object &e) {
-                if (py::isinstance<Interval>(e)) return I.power(py::cast<Interval>(e));
-                if (is_number(e)) return I.power(py::cast<double>(e));
+                if (py::isinstance<Interval>(e)) {
+                    return I.power(py::cast<Interval>(e));
+                }
+                if (is_number(e)) {
+                    return I.power(py::cast<double>(e));
+                }
                 return I.power(point_of(e, "the exponent"));
             },
             py::arg("exponent"), docs::Interval_power)
@@ -300,7 +333,9 @@ void bind_interval(py::module_ &m) {
         .def(
             "rdivide",
             [](const Interval &I, const py::object &other) {
-                if (py::isinstance<Interval>(other)) return I.rdivide(py::cast<Interval>(other));
+                if (py::isinstance<Interval>(other)) {
+                    return I.rdivide(py::cast<Interval>(other));
+                }
                 return I.rdivide(operand(I, other, "the denominator"));
             },
             py::arg("denominator"), docs::Interval_rdivide)
@@ -347,12 +382,15 @@ void bind_interval(py::module_ &m) {
             [](cora::Rng &rng, const std::optional<std::array<int64_t, 2>> &dimension,
                const py::object &center, const py::object &max_radius) {
                 std::optional<Tensor> c, r;
-                if (!center.is_none()) c = tensor_of(center, "center");
+                if (!center.is_none()) {
+                    c = tensor_of(center, "center");
+                }
                 // one number is the radius of every entry
-                if (!max_radius.is_none())
+                if (!max_radius.is_none()) {
                     r = is_number(max_radius)
                             ? Tensor::from_data({py::cast<double>(max_radius)}, {1, 1})
                             : tensor_of(max_radius, "max_radius");
+                }
                 return Interval::generate_random_matrix(rng, dimension, c, r);
             },
             py::arg("rng"), py::arg("dimension") = py::none(), py::arg("center") = py::none(),
@@ -361,7 +399,9 @@ void bind_interval(py::module_ &m) {
         .def(
             "matmul",
             [](const Interval &A, const py::object &B) {
-                if (py::isinstance<Interval>(B)) return A.matmul(py::cast<Interval>(B));
+                if (py::isinstance<Interval>(B)) {
+                    return A.matmul(py::cast<Interval>(B));
+                }
                 return A.matmul(matrix_of(B, "the matrix"));
             },
             py::arg("B"), docs::Interval_matmul)
@@ -374,7 +414,9 @@ void bind_interval(py::module_ &m) {
             "vertex_matrices",
             [](const Interval &A) {
                 py::list matrices;
-                for (const Tensor &V : A.vertex_matrices()) matrices.append(matrix(V));
+                for (const Tensor &V : A.vertex_matrices()) {
+                    matrices.append(matrix(V));
+                }
                 return matrices;
             },
             docs::Interval_vertex_matrices);

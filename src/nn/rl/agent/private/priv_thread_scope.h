@@ -20,7 +20,9 @@ namespace cora {
 class ThreadScope {
   public:
     explicit ThreadScope(int threads) : before_(at::get_num_threads()) {
-        if (threads > 0 && threads != before_) at::set_num_threads(threads);
+        if (threads > 0 && threads != before_) {
+            at::set_num_threads(threads);
+        }
     }
     ~ThreadScope() { at::set_num_threads(before_); }
     ThreadScope(const ThreadScope &) = delete;

@@ -33,8 +33,9 @@ namespace {
 
 /// Raises if the inputs of Interval::triu are wrong.
 void aux_check_inputs(int64_t K) {
-    if (!(K >= 0))
+    if (!(K >= 0)) {
         CORA_FAIL(Error::wrong_value, "triu: K must be nonnegative, got " + std::to_string(K));
+    }
 }
 
 } // namespace
@@ -45,7 +46,9 @@ void aux_check_inputs(int64_t K) {
 Interval Interval::triu(int64_t K) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(K);
+    if (checks.on()) {
+        aux_check_inputs(K);
+    }
 
     // 1. the upper triangle
     return from_matrix(inf_matrix().triu(K), sup_matrix().triu(K));

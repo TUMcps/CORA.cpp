@@ -54,7 +54,9 @@ std::pair<std::vector<double>, std::vector<double>> aux_fractions(int64_t splits
 /// The number of pieces: splits^n.
 int64_t aux_count(int64_t n, int64_t splits) {
     int64_t count = 1;
-    for (int64_t i = 0; i < n; ++i) count *= splits;
+    for (int64_t i = 0; i < n; ++i) {
+        count *= splits;
+    }
     return count;
 }
 
@@ -84,21 +86,24 @@ std::pair<std::vector<double>, std::vector<double>> aux_cuts(int64_t piece, int6
 /// Raises if the number of splits is not positive, the box is empty or a matrix, or the pieces are
 /// too many.
 void aux_check_inputs(const Interval &self, int64_t splits, int elem_rank) {
-    if (!(splits >= 1))
+    if (!(splits >= 1)) {
         CORA_FAIL(Error::wrong_value, "partition: the number of splits must be positive, got " +
                                           std::to_string(splits));
-    if (!(!self.is_empty() && elem_rank == 1))
+    }
+    if (!(!self.is_empty() && elem_rank == 1)) {
         CORA_FAIL(Error::not_supported,
                   std::string("partition: only a nonempty box (not a matrix) can be partitioned"));
+    }
 
     // splits^n pieces
     const int64_t n = self.dim();
     int64_t count = 1;
     for (int64_t i = 0; i < n; ++i) {
-        if (!(count <= numerics::kMaxPieces / splits))
+        if (!(count <= numerics::kMaxPieces / splits)) {
             CORA_FAIL(Error::out_of_memory, "partition: " + std::to_string(splits) + "^" +
                                                 std::to_string(n) + " boxes are more than " +
                                                 std::to_string(numerics::kMaxPieces));
+        }
         count *= splits;
     }
 }
@@ -111,7 +116,9 @@ void aux_check_inputs(const Interval &self, int64_t splits, int elem_rank) {
 std::vector<Interval> Interval::partition(int64_t splits) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, splits, elem_rank_);
+    if (checks.on()) {
+        aux_check_inputs(*this, splits, elem_rank_);
+    }
 
     // 1. dimension
     const int64_t n = dim();

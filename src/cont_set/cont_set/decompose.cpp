@@ -37,15 +37,18 @@ namespace {
 
 /// Raises if the inputs of ContSet::decompose are wrong.
 void aux_check_inputs(const ContSet &self, const std::vector<std::array<int64_t, 2>> &blocks) {
-    if (!(!blocks.empty()))
+    if (!(!blocks.empty())) {
         CORA_FAIL(Error::wrong_value,
                   std::string("decompose: name at least one block, e.g. {{0, 1}}"));
-    for (const std::array<int64_t, 2> &block : blocks)
-        if (!(0 <= block[0] && block[0] <= block[1] && block[1] < self.dim()))
+    }
+    for (const std::array<int64_t, 2> &block : blocks) {
+        if (!(0 <= block[0] && block[0] <= block[1] && block[1] < self.dim())) {
             CORA_FAIL(Error::wrong_value, "decompose: the block {" + std::to_string(block[0]) +
                                               ", " + std::to_string(block[1]) +
                                               "} must satisfy 0 <= first <= last < " +
                                               std::to_string(self.dim()));
+        }
+    }
 }
 
 } // namespace
@@ -56,14 +59,18 @@ void aux_check_inputs(const ContSet &self, const std::vector<std::array<int64_t,
 std::vector<Set> ContSet::decompose(const std::vector<std::array<int64_t, 2>> &blocks) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, blocks);
+    if (checks.on()) {
+        aux_check_inputs(*this, blocks);
+    }
 
     // 1. the parts
     std::vector<Set> parts;
     // 2. one per block
     for (const std::array<int64_t, 2> &block : blocks) {
         std::vector<int64_t> dims;
-        for (int64_t d = block[0]; d <= block[1]; ++d) dims.push_back(d);
+        for (int64_t d = block[0]; d <= block[1]; ++d) {
+            dims.push_back(d);
+        }
         parts.push_back(project(dims));
     }
     // 3. all parts

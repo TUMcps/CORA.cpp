@@ -66,10 +66,11 @@ bool aux_row_may_hold(CompOp op, double lo, double hi, double tol) {
 /// Raises if the inputs of LevelSet::is_intersecting are wrong.
 void aux_check_inputs(const LevelSet &self, const Tol &tol_arg, const ContSet &S) {
     check_tol(tol_arg, S.interval().inf().dtype(), "is_intersecting");
-    if (!(S.dim() == self.dim()))
+    if (!(S.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "is_intersecting: the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
+    }
 }
 
 } // namespace
@@ -80,7 +81,9 @@ void aux_check_inputs(const LevelSet &self, const Tol &tol_arg, const ContSet &S
 bool LevelSet::is_intersecting(const ContSet &S, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, S);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, S);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, S.interval().inf().dtype());
@@ -88,14 +91,19 @@ bool LevelSet::is_intersecting(const ContSet &S, Tol tol_arg) const {
     // 2. the box of the set
     const Interval I = S.interval();
     // 3. empty: no
-    if (I.is_empty()) return false;
+    if (I.is_empty()) {
+        return false;
+    }
     // 4. the constraints over the box
     const Interval F = fun_han(I);
     // 5. their bounds
     const std::vector<double> lo = F.inf().data(), hi = F.sup().data();
     // 6. every constraint
-    for (std::size_t i = 0; i < eq_.size(); ++i)
-        if (!aux_row_may_hold(ops_[i], lo[i], hi[i], tol)) return false;
+    for (std::size_t i = 0; i < eq_.size(); ++i) {
+        if (!aux_row_may_hold(ops_[i], lo[i], hi[i], tol)) {
+            return false;
+        }
+    }
     // 7. meets
     return true;
 }

@@ -68,18 +68,23 @@ class PyEnvironment : public Environment {
     torch::Tensor reset() override {
         const py::gil_scoped_acquire gil;
         const py::function f = py::get_override(static_cast<const Environment *>(this), "reset");
-        if (!f) CORA_FAIL(Error::not_supported, "Environment: reset is not implemented");
+        if (!f) {
+            CORA_FAIL(Error::not_supported, "Environment: reset is not implemented");
+        }
         // the result of the Python reset
         return aux_tensor(f());
     }
     StepResult step(const torch::Tensor &action) override {
         const py::gil_scoped_acquire gil;
         const py::function f = py::get_override(static_cast<const Environment *>(this), "step");
-        if (!f) CORA_FAIL(Error::not_supported, "Environment: step is not implemented");
+        if (!f) {
+            CORA_FAIL(Error::not_supported, "Environment: step is not implemented");
+        }
         const py::tuple r = f(action);
-        if (r.size() != 4)
+        if (r.size() != 4) {
             CORA_FAIL(Error::wrong_value,
                       "Environment.step returns (observation, reward, terminated, truncated)");
+        }
         return {aux_tensor(r[0]), aux_tensor(r[1]), aux_tensor(r[2]).to(torch::kBool),
                 aux_tensor(r[3]).to(torch::kBool)};
     }
@@ -91,22 +96,26 @@ class Keywords {
     Keywords(const py::kwargs &kwargs, const std::string &who) : kwargs_(kwargs), who_(who) {}
     template <class T>
     void number(const char *name, T &field) {
-        if (auto v = take(name)) field = v->cast<T>();
+        if (auto v = take(name)) {
+            field = v->cast<T>();
+        }
     }
     std::optional<py::object> take(const char *name) {
-        for (const auto &item : kwargs_)
+        for (const auto &item : kwargs_) {
             if (item.first.cast<std::string>() == name) {
                 used_.insert(name);
                 return py::reinterpret_borrow<py::object>(item.second);
             }
+        }
         return std::nullopt;
     }
     /// Every keyword given was read.
     void finish() const {
         for (const auto &item : kwargs_) {
             const std::string name = item.first.cast<std::string>();
-            if (!used_.count(name))
+            if (!used_.count(name)) {
                 CORA_FAIL(Error::wrong_field_value, who_ + " has no option '" + name + "'");
+            }
         }
     }
 
@@ -118,8 +127,9 @@ class Keywords {
 
 /// The optimizer of a keyword: OptimizerOptions, or "adam" / "sgd" with the learning rate `lr`.
 OptimizerOptions aux_optimizer(const py::object &v) {
-    if (py::isinstance<py::str>(v))
+    if (py::isinstance<py::str>(v)) {
         return v.cast<std::string>() == "sgd" ? OptimizerOptions::sgd() : OptimizerOptions::adam();
+    }
     return v.cast<OptimizerOptions>();
 }
 
@@ -146,13 +156,18 @@ Options aux_agent_options(const py::kwargs &kwargs, const std::string &who) {
         }
     }
     // the exploration
-    if (auto v = k.take("exploration"))
+    if (auto v = k.take("exploration")) {
         o.exploration.type = v->cast<std::string>() == "gaussian" ? Exploration::Type::gaussian
                                                                   : Exploration::Type::ou;
+    }
     k.number("exploration_scale", o.exploration.scale);
     k.number("exploration_decay", o.exploration.decay);
-    if (auto v = k.take("actor_optim")) o.actor.optim = aux_optimizer(*v);
-    if (auto v = k.take("critic_optim")) o.critic.optim = aux_optimizer(*v);
+    if (auto v = k.take("actor_optim")) {
+        o.actor.optim = aux_optimizer(*v);
+    }
+    if (auto v = k.take("critic_optim")) {
+        o.critic.optim = aux_optimizer(*v);
+    }
     // the set propagation of the set-based parts
     SetPropagation propagation;
     k.number("poly_method", propagation.poly_method);
@@ -183,9 +198,10 @@ Options aux_agent_options(const py::kwargs &kwargs, const std::string &who) {
             {"naive", AttackActor::Kind::naive},
             {"grad", AttackActor::Kind::grad}};
         const auto it = kinds.find(method);
-        if (it == kinds.end())
+        if (it == kinds.end()) {
             CORA_FAIL(Error::wrong_field_value,
                       "actor_method is 'point', 'set', 'rand', 'extreme', 'naive' or 'grad'");
+        }
         attack.kind = it->second;
         o.actor.method = attack;
     }
@@ -195,17 +211,19 @@ Options aux_agent_options(const py::kwargs &kwargs, const std::string &who) {
     SetCritic set_critic;
     set_critic.propagation = propagation;
     k.number("critic_eta", set_critic.eta);
-    if (critic_method == "set")
+    if (critic_method == "set") {
         o.critic.method = set_critic;
-    else if (critic_method != "point")
+    } else if (critic_method != "point") {
         CORA_FAIL(Error::wrong_field_value, "critic_method is 'point' or 'set'");
+    }
     if constexpr (std::is_same_v<Options, Td3Options>) {
         k.number("target_noise", o.target_noise);
         k.number("target_clip", o.target_clip);
         k.number("policy_delay", o.policy_delay);
-        if (auto v = k.take("target_noise_on"))
+        if (auto v = k.take("target_noise_on")) {
             o.target_noise_on =
                 v->cast<std::string>() == "action" ? TargetNoise::action : TargetNoise::observation;
+        }
     }
     k.finish();
     return o;
@@ -248,9 +266,10 @@ EnvOptions::Initial aux_initial(const std::string &name) {
         {"inf", EnvOptions::Initial::inf},         {"sup", EnvOptions::Initial::sup}};
     // an unknown name is refused
     const auto it = all.find(name);
-    if (it == all.end())
+    if (it == all.end()) {
         CORA_FAIL(Error::wrong_field_value,
                   "initial is 'uniform', 'symmetric', 'center' (CORA's 'None'), 'inf' or 'sup'");
+    }
     return it->second;
 }
 
@@ -296,7 +315,9 @@ void bind_rl(py::module_ &m) {
                  o.x0_inf = x0_inf;
                  o.x0_sup = x0_sup;
                  Keywords k(kwargs, "CtrlEnvironment");
-                 if (auto v = k.take("initial")) o.initial = aux_initial(v->cast<std::string>());
+                 if (auto v = k.take("initial")) {
+                     o.initial = aux_initial(v->cast<std::string>());
+                 }
                  k.number("dt", o.dt);
                  k.number("time_step", o.time_step);
                  k.number("max_step", o.max_step);
@@ -313,13 +334,17 @@ void bind_rl(py::module_ &m) {
                  k.number("error_order", o.reach.error_order);
                  k.number("intermediate_order", o.reach.intermediate_order);
                  std::optional<py::function> set_reward, set_collision;
-                 if (auto v = k.take("set_reward")) set_reward = v->cast<py::function>();
-                 if (auto v = k.take("set_collision")) set_collision = v->cast<py::function>();
+                 if (auto v = k.take("set_reward")) {
+                     set_reward = v->cast<py::function>();
+                 }
+                 if (auto v = k.take("set_collision")) {
+                     set_collision = v->cast<py::function>();
+                 }
                  k.finish();
                  // the functions of Python become the reward and the collision
                  auto env = std::make_shared<CtrlEnvironment>(plant, aux_reward(reward),
                                                               aux_collision(collision), o);
-                 if (set_reward && set_collision)
+                 if (set_reward && set_collision) {
                      env->set_set_functions(
                          [f = *set_reward](const ReachSet<> &R) {
                              const py::gil_scoped_acquire gil;
@@ -330,6 +355,7 @@ void bind_rl(py::module_ &m) {
                              const py::gil_scoped_acquire gil;
                              return f(R).cast<bool>();
                          });
+                 }
                  return env;
              }),
              py::arg("plant"), py::arg("reward"), py::arg("collision"), py::arg("x0_inf"),
@@ -376,7 +402,9 @@ void bind_rl(py::module_ &m) {
                 // one transition per row of the arrays
                 ReplayTransition t{state, action, reward, next_state, terminated};
                 // the generators of the action set are stored with it
-                if (action_gens) t.action_gens = *action_gens;
+                if (action_gens) {
+                    t.action_gens = *action_gens;
+                }
                 b.add(t);
             },
             py::arg("state"), py::arg("action"), py::arg("reward"), py::arg("next_state"),
@@ -392,7 +420,9 @@ void bind_rl(py::module_ &m) {
                 d["reward"] = s.reward;
                 d["next_state"] = s.next_state;
                 d["terminated"] = s.terminated;
-                if (s.action_gens.defined()) d["action_gens"] = s.action_gens;
+                if (s.action_gens.defined()) {
+                    d["action_gens"] = s.action_gens;
+                }
                 return d;
             },
             py::arg("batch"), docs::ReplayBuffer_sample)
@@ -475,7 +505,9 @@ void bind_rl(py::module_ &m) {
                 const auto get = [&](const char *key) { return batch[key].cast<torch::Tensor>(); };
                 ReplayTransition t{get("state"), get("action"), get("reward"), get("next_state"),
                                    get("terminated")};
-                if (batch.contains("action_gens")) t.action_gens = get("action_gens");
+                if (batch.contains("action_gens")) {
+                    t.action_gens = get("action_gens");
+                }
                 return a.target_values(t);
             },
             py::arg("batch"), docs::Agent_target_values)
@@ -495,7 +527,9 @@ void bind_rl(py::module_ &m) {
                     const py::gil_scoped_release release;
                     h = a.train(env, o, verbose ? &log : nullptr);
                 }
-                if (verbose) py::print(log.str(), py::arg("end") = "");
+                if (verbose) {
+                    py::print(log.str(), py::arg("end") = "");
+                }
                 return aux_history(h);
             },
             py::arg("env"), py::arg("episodes") = 2000, py::arg("print_freq") = 50,
@@ -582,7 +616,9 @@ void bind_rl(py::module_ &m) {
            const std::vector<double> &perturbation, const std::string &initial) {
             std::vector<const Agent *> list;
             // the agents as pointers for the C++ function
-            for (const auto &a : agents) list.push_back(a.get());
+            for (const auto &a : agents) {
+                list.push_back(a.get());
+            }
             Comparison c;
             {
                 const py::gil_scoped_release release;

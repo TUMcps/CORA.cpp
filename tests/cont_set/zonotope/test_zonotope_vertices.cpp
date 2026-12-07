@@ -42,7 +42,9 @@ void vertices_attain_the_support(const std::string &b) {
     for (int k = 0; k < 20; ++k) {
         const std::vector<double> d = test::random_direction(rng, 2);
         double best = -1e300;
-        for (const Point &p : V[0]) best = std::max(best, d[0] * p[0] + d[1] * p[1]);
+        for (const Point &p : V[0]) {
+            best = std::max(best, d[0] * p[0] + d[1] * p[1]);
+        }
         check(close(best, test::support(Z, d), 1e-9), b + ": corners reach the support function");
     }
 }

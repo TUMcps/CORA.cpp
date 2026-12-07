@@ -37,10 +37,11 @@ namespace cora {
 
 void RlTrainOptions::validate() const {
     // 1. fail if an option is out of range
-    if (!(episodes >= 1 && print_freq >= 1 && vis_rate >= 0 && early_stop >= 0))
+    if (!(episodes >= 1 && print_freq >= 1 && vis_rate >= 0 && early_stop >= 0)) {
         CORA_FAIL(Error::out_of_domain,
                   "RlTrainOptions: episodes >= 1, print_freq >= 1, vis_rate >= 0 "
                   "and early_stop >= 0");
+    }
 }
 
 } // namespace cora

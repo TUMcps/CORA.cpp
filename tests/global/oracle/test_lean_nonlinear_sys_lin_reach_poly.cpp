@@ -104,7 +104,9 @@ void aux_chain(const std::string &name, const NonlinearSys &sys, const PolyZonot
                const std::optional<Zonotope> &U, double dt, int eta, int steps, int rho = 100000) {
     const alg::Linearization alg = aux_alg(dt, eta, rho);
     std::optional<lean::Zonotope> lean_U;
-    if (U) lean_U = lean::Zonotope(*U);
+    if (U) {
+        lean_U = lean::Zonotope(*U);
+    }
     // both sides start from the same set and the same error
     PolyNonlinearStep mine{R, R, Tensor()};
     PolyZonotope from = R;
@@ -115,7 +117,9 @@ void aux_chain(const std::string &name, const NonlinearSys &sys, const PolyZonot
             lean::NonlinearSys(sys).lin_reach_poly(lean_U, lean::PolyZonotope(from), alg, error,
                                                    k > 0);
         test::check(theirs.has_value(), tag + ": the oracle's step");
-        if (!theirs) return;
+        if (!theirs) {
+            return;
+        }
         mine = k == 0 ? sys.init_reach(R, U, alg) : sys.post(mine, U, alg);
         oracle::check(tag + " time interval", mine.time_interval, theirs->time_interval);
         oracle::check(tag + " time point", mine.time_point, theirs->time_point);
@@ -131,7 +135,9 @@ void aux_chain(const std::string &name, const NonlinearSys &sys, const PolyZonot
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("nonlinearSys.linReachPoly", [&](oracle::Random &) {
         const double s5 = 0x1p-5, s6 = 0x1p-6, s7 = 0x1p-7;
         // van der Pol, a cubic start set with a generator on two factors

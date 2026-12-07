@@ -28,11 +28,12 @@ void outlines() {
     const Polygon pgon = test::random_polygon(rng, 3);
     const std::vector<Outline> loops = pgon.vertices();
     bool left = loops.size() == 3;
-    for (const Outline &o : loops)
+    for (const Outline &o : loops) {
         for (std::size_t i = 0; i < o.size(); ++i) {
             const Point a = o[i], b = o[(i + 1) % o.size()], c = o[(i + 2) % o.size()];
             left = left && (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 0;
         }
+    }
     check(left, "vertices: counter-clockwise convex outlines, one per piece");
 }
 

@@ -60,13 +60,17 @@ std::pair<Tensor, Tensor> aux_system(oracle::Random &rnd, int64_t M, int64_t p, 
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     // random feasible systems of three members, the passes of verify and CORA's default
     oracle::run("conZonotope.fourierMotzkinBounds", [&](oracle::Random &rnd) {
         for (const auto &[p, q] :
              std::vector<std::pair<int64_t, int64_t>>{{1, 3}, {4, 5}, {7, 9}}) {
             const auto [A, b] = aux_system(rnd, 3, p, q);
-            for (const int64_t passes : {1, 3, 8}) aux_check_fm("fm", A, b, passes);
+            for (const int64_t passes : {1, 3, 8}) {
+                aux_check_fm("fm", A, b, passes);
+            }
         }
     });
 

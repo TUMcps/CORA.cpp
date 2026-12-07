@@ -46,7 +46,9 @@ struct Operands {
     /// Entries in (lo, hi).
     Tensor within(int64_t r, int64_t c, double lo, double hi) {
         std::vector<double> v(r * c);
-        for (double &x : v) x = rnd.uniform(lo, hi);
+        for (double &x : v) {
+            x = rnd.uniform(lo, hi);
+        }
         return Tensor::from_data(v, {r, c});
     }
     /// A matrix that is far from singular: random plus n times the identity.
@@ -70,7 +72,9 @@ struct Case {
 
 /// The host values of a pair of results, and their shapes.
 bool aux_shapes(const std::string &what, const Tensor &ref, const Tensor &got) {
-    if (ref.shape() == got.shape()) return true;
+    if (ref.shape() == got.shape()) {
+        return true;
+    }
     check(false, what + ": the shapes differ");
     return false;
 }
@@ -84,7 +88,9 @@ double aux_ulp(double x) {
 /// Whether got agrees with ref as `info` states, scale the results on |operands|.
 void aux_agree(const OpInfo &info, int64_t n, const Tensor &ref, const Tensor &got,
                const Tensor &scale, const std::string &what) {
-    if (!aux_shapes(what, ref, got)) return;
+    if (!aux_shapes(what, ref, got)) {
+        return;
+    }
     if (info.agreement == Agreement::exact) {
         check(test::oracle::agree(what, got, ref), what + ": the same bits as lean");
         return;
@@ -92,13 +98,21 @@ void aux_agree(const OpInfo &info, int64_t n, const Tensor &ref, const Tensor &g
     const std::vector<double> r = ref.data(), g = got.data(), s = scale.data();
     const double u = std::numeric_limits<double>::epsilon() / 2;
     double largest = 0;
-    for (const double x : r) largest = std::max(largest, std::fabs(x));
+    for (const double x : r) {
+        largest = std::max(largest, std::fabs(x));
+    }
     for (std::size_t i = 0; i < r.size(); ++i) {
         const double diff = std::fabs(r[i] - g[i]);
         double bound = 0;
-        if (info.agreement == Agreement::ulp) bound = info.k * aux_ulp(r[i]);
-        if (info.agreement == Agreement::sum) bound = info.k * n * u * std::fabs(s[i]);
-        if (info.agreement == Agreement::norm) bound = info.k * n * u * largest;
+        if (info.agreement == Agreement::ulp) {
+            bound = info.k * aux_ulp(r[i]);
+        }
+        if (info.agreement == Agreement::sum) {
+            bound = info.k * n * u * std::fabs(s[i]);
+        }
+        if (info.agreement == Agreement::norm) {
+            bound = info.k * n * u * largest;
+        }
         if (!(diff <= bound) && !(std::isnan(r[i]) && std::isnan(g[i]))) {
             // the comparison against lean
             check(false, what + " [" + std::to_string(i) + "]: " + std::to_string(g[i]) +
@@ -431,12 +445,15 @@ std::vector<Tensor> aux_run(const std::string &name, const Case &c, bool abs) {
 
 int main() {
     const std::map<std::string, Case> cases = aux_cases();
-    for (const OpInfo &info : tensor_ops())
+    for (const OpInfo &info : tensor_ops()) {
         check(cases.count(info.name) == 1,
               std::string(info.name) + ": a case of the equivalence test");
+    }
     for (const OpInfo &info : tensor_ops()) {
         const auto found = cases.find(info.name);
-        if (found == cases.end()) continue;
+        if (found == cases.end()) {
+            continue;
+        }
         const Case &c = found->second;
         // lean is the reference; without a lean version (expm), eigen is
         std::vector<Tensor> ref, scale;
@@ -447,15 +464,20 @@ int main() {
             reference = "eigen";
             ref = aux_run("eigen", c, false);
         }
-        if (info.agreement == Agreement::sum) scale = aux_run(reference, c, true);
+        if (info.agreement == Agreement::sum) {
+            scale = aux_run(reference, c, true);
+        }
         for (const std::string &b : test::backends()) {
-            if (b == reference) continue;
+            if (b == reference) {
+                continue;
+            }
             const std::vector<Tensor> got = aux_run(b, c, false);
             check(got.size() == ref.size(), std::string(info.name) + " on " + b + ": the results");
-            for (std::size_t i = 0; i < std::min(got.size(), ref.size()); ++i)
+            for (std::size_t i = 0; i < std::min(got.size(), ref.size()); ++i) {
                 aux_agree(info, c.n, ref[i], got[i].to("cpu"),
                           scale.empty() ? ref[i] : scale[i].abs(),
                           std::string(info.name) + " on " + b + ", result " + std::to_string(i));
+            }
         }
     }
     // the exit status is nonzero if any check failed

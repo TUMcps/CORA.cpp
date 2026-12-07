@@ -42,10 +42,11 @@ double aux_absolute(double a) { return a <= -a ? -a : a; }
 
 /// Raises if the inputs of SparseMatrix::quad_bound_up are wrong.
 void aux_check_inputs(int64_t rows, int64_t cols) {
-    if (!(rows == cols))
+    if (!(rows == cols)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "SparseMatrix::quad_bound_up: a square matrix is needed, got " +
                       std::to_string(rows) + " x " + std::to_string(cols));
+    }
 }
 
 
@@ -63,8 +64,12 @@ double aux_row_bound(const SparseMatrix &M, const SparseMatrix &T, int64_t i) {
         const int64_t j = std::max(ja, jb);
         const double mij = ja == j ? M.values()[size_t(a) - 1] : 0.0;
         const double mji = jb == j ? T.values()[size_t(b) - 1] : 0.0;
-        if (ja == j) --a;
-        if (jb == j) --b;
+        if (ja == j) {
+            --a;
+        }
+        if (jb == j) {
+            --b;
+        }
         if (j == i) {
             diagonal = mij;
             continue;
@@ -82,7 +87,9 @@ double aux_row_bound(const SparseMatrix &M, const SparseMatrix &T, int64_t i) {
 double SparseMatrix::quad_bound_up() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(rows_, cols_);
+    if (checks.on()) {
+        aux_check_inputs(rows_, cols_);
+    }
 
     // 1. the transpose, to merge the rows of M and of M'
     const SparseMatrix T = transpose();

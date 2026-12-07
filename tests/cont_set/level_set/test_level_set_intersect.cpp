@@ -42,7 +42,9 @@ void intersect_property(const std::string &b) {
         const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
         for (int s = 0; s < 200; ++s) {
             const double x = 1.0 + r * std::cos(0.0314 * s), y = 1.0 + r * std::sin(0.0314 * s);
-            if (x < lo[0] || x > hi[0] || y < lo[1] || y > hi[1]) continue;
+            if (x < lo[0] || x > hi[0] || y < lo[1] || y > hi[1]) {
+                continue;
+            }
             check(R.has_value() && R->interval().contains(vec({x, y}), 1e-9),
                   b + ": a solution stays in the result");
         }

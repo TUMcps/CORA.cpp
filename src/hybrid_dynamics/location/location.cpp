@@ -44,23 +44,28 @@ CORA_FROM_NUMBERS Tensor aux_zero_vector(int64_t n) { return Tensor::zeros({n});
 /// Raises if the inputs of aux_validate are wrong.
 void aux_check_inputs(const Location &loc) {
     const int64_t n = loc.dim();
-    if (!(region_dim(loc.invariant()) == n))
+    if (!(region_dim(loc.invariant()) == n)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   "Location: the invariant has the dimension " +
                       std::to_string(region_dim(loc.invariant())) + ", the flow " +
                       std::to_string(n));
-    for (const Transition &t : loc.transitions())
-        if (!(region_dim(t.guard()) == n && t.reset().post_state_dim() == n))
+    }
+    for (const Transition &t : loc.transitions()) {
+        if (!(region_dim(t.guard()) == n && t.reset().post_state_dim() == n)) {
             CORA_FAIL(Error::wrong_input_in_constructor,
                       "Location: every guard and reset must have the dimension " +
                           std::to_string(n) + " of the flow");
+        }
+    }
 }
 
 /// The invariant and every guard and reset of the dimension of the flow.
 void aux_validate(const Location &loc) {
     // check inputs
     Validation checks;
-    if (checks.on()) aux_check_inputs(loc);
+    if (checks.on()) {
+        aux_check_inputs(loc);
+    }
 }
 
 
@@ -69,13 +74,15 @@ void aux_validate(const Location &loc) {
 /// Raises if the inputs of Location::Location are wrong.
 void aux_check_inputs(const LinearSys &sys, const std::optional<Tensor> &c) {
     const int64_t n = sys.dim();
-    if (!(sys.A().ndim() == 2 && !sys.C()))
+    if (!(sys.A().ndim() == 2 && !sys.C())) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   std::string("Location: the flow must be one system without an output map C"));
-    if (!(!c || c->shape() == std::vector<int64_t>({n})))
+    }
+    if (!(!c || c->shape() == std::vector<int64_t>({n}))) {
         CORA_FAIL(Error::wrong_input_in_constructor, "Location: c must be a vector (" +
                                                          std::to_string(n) + "), got the shape " +
                                                          shape_text(c->shape()));
+    }
 }
 
 } // namespace
@@ -89,7 +96,9 @@ Location::Location(std::string name, Region invariant, std::vector<Transition> t
       transitions_(std::move(transitions)), flow_(std::move(flow)) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(std::get<LinearSys>(flow_), c);
+    if (checks.on()) {
+        aux_check_inputs(std::get<LinearSys>(flow_), c);
+    }
 
     // 1. one flow without an output map
     const auto &sys = std::get<LinearSys>(flow_);

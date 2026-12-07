@@ -43,14 +43,16 @@ Tensor aux_replace(const Tensor &x, const Tensor &c, int64_t n) {
 
 /// Raises if the inputs of Interval::split are wrong.
 void aux_check_inputs(const Interval &self, int elem_rank, const Tensor &inf, int64_t n) {
-    if (!(elem_rank == 1))
+    if (!(elem_rank == 1)) {
         CORA_FAIL(Error::wrong_value,
                   "split: the interval must not be an n-d array with n > 1, got the shape " +
                       shape_text(inf.shape()));
-    if (!(n >= 0 && n < self.dim()))
+    }
+    if (!(n >= 0 && n < self.dim())) {
         CORA_FAIL(Error::wrong_value, "split: the coordinate must be in [0, " +
                                           std::to_string(self.dim()) + "), got " +
                                           std::to_string(n));
+    }
 }
 
 } // namespace
@@ -61,7 +63,9 @@ void aux_check_inputs(const Interval &self, int elem_rank, const Tensor &inf, in
 std::pair<Interval, Interval> Interval::split(int64_t n) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, elem_rank_, inf_, n);
+    if (checks.on()) {
+        aux_check_inputs(*this, elem_rank_, inf_, n);
+    }
 
     // 1. the center
     const Tensor m = center();

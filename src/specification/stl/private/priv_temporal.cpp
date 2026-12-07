@@ -25,7 +25,9 @@ namespace cora {
 Stl priv_temporal(StlKind kind, const Stl &l, const Stl *r, const StlInterval &window) {
     auto node = StlAccess::make(kind);
     node->l = StlAccess::node(l);
-    if (r != nullptr) node->r = StlAccess::node(*r);
+    if (r != nullptr) {
+        node->r = StlAccess::node(*r);
+    }
     node->interval = window;
     node->temporal = true;
     return StlAccess::wrap(node);

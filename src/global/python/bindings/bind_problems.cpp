@@ -24,7 +24,9 @@ template <class S>
 py::object sets_of(const std::vector<S> &sets) {
     if constexpr (std::is_same_v<S, Set>) {
         py::list out;
-        for (const Set &s : sets) out.append(object_of(s));
+        for (const Set &s : sets) {
+            out.append(object_of(s));
+        }
         return out;
     } else {
         return py::cast(sets);
@@ -36,7 +38,7 @@ template <class S>
 void bind_reach_set(py::module_ &m, const char *name, const char *doc) {
     py::class_<ReachSet<S>> c(m, name, doc);
     // only the sets that Python can build are constructed from Python
-    if constexpr (!std::is_same_v<S, Set>)
+    if constexpr (!std::is_same_v<S, Set>) {
         c.def(py::init([](std::vector<S> time_interval, std::vector<S> time_point, double time_step,
                           std::vector<double> time) {
                   // the reachable sets and their step
@@ -45,6 +47,7 @@ void bind_reach_set(py::module_ &m, const char *name, const char *doc) {
               }),
               py::arg("time_interval") = std::vector<S>(), py::arg("time_point") = std::vector<S>(),
               py::arg("time_step") = 0.0, py::arg("time") = std::vector<double>());
+    }
     // the sets over the steps and at their ends
     c.def_property_readonly(
          "time_interval", [](const ReachSet<S> &R) { return sets_of(R.time_interval); },

@@ -49,12 +49,14 @@ namespace {
 /// Raises if the inputs of Ellipsoid::enclose are wrong.
 void aux_check_inputs(const Ellipsoid &self, const Tensor &M, const Ellipsoid &Eplus) {
     if (!(M.defined() && M.ndim() == 2 && M.shape()[0] == self.dim() &&
-          M.shape()[1] == Eplus.dim()))
+          M.shape()[1] == Eplus.dim())) {
         CORA_FAIL(Error::wrong_value, "enclose: M must be a matrix (" + std::to_string(self.dim()) +
                                           ", " + std::to_string(Eplus.dim()) + ")");
+    }
     priv_check_unbatched(Eplus, "enclose");
-    if (!(!priv_is_empty(Eplus)))
+    if (!(!priv_is_empty(Eplus))) {
         CORA_FAIL(Error::empty_set, std::string("enclose: Eplus is empty"));
+    }
     // the second ellipsoid is M Eplus
     const Ellipsoid E2(M.matmul(Eplus.q().expand_dims(-1)).squeeze(-1),
                        priv_congruence(M, Eplus.Q()), Eplus.tol());
@@ -69,7 +71,9 @@ void aux_check_inputs(const Ellipsoid &self, const Tensor &M, const Ellipsoid &E
 Ellipsoid Ellipsoid::enclose(const Ellipsoid &E2) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) priv_check_pair(*this, E2, "enclose");
+    if (checks.on()) {
+        priv_check_pair(*this, E2, "enclose");
+    }
 
     // 1. no solver
     aux_no_sdp_solver();
@@ -78,7 +82,9 @@ Ellipsoid Ellipsoid::enclose(const Ellipsoid &E2) const {
 Ellipsoid Ellipsoid::enclose(const Tensor &M, const Ellipsoid &Eplus) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, M, Eplus);
+    if (checks.on()) {
+        aux_check_inputs(*this, M, Eplus);
+    }
 
     // 1. no solver
     aux_no_sdp_solver();
@@ -86,7 +92,9 @@ Ellipsoid Ellipsoid::enclose(const Tensor &M, const Ellipsoid &Eplus) const {
 
 Set Ellipsoid::enclose_impl(const ContSet &S2) const {
     // 1. only ellipsoids
-    if (S2.class_id() != ClassId::ellipsoid) priv_noops("enclose", *this, &S2);
+    if (S2.class_id() != ClassId::ellipsoid) {
+        priv_noops("enclose", *this, &S2);
+    }
     // 2. no solver
     aux_no_sdp_solver();
 }

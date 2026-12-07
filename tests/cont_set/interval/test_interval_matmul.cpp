@@ -53,8 +53,9 @@ void product_of_two_sets(const std::string &b) {
     const Interval C = test::random_matrix(rng, 3, 0.4), D = test::random_matrix(rng, 3, 0.4);
     const Interval CD = C * D;
     bool inside = true;
-    for (int trial = 0; trial < 30; ++trial)
+    for (int trial = 0; trial < 30; ++trial) {
         inside = inside && CD.contains(test::member(C, rng).matmul(test::member(D, rng)), 1e-12);
+    }
     check(inside, b + ": products of members are inside");
     const Tensor M = test::member(C, rng);
     check(close((test::interval_matrix(M) * test::interval_matrix(M)).center(), M.matmul(M), 1e-12),

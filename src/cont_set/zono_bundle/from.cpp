@@ -37,8 +37,9 @@ namespace {
 
 /// Raises if the inputs of ZonoBundle::from are wrong.
 void aux_check_inputs(const Interval &I) {
-    if (!(!I.is_empty()))
+    if (!(!I.is_empty())) {
         CORA_FAIL(Error::not_supported, std::string("from: the empty box has no zonotope"));
+    }
 }
 
 } // namespace
@@ -57,7 +58,9 @@ ZonoBundle ZonoBundle::from(const Zonotope &Z) {
 ZonoBundle ZonoBundle::from(const Interval &I) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(I);
+    if (checks.on()) {
+        aux_check_inputs(I);
+    }
 
     // 1. the box as a zonotope in a bundle of one
     return ZonoBundle({I.zonotope()});

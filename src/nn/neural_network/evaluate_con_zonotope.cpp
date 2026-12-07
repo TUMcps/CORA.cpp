@@ -64,7 +64,9 @@ struct Star {
 
 /// The least value of f'x over C x <= d (x free); NaN if the set is empty or f is unbounded.
 double aux_minimum(const std::vector<double> &f, const Star &S) {
-    if (S.k == 0) return 0.0;
+    if (S.k == 0) {
+        return 0.0;
+    }
     LinProg lp;
     lp.n = int(S.k);
     lp.f = f;
@@ -99,8 +101,11 @@ bool aux_star(const ConZonotope &X, Star &S) {
     if (m == 0) {
         S.k = 0;
         S.c = X.c().data();
-        for (const double v : X.b().data())
-            if (v != 0.0) return false;
+        for (const double v : X.b().data()) {
+            if (v != 0.0) {
+                return false;
+            }
+        }
         return true;
     }
     // the factors p + T y of the constraints, y free in the box rows [T; -T] y <= [1 - p; 1 + p]
@@ -130,10 +135,16 @@ bool aux_star(const ConZonotope &X, Star &S) {
         f[j] = -1.0;
         S.u[j] = -aux_minimum(f, S);
     }
-    for (const double v : S.d)
-        if (S.k == 0 && v < 0.0) return false;
-    for (std::size_t j = 0; j < S.k; ++j)
-        if (std::isnan(S.l[j]) || std::isnan(S.u[j])) return false;
+    for (const double v : S.d) {
+        if (S.k == 0 && v < 0.0) {
+            return false;
+        }
+    }
+    for (std::size_t j = 0; j < S.k; ++j) {
+        if (std::isnan(S.l[j]) || std::isnan(S.u[j])) {
+            return false;
+        }
+    }
     return true;
 }
 
@@ -151,8 +162,9 @@ Star aux_affine(const NeuralNetwork::Layer &L, const Star &S) {
         double acc = 0.0;
         for (std::size_t j = 0; j < S.n; ++j) {
             acc += W[i * S.n + j] * S.c[j];
-            for (std::size_t q = 0; q < S.k; ++q)
+            for (std::size_t q = 0; q < S.k; ++q) {
                 R.G[i * S.k + q] += W[i * S.n + j] * S.G[j * S.k + q];
+            }
         }
         R.c[i] = acc + b[i];
     }
@@ -176,21 +188,32 @@ void aux_relu(Star &S, std::size_t j, bool bound_approx) {
         up = mid + rad;
     } else {
         std::vector<double> minus(k);
-        for (std::size_t i = 0; i < k; ++i) minus[i] = -g[i];
+        for (std::size_t i = 0; i < k; ++i) {
+            minus[i] = -g[i];
+        }
         lo = S.c[j] + aux_minimum(g, S);
         up = S.c[j] - aux_minimum(minus, S);
     }
-    if (!(lo < 0.0)) return;
+    if (!(lo < 0.0)) {
+        return;
+    }
     const double cj = S.c[j];
     // the neuron zeroed in the center and the generators
     S.c[j] = 0.0;
-    for (std::size_t i = 0; i < k; ++i) S.G[j * k + i] = 0.0;
-    if (up <= 0.0) return;
+    for (std::size_t i = 0; i < k; ++i) {
+        S.G[j * k + i] = 0.0;
+    }
+    if (up <= 0.0) {
+        return;
+    }
     // a new factor y in [0, up]: y >= 0, y >= g x + c, y <= up / (up - lo) (g x + c - lo)
     const std::size_t r = S.rows();
     std::vector<double> C((r + 3) * (k + 1), 0.0);
-    for (std::size_t a = 0; a < r; ++a)
-        for (std::size_t i = 0; i < k; ++i) C[a * (k + 1) + i] = S.C[a * k + i];
+    for (std::size_t a = 0; a < r; ++a) {
+        for (std::size_t i = 0; i < k; ++i) {
+            C[a * (k + 1) + i] = S.C[a * k + i];
+        }
+    }
     C[(r + 0) * (k + 1) + k] = -1.0;
     for (std::size_t i = 0; i < k; ++i) {
         C[(r + 1) * (k + 1) + i] = g[i];
@@ -204,8 +227,11 @@ void aux_relu(Star &S, std::size_t j, bool bound_approx) {
     S.d.push_back(up / (up - lo) * (cj - lo));
     // the generators gain a column, the unit vector of the neuron
     std::vector<double> G(S.n * (k + 1), 0.0);
-    for (std::size_t a = 0; a < S.n; ++a)
-        for (std::size_t i = 0; i < k; ++i) G[a * (k + 1) + i] = S.G[a * k + i];
+    for (std::size_t a = 0; a < S.n; ++a) {
+        for (std::size_t i = 0; i < k; ++i) {
+            G[a * (k + 1) + i] = S.G[a * k + i];
+        }
+    }
     G[j * (k + 1) + k] = 1.0;
     S.G = G;
     S.l.push_back(0.0);
@@ -219,11 +245,12 @@ void aux_relu(Star &S, std::size_t j, bool bound_approx) {
 /// Whether row a of C has one nonzero entry, equal to sign (at column col).
 bool aux_unit_row(const Star &S, std::size_t a, double sign, std::size_t &col) {
     std::size_t count = 0;
-    for (std::size_t i = 0; i < S.k; ++i)
+    for (std::size_t i = 0; i < S.k; ++i) {
         if (S.C[a * S.k + i] != 0.0) {
             ++count;
             col = i;
         }
+    }
     return count == 1 && S.C[a * S.k + col] == sign;
 }
 
@@ -234,9 +261,13 @@ ConZonotope aux_con_zonotope(Star S, const Tensor &like) {
     // the rows scaled by their length (as CORA does)
     for (std::size_t a = 0; a < S.rows(); ++a) {
         double sum = 0.0;
-        for (std::size_t i = 0; i < k; ++i) sum += S.C[a * k + i] * S.C[a * k + i];
+        for (std::size_t i = 0; i < k; ++i) {
+            sum += S.C[a * k + i] * S.C[a * k + i];
+        }
         const double norm = std::sqrt(sum);
-        for (std::size_t i = 0; i < k; ++i) S.C[a * k + i] = norm * S.C[a * k + i];
+        for (std::size_t i = 0; i < k; ++i) {
+            S.C[a * k + i] = norm * S.C[a * k + i];
+        }
         S.d[a] = norm * S.d[a];
     }
     // the rows that bound one factor give its range; the others stay constraints
@@ -255,8 +286,11 @@ ConZonotope aux_con_zonotope(Star S, const Tensor &like) {
         }
     }
     // a factor without a value leaves the empty set
-    for (std::size_t i = 0; i < k; ++i)
-        if (l[i] > u[i]) return ConZonotope::empty(int64_t(n));
+    for (std::size_t i = 0; i < k; ++i) {
+        if (l[i] > u[i]) {
+            return ConZonotope::empty(int64_t(n));
+        }
+    }
     // the factors in the unit box: x = cen + R y
     std::vector<double> cen(k), R(k);
     for (std::size_t i = 0; i < k; ++i) {
@@ -265,15 +299,19 @@ ConZonotope aux_con_zonotope(Star S, const Tensor &like) {
     }
     // the center and the generators in the unit box
     std::vector<double> c = S.c, G = S.G;
-    for (std::size_t a = 0; a < n; ++a)
+    for (std::size_t a = 0; a < n; ++a) {
         for (std::size_t i = 0; i < k; ++i) {
             c[a] += S.G[a * k + i] * cen[i];
             G[a * k + i] = S.G[a * k + i] * R[i];
         }
+    }
     // each remaining row C y <= d becomes an equality with a slack factor in [-1, 1]
     std::vector<std::size_t> rows;
-    for (std::size_t a = 0; a < S.rows(); ++a)
-        if (keep[a]) rows.push_back(a);
+    for (std::size_t a = 0; a < S.rows(); ++a) {
+        if (keep[a]) {
+            rows.push_back(a);
+        }
+    }
     const std::size_t p = rows.size(), m = k + p;
     std::vector<double> A(p * m, 0.0), b(p), Gt(m * n, 0.0);
     for (std::size_t r = 0; r < p; ++r) {
@@ -283,15 +321,22 @@ ConZonotope aux_con_zonotope(Star S, const Tensor &like) {
             A[r * m + i] = S.C[rows[r] * k + i] * R[i];
             lr -= std::abs(A[r * m + i]);
         }
-        if (lr > dr) return ConZonotope::empty(int64_t(n));
+        if (lr > dr) {
+            return ConZonotope::empty(int64_t(n));
+        }
         b[r] = 0.5 * (lr + dr);
         A[r * m + k + r] = 0.5 * (dr - lr);
     }
     // the generators as rows
-    for (std::size_t a = 0; a < n; ++a)
-        for (std::size_t i = 0; i < k; ++i) Gt[i * n + a] = G[a * k + i];
+    for (std::size_t a = 0; a < n; ++a) {
+        for (std::size_t i = 0; i < k; ++i) {
+            Gt[i * n + a] = G[a * k + i];
+        }
+    }
     const Shape gs{int64_t(m), int64_t(n)};
-    if (p == 0) return ConZonotope(Tensor::like(like, c, {int64_t(n)}), Tensor::like(like, Gt, gs));
+    if (p == 0) {
+        return ConZonotope(Tensor::like(like, c, {int64_t(n)}), Tensor::like(like, Gt, gs));
+    }
     return ConZonotope(Tensor::like(like, c, {int64_t(n)}), Tensor::like(like, Gt, gs),
                        Tensor::like(like, A, {int64_t(p), int64_t(m)}),
                        Tensor::like(like, b, {int64_t(p)}));
@@ -303,25 +348,30 @@ ConZonotope aux_con_zonotope(Star S, const Tensor &like) {
 /// Raises if the inputs of NeuralNetwork::evaluate_con_zonotope are wrong.
 void aux_check_inputs(const NeuralNetwork &self, const ConZonotope &X,
                       const std::vector<Activation> &activations) {
-    if (!(X.dim() == self.input_dim()))
+    if (!(X.dim() == self.input_dim())) {
         CORA_FAIL(Error::dimension_mismatch, "evaluate_con_zonotope: the set has the dimension " +
                                                  std::to_string(X.dim()) + ", the network takes " +
                                                  std::to_string(self.input_dim()));
-    if (!(X.c().ndim() == 1))
+    }
+    if (!(X.c().ndim() == 1)) {
         CORA_FAIL(Error::not_supported,
                   std::string("evaluate_con_zonotope: a constrained zonotope takes a single set"));
-    if (!(self.is_chain()))
+    }
+    if (!(self.is_chain())) {
         CORA_FAIL(
             Error::not_supported,
             std::string("evaluate_con_zonotope: a constrained zonotope takes a chain of layers"));
+    }
     // only the layers CORA converts
-    for (const Activation a : activations)
-        if (!(a == Activation::identity || a == Activation::relu))
+    for (const Activation a : activations) {
+        if (!(a == Activation::identity || a == Activation::relu)) {
             CORA_FAIL(
                 Error::not_supported,
                 std::string(
                     "evaluate_con_zonotope: a constrained zonotope takes identity and ReLU layers "
                     "only (CORA's nnLayerNotSupported)"));
+        }
+    }
 }
 
 } // namespace
@@ -335,17 +385,24 @@ ConZonotope NeuralNetwork::evaluate_con_zonotope(const ConZonotope &X,
                                                  const NnOptions &options) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, X, activations_);
+    if (checks.on()) {
+        aux_check_inputs(*this, X, activations_);
+    }
 
     // 1. the star set through the layers, each ReLU neuron by neuron
     Star S;
     // 2. an empty input has an empty image
-    if (!aux_star(X, S)) return ConZonotope::empty(output_dim());
+    if (!aux_star(X, S)) {
+        return ConZonotope::empty(output_dim());
+    }
     // 3. the layers in turn
     for (std::size_t k = 0; k < layers_.size(); ++k) {
         S = aux_affine(layers_[k], S);
-        if (activations_[k] == Activation::relu)
-            for (std::size_t j = 0; j < S.n; ++j) aux_relu(S, j, options.bound_approx);
+        if (activations_[k] == Activation::relu) {
+            for (std::size_t j = 0; j < S.n; ++j) {
+                aux_relu(S, j, options.bound_approx);
+            }
+        }
     }
     // 4. the image of the star set
     return aux_con_zonotope(S, X.c());

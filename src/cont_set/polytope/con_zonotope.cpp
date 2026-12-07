@@ -71,10 +71,14 @@ ConZonotope aux_around_box(const Tensor &lo, const Tensor &hi, const Tensor &A_a
 /// slack of each row from its least value over them.
 ConZonotope aux_by_vertices(const Polytope &P) {
     const int64_t n = P.dim();
-    if (!priv_polytope_is_bounded(P)) aux_unbounded();
+    if (!priv_polytope_is_bounded(P)) {
+        aux_unbounded();
+    }
     const Rows vertices = priv_polytope_vertices(P);
     // the vertices and the constraints give the bounds of the rows
-    if (vertices.empty()) return ConZonotope::empty(n);
+    if (vertices.empty()) {
+        return ConZonotope::empty(n);
+    }
     const Polytope::Constraints C = P.constraints();
     // the vertices and the offsets as CORA's columns, the constrained zonotope's layout
     const Tensor V =
@@ -90,9 +94,13 @@ ConZonotope aux_by_vertices(const Polytope &P) {
 /// each row from its least value over the box.
 ConZonotope aux_by_box(const Polytope &P, const std::optional<Interval> &box) {
     const Interval B = box ? *box : P.interval();
-    if (B.is_empty()) return ConZonotope::empty(P.dim());
-    if (B.inf().detach().isinf().max().item() > 0.0 || B.sup().detach().isinf().max().item() > 0.0)
+    if (B.is_empty()) {
+        return ConZonotope::empty(P.dim());
+    }
+    if (B.inf().detach().isinf().max().item() > 0.0 ||
+        B.sup().detach().isinf().max().item() > 0.0) {
         aux_unbounded();
+    }
     const Polytope::Constraints C = P.constraints();
     const Tensor A_all = Tensor::concat({C.A, C.Ae}, 0),
                  b_all = Tensor::concat({C.b, C.be}, 0).expand_dims(-1);
@@ -110,14 +118,16 @@ ConZonotope aux_by_box(const Polytope &P, const std::optional<Interval> &box) {
 
 /// Raises if the inputs of Polytope::con_zonotope are wrong.
 void aux_check_inputs(const std::string &method, const std::optional<Interval> &box, int64_t n) {
-    if (!(method == "exact:vertices" || method == "exact:supportFunc"))
+    if (!(method == "exact:vertices" || method == "exact:supportFunc")) {
         CORA_FAIL(Error::wrong_value, "con_zonotope: the method must be 'exact:vertices' or "
                                       "'exact:supportFunc', got '" +
                                           method + "'");
-    if (!(!box || box->dim() == n))
+    }
+    if (!(!box || box->dim() == n)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "con_zonotope: the box must have the dimension of the polytope, " +
                       std::to_string(n));
+    }
 }
 
 } // namespace
@@ -129,14 +139,22 @@ ConZonotope Polytope::con_zonotope(const std::string &method,
                                    const std::optional<Interval> &box) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(method, box, dim());
+    if (checks.on()) {
+        aux_check_inputs(method, box, dim());
+    }
 
     // 1. a set without bounds has no constrained zonotope
-    if (priv_is_fullspace(*this)) aux_unbounded();
+    if (priv_is_fullspace(*this)) {
+        aux_unbounded();
+    }
     // 2. no vertices: the empty set
-    if (priv_has_no_vertices(*this)) return ConZonotope::empty(dim());
+    if (priv_has_no_vertices(*this)) {
+        return ConZonotope::empty(dim());
+    }
     // 3. from the vertices
-    if (method == "exact:vertices") return aux_by_vertices(*this);
+    if (method == "exact:vertices") {
+        return aux_by_vertices(*this);
+    }
     // 4. else from the box of the set
     return aux_by_box(*this, box);
 }

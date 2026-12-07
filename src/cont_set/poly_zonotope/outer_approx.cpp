@@ -48,14 +48,18 @@ namespace {
 /// The sum of the entries of every row of A (r, n), added from the last entry to the first.
 Tensor aux_row_sums(const Tensor &A) {
     Tensor sum = A.slice(-1, 0, 1).zeros_like();
-    for (int64_t k = A.shape()[1]; k-- > 0;) sum = A.slice(-1, k, k + 1) + sum;
+    for (int64_t k = A.shape()[1]; k-- > 0;) {
+        sum = A.slice(-1, k, k + 1) + sum;
+    }
     return sum.squeeze(-1);
 }
 
 /// The sum of the rows of A (r, n), added from the last row to the first.
 Tensor aux_column_sums(const Tensor &A) {
     Tensor sum = A.zeros_like({A.shape()[1]});
-    for (int64_t r = A.shape()[0]; r-- > 0;) sum = A.slice(-2, r, r + 1).squeeze(-2) + sum;
+    for (int64_t r = A.shape()[0]; r-- > 0;) {
+        sum = A.slice(-2, r, r + 1).squeeze(-2) + sum;
+    }
     return sum;
 }
 
@@ -69,15 +73,19 @@ std::vector<int64_t> aux_candidates(const std::vector<int64_t> &id, const Expone
     std::vector<bool> kept(id.size(), false);
     for (const int64_t i : ids) {
         const int64_t at = priv_find_id(id, i);
-        if (at >= 0) kept[std::size_t(at)] = true;
+        if (at >= 0) {
+            kept[std::size_t(at)] = true;
+        }
     }
     std::vector<int64_t> dependent;
-    for (int64_t i = 0; i < h; ++i)
-        for (std::size_t k = 0; k < id.size(); ++k)
+    for (int64_t i = 0; i < h; ++i) {
+        for (std::size_t k = 0; k < id.size(); ++k) {
             if (!kept[k] && E[std::size_t(i)][k] > 0) {
                 dependent.push_back(i);
                 break;
             }
+        }
+    }
     return dependent;
 }
 
@@ -117,22 +125,30 @@ int64_t aux_scan_count(const Tensor &GGI, const std::vector<int64_t> &order, int
     const int64_t total = GGI.shape()[0];
     std::vector<double> abs_all = GGI.abs().data(), threshold(std::size_t(n), 0.0),
                         running(std::size_t(n), 0.0);
-    for (int64_t j = 0; j < total; ++j)
-        for (int64_t k = 0; k < n; ++k)
+    for (int64_t j = 0; j < total; ++j) {
+        for (int64_t k = 0; k < n; ++k) {
             threshold[std::size_t(k)] =
                 std::max(threshold[std::size_t(k)], abs_all[std::size_t(j * n + k)]);
-    for (double &t : threshold) t *= tol;
+        }
+    }
+    for (double &t : threshold) {
+        t *= tol;
+    }
     // take the candidates in order while their sum stays within the threshold
     int64_t count = 0;
     for (; count < total; ++count) {
         const int64_t j = order[std::size_t(count)];
         bool within = true;
-        for (int64_t k = 0; k < n; ++k)
+        for (int64_t k = 0; k < n; ++k) {
             within = within && abs_all[std::size_t(j * n + k)] + running[std::size_t(k)] <=
                                    threshold[std::size_t(k)];
-        if (!within) break;
-        for (int64_t k = 0; k < n; ++k)
+        }
+        if (!within) {
+            break;
+        }
+        for (int64_t k = 0; k < n; ++k) {
             running[std::size_t(k)] = abs_all[std::size_t(j * n + k)] + running[std::size_t(k)];
+        }
     }
     return count;
 }
@@ -149,10 +165,11 @@ Taken aux_taken(const std::vector<int64_t> &order, int64_t count,
     Taken t{std::vector<bool>(std::size_t(h), false), std::vector<bool>(std::size_t(q), false)};
     for (int64_t r = 0; r < count; ++r) {
         const int64_t j = order[std::size_t(r)];
-        if (j < nd)
+        if (j < nd) {
             t.removed[std::size_t(dependent[std::size_t(j)])] = true;
-        else
+        } else {
             t.taken[std::size_t(j - nd)] = true;
+        }
     }
     return t;
 }
@@ -160,8 +177,12 @@ Taken aux_taken(const std::vector<int64_t> &order, int64_t count,
 /// The radius of the box: the removed magnitudes plus the taken ones, each from the last row.
 Tensor aux_box_radius(const Tensor &G, const Tensor &GI, const Taken &t) {
     std::vector<double> mask_g, mask_gi;
-    for (const bool r : t.removed) mask_g.push_back(r ? 1.0 : 0.0);
-    for (const bool x : t.taken) mask_gi.push_back(x ? 1.0 : 0.0);
+    for (const bool r : t.removed) {
+        mask_g.push_back(r ? 1.0 : 0.0);
+    }
+    for (const bool x : t.taken) {
+        mask_gi.push_back(x ? 1.0 : 0.0);
+    }
     const Tensor mg = Tensor::like(G, mask_g, {int64_t(t.removed.size()), 1});
     const Tensor mgi = Tensor::like(G, mask_gi, {int64_t(t.taken.size()), 1});
     return aux_column_sums(G.abs().multiply(mg)) + aux_column_sums(GI.abs().multiply(mgi));
@@ -170,15 +191,20 @@ Tensor aux_box_radius(const Tensor &G, const Tensor &GI, const Taken &t) {
 /// The dependent generators that were not removed.
 std::vector<int64_t> aux_staying(const std::vector<bool> &removed) {
     std::vector<int64_t> stay;
-    for (std::size_t i = 0; i < removed.size(); ++i)
-        if (!removed[i]) stay.push_back(int64_t(i));
+    for (std::size_t i = 0; i < removed.size(); ++i) {
+        if (!removed[i]) {
+            stay.push_back(int64_t(i));
+        }
+    }
     return stay;
 }
 
 /// The exponent columns j of E.
 Exponents aux_columns(const Exponents &E, const std::vector<int64_t> &columns) {
     Exponents out;
-    for (const int64_t j : columns) out.push_back(E[std::size_t(j)]);
+    for (const int64_t j : columns) {
+        out.push_back(E[std::size_t(j)]);
+    }
     return out;
 }
 
@@ -187,8 +213,9 @@ Exponents aux_columns(const Exponents &E, const std::vector<int64_t> &columns) {
 
 /// Raises if the inputs of PolyZonotope::outer_approx are wrong.
 void aux_check_inputs(double tol) {
-    if (!(tol >= 0.0 && !std::isnan(tol)))
+    if (!(tol >= 0.0 && !std::isnan(tol))) {
         CORA_FAIL(Error::wrong_value, std::string("outer_approx: tol must be nonnegative"));
+    }
 }
 
 } // namespace
@@ -199,7 +226,9 @@ void aux_check_inputs(double tol) {
 PolyZonotope PolyZonotope::outer_approx(double tol, const std::vector<int64_t> &ids) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol);
+    if (checks.on()) {
+        aux_check_inputs(tol);
+    }
 
     // 1. the dependent candidates: the generators with a factor outside ids
     const std::vector<int64_t> dependent = aux_candidates(id_, E_, ids, num_dependent());

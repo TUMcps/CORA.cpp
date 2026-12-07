@@ -68,7 +68,9 @@ struct StepLoop {
 /// The mask of the dimensions of the minimal order.
 inline std::vector<char> priv_order_mask(const std::vector<int> &orders, int minorder) {
     std::vector<char> mask(orders.size());
-    for (std::size_t i = 0; i < mask.size(); ++i) mask[i] = orders[i] == minorder;
+    for (std::size_t i = 0; i < mask.size(); ++i) {
+        mask[i] = orders[i] == minorder;
+    }
     return mask;
 }
 
@@ -89,7 +91,9 @@ StepLoop<State, Pass> priv_horizon_run(const Tune &c, const StepLoop<State, Pass
     const Pass &hor = L.horizon ? L.horizon->second : P;
     const double r_radius = c.radius(st);
     Vec decr_err = P.true_error;
-    for (double &e : decr_err) e = decr * e;
+    for (double &e : decr_err) {
+        e = decr * e;
+    }
     if (st.i == 1) {
         if (L.veryfirststep) {
             // save the pass, decrease the step size, and again
@@ -149,11 +153,12 @@ StepLoop<State, Pass> priv_finish_run(const Tune &c, const StepLoop<State, Pass>
     // the horizon's pass, or this one where there is none
     const Pass &hor = L.horizon ? L.horizon->second : P;
     double varphi = st.varphi;
-    if (L.equal_horizon)
+    if (L.equal_horizon) {
         varphi = priv_max_ratio(mask, P.abstrerr, hor.abstrerr);
-    else if (!L.last_step)
+    } else if (!L.last_step) {
         varphi = priv_varphi_est(L.finitehorizon, L.time_step, hor.abstrerr, P.abstrerr,
                                  c.decr_factor, c.est_mask(mask), st.minorder, c.fuel);
+    }
     // the gain, the horizon and the error of this step go to the next one
     st.varphi = varphi;
     st.finitehorizon = L.finitehorizon;
@@ -222,9 +227,10 @@ State priv_adaptive_step(const Tune &c, const State &st) {
         }
     }
     // a loop that ran out of fuel is no step
-    if (!final_pass)
+    if (!final_pass) {
         CORA_FAIL(Error::not_converged,
                   "reach: the step of the adaptive algorithm did not converge");
+    }
 
     // the sets of the step: those of the horizon where the step size equals it
     const std::pair<double, Pass> F =

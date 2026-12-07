@@ -50,7 +50,9 @@ void aux_check_inputs(const Tensor &x, const Tensor &y, const Tensor &u, int64_t
 Tensor NonlinDASys::constraints_columns(const Tensor &x, const Tensor &y, const Tensor &u) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(x, y, u, n_, p_, m_);
+    if (checks.on()) {
+        aux_check_inputs(x, y, u, n_, p_, m_);
+    }
 
     // 1. the constraints at the points, as columns
     return Tensor::concat(Expr::eval_tensor(g_, variables(x, y, u)), -1).matrix_transpose();

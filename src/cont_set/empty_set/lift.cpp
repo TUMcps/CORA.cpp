@@ -32,7 +32,9 @@ namespace cora {
 EmptySet EmptySet::lift(int64_t N, const std::vector<int64_t> &dims) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) detail::check_lift(dim(), N, dims);
+    if (checks.on()) {
+        detail::check_lift(dim(), N, dims);
+    }
 
     // 1. the empty set of N dimensions
     return EmptySet(N);

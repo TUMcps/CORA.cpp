@@ -46,9 +46,10 @@ void norm_bounds_the_members(const std::string &b) {
     for (const Tensor::Norm type : {Tensor::Norm::one, Tensor::Norm::inf, Tensor::Norm::fro}) {
         const double bound = set_norm(A, type).item();
         bool below = true;
-        for (int trial = 0; trial < 40; ++trial)
+        for (int trial = 0; trial < 40; ++trial) {
             below = below && test::member(A, test::coefficients(rng, 3)).matrix_norm(type).item() <=
                                  bound + 1e-12;
+        }
         check(below, b + ": the members' norms are below the norm");
     }
     const Zonotope batch = test::batch_of(A, A);

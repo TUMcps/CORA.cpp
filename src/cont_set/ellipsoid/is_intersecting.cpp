@@ -50,11 +50,12 @@ namespace {
 /// Raises if the inputs of Ellipsoid::is_intersecting are wrong.
 void aux_check_inputs(const Ellipsoid &self, const Tol &tol_arg, const Tensor &Q, const Tensor &p) {
     check_tol(tol_arg, Q.dtype(), "is_intersecting");
-    if (!(p.defined() && is_vector(p, self.dim())))
+    if (!(p.defined() && is_vector(p, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch, "is_intersecting: the points must be (..., " +
                                                  std::to_string(self.dim()) +
                                                  "), one per row, got the shape " +
                                                  (p.defined() ? shape_text(p.shape()) : "()"));
+    }
 }
 
 
@@ -63,13 +64,15 @@ void aux_check_inputs(const Ellipsoid &self, const Tol &tol_arg, const Tensor &Q
 /// Raises if the inputs of Ellipsoid::is_intersecting are wrong.
 void aux_check_inputs(const Ellipsoid &self, const Ellipsoid &S, const Tol &tol_arg,
                       const Tensor &Q) {
-    if (!(Q.ndim() == 2 && S.Q().ndim() == 2))
+    if (!(Q.ndim() == 2 && S.Q().ndim() == 2)) {
         CORA_FAIL(Error::not_supported,
                   std::string("is_intersecting: it supports single ellipsoids, not a batch"));
-    if (!(S.dim() == self.dim()))
+    }
+    if (!(S.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
                   "is_intersecting: the ellipsoids differ in dimension, " +
                       std::to_string(self.dim()) + " and " + std::to_string(S.dim()));
+    }
     check_tol(tol_arg, Q.dtype(), "is_intersecting");
 }
 
@@ -81,7 +84,9 @@ void aux_check_inputs(const Ellipsoid &self, const Ellipsoid &S, const Tol &tol_
 Mask Ellipsoid::is_intersecting(const Tensor &p, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, Q_, p);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, Q_, p);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, Q_.dtype());
@@ -93,21 +98,29 @@ Mask Ellipsoid::is_intersecting(const Tensor &p, Tol tol_arg) const {
 bool Ellipsoid::is_intersecting(const Ellipsoid &S, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, S, tol_arg, Q_);
+    if (checks.on()) {
+        aux_check_inputs(*this, S, tol_arg, Q_);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, Q_.dtype());
     // 2. empty: no
-    if (priv_is_empty(*this) || priv_is_empty(S)) return false;
+    if (priv_is_empty(*this) || priv_is_empty(S)) {
+        return false;
+    }
 
     // 3. a point meets the other ellipsoid if the other contains it
     const auto is_point = [&](const Ellipsoid &E) {
         return within_tol(E.Q_, E.Q_.zeros_like(), tol).min().item() != 0.0;
     };
     // 4. a point of this
-    if (is_point(*this)) return S.contains(q_, "exact", tol).all();
+    if (is_point(*this)) {
+        return S.contains(q_, "exact", tol).all();
+    }
     // 5. a point of the other
-    if (is_point(S)) return contains(S.q_, "exact", tol).all();
+    if (is_point(S)) {
+        return contains(S.q_, "exact", tol).all();
+    }
     // 6. not supported
     CORA_FAIL(Error::not_supported,
               "is_intersecting: the distance of two ellipsoids needs a solver");

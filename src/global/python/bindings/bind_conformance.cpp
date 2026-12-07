@@ -82,7 +82,9 @@ void bind_conformance(py::module_ &m) {
             "points",
             [](const Trajectory &T, bool outputs) {
                 py::list out;
-                for (const Tensor &x : T.points(outputs)) out.append(values(x));
+                for (const Tensor &x : T.points(outputs)) {
+                    out.append(values(x));
+                }
                 return out;
             },
             py::arg("outputs") = false, docs::Trajectory_points)
@@ -102,8 +104,12 @@ void bind_conformance(py::module_ &m) {
                std::optional<double> time_step, const std::vector<py::object> &y) {
                 // the points per time point, as the rows of C++'s from_points
                 std::vector<Tensor> xs, ys;
-                for (const py::object &a : x) xs.push_back(point_of(a, "x"));
-                for (const py::object &a : y) ys.push_back(point_of(a, "y"));
+                for (const py::object &a : x) {
+                    xs.push_back(point_of(a, "x"));
+                }
+                for (const py::object &a : y) {
+                    ys.push_back(point_of(a, "y"));
+                }
                 return Trajectory::from_points(xs, std::move(t), time_step, ys);
             },
             py::arg("x"), py::arg("t") = std::vector<double>(), py::arg("time_step") = py::none(),
@@ -235,7 +241,9 @@ void bind_conformance(py::module_ &m) {
                std::optional<double> time_step, const py::kwargs &kwargs) {
                 // the options of the algorithm are the keywords
                 py::dict options;
-                for (const auto &item : kwargs) options[item.first] = item.second;
+                for (const auto &item : kwargs) {
+                    options[item.first] = item.second;
+                }
                 return LinearSysDT::identify(
                     trajectories, step_algorithm<alg::LinearIdentify>(alg, options, "identify"),
                     time_step);
@@ -253,7 +261,9 @@ void bind_conformance(py::module_ &m) {
                const py::kwargs &kwargs) {
                 // the options of the algorithm are the keywords
                 py::dict options;
-                for (const auto &item : kwargs) options[item.first] = item.second;
+                for (const auto &item : kwargs) {
+                    options[item.first] = item.second;
+                }
                 return s.conform(test_suite,
                                  reach_problem(initial_set, input_set, disturbance_set, noise_set,
                                                py::none(), t_final),

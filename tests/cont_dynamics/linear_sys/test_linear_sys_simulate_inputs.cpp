@@ -66,9 +66,10 @@ void one_input_serves_all_trajectories(const std::string &b) {
                                                 .t_final = 2.0},
                                                alg::Exact{.time_step = 0.5})
                                       .points();
-    for (std::size_t k = 0; k < x.size(); ++k)
+    for (std::size_t k = 0; k < x.size(); ++k) {
         check(close(x[k], std::vector<double>(3, 1 - std::exp(-0.5 * double(k))), 1e-12),
               b + ": 1 - e^{-t} at step " + std::to_string(k));
+    }
 }
 
 /// simulate_random draws the start points and then the inputs from the same generator.

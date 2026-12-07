@@ -21,7 +21,9 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("intervalMatrix.mtimes", [](test::oracle::Random &rnd) {
         for (const auto &[m, n, p] :
              {std::tuple{2, 2, 2}, std::tuple{3, 4, 2}, std::tuple{1, 5, 3}}) {

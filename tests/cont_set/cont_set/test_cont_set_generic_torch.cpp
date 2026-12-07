@@ -82,8 +82,11 @@ int main() {
         [&](const Inputs &x) {
             Inputs out;
             // gradient of decompose
-            for (const Set &part : S(zonotope(x)).decompose({{0, 1}, {2, 2}}))
-                for (const Tensor &t : aux_parts(part)) out.push_back(t);
+            for (const Set &part : S(zonotope(x)).decompose({{0, 1}, {2, 2}})) {
+                for (const Tensor &t : aux_parts(part)) {
+                    out.push_back(t);
+                }
+            }
             return out;
         },
         test::random_zonotope(3, 4));

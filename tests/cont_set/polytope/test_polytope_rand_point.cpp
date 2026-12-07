@@ -41,8 +41,9 @@ void samples(const std::string &b) {
     // the extreme points of a square are corners
     const Tensor e = test::square_v().rand_point(10, rng, "extreme");
     bool corners = true;
-    for (const double x : e.data())
+    for (const double x : e.data()) {
         corners = corners && (std::abs(x) < 1e-9 || std::abs(x - 1.0) < 1e-9);
+    }
     check(corners, b + ": extreme points of the square are corners");
 }
 

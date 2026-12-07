@@ -50,18 +50,28 @@ inline bool close(double a, double b, double tol = 1e-9) {
 
 /// Whether two tensors have the same shape and values up to `tol`.
 inline bool close(const cora::Tensor &a, const cora::Tensor &b, double tol = 1e-9) {
-    if (a.shape() != b.shape()) return false;
+    if (a.shape() != b.shape()) {
+        return false;
+    }
     const std::vector<double> x = a.data(), y = b.data();
-    for (std::size_t i = 0; i < x.size(); ++i)
-        if (!close(x[i], y[i], tol)) return false;
+    for (std::size_t i = 0; i < x.size(); ++i) {
+        if (!close(x[i], y[i], tol)) {
+            return false;
+        }
+    }
     return true;
 }
 
 inline bool close(const cora::Tensor &a, const std::vector<double> &values, double tol = 1e-9) {
     const std::vector<double> x = a.data();
-    if (x.size() != values.size()) return false;
-    for (std::size_t i = 0; i < x.size(); ++i)
-        if (!close(x[i], values[i], tol)) return false;
+    if (x.size() != values.size()) {
+        return false;
+    }
+    for (std::size_t i = 0; i < x.size(); ++i) {
+        if (!close(x[i], values[i], tol)) {
+            return false;
+        }
+    }
     return true;
 }
 
@@ -74,7 +84,9 @@ inline std::vector<std::string> backends() {
     std::vector<std::string> all{"eigen"};
 #ifdef CORACPP_TORCH
     all.push_back("torch");
-    if (torch::cuda::is_available()) all.push_back("torch:cuda");
+    if (torch::cuda::is_available()) {
+        all.push_back("torch:cuda");
+    }
 #endif
     return all;
 }
@@ -128,9 +140,10 @@ bool raises(F f, cora::Error::Id id) {
     try {
         f();
     } catch (const cora::Error &e) {
-        if (e.id() != id)
+        if (e.id() != id) {
             std::cerr << "  raised " << e.identifier() << " instead of "
                       << cora::Error::identifier(id) << ": " << e.what() << "\n";
+        }
         return e.id() == id;
     } catch (const std::exception &e) {
         std::cerr << "  raised a non-CORA error: " << e.what() << "\n";
@@ -152,7 +165,9 @@ void for_each_device(F body) {
     }
     const cora::BackendScope scope("torch");
     torch::manual_seed(7);
-    for (std::size_t i = 0; i < options.size(); ++i) body(options[i], names[i]);
+    for (std::size_t i = 0; i < options.size(); ++i) {
+        body(options[i], names[i]);
+    }
 }
 #endif
 
@@ -176,7 +191,9 @@ inline void unset_env(const char *name) {
 }
 
 inline int finish(const std::string &what) {
-    if (failures == 0) std::cout << "all " << what << " tests passed\n";
+    if (failures == 0) {
+        std::cout << "all " << what << " tests passed\n";
+    }
     return failures == 0 ? 0 : 1;
 }
 

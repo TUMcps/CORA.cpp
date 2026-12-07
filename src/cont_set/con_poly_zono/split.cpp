@@ -39,10 +39,11 @@ namespace {
 
 /// Raises if the inputs of ConPolyZono::split are wrong.
 void aux_check_inputs(const ConPolyZono &self, int64_t d) {
-    if (!(d >= 0 && d < self.dim()))
+    if (!(d >= 0 && d < self.dim())) {
         CORA_FAIL(Error::wrong_value, "split: the coordinate " + std::to_string(d) +
                                           " is not one of the " + std::to_string(self.dim()) +
                                           " dimensions");
+    }
 }
 
 } // namespace
@@ -54,7 +55,9 @@ std::pair<ConPolyZono, ConPolyZono> ConPolyZono::split(int64_t d,
                                                        const std::optional<Interval> &I) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, d);
+    if (checks.on()) {
+        aux_check_inputs(*this, d);
+    }
 
     // 1. the box to cut
     const Interval box = I ? *I : interval();

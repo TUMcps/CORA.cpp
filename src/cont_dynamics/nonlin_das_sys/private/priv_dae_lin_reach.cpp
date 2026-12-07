@@ -47,14 +47,20 @@ namespace {
 
 /// MATLAB's max(a, b) of two numbers, either of which may be NaN: NaN only if both are.
 double aux_max(double a, double b) {
-    if (std::isnan(a)) return b;
-    if (std::isnan(b)) return a;
+    if (std::isnan(a)) {
+        return b;
+    }
+    if (std::isnan(b)) {
+        return a;
+    }
     return std::max(a, b);
 }
 
 /// The bound per entry as a column: `limit` if given, else infinity (CORA's default Inf).
 Tensor aux_limit(const std::vector<double> &limit, const Tensor &like, int64_t n) {
-    if (limit.empty()) return like.full_like({n, 1}, std::numeric_limits<double>::infinity());
+    if (limit.empty()) {
+        return like.full_like({n, 1}, std::numeric_limits<double>::infinity());
+    }
     return Tensor::like(like, limit, {n, 1});
 }
 
@@ -89,8 +95,12 @@ DaeStep priv_dae_lin_reach(const NonlinDASys &sys, const Zonotope &R, const Tens
     std::optional<DaeError> err;
     while ((perf_x_cur > 1 || perf_y_cur > 1) && perf <= 1) {
         // a bound that was exceeded becomes 1.1 times the bound found
-        if (perf_x_cur > 1) applied_x = bound_x * 1.1;
-        if (perf_y_cur > 1) applied_y = bound_y * 1.1;
+        if (perf_x_cur > 1) {
+            applied_x = bound_x * 1.1;
+        }
+        if (perf_y_cur > 1) {
+            applied_y = bound_y * 1.1;
+        }
         const Zonotope V_x = Zonotope(applied_x.zeros_like().squeeze(-1), applied_x.diag());
         const Zonotope V_y = Zonotope(applied_y.zeros_like().squeeze(-1), applied_y.diag());
         // the set the guess allows, and the error over it
@@ -105,11 +115,12 @@ DaeStep priv_dae_lin_reach(const NonlinDASys &sys, const Zonotope &R, const Tens
         bound_y = err->bound_y;
         priv_check_exploded(err->bound);
     }
-    if (perf > 1)
+    if (perf > 1) {
         CORA_FAIL(Error::not_supported,
                   "reach: the linearization error exceeds max_error_x or max_error_y, where CORA "
                   "splits the set; its split reads an undefined variable and aborts, and is not "
                   "ported");
+    }
     // the solution of the error moves both sets, which return to the coordinates of the state
     const Zonotope R_error =
         priv_particular_time_varying(lin.sys, step.taylor, step.blocks, err->set, dt, eta)[0];

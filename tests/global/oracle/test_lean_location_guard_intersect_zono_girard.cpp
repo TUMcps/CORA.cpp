@@ -26,7 +26,9 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("location.guardIntersect_zonoGirard", [](test::oracle::Random &rnd) {
         for (const int64_t n : {2, 3}) {
             for (int trial = 0; trial < 4; ++trial) {
@@ -54,7 +56,9 @@ int main() {
                 const lean::ZonoBundle theirs = lean::Location::guard_intersect_zono_girard(
                     bases, sets.front(), sets, normal, gamma);
                 // an empty cut is the dropped part, which CORALean does not define
-                if (!mine) continue;
+                if (!mine) {
+                    continue;
+                }
                 test::oracle::check(mine->as<ZonoBundle>(), theirs);
             }
         }

@@ -47,19 +47,23 @@ double aux_flow_cost(const Location &L, const Tensor &x, const std::optional<Ten
                      double time_step) {
     const int64_t K = x.shape()[0];
     const Tensor x0 = x.slice(0, 0, 1).squeeze(0);
-    if (!priv_region_contains(L.invariant(), x0, numerics::kRegionSlack, "best_initial_location"))
+    if (!priv_region_contains(L.invariant(), x0, numerics::kRegionSlack, "best_initial_location")) {
         return std::numeric_limits<double>::infinity();
+    }
     // the flow from the first state, as long as it stays in the invariant
     Tensor z = x0;
     double cost = 0;
     int64_t count = 1;
     for (int64_t k = 1; k < K; ++k) {
         std::optional<Tensor> uk;
-        if (u) uk = u->ndim() == 1 ? *u : u->slice(0, k - 1, k).squeeze(0);
+        if (u) {
+            uk = u->ndim() == 1 ? *u : u->slice(0, k - 1, k).squeeze(0);
+        }
         z = priv_flow_step(L, z, uk, time_step);
         if (!priv_region_contains(L.invariant(), z, numerics::kRegionSlack,
-                                  "best_initial_location"))
+                                  "best_initial_location")) {
             break;
+        }
         cost += (z - x.slice(0, k, k + 1).squeeze(0)).square().sum().item();
         ++count;
     }
@@ -72,11 +76,13 @@ double aux_flow_cost(const Location &L, const Tensor &x, const std::optional<Ten
 
 /// Raises if the inputs of HybridAutomaton::best_initial_location are wrong.
 void aux_check_inputs(const HybridAutomaton &self, const Tensor &x, double time_step) {
-    if (!(x.ndim() == 2 && x.shape()[1] == self.dim() && x.shape()[0] >= 1))
+    if (!(x.ndim() == 2 && x.shape()[1] == self.dim() && x.shape()[0] >= 1)) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("best_initial_location: x must be (K, n)"));
-    if (!(time_step > 0))
+    }
+    if (!(time_step > 0)) {
         CORA_FAIL(Error::wrong_value, std::string("best_initial_location: time_step must be > 0"));
+    }
 }
 
 } // namespace
@@ -88,7 +94,9 @@ int64_t HybridAutomaton::best_initial_location(const Tensor &x, double time_step
                                                const std::optional<Tensor> &u) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, x, time_step);
+    if (checks.on()) {
+        aux_check_inputs(*this, x, time_step);
+    }
 
     // 1. the least cost so far
     double best = std::numeric_limits<double>::infinity();

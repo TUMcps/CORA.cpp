@@ -22,9 +22,10 @@
 void bind_empty_set(py::module_ &m) {
     py::class_<EmptySet, ContSet>(m, "EmptySet", docs::EmptySet)
         .def(py::init([](const std::optional<int64_t> &n) {
-                 if (!n)
+                 if (!n) {
                      CORA_FAIL(Error::no_input_in_set_constructor,
                                "EmptySet: give the dimension, e.g. EmptySet(2)");
+                 }
                  return EmptySet(*n);
              }),
              py::arg("n") = py::none(), docs::EmptySet_EmptySet)
@@ -34,7 +35,9 @@ void bind_empty_set(py::module_ &m) {
         .def(
             "plus",
             [](const EmptySet &E, const py::object &S) {
-                if (py::isinstance<ContSet>(S)) return E.plus(py::cast<const ContSet &>(S));
+                if (py::isinstance<ContSet>(S)) {
+                    return E.plus(py::cast<const ContSet &>(S));
+                }
                 // the sum with a set or with a vector is empty
                 return E.plus(point_of(S, "the vector"));
             },
@@ -49,8 +52,9 @@ void bind_empty_set(py::module_ &m) {
             // the next step of the same case
             "contains",
             [](const EmptySet &E, const py::object &S, const std::string &method, Tol tol) {
-                if (py::isinstance<ContSet>(S))
+                if (py::isinstance<ContSet>(S)) {
                     return E.contains(py::cast<const ContSet &>(S), method, tol);
+                }
                 return E.contains(point_of(S, "the points"), method, tol);
             },
             py::arg("S"), py::arg("method") = "exact", py::arg("tol") = py::none(),
@@ -68,8 +72,12 @@ void bind_empty_set(py::module_ &m) {
         .def(
             "linear_map",
             [](const EmptySet &E, const py::object &M) {
-                if (is_number(M)) return E.linear_map(py::cast<double>(M));
-                if (py::isinstance<Interval>(M)) return E.linear_map(py::cast<Interval>(M));
+                if (is_number(M)) {
+                    return E.linear_map(py::cast<double>(M));
+                }
+                if (py::isinstance<Interval>(M)) {
+                    return E.linear_map(py::cast<Interval>(M));
+                }
                 return E.linear_map(tensor_of(M, "the matrix"));
             },
             py::arg("M"), docs::EmptySet_linear_map)

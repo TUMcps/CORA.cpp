@@ -40,7 +40,9 @@ namespace {
 /// The indices of the axes with a radius in some member of a batch.
 std::vector<int64_t> aux_axes_with_radius(const Tensor &r) {
     Tensor any_radius = r.detach().not_equal(r.zeros_like(r.shape()));
-    while (any_radius.ndim() > 1) any_radius = any_radius.any(0);
+    while (any_radius.ndim() > 1) {
+        any_radius = any_radius.any(0);
+    }
     return any_radius.nonzero();
 }
 
@@ -62,13 +64,15 @@ Zonotope aux_axis_generators(const Tensor &c, const Tensor &r, const std::vector
 
 /// Raises if the inputs of Interval::zonotope are wrong.
 void aux_check_inputs(const Interval &self, int elem_rank, const Tensor &inf) {
-    if (!(!self.is_empty()))
+    if (!(!self.is_empty())) {
         CORA_FAIL(Error::not_supported,
                   std::string("zonotope: the empty interval has no zonotope here"));
-    if (!(elem_rank == 1))
+    }
+    if (!(elem_rank == 1)) {
         CORA_FAIL(Error::wrong_value,
                   "zonotope: the interval must not be an n-d array with n > 1, got the shape " +
                       shape_text(inf.shape()));
+    }
 }
 
 } // namespace
@@ -79,7 +83,9 @@ void aux_check_inputs(const Interval &self, int elem_rank, const Tensor &inf) {
 Zonotope Interval::zonotope() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, elem_rank_, inf_);
+    if (checks.on()) {
+        aux_check_inputs(*this, elem_rank_, inf_);
+    }
 
     // 1. the center
     const Tensor c = center();
@@ -88,7 +94,9 @@ Zonotope Interval::zonotope() const {
     // 3. the axes with a radius
     const std::vector<int64_t> axes = aux_axes_with_radius(r);
     // 4. one interval: the generators of its axes directly
-    if (r.ndim() == 1 && !r.requires_grad()) return aux_axis_generators(c, r, axes);
+    if (r.ndim() == 1 && !r.requires_grad()) {
+        return aux_axis_generators(c, r, axes);
+    }
     // 5. the rows of the diagonal at the axes with a radius (the diagonal is symmetric)
     return Zonotope(c, priv_select_generators(r.expand_dims(-1).diag(), axes));
 }

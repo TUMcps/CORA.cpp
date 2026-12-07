@@ -91,7 +91,9 @@ void the_enclosure_contains_the_outputs(const std::string &b) {
     for (int k = 0; k < 10; ++k) {
         const std::vector<double> d = test::random_direction(rng, 2);
         const double bound = test::support(Y, d);
-        for (int j = 0; j < 300; ++j) violations += d[0] * y[j] + d[1] * y[300 + j] > bound + 1e-9;
+        for (int j = 0; j < 300; ++j) {
+            violations += d[0] * y[j] + d[1] * y[300 + j] > bound + 1e-9;
+        }
     }
     check(violations == 0, b + ": " + std::to_string(violations) + " outputs left the enclosure");
 }

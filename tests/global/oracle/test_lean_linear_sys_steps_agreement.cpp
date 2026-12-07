@@ -66,7 +66,9 @@ void aux_inside(const Zonotope &mine, const lean::Zonotope &theirs, double gap) 
 /// and these rows agree up to rounding, not bit for bit).
 template <class F>
 void aux_run(const std::string &op, F body) {
-    if (!test::oracle::serves(op)) return;
+    if (!test::oracle::serves(op)) {
+        return;
+    }
     test::oracle::op_name() = op;
     const lean::DTypeScope dtype("nearest");
     test::oracle::Random rnd(7);
@@ -79,7 +81,9 @@ void aux_run(const std::string &op, F body) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     using test::oracle::check_hull;
 
     // [e^{A dt}] X and the enclosure of the step, which the oracle calls post
@@ -88,7 +92,9 @@ int main() {
         const HomogeneousSolution mine = LinearSys(o.A).homogeneous_solution(o.X, kStep, kTerms);
         const lean::LinearSys theirs(o.A);
         check_hull(mine.time_point, theirs.homogeneous_solution(o.X, kStep, kTerms), kAgreement);
-        if (!test::oracle::serves("linearSys.post")) return;
+        if (!test::oracle::serves("linearSys.post")) {
+            return;
+        }
         aux_inside(mine.time_interval, theirs.post(o.X, kStep, kTerms).time_interval, kGap);
     });
 
@@ -110,7 +116,9 @@ int main() {
                    lean::LinearSys(o.A).particular_solution_constant(point, kStep, kTerms),
                    kAgreement);
         // CORALean's affine solution is the same sum of the input
-        if (!test::oracle::serves("linearSys.affineSolution")) return;
+        if (!test::oracle::serves("linearSys.affineSolution")) {
+            return;
+        }
         check_hull(LinearSys(o.A).affine_solution(o.X, o.u.squeeze(-1), kStep, kTerms).constant,
                    lean::LinearSys(o.A).affine_solution(point, kStep, kTerms), kAgreement);
     });

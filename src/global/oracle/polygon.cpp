@@ -39,7 +39,9 @@ Polygon aux_set(const Reply &reply) { return reply.get<Polygon>("pgon"); }
 
 std::vector<Polytope> aux_pieces(const cora::Polygon &pgon) {
     std::vector<Polytope> out;
-    for (const cora::Polytope &P : pgon.pieces()) out.emplace_back(P);
+    for (const cora::Polytope &P : pgon.pieces()) {
+        out.emplace_back(P);
+    }
     return out;
 }
 
@@ -59,19 +61,25 @@ Polygon::Polygon(std::string dtype, std::vector<Polytope> pieces)
 cora::Polygon Polygon::nominal() const {
     std::vector<cora::Polytope> pieces;
     pieces.reserve(pieces_.size());
-    for (const Polytope &P : pieces_) pieces.push_back(P.gather());
+    for (const Polytope &P : pieces_) {
+        pieces.push_back(P.gather());
+    }
     return cora::Polygon(pieces);
 }
 
 Json Polygon::to_json() const {
     Json list = Json::array();
-    for (const Polytope &P : pieces_) list.push(P.to_json());
+    for (const Polytope &P : pieces_) {
+        list.push(P.to_json());
+    }
     return Json::object().set("pieces", list);
 }
 
 Polygon Polygon::from_json(const std::string &dtype, const Json &j) {
     std::vector<Polytope> pieces;
-    for (const Json &p : j.at("pieces").items) pieces.push_back(Polytope::from_json(dtype, p));
+    for (const Json &p : j.at("pieces").items) {
+        pieces.push_back(Polytope::from_json(dtype, p));
+    }
     return {dtype, std::move(pieces)};
 }
 

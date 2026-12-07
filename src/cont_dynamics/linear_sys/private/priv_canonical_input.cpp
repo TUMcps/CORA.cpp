@@ -35,14 +35,20 @@ CanonicalInput priv_canonical_input(const LinearSys &sys, const Zonotope &U) {
     const int64_t n = A.shape()[0];
     CanonicalInput in{A.zeros_like({n, 1}), Tensor::like(A, {}, {n, 0}), n,
                       sys.C() ? sys.C()->shape()[0] : n};
-    if (!sys.B()) return in;
+    if (!sys.B()) {
+        return in;
+    }
     const Tensor &B = *sys.B();
     // the constant input B c and the generators B G as columns, CORA's matrices
     in.u_trans = B.matmul(U.center().expand_dims(-1));
-    if (U.nr_generators() == 0) return in;
+    if (U.nr_generators() == 0) {
+        return in;
+    }
     const Tensor GU = B.matmul(U.generators().matrix_transpose());
     // zero generators add no uncertainty; dropping them keeps the path without an input set
-    if (GU.abs().sum().item() != 0) in.GU = GU;
+    if (GU.abs().sum().item() != 0) {
+        in.GU = GU;
+    }
     return in;
 }
 

@@ -80,8 +80,12 @@ ConZonotope::ConZonotope(const cora::ConZonotope::Cut &cut)
 
 bool ConZonotope::exact() const {
     const Json *P = json_.find("P");
-    if (!P) return true;
-    if (!zero_valued(json_.at("E"))) return false;
+    if (!P) {
+        return true;
+    }
+    if (!zero_valued(json_.at("E"))) {
+        return false;
+    }
     return zero_valued(P->at("E")) && zero_valued(P->at("be_error")) &&
            zero_valued(P->at("b_error")) && P->at("A").at("rows").text == "0";
 }
@@ -91,10 +95,11 @@ cora::ConZonotope ConZonotope::nominal() const {
     const Json *P = json_.find("P");
     const Tensor c = Tensor::from_json(dtype_, json_.at("c"));
     const Tensor G = Tensor::from_json(dtype_, json_.at("G"));
-    if (!P)
+    if (!P) {
         return {c.gather().squeeze(-1), G.gather().matrix_transpose(),
                 Tensor::from_json(dtype_, json_.at("A")).gather(),
                 Tensor::from_json(dtype_, json_.at("b")).gather().squeeze(-1)};
+    }
     return {c.gather().squeeze(-1), G.gather().matrix_transpose(),
             Tensor::from_json(dtype_, P->at("Ae")).gather(),
             Tensor::from_json(dtype_, P->at("be")).gather().squeeze(-1)};
@@ -104,15 +109,18 @@ CORA_FROM_NUMBERS std::pair<cora::Tensor, cora::Tensor> ConZonotope::inequalitie
     // an input has no inequality rows
     const Json *P = json_.find("P");
     const int64_t m = Tensor::from_json(dtype_, json_.at("G")).cols();
-    if (!P) return {cora::Tensor::zeros({0, m}), cora::Tensor::zeros({0, 1})};
+    if (!P) {
+        return {cora::Tensor::zeros({0, m}), cora::Tensor::zeros({0, 1})};
+    }
     return {Tensor::from_json(dtype_, P->at("A")).gather(),
             Tensor::from_json(dtype_, P->at("b")).gather()};
 }
 
 cora::ConZonotope ConZonotope::gather() const {
-    if (!exact())
+    if (!exact()) {
         CORA_FAIL(Error::wrong_value,
                   "lean: the oracle's set has an inequality row or a nonempty error box");
+    }
     return nominal();
 }
 

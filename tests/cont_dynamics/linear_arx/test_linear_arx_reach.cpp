@@ -36,14 +36,18 @@ void matches_matlab_cora(const std::string &b) {
     const ReachSet<> R = test::arx::linear().reach(problem);
     const std::vector<std::vector<double>> dirs{{1, 0}, {0, 1}, {1, 1}, {1, -1}};
     std::vector<double> support(40);
-    for (std::size_t d = 0; d < 4; ++d)
-        for (std::size_t k = 0; k < 10; ++k)
+    for (std::size_t d = 0; d < 4; ++d) {
+        for (std::size_t k = 0; k < 10; ++k) {
             support[d * 10 + k] = test::support(R.time_point[k], dirs[d]);
+        }
+    }
     // CORA's matrix is (direction, time point), written column by column
     std::vector<double> ref(40);
-    for (std::size_t d = 0; d < 4; ++d)
-        for (std::size_t k = 0; k < 10; ++k)
+    for (std::size_t d = 0; d < 4; ++d) {
+        for (std::size_t k = 0; k < 10; ++k) {
             ref[d * 10 + k] = matlab_reference_arx::C_support[k * 4 + d];
+        }
+    }
     check(test::close(test::vec(support), ref, 1e-12), b + ": the sets of CORA");
 }
 
@@ -72,10 +76,11 @@ void encloses_runs(const std::string &b) {
         Tensor::concat({sys.B_bar(), Tensor::concat({I, Tensor::zeros({2, 2, 2})}, 0)}, 2), 0.1);
     const Tensor y = noisy.simulate(y0, 0.9, Tensor::concat({u, v}, 2)).y()->squeeze(1);
     bool inside = true;
-    for (int64_t k = 0; k < 10; ++k)
+    for (int64_t k = 0; k < 10; ++k) {
         inside = inside && R.time_point[std::size_t(k)]
                                .contains(y.slice(1, k, k + 1).squeeze(1), "exact", 1e-9)
                                .all();
+    }
     check(inside, b + ": the runs lie in the sets");
     check(R.time_point.size() == 10, b + ": a set per time point");
 }

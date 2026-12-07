@@ -77,13 +77,17 @@ Matrix aux_solve_schur(const Matrix &T) {
     for (const auto &[j0, bj] : blocks) {
         // the right-hand side of the column block: -I - Y(:, <j0) T(<j0, J)
         Matrix Z = -Matrix::Identity(n, n).middleCols(j0, bj);
-        if (j0 > 0) Z.noalias() -= Y.leftCols(j0) * T.block(0, j0, j0, bj);
+        if (j0 > 0) {
+            Z.noalias() -= Y.leftCols(j0) * T.block(0, j0, j0, bj);
+        }
         const Matrix Tjj = T.block(j0, j0, bj, bj);
         for (const auto &[i0, bi] : blocks) {
             // minus T(<i0, I)' Y(<i0, J), then the small equation T_II' X + X T_JJ = Z_I
             Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic, 0, 2, 2> Zi =
                 Z.block(i0, 0, bi, bj);
-            if (i0 > 0) Zi.noalias() -= T.block(0, i0, i0, bi).transpose() * Y.block(0, j0, i0, bj);
+            if (i0 > 0) {
+                Zi.noalias() -= T.block(0, i0, i0, bi).transpose() * Y.block(0, j0, i0, bj);
+            }
             const Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic, 0, 2, 2> Tii =
                 T.block(i0, i0, bi, bi);
             if (bi == 1 && bj == 1) {
@@ -93,18 +97,32 @@ Matrix aux_solve_schur(const Matrix &T) {
             // vec(X) with (I_bj (x) T_II' + T_JJ' (x) I_bi) vec(X) = vec(Z_I), column-major
             Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic, 0, 4, 4> K(bi * bj, bi * bj);
             K.setZero();
-            for (int64_t c = 0; c < bj; ++c)
-                for (int64_t r = 0; r < bi; ++r)
-                    for (int64_t s = 0; s < bi; ++s) K(c * bi + r, c * bi + s) += Tii(s, r);
-            for (int64_t c = 0; c < bj; ++c)
-                for (int64_t d = 0; d < bj; ++d)
-                    for (int64_t r = 0; r < bi; ++r) K(c * bi + r, d * bi + r) += Tjj(d, c);
+            for (int64_t c = 0; c < bj; ++c) {
+                for (int64_t r = 0; r < bi; ++r) {
+                    for (int64_t s = 0; s < bi; ++s) {
+                        K(c * bi + r, c * bi + s) += Tii(s, r);
+                    }
+                }
+            }
+            for (int64_t c = 0; c < bj; ++c) {
+                for (int64_t d = 0; d < bj; ++d) {
+                    for (int64_t r = 0; r < bi; ++r) {
+                        K(c * bi + r, d * bi + r) += Tjj(d, c);
+                    }
+                }
+            }
             Eigen::Matrix<double, Eigen::Dynamic, 1, 0, 4, 1> z(bi * bj);
-            for (int64_t c = 0; c < bj; ++c)
-                for (int64_t r = 0; r < bi; ++r) z(c * bi + r) = Zi(r, c);
+            for (int64_t c = 0; c < bj; ++c) {
+                for (int64_t r = 0; r < bi; ++r) {
+                    z(c * bi + r) = Zi(r, c);
+                }
+            }
             const Eigen::Matrix<double, Eigen::Dynamic, 1, 0, 4, 1> x = K.partialPivLu().solve(z);
-            for (int64_t c = 0; c < bj; ++c)
-                for (int64_t r = 0; r < bi; ++r) Y(i0 + r, j0 + c) = x(c * bi + r);
+            for (int64_t c = 0; c < bj; ++c) {
+                for (int64_t r = 0; r < bi; ++r) {
+                    Y(i0 + r, j0 + c) = x(c * bi + r);
+                }
+            }
         }
     }
     return Y;
@@ -221,22 +239,26 @@ double aux_gap(const Dense<S> &R, const SparseMatrix &A) {
         S *row = &RA[size_t(i * n)];
         for (int64_t k = 0; k < n; ++k) {
             const S factor = R(k, i);
-            for (int64_t e = start[size_t(k)]; e < start[size_t(k) + 1]; ++e)
+            for (int64_t e = start[size_t(k)]; e < start[size_t(k) + 1]; ++e) {
                 row[cols[size_t(e)]] += factor * S(vals[size_t(e)]);
+            }
         }
     }
     // the row sums of |W|, blockwise for the cache
     constexpr int64_t tile = 64;
     std::vector<double> sums(size_t(n), 0.0);
 #pragma omp parallel for schedule(static)
-    for (int64_t ib = 0; ib < n; ib += tile)
-        for (int64_t jb = 0; jb < n; jb += tile)
-            for (int64_t i = ib; i < std::min(ib + tile, n); ++i)
+    for (int64_t ib = 0; ib < n; ib += tile) {
+        for (int64_t jb = 0; jb < n; jb += tile) {
+            for (int64_t i = ib; i < std::min(ib + tile, n); ++i) {
                 for (int64_t j = jb; j < std::min(jb + tile, n); ++j) {
                     const double w = 0.5 * (double(RA[size_t(i * n + j)]) + RA[size_t(j * n + i)]) +
                                      (i == j ? 1.0 : 0.0);
                     sums[size_t(i)] += std::abs(w);
                 }
+            }
+        }
+    }
     return 1.0 - *std::max_element(sums.begin(), sums.end());
 }
 
@@ -264,9 +286,12 @@ Matrix aux_solve_sign(const SparseMatrix &A, const Matrix &D) {
         inverse = S(0.5) * (c * Ak + inverse);
         const double change = (inverse - Ak).norm() / inverse.norm();
         Ak = std::move(inverse);
-        if (!std::isfinite(change)) return Matrix();
-        if (aux_gap<S>(R, A) >= kStopGap || change <= converged)
+        if (!std::isfinite(change)) {
+            return Matrix();
+        }
+        if (aux_gap<S>(R, A) >= kStopGap || change <= converged) {
             return 0.5 * R.template cast<double>();
+        }
     }
     return Matrix();
 }
@@ -280,10 +305,14 @@ double aux_least_eigenvalue(const Matrix &P) {
     const int64_t n = P.rows();
     Matrix factor = P;
     const Eigen::LLT<Eigen::Ref<Matrix>> llt(factor);
-    if (llt.info() != Eigen::Success) return 0.0;
+    if (llt.info() != Eigen::Success) {
+        return 0.0;
+    }
     // a start vector that is not an eigenvector of a structured matrix
     Eigen::VectorXd x(n);
-    for (int64_t i = 0; i < n; ++i) x(i) = 1.0 + 0.5 * std::sin(double(i * i + 1));
+    for (int64_t i = 0; i < n; ++i) {
+        x(i) = 1.0 + 0.5 * std::sin(double(i * i + 1));
+    }
     double rayleigh = (x.dot(P * x)) / x.squaredNorm();
     for (int step = 0; step < 30; ++step) {
         x = llt.solve(x);
@@ -306,43 +335,60 @@ LyapunovWeight priv_lyapunov_solve(const SparseMatrix &A, LyapunovMethod method)
     LyapunovWeight out;
     // A as a dense matrix
     Matrix D = Matrix::Zero(n, n);
-    for (int64_t r = 0; r < n; ++r)
-        for (int64_t e = A.row_start()[size_t(r)]; e < A.row_start()[size_t(r) + 1]; ++e)
+    for (int64_t r = 0; r < n; ++r) {
+        for (int64_t e = A.row_start()[size_t(r)]; e < A.row_start()[size_t(r) + 1]; ++e) {
             D(r, A.columns()[size_t(e)]) = A.values()[size_t(e)];
+        }
+    }
     Matrix P;
     if (method == LyapunovMethod::sign_single || method == LyapunovMethod::sign) {
         P = method == LyapunovMethod::sign ? aux_solve_sign<double>(A, D)
                                            : aux_solve_sign<float>(A, D);
-        if (P.rows() != n) return out;
+        if (P.rows() != n) {
+            return out;
+        }
     } else {
         // A = U T U', then the equation for T
         const Eigen::RealSchur<Matrix> schur(D);
-        if (schur.info() != Eigen::Success) return out;
+        if (schur.info() != Eigen::Success) {
+            return out;
+        }
         D.resize(0, 0);
         const Matrix &U = schur.matrixU();
         P = U * aux_solve_schur(schur.matrixT()) * U.transpose();
     }
     // the symmetric part, the same bits above and below the diagonal
-    for (int64_t i = 0; i < n; ++i)
-        for (int64_t j = i; j < n; ++j) P(i, j) = P(j, i) = 0.5 * (P(i, j) + P(j, i));
+    for (int64_t i = 0; i < n; ++i) {
+        for (int64_t j = i; j < n; ++j) {
+            P(i, j) = P(j, i) = 0.5 * (P(i, j) + P(j, i));
+        }
+    }
     // the shift: a fraction of the least eigenvalue, lowered until P - aI has a Cholesky factor
     double a = 0.75 * aux_least_eigenvalue(P);
-    if (!(a > 0.0)) return out;
+    if (!(a > 0.0)) {
+        return out;
+    }
     Matrix best;
     bool factored = false;
-    for (int attempt = 0; attempt < 40 && !factored; ++attempt, a *= 0.75)
+    for (int attempt = 0; attempt < 40 && !factored; ++attempt, a *= 0.75) {
         factored = aux_factor(P, a, best);
-    if (!factored) return out;
+    }
+    if (!factored) {
+        return out;
+    }
     a /= 0.75; // the shift that was factored
     // L (upper) with L'L = P - aI: the transpose of the lower factor
     out.a = a;
     out.P.resize(size_t(n * n));
     out.L.assign(size_t(n * n), 0.0);
-    for (int64_t i = 0; i < n; ++i)
+    for (int64_t i = 0; i < n; ++i) {
         for (int64_t j = 0; j < n; ++j) {
             out.P[size_t(i * n + j)] = P(i, j);
-            if (j >= i) out.L[size_t(i * n + j)] = best(j, i);
+            if (j >= i) {
+                out.L[size_t(i * n + j)] = best(j, i);
+            }
         }
+    }
     return out;
 }
 

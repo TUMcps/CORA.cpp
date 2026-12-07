@@ -47,9 +47,13 @@ Weight aux_weight(const SparseMatrix &S) {
     Weight out;
     for (const LyapunovMethod method : {LyapunovMethod::sign, LyapunovMethod::schur}) {
         out.w = priv_lyapunov_solve(S, method);
-        if (out.w.P.empty()) continue;
+        if (out.w.P.empty()) {
+            continue;
+        }
         out.c = priv_lyapunov_certificate(S, out.w.P, out.w.L, out.w.a);
-        if (out.c.ok) break;
+        if (out.c.ok) {
+            break;
+        }
     }
     return out;
 }
@@ -67,14 +71,17 @@ void aux_window_bound(const Tensor &A, const Weight &wt, const std::vector<doubl
     const lean::KrylovWindowBound r = lean::Krylov::window_bound(
         A, P, L, wt.w.a, Tensor::from_data(dt, {N, 1}), Tensor::from_data(eps, {N + 1, 1}), g);
     RestartedBound carried(wt.c);
-    for (size_t j = 0; j < dt.size(); ++j) carried.step(dt[j], eps[j]);
+    for (size_t j = 0; j < dt.size(); ++j) {
+        carried.step(dt[j], eps[j]);
+    }
     const double inside = carried.window_bound(eps.back());
     test::oracle::check("windows ok " + what, carried.windows_ok(), r.windows_ok);
     test::oracle::check("bound " + what, inside, r.bound);
     test::oracle::check("carry " + what, RestartedBound::carry_min(g, inside), r.carry);
-    if (overflow && !std::isnan(carry))
+    if (overflow && !std::isnan(carry)) {
         test::check(RestartedBound::carry_min(carry, inside) == r.carry,
                     "an infinite carry: " + what);
+    }
 }
 
 constexpr double kBreakdown = 1e-12;
@@ -89,14 +96,20 @@ struct Problem {
 /// The basis vectors as the (n, k + 1) matrix and the Hessenberg data as the (k + 1, k) matrix.
 Tensor aux_basis(const ArnoldiFloat &s, int64_t n, int64_t k) {
     std::vector<double> V(size_t(n * (k + 1)));
-    for (int64_t j = 0; j <= k; ++j)
-        for (int64_t r = 0; r < n; ++r) V[size_t(r * (k + 1) + j)] = s.V[size_t(j)][size_t(r)];
+    for (int64_t j = 0; j <= k; ++j) {
+        for (int64_t r = 0; r < n; ++r) {
+            V[size_t(r * (k + 1) + j)] = s.V[size_t(j)][size_t(r)];
+        }
+    }
     return Tensor::from_data(V, {n, k + 1});
 }
 Tensor aux_hessenberg(const ArnoldiFloat &s, int64_t k) {
     std::vector<double> H(size_t((k + 1) * k), 0.0);
-    for (int64_t j = 0; j < k; ++j)
-        for (int64_t i = 0; i <= j + 1; ++i) H[size_t(i * k + j)] = s.H[size_t(j)][size_t(i)];
+    for (int64_t j = 0; j < k; ++j) {
+        for (int64_t i = 0; i <= j + 1; ++i) {
+            H[size_t(i * k + j)] = s.H[size_t(j)][size_t(i)];
+        }
+    }
     return Tensor::from_data(H, {k + 1, k});
 }
 
@@ -116,7 +129,9 @@ void aux_inside(const Zonotope &mine, const lean::Zonotope &theirs, double gap,
         ok = a[i] >= b[i] - slack && a[i] <= b[i] + far && c[i] <= d[i] + slack &&
              c[i] >= d[i] - far;
     }
-    if (!ok) std::cerr << "  " << what << ": the widest difference " << worst << "\n";
+    if (!ok) {
+        std::cerr << "  " << what << ": the widest difference " << worst << "\n";
+    }
     test::check(ok, what + ": inside the oracle's box and close to it");
 }
 
@@ -126,14 +141,21 @@ std::vector<Problem> aux_problems(test::oracle::Random &rnd) {
     out.push_back({"random", rnd.matrix(6, 6), rnd.vector(6)});
     // upper entries 30: far from normal, with a negative diagonal
     std::vector<double> nn(36, 0.0);
-    for (int64_t i = 0; i < 6; ++i)
-        for (int64_t j = i; j < 6; ++j) nn[size_t(i * 6 + j)] = i == j ? -1.0 - i : 30.0;
+    for (int64_t i = 0; i < 6; ++i) {
+        for (int64_t j = i; j < 6; ++j) {
+            nn[size_t(i * 6 + j)] = i == j ? -1.0 - i : 30.0;
+        }
+    }
     out.push_back({"non-normal", Tensor::from_data(nn, {6, 6}), rnd.vector(6)});
     // A is block diagonal and c lives in the first block: Arnoldi breaks down after two passes
     std::vector<double> bd = rnd.matrix(6, 6).data();
-    for (int64_t i = 0; i < 6; ++i)
-        for (int64_t j = 0; j < 6; ++j)
-            if ((i < 2) != (j < 2)) bd[size_t(i * 6 + j)] = 0.0;
+    for (int64_t i = 0; i < 6; ++i) {
+        for (int64_t j = 0; j < 6; ++j) {
+            if ((i < 2) != (j < 2)) {
+                bd[size_t(i * 6 + j)] = 0.0;
+            }
+        }
+    }
     std::vector<double> c(6, 0.0);
     c[0] = 1.0, c[1] = rnd.scalar();
     out.push_back({"breakdown", Tensor::from_data(bd, {6, 6}), Tensor::from_data(c, {6, 1})});
@@ -143,8 +165,12 @@ std::vector<Problem> aux_problems(test::oracle::Random &rnd) {
     std::vector<double> chain(30 * 30, 0.0);
     for (int64_t i = 0; i < 30; ++i) {
         chain[size_t(i * 30 + i)] = -2.0;
-        if (i > 0) chain[size_t(i * 30 + i - 1)] = 1.0 + 0.01 * rnd.scalar();
-        if (i + 1 < 30) chain[size_t(i * 30 + i + 1)] = 1.0 + 0.01 * rnd.scalar();
+        if (i > 0) {
+            chain[size_t(i * 30 + i - 1)] = 1.0 + 0.01 * rnd.scalar();
+        }
+        if (i + 1 < 30) {
+            chain[size_t(i * 30 + i + 1)] = 1.0 + 0.01 * rnd.scalar();
+        }
     }
     out.push_back({"chain", Tensor::from_data(chain, {30, 30}), rnd.vector(30)});
     return out;
@@ -155,11 +181,16 @@ std::vector<Problem> aux_problems(test::oracle::Random &rnd) {
 std::vector<Tensor> aux_stable(test::oracle::Random &rnd) {
     std::vector<Tensor> out;
     std::vector<double> a = rnd.matrix(7, 7).data();
-    for (int64_t i = 0; i < 7; ++i) a[size_t(i * 7 + i)] -= 4.0;
+    for (int64_t i = 0; i < 7; ++i) {
+        a[size_t(i * 7 + i)] -= 4.0;
+    }
     out.push_back(Tensor::from_data(a, {7, 7}));
     std::vector<double> nn(36, 0.0);
-    for (int64_t i = 0; i < 6; ++i)
-        for (int64_t j = i; j < 6; ++j) nn[size_t(i * 6 + j)] = i == j ? -1.0 - i : 30.0;
+    for (int64_t i = 0; i < 6; ++i) {
+        for (int64_t j = i; j < 6; ++j) {
+            nn[size_t(i * 6 + j)] = i == j ? -1.0 - i : 30.0;
+        }
+    }
     out.push_back(Tensor::from_data(nn, {6, 6}));
     // complex eigenvalues: rotation blocks with a negative real part, coupled upward
     std::vector<double> rot(64, 0.0);
@@ -167,7 +198,9 @@ std::vector<Tensor> aux_stable(test::oracle::Random &rnd) {
         const int64_t i = 2 * b;
         rot[size_t(i * 8 + i)] = rot[size_t((i + 1) * 8 + i + 1)] = -0.5;
         rot[size_t(i * 8 + i + 1)] = 2.0 + b, rot[size_t((i + 1) * 8 + i)] = -2.0 - b;
-        if (b < 3) rot[size_t(i * 8 + i + 2)] = 5.0;
+        if (b < 3) {
+            rot[size_t(i * 8 + i + 2)] = 5.0;
+        }
     }
     out.push_back(Tensor::from_data(rot, {8, 8}));
     // row-dominant with a sparse pattern and off-diagonals of both signs
@@ -187,7 +220,9 @@ std::vector<Tensor> aux_stable(test::oracle::Random &rnd) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
 
     // Arnoldi: nu, the basis and the Hessenberg matrix after a number of passes
     test::oracle::run("krylov.arnoldi", [](test::oracle::Random &rnd) {
@@ -215,7 +250,9 @@ int main() {
             // the long problems once: each request reruns its passes in the oracle
             const bool long_run = order > 20;
             for (const double tol : {1e-3, 1e-300}) {
-                if (long_run && tol < 1e-100) continue;
+                if (long_run && tol < 1e-100) {
+                    continue;
+                }
                 const double tf = 0.5;
                 const lean::KrylovBound r =
                     lean::Krylov::error_bound(pr.A, pr.c, order, tf, tol, kBreakdown);
@@ -242,7 +279,9 @@ int main() {
             const HostMatVec A = priv_state_matvec(LinearSys(pr.A));
             const bool long_run = n > 10;
             for (const double tol : {1e-6, 1e-300}) {
-                if (long_run && tol < 1e-100) continue;
+                if (long_run && tol < 1e-100) {
+                    continue;
+                }
                 const double tf = 0.3;
                 const int k0 = long_run ? 4 : 2, step = long_run ? 6 : 1;
                 const lean::KrylovSubspace r =
@@ -267,7 +306,9 @@ int main() {
         const lean::DTypeScope dtype("nearest");
         test::oracle::Random rnd(7);
         for (const Problem &pr : aux_problems(rnd)) {
-            if (pr.A.shape()[0] > 10) continue;
+            if (pr.A.shape()[0] > 10) {
+                continue;
+            }
             const int64_t n = pr.A.shape()[0];
             const HostMatVec A = priv_state_matvec(LinearSys(pr.A));
             const double tf = 0.4, dt = 0.1;
@@ -276,13 +317,17 @@ int main() {
             const KrylovSearch s =
                 priv_krylov_search(A, pr.c.data(), 2, 1, tf, 1e-6, n + 1, 10, kBreakdown);
             test::check(s.ok == r.ok, "windows: ok " + pr.name);
-            if (!r.ok || !r.time_interval) continue;
+            if (!r.ok || !r.time_interval) {
+                continue;
+            }
             // the small system T and the point e_1
             const int64_t k = s.order;
             std::vector<double> T(size_t(k * k), 0.0), e1(size_t(k), 0.0);
-            for (int64_t j = 0; j < k; ++j)
-                for (int64_t i = 0; i <= std::min(j + 1, k - 1); ++i)
+            for (int64_t j = 0; j < k; ++j) {
+                for (int64_t i = 0; i <= std::min(j + 1, k - 1); ++i) {
                     T[size_t(i * k + j)] = s.state.H[size_t(j)][size_t(i)];
+                }
+            }
             e1[0] = 1.0;
             const LinearSys small(Tensor::from_data(T, {k, k}));
             const Zonotope X0(Tensor::from_data(e1, {k}), Tensor::zeros({0, k}));
@@ -310,7 +355,9 @@ int main() {
                  {LyapunovMethod::schur, LyapunovMethod::sign, LyapunovMethod::sign_single}) {
                 const LyapunovWeight w = priv_lyapunov_solve(S, method);
                 // the Schur solve always has a weight, the sign iterations where they converge
-                if (method != LyapunovMethod::schur && w.P.empty()) continue;
+                if (method != LyapunovMethod::schur && w.P.empty()) {
+                    continue;
+                }
                 test::check(!w.P.empty(), "the solve of the weight is definite");
                 const Tensor P = Tensor::from_data(w.P, {n, n}), L = Tensor::from_data(w.L, {n, n});
                 // the accepted weight, one that is not symmetric and one the equation fails for
@@ -332,8 +379,9 @@ int main() {
                                               : method == LyapunovMethod::sign_single ? " single"
                                                                                       : "");
                     // the Schur weight of a stable matrix passes the check
-                    if (std::string(name) == "solved" && method == LyapunovMethod::schur)
+                    if (std::string(name) == "solved" && method == LyapunovMethod::schur) {
                         test::check(c.ok, "the solved weight is accepted");
+                    }
                     test::oracle::check("ok " + what, c.ok, r.ok);
                     test::oracle::check("lower " + what, c.lower, r.lower);
                     test::oracle::check("upper " + what, c.upper, r.upper);
@@ -355,7 +403,9 @@ int main() {
             const lean::KrylovRestarted r = lean::Krylov::restarted_bound(
                 A, P, L, w.a, Tensor::from_data(dt, {5, 1}), Tensor::from_data(eps, {5, 1}));
             RestartedBound carried(c);
-            for (size_t j = 0; j < dt.size(); ++j) carried.step(dt[j], eps[j]);
+            for (size_t j = 0; j < dt.size(); ++j) {
+                carried.step(dt[j], eps[j]);
+            }
             const std::string what = std::to_string(n);
             test::oracle::check("ok " + what, c.ok, r.ok);
             test::oracle::check("windows ok " + what, c.ok, r.windows_ok);
@@ -409,15 +459,18 @@ int main() {
             const std::vector<double> d = inst.sys->C()->matrix_transpose().slice(-1, 0, 1).data();
             KrylovWindows trajectory(At, d, dt0, 1000, alg.krylov_error, alg.krylov_step, 15, like);
             test::check(trajectory.weighted(), std::string(name) + ": the weight is in use");
-            while (!trajectory.done()) trajectory.next();
+            while (!trajectory.done()) {
+                trajectory.next();
+            }
             // every window of RND02, of RND04 the first, a middle and the last
             const std::vector<KrylovCarry> &carries = trajectory.carries();
             std::vector<double> lengths, locals;
             for (size_t j = 0; j < carries.size(); ++j) {
                 locals.push_back(carries[j].local);
-                if (own || j == 0 || j == carries.size() / 2 || j + 1 == carries.size())
+                if (own || j == 0 || j == carries.size() / 2 || j + 1 == carries.size()) {
                     aux_window_bound(A, wt, lengths, locals, carries[j].gershgorin,
                                      std::string(name) + " window " + std::to_string(j));
+                }
                 lengths.push_back(carries[j].length);
             }
         }

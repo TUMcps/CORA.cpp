@@ -43,20 +43,23 @@ namespace {
 /// Raises if the inputs of priv_validate_points are wrong.
 void aux_check_inputs(const Tensor &x, int64_t n, int64_t columns, const char *op, const Tensor &y,
                       int64_t p, int64_t m, const Tensor &u) {
-    if (!(priv_is_matrix(x, n, columns)))
+    if (!(priv_is_matrix(x, n, columns))) {
         CORA_FAIL(Error::dimension_mismatch, std::string(op) + ": the states must be columns (" +
                                                  std::to_string(n) + ", " +
                                                  (columns < 0 ? "N" : "1") + ")");
-    if (!(priv_is_matrix(y, p, x.shape()[1])))
+    }
+    if (!(priv_is_matrix(y, p, x.shape()[1]))) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string(op) +
                       ": the algebraic variables must have as many columns as the "
                       "states, (" +
                       std::to_string(p) + ", N)");
-    if (!(m == 0 || priv_is_matrix(u, m, x.shape()[1]) || priv_is_matrix(u, m, 1)))
+    }
+    if (!(m == 0 || priv_is_matrix(u, m, x.shape()[1]) || priv_is_matrix(u, m, 1))) {
         CORA_FAIL(Error::dimension_mismatch, std::string(op) + ": the inputs must be columns (" +
                                                  std::to_string(m) + ", N) or one column (" +
                                                  std::to_string(m) + ", 1)");
+    }
 }
 
 } // namespace
@@ -69,7 +72,9 @@ void priv_validate_points(const char *op, const Tensor &x, const Tensor &y, cons
                           int64_t n, int64_t p, int64_t m, int64_t columns) {
     // check inputs
     Validation checks;
-    if (checks.on()) aux_check_inputs(x, n, columns, op, y, p, m, u);
+    if (checks.on()) {
+        aux_check_inputs(x, n, columns, op, y, p, m, u);
+    }
 }
 
 } // namespace cora

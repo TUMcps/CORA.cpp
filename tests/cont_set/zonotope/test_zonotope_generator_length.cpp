@@ -45,8 +45,12 @@ void lengths_bound_the_set(const std::string &b) {
     for (int k = 0; k < 40; ++k) {
         std::vector<double> d = test::random_direction(rng, 4);
         double norm = 0;
-        for (const double x : d) norm += x * x;
-        for (double &x : d) x /= std::sqrt(norm);
+        for (const double x : d) {
+            norm += x * x;
+        }
+        for (double &x : d) {
+            x /= std::sqrt(norm);
+        }
         const double reach = test::support(Z, d) - Z.center().data()[0] * d[0] -
                              Z.center().data()[1] * d[1] - Z.center().data()[2] * d[2] -
                              Z.center().data()[3] * d[3];

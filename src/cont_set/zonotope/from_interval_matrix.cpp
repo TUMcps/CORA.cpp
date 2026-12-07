@@ -37,10 +37,11 @@ namespace {
 /// Raises if the inputs of Zonotope::from_interval_matrix are wrong.
 void aux_check_inputs(const Interval &A) {
     // an empty interval has no members, a matrix zonotope always has its center
-    if (!(!A.is_empty()))
+    if (!(!A.is_empty())) {
         CORA_FAIL(Error::not_supported, "from_interval_matrix: the empty interval of the shape " +
                                             shape_text(A.inf().shape()) +
                                             " has no matrix zonotope");
+    }
 }
 
 
@@ -51,8 +52,11 @@ void aux_check_inputs(const Interval &A) {
 std::vector<double> aux_unit_matrices(int64_t n, int64_t m) {
     const int64_t h = n * m;
     std::vector<double> ones(std::size_t(h * h), 0.0);
-    for (int64_t j = 0; j < m; ++j)
-        for (int64_t i = 0; i < n; ++i) ones[std::size_t(((j * n + i) * n + i) * m + j)] = 1.0;
+    for (int64_t j = 0; j < m; ++j) {
+        for (int64_t i = 0; i < n; ++i) {
+            ones[std::size_t(((j * n + i) * n + i) * m + j)] = 1.0;
+        }
+    }
     return ones;
 }
 
@@ -60,7 +64,9 @@ std::vector<double> aux_unit_matrices(int64_t n, int64_t m) {
 /// broadcast over the generators.
 Tensor aux_with_generator_axis(const Tensor &r) {
     Shape shape;
-    for (int64_t d = 0; d + 2 < r.ndim(); ++d) shape.push_back(r.shape()[std::size_t(d)]);
+    for (int64_t d = 0; d + 2 < r.ndim(); ++d) {
+        shape.push_back(r.shape()[std::size_t(d)]);
+    }
     shape.push_back(1);
     shape.push_back(r.shape()[std::size_t(r.ndim() - 2)]);
     shape.push_back(r.shape()[std::size_t(r.ndim() - 1)]);
@@ -75,7 +81,9 @@ Tensor aux_with_generator_axis(const Tensor &r) {
 Zonotope Zonotope::from_interval_matrix(const Interval &A) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(A);
+    if (checks.on()) {
+        aux_check_inputs(A);
+    }
 
     // 1. center
     const Tensor C = A.center();

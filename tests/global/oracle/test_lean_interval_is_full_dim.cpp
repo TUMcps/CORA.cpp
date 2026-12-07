@@ -25,12 +25,16 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("interval.isFullDim", [](test::oracle::Random &rnd) {
         for (const int n : {2, 5, 20}) {
             const Interval I = rnd.box(n);
             test::oracle::check(I.is_full_dim(), lean::Interval(I).is_full_dim());
-            if (!test::oracle::nearest_is_strict()) continue;
+            if (!test::oracle::nearest_is_strict()) {
+                continue;
+            }
             // a flat box: the first coordinate has no width
             const Tensor flat = I.inf().slice(-1, 0, 1), rest = I.inf().slice(-1, 1, n);
             const Interval F(Tensor::concat({flat, rest}, -1),

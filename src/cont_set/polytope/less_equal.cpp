@@ -66,11 +66,18 @@ bool aux_contains_vertices(const ContSet &S, const Polytope &P, double tol) {
 /// Whether P is in S where the sets decide it: the whole space holds every set, the empty set
 /// only the empty set, a polytope by containment; nothing for the others.
 std::optional<bool> aux_decided(const Polytope &P, const ContSet &S, double tol) {
-    if (S.class_id() == ClassId::fullspace) return true;
-    if (S.class_id() == ClassId::empty_set) return priv_polytope_is_empty(P);
-    if (priv_polytope_is_empty(P)) return true;
-    if (S.class_id() == ClassId::polytope)
+    if (S.class_id() == ClassId::fullspace) {
+        return true;
+    }
+    if (S.class_id() == ClassId::empty_set) {
+        return priv_polytope_is_empty(P);
+    }
+    if (priv_polytope_is_empty(P)) {
+        return true;
+    }
+    if (S.class_id() == ClassId::polytope) {
         return static_cast<const Polytope &>(S).contains(P, "exact", tol);
+    }
     return std::nullopt;
 }
 
@@ -81,13 +88,15 @@ std::optional<bool> aux_decided(const Polytope &P, const ContSet &S, double tol)
 void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &like,
                       const ContSet &S) {
     check_tol(tol_arg, like.dtype(), "less_equal");
-    if (!(S.dim() == self.dim()))
+    if (!(S.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "less_equal: the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
-    if (!(like.ndim() == 2))
+    }
+    if (!(like.ndim() == 2)) {
         CORA_FAIL(Error::not_supported,
                   std::string("less_equal: it supports a single polytope, not a batch"));
+    }
 }
 
 } // namespace
@@ -99,16 +108,22 @@ bool Polytope::less_equal(const ContSet &S, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
 
-    if (checks.on()) aux_check_inputs(*this, tol_arg, is_h_rep() ? A_ : V_, S);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, is_h_rep() ? A_ : V_, S);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
     // 2. the cases that the sets decide
     const std::optional<bool> decided = aux_decided(*this, S, tol);
     // 3. the answer, if there is one
-    if (decided) return *decided;
+    if (decided) {
+        return *decided;
+    }
     // 4. an unbounded set is in no bounded set
-    if (!priv_polytope_is_bounded(*this)) return false;
+    if (!priv_polytope_is_bounded(*this)) {
+        return false;
+    }
     // 5. else by the vertices
     return aux_contains_vertices(S, *this, tol);
 }

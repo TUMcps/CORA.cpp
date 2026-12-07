@@ -47,13 +47,17 @@ Tensor aux_nonzero_filter(const Tensor &G, double tol) {
     const Tensor entries = values.not_equal(values.zeros_like());
     const Tensor norm = values.vector_norm(Tensor::Norm::two, -1);
     Tensor keep = entries.any(-1).multiply(norm.greater(norm.full_like(norm.shape(), tol)));
-    while (keep.ndim() > 1) keep = keep.any(0);
+    while (keep.ndim() > 1) {
+        keep = keep.any(0);
+    }
     return priv_select_generators(G, keep.nonzero());
 }
 
 /// The zonotope without its zero generators; a matrix zonotope as the vectors of its entries.
 Zonotope aux_compact_zeros(const Zonotope &Z, double tol) {
-    if (Z.elem_rank() == 1) return {Z.center(), aux_nonzero_filter(Z.generators(), tol)};
+    if (Z.elem_rank() == 1) {
+        return {Z.center(), aux_nonzero_filter(Z.generators(), tol)};
+    }
     Shape flat = Z.batch_shape(), shape = Z.generators().shape();
     flat.push_back(Z.nr_generators());
     flat.push_back(Z.dim());
@@ -70,9 +74,13 @@ Zonotope aux_compact_zeros(const Zonotope &Z, double tol) {
 /// with a minus), by tensor operations; G is CORA's (n, m).
 Tensor aux_delete_aligned(const Tensor &G_rows, double tol) {
     const Tensor G0 = aux_nonzero_filter(G_rows, tol).matrix_transpose();
-    if (G0.shape()[0] == 1) return G0.abs_sum();
+    if (G0.shape()[0] == 1) {
+        return G0.abs_sum();
+    }
     const int64_t m = G0.shape().back();
-    if (m == 0) return G0;
+    if (m == 0) {
+        return G0;
+    }
     // the choice is made on detached values, the merged columns carry the gradient
     const Tensor values = G0.detach();
     const Tensor length = values.vector_norm(Tensor::Norm::two, -2).reshape({m});
@@ -111,12 +119,14 @@ void aux_check_inputs(const Tol &tol_arg, const Tensor &c, const Tensor &G,
                       const std::optional<std::string> &method_arg) {
     const std::string method = method_arg.value_or("zeros");
     check_tol(tol_arg, c.dtype(), "compact");
-    if (!(method == "zeros" || method == "all" || method == "aligned"))
+    if (!(method == "zeros" || method == "all" || method == "aligned")) {
         CORA_FAIL(Error::wrong_value,
                   "compact: the method must be 'zeros', 'all' or 'aligned', got '" + method + "'");
-    if (method == "all" && G.ndim() != 2)
+    }
+    if (method == "all" && G.ndim() != 2) {
         CORA_FAIL(Error::not_supported, "compact: method 'all' merges generators member by "
                                         "member; it supports a single zonotope, not a batch");
+    }
 }
 
 } // namespace
@@ -127,16 +137,22 @@ void aux_check_inputs(const Tol &tol_arg, const Tensor &c, const Tensor &G,
 Zonotope Zonotope::compact(const std::optional<std::string> &method_arg, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol_arg, c_, G_, method_arg);
+    if (checks.on()) {
+        aux_check_inputs(tol_arg, c_, G_, method_arg);
+    }
 
     // 1. method
     const std::string method = method_arg.value_or("zeros");
     // 2. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
     // 3. aligned generators are kept as they are
-    if (method == "aligned") return *this;
+    if (method == "aligned") {
+        return *this;
+    }
     // 4. zeros: drop the zero generators
-    if (method == "zeros") return aux_compact_zeros(*this, tol);
+    if (method == "zeros") {
+        return aux_compact_zeros(*this, tol);
+    }
     // 5. all: merge parallel generators, on CORA's columns
     return {c_, aux_delete_aligned(G_, tol).matrix_transpose()};
 }

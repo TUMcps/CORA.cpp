@@ -44,7 +44,9 @@ std::vector<Polytope> aux_pieces(const Polytope::Constraints &C1, const Polytope
         const Tensor beyond_A = -C2.A.slice(-2, i, i + 1), beyond_b = -C2.b.slice(-1, i, i + 1);
         const Polytope piece(Tensor::concat({beyond_A, C2.A.slice(-2, 0, i), C1.A}, -2),
                              Tensor::concat({beyond_b, C2.b.slice(-1, 0, i), C1.b}, -1));
-        if (piece.is_full_dim()) pieces.push_back(piece);
+        if (piece.is_full_dim()) {
+            pieces.push_back(piece);
+        }
     }
     return pieces;
 }
@@ -54,23 +56,26 @@ std::vector<Polytope> aux_pieces(const Polytope::Constraints &C1, const Polytope
 
 /// Raises if the inputs of Polytope::set_difference are wrong.
 void aux_check_inputs(const Polytope &self, const Polytope &S, const Tensor &A, const Tensor &V) {
-    if (!(S.dim() == self.dim()))
+    if (!(S.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "set_difference: the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
-    if (!((self.is_h_rep() ? A : V).ndim() == 2 && (S.is_h_rep() ? S.A() : S.V()).ndim() == 2))
+    }
+    if (!((self.is_h_rep() ? A : V).ndim() == 2 && (S.is_h_rep() ? S.A() : S.V()).ndim() == 2)) {
         CORA_FAIL(Error::not_supported,
                   std::string("set_difference: it supports single polytopes, not a batch"));
+    }
 }
 
 /// Fails unless both operands are full-dimensional (CORA's lower-dimensional branches are not
 /// ported).
 void aux_require_full_dim(const Polytope &P1, const Polytope &P2) {
-    if (!(P1.is_full_dim() && P2.is_full_dim()))
+    if (!(P1.is_full_dim() && P2.is_full_dim())) {
         CORA_FAIL(
             Error::not_supported,
             std::string("set_difference: only full-dimensional operands are supported (CORA's "
                         "lower-dimensional branches are not ported)"));
+    }
 }
 
 } // namespace
@@ -81,12 +86,18 @@ void aux_require_full_dim(const Polytope &P1, const Polytope &P2) {
 std::vector<Polytope> Polytope::set_difference(const Polytope &S) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, S, A_, V_);
+    if (checks.on()) {
+        aux_check_inputs(*this, S, A_, V_);
+    }
 
     // 1. the empty set stays empty
-    if (priv_polytope_is_empty(*this)) return {empty(dim())};
+    if (priv_polytope_is_empty(*this)) {
+        return {empty(dim())};
+    }
     // 2. nothing to remove
-    if (priv_polytope_is_empty(S)) return {*this};
+    if (priv_polytope_is_empty(S)) {
+        return {*this};
+    }
     // 3. the compact set
     const Polytope P1 = compact("all", numerics::kPolytopeCompact);
     // 4. the compact subtrahend

@@ -45,8 +45,11 @@ void quad_property(const std::string &b) {
             const std::vector<double> q = Qi.data();
             for (int j = 0; j < 25; ++j) {
                 double s = 0;
-                for (int a = 0; a < 3; ++a)
-                    for (int c = 0; c < 3; ++c) s += d[a * 25 + j] * q[a * 3 + c] * d[c * 25 + j];
+                for (int a = 0; a < 3; ++a) {
+                    for (int c = 0; c < 3; ++c) {
+                        s += d[a * 25 + j] * q[a * 3 + c] * d[c * 25 + j];
+                    }
+                }
                 img.push_back(s);
             }
         }

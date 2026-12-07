@@ -48,12 +48,18 @@ PolyZonotope aux_set(oracle::Random &rnd, const Dims &s) {
     Exponents E;
     for (int64_t l = 0; l < s.h; ++l) {
         std::vector<int> col(std::size_t(s.p), 0);
-        for (int &e : col) e = static_cast<int>(rnd.uniform(0, 3));
-        if (std::all_of(col.begin(), col.end(), [](int e) { return e == 0; })) col[0] = 1;
+        for (int &e : col) {
+            e = static_cast<int>(rnd.uniform(0, 3));
+        }
+        if (std::all_of(col.begin(), col.end(), [](int e) { return e == 0; })) {
+            col[0] = 1;
+        }
         E.push_back(l % 3 == 2 ? E[std::size_t(l - 2)] : col);
     }
     std::vector<int64_t> id(std::size_t(s.p));
-    for (int64_t i = 0; i < s.p; ++i) id[std::size_t(i)] = i + 1;
+    for (int64_t i = 0; i < s.p; ++i) {
+        id[std::size_t(i)] = i + 1;
+    }
     // small generators, so that the powers stay in range; the draws of CORA's columns, as rows
     const Tensor c = rnd.point(s.n), G = rnd.matrix(s.n, s.h) * 0.5,
                  GI = rnd.matrix(s.n, s.q) * 0.25;
@@ -70,7 +76,9 @@ std::vector<double> aux_row(const Tensor &T, int64_t i) {
 /// The (n, m) tensor of n rows of m entries.
 Tensor aux_tensor(const std::vector<std::vector<double>> &rows, int64_t m) {
     std::vector<double> data;
-    for (const std::vector<double> &row : rows) data.insert(data.end(), row.begin(), row.end());
+    for (const std::vector<double> &row : rows) {
+        data.insert(data.end(), row.begin(), row.end());
+    }
     return Tensor::from_data(data, {int64_t(rows.size()), m});
 }
 
@@ -87,8 +95,11 @@ Tensor aux_lowest_first(const std::vector<std::vector<double>> &highest_first, i
 
 /// Whether row j of an (m, n) tensor is zero.
 bool aux_zero_row(const std::vector<double> &data, int64_t n, int64_t j) {
-    for (int64_t i = 0; i < n; ++i)
-        if (data[std::size_t(j * n + i)] != 0.0) return false;
+    for (int64_t i = 0; i < n; ++i) {
+        if (data[std::size_t(j * n + i)] != 0.0) {
+            return false;
+        }
+    }
     return true;
 }
 
@@ -97,8 +108,9 @@ Tensor aux_rows_kept(const Tensor &T, const std::vector<int64_t> &kept) {
     const int64_t n = T.shape()[1];
     const std::vector<double> data = T.data();
     std::vector<double> out;
-    for (const int64_t j : kept)
+    for (const int64_t j : kept) {
         out.insert(out.end(), data.begin() + j * n, data.begin() + (j + 1) * n);
+    }
     return Tensor::from_data(out, {int64_t(kept.size()), n});
 }
 
@@ -110,13 +122,17 @@ PolyZonotope aux_nonzero(const PolyZonotope &P) {
     // the dependent columns that are not zero, then the independent ones
     std::vector<int64_t> keep_g, keep_gi;
     Exponents E;
-    for (int64_t j = 0; j < h; ++j)
+    for (int64_t j = 0; j < h; ++j) {
         if (!aux_zero_row(g, n, j)) {
             keep_g.push_back(j);
             E.push_back(P.exponents()[std::size_t(j)]);
         }
-    for (int64_t j = 0; j < q; ++j)
-        if (!aux_zero_row(gi, n, j)) keep_gi.push_back(j);
+    }
+    for (int64_t j = 0; j < q; ++j) {
+        if (!aux_zero_row(gi, n, j)) {
+            keep_gi.push_back(j);
+        }
+    }
     return {P.center(),
             aux_rows_kept(P.generators(), keep_g),
             aux_rows_kept(P.independent_generators(), keep_gi),
@@ -155,8 +171,11 @@ PolyZonotope aux_powers(const PolyZonotope &P, const std::vector<std::vector<dou
 /// Random coefficients of degree k, highest first, one list per row.
 std::vector<std::vector<double>> aux_coeffs(oracle::Random &rnd, int64_t n, int k) {
     std::vector<std::vector<double>> out(static_cast<std::size_t>(n));
-    for (std::vector<double> &a : out)
-        for (int j = 0; j <= k; ++j) a.push_back(rnd.uniform(-1.0, 1.0));
+    for (std::vector<double> &a : out) {
+        for (int j = 0; j <= k; ++j) {
+            a.push_back(rnd.uniform(-1.0, 1.0));
+        }
+    }
     return out;
 }
 
@@ -172,7 +191,9 @@ PrivRows aux_rows(const PolyZonotope &X) {
     r.E = X.exponents();
     r.ids = X.ids();
     r.last_id = *std::max_element(r.ids.begin(), r.ids.end());
-    for (int64_t j = 0; j < r.GI.shape()[1]; ++j) r.gi_src.push_back(j);
+    for (int64_t j = 0; j < r.GI.shape()[1]; ++j) {
+        r.gi_src.push_back(j);
+    }
     return r;
 }
 
@@ -212,17 +233,20 @@ const std::vector<Dims> kDims = {{1, 1, 1, 0}, {2, 2, 2, 1}, {2, 4, 2, 0}, {3, 3
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
 
     // the powers of every row, orders 1 to 5
     oracle::run("polyZonotope.evalPowers", [](oracle::Random &rnd) {
-        for (const Dims &s : kDims)
+        for (const Dims &s : kDims) {
             for (int k = 1; k <= 5; ++k) {
                 const PolyZonotope P = aux_set(rnd, s);
                 const std::vector<std::vector<double>> a = aux_coeffs(rnd, s.n, k);
                 oracle::check("order " + std::to_string(k), aux_powers(P, a),
                               lean::PolyZonotope(P).eval_powers(aux_lowest_first(a, k)));
             }
+        }
     });
 
     // the layer at every method and activation, one order for all neurons and mixed orders
@@ -230,19 +254,24 @@ int main() {
         const std::vector<PolyMethod> methods = {PolyMethod::regression,
                                                  PolyMethod::ridge_regression, PolyMethod::taylor,
                                                  PolyMethod::bernstein, PolyMethod::throw_catch};
-        for (const Dims &s : kDims)
-            for (const Activation a : {Activation::sigmoid, Activation::tanh, Activation::relu})
+        for (const Dims &s : kDims) {
+            for (const Activation a : {Activation::sigmoid, Activation::tanh, Activation::relu}) {
                 for (const PolyMethod m : methods) {
                     // CORA has no Taylor series and no throw-catch fit of the ReLU
                     if (a == Activation::relu &&
-                        (m == PolyMethod::taylor || m == PolyMethod::throw_catch))
+                        (m == PolyMethod::taylor || m == PolyMethod::throw_catch)) {
                         continue;
+                    }
                     const PolyZonotope X = aux_set(rnd, s);
                     std::vector<int> mixed(std::size_t(s.n));
-                    for (int64_t i = 0; i < s.n; ++i) mixed[std::size_t(i)] = 2 + int(i % 3);
+                    for (int64_t i = 0; i < s.n; ++i) {
+                        mixed[std::size_t(i)] = 2 + int(i % 3);
+                    }
                     aux_check_layer(X, a, std::vector<int>(std::size_t(s.n), 3), m, "order 3");
                     aux_check_layer(X, a, mixed, m, "orders 2 to 4");
                 }
+            }
+        }
     });
     return test::finish("lean nn order k");
 }

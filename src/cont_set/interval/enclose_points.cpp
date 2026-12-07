@@ -33,10 +33,11 @@ namespace {
 
 /// Raises if the inputs of Interval::enclose_points are wrong.
 void aux_check_inputs(const Tensor &points) {
-    if (!(points.ndim() >= 2 && points.size(-2) >= 1))
+    if (!(points.ndim() >= 2 && points.size(-2) >= 1)) {
         CORA_FAIL(Error::wrong_value,
                   "enclose_points: give at least one point, as rows (..., N, n), got the shape " +
                       shape_text(points.shape()));
+    }
 }
 
 } // namespace
@@ -47,7 +48,9 @@ void aux_check_inputs(const Tensor &points) {
 Interval Interval::enclose_points(const Tensor &points) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(points);
+    if (checks.on()) {
+        aux_check_inputs(points);
+    }
 
     // 1. the box of the points
     return {points.min(-2), points.max(-2)};

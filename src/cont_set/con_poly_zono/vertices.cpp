@@ -37,11 +37,16 @@ namespace {
 
 /// Whether the rows of the set can hold: 0 lies in the box of every row's polynomial.
 bool aux_feasible(const ConPolyZono &S) {
-    if (S.constraints().num_rows() == 0) return true;
+    if (S.constraints().num_rows() == 0) {
+        return true;
+    }
     const Interval box = S.constraints().lhs(S.ids()).interval();
     const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
-    for (std::size_t i = 0; i < lo.size(); ++i)
-        if (lo[i] > 0 || hi[i] < 0) return false;
+    for (std::size_t i = 0; i < lo.size(); ++i) {
+        if (lo[i] > 0 || hi[i] < 0) {
+            return false;
+        }
+    }
     return true;
 }
 
@@ -55,8 +60,12 @@ std::vector<ConPolyZono> aux_halve(const std::vector<ConPolyZono> &pieces) {
             continue;
         }
         auto [a, b] = S.split_longest_gen();
-        if (aux_feasible(a)) next.push_back(a.compact());
-        if (aux_feasible(b)) next.push_back(b.compact());
+        if (aux_feasible(a)) {
+            next.push_back(a.compact());
+        }
+        if (aux_feasible(b)) {
+            next.push_back(b.compact());
+        }
     }
     return next;
 }
@@ -70,12 +79,17 @@ std::vector<Outline> ConPolyZono::vertices_impl() const {
     // 1. start with the set
     std::vector<ConPolyZono> pieces = {*this};
     // 2. four rounds of halving, the pieces that cannot hold dropped
-    for (int round = 0; round < 4; ++round) pieces = aux_halve(pieces);
+    for (int round = 0; round < 4; ++round) {
+        pieces = aux_halve(pieces);
+    }
     // 3. the outlines
     std::vector<Outline> out;
     // 4. each piece drawn as its zonotope
-    for (const ConPolyZono &S : pieces)
-        for (Outline &P : S.zonotope().vertices()) out.push_back(std::move(P));
+    for (const ConPolyZono &S : pieces) {
+        for (Outline &P : S.zonotope().vertices()) {
+            out.push_back(std::move(P));
+        }
+    }
     // 5. the outlines
     return out;
 }

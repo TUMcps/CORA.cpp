@@ -38,19 +38,21 @@ namespace {
 
 /// Raises if the inputs of Capsule::enclose are wrong.
 void aux_check_inputs(const Capsule &self, const Capsule &S) {
-    if (!(S.dim() == self.dim()))
+    if (!(S.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "enclose: the capsules differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
+    }
 }
 
 /// Raises if the inputs of Capsule::enclose are wrong.
 void aux_check_inputs(const Capsule &self, const Tensor &M, const Capsule &Cplus) {
     // M maps the space of Cplus into that of C
-    if (!(M.defined() && M.ndim() >= 2 && M.size(-2) == self.dim() && M.size(-1) == Cplus.dim()))
+    if (!(M.defined() && M.ndim() >= 2 && M.size(-2) == self.dim() && M.size(-1) == Cplus.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "enclose: M must be (" + std::to_string(self.dim()) +
                                                  ", " + std::to_string(Cplus.dim()) +
                                                  "), the dimensions of C and Cplus");
+    }
 }
 
 } // namespace
@@ -61,7 +63,9 @@ void aux_check_inputs(const Capsule &self, const Tensor &M, const Capsule &Cplus
 Capsule Capsule::enclose(const Capsule &S) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, S);
+    if (checks.on()) {
+        aux_check_inputs(*this, S);
+    }
 
     // 1. convex hull
     return convex_hull(S);
@@ -70,7 +74,9 @@ Capsule Capsule::enclose(const Capsule &S) const {
 Capsule Capsule::enclose(const Tensor &M, const Capsule &Cplus) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, M, Cplus);
+    if (checks.on()) {
+        aux_check_inputs(*this, M, Cplus);
+    }
 
     // 1. not supported
     CORA_FAIL(Error::not_supported,
@@ -81,7 +87,9 @@ Capsule Capsule::enclose(const Tensor &M, const Capsule &Cplus) const {
 
 Set Capsule::enclose_impl(const ContSet &S2) const {
     // 1. other classes are not handled
-    if (S2.class_id() != ClassId::capsule) priv_noops("enclose", *this, &S2);
+    if (S2.class_id() != ClassId::capsule) {
+        priv_noops("enclose", *this, &S2);
+    }
     // 2. enclose the capsule
     return enclose(static_cast<const Capsule &>(S2));
 }

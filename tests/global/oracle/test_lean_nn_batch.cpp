@@ -44,12 +44,17 @@ lean::Zonotope aux_without_bias(const lean::Zonotope &Y, int64_t m,
     // the input's columns, then the activations' (every layer adds one per output)
     std::vector<int64_t> keep;
     keep.reserve(static_cast<std::size_t>(m));
-    for (int64_t j = 0; j < m; ++j) keep.push_back(j);
+    for (int64_t j = 0; j < m; ++j) {
+        keep.push_back(j);
+    }
     int64_t h = m;
     for (std::size_t k = 0; k < layers.size(); ++k) {
         const bool affine = layers[k].kind == "linear" || layers[k].kind == "conv";
-        if (!affine)
-            for (int64_t i = 0; i < sizes[k]; ++i) keep.push_back(h + i);
+        if (!affine) {
+            for (int64_t i = 0; i < sizes[k]; ++i) {
+                keep.push_back(h + i);
+            }
+        }
         h += sizes[k];
     }
     return lean::Zonotope(Y.center().gather(), G.take(keep, -1));
@@ -70,7 +75,9 @@ Zonotope aux_batch(const NeuralNetwork &nn, const Zonotope &Z) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available() || !oracle::serves("neuralNetwork.evaluate")) return 0;
+    if (!oracle::available() || !oracle::serves("neuralNetwork.evaluate")) {
+        return 0;
+    }
     oracle::run("neuralNetwork.evaluate", [&](oracle::Random &rnd) {
         // a dense network: relu, then the identity
         const Zonotope Z(rnd.point(3) * 2.0, rnd.matrix(3, 4).matrix_transpose());
@@ -113,12 +120,16 @@ int main() {
                      W5 = rnd.matrix(2, 48), b5 = rnd.point(2);
         // the kernel flipped in both axes, its channel axes swapped
         std::vector<double> flipped(3 * 2 * 4);
-        for (int64_t o = 0; o < 3; ++o)
-            for (int64_t i = 0; i < 2; ++i)
-                for (int64_t a = 0; a < 2; ++a)
-                    for (int64_t c = 0; c < 2; ++c)
+        for (int64_t o = 0; o < 3; ++o) {
+            for (int64_t i = 0; i < 2; ++i) {
+                for (int64_t a = 0; a < 2; ++a) {
+                    for (int64_t c = 0; c < 2; ++c) {
                         flipped[std::size_t(((o * 2 + i) * 2 + a) * 2 + c)] =
                             Kt.data()[std::size_t(((i * 3 + o) * 2 + (1 - a)) * 2 + (1 - c))];
+                    }
+                }
+            }
+        }
         const NeuralNetwork ct(
             {Layer::conv_transpose2d(Kt.reshape({2, 3, 2, 2}), bt, {3, 4, 4}, {}), {W5, b5}},
             {Activation::relu, Activation::identity});

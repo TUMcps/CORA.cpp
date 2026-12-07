@@ -74,11 +74,15 @@ std::pair<int64_t, std::size_t> aux_violating_run(const TimedSpecifications &spe
     for (std::size_t k = 0; k < std::size_t(traj.num_steps()); ++k) {
         const Tensor x = traj.points_at(int64_t(k));
         for (const TimedSpecification &spec : specs) {
-            if (!priv_in_window(spec, traj.t()[k], traj.t()[k])) continue;
-            for (int64_t j = 0; j < x.shape()[0]; ++j)
-                if (!spec.spec.check(
-                        Zonotope(x.slice(0, j, j + 1).squeeze(0), x.zeros_like({0, x.shape()[1]}))))
+            if (!priv_in_window(spec, traj.t()[k], traj.t()[k])) {
+                continue;
+            }
+            for (int64_t j = 0; j < x.shape()[0]; ++j) {
+                if (!spec.spec.check(Zonotope(x.slice(0, j, j + 1).squeeze(0),
+                                              x.zeros_like({0, x.shape()[1]})))) {
                     return {j, k};
+                }
+            }
         }
     }
     return {-1, 0};
@@ -126,13 +130,17 @@ std::pair<Interval, Interval> aux_halves(const Interval &box, int64_t n) {
 template <class S>
 int64_t aux_cut(const NeurNetContrSys &sys, const S &X0, const Interval &box,
                 const VerifySplit &split) {
-    if (split.rule == VerifySplit::Rule::sensitivity) return sys.split_dimension(box);
+    if (split.rule == VerifySplit::Rule::sensitivity) {
+        return sys.split_dimension(box);
+    }
     const std::vector<double> rad = box.half_width().data(), rad0 = aux_box(X0).half_width().data();
     int64_t best = 0;
     double best_ratio = -1;
     for (std::size_t i = 0; i < rad.size(); ++i) {
         const double ratio = rad0[i] > 0 ? rad[i] / rad0[i] : 0.0;
-        if (ratio > best_ratio) best_ratio = ratio, best = int64_t(i);
+        if (ratio > best_ratio) {
+            best_ratio = ratio, best = int64_t(i);
+        }
     }
     return best;
 }
@@ -165,7 +173,9 @@ void aux_run_tree(const NeurNetContrSys &sys, const S &X0, const std::optional<Z
                 std::unique_lock lock(tree.mutex);
                 tree.wake.wait(
                     lock, [&] { return tree.stop || !tree.queue.empty() || tree.running == 0; });
-                if (tree.stop || (tree.queue.empty() && tree.running == 0)) return;
+                if (tree.stop || (tree.queue.empty() && tree.running == 0)) {
+                    return;
+                }
                 // the deepest piece first, as the tree is searched depth first
                 piece = tree.queue.back();
                 tree.queue.pop_back();
@@ -193,7 +203,9 @@ void aux_run_tree(const NeurNetContrSys &sys, const S &X0, const std::optional<Z
             } catch (...) {
                 std::unique_lock lock(tree.mutex);
                 --tree.running;
-                if (!tree.failure) tree.failure = std::current_exception();
+                if (!tree.failure) {
+                    tree.failure = std::current_exception();
+                }
                 tree.stop = true;
                 tree.wake.notify_all();
             }
@@ -205,13 +217,23 @@ void aux_run_tree(const NeurNetContrSys &sys, const S &X0, const std::optional<Z
     const int threads = std::max(1, split.max_threads);
     // the pieces are the parallelism: the pools inside an operation stay at one thread
     const int previous = max_threads();
-    if (threads > 1) set_num_threads(1);
+    if (threads > 1) {
+        set_num_threads(1);
+    }
     std::vector<std::thread> pool;
     pool.reserve(std::size_t(threads));
-    for (int t = 0; t < threads; ++t) pool.emplace_back(work);
-    for (std::thread &th : pool) th.join();
-    if (threads > 1) set_num_threads(previous);
-    if (tree.failure) std::rethrow_exception(tree.failure);
+    for (int t = 0; t < threads; ++t) {
+        pool.emplace_back(work);
+    }
+    for (std::thread &th : pool) {
+        th.join();
+    }
+    if (threads > 1) {
+        set_num_threads(previous);
+    }
+    if (tree.failure) {
+        std::rethrow_exception(tree.failure);
+    }
 }
 
 
@@ -269,23 +291,26 @@ ClosedLoopVerdict aux_verify(const NeurNetContrSys &sys, const S &X0, const Zono
 /// Raises if the inputs of NeurNetContrSys::split_dimension are wrong.
 void aux_check_inputs(const NeurNetContrSys &self, const Interval &box) {
     // the box must be a single box of the system's dimension
-    if (!(box.elem_rank() == 1 && box.inf().shape() == std::vector<int64_t>({self.dim()})))
+    if (!(box.elem_rank() == 1 && box.inf().shape() == std::vector<int64_t>({self.dim()}))) {
         CORA_FAIL(
             Error::dimension_mismatch,
             std::string("split_dimension: the box must be a single box of the system's dimension"));
+    }
 }
 
 /// Raises if the inputs of NeurNetContrSys::verify are wrong.
 void aux_check_inputs(int64_t points) {
-    if (!(points >= 1))
+    if (!(points >= 1)) {
         CORA_FAIL(Error::wrong_value, std::string("verify: needs at least one simulated run"));
+    }
 }
 
 /// Raises if the inputs of NeurNetContrSys::verify are wrong.
 void aux_check_verify_points(int64_t points) {
     // the same for a zonotope, which is its own set of start points
-    if (!(points >= 1))
+    if (!(points >= 1)) {
         CORA_FAIL(Error::wrong_value, std::string("verify: needs at least one simulated run"));
+    }
 }
 
 } // namespace
@@ -298,7 +323,9 @@ void aux_check_verify_points(int64_t points) {
 int64_t NeurNetContrSys::split_dimension(const Interval &box) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, box);
+    if (checks.on()) {
+        aux_check_inputs(*this, box);
+    }
 
     // 1. the center of the box
     const Tensor center = (box.inf() + box.sup()) * 0.5;
@@ -341,7 +368,9 @@ ClosedLoopVerdict NeurNetContrSys::verify(const PolyZonotope &X0, const std::opt
                                           Rng &rng, const VerifySplit &split) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(points);
+    if (checks.on()) {
+        aux_check_inputs(points);
+    }
 
     // 1. the verdict of the random runs and the splitting
     return aux_verify(*this, X0, X0.zonotope(), U, t_final, options, specs, points, rng, split);
@@ -353,7 +382,9 @@ ClosedLoopVerdict NeurNetContrSys::verify(const Zonotope &X0, const std::optiona
                                           Rng &rng, const VerifySplit &split) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_verify_points(points);
+    if (checks.on()) {
+        aux_check_verify_points(points);
+    }
 
     // 1. the verdict of the random runs and the splitting
     return aux_verify(*this, X0, X0, U, t_final, options, specs, points, rng, split);

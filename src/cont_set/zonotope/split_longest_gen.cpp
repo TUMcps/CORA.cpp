@@ -36,10 +36,11 @@ namespace {
 
 /// Raises if the inputs of Zonotope::split_longest_gen are wrong.
 void aux_check_inputs(const Tensor &G) {
-    if (!(G.ndim() == 2))
+    if (!(G.ndim() == 2)) {
         CORA_FAIL(Error::not_supported,
                   std::string("split_longest_gen: a generator per zonotope: it supports a single "
                               "zonotope, not a batch"));
+    }
 }
 
 } // namespace
@@ -50,10 +51,14 @@ void aux_check_inputs(const Tensor &G) {
 std::pair<Zonotope, Zonotope> Zonotope::split_longest_gen() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(G_);
+    if (checks.on()) {
+        aux_check_inputs(G_);
+    }
 
     // 1. no generators: nothing to split
-    if (nr_generators() == 0) return {*this, *this};
+    if (nr_generators() == 0) {
+        return {*this, *this};
+    }
     // 2. squared length of each generator: the choice carries no gradient
     const Tensor length = G_.detach().square().sum(-1);
     // 3. split along the longest generator

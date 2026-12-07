@@ -59,15 +59,23 @@ bool aux_time_triggered(const Location &loc, const ReachSet<Set> &R, const Guard
     const bool one = count == 1;
     const bool two = count == 2 && hits.transitions[0] == hits.transitions[1] &&
                      hits.sets[1] == hits.sets[0] + 1;
-    if (R.time_interval.empty() || !(one || two)) return false;
+    if (R.time_interval.empty() || !(one || two)) {
+        return false;
+    }
     // only a polytope can be a hyperplane
     const auto *polytope =
         std::get_if<Polytope>(&loc.transitions()[std::size_t(hits.transitions[0])].guard());
-    if (polytope == nullptr) return false;
+    if (polytope == nullptr) {
+        return false;
+    }
     const Polytope &guard = *polytope;
-    if (!guard.representsa("conHyperplane", numerics::kGuardHyperplane)) return false;
+    if (!guard.representsa("conHyperplane", numerics::kGuardHyperplane)) {
+        return false;
+    }
     // the time point at the end of the first set, against the time-interval sets
-    if (!aux_on_guard(guard, R.time_point[std::size_t(hits.sets[0] + 1)])) return false;
+    if (!aux_on_guard(guard, R.time_point[std::size_t(hits.sets[0] + 1)])) {
+        return false;
+    }
     return std::none_of(hits.sets.begin(), hits.sets.end(), [&](int64_t j) {
         return aux_on_guard(guard, R.time_interval[std::size_t(j)]);
     });
@@ -87,18 +95,23 @@ bool priv_may_meet(const Polytope::Constraints &C, const Set &S) {
     std::vector<std::pair<Tensor, double>> rows;
     const auto add = [&](const Tensor &M, const Tensor &offsets, double sign) {
         const std::vector<double> b = offsets.data();
-        for (std::size_t i = 0; i < b.size(); ++i)
+        for (std::size_t i = 0; i < b.size(); ++i) {
             rows.emplace_back(sign * M.slice(-2, int64_t(i), int64_t(i) + 1).squeeze(-2),
                               sign * b[i]);
+        }
     };
     add(C.A, C.b, 1.0);
     if (C.Ae.numel() > 0) {
         add(C.Ae, C.be, 1.0);
         add(C.Ae, C.be, -1.0);
     }
-    for (const Zonotope &Z : priv_zonotopes(S))
-        for (const auto &[row, offset] : rows)
-            if (offset < -Z.support_function(-row).item()) return false;
+    for (const Zonotope &Z : priv_zonotopes(S)) {
+        for (const auto &[row, offset] : rows) {
+            if (offset < -Z.support_function(-row).item()) {
+                return false;
+            }
+        }
+    }
     return true;
 }
 
@@ -114,21 +127,24 @@ GuardHits priv_pot_int(const Location &loc, const ReachSet<Set> &R,
     // every guard against every set, guard by guard as CORA
     for (std::size_t i = 0; i < loc.transitions().size(); ++i) {
         const Transition &trans = loc.transitions()[i];
-        if (std::count(final_locations.begin(), final_locations.end(), trans.target()) > 0)
+        if (std::count(final_locations.begin(), final_locations.end(), trans.target()) > 0) {
             continue;
+        }
         // a level set meets a set if its constraints may hold on the box of the set
         const auto *level = std::get_if<LevelSet>(&trans.guard());
         const Polytope::Constraints guard =
             level ? Polytope::Constraints{} : std::get<Polytope>(trans.guard()).constraints();
-        for (std::size_t j = 0; j < sets.size(); ++j)
+        for (std::size_t j = 0; j < sets.size(); ++j) {
             if (level ? level->is_intersecting(*sets[j], numerics::kGuardMeet)
                       : priv_may_meet(guard, sets[j])) {
                 hits.transitions.push_back(int64_t(i));
                 hits.sets.push_back(int64_t(j));
             }
+        }
     }
-    if (time_point_swap && aux_time_triggered(loc, R, hits))
+    if (time_point_swap && aux_time_triggered(loc, R, hits)) {
         return {{hits.transitions[0]}, {hits.sets[0] + 1}, true};
+    }
     return hits;
 }
 

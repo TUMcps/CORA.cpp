@@ -126,8 +126,11 @@ std::vector<GuardGroup> priv_guard_groups(const GuardHits &hits) {
     // the sets of each guard, in the order of the hits
     for (int64_t g : guards) {
         GuardGroup group{g, {}};
-        for (std::size_t k = 0; k < hits.sets.size(); ++k)
-            if (hits.transitions[k] == g) group.sets.push_back(hits.sets[k]);
+        for (std::size_t k = 0; k < hits.sets.size(); ++k) {
+            if (hits.transitions[k] == g) {
+                group.sets.push_back(hits.sets[k]);
+            }
+        }
         groups.push_back(std::move(group));
     }
     // split at the gaps
@@ -135,7 +138,9 @@ std::vector<GuardGroup> priv_guard_groups(const GuardHits &hits) {
         const std::vector<int64_t> sets = groups[counter].sets;
         // the first gap splits the group: the sets after it stay, the ones before go to the front
         for (std::size_t i = 0; i + 1 < sets.size(); ++i) {
-            if (sets[i + 1] == sets[i] + 1) continue;
+            if (sets[i + 1] == sets[i] + 1) {
+                continue;
+            }
             const int64_t g = groups[counter].transition;
             groups[counter].sets.assign(sets.begin() + std::ptrdiff_t(i) + 1, sets.end());
             groups.insert(groups.begin(),
@@ -159,16 +164,21 @@ std::vector<GuardIntersection> priv_guard_intersect(const Location &loc, const G
         const Region &region = loc.transitions()[std::size_t(group.transition)].guard();
         std::vector<Set> P;
         P.reserve(group.sets.size());
-        for (int64_t j : group.sets) P.push_back(sets[std::size_t(j)]);
+        for (int64_t j : group.sets) {
+            P.push_back(sets[std::size_t(j)]);
+        }
         // a level set is crossed only where the flow points out along its gradient
         if (const auto *level = std::get_if<LevelSet>(&region)) {
             if (check_flow && !hits.time_point) {
                 P = aux_check_flow(loc, *level, std::move(P), U_state);
-                if (P.empty()) continue;
+                if (P.empty()) {
+                    continue;
+                }
             }
             // the only method of a level set is the one of Kochdumper et al. (HSCC 2020)
-            if (std::optional<Set> S = priv_guard_intersect_level_set(P, *level))
+            if (std::optional<Set> S = priv_guard_intersect_level_set(P, *level)) {
                 out.push_back({group.transition, group.sets.front(), group.sets.back(), *S});
+            }
             continue;
         }
         const Polytope &guard = std::get<Polytope>(region);
@@ -176,10 +186,14 @@ std::vector<GuardIntersection> priv_guard_intersect(const Location &loc, const G
         if (check_flow && !hits.time_point &&
             guard.representsa("conHyperplane", numerics::kGuardHyperplane)) {
             P = aux_check_flow(loc, guard, std::move(P), U_state, certified);
-            if (P.empty()) continue;
+            if (P.empty()) {
+                continue;
+            }
         }
         std::optional<Set> S = aux_enclose(loc, P, guard, U_state, method, dense);
-        if (S) out.push_back({group.transition, group.sets.front(), group.sets.back(), *S});
+        if (S) {
+            out.push_back({group.transition, group.sets.front(), group.sets.back(), *S});
+        }
     }
     return out;
 }

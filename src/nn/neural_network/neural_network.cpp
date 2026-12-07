@@ -28,7 +28,9 @@ namespace {
 /// The old rule: a ReLU after every layer but the last.
 std::vector<Activation> aux_relu_rule(std::size_t num_layers) {
     std::vector<Activation> relus(num_layers, Activation::relu);
-    if (!relus.empty()) relus.back() = Activation::identity;
+    if (!relus.empty()) {
+        relus.back() = Activation::identity;
+    }
     return relus;
 }
 
@@ -37,7 +39,9 @@ std::vector<Activation> aux_relu_rule(std::size_t num_layers) {
 void aux_resolve_layers(std::vector<NeuralNetwork::Layer> &layers, int64_t previous) {
     for (std::size_t k = 0; k < layers.size(); ++k) {
         NeuralNetwork::Layer &layer = layers[k];
-        if (layer.source == previous) layer.source = int64_t(k) - 1;
+        if (layer.source == previous) {
+            layer.source = int64_t(k) - 1;
+        }
         for (NeuralNetwork::Residual &r : layer.residuals) {
             if (r.map && r.map->b.defined()) {
                 layer.b = layer.b + r.map->b;
@@ -59,15 +63,22 @@ void aux_check_read(const std::vector<NeuralNetwork::Layer> &layers, int64_t pre
     for (std::size_t k = 0; k < layers.size(); ++k) {
         const NeuralNetwork::Layer &layer = layers[k];
         const int64_t source = layer.source == previous ? int64_t(k) - 1 : layer.source;
-        if (source >= 0) read[std::size_t(source)] = true;
-        for (const NeuralNetwork::Residual &r : layer.residuals)
-            if (r.source >= 0) read[std::size_t(r.source)] = true;
+        if (source >= 0) {
+            read[std::size_t(source)] = true;
+        }
+        for (const NeuralNetwork::Residual &r : layer.residuals) {
+            if (r.source >= 0) {
+                read[std::size_t(r.source)] = true;
+            }
+        }
     }
-    for (std::size_t k = 0; k + 1 < layers.size(); ++k)
-        if (!(read[k]))
+    for (std::size_t k = 0; k + 1 < layers.size(); ++k) {
+        if (!(read[k])) {
             CORA_FAIL(Error::wrong_input_in_constructor,
                       "NeuralNetwork: no later layer reads the output of layer " +
                           std::to_string(k));
+        }
+    }
 }
 
 /// Raises if there is no layer, an activation is missing, or the layers do not fit: a source that
@@ -76,76 +87,88 @@ void aux_check_read(const std::vector<NeuralNetwork::Layer> &layers, int64_t pre
 void aux_check_inputs(const std::vector<NeuralNetwork::Layer> &layers,
                       const std::vector<Activation> &activations, int64_t previous) {
     // at least one layer, one activation each, and matching sizes
-    if (!(!layers.empty()))
+    if (!(!layers.empty())) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   std::string("NeuralNetwork: give at least one layer"));
-    if (!(activations.size() == layers.size()))
+    }
+    if (!(activations.size() == layers.size())) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   "NeuralNetwork: give one activation per layer, got " +
                       std::to_string(activations.size()) + " for " + std::to_string(layers.size()) +
                       " layers");
+    }
 
     for (std::size_t k = 0; k < layers.size(); ++k) {
         // the weights a matrix (out, in), the bias a vector (out)
         const Tensor &bias = layers[k].b;
-        if (!(bias.defined()))
+        if (!(bias.defined())) {
             CORA_FAIL(Error::wrong_input_in_constructor,
                       "NeuralNetwork: layer " + std::to_string(k) + " needs a bias");
+        }
 
         // a convolution or a gather checked its own sizes
         if (!layers[k].plan) {
-            if (!(layers[k].W.defined()))
+            if (!(layers[k].W.defined())) {
                 CORA_FAIL(Error::wrong_input_in_constructor,
                           "NeuralNetwork: layer " + std::to_string(k) + " needs weights");
+            }
             const std::vector<int64_t> w = layers[k].W.shape(), b = bias.shape();
-            if (!(w.size() == 2))
+            if (!(w.size() == 2)) {
                 CORA_FAIL(Error::wrong_input_in_constructor,
                           "NeuralNetwork: the weights of layer " + std::to_string(k) +
                               " must be a matrix (out, in), got the shape " + shape_text(w));
-            if (!(b == std::vector<int64_t>({w[0]})))
+            }
+            if (!(b == std::vector<int64_t>({w[0]}))) {
                 CORA_FAIL(Error::wrong_input_in_constructor,
                           "NeuralNetwork: the bias of layer " + std::to_string(k) +
                               " must be a vector (" + std::to_string(w[0]) +
                               "), one entry per output, got " + shape_text(b));
+            }
         }
 
         // a product pairs the halves of its outputs
-        if (!(activations[k] != Activation::product || layers[k].outputs() % 2 == 0))
+        if (!(activations[k] != Activation::product || layers[k].outputs() % 2 == 0)) {
             CORA_FAIL(Error::wrong_input_in_constructor,
                       "NeuralNetwork: the product layer " + std::to_string(k) +
                           " needs an even number of outputs, got " +
                           std::to_string(layers[k].outputs()));
+        }
 
         // its source and residuals: a source before the layer, -1 the network's input
         const NeuralNetwork::Layer &layer = layers[k];
         const std::string name = "NeuralNetwork: layer " + std::to_string(k);
         const auto width = [&](int64_t j) {
-            if (!(j >= -1 && j < int64_t(k)))
+            if (!(j >= -1 && j < int64_t(k))) {
                 CORA_FAIL(Error::wrong_input_in_constructor,
                           name + " reads " + std::to_string(j) +
                               ", not an earlier layer or the input (-1)");
+            }
             return j < 0 ? layers.front().inputs() : layers[std::size_t(j)].outputs();
         };
         const int64_t source = layer.source == previous ? int64_t(k) - 1 : layer.source;
-        if (!(k > 0 || source == -1))
+        if (!(k > 0 || source == -1)) {
             CORA_FAIL(Error::wrong_input_in_constructor, name + " must read the network's input");
+        }
         const int64_t given = k == 0 ? layer.inputs() : width(source);
-        if (!(layer.inputs() == given))
+        if (!(layer.inputs() == given)) {
             CORA_FAIL(Error::wrong_input_in_constructor,
                       name + " takes " + std::to_string(layer.inputs()) +
                           " inputs, its source gives " + std::to_string(given));
+        }
 
         // the residuals' maps fit their sources and the layer
         for (const NeuralNetwork::Residual &r : layer.residuals) {
-            if (!(!r.map || r.map->W.defined() || r.map->plan))
+            if (!(!r.map || r.map->W.defined() || r.map->plan)) {
                 CORA_FAIL(Error::wrong_input_in_constructor,
                           name + ": a residual's map needs weights or a plan");
+            }
             const int64_t in = width(r.source), out = r.map ? r.map->outputs() : in;
-            if (!((!r.map || r.map->inputs() == in) && out == layer.outputs()))
+            if (!((!r.map || r.map->inputs() == in) && out == layer.outputs())) {
                 CORA_FAIL(Error::wrong_input_in_constructor,
                           name + ": a residual of layer " + std::to_string(r.source) + " maps " +
                               std::to_string(in) + " values to " + std::to_string(out) +
                               ", the layer has " + std::to_string(layer.outputs()));
+            }
         }
     }
     // every output but the last is read
@@ -169,7 +192,9 @@ NeuralNetwork::NeuralNetwork(std::vector<Layer> layers, std::vector<Activation> 
     : layers_(std::move(layers)), activations_(std::move(activations)) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(layers_, activations_, kPrevious);
+    if (checks.on()) {
+        aux_check_inputs(layers_, activations_, kPrevious);
+    }
 
     // 1. the sources resolved, the residuals' biases moved into the layer's b
     aux_resolve_layers(layers_, kPrevious);

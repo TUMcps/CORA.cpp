@@ -31,7 +31,9 @@ bool same_set(const ConZonotope &cz, const Polytope &P, Rng &rng) {
         std::vector<double> x(static_cast<std::size_t>(P.dim()));
         rng.uniform(x.data(), x.size(), -1.5, 2.5);
         const Tensor p = vec(x);
-        if (cz.contains(p) != P.contains(p, "exact", 1e-9)) return false;
+        if (cz.contains(p) != P.contains(p, "exact", 1e-9)) {
+            return false;
+        }
     }
     return true;
 }
@@ -40,13 +42,15 @@ bool same_set(const ConZonotope &cz, const Polytope &P, Rng &rng) {
 void methods(const std::string &b) {
     Rng rng(3);
     const Polytope tri(Tensor({{-1.0, 0.0}, {0.0, -1.0}, {1.0, 1.0}}), vec({0.0, 0.0, 2.0}));
-    for (const char *method : {"exact:supportFunc", "exact:vertices"})
+    for (const char *method : {"exact:supportFunc", "exact:vertices"}) {
         check(same_set(tri.con_zonotope(method), tri, rng), b + ": " + method + ": the triangle");
+    }
     const Interval wide(vec({-1.0, -1.0}), vec({3.0, 3.0}));
     check(same_set(tri.con_zonotope("exact:supportFunc", wide), tri, rng), b + ": a wider box");
     const Polytope sq(Tensor({{0.0, 0.0}, {1.0, 0.0}, {1.0, 1.0}, {0.0, 1.0}}));
-    for (const char *method : {"exact:supportFunc", "exact:vertices"})
+    for (const char *method : {"exact:supportFunc", "exact:vertices"}) {
         check(same_set(sq.con_zonotope(method), sq, rng), b + ": " + method + ": vertices");
+    }
     const Polytope eq(Tensor({{1.0, 0.0}, {-1.0, 0.0}, {0.0, 1.0}, {0.0, -1.0}}),
                       vec({2.0, 2.0, 2.0, 2.0}), Tensor({{1.0, 1.0}}), vec({1.0}));
     check(same_set(eq.con_zonotope(), eq, rng), b + ": with an equality");

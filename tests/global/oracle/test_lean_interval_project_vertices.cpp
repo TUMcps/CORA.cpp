@@ -34,7 +34,9 @@ std::vector<Corner> aux_corners(const Tensor &V) {
     const std::size_t k = d.size() / 2;
     std::vector<Corner> corners;
     corners.reserve(k);
-    for (std::size_t i = 0; i < k; ++i) corners.push_back({d[i], d[k + i]});
+    for (std::size_t i = 0; i < k; ++i) {
+        corners.push_back({d[i], d[k + i]});
+    }
     std::sort(corners.begin(), corners.end());
     return corners;
 }
@@ -45,13 +47,16 @@ std::vector<Corner> aux_corners(const Tensor &V) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("interval.project", [](test::oracle::Random &rnd) {
         for (const int n : {2, 5}) {
             const Interval I = rnd.box(n);
-            for (const std::vector<int64_t> &dims : {std::vector<int64_t>{0}, {n - 1, 0}, {1, 0}})
+            for (const std::vector<int64_t> &dims : {std::vector<int64_t>{0}, {n - 1, 0}, {1, 0}}) {
                 test::oracle::check(I.project(dims).as<Interval>(),
                                     lean::Interval(I).project(dims));
+            }
         }
     });
     // the corners of a planar box
@@ -60,7 +65,9 @@ int main() {
             const Interval I = rnd.box(2);
             std::vector<Corner> mine;
             const std::vector<Outline> polygons = I.vertices();
-            for (const auto &p : polygons[0]) mine.push_back({p[0], p[1]});
+            for (const auto &p : polygons[0]) {
+                mine.push_back({p[0], p[1]});
+            }
             std::sort(mine.begin(), mine.end());
             const std::vector<Corner> theirs = aux_corners(lean::Interval(I).vertices().V.gather());
             test::check(mine == theirs, "interval.vertices: the same corners, bit for bit");

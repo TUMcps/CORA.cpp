@@ -40,9 +40,10 @@ namespace {
 /// Raises if the inputs of Ellipsoid::is_bad_dir are wrong.
 void aux_check_inputs(const Ellipsoid &self, const Ellipsoid &E2, const Tensor &L) {
     priv_check_pair(self, E2, "is_bad_dir");
-    if (!(L.defined() && L.ndim() == 2 && L.shape()[1] == self.dim()))
+    if (!(L.defined() && L.ndim() == 2 && L.shape()[1] == self.dim())) {
         CORA_FAIL(Error::wrong_value, "is_bad_dir: L must have " + std::to_string(self.dim()) +
                                           " columns, one row per direction");
+    }
 }
 
 } // namespace
@@ -53,7 +54,9 @@ void aux_check_inputs(const Ellipsoid &self, const Ellipsoid &E2, const Tensor &
 std::vector<bool> Ellipsoid::is_bad_dir(const Ellipsoid &E2, const Tensor &L) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, E2, L);
+    if (checks.on()) {
+        aux_check_inputs(*this, E2, L);
+    }
 
     // 1. tolerance
     const double tol = std::min(tol_, E2.tol());
@@ -72,7 +75,9 @@ std::vector<bool> Ellipsoid::is_bad_dir(const Ellipsoid &E2, const Tensor &L) co
     // 8. room
     bad.reserve(ratio.size());
     // 9. a direction is bad if too large
-    for (const double x : ratio) bad.push_back(x > r + tol);
+    for (const double x : ratio) {
+        bad.push_back(x > r + tol);
+    }
     // 10. the flags
     return bad;
 }

@@ -134,8 +134,9 @@ void the_gradient_is_that_of_the_optimum(const torch::TensorOptions &o, const st
                         {"half", {.constraints = "half"}},
                         {"rotations", {.constraints = "half", .num_rotations = 2}},
                         {"outlier", {.constraints = "gen", .num_outliers = 1}}});
-    for (uint64_t seed = 1; seed <= 12; ++seed)
+    for (uint64_t seed = 1; seed <= 12; ++seed) {
         aux_gradient_check(o, d, seed, {{"frob", {.constraints = "half", .cost = "frob"}}});
+    }
 }
 
 /// The go model on the device.

@@ -39,14 +39,16 @@ namespace {
 
 /// Raises if the inputs of NonlinearSys::dynamics_columns are wrong.
 void aux_check_inputs(const Tensor &x, int64_t n, int64_t m, const std::optional<Tensor> &u) {
-    if (!(priv_is_matrix(x, n, -1)))
+    if (!(priv_is_matrix(x, n, -1))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "dynamics: the points must be columns (" + std::to_string(n) + ", N), got " +
                       (x.defined() ? shape_text(x.shape()) : std::string("none")));
-    if (!(m == 0 || (u && (priv_is_matrix(*u, m, x.shape()[1]) || priv_is_matrix(*u, m, 1)))))
+    }
+    if (!(m == 0 || (u && (priv_is_matrix(*u, m, x.shape()[1]) || priv_is_matrix(*u, m, 1))))) {
         CORA_FAIL(Error::dimension_mismatch, "dynamics: the inputs must be columns (" +
                                                  std::to_string(m) + ", N) or one column (" +
                                                  std::to_string(m) + ", 1)");
+    }
 }
 
 } // namespace
@@ -58,7 +60,9 @@ void aux_check_inputs(const Tensor &x, int64_t n, int64_t m, const std::optional
 Tensor NonlinearSys::dynamics_columns(const Tensor &x, const std::optional<Tensor> &u) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(x, n_, m_, u);
+    if (checks.on()) {
+        aux_check_inputs(x, n_, m_, u);
+    }
 
     // 1. the dynamics of the columns
     return Tensor::concat(Expr::eval_tensor(f_, variables(x, u)), -1).matrix_transpose();

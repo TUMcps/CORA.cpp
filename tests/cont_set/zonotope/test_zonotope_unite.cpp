@@ -84,13 +84,15 @@ void union_contains_the_sets(const std::string &b) {
     for (const auto &[n, m] : {std::pair{2, 3}, {3, 4}}) {
         std::vector<Zonotope> Zs;
         Zs.reserve(3);
-        for (int k = 0; k < 3; ++k)
+        for (int k = 0; k < 3; ++k) {
             Zs.push_back(Zonotope::generate_random(rng, n, std::nullopt, m));
+        }
         for (const char *method : {"linprog", "iterative", "parallelotope"}) {
             const Zonotope U = Zs[0].unite(std::vector<Zonotope>{Zs[1], Zs[2]}, method);
-            for (const Zonotope &Z : Zs)
+            for (const Zonotope &Z : Zs) {
                 check(U.contains(Z, "exact", 1e-8),
                       std::string(b) + ": " + method + ": it contains a set");
+            }
         }
     }
     // flat sets: a segment and a point in the plane
@@ -104,9 +106,10 @@ void union_contains_the_sets(const std::string &b) {
 /// refused; with the checks off the union is the same.
 void checks_and_their_switch() {
     const Zonotope A = box(0, 1, 0, 1), B = box(2, 3, 0, 1);
-    for (const char *method : {"tedrake", "althoff"})
+    for (const char *method : {"tedrake", "althoff"}) {
         check(test::raises([&] { A.unite(B, method); }, Error::not_supported),
               std::string("unite: ") + method);
+    }
     check(test::raises([&] { A.unite(B, "convex"); }, Error::wrong_value), "unite: unknown method");
     check(test::raises([&] { A.unite(B, "linprog", 2); }, Error::not_supported), "unite: an order");
     check(test::raises([&] { A.unite(Zonotope::origin(3)); }, Error::dimension_mismatch),

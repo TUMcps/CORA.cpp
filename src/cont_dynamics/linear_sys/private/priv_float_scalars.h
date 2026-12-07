@@ -34,14 +34,18 @@ namespace cora {
 /// k!, the product (k) * ((k-1) * ...) of CORALean's factorialDown.
 inline double priv_float_factorial(int k) {
     double f = 1;
-    for (int i = 1; i <= k; ++i) f = std::max(1.0, double(i) * f);
+    for (int i = 1; i <= k; ++i) {
+        f = std::max(1.0, double(i) * f);
+    }
     return f;
 }
 
 /// a^k as a * (a * (... * 1)), CORALean's powUp.
 inline double priv_float_power(int k, double a) {
     double p = 1;
-    for (int i = 0; i < k; ++i) p = a * p;
+    for (int i = 0; i < k; ++i) {
+        p = a * p;
+    }
     return p;
 }
 
@@ -67,7 +71,9 @@ inline double priv_float_corr_coeff_low(int i) {
 /// rounding, and the larger of two lower bounds is one; past order 1024 only -(q q).
 inline double priv_float_corr_coeff_low_tight(int i) {
     const double bernoulli = priv_float_corr_coeff_low(i);
-    if (i < 2 || i > 1024) return bernoulli;
+    if (i < 2 || i > 1024) {
+        return bernoulli;
+    }
     const double d = std::max(1.0, double(i));
     const double q = double(i - 1) / d;
     const double x = std::min(0.0, -(std::log(d) / double(i - 1)));
@@ -85,8 +91,9 @@ inline double priv_float_norm_upper_bound(const Interval &M) {
     double nrm = 0;
     for (std::size_t i = 0; i < rows; ++i) {
         double sum = 0;
-        for (std::size_t j = n; j-- > 0;)
+        for (std::size_t j = n; j-- > 0;) {
             sum = std::max(std::abs(lo[i * n + j]), std::abs(hi[i * n + j])) + sum;
+        }
         nrm = std::max(nrm, sum);
     }
     return nrm;
@@ -120,26 +127,32 @@ inline double priv_float_mul(double a, double b) {
 /// L R, each sum over the inner index nested to the right, a(0) + (a(1) + ... + 0).
 inline DenseMat priv_float_dense_matmul(const DenseMat &L, const DenseMat &R, std::size_t n) {
     DenseMat out(n * n);
-    for (std::size_t i = 0; i < n; ++i)
+    for (std::size_t i = 0; i < n; ++i) {
         for (std::size_t j = 0; j < n; ++j) {
             double sum = 0;
-            for (std::size_t k = n; k-- > 0;)
+            for (std::size_t k = n; k-- > 0;) {
                 sum = priv_float_mul(L[i * n + k], R[k * n + j]) + sum;
+            }
             out[i * n + j] = sum;
         }
+    }
     return out;
 }
 
 inline DenseMat priv_float_dense_identity(std::size_t n) {
     DenseMat I(n * n, 0.0);
-    for (std::size_t i = 0; i < n; ++i) I[i * n + i] = 1.0;
+    for (std::size_t i = 0; i < n; ++i) {
+        I[i * n + i] = 1.0;
+    }
     return I;
 }
 
 /// c M, entry by entry.
 inline DenseMat priv_float_dense_scale(double c, const DenseMat &M) {
     DenseMat out(M.size());
-    for (std::size_t e = 0; e < M.size(); ++e) out[e] = priv_float_mul(c, M[e]);
+    for (std::size_t e = 0; e < M.size(); ++e) {
+        out[e] = priv_float_mul(c, M[e]);
+    }
     return out;
 }
 
@@ -149,7 +162,9 @@ inline double priv_float_dense_norm(const DenseMat &M, std::size_t n) {
     double nrm = 0;
     for (std::size_t i = 0; i < n; ++i) {
         double sum = 0;
-        for (std::size_t j = n; j-- > 0;) sum = std::abs(M[i * n + j]) + sum;
+        for (std::size_t j = n; j-- > 0;) {
+            sum = std::abs(M[i * n + j]) + sum;
+        }
         nrm = std::max(nrm, sum);
     }
     return nrm;
@@ -173,7 +188,7 @@ inline std::pair<DenseMat, DenseMat>
 priv_float_interval_matmul(const DenseMat &Llo, const DenseMat &Lhi, const DenseMat &Rlo,
                            const DenseMat &Rhi, std::size_t n) {
     DenseMat lo(n * n), hi(n * n);
-    for (std::size_t i = 0; i < n; ++i)
+    for (std::size_t i = 0; i < n; ++i) {
         for (std::size_t j = 0; j < n; ++j) {
             double sum_lo = 0, sum_hi = 0;
             for (std::size_t k = n; k-- > 0;) {
@@ -187,12 +202,15 @@ priv_float_interval_matmul(const DenseMat &Llo, const DenseMat &Lhi, const Dense
             lo[i * n + j] = sum_lo;
             hi[i * n + j] = sum_hi;
         }
+    }
     return {std::move(lo), std::move(hi)};
 }
 
 /// 2^-s dt, by s exact halvings.
 inline double priv_float_halved(double dt, int s) {
-    for (int i = 0; i < s; ++i) dt *= 0.5;
+    for (int i = 0; i < s; ++i) {
+        dt *= 0.5;
+    }
     return dt;
 }
 
@@ -207,9 +225,13 @@ inline Zonotope priv_lin_comb(const Zonotope &Z1, const Zonotope &Z2) {
     const int64_t m1 = G1.size(-2), m2 = G2.size(-2), common = std::min(m1, m2);
     const Tensor a = G1.slice(-2, 0, common), b = G2.slice(-2, 0, common);
     std::vector<Tensor> parts{(a + b) / 2.0};
-    if (m1 > common) parts.push_back(G1.slice(-2, common, m1));
+    if (m1 > common) {
+        parts.push_back(G1.slice(-2, common, m1));
+    }
     parts.push_back((a - b) / 2.0);
-    if (m2 > common) parts.push_back(G2.slice(-2, common, m2));
+    if (m2 > common) {
+        parts.push_back(G2.slice(-2, common, m2));
+    }
     parts.push_back(((Z1.center() - Z2.center()) / 2.0).expand_dims(-2));
     return {(Z1.center() + Z2.center()) / 2.0, Tensor::concat(parts, -2)};
 }

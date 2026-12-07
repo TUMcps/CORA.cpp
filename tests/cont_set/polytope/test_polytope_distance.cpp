@@ -55,7 +55,9 @@ void properties(const std::string &b) {
         const Polytope P = test::random_polytope(rng, n, n + 1);
         const std::vector<double> v = test::random_direction(rng, n);
         double length = 0.0;
-        for (const double x : v) length += x * x;
+        for (const double x : v) {
+            length += x * x;
+        }
         const Tensor shift = vec(v) * 3.0;
         bounded = bounded && P.distance(P.plus(shift)) <= 3.0 * std::sqrt(length) + 1e-7;
     }

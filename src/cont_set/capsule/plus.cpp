@@ -46,26 +46,29 @@ namespace {
 
 /// Raises if the inputs of Capsule::plus are wrong.
 void aux_check_inputs(const Capsule &self, const Capsule &S) {
-    if (!(S.dim() == self.dim()))
+    if (!(S.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "plus: the capsules differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
+    }
 }
 
 /// Raises if the inputs of Capsule::plus are wrong.
 void aux_check_inputs(const Capsule &self, const Tensor &v) {
-    if (!(is_vector(v, self.dim())))
+    if (!(is_vector(v, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch, "plus: the point must be a vector of the dimension " +
                                                  std::to_string(self.dim()) + ", got the shape " +
                                                  shape_text(v.shape()));
+    }
 }
 
 /// Raises if the inputs of Capsule::plus are wrong.
 void aux_check_inputs(const Capsule &self, const Interval &I) {
-    if (!(I.dim() == self.dim()))
+    if (!(I.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "plus: the box differs in dimension, " +
                                                  std::to_string(I.dim()) + " and " +
                                                  std::to_string(self.dim()));
+    }
 }
 
 } // namespace
@@ -76,7 +79,9 @@ void aux_check_inputs(const Capsule &self, const Interval &I) {
 Capsule Capsule::plus(const Capsule &S) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, S);
+    if (checks.on()) {
+        aux_check_inputs(*this, S);
+    }
 
     // 1. squared generator lengths: they order the generators as the lengths do
     const Tensor mine = gc().square().sum(-2, true), theirs = S.gc().square().sum(-2, true);
@@ -94,7 +99,9 @@ Capsule Capsule::plus(const Capsule &S) const {
 Capsule Capsule::plus(const Tensor &v) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, v);
+    if (checks.on()) {
+        aux_check_inputs(*this, v);
+    }
 
     // 1. capsule: shifted center
     return {Unchecked{}, cc().add(v.expand_dims(-1)), gc(), rc(), empty_};
@@ -103,7 +110,9 @@ Capsule Capsule::plus(const Tensor &v) const {
 Capsule Capsule::plus(const Interval &I) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, I);
+    if (checks.on()) {
+        aux_check_inputs(*this, I);
+    }
 
     // 1. radius: widened by the ball around the box
     const Tensor r =

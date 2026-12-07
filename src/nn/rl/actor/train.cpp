@@ -42,16 +42,19 @@ namespace {
 /// The method with the weight of the size of the action set scaled by the ramp.
 ActorMethod aux_scaled_method(const ActorMethod &given, double weight_scale) {
     ActorMethod method = given;
-    if (auto *set = std::get_if<SetActor>(&method)) set->eta *= weight_scale;
+    if (auto *set = std::get_if<SetActor>(&method)) {
+        set->eta *= weight_scale;
+    }
     return method;
 }
 
 /// The gradients as those of the parameters (zero where the loss does not reach them).
 void aux_set_gradients(const std::vector<torch::Tensor> &params,
                        const std::vector<torch::Tensor> &grads) {
-    for (std::size_t k = 0; k < params.size(); ++k)
+    for (std::size_t k = 0; k < params.size(); ++k) {
         params[k].mutable_grad() =
             grads[k].defined() ? grads[k].detach().clone() : torch::zeros_like(params[k]);
+    }
 }
 
 } // namespace

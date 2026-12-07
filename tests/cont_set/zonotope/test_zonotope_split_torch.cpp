@@ -21,7 +21,9 @@ namespace {
 
 Inputs pieces(const std::pair<Zonotope, Zonotope> &p) {
     Inputs out = test::parts(p.first);
-    for (const Tensor &t : test::parts(p.second)) out.push_back(t);
+    for (const Tensor &t : test::parts(p.second)) {
+        out.push_back(t);
+    }
     return out;
 }
 

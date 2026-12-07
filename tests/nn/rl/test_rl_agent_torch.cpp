@@ -79,16 +79,23 @@ double aux_return(const Agent &agent, const std::string &device) {
 /// The flat weights of the actor of an agent.
 std::vector<torch::Tensor> aux_weights(const Agent &agent) {
     std::vector<torch::Tensor> out;
-    for (const auto &p : agent.actor().module()->parameters()) out.push_back(p.detach().clone());
-    for (std::size_t k = 0; k < agent.num_critics(); ++k)
-        for (const auto &p : agent.critic(k).module()->parameters())
+    for (const auto &p : agent.actor().module()->parameters()) {
+        out.push_back(p.detach().clone());
+    }
+    for (std::size_t k = 0; k < agent.num_critics(); ++k) {
+        for (const auto &p : agent.critic(k).module()->parameters()) {
             out.push_back(p.detach().clone());
+        }
+    }
     return out;
 }
 
 bool aux_same(const std::vector<torch::Tensor> &a, const std::vector<torch::Tensor> &b) {
-    for (std::size_t i = 0; i < a.size(); ++i)
-        if (!torch::equal(a[i], b[i])) return false;
+    for (std::size_t i = 0; i < a.size(); ++i) {
+        if (!torch::equal(a[i], b[i])) {
+            return false;
+        }
+    }
     return true;
 }
 
@@ -178,8 +185,9 @@ int main() {
             const std::vector<torch::Tensor> old_target = [&] {
                 std::vector<torch::Tensor> v;
                 // TD3's actor updates at the second update
-                for (const auto &p : agent.critic(0).module()->parameters())
+                for (const auto &p : agent.critic(0).module()->parameters()) {
                     v.push_back(p.detach().clone());
+                }
                 return v;
             }();
             const torch::Tensor old_t =

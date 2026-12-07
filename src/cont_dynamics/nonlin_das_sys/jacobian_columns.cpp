@@ -52,7 +52,9 @@ std::pair<Jacobians, Jacobians> NonlinDASys::jacobian_columns(const Tensor &x, c
                                                               const Tensor &u) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(x, y, u, n_, p_, m_);
+    if (checks.on()) {
+        aux_check_inputs(x, y, u, n_, p_, m_);
+    }
 
     // 1. the number of variables
     const int64_t d = n_ + p_ + m_;

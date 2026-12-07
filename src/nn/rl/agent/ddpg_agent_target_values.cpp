@@ -40,9 +40,10 @@ namespace {
 
 /// Raises if the inputs of DdpgAgent::target_values are wrong.
 void aux_check_inputs(const Batch &batch, int64_t n) {
-    if (!(batch.next_state.dim() == 2 && batch.next_state.size(1) == n))
+    if (!(batch.next_state.dim() == 2 && batch.next_state.size(1) == n)) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("DdpgAgent::target_values: the next states are (B, n)"));
+    }
 }
 
 } // namespace
@@ -53,7 +54,9 @@ void aux_check_inputs(const Batch &batch, int64_t n) {
 torch::Tensor DdpgAgent::target_values(const Batch &batch) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(batch, actor_->network().input_dim());
+    if (checks.on()) {
+        aux_check_inputs(batch, actor_->network().input_dim());
+    }
 
     // 1. no gradient through the targets
     torch::NoGradGuard no_grad;

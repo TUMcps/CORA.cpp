@@ -56,8 +56,9 @@ Tensor Tensor::slice(int axis, int64_t start, int64_t stop, int64_t step) const 
     // 2. the size along the axis
     const int64_t len = shape()[a];
     // 3. the start and the step must be positive
-    if (start < 0 || step < 1)
+    if (start < 0 || step < 1) {
         CORA_FAIL(Error::wrong_value, "CoraTensor::slice: needs start >= 0 and step >= 1");
+    }
     // 4. a start behind the end gives an empty slice
     start = std::min(start, len);
     // 5. the backend slices

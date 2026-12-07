@@ -38,13 +38,15 @@ namespace {
 /// Raises if the inputs of Fullspace::contains are wrong.
 void aux_check_inputs(const Tol &tol, const ContSet &S, int64_t n) {
     check_tol(tol, "contains");
-    if (!(S.dim() == n))
+    if (!(S.dim() == n)) {
         CORA_FAIL(Error::dimension_mismatch, "contains: the sets differ in dimension, " +
                                                  std::to_string(n) + " and " +
                                                  std::to_string(S.dim()));
-    if (!(n > 0))
+    }
+    if (!(n > 0)) {
         CORA_FAIL(Error::not_supported,
                   std::string("contains: the containment check for R^0 is not supported"));
+    }
 }
 
 } // namespace
@@ -55,7 +57,9 @@ void aux_check_inputs(const Tol &tol, const ContSet &S, int64_t n) {
 bool Fullspace::contains(const ContSet &S, Tol tol) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol, S, n_);
+    if (checks.on()) {
+        aux_check_inputs(tol, S, n_);
+    }
 
     // 1. contains everything
     return true;

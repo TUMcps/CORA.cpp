@@ -83,8 +83,9 @@ void boundary_point_is_the_exit_of_the_ray(const std::string &b) {
         // x - start is a positive multiple of dir
         const std::vector<double> d = dir.data(), s = (x - start).data();
         bool parallel = true;
-        for (std::size_t i = 0; i < d.size(); ++i)
+        for (std::size_t i = 0; i < d.size(); ++i) {
             parallel = parallel && std::abs(s[i] * d[0] - s[0] * d[i]) < 1e-9;
+        }
         check(parallel && s[0] * d[0] >= 0, b + ": the exit point is on the ray");
     }
 }

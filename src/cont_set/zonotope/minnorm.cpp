@@ -43,10 +43,11 @@ namespace {
 
 /// Raises if the inputs of Zonotope::minnorm are wrong.
 void aux_check_inputs(const Tensor &c) {
-    if (!(c.ndim() == 1))
+    if (!(c.ndim() == 1)) {
         CORA_FAIL(Error::not_supported,
                   std::string("minnorm: facets of one zonotope at a time; it supports a single "
                               "zonotope, not a batch"));
+    }
 }
 
 } // namespace
@@ -57,15 +58,18 @@ void aux_check_inputs(const Tensor &c) {
 std::pair<Tensor, Tensor> Zonotope::minnorm() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(c_);
+    if (checks.on()) {
+        aux_check_inputs(c_);
+    }
 
     // 1. CORA's polytope(Z - c), on CORA's columns: no zero generators
     const Zonotope compacted = compact();
     // 2. generators and center as columns
     const Tensor G = compacted.generators().matrix_transpose(), c = c_.expand_dims(-1);
     // 3. a flat zonotope has a facet at c
-    if (G.shape().back() == 0 || G.matrix_rank(resolve_tol({}, G.dtype())) < dim())
+    if (G.shape().back() == 0 || G.matrix_rank(resolve_tol({}, G.dtype())) < dim()) {
         return {c.zeros_like({}), c_};
+    }
     // 4. normals of the facets
     const Tensor C = priv_zonotope_facet_normals(compacted);
     // 5. the offset of each facet of Z - c: sum |C G|

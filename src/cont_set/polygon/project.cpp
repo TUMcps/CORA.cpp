@@ -34,17 +34,22 @@ namespace cora {
 
 Set Polygon::project_impl(const std::vector<int64_t> &dims) const {
     // 1. one dimension: the interval
-    if (dims.size() == 1) return interval_impl().project(dims);
+    if (dims.size() == 1) {
+        return interval_impl().project(dims);
+    }
     // 2. only two dimensions
-    if (dims.size() != 2)
+    if (dims.size() != 2) {
         CORA_FAIL(Error::dimension_mismatch,
                   "project: a polygon keeps one or two of its coordinates");
+    }
     // 3. the pieces
     std::vector<Polytope> pieces;
     // 4. room
     pieces.reserve(pieces_.size());
     // 5. each projected
-    for (const Polytope &P : pieces_) pieces.push_back(P.project(dims));
+    for (const Polytope &P : pieces_) {
+        pieces.push_back(P.project(dims));
+    }
     // 6. the polygon
     return priv_polygon(std::move(pieces), like_);
 }

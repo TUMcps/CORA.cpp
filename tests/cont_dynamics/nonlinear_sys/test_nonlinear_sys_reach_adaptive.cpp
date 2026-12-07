@@ -57,7 +57,9 @@ bool in_box(const Zonotope &Z, const std::vector<double> &points, int64_t j, dou
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
     for (std::size_t i = 0; i < lo.size(); ++i) {
         const double v = points[std::size_t(j) * lo.size() + i];
-        if (!(v >= lo[i] - tol && v <= hi[i] + tol)) return false;
+        if (!(v >= lo[i] - tol && v <= hi[i] + tol)) {
+            return false;
+        }
     }
     return true;
 }
@@ -68,8 +70,9 @@ void check_times(const ReachSet<> &R, double t_final, const std::string &b) {
           b + ": a time and a point set per step boundary");
     check(R.time.front() == 0.0 && R.time.back() >= t_final, b + ": from 0 to t_final or beyond");
     bool increasing = true;
-    for (std::size_t k = 1; k < R.time.size(); ++k)
+    for (std::size_t k = 1; k < R.time.size(); ++k) {
         increasing = increasing && R.time[k] > R.time[k - 1];
+    }
     check(increasing, b + ": the times increase");
 }
 
@@ -94,9 +97,13 @@ void simulations_stay_in_the_enclosures(const std::string &b) {
     std::size_t k = 0;
     for (std::size_t s = 0; s < x.size(); ++s) {
         const double t = double(s) * h;
-        while (k + 1 < R.time_interval.size() && R.time[k + 1] < t) ++k;
+        while (k + 1 < R.time_interval.size() && R.time[k + 1] < t) {
+            ++k;
+        }
         const std::vector<double> d = x[s].data();
-        for (int j = 0; j < 20; ++j) outside += !in_box(R.time_interval[k], d, j, 1e-9);
+        for (int j = 0; j < 20; ++j) {
+            outside += !in_box(R.time_interval[k], d, j, 1e-9);
+        }
     }
     check(outside == 0,
           b + ": " + std::to_string(outside) + " points left the sets over the steps");
@@ -121,8 +128,9 @@ void a_weak_nonlinearity_and_a_linear_system(const std::string &b) {
         sys.simulate({.initial_state = x0, .t_final = T}, alg::RungeKutta4{.time_step = 1e-3})
             .points();
     int outside = 0;
-    for (int j = 0; j < 40; ++j)
+    for (int j = 0; j < 40; ++j) {
         outside += !in_box(R.time_interval.back(), x.back().data(), j, 1e-9);
+    }
     check(outside == 0, b + ": " + std::to_string(outside) + " end points outside");
     // a linear system has no error to tune to: as CORALean's, the loop runs out of fuel
     const NonlinearSys linear(
@@ -150,8 +158,12 @@ void robertson_sums_stay_conserved(const std::string &b) {
     check_times(R, 1.0, b);
     const Interval last = R.time_interval.back().interval();
     double lo = 0, hi = 0;
-    for (const double v : last.inf().data()) lo += v;
-    for (const double v : last.sup().data()) hi += v;
+    for (const double v : last.inf().data()) {
+        lo += v;
+    }
+    for (const double v : last.sup().data()) {
+        hi += v;
+    }
     check(lo < 1 + 1e-9 && hi > 1 - 1e-9, b + ": the sum 1 is inside");
     check(hi - lo < 1e-3, b + ": the width of the sum is " + std::to_string(hi - lo));
     // the trajectory of (1, 0, 0), sampled every 1e-3
@@ -164,7 +176,9 @@ void robertson_sums_stay_conserved(const std::string &b) {
     std::size_t k = 0;
     for (std::size_t s = 0; s < x.size(); s += 100) {
         const double t = double(s) * 1e-5;
-        while (k + 1 < R.time_interval.size() && R.time[k + 1] < t) ++k;
+        while (k + 1 < R.time_interval.size() && R.time[k + 1] < t) {
+            ++k;
+        }
         outside += !in_box(R.time_interval[k], x[s].data(), 0, 1e-8);
     }
     check(outside == 0,

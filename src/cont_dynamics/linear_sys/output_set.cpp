@@ -32,13 +32,16 @@ namespace {
 
 /// Raises if the inputs of LinearSys::output_set are wrong.
 void aux_check_inputs(const LinearSys &self, const ReachSet<> &R) {
-    for (const auto *sets : {&R.time_interval, &R.time_point})
-        for (const Zonotope &Z : *sets)
-            if (!(Z.dim() == self.dim()))
+    for (const auto *sets : {&R.time_interval, &R.time_point}) {
+        for (const Zonotope &Z : *sets) {
+            if (!(Z.dim() == self.dim())) {
                 CORA_FAIL(Error::dimension_mismatch,
                           "output_set: the reachable sets need the dimension " +
                               std::to_string(self.dim()) + " of the states, got " +
                               std::to_string(Z.dim()));
+            }
+        }
+    }
 }
 
 } // namespace
@@ -49,19 +52,27 @@ void aux_check_inputs(const LinearSys &self, const ReachSet<> &R) {
 ReachSet<> LinearSys::output_set(const ReachSet<> &R) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, R);
+    if (checks.on()) {
+        aux_check_inputs(*this, R);
+    }
 
     // 1. no output matrix: the states are the outputs
-    if (!C_) return R;
+    if (!C_) {
+        return R;
+    }
 
     // 2. the output sets
     ReachSet<> Y;
     // 3. the step size of the states
     Y.time_step = R.time_step;
     // 4. the time-interval sets mapped by C
-    for (const Zonotope &Z : R.time_interval) Y.time_interval.push_back(Z.linear_map(*C_));
+    for (const Zonotope &Z : R.time_interval) {
+        Y.time_interval.push_back(Z.linear_map(*C_));
+    }
     // 5. the time-point sets mapped by C
-    for (const Zonotope &Z : R.time_point) Y.time_point.push_back(Z.linear_map(*C_));
+    for (const Zonotope &Z : R.time_point) {
+        Y.time_point.push_back(Z.linear_map(*C_));
+    }
     // 6. the output sets
     return Y;
 }

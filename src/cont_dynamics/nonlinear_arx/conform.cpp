@@ -58,13 +58,21 @@ ConformModels aux_go_models(const NonlinearARX &self, const ConformSuite &s) {
     for (int64_t i = 0; i < M; ++i) {
         const Tensor y0 = (s.x0.slice(0, i, i + 1).squeeze(0) + s.X0.center()).reshape(Shape{p, q});
         std::optional<Tensor> u;
-        if (m > 0) u = (s.u.slice(0, i, i + 1).squeeze(0) + s.U->center()).slice(1, 0, m);
+        if (m > 0) {
+            u = (s.u.slice(0, i, i + 1).squeeze(0) + s.U->center()).slice(1, 0, m);
+        }
         const GOModel G = self.compute_go(s.K, y0, u);
         Cs.push_back(G.C);
         std::vector<Tensor> parts;
-        if (m > 0) parts.push_back(G.D);
-        if (s.s > 0) parts.push_back(*G.E);
-        if (!parts.empty()) Ds.push_back(Tensor::concat(parts, 3));
+        if (m > 0) {
+            parts.push_back(G.D);
+        }
+        if (s.s > 0) {
+            parts.push_back(*G.E);
+        }
+        if (!parts.empty()) {
+            Ds.push_back(Tensor::concat(parts, 3));
+        }
         // the center of V moves the nominal outputs, to first order through E
         Tensor y = G.y->squeeze(0);
         if (s.s > 0) {
@@ -82,9 +90,10 @@ ConformModels aux_go_models(const NonlinearARX &self, const ConformSuite &s) {
 /// Raises if the inputs of NonlinearARX::conform are wrong.
 void aux_check_inputs(const ReachProblem<> &problem, const alg::Conform &alg) {
     std::visit([](const auto &a) { a.validate(); }, alg);
-    if (!(problem.t_final >= 0))
+    if (!(problem.t_final >= 0)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("conform: t_final must be >= 0 (0: the whole suite)"));
+    }
 }
 
 } // namespace
@@ -96,7 +105,9 @@ ConformResult NonlinearARX::conform(const Trajectory &test_suite, const ReachPro
                                     const alg::Conform &alg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(problem, alg);
+    if (checks.on()) {
+        aux_check_inputs(problem, alg);
+    }
 
     // 1. the sizes: order, outputs, inputs
     const int64_t p = order(), q = output_dim(), m = input_dim();

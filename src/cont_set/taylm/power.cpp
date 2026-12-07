@@ -37,9 +37,10 @@ namespace {
 
 /// Raises if the inputs of Taylm::power are wrong.
 void aux_check_inputs(int n) {
-    if (!(n >= 0))
+    if (!(n >= 0)) {
         CORA_FAIL(Error::wrong_value,
                   "power: the exponent must be nonnegative, got " + std::to_string(n));
+    }
 }
 
 } // namespace
@@ -50,14 +51,20 @@ void aux_check_inputs(int n) {
 Taylm Taylm::power(int n) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(n);
+    if (checks.on()) {
+        aux_check_inputs(n);
+    }
 
     // 1. the result and the base to the power of the bit
     Taylm result = constant(1.0, vars_, max_order_), base = *this;
     // 2. binary exponentiation, one multiplication per bit
     for (int k = n; k > 0; k >>= 1) {
-        if (k & 1) result = result.times(base);
-        if (k > 1) base = base.times(base);
+        if (k & 1) {
+            result = result.times(base);
+        }
+        if (k > 1) {
+            base = base.times(base);
+        }
     }
     // 3. the power
     return result;

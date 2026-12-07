@@ -51,7 +51,9 @@ std::vector<int64_t> aux_linear_positions(const std::array<int64_t, 3> &m, int s
     std::vector<int64_t> positions;
     positions.reserve(static_cast<std::size_t>(m[s]));
     // monomial index (factor + 1) * stride, and the center is not a generator
-    for (int64_t j = 0; j < m[s]; ++j) positions.push_back((j + 1) * stride - 1);
+    for (int64_t j = 0; j < m[s]; ++j) {
+        positions.push_back((j + 1) * stride - 1);
+    }
     return positions;
 }
 
@@ -62,7 +64,9 @@ std::vector<int64_t> aux_linear_positions(const std::array<int64_t, 3> &m, int s
 void aux_check_inputs(const ConZonotope &self, const std::vector<std::vector<Tensor>> &T,
                       const std::vector<std::vector<int64_t>> &ind) {
     const std::string problem = priv_cubic_map_problem(T, ind, self.dim());
-    if (!(problem.empty())) CORA_FAIL(Error::wrong_value, "cubic_map: " + problem);
+    if (!(problem.empty())) {
+        CORA_FAIL(Error::wrong_value, "cubic_map: " + problem);
+    }
 }
 
 /// Raises if the inputs of ConZonotope::cubic_map are wrong.
@@ -70,11 +74,14 @@ void aux_check_inputs(const ConZonotope &self, const std::vector<std::vector<Ten
                       const std::vector<std::vector<int64_t>> &ind, const ConZonotope &cz2,
                       const ConZonotope &cz3) {
     const std::string problem = priv_cubic_map_problem(T, ind, self.dim());
-    if (!(problem.empty())) CORA_FAIL(Error::wrong_value, "cubic_map: " + problem);
-    if (!(cz2.dim() == self.dim() && cz3.dim() == self.dim()))
+    if (!(problem.empty())) {
+        CORA_FAIL(Error::wrong_value, "cubic_map: " + problem);
+    }
+    if (!(cz2.dim() == self.dim() && cz3.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
                   "cubic_map: the sets differ in dimension, " + std::to_string(self.dim()) + ", " +
                       std::to_string(cz2.dim()) + " and " + std::to_string(cz3.dim()));
+    }
 }
 
 } // namespace
@@ -86,7 +93,9 @@ ConZonotope ConZonotope::cubic_map(const std::vector<std::vector<Tensor>> &T,
                                    const std::vector<std::vector<int64_t>> &ind) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, T, ind);
+    if (checks.on()) {
+        aux_check_inputs(*this, T, ind);
+    }
 
     // 1. the map of the set without its constraints
     const Zonotope Z = Zonotope(c_, G_).cubic_map(T, ind);
@@ -99,7 +108,9 @@ ConZonotope ConZonotope::cubic_map(const ConZonotope &cz2, const ConZonotope &cz
                                    const std::vector<std::vector<int64_t>> &ind) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, T, ind, cz2, cz3);
+    if (checks.on()) {
+        aux_check_inputs(*this, T, ind, cz2, cz3);
+    }
 
     // 1. the map of the three sets without their constraints
     const Zonotope Z = Zonotope(c_, G_).cubic_map(Zonotope(cz2.c(), cz2.generators()),
@@ -113,8 +124,9 @@ ConZonotope ConZonotope::cubic_map(const ConZonotope &cz2, const ConZonotope &cz
     // 5. the rows of each set, on its own factors (lifted to the columns of its linear monomials)
     Polytope F = sets[0]->factor_polytope().lift(total, aux_linear_positions(sizes, 0));
     // 6. stack the rows
-    for (int s = 1; s < 3; ++s)
+    for (int s = 1; s < 3; ++s) {
         F = F.stack_rows(sets[s]->factor_polytope().lift(total, aux_linear_positions(sizes, s)));
+    }
     // 7. the set
     return {Z.center(), Z.generators(), F};
 }

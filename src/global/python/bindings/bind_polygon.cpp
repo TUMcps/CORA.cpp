@@ -22,12 +22,16 @@ void bind_polygon(py::module_ &m) {
     py::class_<Polygon, ContSet>(m, "Polygon", docs::Polygon)
         .def(py::init([](const py::object &V) {
                  // a set by its outline, a list of convex pieces, or a boundary (p, 2)
-                 if (py::isinstance<ContSet>(V)) return Polygon::from(set_of(V));
+                 if (py::isinstance<ContSet>(V)) {
+                     return Polygon::from(set_of(V));
+                 }
                  if (py::isinstance<py::list>(V) || py::isinstance<py::tuple>(V)) {
                      const py::sequence items = py::reinterpret_borrow<py::sequence>(V);
                      if (py::len(items) == 0 || py::isinstance<Polytope>(items[0])) {
                          std::vector<Polytope> pieces;
-                         for (const py::handle &P : items) pieces.push_back(py::cast<Polytope>(P));
+                         for (const py::handle &P : items) {
+                             pieces.push_back(py::cast<Polytope>(P));
+                         }
                          return Polygon(pieces);
                      }
                  }
@@ -40,7 +44,9 @@ void bind_polygon(py::module_ &m) {
             [](const Polygon &pgon) {
                 py::list out;
                 // the convex pieces as vertex polytopes
-                for (const Polytope &P : pgon.pieces()) out.append(P);
+                for (const Polytope &P : pgon.pieces()) {
+                    out.append(P);
+                }
                 return out;
             },
             docs::Polygon_pieces)
@@ -76,7 +82,9 @@ void bind_polygon(py::module_ &m) {
         .def(
             "plus",
             [](const Polygon &pgon, const py::object &S) {
-                if (py::isinstance<Polygon>(S)) return pgon.plus(py::cast<Polygon>(S));
+                if (py::isinstance<Polygon>(S)) {
+                    return pgon.plus(py::cast<Polygon>(S));
+                }
                 return pgon.plus(point_of(S, "the point"));
             },
             py::arg("S"), docs::Polygon_plus);

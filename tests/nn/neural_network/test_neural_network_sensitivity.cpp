@@ -53,9 +53,10 @@ void the_sensitivity_is_the_jacobian(const std::string &b) {
         up[std::size_t(i)] += 1e-6, down[std::size_t(i)] -= 1e-6;
         const std::vector<double> yu = nn.evaluate(Tensor::from_data(up, {1, 3})).data(),
                                   yd = nn.evaluate(Tensor::from_data(down, {1, 3})).data();
-        for (int o = 0; o < 2; ++o)
+        for (int o = 0; o < 2; ++o) {
             worst = std::max(worst, std::abs((yu[std::size_t(o)] - yd[std::size_t(o)]) / 2e-6 -
                                              j[std::size_t(o) * 3 + std::size_t(i)]));
+        }
     }
     check(worst < 1e-7, b + ": the Jacobian agrees with finite differences");
     // a ReLU network has the slopes of the active pieces
@@ -117,8 +118,9 @@ void the_derivatives_match_differences(const std::string &b) {
         const std::vector<double> down =
             priv_activation_derivative(a, z - z.ones_like() * h).value.data();
         double worst = 0;
-        for (std::size_t i = 0; i < 3; ++i)
+        for (std::size_t i = 0; i < 3; ++i) {
             worst = std::max(worst, std::abs((up[i] - down[i]) / (2 * h) - d[i]));
+        }
         check(worst < 1e-6, b + ": the derivative of activation " + std::to_string(int(a)));
     }
     // a group sort and a product have no derivative per neuron

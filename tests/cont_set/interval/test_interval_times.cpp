@@ -65,8 +65,9 @@ void times_encloses_the_products(const std::string &b) {
         // the points as rows (20, 3)
         const Tensor x = A.rand_point(20, rng), y = B.rand_point(20, rng);
         bool inside = true;
-        for (int k = 0; k < 20; ++k)
+        for (int k = 0; k < 20; ++k) {
             inside = inside && R.contains(x.slice(0, k, k + 1).multiply(y.slice(0, k, k + 1)));
+        }
         check(inside, b + ": the product of samples is in the result");
         check(close(R.inf(), B.times(A).inf(), 0) && close(R.sup(), B.times(A).sup(), 0),
               b + ": times commutes");

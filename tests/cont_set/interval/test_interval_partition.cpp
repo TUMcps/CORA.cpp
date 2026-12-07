@@ -34,8 +34,9 @@ void partition_cuts_the_grid(const std::string &b) {
     const std::vector<std::vector<double>> inf{{0, 0}, {0, 3}, {2, 0}, {2, 3}};
     const std::vector<std::vector<double>> sup{{2, 3}, {2, 6}, {4, 3}, {4, 6}};
     bool same = P.size() == 4;
-    for (std::size_t k = 0; same && k < 4; ++k)
+    for (std::size_t k = 0; same && k < 4; ++k) {
         same = close(P[k].inf(), inf[k]) && close(P[k].sup(), sup[k]);
+    }
     check(same, b + ": the pieces, the last coordinate fastest");
     check(I.partition(1).size() == 1 && close(I.partition(1)[0].sup(), I.sup()),
           b + ": one split is the box");
@@ -54,12 +55,14 @@ void partition_covers_the_box(const std::string &b) {
         bool covered = true, inside = true;
         for (int k = 0; k < 40; ++k) {
             bool hit = false;
-            for (const Interval &piece : P)
+            for (const Interval &piece : P) {
                 hit = hit || piece.contains(x.slice(-1, k, k + 1).squeeze(-1));
+            }
             covered = covered && hit;
         }
-        for (const Interval &piece : P)
+        for (const Interval &piece : P) {
             inside = inside && I.contains(piece.inf()) && I.contains(piece.sup());
+        }
         check(covered, b + ": the pieces cover the sample");
         check(inside, b + ": the pieces lie in the box");
     }
@@ -70,8 +73,9 @@ void partition_has_no_gaps(const std::string &b) {
     const Interval I(vec({0.1}), vec({0.7}));
     const std::vector<Interval> P = I.partition(7);
     bool joined = true;
-    for (std::size_t k = 0; k + 1 < P.size(); ++k)
+    for (std::size_t k = 0; k + 1 < P.size(); ++k) {
         joined = joined && P[k].sup().data()[0] >= P[k + 1].inf().data()[0];
+    }
     check(joined && close(P.front().inf(), I.inf(), 0) && close(P.back().sup(), I.sup(), 1e-15),
           b + ": no gap between neighbours, the ends are the bounds");
 }

@@ -68,18 +68,23 @@ std::vector<std::vector<int64_t>> aux_patches(int64_t H, int64_t W, int64_t kh, 
     const int64_t P = lists.Ho * lists.Wo, KK = kh * kw, HW = H * W;
     lists.patch.assign(std::size_t(P * KK), HW);
     std::vector<std::vector<int64_t>> entries(static_cast<std::size_t>(HW));
-    for (int64_t oh = 0; oh < lists.Ho; ++oh)
-        for (int64_t ow = 0; ow < lists.Wo; ++ow)
-            for (int64_t a = 0; a < kh; ++a)
+    for (int64_t oh = 0; oh < lists.Ho; ++oh) {
+        for (int64_t ow = 0; ow < lists.Wo; ++ow) {
+            for (int64_t a = 0; a < kh; ++a) {
                 for (int64_t c = 0; c < kw; ++c) {
                     const int64_t ih = oh * sh - spec.pads[0] + a * dh;
                     const int64_t iw = ow * sw - spec.pads[1] + c * dw;
-                    if (ih < 0 || ih >= H || iw < 0 || iw >= W) continue;
+                    if (ih < 0 || ih >= H || iw < 0 || iw >= W) {
+                        continue;
+                    }
                     // the patch entry of (offset, output pixel), offset-major
                     const int64_t o = oh * lists.Wo + ow, i = ih * W + iw, kk = a * kw + c;
                     lists.patch[std::size_t(kk * P + o)] = i;
                     entries[std::size_t(i)].push_back(kk * P + o);
                 }
+            }
+        }
+    }
     return entries;
 }
 
@@ -87,7 +92,9 @@ std::vector<std::vector<int64_t>> aux_patches(int64_t H, int64_t W, int64_t kh, 
 /// summing them.
 int64_t aux_fold_size(const std::vector<std::vector<int64_t>> &entries) {
     int64_t fold = 1;
-    for (const std::vector<int64_t> &e : entries) fold = std::max(fold, int64_t(e.size()));
+    for (const std::vector<int64_t> &e : entries) {
+        fold = std::max(fold, int64_t(e.size()));
+    }
     return fold;
 }
 
@@ -95,9 +102,11 @@ int64_t aux_fold_size(const std::vector<std::vector<int64_t>> &entries) {
 std::vector<int64_t> aux_col2im(const std::vector<std::vector<int64_t>> &entries, int64_t fold,
                                 int64_t none) {
     std::vector<int64_t> col2im(entries.size() * std::size_t(fold), none);
-    for (std::size_t i = 0; i < entries.size(); ++i)
-        for (std::size_t t = 0; t < entries[i].size(); ++t)
+    for (std::size_t i = 0; i < entries.size(); ++i) {
+        for (std::size_t t = 0; t < entries[i].size(); ++t) {
             col2im[i * std::size_t(fold) + t] = entries[i][t];
+        }
+    }
     return col2im;
 }
 
@@ -118,7 +127,9 @@ derived::ConvLists derived::conv_lists(int64_t H, int64_t W, int64_t kh, int64_t
     lists.Wo =
         aux_output_extent(W, kw, spec.pads[1], spec.pads[3], spec.stride[1], spec.dilation[1]);
     // 4. an empty output has empty lists
-    if (lists.Ho < 1 || lists.Wo < 1) return lists;
+    if (lists.Ho < 1 || lists.Wo < 1) {
+        return lists;
+    }
     // 5. the input pixel of each output pixel and offset, and the patch entries of each input pixel
     const std::vector<std::vector<int64_t>> entries = aux_patches(H, W, kh, kw, spec, lists);
     // 6. the transpose folds the patches back: each input pixel sums its entries

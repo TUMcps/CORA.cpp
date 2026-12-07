@@ -34,9 +34,15 @@ namespace {
 /// The operands of a flow: its fields that are given.
 std::vector<Operand> aux_flow(const Flow &flow) {
     std::vector<Operand> operands{{"A", Tensor::from(flow.A)}};
-    if (flow.B) operands.push_back({"B", Tensor::from(*flow.B)});
-    if (flow.c) operands.push_back({"c", Tensor::from(*flow.c)});
-    if (flow.U) operands.push_back({"U", Zonotope(*flow.U)});
+    if (flow.B) {
+        operands.push_back({"B", Tensor::from(*flow.B)});
+    }
+    if (flow.c) {
+        operands.push_back({"c", Tensor::from(*flow.c)});
+    }
+    if (flow.U) {
+        operands.push_back({"U", Zonotope(*flow.U)});
+    }
     return operands;
 }
 
@@ -53,14 +59,18 @@ std::vector<Operand> aux_cut_operands(const std::vector<cora::Tensor> &Bs, const
     // the bases cross as lean tensors, then the sets and the guard
     std::vector<Tensor> bases;
     bases.reserve(Bs.size());
-    for (const cora::Tensor &B : Bs) bases.push_back(Tensor::from(B));
+    for (const cora::Tensor &B : Bs) {
+        bases.push_back(Tensor::from(B));
+    }
     std::vector<Operand> operands = {{"Bs", bases},
                                      {"R0", Zonotope(R0)},
                                      {"R", aux_lean(R)},
                                      {"guard", Polytope(guard)},
                                      {"box", box}};
     // the box "cert" has no passes
-    if (box != "cert") operands.push_back({"fmPasses", fm_passes});
+    if (box != "cert") {
+        operands.push_back({"fmPasses", fm_passes});
+    }
     return operands;
 }
 
@@ -90,7 +100,9 @@ Location::guard_groups(const std::vector<std::vector<int64_t>> &hits) {
     std::vector<std::vector<int64_t>> out;
     for (const Reply &g : r.list("groups")) {
         std::vector<int64_t> group{g.get<int64_t>("transition")};
-        for (int64_t j : g.get<std::vector<int64_t>>("sets")) group.push_back(j);
+        for (int64_t j : g.get<std::vector<int64_t>>("sets")) {
+            group.push_back(j);
+        }
         out.push_back(std::move(group));
     }
     return out;
@@ -100,10 +112,14 @@ std::vector<cora::Tensor> Location::calc_basis(int64_t n, const std::vector<std:
                                                const std::vector<cora::Zonotope> &R,
                                                const std::optional<cora::Tensor> &normal) {
     Json names = Json::array();
-    for (const std::string &s : enclose) names.push(Json(s));
+    for (const std::string &s : enclose) {
+        names.push(Json(s));
+    }
     std::vector<Operand> operands = {{"n", n}, {"enclose", Wire(std::move(names), "")}};
     // "pca" reads the sets and the hyperplane of the guard
-    if (!R.empty()) operands.push_back({"R", aux_lean(R)});
+    if (!R.empty()) {
+        operands.push_back({"R", aux_lean(R)});
+    }
     if (normal) {
         Json hyperplane = Json::object();
         hyperplane.set("normal", Tensor::from(*normal).to_json());
@@ -112,7 +128,9 @@ std::vector<cora::Tensor> Location::calc_basis(int64_t n, const std::vector<std:
     }
     const Reply r = ask("location.calcBasis", operands);
     std::vector<cora::Tensor> bases;
-    for (const Tensor &B : r.get<std::vector<Tensor>>("B")) bases.push_back(B.gather());
+    for (const Tensor &B : r.get<std::vector<Tensor>>("B")) {
+        bases.push_back(B.gather());
+    }
     return bases;
 }
 
@@ -134,7 +152,9 @@ ZonoBundle Location::guard_intersect_zono_girard(const std::vector<cora::Tensor>
                                                  const cora::Tensor &normal, double gamma) {
     std::vector<Tensor> bases;
     bases.reserve(Bs.size());
-    for (const cora::Tensor &B : Bs) bases.push_back(Tensor::from(B));
+    for (const cora::Tensor &B : Bs) {
+        bases.push_back(Tensor::from(B));
+    }
     return ask("location.guardIntersect_zonoGirard", {{"Bs", bases},
                                                       {"R0", Zonotope(R0)},
                                                       {"R", aux_lean(R)},

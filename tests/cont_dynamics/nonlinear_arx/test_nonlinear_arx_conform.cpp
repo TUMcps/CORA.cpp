@@ -72,8 +72,12 @@ Trajectory aux_with_combinations(const Trajectory &T, int64_t extra) {
         std::vector<double> w(static_cast<std::size_t>(S));
         rng.uniform(w.data(), w.size(), 0.0, 1.0);
         double sum = 0;
-        for (const double v : w) sum += v;
-        for (double &v : w) v /= sum;
+        for (const double v : w) {
+            sum += v;
+        }
+        for (double &v : w) {
+            v /= sum;
+        }
         parts.push_back(y.multiply(Tensor::like(y, w, {1, S, 1, 1})).sum(1, true));
     }
     return Trajectory(T.u(), T.x(), Tensor::concat(parts, 1), {}, T.time_step());

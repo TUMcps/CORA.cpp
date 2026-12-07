@@ -71,7 +71,9 @@ torch::ScalarType aux_scalar(DType d) {
 }
 
 Device aux_device(const torch::Device &d) {
-    if (!d.is_cuda()) return {};
+    if (!d.is_cuda()) {
+        return {};
+    }
     return {Device::Type::cuda, static_cast<int8_t>(d.has_index() ? d.index() : 0)};
 }
 
@@ -290,7 +292,9 @@ struct TorchTensor : Tensor::Impl {
     }
     Ptr concat(std::span<const Impl *const> parts, int axis) const override {
         std::vector<torch::Tensor> all;
-        for (const Impl *r : parts) all.push_back(of(*r));
+        for (const Impl *r : parts) {
+            all.push_back(of(*r));
+        }
         // torch::cat takes the parts as a list of tensors
         return wrap(torch::cat(all, axis));
     }
@@ -359,7 +363,9 @@ struct TorchTensor : Tensor::Impl {
     }
     Ptr matrix_norm(Norm ord) const override {
         const std::vector<int64_t> dims = {-2, -1};
-        if (ord == Norm::fro) return wrap(torch::linalg_matrix_norm(t, "fro", dims, true));
+        if (ord == Norm::fro) {
+            return wrap(torch::linalg_matrix_norm(t, "fro", dims, true));
+        }
         const double p = ord == Norm::one ? 1.0 : ord == Norm::two ? 2.0 : kInf;
         return wrap(torch::linalg_matrix_norm(t, p, dims, true));
     }
@@ -440,7 +446,9 @@ Tensor from_torch(const torch::Tensor &t, bool custom_backward) {
 }
 
 torch::Tensor to_torch(const Tensor &t) {
-    if (!is_torch(t)) CORA_FAIL(Error::wrong_value, "to_torch: not a tensor of the torch backend");
+    if (!is_torch(t)) {
+        CORA_FAIL(Error::wrong_value, "to_torch: not a tensor of the torch backend");
+    }
     return static_cast<const TorchTensor &>(t.impl()).t;
 }
 
@@ -457,8 +465,12 @@ void torch_set_threads(int n) {
 }
 
 torch::Device torch_device(const std::string &name) {
-    if (name == "gpu") return torch::Device("cuda");
-    if (name == "cpu" || name == "cuda" || name.rfind("cuda:", 0) == 0) return torch::Device(name);
+    if (name == "gpu") {
+        return torch::Device("cuda");
+    }
+    if (name == "cpu" || name == "cuda" || name.rfind("cuda:", 0) == 0) {
+        return torch::Device(name);
+    }
     CORA_FAIL(Error::wrong_value,
               "CoraTensor: unknown device '" + name + "'; use cpu, gpu, cuda or cuda:<index>");
 }

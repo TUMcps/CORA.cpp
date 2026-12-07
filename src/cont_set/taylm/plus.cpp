@@ -44,17 +44,20 @@ namespace {
 
 /// Raises if the inputs of aux_same_vars are wrong.
 void aux_check_inputs(const Taylm &a, const Taylm &b, const char *operation) {
-    if (!(a.num_vars() == b.num_vars()))
+    if (!(a.num_vars() == b.num_vars())) {
         CORA_FAIL(Error::dimension_mismatch, std::string(operation) + ": the models have " +
                                                  std::to_string(a.num_vars()) + " and " +
                                                  std::to_string(b.num_vars()) + " variables");
+    }
 }
 
 /// Both models range over the same variables, else their sum has no meaning.
 void aux_same_vars(const Taylm &a, const Taylm &b, const char *operation) {
     // check inputs
     Validation checks;
-    if (checks.on()) aux_check_inputs(a, b, operation);
+    if (checks.on()) {
+        aux_check_inputs(a, b, operation);
+    }
 }
 
 } // namespace
@@ -71,7 +74,9 @@ Taylm Taylm::plus(const Taylm &S) const {
     // 2. the sum starts as this model
     Taylm out = *this;
     // 3. the coefficients add monomial by monomial, the remainders as intervals
-    for (const auto &[m, c] : S.terms_) out.terms_[m] += c;
+    for (const auto &[m, c] : S.terms_) {
+        out.terms_[m] += c;
+    }
     // 4. the lower end of the remainder
     out.rem_lo_ += S.rem_lo_;
     // 5. the upper end
@@ -120,7 +125,9 @@ Taylm Taylm::uminus() const {
     // 1. the negation starts as this model
     Taylm out = *this;
     // 2. every coefficient changes sign
-    for (auto &term : out.terms_) term.second = -term.second;
+    for (auto &term : out.terms_) {
+        term.second = -term.second;
+    }
     // 3. the remainder swaps its ends and changes sign
     out.rem_lo_ = -rem_hi_;
     // 4. the upper end

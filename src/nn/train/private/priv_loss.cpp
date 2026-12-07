@@ -30,18 +30,19 @@ std::unique_ptr<Loss> make_loss(const MethodOptions &options) {
     return std::visit(
         [](const auto &o) -> std::unique_ptr<Loss> {
             using T = std::decay_t<decltype(o)>;
-            if constexpr (std::is_same_v<T, PointOptions>)
+            if constexpr (std::is_same_v<T, PointOptions>) {
                 return priv_point_loss(o);
-            else if constexpr (std::is_same_v<T, SetOptions>)
+            } else if constexpr (std::is_same_v<T, SetOptions>) {
                 return priv_set_loss(o);
-            else if constexpr (std::is_same_v<T, MadryOptions>)
+            } else if constexpr (std::is_same_v<T, MadryOptions>) {
                 return priv_madry_loss(o);
-            else if constexpr (std::is_same_v<T, GowalOptions>)
+            } else if constexpr (std::is_same_v<T, GowalOptions>) {
                 return priv_gowal_loss(o);
-            else if constexpr (std::is_same_v<T, TradesOptions>)
+            } else if constexpr (std::is_same_v<T, TradesOptions>) {
                 return priv_trades_loss(o);
-            else
+            } else {
                 return priv_sabr_loss(o);
+            }
         },
         options);
 }

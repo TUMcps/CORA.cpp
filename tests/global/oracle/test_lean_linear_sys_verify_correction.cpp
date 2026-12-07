@@ -36,7 +36,9 @@ namespace {
 void aux_check_matrix(const std::string &name, const std::optional<VerifyCorrection> &mine,
                       const std::optional<std::pair<int64_t, lean::Interval>> &theirs, int64_t n) {
     test::check(mine.has_value() == theirs.has_value(), name + ": both stop or neither");
-    if (!mine || !theirs) return;
+    if (!mine || !theirs) {
+        return;
+    }
     test::check(mine->order == theirs->first, name + ": the same order");
     const Interval M(Tensor::from_data(mine->inf, {n, n}), Tensor::from_data(mine->sup, {n, n}));
     test::oracle::check(name, M, theirs->second);
@@ -59,12 +61,16 @@ void aux_compare(const std::string &name, const Tensor &A, double dt) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("linearSys.verifyCorrection", [](test::oracle::Random &rnd) {
-        for (const int64_t n : {2, 3, 4, 6})
-            for (const double dt : {0.01, 0.1, 0.5})
+        for (const int64_t n : {2, 3, 4, 6}) {
+            for (const double dt : {0.01, 0.1, 0.5}) {
                 aux_compare("n" + std::to_string(n) + " dt" + std::to_string(dt), rnd.matrix(n, n),
                             dt);
+            }
+        }
         // the fixtures 9302 and 9303 of the oracle's self-test
         aux_compare("fixture 9302", Tensor({{-1.0, 0.0}, {0.5, -2.0}}), 0.25);
         aux_compare("fixture 9303", Tensor({{0.0, -10000.0}, {1.0, -1.0}}), 1.0 / 1024);

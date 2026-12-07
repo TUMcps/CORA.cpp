@@ -74,7 +74,9 @@ LinParamStep priv_first_step(const Zonotope &R_init, const Zonotope &curvature,
                          (-1.0) * m.translation;
     Zonotope ti = (hom + m.input).reduce(alg.zonotope_order);
     std::optional<Zonotope> tp;
-    if (alg.comp_time_point) tp = (hom_tp + m.input).reduce(alg.zonotope_order);
+    if (alg.comp_time_point) {
+        tp = (hom_tp + m.input).reduce(alg.zonotope_order);
+    }
     return {std::move(ti), std::move(tp), std::move(mappings)};
 }
 
@@ -83,8 +85,9 @@ LinParamStep priv_next_step(const LinParamStep &R, const alg::LinParamStandard &
     // both sets are mapped one step and get the input of the step
     LinParamStep out{(aux_map(m, R.time_interval) + m.input).reduce(alg.zonotope_order),
                      std::nullopt, m};
-    if (alg.comp_time_point && R.time_point)
+    if (alg.comp_time_point && R.time_point) {
         out.time_point = (aux_map(m, *R.time_point) + m.input).reduce(alg.zonotope_order);
+    }
     return out;
 }
 

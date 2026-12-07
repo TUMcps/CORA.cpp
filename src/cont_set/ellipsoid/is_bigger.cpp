@@ -54,8 +54,12 @@ bool aux_loewner(const Tensor &Q1, const Tensor &Q2, double tol) {
 bool aux_bigger_in_subspace(const Ellipsoid &E1, const Ellipsoid &E2) {
     const Tensor sum = (E1.Q() + E2.Q()) * 0.5;
     const int64_t r = sum.matrix_rank();
-    if (r == E1.dim()) return false;
-    if (r == 0) return true;
+    if (r == E1.dim()) {
+        return false;
+    }
+    if (r == 0) {
+        return true;
+    }
     const Tensor U = sum.svd()[0];
     const Tensor origin = E1.Q().zeros_like({r});
     return Ellipsoid(origin, aux_subspace_shape(U, E1.Q(), r), E1.tol())
@@ -70,14 +74,20 @@ bool aux_bigger_in_subspace(const Ellipsoid &E1, const Ellipsoid &E2) {
 bool Ellipsoid::is_bigger(const Ellipsoid &E2) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) priv_check_pair(*this, E2, "is_bigger");
+    if (checks.on()) {
+        priv_check_pair(*this, E2, "is_bigger");
+    }
 
     // 1. tolerance
     const double tol = std::min(tol_, E2.tol());
     // 2. full dimension: Loewner order
-    if (is_full_dim()) return aux_loewner(Q_, E2.Q(), tol);
+    if (is_full_dim()) {
+        return aux_loewner(Q_, E2.Q(), tol);
+    }
     // 3. the other is full dimension
-    if (E2.is_full_dim()) return false;
+    if (E2.is_full_dim()) {
+        return false;
+    }
     // 4. both degenerate: compare in the subspace that both span
     return aux_bigger_in_subspace(*this, E2);
 }

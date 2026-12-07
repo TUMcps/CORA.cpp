@@ -42,11 +42,12 @@ namespace {
 /// order of the pairs.
 Tensor aux_pair_products(const Tensor &G) {
     std::vector<int64_t> first, second;
-    for (int64_t i = 0; i < G.size(-3); ++i)
+    for (int64_t i = 0; i < G.size(-3); ++i) {
         for (int64_t j = i + 1; j < G.size(-3); ++j) {
             first.push_back(i);
             second.push_back(j);
         }
+    }
     const Tensor Gi = G.take(first, -3), Gj = G.take(second, -3);
     return Gi.matmul(Gj) + Gj.matmul(Gi);
 }
@@ -65,8 +66,9 @@ std::pair<Tensor, Tensor> aux_square(const Zonotope &A, double r) {
     Tensor sq_generators =
         priv_join((C.matmul(A.generators()) + A.generators().matmul(C)) * r_squared,
                   (squares * 0.5) * r_squared);
-    if (h >= 2)
+    if (h >= 2) {
         sq_generators = priv_join(sq_generators, aux_pair_products(A.generators()) * r_squared);
+    }
     return {sq_center, sq_generators};
 }
 
@@ -75,10 +77,11 @@ std::pair<Tensor, Tensor> aux_square(const Zonotope &A, double r) {
 
 /// Raises if the inputs of dependent_terms are wrong.
 void aux_check_inputs(const Zonotope &A) {
-    if (!(A.center().size(-2) == A.center().size(-1)))
+    if (!(A.center().size(-2) == A.center().size(-1))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "dependent_terms: the matrix zonotope must be square, got the shape " +
                       shape_text(A.center().shape()));
+    }
 }
 
 } // namespace
@@ -89,7 +92,9 @@ void aux_check_inputs(const Zonotope &A) {
 std::pair<Zonotope, Zonotope> mat_exp::dependent_terms(const Zonotope &A, double r) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(A);
+    if (checks.on()) {
+        aux_check_inputs(A);
+    }
 
     // 1. the square: its center and generators
     const auto [sq_center, sq_generators] = aux_square(A, r);

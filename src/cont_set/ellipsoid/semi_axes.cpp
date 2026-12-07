@@ -38,9 +38,10 @@ namespace {
 
 /// Raises if the inputs of Ellipsoid::semi_axes are wrong.
 void aux_check_inputs(const Ellipsoid &self, int64_t i) {
-    if (!(i >= 1 && i <= self.dim()))
+    if (!(i >= 1 && i <= self.dim())) {
         CORA_FAIL(Error::wrong_value, "semi_axes: i must be in 1.." + std::to_string(self.dim()) +
                                           ", got " + std::to_string(i));
+    }
 }
 
 } // namespace
@@ -51,10 +52,14 @@ void aux_check_inputs(const Ellipsoid &self, int64_t i) {
 Tensor Ellipsoid::semi_axes(int64_t i) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, i);
+    if (checks.on()) {
+        aux_check_inputs(*this, i);
+    }
 
     // 1. empty: none
-    if (priv_is_empty(*this)) return q_.zeros_like({0});
+    if (priv_is_empty(*this)) {
+        return q_.zeros_like({0});
+    }
     // 2. the eigenvalues ascend: the last i, reversed (eigh gives them as a column (..., n, 1))
     const Tensor values = Q_.eigh().first;
     // 3. the eigenvalue axis

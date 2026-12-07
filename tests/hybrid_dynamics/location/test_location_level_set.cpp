@@ -47,8 +47,9 @@ Location particle(bool with_guard, int64_t target = 0) {
         },
         2, 1);
     std::vector<Transition> trans;
-    if (with_guard)
+    if (with_guard) {
         trans.emplace_back(LevelSet(circle(), 2, CompOp::eq), LinearReset(Tensor::eye(2)), target);
+    }
     return Location("fly", LevelSet(circle(), 2, CompOp::le), trans, sys);
 }
 
@@ -76,7 +77,9 @@ void the_circle_is_hit_by_the_crossing_sets(const std::string &b) {
     const Location loc = particle(true);
     ReachSet<Set> R;
     // the sets at x = -0.5, 0.97 (crossing: it spans 0.92..1.02) and 1.5
-    for (const double x : {-0.5, 0.97, 1.5}) R.time_interval.emplace_back(box_at(x, 0.0));
+    for (const double x : {-0.5, 0.97, 1.5}) {
+        R.time_interval.emplace_back(box_at(x, 0.0));
+    }
     const GuardHits hits = priv_pot_int(loc, R, {});
     check(hits.transitions.size() == 1 && hits.sets.at(0) == 1, b + ": only the crossing set");
     check(priv_region_contains(loc.invariant(), test::vec({0.0, 0.0})) &&
@@ -96,7 +99,9 @@ void the_flow_decides(const std::string &b) {
     const std::vector<Set> kept = priv_check_flow(loc, guard, sets, U);
     check(kept.size() == 2, b + ": the set moving in is dropped");
     // the property: every kept set has a point where the flow is outward
-    for (const Set &S : kept) check(S->center().data()[0] > 0, b + ": a kept set is on the right");
+    for (const Set &S : kept) {
+        check(S->center().data()[0] > 0, b + ": a kept set is on the right");
+    }
     // at the top the center flow is 0 but the box has points that move out: the set stays
     const std::vector<Set> top{box_at(0.5, 0.0), box_at(0.0, 1.0)};
     check(priv_check_flow(loc, guard, top, U).size() == 2, b + ": a set that may move out stays");

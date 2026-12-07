@@ -40,7 +40,9 @@ Interval aux_box(const Tensor &c, const HostConZonotope &H) {
         std::vector<double> direction(std::size_t(H.n), 0.0);
         direction[i] = 1.0;
         const auto range = priv_range(H, direction);
-        if (!range) return Interval::empty(H.n);
+        if (!range) {
+            return Interval::empty(H.n);
+        }
         inf[i] = range->first;
         sup[i] = range->second;
     }
@@ -54,7 +56,9 @@ Interval aux_box(const Tensor &c, const HostConZonotope &H) {
 
 Interval ConZonotope::interval_impl() const {
     // 1. no constraint: the box of the zonotope
-    if (A().shape()[A().ndim() - 2] == 0) return Zonotope(c_, G_).interval();
+    if (A().shape()[A().ndim() - 2] == 0) {
+        return Zonotope(c_, G_).interval();
+    }
     // 2. CORA drops the zero generators first; the ranges do not change
     const HostConZonotope H = priv_host_con_zonotope(priv_compact(*this));
     // 3. the range of every coordinate

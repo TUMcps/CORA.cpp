@@ -19,13 +19,16 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("interval.cat", [](test::oracle::Random &rnd) {
         for (const int n : {2, 5, 20}) {
             const Interval I = rnd.box(n), J = rnd.box(n);
-            for (const int dim : {1, 2})
+            for (const int dim : {1, 2}) {
                 test::oracle::check(Interval::cat(dim, {I, J}),
                                     lean::Interval(I).cat(lean::Interval(J), dim));
+            }
         }
     });
     return test::finish("lean interval cat");

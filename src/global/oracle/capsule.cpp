@@ -47,7 +47,9 @@ Capsule::Capsule(const cora::Capsule &C)
 
 bool Capsule::exact() const {
     const Json *E = json_.find("E");
-    if (!E) return true;
+    if (!E) {
+        return true;
+    }
     const auto [inf, sup] = Interval::from_json(dtype_, *E).gather();
     return inf.abs().max().item() == 0 && sup.abs().max().item() == 0;
 }
@@ -57,13 +59,16 @@ cora::Capsule Capsule::nominal() const {
     // CORA's columns (n, 1) as the vectors (n)
     const cora::Tensor c = Tensor::from_json(dtype_, json_.at("c")).gather().squeeze(-1);
     const double r = Tensor::decode(json_.at("r").text);
-    if (r < 0) return cora::Capsule::empty(c.shape()[0]);
+    if (r < 0) {
+        return cora::Capsule::empty(c.shape()[0]);
+    }
     return {c, Tensor::from_json(dtype_, json_.at("g")).gather().squeeze(-1), r};
 }
 
 cora::Capsule Capsule::gather() const {
-    if (!exact())
+    if (!exact()) {
         CORA_FAIL(Error::wrong_value, "lean: the oracle's capsule has a nonempty error box");
+    }
     return nominal();
 }
 

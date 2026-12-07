@@ -37,16 +37,18 @@ namespace {
 
 /// Raises if the inputs of Zonotope::constraints_satisfied are wrong.
 void aux_check_inputs(const Zonotope &self, const Tensor &C, const Tensor &d) {
-    if (!(C.ndim() >= 2 && C.shape()[C.ndim() - 1] == self.dim()))
+    if (!(C.ndim() >= 2 && C.shape()[C.ndim() - 1] == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
                   "constraints_satisfied: C must have " + std::to_string(self.dim()) +
                       " columns (the dimension of the zonotope), got the shape " +
                       shape_text(C.shape()));
-    if (!(is_vector(d, C.shape()[C.ndim() - 2])))
+    }
+    if (!(is_vector(d, C.shape()[C.ndim() - 2]))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "constraints_satisfied: d must be a vector (..., k) with one entry per row of C, "
                   "got the shape " +
                       shape_text(d.shape()));
+    }
 }
 
 } // namespace
@@ -57,7 +59,9 @@ void aux_check_inputs(const Zonotope &self, const Tensor &C, const Tensor &d) {
 bool Zonotope::constraints_satisfied(const Tensor &C, const Tensor &d) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, C, d);
+    if (checks.on()) {
+        aux_check_inputs(*this, C, d);
+    }
 
     // 1. the upper bounds (..., k) of C x against d (..., k)
     const Tensor below = linear_map(C).interval().sup().detach().less(d.detach());

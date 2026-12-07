@@ -36,10 +36,11 @@ namespace {
 
 /// Raises if the inputs of Zonotope::convex_hull are wrong.
 void aux_check_inputs(const Zonotope &self, const Zonotope &Z2) {
-    if (!(Z2.dim() == self.dim()))
+    if (!(Z2.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "convex_hull: the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(Z2.dim()));
+    }
 }
 
 /// Raises if the inputs of Zonotope::convex_hull are wrong.
@@ -49,11 +50,12 @@ void aux_check_inputs(const Zonotope &self, int64_t elem_rank, const Interval &I
 
 /// Raises if the inputs of Zonotope::convex_hull are wrong.
 void aux_check_inputs(const Zonotope &self, const Tensor &p) {
-    if (!(is_vector(p, self.dim())))
+    if (!(is_vector(p, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "convex_hull: the point must be a vector of the dimension " +
                       std::to_string(self.dim()) + " of the zonotope, got the shape " +
                       shape_text(p.shape()));
+    }
 }
 
 } // namespace
@@ -64,7 +66,9 @@ void aux_check_inputs(const Zonotope &self, const Tensor &p) {
 Zonotope Zonotope::convex_hull(const Zonotope &Z2) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, Z2);
+    if (checks.on()) {
+        aux_check_inputs(*this, Z2);
+    }
 
     // 1. enclosing zonotope
     return enclose(Z2);
@@ -73,7 +77,9 @@ Zonotope Zonotope::convex_hull(const Zonotope &Z2) const {
 Zonotope Zonotope::convex_hull(const Interval &I) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, elem_rank_, I);
+    if (checks.on()) {
+        aux_check_inputs(*this, elem_rank_, I);
+    }
 
     // 1. a box is the zonotope of its axis generators
     return enclose(I.zonotope());
@@ -82,7 +88,9 @@ Zonotope Zonotope::convex_hull(const Interval &I) const {
 Zonotope Zonotope::convex_hull(const Tensor &p) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, p);
+    if (checks.on()) {
+        aux_check_inputs(*this, p);
+    }
 
     // 1. a point is the zonotope without generators
     return enclose(priv_zonotope_of_point(p));

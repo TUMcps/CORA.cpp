@@ -83,7 +83,9 @@ struct Chosen {
 /// The 2-norm of a vector.
 double aux_vecnorm(const std::vector<double> &v) {
     double s = 0;
-    for (double x : v) s += x * x;
+    for (double x : v) {
+        s += x * x;
+    }
     return std::sqrt(s);
 }
 
@@ -95,8 +97,11 @@ Cols aux_columns(const Tensor &M) {
     const std::vector<int64_t> s = M.shape();
     const std::vector<double> d = M.data();
     Cols cols(s[1], std::vector<double>(s[0]));
-    for (int64_t i = 0; i < s[0]; ++i)
-        for (int64_t j = 0; j < s[1]; ++j) cols[j][i] = d[i * s[1] + j];
+    for (int64_t i = 0; i < s[0]; ++i) {
+        for (int64_t j = 0; j < s[1]; ++j) {
+            cols[j][i] = d[i * s[1] + j];
+        }
+    }
     return cols;
 }
 
@@ -104,8 +109,11 @@ Cols aux_columns(const Tensor &M) {
 Tensor aux_from_columns(const Tensor &like, const Cols &cols, int64_t n) {
     const int64_t m = static_cast<int64_t>(cols.size());
     std::vector<double> d(n * m);
-    for (int64_t j = 0; j < m; ++j)
-        for (int64_t i = 0; i < n; ++i) d[i * m + j] = cols[j][i];
+    for (int64_t j = 0; j < m; ++j) {
+        for (int64_t i = 0; i < n; ++i) {
+            d[i * m + j] = cols[j][i];
+        }
+    }
     return Tensor::like(like, d, {n, m});
 }
 
@@ -113,7 +121,9 @@ Tensor aux_from_columns(const Tensor &like, const Cols &cols, int64_t n) {
 /// Jacobi rotations for up to 64 rows or columns, else by the power method.
 double aux_norm2(const Tensor &M) {
     const std::vector<int64_t> s = M.shape();
-    if (s[0] == 0 || s[1] == 0) return 0.0;
+    if (s[0] == 0 || s[1] == 0) {
+        return 0.0;
+    }
     const Tensor Mt = M.matrix_transpose();
     const bool rows_smaller = s[0] <= s[1];
     const Tensor Gram = rows_smaller ? M.matmul(Mt) : Mt.matmul(M);
@@ -123,13 +133,19 @@ double aux_norm2(const Tensor &M) {
         // Cyclic Jacobi sweeps until the off-diagonal part vanishes.
         for (int sweep = 0; sweep < 100; ++sweep) {
             double off = 0, diag = 0;
-            for (int64_t i = 0; i < d; ++i)
-                for (int64_t j = 0; j < d; ++j)
+            for (int64_t i = 0; i < d; ++i) {
+                for (int64_t j = 0; j < d; ++j) {
                     (i == j ? diag : off) += a[i * d + j] * a[i * d + j];
-            if (off <= numerics::kJacobiOffDiagonal * (diag + numerics::kTiny)) break;
-            for (int64_t p = 0; p < d; ++p)
+                }
+            }
+            if (off <= numerics::kJacobiOffDiagonal * (diag + numerics::kTiny)) {
+                break;
+            }
+            for (int64_t p = 0; p < d; ++p) {
                 for (int64_t q = p + 1; q < d; ++q) {
-                    if (a[p * d + q] == 0) continue;
+                    if (a[p * d + q] == 0) {
+                        continue;
+                    }
                     const double theta = (a[q * d + q] - a[p * d + p]) / (2 * a[p * d + q]);
                     const double t = (theta >= 0 ? 1.0 : -1.0) /
                                      (std::abs(theta) + std::sqrt(theta * theta + 1));
@@ -146,10 +162,13 @@ double aux_norm2(const Tensor &M) {
                         a[q * d + k] = sn * apk + c * aqk;
                     }
                 }
+            }
         }
         // The diagonal now holds the eigenvalues.
         double lmax = 0;
-        for (int64_t i = 0; i < d; ++i) lmax = std::max(lmax, a[i * d + i]);
+        for (int64_t i = 0; i < d; ++i) {
+            lmax = std::max(lmax, a[i * d + i]);
+        }
         return std::sqrt(lmax);
     }
     std::vector<double> x(d, 1.0 / std::sqrt(double(d))), y(d);
@@ -157,11 +176,17 @@ double aux_norm2(const Tensor &M) {
     for (int iter = 0; iter < 10000; ++iter) {
         for (int64_t i = 0; i < d; ++i) {
             y[i] = 0;
-            for (int64_t j = 0; j < d; ++j) y[i] += a[i * d + j] * x[j];
+            for (int64_t j = 0; j < d; ++j) {
+                y[i] += a[i * d + j] * x[j];
+            }
         }
         const double ny = aux_vecnorm(y);
-        if (ny == 0) return 0.0;
-        for (int64_t i = 0; i < d; ++i) x[i] = y[i] / ny;
+        if (ny == 0) {
+            return 0.0;
+        }
+        for (int64_t i = 0; i < d; ++i) {
+            x[i] = y[i] / ny;
+        }
         if (std::abs(ny - lambda) <= numerics::kPowerIteration * ny) {
             lambda = ny;
             break;
@@ -179,9 +204,12 @@ double aux_norm2(const Tensor &M) {
 /// Taylor series up to floating-point precision.
 Tensor aux_particular_constant(TaylorLinSys &taylor, const Tensor &u, double time_step) {
     const Tensor &A = taylor.A();
-    if (u.abs().sum().item() == 0) return u.zeros_like();
-    if (const std::optional<Tensor> Ainv = taylor.Ainv())
+    if (u.abs().sum().item() == 0) {
+        return u.zeros_like();
+    }
+    if (const std::optional<Tensor> Ainv = taylor.Ainv()) {
         return Ainv->matmul((taylor.e_adt(time_step) - A.eye_like()).matmul(u));
+    }
     Tensor Asum = A.eye_like() * time_step;
     for (int eta = 1; eta <= kMaxEta; ++eta) {
         const Tensor add_term = taylor.Apower(eta) * taylor.dtoverfac(time_step, eta + 1);
@@ -194,10 +222,13 @@ Tensor aux_particular_constant(TaylorLinSys &taylor, const Tensor &u, double tim
         }
         (void)max_sum;
         // Too large a step size diverges: the sum has not converged after 75 terms.
-        if (std::isinf(max_abs) || eta == kMaxEta)
+        if (std::isinf(max_abs) || eta == kMaxEta) {
             CORA_FAIL(Error::special_error,
                       "LinearSys::verify: the particular solution of u diverges");
-        if (small) break;
+        }
+        if (small) {
+            break;
+        }
         Asum = Asum + add_term;
     }
     return Asum.matmul(u);
@@ -217,7 +248,9 @@ bool aux_pu(TaylorLinSys &taylor, const Tensor &GU, double time_step, Tensor &G_
         const Tensor add_g = add_term.matmul(GU);
         const std::vector<double> add_diag = add_g.abs_sum().data();
         // A step size that is too large converges too late.
-        if (eta == kMaxEta) return false;
+        if (eta == kMaxEta) {
+            return false;
+        }
         bool stop = true;
         for (std::size_t i = 0; i < PUdiag.size(); ++i) {
             stop = stop && std::abs(add_diag[i]) <= machine_eps() * std::abs(PUdiag[i]);
@@ -225,7 +258,9 @@ bool aux_pu(TaylorLinSys &taylor, const Tensor &GU, double time_step, Tensor &G_
         }
         A_sum_error = A_sum_error + add_term;
         parts.push_back(add_g);
-        if (stop) break;
+        if (stop) {
+            break;
+        }
     }
     G_infty = Tensor::concat(parts, -1);
     return true;
@@ -239,7 +274,9 @@ bool aux_pu(TaylorLinSys &taylor, const Tensor &GU, double time_step, Tensor &G_
 /// part G_PUtotal_infty takes everything that is reduced and everything axis-aligned.
 double aux_reduce(TaylorLinSys &taylor, double t, SetState &set, const Chosen &ch,
                   double err_bound_red, bool is_u) {
-    if (!is_u) return 0.0;
+    if (!is_u) {
+        return 0.0;
+    }
     const int64_t n = taylor.A().shape()[0];
     const Tensor e_atk = *taylor.read_e_adt(t);
 
@@ -256,15 +293,21 @@ double aux_reduce(TaylorLinSys &taylor, double t, SetState &set, const Chosen &c
         int64_t max_idx = 0;
         for (int64_t i = 0; i < n; ++i) {
             sum_abs += std::abs(col[i]);
-            if (std::abs(col[i]) > max_abs) max_abs = std::abs(col[i]), max_idx = i;
+            if (std::abs(col[i]) > max_abs) {
+                max_abs = std::abs(col[i]), max_idx = i;
+            }
         }
         const double girard = sum_abs - max_abs;
         if (girard == 0) {
-            for (int64_t i = 0; i < n; ++i) box_axis[i] += std::abs(col[i]);
+            for (int64_t i = 0; i < n; ++i) {
+                box_axis[i] += std::abs(col[i]);
+            }
             continue;
         }
         std::vector<double> hat(n);
-        for (int64_t i = 0; i < n; ++i) hat[i] = std::abs(col[i]) - (i == max_idx ? max_abs : 0.0);
+        for (int64_t i = 0; i < n; ++i) {
+            hat[i] = std::abs(col[i]) - (i == max_idx ? max_abs : 0.0);
+        }
         new_g.push_back(col);
         new_ghat.push_back(hat);
         // the new generators are appended
@@ -281,11 +324,15 @@ double aux_reduce(TaylorLinSys &taylor, double t, SetState &set, const Chosen &c
 
     // The first bound: the generator of smallest girard metric alone.
     const std::size_t total = set.girard_pu_total_zero.size();
-    if (total == 0) return 0.0;
+    if (total == 0) {
+        return 0.0;
+    }
     const std::size_t min_idx =
         std::min_element(set.girard_pu_total_zero.begin(), set.girard_pu_total_zero.end()) -
         set.girard_pu_total_zero.begin();
-    if (2 * aux_vecnorm(set.Ghat_PUtotal_zero[min_idx]) > err_bound_red) return 0.0;
+    if (2 * aux_vecnorm(set.Ghat_PUtotal_zero[min_idx]) > err_bound_red) {
+        return 0.0;
+    }
 
     // Reduce the generators of smallest girard metric while the error stays within the bound.
     std::vector<std::size_t> order(total);
@@ -297,7 +344,9 @@ double aux_reduce(TaylorLinSys &taylor, double t, SetState &set, const Chosen &c
     double err_red = 0;
     std::size_t red_idx = total;
     for (std::size_t j = 0; j < total; ++j) {
-        for (int64_t i = 0; i < n; ++i) sum_temp[i] += set.Ghat_PUtotal_zero[order[j]][i];
+        for (int64_t i = 0; i < n; ++i) {
+            sum_temp[i] += set.Ghat_PUtotal_zero[order[j]][i];
+        }
         const double omega = 2 * aux_vecnorm(sum_temp);
         if (omega > err_bound_red) {
             red_idx = j;
@@ -310,17 +359,20 @@ double aux_reduce(TaylorLinSys &taylor, double t, SetState &set, const Chosen &c
     std::vector<double> box_red(n, 0.0);
     for (std::size_t j = 0; j < red_idx; ++j) {
         remove[order[j]] = 1;
-        for (int64_t i = 0; i < n; ++i) box_red[i] += std::abs(set.G_PUtotal_zero[order[j]][i]);
+        for (int64_t i = 0; i < n; ++i) {
+            box_red[i] += std::abs(set.G_PUtotal_zero[order[j]][i]);
+        }
     }
     set.G_PUtotal_infty = set.G_PUtotal_infty + Tensor::like(set.Pu, box_red, {n, 1});
     Cols keep_g, keep_hat;
     std::vector<double> keep_girard;
-    for (std::size_t j = 0; j < total; ++j)
+    for (std::size_t j = 0; j < total; ++j) {
         if (!remove[j]) {
             keep_g.push_back(set.G_PUtotal_zero[j]);
             keep_hat.push_back(set.Ghat_PUtotal_zero[j]);
             keep_girard.push_back(set.girard_pu_total_zero[j]);
         }
+    }
     set.G_PUtotal_zero = keep_g;
     set.Ghat_PUtotal_zero = keep_hat;
     set.girard_pu_total_zero = keep_girard;
@@ -340,8 +392,12 @@ struct Problem {
 /// Sets list[k][it], growing the lists.
 template <class T>
 void aux_set(std::vector<std::vector<T>> &list, int k, int it, T val) {
-    if (static_cast<int>(list.size()) <= k) list.resize(k + 1);
-    if (static_cast<int>(list[k].size()) <= it) list[k].resize(it + 1, T());
+    if (static_cast<int>(list.size()) <= k) {
+        list.resize(k + 1);
+    }
+    if (static_cast<int>(list[k].size()) <= it) {
+        list[k].resize(it + 1, T());
+    }
     list[k][it] = val;
 }
 
@@ -367,9 +423,11 @@ double aux_eps_g(const Interval &G, const Tensor &u, Tensor &Gc, Tensor &Gbox) {
 
 /// The index (1-based, 0 if none) of a step size used before, within kTimeStepMatch.
 int aux_check_time_step(double time_step, const AdaptiveSaveData &sd) {
-    for (std::size_t i = 0; i < sd.time_step.size(); ++i)
-        if (std::abs(sd.time_step[i] - time_step) < numerics::kTimeStepMatch)
+    for (std::size_t i = 0; i < sd.time_step.size(); ++i) {
+        if (std::abs(sd.time_step[i] - time_step) < numerics::kTimeStepMatch) {
             return static_cast<int>(i) + 1;
+        }
+    }
     return 0;
 }
 
@@ -381,8 +439,11 @@ bool aux_errors(const Problem &P, int k, int kIter, LinErrorBound &errs, bool fu
     const Tensor e_adtk = taylor.e_adt(time_step);
     const std::size_t need = static_cast<std::size_t>(kIter) + 1;
     for (std::vector<Tensor> *v :
-         {&set.box_fc, &set.box_fg, &set.GuC, &set.GuG, &set.PUzero, &set.PUinf, &set.PUAsum})
-        if (v->size() < need) v->resize(need);
+         {&set.box_fc, &set.box_fg, &set.GuC, &set.GuG, &set.PUzero, &set.PUinf, &set.PUAsum}) {
+        if (v->size() < need) {
+            v->resize(need);
+        }
+    }
     const Tensor e_atk = P.is_u ? taylor.e_adt(t) : Tensor();
 
     // Accumulating error: the particular solution of U.
@@ -390,7 +451,9 @@ bool aux_errors(const Problem &P, int k, int kIter, LinErrorBound &errs, bool fu
         aux_set(errs.idv_pu_tkplus1, k, kIter, 0.0);
     } else if (idx == 0) {
         Tensor Gz, Gi, As;
-        if (!aux_pu(taylor, P.GU, time_step, Gz, Gi, As)) return false;
+        if (!aux_pu(taylor, P.GU, time_step, Gz, Gi, As)) {
+            return false;
+        }
         set.PUzero[kIter] = Gz, set.PUinf[kIter] = Gi, set.PUAsum[kIter] = As;
         // The Hausdorff distance between the exact particular solution and the computed one.
         aux_set(errs.idv_pu_tkplus1, k, kIter,
@@ -421,7 +484,9 @@ bool aux_errors(const Problem &P, int k, int kIter, LinErrorBound &errs, bool fu
 
         // Curvature error of the state.
         const std::optional<Interval> F = taylor.F(time_step);
-        if (!F) return false;
+        if (!F) {
+            return false;
+        }
         aux_set(errs.idv_f, k, kIter,
                 aux_eps_f(*F, *set.startset, set.box_fc[kIter], set.box_fg[kIter]));
 
@@ -433,7 +498,9 @@ bool aux_errors(const Problem &P, int k, int kIter, LinErrorBound &errs, bool fu
             aux_set(errs.idv_g, k, kIter, 0.0);
         } else {
             const std::optional<Interval> G = taylor.G(time_step);
-            if (!G) return false;
+            if (!G) {
+                return false;
+            }
             if (idx > 0 && sd.fullcomp[idx - 1]) {
                 set.GuC[kIter] = *sd.GuTrans_center[idx - 1];
                 set.GuG[kIter] = *sd.GuTrans_Gbox[idx - 1];
@@ -469,10 +536,12 @@ double aux_adjust_time_step(int k, double time_step, bool is_u, double max_time_
     // The first step searches longer for a good step size.
     const double factor = k == 0 ? 0.95 : (is_u ? 0.75 : 0.80);
     int best = 0;
-    for (std::size_t i = 0; i < sd.time_step.size(); ++i)
+    for (std::size_t i = 0; i < sd.time_step.size(); ++i) {
         if (sd.time_step[i] < time_step && sd.time_step[i] > factor * time_step &&
-            (best == 0 || sd.time_step[i] > sd.time_step[best - 1]))
+            (best == 0 || sd.time_step[i] > sd.time_step[best - 1])) {
             best = static_cast<int>(i) + 1;
+        }
+    }
     if (best == 0) {
         idx = 0;
         bool all_ge = true, all_le = true;
@@ -480,10 +549,16 @@ double aux_adjust_time_step(int k, double time_step, bool is_u, double max_time_
         for (double v : sd.time_step) {
             all_ge = all_ge && time_step >= v;
             all_le = all_le && time_step <= v;
-            if (v >= time_step) ub = std::min(ub, v);
-            if (v <= time_step) lb = std::max(lb, v);
+            if (v >= time_step) {
+                ub = std::min(ub, v);
+            }
+            if (v <= time_step) {
+                lb = std::max(lb, v);
+            }
         }
-        if (!(all_ge || all_le)) time_step = lb + 0.5 * (ub - lb);
+        if (!(all_ge || all_le)) {
+            time_step = lb + 0.5 * (ub - lb);
+        }
     } else {
         time_step = sd.time_step[best - 1];
         // the step and its index are those of the best candidate
@@ -493,11 +568,12 @@ double aux_adjust_time_step(int k, double time_step, bool is_u, double max_time_
     if (time_step > max_time_step) {
         time_step = max_time_step;
         idx = 0;
-        for (std::size_t i = 0; i < sd.time_step.size(); ++i)
+        for (std::size_t i = 0; i < sd.time_step.size(); ++i) {
             if (std::abs(time_step - sd.time_step[i]) < numerics::kTimeRound) {
                 idx = static_cast<int>(i) + 1;
                 break;
             }
+        }
     }
     return time_step;
 }
@@ -507,19 +583,21 @@ double aux_adjust_time_step(int k, double time_step, bool is_u, double max_time_
 int aux_savedata(AdaptiveSaveData &sd, int kIter, bool fullcomp, const Problem &P,
                  const SetState &set, const LinErrorBound &errs, int k, double time_step) {
     int idx = 0;
-    for (std::size_t i = 0; i < sd.time_step.size(); ++i)
+    for (std::size_t i = 0; i < sd.time_step.size(); ++i) {
         if (std::abs(sd.time_step[i] - time_step) < numerics::kTimeRound) {
             idx = static_cast<int>(i) + 1;
             break;
         }
+    }
     if (idx == 0) {
         idx = static_cast<int>(sd.time_step.size()) + 1;
         sd.time_step.push_back(time_step);
         sd.fullcomp.push_back(0);
         sd.e_g.push_back(kNaN);
         for (auto *v : {&sd.GuTrans_center, &sd.GuTrans_Gbox, &sd.Pu, &sd.G_PU_zero, &sd.G_PU_infty,
-                        &sd.PU_A_sum_error})
+                        &sd.PU_A_sum_error}) {
             v->emplace_back(std::nullopt);
+        }
     }
     // What the step size needs: the input curvature (full steps) and the particular solution.
     sd.time_step[idx - 1] = time_step;
@@ -567,9 +645,10 @@ AdaptiveResult priv_reach_adaptive(TaylorLinSys &taylor, const AdaptiveParams &p
     double t_final = params.t_final;
     if (verify) {
         time_spec_unsat = VerifyTime::unify(spec_times);
-        if (time_spec_unsat.empty())
+        if (time_spec_unsat.empty()) {
             CORA_FAIL(Error::report_to_dev,
                       "priv_reach_adaptive: every specification is verified already");
+        }
         t_final = time_spec_unsat.final_time();
     }
     double t = 0, time_step = t_final;
@@ -626,7 +705,9 @@ AdaptiveResult priv_reach_adaptive(TaylorLinSys &taylor, const AdaptiveParams &p
             fc = false;
         }
         fullcomp.push_back(fc);
-        if (fc) set.startset = set.Hstartp;
+        if (fc) {
+            set.startset = set.Hstartp;
+        }
         const double max_time_step = std::min(t_final - t, max_time_step_spec);
         time_step = std::min(max_time_step, time_step);
 
@@ -635,14 +716,17 @@ AdaptiveResult priv_reach_adaptive(TaylorLinSys &taylor, const AdaptiveParams &p
         std::vector<int> time_step_idx;
         auto clear_trials = [&]() {
             for (std::vector<Tensor> *v : {&set.box_fc, &set.box_fg, &set.GuC, &set.GuG,
-                                           &set.PUzero, &set.PUinf, &set.PUAsum})
+                                           &set.PUzero, &set.PUinf, &set.PUAsum}) {
                 v->clear();
+            }
         };
         clear_trials();
         while (true) {
             ++kIter;
             errs.next_bounds(time_step, t, k, kIter);
-            if (static_cast<int>(time_step_idx.size()) <= kIter) time_step_idx.resize(kIter + 1, 0);
+            if (static_cast<int>(time_step_idx.size()) <= kIter) {
+                time_step_idx.resize(kIter + 1, 0);
+            }
             time_step_idx[kIter] = aux_check_time_step(time_step, savedata);
             const int idx_now = time_step_idx[kIter];
             if (!aux_errors(P, k, kIter, errs, fc, set, t, time_step, idx_now, savedata)) {
@@ -653,20 +737,22 @@ AdaptiveResult priv_reach_adaptive(TaylorLinSys &taylor, const AdaptiveParams &p
                     clear_trials();
                     continue;
                 }
-                for (int p = 0; p <= kIter; ++p)
+                for (int p = 0; p <= kIter; ++p) {
                     if (time_step_idx[p] == time_step_idx[kIter - 1]) {
                         kIterChosen = p;
                         break;
                     }
+                }
                 time_step = savedata.time_step[time_step_idx[kIterChosen] - 1];
                 break;
             }
 
             // New step sizes are saved for later steps and runs.
             if (time_step_idx[kIter] == 0 ||
-                fc != (savedata.fullcomp[time_step_idx[kIter] - 1] != 0))
+                fc != (savedata.fullcomp[time_step_idx[kIter] - 1] != 0)) {
                 time_step_idx[kIter] =
                     aux_savedata(savedata, kIter, fc, P, set, errs, k, time_step);
+            }
             errs.update_coefficients_approx_fun(k, kIter, fc);
             aux_set(errs.bound_acc_ok, k, kIter,
                     static_cast<char>(errs.step_acc[k][kIter] < errs.bound_acc[k][kIter]));
@@ -696,17 +782,21 @@ AdaptiveResult priv_reach_adaptive(TaylorLinSys &taylor, const AdaptiveParams &p
             int next_idx = 0;
             time_step =
                 aux_adjust_time_step(k, time_step, P.is_u, max_time_step, savedata, next_idx);
-            if (static_cast<int>(time_step_idx.size()) <= kIter + 1)
+            if (static_cast<int>(time_step_idx.size()) <= kIter + 1) {
                 time_step_idx.resize(kIter + 2, 0);
+            }
             time_step_idx[kIter + 1] = next_idx;
             bool reuse = false;
-            for (int p = 0; p <= kIter && !reuse; ++p)
+            for (int p = 0; p <= kIter && !reuse; ++p) {
                 if (time_step_idx[p] == next_idx && errs.bound_acc_ok[k][p] &&
                     (!fc || errs.bound_nonacc_ok[k][p])) {
                     kIterChosen = p;
                     reuse = true;
                 }
-            if (reuse) break;
+            }
+            if (reuse) {
+                break;
+            }
         }
 
         // The propagation matrices at the end of the step.
@@ -732,7 +822,9 @@ AdaptiveResult priv_reach_adaptive(TaylorLinSys &taylor, const AdaptiveParams &p
             ch.PUinf = set.PUinf[kIterChosen];
             ch.PUAsum = set.PUAsum[kIterChosen];
         }
-        if (static_cast<int>(errs.step_red.size()) <= k) errs.step_red.resize(k + 1);
+        if (static_cast<int>(errs.step_red.size()) <= k) {
+            errs.step_red.resize(k + 1);
+        }
         const double budget = P.is_u ? errs.bound_red[k][kIterChosen] : 0.0;
         errs.step_red[k] = aux_reduce(taylor, t, set, ch, budget, P.is_u);
         errs.accumulate_errors(k, kIterChosen);
@@ -741,8 +833,9 @@ AdaptiveResult priv_reach_adaptive(TaylorLinSys &taylor, const AdaptiveParams &p
         // The particular solution of the constant input is a point: it adds no error.
         const int idx = time_step_idx[kIterChosen];
         if (P.isu) {
-            if (!savedata.Pu[idx - 1])
+            if (!savedata.Pu[idx - 1]) {
                 savedata.Pu[idx - 1] = aux_particular_constant(taylor, P.u, time_step);
+            }
             set.Pu = *savedata.Pu[idx - 1];
             set.Putotal = e_adtk.matmul(set.Putotal) + set.Pu;
         }
@@ -754,8 +847,9 @@ AdaptiveResult priv_reach_adaptive(TaylorLinSys &taylor, const AdaptiveParams &p
             // No sets in a verified step; the time-point set is needed to restart the full one.
             RcontError.push_back(kNaN);
             RcontTpError.push_back(kNaN);
-            if (std::abs(time_step - max_time_step_spec) < numerics::kTimeStepMatch)
+            if (std::abs(time_step - max_time_step_spec) < numerics::kTimeStepMatch) {
                 set.Hstartp = params.R0.linear_map(*e_atkplus1) + set.Putotal.squeeze(-1);
+            }
             out.time_interval.emplace_back(std::nullopt);
             out.time_interval_error.push_back(kNaN);
             out.time_point.emplace_back(std::nullopt);
@@ -802,8 +896,9 @@ AdaptiveResult priv_reach_adaptive(TaylorLinSys &taylor, const AdaptiveParams &p
     }
 
     // The errors respect their bounds (a failure is a bug).
-    if (!errs.check_errors(RcontError, RcontTpError, out.internal_checks_ok))
+    if (!errs.check_errors(RcontError, RcontTpError, out.internal_checks_ok)) {
         CORA_FAIL(Error::report_to_dev, "priv_reach_adaptive: the error bounds were not respected");
+    }
     return out;
 }
 

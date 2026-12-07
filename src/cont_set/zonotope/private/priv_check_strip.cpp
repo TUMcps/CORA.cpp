@@ -45,25 +45,30 @@ namespace cora {
 
 void priv_check_strip(int64_t n, const Tensor &C, const Tensor &phi, const Tensor &y,
                       const char *operation) {
-    if (C.ndim() != 2 || C.shape()[1] != n)
+    if (C.ndim() != 2 || C.shape()[1] != n) {
         CORA_FAIL(Error::dimension_mismatch, std::string(operation) + ": " +
                                                  ("C must be a matrix (k, " + std::to_string(n) +
                                                   "), got the shape " + shape_text(C.shape())));
+    }
     const int64_t k = C.shape()[0];
-    if (phi.ndim() != 1 || !is_vector(phi, k))
+    if (phi.ndim() != 1 || !is_vector(phi, k)) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string(operation) + ": " +
                       ("phi must be a vector (" + std::to_string(k) +
                        "), one width per strip, got the shape " + shape_text(phi.shape())));
-    if (y.ndim() != 1 || !is_vector(y, k))
+    }
+    if (y.ndim() != 1 || !is_vector(y, k)) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string(operation) + ": " +
                       ("y must be a vector (" + std::to_string(k) +
                        "), one center per strip, got the shape " + shape_text(y.shape())));
+    }
 }
 
 void priv_check_gain(int64_t n, const Tensor &C, const Tensor &lambda, const char *operation) {
-    if (lambda.ndim() == 2 && lambda.shape()[0] == n && lambda.shape()[1] == C.shape()[0]) return;
+    if (lambda.ndim() == 2 && lambda.shape()[0] == n && lambda.shape()[1] == C.shape()[0]) {
+        return;
+    }
     // the gain has the shape (n, number of rows of C)
     CORA_FAIL(Error::dimension_mismatch, std::string(operation) + ": " +
                                              ("the gain must be a matrix (" + std::to_string(n) +
@@ -76,8 +81,9 @@ void priv_check_observer(int64_t n, const Zonotope::StripObserver &aux, const ch
     const auto rows = [](const Tensor &T) { return T.ndim() == 2 ? T.shape()[0] : -1; };
     const auto cols = [](const Tensor &T) { return T.ndim() == 2 ? T.shape()[1] : -1; };
     if (rows(aux.A) == n && cols(aux.A) == n && rows(aux.E) == n && cols(aux.C) == n &&
-        rows(aux.F) == rows(aux.C) && rows(aux.F) >= 0)
+        rows(aux.F) == rows(aux.C) && rows(aux.F) >= 0) {
         return;
+    }
     CORA_FAIL(Error::dimension_mismatch,
               std::string(operation) + ": " +
                   (std::string("the observer needs A (n, n), E (n, .), C (p, n) and F (p, .)")));

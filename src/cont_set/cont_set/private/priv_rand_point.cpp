@@ -28,13 +28,15 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 void priv_check_rand_point(int64_t N, const std::string &type) {
-    if (N < 0)
+    if (N < 0) {
         CORA_FAIL(Error::wrong_value, "rand_point: the number of points must be "
                                       "nonnegative, got " +
                                           std::to_string(N));
-    if (type != "standard" && type != "extreme")
+    }
+    if (type != "standard" && type != "extreme") {
         CORA_FAIL(Error::wrong_value,
                   "rand_point: unknown type '" + type + "'; use \"standard\" or \"extreme\"");
+    }
 }
 
 } // namespace cora

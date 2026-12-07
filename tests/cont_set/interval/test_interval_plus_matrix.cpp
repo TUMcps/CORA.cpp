@@ -49,8 +49,9 @@ void members_add_up(const std::string &b) {
     const Interval A = test::random_matrix(rng, 3, 1.0), B = test::random_matrix(rng, 3, 0.5);
     const Interval S = A + B;
     bool inside = true;
-    for (int trial = 0; trial < 30; ++trial)
+    for (int trial = 0; trial < 30; ++trial) {
         inside = inside && S.contains(test::member(A, rng) + test::member(B, rng), 1e-12);
+    }
     check(inside, b + ": members add up");
     check(close(S.half_width(), A.half_width() + B.half_width(), 1e-12), b + ": the radii add");
     const Interval batch = Interval::stack({A, B});

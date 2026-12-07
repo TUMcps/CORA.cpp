@@ -79,7 +79,9 @@ void mixing_is_an_error() {
 }
 
 void float32_follows_the_data(const std::string &b) {
-    if (b == "lean") return; // lean computes in float64 only
+    if (b == "lean") {
+        return; // lean computes in float64 only
+    }
     const Tensor x = Tensor({{1.0, 2.0}, {3.0, 4.0}}).to(DType::float32);
     check(x.dtype() == DType::float32, b + ": to float32");
     const Tensor y = x.matmul(x).add(x.eye_like()).sum(-1, true);

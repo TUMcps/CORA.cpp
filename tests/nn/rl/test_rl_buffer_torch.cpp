@@ -37,7 +37,9 @@ ReplayTransition aux_rows(int64_t first, int64_t N, const torch::TensorOptions &
     const torch::Tensor i = torch::arange(first, first + N, options);
     ReplayTransition t{torch::stack({i, i}, 1), -i.unsqueeze(1), i,
                        torch::stack({i + 0.5, i + 0.5}, 1), torch::remainder(i, 2.0)};
-    if (gens > 0) t.action_gens = (i.view({N, 1, 1}) * torch::ones({N, gens, 1}, options));
+    if (gens > 0) {
+        t.action_gens = (i.view({N, 1, 1}) * torch::ones({N, gens, 1}, options));
+    }
     return t;
 }
 
@@ -74,14 +76,18 @@ int main() {
         check(buffer.size() == 10 && buffer.position() == 2, "the ring wraps at the capacity");
         const Batch all = buffer.sample(400);
         double lowest = 1e9;
-        for (int64_t k = 0; k < 400; ++k) lowest = std::min(lowest, all.reward[k].item<double>());
+        for (int64_t k = 0; k < 400; ++k) {
+            lowest = std::min(lowest, all.reward[k].item<double>());
+        }
         check(lowest >= 2.0, "the oldest rows were overwritten");
         // a seed fixes the samples, torch's generator is not used
         torch::manual_seed(1);
         const torch::Tensor before = torch::rand({3});
         ReplayBuffer a(10, 2, 1, 0, options, 3), c(10, 2, 1, 0, options, 3),
             d(10, 2, 1, 0, options, 4);
-        for (ReplayBuffer *x : {&a, &c, &d}) x->add(aux_rows(0, 10, options, 0));
+        for (ReplayBuffer *x : {&a, &c, &d}) {
+            x->add(aux_rows(0, 10, options, 0));
+        }
         torch::manual_seed(1);
         const Batch sa = a.sample(16), sc = c.sample(16), sd = d.sample(16);
         check(torch::equal(sa.reward, sc.reward) && !torch::equal(sa.reward, sd.reward),

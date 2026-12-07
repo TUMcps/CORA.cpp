@@ -73,15 +73,18 @@ void aux_cora_step() {
         lean::Zonotope(start()), lean::Zonotope(input()), kFinal, alg, kCoraSteps);
     const auto K = static_cast<std::size_t>(kCoraSteps);
     test::check(theirs.steps.size() == K && mine.time_interval.size() >= K, "cora: the same steps");
-    if (theirs.steps.size() != K || mine.time_interval.size() < K) return;
+    if (theirs.steps.size() != K || mine.time_interval.size() < K) {
+        return;
+    }
     bool same = true;
     for (std::size_t k = 0; k < K; ++k) {
         const double size = mine.time[k + 1] - mine.time[k];
         same = same && std::abs(size - theirs.steps[k]) <= kAgreement * theirs.steps[k];
     }
     test::check(same, "cora: the step sizes of the oracle");
-    for (std::size_t k = 0; k < K; ++k)
+    for (std::size_t k = 0; k < K; ++k) {
         aux_inside("cora", mine.time_interval[k], theirs.time_interval[k]);
+    }
     aux_inside("cora", mine.time_point[K], theirs.time_point);
 }
 
@@ -94,7 +97,9 @@ void aux_closed_form() {
         lean::Zonotope(start()), lean::Zonotope(input()), kFinal, alg, kClosedSteps);
     const auto K = static_cast<std::size_t>(kClosedSteps);
     test::check(theirs.steps.size() == K && mine.time_interval.size() >= K, "the same steps");
-    if (theirs.steps.size() != K || mine.time_interval.size() < K) return;
+    if (theirs.steps.size() != K || mine.time_interval.size() < K) {
+        return;
+    }
     // the times are the exact sums of the steps, rounded: the oracle's steps give the same ones
     ExactTime t;
     for (std::size_t k = 0; k < K; ++k) {
@@ -162,7 +167,9 @@ void aux_last_step() {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("nonlinearSys.reachAdaptive",
                       [](test::oracle::Random &) { aux_closed_form(); });
     test::oracle::run("nonlinearSys.linReachAdaptive",

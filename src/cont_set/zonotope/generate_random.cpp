@@ -53,17 +53,25 @@ std::vector<double> aux_generators(int64_t n, int64_t m, const std::string &dist
     rng.uniform(length.data(), length.size(), 0.0, 1.0);
     if (distribution != "uniform") {
         // exponential(1) by inversion; gamma(2, 1) is the sum of two of them
-        for (double &l : length) l = -std::log1p(-l);
+        for (double &l : length) {
+            l = -std::log1p(-l);
+        }
         if (distribution == "gamma") {
             rng.uniform(more.data(), more.size(), 0.0, 1.0);
-            for (int64_t j = 0; j < m; ++j) length[j] -= std::log1p(-more[j]);
+            for (int64_t j = 0; j < m; ++j) {
+                length[j] -= std::log1p(-more[j]);
+            }
         }
     }
     for (int64_t j = 0; j < m; ++j) {
         double norm = 0.0;
-        for (int64_t i = 0; i < n; ++i) norm += G[i * m + j] * G[i * m + j];
+        for (int64_t i = 0; i < n; ++i) {
+            norm += G[i * m + j] * G[i * m + j];
+        }
         norm = std::sqrt(norm);
-        for (int64_t i = 0; i < n; ++i) G[i * m + j] *= length[j] / norm;
+        for (int64_t i = 0; i < n; ++i) {
+            G[i * m + j] *= length[j] / norm;
+        }
     }
     return G;
 }
@@ -75,21 +83,25 @@ std::vector<double> aux_generators(int64_t n, int64_t m, const std::string &dist
 void aux_check_inputs(const std::optional<int64_t> &dimension,
                       const std::optional<int64_t> &nr_generators,
                       const std::optional<Tensor> &center, const std::string &distribution) {
-    if (!(!dimension || *dimension >= 1))
+    if (!(!dimension || *dimension >= 1)) {
         CORA_FAIL(Error::wrong_value, "generate_random: the dimension must be at least 1, got " +
                                           std::to_string(*dimension));
-    if (!(!nr_generators || *nr_generators >= 0))
+    }
+    if (!(!nr_generators || *nr_generators >= 0)) {
         CORA_FAIL(Error::wrong_value, "generate_random: nr_generators must be nonnegative, got " +
                                           std::to_string(*nr_generators));
-    if (!(distribution == "uniform" || distribution == "exp" || distribution == "gamma"))
+    }
+    if (!(distribution == "uniform" || distribution == "exp" || distribution == "gamma")) {
         CORA_FAIL(Error::wrong_value,
                   "generate_random: the distribution must be 'uniform', 'exp' or "
                   "'gamma', got '" +
                       distribution + "'");
-    if (!(!center || center->shape() == Shape{dimension ? *dimension : center->size(-1)}))
+    }
+    if (!(!center || center->shape() == Shape{dimension ? *dimension : center->size(-1)})) {
         CORA_FAIL(Error::wrong_value,
                   "generate_random: the center must be a vector of the dimension " +
                       std::to_string(dimension ? *dimension : center->size(-1)));
+    }
 }
 
 } // namespace
@@ -103,7 +115,9 @@ CORA_FROM_NUMBERS Zonotope Zonotope::generate_random(Rng &rng, std::optional<int
                                                      const std::string &distribution) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(dimension, nr_generators, center, distribution);
+    if (checks.on()) {
+        aux_check_inputs(dimension, nr_generators, center, distribution);
+    }
 
     // 1. dimension: given, of the center, or randomly drawn
     const int64_t n = dimension ? *dimension
@@ -114,11 +128,15 @@ CORA_FROM_NUMBERS Zonotope Zonotope::generate_random(Rng &rng, std::optional<int
     // 3. center: given or randomly drawn
     std::vector<double> c(n);
     // 4. the random center
-    if (!center) rng.normal(c.data(), c.size(), 10.0);
+    if (!center) {
+        rng.normal(c.data(), c.size(), 10.0);
+    }
     // 5. generators: drawn as CORA's columns (n, m), kept as rows, on the backend of the center
     const std::vector<double> G = aux_generators(n, m, distribution, rng);
     // 6. zonotope around the given center
-    if (center) return {*center, Tensor::like(*center, G, {n, m}).matrix_transpose()};
+    if (center) {
+        return {*center, Tensor::like(*center, G, {n, m}).matrix_transpose()};
+    }
     // 7. zonotope around the random center
     return {Tensor::from_data(c, {n}), Tensor::from_data(G, {n, m}).matrix_transpose()};
 }

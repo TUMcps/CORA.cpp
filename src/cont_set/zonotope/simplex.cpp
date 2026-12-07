@@ -40,9 +40,10 @@ namespace {
 
 /// Raises if the inputs of Zonotope::simplex are wrong.
 void aux_check_inputs(const Tensor &c) {
-    if (!(c.ndim() == 1))
+    if (!(c.ndim() == 1)) {
         CORA_FAIL(Error::not_supported,
                   std::string("simplex: it supports a single zonotope, not a batch"));
+    }
 }
 
 
@@ -56,12 +57,14 @@ std::vector<double> aux_simplex_normals(int64_t n) {
     std::vector<double> normals(std::size_t((n + 1) * n));
     for (int64_t j = 0; j <= n; ++j) {
         double norm = 0.0;
-        for (int64_t k = 0; k < n; ++k)
+        for (int64_t k = 0; k < n; ++k) {
             norm += B[std::size_t(k + 1)][std::size_t(j)] * B[std::size_t(k + 1)][std::size_t(j)];
+        }
         norm = std::sqrt(norm);
         // the outer normal points away from the vertex
-        for (int64_t k = 0; k < n; ++k)
+        for (int64_t k = 0; k < n; ++k) {
             normals[std::size_t(j * n + k)] = -B[std::size_t(k + 1)][std::size_t(j)] / norm;
+        }
     }
     return normals;
 }
@@ -74,7 +77,9 @@ std::vector<double> aux_simplex_normals(int64_t n) {
 Polytope Zonotope::simplex() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(c_);
+    if (checks.on()) {
+        aux_check_inputs(c_);
+    }
 
     // 1. dimension
     const int64_t n = dim();

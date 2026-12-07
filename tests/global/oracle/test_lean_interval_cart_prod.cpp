@@ -19,7 +19,9 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("interval.cartProd", [](test::oracle::Random &rnd) {
         for (const auto &[n, m] : {std::pair{2, 3}, {5, 1}, {20, 7}}) {
             const Interval I = rnd.box(n), J = rnd.box(m);

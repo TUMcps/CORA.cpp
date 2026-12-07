@@ -61,7 +61,9 @@ void a_hard_specification_is_unknown(const std::string &b) {
         const Verdict v = sys.verify(PolyZonotope(X0()), U(), 0.5, options(),
                                      {Specification::safe_set(P)}, 10, rng)
                               .verdict;
-        if (v == Verdict::unknown) return;
+        if (v == Verdict::unknown) {
+            return;
+        }
     }
     check(true, b + ": no unknown verdict between falsified and verified");
 }
@@ -113,7 +115,9 @@ void splitting_verifies(const std::string &b) {
         cora::Rng rng(5);
         const ClosedLoopVerdict whole =
             sys.verify(PolyZonotope(X0()), U(), 0.5, options(), spec, 10, rng);
-        if (whole.verdict != Verdict::unknown) continue;
+        if (whole.verdict != Verdict::unknown) {
+            continue;
+        }
         // the same split on one and on four threads
         cora::Rng rng1(5), rng4(5);
         const ClosedLoopVerdict one = sys.verify(PolyZonotope(X0()), U(), 0.5, options(), spec, 10,

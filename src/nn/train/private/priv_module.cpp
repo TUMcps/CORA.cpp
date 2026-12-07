@@ -35,9 +35,10 @@ NeuralNetworkModuleImpl::NeuralNetworkModuleImpl(const NeuralNetwork &nn) : stru
     // check inputs
     InputChecks checks;
 
-    if (!(nn.is_dense() && nn.is_chain()))
+    if (!(nn.is_dense() && nn.is_chain())) {
         CORA_FAIL(Error::not_supported,
                   "NeuralNetworkModule: the network must be dense layers in a chain");
+    }
     for (std::size_t k = 0; k < nn.layers().size(); ++k) {
         params_.push_back(register_parameter("W" + std::to_string(k),
                                              to_torch(nn.layers()[k].W).detach().clone()));

@@ -104,7 +104,9 @@ const char *aux_unary_name(ExprOp op) {
 // A constant or a variable: states first, then the inputs.
 std::string aux_leaf_json(ExprOp op, double value, int index, int states,
                           const std::function<std::string(double)> &number) {
-    if (op == ExprOp::constant) return "{\"const\":\"" + number(value) + "\"}";
+    if (op == ExprOp::constant) {
+        return "{\"const\":\"" + number(value) + "\"}";
+    }
     return index < states ? "{\"x\":" + std::to_string(index) + "}"
                           : "{\"u\":" + std::to_string(index - states) + "}";
 }
@@ -112,24 +114,28 @@ std::string aux_leaf_json(ExprOp op, double value, int index, int states,
 // A power takes its integer exponent, a real power only as the square root.
 std::string aux_power_json(ExprOp op, const Expr &a, double value, int index, int states,
                            const std::function<std::string(double)> &number) {
-    if (op == ExprOp::pow)
+    if (op == ExprOp::pow) {
         return "{\"op\":\"pow\",\"args\":[" + a.to_json(states, number) +
                "],\"exponent\":" + std::to_string(index) + "}";
-    if (value != 0.5)
+    }
+    if (value != 0.5) {
         CORA_FAIL(Error::not_supported,
                   "Expr::to_json: the oracle has no real power other than sqrt");
+    }
     return "{\"op\":\"sqrt\",\"args\":[" + a.to_json(states, number) + "]}";
 }
 
 // An operation on one or two arguments, by the oracle's name of it.
 std::string aux_call_json(ExprOp op, const Expr &a, const Expr &b, int states,
                           const std::function<std::string(double)> &number) {
-    if (const char *name = aux_binary_name(op))
+    if (const char *name = aux_binary_name(op)) {
         return std::string("{\"op\":\"") + name + "\",\"args\":[" + a.to_json(states, number) +
                "," + b.to_json(states, number) + "]}";
-    if (const char *name = aux_unary_name(op))
+    }
+    if (const char *name = aux_unary_name(op)) {
         return std::string("{\"op\":\"") + name + "\",\"args\":[" + a.to_json(states, number) +
                "]}";
+    }
     return {};
 }
 
@@ -142,11 +148,13 @@ std::string Expr::to_json(int states, const std::function<std::string(double)> &
     // 1. the node
     const Node &n = *node_;
     // 2. a leaf is a constant or a variable
-    if (n.op == ExprOp::constant || n.op == ExprOp::var)
+    if (n.op == ExprOp::constant || n.op == ExprOp::var) {
         return aux_leaf_json(n.op, n.value, n.index, states, number);
+    }
     // 3. a power takes an integer exponent
-    if (n.op == ExprOp::pow || n.op == ExprOp::rpow)
+    if (n.op == ExprOp::pow || n.op == ExprOp::rpow) {
         return aux_power_json(n.op, n.a, n.value, n.index, states, number);
+    }
     // 4. any other node is an operation on its arguments
     return aux_call_json(n.op, n.a, n.b, states, number);
 }

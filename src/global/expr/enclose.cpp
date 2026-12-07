@@ -72,7 +72,9 @@ std::vector<Range> Expr::enclose(const std::vector<Expr> &exprs, const std::vect
     // 4. room for them
     out.reserve(exprs.size());
     // 5. each expression
-    for (const Expr &e : exprs) out.push_back(evaluate(e));
+    for (const Expr &e : exprs) {
+        out.push_back(evaluate(e));
+    }
     // 6. result
     return out;
 }

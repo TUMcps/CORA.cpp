@@ -36,7 +36,9 @@ namespace {
 /// The positions in [0, count) where `keep` (a tensor with `count` entries) is nonzero.
 std::vector<int64_t> aux_positions(const Tensor &keep, int64_t count) {
     Tensor flat = keep.detach();
-    while (flat.ndim() > 1) flat = flat.any(0); // of a batch, what some member keeps
+    while (flat.ndim() > 1) {
+        flat = flat.any(0); // of a batch, what some member keeps
+    }
     return flat.reshape({count}).nonzero();
 }
 
@@ -52,14 +54,16 @@ void priv_check_pair(const char *operation, const ConZonotope &a, const ConZonot
     const std::string name = std::string(operation) + ": ";
     // the leading axes are the batch
     const Shape shape_a = a.c().shape(), shape_b = b.c().shape();
-    if (!std::equal(shape_a.begin(), shape_a.end() - 1, shape_b.begin(), shape_b.end() - 1))
+    if (!std::equal(shape_a.begin(), shape_a.end() - 1, shape_b.begin(), shape_b.end() - 1)) {
         CORA_FAIL(Error::dimension_mismatch,
                   name + "the sets must have the same batch shape, got " + shape_text(shape_a) +
                       " and " + shape_text(shape_b));
-    if (same_dim && a.dim() != b.dim())
+    }
+    if (same_dim && a.dim() != b.dim()) {
         CORA_FAIL(Error::dimension_mismatch, name + "the sets differ in dimension, " +
                                                  std::to_string(a.dim()) + " and " +
                                                  std::to_string(b.dim()));
+    }
 }
 
 
@@ -92,7 +96,9 @@ ConZonotope priv_compact(const ConZonotope &cz) {
 ConZonotope priv_affine_image(const ConZonotope &cz, const Tensor &M,
                               const std::optional<Tensor> &t) {
     auto [c, G] = Tensor::zonotope_linear_map(M, cz.c(), cz.generators());
-    if (t) c = c + *t; // the offset is a point (..., n)
+    if (t) {
+        c = c + *t; // the offset is a point (..., n)
+    }
     return {c, G, cz.factor_polytope()};
 }
 

@@ -27,7 +27,9 @@ namespace oracle = test::oracle;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("zonoBundle.supportFunc", [](oracle::Random &rnd) {
         for (const int n : {2, 3}) {
             const ZonoBundle a = rnd.zono_bundle(n, 2, 4);

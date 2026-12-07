@@ -44,7 +44,9 @@ RlLoss Critic::train(const Batch &batch, const torch::Tensor &target, const Nois
     // 1. the weight of the size of the value set, scaled by the ramp
     CriticMethod method = options_.method;
     // 2. the weight of the set loss
-    if (auto *set = std::get_if<SetCritic>(&method)) set->eta *= weight_scale_;
+    if (auto *set = std::get_if<SetCritic>(&method)) {
+        set->eta *= weight_scale_;
+    }
     // 3. the loss
     const RlLoss loss = critic_loss(network(), batch, target, noise, method);
     // 4. reset the gradients

@@ -40,10 +40,11 @@ namespace {
 
 /// Raises if the inputs of ContSet::times are wrong.
 void aux_check_inputs(const ContSet &self, const Tensor &factor) {
-    if (!(is_vector(factor, self.dim()) || factor.numel() == 1))
+    if (!(is_vector(factor, self.dim()) || factor.numel() == 1)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "times: the factor must be a number or a vector of the set's dimension " +
                       std::to_string(self.dim()) + ", got the shape " + shape_text(factor.shape()));
+    }
 }
 
 } // namespace
@@ -54,7 +55,9 @@ void aux_check_inputs(const ContSet &self, const Tensor &factor) {
 Set ContSet::times(const Tensor &factor) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, factor);
+    if (checks.on()) {
+        aux_check_inputs(*this, factor);
+    }
 
     // 1. what the generic entry owns is checked: the class checks the rest
     checks.hand_over();

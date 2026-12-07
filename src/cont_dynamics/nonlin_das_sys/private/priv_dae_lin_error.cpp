@@ -78,14 +78,17 @@ void aux_rows(const std::vector<std::optional<Range>> &H, int64_t count, int64_t
     for (int64_t i = 0; i < count; ++i) {
         std::vector<double> m(std::size_t(d * d), 0.0);
         double q = 0;
-        for (int64_t j = 0; j < d; ++j)
+        for (int64_t j = 0; j < d; ++j) {
             for (int64_t k = 0; k < d; ++k) {
                 const auto &h = H[std::size_t((i * d + j) * d + k)];
-                if (!h) continue;
+                if (!h) {
+                    continue;
+                }
                 const double lo = h->lo.data()[0], hi = h->hi.data()[0];
                 m[std::size_t(j * d + k)] = 0.5 * (lo + hi);
                 q += dz[std::size_t(j)] * (0.5 * (hi - lo)) * dz[std::size_t(k)];
             }
+        }
         mid.push_back(Tensor::like(like, m, {d, d}));
         quad.push_back(0.5 * q);
     }
@@ -103,7 +106,9 @@ Remainder aux_remainder(const NonlinDASys &sys, const Tensor &p_x, const Tensor 
     const Interval dx = priv_with_origin(Rx.interval());
     const Interval dy = priv_with_origin((Ry_cor + Ry_add).interval());
     std::optional<Interval> du;
-    if (m > 0) du = priv_with_origin(Uz->interval());
+    if (m > 0) {
+        du = priv_with_origin(Uz->interval());
+    }
     const auto [Hf, Hg] = sys.hessian_enclosure(
         Range(aux_col(dx.inf()) + p_x, aux_col(dx.sup()) + p_x),
         Range(aux_col(dy.inf()) + p_y, aux_col(dy.sup()) + p_y),
@@ -111,8 +116,9 @@ Remainder aux_remainder(const NonlinDASys &sys, const Tensor &p_x, const Tensor 
     // the set of (x, y, u) of CORA: the center of the added y is one more generator of y
     std::vector<Tensor> y_gens{Ry_cor.generators().matrix_transpose()};
     const std::vector<double> add_c = Ry_add.center().data();
-    if (std::any_of(add_c.begin(), add_c.end(), [](double v) { return v != 0.0; }))
+    if (std::any_of(add_c.begin(), add_c.end(), [](double v) { return v != 0.0; })) {
         y_gens.push_back(Ry_add.center().expand_dims(-1));
+    }
     y_gens.push_back(Ry_add.generators().matrix_transpose());
     const Tensor y_part = Tensor::concat(y_gens, -1);
     const Tensor no_x =
@@ -122,13 +128,20 @@ Remainder aux_remainder(const NonlinDASys &sys, const Tensor &p_x, const Tensor 
     const Tensor G = Tensor::concat(
         {Tensor::concat({Rx.generators().matrix_transpose(), no_x}, -1), y_part}, -2);
     Zonotope Z = Zonotope(c.squeeze(-1), G.matrix_transpose());
-    if (m > 0) Z = Z.cart_prod(*Uz);
+    if (m > 0) {
+        Z = Z.cart_prod(*Uz);
+    }
     const Zonotope R_xyu = Z.reduce(error_order);
     // the largest |dz| per coordinate over the boxes
     std::vector<double> dz = aux_abs_max(dx).data();
-    for (const double v : aux_abs_max(dy).data()) dz.push_back(v);
-    if (du)
-        for (const double v : aux_abs_max(*du).data()) dz.push_back(v);
+    for (const double v : aux_abs_max(dy).data()) {
+        dz.push_back(v);
+    }
+    if (du) {
+        for (const double v : aux_abs_max(*du).data()) {
+            dz.push_back(v);
+        }
+    }
     // the midpoint matrices and the radius terms of the rows of f, then of g
     std::vector<Tensor> Hf_mid, Hg_mid;
     std::vector<double> x_rad, y_rad;
@@ -195,7 +208,9 @@ Parts aux_composed(const DaeLinearized &lin, const Zonotope &R, const Zonotope &
         const Tensor p_u = s.Uv.matmul(decomposition.v_gen.expand_dims(-1)) + s.Uy.matmul(y_star) +
                            s.Uu.matmul(lin.u_star.expand_dims(-1));
         Zonotope Usub = R_y.linear_map(s.Uy);
-        if (U0) Usub = Usub + U0->linear_map(s.Uu);
+        if (U0) {
+            Usub = Usub + U0->linear_map(s.Uu);
+        }
         const Remainder r =
             aux_remainder(s.sys, p_x, p_y, p_u, R.linear_map(s.X), R_y_cor.linear_map(s.Y),
                           R_y_add.linear_map(s.Y), Usub, alg.error_order);
@@ -227,7 +242,9 @@ DaeError priv_dae_lin_error(const NonlinDASys &sys, const DaeLinearized &lin, co
     const Tensor minus_F_inv = lin.F_inv * -1.0;
     const Zonotope R_y_cor = (R.linear_map(lin.D) + lin.g_star).linear_map(minus_F_inv);
     Zonotope uncorrelated = V_y;
-    if (U0) uncorrelated = uncorrelated + (*U0).linear_map(lin.E);
+    if (U0) {
+        uncorrelated = uncorrelated + (*U0).linear_map(lin.E);
+    }
     const Zonotope R_y_add = uncorrelated.linear_map(minus_F_inv);
     // the error of the flow, of f and of g
     const Parts error = decomposition
@@ -235,7 +252,9 @@ DaeError priv_dae_lin_error(const NonlinDASys &sys, const DaeLinearized &lin, co
                             : aux_whole(sys, lin, R, R_y_cor, R_y_add, U0, alg);
     // the algebraic variables over the step, and the bounds
     Zonotope u_part = R.linear_map(lin.D) + lin.g_star;
-    if (U0) u_part = u_part + (*U0).linear_map(lin.E);
+    if (U0) {
+        u_part = u_part + (*U0).linear_map(lin.E);
+    }
     const Zonotope algebraic =
         ((u_part + error.y).linear_map(minus_F_inv) + lin.y_star).reduce(alg.zonotope_order);
     return {error.set, aux_bound(error.set), aux_bound(error.x), aux_bound(error.y), algebraic};

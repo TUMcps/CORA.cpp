@@ -96,7 +96,9 @@ KrylovSubspace Krylov::subspace(const cora::Tensor &A, const cora::Tensor &c, in
                                  {"tf", tf},
                                  {"tol", tol},
                                  {"eps", eps}};
-    if (fuel >= 0) request.push_back({"fuel", fuel});
+    if (fuel >= 0) {
+        request.push_back({"fuel", fuel});
+    }
     KrylovSubspace out;
     aux_subspace(ask("krylov.subspace", request), out);
     return out;
@@ -116,7 +118,9 @@ KrylovWindows Krylov::windows(const cora::Tensor &A, const cora::Tensor &c, int 
                                  {"timeStep", time_step},
                                  {"taylorTerms", taylor_terms},
                                  {"zonotopeOrder", zonotope_order}};
-    if (fuel >= 0) request.push_back({"fuel", fuel});
+    if (fuel >= 0) {
+        request.push_back({"fuel", fuel});
+    }
     const Reply r = ask("krylov.windows", request);
     KrylovWindows out;
     aux_subspace(r, out);

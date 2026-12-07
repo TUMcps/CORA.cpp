@@ -50,11 +50,12 @@ void the_go_model_is_the_simulation(const std::string &b) {
     for (int64_t k = 0; k < 5; ++k) {
         Tensor y = H.C.slice(0, k, k + 1).squeeze(0).matmul(x0.matrix_transpose());
         // the inputs of every step j through D_kj
-        for (int64_t j = 0; j < 5; ++j)
+        for (int64_t j = 0; j < 5; ++j) {
             y = y + H.D.slice(0, k, k + 1)
                         .slice(1, j, j + 1)
                         .reshape(Shape{2, 2})
                         .matmul(u.slice(1, j, j + 1).reshape(Shape{4, 2}).matrix_transpose());
+        }
         const Tensor offset = Z.y()->slice(2, k, k + 1).reshape(Shape{2, 1});
         check(test::close((y + offset).matrix_transpose(),
                           T.y()->slice(2, k, k + 1).reshape(Shape{4, 2}), 1e-12),

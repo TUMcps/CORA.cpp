@@ -50,21 +50,31 @@ std::pair<std::vector<double>, std::vector<double>> aux_range(const Zonotope &Z,
 
 /// Whether the zonotope can satisfy every inequality A x <= b of the polytope.
 bool aux_inequalities_hold(const Zonotope &Z, const Polytope &P) {
-    if (P.A().shape()[0] == 0) return true;
+    if (P.A().shape()[0] == 0) {
+        return true;
+    }
     const auto [lo, hi] = aux_range(Z, P.A());
     const std::vector<double> b = P.b().data();
-    for (std::size_t i = 0; i < b.size(); ++i)
-        if (b[i] < lo[i]) return false;
+    for (std::size_t i = 0; i < b.size(); ++i) {
+        if (b[i] < lo[i]) {
+            return false;
+        }
+    }
     return true;
 }
 
 /// Whether the zonotope can satisfy every equality Ae x = be of the polytope, up to tol.
 bool aux_equalities_hold(const Zonotope &Z, const Polytope &P, double tol) {
-    if (P.Ae().shape()[0] == 0) return true;
+    if (P.Ae().shape()[0] == 0) {
+        return true;
+    }
     const auto [lo, hi] = aux_range(Z, P.Ae());
     const std::vector<double> be = P.be().data();
-    for (std::size_t i = 0; i < be.size(); ++i)
-        if (be[i] < lo[i] - tol || be[i] > hi[i] + tol) return false;
+    for (std::size_t i = 0; i < be.size(); ++i) {
+        if (be[i] < lo[i] - tol || be[i] > hi[i] + tol) {
+            return false;
+        }
+    }
     return true;
 }
 
@@ -75,10 +85,11 @@ bool aux_equalities_hold(const Zonotope &Z, const Polytope &P, double tol) {
 void aux_check_inputs(const PolyZonotope &self, const Tol &tol_arg, const Tensor &c,
                       const Polytope &P) {
     check_tol(tol_arg, c.dtype(), "is_intersecting");
-    if (!(P.dim() == self.dim()))
+    if (!(P.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "is_intersecting: the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(P.dim()));
+    }
 }
 
 } // namespace
@@ -89,14 +100,18 @@ void aux_check_inputs(const PolyZonotope &self, const Tol &tol_arg, const Tensor
 bool PolyZonotope::is_intersecting(const Polytope &P, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, c_, P);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, c_, P);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
     // 2. the enclosing zonotope
     const Zonotope Z = zonotope();
     // 3. the inequalities
-    if (!aux_inequalities_hold(Z, P)) return false;
+    if (!aux_inequalities_hold(Z, P)) {
+        return false;
+    }
     // 4. the equalities
     return aux_equalities_hold(Z, P, tol);
 }

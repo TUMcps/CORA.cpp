@@ -42,8 +42,9 @@ Tensor priv_select_generators(const Tensor &G, const std::vector<int64_t> &colum
     // all generators in their order: the tensor itself
     if (int64_t(columns.size()) == G.shape()[a]) {
         int64_t next = 0;
-        if (std::all_of(columns.begin(), columns.end(), [&](int64_t j) { return j == next++; }))
+        if (std::all_of(columns.begin(), columns.end(), [&](int64_t j) { return j == next++; })) {
             return G;
+        }
     }
     return G.take(columns, axis);
 }

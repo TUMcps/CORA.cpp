@@ -18,8 +18,11 @@ using test::check;
 namespace {
 
 bool has_corner(const std::vector<Point3> &corners, const Point3 &p) {
-    for (const Point3 &q : corners)
-        if (q == p) return true;
+    for (const Point3 &q : corners) {
+        if (q == p) {
+            return true;
+        }
+    }
     return false;
 }
 
@@ -27,10 +30,13 @@ void the_corners_of_a_box(const std::string &b) {
     const Interval I(test::vec({0, -1, 2}), test::vec({1, 3, 5}));
     const std::vector<std::vector<Point3>> V = I.vertices_3d();
     check(V.size() == 1 && V[0].size() == 8, b + ": eight corners of one box");
-    for (double x : {0.0, 1.0})
-        for (double y : {-1.0, 3.0})
-            for (double z : {2.0, 5.0})
+    for (double x : {0.0, 1.0}) {
+        for (double y : {-1.0, 3.0}) {
+            for (double z : {2.0, 5.0}) {
                 check(has_corner(V[0], {x, y, z}), b + ": the corner is there");
+            }
+        }
+    }
 }
 
 void invalid_input_and_checks_off() {

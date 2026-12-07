@@ -62,8 +62,12 @@ bool aux_flat_pair(HostH H, double tol) {
     priv_normalize_rows(H);
     for (std::size_t r = 0; r < H.A.size(); ++r) {
         for (std::size_t c = 0; c < r; ++c) {
-            if (!within_tol(priv_dot(H.A[r], H.A[c]), -1.0, machine_eps())) continue;
-            if (-H.b[c] > H.b[r] || within_tol(-H.b[c], H.b[r], tol)) return true;
+            if (!within_tol(priv_dot(H.A[r], H.A[c]), -1.0, machine_eps())) {
+                continue;
+            }
+            if (-H.b[c] > H.b[r] || within_tol(-H.b[c], H.b[r], tol)) {
+                return true;
+            }
         }
     }
     return false;
@@ -85,8 +89,12 @@ bool aux_slack_positive(const HostH &H) {
     lp.lb[std::size_t(H.n)] = 0.0;
     const LinProgResult r = linprog(lp);
     // no point: empty; no bound on the slack: an unbounded set with interior
-    if (r.status == LinProgResult::Status::infeasible) return false;
-    if (r.status == LinProgResult::Status::unbounded) return true;
+    if (r.status == LinProgResult::Status::infeasible) {
+        return false;
+    }
+    if (r.status == LinProgResult::Status::unbounded) {
+        return true;
+    }
     return !within_tol(0.0, r.fval, numerics::kPolytopeFullDim);
 }
 
@@ -101,11 +109,17 @@ std::optional<Row> aux_perpendicular_extent(const HostH &H, const Rows &X) {
     HostH ext{H.n + int64_t(k), {}, H.b, {}, H.be};
     const auto widen = [&](const Row &a) {
         Row row = a;
-        for (const Row &column : X) row.push_back(priv_dot(a, column));
+        for (const Row &column : X) {
+            row.push_back(priv_dot(a, column));
+        }
         return row;
     };
-    for (const Row &a : H.A) ext.A.push_back(widen(a));
-    for (const Row &a : H.Ae) ext.Ae.push_back(widen(a));
+    for (const Row &a : H.A) {
+        ext.A.push_back(widen(a));
+    }
+    for (const Row &a : H.Ae) {
+        ext.Ae.push_back(widen(a));
+    }
     for (const Row &column : X) {
         Row row = column;
         row.resize(n + k, 0.0);
@@ -127,7 +141,9 @@ std::optional<Row> aux_perpendicular_extent(const HostH &H, const Rows &X) {
             s = priv_support(fixed, y, true);
             s.value = kInf;
         }
-        if (s.status == Support::Status::infeasible || s.value <= best) continue;
+        if (s.status == Support::Status::infeasible || s.value <= best) {
+            continue;
+        }
         best = s.value;
         maximizer = Row(s.x.begin(), s.x.begin() + std::ptrdiff_t(n));
     }
@@ -139,20 +155,33 @@ std::optional<Row> aux_perpendicular_extent(const HostH &H, const Rows &X) {
 Rows aux_halfspace_span(const Polytope &P) {
     HostH H = priv_host_h(P.constraints());
     const std::optional<Row> x0 = priv_chebyshev_center(H);
-    if (!x0 || std::isnan((*x0)[0])) return {};
+    if (!x0 || std::isnan((*x0)[0])) {
+        return {};
+    }
     // the set shifted by -x0: the offsets lose A x0
-    for (std::size_t i = 0; i < H.A.size(); ++i) H.b[i] -= priv_dot(H.A[i], *x0);
-    for (std::size_t i = 0; i < H.Ae.size(); ++i) H.be[i] -= priv_dot(H.Ae[i], *x0);
+    for (std::size_t i = 0; i < H.A.size(); ++i) {
+        H.b[i] -= priv_dot(H.A[i], *x0);
+    }
+    for (std::size_t i = 0; i < H.Ae.size(); ++i) {
+        H.be[i] -= priv_dot(H.Ae[i], *x0);
+    }
     Rows span;
     for (int64_t i = 0; i < H.n; ++i) {
         const std::optional<Row> x = aux_perpendicular_extent(H, span);
         double largest = 0.0;
-        if (x)
-            for (const double v : *x) largest = std::max(largest, std::abs(v));
-        if (largest <= numerics::kPolytopeSubspace) break;
+        if (x) {
+            for (const double v : *x) {
+                largest = std::max(largest, std::abs(v));
+            }
+        }
+        if (largest <= numerics::kPolytopeSubspace) {
+            break;
+        }
         const double norm = priv_norm(*x);
         Row unit = *x;
-        for (double &v : unit) v /= norm;
+        for (double &v : unit) {
+            v /= norm;
+        }
         span.push_back(unit);
     }
     return span;
@@ -173,8 +202,12 @@ std::pair<bool, Tensor> aux_vertex_span(const Tensor &vertices, double tol) {
     }
     const Tensor centered = V - V.mean(-1, true);
     const int64_t rank = centered.shape().back() == 0 ? 0 : centered.matrix_rank(tol);
-    if (rank == n) return {true, identity_block(V, n)};
-    if (rank == 0) return {false, zeros_block(V, n, 0)};
+    if (rank == n) {
+        return {true, identity_block(V, n)};
+    }
+    if (rank == 0) {
+        return {false, zeros_block(V, n, 0)};
+    }
     return {false, centered.svd()[0].slice(-1, 0, rank)};
 }
 
@@ -192,9 +225,13 @@ std::pair<bool, Tensor> aux_span_1d(const Polytope &P) {
 /// of its affine span.
 std::pair<bool, Tensor> aux_span_halfspaces(const Polytope &P) {
     const int64_t n = P.dim();
-    if (priv_polytope_is_empty(P)) return {false, zeros_block(P.A(), n, 0)};
+    if (priv_polytope_is_empty(P)) {
+        return {false, zeros_block(P.A(), n, 0)};
+    }
     const Rows span = aux_halfspace_span(P);
-    if (int64_t(span.size()) == n) return {true, identity_block(P.A(), n)};
+    if (int64_t(span.size()) == n) {
+        return {true, identity_block(P.A(), n)};
+    }
     // the vectors of the span are the columns of the basis
     return {false, priv_points_tensor(P.A(), n, span).matrix_transpose()};
 }
@@ -205,17 +242,19 @@ std::pair<bool, Tensor> aux_span_halfspaces(const Polytope &P) {
 /// Raises if the inputs of Polytope::is_full_dim_subspace are wrong.
 void aux_check_inputs(const Tol &tol_arg, const Tensor &like) {
     check_tol(tol_arg, like.dtype(), "is_full_dim");
-    if (!(like.ndim() == 2))
+    if (!(like.ndim() == 2)) {
         CORA_FAIL(Error::not_supported,
                   std::string("is_full_dim: it supports a single polytope, not a batch"));
+    }
 }
 
 /// Raises if the inputs of Polytope::is_full_dim are wrong.
 void aux_check_is_full_dim(const Tol &tol_arg, const Tensor &like) {
     check_tol(tol_arg, like.dtype(), "is_full_dim");
-    if (!(like.ndim() == 2))
+    if (!(like.ndim() == 2)) {
         CORA_FAIL(Error::not_supported,
                   std::string("is_full_dim: it supports a single polytope, not a batch"));
+    }
 }
 
 } // namespace
@@ -227,14 +266,20 @@ std::pair<bool, Tensor> Polytope::is_full_dim_subspace(Tol tol_arg) const {
     // check inputs
     InputChecks checks;
 
-    if (checks.on()) aux_check_inputs(tol_arg, is_h_rep() ? A_ : V_);
+    if (checks.on()) {
+        aux_check_inputs(tol_arg, is_h_rep() ? A_ : V_);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
     // 2. the vertices
-    if (is_v_rep()) return aux_vertex_span(V_, tol);
+    if (is_v_rep()) {
+        return aux_vertex_span(V_, tol);
+    }
     // 3. in 1D the vertices of the halfspaces
-    if (dim() == 1) return aux_span_1d(*this);
+    if (dim() == 1) {
+        return aux_span_1d(*this);
+    }
     // 4. else the span of the halfspaces
     return aux_span_halfspaces(*this);
 }
@@ -242,12 +287,16 @@ std::pair<bool, Tensor> Polytope::is_full_dim_subspace(Tol tol_arg) const {
 bool Polytope::is_full_dim(Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_is_full_dim(tol_arg, is_h_rep() ? A_ : V_);
+    if (checks.on()) {
+        aux_check_is_full_dim(tol_arg, is_h_rep() ? A_ : V_);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
     // 2. vertices and lines: by the subspace
-    if (is_v_rep() || dim() == 1) return is_full_dim_subspace(tol).first;
+    if (is_v_rep() || dim() == 1) {
+        return is_full_dim_subspace(tol).first;
+    }
     // 3. the halfspaces
     const HostH H = priv_host_h(constraints());
     // 4. equalities leave no interior; else opposite rows must not touch and some slack must remain

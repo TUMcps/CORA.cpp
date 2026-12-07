@@ -79,14 +79,18 @@ ConZonotope aux_outputs(const std::vector<QuadRow> &rows, const Polytope &F) {
 /// Raises if the inputs of ConZonotope::quad_map are wrong.
 void aux_check_inputs(const ConZonotope &self, const std::vector<Tensor> &Q) {
     const std::string problem = priv_quad_map_problem(Q, self.dim());
-    if (!(problem.empty())) CORA_FAIL(Error::dimension_mismatch, "quad_map: " + problem);
+    if (!(problem.empty())) {
+        CORA_FAIL(Error::dimension_mismatch, "quad_map: " + problem);
+    }
 }
 
 /// Raises if the inputs of ConZonotope::quad_map are wrong.
 void aux_check_inputs(const ConZonotope &self, const std::vector<Tensor> &Q,
                       const ConZonotope &cz2) {
     const std::string problem = priv_quad_map_problem(Q, self.dim());
-    if (!(problem.empty())) CORA_FAIL(Error::dimension_mismatch, "quad_map: " + problem);
+    if (!(problem.empty())) {
+        CORA_FAIL(Error::dimension_mismatch, "quad_map: " + problem);
+    }
     priv_check_pair("quad_map", self, cz2, true);
 }
 
@@ -98,7 +102,9 @@ void aux_check_inputs(const ConZonotope &self, const std::vector<Tensor> &Q,
 ConZonotope ConZonotope::quad_map(const std::vector<Tensor> &Q) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, Q);
+    if (checks.on()) {
+        aux_check_inputs(*this, Q);
+    }
 
     // 1. the rescaled set
     const ConZonotope cz = aux_rescaled(*this);
@@ -111,8 +117,9 @@ ConZonotope ConZonotope::quad_map(const std::vector<Tensor> &Q) const {
     // 5. room for every output
     rows.reserve(Q.size());
     // 6. one row per output
-    for (const Tensor &Qi : Q)
+    for (const Tensor &Qi : Q) {
         rows.push_back(priv_quad_map_single_row(full_t.matmul(Qi).matmul(full), N));
+    }
     // 7. the constraints sit on the linear block, between the N squares and the N(N-1)/2 products
     return aux_outputs(rows, cz.factor_polytope().pad_right(N).pad_left(N * (N - 1) / 2));
 }
@@ -120,7 +127,9 @@ ConZonotope ConZonotope::quad_map(const std::vector<Tensor> &Q) const {
 ConZonotope ConZonotope::quad_map(const ConZonotope &cz2, const std::vector<Tensor> &Q) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, Q, cz2);
+    if (checks.on()) {
+        aux_check_inputs(*this, Q, cz2);
+    }
 
     // 1. the rescaled sets
     const ConZonotope first = aux_rescaled(*this), second = aux_rescaled(cz2);
@@ -133,7 +142,9 @@ ConZonotope ConZonotope::quad_map(const ConZonotope &cz2, const std::vector<Tens
     // 5. room for every output
     rows.reserve(Q.size());
     // 6. one row per output
-    for (const Tensor &Qi : Q) rows.push_back(aux_mixed_row(full_t.matmul(Qi).matmul(full2)));
+    for (const Tensor &Qi : Q) {
+        rows.push_back(aux_mixed_row(full_t.matmul(Qi).matmul(full2)));
+    }
     // 7. the constraints of cz2 sit on the first N2 factors and those of cz on the next N1
     const int64_t width = (N1 + 1) * (N2 + 1) - 1;
     // 8. the constraints

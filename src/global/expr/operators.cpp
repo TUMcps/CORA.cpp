@@ -89,9 +89,12 @@ Expr operator+(const Expr &a, const Expr &b) { return plus(a, b); }
 
 /// The difference of two expressions.
 Expr operator-(const Expr &a, const Expr &b) {
-    if (ExprMaker::is_const(b, 0)) return a;
-    if (ExprMaker::is_const(a) && ExprMaker::is_const(b))
+    if (ExprMaker::is_const(b, 0)) {
+        return a;
+    }
+    if (ExprMaker::is_const(a) && ExprMaker::is_const(b)) {
         return Expr(ExprMaker::node(a).value - ExprMaker::node(b).value);
+    }
     return ExprMaker::make(ExprOp::sub, a, b);
 }
 
@@ -125,7 +128,9 @@ Expr operator/(const Expr &a, const Expr &b) { return rdivide(a, b); }
 
 /// The negated expression.
 Expr operator-(const Expr &a) {
-    if (ExprMaker::is_const(a)) return Expr(-ExprMaker::node(a).value);
+    if (ExprMaker::is_const(a)) {
+        return Expr(-ExprMaker::node(a).value);
+    }
     return ExprMaker::make(ExprOp::neg, a);
 }
 

@@ -25,12 +25,15 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("interval.dirac", [](test::oracle::Random &rnd) {
         for (const int n : {2, 5, 20}) {
             const Interval I = rnd.box(n);
-            for (const int64_t order : {0, 1, 2, 3})
+            for (const int64_t order : {0, 1, 2, 3}) {
                 test::oracle::check(I.dirac(order), lean::Interval(I).dirac(order));
+            }
         }
         if (test::oracle::nearest_is_strict()) {
             const Interval tiny(test::vec({std::ldexp(1.0, -100)}), test::vec({1.0}));

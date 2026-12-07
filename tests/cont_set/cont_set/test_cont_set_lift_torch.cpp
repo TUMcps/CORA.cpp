@@ -45,10 +45,11 @@ int main() {
         },
         test::random_zonotope(3, 4));
     // the norms of every type
-    for (const Tensor::Norm type : {Tensor::Norm::one, Tensor::Norm::two, Tensor::Norm::inf})
+    for (const Tensor::Norm type : {Tensor::Norm::one, Tensor::Norm::two, Tensor::Norm::inf}) {
         test::gradcheck(
             "norm", [&](const Inputs &x) { return Inputs{S(zonotope(x)).norm(type)}; },
             test::random_zonotope(3, 4));
+    }
     test::gradcheck(
         "enclose",
         [&](const Inputs &x) {

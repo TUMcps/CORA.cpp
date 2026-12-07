@@ -32,16 +32,24 @@ namespace {
 
 // Whether the kind is one of CORA.cpp's activations with a line of its own (nnLayer.relaxation's).
 bool aux_is_line(const std::string &kind) {
-    for (const char *line : {"exp", "reciprocal", "cube", "inverse", "softplus", "root", "invSqrt"})
-        if (kind == line) return true;
+    for (const char *line :
+         {"exp", "reciprocal", "cube", "inverse", "softplus", "root", "invSqrt"}) {
+        if (kind == line) {
+            return true;
+        }
+    }
     return false;
 }
 
 // The depths of the line of `kind` (nnLayer.relaxation's k and p, unused at nearest).
 void aux_depths(const std::string &kind, std::vector<Operand> &args) {
-    if (kind == "exp" || kind == "softplus" || kind == "invSqrt" || kind == "sin" || kind == "cos")
+    if (kind == "exp" || kind == "softplus" || kind == "invSqrt" || kind == "sin" ||
+        kind == "cos") {
         args.push_back({"k", int64_t(30)});
-    if (aux_is_line(kind)) args.push_back({"p", int64_t(60)});
+    }
+    if (aux_is_line(kind)) {
+        args.push_back({"p", int64_t(60)});
+    }
 }
 
 // A vector as CORA's column (n, 1) on the wire.
@@ -50,7 +58,9 @@ Tensor aux_column(const cora::Tensor &t) { return Tensor(t.reshape({t.numel(), 1
 // A list of integers on the wire.
 Json aux_ints(const std::vector<int64_t> &v) {
     Json a = Json::array();
-    for (const int64_t x : v) a.push(x);
+    for (const int64_t x : v) {
+        a.push(x);
+    }
     return a;
 }
 
@@ -81,8 +91,9 @@ Json aux_layer(const NnLayer &layer, std::string &dtype) {
         j.set("k", int64_t(layer.k));
     } else if (aux_is_line(layer.kind)) {
         // the depths of exp's reduction and of the log and root iterations (unused at nearest)
-        if (layer.kind == "exp" || layer.kind == "softplus" || layer.kind == "invSqrt")
+        if (layer.kind == "exp" || layer.kind == "softplus" || layer.kind == "invSqrt") {
             j.set("k", int64_t(30));
+        }
         j.set("p", int64_t(60));
     } else if (layer.kind == "conv") {
         // the geometry, then the kernel and the bias
@@ -93,7 +104,9 @@ Json aux_layer(const NnLayer &layer, std::string &dtype) {
     } else if (layer.kind == "elementwiseAffine" || layer.kind == "batchNorm" ||
                layer.kind == "avgPool" || layer.kind == "lipLinear") {
         // the fields as the factory wrote them, the weights' dtype from the first one
-        if (layer.W.defined()) dtype = Tensor(layer.W).dtype();
+        if (layer.W.defined()) {
+            dtype = Tensor(layer.W).dtype();
+        }
         j = layer.geometry;
         j.set("kind", layer.kind);
     } else if (layer.kind != "relu" && layer.kind != "sign" && layer.kind != "square") {
@@ -104,7 +117,9 @@ Json aux_layer(const NnLayer &layer, std::string &dtype) {
         j.set("order", int64_t(layer.order[0]));
     } else if (!layer.order.empty()) {
         Json orders = Json::array();
-        for (const int k : layer.order) orders.push(int64_t(k));
+        for (const int k : layer.order) {
+            orders.push(int64_t(k));
+        }
         j.set("order", std::move(orders));
     }
     return j;
@@ -116,21 +131,27 @@ Json aux_graph_layer(const NnGraphLayer &layer, std::string &dtype) {
     dtype = W.dtype();
     Json j = Json::object();
     j.set("W", W.to_json()).set("b", aux_column(layer.b).to_json());
-    if (layer.source != NnGraphLayer::kPrevious) j.set("source", layer.source);
+    if (layer.source != NnGraphLayer::kPrevious) {
+        j.set("source", layer.source);
+    }
     // each residual's source, and its map unless the identity
     if (!layer.residuals.empty()) {
         Json residuals = Json::array();
         for (const NnGraphResidual &r : layer.residuals) {
             Json e = Json::object();
             e.set("source", r.source);
-            if (r.R.defined()) e.set("R", Tensor(r.R).to_json());
+            if (r.R.defined()) {
+                e.set("R", Tensor(r.R).to_json());
+            }
             residuals.push(e);
         }
         j.set("residuals", residuals);
     }
     j.set("activation", layer.activation).set("slots", layer.slots);
     // a product's line takes CORA.cpp's square root (the precision of nnLayer.productLine)
-    if (layer.activation == "product") j.set("p", int64_t(60));
+    if (layer.activation == "product") {
+        j.set("p", int64_t(60));
+    }
     return j;
 }
 
@@ -153,8 +174,9 @@ std::string aux_activation_name(Activation a) {
 
 // A chain of dense layers as the wire's list {W, b, activation}, and the dtype of its weights.
 Json aux_chain(const NeuralNetwork &nn, std::string &dtype) {
-    if (!nn.is_dense() || !nn.is_chain())
+    if (!nn.is_dense() || !nn.is_chain()) {
         CORA_FAIL(Error::not_supported, "lean: the forms and passes take a chain of dense layers");
+    }
     Json list = Json::array();
     for (std::size_t k = 0; k < nn.layers().size(); ++k) {
         const Tensor W(nn.layers()[k].W);
@@ -176,14 +198,17 @@ Json aux_zonotope(const cora::Tensor &c, const cora::Tensor &G) {
 // The gradients of the reply and the slopes of its layers (undefined for none).
 NnZonoGrad aux_zono_grad(const Reply &r) {
     NnZonoGrad out{r.get<Interval>("gc"), r.get<Interval>("gG"), {}};
-    for (const std::optional<Tensor> &m : r.get<std::vector<std::optional<Tensor>>>("slopes"))
+    for (const std::optional<Tensor> &m : r.get<std::vector<std::optional<Tensor>>>("slopes")) {
         out.slopes.push_back(m ? m->gather() : cora::Tensor());
+    }
     return out;
 }
 
 // A count of the wire: the integer, or "inf".
 Wire aux_count(double n) {
-    if (std::isinf(n)) return Wire(std::string("inf"));
+    if (std::isinf(n)) {
+        return Wire(std::string("inf"));
+    }
     return Wire(static_cast<int64_t>(n));
 }
 
@@ -253,7 +278,9 @@ NnLayer NnLayer::conv(const cora::Tensor &kernel, const cora::Tensor &bias,
     // the geometry as lists of integers
     const auto ints = [](const auto &v) {
         Json a = Json::array();
-        for (const int64_t x : v) a.push(x);
+        for (const int64_t x : v) {
+            a.push(x);
+        }
         return a;
     };
     layer.geometry = Json::object();
@@ -268,8 +295,9 @@ NnLayer NnLayer::conv(const cora::Tensor &kernel, const cora::Tensor &bias,
 
 // an activation with a line of its own: no weights, the line's depths on the wire
 NnLayer NnLayer::line(const std::string &kind) {
-    if (!aux_is_line(kind))
+    if (!aux_is_line(kind)) {
         CORA_FAIL(Error::wrong_value, "lean: '" + kind + "' is not an activation with a line");
+    }
     NnLayer layer;
     layer.kind = kind;
     return layer;
@@ -338,8 +366,12 @@ NnLayer NnLayer::lip_linear(const cora::Tensor &W, const cora::Tensor &b, double
 NnLine relaxation(const std::string &kind, const cora::Tensor &l, const cora::Tensor &u,
                   const cora::Tensor &alpha, const std::string &method) {
     std::vector<Operand> args{{"kind", kind}, {"l", Tensor(l)}, {"u", Tensor(u)}};
-    if (alpha.defined()) args.push_back({"alpha", Tensor(alpha)});
-    if (!method.empty()) args.push_back({"method", method});
+    if (alpha.defined()) {
+        args.push_back({"alpha", Tensor(alpha)});
+    }
+    if (!method.empty()) {
+        args.push_back({"method", method});
+    }
     aux_depths(kind, args);
     const Reply r = ask("nnLayer.relaxation", args);
     return {r.get<Tensor>("slope"), r.get<Tensor>("offset"), r.get<Tensor>("error")};
@@ -349,7 +381,9 @@ NnLine relaxation(const std::string &kind, const cora::Tensor &l, const cora::Te
 NnLine product_line(const cora::Tensor &c, const cora::Tensor &G, const cora::Tensor &dr) {
     // the zonotope of the two halves, the root's Newton steps and the interval center's radii
     std::vector<Operand> args{{"Z", Zonotope(c, G)}, {"p", int64_t(60)}};
-    if (dr.defined()) args.push_back({"dr", Tensor(dr)});
+    if (dr.defined()) {
+        args.push_back({"dr", Tensor(dr)});
+    }
     const Reply r = ask("nnLayer.productLine", args);
     return {r.get<Tensor>("slope"), r.get<Tensor>("offset"), r.get<Tensor>("error")};
 }
@@ -383,7 +417,9 @@ CrownLayer CrownLayer::relu(const cora::Tensor &l, const cora::Tensor &u,
     const auto column = [](const cora::Tensor &t) { return t.reshape({t.numel(), 1}); };
     layer.l = column(l);
     layer.u = column(u);
-    if (alpha.defined()) layer.alpha = column(alpha);
+    if (alpha.defined()) {
+        layer.alpha = column(alpha);
+    }
     return layer;
 }
 
@@ -402,7 +438,9 @@ Tensor backward_bound(const std::vector<CrownLayer> &layers, const cora::Tensor 
         } else {
             // a ReLU: its box and its slopes
             j.set("l", Tensor(layer.l).to_json()).set("u", Tensor(layer.u).to_json());
-            if (layer.alpha.defined()) j.set("alpha", Tensor(layer.alpha).to_json());
+            if (layer.alpha.defined()) {
+                j.set("alpha", Tensor(layer.alpha).to_json());
+            }
         }
         list.push(j);
     }
@@ -417,7 +455,9 @@ Tensor backward_bound(const std::vector<CrownLayer> &layers, const cora::Tensor 
 
 Json layers_json(const std::vector<NnLayer> &layers, std::string &dtype) {
     Json list = Json::array();
-    for (const NnLayer &layer : layers) list.push(aux_layer(layer, dtype));
+    for (const NnLayer &layer : layers) {
+        list.push(aux_layer(layer, dtype));
+    }
     return list;
 }
 
@@ -427,7 +467,9 @@ Zonotope evaluate_layer(const NnLayer &layer, const Zonotope &Z, const std::stri
     std::string dtype;
     const Json j = aux_layer(layer, dtype);
     std::vector<Operand> args{{"layer", Wire(j, dtype)}, {"Z", Z}, {"poly_method", poly_method}};
-    if (!regression_error.empty()) args.push_back({"regression_error", regression_error});
+    if (!regression_error.empty()) {
+        args.push_back({"regression_error", regression_error});
+    }
     return ask("nnLayer.evaluateZonotope", args).get<Zonotope>("Z");
 }
 
@@ -447,7 +489,9 @@ Zonotope evaluate_network(const std::vector<NnLayer> &layers, const Zonotope &Z,
     const Json list = layers_json(layers, dtype);
     std::vector<Operand> args{
         {"layers", Wire(list, dtype)}, {"Z", Z}, {"poly_method", poly_method}};
-    if (!regression_error.empty()) args.push_back({"regression_error", regression_error});
+    if (!regression_error.empty()) {
+        args.push_back({"regression_error", regression_error});
+    }
     return ask("neuralNetwork.evaluate", args).get<Zonotope>("Z");
 }
 
@@ -465,7 +509,9 @@ NnPolyResult evaluate_network_poly(const std::vector<NnLayer> &layers, const cor
                               {"P", Wire(P, dtype)},
                               {"poly_method", poly_method},
                               {"errorForm", error_form}};
-    if (!regression_error.empty()) args.push_back({"regression_error", regression_error});
+    if (!regression_error.empty()) {
+        args.push_back({"regression_error", regression_error});
+    }
     const Reply r = ask("neuralNetwork.evaluate", args);
     const Reply out = r.member("P");
     return {out.get<Tensor>("c").gather(), out.get<Tensor>("G").gather(),
@@ -479,14 +525,19 @@ std::vector<Taylm> nn_evaluate_taylm(const std::vector<NnLayer> &layers,
     std::string dtype;
     const Json list = layers_json(layers, dtype);
     Json models = Json::array();
-    for (const Taylm &t : x) models.push(t.to_json());
+    for (const Taylm &t : x) {
+        models.push(t.to_json());
+    }
     std::vector<Operand> args{{"layers", Wire(list, dtype)},
                               {"x", Wire(models, lean::dtype())},
                               {"poly_method", poly_method}};
-    if (!regression_error.empty()) args.push_back({"regression_error", regression_error});
+    if (!regression_error.empty()) {
+        args.push_back({"regression_error", regression_error});
+    }
     std::vector<Taylm> out;
-    for (const Reply &T : ask("neuralNetwork.evaluateTaylm", args).list("Y"))
+    for (const Reply &T : ask("neuralNetwork.evaluateTaylm", args).list("Y")) {
         out.push_back(Taylm::from_model(T));
+    }
     return out;
 }
 
@@ -497,7 +548,9 @@ std::vector<Taylm> nn_evaluate_taylm(const std::vector<NnLayer> &layers,
 Zonotope evaluate_graph(const std::vector<NnGraphLayer> &layers, const Zonotope &Z) {
     std::string dtype;
     Json list = Json::array();
-    for (const NnGraphLayer &layer : layers) list.push(aux_graph_layer(layer, dtype));
+    for (const NnGraphLayer &layer : layers) {
+        list.push(aux_graph_layer(layer, dtype));
+    }
     return ask("neuralNetwork.evaluateGraph", {{"layers", Wire(list, dtype)}, {"Z", Z}})
         .get<Zonotope>("Z");
 }
@@ -526,8 +579,9 @@ std::vector<NnDense> normal_form(const NeuralNetwork &nn) {
         Json j = Json::object();
         j.set("kind", "linear").set("W", layer.at("W")).set("b", layer.at("b"));
         list.push(std::move(j));
-        if (layer.at("activation").text != "identity")
+        if (layer.at("activation").text != "identity") {
             list.push(Json::object().set("kind", layer.at("activation")));
+        }
     }
     const Reply r =
         ask("neuralNetwork.normalForm", {{"layers", Wire(list, dtype)}, {"n", nn.input_dim()}});
@@ -535,10 +589,11 @@ std::vector<NnDense> normal_form(const NeuralNetwork &nn) {
     std::vector<NnDense> out;
     for (const Reply &layer : r.list("layers")) {
         const std::string kind = layer.get<std::string>("kind");
-        if (kind == "linear")
+        if (kind == "linear") {
             out.push_back({layer.get<Interval>("W"), layer.get<Interval>("b"), "identity"});
-        else if (!out.empty())
+        } else if (!out.empty()) {
             out.back().activation = kind;
+        }
     }
     return out;
 }
@@ -629,9 +684,13 @@ NnZonoGrad backprop_zonotope_batch_layer(const NnLayer &layer, const cora::Tenso
     const Json j = aux_layer(layer, dtype);
     std::vector<Operand> args{
         {"layer", Wire(j, dtype)}, {"gc", aux_column(grad_c)}, {"gG", Tensor(grad_gen)}};
-    if (layer.kind != "linear") args.push_back({"Z", Wire(aux_zonotope(c, G), dtype)});
+    if (layer.kind != "linear") {
+        args.push_back({"Z", Wire(aux_zonotope(c, G), dtype)});
+    }
     const Reply r = ask("nnLayer.backpropZonotopeBatch", args);
-    if (layer.kind == "linear") return {r.get<Interval>("gc"), r.get<Interval>("gG"), {}};
+    if (layer.kind == "linear") {
+        return {r.get<Interval>("gc"), r.get<Interval>("gG"), {}};
+    }
     return aux_zono_grad(r);
 }
 
@@ -656,8 +715,12 @@ std::vector<int64_t> input_neuron_order(const NeuralNetwork &nn, const std::stri
     std::string dtype;
     const Json chain = aux_chain(nn, dtype);
     std::vector<Operand> args{{"layers", Wire(chain, dtype)}, {"method", method}};
-    if (method == "sensitivity") args.push_back({"x", aux_column(x)});
-    if (!input_size.empty()) args.push_back({"inputSize", input_size});
+    if (method == "sensitivity") {
+        args.push_back({"x", aux_column(x)});
+    }
+    if (!input_size.empty()) {
+        args.push_back({"inputSize", input_size});
+    }
     return ask("neuralNetwork.getInputNeuronOrder", args).get<std::vector<int64_t>>("order");
 }
 
@@ -689,7 +752,9 @@ std::vector<std::vector<int64_t>> order_pattern(const NeuralNetwork &nn,
     std::string dtype;
     const Json chain = aux_chain(nn, dtype);
     std::vector<Operand> args{{"layers", Wire(chain, dtype)}};
-    if (!orders.empty()) args.push_back({"orders", orders});
+    if (!orders.empty()) {
+        args.push_back({"orders", orders});
+    }
     return ask("neuralNetwork.getOrderPattern", args)
         .get<std::vector<std::vector<int64_t>>>("pattern");
 }
@@ -704,8 +769,10 @@ ZonoBatchCount prepare_zono_batch_eval(const NeuralNetwork &nn, double num_init_
                                                       {"numInitGens", aux_count(num_init_gens)},
                                                       {"numApproxErr", aux_count(num_approx_err)}});
     ZonoBatchCount out{r.get<int64_t>("numGen"), {}};
-    for (const std::vector<int64_t> &e : r.get<std::vector<std::vector<int64_t>>>("approxErrGens"))
+    for (const std::vector<int64_t> &e :
+         r.get<std::vector<std::vector<int64_t>>>("approxErrGens")) {
         out.errors.emplace_back(e.empty() ? 0 : e[0], e.empty() ? 0 : e[1]);
+    }
     return out;
 }
 
@@ -720,8 +787,9 @@ std::vector<std::pair<cora::Tensor, cora::Tensor>> cast_weights(const NeuralNetw
     // one (W, b) per layer of the reply
     std::vector<std::pair<cora::Tensor, cora::Tensor>> out;
     for (const Reply &layer :
-         ask("neuralNetwork.castWeights", {{"layers", Wire(chain, dtype)}}).list("layers"))
+         ask("neuralNetwork.castWeights", {{"layers", Wire(chain, dtype)}}).list("layers")) {
         out.emplace_back(layer.get<Tensor>("W").gather(), layer.get<Tensor>("b").gather());
+    }
     return out;
 }
 
@@ -748,14 +816,18 @@ std::vector<std::vector<int64_t>> refine(const NeuralNetwork &nn,
             continue;
         }
         Json values = Json::array();
-        for (const double v : h) values.push(Tensor::encode(v));
+        for (const double v : h) {
+            values.push(Tensor::encode(v));
+        }
         heu.push(std::move(values));
     }
     // the options, the orders only if given
     std::vector<Operand> args{
         {"layers", Wire(chain, dtype)}, {"heuristic", Wire(heu, dtype)}, {"type", type},
         {"heuristicKind", kind},        {"maxOrder", max_order},         {"gamma", gamma}};
-    if (!orders.empty()) args.push_back({"orders", orders});
+    if (!orders.empty()) {
+        args.push_back({"orders", orders});
+    }
     return ask("neuralNetwork.refine", args).get<std::vector<std::vector<int64_t>>>("orders");
 }
 
@@ -766,8 +838,9 @@ std::vector<std::vector<int64_t>> refine(const NeuralNetwork &nn,
 NnRandom generate_random(const std::array<int64_t, 4> &sizes, const std::vector<double> &size_draws,
                          const std::vector<std::pair<cora::Tensor, cora::Tensor>> &draws) {
     Json layers = Json::array();
-    for (const auto &[W, b] : draws)
+    for (const auto &[W, b] : draws) {
         layers.push(Json::object().set("W", Tensor(W).to_json()).set("b", aux_column(b).to_json()));
+    }
     const std::string dtype = lean::dtype();
     std::vector<Operand> args{{"inputs", sizes[0]},
                               {"outputs", sizes[1]},
@@ -777,7 +850,9 @@ NnRandom generate_random(const std::array<int64_t, 4> &sizes, const std::vector<
     if (!size_draws.empty()) {
         // the units of the sizes as a column of exact scalars
         Json data = Json::array();
-        for (const double u : size_draws) data.push(Tensor::encode(u));
+        for (const double u : size_draws) {
+            data.push(Tensor::encode(u));
+        }
         Json column = Json::object();
         column.set("rows", int64_t(size_draws.size())).set("cols", int64_t(1)).set("data", data);
         args.push_back({"sizeDraws", Wire(column, dtype)});
@@ -787,8 +862,9 @@ NnRandom generate_random(const std::array<int64_t, 4> &sizes, const std::vector<
     NnRandom out;
     out.sizes = {r.get<int64_t>("inputs"), r.get<int64_t>("outputs"), r.get<int64_t>("layers"),
                  r.get<int64_t>("hidden")};
-    for (const Reply &layer : r.list("network"))
+    for (const Reply &layer : r.list("network")) {
         out.layers.emplace_back(layer.get<Interval>("W"), layer.get<Interval>("b"));
+    }
     return out;
 }
 
@@ -799,11 +875,15 @@ init_weights(const NeuralNetwork &nn, const std::string &method, const std::vect
     std::string dtype;
     const Json chain = aux_chain(nn, dtype);
     Json units = Json::array();
-    for (const cora::Tensor &u : draws) units.push(aux_column(u).to_json());
+    for (const cora::Tensor &u : draws) {
+        units.push(aux_column(u).to_json());
+    }
     std::vector<Operand> args{{"layers", Wire(chain, dtype)},
                               {"method", method},
                               {normals ? "normals" : "draws", Wire(units, dtype)}};
-    if (!which.empty()) args.push_back({"which", which});
+    if (!which.empty()) {
+        args.push_back({"which", which});
+    }
     // the layers drawn again by `which`, in the order of the reply
     std::vector<std::optional<Interval>> out;
     const std::vector<Reply> replies = ask("neuralNetwork.initWeights", args).list("layers");
@@ -826,8 +906,9 @@ NnSystem nonlinear_sys_dt(const NeuralNetwork &nn, const cora::Tensor &x, const 
         ask("neuralNetwork.nonlinearSysDT",
             {{"layers", Wire(chain, dtype)}, {"x", aux_column(x)}, {"u", aux_column(u)}});
     NnSystem out{r.get<Interval>("y"), r.get<Interval>("C"), {}};
-    for (const Reply &block : r.list("D"))
+    for (const Reply &block : r.list("D")) {
         out.D.emplace_back(block.get<Tensor>("inf"), block.get<Tensor>("sup"));
+    }
     return out;
 }
 
@@ -839,9 +920,15 @@ std::vector<int64_t> explain(const NeuralNetwork &nn, const cora::Tensor &x, int
     for (std::size_t k = 0; k < nn.layers().size(); ++k) {
         layers.push_back(NnLayer::linear(nn.layers()[k].W, nn.layers()[k].b));
         const Activation a = nn.activations()[k];
-        if (a == Activation::relu) layers.push_back(NnLayer::relu());
-        if (a == Activation::sigmoid) layers.push_back(NnLayer::sigmoid());
-        if (a == Activation::tanh) layers.push_back(NnLayer::tanh());
+        if (a == Activation::relu) {
+            layers.push_back(NnLayer::relu());
+        }
+        if (a == Activation::sigmoid) {
+            layers.push_back(NnLayer::sigmoid());
+        }
+        if (a == Activation::tanh) {
+            layers.push_back(NnLayer::tanh());
+        }
     }
     // the point, the label, the radius and the order; the image size only if given
     std::string dtype;
@@ -852,7 +939,9 @@ std::vector<int64_t> explain(const NeuralNetwork &nn, const cora::Tensor &x, int
                               {"epsilon", epsilon},
                               {"featOrder", feat_order},
                               {"outputThreshold", output_threshold}};
-    if (!input_size.empty()) args.push_back({"inputSize", input_size});
+    if (!input_size.empty()) {
+        args.push_back({"inputSize", input_size});
+    }
     return ask("neuralNetwork.explain", args).get<std::vector<int64_t>>("freed");
 }
 
@@ -864,13 +953,19 @@ NnReduced compute_reduced_network(const NeuralNetwork &nn, const cora::Zonotope 
     const Json chain = aux_chain(nn, dtype);
     const auto values = [](const std::vector<double> &v) {
         Json a = Json::array();
-        for (const double x : v) a.push(Tensor::encode(x));
+        for (const double x : v) {
+            a.push(Tensor::encode(x));
+        }
         return a;
     };
     std::vector<Operand> args{
         {"layers", Wire(chain, dtype)}, {"Z", Zonotope(Z)}, {"minSearches", min_searches}};
-    if (!bucket_tol.empty()) args.push_back({"bucketTol", Wire(values(bucket_tol), dtype)});
-    if (!rate.empty()) args.push_back({"reductionRate", Wire(values(rate), dtype)});
+    if (!bucket_tol.empty()) {
+        args.push_back({"bucketTol", Wire(values(bucket_tol), dtype)});
+    }
+    if (!rate.empty()) {
+        args.push_back({"reductionRate", Wire(values(rate), dtype)});
+    }
     // the merged neurons, the rates and the set, then the layers and their intervals
     const Reply r = ask("neuralNetwork.computeReducedNetwork", args);
     NnReduced out{{},
@@ -878,13 +973,15 @@ NnReduced compute_reduced_network(const NeuralNetwork &nn, const cora::Zonotope 
                   r.get<std::vector<std::vector<int64_t>>>("merged"),
                   r.get<Tensor>("reductionRate").gather(),
                   r.get<Zonotope>("Z")};
-    for (const Reply &layer : r.list("layers"))
+    for (const Reply &layer : r.list("layers")) {
         out.layers.emplace_back(layer.get<Tensor>("W").gather(), layer.get<Tensor>("b").gather());
-    for (const Reply &d : r.list("d"))
+    }
+    for (const Reply &d : r.list("d")) {
         out.d.push_back(d.is_null()
                             ? std::nullopt
                             : std::optional<std::pair<cora::Tensor, cora::Tensor>>(
                                   {d.get<Tensor>("c").gather(), d.get<Tensor>("r").gather()}));
+    }
     return out;
 }
 
@@ -895,7 +992,9 @@ NnConZono evaluate_con_zonotope(const NeuralNetwork &nn, const cora::Tensor &c,
     const Json chain = aux_chain(nn, dtype);
     const Reply r = ask("neuralNetwork.evaluateConZonotope",
                         {{"layers", Wire(chain, dtype)}, {"c", aux_column(c)}, {"G", Tensor(G)}});
-    if (r.get<bool>("empty")) return {true, {}, {}, {}, {}};
+    if (r.get<bool>("empty")) {
+        return {true, {}, {}, {}, {}};
+    }
     return {false, r.get<Tensor>("c").gather(), r.get<Tensor>("G").gather(),
             r.get<Tensor>("A").gather(), r.get<Tensor>("b").gather()};
 }
@@ -909,9 +1008,10 @@ std::vector<RegionPoly> find_region_polys(double tol, int64_t order, double l_ma
         "nnLayer.findRegionPolys",
         {{"activation", "relu"}, {"tol", tol}, {"order", order}, {"lMax", l_max}, {"uMax", u_max}});
     std::vector<RegionPoly> out;
-    for (const Reply &g : r.list("regions"))
+    for (const Reply &g : r.list("regions")) {
         out.push_back({g.get<double>("l"), g.get<double>("u"), g.get<Tensor>("p").gather().data(),
                        g.get<double>("d")});
+    }
     return out;
 }
 
@@ -964,16 +1064,18 @@ NnVerifyRun verify_zonotack(const NeuralNetwork &nn, const NnProperty &property,
     }
     for (const Reply &batch : r.list("batches")) {
         std::vector<NnVerifySet> sets;
-        for (const Reply &set : batch.list("sets"))
+        for (const Reply &set : batch.list("sets")) {
             sets.push_back({set.get<Tensor>("x").gather().squeeze(-1),
                             set.get<Tensor>("r").gather().squeeze(-1),
                             set.get<Tensor>("lower").gather().squeeze(-1),
                             set.get<int64_t>("case")});
+        }
         run.batches.push_back(std::move(sets));
     }
     for (const char *key : {"iterations", "boxes", "check_verified", "empty_children",
-                            "point_children", "refined_children", "queue_peak", "relu_rows"})
+                            "point_children", "refined_children", "queue_peak", "relu_rows"}) {
         run.counts[key] = double(r.get<int64_t>(key));
+    }
     return run;
 }
 
@@ -989,9 +1091,15 @@ std::pair<cora::Tensor, std::vector<bool>> verify_heuristic(const std::string &n
                               {"splits", splits},
                               {"first_id", first_id},
                               {"only_unstable", only_unstable}};
-    if (in.er.defined()) args.push_back({"er", aux_column(in.er)});
-    if (in.sens.defined()) args.push_back({"sens", aux_column(in.sens)});
-    if (in.grad.defined()) args.push_back({"grad", aux_column(in.grad)});
+    if (in.er.defined()) {
+        args.push_back({"er", aux_column(in.er)});
+    }
+    if (in.sens.defined()) {
+        args.push_back({"sens", aux_column(in.sens)});
+    }
+    if (in.grad.defined()) {
+        args.push_back({"grad", aux_column(in.grad)});
+    }
     const Reply r = ask("neuralNetwork.verifyHeuristic", args);
     return {r.get<Tensor>("score").gather().squeeze(-1), r.get<std::vector<bool>>("candidate")};
 }

@@ -27,12 +27,16 @@ constexpr double kMtimesUlps = 64;
 
 /// Whether the entries of a and b differ by at most `ulps` units in the last place of the larger.
 bool aux_near(const std::vector<double> &a, const std::vector<double> &b, double ulps) {
-    if (a.size() != b.size()) return false;
+    if (a.size() != b.size()) {
+        return false;
+    }
     for (std::size_t i = 0; i < a.size(); ++i) {
         const double larger = std::max(std::abs(a[i]), std::abs(b[i]));
         const double unit =
             std::nextafter(larger, std::numeric_limits<double>::infinity()) - larger;
-        if (std::abs(a[i] - b[i]) > ulps * unit) return false;
+        if (std::abs(a[i] - b[i]) > ulps * unit) {
+            return false;
+        }
     }
     return true;
 }
@@ -51,7 +55,9 @@ Ellipsoid aux_ellipsoid(oracle::Random &rnd, int64_t n, bool centered) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     // CORALean inflates M Q M' upward and does not symmetrize: the entries agree to the stated ulps
     oracle::run("ellipsoid.mtimes", [](oracle::Random &rnd) {
         const Ellipsoid E = aux_ellipsoid(rnd, 3, false);

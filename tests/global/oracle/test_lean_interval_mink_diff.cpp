@@ -21,7 +21,9 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("interval.minkDiff", [](test::oracle::Random &rnd) {
         for (const int n : {2, 5, 20}) {
             // S narrower than I, so the difference is not empty

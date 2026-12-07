@@ -51,7 +51,9 @@ ReachSet<> priv_reach_wrappingfree(const Zonotope &X0, const Tensor &e_adt, cons
 
     Tensor e_akdt = e_adt.eye_like(); // e^{A k dt}, starting at k = 0
     for (int k = 0; k <= steps; ++k) {
-        if (k < steps) R.time_interval.push_back(R0.linear_map(e_akdt));
+        if (k < steps) {
+            R.time_interval.push_back(R0.linear_map(e_akdt));
+        }
         R.time_point.push_back(X0.linear_map(e_akdt));
         e_akdt = e_akdt.matmul(e_adt);
     }
@@ -63,7 +65,9 @@ ReachSet<> priv_reach_wrappingfree(const Zonotope &X0, const Tensor &e_adt, cons
     ReachSet<> R;
     const Zonotope X =
         X0.linear_map(e_adt.eye_like()); // the identity map broadcasts a batch of sets
-    if (steps < 1) return {{}, {X}};
+    if (steps < 1) {
+        return {{}, {X}};
+    }
 
     // First step: the affine solution of the time point and of the interval, without C_input.
     Zonotope Htp = X.linear_map(e_adt) + in.Pu;

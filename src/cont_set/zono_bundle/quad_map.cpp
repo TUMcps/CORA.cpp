@@ -36,7 +36,9 @@ namespace {
 /// Raises if the inputs of ZonoBundle::quad_map are wrong.
 void aux_check_inputs(const ZonoBundle &self, const std::vector<Tensor> &Q) {
     const std::string problem = priv_quad_map_problem(Q, self.dim());
-    if (!(problem.empty())) CORA_FAIL(Error::dimension_mismatch, "quad_map: " + problem);
+    if (!(problem.empty())) {
+        CORA_FAIL(Error::dimension_mismatch, "quad_map: " + problem);
+    }
 }
 
 } // namespace
@@ -47,14 +49,18 @@ void aux_check_inputs(const ZonoBundle &self, const std::vector<Tensor> &Q) {
 ZonoBundle ZonoBundle::quad_map(const std::vector<Tensor> &Q) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, Q);
+    if (checks.on()) {
+        aux_check_inputs(*this, Q);
+    }
 
     // 1. the mapped members
     std::vector<Zonotope> mapped;
     // 2. room for one result per member
     mapped.reserve(Z_.size());
     // 3. each member mapped
-    for (const Zonotope &Z : Z_) mapped.push_back(Z.quad_map(Q));
+    for (const Zonotope &Z : Z_) {
+        mapped.push_back(Z.quad_map(Q));
+    }
     // 4. the bundle
     return ZonoBundle(std::move(mapped));
 }

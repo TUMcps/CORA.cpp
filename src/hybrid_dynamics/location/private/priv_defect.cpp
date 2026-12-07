@@ -47,7 +47,9 @@ Box aux_box_of(const Zonotope &Z) {
     Box box{std::vector<double>(n), std::vector<double>(n)};
     for (std::size_t i = 0; i < n; ++i) {
         double rad = 0.0;
-        for (std::size_t j = h; j-- > 0;) rad = std::fabs(g[i * h + j]) + rad;
+        for (std::size_t j = h; j-- > 0;) {
+            rad = std::fabs(g[i * h + j]) + rad;
+        }
         box.first[i] = (c[i] - rad) + 0.0;
         box.second[i] = (c[i] + rad) + 0.0;
     }
@@ -62,14 +64,18 @@ Box aux_hull(const std::vector<Set> &R) {
         Box box;
         for (const Zonotope &Z : priv_zonotopes(S)) {
             const Box member = aux_box_of(Z);
-            if (box.first.empty()) box = member;
+            if (box.first.empty()) {
+                box = member;
+            }
             for (std::size_t k = 0; k < box.first.size(); ++k) {
                 box.first[k] = std::max(box.first[k], member.first[k]);
                 box.second[k] = std::min(box.second[k], member.second[k]);
             }
         }
         // joined with the boxes of the sets before
-        if (hull.first.empty()) hull = box;
+        if (hull.first.empty()) {
+            hull = box;
+        }
         for (std::size_t k = 0; k < box.first.size(); ++k) {
             hull.first[k] = std::min(hull.first[k], box.first[k]);
             hull.second[k] = std::max(hull.second[k], box.second[k]);
@@ -96,11 +102,15 @@ std::optional<std::vector<double>> aux_magnitude(const Tensor &basis) {
                 dot = prod + dot;
             }
             const double e = (i == j ? 1.0 : 0.0) - dot;
-            if (e != 0.0) zero = false;
+            if (e != 0.0) {
+                zero = false;
+            }
             mag[i * m + j] = std::fabs(e);
         }
     }
-    if (zero) return std::nullopt;
+    if (zero) {
+        return std::nullopt;
+    }
     return mag;
 }
 
@@ -128,7 +138,9 @@ std::vector<double> aux_radius(const std::vector<double> &mag, const Box &X) {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope priv_box_zonotope(const Interval &box, bool dense) {
-    if (!dense) return box.zonotope();
+    if (!dense) {
+        return box.zonotope();
+    }
     const Tensor center = box.center();
     const Tensor radius = (box.sup() - center).maximum(center - box.inf());
     return Zonotope(center, radius.expand_dims(-1).diag().matrix_transpose());
@@ -143,10 +155,14 @@ Zonotope priv_box_zonotope(const std::vector<double> &lo, const std::vector<doub
 
 std::optional<Zonotope> priv_defect(const Tensor &basis, const std::vector<Set> &R, bool dense) {
     const std::optional<std::vector<double>> mag = aux_magnitude(basis);
-    if (!mag) return std::nullopt;
+    if (!mag) {
+        return std::nullopt;
+    }
     const std::vector<double> r = aux_radius(*mag, aux_hull(R));
     std::vector<double> negr(r.size());
-    for (std::size_t k = 0; k < r.size(); ++k) negr[k] = -r[k];
+    for (std::size_t k = 0; k < r.size(); ++k) {
+        negr[k] = -r[k];
+    }
     return priv_box_zonotope(negr, r, basis, dense);
 }
 

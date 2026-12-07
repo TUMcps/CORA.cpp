@@ -41,7 +41,9 @@ namespace {
 ZonoBundle aux_reduced(const std::vector<Zonotope> &members, int order) {
     std::vector<Zonotope> reduced;
     reduced.reserve(members.size());
-    for (const Zonotope &Z : members) reduced.push_back(Z.reduce(order));
+    for (const Zonotope &Z : members) {
+        reduced.push_back(Z.reduce(order));
+    }
     return ZonoBundle(std::move(reduced));
 }
 
@@ -50,12 +52,14 @@ ZonoBundle aux_reduced(const std::vector<Zonotope> &members, int order) {
 
 /// Raises if the inputs of ZonoBundle::reduce are wrong.
 void aux_check_inputs(int order, const std::string &method) {
-    if (!(order >= 1))
+    if (!(order >= 1)) {
         CORA_FAIL(Error::wrong_value,
                   "reduce: the zonotope order must be at least 1, got " + std::to_string(order));
-    if (!(method == "girard"))
+    }
+    if (!(method == "girard")) {
         CORA_FAIL(Error::not_supported,
                   "reduce: the method '" + method + "' is not supported; use \"girard\"");
+    }
 }
 
 } // namespace
@@ -66,7 +70,9 @@ void aux_check_inputs(int order, const std::string &method) {
 ZonoBundle ZonoBundle::reduce(int order, const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(order, method);
+    if (checks.on()) {
+        aux_check_inputs(order, method);
+    }
 
     // 1. every member reduced
     return aux_reduced(Z_, order);

@@ -83,12 +83,16 @@ Tensor aux_fit_matrix(const DataPoints &points, const Trajectory &T,
     const Tensor discrete = aux_square(candidates, dt).expm().slice(1, 0, n);
     const std::vector<double> errors = priv_simulation_error(discrete, T).data();
     int64_t best = 0;
-    for (std::size_t i = 1; i < errors.size(); ++i)
-        if (errors[i] < errors[std::size_t(best)]) best = int64_t(i);
+    for (std::size_t i = 1; i < errors.size(); ++i) {
+        if (errors[i] < errors[std::size_t(best)]) {
+            best = int64_t(i);
+        }
+    }
     Tensor M = candidates.slice(0, best, best + 1).squeeze(0);
-    if (const auto *fit = std::get_if<alg::SimulationFit>(&alg))
+    if (const auto *fit = std::get_if<alg::SimulationFit>(&alg)) {
         M = priv_simulation_fit(M, T, fit->max_iterations,
                                 [&](const Tensor &theta) { return aux_discretize(theta, dt); });
+    }
     return M;
 }
 
@@ -98,9 +102,10 @@ Tensor aux_fit_matrix(const DataPoints &points, const Trajectory &T,
 /// Raises if the inputs of LinearSys::identify are wrong.
 void aux_check_inputs(const Trajectory &trajectories, const alg::LinearIdentify &alg) {
     std::visit([](const auto &a) { a.validate(); }, alg);
-    if (!(trajectories.x() && trajectories.num_steps() >= 2 && !trajectories.t().empty()))
+    if (!(trajectories.x() && trajectories.num_steps() >= 2 && !trajectories.t().empty())) {
         CORA_FAIL(Error::wrong_value,
                   std::string("identify: needs states and times at two or more points"));
+    }
 }
 
 } // namespace
@@ -111,7 +116,9 @@ void aux_check_inputs(const Trajectory &trajectories, const alg::LinearIdentify 
 LinearFit LinearSys::identify(const Trajectory &trajectories, const alg::LinearIdentify &alg) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(trajectories, alg);
+    if (checks.on()) {
+        aux_check_inputs(trajectories, alg);
+    }
 
     // 1. the data points as measured
     const DataPoints points = trajectories.data_points(true);
@@ -124,7 +131,9 @@ LinearFit LinearSys::identify(const Trajectory &trajectories, const alg::LinearI
     // 5. the state matrix and the offset
     const Tensor A = M.slice(1, 0, n), c = M.slice(1, n, n + 1).squeeze(1);
     // 6. a model without inputs
-    if (q == n + 1) return LinearFit{LinearSys(A), c};
+    if (q == n + 1) {
+        return LinearFit{LinearSys(A), c};
+    }
     // 7. the model with inputs
     return LinearFit{LinearSys(A, M.slice(1, n + 1, q)), c};
 }

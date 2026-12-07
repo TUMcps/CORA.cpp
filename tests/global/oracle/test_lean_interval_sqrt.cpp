@@ -26,9 +26,11 @@ namespace oracle = test::oracle;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("interval.sqrtCora", [](oracle::Random &rnd) {
-        for (const double scale : {1e-3, 1.0, 1e3})
+        for (const double scale : {1e-3, 1.0, 1e3}) {
             for (const int n : {1, 4, 6}) {
                 std::vector<double> a(n), b(n);
                 for (int i = 0; i < n; ++i) {
@@ -39,6 +41,7 @@ int main() {
                 const Interval I(test::vec(a), test::vec(b));
                 oracle::check(I.sqrt(), lean::Interval(I).sqrt_cora());
             }
+        }
     });
     return test::finish("lean interval sqrt");
 }

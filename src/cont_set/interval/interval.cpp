@@ -34,8 +34,11 @@ namespace {
 
 /// Whether inf <= sup everywhere (NaN bounds are left to the caller).
 bool aux_ordered(const Tensor &inf, const Tensor &sup) {
-    for (const double width : (sup - inf).data())
-        if (width < 0) return false;
+    for (const double width : (sup - inf).data()) {
+        if (width < 0) {
+            return false;
+        }
+    }
     return true;
 }
 
@@ -45,21 +48,24 @@ bool aux_ordered(const Tensor &inf, const Tensor &sup) {
 /// Raises if the inputs of Interval::Interval are wrong.
 void aux_check_inputs(const Tensor &inf_, const Tensor &sup_, int elem_rank_) {
     // tensors of one shape with the element axes
-    if (!(inf_.defined() && sup_.defined()))
+    if (!(inf_.defined() && sup_.defined())) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   std::string("Interval: the bounds must be tensors"));
-    if (!(inf_.ndim() >= elem_rank_ && inf_.shape() == sup_.shape()))
+    }
+    if (!(inf_.ndim() >= elem_rank_ && inf_.shape() == sup_.shape())) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   std::string("Interval: the bounds must be ") +
                       (elem_rank_ == 1 ? "vectors (..., n)" : "matrices (..., r, c)") +
                       " of one shape, got " + shape_text(inf_.shape()) + " and " +
                       shape_text(sup_.shape()));
+    }
     // the bounds must be ordered
-    if (!(aux_ordered(inf_, sup_)))
+    if (!(aux_ordered(inf_, sup_))) {
         CORA_FAIL(
             Error::wrong_input_in_constructor,
             std::string(
                 "Interval: the lower bound exceeds the upper one somewhere; give inf <= sup"));
+    }
 }
 
 } // namespace
@@ -79,7 +85,9 @@ Interval::Interval(Tensor inf, Tensor sup, int elem_rank, EmptyMask empty)
       elem_rank_(elem_rank) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(inf_, sup_, elem_rank_);
+    if (checks.on()) {
+        aux_check_inputs(inf_, sup_, elem_rank_);
+    }
 }
 
 } // namespace cora

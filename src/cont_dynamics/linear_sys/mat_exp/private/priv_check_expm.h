@@ -29,14 +29,16 @@
 namespace cora {
 
 inline void priv_check_expm(const Zonotope &A, int64_t max_order, const char *operation) {
-    if (A.center().size(-2) != A.center().size(-1))
+    if (A.center().size(-2) != A.center().size(-1)) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string(operation) + ": the matrix zonotope must be square, got the shape " +
                       shape_text(A.center().shape()));
-    if (max_order < 0)
+    }
+    if (max_order < 0) {
         CORA_FAIL(Error::wrong_value, std::string(operation) +
                                           ": the order must be nonnegative, got " +
                                           std::to_string(max_order));
+    }
 }
 
 } // namespace cora

@@ -41,7 +41,9 @@ Polygon Polygon::set_difference(const Polygon &S) const {
     // 1. the pieces to remove
     std::vector<Piece> subtrahends;
     // 2. their hulls
-    for (const Piece &q : priv_hosts(S)) subtrahends.push_back(priv_hull(q));
+    for (const Piece &q : priv_hosts(S)) {
+        subtrahends.push_back(priv_hull(q));
+    }
     // 3. the parts
     std::vector<Piece> parts;
     // 4. the disjoint parts of this polygon, each cut by every piece of S
@@ -50,8 +52,11 @@ Polygon Polygon::set_difference(const Polygon &S) const {
         // cut by every piece of S
         for (const Piece &q : subtrahends) {
             std::vector<Piece> next;
-            for (const Piece &m : mine)
-                for (Piece &d : priv_minus_piece(m, q)) next.push_back(std::move(d));
+            for (const Piece &m : mine) {
+                for (Piece &d : priv_minus_piece(m, q)) {
+                    next.push_back(std::move(d));
+                }
+            }
             mine = std::move(next);
         }
         parts.insert(parts.end(), mine.begin(), mine.end());

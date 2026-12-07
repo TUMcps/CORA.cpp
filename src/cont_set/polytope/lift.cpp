@@ -44,8 +44,9 @@ void aux_check_inputs(int64_t n, int64_t N, const std::vector<int64_t> &dims,
     detail::check_project_high_dim(n, N, dims, operation);
     std::vector<int64_t> sorted = dims;
     std::sort(sorted.begin(), sorted.end());
-    if (std::adjacent_find(sorted.begin(), sorted.end()) != sorted.end())
+    if (std::adjacent_find(sorted.begin(), sorted.end()) != sorted.end()) {
         CORA_FAIL(Error::wrong_value, std::string(operation) + ": a position is used twice");
+    }
 }
 
 } // namespace
@@ -56,10 +57,14 @@ void aux_check_inputs(int64_t n, int64_t N, const std::vector<int64_t> &dims,
 Polytope Polytope::lift(int64_t N, const std::vector<int64_t> &dims) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(dim(), N, dims, "lift");
+    if (checks.on()) {
+        aux_check_inputs(dim(), N, dims, "lift");
+    }
 
     // 1. the vertices of a set that does not grow are permuted
-    if (is_v_rep() && N == dim()) return Polytope(priv_place(V_, N, dims, -1));
+    if (is_v_rep() && N == dim()) {
+        return Polytope(priv_place(V_, N, dims, -1));
+    }
     // 2. the halfspaces
     const Constraints C = constraints();
     // 3. the lifted rows

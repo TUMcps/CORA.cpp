@@ -73,7 +73,9 @@ std::vector<Case> cases() {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     for (const alg::LinearStep step : {alg::LinearStep::coralean, alg::LinearStep::closed_form}) {
         alg::LinearizationAdaptive alg;
         alg.linear_step = step;
@@ -83,7 +85,9 @@ int main() {
         test::oracle::run("nonlinearSys.linReachAdaptivePass", [&](test::oracle::Random &) {
             for (Case &c : cases()) {
                 // the oracle's closed form takes 25 minutes on Robertson (see the header)
-                if (closed && c.sys.dim() > 2) continue;
+                if (closed && c.sys.dim() > 2) {
+                    continue;
+                }
                 const lean::NonlinearSys oracle(c.sys);
                 const std::optional<Zonotope> U = c.U;
                 const std::optional<lean::Zonotope> lean_input = lean::Zonotope(c.U);
@@ -98,7 +102,9 @@ int main() {
                         lean_input, lean::Zonotope(c.R), c.dt, kappa,
                         priv_column(c.R.center().expand_dims(-1), adm), alg);
                     test::check(mine.has_value() && theirs.has_value(), b + ": both converge");
-                    if (!mine || !theirs) continue;
+                    if (!mine || !theirs) {
+                        continue;
+                    }
                     // the values and the sets of the pass
                     const Tensor &like = c.R.center().expand_dims(-1);
                     test::oracle::check(b + " xs", priv_column(like, mine->xs), theirs->xs);
@@ -135,13 +141,16 @@ int main() {
                 const int64_t n = c.sys.dim();
                 const std::vector<double> adm(std::size_t(n), 0.0);
                 const auto pass = priv_lin_reach_adaptive_pass(c.sys, 2, c.U, alg, c.dt, c.R, adm);
-                if (!pass) continue;
+                if (!pass) {
+                    continue;
+                }
                 const Tensor xs = priv_column(c.R.center().expand_dims(-1), pass->xs);
                 // every pattern of zero-width dimensions
                 for (int64_t mask = 0; mask < (int64_t(1) << n); ++mask) {
                     std::vector<bool> zero_width(static_cast<std::size_t>(n));
-                    for (int64_t i = 0; i < n; ++i)
+                    for (int64_t i = 0; i < n; ++i) {
                         zero_width[std::size_t(i)] = ((mask >> i) & 1) != 0;
+                    }
                     const std::vector<char> flags(zero_width.begin(), zero_width.end());
                     // the orders from the Hessian enclosure at the point of the pass
                     const auto H =
@@ -153,8 +162,9 @@ int main() {
                         lean::Zonotope(c.U), pass->A, xs, zero_width,
                         std::vector<bool>(pass->gzero.begin(), pass->gzero.end()));
                     bool same = mine.size() == theirs.size();
-                    for (std::size_t i = 0; same && i < mine.size(); ++i)
+                    for (std::size_t i = 0; same && i < mine.size(); ++i) {
                         same = theirs[i] ? mine[i] == *theirs[i] : mine[i] < 0;
+                    }
                     test::check(same, std::string(c.name) + ": the orders of the oracle");
                 }
             }

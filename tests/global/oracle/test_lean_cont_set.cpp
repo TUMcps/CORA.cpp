@@ -64,7 +64,9 @@ void aux_check_projected(const Zonotope &mine, const lean::Zonotope &theirs) {
     const Zonotope other = theirs.gather().first;
     const int64_t m = mine.nr_generators(), total = other.nr_generators();
     test::check(total >= m, "projectOnHyperplane: the generators of the set stay");
-    if (total < m) return;
+    if (total < m) {
+        return;
+    }
     oracle::check(mine.center().expand_dims(-1), other.center().expand_dims(-1));
     oracle::check(mine.generators().matrix_transpose(),
                   other.generators().matrix_transpose().slice(-1, 0, m));
@@ -90,8 +92,9 @@ std::vector<std::pair<S, Tensor>> aux_normals(F make) {
     for (const std::vector<double> &c : {std::vector<double>{1, 0, 0, 0},
                                          {0, 0, -1, 0},
                                          {0.5, 0.5, 0.5, 0.5},
-                                         {-0.5, 0.5, -0.5, 0.5}})
+                                         {-0.5, 0.5, -0.5, 0.5}}) {
         pairs.emplace_back(make(4), Tensor::from_data(c, {4}));
+    }
     return pairs;
 }
 
@@ -101,7 +104,9 @@ std::vector<std::pair<S, Tensor>> aux_normals(F make) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     const std::vector<std::pair<int, int>> sizes{{2, 3}, {5, 30}, {20, 200}};
 
     oracle::run("interval.center", [](oracle::Random &rnd) {
@@ -138,24 +143,29 @@ int main() {
         for (const auto &[n, m] : {std::pair{2, 3}, {5, 30}, {4, 2}}) {
             const Zonotope Z = rnd.zonotope(n, m);
             // the oracle proves full dimension or says nothing: a proof is never contradicted
-            if (lean::Zonotope(Z).is_full_dim())
+            if (lean::Zonotope(Z).is_full_dim()) {
                 test::check(aux_set(Z).is_full_dim(), "isFullDim: proved, so true");
-            if (m < n) test::check(!aux_set(Z).is_full_dim(), "isFullDim: fewer generators than n");
+            }
+            if (m < n) {
+                test::check(!aux_set(Z).is_full_dim(), "isFullDim: fewer generators than n");
+            }
         }
     });
 
     oracle::run("reduce", [&](oracle::Random &rnd) {
         for (const int n : {2, 5, 20}) {
             const Interval I = rnd.box(n);
-            for (const int order : {1, 3})
+            for (const int order : {1, 3}) {
                 oracle::check(aux_set(I).reduce(order).as<Interval>(),
                               lean::Interval(I).reduce(order));
+            }
         }
         for (const auto &[n, m] : sizes) {
             const Zonotope Z = rnd.zonotope(n, m);
-            for (const int order : {1, 2})
+            for (const int order : {1, 2}) {
                 oracle::check(aux_set(Z).reduce(order).as<Zonotope>(),
                               lean::Zonotope(Z).reduce(order));
+            }
         }
     });
 
@@ -173,9 +183,10 @@ int main() {
     oracle::run("interval.enlarge", [](oracle::Random &rnd) {
         for (const int n : {2, 5, 20}) {
             const Interval I = rnd.box(n);
-            for (const double factor : {0.0, 0.5, 1.0, 2.5})
+            for (const double factor : {0.0, 0.5, 1.0, 2.5}) {
                 oracle::check(aux_set(I).enlarge(factor).as<Interval>(),
                               lean::Interval(I).enlarge(factor));
+            }
         }
     });
 
@@ -192,9 +203,10 @@ int main() {
     oracle::run("zonotope.enlarge", [](oracle::Random &rnd) {
         for (const auto &[n, m] : {std::pair{2, 3}, {5, 30}, {20, 50}}) {
             const Zonotope Z = rnd.zonotope(n, m);
-            for (const double factor : {0.0, 0.5, 1.0, 2.5})
+            for (const double factor : {0.0, 0.5, 1.0, 2.5}) {
                 oracle::check(aux_set(Z).enlarge(factor).as<Zonotope>(),
                               lean::Zonotope(Z).enlarge(factor));
+            }
             // a factor per coordinate
             const Tensor factors = rnd.point(n).abs();
             oracle::check(aux_set(Z).enlarge(factors).as<Zonotope>(),
@@ -259,7 +271,9 @@ int main() {
     oracle::run("projectHighDim", [&](oracle::Random &rnd) {
         for (const int n : {2, 5}) {
             std::vector<int64_t> proj(n);
-            for (int j = 0; j < n; ++j) proj[j] = 2 * (n - 1 - j) + 1;
+            for (int j = 0; j < n; ++j) {
+                proj[j] = 2 * (n - 1 - j) + 1;
+            }
             const Interval I = rnd.box(n);
             oracle::check(aux_set(I).project_high_dim(2 * n + 1, proj).as<Interval>(),
                           lean::Interval(I).project_high_dim(2 * n + 1, proj));
@@ -279,7 +293,9 @@ int main() {
                                    zparts = aux_set(Z).decompose(blocks);
             for (std::size_t k = 0; k < blocks.size(); ++k) {
                 std::vector<int64_t> dims;
-                for (int64_t d = blocks[k][0]; d <= blocks[k][1]; ++d) dims.push_back(d);
+                for (int64_t d = blocks[k][0]; d <= blocks[k][1]; ++d) {
+                    dims.push_back(d);
+                }
                 oracle::check(parts[k].as<Interval>(), lean::Interval(I).project(dims));
                 oracle::check(zparts[k].as<Zonotope>(), lean::Zonotope(Z).project(dims));
             }
@@ -303,9 +319,10 @@ int main() {
             const Zonotope Z = rnd.zonotope(n, m);
             const Zonotope inner(Z.center(), Z.generators() * 0.1),
                 outer(Z.center(), Z.generators() * 3.0);
-            for (const Zonotope *S : {&inner, &outer})
+            for (const Zonotope *S : {&inner, &outer}) {
                 oracle::check(cora::detail::contains_impl(Z, *S, 0.0),
                               lean::Zonotope(Z).contains(lean::Zonotope(*S), 0.0));
+            }
         }
     });
 
@@ -315,18 +332,20 @@ int main() {
             const Interval I = rnd.box(n);
             const Tensor inside = I.center(), outside = rnd.vector(n).squeeze(-1) * 3.0;
             const Tensor &corner = I.inf();
-            for (const Tensor &p : {inside, corner, outside})
+            for (const Tensor &p : {inside, corner, outside}) {
                 oracle::check(I.contains(p, 0.0),
                               lean::Interval(I).contains(lean::Interval(Interval(p, p)), 0.0));
+            }
         }
     });
 
     oracle::run("interval.isIntersecting", [](oracle::Random &rnd) {
         for (const int n : {2, 5, 20}) {
             const Interval I = rnd.box(n), J = rnd.box(n), K = I.enlarge(0.5);
-            for (const Interval *S : {&J, &K, &I})
+            for (const Interval *S : {&J, &K, &I}) {
                 oracle::check(cora::detail::is_intersecting_impl(I, *S, 0.0),
                               lean::Interval(I).is_intersecting(lean::Interval(*S), 0.0));
+            }
         }
     });
 
@@ -347,9 +366,10 @@ int main() {
     oracle::run("isIntersecting", [](oracle::Random &rnd) {
         for (const int n : {2, 5, 20}) {
             const Interval I = rnd.box(n), J = rnd.box(n), K = I.enlarge(0.5);
-            for (const Interval *S : {&J, &K, &I})
+            for (const Interval *S : {&J, &K, &I}) {
                 oracle::check(is_intersecting(I, *S, 0.0),
                               lean::Interval(I).is_intersecting(lean::Interval(*S), 0.0));
+            }
         }
     });
 

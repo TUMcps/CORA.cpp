@@ -42,8 +42,12 @@ namespace {
 /// for 2, the maximum else.
 Tensor aux_norm_of_magnitudes(const Interval &box, Tensor::Norm type) {
     const Tensor largest = box.inf().abs().maximum(box.sup().abs());
-    if (type == Tensor::Norm::one) return largest.sum(-1);
-    if (type == Tensor::Norm::two) return largest.square().sum(-1).sqrt();
+    if (type == Tensor::Norm::one) {
+        return largest.sum(-1);
+    }
+    if (type == Tensor::Norm::two) {
+        return largest.square().sum(-1).sqrt();
+    }
     return largest.max(-1);
 }
 
@@ -54,19 +58,23 @@ Tensor aux_norm_of_magnitudes(const Interval &box, Tensor::Norm type) {
 
 Tensor Zonotope::norm_impl(Tensor::Norm type, const std::string &method) const {
     // 1. only the upper bound is computed
-    if (method != "ub")
+    if (method != "ub") {
         CORA_FAIL(Error::not_supported, "norm: the method '" + method + "' needs a " +
                                             (method == "exact" ? "mixed-integer" : "semidefinite") +
                                             " solver");
+    }
     // 2. a matrix zonotope: the norm of its interval matrix, not the 2-norm
     if (elem_rank_ == 2) {
-        if (type == Tensor::Norm::two)
+        if (type == Tensor::Norm::two) {
             CORA_FAIL(Error::wrong_value,
                       "norm: the 2-norm of a matrix zonotope is not supported, use 1 or Inf");
+        }
         return interval_impl().norm(type);
     }
     // 3. the Frobenius norm of the box, as CORA's norm_ of the interval
-    if (type == Tensor::Norm::fro) return interval_impl().norm(type);
+    if (type == Tensor::Norm::fro) {
+        return interval_impl().norm(type);
+    }
     // 4. the box around the zonotope
     const Interval box = interval_impl();
     // 5. the norm of the largest magnitude of each coordinate

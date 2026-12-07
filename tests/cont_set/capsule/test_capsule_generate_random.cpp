@@ -35,7 +35,9 @@ void generate_random_property(const std::string &b) {
         const double r = C.r().item();
         check(C.dim() >= 1 && C.dim() <= 10 && r >= 0 && r <= 5,
               b + ": dimension in 1..10 and r in [0, 5]");
-        for (const double x : C.generator().data()) check(x >= 0 && x <= 1, b + ": g in [0, 1]");
+        for (const double x : C.generator().data()) {
+            check(x >= 0 && x <= 1, b + ": g in [0, 1]");
+        }
     }
 }
 

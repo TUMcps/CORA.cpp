@@ -72,11 +72,15 @@ std::string aux_chunks(NnProblem &problem, const std::vector<std::vector<int64_t
         NnProblem sub = problem.subproblem(chunk);
         sub.deadline = deadline;
         const std::unique_ptr<Bounding> bounding = priv_make_bounding(o.bounding_method, o);
-        if (!bounding->prepare(sub)) return "unknown";
+        if (!bounding->prepare(sub)) {
+            return "unknown";
+        }
         const std::string status = bounding->branch_and_bound(sub, deadline, stats, found);
         problem.confirm_calls += sub.confirm_calls;
         stats["case_chunks"] += 1;
-        if (status != "unsat") return status;
+        if (status != "unsat") {
+            return status;
+        }
     }
     return "unsat";
 }
@@ -87,7 +91,9 @@ std::string aux_chunks(NnProblem &problem, const std::vector<std::vector<int64_t
 /// Whether error is out of memory: then the device's cache freed and the count of `what` in stats.
 bool aux_out_of_memory(const NnProblem &problem, const std::exception &error,
                        std::map<std::string, double> &stats, const char *what) {
-    if (!priv_is_oom(error)) return false;
+    if (!priv_is_oom(error)) {
+        return false;
+    }
     free_device_cache(problem.A.device_id());
     stats[what] += 1;
     return true;
@@ -113,11 +119,14 @@ NnVerifyResult aux_verify(NnProblem &problem, double start, double timeout) {
             NnProblem first = problem.subproblem(chunks.front());
             can_bound = bounding->prepare(first);
         }
-        if (!can_bound) result.note = bounding->why;
+        if (!can_bound) {
+            result.note = bounding->why;
+        }
     } catch (const std::exception &error) {
         // a bound beyond the float range (an exp), or out of memory: the attack alone
-        if (!priv_is_out_of_range(error) && !priv_is_oom(error))
+        if (!priv_is_out_of_range(error) && !priv_is_oom(error)) {
             std::rethrow_exception(std::current_exception());
+        }
         aux_out_of_memory(problem, error, result.stats, "prepare_oom");
         result.note = error.what();
     }
@@ -138,10 +147,12 @@ NnVerifyResult aux_verify(NnProblem &problem, double start, double timeout) {
             found = attack->run(problem, until, rounds);
         } catch (const std::exception &error) {
             // the deadline, or out of memory: no counterexample from this step
-            if (!is_deadline(error) && !priv_is_oom(error))
+            if (!is_deadline(error) && !priv_is_oom(error)) {
                 std::rethrow_exception(std::current_exception());
-            if (!aux_out_of_memory(problem, error, result.stats, "attack_oom"))
+            }
+            if (!aux_out_of_memory(problem, error, result.stats, "attack_oom")) {
                 result.stats["attack_cut"] += 1;
+            }
             found = AttackResult();
         }
         // its time and steps
@@ -164,12 +175,15 @@ NnVerifyResult aux_verify(NnProblem &problem, double start, double timeout) {
             }
         } catch (const std::exception &error) {
             // the deadline, a bound beyond the float range or out of memory: the attack goes on
-            if (!is_deadline(error) && !priv_is_out_of_range(error) && !priv_is_oom(error))
+            if (!is_deadline(error) && !priv_is_out_of_range(error) && !priv_is_oom(error)) {
                 std::rethrow_exception(std::current_exception());
+            }
             aux_out_of_memory(problem, error, result.stats, "root_check_oom");
             status = "unknown";
         }
-        if (status == "sat") return sat(found);
+        if (status == "sat") {
+            return sat(found);
+        }
         if (status == "unsat") {
             result.status = "unsat";
             result.stats["checks"] = double(problem.confirm_calls);
@@ -181,7 +195,9 @@ NnVerifyResult aux_verify(NnProblem &problem, double start, double timeout) {
         const AttackResult found =
             can_bound ? run_attack(start + o.attack_time_share * timeout, o.attack_first_rounds)
                       : run_attack(deadline, -1);
-        if (!found.x.empty()) return sat(found);
+        if (!found.x.empty()) {
+            return sat(found);
+        }
     }
     // the branch and bound, then the attack in the time that is left
     if (can_bound) {
@@ -198,14 +214,18 @@ NnVerifyResult aux_verify(NnProblem &problem, double start, double timeout) {
             }
         } catch (const std::exception &error) {
             // the deadline, a bound beyond the float range or out of memory: the verdict stays open
-            if (!is_deadline(error) && !priv_is_out_of_range(error) && !priv_is_oom(error))
+            if (!is_deadline(error) && !priv_is_out_of_range(error) && !priv_is_oom(error)) {
                 std::rethrow_exception(std::current_exception());
-            if (!aux_out_of_memory(problem, error, result.stats, "bab_oom"))
+            }
+            if (!aux_out_of_memory(problem, error, result.stats, "bab_oom")) {
                 result.stats[is_deadline(error) ? "bab_cut" : "bab_out_of_range"] += 1;
+            }
             status = "unknown";
         }
         result.stats["bab_seconds"] = now_seconds() - t;
-        if (status == "sat") return sat(found);
+        if (status == "sat") {
+            return sat(found);
+        }
         if (status == "unsat") {
             result.status = "unsat";
             result.stats["checks"] = double(problem.confirm_calls);
@@ -214,7 +234,9 @@ NnVerifyResult aux_verify(NnProblem &problem, double start, double timeout) {
     }
     // the attack in the time that is left
     const AttackResult found = run_attack(deadline, -1);
-    if (!found.x.empty()) return sat(found);
+    if (!found.x.empty()) {
+        return sat(found);
+    }
     result.status = "unknown";
     result.stats["checks"] = double(problem.confirm_calls);
     return result;
@@ -225,39 +247,46 @@ NnVerifyResult aux_verify(NnProblem &problem, double start, double timeout) {
 void aux_check_inputs(const std::vector<Activation> &activations, const NnProperty &property,
                       double timeout, int64_t n_in, int64_t n_out) {
     // the activations of this port's layers beyond VNN-COMP's: sets and points only
-    for (const Activation a : activations)
+    for (const Activation a : activations) {
         if (!(a != Activation::softplus && a != Activation::root &&
-              a != Activation::inv_sqrt_root && a != Activation::group_sort))
+              a != Activation::inv_sqrt_root && a != Activation::group_sort)) {
             CORA_FAIL(Error::not_supported,
                       std::string("verify: softplus, root, inv_sqrt_root and group_sort "
                                   "layers are not in the verifier's activations"));
+        }
+    }
 
     // the boxes have the input dimension, the polytopes the output dimension
     if (!(property.lo.ndim() == 2 && property.lo.shape() == property.hi.shape() &&
-          property.lo.shape()[1] == n_in && property.lo.shape()[0] > 0))
+          property.lo.shape()[1] == n_in && property.lo.shape()[0] > 0)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "verify: the boxes must be (C, " + std::to_string(n_in) + "), got " +
                       shape_text(property.lo.shape()) + " and " + shape_text(property.hi.shape()));
+    }
 
     if (!(property.A.ndim() == 3 && property.A.shape()[2] == n_out && property.b.ndim() == 2 &&
           property.b.shape()[0] == property.A.shape()[0] &&
           property.b.shape()[1] == property.A.shape()[1] &&
-          int64_t(property.poly_case.size()) == property.A.shape()[0]))
+          int64_t(property.poly_case.size()) == property.A.shape()[0])) {
         CORA_FAIL(Error::dimension_mismatch,
                   "verify: the polytopes must be A (P, K, " + std::to_string(n_out) +
                       ") and b (P, K) with a case each, got " + shape_text(property.A.shape()) +
                       " and " + shape_text(property.b.shape()));
+    }
 
     // every polytope belongs to a case, and the timeout is a duration
     const int64_t C = property.lo.shape()[0];
 
-    for (const int64_t k : property.poly_case)
-        if (!(k >= 0 && k < C))
+    for (const int64_t k : property.poly_case) {
+        if (!(k >= 0 && k < C)) {
             CORA_FAIL(Error::wrong_value, "verify: a polytope of the case " + std::to_string(k) +
                                               " of " + std::to_string(C) + " cases");
+        }
+    }
 
-    if (!(timeout >= 0 && !std::isnan(timeout)))
+    if (!(timeout >= 0 && !std::isnan(timeout))) {
         CORA_FAIL(Error::wrong_value, std::string("verify: the timeout must not be negative"));
+    }
 }
 
 } // namespace
@@ -272,7 +301,9 @@ NnVerifyResult NeuralNetwork::verify(const NnProperty &property, double timeout,
                                      const ConfirmFn &confirm) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(activations_, property, timeout, input_dim(), output_dim());
+    if (checks.on()) {
+        aux_check_inputs(activations_, property, timeout, input_dim(), output_dim());
+    }
 
     // 1. the start time
     const double start = now_seconds();

@@ -44,28 +44,32 @@ namespace {
 /// Raises if the inputs of SparseMatrix::SparseMatrix are wrong.
 void aux_check_inputs(int64_t rows, int64_t cols, const std::vector<int64_t> &i,
                       const std::vector<int64_t> &j, const std::vector<double> &v) {
-    if (!(rows >= 0 && cols >= 0 && i.size() == j.size() && i.size() == v.size()))
+    if (!(rows >= 0 && cols >= 0 && i.size() == j.size() && i.size() == v.size())) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   "SparseMatrix: the size must be nonnegative and i, j, v of one length, "
                   "got " +
                       std::to_string(i.size()) + ", " + std::to_string(j.size()) + ", " +
                       std::to_string(v.size()));
-    for (size_t k = 0; k < i.size(); ++k)
-        if (!(i[k] >= 0 && i[k] < rows && j[k] >= 0 && j[k] < cols))
+    }
+    for (size_t k = 0; k < i.size(); ++k) {
+        if (!(i[k] >= 0 && i[k] < rows && j[k] >= 0 && j[k] < cols)) {
             CORA_FAIL(Error::wrong_input_in_constructor,
                       "SparseMatrix: the entry " + std::to_string(k) + " at (" +
                           std::to_string(i[k]) + ", " + std::to_string(j[k]) +
                           ") is outside the size (" + std::to_string(rows) + ", " +
                           std::to_string(cols) + ")");
+        }
+    }
 }
 
 /// Raises if the inputs of SparseMatrix::from_dense are wrong.
 void aux_check_inputs(const Tensor &M) {
     // a single matrix, read on the host
-    if (!(M.ndim() == 2))
+    if (!(M.ndim() == 2)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "SparseMatrix::from_dense: a single matrix is needed, got " +
                       std::to_string(M.ndim()) + " dimensions");
+    }
 }
 
 
@@ -107,13 +111,15 @@ aux_nonzeros(const Tensor &M, int64_t rows, int64_t cols) {
     const std::vector<double> data = M.data();
     std::vector<int64_t> i, j;
     std::vector<double> v;
-    for (int64_t r = 0; r < rows; ++r)
-        for (int64_t c = 0; c < cols; ++c)
+    for (int64_t r = 0; r < rows; ++r) {
+        for (int64_t c = 0; c < cols; ++c) {
             if (data[size_t(r * cols + c)] != 0.0) {
                 i.push_back(r);
                 j.push_back(c);
                 v.push_back(data[size_t(r * cols + c)]);
             }
+        }
+    }
     return {std::move(i), std::move(j), std::move(v)};
 }
 
@@ -127,7 +133,9 @@ SparseMatrix::SparseMatrix(int64_t rows, int64_t cols, const std::vector<int64_t
     : rows_(rows), cols_(cols) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(rows, cols, i, j, v);
+    if (checks.on()) {
+        aux_check_inputs(rows, cols, i, j, v);
+    }
 
     // 1. the entries by row, then column; equal coordinates keep their order
     const std::vector<size_t> order = aux_sorted_order(i, j);
@@ -138,7 +146,9 @@ SparseMatrix::SparseMatrix(int64_t rows, int64_t cols, const std::vector<int64_t
 SparseMatrix SparseMatrix::from_dense(const Tensor &M) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(M);
+    if (checks.on()) {
+        aux_check_inputs(M);
+    }
 
     // 1. the size
     const int64_t rows = M.shape()[0], cols = M.shape()[1];

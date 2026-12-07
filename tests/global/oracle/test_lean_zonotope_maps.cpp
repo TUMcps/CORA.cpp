@@ -35,19 +35,25 @@ namespace oracle = test::oracle;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     const std::vector<std::pair<int, int>> sizes{{2, 3}, {5, 30}, {20, 50}};
 
     // up to 5 dimensions: the oracle's enclosure of the 20-dimensional origin does not return
     oracle::run("zonotope.origin", [&](oracle::Random &) {
-        for (const int n : {1, 2, 5}) oracle::check(Zonotope::origin(n), lean::Zonotope::origin(n));
+        for (const int n : {1, 2, 5}) {
+            oracle::check(Zonotope::origin(n), lean::Zonotope::origin(n));
+        }
     });
 
     oracle::run("zonotope.projectHighDim", [&](oracle::Random &rnd) {
         for (const auto &[n, m] : sizes) {
             const Zonotope Z = rnd.zonotope(n, m);
             std::vector<int64_t> dims(n); // the states reversed into the last n of n + 3
-            for (int i = 0; i < n; ++i) dims[i] = n + 2 - i;
+            for (int i = 0; i < n; ++i) {
+                dims[i] = n + 2 - i;
+            }
             oracle::check(Z.project_high_dim(n + 3, dims),
                           lean::Zonotope(Z).project_high_dim(n + 3, dims));
         }
@@ -58,9 +64,11 @@ int main() {
             const Tensor zeros = Tensor::zeros({m, n}), c = rnd.point(n);
             const Zonotope random = rnd.zonotope(n, m), point(c, zeros),
                            origin(c.zeros_like(), zeros);
-            for (const char *type : {"point", "origin"})
-                for (const Zonotope &Z : {random, point, origin})
+            for (const char *type : {"point", "origin"}) {
+                for (const Zonotope &Z : {random, point, origin}) {
                     oracle::check(Z.representsa(type, 0.0), lean::Zonotope(Z).representsa(type));
+                }
+            }
         }
     });
 
@@ -68,8 +76,9 @@ int main() {
         for (const auto &[n, m] : sizes) {
             const Zonotope Z = rnd.zonotope(n, m);
             // splits at the first and the last generator
-            for (const int64_t gen : {int64_t(0), int64_t(m - 1)})
+            for (const int64_t gen : {int64_t(0), int64_t(m - 1)}) {
                 oracle::check(Z.split(gen, 1000), lean::Zonotope(Z).split(gen));
+            }
         }
     });
 

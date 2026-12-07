@@ -44,27 +44,38 @@ namespace {
 
 /// The largest state index that the expression names (-1 for none); shared subtrees count once.
 int aux_max_var(const Expr &e, std::unordered_set<const void *> &seen) {
-    if (!seen.insert(e.id()).second) return -1;
+    if (!seen.insert(e.id()).second) {
+        return -1;
+    }
     const ExprView v = e.view();
-    if (v.op == ExprOp::var) return v.index;
-    if (v.op == ExprOp::constant) return -1;
+    if (v.op == ExprOp::var) {
+        return v.index;
+    }
+    if (v.op == ExprOp::constant) {
+        return -1;
+    }
     int m = aux_max_var(v.a, seen);
     // only the binary operations have a second operand
-    if (v.op == ExprOp::add || v.op == ExprOp::sub || v.op == ExprOp::mul || v.op == ExprOp::div)
+    if (v.op == ExprOp::add || v.op == ExprOp::sub || v.op == ExprOp::mul || v.op == ExprOp::div) {
         m = std::max(m, aux_max_var(v.b, seen));
+    }
     return m;
 }
 
 /// The first reason the constraints are refused, or "".
 std::string aux_check_inputs(const std::vector<Expr> &eq, int64_t n, std::size_t ops) {
-    if (eq.empty()) return "at least one constraint is needed";
-    if (eq.size() != ops)
+    if (eq.empty()) {
+        return "at least one constraint is needed";
+    }
+    if (eq.size() != ops) {
         return "there are " + std::to_string(eq.size()) + " constraints but " +
                std::to_string(ops) + " comparisons";
+    }
     for (const Expr &f : eq) {
         std::unordered_set<const void *> seen;
-        if (aux_max_var(f, seen) >= n)
+        if (aux_max_var(f, seen) >= n) {
             return "a constraint names a state beyond the " + std::to_string(n) + " states";
+        }
     }
     return "";
 }
@@ -75,7 +86,9 @@ std::string aux_check_inputs(const std::vector<Expr> &eq, int64_t n, std::size_t
 /// Raises if the inputs of LevelSet::LevelSet are wrong.
 void aux_check_inputs(const std::vector<Expr> &eq_, int64_t n, const std::vector<CompOp> &ops_) {
     const std::string why = aux_check_inputs(eq_, n, ops_.size());
-    if (!(why.empty())) CORA_FAIL(Error::wrong_input_in_constructor, "LevelSet: " + why);
+    if (!(why.empty())) {
+        CORA_FAIL(Error::wrong_input_in_constructor, "LevelSet: " + why);
+    }
 }
 
 } // namespace
@@ -87,13 +100,17 @@ LevelSet::LevelSet(std::vector<Expr> eq, int64_t n, std::vector<CompOp> ops)
     : DimensionSet(kClassId, n), eq_(std::move(eq)), ops_(std::move(ops)) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(eq_, n, ops_);
+    if (checks.on()) {
+        aux_check_inputs(eq_, n, ops_);
+    }
 
     // 1. d f_i / d x_j for every pair
     for (const Expr &f : eq_) {
         std::vector<Expr> row;
         row.reserve(std::size_t(n));
-        for (int64_t j = 0; j < n; ++j) row.push_back(f.diff(int(j)));
+        for (int64_t j = 0; j < n; ++j) {
+            row.push_back(f.diff(int(j)));
+        }
         grad_.push_back(std::move(row));
     }
 }

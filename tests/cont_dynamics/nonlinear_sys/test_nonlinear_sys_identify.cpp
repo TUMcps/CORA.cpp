@@ -88,7 +88,9 @@ void recovers_the_system(const std::string &b) {
 void matches_matlab_cora(const std::string &b) {
     namespace ref = matlab_reference_identify;
     std::vector<double> t;
-    for (int k = 0; k <= 80; ++k) t.push_back(0.05 * k);
+    for (int k = 0; k <= 80; ++k) {
+        t.push_back(0.05 * k);
+    }
     const Trajectory T(std::nullopt, Tensor::from_data(ref::B_x, {2, 1, 81, 2}), std::nullopt, t);
     const IdentifyBasis phi{.phi = [](const std::vector<Expr> &x, const std::vector<Expr> &) {
         return std::vector<Expr>{x[0], x[1], x[0] * x[0] * x[1], Expr(1.0)};

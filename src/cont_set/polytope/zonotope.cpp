@@ -49,17 +49,20 @@ Tensor aux_sqrtm(const Tensor &Q) {
 
 /// Raises if the inputs of Polytope::zonotope are wrong.
 void aux_check_inputs(const std::string &method) {
-    if (!(method == "outer" || method == "inner" || method == "exact"))
+    if (!(method == "outer" || method == "inner" || method == "exact")) {
         CORA_FAIL(Error::wrong_value,
                   "zonotope: the method must be exact, outer or inner, got '" + method + "'");
-    if (!(method == "outer"))
+    }
+    if (!(method == "outer")) {
         CORA_FAIL(Error::not_supported, "zonotope: the method '" + method + "' is not supported");
+    }
 }
 
 /// Fails for the empty set: it is no zonotope.
 void aux_require_points(const Polytope &self) {
-    if (priv_polytope_is_empty(self))
+    if (priv_polytope_is_empty(self)) {
         CORA_FAIL(Error::special_error, std::string("The empty set is no zonotope."));
+    }
 }
 
 } // namespace
@@ -70,7 +73,9 @@ void aux_require_points(const Polytope &self) {
 Zonotope Polytope::zonotope(const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(method);
+    if (checks.on()) {
+        aux_check_inputs(method);
+    }
 
     // 1. the backend of the points
     const Tensor &like = is_h_rep() ? A_ : V_;

@@ -50,7 +50,9 @@ namespace {
 /// A piece of k random vertices about (cx, cy).
 Polytope aux_piece(oracle::Random &rnd, double cx, double cy, int64_t k) {
     std::vector<double> x = rnd.matrix(k, 2).data();
-    for (int64_t l = 0; l < k; ++l) x[2 * l] += cx, x[2 * l + 1] += cy;
+    for (int64_t l = 0; l < k; ++l) {
+        x[2 * l] += cx, x[2 * l + 1] += cy;
+    }
     return Polytope(Tensor::from_data(x, {k, 2}));
 }
 
@@ -58,7 +60,9 @@ Polytope aux_piece(oracle::Random &rnd, double cx, double cy, int64_t k) {
 Polygon aux_polygon(oracle::Random &rnd, int m, double shift = 0) {
     std::vector<Polytope> pieces;
     pieces.reserve(std::size_t(m));
-    for (int i = 0; i < m; ++i) pieces.push_back(aux_piece(rnd, shift + i, shift - i, 3 + i));
+    for (int i = 0; i < m; ++i) {
+        pieces.push_back(aux_piece(rnd, shift + i, shift - i, 3 + i));
+    }
     return Polygon(pieces);
 }
 
@@ -69,8 +73,9 @@ void aux_check(const std::string &op, const std::vector<Polytope> &mine,
         oracle::check(op + ": the number of pieces", int64_t(mine.size()), int64_t(theirs.size()));
         return;
     }
-    for (std::size_t i = 0; i < mine.size(); ++i)
+    for (std::size_t i = 0; i < mine.size(); ++i) {
         oracle::check(op + "[" + std::to_string(i) + "]", mine[i], theirs[i]);
+    }
 }
 
 void aux_check(const std::string &op, const Set &mine, const lean::Polygon &theirs) {
@@ -83,7 +88,9 @@ void aux_check(const std::string &op, const Set &mine, const lean::Polygon &thei
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     // the maps and sums, piece by piece
     oracle::run("polygon.plus", [](oracle::Random &rnd) {
         const Polygon A = aux_polygon(rnd, 2), B = aux_polygon(rnd, 2, 0.5);

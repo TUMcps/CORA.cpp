@@ -44,7 +44,9 @@ std::vector<double> aux_metric(const std::vector<double> &g, int64_t r, int64_t 
     std::vector<double> out(static_cast<std::size_t>(r));
     for (int64_t l = 0; l < r; ++l) {
         double s = 0, m = n == 0 ? 0.0 : std::abs(g[std::size_t(l * n + n - 1)]);
-        for (int64_t i = n; i-- > 0;) s = std::abs(g[std::size_t(l * n + i)]) + s;
+        for (int64_t i = n; i-- > 0;) {
+            s = std::abs(g[std::size_t(l * n + i)]) + s;
+        }
         for (int64_t i = n - 1; i-- > 0;) {
             const double a = std::abs(g[std::size_t(l * n + i)]);
             m = a <= m ? m : (m < a ? a : a + m);
@@ -70,10 +72,12 @@ std::vector<int64_t> aux_rank(const std::vector<double> &metric) {
 std::vector<double> aux_radius(const std::vector<double> &g, const std::vector<int64_t> &dropped,
                                int64_t n) {
     std::vector<double> out(static_cast<std::size_t>(n), 0.0);
-    for (int64_t i = 0; i < n; ++i)
-        for (std::size_t t = dropped.size(); t-- > 0;)
+    for (int64_t i = 0; i < n; ++i) {
+        for (std::size_t t = dropped.size(); t-- > 0;) {
             out[std::size_t(i)] =
                 std::abs(g[std::size_t(dropped[t] * n + i)]) + out[std::size_t(i)];
+        }
+    }
     return out;
 }
 
@@ -104,7 +108,9 @@ Kept aux_kept_generators(const ConPolyZono &X, int order) {
     both.insert(both.end(), gi.begin(), gi.end());
     const std::vector<int64_t> joint = aux_rank(aux_metric(both, h + q, n));
     int64_t d = 0;
-    for (int64_t t = 0; t < std::min(K, h + q); ++t) d += joint[std::size_t(t)] < h ? 1 : 0;
+    for (int64_t t = 0; t < std::min(K, h + q); ++t) {
+        d += joint[std::size_t(t)] < h ? 1 : 0;
+    }
     // each block ranked by itself: its first d (K - d) stay, in that order
     const std::vector<int64_t> rd = aux_rank(aux_metric(g, h, n)),
                                ri = aux_rank(aux_metric(gi, q, n));
@@ -121,7 +127,9 @@ std::vector<double> aux_dropped_box(const ConPolyZono &X, const Kept &kept) {
     const std::vector<double> r1 = aux_radius(X.generators().data(), kept.drop_d, n),
                               r2 = aux_radius(X.independent_generators().data(), kept.drop_i, n);
     std::vector<double> r(static_cast<std::size_t>(n));
-    for (int64_t i = 0; i < n; ++i) r[std::size_t(i)] = r1[std::size_t(i)] + r2[std::size_t(i)];
+    for (int64_t i = 0; i < n; ++i) {
+        r[std::size_t(i)] = r1[std::size_t(i)] + r2[std::size_t(i)];
+    }
     return r;
 }
 
@@ -130,7 +138,9 @@ std::vector<double> aux_dropped_box(const ConPolyZono &X, const Kept &kept) {
 PolyZonotope aux_reduced_zonotope(const ConPolyZono &X, const Kept &kept,
                                   const std::vector<double> &r) {
     Exponents E;
-    for (const int64_t l : kept.keep_d) E.push_back(X.exponents()[std::size_t(l)]);
+    for (const int64_t l : kept.keep_d) {
+        E.push_back(X.exponents()[std::size_t(l)]);
+    }
     const Tensor GI = Tensor::concat({X.independent_generators().take(kept.keep_i, 0),
                                       Tensor::like(X.c(), r, {X.dim(), 1}).diag()},
                                      0);
@@ -143,8 +153,9 @@ PolyZonotope aux_reduced_zonotope(const ConPolyZono &X, const Kept &kept,
 
 /// Raises if the inputs of ConPolyZono::reduce are wrong.
 void aux_check_inputs(int order) {
-    if (!(order >= 1))
+    if (!(order >= 1)) {
         CORA_FAIL(Error::wrong_value, std::string("reduce: the order must be at least 1"));
+    }
 }
 
 } // namespace
@@ -155,12 +166,16 @@ void aux_check_inputs(int order) {
 ConPolyZono ConPolyZono::reduce(int order) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(order);
+    if (checks.on()) {
+        aux_check_inputs(order);
+    }
 
     // 1. the compact set
     const ConPolyZono X = compact();
     // 2. few generators: nothing to reduce
-    if (aux_within_order(X, order)) return X;
+    if (aux_within_order(X, order)) {
+        return X;
+    }
     // 3. the generators that stay and those that are dropped
     const Kept kept = aux_kept_generators(X, order);
     // 4. the box of the dropped generators

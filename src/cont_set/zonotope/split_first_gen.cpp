@@ -38,10 +38,11 @@ namespace {
 
 /// Raises if the inputs of Zonotope::split_first_gen are wrong.
 void aux_check_inputs(const Tensor &G) {
-    if (!(G.ndim() == 2))
+    if (!(G.ndim() == 2)) {
         CORA_FAIL(Error::not_supported,
                   std::string("split_first_gen: a generator per zonotope: it supports a single "
                               "zonotope, not a batch"));
+    }
 }
 
 } // namespace
@@ -52,10 +53,14 @@ void aux_check_inputs(const Tensor &G) {
 std::pair<Zonotope, Zonotope> Zonotope::split_first_gen() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(G_);
+    if (checks.on()) {
+        aux_check_inputs(G_);
+    }
 
     // 1. no generators: nothing to split
-    if (nr_generators() == 0) return {*this, *this};
+    if (nr_generators() == 0) {
+        return {*this, *this};
+    }
     // 2. the choice is made on detached values and carries no gradient
     const Tensor values = G_.detach();
     // 3. score of each generator: its alignment with the others

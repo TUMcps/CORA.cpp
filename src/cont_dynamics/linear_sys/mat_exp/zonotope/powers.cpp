@@ -43,25 +43,28 @@ namespace {
 
 /// Raises if the inputs of powers are wrong.
 void aux_check_inputs(const Zonotope &A) {
-    if (!(A.center().size(-2) == A.center().size(-1)))
+    if (!(A.center().size(-2) == A.center().size(-1))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "powers: the matrix zonotope must be square, got the shape " +
                       shape_text(A.center().shape()));
+    }
 }
 
 /// Raises if the inputs of powers are wrong.
 void aux_check_inputs(const Zonotope &A, const Zonotope &initial_power, int64_t initial_order) {
     if (!(A.center().size(-2) == A.center().size(-1) &&
           initial_power.center().size(-2) == A.center().size(-2) &&
-          initial_power.center().size(-1) == A.center().size(-1)))
+          initial_power.center().size(-1) == A.center().size(-1))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "powers: the matrix zonotope and the initial power must be square of one "
                   "size, got " +
                       shape_text(A.center().shape()) + " and " +
                       shape_text(initial_power.center().shape()));
-    if (!(initial_order >= 1))
+    }
+    if (!(initial_order >= 1)) {
         CORA_FAIL(Error::wrong_value, "powers: the initial order must be at least 1, got " +
                                           std::to_string(initial_order));
+    }
 }
 
 } // namespace
@@ -72,7 +75,9 @@ void aux_check_inputs(const Zonotope &A, const Zonotope &initial_power, int64_t 
 std::vector<Zonotope> mat_exp::powers(const Zonotope &A, int64_t max_order) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(A);
+    if (checks.on()) {
+        aux_check_inputs(A);
+    }
 
     // 1. the powers from the first
     return powers(A, max_order, 1, A);
@@ -83,13 +88,16 @@ std::vector<Zonotope> mat_exp::powers(const Zonotope &A, int64_t max_order, int6
                                       const Zonotope &initial_power) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(A, initial_power, initial_order);
+    if (checks.on()) {
+        aux_check_inputs(A, initial_power, initial_order);
+    }
 
     // 1. the initial power
     std::vector<Zonotope> result{initial_power};
     // 2. each power from the previous one
-    for (int64_t order = initial_order + 1; order <= max_order; ++order)
+    for (int64_t order = initial_order + 1; order <= max_order; ++order) {
         result.push_back(result.back().matmul(A));
+    }
     // 3. the powers
     return result;
 }

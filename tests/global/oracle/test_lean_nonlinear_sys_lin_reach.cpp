@@ -123,7 +123,9 @@ const char *aux_name(alg::LinearStep step) {
 
 /// The input set for the oracle.
 std::optional<lean::Zonotope> aux_lean(const std::optional<Zonotope> &U) {
-    if (!U) return std::nullopt;
+    if (!U) {
+        return std::nullopt;
+    }
     return lean::Zonotope(*U);
 }
 
@@ -136,22 +138,29 @@ void aux_compare(const std::string &name, const NonlinearSys &sys, const Zonotop
                  const std::optional<Tensor> &start = std::nullopt) {
     for (const alg::LinearStep step : {alg::LinearStep::coralean, alg::LinearStep::closed_form}) {
         // the oracle's closed form takes a minute on five states and much more on seven
-        if (step == alg::LinearStep::closed_form && !with_closed_form) continue;
+        if (step == alg::LinearStep::closed_form && !with_closed_form) {
+            continue;
+        }
         const std::string what = name + " " + aux_name(step);
         for (const alg::ErrorBound bound : {alg::ErrorBound::region, alg::ErrorBound::loop}) {
             const bool loop = bound == alg::ErrorBound::loop;
             // the oracle's closed form takes minutes for the passes of a loop on more than 2 states
-            if (loop && (!with_loop || (step == alg::LinearStep::closed_form && sys.dim() > 2)))
+            if (loop && (!with_loop || (step == alg::LinearStep::closed_form && sys.dim() > 2))) {
                 continue;
+            }
             const std::string kind = what + (loop ? " loop" : "");
             const alg::Linearization alg = aux_alg(dt, eta, rho, step, bound);
             // the loop from the error of the step before: post from R with that error
             const auto mine_step = [&](const std::optional<Tensor> &from) {
-                if (!from) return sys.init_reach(R, U, alg);
+                if (!from) {
+                    return sys.init_reach(R, U, alg);
+                }
                 return sys.post(NonlinearStep{R, R, *from}, U, alg);
             };
             std::vector<std::optional<Tensor>> starts{std::nullopt};
-            if (loop && start) starts.push_back(start);
+            if (loop && start) {
+                starts.push_back(start);
+            }
             for (const std::optional<Tensor> &from : starts) {
                 const std::string tag = kind + (from ? " from an error" : "");
                 const std::optional<lean::LinReachResult> theirs =
@@ -166,7 +175,9 @@ void aux_compare(const std::string &name, const NonlinearSys &sys, const Zonotop
                 const NonlinearStep mine = mine_step(from);
                 oracle::check(tag + " time interval", mine.time_interval, theirs->time_interval);
                 oracle::check(tag + " time point", mine.time_point, theirs->time_point);
-                if (loop) oracle::check(tag + " error", mine.error, *theirs->abstrerr);
+                if (loop) {
+                    oracle::check(tag + " error", mine.error, *theirs->abstrerr);
+                }
             }
         }
     }
@@ -180,20 +191,25 @@ void aux_chain(const std::string &name, const NonlinearSys &sys, const Zonotope 
     const std::optional<std::vector<lean::Zonotope>> theirs =
         lean::NonlinearSys(sys).reach(lean::Zonotope(R), aux_lean(U), dt * steps, alg);
     test::check(theirs.has_value() && int(theirs->size()) == steps, name + ": the oracle's run");
-    if (!theirs || int(theirs->size()) != steps) return;
+    if (!theirs || int(theirs->size()) != steps) {
+        return;
+    }
     NonlinearStep step = sys.init_reach(R, U, alg);
     for (int k = 0; k < steps; ++k) {
         oracle::check(name + " window " + std::to_string(k), step.time_interval,
                       (*theirs)[std::size_t(k)]);
-        if (k + 1 < steps) step = sys.post(step, U, alg);
+        if (k + 1 < steps) {
+            step = sys.post(step, U, alg);
+        }
     }
     // and the whole run of reach: the same windows, step by step
     const ReachSet<> run =
         sys.reach({.initial_set = R, .input_set = U, .t_final = dt * steps}, alg);
     test::check(int(run.time_interval.size()) == steps, name + ": the steps of reach");
-    for (int k = 0; k < steps && k < int(run.time_interval.size()); ++k)
+    for (int k = 0; k < steps && k < int(run.time_interval.size()); ++k) {
         oracle::check(name + " reach window " + std::to_string(k),
                       run.time_interval[std::size_t(k)], (*theirs)[std::size_t(k)]);
+    }
 }
 
 /// What a recorded step carries besides its sets: the dimensions, the options, the parameters.
@@ -216,13 +232,19 @@ void aux_recorded(const std::string &name, int count, bool car, bool closed_form
     int index = 0;
     const auto read = [&](int64_t how_many) {
         std::vector<double> v(static_cast<std::size_t>(how_many));
-        for (double &x : v) in >> x;
+        for (double &x : v) {
+            in >> x;
+        }
         return v;
     };
     // each record of the section: its line, then its numbers
     while (std::getline(in, line)) {
-        if (line.rfind("# ", 0) == 0) section = line.substr(2);
-        if (line.rfind("S ", 0) != 0 || section != name || index >= count) continue;
+        if (line.rfind("# ", 0) == 0) {
+            section = line.substr(2);
+        }
+        if (line.rfind("S ", 0) != 0 || section != name || index >= count) {
+            continue;
+        }
         Record r;
         int64_t N = 0, M = 0, p = 0;
         char tag = 0;
@@ -233,9 +255,10 @@ void aux_recorded(const std::string &name, int count, bool car, bool closed_form
                               Tensor::from_data(G, {r.n, N}).matrix_transpose());
         const std::vector<double> u_center = read(r.m), u_gens = read(r.m * M);
         std::optional<Zonotope> U;
-        if (r.m > 0)
+        if (r.m > 0) {
             U = Zonotope(Tensor::from_data(u_center, {r.m, 1}).squeeze(-1),
                          Tensor::from_data(u_gens, {r.m, M}).matrix_transpose());
+        }
         in >> std::ws;
         // the car: the first five states, the first two inputs
         if (car) {
@@ -258,7 +281,9 @@ void aux_recorded(const std::string &name, int count, bool car, bool closed_form
 
 // linearize and the constructor are exercised too: the oracle runs the dynamics as stored.
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     // the sets are made inside a pass, on its backend
     const auto vdp_R = [] {
         return Zonotope(Tensor({1.4, 2.3}), Tensor({{0.05, 0.0}, {0.01, 0.05}, {0.002, 0.003}}));
@@ -285,9 +310,10 @@ int main() {
                      [](const Record &r) { return traf22_car(r.params); });
     });
     oracle::run("nonlinearSys.reach", [&](oracle::Random &) {
-        for (const alg::ErrorBound bound : {alg::ErrorBound::region, alg::ErrorBound::loop})
+        for (const alg::ErrorBound bound : {alg::ErrorBound::region, alg::ErrorBound::loop}) {
             aux_chain(bound == alg::ErrorBound::loop ? "van der Pol loop" : "van der Pol",
                       van_der_pol(), vdp_R(), vdp_U(), 0.015625, 5, bound);
+        }
     });
     return test::finish("lean nonlinearSys lin reach");
 }

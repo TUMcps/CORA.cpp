@@ -54,16 +54,23 @@ bool aux_same_rows(const std::vector<std::vector<double>> &A,
                    const std::vector<std::vector<double>> &B, bool signed_, double tol) {
     std::vector<bool> used(B.size(), false);
     const auto agree = [&](const std::vector<double> &a, const std::vector<double> &b, double s) {
-        for (std::size_t i = 0; i < a.size(); ++i)
-            if (!within_tol(a[i], s * b[i], tol)) return false;
+        for (std::size_t i = 0; i < a.size(); ++i) {
+            if (!within_tol(a[i], s * b[i], tol)) {
+                return false;
+            }
+        }
         return true;
     };
     for (const std::vector<double> &a : A) {
         bool found = false;
-        for (std::size_t j = 0; j < B.size() && !found; ++j)
-            if (!used[j] && (agree(a, B[j], 1.0) || (!signed_ && agree(a, B[j], -1.0))))
+        for (std::size_t j = 0; j < B.size() && !found; ++j) {
+            if (!used[j] && (agree(a, B[j], 1.0) || (!signed_ && agree(a, B[j], -1.0)))) {
                 found = used[j] = true;
-        if (!found) return false;
+            }
+        }
+        if (!found) {
+            return false;
+        }
     }
     return true;
 }
@@ -95,9 +102,10 @@ std::vector<std::vector<double>> aux_independent(const PolyZonotope &P) {
     const std::vector<double> g = P.independent_generators().data();
     std::vector<std::vector<double>> out;
     out.reserve(std::size_t(P.independent_generators().shape()[0]));
-    for (int64_t j = 0; j < P.independent_generators().shape()[0]; ++j)
+    for (int64_t j = 0; j < P.independent_generators().shape()[0]; ++j) {
         out.emplace_back(g.begin() + std::ptrdiff_t(j * n),
                          g.begin() + std::ptrdiff_t((j + 1) * n));
+    }
     return out;
 }
 
@@ -106,25 +114,34 @@ std::vector<std::vector<double>> aux_independent(const PolyZonotope &P) {
 
 /// Whether the polynomial zonotopes are equal up to tol.
 bool aux_isequal(const PolyZonotope &P, const PolyZonotope &S, double tol) {
-    if (S.dim() != P.dim()) return false;
+    if (S.dim() != P.dim()) {
+        return false;
+    }
     const PolyZonotope a = P.compact(), b = S.compact();
     if (a.num_dependent() != b.num_dependent() ||
-        a.independent_generators().shape()[0] != b.independent_generators().shape()[0])
+        a.independent_generators().shape()[0] != b.independent_generators().shape()[0]) {
         return false;
+    }
     std::vector<int64_t> ia = a.ids(), ib = b.ids();
     std::sort(ia.begin(), ia.end());
     std::sort(ib.begin(), ib.end());
-    if (ia != ib) return false;
+    if (ia != ib) {
+        return false;
+    }
     // the same identifiers, in the order of their union
     const MergedIds ids = priv_merge_ids(a.ids(), b.ids());
     if (!aux_same_rows(aux_dependent(a, ids.position1, ids.id.size()),
                        aux_dependent(b, ids.position2, ids.id.size()), true, tol) ||
-        !aux_same_rows(aux_independent(a), aux_independent(b), false, tol))
+        !aux_same_rows(aux_independent(a), aux_independent(b), false, tol)) {
         return false;
+    }
     // the centers
     const std::vector<double> ca = a.center().data(), cb = b.center().data();
-    for (std::size_t i = 0; i < ca.size(); ++i)
-        if (!within_tol(ca[i], cb[i], tol)) return false;
+    for (std::size_t i = 0; i < ca.size(); ++i) {
+        if (!within_tol(ca[i], cb[i], tol)) {
+            return false;
+        }
+    }
     return true;
 }
 
@@ -144,7 +161,9 @@ void aux_check_inputs(const Tol &tol_arg, const Tensor &c) {
 bool PolyZonotope::isequal(const PolyZonotope &S, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol_arg, c_);
+    if (checks.on()) {
+        aux_check_inputs(tol_arg, c_);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
@@ -156,7 +175,9 @@ bool PolyZonotope::isequal(const PolyZonotope &S, Tol tol_arg) const {
 bool PolyZonotope::isequal(const Zonotope &Z, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol_arg, c_);
+    if (checks.on()) {
+        aux_check_inputs(tol_arg, c_);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
@@ -168,7 +189,9 @@ bool PolyZonotope::isequal(const Zonotope &Z, Tol tol_arg) const {
 bool PolyZonotope::isequal(const Interval &I, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol_arg, c_);
+    if (checks.on()) {
+        aux_check_inputs(tol_arg, c_);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());

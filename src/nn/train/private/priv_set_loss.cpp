@@ -64,7 +64,9 @@ class SetLoss final : public TorchLoss {
         const torch::Tensor x = to_torch(xt), t = to_torch(tt);
         const double noise = o_.perturbation.noise * scale_;
         // without noise every method is the point loss (CORA)
-        if (noise == 0.0) return priv_point_value(objective_, net, xt, tt);
+        if (noise == 0.0) {
+            return priv_point_value(objective_, net, xt, tt);
+        }
         // the boxes around the points, cut to the input space: their centers and radii
         const auto [l, u] = priv_input_box(o_.perturbation, x, noise);
         const torch::Tensor centers = 0.5 * (u + l), radii = 0.5 * (u - l);
@@ -88,7 +90,9 @@ class SetLoss final : public TorchLoss {
         const int64_t B = center.size(0), n = center.size(1);
         // without any noise the generators are 0 (a tensor mask: no host test)
         const torch::Tensor noisy = (radius > 0).any().to(center.scalar_type());
-        if (o_.init_gens == InitGens::l_inf) return torch::diag_embed(radius);
+        if (o_.init_gens == InitGens::l_inf) {
+            return torch::diag_embed(radius);
+        }
         const int64_t q =
             std::isinf(o_.num_init_gens) ? n : std::min<int64_t>(n, int64_t(o_.num_init_gens));
         if (o_.init_gens == InitGens::random) {
@@ -124,12 +128,16 @@ class SetLoss final : public TorchLoss {
         if (o_.volume_heuristic == VolumeHeuristic::interval) {
             // the sum of the absolute values of all generators (and of the radius)
             size = Y.G.abs().sum();
-            if (with_dr) size = size + Y.dr.abs().sum();
+            if (with_dr) {
+                size = size + Y.dr.abs().sum();
+            }
             size = size / batch;
         } else {
             // the F-radius of each set, averaged over the batch
             torch::Tensor squares = Y.G.square().sum({1, 2});
-            if (with_dr) squares = squares + Y.dr.square().sum(1);
+            if (with_dr) {
+                squares = squares + Y.dr.square().sum(1);
+            }
             size = aux_f_radius(squares).sum() / batch;
         }
         vol = size / (outputs * noise);
