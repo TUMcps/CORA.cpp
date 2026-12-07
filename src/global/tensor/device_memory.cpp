@@ -18,10 +18,10 @@
 #include "global/tensor/device_memory.h"
 #include "cora/global/tensor/tensor.h"
 
-#include <cstdint>
-
 #ifdef CORACPP_TORCH
 #include <ATen/DeviceAccelerator.h>
+
+#include <cstdint>
 #endif
 
 namespace cora {

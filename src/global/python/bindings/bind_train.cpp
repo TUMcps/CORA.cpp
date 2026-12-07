@@ -18,12 +18,15 @@
 
 #include <cstddef>
 #include <ios>
-#include <memory>
 #include <optional>
 #include <ostream>
 #include <streambuf>
 #include <type_traits>
 #include <vector>
+
+#ifdef CORACPP_TORCH // NOLINT(backend): the losses exist only with libtorch
+#include <memory>
+#endif
 
 using namespace cora;
 using namespace cora::python;
