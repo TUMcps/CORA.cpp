@@ -13,7 +13,7 @@
 //           operations; at dtype nearest the box is empty (nominal())
 //
 // Crossing:
-//           gather() returns the nominal part as a cora::Capsule, exactly or throws
+//           gather() returns the nominal part as a cora::sets::Capsule, exactly or throws
 //
 // See also: lean/request.h, lean/interval.h, cora/cont_set/capsule/capsule.h
 

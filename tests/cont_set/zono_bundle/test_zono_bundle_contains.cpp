@@ -47,7 +47,7 @@ void points(const std::string &b) {
 
 /// A zonotope or a box is inside if every member holds it; a bundle if each facet of each member
 /// holds it.
-void sets(const std::string &b) {
+void aux_sets(const std::string &b) {
     const ZonoBundle bundle = squares();
     const Zonotope small(vec({0.5, 0.5}), Tensor({{0.25, 0.0}, {0.0, 0.25}})),
         shifted(vec({0.0, 0.0}), Tensor({{0.5, 0.0}, {0.0, 0.5}}));
@@ -118,7 +118,7 @@ void checks_and_their_switch() {
 int main() {
     test::for_each_backend([](const std::string &b) {
         points(b);
-        sets(b);
+        aux_sets(b);
         sampled_points(b);
     });
     checks_and_their_switch();

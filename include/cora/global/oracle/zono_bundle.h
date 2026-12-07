@@ -13,8 +13,8 @@
 //           dtype nearest they are empty); interval() is the box the oracle proves to enclose it
 //
 // Crossing:
-//           nominal() returns the nominal parts of the members as a cora::ZonoBundle, exactly or
-//           throws
+//           nominal() returns the nominal parts of the members as a cora::sets::ZonoBundle, exactly
+//           or throws
 //
 // See also: lean/zonotope.h, lean/con_zonotope.h, lean/request.h, zono_bundle/zono_bundle.h
 
@@ -47,7 +47,8 @@ class ZonoBundle {
     /// The members, each a lean zonotope with its error box.
     const std::vector<Zonotope> &zonotopes() const noexcept { return Z_; }
 
-    /// The nominal part of every member as a cora::ZonoBundle; throws if a value is not a double.
+    /// The nominal part of every member as a cora::sets::ZonoBundle; throws if a value is not a
+    /// double.
     cora::sets::ZonoBundle nominal() const;
 
 

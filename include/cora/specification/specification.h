@@ -2,11 +2,12 @@
 //
 // A safe set S must contain the reachable sets (S.contains(R)); an unsafe set S must not touch
 // them (!S.is_intersecting(R)); an invariant must intersect them. S is a set of any class,
-// typically a Polytope {x | A x <= b}; the check asks the set's own operations (cora::contains and
-// cora::is_intersecting), so a pair of classes without one is Error::noops. A custom specification
-// is a predicate on the set; a logic one holds a formula of signal temporal logic (Stl). It may be
-// active in a time window and in some locations (0-based); a list of specifications (a std::vector)
-// holds when each one does. A batch of sets is not supported.
+// typically a Polytope {x | A x <= b}; the check asks the set's own operations
+// (cora::sets::contains and cora::sets::is_intersecting), so a pair of classes without one is
+// Error::noops. A custom specification is a predicate on the set; a logic one holds a formula of
+// signal temporal logic (Stl). It may be active in a time window and in some locations (0-based); a
+// list of specifications (a std::vector) holds when each one does. A batch of sets is not
+// supported.
 //
 // Syntax:
 //           Specification spec = Specification::safe_set(Polytope(A, b));   spec.check(R);

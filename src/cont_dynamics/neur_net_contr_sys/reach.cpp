@@ -45,6 +45,7 @@
 
 #include "cont_dynamics/linear_sys/private/priv.h"
 #include "cont_dynamics/neur_net_contr_sys/private/priv_holds.h"
+#include "cont_dynamics/neur_net_contr_sys/private/priv_time_grid.h"
 #include "cont_dynamics/nonlinear_sys/private/priv.h"
 #include "cora/cont_dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
 #include "global/format.h"
@@ -59,21 +60,6 @@ namespace cora::dynamics {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-// The time grid -----------------------------------------------------------------------------------
-
-/// The times t0, t0 + h, ..., t1 with a shorter last step if h does not divide t1 - t0 (the
-/// tVec of CORA's reach).
-std::vector<double> aux_grid(double t0, double t1, double h) {
-    const int steps = priv_num_steps(t1 - t0, h);
-    std::vector<double> t;
-    t.reserve(std::size_t(steps) + 1);
-    for (int i = 0; i < steps; ++i) {
-        t.push_back(t0 + i * h);
-    }
-    t.push_back(t1);
-    return t;
-}
-
 /// The size of step i: h itself, so that a period of whole steps has equal steps and no drift of
 /// the differences of t0 + i h (as CORALean's N steps of one size); a shorter last step only if h
 /// does not divide the period.
@@ -192,7 +178,7 @@ bool aux_period(const NeurNetContrSys &sys, const S &X, const std::optional<Zono
                 const std::vector<double> &period, const ClosedLoopOptions &options,
                 const TimedSpecifications &specs, ReachSet<S> &R) {
     const S R0 = aux_joint(sys.network(), X, options.nn);
-    const std::vector<double> inner = aux_grid(period[0], period[1], options.plant.time_step);
+    const std::vector<double> inner = priv_time_grid(period[0], period[1], options.plant.time_step);
     alg::Linearization alg = options.plant;
     std::optional<Step> step;
     for (std::size_t i = 0; i + 1 < inner.size(); ++i) {
@@ -222,7 +208,7 @@ ReachSet<S> aux_reach(const NeurNetContrSys &sys, S X, const std::optional<Zonot
     ReachSet<S> R;
     R.time = {0.0};
     R.time_point.push_back(X);
-    const std::vector<double> periods = aux_grid(0.0, t_final, sys.dt());
+    const std::vector<double> periods = priv_time_grid(0.0, t_final, sys.dt());
     try {
         for (std::size_t p = 0; p + 1 < periods.size(); ++p) {
             if (!aux_period<S, Step>(sys, X, U, {periods[p], periods[p + 1]}, options, specs, R)) {

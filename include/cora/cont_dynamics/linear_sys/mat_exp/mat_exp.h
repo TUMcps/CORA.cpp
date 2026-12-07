@@ -3,7 +3,7 @@
 // An interval matrix is an Interval of matrix bounds (..., n, n), a matrix zonotope a Zonotope of
 // matrix elements (Zonotope::matrix). Their exponentials, remainders, dependent terms and powers
 // are the linear-system code they serve, as CORALean's LinearSys.MatExp: free functions of
-// namespace cora::mat_exp.
+// namespace cora::dynamics::mat_exp.
 //
 // Syntax:
 //           mat_exp::ExpmResult E = mat_exp::expm(A, max_order);

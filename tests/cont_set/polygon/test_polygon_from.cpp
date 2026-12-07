@@ -24,7 +24,7 @@ using test::vec;
 
 namespace {
 
-void sets(const std::string &b) {
+void aux_sets(const std::string &b) {
     const Polygon box = Polygon::from(Interval(vec({0.0, 0.0}), vec({2.0, 1.0})));
     check(box.num_pieces() == 1 && close(box.volume(), 2.0), b + ": a box, area 2");
     const Zonotope Z(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {1.0, 1.0}}));
@@ -39,7 +39,7 @@ void sets(const std::string &b) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    test::for_each_backend([](const std::string &b) { sets(b); });
+    test::for_each_backend([](const std::string &b) { aux_sets(b); });
     check(test::raises([] { Polygon::from(Interval(vec({0.0, 0.0, 0.0}), vec({1.0, 1.0, 1.0}))); },
                        Error::dimension_mismatch),
           "from: a set of three dimensions is refused");

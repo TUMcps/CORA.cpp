@@ -26,7 +26,7 @@ using test::vec;
 namespace {
 
 /// Polytopes of the two forms, boxes, zonotopes, constrained zonotopes and bundles.
-void sets(const std::string &b) {
+void aux_sets(const std::string &b) {
     const Polytope sq = test::square_h();
     const Polytope near = sq.plus(vec({0.5, 0.5})), far = sq.plus(vec({3.0, 3.0}));
     check(sq.is_intersecting(near) && !sq.is_intersecting(far), b + ": H and H");
@@ -121,7 +121,7 @@ void properties(const std::string &b) {
 
 int main() {
     test::for_each_backend([](const std::string &b) {
-        sets(b);
+        aux_sets(b);
         special(b);
         table(b);
         properties(b);

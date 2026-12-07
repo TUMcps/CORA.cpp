@@ -53,7 +53,7 @@ class Interval {
     /// The box of the lower bound inf and the upper bound sup.
     Interval(Tensor inf, Tensor sup);
 
-    /// The exact box of a cora::Interval (values in the current dtype).
+    /// The exact box of a cora::sets::Interval (values in the current dtype).
     Interval(const cora::sets::Interval &I);
 
     /// The lower bound.
@@ -67,8 +67,8 @@ class Interval {
 
     /// Back to double bounds; throws if a bound is not a double.
     std::pair<cora::Tensor, cora::Tensor> gather() const;
-    /// The box (the bounds a column (n, 1) here) as a cora::Interval of vector bounds (n), and an
-    /// interval matrix as a cora::Interval::matrix (#163).
+    /// The box (the bounds a column (n, 1) here) as a cora::sets::Interval of vector bounds (n),
+    /// and an interval matrix as a cora::sets::Interval::matrix (#163).
     cora::sets::Interval gather_box() const;
 
     /// The box as an interval matrix of CORA.cpp.

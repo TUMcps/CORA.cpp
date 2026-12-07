@@ -43,15 +43,12 @@
 #include <utility>
 #include <vector>
 
+// verify's types (cora/nn/neural_network/verify.h), by reference only
 namespace cora::nn {
 struct HeuristicInputs;
 struct NnProperty;
 struct NnVerifyOptions;
 } // namespace cora::nn
-
-namespace cora {
-// verify's types (cora/nn/neural_network/verify.h), by reference only
-} // namespace cora
 
 namespace cora::lean {
 // Layers and their lines --------------------------------------------------------------------------

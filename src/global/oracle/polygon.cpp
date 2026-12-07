@@ -3,10 +3,11 @@
 // The wire form is {"pieces": [{V, E}, ...]}, every piece a lean vertex polytope.
 //
 // Syntax:
-//           lean::Polygon r = lean::Polygon(pgon).plus(other);   cora::Polygon p = r.nominal();
+//           lean::Polygon r = lean::Polygon(pgon).plus(other);   cora::sets::Polygon p =
+//           r.nominal();
 //
 // Inputs:
-//           pgon - a cora::Polygon, or the pieces as lean vertex polytopes
+//           pgon - a cora::sets::Polygon, or the pieces as lean vertex polytopes
 //
 // Outputs:
 //           the oracle's results: polygons, polytopes, boxes, Booleans and bounds

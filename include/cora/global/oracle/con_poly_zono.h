@@ -14,7 +14,7 @@
 //           gives it 1..p
 //
 // Crossing:
-//           gather() returns the set as a cora::ConPolyZono, exactly, or throws
+//           gather() returns the set as a cora::sets::ConPolyZono, exactly, or throws
 //
 // See also: lean/poly_zonotope.h, lean/request.h, cora/cont_set/con_poly_zono/con_poly_zono.h
 

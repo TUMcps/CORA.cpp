@@ -12,7 +12,7 @@
 //           dtype nearest the box is empty
 //
 // Crossing:
-//           nominal() returns Q and q as a cora::Ellipsoid, exactly or throws
+//           nominal() returns Q and q as a cora::sets::Ellipsoid, exactly or throws
 //
 // See also: lean/con_zonotope.h, lean/request.h, cora/cont_set/ellipsoid/ellipsoid.h
 

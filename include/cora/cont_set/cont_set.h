@@ -62,7 +62,7 @@ class Interval;
 class Set;
 
 /// A point of the plane, and an outline: a closed loop of points in counter-clockwise order (what
-/// vertices() gives for plotting; the set class of polygons is cora::Polygon).
+/// vertices() gives for plotting; the set class of polygons is cora::sets::Polygon).
 using Point = std::array<double, 2>;
 /// A polygon outline: the vertices of one polygon in order.
 using Outline = std::vector<Point>;

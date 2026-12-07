@@ -63,7 +63,7 @@ void points(const std::string &b) {
 }
 
 /// Sets: a box, a zonotope, polytopes of both forms, the empty and the whole set.
-void sets(const std::string &b) {
+void aux_sets(const std::string &b) {
     const Polytope H = Polytope(Tensor({{1.0, 0.0}, {0.0, 1.0}, {-1.0, 0.0}, {0.0, -1.0}}),
                                 vec({1.0, 1.0, 0.0, 0.0}));
     const Interval in(vec({0.2, 0.2}), vec({0.8, 0.8})), out(vec({0.5, 0.5}), vec({1.5, 1.0}));
@@ -172,7 +172,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         properties(b);
         points(b);
-        sets(b);
+        aux_sets(b);
         table(b);
     });
     refusals();

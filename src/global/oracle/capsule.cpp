@@ -54,7 +54,7 @@ bool Capsule::exact() const {
     return inf.abs().max().item() == 0 && sup.abs().max().item() == 0;
 }
 
-// the oracle's empty capsule has the radius -1, which cora::Capsule flags in its mask
+// the oracle's empty capsule has the radius -1, which cora::sets::Capsule flags in its mask
 cora::sets::Capsule Capsule::nominal() const {
     // CORA's columns (n, 1) as the vectors (n)
     const cora::Tensor c = Tensor::from_json(dtype_, json_.at("c")).gather().squeeze(-1);

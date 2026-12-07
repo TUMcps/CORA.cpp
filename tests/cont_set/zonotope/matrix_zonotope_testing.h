@@ -1,7 +1,7 @@
 // matrix_zonotope_testing - what the tests of the matrix zonotope operations share
 //
 // Syntax:
-//           const cora::Zonotope A = test::example();   A = test::random_set(rng, 3, 2, 0.2);
+//           const cora::sets::Zonotope A = test::example();   A = test::random_set(rng, 3, 2, 0.2);
 //           const Tensor M = test::member(A, b);   b = test::coefficients(rng, h);
 //
 // Provides:

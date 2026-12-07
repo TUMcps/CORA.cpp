@@ -14,7 +14,7 @@
 //           (nominal()), else interval() is the box the oracle proves to enclose the set
 //
 // Crossing:
-//           gather() returns the nominal part as a cora::ConZonotope, exactly or throws
+//           gather() returns the nominal part as a cora::sets::ConZonotope, exactly or throws
 //
 // See also: lean/zonotope.h, lean/request.h, cora/cont_set/con_zonotope/con_zonotope.h
 

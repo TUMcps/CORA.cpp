@@ -6,7 +6,7 @@
 // Syntax:
 //           for (const std::string &device : rl_test::devices()) { ... }
 //           rl_test::LineEnv env(device, 1);   NeuralNetwork a = rl_test::formula_network(...);
-//           cora::DdpgAgent agent(rl_test::small_actor(2, 1), rl_test::small_critic(3), o);
+//           cora::nn::rl::DdpgAgent agent(rl_test::small_actor(2, 1), rl_test::small_critic(3), o);
 //
 // See also: test_rl_agent_torch.cpp
 

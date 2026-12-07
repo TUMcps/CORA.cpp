@@ -9,9 +9,9 @@
 //
 // Parts:
 //           the center c, the dependent generators G with the exponents (one column per
-//           generator, as cora::Exponents), the independent generators GI, the identifiers and
-//           the error box E that the sound float operations add; gather() returns the exact
-//           part as a cora::PolyZonotope, with every column as the oracle returns it
+//           generator, as cora::sets::Exponents), the independent generators GI, the identifiers
+//           and the error box E that the sound float operations add; gather() returns the exact
+//           part as a cora::sets::PolyZonotope, with every column as the oracle returns it
 //
 // See also: lean/request.h, cora/cont_set/poly_zonotope/poly_zonotope.h
 
@@ -42,7 +42,7 @@ class PolyZonotope {
   public:
     // Construction --------------------------------------------------------------------------------
 
-    /// The exact set (empty error box) of a cora::PolyZonotope, in the current dtype.
+    /// The exact set (empty error box) of a cora::sets::PolyZonotope, in the current dtype.
     PolyZonotope(const cora::sets::PolyZonotope &P);
 
     /// The polynomial zonotope of a center, generators, independent generators, an error box and
@@ -224,8 +224,8 @@ class PolyZonotope {
     /// The dimension of the polynomial zonotope.
     int64_t dim() const;
 
-    /// The exact part as a cora::PolyZonotope, every column kept as it is; throws if the error
-    /// box is not empty.
+    /// The exact part as a cora::sets::PolyZonotope, every column kept as it is; throws if the
+    /// error box is not empty.
     cora::sets::PolyZonotope gather() const;
 
     /// The polynomial zonotope as JSON, the wire format of the oracle.

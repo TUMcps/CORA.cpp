@@ -6,7 +6,7 @@
 // already). A reply carries no identifiers; gather() gives them 1..p, as CORA after an operation.
 //
 // Syntax:
-//           lean::ConPolyZono S(cpz);   cora::ConPolyZono r = S.intersect(S2).gather();
+//           lean::ConPolyZono S(cpz);   cora::sets::ConPolyZono r = S.intersect(S2).gather();
 //
 // See also: con_poly_zono.h, poly_zonotope.cpp
 

@@ -13,7 +13,7 @@
 //           (mtimes is matmul, mpower is matrix_power, intervalMatrix is interval_matrix)
 //
 // Crossing:
-//           gather() returns the nominal part as a matrix cora::Zonotope and the error as an
+//           gather() returns the nominal part as a matrix cora::sets::Zonotope and the error as an
 //           interval, exactly or throws
 //
 // See also: lean/zonotope.h, lean/interval_matrix.h, lean/request.h, zonotope/zonotope.h
@@ -101,7 +101,8 @@ class MatZonotope {
     /// The set of the stacked matrices (column by column) as a zonotope.
     Zonotope zonotope() const;
 
-    /// The nominal part as a matrix cora::Zonotope and the error as a cora::Interval (exact).
+    /// The nominal part as a matrix cora::sets::Zonotope and the error as a cora::sets::Interval
+    /// (exact).
     std::pair<cora::sets::Zonotope, cora::sets::Interval> gather() const;
 
     /// A zonotope as an n x 1 matrix zonotope (`zonotope.matZonotope`).

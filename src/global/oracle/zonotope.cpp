@@ -32,12 +32,12 @@ void aux_same_dtype(const std::string &a, const std::string &b) {
     }
 }
 
-// the layouts cross here only: CORALean's columns (n, 1), (n, m); cora::Zonotope's rows (#163)
+// the layouts cross here only: CORALean's columns (n, 1), (n, m); sets::Zonotope's rows (#163)
 
 /// CORA's column of the center of Z.
 cora::Tensor aux_center_column(const cora::sets::Zonotope &Z) { return Z.center().expand_dims(-1); }
 
-/// The cora::Zonotope of CORA's columns c (n, 1) and G (n, m).
+/// The cora::sets::Zonotope of CORA's columns c (n, 1) and G (n, m).
 cora::sets::Zonotope aux_from_columns(const cora::Tensor &c, const cora::Tensor &G) {
     return {c.squeeze(-1), G.matrix_transpose()};
 }

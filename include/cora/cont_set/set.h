@@ -1,4 +1,4 @@
-// set - cora::Set, a set whose class is known only at run time
+// set - cora::sets::Set, a set whose class is known only at run time
 //
 // The result of an operation whose class depends on its input (a conversion, a projection, a
 // binary operation between two classes) is a Set: an immutable value that holds any set class

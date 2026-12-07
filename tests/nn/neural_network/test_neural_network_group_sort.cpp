@@ -94,7 +94,7 @@ void gradient(const std::string &b) {
     }
 }
 
-void sets(const std::string &b) {
+void aux_sets(const std::string &b) {
     // a set of two neurons
     const NeuralNetwork nn(NeuralNetwork::group_sort_layer(2));
     const Zonotope X(Tensor({0.0, 1.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
@@ -135,7 +135,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         sorting(b);
         gradient(b);
-        sets(b);
+        aux_sets(b);
     });
     return test::finish("neuralNetwork group sort");
 }

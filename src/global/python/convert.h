@@ -4,7 +4,7 @@
 // CORACPP_PYTHON_TORCH), a numpy array on Eigen over the array's own memory, and results come
 // back as numpy arrays over the tensor's memory: no copy either way. A vector is 1-D in Python
 // and in C++ (#163); matrix_of reads a matrix. Sets: any
-// cora set, a Python subclass of ContSet included, becomes a cora::Set and comes back as the
+// cora set, a Python subclass of ContSet included, becomes a cora::sets::Set and comes back as the
 // object of its class. Option structs: a problem and an algorithm are filled from keyword
 // arguments through their field lists; a keyword that fits none is refused with the closest name.
 // Only conversion lives here, no computation.

@@ -2,8 +2,8 @@
 //
 // A safe set S holds for R iff S.contains(R); an unsafe set S holds iff !S.is_intersecting(R); an
 // invariant S holds iff S.is_intersecting(R).
-// Both are the set classes' own operations through the binary registry (cora::contains,
-// cora::is_intersecting), so the exactness is theirs: a Polytope decides a zonotope, a box, a
+// Both are the set classes' own operations through the binary registry (cora::sets::contains,
+// cora::sets::is_intersecting), so the exactness is theirs: a Polytope decides a zonotope, a box, a
 // constrained zonotope or a bundle exactly by support functions or a linear program. A pair of
 // classes without an operation is Error::noops. A custom specification asks its predicate, once
 // for the whole set. A batch of sets is not supported.
