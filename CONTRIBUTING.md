@@ -153,8 +153,9 @@ As in CORA's `@class` folders, a file of a class (every folder of `src/`, `src/g
   body takes no comments when it has one idea; with several real steps they are numbered with the
   number of the enclosing step and the letters `a`, `b`, ... in the body (`// 3.a`, `// 3.b` inside the
   loop of step 3), each body starting again at `a`; a body with many steps becomes an `aux_<what>`
-  helper. `python3 scripts/ci/main_steps.py --fix PATH` renumbers the steps, including those in bodies,
-  and drops a numbered comment that repeats the one above it for statements that comment covers. `// NOLINT(length): <reason>`
+  helper. `python3 scripts/ci/main_steps.py --fix PATH` renumbers the steps, including those in
+  bodies, and drops a numbered comment that repeats the one above it for statements that
+  comment covers. `// NOLINT(length): <reason>`
   waives the limit for a function that is clearer in one piece. Every main function meets the
   rules; `main_steps.py` lists the largest by size.
 - Not covered, each for its reason (`CLASS_EXEMPT` in the convention check, the one list): the backends
