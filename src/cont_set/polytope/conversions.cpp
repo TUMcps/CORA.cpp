@@ -40,8 +40,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cont_set/polytope/private/priv.h"
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
+#include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/cont_set/polytope/polytope.h"

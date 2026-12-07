@@ -57,13 +57,22 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/polytope/polytope.h"
-#include "cont_set/polytope/private/priv.h"
+#include "cora/cont_set/cont_set.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
+#include "cora/global/within_tol.h"
 #include "global/blocks.h"
 #include "global/format.h"
 
 #include <cmath>
-
+#include <cstddef>
+#include <cstdint>
+#include <string>
 #include <tuple>
+#include <utility>
+#include <vector>
 
 namespace cora::sets {
 
