@@ -129,7 +129,7 @@ bool aux_infeasible_offset(const Tensor &b, const Tensor &be) {
 /// The halfspaces without the rows of offset +Inf, which every point satisfies; a batch with such
 /// a row is not supported.
 std::pair<Tensor, Tensor> aux_without_infinite_rows(const Tensor &A, const Tensor &b) {
-    if (aux_rows(b) == 0) return {A, b};
+    if (b.size(-1) == 0) return {A, b};
     const std::vector<int64_t> keep = aux_finite_rows(b);
     if (int64_t(keep.size()) == b.numel()) return {A, b};
     if (A.ndim() > 2)
