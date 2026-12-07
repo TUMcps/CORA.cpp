@@ -1,14 +1,16 @@
-// acos - the arccosine of a box, as CORA's interval.acos
+// acos - the arccosine of an interval, elementwise
+//
+// acos decreases, so the bounds swap: [acos(sup), acos(inf)]. The bounds must lie in [-1, 1]
+// (an empty member is not checked); otherwise the function raises Error::out_of_domain.
 //
 // Syntax:
-//           Interval R = I.acos();
+//           R = I.acos();
 //
 // Inputs:
-//           -
+//           I - an interval with bounds inf, sup (batch..., elem...), within [-1, 1]
 //
 // Outputs:
-//           R - [acos(sup), acos(inf)] (acos decreases); Error::out_of_domain unless -1 <= inf and
-//             sup <= 1
+//           R - the interval [acos(sup), acos(inf)] with bounds (batch..., elem...)
 //
 // See also: atan2, Tensor::acos
 

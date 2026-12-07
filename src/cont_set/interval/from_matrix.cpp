@@ -1,16 +1,24 @@
-// from_matrix - the from_matrix of Interval
+// from_matrix - an interval of matrix bounds, a box if they are a column
+//
+// A private helper of the operations on interval matrices: they compute the bounds as matrices and
+// return them in the kind of the operand. A box with column bounds (batch..., n, 1) becomes the box
+// (batch..., n) again, anything else an interval matrix. The empty members of the operand are kept.
+// The bounds are not checked.
 //
 // Syntax:
-//           res = I.from_matrix(inf, sup);
+//           R = I.from_matrix(inf, sup);
 //
 // Inputs:
-//           inf - a Tensor
-//           sup - a Tensor
+//           I - the operand: a box or an interval matrix, whose kind and empty members the result
+//             takes
+//           inf - lower bounds as matrices (batch..., r, c)
+//           sup - upper bounds as matrices (batch..., r, c)
 //
 // Outputs:
-//           res - an Interval
+//           R - the box (batch..., n) if I is a box and c is 1, else the interval matrix (batch...,
+//             r, c)
 //
-// See also: interval
+// See also: interval, matmul
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026

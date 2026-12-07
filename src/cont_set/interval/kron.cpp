@@ -1,18 +1,25 @@
-// kron - the Kronecker product of interval matrices, as CORA's interval.kron
+// kron - the Kronecker product of intervals and matrices
 //
-// Block (i, j) is [a_ij] * [B]; a numeric factor has the one corner.
+// Block (i, j) of the product is the entry (i, j) of the first factor times the second factor. The
+// bounds are the hull of the products of the bounds at the two or four corners. A numeric matrix
+// has one corner. The product of two boxes, read as columns, is a box; any other is an interval
+// matrix.
 //
 // Syntax:
-//           Interval P = I.kron(I2);
-//           Interval P = I.kron(B);
-//           Interval P = Interval::kron(A, I);
+//           P = I.kron(I2);
+//           P = I.kron(B);
+//           P = Interval::kron(A, I);
 //
 // Inputs:
-//           I2 - interval matrix
-//           A, B - numeric matrices (..., m, n)
+//           I - a box or an interval matrix with bounds (batch..., elem...)
+//           I2 - an interval, a box or an interval matrix
+//           B - a numeric matrix (..., p, q); fewer than two dimensions are
+//             Error::dimension_mismatch
+//           A - a numeric matrix (..., p, q); fewer than two dimensions are
+//             Error::dimension_mismatch
 //
 // Outputs:
-//           P - the entrywise hull of the Kronecker products at the corners
+//           P - the entrywise hull of the Kronecker products, with bounds (batch..., rows, cols)
 //
 // See also: matrix_power
 

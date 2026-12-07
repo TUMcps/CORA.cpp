@@ -1,13 +1,16 @@
-// asin - the arcsine of a box, as CORA's interval.asin
+// asin - the arcsine of an interval, elementwise
+//
+// asin increases: [asin(inf), asin(sup)]. The bounds must lie in [-1, 1] (an empty member is not
+// checked); otherwise the function raises Error::out_of_domain.
 //
 // Syntax:
-//           Interval R = I.asin();
+//           R = I.asin();
 //
 // Inputs:
-//           -
+//           I - an interval with bounds inf, sup (batch..., elem...), within [-1, 1]
 //
 // Outputs:
-//           R - [asin(inf), asin(sup)]; Error::out_of_domain unless -1 <= inf and sup <= 1
+//           R - the interval [asin(inf), asin(sup)] with bounds (batch..., elem...)
 //
 // See also: atan2, Tensor::asin
 

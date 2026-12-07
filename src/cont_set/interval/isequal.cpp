@@ -1,20 +1,26 @@
-// isequal - whether two boxes are equal, as CORA's interval.isequal
+// isequal - whether two intervals are equal
 //
-// False for boxes of different shape; for a batch, true if every member is equal.
+// The bounds agree up to the tolerance (within_tol); infinite bounds must be the same. Two empty
+// members are equal, an empty and a nonempty one are not. Intervals of different shape or kind are
+// not equal. A point p is the box [p, p].
 //
 // Syntax:
-//           bool b = I.isequal(I2);
-//           bool b = I.isequal(I2, tol);
-//           bool b = I.isequal(p);
-//           bool b = I.isequal(p, tol);
+//           mask = I.isequal(I2);
+//           mask = I.isequal(I2, tol);
+//           mask = I.isequal(p);
+//           mask = I.isequal(p, tol);
 //
 // Inputs:
-//           I2 - interval
-//           p - a point, the box [p, p]
-//           tol - how far finite bounds may differ (within_tol); default: the repository one
+//           I - an interval with bounds (batch..., elem...)
+//           I2 - an interval
+//           p - a point, with the shape of the elements: (..., n) for a box, (..., r, c) for an
+//             interval matrix; fewer dimensions are Error::dimension_mismatch
+//           tol - how far finite bounds may differ; default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
-//           b - true if the bounds agree up to tol and the infinite ones are the same
+//           mask - for each member of the batch whether it equals I2 or p (batch...); one flag
+//             false for intervals of different shape
 //
 // See also: is_intersecting, less_equal
 

@@ -1,22 +1,27 @@
-// rdivide - the entrywise quotient of boxes and numbers, as CORA's interval.rdivide
+// rdivide - the entrywise quotient with an interval or a number
 //
-// I ./ d is [min(inf/d, sup/d), max(...)] and (-Inf, Inf) where d = 0; n ./ D is the hull of
-// n/inf and n/sup, (-Inf, Inf) where D contains 0 in its interior, and the ray beyond n/inf where
-// sup = 0 (CORA mistakes it for the opposite ray when n < 0); I ./ D is I .* (1 ./ D).
-// Error::out_of_domain where D = [0, 0] or a quotient is NaN.
+// Three forms, each the hull of the quotients. I ./ d divides the bounds by the numbers d,
+// [min(inf/d, sup/d), max(inf/d, sup/d)], and gives (-Inf, Inf) where d = 0. n ./ D with a
+// denominator [a, b] is the hull of n/a and n/b; it is (-Inf, Inf) where a < 0 < b, the ray beyond
+// n/a where b = 0 (CORA differs: docs/cora-differences.md), and 0 for n = 0. I ./ D is I .* (1 ./
+// D). A denominator [0, 0] and a NaN quotient are Error::out_of_domain; operands of shapes that do
+// not broadcast are Error::special_error.
 //
 // Syntax:
-//           Interval R = I.rdivide(d);
-//           Interval R = Interval::rdivide(n, D);
-//           Interval R = I.rdivide(D);
+//           R = I.rdivide(denominator);
+//           R = I.rdivide(D);
+//           R = Interval::rdivide(numerator, D);
 //
 // Inputs:
-//           d - numbers that broadcast to the bounds
-//           n - numbers, one or of the shape of the bounds of D
-//           D - the denominator, a box
+//           I - an interval with bounds (batch..., elem...)
+//           denominator - the denominators d: numbers (batch..., elem...) that broadcast to the
+//             bounds of I
+//           D - the denominator, an interval whose bounds broadcast with those of I
+//           numerator - the numerators n: one number, or numbers (batch..., elem...) of the shape
+//             of the bounds of D
 //
 // Outputs:
-//           R - the hull of the quotients, in the shape of the broadcast operands
+//           R - the interval of the quotients, of the shape of the broadcast operands
 //
 // See also: divide, times
 
@@ -92,8 +97,8 @@ void aux_check_inputs(const Tensor &inf, const Interval &denominator) {
 // Quotients ---------------------------------------------------------------------------------------
 
 /// The bounds of n / [a, b] for the numbers n: the quotients at the ends, ordered, with the poles
-/// of a denominator that touches or crosses 0. A denominator [0, 0] has no quotient (CORA's NaN,
-/// which it then overwrites); an algorithm that cannot go on fails, checks or not.
+/// of a denominator that touches or crosses 0. A denominator [0, 0] has no quotient; an algorithm
+/// that cannot go on fails, checks or not.
 std::pair<Tensor, Tensor> aux_quotient_bounds(const Tensor &numerator, const Tensor &a,
                                               const Tensor &b) {
     if (aux_compare(a, Tensor::Binary::equal, 0)

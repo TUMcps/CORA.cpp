@@ -1,14 +1,14 @@
-// uplus - the unary plus of a box, as CORA's interval.uplus
+// uplus - the unary plus of an interval, which is the interval itself
 //
 // Syntax:
-//           Interval R = I.uplus();
-//           Interval R = +I;
+//           R = I.uplus();
+//           R = +I;
 //
 // Inputs:
-//           -
+//           I - an interval
 //
 // Outputs:
-//           R - the box itself
+//           R - the interval itself
 //
 // See also: uminus
 

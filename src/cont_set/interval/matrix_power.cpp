@@ -1,20 +1,21 @@
-// matrix_power - the power of a square interval matrix, as CORA's interval.mpower
+// matrix_power - the power of a square interval matrix
 //
-// The order is that of CORALean's matPow; every product is the enclosure of priv_matmul. A 1 x 1
-// interval is a matrix too: [-1, 2]^2 = [-2, 4], sound but looser than the exact square [0, 4]
-// that the elementwise power gives (CORA's interval takes that one for a scalar).
+// The identity for k = 0, else the product A (A (... A)) of k factors; each product is the
+// enclosure of matmul. So a 1 x 1 interval is treated as a matrix: [-1, 2]^2 = [-2, 4], which is
+// sound but looser than the exact square [0, 4] that the elementwise power gives.
 //
 // Syntax:
-//           Interval P = A.matrix_power(k);
+//           P = A.matrix_power(k);
 //
 // Inputs:
-//           k - the exponent, a nonnegative integer
-//           A - a square interval matrix (..., n, n)
+//           A - a square interval matrix with bounds (batch..., n, n); another shape is
+//             Error::dimension_mismatch
+//           k - the exponent, a nonnegative integer (Error::wrong_value otherwise)
 //
 // Outputs:
-//           P - the point matrix I for k = 0, else A (A (... A)) with k factors
+//           P - the interval matrix with bounds (batch..., n, n); the point matrix I for k = 0
 //
-// See also: kron, linear_map
+// See also: kron, linear_map, power
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
@@ -24,6 +25,7 @@
 // CORA authors: Matthias Althoff, Dmitry Grebenyuk
 // CORA: contSet/@interval/mpower.m
 // CORA: matrixSet/@intervalMatrix/mpower.m
+// CORALean: ContSet/Interval/Float/Operations/MatPow.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

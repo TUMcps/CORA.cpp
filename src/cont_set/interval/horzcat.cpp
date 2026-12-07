@@ -1,15 +1,18 @@
-// horzcat - intervals joined side by side, as CORA's interval.horzcat
+// horzcat - intervals joined side by side
 //
-// Nothing rounds (a number is a point interval, made by the caller).
+// The columns of the interval matrices follow each other. A box is the column (n, 1). The intervals
+// must have the same number of rows (Error::dimension_mismatch), and at least one is needed
+// (Error::wrong_value).
 //
 // Syntax:
-//           Interval I = Interval::horzcat({I1, I2, ...});
+//           I = Interval::horzcat(Is);
 //
 // Inputs:
-//           Is - the intervals, which agree in the number of rows
+//           Is - the intervals to join, a list of boxes (batch..., n) or interval matrices
+//             (batch..., r, c_i)
 //
 // Outputs:
-//           I - the bounds joined as columns
+//           I - the interval matrix of the bounds joined as columns (batch..., r, c_1 + c_2 + ...)
 //
 // See also: cat, cart_prod
 

@@ -1,25 +1,30 @@
-// power - the elementwise power of a box, as CORA's interval.power
+// power - the elementwise power of an interval
 //
-// For an integer e >= 0 the hull of inf^e and sup^e, with lower bound 0 for an even e > 0 over a
-// box with inf < 0 < sup; the powers are products of e factors (up to numerics::kPowerProduct),
-// in the order of CORALean. A negative e is the power -e of 1 ./ I. Other e: [inf^e, sup^e]. A
-// box exponent takes the hull of the four corners. Error::out_of_domain if a bound is NaN (a
-// negative base with a non-integer exponent).
+// For an integer exponent e >= 0 the bounds are the hull of inf^e and sup^e, with the lower bound 0
+// for an even e > 0 when inf < 0 < sup; the powers are products of e factors, up to
+// numerics::kPowerProduct factors, and computed by pow above that. A negative integer e is the
+// power -e of 1 ./ I. For any other exponent the bounds are [inf^e, sup^e]. An interval exponent
+// gives the hull of the powers at the four corners (the two ends of the exponent, for a number as
+// base). A NaN bound, which is a negative base with a non-integer exponent, is
+// Error::out_of_domain.
 //
 // Syntax:
-//           Interval R = I.power(e);
-//           Interval R = I.power(E);
-//           Interval R = I.power(E2);
-//           Interval R = Interval::power(b, E2);
+//           R = I.power(e);
+//           R = I.power(exponent);
+//           R = I.power(E2);
+//           R = Interval::power(base, E2);
 //
 // Inputs:
-//           e - a number
-//           E - numbers of the shape of the bounds (or one box with a matrix of exponents)
-//           E2 - a box of exponents
-//           b - numbers, the base
+//           I - an interval with bounds inf, sup (batch..., elem...)
+//           e - the exponent, a number
+//           exponent - the exponents: one number, or numbers of the shape of the elements, (n) for
+//             a box and (r, c) for an interval matrix; another shape is Error::dimension_mismatch
+//           E2 - the exponents, an interval whose bounds broadcast with those of I
+//           base - the bases: one number, or numbers (batch..., elem...) of the shape of the bounds
+//             of E2
 //
 // Outputs:
-//           R - the image of x^e
+//           R - the interval of x^e with bounds (batch..., elem...)
 //
 // See also: rdivide, matrix_power
 
@@ -30,6 +35,7 @@
 
 // CORA authors: Dmitry Grebenyuk
 // CORA: contSet/@interval/power.m
+// CORALean: ContSet/Interval/Float/Operations/Power.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -60,7 +66,7 @@ bool aux_fits(const Tensor &x, const Interval &I) {
     return x.numel() == 1 || priv_fits_elements(x, I);
 }
 
-/// x^k for integers k >= 0: the product 1 * x * ... * x of k factors, as CORALean's powUp, up to
+/// x^k for integers k >= 0: the product 1 * x * ... * x of k factors, up to
 /// numerics::kPowerProduct factors and above that by pow.
 Tensor aux_integer_power(const Tensor &x, const Tensor &k) {
     Tensor product = x.add(k).ones_like();
@@ -78,7 +84,7 @@ Tensor aux_integer_power(const Tensor &x, const Tensor &k) {
                          product);
 }
 
-/// The bounds of [a, b]^e for numbers e: CORA's branches by the sign and the integrality of e.
+/// The bounds of [a, b]^e for numbers e: the branches by the sign and the integrality of e.
 Bounds aux_numeric_power(const Tensor &a, const Tensor &b, const Tensor &e) {
     // a negative exponent is the positive one of the reciprocal (1 where it is not used)
     const Tensor negative = aux_compare(e, Tensor::Binary::less, 0);

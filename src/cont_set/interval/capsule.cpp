@@ -4,14 +4,16 @@
 // other edges, so its radius is their Euclidean norm.
 //
 // Syntax:
-//           Capsule C = I.capsule();
+//           C = I.capsule();
 //
 // Inputs:
-//           I - a box of dimension n, not empty, not an interval matrix
+//           I - a box of dimension n with bounds (batch..., n); empty (Error::empty_set) or an
+//             interval matrix (Error::not_supported) is refused
 //
 // Outputs:
-//           C - the capsule with the center of I, the half-width of its first widest edge as
-//             generator (..., n) and the norm of the other half-widths as radius (...)
+//           C - the capsule with the center of I, the half-width of the first widest edge as
+//             generator (batch..., n) along that axis, and the norm of the other half-widths as
+//             radius (batch...)
 //
 // See also: zonotope, Capsule::Capsule
 

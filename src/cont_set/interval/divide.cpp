@@ -1,16 +1,19 @@
-// divide - a box divided by a number, as CORA's interval.mrdivide with a scalar denominator
+// divide - an interval divided by a number
 //
-// Error::out_of_domain if a quotient is NaN (0/0 or Inf/Inf).
+// The quotients of the two bounds, ordered: [min(inf/d, sup/d), max(inf/d, sup/d)], so a negative d
+// swaps the bounds. d = 0 gives (-Inf, Inf) in every entry. A NaN quotient (a NaN bound, or an
+// infinite bound divided by an infinite d) raises Error::out_of_domain, also with the checks off.
 //
 // Syntax:
-//           Interval R = I.divide(d);
-//           Interval R = I / d;
+//           R = I.divide(d);
+//           R = I / d;
 //
 // Inputs:
-//           d - the denominator, a number
+//           I - an interval with bounds inf, sup (batch..., elem...)
+//           d - the divisor, a number
 //
 // Outputs:
-//           R - [min(inf/d, sup/d), max(inf/d, sup/d)]; (-Inf, Inf) for d = 0
+//           R - the interval of x / d with bounds (batch..., elem...)
 //
 // See also: times, Tensor::divide
 

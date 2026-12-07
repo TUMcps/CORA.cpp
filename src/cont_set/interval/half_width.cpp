@@ -1,13 +1,15 @@
-// half_width - the half-width of each coordinate of a box, as CORA's interval.rad
+// half_width - the half-width of each entry of an interval
+//
+// Half of the difference of the bounds, (sup - inf) / 2: the radius around the center.
 //
 // Syntax:
-//           Tensor r = I.half_width();
+//           r = I.half_width();
 //
 // Inputs:
-//           -
+//           I - an interval with bounds inf, sup (batch..., elem...)
 //
 // Outputs:
-//           r - (sup - inf) / 2 elementwise, of the shape of the bounds
+//           r - the half-widths (batch..., elem...), of the shape of the bounds
 //
 // See also: center, ball_radius
 

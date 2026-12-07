@@ -1,17 +1,19 @@
-// zonotope - the zonotope of a box, as CORA's interval.zonotope
+// zonotope - the zonotope of a box
 //
-// The radius reaches both ends from the rounded center, as CORALean's zonotope. The columns of
-// zero radius are dropped (those of zero radius in every member of a batch). Error::not_supported
-// for an empty interval.
+// The center is the center c of the box and the generators are diag(r) with r = max(sup - c, c -
+// inf), the radius that reaches both ends from the rounded center. The generators of zero radius
+// are dropped; for a batch, those of zero radius in every member. An empty interval is
+// Error::not_supported, an interval matrix is Error::wrong_value.
 //
 // Syntax:
-//           Zonotope Z = I.zonotope();
+//           Z = I.zonotope();
 //
 // Inputs:
-//           -
+//           I - a box of dimension n with bounds (batch..., n)
 //
 // Outputs:
-//           Z - the center c of the box with the generators diag(r), r = max(sup - c, c - inf)
+//           Z - the zonotope with center (batch..., n) and generators (batch..., k, n), k the
+//             number of coordinates with a radius
 //
 // See also: center, Zonotope::interval
 

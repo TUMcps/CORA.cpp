@@ -1,18 +1,24 @@
-// max - the elementwise larger of two boxes, as CORA's interval.max
+// max - the elementwise larger of an interval and a set or a point, or the upper bound
 //
-// Without Y, the upper bound sup. MATLAB's dim and nanflag options are not offered.
+// For an interval Y the result is [max(inf, inf_Y), max(sup, sup_Y)], the entrywise maxima of the
+// members. A set is replaced by its interval hull. Without an argument the function returns the
+// largest value in each entry, the upper bound sup. The options dim and nanflag of MATLAB are not
+// offered.
 //
 // Syntax:
-//           Interval R = I.max(Y);
-//           Interval R = I.max(Y_tensor);
-//           Tensor ub = I.max();
+//           R = I.max(S);
+//           R = I.max(Y);
+//           ub = I.max();
 //
 // Inputs:
-//           Y - a set (its interval hull is used) or a number or array of the shape of the bounds
-//           Y_tensor - a tensor
+//           I - an interval with bounds inf, sup (batch..., elem...)
+//           S - a set of the dimension of I (Error::dimension_mismatch otherwise)
+//           Y - a number, or a point with the shape of the elements, (n) for a box and (r, c) for
+//             an interval matrix (Error::dimension_mismatch otherwise)
 //
 // Outputs:
-//           R - [max(inf, inf_Y), max(sup, sup_Y)]: exactly the entrywise maxima of members
+//           R - the interval with bounds (batch..., elem...)
+//           ub - the upper bound sup (batch..., elem...)
 //
 // See also: min, unite
 

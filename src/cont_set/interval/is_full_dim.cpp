@@ -1,16 +1,19 @@
-// is_full_dim - whether a box has a nonempty interior, as CORA's interval.isFullDim
+// is_full_dim - whether an interval has a nonempty interior
 //
-// The comparison is within_tol.
+// True if no half-width is within the tolerance of zero (the comparison is within_tol). An empty
+// member is not full-dimensional.
 //
 // Syntax:
-//           bool b = I.is_full_dim();
-//           bool b = I.is_full_dim(tol);
+//           mask = I.is_full_dim();
+//           mask = I.is_full_dim(tol);
 //
 // Inputs:
-//           tol - how close to zero a radius may be; default: the repository tolerance
+//           I - an interval with bounds (batch..., elem...)
+//           tol - how close to zero a half-width may be; default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
-//           b - false for an empty interval, else true if no radius is within tol of zero (a mask)
+//           mask - for each member of the batch whether it is full-dimensional (batch...)
 //
 // See also: is_bounded, isequal
 

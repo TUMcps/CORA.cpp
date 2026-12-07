@@ -1,13 +1,16 @@
-// empty - the empty interval, as CORA's interval.empty
+// empty - the empty interval of a given dimension
+//
+// The bounds have the shape (n) and the interval is flagged empty in empty_mask(), so that
+// is_empty() holds and the dimension is kept.
 //
 // Syntax:
-//           Interval I = Interval::empty(n);
+//           I = Interval::empty(n);
 //
 // Inputs:
-//           n - dimension, n >= 0
+//           n - the dimension, n >= 0; a negative n is Error::wrong_value
 //
 // Outputs:
-//           I - bounds of the shape (n), flagged empty in empty_mask(); is_empty() is true
+//           I - the empty interval of dimension n, with bounds (n)
 //
 // See also: unbounded, Interval::is_empty
 

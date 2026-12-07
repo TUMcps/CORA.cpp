@@ -1,13 +1,17 @@
-// enclose - a box around two boxes, as CORA's interval.enclose
+// enclose - a box that contains two boxes
+//
+// The same as the convex hull of the two. Through the generic ContSet::enclose, the other set must
+// be an interval, else Error::noops.
 //
 // Syntax:
-//           Interval R = I.enclose(I2);
+//           R = I.enclose(I2);
 //
 // Inputs:
-//           I2 - interval of the dimension of I
+//           I - an interval with bounds (batch..., elem...)
+//           I2 - an interval of the dimension of I (Error::dimension_mismatch otherwise)
 //
 // Outputs:
-//           R - the convex hull of I and I2, as CORA's enclose calls convHull
+//           R - the smallest box that contains I and I2, as convex_hull
 //
 // See also: convex_hull
 

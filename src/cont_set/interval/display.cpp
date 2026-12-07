@@ -1,16 +1,21 @@
-// display - the text that describes an interval, as CORA's interval.display
+// display - the text that describes an interval
+//
+// A box gives its dimension and one line [inf, sup] per coordinate. An interval matrix, and a batch
+// of boxes, give the matrices infimum and supremum. An empty interval gives its dimension and no
+// bounds.
 //
 // Syntax:
-//           std::string text = I.display();
+//           text = I.display();
 //           std::cout << I;
 //
 // Inputs:
-//           I - interval (a box, or an interval matrix)
+//           I - an interval: a box (batch..., n) or an interval matrix (batch..., r, c)
 //
 // Outputs:
-//           text - its dimension and bounds, one [inf, sup] row per dimension for a box
+//           text - the description: "interval", the dimension, and the bounds; "intervalMatrix" and
+//             the two matrices for an interval matrix
 //
-// See also: zonotope display, src/global/format.h
+// See also: Zonotope::display, src/global/format.h
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
@@ -50,7 +55,7 @@ std::string aux_bound_lines(const Tensor &inf, const Tensor &sup) {
 std::string Interval::display_impl() const {
     // 1. shape
     const std::vector<int64_t> shape = inf_.shape();
-    // 2. an interval matrix shows both bound matrices, as CORA's intervalMatrix display
+    // 2. an interval matrix shows both bound matrices
     if (elem_rank_ == 2 && shape.size() == 2) {
         return "intervalMatrix\n- dimension: " + std::to_string(shape[0]) + "  " +
                std::to_string(shape[1]) + "\n- infimum:\n" + format_matrix(inf_, "    ") +

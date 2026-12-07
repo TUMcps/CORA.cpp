@@ -1,13 +1,16 @@
-// acosh - the inverse hyperbolic cosine of a box, as CORA's interval.acosh
+// acosh - the inverse hyperbolic cosine of an interval, elementwise
+//
+// acosh increases: [acosh(inf), acosh(sup)]. The lower bound must be at least 1 (an empty member is
+// not checked); otherwise the function raises Error::out_of_domain.
 //
 // Syntax:
-//           Interval R = I.acosh();
+//           R = I.acosh();
 //
 // Inputs:
-//           -
+//           I - an interval with bounds inf, sup (batch..., elem...), inf >= 1
 //
 // Outputs:
-//           R - [acosh(inf), acosh(sup)]; Error::out_of_domain unless inf >= 1
+//           R - the interval [acosh(inf), acosh(sup)] with bounds (batch..., elem...)
 //
 // See also: atan2, Tensor::acosh
 

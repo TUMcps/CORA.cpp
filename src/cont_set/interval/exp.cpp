@@ -1,13 +1,15 @@
-// exp - the exponential of a box, as CORA's interval.exp
+// exp - the exponential of an interval, elementwise
+//
+// exp increases: [exp(inf), exp(sup)].
 //
 // Syntax:
-//           Interval R = I.exp();
+//           R = I.exp();
 //
 // Inputs:
-//           -
+//           I - an interval with bounds inf, sup (batch..., elem...)
 //
 // Outputs:
-//           R - [exp(inf), exp(sup)]
+//           R - the interval of exp(x) with bounds (batch..., elem...)
 //
 // See also: cos, cosh
 

@@ -1,18 +1,19 @@
-// interval_matrix - the interval matrix of the center and radius, as CORA's interval.intervalMatrix
+// interval_matrix - the interval matrix [c - r, c + r] of the center and the radius of an interval
 //
-// Equal to I up to rounding (an Interval of matrix bounds is CORA's intervalMatrix); a box gives
-// the interval matrix of one column.
+// Equal to the interval itself up to rounding in the computation of c and r. A box gives the
+// interval matrix of one column.
 //
 // Syntax:
-//           Interval M = I.interval_matrix();
+//           M = I.interval_matrix();
 //
 // Inputs:
-//           -
+//           I - a box (batch..., n) or an interval matrix with bounds (batch..., r, c)
 //
 // Outputs:
-//           M - [c - r, c + r] with the center c and the radius r of I
+//           M - the interval matrix with bounds c - r and c + r, (batch..., n, 1) for a box, else
+//             (batch..., r, c), with the center c and the half-width r of I
 //
-// See also: center, half_width
+// See also: center, half_width, from_center_delta
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

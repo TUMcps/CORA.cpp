@@ -1,13 +1,17 @@
-// atanh - the inverse hyperbolic tangent of a box, as CORA's interval.atanh
+// atanh - the inverse hyperbolic tangent of an interval, elementwise
+//
+// atanh increases: [atanh(inf), atanh(sup)]. The bounds must lie in [-1, 1] (an empty member is not
+// checked); otherwise the function raises Error::out_of_domain. At -1 or 1 a bound becomes -Inf or
+// Inf.
 //
 // Syntax:
-//           Interval R = I.atanh();
+//           R = I.atanh();
 //
 // Inputs:
-//           -
+//           I - an interval with bounds inf, sup (batch..., elem...), within [-1, 1]
 //
 // Outputs:
-//           R - [atanh(inf), atanh(sup)]; Error::out_of_domain unless -1 <= inf and sup <= 1
+//           R - the interval [atanh(inf), atanh(sup)] with bounds (batch..., elem...)
 //
 // See also: atan2, Tensor::atanh
 

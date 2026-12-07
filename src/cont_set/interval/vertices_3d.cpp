@@ -1,13 +1,15 @@
-// vertices_3d - the eight corners of a three-dimensional box, as CORA's interval.vertices
+// vertices_3d - the eight corners of a three-dimensional box
+//
+// Corner k takes the upper bound in x if bit 0 of k is set, in y for bit 1 and in z for bit 2.
 //
 // Syntax:
 //           V = I.vertices_3d();
 //
 // Inputs:
-//           -
+//           I - a box of dimension 3 with bounds (batch..., 3)
 //
 // Outputs:
-//           V - one list of eight points per batch member
+//           V - one list of the eight corners (x, y, z) per member of the batch that is not empty
 //
 // See also: vertices, Zonotope::vertices_3d
 

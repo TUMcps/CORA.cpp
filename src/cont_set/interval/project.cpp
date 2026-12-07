@@ -1,13 +1,18 @@
-// project - the projection of a box onto some dimensions, as CORA's interval.project
+// project - the box of some coordinates of a box
+//
+// The result has the bounds of the selected coordinates, in the order of dims. The checked entry
+// ContSet::project refuses an interval matrix (Error::not_supported) and an empty dims or a
+// coordinate outside 0..n-1 (Error::wrong_value).
 //
 // Syntax:
 //           Ip = I.project(dims);
 //
 // Inputs:
-//           dims - the dimensions to keep (0-based), in the order they should appear
+//           I - a box of dimension n with bounds (batch..., n)
+//           dims - the coordinates to keep, 0-based, each in 0..n-1
 //
 // Outputs:
-//           Ip - the box of the selected bounds; an interval matrix cannot be projected
+//           Ip - the box of dimension |dims| with bounds (batch..., |dims|)
 //
 // See also: vertices, Zonotope::project
 

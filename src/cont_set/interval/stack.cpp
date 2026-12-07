@@ -1,15 +1,19 @@
 // stack - a batch of intervals as one interval
 //
+// The bounds and the empty flags of the intervals are stacked along a new first axis, in the order
+// of the list.
+//
 // Syntax:
-//           I = Interval::stack({I1, I2, ...});
+//           I = Interval::stack(Is);
 //
 // Inputs:
-//           Is - intervals of one dimension and one batch shape
+//           Is - the intervals, a list of at least one (Error::wrong_value) of one bound shape and
+//             one kind, box or interval matrix (Error::dimension_mismatch otherwise)
 //
 // Outputs:
-//           I - one interval whose leading batch dimension indexes Is, in order
+//           I - the interval with bounds (|Is|, batch..., elem...), whose first axis indexes Is
 //
-// See also: contSet/zonotope/stack
+// See also: Zonotope::stack
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026

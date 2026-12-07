@@ -1,19 +1,26 @@
-// generate_random_matrix - a random interval matrix, as CORA's intervalMatrix.generateRandom
+// generate_random_matrix - a random interval matrix
+//
+// The center C and the radius R are given or drawn; the interval matrix is [C - R, C + R]. The size
+// is the given one, else that of the center or of the radius, else random in 1..10 for the rows and
+// the columns each.
 //
 // Syntax:
-//           Interval A = Interval::generate_random_matrix(rng);
-//           Interval A = Interval::generate_random_matrix(rng, dimension);
-//           Interval A = Interval::generate_random_matrix(rng, dimension, center);
+//           A = Interval::generate_random_matrix(rng);
+//           A = Interval::generate_random_matrix(rng, dimension);
+//           A = Interval::generate_random_matrix(rng, dimension, center);
 //           A = Interval::generate_random_matrix(rng, dimension, center, max_radius);
 //
 // Inputs:
-//           rng - random numbers (its seed makes the result repeatable)
-//           dimension - {rows, cols}, default the shape of center or max_radius, else 1..10
-//           center - matrix, default 10 N(0, 1) per entry
-//           max_radius - radii >= 0, or one number for all entries, default 10 U[0, 1] per entry
+//           rng - the random number generator; its seed makes the result repeatable
+//           dimension - the size {rows, cols}, both at least 1 (Error::wrong_value); default: that
+//             of center or max_radius, else random
+//           center - the center C (rows, cols); default: 10 times a standard normal per entry
+//           max_radius - the radius R (rows, cols), or one number for all entries, nonnegative
+//             (Error::wrong_value); default: 10 times a uniform number in [0, 1] per entry; a
+//             center and a radius of different shapes are Error::wrong_input_in_constructor
 //
 // Outputs:
-//           A - the interval matrix of the center and the radii: center +- radius
+//           A - the interval matrix with bounds (rows, cols)
 //
 // See also: generate_random, from_center_delta
 

@@ -1,14 +1,19 @@
-// cat - intervals joined along a dimension, as CORA's cat for intervals
+// cat - intervals joined along a dimension
+//
+// dim 1 joins the rows, dim 2 the columns. A box is the column (n, 1), so dim 1 joins boxes into a
+// box. The intervals must agree in the other dimensions.
 //
 // Syntax:
-//           Interval I = Interval::cat(dim, {I1, I2, ...});
+//           I = Interval::cat(dim, Is);
 //
 // Inputs:
-//           dim - 1 (stack the rows) or 2 (join the columns)
-//           Is - the intervals, which agree in the other dimensions
+//           dim - the dimension to join along: 1 or 2; below 1 is Error::wrong_value, above 2
+//             Error::not_supported
+//           Is - the intervals, a list of at least one (Error::wrong_value); sizes that disagree in
+//             the other dimension are Error::dimension_mismatch
 //
 // Outputs:
-//           I - the interval of the concatenated bounds; nothing rounds
+//           I - the interval of the joined bounds (batch..., elem...)
 //
 // See also: cart_prod
 

@@ -1,20 +1,24 @@
-// enlarge - a box scaled about its center, as CORA's interval.enlarge
+// enlarge - an interval scaled about its center
 //
-// For an interval matrix factor is a matrix of the shape of the bounds. Where r is Inf: f > 1
-// gives (-Inf, Inf), f = 1 keeps the bounds (CORA gives NaN where the center is NaN), and f < 1
-// is refused (Error::not_supported).
+// Each entry [c - r, c + r] of center c and radius r becomes [c - f r, c + f r] with a nonnegative
+// factor f. An unbounded entry (r = Inf) becomes (-Inf, Inf) for f > 1, stays as it is for f = 1,
+// and for f < 1 the function raises Error::not_supported.
 //
 // Syntax:
-//           Interval R = I.enlarge(factor);
-//           Interval R = I.enlarge(f);
+//           R = I.enlarge(factor);
+//           R = I.enlarge(f);
 //
 // Inputs:
-//           factor - a number, or a column (..., n, 1) of one factor per dimension; nonnegative
+//           I - an interval with bounds (batch..., elem...)
+//           factor - the factor per entry: a number, or a tensor of the shape of the elements, (n)
+//             for a box and (r, c) for an interval matrix; nonnegative (Error::wrong_value),
+//             another shape is Error::dimension_mismatch
+//           f - the factor, a number, nonnegative (Error::wrong_value)
 //
 // Outputs:
-//           R - [c - r f, c + r f] with the center c and the radius r
+//           R - the scaled interval with bounds (batch..., elem...)
 //
-// See also: center, rad
+// See also: center, half_width
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
@@ -44,7 +48,7 @@ bool aux_fits(const Tensor &factor, const Interval &I) {
     return factor.numel() == 1 || priv_fits_elements(factor, I);
 }
 
-/// The bounds of the box scaled by the factors (checked): CORA's formula, with the unbounded
+/// The bounds of the box scaled by the factors (checked): c +- f r, with the unbounded
 /// half-widths set.
 std::pair<Tensor, Tensor> aux_enlarge(const Interval &I, const Tensor &factor) {
     const Tensor c = I.center(), r = I.half_width();
@@ -57,7 +61,7 @@ std::pair<Tensor, Tensor> aux_enlarge(const Interval &I, const Tensor &factor) {
     const Tensor scaled = r.multiply(factor);
     const Tensor grows = unbounded.multiply(factor.greater(factor.ones_like()));
     const Tensor all = r.full_like(r.shape(), kInf);
-    // scaling an unbounded half-width by 1 keeps the bound (CORA's NaN center would spoil it)
+    // scaling an unbounded half-width by 1 keeps the bound (its NaN center would spoil it)
     const Tensor keeps = unbounded.multiply(factor.equal(factor.ones_like()));
     const Tensor lower = Tensor::where(keeps, I.inf(), c - scaled);
     const Tensor upper = Tensor::where(keeps, I.sup(), c + scaled);

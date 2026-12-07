@@ -1,20 +1,26 @@
-// cart_prod - the Cartesian product with a box or a point, as CORA's interval.cartProd_
+// cart_prod - the Cartesian product of an interval with an interval or a point
 //
-// An empty operand returns the other; nothing rounds.
+// Two boxes give the box of their coordinates joined, the first one first. Two interval matrices
+// that both have one row give the matrix of the two rows side by side. An empty operand returns the
+// other operand. A point p is the degenerate box [p, p].
 //
 // Syntax:
-//           Interval P = I.cart_prod(I2);
-//           Interval P = I.cart_prod(p);
-//           Interval P = Interval::cart_prod(p, I);
+//           P = I.cart_prod(I2);
+//           P = I.cart_prod(p);
+//           P = Interval::cart_prod(p, I);
 //
 // Inputs:
-//           I2 - interval
-//           p - a point (..., m)
+//           I - a box of dimension n (batch..., n), or an interval matrix of one row
+//           I2 - a box of dimension m, or an interval matrix of one row; of the same batch shape as
+//             I, and of the same kind (otherwise Error::dimension_mismatch)
+//           p - a point (batch..., m), at least one-dimensional (otherwise
+//             Error::dimension_mismatch)
 //
 // Outputs:
-//           P - the coordinates joined (I first), or for rows the rows joined side by side
+//           P - the product, a box of dimension n + m (batch..., n + m), or the interval matrix of
+//             the rows side by side
 //
-// See also: cat, cart_prod (registry)
+// See also: cat
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

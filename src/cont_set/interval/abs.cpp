@@ -1,13 +1,17 @@
-// abs - the elementwise absolute value of a box, as CORA's interval.abs
+// abs - the elementwise absolute value of an interval
+//
+// Each entry [l, u] becomes the set {|x| : l <= x <= u}, which is the interval [max(0, l, -u),
+// max(-l, u)]. Exact; an empty member stays empty.
 //
 // Syntax:
-//           Interval A = I.abs();
+//           A = I.abs();
 //
 // Inputs:
-//           -
+//           I - an interval with bounds inf, sup (batch..., elem...): a box (batch..., n) or an
+//             interval matrix (batch..., r, c)
 //
 // Outputs:
-//           A - the image {|x|}: [max(0, inf, -sup), max(-inf, sup)]; nothing rounds
+//           A - the interval of |x| over I, with bounds (batch..., elem...)
 //
 // See also: Zonotope::interval
 

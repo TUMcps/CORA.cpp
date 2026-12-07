@@ -1,19 +1,25 @@
-// generate_random - a random interval, as CORA's interval.generateRandom
+// generate_random - a random box
+//
+// The center c and the radii r are given or drawn; the box is [c - u r / 2, c + u r / 2], where u
+// is uniform in [0, 1] per entry. The dimension is the given one, else that of the center or of the
+// radii, else random in 1..10.
 //
 // Syntax:
-//           Interval I = Interval::generate_random(rng);
-//           Interval I = Interval::generate_random(rng, dimension);
-//           Interval I = Interval::generate_random(rng, dimension, center);
+//           I = Interval::generate_random(rng);
+//           I = Interval::generate_random(rng, dimension);
+//           I = Interval::generate_random(rng, dimension, center);
 //           I = Interval::generate_random(rng, dimension, center, max_radius);
 //
 // Inputs:
-//           rng - random numbers (its seed makes the result repeatable)
-//           dimension - default the dimension of center or max_radius, else random in 1..10
-//           center - a vector, default U[-2, 2] per entry
-//           max_radius - radii >= 0, or one number for all entries, default U[0, 10] per entry
+//           rng - the random number generator; its seed makes the result repeatable
+//           dimension - the dimension n, at least 1 (Error::wrong_value); default: that of center
+//             or max_radius, else random in 1..10
+//           center - the center c (n); default: uniform in [-2, 2] per entry
+//           max_radius - the largest radius r (n), or one number for all entries, nonnegative
+//             (Error::wrong_value); default: uniform in [0, 10] per entry
 //
 // Outputs:
-//           I - box with the center and radius max_radius/2*u, u ~ U[0, 1] per entry
+//           I - the box with bounds (n); of the backend of center or max_radius, if given
 //
 // See also: Zonotope::generate_random
 

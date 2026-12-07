@@ -1,15 +1,20 @@
-// atan2 - the four-quadrant arctangent of two boxes, as CORA's interval.atan2
+// atan2 - the four-quadrant arctangent of two intervals, elementwise
+//
+// I holds the ordinates y and I2 the abscissae x. Where the rectangle y in I, x in I2 does not meet
+// the branch cut (x < 0, y = 0) of atan2, that is where x > 0 everywhere, or y > 0 everywhere, or y
+// < 0 everywhere, the result is the hull of atan2(y, x) at the four corners. Otherwise the result
+// is [-pi, pi], with pi rounded up.
 //
 // Syntax:
-//           Interval R = I.atan2(I2);
+//           R = I.atan2(I2);
 //
 // Inputs:
-//           I2 - interval of the shape of I, the abscissae x (I holds the ordinates y)
+//           I - the ordinates y: an interval with bounds (batch..., elem...)
+//           I2 - the abscissae x: an interval with the same bound shape as I; otherwise the
+//             function raises Error::dimension_mismatch
 //
 // Outputs:
-//           R - the hull of atan2(y, x) at the four corners of the boxes, elementwise. As in CORA
-//             it is an
-//             enclosure only where the box does not meet the branch cut x < 0, y = 0
+//           R - the interval of atan2(y, x) with bounds (batch..., elem...)
 //
 // See also: atan, Tensor::atan2
 

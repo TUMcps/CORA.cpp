@@ -1,13 +1,15 @@
-// tanh - the hyperbolic tangent of a box, as CORA's interval.tanh
+// tanh - the hyperbolic tangent of an interval, elementwise
+//
+// tanh increases: [tanh(inf), tanh(sup)]. Nothing rounds outward.
 //
 // Syntax:
-//           Interval R = I.tanh();
+//           R = I.tanh();
 //
 // Inputs:
-//           -
+//           I - an interval with bounds inf, sup (batch..., elem...)
 //
 // Outputs:
-//           R - [tanh(inf), tanh(sup)] elementwise (tanh increases); nothing rounds outward
+//           R - the interval of tanh(x) with bounds (batch..., elem...)
 //
 // See also: sinh, cosh
 

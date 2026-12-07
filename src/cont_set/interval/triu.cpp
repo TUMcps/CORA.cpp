@@ -1,14 +1,18 @@
-// triu - the upper triangular part of an interval matrix, as CORA's interval.triu
+// triu - the upper triangular part of an interval matrix
+//
+// The entries on and above the K-th diagonal are kept, the others are [0, 0].
 //
 // Syntax:
-//           Interval R = I.triu();
-//           Interval R = I.triu(K);
+//           R = I.triu();
+//           R = I.triu(K);
 //
 // Inputs:
-//           K - the diagonal from which on the entries are kept, K >= 0 (default 0)
+//           I - an interval matrix with bounds (batch..., r, c)
+//           K - the diagonal from which on the entries are kept, K >= 0 (Error::wrong_value);
+//             default 0
 //
 // Outputs:
-//           R - the entries on and above the K-th diagonal, [0, 0] below it
+//           R - the interval matrix with bounds (batch..., r, c)
 //
 // See also: tril, Tensor::triu
 

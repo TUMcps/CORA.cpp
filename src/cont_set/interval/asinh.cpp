@@ -1,13 +1,15 @@
-// asinh - the inverse hyperbolic sine of a box, as CORA's interval.asinh
+// asinh - the inverse hyperbolic sine of an interval, elementwise
+//
+// asinh increases and is defined on the whole line: [asinh(inf), asinh(sup)].
 //
 // Syntax:
-//           Interval R = I.asinh();
+//           R = I.asinh();
 //
 // Inputs:
-//           -
+//           I - an interval with bounds inf, sup (batch..., elem...)
 //
 // Outputs:
-//           R - [asinh(inf), asinh(sup)]
+//           R - the interval [asinh(inf), asinh(sup)] with bounds (batch..., elem...)
 //
 // See also: atan2, Tensor::asinh
 

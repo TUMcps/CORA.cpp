@@ -1,13 +1,15 @@
-// transpose - the transpose of an interval matrix, as CORA's interval.transpose
+// transpose - the transpose of an interval matrix
+//
+// A box is the column (n, 1), so its transpose is the row, an interval matrix. Nothing rounds.
 //
 // Syntax:
-//           Interval R = I.transpose();
+//           R = I.transpose();
 //
 // Inputs:
-//           -
+//           I - an interval matrix with bounds (batch..., r, c), or a box (batch..., n)
 //
 // Outputs:
-//           R - the bounds transposed; nothing rounds
+//           R - the interval matrix with the bounds transposed (batch..., c, r)
 //
 // See also: ctranspose, Tensor::matrix_transpose
 

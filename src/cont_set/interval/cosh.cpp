@@ -1,15 +1,16 @@
-// cosh - the hyperbolic cosine of a box, as CORA's interval.cosh
+// cosh - the hyperbolic cosine of an interval, elementwise
 //
-// Else [1, cosh(max(|inf|, |sup|))].
+// cosh decreases left of 0 and increases right of it: [cosh(sup), cosh(inf)] if sup <= 0,
+// [cosh(inf), cosh(sup)] if inf >= 0, and else [1, cosh(max(|inf|, |sup|))].
 //
 // Syntax:
-//           Interval R = I.cosh();
+//           R = I.cosh();
 //
 // Inputs:
-//           -
+//           I - an interval with bounds inf, sup (batch..., elem...)
 //
 // Outputs:
-//           R - [cosh(sup), cosh(inf)] if sup <= 0, [cosh(inf), cosh(sup)] if inf >= 0
+//           R - the interval of cosh(x) with bounds (batch..., elem...)
 //
 // See also: cos, exp
 

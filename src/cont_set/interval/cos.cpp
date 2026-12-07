@@ -1,17 +1,18 @@
-// cos - the cosine of a box, as CORA's interval.cos
+// cos - the cosine of an interval, elementwise
 //
-// maxcos shifts the box by the multiple of 2 pi that puts its lower bound in (-2 pi, 0], gives 1
-// if the shifted upper bound is positive and else the larger cosine of the two bounds. The
-// multiples of 2 pi are computed in floating point and nothing rounds outward, as in CORA.
+// The extremes of the cosine are found per entry. maxcos(a, b) shifts [a, b] by the multiple of 2
+// pi that puts a in (-2 pi, 0], gives 1 if the shifted upper end is positive, and else the larger
+// cosine of the two ends. The bounds are [-maxcos(inf - pi, sup - pi), maxcos(inf, sup)]. The
+// multiples of 2 pi are computed in floating point and nothing rounds outward.
 //
 // Syntax:
-//           Interval R = I.cos();
+//           R = I.cos();
 //
 // Inputs:
-//           -
+//           I - an interval with bounds inf, sup (batch..., elem...)
 //
 // Outputs:
-//           R - [-maxcos(I - pi), maxcos(I)]
+//           R - the interval of cos(x) with bounds (batch..., elem...)
 //
 // See also: cosh, exp
 //
@@ -38,7 +39,7 @@ namespace {
 
 constexpr double kPi = 3.14159265358979323846;
 
-/// The maximum of the cosine on [lb, ub]: CORA's aux_maxcos.
+/// The maximum of the cosine on [lb, ub].
 Tensor aux_max_cos(const Tensor &lb, const Tensor &ub) {
     const Tensor k = (lb / (2 * kPi)).ceil();
     const Tensor a = lb - k * (2 * kPi), b = ub - k * (2 * kPi);

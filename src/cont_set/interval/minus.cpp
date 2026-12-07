@@ -1,19 +1,24 @@
-// minus - the difference of a box and a box or a point, as CORA's interval.minus
+// minus - the difference of an interval and an interval or a point
+//
+// [inf - sup2, sup - inf2] for an interval, [inf - v, sup - v] for a point v, and [v - sup, v -
+// inf] for a point minus an interval. An empty operand gives an empty member.
 //
 // Syntax:
-//           Interval R = I.minus(I2);
-//           Interval R = I.minus(v);
-//           Interval R = Interval::minus(v, I);
-//           I - I2;
-//           I - v;
-//           v - I;
+//           R = I.minus(I2);
+//           R = I.minus(v);
+//           R = Interval::minus(v, I);
+//           R = I - I2;
+//           R = I - v;
+//           R = v - I;
 //
 // Inputs:
-//           I2 - interval of the shape of I
-//           v - a number, or an array of the shape of the bounds
+//           I - an interval with bounds (batch..., elem...)
+//           I2 - an interval of the dimension of I (Error::dimension_mismatch otherwise)
+//           v - a number, or an array of the shape of the elements (n) or (r, c); another shape is
+//             Error::dimension_mismatch
 //
 // Outputs:
-//           R - [inf - sup2, sup - inf2]; [inf - v, sup - v]; [v - sup, v - inf]
+//           R - the interval with bounds (batch..., elem...)
 //
 // See also: plus, mink_diff
 

@@ -1,14 +1,17 @@
-// plus - the Minkowski sum of two intervals, as CORA's interval.plus
+// plus - the Minkowski sum of two intervals
+//
+// The bounds add: [inf + inf2, sup + sup2]. An empty operand gives an empty member.
 //
 // Syntax:
-//           Ires = I.plus(I2);
-//           Ires = I + I2;
+//           R = I.plus(I2);
+//           R = I + I2;
 //
 // Inputs:
-//           I2 - interval of the shape of I
+//           I - an interval with bounds (batch..., elem...)
+//           I2 - an interval of the dimension of I (Error::dimension_mismatch otherwise)
 //
 // Outputs:
-//           Ires - the interval of the summed bounds
+//           R - the interval with bounds (batch..., elem...)
 //
 // See also: linear_map, Zonotope::plus
 

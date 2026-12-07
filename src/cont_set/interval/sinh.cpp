@@ -1,13 +1,15 @@
-// sinh - the hyperbolic sine of a box, as CORA's interval.sinh
+// sinh - the hyperbolic sine of an interval, elementwise
+//
+// sinh increases: [sinh(inf), sinh(sup)]. Nothing rounds outward.
 //
 // Syntax:
-//           Interval R = I.sinh();
+//           R = I.sinh();
 //
 // Inputs:
-//           -
+//           I - an interval with bounds inf, sup (batch..., elem...)
 //
 // Outputs:
-//           R - [sinh(inf), sinh(sup)] elementwise (sinh increases); nothing rounds outward
+//           R - the interval of sinh(x) with bounds (batch..., elem...)
 //
 // See also: cosh, exp
 

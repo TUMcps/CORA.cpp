@@ -1,18 +1,22 @@
-// partition - a box cut into equal boxes, as CORA's interval.partition
+// partition - a box cut into boxes of an equal grid
 //
-// The first coordinate is the slowest. Piece k of a coordinate runs from inf + r(k) w to inf +
-// r(k+1) w for the width w = sup - inf, where the fraction r(k) is the smaller (larger) of
-// k/splits and 1 - (splits-k)/splits for a lower (upper) bound, as CORALean's partition. The
-// neighbours then overlap or touch, so the pieces cover the box in any rounding.
+// Each coordinate is cut into `splits` pieces, which gives splits^n boxes in the order of nested
+// loops over the coordinates, the first coordinate slowest. Piece k of a coordinate runs from inf +
+// f_lo(k) w to inf + f_hi(k + 1) w for the width w = sup - inf. The fractions at the cut k are the
+// smaller (f_lo) and the larger (f_hi) of k / splits and 1 - (splits - k) / splits, so that
+// neighbouring pieces overlap or touch and the pieces cover the box whatever the rounding.
 //
 // Syntax:
-//           std::vector<Interval> P = I.partition(splits);
+//           P = I.partition(splits);
 //
 // Inputs:
-//           splits - the number of pieces per coordinate, at least 1
+//           I - a nonempty box of dimension n (Error::not_supported for an empty box or an interval
+//             matrix)
+//           splits - the number of pieces per coordinate, at least 1 (Error::wrong_value); splits^n
+//             above numerics::kMaxPieces is Error::out_of_memory
 //
 // Outputs:
-//           P - the splits^n boxes, in the order of nested loops over the coordinates
+//           P - the splits^n boxes, each with bounds (batch..., n)
 //
 // See also: split, enclose_points
 
@@ -23,6 +27,7 @@
 
 // CORA authors: Matthias Althoff
 // CORA: contSet/@interval/partition.m
+// CORALean: ContSet/Interval/Float/Operations/Partition.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

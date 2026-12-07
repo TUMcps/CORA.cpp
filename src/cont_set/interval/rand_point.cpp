@@ -1,14 +1,17 @@
-// rand_point - random points of a box, as CORA's interval.randPoint
+// rand_point - random points of a box
+//
+// Each point is inf + u (sup - inf) with u uniform in [0, 1] per coordinate.
 //
 // Syntax:
 //           P = I.rand_point(N, rng);
 //
 // Inputs:
-//           N - number of points
-//           rng - random numbers (a seed makes them repeatable)
+//           I - a box of dimension n with bounds (batch..., n)
+//           N - the number of points
+//           rng - the random number generator; its seed makes the points repeatable
 //
 // Outputs:
-//           P - points uniform in the box, rows (..., N, n)
+//           P - the points, one per row (batch..., N, n)
 //
 // See also: Zonotope::rand_point
 
@@ -53,7 +56,7 @@ Tensor aux_fractions(const Tensor &like, int64_t N, Rng &rng) {
 Tensor Interval::rand_point_impl(int64_t N, Rng &rng) const {
     // 1. inf + diag(sup - inf) * u scales row i of the fractions u by the width of side i.
     const Tensor lo = inf_matrix();
-    // 2. CORA's columns (..., n, N), as rows
+    // 2. the points as columns (..., n, N), returned as rows
     return (lo + (sup_matrix() - lo).diag().matmul(aux_fractions(lo, N, rng))).matrix_transpose();
 }
 

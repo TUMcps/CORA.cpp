@@ -1,15 +1,16 @@
-// log - the natural logarithm of a box, as CORA's interval.log
+// log - the natural logarithm of an interval, elementwise
 //
-// Error::out_of_domain if some bound is negative or NaN.
+// log increases: [log(inf), log(sup)], with log(0) = -Inf. The bounds must be nonnegative (an empty
+// member is not checked); otherwise, or for a NaN bound, the function raises Error::out_of_domain.
 //
 // Syntax:
-//           Interval R = I.log();
+//           R = I.log();
 //
 // Inputs:
-//           -
+//           I - an interval with bounds inf, sup (batch..., elem...), inf >= 0
 //
 // Outputs:
-//           R - [log(inf), log(sup)] (log increases), log(0) = -Inf
+//           R - the interval of log(x) with bounds (batch..., elem...)
 //
 // See also: exp, Tensor::log
 

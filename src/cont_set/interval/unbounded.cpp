@@ -1,15 +1,15 @@
-// unbounded - the box of all vectors, as CORA's interval.Inf
+// unbounded - the box that holds every vector
 //
 // Syntax:
-//           Interval I = Interval::unbounded(n);
+//           I = Interval::unbounded(n);
 //
 // Inputs:
-//           n - dimension, n >= 0
+//           n - the dimension, n >= 0 (Error::wrong_value otherwise)
 //
 // Outputs:
-//           I - (-Inf, Inf)^n, bounds (n)
+//           I - the interval (-Inf, Inf)^n with bounds (n)
 //
-// See also: Interval::cart_prod
+// See also: origin, empty
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

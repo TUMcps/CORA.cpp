@@ -1,17 +1,22 @@
-// prod - the product of the rows or the columns of an interval matrix, as CORA's interval.prod
+// prod - the product of the entries of an interval matrix along a dimension
 //
-// A NaN corner (0 * Inf) is taken as 0. The factors are folded from the last to the first, as
-// CORALean's prod, so the roundings agree with it.
+// Dimension 1 multiplies the entries down each column, which gives a row of c results; dimension 2
+// multiplies along each row, which gives a column of r results. The factors are folded from the
+// last to the first, each product the hull of the corner products. A NaN corner (0 times Inf)
+// counts as 0.
 //
 // Syntax:
-//           Interval R = I.prod();
-//           Interval R = I.prod(dim);
+//           R = I.prod();
+//           R = I.prod(dim);
 //
 // Inputs:
-//           dim - 1: multiply the rows, 2: the columns; default: 1, or 2 for a single row
+//           I - an interval matrix with bounds (batch..., r, c), or a box (batch..., n) as a column
+//           dim - the dimension to multiply along: 1 or 2 (Error::wrong_value otherwise); default:
+//             1, or 2 for a single row
 //
 // Outputs:
-//           R - the product of the entries of each column (row) with the interval product
+//           R - the interval matrix of the products (batch..., 1, c) or (batch..., r, 1); a box if
+//             the operand is a box and the result a column
 //
 // See also: times, sum
 
@@ -22,6 +27,7 @@
 
 // CORA authors: Dmitry Grebenyuk
 // CORA: contSet/@interval/prod.m
+// CORALean: ContSet/Interval/Float/Operations/Prod1.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

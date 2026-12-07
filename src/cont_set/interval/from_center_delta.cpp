@@ -1,18 +1,23 @@
-// from_center_delta - the interval matrix of a center and a delta, as CORA's intervalMatrix(C, D)
+// from_center_delta - the interval matrix of a center and a radius
 //
-// CORA's constructor intervalMatrix(C, D) takes the center and the delta, not the bounds; an
-// Interval of matrix bounds is the interval matrix itself (CORA's intervalMatrix of an interval).
+// The interval matrix [center - |delta|, center + |delta|]: every entry is the interval of center
+// center(i, j) and radius |delta(i, j)|. The sign of delta does not matter. Interval::matrix takes
+// the bounds instead.
 //
 // Syntax:
-//           Interval A = Interval::from_center_delta(C, D);
+//           A = Interval::from_center_delta(center, delta);
 //
 // Inputs:
-//           C, D - center and delta, matrices (..., rows, cols) of one shape
+//           center - the center (batch..., rows, cols)
+//           delta - the radius up to its sign (batch..., rows, cols), of the shape of center; a
+//             tensor of another shape, an undefined tensor or fewer than two dimensions is
+//             Error::wrong_input_in_constructor
 //
 // Outputs:
-//           A - the interval matrix [C - |D|, C + |D|]
+//           A - the interval matrix with bounds center - |delta| and center + |delta| (batch...,
+//             rows, cols)
 //
-// See also: interval_matrix
+// See also: interval_matrix, Interval::matrix
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
