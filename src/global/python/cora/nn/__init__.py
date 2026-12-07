@@ -24,7 +24,6 @@ See also: cora.nn.rl, cora.sets, docs/nn_verification.md, docs/nn_training.md
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 from .._cora import (
-    NetworkSystemDT,
     NeuralNetwork,
     NnVerifyOptions,
     OptimizerOptions,
@@ -36,7 +35,6 @@ from .._home import adopt, torch_only
 
 
 __all__ = [
-    "NetworkSystemDT",
     "NeuralNetwork",
     "NnVerifyOptions",
     "OptimizerOptions",

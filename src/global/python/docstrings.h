@@ -2302,38 +2302,6 @@ inline constexpr const char *Loss_at_points =
 inline constexpr const char *Loss_set_progress =
     "The progress of the noise's ramp-up in [0, 1] (kappa of gowal ramps down with it).";
 
-// NetworkSystemDT
-inline constexpr const char *NetworkSystemDT =
-    "CORA's nonlinearSysDT of a network: the state x stays, the output is y = f(x, u) with an "
-    "offset u_k added to the bias of each layer k (nonlinear_sys_dt.cpp), and C = dy / dx, D "
-    "= dy / du.";
-
-// NetworkSystemDT_next_state
-inline constexpr const char *NetworkSystemDT_next_state =
-    "The next state: the state x (CORA's `@(x, u) x`, step size 1).";
-
-// NetworkSystemDT_num_inputs
-inline constexpr const char *NetworkSystemDT_num_inputs = "The number of inputs.";
-
-// NetworkSystemDT_num_outputs
-inline constexpr const char *NetworkSystemDT_num_outputs = "The number of outputs.";
-
-// NetworkSystemDT_num_states
-inline constexpr const char *NetworkSystemDT_num_states = "The number of states.";
-
-// NetworkSystemDT_output
-inline constexpr const char *NetworkSystemDT_output =
-    "The output y = f(x, u) (out) of the state x (in) and the offsets u.";
-
-// NetworkSystemDT_output_jacobian_u
-inline constexpr const char *NetworkSystemDT_output_jacobian_u =
-    "D = dy / du (out, inputs): the block of layer k is the Jacobian of the output by that "
-    "layer's pre-activation.";
-
-// NetworkSystemDT_output_jacobian_x
-inline constexpr const char *NetworkSystemDT_output_jacobian_x =
-    "C = dy / dx (out, in), the network's Jacobian at x.";
-
 // NeurNetContrSys
 inline constexpr const char *NeurNetContrSys =
     "A plant controlled by a neural network that is sampled every dt.";
@@ -2424,10 +2392,6 @@ inline constexpr const char *NeuralNetwork_max_pool2d_layer =
 inline constexpr const char *NeuralNetwork_merge_buckets =
     "CORA's getMergeBuckets of an activation layer: its values at -inf and inf that are "
     "finite (the ReLU's: 0).";
-
-// NeuralNetwork_nonlinear_sys_dt
-inline constexpr const char *NeuralNetwork_nonlinear_sys_dt =
-    "The network as a discrete-time system (CORA's nonlinearSysDT): see NetworkSystemDT.";
 
 // NeuralNetwork_num_neurons
 inline constexpr const char *NeuralNetwork_num_neurons =

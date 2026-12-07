@@ -898,21 +898,8 @@ init_weights(const NeuralNetwork &nn, const std::string &method, const std::vect
     return out;
 }
 
-// The system, the explanation and the reduction ---------------------------------------------------
 
-// the output, C, and one block of D per layer
-NnSystem nonlinear_sys_dt(const NeuralNetwork &nn, const cora::Tensor &x, const cora::Tensor &u) {
-    std::string dtype;
-    const Json chain = aux_chain(nn, dtype);
-    const Reply r =
-        ask("neuralNetwork.nonlinearSysDT",
-            {{"layers", Wire(chain, dtype)}, {"x", aux_column(x)}, {"u", aux_column(u)}});
-    NnSystem out{r.get<Interval>("y"), r.get<Interval>("C"), {}};
-    for (const Reply &block : r.list("D")) {
-        out.D.emplace_back(block.get<Tensor>("inf"), block.get<Tensor>("sup"));
-    }
-    return out;
-}
+// The explanation and the reduction ---------------------------------------------------------------
 
 // the network in the kinds of evaluate: each dense layer, then its activation
 std::vector<int64_t> explain(const NeuralNetwork &nn, const cora::Tensor &x, int64_t label,

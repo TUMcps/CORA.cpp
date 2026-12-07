@@ -409,21 +409,8 @@ std::vector<std::optional<Interval>> init_weights(const nn::NeuralNetwork &nn,
                                                   const std::vector<cora::Tensor> &draws,
                                                   bool normals = false);
 
-// The system, the explanation and the reduction ---------------------------------------------------
 
-/// neuralNetwork.nonlinearSysDT at x and u: the output, C = dy / dx and the blocks dy / du_k.
-struct NnSystem {
-    /// The output y of the system.
-    Interval y;
-    /// The matrix C of the system.
-    Interval C;
-    /// The matrices D of the system.
-    std::vector<Interval> D;
-};
-
-/// The discrete-time nonlinear system of a network, at the point x and the input u.
-NnSystem nonlinear_sys_dt(const nn::NeuralNetwork &nn, const cora::Tensor &x,
-                          const cora::Tensor &u);
+// The explanation and the reduction ---------------------------------------------------------------
 
 /// neuralNetwork.explain, CORA's method standard: the features (0-based) freed in the order.
 std::vector<int64_t> explain(const nn::NeuralNetwork &nn, const cora::Tensor &x, int64_t label,
