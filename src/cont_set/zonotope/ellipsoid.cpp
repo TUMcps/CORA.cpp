@@ -23,6 +23,10 @@
 //           E - the ellipsoid with the center of Z and the shape matrix Q
 //
 // See also: polytope, Ellipsoid::Ellipsoid
+//
+// References:
+//    [1] V. Gassmann, M. Althoff. "Scalable zonotope-ellipsoid conversions using the Euclidean
+//        zonotope norm", ACC 2020.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       07-December-2026

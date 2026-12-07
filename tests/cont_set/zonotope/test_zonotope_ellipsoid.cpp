@@ -7,7 +7,6 @@
 
 // CORA authors: Victor Gassmann, Matthias Althoff
 // CORA: contSet/@zonotope/ellipsoid.m
-// PROPERTY: contSet/@zonotope/ellipsoid.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -43,8 +42,7 @@ void checks_and_their_switch() {
     const Zonotope many(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {0.0, 1.0}, {1.0, 1.0}}));
     check(test::raises([&] { many.ellipsoid(); }, Error::not_supported),
           "ellipsoid: more generators");
-    check(test::raises([&] { many.ellipsoid("outer"); }, Error::wrong_value),
-          "ellipsoid: method");
+    check(test::raises([&] { many.ellipsoid("outer"); }, Error::wrong_value), "ellipsoid: method");
     const Zonotope Z(vec({1.0, 2.0}), Tensor({{1.0, 0.0}, {0.0, 2.0}}));
     const Ellipsoid on = Z.ellipsoid();
     ChecksScope off(false);

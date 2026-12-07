@@ -380,7 +380,7 @@
   "contSet/interval/dim": "todo",
   "contSet/interval/dirac": "oracle",
   "contSet/interval/display": "untested",
-  "contSet/interval/ellipsoid": "ported",
+  "contSet/interval/ellipsoid": "property",
   "contSet/interval/empty": "property",
   "contSet/interval/enclose": "oracle",
   "contSet/interval/enclosePoints": "oracle",

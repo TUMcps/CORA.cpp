@@ -31,6 +31,7 @@
 // Last update:   25-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
 // CORA: contSet/@interval/conZonotope.m
 // CORA: contSet/@zonotope/conZonotope.m
 

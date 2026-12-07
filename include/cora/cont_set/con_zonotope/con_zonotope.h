@@ -509,8 +509,9 @@ class ConZonotope : public ContSet {
     /// The two constrained zonotopes that halve it along the factor of largest length.
     std::vector<std::pair<ConZonotope, ConZonotope>> split() const;
 
-    /// The least and the largest value of d'x over the set for a direction d (n): two linear programs over the factors, with or without
-    /// constraints; the empty box if the set is empty. Not a batch.
+    /// The least and the largest value of d'x over the set for a direction d (n): two linear
+    /// programs over the factors, with or without constraints; the empty box if the set is empty.
+    /// Not a batch.
     Interval support_function_range(const Tensor &d) const;
 
     /// A constrained zonotope without constraints that encloses the union with the sets (method

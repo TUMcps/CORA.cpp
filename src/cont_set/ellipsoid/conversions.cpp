@@ -22,22 +22,16 @@
 //           C - a capsule of dimension n
 //           poly - a polynomial zonotope of dimension n
 //           method - which ellipsoid is returned, by the set:
-//             "outer" (default)            I, P: an ellipsoid that contains the set; C:
-//                                          Error::not_supported
+//             "outer" (default)            I, P: contains the set; C: Error::not_supported
 //             "inner"                      I, P, C: Error::not_supported
 //             "outer:min-vol"              P: Error::not_supported
-//             "outer:norm_bnd" (default)   Z: n G' G, the ellipsoid through the corners
-//             "outer:exact"                Z: the same as "outer:norm_bnd"
-//             "outer:norm"                 Z: the same as "outer:norm_bnd"
-//             "inner:exact"                Z: G' G, the ellipsoid inside the zonotope
-//             "inner:norm"                 Z: the same as "inner:exact"
+//             "outer:norm_bnd" (default)   Z: n G' G through the corners; more: Zonotope::ellipsoid
 //             "exact" (default)            C: the ball, for a capsule without generator
 //
 // Outputs:
 //           E - the ellipsoid of the set
 //
-// See also: ellipsoid, Interval::ellipsoid, Zonotope::ellipsoid, Polytope::ellipsoid,
-//   Capsule::ellipsoid
+// See also: ellipsoid, Interval::ellipsoid, Zonotope::ellipsoid, Polytope::ellipsoid
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026

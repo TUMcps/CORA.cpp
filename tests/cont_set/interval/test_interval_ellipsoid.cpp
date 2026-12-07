@@ -52,10 +52,8 @@ void holds_a_random_box(const std::string &b) {
 void checks_and_their_switch() {
     const Interval flat(vec({0.0, 0.0}), vec({1.0, 0.0}));
     check(test::raises([&] { flat.ellipsoid(); }, Error::not_supported), "ellipsoid: a flat edge");
-    check(test::raises([&] { flat.ellipsoid("inner"); }, Error::not_supported),
-          "ellipsoid: inner");
-    check(test::raises([&] { flat.ellipsoid("middle"); }, Error::wrong_value),
-          "ellipsoid: method");
+    check(test::raises([&] { flat.ellipsoid("inner"); }, Error::not_supported), "ellipsoid: inner");
+    check(test::raises([&] { flat.ellipsoid("middle"); }, Error::wrong_value), "ellipsoid: method");
     check(test::raises([] { Interval::empty(2).ellipsoid(); }, Error::empty_set),
           "ellipsoid: empty");
     const Interval I(vec({0.0, 1.0}), vec({2.0, 3.0}));

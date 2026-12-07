@@ -1,9 +1,9 @@
 // center - a point of a constrained zonotope near its middle
 //
-// Without constraints the center is c. With constraints it is c + G x, where x is the Chebyshev center
-// of the factor set {|x|_inf <= 1, A x = b}, taken in the null space of A if the set is full-dimensional.
-// An empty set gives NaN. Not a batch if there are constraints. A failed linear program is
-// Error::solver_issue.
+// Without constraints the center is c. With constraints it is c + G x, where x is the Chebyshev
+// center of the factor set {|x|_inf <= 1, A x = b}, taken in the null space of A if the set is
+// full-dimensional. An empty set gives NaN. Not a batch if there are constraints. A failed linear
+// program is Error::solver_issue.
 //
 // Syntax:
 //           c = cz.center();

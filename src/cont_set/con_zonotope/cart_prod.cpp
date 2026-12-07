@@ -19,7 +19,8 @@
 //           p - point (batch..., n2), (batch..., n1) as the first operand
 //
 // Outputs:
-//           cZres - the constrained zonotope of dimension n + n2 (n1 + n), in the order of the operands
+//           cZres - the constrained zonotope of dimension n + n2 (n1 + n), in the order of the
+//             operands
 //
 // See also: intersect, Zonotope::cart_prod
 

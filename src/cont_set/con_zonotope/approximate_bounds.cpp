@@ -2,13 +2,13 @@
 //
 //           {c + G x + [-dr, dr] | |x|_inf <= 1, A x <= b}
 //
-// The sets of the batch are given by their parts; q >= m, the factors without generators are padded.
-// Method "fourier-motzkin" tightens the bounds of the factors row by row, at most max_iter times, and
-// the box follows from them; "exact" solves a linear program per bound on the host. The first
-// num_union_const rows of A x <= b are a union: the bounds are the least and the largest of the bounds
-// of each of these rows with the other rows. A member without a point has NaN bounds (0 for bl and bu).
-// Any batch shape works, the result has it too. The union rows are treated differently from the MATLAB
-// implementation (docs/cora-differences.md).
+// The sets of the batch are given by their parts; q >= m, the factors without generators are
+// padded. Method "fourier-motzkin" tightens the bounds of the factors row by row, at most max_iter
+// times, and the box follows from them; "exact" solves a linear program per bound on the host. The
+// first num_union_const rows of A x <= b are a union: the bounds are the least and the largest of
+// the bounds of each of these rows with the other rows. A member without a point has NaN bounds (0
+// for bl and bu). Any batch shape works, the result has it too. The union rows are treated
+// differently from the MATLAB implementation (docs/cora-differences.md).
 //
 // Syntax:
 //           Bounds r = ConZonotope::approximate_bounds(c, G, A, b);
@@ -22,7 +22,8 @@
 //           A - constraint matrices (batch..., p, q)
 //           b - constraint offsets (batch..., p)
 //           dr - radius of the interval error (batch..., n); default 0
-//           num_union_const - number of leading rows of A x <= b that form a union, from 1 to p; default 1
+//           num_union_const - number of leading rows of A x <= b that form a union, from 1 to p;
+//             default 1
 //           options - the method and its parameters; default BoundsOptions{}
 //             method - how the bounds are computed:
 //               "fourier-motzkin" (default)   tightening passes over the rows
@@ -35,7 +36,8 @@
 //               "coralean"          the order of the formalized sums, bit-exact with the oracle
 //
 // Outputs:
-//           r - the bounds: l, u box of the sets (batch..., n); bl, bu bounds of the factors (batch..., q)
+//           r - the bounds: l, u box of the sets (batch..., n); bl, bu bounds of the factors
+//             (batch..., q)
 //
 // See also: ConZonotope::interval, ConZonotope::interval_tight
 //

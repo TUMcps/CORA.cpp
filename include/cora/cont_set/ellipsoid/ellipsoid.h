@@ -138,7 +138,8 @@ class Ellipsoid : public ContSet {
     /// modes, G' G for the inner ones; other zonotopes need an SDP, Error::not_supported.
     explicit Ellipsoid(const Zonotope &Z, const std::string &method = "outer:norm_bnd");
 
-    /// Always Error::not_supported: the radius of a polynomial zonotope needs a global optimization.
+    /// Always Error::not_supported: the radius of a polynomial zonotope needs a global
+    /// optimization.
     explicit Ellipsoid(const PolyZonotope &poly);
 
     /// The ellipsoid of a polytope, as the member of that class: method "outer" (default).
@@ -223,7 +224,8 @@ class Ellipsoid : public ContSet {
                                      const std::optional<Tensor> &center = std::nullopt,
                                      bool is_degenerate = false);
 
-    /// The generators G (..., n, n), one per row as a zonotope's, with G' G = Q: sqrt(D) U' from Q = U D U'; the empty ellipsoid has none, (0, n).
+    /// The generators G (..., n, n), one per row as a zonotope's, with G' G = Q: sqrt(D) U' from Q
+    /// = U D U'; the empty ellipsoid has none, (0, n).
     Tensor generators() const;
 
     /// The intersection with a point p (n): the point as an ellipsoid with Q = 0

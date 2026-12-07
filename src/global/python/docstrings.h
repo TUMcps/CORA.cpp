@@ -384,12 +384,12 @@ inline constexpr const char *ConZonotope_ConZonotope_2 =
 
 // ConZonotope_ConZonotope_3
 inline constexpr const char *ConZonotope_ConZonotope_3 =
-    "The set c + G x of the factors x in the unit box and in the polytope F = {x | A x = b} "
-    "(CORALean's coefficient polytope): equalities only, of the batch shape of c.";
+    "The set c + G x of the factors x in the unit box and in the polytope F = {x | A x = b}: "
+    "equalities only, of the batch shape of c.";
 
 // ConZonotope_ConZonotope_4
 inline constexpr const char *ConZonotope_ConZonotope_4 =
-    "A zonotope or a box as a constrained zonotope without constraints (CORA's conversions).";
+    "The constrained zonotope of a zonotope: its center and generators, no constraints.";
 
 // ConZonotope_ConZonotope_6
 inline constexpr const char *ConZonotope_ConZonotope_6 =
@@ -425,8 +425,7 @@ inline constexpr const char *ConZonotope_compact =
 
 // ConZonotope_con_intersect
 inline constexpr const char *ConZonotope_con_intersect =
-    "The points of this set whose image under M (n2, n) is in cz2 (CORA's conIntersect): "
-    "exact.";
+    "The points of this set whose image under M (n2, n) is in cz2: exact.";
 
 // ConZonotope_contains
 inline constexpr const char *ConZonotope_contains =
@@ -435,9 +434,8 @@ inline constexpr const char *ConZonotope_contains =
 
 // ConZonotope_convex_hull
 inline constexpr const char *ConZonotope_convex_hull =
-    "The convex hull with a constrained zonotope, a zonotope, a box or a point (n) (CORA's "
-    "convHull_): exact. method \"exact\" and \"exact:Raghuraman\" (default) or "
-    "\"exact:Kochdumper\".";
+    "The convex hull with a constrained zonotope, a zonotope, a box or a point (n): exact. "
+    "method \"exact\" and \"exact:Raghuraman\" (default) or \"exact:Kochdumper\".";
 
 // ConZonotope_cubic_map
 inline constexpr const char *ConZonotope_cubic_map =
@@ -450,24 +448,24 @@ inline constexpr const char *ConZonotope_cubic_map_2 =
 
 // ConZonotope_empty
 inline constexpr const char *ConZonotope_empty =
-    "The empty set of n dimensions (CORA's conZonotope.empty): no generators and the "
-    "constraint 0 = 1, so that every operation on it stays an enclosure (CORA's has a center "
-    "without columns, which and_ and cartProd_ mishandle; docs/cora-differences.md).";
+    "The empty set of n dimensions: no generators and the constraint 0 = 1, so that every "
+    "operation on it stays an enclosure (docs/cora-differences.md has the difference to a "
+    "center without columns).";
 
 // ConZonotope_enclose_2
 inline constexpr const char *ConZonotope_enclose_2 =
-    "The set that encloses this one and its image M S + the set S (CORA's enclose).";
+    "The set that encloses this one and its image M S + the set S.";
 
 // ConZonotope_from_matrix
 inline constexpr const char *ConZonotope_from_matrix =
-    "CORA's legacy forms conZonotope(Z) and conZonotope(Z, A, b): Z = [c G] (..., n, 1 + m), "
-    "b (..., p); no constraints if A and b are not given.";
+    "The set of Z = [c G] (..., n, 1 + m) and the constraints A x = b (b (..., p)); no "
+    "constraints if A and b are not given.";
 
 // ConZonotope_generate_random
 inline constexpr const char *ConZonotope_generate_random =
-    "A random set (CORA's generateRandom): dimension (default that of center, else 1..10), "
-    "center, nr_generators (default 2 n) and nr_constraints (default random); a random point "
-    "of the box satisfies the constraints.";
+    "A random set: dimension (default that of center, else 1..10), center, nr_generators "
+    "(default 2 n) and nr_constraints (default random); a random point of the box satisfies "
+    "the constraints.";
 
 // ConZonotope_generators
 inline constexpr const char *ConZonotope_generators =
@@ -475,9 +473,9 @@ inline constexpr const char *ConZonotope_generators =
 
 // ConZonotope_intersect
 inline constexpr const char *ConZonotope_intersect =
-    "The intersection with a constrained zonotope, a zonotope or a box (CORA's and_): exact; "
-    "the factors of both stay and one equality per dimension makes the points agree. Without "
-    "zero rows and generators (compact).";
+    "The intersection with a constrained zonotope, a zonotope or a box: exact; the factors of "
+    "both stay and one equality per dimension makes the points agree. Without zero rows and "
+    "generators (compact).";
 
 // ConZonotope_intersect_strip
 inline constexpr const char *ConZonotope_intersect_strip =
@@ -507,9 +505,9 @@ inline constexpr const char *ConZonotope_is_intersecting =
 
 // ConZonotope_isequal
 inline constexpr const char *ConZonotope_isequal =
-    "Whether the set equals a constrained zonotope, a zonotope or a box (CORA's isequal): the "
-    "same data up to the order of the factors, else the vertices of each lie in the other. "
-    "Not a batch. tol default: the repository tolerance (CORA's own is 1e-12).";
+    "Whether the set equals a constrained zonotope, a zonotope or a box: the same data up to "
+    "the order of the factors, else the vertices of each lie in the other. Not a batch. tol "
+    "default: the repository tolerance.";
 
 // ConZonotope_mink_diff
 inline constexpr const char *ConZonotope_mink_diff =
@@ -521,13 +519,13 @@ inline constexpr const char *ConZonotope_origin =
 
 // ConZonotope_plus
 inline constexpr const char *ConZonotope_plus =
-    "The Minkowski sum with a constrained zonotope, a zonotope, a box or a point v (..., n) "
-    "(CORA's plus): exact; centers add, generators join, constraints on the block diagonal.";
+    "The Minkowski sum with a constrained zonotope, a zonotope, a box or a point v (..., n): "
+    "exact; centers add, generators join, constraints on the block diagonal.";
 
 // ConZonotope_polytope
 inline constexpr const char *ConZonotope_polytope =
-    "The same set in halfspace form (CORA's polytope): the facets of the zonotope [c; -b], "
-    "[G; A], cut at 0 in the last coordinates. Not a batch.";
+    "The same set in halfspace form: the facets of the zonotope [c; -b], [G; A], cut at 0 in "
+    "the last coordinates. Not a batch.";
 
 // ConZonotope_quad_map
 inline constexpr const char *ConZonotope_quad_map =
@@ -547,8 +545,8 @@ inline constexpr const char *ConZonotope_rand_point =
 
 // ConZonotope_reduce
 inline constexpr const char *ConZonotope_reduce =
-    "A set that encloses this one with at most about order * n generators (CORA's reduce with "
-    "\"girard\") by Girard's rule on the lifted zonotope [G; A]. Not a batch.";
+    "A set that encloses this one with at most about order * n generators (method \"girard\") "
+    "by Girard's rule on the lifted zonotope [G; A]. Not a batch.";
 
 // ConZonotope_representsa
 inline constexpr const char *ConZonotope_representsa =
@@ -557,14 +555,14 @@ inline constexpr const char *ConZonotope_representsa =
 
 // ConZonotope_rescale
 inline constexpr const char *ConZonotope_rescale =
-    "The same set with every factor scaled to the range it takes (CORA's rescale): method "
-    "\"exact\" (a linear program per bound) or \"iter\" (interval arithmetic). Not a batch.";
+    "The same set with every factor scaled to the range it takes: method \"exact\" (a linear "
+    "program per bound) or \"iter\" (interval arithmetic). Not a batch.";
 
 // ConZonotope_split
 inline constexpr const char *ConZonotope_split =
-    "The two halves of the set cut at the center of coordinate N (0-based) of its box (CORA's "
-    "split(cZ, N)): the intersections with the halves of the box; and the list for every "
-    "coordinate (split(cZ)). They cover the set. Not a batch.";
+    "The two halves of the set cut at the center of coordinate N (0-based) of its box: the "
+    "intersections with the halves of the box; and the list for every coordinate (split(cZ)). "
+    "They cover the set. Not a batch.";
 
 // ConZonotope_split_2
 inline constexpr const char *ConZonotope_split_2 =
@@ -572,19 +570,19 @@ inline constexpr const char *ConZonotope_split_2 =
 
 // ConZonotope_unite
 inline constexpr const char *ConZonotope_unite =
-    "A constrained zonotope without constraints that encloses the union with the sets (CORA's "
-    "or, \"linprog\"): the iterative union, rescaled by a linear program. Not a batch.";
+    "A constrained zonotope without constraints that encloses the union with the sets (method "
+    "\"linprog\"): the iterative union, rescaled by a linear program. Not a batch.";
 
 // ConZonotope_zono_bundle
 inline constexpr const char *ConZonotope_zono_bundle =
-    "The same set as a bundle of zonotopes (CORA's zonoBundle): the factors solved from the "
-    "constraints are bounded by the slabs of the box, one zonotope per factor. Not a batch.";
+    "The same set as a bundle of zonotopes: the factors solved from the constraints are "
+    "bounded by the slabs of the box, one zonotope per factor. Not a batch.";
 
 // ConZonotope_zonotope
 inline constexpr const char *ConZonotope_zonotope =
-    "A zonotope that contains the set (CORA's zonotope): method \"nullSpace\" (default) takes "
-    "the range of the free factors (linear programs), \"reduce\" reduces the lifted set "
-    "(Girard). An empty set is Error::empty_set. Not a batch.";
+    "A zonotope that contains the set: method \"nullSpace\" (default) takes the range of the "
+    "free factors (linear programs), \"reduce\" reduces the lifted set (Girard). An empty set "
+    "is Error::empty_set. Not a batch.";
 
 // ConformCheck
 inline constexpr const char *ConformCheck =
@@ -818,22 +816,21 @@ inline constexpr const char *Ellipsoid =
 
 // Ellipsoid_Ellipsoid
 inline constexpr const char *Ellipsoid_Ellipsoid =
-    "The ellipsoid that holds a polynomial zonotope.";
+    "The ellipsoid of the center q (..., n) and the shape matrix Q (..., n, n), the center "
+    "first as in every set (the center 0 without q). tol bounds the asymmetry of Q and its "
+    "negative eigenvalues, and later the rank decisions; default: the repository tolerance.";
 
 // Ellipsoid_Ellipsoid_2
 inline constexpr const char *Ellipsoid_Ellipsoid_2 =
-    "The ellipsoid of the center q (..., n) and the shape matrix Q (..., n, n), the center "
-    "first as in every set (the center 0 without q). tol (CORA's TOL) bounds the asymmetry of "
-    "Q and its negative eigenvalues, and later the rank decisions; default: the repository "
-    "tolerance.";
+    "The ellipsoid of the center q and the shape matrix Q, with tolerance tol.";
 
 // Ellipsoid_Ellipsoid_3
 inline constexpr const char *Ellipsoid_Ellipsoid_3 =
-    "The ellipsoid of the center q and the shape matrix Q, with tolerance tol.";
+    "The ellipsoid of Interval::ellipsoid: it holds the box, radii widened to 5e-3; \"inner\" "
+    "and a box with a flat edge need an SDP, Error::not_supported.";
 
 // Ellipsoid_Q
-inline constexpr const char *Ellipsoid_Q =
-    "The stored shape matrix Q, center q and tolerance (CORA's properties Q, q and TOL).";
+inline constexpr const char *Ellipsoid_Q = "The stored shape matrix Q, center q and tolerance.";
 
 // Ellipsoid_ball_radius
 inline constexpr const char *Ellipsoid_ball_radius =
@@ -842,40 +839,38 @@ inline constexpr const char *Ellipsoid_ball_radius =
 
 // Ellipsoid_cart_prod
 inline constexpr const char *Ellipsoid_cart_prod =
-    "The Cartesian product with an ellipsoid or a point (..., n2) (CORA's cartProd_), method "
-    "\"outer\": exact for a point, else the ellipsoid of the product of the two bounding boxes.";
+    "The Cartesian product with an ellipsoid or a point (..., n2), method \"outer\": exact for "
+    "a point, else the ellipsoid of the product of the two bounding boxes.";
 
 // Ellipsoid_contains
 inline constexpr const char *Ellipsoid_contains =
     "Whether the ellipsoid contains the points p (..., n), a zonotope or a box, up to tol in "
-    "the norm of the ellipsoid (CORA's contains_). The points answer a mask, one flag per "
-    "point. Not a batch.";
+    "the norm of the ellipsoid. The points answer a mask, one flag per point. Not a batch.";
 
 // Ellipsoid_convex_hull
 inline constexpr const char *Ellipsoid_convex_hull =
-    "CORA's convHull_ of two ellipsoids: unite with method \"outer\".";
+    "An ellipsoid that holds the convex hull of two ellipsoids: unite with method \"outer\".";
 
 // Ellipsoid_distance
 inline constexpr const char *Ellipsoid_distance =
-    "The distance measure of CORA's distance to the points p (..., n): (x - q)' Q^-1 (x - q) "
-    "- 1 as (...), negative inside; along a null direction of Q a deviation counts 1 / tol of "
-    "the ellipsoid. Not a batch.";
+    "The distance measure to the points p (..., n): (x - q)' Q^-1 (x - q) - 1 as (...), "
+    "negative inside; along a null direction of Q a deviation counts 1 / tol of the "
+    "ellipsoid. Not a batch.";
 
 // Ellipsoid_ellipsoid_norm
 inline constexpr const char *Ellipsoid_ellipsoid_norm =
-    "The norm of p (..., n) whose unit ball is the ellipsoid shifted to the origin (CORA's "
-    "ellipsoidNorm), sqrt(|p' Q^+ p|), as (...); Inf outside the range of Q.";
+    "The norm of p (..., n) whose unit ball is the ellipsoid shifted to the origin, sqrt(|p' "
+    "Q^+ p|), as (...); Inf outside the range of Q.";
 
 // Ellipsoid_empty
 inline constexpr const char *Ellipsoid_empty =
-    "The empty ellipsoid of n dimensions (CORA's ellipsoid.empty): flagged in empty_mask(), "
-    "with the center 0 (n) and Q = 0 (n, n).";
+    "The empty ellipsoid of n dimensions: flagged in empty_mask(), with the center 0 (n) and "
+    "Q = 0 (n, n).";
 
 // Ellipsoid_enclose
 inline constexpr const char *Ellipsoid_enclose =
-    "A set that encloses this ellipsoid and E2 (CORA's enclose): needs an SDP, so "
-    "Error::not_supported after the dimensions are checked. With (M, Eplus) it is E2 = M "
-    "Eplus.";
+    "A set that encloses this ellipsoid and E2: needs an SDP, so Error::not_supported after "
+    "the dimensions are checked. With (M, Eplus) it is E2 = M Eplus.";
 
 // Ellipsoid_enclose_2
 inline constexpr const char *Ellipsoid_enclose_2 =
@@ -883,21 +878,18 @@ inline constexpr const char *Ellipsoid_enclose_2 =
 
 // Ellipsoid_enclose_points
 inline constexpr const char *Ellipsoid_enclose_points =
-    "An ellipsoid that contains the points (p, n), one per row (CORA's enclosePoints): method "
-    "\"cov\" (default) takes the mean as the center and the covariance's axes, scaled to the "
-    "farthest point.";
+    "An ellipsoid that contains the points (p, n), one per row: method \"cov\" (default) takes "
+    "the mean as the center and the covariance's axes, scaled to the farthest point.";
 
 // Ellipsoid_generate_random
 inline constexpr const char *Ellipsoid_generate_random =
-    "A random ellipsoid, as CORA's generateRandom: dimension (default that of center, else "
-    "1..30), center (default N(0, 1)^n), is_degenerate (Q singular); Q is scaled to entries "
-    "below 10.";
+    "A random ellipsoid: dimension (default that of center, else 1..30), center (default N(0, "
+    "1)^n), is_degenerate (Q singular); Q is scaled to entries below 10.";
 
 // Ellipsoid_generators
 inline constexpr const char *Ellipsoid_generators =
-    "The generators G (..., n, n), one per row as a zonotope's, with G' G = Q (CORA's "
-    "generators, transposed): sqrt(D) U' from Q = U D U'; the empty ellipsoid has none, (0, "
-    "n).";
+    "The generators G (..., n, n), one per row as a zonotope's, with G' G = Q: sqrt(D) U' "
+    "from Q = U D U'; the empty ellipsoid has none, (0, n).";
 
 // Ellipsoid_intersect_2
 inline constexpr const char *Ellipsoid_intersect_2 =
@@ -908,25 +900,23 @@ inline constexpr const char *Ellipsoid_intersect_2 =
 // Ellipsoid_intersect_strip
 inline constexpr const char *Ellipsoid_intersect_strip =
     "An ellipsoid that contains the intersection with the strip ||C x - y||_2 <= phi "
-    "(Gollamudi 1996; CORA's intersectStrip), and the level sigma_sq of the update. Not a "
-    "batch.";
+    "(Gollamudi 1996), and the level sigma_sq of the update. Not a batch.";
 
 // Ellipsoid_is_bad_dir
 inline constexpr const char *Ellipsoid_is_bad_dir =
     "For every row l of L (k, n): whether l is a bad direction of the Minkowski difference of "
-    "this ellipsoid and E2 (CORA's isBadDir). Needs Q positive definite. Not a batch.";
+    "this ellipsoid and E2. Needs Q positive definite. Not a batch.";
 
 // Ellipsoid_is_bigger
 inline constexpr const char *Ellipsoid_is_bigger =
-    "Whether the centered ellipsoid E2 - q2 lies in E - q (CORA's isBigger): the largest "
-    "generalized eigenvalue of Q2 against Q is at most 1 + tol. Not a batch.";
+    "Whether the centered ellipsoid E2 - q2 lies in E - q: the largest generalized eigenvalue "
+    "of Q2 against Q is at most 1 + tol. Not a batch.";
 
 // Ellipsoid_is_bounded
 inline constexpr const char *Ellipsoid_is_bounded = "Always true: the shape matrix is finite.";
 
 // Ellipsoid_is_empty
-inline constexpr const char *Ellipsoid_is_empty =
-    "Whether the ellipsoid is empty (CORA's representsa_(E, 'emptySet')).";
+inline constexpr const char *Ellipsoid_is_empty = "Whether the ellipsoid is empty.";
 
 // Ellipsoid_is_full_dim
 inline constexpr const char *Ellipsoid_is_full_dim =
@@ -944,8 +934,7 @@ inline constexpr const char *Ellipsoid_isequal =
     "empty. tol default: the smaller tolerance of the two ellipsoids.";
 
 // Ellipsoid_isnan
-inline constexpr const char *Ellipsoid_isnan =
-    "Always false: an ellipsoid holds numbers (CORA's isnan).";
+inline constexpr const char *Ellipsoid_isnan = "Always false: an ellipsoid holds numbers.";
 
 // Ellipsoid_mink_diff
 inline constexpr const char *Ellipsoid_mink_diff =
@@ -953,7 +942,7 @@ inline constexpr const char *Ellipsoid_mink_diff =
 
 // Ellipsoid_origin
 inline constexpr const char *Ellipsoid_origin =
-    "The ellipsoid that is the origin of R^n, n >= 1 (CORA's ellipsoid.origin): Q = 0, q = 0.";
+    "The ellipsoid that is the origin of R^n, n >= 1: Q = 0, q = 0.";
 
 // Ellipsoid_plus_2
 inline constexpr const char *Ellipsoid_plus_2 = "The sum with an ellipsoid S, by the method.";
@@ -963,22 +952,22 @@ inline constexpr const char *Ellipsoid_q = "The center q (batch..., n).";
 
 // Ellipsoid_rand_point
 inline constexpr const char *Ellipsoid_rand_point =
-    "N random points (n, N) of one ellipsoid: \"standard\" (or \"uniform\", CORA's other name) is "
-    "uniform in the volume, \"extreme\" uniform on the boundary. A point repeats its center.";
+    "N random points (n, N) of one ellipsoid: \"standard\" (or \"uniform\") is uniform in the "
+    "volume, \"extreme\" uniform on the boundary. A point repeats its center.";
 
 // Ellipsoid_semi_axes
 inline constexpr const char *Ellipsoid_semi_axes =
-    "The semi-axes: the square roots of the i largest eigenvalues of Q, the largest first "
-    "(CORA's radius), as (..., i); the empty ellipsoid has none, (0).";
+    "The semi-axes: the square roots of the i largest eigenvalues of Q, the largest first , "
+    "as (..., i); the empty ellipsoid has none, (0).";
 
 // Ellipsoid_tol
 inline constexpr const char *Ellipsoid_tol = "The tolerance of the shape matrix.";
 
 // Ellipsoid_unite
 inline constexpr const char *Ellipsoid_unite =
-    "A set that holds both ellipsoids (CORA's or, method \"outer\"), or this one for \"inner\": "
-    "an empty operand gives the other; a point inside the other ellipsoid is absorbed; else "
-    "the smallest enclosing ellipsoid needs an SDP, Error::not_supported.";
+    "A set that holds both ellipsoids, or this one for \"inner\": an empty operand gives the "
+    "other; a point inside the other ellipsoid is absorbed; else the smallest enclosing "
+    "ellipsoid needs an SDP, Error::not_supported.";
 
 // Ellipsoid_volume
 inline constexpr const char *Ellipsoid_volume =
@@ -1552,6 +1541,12 @@ inline constexpr const char *Interval_dirac =
 inline constexpr const char *Interval_divide =
     "The box divided by a number d: the hull of the quotients of the bounds. d = 0 gives "
     "(-Inf, Inf); Error::out_of_domain if a quotient is NaN.";
+
+// Interval_ellipsoid
+inline constexpr const char *Interval_ellipsoid =
+    "The ellipsoid that holds the box: the center of the box and Q = k diag(r^2) for the "
+    "radii r, widened to 5e-3 unless they are 0, and the number k of nonzero radii. Method "
+    "\"inner\" and a box with a flat edge need an SDP: Error::not_supported.";
 
 // Interval_empty
 inline constexpr const char *Interval_empty =
@@ -3097,25 +3092,25 @@ inline constexpr const char *Polytope_A =
 inline constexpr const char *Polytope_Ae = "The equality matrix Ae.";
 
 // Polytope_Polytope
-inline constexpr const char *Polytope_Polytope = "The polytope that holds a polynomial zonotope.";
+inline constexpr const char *Polytope_Polytope =
+    "The convex hull of the vertices V (..., p, n), one per row; none (p = 0) is the empty "
+    "set. The vertices must not be NaN, and finite unless n = 1. In one dimension only the "
+    "smallest and the largest are kept (CORA: one if they agree).";
 
 // Polytope_Polytope_10
 inline constexpr const char *Polytope_Polytope_10 = "The polytope of a zonotope bundle.";
 
 // Polytope_Polytope_3
 inline constexpr const char *Polytope_Polytope_3 =
-    "{x | A x <= b}, and with the second form also {x | Ae x = be}: A (..., m, n), b (..., "
-    "m), Ae (..., k, n), be (..., k). A row with the offset +Inf holds everywhere and is "
-    "dropped (not in a batch); an offset -Inf (or an equality offset +-Inf) makes the set "
-    "empty.";
+    "The polytope A x <= b, Ae x = be of the given matrices and offsets.";
 
 // Polytope_Polytope_4
 inline constexpr const char *Polytope_Polytope_4 =
-    "The polytope A x <= b, Ae x = be of the given matrices and offsets.";
+    "The empty set or the whole space as a polytope: the same as empty(n) and inf(n).";
 
 // Polytope_Polytope_8
 inline constexpr const char *Polytope_Polytope_8 =
-    "The polytope of another set class, as the member of that class (CORA's polytope(S)).";
+    "The polytope of another set class, as the member of that class.";
 
 // Polytope_Polytope_9
 inline constexpr const char *Polytope_Polytope_9 = "The polytope of a constrained zonotope.";
@@ -3133,8 +3128,8 @@ inline constexpr const char *Polytope_be = "The equality offset be.";
 
 // Polytope_box
 inline constexpr const char *Polytope_box =
-    "The smallest box around the polytope as a polytope of its 2n axis-aligned rows (CORA's "
-    "box); R^n for R^n, the empty set for the empty set.";
+    "The smallest box around the polytope as a polytope of its 2n axis-aligned rows; R^n for "
+    "R^n, the empty set for the empty set.";
 
 // Polytope_cart_prod
 inline constexpr const char *Polytope_cart_prod =
@@ -3144,79 +3139,76 @@ inline constexpr const char *Polytope_cart_prod =
 
 // Polytope_compact
 inline constexpr const char *Polytope_compact =
-    "The set without redundancy (CORA's compact_), with the tolerance tol for \"is zero\" and "
-    "\"is aligned\"; method \"all\" (default, no method), \"A\", \"Ae\", \"aligned\", \"zeros\", "
-    "\"AtoAe\" "
-    "or \"V\". Not a batch.";
+    "The set without redundancy, with the tolerance tol for \"is zero\" and \"is aligned\"; "
+    "method \"all\" (default, no method), \"A\", \"Ae\", \"aligned\", \"zeros\", \"AtoAe\" or "
+    "\"V\". Not a "
+    "batch.";
 
 // Polytope_complement
 inline constexpr const char *Polytope_complement =
-    "The complement (CORA's not): one inequality gives the opposite one shifted by eps, the "
-    "empty set R^n and R^n the empty set; anything else is Error::not_supported.";
+    "The complement: one inequality gives the opposite one shifted by eps, the empty set R^n "
+    "and R^n the empty set; anything else is Error::not_supported.";
 
 // Polytope_con_zonotope
 inline constexpr const char *Polytope_con_zonotope =
-    "The constrained zonotope of the set (CORA's conZonotope, after Scott et al.): "
-    "\"exact:supportFunc\" (default) or \"exact:vertices\". An unbounded set is "
-    "Error::special_error.";
+    "The constrained zonotope of the set: \"exact:supportFunc\" (default) or \"exact:vertices\". "
+    "An unbounded set is Error::special_error.";
 
 // Polytope_constraints
 inline constexpr const char *Polytope_constraints =
-    "CORA's constraints: the held halfspaces, or those computed from the vertices (the affine "
-    "hull as equalities, the facets of the hull as unit-normal inequalities). Not a batch.";
+    "The held halfspaces, or those computed from the vertices (the affine hull as equalities, "
+    "the facets of the hull as unit-normal inequalities). Not a batch.";
 
 // Polytope_contains
 inline constexpr const char *Polytope_contains =
-    "Whether the set contains the points (..., n), all of them, or a set (CORA's contains_): "
-    "\"exact\" (default), \"exact:venum\" or \"exact:polymax\", up to tol. Not a batch.";
+    "Whether the set contains the points (..., n), all of them, or a set: \"exact\" (default), "
+    "\"exact:venum\" or \"exact:polymax\", up to tol. Not a batch.";
 
 // Polytope_convex_hull
 inline constexpr const char *Polytope_convex_hull =
-    "The convex hull with a polytope, a box or a point (n) (CORA's convHull_), as a vertex "
-    "polytope of the extreme vertices. The hull with R^n is R^n. Not a batch.";
+    "The convex hull with a polytope, a box or a point (n), as a vertex polytope of the "
+    "extreme vertices. The hull with R^n is R^n. Not a batch.";
 
 // Polytope_distance
 inline constexpr const char *Polytope_distance =
     "The Euclidean distance to a polytope, or of each point (..., n) to the set, shape (...): "
-    "Inf for the empty set, 0 for a set that meets (CORA's distance). Not a batch.";
+    "Inf for the empty set, 0 for a set that meets. Not a batch.";
 
 // Polytope_ellipsoid
 inline constexpr const char *Polytope_ellipsoid =
-    "An ellipsoid that encloses the bounded set (CORA's ellipsoid): \"outer\" (default; the "
-    "covariance ellipsoid of the vertices); \"outer:min-vol\" and \"inner\" are "
-    "Error::not_supported (semidefinite programs). Not a batch.";
+    "An ellipsoid that encloses the bounded set: \"outer\" (default; the covariance ellipsoid "
+    "of the vertices); \"outer:min-vol\" and \"inner\" are Error::not_supported (semidefinite "
+    "programs). Not a batch.";
 
 // Polytope_empty
 inline constexpr const char *Polytope_empty =
-    "The empty set of n dimensions (CORA's polytope.empty): flagged in empty_mask(), with the "
-    "row 0 <= -1 (none for n = 0) and no vertices (0, n).";
+    "The empty set of n dimensions: flagged in empty_mask(), with the row 0 <= -1 (none for n "
+    "= 0) and no vertices (0, n).";
 
 // Polytope_enclose
-inline constexpr const char *Polytope_enclose =
-    "The convex hull of this set and P2 (CORA's enclose).";
+inline constexpr const char *Polytope_enclose = "The convex hull of this set and P2.";
 
 // Polytope_enclose_points
 inline constexpr const char *Polytope_enclose_points =
     "The convex hull of the points (N, n), one per row, as a vertex polytope of the extreme "
-    "ones in their order (CORA's enclosePoints: rank, QR and convhulln; a degenerate cloud is "
-    "reduced to its affine hull first). Not a batch.";
+    "ones in their order (a degenerate cloud is reduced to its affine hull first). Not a "
+    "batch.";
 
 // Polytope_generate_random
 inline constexpr const char *Polytope_generate_random =
-    "A random polytope of dimension n (default 1..10) with CORA's generateRandom options: "
-    "`nr_constraints` (default about 2.5 n), `is_degenerate` (default false: no interior) and "
-    "`is_bounded` (default true). Inconsistent options are refused as in CORA.";
+    "A random polytope of dimension n (default 1..10) with the options: `nr_constraints` "
+    "(default about 2.5 n), `is_degenerate` (default false: no interior) and `is_bounded` "
+    "(default true). Inconsistent options are refused.";
 
 // Polytope_hausdorff_distance
 inline constexpr const char *Polytope_hausdorff_distance =
-    "The Hausdorff distance to a polytope, a box or the points (N, n) (CORA's hausdorffDist): "
-    "the largest distance of a vertex of one set to the other, by quadratic programs. Not a "
-    "batch.";
+    "The Hausdorff distance to a polytope, a box or the points (N, n): the largest distance "
+    "of a vertex of one set to the other, by quadratic programs. Not a batch.";
 
 // Polytope_inf
 inline constexpr const char *Polytope_inf =
-    "R^n (CORA's polytope.Inf): no constraints. CORA also stores the 2^n vertices at infinity "
-    "for n <= 8; vertices are not ported, so none are held here.";
+    "R^n: no constraints. CORA also stores the 2^n vertices at infinity for n <= 8; vertices "
+    "are not ported, so none are held here.";
 
 // Polytope_intersect_3
 inline constexpr const char *Polytope_intersect_3 = "The intersection with a point, as a polytope.";
@@ -3233,32 +3225,30 @@ inline constexpr const char *Polytope_is_h_rep =
 // Polytope_is_intersecting
 inline constexpr const char *Polytope_is_intersecting =
     "Whether the set meets a polytope, a box, a zonotope, a constrained zonotope, a bundle or "
-    "points (..., n) (CORA's isIntersecting_): method \"exact\" (default; a linear program) or "
-    "\"approx\" (support functions along the rows; not for a polytope). Not a batch.";
+    "points (..., n): method \"exact\" (default; a linear program) or \"approx\" (support "
+    "functions along the rows; not for a polytope). Not a batch.";
 
 // Polytope_is_v_rep
 inline constexpr const char *Polytope_is_v_rep = "Whether the polytope is stored by its vertices.";
 
 // Polytope_isequal
 inline constexpr const char *Polytope_isequal =
-    "Whether the set equals a polytope, a point (n) or another set (CORA's isequal): by the "
-    "rows, by the vertices or by containment both ways. tol default: the repository's. Not a "
-    "batch.";
+    "Whether the set equals a polytope, a point (n) or another set: by the rows, by the "
+    "vertices or by containment both ways. tol default: the repository's. Not a batch.";
 
 // Polytope_less_equal
 inline constexpr const char *Polytope_less_equal =
-    "Whether this set is contained in S (CORA's le, P <= S): S contains the set, up to tol.";
+    "Whether this set is contained in S: S contains the set, up to tol.";
 
 // Polytope_normalize_constraints
 inline constexpr const char *Polytope_normalize_constraints =
-    "The same set with the rows scaled (CORA's normalizeConstraints): type \"b\" (default; the "
-    "offsets to +-1, equalities to 1), \"A\" (unit-length rows), \"be\" and \"Ae\" for the "
-    "equalities only. Halfspace form only.";
+    "The same set with the rows scaled: type \"b\" (default; the offsets to +-1, equalities to "
+    "1), \"A\" (unit-length rows), \"be\" and \"Ae\" for the equalities only. Halfspace form only.";
 
 // Polytope_origin
 inline constexpr const char *Polytope_origin =
-    "The origin {0} in n >= 1 dimensions (CORA's polytope.origin): one vertex, no halfspaces "
-    "(CORA also stores the simplex x >= 0, sum x <= 0 that holds only the origin).";
+    "The origin {0} in n >= 1 dimensions: one vertex, no halfspaces (CORA also stores the "
+    "simplex x >= 0, sum x <= 0 that holds only the origin).";
 
 // Polytope_rand_point
 inline constexpr const char *Polytope_rand_point =
@@ -3271,8 +3261,7 @@ inline constexpr const char *Polytope_reduce =
 // Polytope_reduce_over_domain
 inline constexpr const char *Polytope_reduce_over_domain =
     "One halfspace that encloses (type \"outer\", default) or lies inside (\"inner\") the set "
-    "over the box dom (CORA's reduceOverDomain): the average of the normalized rows against "
-    "the offsets over dom.";
+    "over the box dom: the average of the normalized rows against the offsets over dom.";
 
 // Polytope_representsa
 inline constexpr const char *Polytope_representsa =
@@ -3284,29 +3273,25 @@ inline constexpr const char *Polytope_representsa =
 
 // Polytope_set_difference
 inline constexpr const char *Polytope_set_difference =
-    "The pieces of the set difference this \\ S (CORA's mldivide): polytopes whose union is "
-    "the closure of the difference. Only full-dimensional operands (CORA's other branches are "
-    "Error::not_supported); a corrected version of CORA's, which keeps only the last piece.";
+    "The pieces of the set difference this \\ S: polytopes whose union is the closure of the "
+    "difference. Only full-dimensional operands (the other cases are Error::not_supported).";
 
 // Polytope_unite
-inline constexpr const char *Polytope_unite =
-    "The convex hull of the union (CORA's or is convHull_): convex_hull.";
+inline constexpr const char *Polytope_unite = "The convex hull of the union: convex_hull.";
 
 // Polytope_volume
 inline constexpr const char *Polytope_volume =
-    "The volume: Inf if unbounded, 0 if empty or flat (CORA's volume_, by the hull of the "
-    "vertices). Not a batch.";
+    "The volume: Inf if unbounded, 0 if empty or flat (by the hull of the vertices). Not a "
+    "batch.";
 
 // Polytope_zono_bundle
 inline constexpr const char *Polytope_zono_bundle =
-    "The bundle of the strips along the rows of the bounded set (CORA's zonoBundle). Not a "
-    "batch.";
+    "The bundle of the strips along the rows of the bounded set. Not a batch.";
 
 // Polytope_zonotope
 inline constexpr const char *Polytope_zonotope =
-    "A zonotope around the bounded set (CORA's zonotope): \"outer\" (default) is the box of the "
-    "covariance ellipsoid of the vertices (CORA's ellipsoid is a semidefinite program), "
-    "\"inner\" and \"exact\" are Error::not_supported. Not a batch.";
+    "A zonotope around the bounded set: \"outer\" (default) is the box of the covariance "
+    "ellipsoid of the vertices, \"inner\" and \"exact\" are Error::not_supported. Not a batch.";
 
 // ReachState
 inline constexpr const char *ReachState =
@@ -4204,6 +4189,12 @@ inline constexpr const char *Zonotope_elem_rank =
 // Zonotope_elem_shape
 inline constexpr const char *Zonotope_elem_shape =
     "The shape of one element: (n) for vectors, (r, c) for matrices.";
+
+// Zonotope_ellipsoid
+inline constexpr const char *Zonotope_ellipsoid =
+    "The ellipsoid through the corners of a zonotope of n independent generators G: the "
+    "center of the zonotope and Q = n G' G for the outer methods, G' G for the inner ones; a "
+    "point gives Q = 0, other zonotopes need an SDP: Error::not_supported. Not a batch.";
 
 // Zonotope_enclose
 inline constexpr const char *Zonotope_enclose =
