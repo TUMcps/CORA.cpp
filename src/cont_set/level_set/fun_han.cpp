@@ -98,14 +98,13 @@ Interval LevelSet::fun_han(const Interval &I) const {
     std::vector<Tensor> lo, hi;
     // 6. room
     lo.reserve(eq_.size());
-    // 7. room
     hi.reserve(eq_.size());
-    // 8. one per constraint
+    // 7. one per constraint
     for (const Range &r : Expr::enclose(eq_, state)) {
         lo.push_back(r.lo);
         hi.push_back(r.hi);
     }
-    // 9. the box
+    // 8. the box
     return {Tensor::concat(lo, 0).squeeze(-1), Tensor::concat(hi, 0).squeeze(-1)};
 }
 
