@@ -61,15 +61,6 @@ Exponents aux_identity(int64_t h) {
     return E;
 }
 
-/// The identifiers 1, ..., p.
-std::vector<int64_t> aux_ids(int64_t p) {
-    std::vector<int64_t> id(static_cast<std::size_t>(p), 0);
-    for (int64_t i = 0; i < p; ++i) {
-        id[std::size_t(i)] = i + 1;
-    }
-    return id;
-}
-
 /// The indices of the rows of G that are not zero: a zero generator adds nothing.
 std::vector<int64_t> aux_nonzero_indices(const Tensor &G) {
     const int64_t q = G.shape()[0], n = G.shape()[1];
@@ -197,7 +188,7 @@ PolyZonotope::PolyZonotope(Tensor c, Tensor G, Tensor GI, Exponents E, std::vect
 // the zonotope: its generators are dependent with the identity exponents
 PolyZonotope::PolyZonotope(const Zonotope &Z)
     : PolyZonotope(Z.center(), Z.generators(), Z.center().zeros_like({0, Z.dim()}),
-                   aux_identity(Z.nr_generators()), aux_ids(Z.nr_generators())) {}
+                   aux_identity(Z.nr_generators()), priv_ids(Z.nr_generators())) {}
 
 PolyZonotope::PolyZonotope(const ConZonotope &)
     : PolyZonotope(detail::refuse_conversion<PolyZonotope>(

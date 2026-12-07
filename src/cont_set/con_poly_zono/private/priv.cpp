@@ -20,14 +20,6 @@ namespace cora {
 
 // ===========================================  MAIN  =========================================== //
 
-std::vector<int64_t> priv_ids(int64_t p) {
-    std::vector<int64_t> id(static_cast<std::size_t>(p));
-    for (int64_t i = 0; i < p; ++i) {
-        id[std::size_t(i)] = i + 1;
-    }
-    return id;
-}
-
 Exponents priv_identity_exponents(int64_t h) {
     // one factor per generator
     Exponents E(std::size_t(h), std::vector<int>(std::size_t(h), 0));

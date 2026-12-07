@@ -46,13 +46,9 @@ PolyLevelSet aux_of_lhs(const PolyZonotope &L, const Tensor &b, int64_t p) {
 // ===========================================  MAIN  =========================================== //
 
 PolyLevelSet PolyLevelSet::compact() const {
-    // 1. the merge of the monomials as the merge of the generators of lhs
-    std::vector<int64_t> factors(static_cast<std::size_t>(p_));
-    // 2. the factors
-    for (int64_t i = 0; i < p_; ++i) {
-        factors[std::size_t(i)] = i + 1;
-    }
-    // 3. the compact system
+    // 1. the identifiers 1, ..., p of the factors, as lhs numbers them
+    const std::vector<int64_t> factors = priv_ids(p_);
+    // 2. equal monomials merge as equal generators of lhs do
     return aux_of_lhs(lhs(factors).compact_gens(), b_, p_);
 }
 

@@ -55,6 +55,9 @@ Exponents priv_extend_exponents(const Exponents &E, const std::vector<std::size_
 /// Removes the identifiers that no generator uses (all exponents 0): E and id shrink.
 void priv_drop_unused_ids(Exponents &E, std::vector<int64_t> &id);
 
+/// The identifiers 1, ..., p (CORA's default, and its choice after a block operation).
+std::vector<int64_t> priv_ids(int64_t p);
+
 /// The rows of G (h, n) at the indices, in that order (k, n).
 Tensor priv_rows(const Tensor &G, const std::vector<int64_t> &index);
 

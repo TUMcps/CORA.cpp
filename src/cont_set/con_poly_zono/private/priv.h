@@ -27,9 +27,6 @@
 
 namespace cora {
 
-/// The identifiers 1, ..., p (CORA's default, and its choice after a block operation).
-std::vector<int64_t> priv_ids(int64_t p);
-
 /// The identity exponents of h generators on h factors.
 Exponents priv_identity_exponents(int64_t h);
 
