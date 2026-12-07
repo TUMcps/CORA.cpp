@@ -1,13 +1,14 @@
-// project - the projection of an ellipsoid onto some dimensions, as CORA's ellipsoid.project
+// project - the projection of an ellipsoid onto some dimensions
 //
-// P E for the rows P of the identity that are kept: Q becomes P Q P', q becomes P q. CORA returns
-// the empty ellipsoid unchanged; here it has the new dimension.
+// The projection is exact: P E for the rows P of the identity that are kept, Q becomes P Q P' and q
+// becomes P q. The empty ellipsoid stays empty, with the new dimension.
 //
 // Syntax:
 //           Eres = E.project(dims);
 //
 // Inputs:
-//           dims - the 0-based dimensions, in the order of the result
+//           E - ellipsoid of dimension n
+//           dims - the dimensions to keep (0-based), in the order of the result
 //
 // Outputs:
 //           Eres - the projected ellipsoid

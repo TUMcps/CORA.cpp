@@ -1,22 +1,23 @@
-// generate_random - a random ellipsoid, as CORA's ellipsoid.generateRandom
+// generate_random - a random ellipsoid
 //
-// Q = A'A for a Gaussian A (n, n), its singular values below sqrt(tol) of the largest lifted, one
-// to three of them set to 0 for a degenerate ellipsoid, and Q scaled to entries below 10. The
-// dimension is given, else the length of the center, else uniform in 1..30; the center (n) is
-// N(0, 1)^n.
+// The shape matrix is Q = A'A for a Gaussian A (n, n). Its singular values below sqrt(tol) of the
+// largest are lifted, one to three of them are set to 0 for a degenerate ellipsoid, and Q is scaled
+// to entries below 10. The center is N(0, 1)^n.
 //
 // Syntax:
 //           E = Ellipsoid::generate_random(rng);
-//           E = Ellipsoid::generate_random(rng, n);
-//           E = Ellipsoid::generate_random(rng, n, center);
-//           E = Ellipsoid::generate_random(rng, n, center, is_degenerate);
+//           E = Ellipsoid::generate_random(rng, dimension);
+//           E = Ellipsoid::generate_random(rng, dimension, center);
+//           E = Ellipsoid::generate_random(rng, dimension, center, is_degenerate);
 //
 // Inputs:
 //           rng - the generator of the random numbers
-//           n, is_degenerate, center - optional: CORA's Dimension, IsDegenerate, Center (n)
+//           dimension - dimension n >= 1; default: the length of center, else uniform in 1..30
+//           center - center (n); default: N(0, 1)^n
+//           is_degenerate - whether Q is singular; default false
 //
 // Outputs:
-//           E - the ellipsoid
+//           E - the random ellipsoid
 //
 // See also: Zonotope::generate_random
 
@@ -47,7 +48,7 @@ namespace cora::sets {
 namespace {
 // Draws -------------------------------------------------------------------------------------------
 
-/// The largest dimension of a random ellipsoid (CORA's maxdim).
+/// The largest dimension of a random ellipsoid.
 constexpr int64_t kMaxDimension = 30;
 
 /// A matrix (rows, cols) of standard normal draws.

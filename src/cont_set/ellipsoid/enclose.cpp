@@ -1,18 +1,23 @@
-// enclose - an ellipsoid that contains an ellipsoid and the image of another, as CORA's enclose
+// enclose - an ellipsoid that contains an ellipsoid and the image of another
 //
-// E2 = M Eplus; the ellipsoids are single and nonempty. CORA finds the union by an SDP solver;
-// none is available, so the call is Error::not_supported after the checks. CORA's help says E2 =
-// M E + Eplus, its code takes M Eplus (docs/cora-differences.md); the code's form is kept.
+// The second set is E2 = M Eplus. The result would be the outer union, the minimum-volume ellipsoid
+// that contains both, which needs a semidefinite program; no solver is available, so every form is
+// Error::not_supported after its checks (the comment of the MATLAB function says M E + Eplus, its
+// code M Eplus, docs/cora-differences.md; the code's form is kept). The ellipsoids are single
+// and nonempty.
 //
 // Syntax:
-//           Ellipsoid R = E.enclose(E2);
-//           Ellipsoid R = E.enclose(M, Eplus);
+//           R = E.enclose(E2);
+//           R = E.enclose(M, Eplus);
 //
 // Inputs:
-//           E2 - an ellipsoid of the dimension of E, or M (n, m) and Eplus of dimension m
+//           E - ellipsoid of dimension n
+//           E2 - ellipsoid of dimension n
+//           M - matrix (n, m)
+//           Eplus - ellipsoid of dimension m
 //
 // Outputs:
-//           R - would be the outer union: the minimum-volume ellipsoid that contains E and E2
+//           R - the minimum-volume ellipsoid that contains E and the second set
 //
 // See also: Zonotope::enclose, intersect
 

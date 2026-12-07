@@ -1,13 +1,13 @@
-// empty - the empty ellipsoid of n dimensions, as CORA's ellipsoid.empty
+// empty - the empty ellipsoid of n dimensions
 //
 // Syntax:
 //           Ellipsoid E = Ellipsoid::empty(n);
 //
 // Inputs:
-//           n - dimension, n >= 0 (default 0)
+//           n - dimension, n >= 0
 //
 // Outputs:
-//           E - the ellipsoid of the center 0 (n) and Q = 0 (n, n), flagged empty in empty_mask()
+//           E - the ellipsoid with center 0 (n) and Q = 0 (n, n), flagged empty in empty_mask()
 //
 // See also: Ellipsoid::Ellipsoid, EmptySet::empty
 

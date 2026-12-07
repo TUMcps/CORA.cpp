@@ -1,15 +1,16 @@
-// isequal - whether two ellipsoids are equal, as CORA's ellipsoid.isequal
+// isequal - whether two ellipsoids are equal
 //
-// The shape matrices and the centers agree entrywise up to tol, or both are empty; ellipsoids of
-// another dimension differ. For a batch, whether every member agrees.
+// The shape matrices and the centers agree entrywise up to tol, or both ellipsoids are empty;
+// ellipsoids of another dimension differ. For a batch the answer is whether every member agrees.
 //
 // Syntax:
 //           res = E.isequal(S);
 //           res = E.isequal(S, tol);
 //
 // Inputs:
+//           E - ellipsoid
 //           S - ellipsoid
-//           tol - default: the smaller tolerance of the two ellipsoids
+//           tol - what counts as equal; default: the smaller tolerance of the two ellipsoids
 //
 // Outputs:
 //           res - whether they are equal

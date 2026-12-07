@@ -1,27 +1,29 @@
 // cart_prod - the Cartesian product of an ellipsoid with an ellipsoid or a point
 //
-// One batch shape. With a point, exact: the centers stack and Q is padded with zeros. With an
-// ellipsoid, the ellipsoid of the product of the two bounding boxes: each box is widened to
-// radius at least 5e-3 in its small coordinates, then Q = k diag(r^2) around the center of the
-// box, r the radii and k the number of nonzero radii (CORA gets the same from a solver when a
-// radius is zero).
+// With a point the product is exact: the centers stack and Q is padded with zeros. With an
+// ellipsoid the result is the ellipsoid of the product of the two bounding boxes: each box is
+// widened to radius at least 5e-3 in its small coordinates, then Q = k diag(r^2) around the center
+// of the box, r the radii and k the number of nonzero radii. Both operands have one batch shape and
+// are not empty.
 //
 // Syntax:
-//           Ellipsoid R = E.cart_prod(S);
-//           Ellipsoid R = E.cart_prod(S, method);
-//           Ellipsoid R = E.cart_prod(p);
-//           Ellipsoid R = E.cart_prod(p, method);
-//           Ellipsoid R = Ellipsoid::cart_prod(p, E);
-//           Ellipsoid R = Ellipsoid::cart_prod(p, E, method);
+//           R = E.cart_prod(S);
+//           R = E.cart_prod(S, method);
+//           R = E.cart_prod(p);
+//           R = E.cart_prod(p, method);
+//           R = Ellipsoid::cart_prod(p, E);
+//           R = Ellipsoid::cart_prod(p, E, method);
 //
 // Inputs:
-//           S - an ellipsoid, or a point p (..., n2); as the first operand, the point p (..., n1)
-//           method - "outer" (default); "inner" and "exact" are Error::not_supported, as in CORA
-//           p - a tensor
-//           E - an ellipsoid
+//           E - ellipsoid of dimension n1
+//           S - ellipsoid of dimension n2
+//           p - point (batch..., n2); as the first operand (batch..., n1)
+//           method - which product is returned:
+//             "outer" (default)   an ellipsoid that contains the product
+//             "inner", "exact"    Error::not_supported
 //
 // Outputs:
-//           R - of dimension n1 + n2, in the order of the operands
+//           R - the ellipsoid of dimension n1 + n2, in the order of the operands
 //
 // See also: Interval::cart_prod, Zonotope::cart_prod
 
@@ -98,7 +100,7 @@ Ellipsoid aux_with_point(const Ellipsoid &E, const Ellipsoid &point, bool point_
     return {Tensor::concat({a.q(), b.q()}, -1), Tensor::block_diag({a.Q(), b.Q()})};
 }
 
-/// The ellipsoid of a box (CORA's interval-to-ellipsoid conversion, outer): the radii below the
+/// The ellipsoid of a box: the radii below the
 /// minimum are widened to it, then Q = k diag(r^2) with k the number of nonzero radii.
 Ellipsoid aux_of_box(const Interval &box) {
     const Tensor rad = box.half_width();

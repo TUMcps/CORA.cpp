@@ -1,16 +1,18 @@
-// linear_map - the image of an ellipsoid under a matrix, as CORA's ellipsoid.mtimes
+// linear_map - the image of an ellipsoid under a matrix
 //
-// M Q M' (symmetrized) and M q: exact. The empty ellipsoid stays empty, with the rows of M as its
-// dimension.
+//                    M E = {M x | x in E}: center M q, shape matrix M Q M' (symmetrized)
+//
+// The image is exact. The empty ellipsoid stays empty, with the rows of M as its dimension.
 //
 // Syntax:
 //           Eres = E.linear_map(M);
 //
 // Inputs:
+//           E - ellipsoid of dimension n
 //           M - matrix (..., m, n)
 //
 // Outputs:
-//           Eres - the ellipsoid M E
+//           Eres - the ellipsoid M E of dimension m
 //
 // See also: project, Zonotope::linear_map
 

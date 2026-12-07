@@ -1,16 +1,15 @@
-// isnan - whether an ellipsoid holds NaN, as CORA's ellipsoid.isnan
+// isnan - whether an ellipsoid holds NaN
 //
-// CORA answers false for every ellipsoid; the constructor refuses non-finite entries, so it is
-// true.
+// The constructor refuses non-finite entries, so no ellipsoid holds NaN.
 //
 // Syntax:
 //           res = E.isnan();
 //
 // Inputs:
-//           -
+//           E - ellipsoid
 //
 // Outputs:
-//           res - false
+//           res - always false
 //
 // See also: is_bounded
 

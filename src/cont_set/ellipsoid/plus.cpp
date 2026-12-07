@@ -1,9 +1,9 @@
-// plus - the Minkowski sum of an ellipsoid with a vector or an ellipsoid, as CORA's ellipsoid.plus
+// plus - the Minkowski sum of an ellipsoid with a vector or an ellipsoid
 //
-// A vector shifts the center. Two ellipsoids give the enclosure of Halder (2018), (1 + 1/b) Q1 +
-// (1 + b) Q2 for the fixed point b of the eigenvalues of Q1^-1 Q2; points and one dimension are
-// exact. The other modes of CORA need an SDP solver, the sums with boxes and zonotopes the minimal
-// enclosing ellipsoid, and the directions L the intersection of ellipsoids: Error::not_supported.
+// A vector shifts the center. Two ellipsoids give the enclosure of Halder (2018), (1 + 1/b) Q1 + (1
+// + b) Q2 for the fixed point b of the eigenvalues of Q1^-1 Q2; points and dimension 1 are exact.
+// The methods that need a semidefinite program are Error::not_supported. Two degenerate ellipsoids
+// are not supported either. A sum with the empty set is empty.
 //
 // Syntax:
 //           Eres = E.plus(v);
@@ -11,12 +11,15 @@
 //           Eres = E.plus(S, method);
 //
 // Inputs:
+//           E - ellipsoid of dimension n
 //           v - vector (..., n)
-//           S - ellipsoid
-//           method - "outer:halder" (the default of CORA for two ellipsoids)
+//           S - ellipsoid of dimension n, single
+//           method - how two ellipsoids are enclosed:
+//             "outer:halder" (default)   the enclosure of Halder
+//             "outer", "inner"           Error::not_supported (a semidefinite program)
 //
 // Outputs:
-//           Eres - an ellipsoid that holds E + S
+//           Eres - an ellipsoid that contains the sum
 //
 // Gradients:
 //           the sum with a vector is differentiable; the weight of Halder is a host number

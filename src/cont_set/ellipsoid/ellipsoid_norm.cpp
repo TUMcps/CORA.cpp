@@ -1,17 +1,20 @@
-// ellipsoid_norm - the norm whose unit ball is an ellipsoid, as CORA's ellipsoidNorm
+// ellipsoid_norm - the norm whose unit ball is an ellipsoid
 //
-// It is computed from Q \ p for a full-rank Q; else from the singular value decomposition Q = U S
-// V', with singular values and entries of U' p below 1e-10 set to zero, so that a direction
-// outside the range of Q has norm Inf.
+//                    |p|_E = sqrt(|p' Q^+ p|)
+//
+// For a full-rank Q the norm is computed from Q \ p. Otherwise it is computed from the singular
+// value decomposition Q = U S V', with singular values and entries of U' p below 1e-10 set to zero,
+// so that a direction outside the range of Q has norm Inf. The empty ellipsoid is Error::empty_set.
 //
 // Syntax:
-//           Tensor res = E.ellipsoid_norm(p);
+//           res = E.ellipsoid_norm(p);
 //
 // Inputs:
+//           E - ellipsoid of dimension n
 //           p - vectors (..., n), the batch of E broadcast
 //
 // Outputs:
-//           res - sqrt(|p' Q^+ p|) (...)
+//           res - the norm of each vector (...)
 //
 // See also: generators, contains
 //
@@ -56,7 +59,7 @@ void aux_check_inputs(const Ellipsoid &self, const Tensor &p) {
 
 // ===========================================  MAIN  =========================================== //
 
-// the rows are the columns of the kernel (CORA's layout), the result its 1 x 1 matrices
+// the rows are the columns of the kernel, the result its 1 x 1 matrices
 Tensor Ellipsoid::ellipsoid_norm(const Tensor &p) const {
     // check inputs
     InputChecks checks;

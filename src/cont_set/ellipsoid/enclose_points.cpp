@@ -1,21 +1,24 @@
-// enclose_points - an ellipsoid that contains a point cloud, as CORA's ellipsoid.enclosePoints
+// enclose_points - an ellipsoid that contains a point cloud
 //
-// A degenerate cloud gives a degenerate ellipsoid. In one dimension the ellipsoid is the range;
-// in more, the axes are the singular vectors of the covariance and the radii the largest
-// coordinates, scaled so that the farthest point is on the boundary. Points that all coincide
-// give that point, where CORA raises an error (docs/cora-differences.md). "min-vol" (the minimum-
-// volume ellipsoid, an SDP) is Error::not_supported.
+// The center is the mean of the points. In one dimension the ellipsoid is the range. In more, the
+// axes are the singular vectors of the covariance of the points and the radii the largest
+// coordinates, scaled so that the farthest point is on the boundary. A cloud that does not span the
+// space gives a degenerate ellipsoid, a single point that point (the MATLAB implementation raises
+// an error, docs/cora-differences.md). The sums run in the order of the formalized definition on
+// the lean backend, bit for bit.
 //
 // Syntax:
-//           Ellipsoid E = Ellipsoid::enclose_points(points);
-//           Ellipsoid E = Ellipsoid::enclose_points(points, "cov");
+//           E = Ellipsoid::enclose_points(points);
+//           E = Ellipsoid::enclose_points(points, method);
 //
 // Inputs:
 //           points - the points (p, n), one per row, at least one
-//           method - "cov" (default) or "min-vol"
+//           method - how the ellipsoid is found:
+//             "cov" (default)   from the covariance of the points
+//             "min-vol"         the minimum-volume ellipsoid, Error::not_supported
 //
 // Outputs:
-//           E - the mean as the center, the points rotated onto the subspace they span
+//           E - an ellipsoid that contains every point
 //
 // See also: Interval::enclose_points, Zonotope::enclose_points
 //
@@ -64,7 +67,7 @@ std::pair<Tensor, Tensor> aux_reduced(const Tensor &points, const std::string &m
     const Tensor covariance = deviations.matmul(deviations.matrix_transpose()) / double(count - 1);
     const Tensor U = covariance.svd()[0];
     const Tensor oriented = U.matrix_transpose().matmul(points);
-    // the radius of each axis is its largest coordinate, as CORA takes it
+    // the radius of each axis is its largest coordinate
     const Tensor radius = oriented.max(1, true).maximum(oriented.min(1, true));
     const Tensor scaled = oriented.square().divide(radius.square()).sum(0, true);
     const Tensor B = radius.square().diag() * scaled.max().item();
@@ -75,7 +78,7 @@ std::pair<Tensor, Tensor> aux_reduced(const Tensor &points, const std::string &m
 // Spanning clouds ---------------------------------------------------------------------------------
 
 /// The ellipsoid of a cloud (n, p) around its mean c that spans R^n, n >= 2, method "cov", in
-/// CORALean's order (Ellipsoid.enclosePointsCov at the rotations T and U): the generators
+/// a fixed order (at the rotations T and U): the generators
 /// G = T U diag(nt sqrt(maxDist)) and the shape G G', bit for bit on lean.
 Ellipsoid aux_full_rank(const Tensor &c, const Tensor &centered, const Tensor &T) {
     const int64_t count = centered.shape()[1];
@@ -85,7 +88,7 @@ Ellipsoid aux_full_rank(const Tensor &c, const Tensor &centered, const Tensor &T
     const Tensor covariance = deviations.matmul(deviations.matrix_transpose()) / double(count - 1);
     const Tensor U = covariance.svd()[0];
     const Tensor oriented = U.matrix_transpose().matmul(rotated);
-    // the radius of each axis is its largest coordinate, as CORA takes it
+    // the radius of each axis is its largest coordinate
     const Tensor radius = oriented.max(1, true).maximum(oriented.min(1, true));
     const Tensor ratio = oriented.divide(radius);
     const double max_dist = ratio.multiply(ratio).sum(0, true).max().item();
@@ -145,7 +148,7 @@ Ellipsoid Ellipsoid::enclose_points(const Tensor &points_rows, const std::string
         aux_check_inputs(points_rows, method);
     }
 
-    // 1. the points as CORA's columns (n, p)
+    // 1. the points as columns (n, p)
     const Tensor points = points_rows.matrix_transpose();
     // 2. the dimension
     const int64_t n = points.shape()[0];
@@ -159,7 +162,7 @@ Ellipsoid Ellipsoid::enclose_points(const Tensor &points_rows, const std::string
     if (rank == 0) {
         return {c.squeeze(-1), points.zeros_like({n, n})};
     }
-    // 7. a cloud that spans the space: CORALean's order
+    // 7. a cloud that spans the space: the fixed order
     if (rank == n && n >= 2 && method == "cov") {
         return aux_full_rank(c, centered, T);
     }

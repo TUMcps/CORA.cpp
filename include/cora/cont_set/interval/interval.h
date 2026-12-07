@@ -70,6 +70,7 @@
 namespace cora::sets {
 
 class Capsule;
+class Ellipsoid;
 class Zonotope;
 
 /// The box {x | inf <= x <= sup} of a lower and an upper bound, batched, or a box of matrices.
@@ -123,6 +124,11 @@ class Interval : public ContSet {
     /// The capsule that holds the box: the segment runs along a widest edge through the center and
     /// the ball covers the half-widths of the other edges. Not empty, not an interval matrix.
     Capsule capsule() const;
+
+    /// The ellipsoid that holds the box: the center of the box and Q = k diag(r^2) for the radii r,
+    /// widened to 5e-3 unless they are 0, and the number k of nonzero radii. Method "inner" and a box
+    /// with a flat edge need an SDP: Error::not_supported.
+    Ellipsoid ellipsoid(const std::string &method = "outer") const;
 
     /// The zonotope with the center c and the generators diag(r), r the radius reaching both ends
     /// from c; the generators of zero radius are dropped (those of zero radius in every member of

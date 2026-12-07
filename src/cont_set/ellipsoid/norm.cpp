@@ -1,16 +1,17 @@
-// norm - an upper bound of the 2-norm of the points of an ellipsoid, as CORA's ellipsoid.norm_
+// norm - an upper bound of the 2-norm of the points of an ellipsoid
 //
 // For an ellipsoid around the origin the largest norm is the root of the largest eigenvalue of Q;
-// the empty ellipsoid has -Inf. CORA refuses other norms and a center other than 0.
+// the empty ellipsoid has -Inf. Other norms are Error::no_exact_alg and a center other than 0 is
+// Error::not_supported.
 //
 // Syntax:
 //           val = E.norm();
 //
 // Inputs:
-//           -
+//           E - ellipsoid of dimension n
 //
 // Outputs:
-//           val - the largest 2-norm, (...)
+//           val - the largest 2-norm (batch...)
 //
 // See also: radius, ContSet::norm
 

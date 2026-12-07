@@ -1,0 +1,81 @@
+// test_interval_ellipsoid - Interval::ellipsoid: the ellipsoid of a box
+
+// Authors:       Claude Sonnet 5.5
+// Written:       07-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Victor Gassmann, Tobias Ladner
+// CORA: contSet/@interval/ellipsoid.m
+// PROPERTY: contSet/@interval/ellipsoid.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/ellipsoid/ellipsoid.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/global/rng.h"
+#include "testing.h"
+
+using namespace cora;
+using namespace cora::sets;
+using test::check;
+using test::close;
+using test::vec;
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The center of the box and n diag(r^2) for the radii r; a thin edge is widened to 5e-3.
+void shape_matrix(const std::string &b) {
+    const Interval I(vec({0.0, 0.0}), vec({2.0, 1.0}));
+    const Ellipsoid E = I.ellipsoid();
+    check(close(E.Q(), {2, 0, 0, 0.5}, 1e-14) && close(E.q(), {1, 0.5}, 0),
+          b + ": n diag(rad^2) around the center");
+    const Interval thin(vec({0.0, 0.0}), vec({2.0, 0.002}));
+    check(close(thin.ellipsoid().Q(), {2, 0, 0, 2 * 5e-3 * 5e-3}, 1e-14),
+          b + ": a thin edge is widened to 5e-3");
+    check(Ellipsoid(I).isequal(E), b + ": the constructor forwards to the member");
+}
+
+/// Stated property: the ellipsoid of a random box holds the box.
+void holds_a_random_box(const std::string &b) {
+    cora::Rng rng(122);
+    for (int trial = 0; trial < 10; ++trial) {
+        const Interval I = Interval::generate_random(rng, 4);
+        check(I.ellipsoid().contains(I), b + ": the ellipsoid holds the box");
+    }
+}
+
+/// The method "inner", a flat edge and an empty box are refused; the checks off do not change a
+/// valid call.
+void checks_and_their_switch() {
+    const Interval flat(vec({0.0, 0.0}), vec({1.0, 0.0}));
+    check(test::raises([&] { flat.ellipsoid(); }, Error::not_supported), "ellipsoid: a flat edge");
+    check(test::raises([&] { flat.ellipsoid("inner"); }, Error::not_supported),
+          "ellipsoid: inner");
+    check(test::raises([&] { flat.ellipsoid("middle"); }, Error::wrong_value),
+          "ellipsoid: method");
+    check(test::raises([] { Interval::empty(2).ellipsoid(); }, Error::empty_set),
+          "ellipsoid: empty");
+    const Interval I(vec({0.0, 1.0}), vec({2.0, 3.0}));
+    const Ellipsoid on = I.ellipsoid();
+    ChecksScope off(false);
+    check(I.ellipsoid().isequal(on), "ellipsoid: the same with the checks off");
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+int main() {
+    test::for_each_backend([](const std::string &b) {
+        shape_matrix(b);
+        holds_a_random_box(b);
+    });
+    checks_and_their_switch();
+    return test::finish("interval ellipsoid");
+}
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

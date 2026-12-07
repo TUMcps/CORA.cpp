@@ -151,6 +151,22 @@ class Operations(unittest.TestCase):
         flat = cora.sets.Ellipsoid.generate_random(cora.Rng(29), dimension=4, is_degenerate=True)
         self.assertFalse(flat.is_full_dim())
 
+    def test_ellipsoid_of_a_box_and_a_zonotope(self):
+        # n diag(r^2) for a box, n G' G for a zonotope of independent generators; the members and the
+        # constructors agree, and the outer ellipsoid holds the set
+        I = cora.sets.Interval(np.array([0.0, 0.0]), np.array([2.0, 1.0]))
+        E = I.ellipsoid()
+        np.testing.assert_allclose(E.Q, [[2.0, 0.0], [0.0, 0.5]])
+        np.testing.assert_array_equal(E.q, [1.0, 0.5])
+        self.assertTrue(cora.sets.Ellipsoid(I).isequal(E))
+        self.assertTrue(E.contains(I))
+        Z = cora.sets.Zonotope(np.array([1.0, 2.0]), np.array([[1.0, 0.0], [0.0, 2.0]]))
+        np.testing.assert_allclose(Z.ellipsoid().Q, [[2.0, 0.0], [0.0, 8.0]])
+        np.testing.assert_allclose(Z.ellipsoid("inner:norm").Q, [[1.0, 0.0], [0.0, 4.0]])
+        self.assertTrue(cora.sets.Ellipsoid(Z).isequal(Z.ellipsoid()))
+        with self.assertRaises(cora.errors.NotSupported):
+            I.ellipsoid("inner")
+
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 

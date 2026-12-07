@@ -1,8 +1,10 @@
-// zonotope - a zonotope that holds or lies in an ellipsoid, as CORA's ellipsoid.zonotope
+// zonotope - a zonotope that contains an ellipsoid or lies in it
 //
-// "outer:box": the parallelotope q + sqrt(Q) [-1, 1]^n that holds the ellipsoid, on the range of Q
-// for a degenerate one. "inner:box": the one scaled by 1 / sqrt(rank) that lies in it. The norm
-// modes need the equal-area partition of the sphere and the zonotope norm: Error::not_supported.
+// Method "outer:box" is the parallelotope q + sqrt(Q) [-1, 1]^n that contains the ellipsoid, taken
+// on the range of Q for a degenerate one. Method "inner:box" is the same scaled by 1 / sqrt(rank),
+// which lies in it. The norm methods need the equal-area partition of the sphere and the zonotope
+// norm: Error::not_supported. The empty ellipsoid is Error::empty_set, there is no empty zonotope.
+// Not a batch.
 //
 // Syntax:
 //           Z = E.zonotope();
@@ -10,8 +12,13 @@
 //           Z = E.zonotope(method, number_of_generators);
 //
 // Inputs:
-//           method - "outer:box" (default), "inner:box", or a norm method (not supported)
-//           number_of_generators - positive integer, for the norm modes
+//           E - ellipsoid of dimension n, not a batch
+//           method - how the zonotope is found:
+//             "outer:box" (default)   the parallelotope that contains E
+//             "inner:box"             the parallelotope inside E
+//             "outer:norm", "outer:norm_bnd", "inner:norm", "inner:norm_bnd"
+//                                     Error::not_supported
+//           number_of_generators - positive integer, for the norm methods; default none
 //
 // Outputs:
 //           Z - the zonotope

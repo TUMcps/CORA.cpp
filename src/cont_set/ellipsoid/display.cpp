@@ -1,16 +1,19 @@
-// display - the text that describes an ellipsoid, as CORA's ellipsoid.display
+// display - the text that describes an ellipsoid
+//
+// The text has the dimension, the center and the shape matrix. For a batch only the shapes are
+// shown.
 //
 // Syntax:
-//           std::string text = E.display();
+//           text = E.display();
 //           std::cout << E;
 //
 // Inputs:
 //           E - ellipsoid
 //
 // Outputs:
-//           text - its dimension, center and shape matrix (a batch: only the shapes)
+//           text - the description
 //
-// See also: Zonotope display, src/global/format.h
+// See also: Zonotope::display, src/global/format.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026

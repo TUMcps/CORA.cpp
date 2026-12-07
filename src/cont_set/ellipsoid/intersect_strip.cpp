@@ -1,11 +1,11 @@
 // intersect_strip - an ellipsoid that contains the intersection of an ellipsoid and a strip
 //
-// E must be a single full-dimensional ellipsoid. E and sigma_sq_prev are returned if the strip
-// does not cut E or the weight lambda leaves [0, 1) (Gollamudi) or (0, 1) (Liu); the empty
-// ellipsoid if sigma_sq < 0. CORA's shapes are too small (Gollamudi: divided by sigma_sq instead
-// of multiplied, and the center moved with the old Q; Liu: by the factor (1 - lambda)^2), so the
-// result can miss points of the intersection; the corrected shapes are used (docs/cora-
-// differences.md).
+// E must be a single full-dimensional ellipsoid. E and sigma_sq_prev are returned if the strip does
+// not cut E or the weight lambda leaves [0, 1) (Gollamudi) or (0, 1) (Liu); the empty ellipsoid if
+// sigma_sq < 0. The shapes of the MATLAB implementation are too small (Gollamudi: divided by
+// sigma_sq instead of multiplied, and the center moved with the old Q; Liu: by the factor (1 -
+// lambda)^2), so the result can miss points of the intersection; the corrected shapes are used
+// (docs/cora- differences.md).
 //
 // Syntax:
 //           auto [E2, sigma_sq] = E.intersect_strip(C, phi, y);
