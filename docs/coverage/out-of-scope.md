@@ -42,6 +42,7 @@ coverage tables count them separately; a method that a source tags cannot be lis
 | `nn/neuralNetwork/getNumMessagePassingSteps` | counts GNN message-passing layers: CORA.cpp ports no GNN |
 | `nn/neuralNetwork/importFromJSON` | reader of a MATLAB-specific JSON format; CORA.cpp's Python front end loads networks with `cora.OnnxNetwork.load` |
 | `nn/neuralNetwork/importFromStruct` | reader of a MATLAB struct; CORA.cpp's Python front end loads networks with `cora.OnnxNetwork.load` |
+| `nn/neuralNetwork/nonlinearSysDT` | a network as a discrete-time system with inputs on its biases: nothing in CORA or CORA.cpp uses it |
 | `nn/neuralNetwork/readGNNdata` | reader of GNN datasets: CORA.cpp ports no GNN |
 | `nn/neuralNetwork/readGNNetwork` | reader of GNN networks: CORA.cpp ports no GNN |
 | `nn/neuralNetwork/readGNNnetwork` | reader of GNN networks: CORA.cpp ports no GNN |

@@ -1,17 +1,14 @@
-// test_lean_nn_system - a ReLU chain as a system, and its explanation, against CORALean
+// test_lean_nn_explain - the explanation of a ReLU chain, against CORALean
 //
-// CORA.cpp against the oracle, bit for bit: NetworkSystemDT's output with the offsets u (W h + b)
-// + u_k, C (the sensitivity at x) and every column block of D = dy / du_k; and explain's method
-// standard on the order given, in-order and by the sensitivity, the class of the point as label,
-// a few radii and an image size (1, 2, 2). A zero of a sum of zero products may differ in its
-// sign, so the system's values are compared as x + 0.
+// CORA.cpp against the oracle, bit for bit: the features that explain's method standard frees on
+// the order given, in-order and by the sensitivity, with the class of the point as label, a few
+// radii and an image of size (1, 2, 2).
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-// ORACLE: nn/@neuralNetwork/nonlinearSysDT.m
 // ORACLE: nn/@neuralNetwork/explain.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -45,13 +42,6 @@ NeuralNetwork aux_chain(oracle::Random &rnd, const std::vector<int64_t> &sizes,
     return NeuralNetwork(layers, activations);
 }
 
-/// A point result against a point box of the oracle, both as x + 0 (the sign of a zero).
-void aux_check_point(const std::string &what, const Tensor &mine, const lean::Interval &theirs) {
-    const auto [lo, hi] = theirs.gather();
-    oracle::check(what + " inf", mine.reshape(lo.shape()) + 0.0, lo + 0.0);
-    oracle::check(what + " sup", mine.reshape(hi.shape()) + 0.0, hi + 0.0);
-}
-
 /// The class of the point: the largest output.
 int64_t aux_class(const NeuralNetwork &nn, const Tensor &x) {
     const std::vector<double> y = nn.evaluate(x.expand_dims(0)).data();
@@ -80,32 +70,6 @@ int main() {
         {{3, 4, 3}, {id, relu}},
         {{2, 3, 2, 3}, {relu, relu, id}}};
 
-    // the system's output and Jacobians at random points and offsets
-    oracle::run("neuralNetwork.nonlinearSysDT", [&](oracle::Random &rnd) {
-        for (std::size_t t = 0; t < chains.size(); ++t) {
-            const NeuralNetwork nn = aux_chain(rnd, chains[t].first, chains[t].second);
-            const NetworkSystemDT sys = nn.nonlinear_sys_dt();
-            for (int rep = 0; rep < 3; ++rep) {
-                const Tensor x = rnd.point(sys.num_states());
-                const Tensor u = rnd.point(sys.num_inputs()) * (rep == 0 ? 0.0 : 0.5);
-                const std::string what =
-                    "nonlinearSysDT chain " + std::to_string(t) + " rep " + std::to_string(rep);
-                const lean::NnSystem theirs = lean::nonlinear_sys_dt(nn, x, u);
-                aux_check_point(what + " y", sys.output(x, u), theirs.y);
-                aux_check_point(what + " C", sys.output_jacobian_x(x), theirs.C);
-                // D, one column block per layer
-                const Tensor D = sys.output_jacobian_u(x, u);
-                int64_t first = 0;
-                for (std::size_t k = 0; k < theirs.D.size(); ++k) {
-                    const int64_t m = nn.layers()[k].outputs();
-                    aux_check_point(what + " D" + std::to_string(k), D.slice(1, first, first + m),
-                                    theirs.D[k]);
-                    first += m;
-                }
-                oracle::check(what + " blocks", first, sys.num_inputs());
-            }
-        }
-    });
     // the freed features of the method standard
     oracle::run("neuralNetwork.explain", [&](oracle::Random &rnd) {
         for (std::size_t t = 0; t < chains.size(); ++t) {
@@ -135,7 +99,7 @@ int main() {
         oracle::check("explain image", mine.freed,
                       lean::explain(img, x, aux_class(img, x), 0.2, mine.feat_order, {1, 2, 2}));
     });
-    return test::finish("lean nn system");
+    return test::finish("lean nn explain");
 }
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

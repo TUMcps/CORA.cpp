@@ -767,13 +767,12 @@ Served since oracle-20261124-a121ddabc (CORALean `NnWeightOps`, `NnSystemOps`, `
 `neuralNetwork.castWeights` (`to(float32)` against the rounding to nearest in `ieee:binary32`),
 `generateRandom` and `initWeights` (glorot; the test draws CORA.cpp's `Rng` units again from the
 seed and sends them; shi since batch 11 below), `resetApproxOrder` and `refine` (`test_lean_nn_weights`);
-`nonlinearSysDT` (the output with the offsets, `C` and every block of `D`) and `explain` (method
-standard on the order given; `test_lean_nn_system`); `computeReducedNetwork` (static buckets) and
+`explain` (method standard on the order given; `test_lean_nn_explain`); `computeReducedNetwork` (static buckets) and
 `evaluateConZonotope` (a zonotope without constraints at the box bounds; `test_lean_nn_reduce`).
 Zeros are compared as x + 0 where an identity map or a sum of zero products may flip their sign.
 Not served: explain's `abstract+refine` (the FGSM `mask`, the random rates) and its timeout,
 dynamic buckets and input compression, constraints and linear-program bounds of
-`evaluateConZonotope`, sigmoid and tanh in `nonlinearSysDT`. `find_region_polys` lowers the
+`evaluateConZonotope`. `find_region_polys` lowers the
 order down to a constant, as CORA (served in batch 11 below).
 
 | op | request fields | reply |
@@ -782,7 +781,6 @@ order down to a constant, as CORA (served in batch 11 below).
 | `neuralNetwork.resetApproxOrder`, `refine` | `layers`; `orders`, `heuristic`, `type`, `heuristicKind`, `maxOrder`, `gamma` | `pattern`; `orders` |
 | `neuralNetwork.generateRandom` | `inputs`, `outputs`, `layers`, `hidden`, `sizeDraws`, `draws` | the sizes, `network` |
 | `neuralNetwork.initWeights` | `layers`, `method`, `which`, `draws` | `layers` |
-| `neuralNetwork.nonlinearSysDT` | `layers`, `x`, `u` | `y`, `C`, `D` (one block per layer) |
 | `neuralNetwork.explain` | `layers` (kinds), `x`, `label`, `epsilon`, `featOrder`, `inputSize`, `outputThreshold` | `freed` |
 | `neuralNetwork.computeReducedNetwork` | `layers`, `Z`, `bucketTol`, `reductionRate`, `minSearches` | `layers`, `d`, `merged`, `reductionRate`, `Z` |
 | `neuralNetwork.evaluateConZonotope` | `layers`, `c`, `G` | `empty`, or `c`, `G`, `A`, `b` |

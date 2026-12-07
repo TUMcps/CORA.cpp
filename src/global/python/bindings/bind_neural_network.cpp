@@ -354,40 +354,6 @@ NeuralNetwork::Layer aux_nn_layer(const py::object &layer) {
 // ===========================================  MAIN  =========================================== //
 
 void bind_neural_network(py::module_ &m) {
-    // the network as a discrete-time system, then the network itself
-    py::class_<NetworkSystemDT>(m, "NetworkSystemDT", docs::NetworkSystemDT)
-        .def_property_readonly("num_states", &NetworkSystemDT::num_states,
-                               docs::NetworkSystemDT_num_states)
-        .def_property_readonly("num_inputs", &NetworkSystemDT::num_inputs,
-                               docs::NetworkSystemDT_num_inputs)
-        .def_property_readonly("num_outputs", &NetworkSystemDT::num_outputs,
-                               docs::NetworkSystemDT_num_outputs)
-        // the state, the output and the Jacobians
-        .def(
-            "next_state",
-            [](const NetworkSystemDT &sys, const py::object &x, const py::object &u) {
-                return values(sys.next_state(point_of(x, "x"), point_of(u, "u")));
-            },
-            py::arg("x"), py::arg("u"), docs::NetworkSystemDT_next_state)
-        .def(
-            "output",
-            [](const NetworkSystemDT &sys, const py::object &x, const py::object &u) {
-                return values(sys.output(point_of(x, "x"), point_of(u, "u")));
-            },
-            py::arg("x"), py::arg("u"), docs::NetworkSystemDT_output)
-        // C and D
-        .def(
-            "output_jacobian_x",
-            [](const NetworkSystemDT &sys, const py::object &x) {
-                return matrix(sys.output_jacobian_x(point_of(x, "x")));
-            },
-            py::arg("x"), docs::NetworkSystemDT_output_jacobian_x)
-        .def(
-            "output_jacobian_u",
-            [](const NetworkSystemDT &sys, const py::object &x, const py::object &u) {
-                return matrix(sys.output_jacobian_u(point_of(x, "x"), point_of(u, "u")));
-            },
-            py::arg("x"), py::arg("u"), docs::NetworkSystemDT_output_jacobian_u);
     // the network: layers, activations, and the evaluation on points and sets
     py::
         class_<NeuralNetwork>(m, "NeuralNetwork", docs::NeuralNetwork)
@@ -456,8 +422,6 @@ void bind_neural_network(py::module_ &m) {
                     return matrix(nn.sensitivity(point.reshape({point.numel()})));
                 },
                 py::arg("x"), docs::NeuralNetwork_sensitivity)
-            .def("nonlinear_sys_dt", &NeuralNetwork::nonlinear_sys_dt,
-                 docs::NeuralNetwork_nonlinear_sys_dt)
             // CORA's exp, softmax and max-pool layers, as the networks of their blocks
             .def_static(
                 "exp_layer", [](int64_t n) { return NeuralNetwork(NeuralNetwork::exp_layer(n)); },

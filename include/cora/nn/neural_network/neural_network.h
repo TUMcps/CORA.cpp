@@ -49,7 +49,6 @@
 // CORA: nn/layers/nonlinear/nnMaxPool2DLayer.m
 // CORA: nn/@neuralNetwork/evaluateZonotopeBatch.m
 // CORA: nn/@neuralNetwork/backprop.m
-// CORA: nn/@neuralNetwork/nonlinearSysDT.m
 // CORA: nn/layers/nonlinear/@nnActivationLayer/evaluateTaylm.m
 // CORA: nn/layers/nonlinear/@nnActivationLayer/evaluateConZonotope.m
 // CORA: nn/@neuralNetwork/backpropIntervalBatch.m
@@ -357,7 +356,6 @@ struct Explanation {
 };
 
 struct ReducedNetwork;
-class NetworkSystemDT;
 
 /// The gradients of a loss in the weights of a dense network, one per layer: W (out, in) and b
 /// (out) (what CORA's layers accumulate in backprop.grad while the gradient goes back).
@@ -756,9 +754,6 @@ class NeuralNetwork {
     /// calcSensitivity of one point, whose mean(abs(S), 1) is the sensitivity of each input).
     Tensor sensitivity(const Tensor &x) const;
 
-    /// The network as a discrete-time system (CORA's nonlinearSysDT): see NetworkSystemDT.
-    NetworkSystemDT nonlinear_sys_dt() const;
-
     /// CORA's verify of a VNN-COMP property within timeout seconds: "sat" with a counterexample
     /// that confirm accepts (unset: the float64 output check), "unsat" or "unknown" (verify.h).
     NnVerifyResult verify(const NnProperty &property, double timeout,
@@ -768,6 +763,9 @@ class NeuralNetwork {
     std::vector<Layer> layers_;
     std::vector<Activation> activations_;
 };
+
+
+// The reduced network -----------------------------------------------------------------------------
 
 /// The result of compute_reduced_network: the merged layers (biases are CORA's b), each layer's
 /// error interval d = center +- radius (CORA's layer.d, added after its affine map), the neurons
@@ -785,43 +783,6 @@ struct ReducedNetwork {
     std::vector<double> reduction_rate;
     /// The output set.
     sets::Zonotope output;
-};
-
-
-// The system --------------------------------------------------------------------------------------
-
-/// CORA's nonlinearSysDT of a network: the state x stays, the output is y = f(x, u) with an offset
-/// u_k added to the bias of each layer k (nonlinear_sys_dt.cpp), and C = dy / dx, D = dy / du.
-class NetworkSystemDT {
-  public:
-    /// The system of a network, as a discrete-time system.
-    explicit NetworkSystemDT(NeuralNetwork net);
-
-    /// The number of states.
-    int64_t num_states() const { return net_.input_dim(); }
-
-    /// The number of inputs.
-    int64_t num_inputs() const { return num_inputs_; }
-
-    /// The number of outputs.
-    int64_t num_outputs() const { return net_.output_dim(); }
-
-    /// The network of the system.
-    const NeuralNetwork &network() const { return net_; }
-
-    /// The next state: the state x (CORA's `@(x, u) x`, step size 1).
-    Tensor next_state(const Tensor &x, const Tensor &u) const;
-    /// The output y = f(x, u) (out) of the state x (in) and the offsets u.
-    Tensor output(const Tensor &x, const Tensor &u) const;
-    /// C = dy / dx (out, in), the network's Jacobian at x.
-    Tensor output_jacobian_x(const Tensor &x) const;
-    /// D = dy / du (out, inputs): the block of layer k is the Jacobian of the output by that
-    /// layer's pre-activation.
-    Tensor output_jacobian_u(const Tensor &x, const Tensor &u) const;
-
-  private:
-    NeuralNetwork net_;
-    int64_t num_inputs_ = 0;
 };
 
 } // namespace cora::nn

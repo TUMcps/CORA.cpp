@@ -1,4 +1,4 @@
-"""test_nn_set_evaluation - the network on Taylor models and constrained zonotopes, and as a system.
+"""test_nn_set_evaluation - the network on Taylor models and constrained zonotopes.
 """
 
 # Authors:       Claude Sonnet 5.5
@@ -9,7 +9,6 @@
 # CORA authors: Niklas Kochdumper, Tobias Ladner, Laura Luetzow
 # CORA: nn/layers/nonlinear/@nnActivationLayer/evaluateTaylm.m
 # CORA: nn/layers/nonlinear/@nnActivationLayer/evaluateConZonotope.m
-# CORA: nn/@neuralNetwork/nonlinearSysDT.m
 # CORA: nn/@neuralNetwork/explain.m
 # CORA: nn/@neuralNetwork/computeFGSMAttack.m
 # CORA: nn/@neuralNetwork/backpropZonotopeBatch.m
@@ -67,17 +66,6 @@ class SetEvaluation(unittest.TestCase):
             for x1 in np.linspace(-0.5, 1.0, 7):
                 p = c + np.array([x1, 0.5 - x1, 0.4]) @ G
                 self.assertTrue(Y.contains(nn.evaluate(p)))
-
-    # the system holds the network and its Jacobians
-    def test_system(self):
-        nn = network("tanh")
-        sys = nn.nonlinear_sys_dt()
-        x = np.array([0.3, -0.4])
-        self.assertEqual((sys.num_states, sys.num_inputs, sys.num_outputs), (2, 5, 2))
-        np.testing.assert_allclose(sys.output(x, np.zeros(5)), nn.evaluate(x), atol=1e-12)
-        np.testing.assert_array_equal(sys.next_state(x, np.zeros(5)), x)
-        np.testing.assert_allclose(sys.output_jacobian_x(x), nn.sensitivity(x))
-        self.assertEqual(np.asarray(sys.output_jacobian_u(x, np.zeros(5))).shape, (2, 5))
 
     # the explanation of a linear classifier, and the attack that moves each input by epsilon
     def test_explain(self):

@@ -1261,7 +1261,7 @@
   "nn/neuralNetwork/importFromStruct": "out-of-scope",
   "nn/neuralNetwork/initWeights": "oracle",
   "nn/neuralNetwork/neuralNetwork": "oracle",
-  "nn/neuralNetwork/nonlinearSysDT": "oracle",
+  "nn/neuralNetwork/nonlinearSysDT": "out-of-scope",
   "nn/neuralNetwork/prepareForZonoBatchEval": "oracle",
   "nn/neuralNetwork/propagateBounds": "oracle",
   "nn/neuralNetwork/readGNNdata": "out-of-scope",
