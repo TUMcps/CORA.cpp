@@ -29,6 +29,7 @@ import ast
 import glob
 import os
 import re
+import subprocess
 import sys
 
 
@@ -36,6 +37,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 
 sys.path.insert(0, os.path.join(ROOT, "scripts", "ci"))
 
+import docstring_rules  # noqa: E402  (the docstring rules and the list of the files not converted yet)
 import layout  # noqa: E402  (the layout rules: docstring, author block, markers, comments)
 from layout import BEGIN_MARKER, END_MARKER, MAIN_MARKER, SECTION  # noqa: E402
 
@@ -83,6 +85,8 @@ def main():
         if found:
             issues_by_file.setdefault(rel(path), []).extend(found)
     check_layout_of_the_rest(issues_by_file)
+    check_docstring_list(issues_by_file)
+    check_documented_values(issues_by_file)
 
     print("Checking the coding conventions of CORA.cpp ..")
     for path in sorted(issues_by_file):
@@ -1171,6 +1175,33 @@ def check_layout_of_other_files(issues_by_file):
         if "/build" in rel(path) or rel(path).startswith("build"):
             continue
         found = layout.check_other_file(rel(path), read_lines(path))
+        if found:
+            issues_by_file.setdefault(rel(path), []).extend(found)
+
+
+def check_docstring_list(issues_by_file):
+    """The list of the library files that do not follow the docstring rules yet (scripts/ci/docstring_rules.py)
+    holds existing files once each, in order, and only shrinks: it adds nothing to the list of origin/main."""
+    listed = [line.strip() for line in read_lines(docstring_rules.LIST_FILE) if line.strip()]
+    name = rel(docstring_rules.LIST_FILE)
+    found = [f"{path} is listed but does not exist" for path in listed if not os.path.isfile(os.path.join(ROOT, path))]
+    if listed != sorted(set(listed)):
+        found.append("the list is sorted, one path per line, each once (python scripts/ci/docstring_rules.py --shrink)")
+    # a new file is never added: nothing is listed that the list of the base does not have
+    base = subprocess.run(["git", "show", f"origin/main:{name}"], cwd=ROOT, capture_output=True, text=True, check=False)
+    if base.returncode == 0:
+        found += [f"{path} is new on the list: a new or touched file follows the docstring rules instead"
+                  for path in listed if path not in base.stdout.split("\n")]
+    if found:
+        issues_by_file[name] = found
+
+
+def check_documented_values(issues_by_file):
+    """The values that a docstring lists for a string input are the values the code accepts."""
+    for path in files("src/**/*.cpp") + files("include/**/*.h"):
+        if rel(path) in docstring_rules.unconverted():
+            continue
+        found = docstring_rules.value_mismatches(rel(path), read_lines(path))
         if found:
             issues_by_file.setdefault(rel(path), []).extend(found)
 
