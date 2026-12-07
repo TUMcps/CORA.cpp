@@ -46,9 +46,14 @@ namespace {
 /// The columns joined side by side; parts that are absent are left out.
 std::optional<Tensor> aux_columns(const std::vector<std::optional<Tensor>> &parts) {
     std::vector<Tensor> present;
-    for (const std::optional<Tensor> &p : parts)
-        if (p) present.push_back(*p);
-    if (present.empty()) return std::nullopt;
+    for (const std::optional<Tensor> &p : parts) {
+        if (p) {
+            present.push_back(*p);
+        }
+    }
+    if (present.empty()) {
+        return std::nullopt;
+    }
     return Tensor::concat(present, 1);
 }
 
@@ -57,17 +62,22 @@ std::optional<Tensor> aux_columns(const std::vector<std::optional<Tensor>> &part
 Tensor aux_inputs(const Trajectory &suite, const Tensor &like, int64_t M, int64_t K, int64_t m,
                   int64_t extra, const std::string &name) {
     Tensor u = like.zeros_like(Shape{M, K, m + extra});
-    if (m == 0 || !suite.u()) return u;
-    if (suite.u()->shape()[2] > m)
+    if (m == 0 || !suite.u()) {
+        return u;
+    }
+    if (suite.u()->shape()[2] > m) {
         CORA_FAIL(Error::dimension_mismatch,
                   name + ": the test inputs have more components than the system");
+    }
     // the given inputs, padded with zeros to m components and K time points
     Tensor given = suite.u()->slice(1, 0, std::min(K, suite.u()->shape()[1]));
-    if (given.shape()[2] < m)
+    if (given.shape()[2] < m) {
         given = Tensor::concat(
             {given, given.zeros_like(Shape{M, given.shape()[1], m - given.shape()[2]})}, 2);
-    if (given.shape()[1] < K)
+    }
+    if (given.shape()[1] < K) {
         given = Tensor::concat({given, given.zeros_like(Shape{M, K - given.shape()[1], m})}, 1);
+    }
     return extra > 0 ? Tensor::concat({given, given.zeros_like(Shape{M, K, extra})}, 2) : given;
 }
 
@@ -83,51 +93,68 @@ ConformSuite priv_conform_suite(const Trajectory &suite, const ReachProblem<> &p
                                 const std::optional<Tensor> &x0) {
     const std::string name = op;
     const int64_t n = dims.n, p = dims.p, m = dims.m;
-    if (!problem.initial_set || problem.initial_set->dim() != n)
+    if (!problem.initial_set || problem.initial_set->dim() != n) {
         CORA_FAIL(Error::dimension_mismatch,
                   name + ": the initial set R0 of the states is required");
-    if (problem.input_set && problem.input_set->dim() != m)
+    }
+    if (problem.input_set && problem.input_set->dim() != m) {
         CORA_FAIL(Error::dimension_mismatch, name + ": U must have the input dimension");
-    if ((!x0 && !suite.x()) || !suite.y())
+    }
+    if ((!x0 && !suite.x()) || !suite.y()) {
         CORA_FAIL(Error::wrong_value,
                   name + ": the test cases need the initial states and outputs");
+    }
     // the test cases: dimensions and sampling time
-    if (suite.y()->shape()[3] != p || (!x0 && suite.x()->shape()[3] != n))
+    if (suite.y()->shape()[3] != p || (!x0 && suite.x()->shape()[3] != n)) {
         CORA_FAIL(Error::dimension_mismatch, name + ": the test cases have other dimensions");
+    }
     if (suite.num_steps() > 1 &&
-        std::abs(suite.time_step() - dims.time_step) > numerics::kSamplingMatch)
+        std::abs(suite.time_step() - dims.time_step) > numerics::kSamplingMatch) {
         CORA_FAIL(Error::wrong_value, name + ": the test cases have another sampling time (" +
                                           std::to_string(suite.time_step()) + ")");
+    }
     const std::optional<Zonotope> &W = problem.disturbance_set, &V = problem.noise_set;
-    if (W && W->dim() != dims.r)
+    if (W && W->dim() != dims.r) {
         CORA_FAIL(Error::dimension_mismatch, name + ": W must have the columns of E");
-    if (V && V->dim() != dims.s)
+    }
+    if (V && V->dim() != dims.s) {
         CORA_FAIL(Error::dimension_mismatch, name + ": V must have the columns of F");
+    }
     ConformSuite s{.X0 = *problem.initial_set};
     s.m = m;
     s.r = W ? dims.r : 0;
     s.s = V ? dims.s : 0;
     s.K = suite.num_steps();
-    if (problem.t_final > 0 && std::isfinite(problem.t_final))
+    if (problem.t_final > 0 && std::isfinite(problem.t_final)) {
         s.K = std::min(s.K, priv_steps(dims.time_step, problem.t_final, op) + 1);
+    }
     // U' = U x W x V, the zero set standing in for an absent U of a system with inputs
     std::vector<Zonotope> parts;
-    if (m > 0)
+    if (m > 0) {
         parts.push_back(problem.input_set
                             ? *problem.input_set
                             : Zonotope(like.zeros_like(Shape{m}), like.zeros_like(Shape{1, m})));
-    if (W) parts.push_back(*W);
-    if (V) parts.push_back(*V);
+    }
+    if (W) {
+        parts.push_back(*W);
+    }
+    if (V) {
+        parts.push_back(*V);
+    }
     if (!parts.empty()) {
         Zonotope U = parts.front();
-        for (std::size_t i = 1; i < parts.size(); ++i) U = U.cart_prod(parts[i]);
+        for (std::size_t i = 1; i < parts.size(); ++i) {
+            U = U.cart_prod(parts[i]);
+        }
         s.U = U;
     }
     // the nominal data of the test cases
     const int64_t M = suite.num_trajectories(), K = s.K;
     s.x0 = x0 ? *x0 : suite.initial_state();
     s.y = suite.y()->slice(2, 0, K);
-    if (m + s.r + s.s > 0) s.u = aux_inputs(suite, like, M, K, m, s.r + s.s, name);
+    if (m + s.r + s.s > 0) {
+        s.u = aux_inputs(suite, like, M, K, m, s.r + s.s, name);
+    }
     return s;
 }
 
@@ -140,8 +167,12 @@ ConformSetup priv_conform_setup(const LinearSysDT &sys, const Trajectory &suite,
     // W and V: their matrices, or the identity when the system has none
     const Tensor &A = sys.A();
     std::optional<Tensor> E, F;
-    if (problem.disturbance_set) E = sys.E() ? *sys.E() : A.eye_like(n);
-    if (problem.noise_set) F = sys.F() ? *sys.F() : A.eye_like(p);
+    if (problem.disturbance_set) {
+        E = sys.E() ? *sys.E() : A.eye_like(n);
+    }
+    if (problem.noise_set) {
+        F = sys.F() ? *sys.F() : A.eye_like(p);
+    }
     const ConformDims dims{.n = n,
                            .p = p,
                            .m = m,
@@ -151,7 +182,9 @@ ConformSetup priv_conform_setup(const LinearSysDT &sys, const Trajectory &suite,
     ConformSuite s = priv_conform_suite(suite, problem, dims, A, op);
     // the augmented matrices B' = [B E 0] and D' = [D 0 F]
     const auto zeros = [&](int64_t rows, int64_t cols) -> std::optional<Tensor> {
-        if (cols == 0) return std::nullopt;
+        if (cols == 0) {
+            return std::nullopt;
+        }
         return A.zeros_like(Shape{rows, cols});
     };
     const std::optional<Tensor> B =
@@ -185,7 +218,9 @@ ConformData priv_conform_data(const ConformSuite &s, const Tensor &C,
         Q = Tensor::concat({Q, D->sum(2)}, -1);
     }
     out.G = gens;
-    if (moves) out.Q = Q;
+    if (moves) {
+        out.Q = Q;
+    }
     out.nominal = y_nom;
     out.deviations = s.y - y_nom.expand_dims(1);
     return out;
@@ -194,10 +229,14 @@ ConformData priv_conform_data(const ConformSuite &s, const Tensor &C,
 ConformData priv_conform_data(const ConformSetup &s) {
     // the nominal run from the centers of the sets
     std::optional<Tensor> u_nom;
-    if (s.U) u_nom = s.u + s.U->center();
+    if (s.U) {
+        u_nom = s.u + s.U->center();
+    }
     const GOModel G = s.sys.compute_go(s.K, s.x0 + s.X0.center(), u_nom);
     std::optional<Tensor> D;
-    if (s.U) D = G.D.expand_dims(0);
+    if (s.U) {
+        D = G.D.expand_dims(0);
+    }
     return priv_conform_data(s, G.C.expand_dims(0), D, *G.y, true);
 }
 
@@ -213,15 +252,18 @@ ConformResult priv_conform_result(const ReachProblem<> &problem, const ConformSu
     result.scaling = solution.alpha;
     result.deviations = data.deviations;
     result.outliers = solution.outliers;
-    if (!solution.feasible) return result;
+    if (!solution.feasible) {
+        return result;
+    }
     const Tensor &alpha = solution.alpha;
     // the deviations from the moved centers
     const bool moved = data.Q.has_value();
-    if (moved)
+    if (moved) {
         result.deviations =
             data.deviations - data.Q->matmul(solution.dc.reshape(Shape{solution.dc.shape()[0], 1}))
                                   .squeeze(-1)
                                   .expand_dims(1);
+    }
     // R0, then the parts of U' one after the other: their factors and their center moves
     const int64_t n = s.X0.dim(), eta_x = data.eta_x;
     const auto moved_center = [&](const Zonotope &Z, int64_t at) {
@@ -247,18 +289,26 @@ ConformResult priv_conform_result(const ReachProblem<> &problem, const ConformSu
             problem.input_set
                 ? scaled(*problem.input_set)
                 : scaled(Zonotope(alpha.zeros_like(Shape{s.m}), alpha.zeros_like(Shape{1, s.m})));
-        if (problem.input_set) result.sets.input_set = U;
+        if (problem.input_set) {
+            result.sets.input_set = U;
+        }
     }
     // the disturbance and noise sets
-    if (problem.disturbance_set) result.sets.disturbance_set = scaled(*problem.disturbance_set);
-    if (problem.noise_set) result.sets.noise_set = scaled(*problem.noise_set);
+    if (problem.disturbance_set) {
+        result.sets.disturbance_set = scaled(*problem.disturbance_set);
+    }
+    if (problem.noise_set) {
+        result.sets.noise_set = scaled(*problem.noise_set);
+    }
     return result;
 }
 
 ConformModels priv_conform_stack(const std::vector<Tensor> &Cs, const std::vector<Tensor> &Ds,
                                  const std::vector<Tensor> &ys) {
     std::optional<Tensor> D;
-    if (!Ds.empty()) D = Tensor::stack(Ds, 0);
+    if (!Ds.empty()) {
+        D = Tensor::stack(Ds, 0);
+    }
     return {Tensor::stack(Cs, 0), Tensor::stack(ys, 0), D};
 }
 
@@ -291,7 +341,9 @@ GOModel priv_go_time_varying(const Tensor &A, const std::optional<Tensor> &B, co
                                          : I.zeros_like(Shape{p, m})));
         }
         // one step further: Phi(k + 1, j) = A_k Phi(k, j)
-        for (Tensor &P : phi) P = Ak.matmul(P);
+        for (Tensor &P : phi) {
+            P = Ak.matmul(P);
+        }
         As.push_back(phi.front());
         for (int64_t j = 0; j < K && m > 0; ++j) {
             const Tensor Bj = B->slice(0, j, j + 1).squeeze(0);

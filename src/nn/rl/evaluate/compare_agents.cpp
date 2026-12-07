@@ -76,7 +76,9 @@ Comparison compare_agents(const std::vector<const Agent *> &agents, CtrlEnvironm
     // 2. the perturbations of the evaluations
     out.perturbation = perturbation;
     // 3. every agent against every perturbation
-    for (const Agent *agent : agents) aux_add_agent(out, *agent, env, perturbation, initial);
+    for (const Agent *agent : agents) {
+        aux_add_agent(out, *agent, env, perturbation, initial);
+    }
     // 4. the comparison
     return out;
 }

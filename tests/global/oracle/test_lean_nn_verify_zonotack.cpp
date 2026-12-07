@@ -56,7 +56,9 @@ NeuralNetwork aux_net(oracle::Random &rnd, const std::vector<int64_t> &sizes, do
 /// The values as binary32 numbers.
 Tensor aux_binary32(const Tensor &t) {
     std::vector<double> v = t.data();
-    for (double &x : v) x = double(float(x));
+    for (double &x : v) {
+        x = double(float(x));
+    }
     return Tensor::like(t, v, t.shape());
 }
 
@@ -81,7 +83,9 @@ NnProperty aux_property(oracle::Random &rnd, int64_t n, int64_t m, int64_t cases
             rows[std::size_t(m + 1)] = -1.0;
         }
         A.insert(A.end(), rows.begin(), rows.end());
-        for (int64_t r = 0; r < K; ++r) b.push_back(offset);
+        for (int64_t r = 0; r < K; ++r) {
+            b.push_back(offset);
+        }
     }
     // as (P, K, m) and (P, K)
     const auto P = int64_t(p.poly_case.size());
@@ -95,7 +99,9 @@ double aux_least_row(oracle::Random &rnd, const NeuralNetwork &nn, const NnPrope
     const int64_t n = p.lo.shape()[1], m = p.A.shape()[2];
     std::vector<double> u;
     u.reserve(std::size_t(4000 * n));
-    for (int64_t i = 0; i < 4000 * n; ++i) u.push_back(rnd.uniform(0.0, 1.0));
+    for (int64_t i = 0; i < 4000 * n; ++i) {
+        u.push_back(rnd.uniform(0.0, 1.0));
+    }
     const Tensor lo = p.lo.slice(0, 0, 1), hi = p.hi.slice(0, 0, 1);
     const Tensor x = lo + (hi - lo).multiply(Tensor::like(lo, u, {4000, n}));
     const Tensor row = p.A.slice(0, 0, 1).slice(1, 0, 1).reshape({1, m});
@@ -168,8 +174,12 @@ void aux_check_run(const std::string &what, const NeuralNetwork &nn, const NnPro
     }
     // the counts (the longest queue only of a run that ended open or verified)
     for (const auto &[key, value] : theirs.counts) {
-        if (key == "queue_peak" && mine.status == "sat") continue;
-        if (open_end && (key == "queue_peak" || key == "iterations")) continue;
+        if (key == "queue_peak" && mine.status == "sat") {
+            continue;
+        }
+        if (open_end && (key == "queue_peak" || key == "iterations")) {
+            continue;
+        }
         if (key == "relu_rows") {
             test::check(double(trace.relu_rows) == value, what + ": the oracle's ReLU rows");
             continue;
@@ -195,7 +205,7 @@ void aux_check_heuristics(oracle::Random &rnd) {
     HeuristicInputs in{Tensor::like(like, l, {1, n}), Tensor::like(like, u, {1, n}),
                        rnd.point(n).abs().reshape({1, n}), rnd.point(n).abs().reshape({1, n}),
                        rnd.point(n).reshape({1, n})};
-    for (const std::string &name : heuristic_names())
+    for (const std::string &name : heuristic_names()) {
         for (const bool only : {false, true}) {
             const std::vector<int64_t> splits{-12, 14};
             const Tensor mine = priv_compute_heuristic(
@@ -210,11 +220,13 @@ void aux_check_heuristics(oracle::Random &rnd) {
                     name + (only ? " unstable" : "") + " neuron " + std::to_string(i);
                 test::check(std::isfinite(v[std::size_t(i)]) == candidate[std::size_t(i)],
                             at + ": a candidate as in the oracle");
-                if (candidate[std::size_t(i)])
+                if (candidate[std::size_t(i)]) {
                     oracle::check(at, aux_plain(mine.slice(1, i, i + 1).reshape({1})),
                                   score.slice(0, i, i + 1));
+                }
             }
         }
+    }
 }
 
 } // namespace
@@ -223,9 +235,13 @@ void aux_check_heuristics(oracle::Random &rnd) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("neuralNetwork.verifyZonotack", [&](oracle::Random &rnd) {
-        if (oracle::pass() != "lean") return;
+        if (oracle::pass() != "lean") {
+            return;
+        }
         const NeuralNetwork small = aux_net(rnd, {2, 8, 8, 3}, 0.6);
         const NeuralNetwork wide = aux_net(rnd, {3, 12, 6, 2}, 0.5);
         // the offsets around the least sampled first row: by a margin, barely, a small corner
@@ -325,7 +341,9 @@ int main() {
     });
     // CORA's heuristics by name
     oracle::run("neuralNetwork.verifyHeuristic", [&](oracle::Random &rnd) {
-        if (oracle::pass() == "lean") aux_check_heuristics(rnd);
+        if (oracle::pass() == "lean") {
+            aux_check_heuristics(rnd);
+        }
     });
     return test::finish("verify's loop against the oracle");
 }

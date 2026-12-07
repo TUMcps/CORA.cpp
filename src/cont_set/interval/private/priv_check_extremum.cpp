@@ -32,18 +32,20 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 void priv_check_extremum(const Interval &I, const ContSet &Y, const char *operation) {
-    if (!(Y.dim() == I.dim()))
+    if (!(Y.dim() == I.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string(operation) + ": the sets differ in dimension, " +
                       std::to_string(I.dim()) + " and " + std::to_string(Y.dim()));
+    }
 }
 
 void priv_check_extremum(const Interval &I, const Tensor &Y, const char *operation) {
-    if (!(Y.numel() == 1 || priv_fits_elements(Y, I)))
+    if (!(Y.numel() == 1 || priv_fits_elements(Y, I))) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string(operation) + ": the array must be a number or a point of the shape " +
                       shape_text(I.elem_shape()) + " of the interval, got the shape " +
                       shape_text(Y.shape()));
+    }
 }
 
 } // namespace cora

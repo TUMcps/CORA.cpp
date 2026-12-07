@@ -50,23 +50,26 @@ namespace {
 template <typename T>
 T aux_get(InputArchive &archive, const std::string &key) {
     c10::IValue value;
-    if (!(archive.try_read(key, value)))
+    if (!(archive.try_read(key, value))) {
         CORA_FAIL(Error::wrong_value, "Agent::load: the file has no entry '" + key + "'");
-    if constexpr (std::is_same_v<T, std::string>)
+    }
+    if constexpr (std::is_same_v<T, std::string>) {
         return value.toStringRef();
-    else if constexpr (std::is_same_v<T, bool>)
+    } else if constexpr (std::is_same_v<T, bool>) {
         return value.toBool();
-    else if constexpr (std::is_same_v<T, double>)
+    } else if constexpr (std::is_same_v<T, double>) {
         return value.toDouble();
-    else
+    } else {
         return static_cast<T>(value.toInt());
+    }
 }
 
 /// A tensor of the archive.
 torch::Tensor aux_tensor(InputArchive &archive, const std::string &key) {
     torch::Tensor t;
-    if (!(archive.try_read(key, t)))
+    if (!(archive.try_read(key, t))) {
         CORA_FAIL(Error::wrong_value, "Agent::load: the file has no tensor '" + key + "'");
+    }
     return t;
 }
 
@@ -126,8 +129,9 @@ void aux_load_options(InputArchive &a, AgentOptions &o) {
     o.batch_size = aux_get<int64_t>(a, "batch_size");
     o.buffer_size = aux_get<int64_t>(a, "buffer_size");
     o.noise.radius = aux_get<double>(a, "noise.radius");
-    if (aux_get<bool>(a, "noise.has_generators"))
+    if (aux_get<bool>(a, "noise.has_generators")) {
         o.noise.generators = from_torch(aux_tensor(a, "noise.generators").cpu());
+    }
     // the exploration, the actor's optimizer and method
     o.exploration.type = static_cast<Exploration::Type>(aux_get<int64_t>(a, "exploration.type"));
     o.exploration.scale = aux_get<double>(a, "exploration.scale");
@@ -157,8 +161,9 @@ void aux_load_options(InputArchive &a, AgentOptions &o) {
 /// The network of a nested archive (its parameters on the archive's device).
 NeuralNetwork aux_load_network(InputArchive &archive, const std::string &key) {
     InputArchive net;
-    if (!(archive.try_read(key, net)))
+    if (!(archive.try_read(key, net))) {
         CORA_FAIL(Error::wrong_value, "Agent::load: the file has no network '" + key + "'");
+    }
     const torch::Tensor codes = aux_tensor(net, "activations").cpu();
     std::vector<Activation> activations;
     std::vector<NeuralNetwork::Layer> layers;
@@ -197,9 +202,10 @@ InputArchive aux_open(const std::string &path) {
         CORA_FAIL(Error::wrong_value, "Agent::load: '" + path + "' is not a file of Agent::save");
     }
     if (!(aux_get<std::string>(archive, "format") == kFormat &&
-          aux_get<int64_t>(archive, "version") == kVersion))
+          aux_get<int64_t>(archive, "version") == kVersion)) {
         CORA_FAIL(Error::wrong_value, "Agent::load: '" + path + "' is not an agent of version " +
                                           std::to_string(kVersion));
+    }
     return archive;
 }
 
@@ -209,7 +215,9 @@ std::unique_ptr<Agent> aux_build_agent(InputArchive &archive, const std::string 
     archive.read("options", settings);
     Td3Options o;
     aux_load_options(settings, o);
-    if (!device.empty()) o.device = device;
+    if (!device.empty()) {
+        o.device = device;
+    }
     // the agent of the saved networks
     const NeuralNetwork actor_nn = aux_load_network(archive, "actor");
     if (aux_get<std::string>(archive, "kind") == "td3") {
@@ -228,9 +236,10 @@ std::unique_ptr<Agent> aux_build_agent(InputArchive &archive, const std::string 
 /// The targets and optimizers of the networks, the generator and the buffer of the saved agent.
 void aux_load_training(Agent &agent, InputArchive &archive) {
     aux_load_state(archive, "actor", agent.actor().target(), agent.actor().optimizer());
-    for (std::size_t i = 0; i < agent.num_critics(); ++i)
+    for (std::size_t i = 0; i < agent.num_critics(); ++i) {
         aux_load_state(archive, "critic" + std::to_string(i), agent.critic(i).target(),
                        agent.critic(i).optimizer());
+    }
     agent.generator().set_state(aux_tensor(archive, "generator").cpu());
     InputArchive rows;
     archive.read("buffer", rows);
@@ -252,7 +261,9 @@ std::unique_ptr<Agent> Agent::load(const std::string &path, const std::string &d
     const torch::Device on =
         torch_device(device.empty() ? aux_get<std::string>(archive, "device") : device);
     // 3. the archive on that device
-    if (!on.is_cpu()) archive.load_from(path, on);
+    if (!on.is_cpu()) {
+        archive.load_from(path, on);
+    }
     // 4. the agent of the saved options and networks
     std::unique_ptr<Agent> agent = aux_build_agent(archive, device);
     // 5. the targets, the optimizers, the generator and the buffer

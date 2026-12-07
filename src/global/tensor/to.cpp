@@ -51,10 +51,15 @@ namespace {
 
 /// The device of a name: "cpu", "gpu" or "cuda" (device 0), "cuda:<index>".
 Device aux_device(const std::string &name) {
-    if (name.empty() || name == "cpu") return {};
-    if (name == "gpu" || name == "cuda") return {Device::Type::cuda, 0};
-    if (name.rfind("cuda:", 0) == 0)
+    if (name.empty() || name == "cpu") {
+        return {};
+    }
+    if (name == "gpu" || name == "cuda") {
+        return {Device::Type::cuda, 0};
+    }
+    if (name.rfind("cuda:", 0) == 0) {
         return {Device::Type::cuda, static_cast<int8_t>(std::atoi(name.c_str() + 5))};
+    }
     CORA_FAIL(Error::wrong_value,
               "CoraTensor: unknown device '" + name + "'; use cpu, gpu, cuda or cuda:<index>");
 }

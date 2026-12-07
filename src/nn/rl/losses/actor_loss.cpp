@@ -93,9 +93,10 @@ RlLoss aux_value_set_loss(const NeuralNetwork &actor, const NeuralNetwork &criti
 /// Raises if a set-based critic has no set-based actor.
 void aux_check_methods(const ActorMethod &actor_method, const CriticMethod &critic_method) {
     if (!(!std::holds_alternative<SetCritic>(critic_method) ||
-          std::holds_alternative<SetActor>(actor_method)))
+          std::holds_alternative<SetActor>(actor_method))) {
         CORA_FAIL(Error::wrong_field_value,
                   "actor_loss: a set-based critic needs a set-based actor (SetActor)");
+    }
 }
 
 } // namespace
@@ -114,7 +115,9 @@ RlLoss actor_loss(const NeuralNetwork &actor, const NeuralNetwork &critic,
     // 2. the set-based actor, if any
     const auto *set_actor = std::get_if<SetActor>(&actor_method);
     // 3. the points: minus the mean value of the action
-    if (!set_actor) return aux_point_loss(actor, critic, state);
+    if (!set_actor) {
+        return aux_point_loss(actor, critic, state);
+    }
     // 4. the set-based critic, if any
     const auto *set_critic = std::get_if<SetCritic>(&critic_method);
     // 5. the action set, valued by points or by a value set

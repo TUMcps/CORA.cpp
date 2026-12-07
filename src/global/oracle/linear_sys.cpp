@@ -35,7 +35,9 @@ std::vector<Operand> aux_zonotope_fields(const Tensor &A, const std::optional<Te
                                          const std::vector<VerifyZonotopeSpec> &specs) {
     const int64_t n = A.rows();
     std::vector<double> eye(std::size_t(n) * n, 0.0);
-    for (int64_t i = 0; i < n; ++i) eye[std::size_t(i) * n + i] = 1.0;
+    for (int64_t i = 0; i < n; ++i) {
+        eye[std::size_t(i) * n + i] = 1.0;
+    }
     // the system, the initial set and the input
     std::vector<Operand> fields{{"A", A}, {"x0", Tensor(x0)}, {"G0", Tensor(G0)}};
     if (B) {
@@ -46,11 +48,12 @@ std::vector<Operand> aux_zonotope_fields(const Tensor &A, const std::optional<Te
     fields.push_back({"C", C ? *C : Tensor(cora::Tensor::like(x0, eye, {n, n}))});
     // the specifications, each {safe, A, b}
     Json js = Json::array();
-    for (const VerifyZonotopeSpec &S : specs)
+    for (const VerifyZonotopeSpec &S : specs) {
         js.push(Json::object()
                     .set("safe", Json(S.safe))
                     .set("A", Tensor(S.A).to_json())
                     .set("b", Tensor(S.b).to_json()));
+    }
     fields.push_back({"specs", Wire(js, "")});
     return fields;
 }
@@ -58,17 +61,20 @@ std::vector<Operand> aux_zonotope_fields(const Tensor &A, const std::optional<Te
 /// A grid as the wire's array of {timeStep, full, budget}.
 Json aux_grid_json(const std::vector<VerifyZonotopeGridStep> &grid) {
     Json jg = Json::array();
-    for (const VerifyZonotopeGridStep &g : grid)
+    for (const VerifyZonotopeGridStep &g : grid) {
         jg.push(Json::object()
                     .set("timeStep", Wire(g.time_step).json)
                     .set("full", Json(g.full))
                     .set("budget", Wire(g.budget).json));
+    }
     return jg;
 }
 
 /// The optional weight as the fields P, L and a (none: no fields).
 void aux_weight_fields(std::vector<Operand> &fields, const std::optional<VerifyWeight> &weight) {
-    if (!weight) return;
+    if (!weight) {
+        return;
+    }
     fields.push_back({"P", Tensor(weight->P)});
     fields.push_back({"L", Tensor(weight->L)});
     fields.push_back({"a", weight->a});
@@ -79,30 +85,35 @@ void aux_weight_fields(std::vector<Operand> &fields, const std::optional<VerifyW
 
 /// Raises if the inputs of LinearSys::LinearSys are wrong.
 void aux_check_inputs(const Tensor &A_) {
-    if (!(A_.rows() == A_.cols()))
+    if (!(A_.rows() == A_.cols())) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   std::string("lean::LinearSys: the dynamics matrix must be square"));
+    }
 }
 
 /// Raises if the inputs of LinearSys::reach are wrong.
 void aux_check_inputs(const Zonotope &X0, const Tensor &A, double t_final, double time_step) {
-    if (!(X0.center().dtype() == A.dtype()))
+    if (!(X0.center().dtype() == A.dtype())) {
         CORA_FAIL(Error::wrong_value,
                   std::string("lean reach: the system and the initial set must share one dtype"));
+    }
     const double steps = t_final / time_step;
-    if (!(t_final > 0 && std::abs(steps - std::round(steps)) <= numerics::kStepCount * steps))
+    if (!(t_final > 0 && std::abs(steps - std::round(steps)) <= numerics::kStepCount * steps)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("lean reach: t_final must be a positive multiple of time_step"));
+    }
 }
 
 /// Raises if the inputs of LinearSys::reach are wrong.
 void aux_check_inputs(const std::optional<Tensor> &B, double t_final, const alg::Standard &alg) {
-    if (!(B.has_value()))
+    if (!(B.has_value())) {
         CORA_FAIL(Error::wrong_value, std::string("lean reach: an input set needs the matrix B"));
+    }
     const double steps = t_final / alg.time_step;
-    if (!(t_final > 0 && std::abs(steps - std::round(steps)) <= numerics::kStepCount * steps))
+    if (!(t_final > 0 && std::abs(steps - std::round(steps)) <= numerics::kStepCount * steps)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("lean reach: t_final must be a positive multiple of time_step"));
+    }
 }
 
 } // namespace
@@ -115,34 +126,50 @@ void aux_check_inputs(const std::optional<Tensor> &B, double t_final, const alg:
 LinearSys::LinearSys(const cora::Tensor &A) : A_(Tensor::from(A)) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(A_);
+    if (checks.on()) {
+        aux_check_inputs(A_);
+    }
 }
 
 LinearSys::LinearSys(const cora::Tensor &A, const std::optional<cora::Tensor> &B,
                      const std::optional<cora::Tensor> &C)
     : LinearSys(A) {
-    if (B) B_ = Tensor::from(*B);
-    if (C) C_ = Tensor::from(*C);
+    if (B) {
+        B_ = Tensor::from(*B);
+    }
+    if (C) {
+        C_ = Tensor::from(*C);
+    }
 }
 
 // the system's matrices go with every request
 Reply LinearSys::ask_system(const char *op, std::initializer_list<Operand> more) const {
     std::vector<Operand> operands{{"A", A_}};
-    if (B_) operands.push_back({"B", *B_});
-    if (C_) operands.push_back({"C", *C_});
-    for (const Operand &o : more) operands.push_back(o);
+    if (B_) {
+        operands.push_back({"B", *B_});
+    }
+    if (C_) {
+        operands.push_back({"C", *C_});
+    }
+    for (const Operand &o : more) {
+        operands.push_back(o);
+    }
     return ask(op, operands);
 }
 
 ReachSet LinearSys::reach(const Zonotope &X0, double t_final, const alg::Standard &alg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) alg.validate();
+    if (checks.on()) {
+        alg.validate();
+    }
 
     const double time_step = alg.time_step;
     const int taylor_terms = alg.taylor_terms, zonotope_order = alg.zonotope_order;
 
-    if (checks.on()) aux_check_inputs(X0, A_, t_final, time_step);
+    if (checks.on()) {
+        aux_check_inputs(X0, A_, t_final, time_step);
+    }
 
     // the times are exact doubles, not values of the dtype
     const Reply r = ask("linearSysReach", {{"A", A_},
@@ -159,9 +186,13 @@ ReachSet LinearSys::reach(const Zonotope &X0, const Zonotope &U, double t_final,
                           const alg::Standard &alg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) alg.validate();
+    if (checks.on()) {
+        alg.validate();
+    }
 
-    if (checks.on()) aux_check_inputs(B_, t_final, alg);
+    if (checks.on()) {
+        aux_check_inputs(B_, t_final, alg);
+    }
 
     // the times are exact doubles; the start time is 0
     const Reply r = ask_system("linearSys.reach", {{"X0", X0},
@@ -260,7 +291,9 @@ std::optional<Step> LinearSys::one_step_closed_form(const Zonotope &X, const Zon
                                 {"taylorTerms", taylor_terms}});
     // both sets or none
     const auto point = r.get<std::optional<Zonotope>>("timePoint");
-    if (!point) return std::nullopt;
+    if (!point) {
+        return std::nullopt;
+    }
     return Step{*point, r.get<Zonotope>("timeInterval")};
 }
 
@@ -269,7 +302,9 @@ std::optional<TaylorMatrices> LinearSys::taylor_matrices(double time_step, int t
                                {{"timeStep", time_step}, {"taylorTerms", taylor_terms}});
     // all four fields or none
     const auto order = r.get<std::optional<int64_t>>("order");
-    if (!order) return std::nullopt;
+    if (!order) {
+        return std::nullopt;
+    }
     return TaylorMatrices{*order, r.get<Tensor>("W"), r.get<Interval>("FEntrywise"),
                           r.get<Interval>("GEntrywise")};
 }
@@ -280,7 +315,9 @@ std::optional<TaylorMatrices> LinearSys::taylor_matrices_cora(double time_step,
                                {{"timeStep", time_step}, {"taylorTerms", taylor_terms}});
     // all three fields or none
     const auto W = r.get<std::optional<Tensor>>("WCora");
-    if (!W) return std::nullopt;
+    if (!W) {
+        return std::nullopt;
+    }
     return TaylorMatrices{taylor_terms, *W, r.get<Interval>("FCora"), r.get<Interval>("GCora")};
 }
 
@@ -288,10 +325,12 @@ VerifyCorrection LinearSys::verify_correction(double time_step) const {
     const Reply r = ask_system("linearSys.verifyCorrection", {{"timeStep", time_step}});
     VerifyCorrection out{r.get<Tensor>("scales"), std::nullopt, std::nullopt};
     // an order and a matrix, or null for both
-    if (const auto order = r.get<std::optional<int64_t>>("FOrder"))
+    if (const auto order = r.get<std::optional<int64_t>>("FOrder")) {
         out.F = std::make_pair(*order, r.get<Interval>("F"));
-    if (const auto order = r.get<std::optional<int64_t>>("GOrder"))
+    }
+    if (const auto order = r.get<std::optional<int64_t>>("GOrder")) {
         out.G = std::make_pair(*order, r.get<Interval>("G"));
+    }
     return out;
 }
 
@@ -299,7 +338,9 @@ std::optional<VerifyExpBall> LinearSys::exp_ball(double time_step) const {
     // D and r, or nothing where no halving count or order is found
     const Reply r = ask("linearSys.expBall", {{"A", A_}, {"timeStep", time_step}});
     const auto D = r.get<std::optional<Tensor>>("D");
-    if (!D) return std::nullopt;
+    if (!D) {
+        return std::nullopt;
+    }
     return VerifyExpBall{*D, r.get<double>("r")};
 }
 
@@ -317,7 +358,9 @@ VerifySupportRun LinearSys::verify_support_func(const cora::Tensor &x0, const co
     // the output matrix, the identity without one
     const int64_t n = A_.rows();
     std::vector<double> eye(std::size_t(n) * n, 0.0);
-    for (int64_t i = 0; i < n; ++i) eye[std::size_t(i) * n + i] = 1.0;
+    for (int64_t i = 0; i < n; ++i) {
+        eye[std::size_t(i) * n + i] = 1.0;
+    }
     const Tensor C = C_ ? *C_ : Tensor(cora::Tensor::like(x0, eye, {n, n}));
     // the verdict, the statistics, and the falsifying step and halfspace if falsified
     std::vector<Operand> fields{
@@ -361,9 +404,10 @@ Zonotope LinearSys::error_solution_adaptive(const Zonotope &Vdyn,
                                             const std::optional<Zonotope> &Vstat, double time_step,
                                             int taylor_terms) const {
     const Operand times{"timeStep", time_step}, order{"taylorTerms", taylor_terms};
-    if (!Vstat)
+    if (!Vstat) {
         return ask_system("linearSys.errorSolution_adaptive", {{"Vdyn", Vdyn}, times, order})
             .get<Zonotope>("Z");
+    }
     return ask_system("linearSys.errorSolution_adaptive",
                       {{"Vdyn", Vdyn}, {"Vstat", *Vstat}, times, order})
         .get<Zonotope>("Z");
@@ -382,7 +426,9 @@ std::optional<std::vector<std::optional<VerifyZonotopeStep>>> LinearSys::verify_
     const Reply r = ask("linearSys.verifyZonotopePass", fields);
     // null steps: a step's enclosures are not computed (an empty grid has no steps either way)
     const std::vector<Reply> steps = r.list("steps");
-    if (steps.empty() && !grid.empty()) return std::nullopt;
+    if (steps.empty() && !grid.empty()) {
+        return std::nullopt;
+    }
     // per step: none (propagated only), or its output set and flags
     std::vector<std::optional<VerifyZonotopeStep>> out;
     for (const Reply &s : steps) {
@@ -411,14 +457,17 @@ LinearSys::verify_zonotope_run(const cora::Tensor &x0, const cora::Tensor &G0,
     std::vector<Operand> fields = aux_zonotope_fields(A_, B_, C_, x0, G0, uc, GU, specs);
     // the passes' grids and the witnesses
     Json jp = Json::array();
-    for (const std::vector<VerifyZonotopeGridStep> &grid : passes) jp.push(aux_grid_json(grid));
+    for (const std::vector<VerifyZonotopeGridStep> &grid : passes) {
+        jp.push(aux_grid_json(grid));
+    }
     Json jw = Json::array();
-    for (const VerifyZonotopeWitness &w : witnesses)
+    for (const VerifyZonotopeWitness &w : witnesses) {
         jw.push(Json::object()
                     .set("spec", Json(w.spec))
                     .set("t", Wire(w.t).json)
                     .set("b", Tensor(w.b).to_json())
                     .set("beta", Tensor(w.beta).to_json()));
+    }
     fields.push_back({"passes", Wire(jp, "")});
     fields.push_back({"witnesses", Wire(jw, "")});
     fields.push_back({"tFinal", t_final});
@@ -426,7 +475,9 @@ LinearSys::verify_zonotope_run(const cora::Tensor &x0, const cora::Tensor &G0,
     // true, false, or null for undecided
     const Reply r = ask("linearSys.verifyZonotopeRun", fields);
     const Reply v = r.member("verdict");
-    if (v.is_null()) return std::nullopt;
+    if (v.is_null()) {
+        return std::nullopt;
+    }
     return r.get<bool>("verdict");
 }
 
@@ -446,7 +497,9 @@ VerifyKrylovPass LinearSys::verify_krylov_pass(const cora::Tensor &x0, const cor
     Json jd = Json::array();
     for (const VerifyKrylovDirection &d : dirs) {
         Json plan = Json::array();
-        for (const auto &[k, m] : d.plan) plan.push(Json::array().push(Json(k)).push(Json(m)));
+        for (const auto &[k, m] : d.plan) {
+            plan.push(Json::array().push(Json(k)).push(Json(m)));
+        }
         jd.push(Json::object()
                     .set("w", Tensor(d.w).to_json())
                     .set("plan", plan)
@@ -469,11 +522,14 @@ VerifyKrylovPass LinearSys::verify_krylov_pass(const cora::Tensor &x0, const cor
         VerifyKrylovDirectionResult res;
         if (!d.member("windows").is_null()) {
             std::vector<VerifyKrylovDirectionResult::Window> ws;
-            for (const Reply &w : d.list("windows"))
+            for (const Reply &w : d.list("windows")) {
                 ws.push_back({w.get<int64_t>("order"), w.get<double>("nu"), w.get<double>("err")});
+            }
             res.windows = std::move(ws);
         }
-        if (!d.member("bounds").is_null()) res.bounds = d.get<std::vector<double>>("bounds");
+        if (!d.member("bounds").is_null()) {
+            res.bounds = d.get<std::vector<double>>("bounds");
+        }
         out.dirs.push_back(std::move(res));
     }
     return out;

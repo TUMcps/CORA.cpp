@@ -31,11 +31,14 @@ namespace cora {
 
 void priv_check_polytope(const ConZonotope &Z, const Polytope &P, const Tensor &c,
                          const char *operation, const char *single) {
-    if (!(P.dim() == Z.dim()))
+    if (!(P.dim() == Z.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string(operation) + ": the sets differ in dimension, " +
                       std::to_string(Z.dim()) + " and " + std::to_string(P.dim()));
-    if (!(c.ndim() == 1)) CORA_FAIL(Error::not_supported, std::string(operation) + ": " + single);
+    }
+    if (!(c.ndim() == 1)) {
+        CORA_FAIL(Error::not_supported, std::string(operation) + ": " + single);
+    }
 }
 
 } // namespace cora

@@ -51,21 +51,25 @@ void aux_store(const ReplayTransition &t, const torch::Tensor &at, int64_t kept,
     put(action, t.action);
     put(reward, t.reward.reshape({N}));
     put(terminated, t.terminated.reshape({N}));
-    if (gens.defined()) put(gens, t.action_gens);
+    if (gens.defined()) {
+        put(gens, t.action_gens);
+    }
 }
 
 /// Raises if the rows of a transition differ, or a set-based buffer gets no action generators.
 void aux_check_transition(const ReplayTransition &t, const torch::Tensor &gens) {
     const int64_t N = t.state.size(0);
     if (!(t.action.size(0) == N && t.next_state.size(0) == N && t.reward.numel() == N &&
-          t.terminated.numel() == N))
+          t.terminated.numel() == N)) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("ReplayBuffer::add: the rows of a transition differ"));
+    }
     if (!(!gens.defined() || (t.action_gens.defined() && t.action_gens.size(0) == N &&
-                              t.action_gens.size(1) == gens.size(1))))
+                              t.action_gens.size(1) == gens.size(1)))) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("ReplayBuffer::add: the buffer of set-based critics stores "
                               "the generators of the actions"));
+    }
 }
 
 } // namespace

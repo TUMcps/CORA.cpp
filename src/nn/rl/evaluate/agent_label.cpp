@@ -52,7 +52,9 @@ std::string aux_attack_label(AttackActor::Kind kind) {
 
 /// The label of a set-based actor by its critic and omega.
 std::string aux_set_label(const SetActor &set, bool set_critic) {
-    if (!set_critic) return "SA-PC";
+    if (!set_critic) {
+        return "SA-PC";
+    }
     return set.omega == 0 ? "SA-SC-omega=0" : "SA-SC-omega=0.5";
 }
 
@@ -67,10 +69,13 @@ std::string agent_label(const Agent &agent) {
     // 2. the label names the method of the critic
     const bool set_critic = std::holds_alternative<SetCritic>(agent.options().critic.method);
     // 3. an attack: its kind
-    if (const auto *attack = std::get_if<AttackActor>(&actor))
+    if (const auto *attack = std::get_if<AttackActor>(&actor)) {
         return aux_attack_label(attack->kind);
+    }
     // 4. a set-based actor: its critic and omega
-    if (const auto *set = std::get_if<SetActor>(&actor)) return aux_set_label(*set, set_critic);
+    if (const auto *set = std::get_if<SetActor>(&actor)) {
+        return aux_set_label(*set, set_critic);
+    }
     // 5. a point-based actor
     return "PA-PC";
 }

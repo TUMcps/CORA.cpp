@@ -22,11 +22,14 @@ namespace {
 // The plotting logic is C++ (plot/plot.h): a Figure collects layers, Python draws them.
 /// A color from Python: a CORA identifier ("CORA:red") or an RGB triple.
 Color color_of(const py::handle &value) {
-    if (py::isinstance<py::str>(value)) return Color(py::cast<std::string>(value));
+    if (py::isinstance<py::str>(value)) {
+        return Color(py::cast<std::string>(value));
+    }
     const std::vector<double> rgb = py::cast<std::vector<double>>(value);
-    if (rgb.size() != 3)
+    if (rgb.size() != 3) {
         CORA_FAIL(Error::wrong_value, "cora.plotting.plot: a color is a CORA identifier such as "
                                       "'CORA:red' or an (r, g, b) triple");
+    }
     return Color(rgb[0], rgb[1], rgb[2]);
 }
 
@@ -39,36 +42,38 @@ PlotOptions options_of(const py::kwargs &kwargs) {
     for (const auto &item : kwargs) {
         const std::string key = py::cast<std::string>(item.first);
         // the options of a layer, by keyword
-        if (key == "label")
+        if (key == "label") {
             o.label = py::cast<std::string>(item.second);
-        else if (key == "color")
+        } else if (key == "color") {
             o.color = color_of(item.second);
-        else if (key == "face_color")
+        } else if (key == "face_color") {
             o.face_color = color_of(item.second);
-        else if (key == "edge_color")
+        } else if (key == "edge_color") {
             o.edge_color = color_of(item.second);
-        else if (key == "face_alpha")
+        } else if (key == "face_alpha") {
             o.face_alpha = py::cast<double>(item.second);
-        else if (key == "line_width")
+        } else if (key == "line_width") {
             o.line_width = py::cast<double>(item.second);
-        else if (key == "unify")
+        } else if (key == "unify") {
             o.unify = py::cast<bool>(item.second);
-        else if (key == "filled")
+        } else if (key == "filled") {
             o.filled = py::cast<bool>(item.second);
-        else if (key == "set")
+        } else if (key == "set") {
             o.set = py::cast<std::string>(item.second);
-        else if (key == "time_points")
+        } else if (key == "time_points") {
             o.time_points = py::cast<bool>(item.second);
+        }
         // how the sets are drawn over time and in color
-        else if (key == "step")
+        else if (key == "step") {
             o.step = py::cast<int>(item.second);
-        else if (key == "num_colors")
+        } else if (key == "num_colors") {
             o.num_colors = py::cast<int>(item.second);
-        else if (key == "cidx")
+        } else if (key == "cidx") {
             o.cidx = py::cast<int>(item.second);
-        else
+        } else {
             CORA_FAIL(Error::redundant_name_value_pair, "cora.plotting.plot: unknown option '" +
                                                             key + "'" + did_you_mean(key, known));
+        }
     }
     return o;
 }
@@ -81,23 +86,24 @@ TikzOptions tikz_options_of(const py::kwargs &kwargs) {
     for (const auto &item : kwargs) {
         const std::string key = py::cast<std::string>(item.first);
         // the options of the TikZ output, by keyword
-        if (key == "standalone")
+        if (key == "standalone") {
             o.standalone = py::cast<bool>(item.second);
-        else if (key == "coramacs")
+        } else if (key == "coramacs") {
             o.coramacs = py::cast<bool>(item.second);
-        else if (key == "thin")
+        } else if (key == "thin") {
             o.thin = py::cast<bool>(item.second);
-        else if (key == "thin_tolerance")
+        } else if (key == "thin_tolerance") {
             o.thin_tolerance = py::cast<double>(item.second);
-        else if (key == "external_data")
+        } else if (key == "external_data") {
             o.external_data = py::cast<bool>(item.second);
-        else if (key == "width")
+        } else if (key == "width") {
             o.width = py::cast<std::string>(item.second);
-        else if (key == "height")
+        } else if (key == "height") {
             o.height = py::cast<std::string>(item.second);
-        else
+        } else {
             CORA_FAIL(Error::redundant_name_value_pair,
                       "save_tikz: unknown option '" + key + "'" + did_you_mean(key, known));
+        }
     }
     return o;
 }
@@ -127,8 +133,12 @@ py::dict layer_dict(const Figure::Layer &l) {
     }
     py::list polygons, faces;
     // the polygons and faces of a layer as arrays
-    for (const Outline &p : l.polygons) polygons.append(polygon_array(p));
-    for (const std::vector<Point3> &f : l.faces) faces.append(points3_array(f));
+    for (const Outline &p : l.polygons) {
+        polygons.append(polygon_array(p));
+    }
+    for (const std::vector<Point3> &f : l.faces) {
+        faces.append(points3_array(f));
+    }
     d["polygons"] = polygons;
     d["faces"] = faces;
     d["edge"] = rgb(l.edge);
@@ -223,7 +233,9 @@ void bind_plot(py::module_ &m) {
             "layers",
             [](const Figure &fig) {
                 py::list layers;
-                for (const Figure::Layer &l : fig.layers()) layers.append(layer_dict(l));
+                for (const Figure::Layer &l : fig.layers()) {
+                    layers.append(layer_dict(l));
+                }
                 return layers;
             },
             docs::Figure_layers)
@@ -232,7 +244,9 @@ void bind_plot(py::module_ &m) {
             "take_layers",
             [](Figure &fig) {
                 py::list layers;
-                for (const Figure::Layer &l : fig.take_layers()) layers.append(layer_dict(l));
+                for (const Figure::Layer &l : fig.take_layers()) {
+                    layers.append(layer_dict(l));
+                }
                 return layers;
             },
             docs::Figure_take_layers)
@@ -264,8 +278,9 @@ void bind_plot(py::module_ &m) {
                const std::array<double, 2> &a, double b, double sign) {
                 Outline corners;
                 auto view = polygon.unchecked<2>();
-                for (py::ssize_t i = 0; i < view.shape(0); ++i)
+                for (py::ssize_t i = 0; i < view.shape(0); ++i) {
                     corners.push_back({view(i, 0), view(i, 1)});
+                }
                 // clip a polygon by a half-plane
                 return polygon_array(Figure::clip_region(corners, a, b, sign));
             },

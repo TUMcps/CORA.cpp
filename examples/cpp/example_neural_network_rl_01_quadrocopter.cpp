@@ -47,9 +47,10 @@ using namespace cora;
 NeuralNetwork new_network(const std::vector<int64_t> &sizes, const std::vector<Activation> &acts,
                           uint64_t seed) {
     std::vector<NeuralNetwork::Layer> layers;
-    for (std::size_t k = 1; k < sizes.size(); ++k)
+    for (std::size_t k = 1; k < sizes.size(); ++k) {
         layers.push_back({from_torch(torch::zeros({sizes[k], sizes[k - 1]}, torch::kFloat32)),
                           from_torch(torch::zeros({sizes[k]}, torch::kFloat32))});
+    }
     return NeuralNetwork(layers, acts).init_weights("glorot", seed);
 }
 
@@ -57,7 +58,9 @@ NeuralNetwork new_network(const std::vector<int64_t> &sizes, const std::vector<A
 double tail_mean(const std::vector<double> &x, std::size_t count) {
     double sum = 0.0;
     const std::size_t from = x.size() > count ? x.size() - count : 0;
-    for (std::size_t i = from; i < x.size(); ++i) sum += x[i];
+    for (std::size_t i = from; i < x.size(); ++i) {
+        sum += x[i];
+    }
     return sum / double(x.size() - from);
 }
 
@@ -73,8 +76,12 @@ int main(int argc, char **argv) {
     bool paper = false;
     std::string device = "cpu";
     for (int i = 1; i < argc; ++i) {
-        if (std::strcmp(argv[i], "--paper") == 0) paper = true;
-        if (std::strcmp(argv[i], "--device") == 0 && i + 1 < argc) device = argv[++i];
+        if (std::strcmp(argv[i], "--paper") == 0) {
+            paper = true;
+        }
+        if (std::strcmp(argv[i], "--device") == 0 && i + 1 < argc) {
+            device = argv[++i];
+        }
     }
     if (device.rfind("cuda", 0) == 0 && !torch::cuda::is_available()) {
         std::cout << "no GPU: running on the CPU\n";
@@ -163,10 +170,12 @@ int main(int argc, char **argv) {
     const Comparison c = compare_agents({&point_agent, &set_agent}, env, epsilons);
     std::printf("\n%-6s %7s %12s %12s %12s\n", "agent", "epsilon", "lower bound", "naive attack",
                 "grad attack");
-    for (std::size_t k = 0; k < c.labels.size(); ++k)
-        for (std::size_t e = 0; e < epsilons.size(); ++e)
+    for (std::size_t k = 0; k < c.labels.size(); ++k) {
+        for (std::size_t e = 0; e < epsilons.size(); ++e) {
             std::printf("%-6s %7.2f %12.2f %12.2f %12.2f\n", c.labels[k].c_str(), epsilons[e],
                         c.reward[k][e], c.reward_adv_naive[k][e], c.reward_adv_grad[k][e]);
+        }
+    }
 
     // example completed
     return 0;

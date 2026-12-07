@@ -26,8 +26,11 @@ namespace cora {
 
 /// Whether every layer is a matrix (the set operations other than verify need that).
 bool NeuralNetwork::is_dense() const {
-    for (const Layer &layer : layers_)
-        if (layer.plan) return false;
+    for (const Layer &layer : layers_) {
+        if (layer.plan) {
+            return false;
+        }
+    }
     return true;
 }
 
@@ -41,8 +44,11 @@ bool NeuralNetwork::is_dense() const {
 /// Whether every layer reads the layer before only (the set operations other than verify and the
 /// points need that).
 bool NeuralNetwork::is_chain() const {
-    for (std::size_t k = 0; k < layers_.size(); ++k)
-        if (layers_[k].source != int64_t(k) - 1 || !layers_[k].residuals.empty()) return false;
+    for (std::size_t k = 0; k < layers_.size(); ++k) {
+        if (layers_[k].source != int64_t(k) - 1 || !layers_[k].residuals.empty()) {
+            return false;
+        }
+    }
     return true;
 }
 

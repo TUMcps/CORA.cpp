@@ -32,17 +32,24 @@ namespace {
 /// The names of the variables below the node, with repetitions.
 void aux_collect(const Stl &phi, std::vector<std::string> &names) {
     const StlKind k = phi.kind();
-    if (k == StlKind::true_ || k == StlKind::false_) return;
+    if (k == StlKind::true_ || k == StlKind::false_) {
+        return;
+    }
     // a comparison names the variables of its sides, the operators those of their operands
     if (k == StlKind::comparison) {
-        for (const StlExpr &e : {phi.expr_lhs(), phi.expr_rhs()})
-            for (auto &name : e.variable_names()) names.push_back(name);
+        for (const StlExpr &e : {phi.expr_lhs(), phi.expr_rhs()}) {
+            for (auto &name : e.variable_names()) {
+                names.push_back(name);
+            }
+        }
         return;
     }
     aux_collect(phi.lhs(), names);
     const bool unary =
         k == StlKind::not_ || k == StlKind::next || k == StlKind::finally || k == StlKind::globally;
-    if (!unary) aux_collect(phi.rhs(), names);
+    if (!unary) {
+        aux_collect(phi.rhs(), names);
+    }
 }
 
 } // namespace

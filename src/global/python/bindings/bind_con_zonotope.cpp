@@ -28,9 +28,15 @@ namespace {
 
 /// A constrained zonotope from Python: a ConZonotope, or a zonotope or a box as one.
 ConZonotope con_zonotope_of(const py::handle &o) {
-    if (py::isinstance<ConZonotope>(o)) return py::cast<ConZonotope>(o);
-    if (py::isinstance<Zonotope>(o)) return ConZonotope(py::cast<Zonotope>(o));
-    if (py::isinstance<Interval>(o)) return ConZonotope(py::cast<Interval>(o));
+    if (py::isinstance<ConZonotope>(o)) {
+        return py::cast<ConZonotope>(o);
+    }
+    if (py::isinstance<Zonotope>(o)) {
+        return ConZonotope(py::cast<Zonotope>(o));
+    }
+    if (py::isinstance<Interval>(o)) {
+        return ConZonotope(py::cast<Interval>(o));
+    }
     CORA_FAIL(Error::wrong_value, "cora: expected a ConZonotope, a Zonotope or an Interval");
 }
 
@@ -44,10 +50,13 @@ void bind_con_zonotope(py::module_ &m) {
         .def(py::init([](const py::object &c, const py::object &G, const py::object &A,
                          const py::object &b) {
                  // constraints are given together or not at all
-                 if (A.is_none() != b.is_none())
+                 if (A.is_none() != b.is_none()) {
                      CORA_FAIL(Error::wrong_input_in_constructor,
                                "ConZonotope: give the constraint matrix and the offset together");
-                 if (A.is_none()) return ConZonotope(point_of(c, "the center"), tensor_of(G, "G"));
+                 }
+                 if (A.is_none()) {
+                     return ConZonotope(point_of(c, "the center"), tensor_of(G, "G"));
+                 }
                  // the set with its constraints
                  return ConZonotope(point_of(c, "the center"), tensor_of(G, "G"), tensor_of(A, "A"),
                                     point_of(b, "b"));
@@ -64,9 +73,10 @@ void bind_con_zonotope(py::module_ &m) {
         .def_static(
             "from_matrix",
             [](const py::object &Z, const py::object &A, const py::object &b) {
-                if (A.is_none() != b.is_none())
+                if (A.is_none() != b.is_none()) {
                     CORA_FAIL(Error::wrong_input_in_constructor,
                               "ConZonotope: give the constraint matrix and the offset together");
+                }
                 return ConZonotope::from_matrix(
                     tensor_of(Z, "Z"),
                     A.is_none() ? std::nullopt : std::optional<Tensor>(tensor_of(A, "A")),
@@ -101,10 +111,12 @@ void bind_con_zonotope(py::module_ &m) {
         .def(
             "contains",
             [](const ConZonotope &Z, const py::object &S, const std::string &method, Tol tol) {
-                if (py::isinstance<Zonotope>(S))
+                if (py::isinstance<Zonotope>(S)) {
                     return Z.contains(py::cast<Zonotope>(S), method, tol);
-                if (py::isinstance<Interval>(S))
+                }
+                if (py::isinstance<Interval>(S)) {
                     return Z.contains(py::cast<Interval>(S), method, tol);
+                }
                 return Z.contains(point_of(S, "the points"), method, tol);
             },
             py::arg("S"), py::arg("method") = "exact", py::arg("tol") = py::none(),
@@ -139,7 +151,9 @@ void bind_con_zonotope(py::module_ &m) {
         .def(
             "plus",
             [](const ConZonotope &Z, const py::object &S) {
-                if (py::isinstance<ContSet>(S)) return Z.plus(con_zonotope_of(S));
+                if (py::isinstance<ContSet>(S)) {
+                    return Z.plus(con_zonotope_of(S));
+                }
                 // sums
                 return Z.plus(point_of(S, "the point"));
             },
@@ -168,7 +182,9 @@ void bind_con_zonotope(py::module_ &m) {
         .def(
             "isequal",
             [](const ConZonotope &Z, const py::object &S, Tol tol) {
-                if (py::isinstance<Interval>(S)) return Z.isequal(py::cast<Interval>(S), tol);
+                if (py::isinstance<Interval>(S)) {
+                    return Z.isequal(py::cast<Interval>(S), tol);
+                }
                 return Z.isequal(con_zonotope_of(S), tol);
             },
             py::arg("S"), py::arg("tol") = py::none(), docs::ConZonotope_isequal)
@@ -176,8 +192,9 @@ void bind_con_zonotope(py::module_ &m) {
             "is_intersecting",
             [](const ConZonotope &Z, const py::object &S, const std::string &method, Tol tol) {
                 // intersection with sets or points
-                if (py::isinstance<ContSet>(S))
+                if (py::isinstance<ContSet>(S)) {
                     return Z.is_intersecting(con_zonotope_of(S), method, tol);
+                }
                 return Z.is_intersecting(point_of(S, "the points"), method, tol);
             },
             py::arg("S"), py::arg("method") = "exact", py::arg("tol") = py::none(),
@@ -192,10 +209,14 @@ void bind_con_zonotope(py::module_ &m) {
                const std::optional<int> &order) {
                 if (py::isinstance<py::list>(S) || py::isinstance<py::tuple>(S)) {
                     std::vector<ConZonotope> others;
-                    for (const py::handle &o : S) others.push_back(con_zonotope_of(o));
+                    for (const py::handle &o : S) {
+                        others.push_back(con_zonotope_of(o));
+                    }
                     return Z.unite(others, method, order);
                 }
-                if (py::isinstance<ContSet>(S)) return Z.unite(con_zonotope_of(S), method, order);
+                if (py::isinstance<ContSet>(S)) {
+                    return Z.unite(con_zonotope_of(S), method, order);
+                }
                 // union
                 return Z.unite(point_of(S, "the point"), method, order);
             },
@@ -205,7 +226,9 @@ void bind_con_zonotope(py::module_ &m) {
             "mink_diff",
             [](const ConZonotope &Z, const py::object &S2,
                const std::optional<std::string> &method) {
-                if (py::isinstance<ContSet>(S2)) return object_of(Z.mink_diff(set_of(S2), method));
+                if (py::isinstance<ContSet>(S2)) {
+                    return object_of(Z.mink_diff(set_of(S2), method));
+                }
                 return py::cast(Z.mink_diff(point_of(S2, "the point")));
             },
             py::arg("S2"), py::arg("method") = py::none(), docs::ConZonotope_mink_diff)
@@ -214,7 +237,9 @@ void bind_con_zonotope(py::module_ &m) {
         .def(
             "cart_prod",
             [](const ConZonotope &Z, const py::object &S) {
-                if (py::isinstance<ContSet>(S)) return Z.cart_prod(con_zonotope_of(S));
+                if (py::isinstance<ContSet>(S)) {
+                    return Z.cart_prod(con_zonotope_of(S));
+                }
                 // Cartesian products
                 return Z.cart_prod(point_of(S, "the point"));
             },
@@ -234,10 +259,13 @@ void bind_con_zonotope(py::module_ &m) {
         .def(
             "enclose",
             [](const ConZonotope &Z, const py::object &first, const py::object &second) {
-                if (second.is_none()) return Z.enclose(py::cast<ConZonotope>(first));
+                if (second.is_none()) {
+                    return Z.enclose(py::cast<ConZonotope>(first));
+                }
                 // enclose with a set or a point
-                if (py::isinstance<ConZonotope>(second))
+                if (py::isinstance<ConZonotope>(second)) {
                     return Z.enclose(tensor_of(first, "M"), py::cast<ConZonotope>(second));
+                }
                 return Z.enclose(tensor_of(first, "M"), point_of(second, "t"));
             },
             py::arg("S"), py::arg("t") = py::none(), docs::ConZonotope_enclose_2)
@@ -246,10 +274,14 @@ void bind_con_zonotope(py::module_ &m) {
             [](const ConZonotope &Z, const py::object &S, const std::string &method) {
                 if (py::isinstance<py::list>(S)) {
                     std::vector<ConZonotope> others;
-                    for (const py::handle &o : S) others.push_back(con_zonotope_of(o));
+                    for (const py::handle &o : S) {
+                        others.push_back(con_zonotope_of(o));
+                    }
                     return Z.convex_hull(others);
                 }
-                if (py::isinstance<ContSet>(S)) return Z.convex_hull(con_zonotope_of(S), method);
+                if (py::isinstance<ContSet>(S)) {
+                    return Z.convex_hull(con_zonotope_of(S), method);
+                }
                 return Z.convex_hull(point_of(S, "the point"), method);
             },
             py::arg("S"), py::arg("method") = "exact:Raghuraman", docs::ConZonotope_convex_hull)
@@ -275,15 +307,17 @@ void bind_con_zonotope(py::module_ &m) {
                 // the strip intersection
                 const Tensor Ct = tensor_of(C, "C"), pt = point_of(phi, "phi"),
                              yt = point_of(y, "y");
-                if (py::isinstance<py::str>(method))
+                if (py::isinstance<py::str>(method)) {
                     return Z.intersect_strip(Ct, pt, yt, py::cast<std::string>(method));
+                }
                 if (py::isinstance<py::dict>(method)) {
                     const py::dict d = py::cast<py::dict>(method);
                     const auto field = [&](const char *key) {
-                        if (!d.contains(key))
+                        if (!d.contains(key)) {
                             CORA_FAIL(Error::wrong_field_value,
                                       std::string("intersect_strip: the observer needs the key '") +
                                           key + "'");
+                        }
                         return tensor_of(d[key], key);
                     };
                     return Z.intersect_strip(Ct, pt, yt,

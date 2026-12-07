@@ -34,7 +34,9 @@ void support_function_matches_the_corners(const std::string &b) {
             std::vector<double> d(n);
             rng.normal(d.data(), d.size(), 1.0);
             double want = 0.0;
-            for (int i = 0; i < n; ++i) want += std::max(d[i] * lo[i], d[i] * hi[i]);
+            for (int i = 0; i < n; ++i) {
+                want += std::max(d[i] * lo[i], d[i] * hi[i]);
+            }
             check(close(I.support_function(test::vec(d)).data()[0], want, 1e-12),
                   b + ": support_function in " + std::to_string(n) + "d");
         }

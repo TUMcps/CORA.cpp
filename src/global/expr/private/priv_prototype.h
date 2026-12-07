@@ -28,11 +28,14 @@ namespace cora {
 /// The prototype of the constants: the first variable, or none.
 template <class T>
 Tensor priv_prototype(const std::vector<T> &x) {
-    if (x.empty()) return Tensor();
-    if constexpr (std::is_same_v<T, Tensor>)
+    if (x.empty()) {
+        return Tensor();
+    }
+    if constexpr (std::is_same_v<T, Tensor>) {
         return x[0];
-    else
+    } else {
         return x[0].lo;
+    }
 }
 
 } // namespace cora

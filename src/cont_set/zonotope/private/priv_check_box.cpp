@@ -31,11 +31,12 @@ namespace cora {
 
 void priv_check_box(const Zonotope &Z, const Interval &I, const char *operation,
                     bool vector_zonotope) {
-    if (!(vector_zonotope && I.dim() == Z.dim() && I.elem_rank() == 1))
+    if (!(vector_zonotope && I.dim() == Z.dim() && I.elem_rank() == 1)) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string(operation) + ": the interval must be a box of the dimension " +
                       std::to_string(Z.dim()) + " of the zonotope, got bounds of the shape " +
                       shape_text(I.inf().shape()));
+    }
 }
 
 } // namespace cora

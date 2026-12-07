@@ -39,9 +39,10 @@ namespace {
 
 /// Raises if the inputs of PolyZonotope::split_longest_gen are wrong.
 void aux_check_inputs(const PolyZonotope &self) {
-    if (!(self.num_dependent() > 0))
+    if (!(self.num_dependent() > 0)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("split_longest_gen: the set has no dependent generator"));
+    }
 }
 
 } // namespace
@@ -52,7 +53,9 @@ void aux_check_inputs(const PolyZonotope &self) {
 std::pair<PolyZonotope, PolyZonotope> PolyZonotope::split_longest_gen() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this);
+    if (checks.on()) {
+        aux_check_inputs(*this);
+    }
 
     // 1. the longest generator by the sum of squares of its entries
     const int64_t n = dim(), h = num_dependent();
@@ -61,9 +64,11 @@ std::pair<PolyZonotope, PolyZonotope> PolyZonotope::split_longest_gen() const {
     // 3. sums of squares
     std::vector<double> sq(static_cast<std::size_t>(h), 0.0);
     // 4. per generator
-    for (int64_t j = 0; j < h; ++j)
-        for (int64_t r = 0; r < n; ++r)
+    for (int64_t j = 0; j < h; ++j) {
+        for (int64_t r = 0; r < n; ++r) {
             sq[std::size_t(j)] += G[std::size_t(j * n + r)] * G[std::size_t(j * n + r)];
+        }
+    }
     // 5. the longest generator
     const auto longest = std::size_t(std::max_element(sq.begin(), sq.end()) - sq.begin());
     // 6. its factor of the largest exponent

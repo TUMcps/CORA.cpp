@@ -36,8 +36,9 @@ namespace {
 std::string aux_bound_lines(const Tensor &inf, const Tensor &sup) {
     const std::vector<double> lo = inf.data(), hi = sup.data();
     std::string text = "- bounds:\n";
-    for (std::size_t i = 0; i < lo.size(); ++i)
+    for (std::size_t i = 0; i < lo.size(); ++i) {
         text += "    [" + format_number(lo[i]) + ", " + format_number(hi[i]) + "]\n";
+    }
     return text;
 }
 
@@ -50,18 +51,22 @@ std::string Interval::display_impl() const {
     // 1. shape
     const std::vector<int64_t> shape = inf_.shape();
     // 2. an interval matrix shows both bound matrices, as CORA's intervalMatrix display
-    if (elem_rank_ == 2 && shape.size() == 2)
+    if (elem_rank_ == 2 && shape.size() == 2) {
         return "intervalMatrix\n- dimension: " + std::to_string(shape[0]) + "  " +
                std::to_string(shape[1]) + "\n- infimum:\n" + format_matrix(inf_, "    ") +
                "- supremum:\n" + format_matrix(sup_, "    ");
+    }
     // 3. the header
     const std::string text = "interval\n- dimension: " + std::to_string(dim()) + "\n";
     // 4. empty
-    if (is_empty()) return text + "- bounds:\n"; // no bounds to list
+    if (is_empty()) {
+        return text + "- bounds:\n"; // no bounds to list
+    }
     // 5. a batch lists both bound tensors
-    if (shape.size() != 1)
+    if (shape.size() != 1) {
         return text + "- infimum:\n" + format_matrix(inf_, "    ") + "- supremum:\n" +
                format_matrix(sup_, "    ");
+    }
     // 6. a box lists its bounds as [inf, sup] per dimension
     return text + aux_bound_lines(inf_, sup_);
 }

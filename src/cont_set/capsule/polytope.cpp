@@ -47,10 +47,15 @@ namespace {
 Tensor aux_basis(const Tensor &g, const Tensor &eye) {
     const std::vector<double> gs = g.abs().data();
     const auto pivot = std::max_element(gs.begin(), gs.end()) - gs.begin();
-    if (gs[static_cast<std::size_t>(pivot)] == 0.0) return eye;
+    if (gs[static_cast<std::size_t>(pivot)] == 0.0) {
+        return eye;
+    }
     std::vector<Tensor> columns{g};
-    for (int64_t j = 0; j < eye.shape().back(); ++j)
-        if (j != pivot) columns.push_back(eye.slice(-1, j, j + 1));
+    for (int64_t j = 0; j < eye.shape().back(); ++j) {
+        if (j != pivot) {
+            columns.push_back(eye.slice(-1, j, j + 1));
+        }
+    }
     std::vector<Tensor> basis;
     for (const Tensor &b : columns) {
         // v = b - sum_l (q_l'b) q_l, the sum nested to the right as CORALean's sumUp
@@ -108,20 +113,26 @@ Polytope aux_outer_polytope(const Capsule &C, const Tensor &B) {
 
 /// Raises if the inputs of Capsule::polytope are wrong.
 void aux_check_inputs(const std::string &method, const Capsule &self) {
-    if (!(method == "exact" || method == "outer" || method == "inner"))
+    if (!(method == "exact" || method == "outer" || method == "inner")) {
         CORA_FAIL(Error::wrong_value,
                   "polytope: the method must be 'exact', 'outer' or 'inner', got '" + method + "'");
-    if (!(self.c().ndim() == 1))
+    }
+    if (!(self.c().ndim() == 1)) {
         CORA_FAIL(Error::not_supported,
                   std::string("polytope: it supports a single capsule, not a batch"));
+    }
     // a point, an interval and a segment are polytopes whatever the method
-    if (self.is_empty() || self.dim() == 1 || aux_zero(self.r())) return;
-    if (!(method != "exact"))
+    if (self.is_empty() || self.dim() == 1 || aux_zero(self.r())) {
+        return;
+    }
+    if (!(method != "exact")) {
         CORA_FAIL(Error::no_exact_alg,
                   std::string("polytope: a capsule is no polytope, use 'outer'"));
-    if (!(method != "inner"))
+    }
+    if (!(method != "inner")) {
         CORA_FAIL(Error::not_supported,
                   std::string("polytope: the method 'inner' is not supported"));
+    }
 }
 
 } // namespace
@@ -132,18 +143,28 @@ void aux_check_inputs(const std::string &method, const Capsule &self) {
 Polytope Capsule::polytope(const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(method, *this);
+    if (checks.on()) {
+        aux_check_inputs(method, *this);
+    }
 
     // 1. the empty capsule is the empty polytope
-    if (is_empty()) return Polytope::empty(dim());
+    if (is_empty()) {
+        return Polytope::empty(dim());
+    }
     // 2. in one dimension: an interval
-    if (dim() == 1) return aux_interval_polytope(*this);
+    if (dim() == 1) {
+        return aux_interval_polytope(*this);
+    }
     // 3. a point: its own polytope
-    if (aux_zero(gc()) && aux_zero(rc())) return Polytope(c_.expand_dims(0));
+    if (aux_zero(gc()) && aux_zero(rc())) {
+        return Polytope(c_.expand_dims(0));
+    }
     // 4. orthonormal basis, its first column along the generator
     const Tensor B = aux_basis(gc(), cc().eye_like(dim()));
     // 5. without radius: a segment
-    if (aux_zero(rc())) return aux_segment_polytope(*this, B);
+    if (aux_zero(rc())) {
+        return aux_segment_polytope(*this, B);
+    }
     // 6. outer polytope: the box of the basis, widened by the radius
     return aux_outer_polytope(*this, B);
 }

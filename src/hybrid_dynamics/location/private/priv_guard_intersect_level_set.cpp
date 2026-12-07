@@ -44,14 +44,18 @@ std::optional<Set> priv_guard_intersect_level_set(const std::vector<Set> &R,
         Interval I = S->interval();
         try {
             // domain tightening needs equalities; an empty contraction keeps the box as well
-            if (const std::optional<Interval> tight = guard.tighten_domain(I)) I = *tight;
+            if (const std::optional<Interval> tight = guard.tighten_domain(I)) {
+                I = *tight;
+            }
         } catch (const Error &) {
             I = S->interval(); // CORA's try: the box stays as it is
         }
         box = box ? box->unite(I) : I;
     }
     const std::optional<PolyZonotope> P = guard.intersect(PolyZonotope(*box));
-    if (!P) return std::nullopt;
+    if (!P) {
+        return std::nullopt;
+    }
     return Set(*P);
 }
 

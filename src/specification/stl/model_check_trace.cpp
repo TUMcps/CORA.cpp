@@ -44,8 +44,11 @@ Bools aux_until(const Bools &lhs, const Bools &rhs, const std::vector<double> &t
                 double to) {
     const std::size_t m = t.size();
     std::vector<std::size_t> ind;
-    for (std::size_t i = 0; i < m; ++i)
-        if (t[i] >= from && t[i] <= to) ind.push_back(i);
+    for (std::size_t i = 0; i < m; ++i) {
+        if (t[i] >= from && t[i] <= to) {
+            ind.push_back(i);
+        }
+    }
     Bools res(m, 0);
     // the window slides one sample per start sample cnt
     for (std::size_t cnt = 0; !ind.empty() && ind.front() < m; ++cnt) {
@@ -54,19 +57,31 @@ Bools aux_until(const Bools &lhs, const Bools &rhs, const std::vector<double> &t
         // the first failure of lhs from cnt on, the first witness of rhs in the window
         std::size_t a1 = 0, a2 = 0;
         bool has1 = false, has2 = false;
-        for (std::size_t k = cnt; k <= ind.back() && !has1; ++k)
-            if (!lhs[k]) a1 = k, has1 = true;
-        for (std::size_t j = 0; j < ind.size() && !has2; ++j)
-            if (rhs[ind[j]]) a2 = ind.front() + j, has2 = true;
-        if (has2 && (!has1 || (a2 < a1 && a1 + 1 >= ind.front()))) res[cnt] = 1;
-        for (std::size_t &i : ind) ++i;
+        for (std::size_t k = cnt; k <= ind.back() && !has1; ++k) {
+            if (!lhs[k]) {
+                a1 = k, has1 = true;
+            }
+        }
+        for (std::size_t j = 0; j < ind.size() && !has2; ++j) {
+            if (rhs[ind[j]]) {
+                a2 = ind.front() + j, has2 = true;
+            }
+        }
+        if (has2 && (!has1 || (a2 < a1 && a1 + 1 >= ind.front()))) {
+            res[cnt] = 1;
+        }
+        for (std::size_t &i : ind) {
+            ++i;
+        }
     }
     return res;
 }
 
 /// The negation of every entry.
 Bools aux_not(Bools v) {
-    for (char &c : v) c = !c;
+    for (char &c : v) {
+        c = !c;
+    }
     return v;
 }
 
@@ -77,8 +92,12 @@ Bools aux_not(Bools v) {
 Bools aux_recursive(const Stl &phi, const StlTrace &tr) {
     const StlKind k = phi.kind();
     const std::size_t m = tr.m;
-    if (k == StlKind::true_) return Bools(m, 1);
-    if (k == StlKind::false_) return Bools(m, 0);
+    if (k == StlKind::true_) {
+        return Bools(m, 1);
+    }
+    if (k == StlKind::false_) {
+        return Bools(m, 0);
+    }
     // a comparison reads both sides at every sample
     if (k == StlKind::comparison) {
         Bools res(m, 0);
@@ -94,35 +113,52 @@ Bools aux_recursive(const Stl &phi, const StlTrace &tr) {
         return res;
     }
     Bools lhs = aux_recursive(phi.lhs(), tr);
-    if (k == StlKind::not_) return aux_not(lhs);
+    if (k == StlKind::not_) {
+        return aux_not(lhs);
+    }
     if (k == StlKind::next) {
         // the first sample at the time of the shift, within tolerance
         std::size_t first = 0;
-        while (first < m && !(tr.t[first] >= phi.from() || within_tol(tr.t[first], phi.from())))
+        while (first < m && !(tr.t[first] >= phi.from() || within_tol(tr.t[first], phi.from()))) {
             ++first;
+        }
         Bools res(m, 0);
-        for (std::size_t i = first; i < m; ++i) res[i - first] = lhs[i];
+        for (std::size_t i = first; i < m; ++i) {
+            res[i - first] = lhs[i];
+        }
         return res;
     }
     // F and G are until with true on the left
-    if (k == StlKind::finally) return aux_until(Bools(m, 1), lhs, tr.t, phi.from(), phi.to());
-    if (k == StlKind::globally)
+    if (k == StlKind::finally) {
+        return aux_until(Bools(m, 1), lhs, tr.t, phi.from(), phi.to());
+    }
+    if (k == StlKind::globally) {
         return aux_not(aux_until(Bools(m, 1), aux_not(lhs), tr.t, phi.from(), phi.to()));
+    }
     // the operators of two formulas
     const Bools rhs = aux_recursive(phi.rhs(), tr);
     if (k == StlKind::and_ || k == StlKind::or_) {
-        for (std::size_t i = 0; i < m; ++i)
+        for (std::size_t i = 0; i < m; ++i) {
             lhs[i] = k == StlKind::and_ ? lhs[i] && rhs[i] : lhs[i] || rhs[i];
+        }
         return lhs;
     }
-    if (k == StlKind::until) return aux_until(lhs, rhs, tr.t, phi.from(), phi.to());
-    if (k != StlKind::release) CORA_FAIL(Error::not_supported, "model_check_trace: unknown node");
+    if (k == StlKind::until) {
+        return aux_until(lhs, rhs, tr.t, phi.from(), phi.to());
+    }
+    if (k != StlKind::release) {
+        CORA_FAIL(Error::not_supported, "model_check_trace: unknown node");
+    }
     Bools res = aux_not(aux_until(aux_not(lhs), aux_not(rhs), tr.t, phi.from(), phi.to()));
     // the last samples, from the first one at the end of the window on, do not satisfy it
     std::size_t idx = 0;
-    while (idx < m && !(tr.t[idx] >= phi.to())) ++idx;
+    while (idx < m && !(tr.t[idx] >= phi.to())) {
+        ++idx;
+    }
     const std::size_t count = idx < m ? std::min(m, idx + 1) : m;
-    for (std::size_t i = m - count; i < m; ++i) res[i] = 0;
+    for (std::size_t i = m - count; i < m; ++i) {
+        res[i] = 0;
+    }
     return res;
 }
 
@@ -138,10 +174,11 @@ void aux_check_inputs(const std::vector<double> &t) {
             lo = std::min(lo, t[i] - t[i - 1]);
             hi = std::max(hi, t[i] - t[i - 1]);
         }
-        if (!(std::abs(lo - hi) <= machine_eps()))
+        if (!(std::abs(lo - hi) <= machine_eps())) {
             CORA_FAIL(
                 Error::not_supported,
                 std::string("model_check_trace: only uniformly sampled traces are supported"));
+        }
     }
 }
 
@@ -154,7 +191,9 @@ bool Stl::model_check_trace(const Tensor &x, const std::vector<double> &t) const
     // check inputs
     InputChecks checks;
 
-    if (checks.on()) aux_check_inputs(t);
+    if (checks.on()) {
+        aux_check_inputs(t);
+    }
 
     // 1. the trace as a matrix, one row per time
     const StlTrace tr = priv_trace(*this, x, t, "model_check_trace");

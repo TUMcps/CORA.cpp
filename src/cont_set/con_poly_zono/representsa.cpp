@@ -50,21 +50,29 @@ void aux_check_inputs(const ConPolyZono &self, const Tol &tol_arg) {
 bool ConPolyZono::representsa(const std::string &type, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg);
+    }
 
     // 1. the tolerance
     const double tol = resolve_tol(tol_arg, c().dtype());
 
     // 2. a point: no generator in either block
-    if (type == "point")
+    if (type == "point") {
         return generators().shape()[0] == 0 && independent_generators().shape()[0] == 0;
+    }
     // 3. empty: a constraint row without monomials that cannot hold
     if (type == "emptySet") {
         // a row without monomials and with b != 0 holds nowhere
         const std::vector<double> rhs = b().data();
-        if (cons_.num_monomials() > 0) return false;
-        for (const double v : rhs)
-            if (std::abs(v) > tol) return true;
+        if (cons_.num_monomials() > 0) {
+            return false;
+        }
+        for (const double v : rhs) {
+            if (std::abs(v) > tol) {
+                return true;
+            }
+        }
         return false;
     }
     // 4. other types are not supported

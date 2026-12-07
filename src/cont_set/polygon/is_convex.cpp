@@ -39,12 +39,18 @@ bool Polygon::is_convex() const {
     // 1. the pieces
     const std::vector<Piece> hosts = priv_hosts(*this);
     // 2. no piece
-    if (hosts.empty()) return true;
+    if (hosts.empty()) {
+        return true;
+    }
     // 3. a piece against the others
     for (const Piece &p : hosts) {
         bool all = true;
-        for (const Piece &q : hosts) all = all && priv_piece_subset(q, p);
-        if (all) return true;
+        for (const Piece &q : hosts) {
+            all = all && priv_piece_subset(q, p);
+        }
+        if (all) {
+            return true;
+        }
     }
     // 4. not convex
     return false;

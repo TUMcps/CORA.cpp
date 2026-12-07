@@ -35,9 +35,10 @@ namespace {
 
 /// Raises if the inputs of Interval::reduce are wrong.
 void aux_check_inputs(int order) {
-    if (!(order >= 1))
+    if (!(order >= 1)) {
         CORA_FAIL(Error::wrong_value,
                   "reduce: the zonotope order must be at least 1, got " + std::to_string(order));
+    }
 }
 
 } // namespace
@@ -48,7 +49,9 @@ void aux_check_inputs(int order) {
 Interval Interval::reduce(int order) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(order);
+    if (checks.on()) {
+        aux_check_inputs(order);
+    }
 
     // 1. itself
     return *this;

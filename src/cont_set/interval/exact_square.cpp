@@ -43,10 +43,11 @@ namespace {
 
 /// Raises if the inputs of Interval::exact_square are wrong.
 void aux_check_inputs(const Interval &self, const Tensor &inf) {
-    if (!(self.dim(1) == self.dim(2)))
+    if (!(self.dim(1) == self.dim(2))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "exact_square: the matrix must be square, got the shape " +
                       shape_text(inf.shape()));
+    }
 }
 
 /// The entries of the square without the dependent sums: off the diagonal A(i, j) (A(i, i) +
@@ -73,7 +74,9 @@ std::pair<Tensor, Tensor> aux_square_heads(const Tensor &lo, const Tensor &hi,
 Interval Interval::exact_square() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, inf_);
+    if (checks.on()) {
+        aux_check_inputs(*this, inf_);
+    }
 
     // 1. a box of one coordinate is the 1 x 1 matrix
     if (elem_rank_ == 1) {

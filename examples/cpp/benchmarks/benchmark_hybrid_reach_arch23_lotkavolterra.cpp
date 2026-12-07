@@ -71,7 +71,9 @@ HybridAutomaton aux_automaton(bool back = false) {
     Location outside("outside", LevelSet(-ring, 3, CompOp::le),
                      {Transition(LevelSet(-ring, 3, CompOp::eq), id, 1)}, sys);
     std::vector<Transition> out_of_ring;
-    if (back) out_of_ring.emplace_back(LevelSet(ring, 3, CompOp::eq), id, 0);
+    if (back) {
+        out_of_ring.emplace_back(LevelSet(ring, 3, CompOp::eq), id, 0);
+    }
     Location inside("inside", LevelSet(ring, 3, CompOp::le), out_of_ring, sys);
     return HybridAutomaton("lotkaVolterra", {outside, inside});
 }
@@ -121,24 +123,34 @@ Remainder aux_reach_rem(const std::vector<Set> &branch, double t_final, double t
     // the union of the boxes of the pieces that meet the ring
     for (const Set &S : branch) {
         const PolyZonotope pZ = aux_poly(S);
-        if (!aux_meets_ring(ring, pZ)) continue;
+        if (!aux_meets_ring(ring, pZ)) {
+            continue;
+        }
         const auto [a, b] = pZ.linear_map(w.diag()).split_longest_gen();
         for (const PolyZonotope &half : {a, b}) {
-            if (!aux_meets_ring(ring, half)) continue;
+            if (!aux_meets_ring(ring, half)) {
+                continue;
+            }
             const Interval I = half.linear_map(w_inv.diag()).interval();
             box = box ? box->unite(I) : I;
         }
     }
-    if (!box) return {{}, 0, false};
+    if (!box) {
+        return {{}, 0, false};
+    }
     // x1 beyond 1 (flow 'inf': x1 >= 1) or before (flow 'sup': x1 <= 1)
     std::vector<double> lo = box->inf().data(), hi = box->sup().data();
     (before ? hi : lo)[0] = 1.0;
     const Interval cut(vec(lo), vec(hi));
     // the box contracted to the ring, then the intersection with it
     const std::optional<Interval> tight = guard.tighten_domain(cut);
-    if (!tight) return {{}, 0, false};
+    if (!tight) {
+        return {{}, 0, false};
+    }
     const std::optional<PolyZonotope> jump = guard.intersect(PolyZonotope(*tight));
-    if (!jump) return {{}, 0, false};
+    if (!jump) {
+        return {{}, 0, false};
+    }
     // the continuous flow from there, with the step adapted to the shorter horizon
     const double t_start = tight->inf().data()[2];
     const double horizon = t_final - t_shift - t_start;
@@ -174,8 +186,9 @@ struct Final {
 int aux_crossings(const std::vector<const ReachSet<Set> *> &chain) {
     int crossings = 0;
     for (const ReachSet<Set> *b : chain) {
-        if (b->location != 1)
+        if (b->location != 1) {
             CORA_FAIL(Error::wrong_value, "lotkaVolterra: a chain passes 'inside' only");
+        }
         crossings += 2;
     }
     return crossings;
@@ -185,7 +198,9 @@ int aux_crossings(const std::vector<const ReachSet<Set> *> &chain) {
 /// area below 1e-2, one crossed the ring twice, one four times, none an odd number of times.
 bool aux_verdict(const std::vector<Final> &finals, double &area) {
     Interval hull = finals.front().box;
-    for (const Final &f : finals) hull = hull.unite(f.box);
+    for (const Final &f : finals) {
+        hull = hull.unite(f.box);
+    }
     const std::vector<double> lo = hull.inf().data(), hi = hull.sup().data();
     area = (hi[0] - lo[0]) * (hi[1] - lo[1]);
     const auto has = [&](int k) {
@@ -209,14 +224,17 @@ bool aux_run_script(const std::string &name) {
         Interval(vec({1.3 - kHalfWidth, 1, 0}), vec({1.3 + kHalfWidth, 1, 0})).zonotope();
     problem.t_final = kFinal;
     const HybridReachSet R1 = HA.reach(problem, a);
-    if (R1.branches.size() < 3)
+    if (R1.branches.size() < 3) {
         CORA_FAIL(Error::wrong_value, "lotkaVolterra: R1 has " +
                                           std::to_string(R1.branches.size()) + " branches, not 3");
+    }
     // with CORACPP_BENCHMARK_VERBOSE, the branches of R1: location, parent and sets
-    if (cora::bench::env_flag("CORACPP_BENCHMARK_VERBOSE"))
-        for (const ReachSet<Set> &b : R1.branches)
+    if (cora::bench::env_flag("CORACPP_BENCHMARK_VERBOSE")) {
+        for (const ReachSet<Set> &b : R1.branches) {
             std::cerr << "    R1: location " << b.location << " (parent " << b.parent << "), "
                       << b.time_interval.size() << " sets\n";
+        }
+    }
     // R2: after the tangential crossing R1(2), until the time kFinal - 2
     const double dt = a.time_step[0];
     const Remainder R2 = aux_reach_rem(R1.branches[1].time_interval, kFinal, 2, true, dt);
@@ -247,7 +265,9 @@ bool aux_run_script(const std::string &name) {
     const std::chrono::duration<double> wall = std::chrono::steady_clock::now() - start;
     cora::bench::print_line("LotkaVolterra", name, verified, wall.count());
     std::cerr << "  area of the final box: " << area;
-    for (const Final &f : finals) std::cerr << ", a final set with " << f.crossings << " crossings";
+    for (const Final &f : finals) {
+        std::cerr << ", a final set with " << f.crossings << " crossings";
+    }
     std::cerr << " (the limit is 1e-2)\n";
     return verified;
 }
@@ -269,12 +289,16 @@ struct Alive {
 std::optional<Interval> aux_slice(const Set &S) {
     const Interval box = S->interval();
     const double lo = box.inf().data()[2], hi = box.sup().data()[2];
-    if (hi < kFinal || kFinal < lo) return std::nullopt;
+    if (hi < kFinal || kFinal < lo) {
+        return std::nullopt;
+    }
     // the polynomial zonotope as the zonotope that holds it, cut by the plane x3 = T
     const ConZonotope::Cut cut =
         ConZonotope(aux_poly(S).zonotope()).cut(cora::bench::hyperplane({0, 0, 1}, kFinal));
     const Interval slice = cut.interval_cert_tight(10);
-    if (slice.is_empty()) return std::nullopt;
+    if (slice.is_empty()) {
+        return std::nullopt;
+    }
     return slice;
 }
 
@@ -289,8 +313,11 @@ bool aux_outside_ring(const Interval &box) {
 /// The jumps of every branch: those of its parent and one (a parent is always an earlier branch).
 std::vector<int> aux_jump_counts(const HybridReachSet &R) {
     std::vector<int> jumps(R.branches.size(), 0);
-    for (std::size_t i = 0; i < R.branches.size(); ++i)
-        if (R.branches[i].parent >= 0) jumps[i] = jumps[std::size_t(R.branches[i].parent)] + 1;
+    for (std::size_t i = 0; i < R.branches.size(); ++i) {
+        if (R.branches[i].parent >= 0) {
+            jumps[i] = jumps[std::size_t(R.branches[i].parent)] + 1;
+        }
+    }
     return jumps;
 }
 
@@ -300,10 +327,14 @@ std::vector<Alive> aux_alive(const HybridReachSet &R) {
     std::vector<Alive> out;
     for (std::size_t i = 0; i < R.branches.size(); ++i) {
         std::optional<Interval> hull;
-        for (const Set &S : R.branches[i].time_interval)
-            if (const std::optional<Interval> slice = aux_slice(S))
+        for (const Set &S : R.branches[i].time_interval) {
+            if (const std::optional<Interval> slice = aux_slice(S)) {
                 hull = hull ? hull->unite(*slice) : *slice;
-        if (hull) out.push_back({R.branches[i].location, jumps[i], *hull});
+            }
+        }
+        if (hull) {
+            out.push_back({R.branches[i].location, jumps[i], *hull});
+        }
     }
     return out;
 }
@@ -326,9 +357,11 @@ std::optional<Interval> aux_flow_box(double lo, double hi, const alg::HybridStan
     const ReachSet<> flow = aux_flow().reach(
         {.initial_set = aux_start(lo, hi), .t_final = kFinal + lin.time_step}, lin);
     std::optional<Interval> hull;
-    for (const Zonotope &Z : flow.time_interval)
-        if (const std::optional<Interval> slice = aux_slice(Z))
+    for (const Zonotope &Z : flow.time_interval) {
+        if (const std::optional<Interval> slice = aux_slice(Z)) {
             hull = hull ? hull->unite(*slice) : *slice;
+        }
+    }
     return hull;
 }
 
@@ -352,14 +385,17 @@ void aux_cover(const HybridAutomaton &HA, const alg::HybridStandard &a, double l
     problem.t_final = kFinal + a.time_step[0];
     try {
         const HybridReachSet R = HA.reach(problem, a);
-        for (const Alive &f : aux_alive(R)) out.alive.push_back(f);
+        for (const Alive &f : aux_alive(R)) {
+            out.alive.push_back(f);
+        }
         out.branches += R.branches.size();
         ++out.by_automaton;
     } catch (const Error &e) {
         out.error = e.what();
         ++out.by_flow;
-        if (const std::optional<Interval> box = aux_flow_box(lo, hi, a))
+        if (const std::optional<Interval> box = aux_flow_box(lo, hi, a)) {
             out.alive.push_back({-1, -1, *box});
+        }
     }
 }
 
@@ -403,11 +439,17 @@ std::vector<Trajectory> aux_witnesses(int count) {
             Trajectory &t = out[i];
             const bool crossed = k > 0 && (g > 0) != (prev[i] > 0);
             // the deepest point of the stretch inside the ring ends when it is left
-            if (crossed && g > 0) t.shallowest = std::max(t.shallowest, dip[i]);
-            if (crossed) ++t.crossings;
+            if (crossed && g > 0) {
+                t.shallowest = std::max(t.shallowest, dip[i]);
+            }
+            if (crossed) {
+                ++t.crossings;
+            }
             dip[i] = crossed && g <= 0 ? g : std::min(dip[i], g);
             prev[i] = g;
-            if (k + 1 == path.size()) t.end = {p[3 * i], p[3 * i + 1]};
+            if (k + 1 == path.size()) {
+                t.end = {p[3 * i], p[3 * i + 1]};
+            }
         }
     }
     return out;
@@ -424,9 +466,10 @@ bool aux_run_verdict(const std::string &name) {
     const auto start = std::chrono::steady_clock::now();
     // the initial box in equal pieces, those off the tangential arc reached with jumps
     Cover cover;
-    for (int i = 0; i < kPieces; ++i)
+    for (int i = 0; i < kPieces; ++i) {
         aux_cover(HA, a, 1.3 - kHalfWidth + 2 * kHalfWidth * i / kPieces,
                   1.3 - kHalfWidth + 2 * kHalfWidth * (i + 1) / kPieces, cover);
+    }
     // the sound checks: the hull's area, and no state at T in the ring (odd jumps: in 'inside')
     Interval hull = cover.alive.empty() ? aux_start(0, 0).interval() : cover.alive.front().box;
     bool odd = false;
@@ -471,7 +514,9 @@ bool aux_run_verdict(const std::string &name) {
     std::cerr << "  area of the final box " << area << " (limit 1e-2): " << cover.by_automaton
               << " pieces by the automaton (" << cover.branches << " branches), " << cover.by_flow
               << " by the flow alone\n";
-    if (cover.by_flow > 0) std::cerr << "  the automaton failed there: " << cover.error << '\n';
+    if (cover.by_flow > 0) {
+        std::cerr << "  the automaton failed there: " << cover.error << '\n';
+    }
     // for comparison: the flow alone from the whole box (a sound bound of the same states)
     if (const std::optional<Interval> whole = aux_flow_box(1.3 - kHalfWidth, 1.3 + kHalfWidth, a)) {
         const std::vector<double> l = whole->inf().data(), h = whole->sup().data();
@@ -479,24 +524,35 @@ bool aux_run_verdict(const std::string &name) {
                   << ", outside the ring: " << aux_outside_ring(*whole) << '\n';
     }
     std::map<int, int> by_jumps;
-    for (const Alive &f : cover.alive) ++by_jumps[f.jumps];
-    for (const auto &[jumps, count] : by_jumps)
+    for (const Alive &f : cover.alive) {
+        ++by_jumps[f.jumps];
+    }
+    for (const auto &[jumps, count] : by_jumps) {
         std::cerr << "  " << count
                   << (jumps < 0 ? " final pieces of the flow alone"
                                 : " final branches with " + std::to_string(jumps) + " jumps")
                   << '\n';
-    for (int k : {2, 4})
-        if (witness(k) != paths.end())
+    }
+    for (int k : {2, 4}) {
+        if (witness(k) != paths.end()) {
             std::cerr << "  witness with " << k << " crossings: x1 = " << witness(k)->x1
                       << " (shallowest dip into the ring " << witness(k)->shallowest << ")\n";
-    if (!reason.empty()) std::cerr << "  " << verdict << ": " << reason << '\n';
+        }
+    }
+    if (!reason.empty()) {
+        std::cerr << "  " << verdict << ": " << reason << '\n';
+    }
     return verdict == "1";
 }
 
 /// The instances: LOVO25 (the verdict) and LOVO25-script (CORA's script, as in the report's run).
 bool aux_run(const std::string &name) {
-    if (name == "LOVO25") return aux_run_verdict(name);
-    if (name == "LOVO25-script") return aux_run_script(name);
+    if (name == "LOVO25") {
+        return aux_run_verdict(name);
+    }
+    if (name == "LOVO25-script") {
+        return aux_run_script(name);
+    }
     CORA_FAIL(Error::wrong_value, "lotkaVolterra: unknown instance " + name);
 }
 

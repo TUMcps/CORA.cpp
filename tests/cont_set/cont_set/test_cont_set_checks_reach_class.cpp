@@ -41,7 +41,9 @@ std::set<std::string> &seen() {
 void aux_record(const std::string &hook) {
     // check inputs: outermost exactly if the caller released its own entry
     InputChecks checks;
-    if (checks.on()) seen().insert(hook);
+    if (checks.on()) {
+        seen().insert(hook);
+    }
 }
 
 /// A set whose every hook records whether the class would check.
@@ -170,8 +172,9 @@ void every_operation_hands_over_to_checking_class() {
         "vertices reduce linear_map enlarge translate uminus uplus times compact "
         "mink_diff project_high_dim lift norm enclose");
     std::string hook;
-    while (hooks >> hook)
+    while (hooks >> hook) {
         check(seen().count(hook) == 1, hook + ": the class checks when it is reached");
+    }
 }
 
 /// The pairs of the registry: the function of a pair is the class's operation.

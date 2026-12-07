@@ -48,7 +48,9 @@ void aux_check_inputs(const Tol &tol_arg, const Tensor &inf) {
 Mask Interval::is_full_dim(Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol_arg, inf_);
+    if (checks.on()) {
+        aux_check_inputs(tol_arg, inf_);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, inf_.dtype());

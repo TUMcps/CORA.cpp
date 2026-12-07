@@ -47,7 +47,9 @@ using Bounds = detail::ScalarInterval;
 /// The degree of a monomial.
 int aux_degree(const Taylm::Monomial &m) {
     int d = 0;
-    for (const int e : m) d += e;
+    for (const int e : m) {
+        d += e;
+    }
     return d;
 }
 
@@ -55,9 +57,14 @@ int aux_degree(const Taylm::Monomial &m) {
 /// else [-1, 1].
 Bounds aux_monomial_range(const Taylm::Monomial &m) {
     // the constant monomial is the number 1
-    if (aux_degree(m) == 0) return {1.0, 1.0};
-    for (const int e : m)
-        if (e % 2 == 1) return {-1.0, 1.0};
+    if (aux_degree(m) == 0) {
+        return {1.0, 1.0};
+    }
+    for (const int e : m) {
+        if (e % 2 == 1) {
+            return {-1.0, 1.0};
+        }
+    }
     return {0.0, 1.0};
 }
 
@@ -68,8 +75,9 @@ Bounds aux_cross_remainder(const std::array<double, 2> &p_bounds,
                            const Bounds &s) {
     const Bounds p = {p_bounds[0], p_bounds[1]}, q = {q_bounds[0], q_bounds[1]};
     Bounds rest = detail::times_zero_inf(p, s);
-    for (const Bounds &b : {detail::times_zero_inf(q, r), detail::times_zero_inf(r, s)})
+    for (const Bounds &b : {detail::times_zero_inf(q, r), detail::times_zero_inf(r, s)}) {
         rest = rest + b;
+    }
     return rest;
 }
 
@@ -78,16 +86,19 @@ Bounds aux_cross_remainder(const std::array<double, 2> &p_bounds,
 void aux_multiply_terms(std::map<Taylm::Monomial, double> &out,
                         const std::map<Taylm::Monomial, double> &t1,
                         const std::map<Taylm::Monomial, double> &t2, int max_order, Bounds &rest) {
-    for (const auto &[m1, c1] : t1)
+    for (const auto &[m1, c1] : t1) {
         for (const auto &[m2, c2] : t2) {
             Taylm::Monomial m(m1);
-            for (std::size_t i = 0; i < m.size(); ++i) m[i] += m2[i];
+            for (std::size_t i = 0; i < m.size(); ++i) {
+                m[i] += m2[i];
+            }
             if (aux_degree(m) <= max_order) {
                 out[m] += c1 * c2;
             } else {
                 rest = rest + detail::times_zero_inf(aux_monomial_range(m), {c1 * c2, c1 * c2});
             }
         }
+    }
 }
 
 
@@ -95,10 +106,11 @@ void aux_multiply_terms(std::map<Taylm::Monomial, double> &out,
 
 /// Raises if the inputs of Taylm::times are wrong.
 void aux_check_inputs(int64_t vars, const Taylm &S) {
-    if (!(vars == S.num_vars()))
+    if (!(vars == S.num_vars())) {
         CORA_FAIL(Error::dimension_mismatch, "times: the models have " + std::to_string(vars) +
                                                  " and " + std::to_string(S.num_vars()) +
                                                  " variables");
+    }
 }
 
 } // namespace
@@ -111,7 +123,9 @@ void aux_check_inputs(int64_t vars, const Taylm &S) {
 Taylm Taylm::times(const Taylm &S) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(vars_, S);
+    if (checks.on()) {
+        aux_check_inputs(vars_, S);
+    }
 
     // 1. the product
     Taylm out(vars_, max_order_);
@@ -135,7 +149,9 @@ Taylm Taylm::times(double s) const {
     // 1. the scaled model starts as this model
     Taylm out = *this;
     // 2. every coefficient scales
-    for (auto &term : out.terms_) term.second *= s;
+    for (auto &term : out.terms_) {
+        term.second *= s;
+    }
     // 3. the remainder scales: its ends swap for a negative number
     const Bounds b = detail::times_zero_inf({rem_lo_, rem_hi_}, {s, s});
     // 4. the lower end of the remainder

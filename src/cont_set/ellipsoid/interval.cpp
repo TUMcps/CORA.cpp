@@ -33,7 +33,9 @@ namespace cora {
 
 Interval Ellipsoid::interval_impl() const {
     // 1. empty
-    if (priv_is_empty(*this)) return Interval::empty(dim());
+    if (priv_is_empty(*this)) {
+        return Interval::empty(dim());
+    }
     // 2. the radii
     const Tensor radius = Q_.diagonal().sqrt().squeeze(-1);
     // 3. the box

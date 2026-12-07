@@ -44,9 +44,10 @@ namespace {
 /// Raises if the inputs of ConZonotope::compact are wrong.
 void aux_check_inputs(const Tol &tol_arg, const Tensor &c, const std::string &method) {
     check_tol(tol_arg, c.dtype(), "compact");
-    if (!(method == "zeros" || method == "all" || method == "aligned"))
+    if (!(method == "zeros" || method == "all" || method == "aligned")) {
         CORA_FAIL(Error::wrong_value,
                   "compact: the method must be 'zeros', 'all' or 'aligned', got '" + method + "'");
+    }
 }
 
 } // namespace
@@ -57,12 +58,16 @@ void aux_check_inputs(const Tol &tol_arg, const Tensor &c, const std::string &me
 ConZonotope ConZonotope::compact(const std::optional<std::string> &method_arg, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol_arg, c_, method_arg.value_or("zeros"));
+    if (checks.on()) {
+        aux_check_inputs(tol_arg, c_, method_arg.value_or("zeros"));
+    }
 
     // 1. the method
     const std::string method = method_arg.value_or("zeros");
     // 2. aligned: the set as it is
-    if (method == "aligned") return *this;
+    if (method == "aligned") {
+        return *this;
+    }
     // 3. 'all' is 'zeros' in CORA
     return priv_compact(*this);
 }

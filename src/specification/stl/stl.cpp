@@ -46,8 +46,12 @@ namespace {
 /// The comparison with its sides arranged as CORALean's STL.Tree.compare does: a number stays on
 /// the right, one on the left swaps the sides, two expressions become e1 - e2 op 0.
 std::tuple<StlCmp, StlExpr, StlExpr> aux_arrange(StlCmp op, const StlExpr &e1, const StlExpr &e2) {
-    if (e2.kind() == StlExprKind::number) return {op, e1, e2};
-    if (e1.kind() == StlExprKind::number) return {stl_cmp_dual(op), e2, e1};
+    if (e2.kind() == StlExprKind::number) {
+        return {op, e1, e2};
+    }
+    if (e1.kind() == StlExprKind::number) {
+        return {stl_cmp_dual(op), e2, e1};
+    }
     return {op, e1.minus(e2), StlExpr(0.0)};
 }
 

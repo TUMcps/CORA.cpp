@@ -50,7 +50,9 @@ std::vector<std::string> StlExpr::variable_names() const {
         break;
     default:
         names = left().variable_names();
-        for (auto &name : right().variable_names()) names.push_back(name);
+        for (auto &name : right().variable_names()) {
+            names.push_back(name);
+        }
     }
     // 3. sort the names
     stl_sort_names(names);

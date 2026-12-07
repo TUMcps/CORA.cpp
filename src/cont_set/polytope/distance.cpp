@@ -45,9 +45,10 @@ constexpr double kInf = std::numeric_limits<double>::infinity();
 
 /// Raises if the call is refused: a batch.
 void aux_check_inputs(const Polytope &P) {
-    if ((P.is_h_rep() ? P.A() : P.V()).ndim() != 2)
+    if ((P.is_h_rep() ? P.A() : P.V()).ndim() != 2) {
         CORA_FAIL(Error::not_supported,
                   std::string("distance: it supports a single polytope, not a batch"));
+    }
 }
 
 
@@ -56,20 +57,22 @@ void aux_check_inputs(const Polytope &P) {
 /// Raises if the inputs of Polytope::distance are wrong.
 void aux_check_inputs(const Polytope &self, const Polytope &S) {
     aux_check_inputs(self);
-    if (!(S.dim() == self.dim()))
+    if (!(S.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "distance: the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
+    }
 }
 
 /// Raises if the inputs of Polytope::distance are wrong.
 void aux_check_inputs(const Polytope &self, const Tensor &points) {
     aux_check_inputs(self);
-    if (!(points.defined() && is_vector(points, self.dim())))
+    if (!(points.defined() && is_vector(points, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "distance: the points must be (..., " + std::to_string(self.dim()) +
                       "), one per row, got the shape " +
                       shape_text(points.defined() ? points.shape() : Shape{}));
+    }
 }
 
 } // namespace
@@ -80,12 +83,18 @@ void aux_check_inputs(const Polytope &self, const Tensor &points) {
 double Polytope::distance(const Polytope &S) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, S);
+    if (checks.on()) {
+        aux_check_inputs(*this, S);
+    }
 
     // 1. an empty set is infinitely far
-    if (priv_polytope_is_empty(*this) || priv_polytope_is_empty(S)) return kInf;
+    if (priv_polytope_is_empty(*this) || priv_polytope_is_empty(S)) {
+        return kInf;
+    }
     // 2. intersecting sets
-    if (is_intersecting(S, "exact", numerics::kPolytopeDistance)) return 0.0;
+    if (is_intersecting(S, "exact", numerics::kPolytopeDistance)) {
+        return 0.0;
+    }
     // 3. the origin against {x - y | x in P, y in S}
     const Tensor &like = is_h_rep() ? A_ : V_;
     // 4. the difference set
@@ -98,7 +107,9 @@ double Polytope::distance(const Polytope &S) const {
 Tensor Polytope::distance(const Tensor &points) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, points);
+    if (checks.on()) {
+        aux_check_inputs(*this, points);
+    }
 
     // 1. zero for a point in the set, else the least-distance program; none for the empty set
     const Tensor &like = is_h_rep() ? A_ : V_;

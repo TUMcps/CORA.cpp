@@ -32,13 +32,19 @@ namespace cora {
 
 /// a^p for a real exponent: increasing for p > 0 on a >= 0, decreasing for p < 0 on a > 0.
 Range priv_rpow(const Range &a, double p) {
-    for (const double l : a.lo.data())
-        if (!(l > 0 || (p > 0 && l >= 0)))
+    for (const double l : a.lo.data()) {
+        if (!(l > 0 || (p > 0 && l >= 0))) {
             CORA_FAIL(Error::out_of_domain,
                       "cora: an expression takes a real power of a range that is not positive; "
                       "the box is too large for this dynamics");
-    if (p == 0.5) return {a.lo.sqrt(), a.hi.sqrt()};
-    if (p > 0) return {a.lo.pow(p), a.hi.pow(p)};
+        }
+    }
+    if (p == 0.5) {
+        return {a.lo.sqrt(), a.hi.sqrt()};
+    }
+    if (p > 0) {
+        return {a.lo.pow(p), a.hi.pow(p)};
+    }
     return {a.hi.pow(p), a.lo.pow(p)};
 }
 

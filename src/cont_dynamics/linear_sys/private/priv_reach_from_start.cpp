@@ -56,7 +56,9 @@ namespace {
 
 /// The blocks of PU reduced to `order`, as one set so that the blocks keep their coupling.
 BlockSets aux_reduce(const BlockSets &PU, const Blocks &blocks, int order) {
-    if (PU.size() == 1) return {PU[0].reduce(order)};
+    if (PU.size() == 1) {
+        return {PU[0].reduce(order)};
+    }
     return priv_decompose(priv_recompose(PU).reduce(order), blocks);
 }
 
@@ -80,7 +82,9 @@ ReachSet<> priv_reach_from_start(const LinearSys &sys, const Zonotope &X0,
     }
     TaylorLinSys taylor(sys.A());
     const Zonotope X = X0.linear_map(sys.A().eye_like()); // the identity broadcasts a batch of sets
-    if (steps < 1) return {{}, {X}};
+    if (steps < 1) {
+        return {{}, {X}};
+    }
     BlockStep first = priv_one_step(sys, taylor, blocks, X, U, u, time_step, taylor_terms);
 
     ReachSet<> R;

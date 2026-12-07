@@ -33,12 +33,20 @@ namespace cora {
 
 /// a^n for a tensor and an integer n, by repeated squaring.
 Tensor priv_power(const Tensor &a, int n) {
-    if (n < 0) return priv_constant(a, 1.0).divide(priv_power(a, -n));
-    if (n == 0) return priv_constant(a, 1.0);
+    if (n < 0) {
+        return priv_constant(a, 1.0).divide(priv_power(a, -n));
+    }
+    if (n == 0) {
+        return priv_constant(a, 1.0);
+    }
     Tensor result, base = a;
     for (int k = n; k > 0; k >>= 1) {
-        if (k & 1) result = result.defined() ? result.multiply(base) : base;
-        if (k > 1) base = base.multiply(base);
+        if (k & 1) {
+            result = result.defined() ? result.multiply(base) : base;
+        }
+        if (k > 1) {
+            base = base.multiply(base);
+        }
     }
     return result;
 }

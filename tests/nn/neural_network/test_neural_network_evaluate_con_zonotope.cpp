@@ -49,18 +49,24 @@ bool aux_samples_inside(const NeuralNetwork &nn, const ConZonotope &Y, const Ten
     Rng rng(4);
     std::vector<double> random(40);
     rng.uniform(random.data(), random.size(), 0.0, 1.0);
-    for (int i = 0; i <= 10 + 20; ++i)
+    for (int i = 0; i <= 10 + 20; ++i) {
         for (int j = 0; j <= (i <= 10 ? 4 : 0); ++j) {
             // the factors (x1, 0.5 - x1, x3) in the unit box
             const double x1 = i <= 10 ? -0.5 + 1.5 * i / 10.0 : -0.5 + 1.5 * random[2 * (i - 11)],
                          x3 = i <= 10 ? -1.0 + 0.5 * j : -1.0 + 2.0 * random[2 * (i - 11) + 1];
             const double x[3] = {x1, 0.5 - x1, x3};
             std::vector<double> p(cv);
-            for (std::size_t k = 0; k < 3; ++k)
-                for (std::size_t a = 0; a < 2; ++a) p[a] += x[k] * gv[k * 2 + a];
+            for (std::size_t k = 0; k < 3; ++k) {
+                for (std::size_t a = 0; a < 2; ++a) {
+                    p[a] += x[k] * gv[k * 2 + a];
+                }
+            }
             const Tensor out = nn.evaluate(Tensor::from_data(p, {1, 2})).squeeze(0);
-            if (!Y.contains(out, "exact", 1e-9)) return false;
+            if (!Y.contains(out, "exact", 1e-9)) {
+                return false;
+            }
         }
+    }
     return true;
 }
 

@@ -71,19 +71,30 @@ inline cora::Tensor sample_points(const cora::ConZonotope &cz, cora::Rng &rng, i
         bool inside = true;
         for (int64_t i = 0; i < p; ++i) {
             xi[i] = b[i];
-            for (int64_t j = p; j < m; ++j) xi[i] -= A[i * m + j] * xi[j];
+            for (int64_t j = p; j < m; ++j) {
+                xi[i] -= A[i * m + j] * xi[j];
+            }
             inside = inside && std::abs(xi[i]) <= 1.0;
         }
-        if (!inside) continue;
+        if (!inside) {
+            continue;
+        }
+        // the point for the factors
         std::vector<double> x(c);
-        for (int64_t i = 0; i < n; ++i)
-            for (int64_t j = 0; j < m; ++j) x[i] += G[i * m + j] * xi[j];
+        for (int64_t i = 0; i < n; ++i) {
+            for (int64_t j = 0; j < m; ++j) {
+                x[i] += G[i * m + j] * xi[j];
+            }
+        }
         // this xi satisfies the constraints, so c + G xi is a point of the set
         columns.push_back(x);
     }
     points.resize(std::size_t(n) * N);
-    for (int k = 0; k < N; ++k)
-        for (int64_t i = 0; i < n; ++i) points[i * N + k] = columns[k][i];
+    for (int k = 0; k < N; ++k) {
+        for (int64_t i = 0; i < n; ++i) {
+            points[i * N + k] = columns[k][i];
+        }
+    }
     return cora::Tensor::from_data(points, {n, int64_t(N)});
 }
 
@@ -91,9 +102,13 @@ inline cora::Tensor sample_points(const cora::ConZonotope &cz, cora::Rng &rng, i
 inline bool inside_box(const cora::Tensor &P, const cora::Interval &I, double slack = 1e-9) {
     const std::vector<double> x = P.data(), lo = I.inf().data(), hi = I.sup().data();
     const int64_t n = P.shape()[0], N = P.shape()[1];
-    for (int64_t i = 0; i < n; ++i)
-        for (int64_t k = 0; k < N; ++k)
-            if (x[i * N + k] < lo[i] - slack || x[i * N + k] > hi[i] + slack) return false;
+    for (int64_t i = 0; i < n; ++i) {
+        for (int64_t k = 0; k < N; ++k) {
+            if (x[i * N + k] < lo[i] - slack || x[i * N + k] > hi[i] + slack) {
+                return false;
+            }
+        }
+    }
     return true;
 }
 

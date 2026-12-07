@@ -36,10 +36,11 @@ namespace {
 
 /// Raises if the inputs of LevelSet::complement are wrong.
 void aux_check_inputs(const LevelSet &self, const std::vector<CompOp> &ops) {
-    if (!(self.num_equations() == 1 && ops.front() != CompOp::eq))
+    if (!(self.num_equations() == 1 && ops.front() != CompOp::eq)) {
         CORA_FAIL(Error::not_supported,
                   std::string("complement: only a single constraint with '<' or '<=' has a "
                               "complement"));
+    }
 }
 
 } // namespace
@@ -50,7 +51,9 @@ void aux_check_inputs(const LevelSet &self, const std::vector<CompOp> &ops) {
 LevelSet LevelSet::complement() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, ops_);
+    if (checks.on()) {
+        aux_check_inputs(*this, ops_);
+    }
 
     // 1. the sign of f flips and the strictness swaps
     return {-eq_.front(), dim(), ops_.front() == CompOp::le ? CompOp::lt : CompOp::le};

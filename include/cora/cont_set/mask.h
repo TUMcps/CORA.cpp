@@ -54,10 +54,11 @@ class Mask {
     /// The answer for one set; throws for a batch (use all() or any()), like NumPy.
     // NOLINTNEXTLINE(google-explicit-constructor): the answer for one set is its bool
     operator bool() const {
-        if (flags_.numel() != 1)
+        if (flags_.numel() != 1) {
             CORA_FAIL(Error::wrong_value, "the truth value of a mask of " +
                                               std::to_string(flags_.numel()) +
                                               " members is ambiguous: use all() or any()");
+        }
         return flags_.item() != 0;
     }
 

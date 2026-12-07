@@ -47,13 +47,17 @@ void aux_check_inputs(const Tol &tol) { check_tol(tol, "contains"); }
 bool StlInterval::contains(double t, Tol tol) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol);
+    if (checks.on()) {
+        aux_check_inputs(tol);
+    }
 
     // 1. tolerance
     const double tl = resolve_tol(tol);
 
     // 2. the empty interval contains nothing
-    if (empty_) return false;
+    if (empty_) {
+        return false;
+    }
     // 3. inside or at a closed end
     return (lower_ < t && t < upper_) || (lc_ && within_tol(lower_, t, tl)) ||
            (rc_ && within_tol(upper_, t, tl));
@@ -62,15 +66,21 @@ bool StlInterval::contains(double t, Tol tol) const {
 bool StlInterval::contains(const StlInterval &S, Tol tol) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol);
+    if (checks.on()) {
+        aux_check_inputs(tol);
+    }
 
     // 1. tolerance
     const double tl = resolve_tol(tol);
 
     // 2. the empty interval contains only the empty one
-    if (empty_) return S.empty_;
+    if (empty_) {
+        return S.empty_;
+    }
     // 3. the empty interval is contained
-    if (S.empty_) return true;
+    if (S.empty_) {
+        return true;
+    }
     // 4. the upper end is included
     const bool upper_included =
         upper_ > S.upper_ || (within_tol(upper_, S.upper_, tl) && (rc_ || !S.rc_));

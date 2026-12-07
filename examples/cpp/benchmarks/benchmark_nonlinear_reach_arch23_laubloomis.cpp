@@ -60,7 +60,9 @@ struct X4 {
 template <class Reach>
 X4 aux_x4(const Reach &R) {
     X4 out;
-    for (const auto &S : R.time_interval) out.sup = std::max(out.sup, S.interval().sup().data()[3]);
+    for (const auto &S : R.time_interval) {
+        out.sup = std::max(out.sup, S.interval().sup().data()[3]);
+    }
     const Interval last = R.time_point.back().interval();
     out.width = last.sup().data()[3] - last.inf().data()[3];
     return out;

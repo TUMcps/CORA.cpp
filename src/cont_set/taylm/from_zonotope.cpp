@@ -37,9 +37,10 @@ namespace {
 /// Raises if the inputs of Taylm::from_zonotope are wrong.
 void aux_check_inputs(const Zonotope &Z, int max_order) {
     priv_check_order(max_order, "Taylm::from_zonotope");
-    if (!(Z.center().ndim() == 1))
+    if (!(Z.center().ndim() == 1)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("Taylm::from_zonotope: the zonotope must not be a batch"));
+    }
 }
 
 /// The terms of the coordinate i of the zonotope with p generators: its center and one linear term
@@ -48,9 +49,14 @@ std::map<Taylm::Monomial, double> aux_coordinate_terms(const std::vector<double>
                                                        const std::vector<double> &G, int64_t i,
                                                        int64_t p) {
     std::map<Taylm::Monomial, double> terms;
-    if (c[std::size_t(i)] != 0.0) terms[Taylm::Monomial(std::size_t(p), 0)] = c[std::size_t(i)];
-    for (int64_t j = 0; j < p; ++j)
-        if (G[std::size_t(i * p + j)] != 0.0) terms[priv_unit(p, j)] = G[std::size_t(i * p + j)];
+    if (c[std::size_t(i)] != 0.0) {
+        terms[Taylm::Monomial(std::size_t(p), 0)] = c[std::size_t(i)];
+    }
+    for (int64_t j = 0; j < p; ++j) {
+        if (G[std::size_t(i * p + j)] != 0.0) {
+            terms[priv_unit(p, j)] = G[std::size_t(i * p + j)];
+        }
+    }
     return terms;
 }
 
@@ -62,7 +68,9 @@ std::map<Taylm::Monomial, double> aux_coordinate_terms(const std::vector<double>
 std::vector<Taylm> Taylm::from_zonotope(const Zonotope &Z, int max_order) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(Z, max_order);
+    if (checks.on()) {
+        aux_check_inputs(Z, max_order);
+    }
 
     // 1. the center and the generators, one variable per generator shared by all coordinates
     const std::vector<double> c = Z.center().data(), G = Z.generators().matrix_transpose().data();

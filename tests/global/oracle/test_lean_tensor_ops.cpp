@@ -65,11 +65,12 @@ void aux_sums(test::oracle::Random &rnd) {
         // the product of the rows is a row in the oracle from batch 5, a column before
         aux_case("prod(-2)", [&] {
             const lean::Interval P = X.prod();
-            if (P.inf().rows() == 1)
+            if (P.inf().rows() == 1) {
                 check("prod(-2)", x.prod(-2, true), P);
-            else
+            } else {
                 test::oracle::skipped(
                     "the oracle's interval.prod of a matrix is a column (older oracle)");
+            }
         });
         aux_case("matmul", [&] { check("matmul", y.matmul(v), aux_point(v).linear_map(y)); });
     }
@@ -126,7 +127,9 @@ void aux_interval_products(test::oracle::Random &rnd) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     const BackendScope lean_backend("lean");
     const lean::DTypeScope nearest("nearest");
     test::oracle::Random rnd(11);

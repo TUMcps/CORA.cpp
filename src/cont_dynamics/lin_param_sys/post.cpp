@@ -42,10 +42,11 @@ void aux_check_inputs(const LinParamSys &self, const LinParamStep &R,
     std::get<alg::LinParamStandard>(alg).validate();
     // the step must be one of (&self) system
     if (!(R.time_interval.dim() == self.dim() &&
-          R.mappings.mapping.center().size(-2) == self.dim()))
+          R.mappings.mapping.center().size(-2) == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "post: the step must be of the dimension " +
                                                  std::to_string(self.dim()) + ", got " +
                                                  std::to_string(R.time_interval.dim()));
+    }
 }
 
 } // namespace
@@ -57,7 +58,9 @@ LinParamStep LinParamSys::post(const LinParamStep &R, const alg::LinParamReach &
     // check inputs
     InputChecks checks;
 
-    if (checks.on()) aux_check_inputs(*this, R, alg);
+    if (checks.on()) {
+        aux_check_inputs(*this, R, alg);
+    }
 
     // 1. the algorithm of the standard form
     const auto &a = std::get<alg::LinParamStandard>(alg);

@@ -19,7 +19,9 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("interval.enclosePoints", [](test::oracle::Random &rnd) {
         for (const int n : {2, 5}) {
             const Tensor points = rnd.matrix(n, 7);

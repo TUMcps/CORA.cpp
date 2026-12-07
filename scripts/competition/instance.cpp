@@ -56,10 +56,18 @@ void sink(double v) {
 const char *backend_for(const Params &in) {
     const char *want = std::getenv("CORACPP_BACKEND");
     const std::string forced = want != nullptr ? want : "";
-    if (forced == "eigen") return in.device == "cpu" ? "eigen" : nullptr;
-    if (in.device == "gpu") return torch_backend::supports("gpu") ? "torch" : nullptr;
-    if (in.device != "cpu") return nullptr;
-    if (torch_backend::supports("cpu")) return "torch";
+    if (forced == "eigen") {
+        return in.device == "cpu" ? "eigen" : nullptr;
+    }
+    if (in.device == "gpu") {
+        return torch_backend::supports("gpu") ? "torch" : nullptr;
+    }
+    if (in.device != "cpu") {
+        return nullptr;
+    }
+    if (torch_backend::supports("cpu")) {
+        return "torch";
+    }
     return forced == "torch" ? nullptr : "eigen";
 }
 
@@ -67,11 +75,19 @@ const char *backend_for(const Params &in) {
 std::string unsupported_reason(const Params &in) {
     const char *want = std::getenv("CORACPP_BACKEND");
     const std::string forced = want != nullptr ? want : "";
-    if (!known(kRepresentations, 2, in.set)) return "unknown set '" + in.set + "'";
-    if (!known(kOperations, 7, in.operation)) return "unknown operation '" + in.operation + "'";
-    if (in.device != "cpu" && in.device != "gpu") return "unknown device '" + in.device + "'";
+    if (!known(kRepresentations, 2, in.set)) {
+        return "unknown set '" + in.set + "'";
+    }
+    if (!known(kOperations, 7, in.operation)) {
+        return "unknown operation '" + in.operation + "'";
+    }
+    if (in.device != "cpu" && in.device != "gpu") {
+        return "unknown device '" + in.device + "'";
+    }
     if (backend_for(in) == nullptr) {
-        if (in.device != "gpu") return "no backend for a cpu instance";
+        if (in.device != "gpu") {
+            return "no backend for a cpu instance";
+        }
         return forced == "eigen" ? "this entry runs the Eigen backend, which is CPU only"
                                  : "no CUDA device on this worker";
     }
@@ -109,17 +125,26 @@ struct Prepared : Runner {
     Mat<double> matrix, direction, points_in;
 
     Prepared(const Params &i, Rng &r) : in(i), rng(r) {
-        if (in.operation == "startup" || in.operation == "generateRandom") return;
+        if (in.operation == "startup" || in.operation == "generateRandom") {
+            return;
+        }
         s = Set::random(in, rng);
         if (in.operation == "minkSum") {
             other = Set::random(in, rng);
         } else if (in.operation == "randPoint") {
-            if (in.kind != "standard") throw std::runtime_error("randPoint type " + in.kind);
+            if (in.kind != "standard") {
+                throw std::runtime_error("randPoint type " + in.kind);
+            }
         } else if (in.operation == "supportFunc") {
-            if (in.kind != "upper") throw std::runtime_error("supportFunc type " + in.kind);
+            if (in.kind != "upper") {
+                throw std::runtime_error("supportFunc type " + in.kind);
+            }
+            // one random unit direction per batch entry
             direction = Mat<double>(in.n, in.batch);
             rng.normal(direction.data(), static_cast<std::size_t>(direction.size()), 1.0);
-            for (Index b = 0; b < in.batch; ++b) direction.col(b).normalize();
+            for (Index b = 0; b < in.batch; ++b) {
+                direction.col(b).normalize();
+            }
         } else if (in.operation == "matMul") {
             matrix = Mat<double>(in.n, in.n);
             // a random square matrix for the product
@@ -159,9 +184,13 @@ void write_result(const std::string &path, const std::string &verdict,
                   const std::vector<std::pair<std::string, std::string>> &extra) {
     std::ofstream file(path, std::ios::trunc);
     file << "result";
-    for (const auto &[key, _] : extra) file << "," << key;
+    for (const auto &[key, _] : extra) {
+        file << "," << key;
+    }
     file << "\n" << verdict;
-    for (const auto &[_, value] : extra) file << "," << value;
+    for (const auto &[_, value] : extra) {
+        file << "," << value;
+    }
     file << "\n";
 }
 
@@ -200,13 +229,17 @@ std::string run_instance(const std::string &params, const std::string &results_f
     const auto start_operation = Clock::now();
     Mask answers;
     // the measured repetitions
-    for (long long i = 0; i < in.repetition; ++i) answers = runner->run();
+    for (long long i = 0; i < in.repetition; ++i) {
+        answers = runner->run();
+    }
     runner->sync();
     const double time_operation = seconds_since(start_operation);
 
     // The points were drawn from their sets, so anything but true is a wrong answer.
-    if (in.operation == "contains" && std::find(answers.begin(), answers.end(), 0) != answers.end())
+    if (in.operation == "contains" &&
+        std::find(answers.begin(), answers.end(), 0) != answers.end()) {
         throw std::runtime_error("contains: a point drawn from a set was reported outside it");
+    }
 
     log << "[coracpp] " << in.operation << " x" << in.repetition << " on " << in.device << " ("
         << backend << "): " << fixed(time_operation, 4) << "s (+" << fixed(time_generate, 4)
@@ -243,16 +276,21 @@ void warm_up() {
     Eigen::MatrixXd square(2, 2);
     square << 1.0, 0.0, 0.0, 1.0;
     Eigen::Vector2d in_set(0.5, 0.0), out_of_set(0.0, 2.0);
-    if (!contains_lp(square, in_set, 0.0) || contains_lp(square, out_of_set, 0.0))
+    if (!contains_lp(square, in_set, 0.0) || contains_lp(square, out_of_set, 0.0)) {
         throw std::runtime_error("warm-up: the containment LP answered wrongly");
+    }
 }
 
 void warm_up_backends() {
     warm_up();
     // An entry pinned to Eigen never reaches libtorch; warming it would start a CUDA context.
     const char *want = std::getenv("CORACPP_BACKEND");
-    if (want != nullptr && std::string(want) == "eigen") return;
-    if (torch_backend::built()) torch_backend::warm_up();
+    if (want != nullptr && std::string(want) == "eigen") {
+        return;
+    }
+    if (torch_backend::built()) {
+        torch_backend::warm_up();
+    }
 }
 
 void print_env(std::ostream &out) {

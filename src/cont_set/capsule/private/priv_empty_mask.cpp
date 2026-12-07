@@ -29,7 +29,9 @@ namespace cora {
 
 Tensor priv_empty_mask(const Capsule &C) {
     const Tensor &r = C.r();
-    if (!C.empty_mask().any()) return r.zeros_like().expand_dims(-1).expand_dims(-1);
+    if (!C.empty_mask().any()) {
+        return r.zeros_like().expand_dims(-1).expand_dims(-1);
+    }
     const std::vector<uint8_t> flags = C.empty_mask().flags(r.shape());
     return Tensor::like(r, std::vector<double>(flags.begin(), flags.end()), r.shape())
         .expand_dims(-1)

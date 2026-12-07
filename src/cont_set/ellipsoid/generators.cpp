@@ -36,7 +36,9 @@ Tensor Ellipsoid::generators() const {
     InputChecks checks;
 
     // 1. empty: none
-    if (priv_is_empty(*this)) return q_.zeros_like({0, dim()});
+    if (priv_is_empty(*this)) {
+        return q_.zeros_like({0, dim()});
+    }
     // 2. the generators
     return priv_generator_columns(Q_).matrix_transpose();
 }

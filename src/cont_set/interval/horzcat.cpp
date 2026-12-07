@@ -36,13 +36,16 @@ namespace {
 
 /// Raises if the inputs of Interval::horzcat are wrong.
 void aux_check_inputs(const std::vector<Interval> &Is) {
-    if (!(!Is.empty()))
+    if (!(!Is.empty())) {
         CORA_FAIL(Error::wrong_value, std::string("horzcat: give at least one interval to join"));
-    for (const Interval &I : Is)
-        if (!(priv_joinable(Is[0], I, 2)))
+    }
+    for (const Interval &I : Is) {
+        if (!(priv_joinable(Is[0], I, 2))) {
             CORA_FAIL(Error::dimension_mismatch,
                       "horzcat: the bounds must agree in the rows, got the shapes " +
                           shape_text(Is[0].inf().shape()) + " and " + shape_text(I.inf().shape()));
+        }
+    }
 }
 
 } // namespace
@@ -53,7 +56,9 @@ void aux_check_inputs(const std::vector<Interval> &Is) {
 Interval Interval::horzcat(const std::vector<Interval> &Is) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(Is);
+    if (checks.on()) {
+        aux_check_inputs(Is);
+    }
 
     // 1. the joined matrix
     return priv_join(Is, 2);

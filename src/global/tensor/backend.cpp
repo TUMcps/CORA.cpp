@@ -62,13 +62,14 @@ std::shared_ptr<const Tensor::Backend> aux_make_backend(const std::string &spec)
     for (std::size_t at = 0; !option.empty() && at <= option.size();) {
         const std::size_t end = std::min(option.find(',', at), option.size());
         const std::string one = option.substr(at, end - at);
-        if (one == "custom_backward")
+        if (one == "custom_backward") {
             custom_backward = true;
-        else if (one == "tf32")
+        } else if (one == "tf32") {
             tf32 = true;
-        else
+        } else {
             CORA_FAIL(Error::wrong_value, "unknown backend option '" + one +
                                               "'; the options are custom_backward and tf32");
+        }
         at = end + 1;
     }
 #ifndef CORACPP_TORCH
@@ -78,15 +79,17 @@ std::shared_ptr<const Tensor::Backend> aux_make_backend(const std::string &spec)
 #endif
     // Eigen has neither devices nor options.
     if (name == "eigen") {
-        if (colon != std::string::npos || !option.empty())
+        if (colon != std::string::npos || !option.empty()) {
             CORA_FAIL(Error::wrong_value,
                       "the eigen backend has no device or options: use 'eigen'");
+        }
         return eigen_backend();
     }
     // The reference backend of the CORALean oracle.
     if (name == "lean") {
-        if (colon != std::string::npos || !option.empty())
+        if (colon != std::string::npos || !option.empty()) {
             CORA_FAIL(Error::wrong_value, "the lean backend has no device or options: use 'lean'");
+        }
         return lean_backend();
     }
     // libtorch, where it is built in.
@@ -129,7 +132,9 @@ const Tensor::Backend &backend(const std::string &spec) {
     // 4. the backend of the spec, if made
     auto it = made.find(spec);
     // 5. else made now
-    if (it == made.end()) it = made.emplace(spec, aux_make_backend(spec)).first;
+    if (it == made.end()) {
+        it = made.emplace(spec, aux_make_backend(spec)).first;
+    }
     // 6. result
     return *it->second;
 }
@@ -141,11 +146,15 @@ const Tensor::Backend &backend(const std::string &spec) {
 
 const Tensor::Backend &backend() {
     // 1. the backend of the scope, if any
-    if (priv_scoped) return *priv_scoped;
+    if (priv_scoped) {
+        return *priv_scoped;
+    }
     // 2. the default, if chosen
     const Tensor::Backend *current = priv_default().load(std::memory_order_acquire);
     // 3. result
-    if (current) return *current;
+    if (current) {
+        return *current;
+    }
     // 4. the first call chooses it: by the environment, else eigen
     const Tensor::Backend &chosen = aux_chosen_backend();
     // 5. the first thread to get here sets the default; another may have chosen the same meanwhile

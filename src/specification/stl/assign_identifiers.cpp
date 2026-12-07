@@ -38,15 +38,27 @@ Stl aux_number(const Stl &phi, std::vector<Stl> &list) {
         return res;
     }
     const StlKind k = phi.kind();
-    if (k == StlKind::next) return aux_number(phi.lhs(), list).next(phi.from());
-    if (k == StlKind::globally) return aux_number(phi.lhs(), list).globally(phi.interval());
-    if (k == StlKind::finally) return aux_number(phi.lhs(), list).finally(phi.interval());
-    if (k == StlKind::not_) return aux_number(phi.lhs(), list).not_();
+    if (k == StlKind::next) {
+        return aux_number(phi.lhs(), list).next(phi.from());
+    }
+    if (k == StlKind::globally) {
+        return aux_number(phi.lhs(), list).globally(phi.interval());
+    }
+    if (k == StlKind::finally) {
+        return aux_number(phi.lhs(), list).finally(phi.interval());
+    }
+    if (k == StlKind::not_) {
+        return aux_number(phi.lhs(), list).not_();
+    }
     // two operands: the left one is numbered first
     const Stl l = aux_number(phi.lhs(), list);
     const Stl r = aux_number(phi.rhs(), list);
-    if (k == StlKind::until) return l.until(r, phi.interval());
-    if (k == StlKind::release) return l.release(r, phi.interval());
+    if (k == StlKind::until) {
+        return l.until(r, phi.interval());
+    }
+    if (k == StlKind::release) {
+        return l.release(r, phi.interval());
+    }
     return k == StlKind::and_ ? l.and_(r) : l.or_(r);
 }
 

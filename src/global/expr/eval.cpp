@@ -44,7 +44,9 @@ CORA_FROM_NUMBERS double Expr::eval(const std::vector<double> &x) const {
     // 2. room for them
     tensors.reserve(x.size());
     // 3. each value
-    for (const double v : x) tensors.push_back(Tensor::from_data({v}, {1, 1}));
+    for (const double v : x) {
+        tensors.push_back(Tensor::from_data({v}, {1, 1}));
+    }
     // 4. evaluate and read the one entry
     return eval_tensor(tensors).data()[0];
 }

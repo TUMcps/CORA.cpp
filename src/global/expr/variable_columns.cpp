@@ -45,7 +45,9 @@ std::vector<Tensor> variable_columns(const Tensor &X) {
     // 3. room for them
     out.reserve(std::size_t(X.shape()[0]));
     // 4. each variable is a column
-    for (int64_t i = 0; i < X.shape()[0]; ++i) out.push_back(rows.slice(-1, i, i + 1));
+    for (int64_t i = 0; i < X.shape()[0]; ++i) {
+        out.push_back(rows.slice(-1, i, i + 1));
+    }
     // 5. result
     return out;
 }

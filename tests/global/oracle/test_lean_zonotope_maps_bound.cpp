@@ -44,7 +44,9 @@ constexpr double kSlack = 1e-12;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     const std::vector<std::pair<int, int>> sizes{{2, 3}, {5, 30}, {20, 50}};
 
     oracle::run("zonotope.radius", [&](oracle::Random &rnd) {
@@ -66,7 +68,9 @@ int main() {
             std::vector<lean::Tensor> LQ;
             LQ.reserve(Q.size());
             // the quadratic map of zonotopes
-            for (const Tensor &M : Q) LQ.push_back(lean::Tensor::from(M));
+            for (const Tensor &M : Q) {
+                LQ.push_back(lean::Tensor::from(M));
+            }
             oracle::check_inside(Z.quad_map(Q).interval(),
                                  lean::Zonotope(Z).quad_map(LQ).interval());
         }

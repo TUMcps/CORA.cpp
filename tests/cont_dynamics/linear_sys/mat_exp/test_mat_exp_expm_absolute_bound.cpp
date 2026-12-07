@@ -34,7 +34,9 @@ Tensor limit_by_powers(const Interval &A, double t) {
     const Tensor row3 = Tensor::concat({O, I, I}, 1);
     const Tensor G = Tensor::concat({row1, row2, row3}, 0);
     Tensor power = G;
-    for (int k = 1; k < 300; ++k) power = power.matmul(G);
+    for (int k = 1; k < 300; ++k) {
+        power = power.matmul(G);
+    }
     const Tensor aux = Tensor::concat({C.abs() * t, S * t, O}, 0);
     const int64_t n = A.inf().size(-2);
     return power.matmul(aux).slice(0, 2 * n, 3 * n);

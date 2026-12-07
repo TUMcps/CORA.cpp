@@ -43,9 +43,10 @@ namespace {
 
 /// Raises if the inputs of Zonotope::polytope are wrong.
 void aux_check_inputs(const Tensor &c) {
-    if (!(c.ndim() == 1))
+    if (!(c.ndim() == 1)) {
         CORA_FAIL(Error::not_supported,
                   std::string("polytope: it supports a single zonotope, not a batch"));
+    }
 }
 
 } // namespace
@@ -56,7 +57,9 @@ void aux_check_inputs(const Tensor &c) {
 Polytope Zonotope::polytope() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(c_);
+    if (checks.on()) {
+        aux_check_inputs(c_);
+    }
 
     // 1. halfspaces of the zonotope
     const auto [C, d] = priv_zonotope_halfspaces(*this);

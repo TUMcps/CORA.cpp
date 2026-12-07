@@ -74,10 +74,11 @@ std::vector<std::optional<std::vector<double>>> aux_vectors(const Zonotope &Z) {
             v[size_t(r)] = j < 0 ? c[size_t(r)] : G[size_t(j * n + r)];
             sum += v[size_t(r)] * v[size_t(r)];
         }
-        if (sum == 0)
+        if (sum == 0) {
             out.emplace_back();
-        else
+        } else {
             out.emplace_back(std::move(v));
+        }
     }
     return out;
 }
@@ -111,8 +112,9 @@ Tensor aux_row_norms(const Tensor &C) {
     // in blocks of rows, so that a large C is not squared as a whole
     std::vector<Tensor> blocks;
     const int64_t p = C.shape()[0];
-    for (int64_t first = 0; first < p; first += 64)
+    for (int64_t first = 0; first < p; first += 64) {
         blocks.push_back(C.slice(0, first, std::min<int64_t>(first + 64, p)).square().sum(1, true));
+    }
     return Tensor::concat(blocks, 0).sqrt();
 }
 
@@ -122,7 +124,9 @@ Zonotope aux_with_error(const Tensor &points, const Tensor &radius) {
     const Tensor c = points.slice(-1, 0, 1), G = points.slice(-1, 1, points.shape().back());
     // the columns as generator rows; the box is diagonal, its own transpose
     const Tensor rows = G.matrix_transpose();
-    if (!(radius.max().item() > 0)) return {c.squeeze(-1), rows};
+    if (!(radius.max().item() > 0)) {
+        return {c.squeeze(-1), rows};
+    }
     return {c.squeeze(-1), Tensor::concat({rows, radius.diag()}, -2)};
 }
 
@@ -169,7 +173,9 @@ class Homogeneous {
                 continue;
             }
             Vector &s = *vectors_[j];
-            if (s.left == 0) aux_restart(s);
+            if (s.left == 0) {
+                aux_restart(s);
+            }
             // the curvature acts on the state at the start of the step
             const int64_t k = s.y.shape()[0];
             const Zonotope point(s.y.squeeze(-1), s.y.zeros_like({0, k}));
@@ -223,9 +229,10 @@ Tensor aux_at_time(const std::vector<std::optional<Projected>> &spaces, double t
                    const Tensor &like) {
     std::vector<Tensor> columns;
     columns.reserve(spaces.size());
-    for (const auto &s : spaces)
+    for (const auto &s : spaces) {
         columns.push_back(s ? s->proj.matmul((s->H * t).expm().slice(-1, 0, 1))
                             : like.zeros_like({p, 1}));
+    }
     return Tensor::concat(columns, -1);
 }
 
@@ -264,7 +271,9 @@ ReachSet<> priv_reach_krylov(const LinearSys &sys, const Zonotope &R0,
 
     ReachSet<> R;
     Zonotope previous = R0.linear_map(C);
-    if (!on_time_interval) R.time_point.push_back(previous);
+    if (!on_time_interval) {
+        R.time_point.push_back(previous);
+    }
     std::optional<Interval> U0;
     const int steps = priv_num_steps(t_final, alg.time_step);
     for (int k = 1; k <= steps; ++k) {

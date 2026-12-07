@@ -84,9 +84,10 @@ int main() {
         for (std::size_t k = 0; k < R.time_point.size(); ++k) {
             const auto [lo, hi] = R.time_point[k].interval().gather();
             const Interval I = ref.time_point[k].interval();
-            for (int64_t i = 0; i < 2; ++i)
+            for (int64_t i = 0; i < 2; ++i) {
                 encloses = encloses && lo.data()[i] <= I.inf().data()[i] + 1e-9 &&
                            hi.data()[i] >= I.sup().data()[i] - 1e-9;
+            }
         }
         std::cout << "  encloses the CORA.cpp sets at all " << R.time_point.size()
                   << " time points: " << (encloses ? "yes" : "NO") << "\n";

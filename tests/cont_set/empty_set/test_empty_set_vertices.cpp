@@ -31,7 +31,9 @@ void the_empty_set_plots_as_nothing(const std::string &b) {
         Figure fig;
         plot(fig, EmptySet(3), dims);
         std::size_t polygons = 0;
-        for (const Figure::Layer &l : fig.layers()) polygons += l.polygons.size();
+        for (const Figure::Layer &l : fig.layers()) {
+            polygons += l.polygons.size();
+        }
         check(polygons == 0, b + ": nothing drawn in " + std::to_string(dims.size()) + "-D");
         check(!fig.svg().empty() && !fig.tikz().empty(), b + ": the writers still work");
     }

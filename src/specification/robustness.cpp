@@ -68,8 +68,9 @@ Halfspaces aux_halfspaces(const Polytope &P) {
     }
     const Polytope unit =
         Polytope(Tensor::concat(A, 0), Tensor::concat(b, 0)).normalize_constraints("A");
-    if (unit.b().numel() == 0)
+    if (unit.b().numel() == 0) {
         CORA_FAIL(Error::wrong_value, "robustness: the set of the specification has no halfspaces");
+    }
     return {unit.A().shape()[1], unit.A().data(), unit.b().data()};
 }
 
@@ -77,18 +78,29 @@ Halfspaces aux_halfspaces(const Polytope &P) {
 bool aux_solve(std::vector<double> M, std::vector<double> r, int64_t n, std::vector<double> &v) {
     const std::size_t N = static_cast<std::size_t>(n);
     double scale = 0;
-    for (const double e : M) scale = std::max(scale, std::abs(e));
+    for (const double e : M) {
+        scale = std::max(scale, std::abs(e));
+    }
     // eliminate column c below the pivot of largest magnitude
     for (std::size_t c = 0; c < N; ++c) {
         std::size_t piv = c;
-        for (std::size_t i = c + 1; i < N; ++i)
-            if (std::abs(M[i * N + c]) > std::abs(M[piv * N + c])) piv = i;
-        if (std::abs(M[piv * N + c]) <= machine_eps() * scale) return false;
-        for (std::size_t j = 0; j < N; ++j) std::swap(M[c * N + j], M[piv * N + j]);
+        for (std::size_t i = c + 1; i < N; ++i) {
+            if (std::abs(M[i * N + c]) > std::abs(M[piv * N + c])) {
+                piv = i;
+            }
+        }
+        if (std::abs(M[piv * N + c]) <= machine_eps() * scale) {
+            return false;
+        }
+        for (std::size_t j = 0; j < N; ++j) {
+            std::swap(M[c * N + j], M[piv * N + j]);
+        }
         std::swap(r[c], r[piv]);
         for (std::size_t i = c + 1; i < N; ++i) {
             const double f = M[i * N + c] / M[c * N + c];
-            for (std::size_t j = c; j < N; ++j) M[i * N + j] -= f * M[c * N + j];
+            for (std::size_t j = c; j < N; ++j) {
+                M[i * N + j] -= f * M[c * N + j];
+            }
             r[i] -= f * r[c];
         }
     }
@@ -96,7 +108,9 @@ bool aux_solve(std::vector<double> M, std::vector<double> r, int64_t n, std::vec
     v.assign(N, 0.0);
     for (std::size_t i = N; i-- > 0;) {
         double sum = r[i];
-        for (std::size_t j = i + 1; j < N; ++j) sum -= M[i * N + j] * v[j];
+        for (std::size_t j = i + 1; j < N; ++j) {
+            sum -= M[i * N + j] * v[j];
+        }
         v[i] = sum / M[i * N + i];
     }
     return true;
@@ -120,13 +134,18 @@ double aux_distance_one_norm(const Halfspaces &H, const std::vector<double> &p) 
     lp.Aineq.assign((m + 2 * n) * 3 * n, 0.0);
     lp.bineq.assign(m + 2 * n, 0.0);
     for (std::size_t i = 0; i < m; ++i) {
-        for (std::size_t j = 0; j < n; ++j) lp.Aineq[i * 3 * n + j] = H.C[i * n + j];
+        for (std::size_t j = 0; j < n; ++j) {
+            lp.Aineq[i * 3 * n + j] = H.C[i * n + j];
+        }
         lp.bineq[i] = H.d[i];
     }
-    for (std::size_t i = 0; i < 2 * n; ++i) lp.Aineq[(m + i) * 3 * n + n + i] = -1.0;
+    for (std::size_t i = 0; i < 2 * n; ++i) {
+        lp.Aineq[(m + i) * 3 * n + n + i] = -1.0;
+    }
     const LinProgResult r = linprog(lp);
-    if (r.status != LinProgResult::Status::optimal)
+    if (r.status != LinProgResult::Status::optimal) {
         CORA_FAIL(Error::solver_issue, "robustness: the distance to the set could not be computed");
+    }
     return r.fval;
 }
 
@@ -137,12 +156,18 @@ double aux_distance(const Halfspaces &H, const std::vector<double> &p) {
     std::vector<double> excess(m);
     for (std::size_t i = 0; i < m; ++i) {
         double v = -H.d[i];
-        for (std::size_t j = 0; j < n; ++j) v += H.C[i * n + j] * p[j];
+        for (std::size_t j = 0; j < n; ++j) {
+            v += H.C[i * n + j] * p[j];
+        }
         excess[i] = v;
-        if (v > 0) violated.push_back(i);
+        if (v > 0) {
+            violated.push_back(i);
+        }
     }
-    if (violated.size() == 1) return excess[violated[0]]; // the distance to that hyperplane
-    if (violated.size() == n) {                           // the vertex of the violated hyperplanes
+    if (violated.size() == 1) {
+        return excess[violated[0]]; // the distance to that hyperplane
+    }
+    if (violated.size() == n) { // the vertex of the violated hyperplanes
         std::vector<double> M, r, v;
         for (const std::size_t i : violated) {
             M.insert(M.end(), H.C.begin() + i * n, H.C.begin() + (i + 1) * n);
@@ -150,7 +175,9 @@ double aux_distance(const Halfspaces &H, const std::vector<double> &p) {
         }
         if (aux_solve(M, r, H.n, v)) {
             double sum = 0;
-            for (std::size_t j = 0; j < n; ++j) sum += (v[j] - p[j]) * (v[j] - p[j]);
+            for (std::size_t j = 0; j < n; ++j) {
+                sum += (v[j] - p[j]) * (v[j] - p[j]);
+            }
             return std::sqrt(sum);
         }
     }
@@ -170,7 +197,9 @@ double aux_point(const Specification &spec, const Polytope &P, const Halfspaces 
         nearest = std::numeric_limits<double>::infinity();
         for (std::size_t i = 0; i < H.d.size(); ++i) {
             double v = -H.d[i];
-            for (std::size_t j = 0; j < x.size(); ++j) v += H.C[i * x.size() + j] * x[j];
+            for (std::size_t j = 0; j < x.size(); ++j) {
+                v += H.C[i * x.size() + j] * x[j];
+            }
             nearest = std::min(nearest, std::abs(v));
         }
     } else {
@@ -187,27 +216,37 @@ void aux_window(const Specification &spec, const Tensor &points, const std::vect
     const std::size_t N = static_cast<std::size_t>(points.shape()[0]);
     const int64_t n = points.shape()[1];
     used = points;
-    for (std::size_t i = 0; i < N; ++i)
+    for (std::size_t i = 0; i < N; ++i) {
         if (!spec.time() ||
-            (spec.time()->first - tol <= times[i] && times[i] <= spec.time()->second + tol))
+            (spec.time()->first - tol <= times[i] && times[i] <= spec.time()->second + tol)) {
             active.push_back(i);
-    if (!spec.time() || !active.empty()) return;
+        }
+    }
+    if (!spec.time() || !active.empty()) {
+        return;
+    }
     // no point in the window: linear interpolation at its center
     const double center = 0.5 * (spec.time()->first + spec.time()->second);
     std::vector<std::size_t> order(N);
-    for (std::size_t i = 0; i < N; ++i) order[i] = i;
+    for (std::size_t i = 0; i < N; ++i) {
+        order[i] = i;
+    }
     std::sort(order.begin(), order.end(),
               [&](std::size_t a, std::size_t b) { return times[a] < times[b]; });
-    if (N < 2 || center < times[order.front()] || center > times[order.back()])
+    if (N < 2 || center < times[order.front()] || center > times[order.back()]) {
         CORA_FAIL(Error::special_error, "robustness: the window lies outside the times given");
+    }
     std::size_t hi = 1;
-    while (hi + 1 < N && times[order[hi]] < center) ++hi;
+    while (hi + 1 < N && times[order[hi]] < center) {
+        ++hi;
+    }
     const std::size_t a = order[hi - 1], b = order[hi];
     const double w = (center - times[a]) / (times[b] - times[a]);
     const std::vector<double> d = points.data();
     std::vector<double> row(static_cast<std::size_t>(n));
-    for (std::size_t j = 0; j < row.size(); ++j)
+    for (std::size_t j = 0; j < row.size(); ++j) {
         row[j] = (1 - w) * d[a * row.size() + j] + w * d[b * row.size() + j];
+    }
     used = Tensor::like(points, row, {1, n});
     active = {0};
 }
@@ -216,14 +255,17 @@ void aux_window(const Specification &spec, const Tensor &points, const std::vect
 std::vector<double> aux_values(const Specification &spec, const Tensor &points,
                                const std::vector<double> &times, double tol) {
     // the inputs, which the public entries pass on
-    if (spec.type() == SpecType::custom || spec.type() == SpecType::logic)
+    if (spec.type() == SpecType::custom || spec.type() == SpecType::logic) {
         CORA_FAIL(Error::not_supported,
                   "robustness: not supported for custom or logic specifications");
-    if (points.ndim() != 2)
+    }
+    if (points.ndim() != 2) {
         CORA_FAIL(Error::wrong_value, "robustness: give the points as (N, n), one per row");
-    if (spec.time() && times.size() != static_cast<std::size_t>(points.shape()[0]))
+    }
+    if (spec.time() && times.size() != static_cast<std::size_t>(points.shape()[0])) {
         CORA_FAIL(Error::special_error,
                   "robustness: a timed specification needs one time per point");
+    }
     const Polytope P = priv_polytope_of(spec.set());
     const Halfspaces H = aux_halfspaces(P);
     std::vector<std::size_t> active;
@@ -247,12 +289,17 @@ std::vector<double> aux_least_values(const std::vector<Specification> &specs, co
     std::vector<double> val;
     for (std::size_t k = 0; k < specs.size(); ++k) {
         const std::vector<double> v = aux_values(specs[k], points, {}, tol);
-        if (k == 0) val = v;
+        if (k == 0) {
+            val = v;
+        }
         // not an input check: the number of points follows from the windows
-        if (v.size() != val.size())
+        if (v.size() != val.size()) {
             CORA_FAIL(Error::special_error,
                       "robustness: the specifications are active for different points");
-        for (std::size_t i = 0; i < v.size(); ++i) val[i] = std::min(val[i], v[i]);
+        }
+        for (std::size_t i = 0; i < v.size(); ++i) {
+            val[i] = std::min(val[i], v[i]);
+        }
     }
     return val;
 }
@@ -266,8 +313,9 @@ void aux_check_inputs() { check_tol(std::nullopt, "robustness"); }
 /// Raises if the inputs of robustness are wrong.
 void aux_check_inputs(const std::vector<double> &times, const Tensor &points) {
     check_tol(std::nullopt, "robustness");
-    if (!(times.size() == static_cast<std::size_t>(points.ndim() == 2 ? points.shape()[0] : 0)))
+    if (!(times.size() == static_cast<std::size_t>(points.ndim() == 2 ? points.shape()[0] : 0))) {
         CORA_FAIL(Error::special_error, std::string("robustness: give one time per point"));
+    }
 }
 
 } // namespace
@@ -280,7 +328,9 @@ void aux_check_inputs(const std::vector<double> &times, const Tensor &points) {
 Tensor robustness(const Specification &spec, const Tensor &points) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs();
+    if (checks.on()) {
+        aux_check_inputs();
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(std::nullopt);
@@ -294,14 +344,18 @@ double robustness(const Specification &spec, const Tensor &points,
                   const std::vector<double> &times) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(times, points);
+    if (checks.on()) {
+        aux_check_inputs(times, points);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(std::nullopt);
     // 2. the least value starts at infinity
     double val = std::numeric_limits<double>::infinity();
     // 3. the least value over the points in the window
-    for (const double v : aux_values(spec, points, times, tol)) val = std::min(val, v);
+    for (const double v : aux_values(spec, points, times, tol)) {
+        val = std::min(val, v);
+    }
     // 4. the robustness of the trajectory
     return val;
 }
@@ -322,15 +376,20 @@ double robustness(const std::vector<Specification> &specs, const Tensor &points,
                   const std::vector<double> &times) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs();
+    if (checks.on()) {
+        aux_check_inputs();
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(std::nullopt);
     // 2. the least value starts at infinity
     double val = std::numeric_limits<double>::infinity();
     // 3. the least value over the specifications and the points in their windows
-    for (const Specification &spec : specs)
-        for (const double v : aux_values(spec, points, times, tol)) val = std::min(val, v);
+    for (const Specification &spec : specs) {
+        for (const double v : aux_values(spec, points, times, tol)) {
+            val = std::min(val, v);
+        }
+    }
     // 4. the robustness of the trajectory
     return val;
 }

@@ -83,10 +83,14 @@ class StepTimer {
     /// Also the device's peak so far at the step's end, as name's "_seconds" with "_peak_mib".
     StepTimer(std::map<std::string, double> *stats, const char *name, Device device);
     ~StepTimer() {
-        if (!stats_) return;
+        if (!stats_) {
+            return;
+        }
         (*stats_)[name_] += now_seconds() - started_;
         const int64_t peak = peak_ ? device_memory(device_).peak : -1;
-        if (peak < 0) return;
+        if (peak < 0) {
+            return;
+        }
         std::string key = name_;
         key = key.substr(0, key.rfind("_seconds")) + "_peak_mib";
         (*stats_)[key] = std::max((*stats_)[key], double(peak) / 1048576.0);

@@ -49,19 +49,29 @@ aux_run(const NonlinearSysDT &self, const SimulationProblem &problem, int steps)
     const int64_t m = self.input_dim();
     // the input at step k: the signal's, the constant one, or 0
     const auto input_at = [&](int k) -> std::optional<Tensor> {
-        if (m == 0) return std::nullopt;
-        if (problem.input_signal) return (*problem.input_signal)[std::size_t(k)];
-        if (problem.input) return problem.input;
+        if (m == 0) {
+            return std::nullopt;
+        }
+        if (problem.input_signal) {
+            return (*problem.input_signal)[std::size_t(k)];
+        }
+        if (problem.input) {
+            return problem.input;
+        }
         return x0.zeros_like({m});
     };
     std::vector<Tensor> xs, ys;
     Tensor x = x0;
     xs.push_back(x);
-    if (problem.with_output) ys.push_back(self.output(x, input_at(0)));
+    if (problem.with_output) {
+        ys.push_back(self.output(x, input_at(0)));
+    }
     for (int k = 0; k < steps; ++k) {
         x = self.next_state(x, input_at(k));
         xs.push_back(x);
-        if (problem.with_output) ys.push_back(self.output(x, input_at(k + 1)));
+        if (problem.with_output) {
+            ys.push_back(self.output(x, input_at(k + 1)));
+        }
     }
     return {xs, ys};
 }
@@ -71,33 +81,39 @@ aux_run(const NonlinearSysDT &self, const SimulationProblem &problem, int steps)
 
 /// Raises if the inputs of NonlinearSysDT::simulate are wrong.
 void aux_check_steps(int steps, double time_step, const SimulationProblem &problem) {
-    if (!(std::abs(steps * time_step - problem.t_final) <= numerics::kStepCount * time_step))
+    if (!(std::abs(steps * time_step - problem.t_final) <= numerics::kStepCount * time_step)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("simulate: the final time has to be a multiple of the "
                               "sampling time"));
+    }
     const std::size_t needed = std::size_t(steps) + (problem.with_output ? 1 : 0);
-    if (!(!problem.input_signal || problem.input_signal->size() == needed))
+    if (!(!problem.input_signal || problem.input_signal->size() == needed)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "simulate: input_signal must hold one input per " +
                       std::string(problem.with_output ? "time point" : "step") + " (" +
                       std::to_string(needed) + ")");
+    }
 }
 
 /// Raises if the inputs of NonlinearSysDT::simulate are wrong.
 void aux_check_inputs(const NonlinearSysDT &self, const Tensor &x0, int64_t m,
                       const SimulationProblem &problem, double time_step) {
-    if (!(x0.defined() && x0.shape().size() == 2 && x0.shape()[1] == self.dim()))
+    if (!(x0.defined() && x0.shape().size() == 2 && x0.shape()[1] == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "simulate: the start points must be rows (N, " +
                                                  std::to_string(self.dim()) + ")");
-    if (!(m > 0 || (!problem.input && !problem.input_signal)))
+    }
+    if (!(m > 0 || (!problem.input && !problem.input_signal))) {
         CORA_FAIL(Error::not_supported,
                   std::string("simulate: the system has no inputs; leave input empty"));
-    if (!(!(problem.input && problem.input_signal)))
+    }
+    if (!(!(problem.input && problem.input_signal))) {
         CORA_FAIL(Error::wrong_value,
                   std::string("simulate: give input or input_signal, not both"));
-    if (!(problem.t_final > 0 && problem.t_final < 1e300))
+    }
+    if (!(problem.t_final > 0 && problem.t_final < 1e300)) {
         CORA_FAIL(Error::wrong_value, "simulate: t_final must be positive and finite, got " +
                                           std::to_string(problem.t_final));
+    }
     aux_check_steps(aux_steps(problem, time_step), time_step, problem);
 }
 
@@ -109,8 +125,9 @@ void aux_check_inputs(const NonlinearSysDT &self, const Tensor &x0, int64_t m,
 Trajectory NonlinearSysDT::simulate(const SimulationProblem &problem) const {
     // check inputs
     InputChecks checks;
-    if (checks.on())
+    if (checks.on()) {
         aux_check_inputs(*this, problem.initial_state, input_dim(), problem, time_step_);
+    }
 
     // 1. the number of steps
     const int steps = aux_steps(problem, time_step_);

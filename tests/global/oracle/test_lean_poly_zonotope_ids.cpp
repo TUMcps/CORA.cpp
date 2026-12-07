@@ -45,7 +45,9 @@ const std::vector<PolyDims> kDims = {{2, 3, 2, 0}, {2, 6, 3, 2}, {3, 9, 4, 3}, {
 /// A vector (n) of n numbers in [-1, 1).
 Tensor aux_values(oracle::Random &rnd, std::size_t n) {
     std::vector<double> v(n);
-    for (double &x : v) x = rnd.uniform(-1, 1);
+    for (double &x : v) {
+        x = rnd.uniform(-1, 1);
+    }
     return Tensor::from_data(v, {int64_t(n)});
 }
 
@@ -55,7 +57,9 @@ Tensor aux_values(oracle::Random &rnd, std::size_t n) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
 
     // identifiers renamed: two factors to one (they merge), then all of them
     oracle::run("polyZonotope.replaceId", [](oracle::Random &rnd) {
@@ -67,7 +71,9 @@ int main() {
                           L.replace_id({id[0], id[1]}, {id[1], id[1]}));
             oracle::check("rename", P.replace_id({id[0]}, {41}), L.replace_id({id[0]}, {41}));
             std::vector<int64_t> all(id.size());
-            for (std::size_t i = 0; i < id.size(); ++i) all[i] = i < 2 ? 50 : 60 + int64_t(i);
+            for (std::size_t i = 0; i < id.size(); ++i) {
+                all[i] = i < 2 ? 50 : 60 + int64_t(i);
+            }
             oracle::check("all", P.replace_id(all), L.replace_id(all));
         }
     });
@@ -116,7 +122,9 @@ int main() {
         for (const PolyDims &s : kDims) {
             const PolyZonotope P = oracle::poly_of(oracle::poly_columns(rnd, s));
             std::vector<int64_t> dims(std::size_t(s.n));
-            for (int64_t i = 0; i < s.n; ++i) dims[std::size_t(i)] = s.n - 1 - i;
+            for (int64_t i = 0; i < s.n; ++i) {
+                dims[std::size_t(i)] = s.n - 1 - i;
+            }
             oracle::check(P.lift(s.n, dims), lean::PolyZonotope(P).lift(s.n, dims));
         }
     });

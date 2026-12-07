@@ -38,10 +38,11 @@ namespace {
 
 /// Raises if the inputs of Interval::atan2 are wrong.
 void aux_check_inputs(const Interval &I2, const Tensor &inf) {
-    if (!(I2.inf().shape() == inf.shape()))
+    if (!(I2.inf().shape() == inf.shape())) {
         CORA_FAIL(Error::dimension_mismatch,
                   "atan2: the intervals must have one shape, got the bounds " +
                       shape_text(inf.shape()) + " and " + shape_text(I2.inf().shape()));
+    }
 }
 
 } // namespace
@@ -52,7 +53,9 @@ void aux_check_inputs(const Interval &I2, const Tensor &inf) {
 Interval Interval::atan2(const Interval &I2) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(I2, inf_);
+    if (checks.on()) {
+        aux_check_inputs(I2, inf_);
+    }
 
     // 1. the angles at two corners
     const Tensor r1 = inf_.atan2(I2.inf()), r2 = inf_.atan2(I2.sup());

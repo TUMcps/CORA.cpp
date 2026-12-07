@@ -37,9 +37,13 @@ std::pair<PolyZonotope, lean::PolyZonotope> aux_sets(oracle::Random &rnd, int64_
     }
     // a constant column, and one that repeats another
     E[std::size_t(h / 2)] = std::vector<int>(std::size_t(p + 1), 0);
-    if (repeats && h > 3) E[std::size_t(h - 1)] = E[0];
+    if (repeats && h > 3) {
+        E[std::size_t(h - 1)] = E[0];
+    }
     std::vector<int64_t> id(std::size_t(p + 1), 0);
-    for (int64_t i = 0; i <= p; ++i) id[std::size_t(i)] = 2 * i + 3;
+    for (int64_t i = 0; i <= p; ++i) {
+        id[std::size_t(i)] = 2 * i + 3;
+    }
     const Tensor c = rnd.vector(n), G = rnd.matrix(n, h), GI = rnd.matrix(n, q);
     return {PolyZonotope(c.squeeze(-1), G.matrix_transpose(), GI.matrix_transpose(), E, id),
             lean::PolyZonotope::construct(c, G, GI, E, id)};
@@ -51,13 +55,16 @@ std::pair<PolyZonotope, lean::PolyZonotope> aux_sets(oracle::Random &rnd, int64_
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("polyZonotope.compact", [](oracle::Random &rnd) {
-        for (const auto &[n, h, p, q] : {std::tuple{2, 4, 2, 0}, {3, 6, 3, 2}, {4, 9, 4, 3}})
+        for (const auto &[n, h, p, q] : {std::tuple{2, 4, 2, 0}, {3, 6, 3, 2}, {4, 9, 4, 3}}) {
             for (const bool repeats : {false, true}) {
                 const auto [P, theirs] = aux_sets(rnd, n, h, p, q, repeats);
                 oracle::check(P.compact(), theirs.compact());
             }
+        }
     });
     return test::finish("lean poly_zonotope compact");
 }

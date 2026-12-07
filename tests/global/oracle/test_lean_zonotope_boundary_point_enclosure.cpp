@@ -24,7 +24,9 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("zonotope.boundaryPoint", [](test::oracle::Random &rnd) {
         for (const auto &[n, m] : {std::pair{2, 3}, {3, 6}, {4, 8}}) {
             const Zonotope Z = rnd.zonotope(n, m);
@@ -36,7 +38,9 @@ int main() {
                 const std::optional<lean::Interval> box = lean::Zonotope(Z).boundary_point(
                     lean::Tensor::from(dir), lean::Tensor::from(start));
                 test::check(box.has_value(), "zonotope.boundaryPoint: the oracle bounds the ray");
-                if (box) test::oracle::check_inside(Interval(x, x), *box);
+                if (box) {
+                    test::oracle::check_inside(Interval(x, x), *box);
+                }
             }
         }
     });

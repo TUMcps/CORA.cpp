@@ -51,7 +51,9 @@ void contractor_property(const std::string &name) {
         // walk the circle and test the points that lie in the box
         for (int s = 0; s < 400; ++s) {
             const double x = a + r * std::cos(0.0157 * s), y = bb + r * std::sin(0.0157 * s);
-            if (x < lo[0] || x > hi[0] || y < lo[1] || y > hi[1]) continue;
+            if (x < lo[0] || x > hi[0] || y < lo[1] || y > hi[1]) {
+                continue;
+            }
             check(J.has_value() && J->contains(vec({x, y}), 1e-12),
                   name + ": a solution stays in the box");
         }
@@ -102,10 +104,12 @@ void periodic_property(const std::string &name) {
         const LevelSet ls(sin(Expr::var(0)) - c, 1, CompOp::eq);
         const auto J = ls.tighten_domain(test::box({lo}, {hi}));
         // the solutions of sin x = c on a fine grid of the box, where the sign of sin x - c flips
-        for (double x = lo; x < hi; x += 0.01)
-            if ((std::sin(x) - c) * (std::sin(x + 0.01) - c) <= 0)
+        for (double x = lo; x < hi; x += 0.01) {
+            if ((std::sin(x) - c) * (std::sin(x + 0.01) - c) <= 0) {
                 check(J.has_value() && J->contains(vec({x}), 1e-2),
                       name + ": a sine solution stays");
+            }
+        }
     }
 }
 

@@ -40,24 +40,30 @@ Tensor aux_embed(const Tensor &x, int64_t N, const std::vector<int64_t> &dims) {
     zero_shape.back() = 1;
     // the zero entry is entry n of the padded vectors; a position nobody maps to selects it
     std::vector<int64_t> source(N, n);
-    for (int64_t i = 0; i < n; ++i) source[dims[i]] = i;
+    for (int64_t i = 0; i < n; ++i) {
+        source[dims[i]] = i;
+    }
     return Tensor::concat({x, x.zeros_like(zero_shape)}, -1).take(source, -1);
 }
 
 /// What is wrong with N and the positions dims for a zonotope of dimension n, or "" if nothing.
 std::string aux_problem(int64_t N, const std::vector<int64_t> &dims, int64_t n) {
-    if (N < n)
+    if (N < n) {
         return "the space of " + std::to_string(N) +
                " dimensions must not be smaller than the "
                "zonotope of " +
                std::to_string(n);
-    if (int64_t(dims.size()) != n)
+    }
+    if (int64_t(dims.size()) != n) {
         return "one position per state is needed, got " + std::to_string(dims.size()) + " for " +
                std::to_string(n);
-    for (const int64_t d : dims)
-        if (d < 0 || d >= N)
+    }
+    for (const int64_t d : dims) {
+        if (d < 0 || d >= N) {
             return "the position " + std::to_string(d) + " is not in [0, " + std::to_string(N) +
                    ")";
+        }
+    }
     return "";
 }
 
@@ -68,8 +74,9 @@ std::string aux_problem(int64_t N, const std::vector<int64_t> &dims, int64_t n) 
 void aux_check_inputs(const Zonotope &self, int64_t N, const std::vector<int64_t> &dims,
                       int64_t elem_rank) {
     const std::string problem = aux_problem(N, dims, self.dim());
-    if (!(problem.empty() && elem_rank == 1))
+    if (!(problem.empty() && elem_rank == 1)) {
         CORA_FAIL(Error::wrong_value, "project_high_dim: " + problem);
+    }
 }
 
 } // namespace
@@ -80,7 +87,9 @@ void aux_check_inputs(const Zonotope &self, int64_t N, const std::vector<int64_t
 Zonotope Zonotope::project_high_dim(int64_t N, const std::vector<int64_t> &dims) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, N, dims, elem_rank_);
+    if (checks.on()) {
+        aux_check_inputs(*this, N, dims, elem_rank_);
+    }
 
     // 1. zonotope: center and generators embedded in N dimensions
     return {aux_embed(c_, N, dims), aux_embed(G_, N, dims)};

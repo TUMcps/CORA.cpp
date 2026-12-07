@@ -83,8 +83,12 @@ inline ScalarInterval times_zero_inf(const ScalarInterval &a, const ScalarInterv
 /// The square: nonnegative, 0 at the lower end if the interval holds 0.
 inline ScalarInterval square(const ScalarInterval &a) {
     const double lo = a.lo * a.lo, hi = a.hi * a.hi;
-    if (a.lo >= 0) return {lo, hi};
-    if (a.hi <= 0) return {hi, lo};
+    if (a.lo >= 0) {
+        return {lo, hi};
+    }
+    if (a.hi <= 0) {
+        return {hi, lo};
+    }
     return {0.0, std::max(lo, hi)};
 }
 

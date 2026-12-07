@@ -43,7 +43,9 @@ struct PolyColumns {
 /// The identifiers of p factors: 3, 5, 7, ..., each raised by shift.
 inline std::vector<int64_t> poly_ids(int64_t p, int64_t shift = 0) {
     std::vector<int64_t> id(static_cast<std::size_t>(p));
-    for (int64_t i = 0; i < p; ++i) id[std::size_t(i)] = 2 * i + 3 + shift;
+    for (int64_t i = 0; i < p; ++i) {
+        id[std::size_t(i)] = 2 * i + 3 + shift;
+    }
     return id;
 }
 
@@ -52,10 +54,14 @@ inline PolyColumns poly_columns(Random &rnd, const PolyDims &s, std::vector<int6
     cora::Exponents E;
     for (int64_t l = 0; l < s.h; ++l) {
         std::vector<int> col(std::size_t(s.p), 0);
-        for (int &e : col) e = static_cast<int>(rnd.uniform(0, 4));
+        for (int &e : col) {
+            e = static_cast<int>(rnd.uniform(0, 4));
+        }
         E.push_back(col);
     }
-    if (id.empty()) id = poly_ids(s.p);
+    if (id.empty()) {
+        id = poly_ids(s.p);
+    }
     return {rnd.vector(s.n), rnd.matrix(s.n, s.h), rnd.matrix(s.n, s.q), E, std::move(id)};
 }
 

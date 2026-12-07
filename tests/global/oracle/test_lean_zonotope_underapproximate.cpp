@@ -38,7 +38,9 @@ Tensor aux_eighths(const Tensor &x) { return (x * 8.0).round() * 0.125; }
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("zonotope.underapproximate", [](oracle::Random &rnd) {
         int compared = 0;
         for (const auto &[n, m] : {std::pair{2, 3}, {3, 5}, {5, 12}}) {
@@ -60,11 +62,13 @@ int main() {
                 const std::array<std::optional<lean::Tensor>, 2> vertices{pairs[k].plus,
                                                                           pairs[k].minus};
                 // vertices of the under-approximation
-                for (int side = 0; side < 2; ++side)
-                    if (vertices[side] && ++compared)
+                for (int side = 0; side < 2; ++side) {
+                    if (vertices[side] && ++compared) {
                         oracle::check(oracle::op_name(),
                                       V.slice(-2, 2 * k + side, 2 * k + side + 1).squeeze(-2),
                                       *vertices[side]);
+                    }
+                }
             }
         }
         test::check(compared > 0, "underapproximate: the oracle certifies some vertices");

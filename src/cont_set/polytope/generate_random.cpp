@@ -78,9 +78,13 @@ double aux_randn(Rng &rng) {
 /// The random unit vector of n numbers.
 Row aux_unit(Rng &rng, int64_t n) {
     Row v(static_cast<std::size_t>(n));
-    for (double &x : v) x = aux_randn(rng);
+    for (double &x : v) {
+        x = aux_randn(rng);
+    }
     const double norm = priv_norm(v);
-    for (double &x : v) x /= norm;
+    for (double &x : v) {
+        x /= norm;
+    }
     return v;
 }
 
@@ -95,22 +99,30 @@ void aux_check_consistency(const std::optional<int64_t> &n, const std::optional<
         CORA_FAIL(Error::wrong_value, "generate_random: " + text);
     };
     if (rows && *rows == 1) {
-        if (bounded && *bounded) fail("is_bounded cannot be true if only one constraint is given");
-        if (degenerate && *degenerate)
+        if (bounded && *bounded) {
+            fail("is_bounded cannot be true if only one constraint is given");
+        }
+        if (degenerate && *degenerate) {
             fail("is_degenerate cannot be true if only one constraint is given");
+        }
     }
-    if (n && rows && bounded && *bounded && *rows < *n + 1)
+    if (n && rows && bounded && *bounded && *rows < *n + 1) {
         fail("is_bounded cannot be true if the number of constraints < dimension + 1");
-    if (n && *n == 1 && bounded && !*bounded && degenerate && *degenerate)
+    }
+    if (n && *n == 1 && bounded && !*bounded && degenerate && *degenerate) {
         fail("one-dimensional polytopes cannot be unbounded and degenerate at the same time");
+    }
 }
 
 /// The dimension, drawn from the number of rows or at random, when it is not given.
 int64_t aux_dimension(Rng &rng, const std::optional<int64_t> &rows,
                       const std::optional<bool> &degenerate, const std::optional<bool> &bounded) {
-    if (rows && (!bounded || *bounded))
+    if (rows && (!bounded || *bounded)) {
         return aux_randi(rng, 1, std::max<int64_t>(1, *rows - (degenerate && *degenerate ? 2 : 1)));
-    if (bounded && !*bounded && degenerate && *degenerate) return 2;
+    }
+    if (bounded && !*bounded && degenerate && *degenerate) {
+        return 2;
+    }
     return priv_random_dimension(rng);
 }
 
@@ -123,10 +135,11 @@ Options aux_options(Rng &rng, std::optional<int64_t> n, std::optional<int64_t> r
     if (n && rows) {
         if (bounded && *bounded) {
             const int64_t need = o.n + (degenerate && *degenerate ? 2 : 1);
-            if (*rows < need)
+            if (*rows < need) {
                 CORA_FAIL(Error::wrong_value,
                           "generate_random: a bounded polytope needs at least " +
                               std::to_string(need) + " constraints in this dimension");
+            }
         } else if (!bounded) {
             // not asked for: bounded if there are enough rows for a simplex
             bounded = *rows >= o.n + 1;
@@ -185,8 +198,9 @@ Rows2 aux_bounded(Rng &rng, const Options &o) {
         // a random order, then the last two rows opposite
         std::vector<std::size_t> order(r.A.size());
         std::iota(order.begin(), order.end(), std::size_t{0});
-        for (std::size_t i = order.size(); i > 1; --i)
+        for (std::size_t i = order.size(); i > 1; --i) {
             std::swap(order[i - 1], order[std::size_t(aux_randi(rng, 0, int64_t(i) - 1))]);
+        }
         Rows A;
         Row b;
         for (const std::size_t i : order) {
@@ -196,7 +210,9 @@ Rows2 aux_bounded(Rng &rng, const Options &o) {
         r.A = A;
         r.b = b;
         const std::size_t last = r.A.size() - 1;
-        for (std::size_t j = 0; j < n; ++j) r.A[last - 1][j] = -r.A[last][j];
+        for (std::size_t j = 0; j < n; ++j) {
+            r.A[last - 1][j] = -r.A[last][j];
+        }
         r.b[last - 1] = -r.b[last];
     }
     return r;
@@ -245,7 +261,9 @@ Rows2 aux_unbounded(Rng &rng, const Options &o) {
         r.b.push_back(1.0);
     }
     if (o.degenerate) {
-        for (std::size_t j = 0; j < n; ++j) r.A[count - 2][j] = -r.A[count - 1][j];
+        for (std::size_t j = 0; j < n; ++j) {
+            r.A[count - 2][j] = -r.A[count - 1][j];
+        }
         r.b[count - 2] = -r.b[count - 1];
     }
     return r;
@@ -275,14 +293,16 @@ CORA_FROM_NUMBERS Tensor aux_shifted(const Tensor &b, const Tensor &A, Rng &rng,
 /// Raises if the inputs of Polytope::generate_random are wrong.
 void aux_check_inputs(const std::optional<int64_t> &dimension,
                       const std::optional<int64_t> &nr_constraints) {
-    if (!(!dimension || *dimension >= 1))
+    if (!(!dimension || *dimension >= 1)) {
         CORA_FAIL(Error::wrong_value,
                   "generate_random: the dimension must be a positive integer, got " +
                       std::to_string(*dimension));
-    if (!(!nr_constraints || *nr_constraints >= 1))
+    }
+    if (!(!nr_constraints || *nr_constraints >= 1)) {
         CORA_FAIL(Error::wrong_value,
                   "generate_random: the number of constraints must be a positive integer, got " +
                       std::to_string(*nr_constraints));
+    }
 }
 
 } // namespace
@@ -296,7 +316,9 @@ CORA_FROM_NUMBERS Polytope Polytope::generate_random(Rng &rng, std::optional<int
                                                      std::optional<bool> is_bounded) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(dimension, nr_constraints);
+    if (checks.on()) {
+        aux_check_inputs(dimension, nr_constraints);
+    }
 
     // 1. the options that are given must agree
     aux_check_consistency(dimension, nr_constraints, is_degenerate, is_bounded);

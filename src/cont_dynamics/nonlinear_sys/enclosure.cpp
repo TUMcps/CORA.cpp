@@ -39,8 +39,9 @@ namespace cora {
 Range NonlinearSys::enclosure(const Range &x, const std::optional<Range> &u) const {
     // check inputs
     InputChecks checks;
-    if (checks.on())
+    if (checks.on()) {
         validate_point("enclosure", x.lo, u ? std::optional<Tensor>(u->lo) : std::nullopt);
+    }
 
     // 1. the enclosures: lower and upper bounds
     std::vector<Tensor> lo, hi;

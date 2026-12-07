@@ -32,9 +32,10 @@ void reduce_property(const std::string &b) {
                   R.nr_generators() <= order * 4,
               b + ": the shape and the number of generators");
         bool inside = true;
-        for (int trial = 0; trial < 20; ++trial)
+        for (int trial = 0; trial < 20; ++trial) {
             inside =
                 inside && R.contains(test::member(A, test::coefficients(rng, 9)), "exact", 1e-9);
+        }
         check(inside, b + ": the members are inside");
     }
     const Zonotope few = test::example();

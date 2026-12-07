@@ -75,9 +75,13 @@ int aux_physical_cores() {
         const fs::path list = entry.path() / "topology" / "thread_siblings_list";
         std::ifstream file(list);
         std::string siblings;
-        if (file && std::getline(file, siblings)) cores.insert(siblings);
+        if (file && std::getline(file, siblings)) {
+            cores.insert(siblings);
+        }
     }
-    if (!cores.empty()) return static_cast<int>(cores.size());
+    if (!cores.empty()) {
+        return static_cast<int>(cores.size());
+    }
     const unsigned reported = std::thread::hardware_concurrency();
     return reported > 0 ? static_cast<int>(reported) : 1;
 }
@@ -95,7 +99,9 @@ int aux_affinity() {
 #ifdef __linux__
     cpu_set_t set;
     CPU_ZERO(&set);
-    if (sched_getaffinity(0, sizeof(set), &set) == 0) return CPU_COUNT(&set);
+    if (sched_getaffinity(0, sizeof(set), &set) == 0) {
+        return CPU_COUNT(&set);
+    }
 #endif
     return 0;
 }
@@ -106,9 +112,13 @@ int aux_default_threads() {
     const int quota = quota_cpus(aux_read("/sys/fs/cgroup/cpu.max"),
                                  aux_read("/sys/fs/cgroup/cpu/cpu.cfs_quota_us"),
                                  aux_read("/sys/fs/cgroup/cpu/cpu.cfs_period_us"));
-    if (quota > 0) n = std::min(n, quota);
+    if (quota > 0) {
+        n = std::min(n, quota);
+    }
     const int affinity = aux_affinity();
-    if (affinity > 0) n = std::min(n, affinity);
+    if (affinity > 0) {
+        n = std::min(n, affinity);
+    }
     return std::max(1, n);
 }
 
@@ -118,7 +128,9 @@ int aux_requested() {
     for (const char *name : {"CORACPP_NUM_THREADS", "OMP_NUM_THREADS"}) {
         const char *value = std::getenv(name);
         const int n = value != nullptr ? std::atoi(value) : 0;
-        if (n > 0) return n;
+        if (n > 0) {
+            return n;
+        }
     }
     return 0;
 }
@@ -152,7 +164,9 @@ int quota_cpus(const std::string &cpu_max, const std::string &cfs_quota,
         std::istringstream(cfs_period) >> period;
     }
     // 3. no quota is no limit
-    if (quota <= 0 || period <= 0) return 0;
+    if (quota <= 0 || period <= 0) {
+        return 0;
+    }
     // 4. whole CPUs, rounded up
     return std::max(1, static_cast<int>(std::ceil(quota / period)));
 }
@@ -166,7 +180,9 @@ int available_threads() {
 // The pools, once: the environment's count, else the default.
 void configure_threads() {
     // 1. configured once
-    if (configured != 0) return;
+    if (configured != 0) {
+        return;
+    }
     // 2. the environment's count, if any
     const int requested = aux_requested();
     // 3. the environment's count, else the default
@@ -219,7 +235,9 @@ EigenThreads::~EigenThreads() {
 // The whole pool once the work clears the bar, else one thread: never a team in between.
 int threads_for(long long iterations, long long work) {
     // 1. one iteration or little work needs no pool
-    if (iterations <= 1 || work < kMinWorkPerThread) return 1; // no pool needed, none configured
+    if (iterations <= 1 || work < kMinWorkPerThread) {
+        return 1; // no pool needed, none configured
+    }
     // 2. the whole pool once the work clears the bar, else one thread
     return work >= kMinWorkPerThread * max_threads() ? max_threads() : 1;
 }

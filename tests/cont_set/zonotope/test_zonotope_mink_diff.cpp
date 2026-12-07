@@ -40,9 +40,10 @@ void mink_diff_known_2d(const std::string &b) {
     const Zonotope half = square(1.0).mink_diff(segment);
     check(close(half.generators(), std::vector<double>{0.5, 0, 0, 0.5}, 1e-9),
           b + ": a segment out of a square");
-    for (const char *method : {"approx", "inner", "outer", "outer:coarse", "exact"})
+    for (const char *method : {"approx", "inner", "outer", "outer:coarse", "exact"}) {
         check(close(square(1.0).mink_diff(segment, method).generators(), half.generators(), 1e-9),
               std::string(b + ": in two dimensions the method ") + method + " is the exact one");
+    }
     check(close(square(1.0).mink_diff(vec({0.25, 0.0})).center(), std::vector<double>{-0.25, 0}, 0),
           b + ": a point shifts the center");
     check(close(square(1.0).mink_diff(Zonotope(vec({0.5, 0.0}), Tensor::zeros({0, 2}))).center(),
@@ -91,9 +92,10 @@ void mink_diff_property(const std::string &b) {
 void mink_diff_refuses() {
     const Zonotope cube(vec({0.0, 0.0, 0.0}), Tensor::eye(3));
     const Zonotope small(vec({0.0, 0.0, 0.0}), Tensor::eye(3) * 0.5);
-    for (const char *method : {"inner:conZonotope", "inner:RaghuramanKoeln", "outer:scaling"})
+    for (const char *method : {"inner:conZonotope", "inner:RaghuramanKoeln", "outer:scaling"}) {
         check(test::raises([&] { cube.mink_diff(small, method); }, Error::not_supported),
               std::string("mink_diff: ") + method);
+    }
     check(test::raises([&] { cube.mink_diff(small, "other"); }, Error::wrong_value),
           "mink_diff: unknown method");
     check(test::raises([&] { cube.mink_diff(square(1.0)); }, Error::dimension_mismatch),

@@ -49,9 +49,11 @@ std::vector<Column> aux_columns(const Tensor &T) {
     const std::vector<double> data = T.data();
     const Column zero(std::size_t(n), 0.0);
     std::vector<Column> out(std::size_t(k), zero);
-    for (int64_t i = 0; i < n; ++i)
-        for (int64_t j = 0; j < k; ++j)
+    for (int64_t i = 0; i < n; ++i) {
+        for (int64_t j = 0; j < k; ++j) {
             out[std::size_t(j)][std::size_t(i)] = data[std::size_t(i * k + j)];
+        }
+    }
     return out;
 }
 
@@ -60,9 +62,11 @@ Tensor aux_tensor(const Tensor &like, const std::vector<Column> &columns, int64_
     // row-major, as the tensor
     const int64_t k = int64_t(columns.size());
     std::vector<double> data(std::size_t(n * k));
-    for (int64_t i = 0; i < n; ++i)
-        for (int64_t j = 0; j < k; ++j)
+    for (int64_t i = 0; i < n; ++i) {
+        for (int64_t j = 0; j < k; ++j) {
             data[std::size_t(i * k + j)] = columns[std::size_t(j)][std::size_t(i)];
+        }
+    }
     return Tensor::like(like, data, {n, k});
 }
 
@@ -98,7 +102,9 @@ void aux_store(PrivRows &r, const Host &h) {
 /// n new factors: a row of every exponent, and n columns with a one in the new rows' place.
 void aux_new_factors(Host &h, std::size_t count) {
     const std::size_t p = h.ids.size();
-    for (std::vector<int> &column : h.E) column.resize(p + count, 0);
+    for (std::vector<int> &column : h.E) {
+        column.resize(p + count, 0);
+    }
     h.last_id = std::max(h.last_id, h.ids.empty() ? int64_t{0}
                                                   : *std::max_element(h.ids.begin(), h.ids.end()));
     for (std::size_t j = 0; j < count; ++j) {
@@ -121,7 +127,9 @@ void aux_restructure(Host &h) {
 /// The columns of diag(d) with a positive entry as independent generators (all with keep_zero).
 void aux_add_diagonal(Host &h, const Column &d, bool keep_zero) {
     for (std::size_t i = 0; i < d.size(); ++i) {
-        if (!keep_zero && !(d[i] > 0)) continue;
+        if (!keep_zero && !(d[i] > 0)) {
+            continue;
+        }
         Column column(std::size_t(h.n), 0.0);
         column[i] = d[i];
         h.GI.push_back(column);
@@ -139,7 +147,9 @@ Column aux_reduce(Host &h, double nr_gen) {
     Column d(std::size_t(h.n), 0.0);
     const double N = double(h.n);
     const std::size_t P = h.G.size(), Q = h.GI.size();
-    if (!(nr_gen < double(P + Q))) return d;
+    if (!(nr_gen < double(P + Q))) {
+        return d;
+    }
     const double order = nr_gen / N;
     const std::size_t keep = std::size_t(std::max(0.0, std::floor(N * order - N)));
     if (double(P + Q) > N * order) {
@@ -149,9 +159,11 @@ Column aux_reduce(Host &h, double nr_gen) {
                    std::all_of(h.E[j].begin(), h.E[j].end(), [](int e) { return e % 2 == 0; });
         };
         Column len(P + Q, 0.0);
-        for (std::size_t j = 0; j < P + Q; ++j)
-            for (const double g : (j < P ? h.G[j] : h.GI[j - P]))
+        for (std::size_t j = 0; j < P + Q; ++j) {
+            for (const double g : (j < P ? h.G[j] : h.GI[j - P])) {
                 len[j] += (even(j) ? 0.25 : 1.0) * g * g;
+            }
+        }
         std::vector<std::size_t> order_of(P + Q);
         std::iota(order_of.begin(), order_of.end(), std::size_t{0});
         std::sort(order_of.begin(), order_of.end(), [&](std::size_t a, std::size_t b) {
@@ -159,29 +171,37 @@ Column aux_reduce(Host &h, double nr_gen) {
         });
         // the removed ones into the shift and the box
         std::vector<bool> removed(P + Q, false);
-        for (std::size_t k = std::min(keep, P + Q); k < P + Q; ++k) removed[order_of[k]] = true;
+        for (std::size_t k = std::min(keep, P + Q); k < P + Q; ++k) {
+            removed[order_of[k]] = true;
+        }
         for (std::size_t j = 0; j < P + Q; ++j) {
-            if (!removed[j]) continue;
+            if (!removed[j]) {
+                continue;
+            }
             const Column &g = j < P ? h.G[j] : h.GI[j - P];
             for (std::size_t i = 0; i < g.size(); ++i) {
                 d[i] += even(j) ? 0.5 * std::abs(g[i]) : std::abs(g[i]);
-                if (even(j)) h.c[i] += 0.5 * g[i];
+                if (even(j)) {
+                    h.c[i] += 0.5 * g[i];
+                }
             }
         }
         // the kept columns, and the exponents they keep
         std::vector<Column> G, GI;
         Exponents E;
         std::vector<int64_t> src;
-        for (std::size_t j = 0; j < P; ++j)
+        for (std::size_t j = 0; j < P; ++j) {
             if (!removed[j]) {
                 G.push_back(h.G[j]);
                 E.push_back(h.E[j]);
             }
-        for (std::size_t j = 0; j < Q; ++j)
+        }
+        for (std::size_t j = 0; j < Q; ++j) {
             if (!removed[P + j]) {
                 GI.push_back(h.GI[j]);
                 src.push_back(h.gi_src[j]);
             }
+        }
         h.G = G;
         h.GI = GI;
         h.E = E;
@@ -189,22 +209,28 @@ Column aux_reduce(Host &h, double nr_gen) {
     }
     // the factors that no generator uses leave
     std::vector<std::size_t> used;
-    for (std::size_t r = 0; r < h.ids.size(); ++r)
+    for (std::size_t r = 0; r < h.ids.size(); ++r) {
         if (std::any_of(h.E.begin(), h.E.end(),
-                        [&](const std::vector<int> &col) { return col[r] > 0; }))
+                        [&](const std::vector<int> &col) { return col[r] > 0; })) {
             used.push_back(r);
+        }
+    }
     // the exponents of the used factors only
     Exponents E;
     E.reserve(h.E.size());
     for (const std::vector<int> &col : h.E) {
         std::vector<int> kept;
         kept.reserve(used.size());
-        for (const std::size_t r : used) kept.push_back(col[r]);
+        for (const std::size_t r : used) {
+            kept.push_back(col[r]);
+        }
         E.push_back(kept);
     }
     std::vector<int64_t> ids;
     ids.reserve(used.size());
-    for (const std::size_t r : used) ids.push_back(h.ids[r]);
+    for (const std::size_t r : used) {
+        ids.push_back(h.ids[r]);
+    }
     h.last_id = std::max(h.last_id, h.ids.empty() ? int64_t{0}
                                                   : *std::max_element(h.ids.begin(), h.ids.end()));
     h.E = E;
@@ -220,7 +246,9 @@ void aux_merge(Host &h) {
     std::vector<std::vector<std::size_t>> members;
     for (std::size_t j = 0; j < h.G.size(); ++j) {
         const auto [it, fresh] = place.emplace(h.E[j], members.size());
-        if (fresh) members.emplace_back();
+        if (fresh) {
+            members.emplace_back();
+        }
         members[it->second].push_back(j);
     }
     // each sum from the last member to the first, the nonzero ones kept
@@ -228,9 +256,14 @@ void aux_merge(Host &h) {
     Exponents E;
     for (const std::vector<std::size_t> &cols : members) {
         Column sum(std::size_t(h.n), 0.0);
-        for (const std::size_t j : std::ranges::reverse_view(cols))
-            for (std::size_t i = 0; i < sum.size(); ++i) sum[i] = h.G[j][i] + sum[i];
-        if (std::all_of(sum.begin(), sum.end(), [](double v) { return v == 0.0; })) continue;
+        for (const std::size_t j : std::ranges::reverse_view(cols)) {
+            for (std::size_t i = 0; i < sum.size(); ++i) {
+                sum[i] = h.G[j][i] + sum[i];
+            }
+        }
+        if (std::all_of(sum.begin(), sum.end(), [](double v) { return v == 0.0; })) {
+            continue;
+        }
         G.push_back(sum);
         E.push_back(h.E[cols.front()]);
     }
@@ -243,8 +276,9 @@ void aux_drop_zero_gi(Host &h) {
     std::vector<Column> GI;
     std::vector<int64_t> src;
     for (std::size_t j = 0; j < h.GI.size(); ++j) {
-        if (std::all_of(h.GI[j].begin(), h.GI[j].end(), [](double v) { return v == 0.0; }))
+        if (std::all_of(h.GI[j].begin(), h.GI[j].end(), [](double v) { return v == 0.0; })) {
             continue;
+        }
         GI.push_back(h.GI[j]);
         src.push_back(h.gi_src[j]);
     }
@@ -256,16 +290,21 @@ void aux_drop_zero_gi(Host &h) {
 /// max_gens_post, then the independent generators as dependent ones if remove_gi.
 void aux_pre_reduce(Host &h, int max_order, bool remove_gi, const NnOptions &options) {
     double limit = double(h.G.size() + h.GI.size());
-    if (options.num_generators > 0) limit = std::min(limit, double(options.num_generators));
+    if (options.num_generators > 0) {
+        limit = std::min(limit, double(options.num_generators));
+    }
     const int64_t post =
         options.max_gens_post >= 0 ? options.max_gens_post : 100 * options.num_generators;
-    if (options.do_pre_order_reduction && post > 0)
+    if (options.do_pre_order_reduction && post > 0) {
         limit = std::min(limit, std::pow(double(post), 1.0 / double(max_order)));
+    }
     if (double(h.G.size() + h.GI.size()) > limit) {
         const Column d = aux_reduce(h, limit);
         aux_add_diagonal(h, d, false);
     }
-    if (!h.GI.empty() && remove_gi) aux_restructure(h);
+    if (!h.GI.empty() && remove_gi) {
+        aux_restructure(h);
+    }
 }
 
 } // namespace
@@ -302,11 +341,12 @@ void priv_layer_poly(PrivRows &r, Activation activation, const std::vector<int> 
     std::vector<PrivApprox> approx(orders.size());
     int degree = 1;
     for (std::size_t i = 0; i < orders.size(); ++i) {
-        if (lines && orders[i] <= 1)
+        if (lines && orders[i] <= 1) {
             approx[i] = {{slope[i], middle[i]}, reach[i]};
-        else
+        } else {
             approx[i] = priv_approx_poly(activation, std::min(lo[i], hi[i]), std::max(lo[i], hi[i]),
                                          std::max(orders[i], 1), options.poly_method);
+        }
         degree = std::max(degree, int(approx[i].coeffs.size()) - 1);
     }
     // the polynomial of every neuron on its row
@@ -321,14 +361,22 @@ void priv_layer_poly(PrivRows &r, Activation activation, const std::vector<int> 
     // the rows of the neuron i, and its polynomial
     for (int64_t i = 0; i < n; ++i) {
         Column gi_row, g_row;
-        for (const Column &col : h.G) g_row.push_back(col[std::size_t(i)]);
-        for (const Column &col : h.GI) gi_row.push_back(col[std::size_t(i)]);
+        for (const Column &col : h.G) {
+            g_row.push_back(col[std::size_t(i)]);
+        }
+        for (const Column &col : h.GI) {
+            gi_row.push_back(col[std::size_t(i)]);
+        }
         const PrivNeuron y =
             priv_eval_poly(h.c[std::size_t(i)], g_row, gi_row, approx[std::size_t(i)].coeffs);
         // + 0.0: a zero coefficient times a negative generator is -0, the oracle's zero is +0
         h.c[std::size_t(i)] = y.c + 0.0;
-        for (std::size_t k = 0; k < y.G.size(); ++k) G[k][std::size_t(i)] = y.G[k] + 0.0;
-        for (std::size_t k = 0; k < y.GI.size(); ++k) GI[k][std::size_t(i)] = y.GI[k] + 0.0;
+        for (std::size_t k = 0; k < y.G.size(); ++k) {
+            G[k][std::size_t(i)] = y.G[k] + 0.0;
+        }
+        for (std::size_t k = 0; k < y.GI.size(); ++k) {
+            GI[k][std::size_t(i)] = y.GI[k] + 0.0;
+        }
         d[std::size_t(i)] = approx[std::size_t(i)].d;
     }
     // the exponents of the powers, the generators in their layout
@@ -343,7 +391,9 @@ void priv_layer_poly(PrivRows &r, Activation activation, const std::vector<int> 
         aux_add_diagonal(h, d, true);
         d = aux_reduce(h, double(options.num_generators));
         aux_drop_zero_gi(h);
-        if (!h.GI.empty() && remove_gi) aux_restructure(h);
+        if (!h.GI.empty() && remove_gi) {
+            aux_restructure(h);
+        }
     } else {
         aux_merge(h);
         aux_drop_zero_gi(h);
@@ -354,17 +404,23 @@ void priv_layer_poly(PrivRows &r, Activation activation, const std::vector<int> 
             aux_add_diagonal(h, d, false);
         } else {
             std::size_t count = 0;
-            for (const double v : d) count += v > 0 ? 1 : 0;
+            for (const double v : d) {
+                count += v > 0 ? 1 : 0;
+            }
             aux_new_factors(h, count);
             for (std::size_t i = 0; i < d.size(); ++i) {
-                if (!(d[i] > 0)) continue;
+                if (!(d[i] > 0)) {
+                    continue;
+                }
                 Column column(std::size_t(n), 0.0);
                 column[i] = d[i];
                 h.G.push_back(column);
             }
         }
     }
-    if (errors) *errors = d;
+    if (errors) {
+        *errors = d;
+    }
     aux_store(r, h);
 }
 

@@ -67,29 +67,36 @@ void aux_check_h(const Tensor &A, const Tensor &b, const Tensor &Ae, const Tenso
     const auto fail = [](const std::string &text) {
         CORA_FAIL(Error::wrong_input_in_constructor, "Polytope: " + text);
     };
-    if (!A.defined() || !b.defined() || !Ae.defined() || !be.defined())
+    if (!A.defined() || !b.defined() || !Ae.defined() || !be.defined()) {
         return fail("the constraints must be tensors");
-    if (A.ndim() < 2 || Ae.ndim() < 2)
+    }
+    if (A.ndim() < 2 || Ae.ndim() < 2) {
         return fail("the constraint matrices must be matrices (..., rows, n), got " +
                     shape_text(A.shape()) + " and " + shape_text(Ae.shape()));
+    }
     // the offsets are vectors (..., rows): one axis fewer than the matrices
-    if (b.ndim() != A.ndim() - 1 || be.ndim() != Ae.ndim() - 1)
+    if (b.ndim() != A.ndim() - 1 || be.ndim() != Ae.ndim() - 1) {
         return fail("the offsets must be vectors (..., rows), got " + shape_text(b.shape()) +
                     " and " + shape_text(be.shape()));
+    }
     // the rows of the matrices and of their offsets, and the columns of both matrices, must agree
-    if (aux_rows(A) != b.size(-1))
+    if (aux_rows(A) != b.size(-1)) {
         return fail("the number of rows does not hold between the arguments A and b: " +
                     shape_text(A.shape()) + " and " + shape_text(b.shape()));
-    if (aux_rows(Ae) != be.size(-1))
+    }
+    if (aux_rows(Ae) != be.size(-1)) {
         return fail("the number of rows does not hold between the arguments Ae and be: " +
                     shape_text(Ae.shape()) + " and " + shape_text(be.shape()));
-    if (A.shape().back() != Ae.shape().back())
+    }
+    if (A.shape().back() != Ae.shape().back()) {
         return fail("the number of columns does not hold between the arguments A and Ae: " +
                     shape_text(A.shape()) + " and " + shape_text(Ae.shape()));
+    }
     // a batch has one shape in all four parts
     if (aux_batch(A) != aux_batch(b, 1) || aux_batch(A) != aux_batch(Ae) ||
-        aux_batch(A) != aux_batch(be, 1))
+        aux_batch(A) != aux_batch(be, 1)) {
         return fail("the constraints must have one batch shape");
+    }
 }
 
 /// Why the vertices are no polytope, if they are none.
@@ -97,29 +104,45 @@ void aux_check_v(const Tensor &V) {
     const auto fail = [](const std::string &text) {
         CORA_FAIL(Error::wrong_input_in_constructor, "Polytope: " + text);
     };
-    if (!V.defined()) return fail("the vertices must be a tensor");
-    if (V.ndim() < 2)
+    if (!V.defined()) {
+        return fail("the vertices must be a tensor");
+    }
+    if (V.ndim() < 2) {
         return fail("the vertices must be a matrix (..., p, n), one per row, got " +
                     shape_text(V.shape()));
-    if (aux_has_nan(V)) return fail("vertices have to be non-nan");
-    if (V.size(-1) > 1 && aux_has_inf(V)) return fail("nD vertices for n > 1 have to be finite");
+    }
+    if (aux_has_nan(V)) {
+        return fail("vertices have to be non-nan");
+    }
+    if (V.size(-1) > 1 && aux_has_inf(V)) {
+        return fail("nD vertices for n > 1 have to be finite");
+    }
 }
 
 /// The rows of the halfspaces with an offset that is not +Inf (all, if the offsets are finite).
 std::vector<int64_t> aux_finite_rows(const Tensor &b) {
     const std::vector<double> values = b.data();
     std::vector<int64_t> keep;
-    for (std::size_t i = 0; i < values.size(); ++i)
-        if (!(std::isinf(values[i]) && values[i] > 0)) keep.push_back(int64_t(i));
+    for (std::size_t i = 0; i < values.size(); ++i) {
+        if (!(std::isinf(values[i]) && values[i] > 0)) {
+            keep.push_back(int64_t(i));
+        }
+    }
     return keep;
 }
 
 /// Whether an inequality offset is -Inf or an equality offset infinite: the set is empty.
 bool aux_infeasible_offset(const Tensor &b, const Tensor &be) {
-    for (const double x : b.data())
-        if (std::isinf(x) && x < 0) return true;
-    for (const double x : be.data())
-        if (std::isinf(x)) return true;
+    for (const double x : b.data()) {
+        if (std::isinf(x) && x < 0) {
+            return true;
+        }
+    }
+    for (const double x : be.data()) {
+        if (std::isinf(x)) {
+            return true;
+        }
+    }
     return false;
 }
 
@@ -129,12 +152,17 @@ bool aux_infeasible_offset(const Tensor &b, const Tensor &be) {
 /// The halfspaces without the rows of offset +Inf, which every point satisfies; a batch with such
 /// a row is not supported.
 std::pair<Tensor, Tensor> aux_without_infinite_rows(const Tensor &A, const Tensor &b) {
-    if (b.size(-1) == 0) return {A, b};
+    if (b.size(-1) == 0) {
+        return {A, b};
+    }
     const std::vector<int64_t> keep = aux_finite_rows(b);
-    if (int64_t(keep.size()) == b.numel()) return {A, b};
-    if (A.ndim() > 2)
+    if (int64_t(keep.size()) == b.numel()) {
+        return {A, b};
+    }
+    if (A.ndim() > 2) {
         CORA_FAIL(Error::not_supported,
                   "Polytope: a batch with an infinite offset is not supported");
+    }
     return {keep.empty() ? zeros_block(A, 0, A.shape().back()) : A.take(keep, -2),
             keep.empty() ? b.zeros_like({0}) : b.take(keep, -1)};
 }
@@ -160,15 +188,17 @@ std::pair<Tensor, Tensor> aux_inequality_block(const Tensor &Ae, const Tensor &b
 /// Raises if the inputs of Polytope::equalities are wrong.
 void aux_check_inputs(const Tensor &Ae, const Tensor &be) {
     // the equalities are matrices over the same dimension
-    if (!(Ae.defined() && be.defined() && Ae.ndim() >= 2 && be.ndim() >= 1))
+    if (!(Ae.defined() && be.defined() && Ae.ndim() >= 2 && be.ndim() >= 1)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   std::string("Polytope: the equalities must be a matrix (..., k, n) and "
                               "a vector (..., k)"));
+    }
     const auto [A, b] = aux_inequality_block(Ae, be);
     aux_check_h(A, b, Ae, be);
-    if (!(!aux_has_inf(be)))
+    if (!(!aux_has_inf(be))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   std::string("Polytope: the equality offsets must be finite"));
+    }
 }
 
 } // namespace
@@ -181,12 +211,18 @@ void aux_check_inputs(const Tensor &Ae, const Tensor &be) {
 Polytope::Polytope(Tensor V) : ContSet(kClassId), V_(std::move(V)) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_v(V_);
+    if (checks.on()) {
+        aux_check_v(V_);
+    }
 
     // 1. no vertex: the empty set
-    if (aux_rows(V_) == 0) empty_ = EmptyMask::all_members();
+    if (aux_rows(V_) == 0) {
+        empty_ = EmptyMask::all_members();
+    }
     // 2. in 1D only the extremes matter
-    if (V_.size(-1) == 1 && aux_rows(V_) > 0) V_ = aux_extremes_1d(V_);
+    if (V_.size(-1) == 1 && aux_rows(V_) > 0) {
+        V_ = aux_extremes_1d(V_);
+    }
 }
 
 Polytope::Polytope(Tensor A, Tensor b, Tensor Ae, Tensor be)
@@ -194,7 +230,9 @@ Polytope::Polytope(Tensor A, Tensor b, Tensor Ae, Tensor be)
       be_(std::move(be)) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_h(A_, b_, Ae_, be_);
+    if (checks.on()) {
+        aux_check_h(A_, b_, Ae_, be_);
+    }
 
     // 1. an offset +Inf is satisfied by every point: the row goes
     std::tie(A_, b_) = aux_without_infinite_rows(A_, b_);
@@ -214,7 +252,9 @@ Polytope::Polytope(const Tensor &A, Tensor b)
 Polytope Polytope::equalities(Tensor Ae, Tensor be) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(Ae, be);
+    if (checks.on()) {
+        aux_check_inputs(Ae, be);
+    }
 
     // 1. the inequality block: none
     auto [A, b] = aux_inequality_block(Ae, be);

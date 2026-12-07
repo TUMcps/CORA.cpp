@@ -41,7 +41,9 @@ Polytope aux_guard(test::oracle::Random &rnd, const Tensor &x0, int64_t n, bool 
         const Tensor row = A.slice(-2, int64_t(i), int64_t(i) + 1);
         b[i] = row.matmul(x0.expand_dims(-1)).item() + rnd.uniform(0.0, 0.3);
     }
-    if (!hyperplane) return {A, Tensor::from_data(b, {2})};
+    if (!hyperplane) {
+        return {A, Tensor::from_data(b, {2})};
+    }
     const Tensor Ae = A.slice(-2, 0, 1);
     return {A, Tensor::from_data(b, {2}), Ae, Ae.matmul(x0.expand_dims(-1)).squeeze(-1)};
 }
@@ -63,7 +65,9 @@ void aux_dyadic(std::vector<Zonotope> &sets, std::vector<Set> &reach, Polytope &
                       Tensor::from_data({0.5, 0.0, 0.125, 0.25}, {2, 2}));
     sets.emplace_back(Tensor::from_data({0.125, 0.25}, {2}),
                       Tensor::from_data({0.25, 0.125, 0.0, 0.5}, {2, 2}));
-    for (const Zonotope &Z : sets) reach.emplace_back(Z);
+    for (const Zonotope &Z : sets) {
+        reach.emplace_back(Z);
+    }
     guard = Polytope(Tensor::from_data({1.0, 1.0}, {1, 2}), Tensor::from_data({0.3125}, {1}));
     bases = {Tensor::eye(2), Tensor::from_data({0.0, 1.0, 1.0, 0.0}, {2, 2})};
 }
@@ -86,7 +90,9 @@ std::vector<Tensor> aux_bases(test::oracle::Random &rnd, int64_t n) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     // nondetGuard: the parallelotope of the sets, cut and boxed in two bases
     test::oracle::run("location.guardIntersect_nondetGuard", [](test::oracle::Random &rnd) {
         for (const int64_t n : {2, 3}) {
@@ -104,7 +110,9 @@ int main() {
                     const lean::ZonoBundle theirs = lean::Location::guard_intersect_nondet_guard(
                         bases, sets.front(), sets, guard, k);
                     test::check(mine.has_value(), "nondetGuard: the cut is not empty");
-                    if (mine) test::oracle::check(mine->as<ZonoBundle>(), theirs);
+                    if (mine) {
+                        test::oracle::check(mine->as<ZonoBundle>(), theirs);
+                    }
                 }
             }
         }
@@ -126,7 +134,9 @@ int main() {
                     const lean::ZonoBundle theirs = lean::Location::guard_intersect_con_zonotope(
                         bases, sets.front(), sets, guard, 1, k);
                     test::check(mine.has_value(), "conZonotope: the cut is not empty");
-                    if (mine) test::oracle::check(mine->as<ZonoBundle>(), theirs);
+                    if (mine) {
+                        test::oracle::check(mine->as<ZonoBundle>(), theirs);
+                    }
                 }
             }
         }
@@ -142,18 +152,20 @@ int main() {
         const std::optional<Set> cert =
             priv_guard_intersect_nondet_guard(reach, guard, bases, alg::CutBox::cert, 0, true);
         test::check(cert.has_value(), "nondetGuard cert: the cut is not empty");
-        if (cert)
+        if (cert) {
             test::oracle::check(cert->as<ZonoBundle>(),
                                 lean::Location::guard_intersect_nondet_guard(
                                     bases, sets.front(), sets, guard, 0, "cert"));
+        }
         // both boxes: the certificates cut with two passes
         const std::optional<Set> both =
             priv_guard_intersect_nondet_guard(reach, guard, bases, alg::CutBox::both, 2, true);
         test::check(both.has_value(), "nondetGuard both: the cut is not empty");
-        if (both)
+        if (both) {
             test::oracle::check(both->as<ZonoBundle>(),
                                 lean::Location::guard_intersect_nondet_guard(
                                     bases, sets.front(), sets, guard, 2, "both"));
+        }
     });
     test::oracle::run("location.guardIntersect_conZonotope", [](test::oracle::Random &) {
         // the dyadic sets, the guard and the bases
@@ -165,18 +177,20 @@ int main() {
         const std::optional<Set> cert =
             priv_guard_intersect_con_zonotope(reach, guard, bases, 1, alg::CutBox::cert, 0, true);
         test::check(cert.has_value(), "conZonotope cert: the cut is not empty");
-        if (cert)
+        if (cert) {
             test::oracle::check(cert->as<ZonoBundle>(),
                                 lean::Location::guard_intersect_con_zonotope(
                                     bases, sets.front(), sets, guard, 1, 0, "cert"));
+        }
         // both boxes: the certificates cut with two passes
         const std::optional<Set> both =
             priv_guard_intersect_con_zonotope(reach, guard, bases, 1, alg::CutBox::both, 2, true);
         test::check(both.has_value(), "conZonotope both: the cut is not empty");
-        if (both)
+        if (both) {
             test::oracle::check(both->as<ZonoBundle>(),
                                 lean::Location::guard_intersect_con_zonotope(
                                     bases, sets.front(), sets, guard, 1, 2, "both"));
+        }
     });
     return test::finish("lean location guardIntersect with polytope guards");
 }

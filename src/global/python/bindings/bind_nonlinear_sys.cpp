@@ -91,10 +91,11 @@ void bind_nonlinear_sys(py::module_ &m) {
         .def(
             py::init([](const py::function &f, int64_t dim, int64_t inputs) {
                 // f runs once, here, on symbolic states (and inputs).
-                if (inputs == 0)
+                if (inputs == 0) {
                     return NonlinearSys(
                         [&f](const std::vector<Expr> &x) { return f(x).cast<std::vector<Expr>>(); },
                         dim);
+                }
                 return NonlinearSys(
                     [&f](const std::vector<Expr> &x, const std::vector<Expr> &u) {
                         return f(x, u).cast<std::vector<Expr>>();
@@ -116,7 +117,9 @@ void bind_nonlinear_sys(py::module_ &m) {
             [](const NonlinearSys &sys, const Zonotope &R0, const std::optional<Zonotope> &U,
                const std::string &alg, const py::kwargs &kwargs) {
                 py::dict options;
-                for (const auto &item : kwargs) options[item.first] = item.second;
+                for (const auto &item : kwargs) {
+                    options[item.first] = item.second;
+                }
                 // the options as keywords, as LinearSys.init_reach takes them
                 return sys.init_reach(
                     R0, U, step_algorithm<alg::NonlinearReach>(alg, options, "init_reach"));
@@ -128,7 +131,9 @@ void bind_nonlinear_sys(py::module_ &m) {
             [](const NonlinearSys &sys, const NonlinearStep &step, const std::optional<Zonotope> &U,
                const std::string &alg, const py::kwargs &kwargs) {
                 py::dict options;
-                for (const auto &item : kwargs) options[item.first] = item.second;
+                for (const auto &item : kwargs) {
+                    options[item.first] = item.second;
+                }
                 return sys.post(step, U, step_algorithm<alg::NonlinearReach>(alg, options, "post"));
             },
             py::arg("step"), py::arg("U") = py::none(), py::arg("alg") = "linearization",

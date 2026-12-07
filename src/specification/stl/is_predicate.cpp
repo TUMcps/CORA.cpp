@@ -33,7 +33,9 @@ bool Stl::is_predicate() const {
     InputChecks checks;
 
     // 1. a comparison is a predicate
-    if (kind() == StlKind::comparison) return true;
+    if (kind() == StlKind::comparison) {
+        return true;
+    }
     // 2. a conjunction of predicates
     return kind() == StlKind::and_ && lhs().is_predicate() && rhs().is_predicate();
 }

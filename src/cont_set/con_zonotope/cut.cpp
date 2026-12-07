@@ -46,7 +46,9 @@ using Vec = std::vector<double>;
 /// The dot product of a and the column j of the (n, h) matrix G, summed from the last term.
 double aux_dot(const double *a, const Vec &G, int64_t n, int64_t h, int64_t j) {
     double acc = 0.0;
-    for (int64_t l = n; l-- > 0;) acc = a[l] * G[std::size_t(l * h + j)] + acc;
+    for (int64_t l = n; l-- > 0;) {
+        acc = a[l] * G[std::size_t(l * h + j)] + acc;
+    }
     return acc;
 }
 
@@ -55,11 +57,19 @@ std::pair<Vec, Vec> aux_rows(const Polytope::Constraints &H) {
     const Vec A = priv_host_rows(H.A), b = priv_host_rows(H.b), Ae = priv_host_rows(H.Ae),
               be = priv_host_rows(H.be);
     Vec a = A, r;
-    for (const double x : b) r.push_back(x + 0.0);
+    for (const double x : b) {
+        r.push_back(x + 0.0);
+    }
     a.insert(a.end(), Ae.begin(), Ae.end());
-    for (const double x : be) r.push_back(x + 0.0);
-    for (const double x : Ae) a.push_back(-x);
-    for (const double x : be) r.push_back(-x + 0.0);
+    for (const double x : be) {
+        r.push_back(x + 0.0);
+    }
+    for (const double x : Ae) {
+        a.push_back(-x);
+    }
+    for (const double x : be) {
+        r.push_back(-x + 0.0);
+    }
     return {a, r};
 }
 
@@ -73,7 +83,9 @@ std::pair<Vec, Vec> aux_onto_factors(const std::pair<Vec, Vec> &rows, const Tens
     Vec C, d;
     for (std::size_t i = 0; i < r.size(); ++i) {
         const double *row = a.data() + std::ptrdiff_t(i) * n;
-        for (int64_t j = 0; j < h; ++j) C.push_back(aux_dot(row, G, n, h, j));
+        for (int64_t j = 0; j < h; ++j) {
+            C.push_back(aux_dot(row, G, n, h, j));
+        }
         const double slack = r[i] - aux_dot(row, c, n, 1, 0);
         d.push_back((slack + 0.0) + 0.0);
     }
@@ -90,10 +102,11 @@ void aux_check_inputs(const ConZonotope &self, const Polytope &P, const Tensor &
 
 /// Raises if the inputs of Cut::linear_map are wrong.
 void aux_check_inputs(const Tensor &M, const Tensor &c) {
-    if (!(M.ndim() == 2 && M.shape()[1] == c.shape().back()))
+    if (!(M.ndim() == 2 && M.shape()[1] == c.shape().back())) {
         CORA_FAIL(Error::dimension_mismatch,
                   "linear_map: the matrix needs " + std::to_string(c.shape().back()) +
                       " columns, got the shape " + shape_text(M.shape()));
+    }
 }
 
 } // namespace
@@ -104,7 +117,9 @@ void aux_check_inputs(const Tensor &M, const Tensor &c) {
 ConZonotope::Cut ConZonotope::cut(const Polytope &P) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, P, c_);
+    if (checks.on()) {
+        aux_check_inputs(*this, P, c_);
+    }
 
     // 1. the constraints as rows
     const std::pair<Vec, Vec> rows = aux_rows(P.constraints());
@@ -125,7 +140,9 @@ ConZonotope::Cut ConZonotope::cut(const Polytope &P) const {
 ConZonotope::Cut ConZonotope::Cut::linear_map(const Tensor &M) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(M, c);
+    if (checks.on()) {
+        aux_check_inputs(M, c);
+    }
 
     // 1. the center and the generator rows map, the rows on the factors stay
     const auto [c2, G2] = Tensor::zonotope_linear_map(M, c, G);

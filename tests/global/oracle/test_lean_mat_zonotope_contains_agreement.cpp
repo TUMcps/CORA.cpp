@@ -31,7 +31,9 @@ using test::oracle::Random;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("matZonotope.contains", [&](Random &rnd) {
         for (const auto &[r, c, h] : std::vector<std::array<int64_t, 3>>{{2, 2, 8}, {2, 3, 12}}) {
             const Zonotope A = rnd.mat_zonotope(r, c, h);
@@ -39,8 +41,9 @@ int main() {
             const Tensor G1 = A.generators().slice(-3, 1, 2).squeeze(-3);
             const Tensor member = A.center() + G0 * 0.0009765625 - G1 * 0.00048828125;
             const Tensor outside = A.interval().sup() + 1.0;
-            for (const Tensor &M : {A.center(), member, outside})
+            for (const Tensor &M : {A.center(), member, outside}) {
                 check(A.contains(M), lean::MatZonotope(A).contains({lean::Tensor::from(M)}));
+            }
             test::check(lean::MatZonotope(A).contains({lean::Tensor::from(member)}),
                         "matZonotope.contains: the member is certified");
         }

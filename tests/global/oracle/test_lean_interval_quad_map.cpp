@@ -24,14 +24,18 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("interval.quadMapCora", [](test::oracle::Random &rnd) {
         for (const int n : {1, 2, 4}) {
             const Interval I = rnd.box(n);
             const std::vector<Tensor> Q{rnd.matrix(n, n), rnd.matrix(n, n)};
             std::vector<lean::Tensor> LQ;
             LQ.reserve(Q.size());
-            for (const Tensor &M : Q) LQ.push_back(lean::Tensor::from(M));
+            for (const Tensor &M : Q) {
+                LQ.push_back(lean::Tensor::from(M));
+            }
             test::oracle::check(I.quad_map(Q), lean::Interval(I).quad_map_cora(LQ));
         }
     });

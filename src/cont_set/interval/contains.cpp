@@ -57,17 +57,19 @@ void aux_check_inputs(const Interval &self, const Tol &tol_arg, const Tensor &in
                       const Tensor &p) {
     check_tol(tol_arg, inf.dtype(), "contains");
     // a point of a box, or a matrix of an interval matrix
-    if (!(priv_fits_elements(p, self)))
+    if (!(priv_fits_elements(p, self))) {
         CORA_FAIL(Error::dimension_mismatch, "contains: the point must have the shape " +
                                                  shape_text(self.elem_shape()) +
                                                  " of the elements, got " + shape_text(p.shape()));
+    }
 }
 
 /// Raises if the method of contains is unknown, or the tolerance is negative.
 void aux_check_method(const std::string &method, const Tol &tol, DType dtype) {
-    if (!(method == "exact" || method == "approx"))
+    if (!(method == "exact" || method == "approx")) {
         CORA_FAIL(Error::wrong_value,
                   "contains: the method must be 'exact' or 'approx', got '" + method + "'");
+    }
     check_tol(tol, dtype, "contains");
 }
 
@@ -79,7 +81,9 @@ void aux_check_method(const std::string &method, const Tol &tol, DType dtype) {
 Mask Interval::contains(const Tensor &p, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, inf_, p);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, inf_, p);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, inf_.dtype());
@@ -97,7 +101,9 @@ Mask Interval::contains(const Tensor &p, Tol tol_arg) const {
 Mask Interval::contains(const Tensor &p, const std::string &method, Tol tol) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_method(method, tol, inf_.dtype());
+    if (checks.on()) {
+        aux_check_method(method, tol, inf_.dtype());
+    }
 
     // 1. via the tolerance
     return contains(p, resolve_tol(tol, inf_.dtype()));

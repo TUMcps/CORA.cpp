@@ -28,8 +28,11 @@ namespace {
 /// The wire form of the exponents: p rows, h columns, row by row.
 Json aux_exponents_json(const cora::Exponents &Exp, std::size_t p) {
     Json data = Json::array();
-    for (std::size_t i = 0; i < p; ++i)
-        for (const std::vector<int> &col : Exp) data.push(Json(int64_t(col[i])));
+    for (std::size_t i = 0; i < p; ++i) {
+        for (const std::vector<int> &col : Exp) {
+            data.push(Json(int64_t(col[i])));
+        }
+    }
     return Json::object()
         .set("rows", int64_t(p))
         .set("cols", int64_t(Exp.size()))
@@ -41,10 +44,12 @@ cora::Exponents aux_exponents_of(const Json &j) {
     const int64_t p = std::stoll(j.at("rows").text), h = std::stoll(j.at("cols").text);
     const Json &data = j.at("data");
     cora::Exponents Exp(std::size_t(h), std::vector<int>(std::size_t(p), 0));
-    for (int64_t i = 0; i < p; ++i)
-        for (int64_t l = 0; l < h; ++l)
+    for (int64_t i = 0; i < p; ++i) {
+        for (int64_t l = 0; l < h; ++l) {
             Exp[std::size_t(l)][std::size_t(i)] =
                 std::stoi(data.items[std::size_t(i * h + l)].text);
+        }
+    }
     return Exp;
 }
 
@@ -217,7 +222,9 @@ PolyZonotope PolyZonotope::get_subset(const std::vector<int64_t> &ids,
 PolyZonotope PolyZonotope::resolve(const cora::Tensor &x,
                                    const std::optional<std::vector<int64_t>> &ids) const {
     std::vector<Operand> operands = {{"P", *this}, {"x", Tensor::from(x)}};
-    if (ids) operands.push_back({"ids", *ids});
+    if (ids) {
+        operands.push_back({"ids", *ids});
+    }
     return ask("polyZonotope.resolve", operands).get<PolyZonotope>("P");
 }
 
@@ -257,7 +264,9 @@ PolyZonotope PolyZonotope::cubic_map(const std::vector<std::vector<cora::Tensor>
     std::vector<std::vector<Tensor>> wire;
     for (const std::vector<cora::Tensor> &row : T) {
         wire.emplace_back();
-        for (const cora::Tensor &M : row) wire.back().push_back(Tensor::from(M));
+        for (const cora::Tensor &M : row) {
+            wire.back().push_back(Tensor::from(M));
+        }
     }
     return aux_set("polyZonotope.cubMap", {{"P", *this}, {"T", wire}});
 }
@@ -312,9 +321,10 @@ cora::PolyZonotope PolyZonotope::gather() const {
         const std::vector<double> x = T.data();
         return std::all_of(x.begin(), x.end(), [](double v) { return v == 0.0; });
     };
-    if (!zero(inf) || !zero(sup))
+    if (!zero(inf) || !zero(sup)) {
         CORA_FAIL(Error::wrong_value,
                   "lean: a polynomial zonotope with an error box does not cross");
+    }
     // the rows of CORA's columns
     return {c_.gather().squeeze(-1),
             G_.gather().matrix_transpose(),
@@ -327,7 +337,9 @@ cora::PolyZonotope PolyZonotope::gather() const {
 // the wire form is {c, G, GI, Exp, E, id}
 Json PolyZonotope::to_json() const {
     Json ids = Json::array();
-    for (const int64_t i : id_) ids.push(Json(i));
+    for (const int64_t i : id_) {
+        ids.push(Json(i));
+    }
     Json j = Json::object();
     j.set("c", c_.to_json())
         .set("G", G_.to_json())
@@ -340,7 +352,9 @@ Json PolyZonotope::to_json() const {
 
 PolyZonotope PolyZonotope::from_json(const std::string &dtype, const Json &j) {
     std::vector<int64_t> id;
-    for (const Json &i : j.at("id").items) id.push_back(std::stoll(i.text));
+    for (const Json &i : j.at("id").items) {
+        id.push_back(std::stoll(i.text));
+    }
     return {Tensor::from_json(dtype, j.at("c")),  Tensor::from_json(dtype, j.at("G")),
             Tensor::from_json(dtype, j.at("GI")), Interval::from_json(dtype, j.at("E")),
             aux_exponents_of(j.at("Exp")),        std::move(id)};

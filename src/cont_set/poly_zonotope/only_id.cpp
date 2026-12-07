@@ -49,8 +49,9 @@ struct Parts {
 /// Which of the factors are in ids.
 std::vector<bool> aux_inside(const std::vector<int64_t> &id, const std::vector<int64_t> &ids) {
     std::vector<bool> inside(id.size(), false);
-    for (std::size_t i = 0; i < id.size(); ++i)
+    for (std::size_t i = 0; i < id.size(); ++i) {
         inside[i] = std::find(ids.begin(), ids.end(), id[i]) != ids.end();
+    }
     return inside;
 }
 
@@ -58,8 +59,11 @@ std::vector<bool> aux_inside(const std::vector<int64_t> &id, const std::vector<i
 std::vector<int64_t> aux_inside_ids(const std::vector<int64_t> &id,
                                     const std::vector<bool> &inside) {
     std::vector<int64_t> id_in;
-    for (std::size_t i = 0; i < id.size(); ++i)
-        if (inside[i]) id_in.push_back(id[i]);
+    for (std::size_t i = 0; i < id.size(); ++i) {
+        if (inside[i]) {
+            id_in.push_back(id[i]);
+        }
+    }
     return id_in;
 }
 
@@ -70,10 +74,11 @@ Parts aux_split_generators(const Exponents &E, const std::vector<bool> &inside) 
         bool only = true;
         std::vector<int> col;
         for (std::size_t i = 0; i < inside.size(); ++i) {
-            if (inside[i])
+            if (inside[i]) {
                 col.push_back(E[j][i]);
-            else
+            } else {
                 only = only && E[j][i] == 0;
+            }
         }
         if (only) {
             out.part.push_back(int64_t(j));
@@ -88,7 +93,9 @@ Parts aux_split_generators(const Exponents &E, const std::vector<bool> &inside) 
 /// The exponent columns j of E.
 Exponents aux_columns(const Exponents &E, const std::vector<int64_t> &columns) {
     Exponents out;
-    for (const int64_t j : columns) out.push_back(E[std::size_t(j)]);
+    for (const int64_t j : columns) {
+        out.push_back(E[std::size_t(j)]);
+    }
     return out;
 }
 
@@ -97,11 +104,14 @@ Exponents aux_columns(const Exponents &E, const std::vector<int64_t> &columns) {
 
 /// Raises if the inputs of PolyZonotope::only_id are wrong.
 void aux_check_inputs(const std::vector<int64_t> &ids, const std::vector<int64_t> &id) {
-    if (!(std::set<int64_t>(ids.begin(), ids.end()).size() == ids.size()))
+    if (!(std::set<int64_t>(ids.begin(), ids.end()).size() == ids.size())) {
         CORA_FAIL(Error::wrong_value, std::string("only_id: ids must not contain duplicates"));
-    if (!(std::all_of(ids.begin(), ids.end(), [&](int64_t v) { return priv_find_id(id, v) >= 0; })))
+    }
+    if (!(std::all_of(ids.begin(), ids.end(),
+                      [&](int64_t v) { return priv_find_id(id, v) >= 0; }))) {
         CORA_FAIL(Error::wrong_value,
                   std::string("only_id: ids must only contain identifiers of the set"));
+    }
 }
 
 } // namespace
@@ -112,7 +122,9 @@ void aux_check_inputs(const std::vector<int64_t> &ids, const std::vector<int64_t
 std::pair<PolyZonotope, PolyZonotope> PolyZonotope::only_id(const std::vector<int64_t> &ids) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(ids, id_);
+    if (checks.on()) {
+        aux_check_inputs(ids, id_);
+    }
 
     // 1. which factors are in ids
     const std::vector<bool> inside = aux_inside(id_, ids);

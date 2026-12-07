@@ -45,7 +45,9 @@ void powers_enclose_the_members(const std::string &b) {
         bool inside = true;
         for (int trial = 0; trial < 30; ++trial) {
             Tensor M = test::member(A, rng), power = M;
-            for (int i = 1; i < k; ++i) power = power.matmul(M);
+            for (int i = 1; i < k; ++i) {
+                power = power.matmul(M);
+            }
             inside = inside && P.contains(power, "exact", 1e-12);
         }
         check(inside, b + ": members, k = " + std::to_string(k));

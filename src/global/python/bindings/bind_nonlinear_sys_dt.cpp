@@ -29,7 +29,9 @@ void bind_nonlinear_sys_dt(py::module_ &m) {
                          return (u.empty() ? fn(x) : fn(x, u)).cast<std::vector<Expr>>();
                      };
                  };
-                 if (!g) return NonlinearSysDT(rows(f), dim, inputs, time_step);
+                 if (!g) {
+                     return NonlinearSysDT(rows(f), dim, inputs, time_step);
+                 }
                  return NonlinearSysDT(rows(f), dim, inputs, time_step, rows(*g), outputs);
              }),
              py::arg("f"), py::arg("dim"), py::arg("time_step"), py::arg("inputs") = 0,
@@ -66,7 +68,9 @@ void bind_nonlinear_sys_dt(py::module_ &m) {
             [](const NonlinearSysDT &sys, const Zonotope &R, const std::optional<Zonotope> &U,
                const py::kwargs &kwargs) {
                 py::dict options;
-                for (const auto &item : kwargs) options[item.first] = item.second;
+                for (const auto &item : kwargs) {
+                    options[item.first] = item.second;
+                }
                 return sys.post(
                     R, U,
                     std::get<alg::DiscreteLinearization>(
@@ -80,7 +84,9 @@ void bind_nonlinear_sys_dt(py::module_ &m) {
                const py::kwargs &kwargs) {
                 // the options are the keywords
                 py::dict options;
-                for (const auto &item : kwargs) options[item.first] = item.second;
+                for (const auto &item : kwargs) {
+                    options[item.first] = item.second;
+                }
                 return sys.output_set(
                     R, U,
                     std::get<alg::DiscreteLinearization>(step_algorithm<alg::DiscreteReach>(
@@ -93,7 +99,9 @@ void bind_nonlinear_sys_dt(py::module_ &m) {
                const py::kwargs &kwargs) {
                 // the outputs at every time point of R, the options as keywords
                 py::dict options;
-                for (const auto &item : kwargs) options[item.first] = item.second;
+                for (const auto &item : kwargs) {
+                    options[item.first] = item.second;
+                }
                 return sys.output_set(
                     R, problem,
                     std::get<alg::DiscreteLinearization>(step_algorithm<alg::DiscreteReach>(
@@ -120,12 +128,15 @@ void bind_nonlinear_sys_dt(py::module_ &m) {
                 SimulationProblem p{.initial_state = point_of(initial_state, "initial_state"),
                                     .t_final = t_final,
                                     .with_output = with_output};
-                if (!input.is_none()) p.input = point_of(input, "input");
+                if (!input.is_none()) {
+                    p.input = point_of(input, "input");
+                }
                 if (!input_signal.is_none()) {
                     // one input (N, m) or (m) per step
                     std::vector<Tensor> signal;
-                    for (const py::handle &u : input_signal)
+                    for (const py::handle &u : input_signal) {
                         signal.push_back(point_of(u, "input_signal"));
+                    }
                     p.input_signal = std::move(signal);
                 }
                 return sys.simulate(p);

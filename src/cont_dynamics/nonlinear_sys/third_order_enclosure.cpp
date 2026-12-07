@@ -45,17 +45,21 @@ void aux_third_derivatives(std::vector<Expr> &T, const std::vector<Expr> &hessia
     auto at = [d](int64_t i, const std::array<int64_t, 3> &p) {
         return std::size_t(((i * d + p[0]) * d + p[1]) * d + p[2]);
     };
-    for (int64_t i = 0; i < r; ++i)
-        for (int64_t j = 0; j < d; ++j)
-            for (int64_t k = j; k < d; ++k)
+    for (int64_t i = 0; i < r; ++i) {
+        for (int64_t j = 0; j < d; ++j) {
+            for (int64_t k = j; k < d; ++k) {
                 for (int64_t l = k; l < d; ++l) {
                     const Expr t = hessian[std::size_t((i * d + j) * d + k)].diff(int(l));
                     for (const std::array<int64_t, 3> &p :
                          {std::array<int64_t, 3>{j, k, l}, std::array<int64_t, 3>{j, l, k},
                           std::array<int64_t, 3>{k, j, l}, std::array<int64_t, 3>{k, l, j},
-                          std::array<int64_t, 3>{l, j, k}, std::array<int64_t, 3>{l, k, j}})
+                          std::array<int64_t, 3>{l, j, k}, std::array<int64_t, 3>{l, k, j}}) {
                         T[at(i, p)] = t;
+                    }
                 }
+            }
+        }
+    }
 }
 
 } // namespace
@@ -67,9 +71,10 @@ std::vector<std::optional<Range>>
 NonlinearSys::third_order_enclosure(const Range &x, const std::optional<Range> &u) const {
     // check inputs
     InputChecks checks;
-    if (checks.on())
+    if (checks.on()) {
         validate_point("third_order_enclosure", x.lo,
                        u ? std::optional<Tensor>(u->lo) : std::nullopt);
+    }
 
     // 1. the number of variables: states and inputs
     const int64_t d = n_ + m_;

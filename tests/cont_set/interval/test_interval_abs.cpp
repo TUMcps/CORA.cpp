@@ -52,8 +52,9 @@ void abs_encloses_the_image_exactly(const std::string &b) {
         const Interval A = I.abs();
         const Tensor x = I.rand_point(40, rng).matrix_transpose(); // (n, 40)
         bool inside = true;
-        for (int k = 0; k < 40; ++k)
+        for (int k = 0; k < 40; ++k) {
             inside = inside && A.contains(x.abs().slice(-1, k, k + 1).squeeze(-1));
+        }
         check(inside, b + ": a sample maps into abs");
         const Tensor corners = I.inf().abs().maximum(I.sup().abs());
         check(close(A.sup(), corners), b + ": the largest |bound| is the upper bound");

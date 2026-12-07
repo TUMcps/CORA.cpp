@@ -41,12 +41,14 @@ namespace {
 
 /// Raises if the inputs of Ellipsoid::ellipsoid_norm are wrong.
 void aux_check_inputs(const Ellipsoid &self, const Tensor &p) {
-    if (!(!priv_is_empty(self)))
+    if (!(!priv_is_empty(self))) {
         CORA_FAIL(Error::empty_set, std::string("ellipsoid_norm: the ellipsoid is empty"));
-    if (!(p.defined() && is_vector(p, self.dim())))
+    }
+    if (!(p.defined() && is_vector(p, self.dim()))) {
         CORA_FAIL(Error::wrong_value, "ellipsoid_norm: p must be a vector (..., " +
                                           std::to_string(self.dim()) + "), got the shape " +
                                           (p.defined() ? shape_text(p.shape()) : "()"));
+    }
 }
 
 } // namespace
@@ -58,7 +60,9 @@ void aux_check_inputs(const Ellipsoid &self, const Tensor &p) {
 Tensor Ellipsoid::ellipsoid_norm(const Tensor &p) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, p);
+    if (checks.on()) {
+        aux_check_inputs(*this, p);
+    }
 
     // 1. the norm
     return priv_ellipsoid_norm(*this, p.expand_dims(-1)).squeeze(-1).squeeze(-1);

@@ -52,8 +52,11 @@ Zonotope aux_slab(const Tensor &like, const std::vector<double> &a, double lower
     // the basis vectors are the columns of B
     const Rows basis = gram_schmidt(a);
     std::vector<double> columns(static_cast<std::size_t>(p * p));
-    for (std::size_t i = 0; i < a.size(); ++i)
-        for (std::size_t j = 0; j < a.size(); ++j) columns[i * a.size() + j] = basis[j][i];
+    for (std::size_t i = 0; i < a.size(); ++i) {
+        for (std::size_t j = 0; j < a.size(); ++j) {
+            columns[i * a.size() + j] = basis[j][i];
+        }
+    }
     const Tensor B = Tensor::like(like, columns, {p, p});
     return Interval(Tensor::like(like, lo, {p}), Tensor::like(like, hi, {p}))
         .zonotope()
@@ -73,19 +76,23 @@ std::vector<Zonotope> aux_slabs(const Tensor &c, const Tensor &T, const Tensor &
     const std::vector<double> a = rows.divide(length).data(), u = offsets.divide(length).data();
     std::vector<Zonotope> slabs;
     slabs.reserve(static_cast<std::size_t>(m));
-    for (int64_t i = 0; i < m; ++i)
+    for (int64_t i = 0; i < m; ++i) {
         slabs.push_back(aux_slab(c.expand_dims(-1),
                                  std::vector<double>(a.begin() + i * p, a.begin() + (i + 1) * p),
                                  u[std::size_t(m + i)], u[std::size_t(i)], std::sqrt(double(m))));
+    }
     return slabs;
 }
 
 /// The bundle of a set without constraints (its zonotope) or without points (the empty bundle);
 /// nothing for the others.
 std::optional<ZonoBundle> aux_trivial(const ConZonotope &self) {
-    if (self.A().shape()[self.A().ndim() - 2] == 0)
+    if (self.A().shape()[self.A().ndim() - 2] == 0) {
         return ZonoBundle::from(Zonotope(self.c(), self.generators()));
-    if (priv_is_empty(priv_host_con_zonotope(self))) return ZonoBundle::empty(self.dim());
+    }
+    if (priv_is_empty(priv_host_con_zonotope(self))) {
+        return ZonoBundle::empty(self.dim());
+    }
     return std::nullopt;
 }
 
@@ -94,9 +101,10 @@ std::optional<ZonoBundle> aux_trivial(const ConZonotope &self) {
 
 /// Raises if the inputs of ConZonotope::zono_bundle are wrong.
 void aux_check_inputs(const Tensor &c) {
-    if (!(c.ndim() == 1))
+    if (!(c.ndim() == 1)) {
         CORA_FAIL(Error::not_supported,
                   std::string("zono_bundle: it supports a single set, not a batch"));
+    }
 }
 
 } // namespace
@@ -107,12 +115,16 @@ void aux_check_inputs(const Tensor &c) {
 ZonoBundle ConZonotope::zono_bundle() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(c_);
+    if (checks.on()) {
+        aux_check_inputs(c_);
+    }
 
     // 1. no constraint or no point
     std::optional<ZonoBundle> trivial = aux_trivial(*this);
     // 2. the bundle, if so
-    if (trivial) return std::move(*trivial);
+    if (trivial) {
+        return std::move(*trivial);
+    }
     // 3. a particular solution of the constraints
     const Tensor p0 = A().pinv().matmul(priv_b_column(*this));
     // 4. the free directions
@@ -120,8 +132,9 @@ ZonoBundle ConZonotope::zono_bundle() const {
     // 5. the center shifted by the particular solution
     const Tensor shift = c_.expand_dims(-1) + G_.matrix_transpose().matmul(p0);
     // 6. no free direction: the constraints fix the factors, and the set is a point
-    if (T.shape()[1] == 0)
+    if (T.shape()[1] == 0) {
         return ZonoBundle::from(Zonotope(shift.squeeze(-1), G_.zeros_like({0, dim()})));
+    }
     // 7. one slab per factor
     std::vector<Zonotope> slabs = aux_slabs(c_, T, p0, A().shape()[1]);
     // 8. their intersection mapped to the original coordinates

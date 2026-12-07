@@ -36,11 +36,13 @@ namespace cora {
 /// tan is increasing between its poles pi/2 + k pi; a range that holds a pole has no enclosure.
 Range priv_tan(const Range &a) {
     const auto [lo, hi] = priv_bounds(a);
-    for (std::size_t i = 0; i < lo.size(); ++i)
-        if (priv_has_peak(2 * lo[i], 2 * hi[i], kPi) || !(hi[i] - lo[i] < kPi))
+    for (std::size_t i = 0; i < lo.size(); ++i) {
+        if (priv_has_peak(2 * lo[i], 2 * hi[i], kPi) || !(hi[i] - lo[i] < kPi)) {
             CORA_FAIL(Error::out_of_domain,
                       "cora: an expression takes tan of a range that holds a pole; the box is "
                       "too large for this dynamics");
+        }
+    }
     return {a.lo.tan(), a.hi.tan()};
 }
 

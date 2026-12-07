@@ -56,8 +56,12 @@ namespace {
 /// The orders of a layer of n neurons: none is 1, one value is every neuron's, n values as they
 /// are, any other count takes the largest.
 std::vector<int> aux_expand(const std::vector<int> &given, int64_t n) {
-    if (given.empty()) return std::vector<int>(std::size_t(n), 1);
-    if (int64_t(given.size()) == n) return given;
+    if (given.empty()) {
+        return std::vector<int>(std::size_t(n), 1);
+    }
+    if (int64_t(given.size()) == n) {
+        return given;
+    }
     return std::vector<int>(std::size_t(n), *std::max_element(given.begin(), given.end()));
 }
 
@@ -78,9 +82,10 @@ std::vector<std::vector<int>> aux_neuron_orders(const std::vector<NeuralNetwork:
                                                 const std::vector<std::vector<int>> &orders) {
     std::vector<std::vector<int>> out;
     out.reserve(layers.size());
-    for (std::size_t k = 0; k < layers.size(); ++k)
+    for (std::size_t k = 0; k < layers.size(); ++k) {
         out.push_back(
             aux_expand(k < orders.size() ? orders[k] : std::vector<int>{}, layers[k].outputs()));
+    }
     return out;
 }
 
@@ -95,8 +100,11 @@ aux_neuron_heuristic(std::size_t num_layers, const std::vector<int64_t> &refinab
         heu[k] = k < heuristic.size() ? heuristic[k] : std::vector<double>{};
         heu[k].resize(out[k].size(), 0.0);
         // layer_bias: earlier layers count more
-        if (options.heuristic == RefineHeuristic::layer_bias)
-            for (double &v : heu[k]) v /= double(i + 1);
+        if (options.heuristic == RefineHeuristic::layer_bias) {
+            for (double &v : heu[k]) {
+                v /= double(i + 1);
+            }
+        }
     }
     return heu;
 }
@@ -104,8 +112,11 @@ aux_neuron_heuristic(std::size_t num_layers, const std::vector<int64_t> &refinab
 /// Every refinable neuron by one, up to max_order.
 std::vector<std::vector<int>> aux_refine_all(std::vector<std::vector<int>> out,
                                              const std::vector<int64_t> &refinable, int max_order) {
-    for (const int64_t k : refinable)
-        for (int &order : out[std::size_t(k)]) order = std::min(order + 1, max_order);
+    for (const int64_t k : refinable) {
+        for (int &order : out[std::size_t(k)]) {
+            order = std::min(order + 1, max_order);
+        }
+    }
     return out;
 }
 
@@ -118,17 +129,23 @@ std::vector<std::vector<int>> aux_refine_layer(std::vector<std::vector<int>> out
     for (const int64_t k : refinable) {
         const std::vector<int> &o = out[std::size_t(k)];
         double norm = 0;
-        for (const double v : heu[std::size_t(k)]) norm += v * v;
+        for (const double v : heu[std::size_t(k)]) {
+            norm += v * v;
+        }
         norm = std::sqrt(norm);
-        if (*std::max_element(o.begin(), o.end()) < max_order && norm > 0)
+        if (*std::max_element(o.begin(), o.end()) < max_order && norm > 0) {
             rows.emplace_back(norm, std::size_t(k));
+        }
     }
     // largest norm first, the earlier layer on ties
     std::sort(rows.begin(), rows.end(), [](const auto &a, const auto &b) {
         return a.first != b.first ? a.first > b.first : a.second < b.second;
     });
-    if (!rows.empty())
-        for (int &order : out[rows.front().second]) ++order;
+    if (!rows.empty()) {
+        for (int &order : out[rows.front().second]) {
+            ++order;
+        }
+    }
     return out;
 }
 
@@ -138,19 +155,30 @@ std::vector<std::vector<int>> aux_refine_neurons(std::vector<std::vector<int>> o
                                                  const std::vector<int64_t> &refinable,
                                                  const RefineOptions &options) {
     std::vector<Candidate> rows;
-    for (const int64_t k : refinable)
-        for (std::size_t j = 0; j < out[std::size_t(k)].size(); ++j)
-            if (out[std::size_t(k)][j] < options.max_order && heu[std::size_t(k)][j] > 0)
+    for (const int64_t k : refinable) {
+        for (std::size_t j = 0; j < out[std::size_t(k)].size(); ++j) {
+            if (out[std::size_t(k)][j] < options.max_order && heu[std::size_t(k)][j] > 0) {
                 rows.push_back({heu[std::size_t(k)][j], std::size_t(k), j});
+            }
+        }
+    }
     std::sort(rows.begin(), rows.end(), [](const Candidate &a, const Candidate &b) {
-        if (a.heuristic != b.heuristic) return a.heuristic > b.heuristic;
+        if (a.heuristic != b.heuristic) {
+            return a.heuristic > b.heuristic;
+        }
         return a.layer != b.layer ? a.layer < b.layer : a.neuron < b.neuron;
     });
-    if (rows.empty()) return out;
+    if (rows.empty()) {
+        return out;
+    }
+    // the layer of the largest heuristic, with the neurons above gamma times it
     const double largest = rows.front().heuristic;
     const std::size_t layer = rows.front().layer;
-    for (const Candidate &c : rows)
-        if (c.heuristic > options.gamma * largest && c.layer == layer) ++out[c.layer][c.neuron];
+    for (const Candidate &c : rows) {
+        if (c.heuristic > options.gamma * largest && c.layer == layer) {
+            ++out[c.layer][c.neuron];
+        }
+    }
     return out;
 }
 
@@ -159,9 +187,10 @@ std::vector<std::vector<int>> aux_refine_neurons(std::vector<std::vector<int>> o
 
 /// Raises if the inputs of NeuralNetwork::refine are wrong.
 void aux_check_inputs(const RefineOptions &options) {
-    if (!(options.max_order >= 1))
+    if (!(options.max_order >= 1)) {
         CORA_FAIL(Error::wrong_value,
                   "refine: max_order must be at least 1, got " + std::to_string(options.max_order));
+    }
 }
 
 } // namespace
@@ -178,8 +207,11 @@ std::vector<int64_t> NeuralNetwork::refinable_layers() const {
     // 1. the layers with a nonlinear activation
     std::vector<int64_t> out;
     // 2. the nonlinear layers
-    for (std::size_t k = 0; k < activations_.size(); ++k)
-        if (activations_[k] != Activation::identity) out.push_back(int64_t(k));
+    for (std::size_t k = 0; k < activations_.size(); ++k) {
+        if (activations_[k] != Activation::identity) {
+            out.push_back(int64_t(k));
+        }
+    }
     // 3. the layers
     return out;
 }
@@ -195,10 +227,11 @@ NeuralNetwork::order_pattern(const std::vector<std::vector<int>> &orders) const 
     // 1. the orders of each refinable layer's neurons
     std::vector<std::vector<int>> out;
     // 2. the orders of the refinable layers
-    for (const int64_t k : refinable_layers())
+    for (const int64_t k : refinable_layers()) {
         out.push_back(
             aux_expand(std::size_t(k) < orders.size() ? orders[std::size_t(k)] : std::vector<int>{},
                        layers_[std::size_t(k)].outputs()));
+    }
     // 3. the orders
     return out;
 }
@@ -212,7 +245,9 @@ NeuralNetwork::refine(const std::vector<std::vector<int>> &orders,
                       const RefineOptions &options) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(options);
+    if (checks.on()) {
+        aux_check_inputs(options);
+    }
 
     // 1. the orders of every neuron
     const std::vector<std::vector<int>> out = aux_neuron_orders(layers_, orders);

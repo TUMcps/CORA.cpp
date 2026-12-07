@@ -55,15 +55,18 @@ AffineStep priv_affine_step(const LinearSys &sys, const Zonotope &R_delta, const
 
 std::optional<Zonotope> priv_centered_inputs(const Tensor &like, int64_t m,
                                              const std::optional<Zonotope> &U) {
-    if (m == 0) return std::nullopt;
+    if (m == 0) {
+        return std::nullopt;
+    }
     return U ? *U - U->center() : Zonotope(like.zeros_like({m}), like.zeros_like({0, m}));
 }
 
 void priv_check_exploded(const Tensor &error) {
-    if (priv_exploded(error))
+    if (priv_exploded(error)) {
         CORA_FAIL(Error::reach_set_explosion,
                   "cora: the linearization error exploded; the reachable set grows without "
                   "bound (the time_step may be too large)");
+    }
 }
 
 } // namespace cora

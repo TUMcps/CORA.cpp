@@ -55,9 +55,10 @@ std::pair<Tensor, Tensor> aux_reduced(const Tensor &points, const std::string &m
         const Tensor radius = (high - low) * 0.5;
         return {radius.multiply(radius), (high + low) * 0.5};
     }
-    if (method != "cov")
+    if (method != "cov") {
         CORA_FAIL(Error::not_supported,
                   "enclose_points: the method '" + method + "' needs an SDP solver");
+    }
     // the sample covariance of the points, normalized by p - 1
     const Tensor deviations = points - points.mean(1, true);
     const Tensor covariance = deviations.matmul(deviations.matrix_transpose()) / double(count - 1);
@@ -122,12 +123,14 @@ Ellipsoid aux_rank_deficient(const Tensor &c, const Tensor &centered, const Tens
 
 /// Raises if the inputs of Ellipsoid::enclose_points are wrong.
 void aux_check_inputs(const Tensor &points_rows, const std::string &method) {
-    if (!(points_rows.defined() && points_rows.ndim() == 2 && points_rows.numel() > 0))
+    if (!(points_rows.defined() && points_rows.ndim() == 2 && points_rows.numel() > 0)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("enclose_points: points must be a nonempty matrix (p, n)"));
-    if (!(method == "cov" || method == "min-vol"))
+    }
+    if (!(method == "cov" || method == "min-vol")) {
         CORA_FAIL(Error::wrong_value,
                   "enclose_points: the method must be 'cov' or 'min-vol', got '" + method + "'");
+    }
 }
 
 } // namespace
@@ -138,7 +141,9 @@ void aux_check_inputs(const Tensor &points_rows, const std::string &method) {
 Ellipsoid Ellipsoid::enclose_points(const Tensor &points_rows, const std::string &method) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(points_rows, method);
+    if (checks.on()) {
+        aux_check_inputs(points_rows, method);
+    }
 
     // 1. the points as CORA's columns (n, p)
     const Tensor points = points_rows.matrix_transpose();
@@ -151,9 +156,13 @@ Ellipsoid Ellipsoid::enclose_points(const Tensor &points_rows, const std::string
     // 5. its rotation and rank
     const auto [T, rank] = aux_rotation(centered);
     // 6. a cloud of one point is that point
-    if (rank == 0) return {c.squeeze(-1), points.zeros_like({n, n})};
+    if (rank == 0) {
+        return {c.squeeze(-1), points.zeros_like({n, n})};
+    }
     // 7. a cloud that spans the space: CORALean's order
-    if (rank == n && n >= 2 && method == "cov") return aux_full_rank(c, centered, T);
+    if (rank == n && n >= 2 && method == "cov") {
+        return aux_full_rank(c, centered, T);
+    }
     // 8. otherwise the cloud has fewer directions of spread
     return aux_rank_deficient(c, centered, T, rank, method);
 }

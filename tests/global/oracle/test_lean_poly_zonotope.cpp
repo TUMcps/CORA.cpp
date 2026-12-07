@@ -60,7 +60,9 @@ struct Dims {
 /// A random exponent column of the factors, each exponent in 0..3.
 std::vector<int> aux_column(oracle::Random &rnd, int64_t p) {
     std::vector<int> col(static_cast<std::size_t>(p), 0);
-    for (int &e : col) e = static_cast<int>(rnd.uniform(0, 4));
+    for (int &e : col) {
+        e = static_cast<int>(rnd.uniform(0, 4));
+    }
     return col;
 }
 
@@ -74,17 +76,30 @@ struct Raw {
 
 Raw aux_raw(oracle::Random &rnd, const Dims &s, bool repeats) {
     Exponents E;
-    for (int64_t l = 0; l < s.h; ++l) E.push_back(aux_column(rnd, s.p));
+    for (int64_t l = 0; l < s.h; ++l) {
+        E.push_back(aux_column(rnd, s.p));
+    }
     // equal columns: every fourth takes the exponents of an earlier one, the next of those twice
-    if (repeats)
-        for (int64_t l = 3; l < s.h; l += 4) E[std::size_t(l)] = E[std::size_t(l - 3)];
-    if (repeats)
-        for (int64_t l = 7; l < s.h; l += 8) E[std::size_t(l - 1)] = E[std::size_t(l)];
+    if (repeats) {
+        for (int64_t l = 3; l < s.h; l += 4) {
+            E[std::size_t(l)] = E[std::size_t(l - 3)];
+        }
+    }
+    if (repeats) {
+        for (int64_t l = 7; l < s.h; l += 8) {
+            E[std::size_t(l - 1)] = E[std::size_t(l)];
+        }
+    }
     // no constant column (exponent 0): CORA halves it in zonotope, CORALean moves it whole
-    for (std::vector<int> &col : E)
-        if (std::all_of(col.begin(), col.end(), [](int e) { return e == 0; })) col[0] = 1;
+    for (std::vector<int> &col : E) {
+        if (std::all_of(col.begin(), col.end(), [](int e) { return e == 0; })) {
+            col[0] = 1;
+        }
+    }
     std::vector<int64_t> id(std::size_t(s.p));
-    for (int64_t i = 0; i < s.p; ++i) id[std::size_t(i)] = 2 * i + 3;
+    for (int64_t i = 0; i < s.p; ++i) {
+        id[std::size_t(i)] = 2 * i + 3;
+    }
     return {rnd.vector(s.n), rnd.matrix(s.n, s.h), rnd.matrix(s.n, s.q), E, id};
 }
 
@@ -107,15 +122,18 @@ const std::vector<Dims> kDims = {{2, 3, 2, 0}, {2, 6, 3, 2}, {3, 9, 4, 3}, {5, 2
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
 
     // the constructor: equal columns added in the order of the hash, zero columns dropped
     oracle::run("polyZonotope.constructor", [](oracle::Random &rnd) {
-        for (const Dims &s : kDims)
+        for (const Dims &s : kDims) {
             for (const bool repeats : {false, true}) {
                 const Raw r = aux_raw(rnd, s, repeats);
                 oracle::check(aux_set(r), lean::PolyZonotope::construct(r.c, r.G, r.GI, r.E, r.id));
             }
+        }
     });
 
     oracle::run("polyZonotope.dim", [](oracle::Random &rnd) {
@@ -169,12 +187,13 @@ int main() {
 
     // the order bound counts columns: orders below, at and above the number of generators
     oracle::run("polyZonotope.reduce", [](oracle::Random &rnd) {
-        for (const Dims &s : kDims)
+        for (const Dims &s : kDims) {
             for (const int order : {1, 2, 3, 10}) {
                 const Raw r = aux_raw(rnd, s, true);
                 oracle::check("order " + std::to_string(order), aux_set(r).reduce(order),
                               aux_lean(r).reduce(order));
             }
+        }
     });
 
     // the same factors and exponents, and other factors
@@ -187,11 +206,14 @@ int main() {
             oracle::check("same factors", aux_set(r).enclose(aux_set(same)),
                           aux_lean(r).enclose(aux_lean(same)));
             // the oracle's constructor is cubic in the columns, and this case builds 4 (h + h)
-            if (s.h > 9) continue;
+            if (s.h > 9) {
+                continue;
+            }
             Raw other = aux_raw(rnd, {s.n, s.h, s.p, s.q}, false);
             // every other identifier is the first set's, the rest are new
-            for (int64_t i = 0; i < s.p; ++i)
+            for (int64_t i = 0; i < s.p; ++i) {
                 other.id[std::size_t(i)] = r.id[std::size_t(i)] + i % 2;
+            }
             oracle::check("other factors", aux_set(r).enclose(aux_set(other)),
                           aux_lean(r).enclose(aux_lean(other)));
         }
@@ -211,7 +233,9 @@ int main() {
             const Raw r = aux_raw(rnd, s, true);
             Tensor G = rnd.matrix(3, 4);
             std::vector<double> g = G.data();
-            for (int64_t i = 0; i < 3; ++i) g[std::size_t(i * 4 + 2)] = 0.0;
+            for (int64_t i = 0; i < 3; ++i) {
+                g[std::size_t(i * 4 + 2)] = 0.0;
+            }
             const Zonotope Z(rnd.point(3), Tensor::from_data(g, {3, 4}).matrix_transpose());
             oracle::check(aux_set(r).cart_prod(Z), aux_lean(r).cart_prod(Z));
         }
@@ -226,8 +250,9 @@ int main() {
             oracle::check("same factors", aux_set(r).exact_plus(aux_set(same)),
                           aux_lean(r).exact_plus(aux_lean(same)));
             Raw other = aux_raw(rnd, s, false);
-            for (int64_t i = 0; i < s.p; ++i)
+            for (int64_t i = 0; i < s.p; ++i) {
                 other.id[std::size_t(i)] = r.id[std::size_t(i)] + i % 2;
+            }
             oracle::check("other factors", aux_set(r).exact_plus(aux_set(other)),
                           aux_lean(r).exact_plus(aux_lean(other)));
         }
@@ -279,14 +304,18 @@ int main() {
             // the offsets at the end of the range only on lean, where both ranges are the same
             const bool exact = oracle::pass() == "lean";
             std::vector<double> offsets = {lo - 0.5, lo + 0.5};
-            if (exact) offsets.insert(offsets.end(), {lo, std::nextafter(lo, -1e300)});
+            if (exact) {
+                offsets.insert(offsets.end(), {lo, std::nextafter(lo, -1e300)});
+            }
             for (const double b : offsets) {
                 const Polytope half(a, Tensor::from_data({b}, {1}));
                 test::check(P.is_intersecting(half, 0.0) == aux_lean(r).is_intersecting(half, 0.0),
                             "isIntersecting: the halfspace's answer");
             }
             std::vector<double> levels = {0.5 * (lo + hi), hi + 1.0};
-            if (exact) levels.push_back(hi + 1e-3);
+            if (exact) {
+                levels.push_back(hi + 1e-3);
+            }
             for (const double be : levels) {
                 const Polytope plane(a.zeros_like({0, s.n}), Tensor::zeros({0}), a,
                                      Tensor::from_data({be}, {1}));

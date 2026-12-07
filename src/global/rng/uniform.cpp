@@ -47,7 +47,9 @@ void Rng::uniform(double *out, std::size_t n, double lo, double hi) {
     const std::uint64_t base = priv_mix(seed_ ^ priv_mix(++draws_));
     // 3. every chunk of the output has a stream of its own
     priv_chunked(out, n, base, [=](Xoshiro &s, double *o, std::size_t k) {
-        for (std::size_t i = 0; i < k; ++i) o[i] = s.unit() * span + lo;
+        for (std::size_t i = 0; i < k; ++i) {
+            o[i] = s.unit() * span + lo;
+        }
     });
 }
 

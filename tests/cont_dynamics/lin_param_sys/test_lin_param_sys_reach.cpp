@@ -44,7 +44,9 @@ constexpr double kDt = 0.05, kTFinal = 1.0, kTol = 1e-9;
 /// The oscillator [-1 2; -2 -1] with h generators of size 0.1 on the diagonal and the corner.
 Zonotope aux_set(int h) {
     Tensor G = Tensor({{0.1, 0.0}, {0.0, 0.1}}).expand_dims(0);
-    if (h == 2) G = Tensor::concat({G, Tensor({{0.0, 0.1}, {0.0, 0.0}}).expand_dims(0)}, 0);
+    if (h == 2) {
+        G = Tensor::concat({G, Tensor({{0.0, 0.1}, {0.0, 0.0}}).expand_dims(0)}, 0);
+    }
     return Zonotope::matrix(Tensor({{-1.0, 2.0}, {-2.0, -1.0}}), G);
 }
 
@@ -74,7 +76,9 @@ void encloses(const std::string &name, const LinParamSys &sys, const Zonotope &U
         rng.uniform(b, 6, -1.0, 1.0);
         const Tensor &G = sys.A().generators();
         Tensor A = sys.A().center();
-        for (int64_t g = 0; g < G.size(0); ++g) A = A + G.slice(0, g, g + 1).squeeze(0) * b[g];
+        for (int64_t g = 0; g < G.size(0); ++g) {
+            A = A + G.slice(0, g, g + 1).squeeze(0) * b[g];
+        }
         const Tensor x0 = R0.center().expand_dims(-1) +
                           R0.generators().matrix_transpose().matmul(column({b[2], b[3]}));
         const double u = U.center().expand_dims(-1).item() +

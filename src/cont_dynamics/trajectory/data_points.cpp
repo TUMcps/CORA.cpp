@@ -69,16 +69,19 @@ Tensor aux_derivatives(const Tensor &x, const std::vector<double> &t, int64_t N)
 /// Raises if the inputs of Trajectory::data_points are wrong.
 void aux_check_inputs(const std::optional<Tensor> &x, int64_t K, int64_t S, bool derivatives,
                       const std::vector<double> &t) {
-    if (!(x && x->shape()[2] == K && K >= 2))
+    if (!(x && x->shape()[2] == K && K >= 2)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("data_points: needs the states at two or more time points"));
-    if (!(S == 1))
+    }
+    if (!(S == 1)) {
         CORA_FAIL(
             Error::not_supported,
             std::string("data_points: trajectories with more than one realization (n_s > 1)"));
-    if (!(!derivatives || int64_t(t.size()) == K))
+    }
+    if (!(!derivatives || int64_t(t.size()) == K)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("data_points: the derivatives need the time points"));
+    }
 }
 
 } // namespace
@@ -89,7 +92,9 @@ void aux_check_inputs(const std::optional<Tensor> &x, int64_t K, int64_t S, bool
 DataPoints Trajectory::data_points(bool derivatives) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(x_, K_, S_, derivatives, t_);
+    if (checks.on()) {
+        aux_check_inputs(x_, K_, S_, derivatives, t_);
+    }
 
     // 1. state dimension and number of points
     const int64_t n = x_->shape()[3], N = M_ * (K_ - 1);
@@ -102,9 +107,13 @@ DataPoints Trajectory::data_points(bool derivatives) const {
     // 5. their successors
     P.x_next = x.slice(1, 1, K_).reshape(Shape{N, n});
     // 6. derivatives by finite differences
-    if (derivatives) P.dx = aux_derivatives(x, t_, N);
+    if (derivatives) {
+        P.dx = aux_derivatives(x, t_, N);
+    }
     // 7. the inputs but the last
-    if (u_) P.u = u_->slice(1, 0, K_ - 1).reshape(Shape{N, u_->shape()[2]});
+    if (u_) {
+        P.u = u_->slice(1, 0, K_ - 1).reshape(Shape{N, u_->shape()[2]});
+    }
     // 8. the data points
     return P;
 }

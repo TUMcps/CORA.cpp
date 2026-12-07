@@ -45,37 +45,52 @@ namespace cora {
 // The time intervals ------------------------------------------------------------------------------
 
 VerifyTime VerifyTime::compact() const {
-    if (bounds.size() <= 1) return *this;
+    if (bounds.size() <= 1) {
+        return *this;
+    }
     const double tol = machine_eps() * (final_time() - start_time());
     VerifyTime out;
     out.bounds.push_back(bounds[0]);
     for (std::size_t i = 1; i < bounds.size(); ++i) {
         // An interval starting where the previous one ends extends it.
-        if (within_tol(out.bounds.back()[1], bounds[i][0], tol))
+        if (within_tol(out.bounds.back()[1], bounds[i][0], tol)) {
             out.bounds.back()[1] = bounds[i][1];
-        else
+        } else {
             out.bounds.push_back(bounds[i]);
+        }
     }
     return out;
 }
 
 bool VerifyTime::contains(double t) const {
-    for (const auto &b : bounds)
-        if (b[0] <= t && b[1] >= t) return true;
+    for (const auto &b : bounds) {
+        if (b[0] <= t && b[1] >= t) {
+            return true;
+        }
+    }
     return false;
 }
 
 bool VerifyTime::is_intersecting(double t0, double t1) const {
-    if (bounds.empty()) return false;
-    if (t1 <= start_time() || t0 > final_time()) return false;
+    if (bounds.empty()) {
+        return false;
+    }
+    if (t1 <= start_time() || t0 > final_time()) {
+        return false;
+    }
     // A gap between two intervals that covers [t0, t1] leaves nothing to intersect.
-    for (std::size_t i = 0; i + 1 < bounds.size(); ++i)
-        if (t0 >= bounds[i][1] && t1 <= bounds[i + 1][0]) return false;
+    for (std::size_t i = 0; i + 1 < bounds.size(); ++i) {
+        if (t0 >= bounds[i][1] && t1 <= bounds[i + 1][0]) {
+            return false;
+        }
+    }
     return true;
 }
 
 bool VerifyTime::time_until_switch(double t, double &t_switch, bool &inside) const {
-    if (bounds.empty()) return false;
+    if (bounds.empty()) {
+        return false;
+    }
     const VerifyTime c = compact();
     // The flattened bounds lower_1, upper_1, lower_2, ...: the first one after t is the switch.
     for (std::size_t i = 0; i < 2 * c.bounds.size(); ++i) {
@@ -96,8 +111,12 @@ void VerifyTime::setdiff(double t0, double t1) {
             kept.push_back(iv);
             continue;
         }
-        if (iv[0] < t0) kept.push_back({iv[0], t0});
-        if (t1 < iv[1]) kept.push_back({t1, iv[1]});
+        if (iv[0] < t0) {
+            kept.push_back({iv[0], t0});
+        }
+        if (t1 < iv[1]) {
+            kept.push_back({t1, iv[1]});
+        }
     }
     // Remainders shorter than kTimeRound are rounding errors of the times.
     kept.erase(std::remove_if(kept.begin(), kept.end(),
@@ -110,15 +129,18 @@ void VerifyTime::setdiff(double t0, double t1) {
 
 VerifyTime VerifyTime::unify(const std::vector<VerifyTime> &times) {
     Bounds all;
-    for (const VerifyTime &t : times) all.insert(all.end(), t.bounds.begin(), t.bounds.end());
+    for (const VerifyTime &t : times) {
+        all.insert(all.end(), t.bounds.begin(), t.bounds.end());
+    }
     std::sort(all.begin(), all.end());
     VerifyTime out;
     // Overlapping or touching intervals merge into one.
     for (const auto &iv : all) {
-        if (!out.bounds.empty() && iv[0] <= out.bounds.back()[1])
+        if (!out.bounds.empty() && iv[0] <= out.bounds.back()[1]) {
             out.bounds.back()[1] = std::max(out.bounds.back()[1], iv[1]);
-        else
+        } else {
             out.bounds.push_back(iv);
+        }
     }
     return out;
 }
@@ -134,8 +156,12 @@ void priv_verify_setdiff_exact(ExactIntervals &U, const ExactTime &t0, const Exa
             continue;
         }
         // the parts before t0 and after t1 stay
-        if (iv[0] < t0) kept.push_back({iv[0], t0});
-        if (t1 < iv[1]) kept.push_back({t1, iv[1]});
+        if (iv[0] < t0) {
+            kept.push_back({iv[0], t0});
+        }
+        if (t1 < iv[1]) {
+            kept.push_back({t1, iv[1]});
+        }
     }
     U = std::move(kept);
 }

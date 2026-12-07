@@ -31,9 +31,10 @@ inline std::string name(const std::string &a) { return a; }
 /// The algorithm `a` ("standard" or "wrapping_free") with these options.
 inline alg::LinearReach algorithm(const std::string &a, double time_step, int taylor_terms,
                                   int zonotope_order = 50) {
-    if (a == "standard")
+    if (a == "standard") {
         return alg::Standard{
             .time_step = time_step, .taylor_terms = taylor_terms, .zonotope_order = zonotope_order};
+    }
     return alg::WrappingFree{.time_step = time_step, .taylor_terms = taylor_terms};
 }
 

@@ -53,17 +53,25 @@ void aux_check_inputs(const Tol &tol_arg, double tol_, const Ellipsoid &S, const
 bool Ellipsoid::isequal(const Ellipsoid &S, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol_arg, tol_, S, Q_);
+    if (checks.on()) {
+        aux_check_inputs(tol_arg, tol_, S, Q_);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg ? tol_arg : Tol(std::min(tol_, S.tol())), Q_.dtype());
 
     // 2. another dimension
-    if (dim() != S.dim()) return false;
+    if (dim() != S.dim()) {
+        return false;
+    }
     // 3. empty and nonempty differ; two empty ellipsoids are equal
-    if (priv_is_empty(*this) || priv_is_empty(S)) return priv_is_empty(*this) && priv_is_empty(S);
+    if (priv_is_empty(*this) || priv_is_empty(S)) {
+        return priv_is_empty(*this) && priv_is_empty(S);
+    }
     // 4. other shapes
-    if (Q_.shape() != S.Q_.shape()) return false;
+    if (Q_.shape() != S.Q_.shape()) {
+        return false;
+    }
     // 5. equal centers and shapes
     return within_tol(Q_, S.Q_, tol).min().item() != 0.0 &&
            within_tol(q_, S.q_, tol).min().item() != 0.0;

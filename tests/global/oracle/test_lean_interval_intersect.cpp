@@ -19,7 +19,9 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("interval.and", [](test::oracle::Random &rnd) {
         for (const int n : {2, 5, 20}) {
             // J is I shifted by a third of its width, so the boxes overlap

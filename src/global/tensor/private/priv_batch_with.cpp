@@ -42,8 +42,12 @@ namespace cora {
 /// The axes of t but its last `drop`, followed by `append`.
 Shape priv_batch_with(const Tensor &t, int drop, std::initializer_list<int64_t> append) {
     Shape s;
-    for (int64_t d = 0; d + drop < t.ndim(); ++d) s.push_back(t.shape()[d]);
-    for (const int64_t a : append) s.push_back(a);
+    for (int64_t d = 0; d + drop < t.ndim(); ++d) {
+        s.push_back(t.shape()[d]);
+    }
+    for (const int64_t a : append) {
+        s.push_back(a);
+    }
     return s;
 }
 

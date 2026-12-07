@@ -42,10 +42,11 @@ Tensor aux_padded(const Tensor &M, int64_t k) {
 
 /// Raises if the inputs of Polytope::pad_left are wrong.
 void aux_check_inputs(int64_t k) {
-    if (!(k >= 0))
+    if (!(k >= 0)) {
         CORA_FAIL(Error::wrong_value,
                   "pad_left: the number of new coordinates must be nonnegative, got " +
                       std::to_string(k));
+    }
 }
 
 } // namespace
@@ -56,7 +57,9 @@ void aux_check_inputs(int64_t k) {
 Polytope Polytope::pad_left(int64_t k) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(k);
+    if (checks.on()) {
+        aux_check_inputs(k);
+    }
 
     // 1. the halfspaces
     const Constraints C = constraints();

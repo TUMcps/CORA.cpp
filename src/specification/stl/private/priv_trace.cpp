@@ -30,7 +30,9 @@ namespace {
 void aux_expr_vars(const StlExpr &e, std::map<std::string, int64_t> &stems,
                    std::vector<std::string> &plain) {
     const StlExprKind k = e.kind();
-    if (k == StlExprKind::number) return;
+    if (k == StlExprKind::number) {
+        return;
+    }
     if (k == StlExprKind::variable) {
         const std::string digits = std::to_string(e.index() + 1);
         const std::string &name = e.name();
@@ -45,14 +47,18 @@ void aux_expr_vars(const StlExpr &e, std::map<std::string, int64_t> &stems,
         return;
     }
     aux_expr_vars(e.left(), stems, plain);
-    if (k != StlExprKind::pow) aux_expr_vars(e.right(), stems, plain);
+    if (k != StlExprKind::pow) {
+        aux_expr_vars(e.right(), stems, plain);
+    }
 }
 
 /// The variables below a formula.
 void aux_formula_vars(const Stl &phi, std::map<std::string, int64_t> &stems,
                       std::vector<std::string> &plain) {
     const StlKind k = phi.kind();
-    if (k == StlKind::true_ || k == StlKind::false_) return;
+    if (k == StlKind::true_ || k == StlKind::false_) {
+        return;
+    }
     if (k == StlKind::comparison) {
         aux_expr_vars(phi.expr_lhs(), stems, plain);
         aux_expr_vars(phi.expr_rhs(), stems, plain);
@@ -61,7 +67,9 @@ void aux_formula_vars(const Stl &phi, std::map<std::string, int64_t> &stems,
     aux_formula_vars(phi.lhs(), stems, plain);
     const bool unary =
         k == StlKind::not_ || k == StlKind::next || k == StlKind::finally || k == StlKind::globally;
-    if (!unary) aux_formula_vars(phi.rhs(), stems, plain);
+    if (!unary) {
+        aux_formula_vars(phi.rhs(), stems, plain);
+    }
 }
 
 } // namespace
@@ -73,8 +81,11 @@ std::vector<std::string> priv_trace_names(const Stl &phi) {
     std::map<std::string, int64_t> stems;
     std::vector<std::string> names;
     aux_formula_vars(phi, stems, names);
-    for (const auto &[stem, top] : stems)
-        for (int64_t i = 1; i <= top; ++i) names.push_back(stem + std::to_string(i));
+    for (const auto &[stem, top] : stems) {
+        for (int64_t i = 1; i <= top; ++i) {
+            names.push_back(stem + std::to_string(i));
+        }
+    }
     stl_sort_names(names);
     return names;
 }
@@ -83,12 +94,14 @@ StlTrace priv_trace(const Stl &phi, const Tensor &x, const std::vector<double> &
     StlTrace tr;
     // the trace is a matrix with one time per row and a column for each variable
     tr.names = priv_trace_names(phi);
-    if (!(x.ndim() == 2 && static_cast<std::size_t>(x.shape()[0]) == t.size() && !t.empty()))
+    if (!(x.ndim() == 2 && static_cast<std::size_t>(x.shape()[0]) == t.size() && !t.empty())) {
         CORA_FAIL(Error::wrong_value,
                   std::string(op) + ": give x as (m, n) and one time per row, m >= 1");
-    if (static_cast<std::size_t>(x.shape()[1]) < tr.names.size())
+    }
+    if (static_cast<std::size_t>(x.shape()[1]) < tr.names.size()) {
         CORA_FAIL(Error::wrong_value,
                   std::string(op) + ": x has fewer columns than the formula has variables");
+    }
     // the numbers on the host, where the algorithms of the trace read them
     tr.m = t.size();
     tr.n = static_cast<std::size_t>(x.shape()[1]);
@@ -102,7 +115,9 @@ StlTrace priv_trace(const Stl &phi, const Tensor &x, const std::vector<double> &
 
 double priv_eval(const StlExpr &e, const std::vector<std::string> &names, const double *state) {
     const StlExprKind k = e.kind();
-    if (k == StlExprKind::number) return e.value();
+    if (k == StlExprKind::number) {
+        return e.value();
+    }
     if (k == StlExprKind::variable) {
         const auto it = std::find(names.begin(), names.end(), e.name());
         return state[it - names.begin()];
@@ -112,12 +127,18 @@ double priv_eval(const StlExpr &e, const std::vector<std::string> &names, const 
         // the repeated product from 1, no libm pow (bit for bit with CORALean); 1/x^k below 0
         double prod = 1;
         const int64_t k_abs = e.exponent() < 0 ? -e.exponent() : e.exponent();
-        for (int64_t i = 0; i < k_abs; ++i) prod *= a;
+        for (int64_t i = 0; i < k_abs; ++i) {
+            prod *= a;
+        }
         return e.exponent() < 0 ? 1 / prod : prod;
     }
     const double b = priv_eval(e.right(), names, state);
-    if (k == StlExprKind::add) return a + b;
-    if (k == StlExprKind::sub) return a - b;
+    if (k == StlExprKind::add) {
+        return a + b;
+    }
+    if (k == StlExprKind::sub) {
+        return a - b;
+    }
     return a * b;
 }
 

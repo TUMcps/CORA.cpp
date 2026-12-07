@@ -42,12 +42,14 @@ namespace {
 /// Raises if the inputs of Ellipsoid::rand_point are wrong.
 void aux_check_inputs(int64_t N, const std::string &type) {
     // the count and the type are checked here, the sampling is rand_point_impl
-    if (!(N >= 0))
+    if (!(N >= 0)) {
         CORA_FAIL(Error::wrong_value,
                   "rand_point: the number of points must be nonnegative, got " + std::to_string(N));
-    if (!(type == "standard" || type == "uniform" || type == "extreme"))
+    }
+    if (!(type == "standard" || type == "uniform" || type == "extreme")) {
         CORA_FAIL(Error::no_specific_alg, "rand_point: unknown type '" + type +
                                               "'; use \"standard\", \"uniform\" or \"extreme\"");
+    }
 }
 
 
@@ -55,9 +57,12 @@ void aux_check_inputs(int64_t N, const std::string &type) {
 
 /// Fails for a set without points: empty (the rank decides the dimension of the ball), or a batch.
 void aux_require_single(const Ellipsoid &E) {
-    if (priv_is_empty(E)) CORA_FAIL(Error::empty_set, "rand_point: the ellipsoid is empty");
-    if (E.Q().ndim() != 2)
+    if (priv_is_empty(E)) {
+        CORA_FAIL(Error::empty_set, "rand_point: the ellipsoid is empty");
+    }
+    if (E.Q().ndim() != 2) {
         CORA_FAIL(Error::not_supported, "rand_point: it supports a single ellipsoid, not a batch");
+    }
 }
 
 /// N points (N, n) of the ellipsoid with the center q (n, 1) and the range factor G (n, rank):
@@ -86,7 +91,9 @@ Tensor aux_ball_points(const Tensor &q, const Tensor &G, int64_t N, Rng &rng,
 Tensor Ellipsoid::rand_point(int64_t N, Rng &rng, const std::string &type) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(N, type);
+    if (checks.on()) {
+        aux_check_inputs(N, type);
+    }
 
     // 1. the points
     return rand_point_impl(N, rng, type);
@@ -103,11 +110,15 @@ Tensor Ellipsoid::rand_point_impl(int64_t N, Rng &rng, const std::string &type) 
     // 2. CORA's columns (n, N), as rows (N, n)
     const Tensor q = q_.expand_dims(-1);
     // 3. a point
-    if (priv_is_point(*this)) return q.tile({1, N}).matrix_transpose();
+    if (priv_is_point(*this)) {
+        return q.tile({1, N}).matrix_transpose();
+    }
     // 4. the range factor
     const Tensor G = priv_range_factor(*this);
     // 5. no extent
-    if (G.shape().back() == 0) return q.tile({1, N}).matrix_transpose();
+    if (G.shape().back() == 0) {
+        return q.tile({1, N}).matrix_transpose();
+    }
     // 6. the points
     return aux_ball_points(q, G, N, rng, type);
 }

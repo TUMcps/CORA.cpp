@@ -42,12 +42,16 @@ inline std::string dump_layers(const cora::Figure &fig) {
             << l.line_width << " zorder " << l.zorder << " label '" << l.label << "'\n";
         for (const cora::Outline &p : l.polygons) {
             out << "  polygon";
-            for (const cora::Point &v : p) out << " " << v[0] << " " << v[1];
+            for (const cora::Point &v : p) {
+                out << " " << v[0] << " " << v[1];
+            }
             out << "\n";
         }
         for (const std::vector<cora::Point3> &f : l.faces) {
             out << "  face";
-            for (const cora::Point3 &v : f) out << " " << v[0] << " " << v[1] << " " << v[2];
+            for (const cora::Point3 &v : f) {
+                out << " " << v[0] << " " << v[1] << " " << v[2];
+            }
             out << "\n";
         }
     }
@@ -58,17 +62,25 @@ inline std::string dump_layers(const cora::Figure &fig) {
 /// Whether two texts are the same, numbers within `tol` (relative to 1 + |x|); with tol = 0
 /// exactly.
 inline bool same_text(const std::string &a, const std::string &b, double tol) {
-    if (tol == 0) return a == b;
+    if (tol == 0) {
+        return a == b;
+    }
     std::istringstream x(a), y(b);
     std::string s, t;
     while (true) {
         const bool more_x = static_cast<bool>(x >> s), more_y = static_cast<bool>(y >> t);
-        if (more_x != more_y) return false;
-        if (!more_x) return true;
+        if (more_x != more_y) {
+            return false;
+        }
+        if (!more_x) {
+            return true;
+        }
         char *end_s = nullptr, *end_t = nullptr;
         const double u = std::strtod(s.c_str(), &end_s), v = std::strtod(t.c_str(), &end_t);
         const bool numbers = *end_s == '\0' && *end_t == '\0' && !s.empty() && !t.empty();
-        if (numbers ? !close(u, v, tol) : s != t) return false;
+        if (numbers ? !close(u, v, tol) : s != t) {
+            return false;
+        }
     }
 }
 

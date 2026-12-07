@@ -47,10 +47,11 @@ Kinds aux_kinds(const Exponents &E) {
     out.constant.assign(E.size(), 0);
     for (std::size_t j = 0; j < E.size(); ++j) {
         const std::vector<int> &col = E[j];
-        if (std::all_of(col.begin(), col.end(), [](int e) { return e == 0; }))
+        if (std::all_of(col.begin(), col.end(), [](int e) { return e == 0; })) {
             out.constant[j] = 1;
-        else
+        } else {
             (priv_is_even(col) ? out.even : out.keep).push_back(int64_t(j));
+        }
     }
     return out;
 }
@@ -87,8 +88,9 @@ Zonotope PolyZonotope::zonotope() const {
     // 1. odd generators stay, even ones are halved, constant ones join the center
     const Kinds kinds = aux_kinds(E_);
     // 2. nothing to halve or shift: the generators as they are
-    if (kinds.even.empty() && kinds.keep.size() == std::size_t(num_dependent()))
+    if (kinds.even.empty() && kinds.keep.size() == std::size_t(num_dependent())) {
         return Zonotope(c_, Tensor::concat({G_, GI_}, -2));
+    }
     // 3. the center takes the shift
     const Tensor center = aux_shifted_center(c_, G_, E_, kinds.constant);
     // 4. the halved even generators

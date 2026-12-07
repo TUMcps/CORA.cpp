@@ -47,8 +47,9 @@ void volume_property(const std::string &b) {
     std::vector<double> u(2 * 20000);
     rng.uniform(u.data(), u.size(), -1.0, 1.0);
     int inside = 0;
-    for (int k = 0; k < 20000; ++k)
+    for (int k = 0; k < 20000; ++k) {
         inside += test::axis_distance(C, {u[2 * k], u[2 * k + 1]}) <= 0.4 ? 1 : 0;
+    }
     // the capsule lies in [-1, 1]^2 of area 4
     check(std::abs(4.0 * inside / 20000 - C.volume().item()) < 0.05, b + ": Monte Carlo agrees");
 }

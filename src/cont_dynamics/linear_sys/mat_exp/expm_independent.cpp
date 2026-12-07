@@ -58,7 +58,9 @@ void aux_check_inputs(const Interval &A, int64_t max_order, int64_t initial_orde
 mat_exp::ExpmResult mat_exp::expm_independent(const Interval &A, int64_t max_order) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(A, max_order);
+    if (checks.on()) {
+        aux_check_inputs(A, max_order);
+    }
 
     // 1. CORA starts the powers at [A]^1 = A and the sum at the identity [A]^0
     return priv_expm_series(A, priv_identity(A), 1, A, 1, max_order);
@@ -69,7 +71,9 @@ mat_exp::ExpmResult mat_exp::expm_independent(const Interval &A, int64_t max_ord
                                               const Interval &initial_power) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(A, max_order, initial_order, initial_power);
+    if (checks.on()) {
+        aux_check_inputs(A, max_order, initial_order, initial_power);
+    }
 
     // 1. the series continued from the given power
     return priv_expm_continued(A, max_order, initial_order, initial_power);

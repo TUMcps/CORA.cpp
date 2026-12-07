@@ -32,10 +32,11 @@ Trajectory aux_runs(const LinearARX &sys, Rng &rng, double noise, int64_t M = 4,
     const Tensor u =
         Zonotope(Tensor::zeros({1}), Tensor::eye(1)).rand_point(M * K, rng).reshape(Shape{M, K, 1});
     Tensor y = *sys.simulate(y0, double(K - 1) * sys.time_step(), u).y();
-    if (noise > 0)
+    if (noise > 0) {
         y = y + Zonotope(Tensor::zeros({2}), Tensor::eye(2) * noise)
                     .rand_point(M * K, rng)
                     .reshape(Shape{M, 1, K, 2});
+    }
     return Trajectory(u, std::nullopt, y, {}, sys.time_step());
 }
 

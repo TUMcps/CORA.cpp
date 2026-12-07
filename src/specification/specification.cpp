@@ -35,40 +35,46 @@ namespace {
 
 /// Raises if the inputs of Specification::with_time are wrong.
 void aux_check_inputs(double t0, double t1) {
-    if (!(std::isfinite(t0) && std::isfinite(t1) && t0 <= t1))
+    if (!(std::isfinite(t0) && std::isfinite(t1) && t0 <= t1)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   "with_time: the window [t0, t1] needs finite t0 <= t1, got [" +
                       std::to_string(t0) + ", " + std::to_string(t1) + "]");
+    }
 }
 
 /// Raises if the inputs of Specification::with_locations are wrong.
 void aux_check_inputs(const std::vector<int64_t> &locations) {
-    for (const int64_t l : locations)
-        if (!(l >= 0))
+    for (const int64_t l : locations) {
+        if (!(l >= 0)) {
             CORA_FAIL(Error::wrong_input_in_constructor,
                       "with_locations: locations are 0-based and nonnegative, got " +
                           std::to_string(l));
+        }
+    }
 }
 
 /// Raises if the inputs of Specification::custom are wrong.
 void aux_check_inputs(const std::function<bool(const ContSet &)> &holds) {
-    if (!(static_cast<bool>(holds)))
+    if (!(static_cast<bool>(holds))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   std::string("custom: give the predicate on the set"));
+    }
 }
 
 /// Raises if the inputs of Specification::formula are wrong.
 void aux_check_inputs(const std::optional<Stl> &formula) {
-    if (!(formula.has_value()))
+    if (!(formula.has_value())) {
         CORA_FAIL(Error::wrong_value,
                   std::string("formula: only a logic specification has a formula"));
+    }
 }
 
 /// Raises if the inputs of Specification::set are wrong.
 void aux_check_inputs(const std::optional<Set> &set) {
-    if (!(set.has_value()))
+    if (!(set.has_value())) {
         CORA_FAIL(Error::wrong_value,
                   std::string("set: a custom or logic specification has no set"));
+    }
 }
 
 } // namespace
@@ -106,7 +112,9 @@ Specification Specification::invariant(const Set &S) {
 Specification Specification::with_time(double t0, double t1) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(t0, t1);
+    if (checks.on()) {
+        aux_check_inputs(t0, t1);
+    }
 
     // 1. a copy of the specification
     Specification out = *this;
@@ -119,7 +127,9 @@ Specification Specification::with_time(double t0, double t1) const {
 Specification Specification::with_locations(std::vector<int64_t> locations) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(locations);
+    if (checks.on()) {
+        aux_check_inputs(locations);
+    }
 
     // 1. a copy of the specification
     Specification out = *this;
@@ -133,7 +143,9 @@ Specification Specification::with_locations(std::vector<int64_t> locations) cons
 Specification Specification::custom(std::function<bool(const ContSet &)> holds) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(holds);
+    if (checks.on()) {
+        aux_check_inputs(holds);
+    }
 
     // 1. the predicate on the set
     return {SpecType::custom, std::nullopt, std::move(holds)};
@@ -150,7 +162,9 @@ Specification Specification::logic(const Stl &formula) {
 const Stl &Specification::formula() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(formula_);
+    if (checks.on()) {
+        aux_check_inputs(formula_);
+    }
 
     // 1. the formula
     return *formula_;
@@ -160,7 +174,9 @@ const Stl &Specification::formula() const {
 const Set &Specification::set() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(set_);
+    if (checks.on()) {
+        aux_check_inputs(set_);
+    }
 
     // 1. the set
     return *set_;

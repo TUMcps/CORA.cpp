@@ -22,7 +22,9 @@ namespace cora {
 
 void priv_check_nan(const std::string &name, const Tensor &lo, const Tensor &hi,
                     const std::string &domain) {
-    if (lo.numel() == 0 || lo.isnan().maximum(hi.isnan()).max().item() == 0) return;
+    if (lo.numel() == 0 || lo.isnan().maximum(hi.isnan()).max().item() == 0) {
+        return;
+    }
     CORA_FAIL(Error::out_of_domain, name + ": a bound is NaN (validDomain " + domain + ")");
 }
 

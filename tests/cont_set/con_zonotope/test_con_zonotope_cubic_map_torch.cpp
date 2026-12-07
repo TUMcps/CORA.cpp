@@ -21,7 +21,9 @@ int main() {
     const BackendScope backend_scope("torch");
     torch::manual_seed(34);
     std::vector<torch::Tensor> x = test::random_con_zonotope_parts(2, 3, 1);
-    for (int i = 0; i < 4; ++i) x.push_back(torch::randn({2, 2}, torch::kDouble));
+    for (int i = 0; i < 4; ++i) {
+        x.push_back(torch::randn({2, 2}, torch::kDouble));
+    }
     test::gradcheck(
         "cubic_map",
         [](const Inputs &xs) {

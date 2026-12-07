@@ -70,9 +70,10 @@ StlInterval aux_interval(oracle::Random &rnd) {
 /// The same wire form, under the name `what`.
 void aux_same(const std::string &what, const lean::Json &mine, const lean::Json &theirs) {
     const bool ok = mine.dump() == theirs.dump();
-    if (!ok)
+    if (!ok) {
         std::cerr << "  " << what << ":\n    CORA.cpp " << mine.dump() << "\n    oracle   "
                   << theirs.dump() << "\n";
+    }
     test::check(ok, what + ": the oracle's interval");
 }
 
@@ -111,7 +112,9 @@ lean::Operand aux_operand(const char *key, const StlInterval &J) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     constexpr int kTrials = 40;
     // the constructor, the empty interval and the queries of one interval
     oracle::run("stlInterval.stlInterval", [](oracle::Random &rnd) {
@@ -143,12 +146,15 @@ int main() {
                      aux_their_endpoint("stlInterval.supremum", I));
             aux_check("stlInterval.leftClosure", I.left_closure(), I);
             aux_check("stlInterval.rightClosure", I.right_closure(), I);
-            if (I.is_empty_object()) continue;
+            if (I.is_empty_object()) {
+                continue;
+            }
             // the box of the bounds (not unbounded: CORALean's upper bound is 0 there)
-            if (!std::isinf(I.upper()))
+            if (!std::isinf(I.upper())) {
                 oracle::check(
                     "interval", I.interval(),
                     lean::ask_stl_interval("stlInterval.interval", I).get<lean::Interval>("K"));
+            }
             // the half-lines beside the interval
             aux_check("stlInterval.toLeft", I.to_left(), I);
             aux_check("stlInterval.toRight", I.to_right(), I);
@@ -183,7 +189,9 @@ int main() {
                 lean::ask_stl_interval("stlInterval.contains", I, {j, tol}).get<bool>("value"));
             // a number at the ends or anywhere
             for (const double t : {I.lower(), I.upper(), rnd.uniform(0.0, 4.0)}) {
-                if (std::isinf(t)) continue;
+                if (std::isinf(t)) {
+                    continue;
+                }
                 oracle::check("contains (number)", I.contains(t, 0.0),
                               lean::ask_stl_interval("stlInterval.contains", I, {{"t", t}, tol})
                                   .get<bool>("value"));
@@ -191,11 +199,12 @@ int main() {
             oracle::check(
                 "isequal", I.isequal(J, 0.0),
                 lean::ask_stl_interval("stlInterval.isequal", I, {j, tol}).get<bool>("value"));
-            for (const char *type : {"emptySet", "stlInterval", "point", "origin"})
+            for (const char *type : {"emptySet", "stlInterval", "point", "origin"}) {
                 oracle::check(
                     std::string("representsa ") + type, I.representsa(type, 0.0),
                     lean::ask_stl_interval("stlInterval.representsa", I, {{"type", type}, tol})
                         .get<bool>("value"));
+            }
         }
     });
     return test::finish("lean spec stl interval");

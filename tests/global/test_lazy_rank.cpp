@@ -48,7 +48,9 @@ void matches_stable_sort() {
     std::mt19937 gen(7);
     for (const std::size_t m : {0, 1, 5, 255, 256, 257, 700, 1024, 1025, 5000}) {
         std::vector<double> key(m);
-        for (double &k : key) k = double(gen() % 50);
+        for (double &k : key) {
+            k = double(gen() % 50);
+        }
         const std::vector<std::size_t> expected = stable_order(key);
         check(first_entries(key, m) == expected,
               "lazy rank: whole ranking of " + std::to_string(m));

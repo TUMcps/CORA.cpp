@@ -71,8 +71,9 @@ Tensor aux_coefficients(const PrivData &data, const std::vector<Tensor> &rows, i
     const PrivRun run{PrivModel::arx, phi, 0, p};
     const int64_t best = priv_best(priv_run_errors(candidates, run, data));
     Tensor theta = candidates.slice(0, best, best + 1).squeeze(0);
-    if (const auto *fit = std::get_if<alg::SimulationFit>(&alg))
+    if (const auto *fit = std::get_if<alg::SimulationFit>(&alg)) {
         theta = priv_run_fit(theta, run, data, fit->max_iterations);
+    }
     return theta;
 }
 
@@ -83,12 +84,15 @@ Tensor aux_coefficients(const PrivData &data, const std::vector<Tensor> &rows, i
 void aux_check_inputs(int64_t order, const std::optional<double> &time_step,
                       const Trajectory &trajectories, const alg::LinearIdentify &alg) {
     std::visit([](const auto &a) { a.validate(); }, alg);
-    if (!(order >= 1))
+    if (!(order >= 1)) {
         CORA_FAIL(Error::wrong_value, std::string("identify: the order p must be >= 1"));
-    if (!(!time_step || (*time_step > 0 && std::isfinite(*time_step))))
+    }
+    if (!(!time_step || (*time_step > 0 && std::isfinite(*time_step)))) {
         CORA_FAIL(Error::wrong_value, std::string("identify: time_step must be positive"));
-    if (!(trajectories.u() && trajectories.u()->shape()[2] > 0))
+    }
+    if (!(trajectories.u() && trajectories.u()->shape()[2] > 0)) {
         CORA_FAIL(Error::wrong_value, std::string("identify: a linear ARX model needs inputs"));
+    }
 }
 
 } // namespace
@@ -100,7 +104,9 @@ LinearARX LinearARX::identify(const Trajectory &trajectories, const alg::LinearI
                               int64_t order, std::optional<double> time_step) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(order, time_step, trajectories, alg);
+    if (checks.on()) {
+        aux_check_inputs(order, time_step, trajectories, alg);
+    }
 
     // 1. a uniform time step
     const Trajectory T = trajectories.uniform_time_step(time_step);

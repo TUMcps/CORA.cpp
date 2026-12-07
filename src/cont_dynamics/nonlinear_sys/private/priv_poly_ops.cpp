@@ -82,21 +82,30 @@ bool aux_all_even(const std::vector<int> &col) {
 /// the index as the tie-break (a stable order), without the indirection.
 std::vector<std::size_t> aux_rank(const Vec &key, bool descending = false) {
     std::vector<std::pair<double, std::size_t>> pairs(key.size());
-    for (std::size_t i = 0; i < key.size(); ++i) pairs[i] = {key[i], i};
+    for (std::size_t i = 0; i < key.size(); ++i) {
+        pairs[i] = {key[i], i};
+    }
     std::sort(pairs.begin(), pairs.end(), [descending](const auto &a, const auto &b) {
-        if (a.first != b.first) return descending ? b.first < a.first : a.first < b.first;
+        if (a.first != b.first) {
+            return descending ? b.first < a.first : a.first < b.first;
+        }
         return a.second < b.second;
     });
     std::vector<std::size_t> idx(key.size());
-    for (std::size_t i = 0; i < key.size(); ++i) idx[i] = pairs[i].second;
+    for (std::size_t i = 0; i < key.size(); ++i) {
+        idx[i] = pairs[i].second;
+    }
     return idx;
 }
 
 /// The set with equal exponent columns added (compact_gens), without a copy when there are none.
 PolyZonotope aux_compact(PolyZonotope &&Z) {
     const std::vector<int64_t> rep = priv_least_equal_column(Z.exponents());
-    for (std::size_t j = 0; j < rep.size(); ++j)
-        if (rep[j] != int64_t(j)) return Z.compact_gens();
+    for (std::size_t j = 0; j < rep.size(); ++j) {
+        if (rep[j] != int64_t(j)) {
+            return Z.compact_gens();
+        }
+    }
     return std::move(Z);
 }
 
@@ -110,26 +119,31 @@ PolyZonotope aux_reduce_by(const PolyZonotope &Z, const Host &a,
     const int64_t n = a.n, hk = int64_t(keep.size()), qk = int64_t(keep_i.size());
     Vec G(std::size_t(n * hk)), GI(std::size_t(n * (qk + n)), 0.0);
     for (int64_t i = 0; i < n; ++i) {
-        for (int64_t l = 0; l < hk; ++l)
+        for (int64_t l = 0; l < hk; ++l) {
             G[std::size_t(l * n + i)] = a.g(i, int64_t(keep[std::size_t(l)]));
-        for (int64_t l = 0; l < qk; ++l)
+        }
+        for (int64_t l = 0; l < qk; ++l) {
             GI[std::size_t(l * n + i)] = a.gi(i, int64_t(keep_i[std::size_t(l)]));
+        }
         GI[std::size_t((qk + i) * n + i)] = drop[std::size_t(i)];
     }
     // factors no kept generator carries go with their identifiers (no value changes)
     std::vector<int64_t> id;
     std::vector<std::size_t> used;
-    for (std::size_t k = 0; k < Z.ids().size(); ++k)
+    for (std::size_t k = 0; k < Z.ids().size(); ++k) {
         if (std::any_of(keep.begin(), keep.end(), [&](std::size_t l) { return a.E[l][k] != 0; })) {
             used.push_back(k);
             id.push_back(Z.ids()[k]);
         }
+    }
     Exponents E;
     E.reserve(keep.size());
     for (const std::size_t l : keep) {
         std::vector<int> c;
         c.reserve(used.size());
-        for (const std::size_t k : used) c.push_back(a.E[l][k]);
+        for (const std::size_t k : used) {
+            c.push_back(a.E[l][k]);
+        }
         E.push_back(std::move(c));
     }
     return {
@@ -144,8 +158,12 @@ Vec aux_drop_radius(const Host &a, const std::vector<std::size_t> &dep,
     Vec out(std::size_t(a.n));
     for (int64_t i = 0; i < a.n; ++i) {
         double d = 0, e = 0;
-        for (std::size_t l = dep.size(); l-- > 0;) d = std::abs(a.g(i, int64_t(dep[l]))) + d;
-        for (std::size_t l = ind.size(); l-- > 0;) e = std::abs(a.gi(i, int64_t(ind[l]))) + e;
+        for (std::size_t l = dep.size(); l-- > 0;) {
+            d = std::abs(a.g(i, int64_t(dep[l]))) + d;
+        }
+        for (std::size_t l = ind.size(); l-- > 0;) {
+            e = std::abs(a.gi(i, int64_t(ind[l]))) + e;
+        }
         out[std::size_t(i)] = d + e;
     }
     return out;
@@ -165,7 +183,9 @@ PolyZonotope aux_make_dependent(const PolyZonotope &Z, const Tensor &rows, int64
     const int64_t k = rows.shape()[0] + zeros, p = Z.num_factors();
     std::vector<int64_t> id = Z.ids();
     const int64_t fresh = aux_fresh_id(Z, above);
-    for (int64_t j = 0; j < k; ++j) id.push_back(fresh + j);
+    for (int64_t j = 0; j < k; ++j) {
+        id.push_back(fresh + j);
+    }
     // the exponents: the old columns padded, a unit exponent for each new factor
     Exponents E;
     for (const std::vector<int> &col : Z.exponents()) {
@@ -203,7 +223,9 @@ Apart aux_apart(const PolyZonotope &Z1, const PolyZonotope &Z2) {
         Z1.ids().empty() ? 0 : *std::max_element(Z1.ids().begin(), Z1.ids().end());
     Apart out;
     out.id = Z1.ids();
-    for (const int64_t v : Z2.ids()) out.id.push_back(shift + v);
+    for (const int64_t v : Z2.ids()) {
+        out.id.push_back(shift + v);
+    }
     // the exponents of both sets over the identifiers of both
     const std::size_t p1 = Z1.ids().size(), p2 = Z2.ids().size();
     for (const std::vector<int> &col : Z1.exponents()) {
@@ -239,8 +261,9 @@ std::vector<char> aux_boxed_prefix(const Host &a, const Vec &m_dep, const Vec &m
             // a dependent generator adds its magnitudes to the box
             id = next_dep.peek().second;
             next_dep.pop();
-            for (std::size_t i = 0; i < n; ++i)
+            for (std::size_t i = 0; i < n; ++i) {
                 acc_dep[i] = acc_dep[i] + std::abs(a.g(int64_t(i), int64_t(id)));
+            }
             const double dist = 0.5 * priv_norm_up(acc_dep);
             inc = dist - prev_dep;
             prev_dep = dist;
@@ -252,15 +275,21 @@ std::vector<char> aux_boxed_prefix(const Host &a, const Vec &m_dep, const Vec &m
             std::size_t top = 0;
             for (std::size_t i = 0; i < n; ++i) {
                 v[i] = std::abs(a.gi(int64_t(i), int64_t(j)));
-                if (v[top] < v[i]) top = i;
+                if (v[top] < v[i]) {
+                    top = i;
+                }
             }
-            for (std::size_t i = 0; i < n; ++i) acc_ind[i] = acc_ind[i] + (i == top ? 0.0 : v[i]);
+            for (std::size_t i = 0; i < n; ++i) {
+                acc_ind[i] = acc_ind[i] + (i == top ? 0.0 : v[i]);
+            }
             const double dist = 2.0 * priv_norm_up(acc_ind);
             inc = dist - prev_ind;
             prev_ind = dist;
         }
         acc = acc + inc;
-        if (!(acc <= dh_max)) break;
+        if (!(acc <= dh_max)) {
+            break;
+        }
         boxed[id] = 1;
     }
     return boxed;
@@ -279,28 +308,39 @@ PolyZonotope priv_reduce_adaptive_poly(const PolyZonotope &Z, double diagpercent
     const auto hh = static_cast<std::size_t>(h), qq = static_cast<std::size_t>(q);
     // the magnitudes of a dependent generator: even exponents only, at half
     std::vector<char> halfs(hh);
-    for (int64_t j = 0; j < h; ++j) halfs[std::size_t(j)] = aux_all_even(a.E[std::size_t(j)]);
+    for (int64_t j = 0; j < h; ++j) {
+        halfs[std::size_t(j)] = aux_all_even(a.E[std::size_t(j)]);
+    }
     const auto mag = [&](int64_t i, int64_t j) {
         return std::abs(halfs[std::size_t(j)] ? 0.5 * a.g(i, j) : a.g(i, j));
     };
     // the metrics: 1-norm of a dependent generator, 1-norm less the largest entry of an independent
     Vec m_dep(hh, 0.0), m_ind(qq, 0.0);
     for (int64_t i = n; i-- > 0;) {
-        for (int64_t j = 0; j < h; ++j) m_dep[std::size_t(j)] = mag(i, j) + m_dep[std::size_t(j)];
-        for (int64_t j = 0; j < q; ++j)
+        for (int64_t j = 0; j < h; ++j) {
+            m_dep[std::size_t(j)] = mag(i, j) + m_dep[std::size_t(j)];
+        }
+        for (int64_t j = 0; j < q; ++j) {
             m_ind[std::size_t(j)] = std::abs(a.gi(i, j)) + m_ind[std::size_t(j)];
+        }
     }
     for (int64_t j = 0; j < q; ++j) {
         double largest = std::abs(a.gi(0, j));
-        for (int64_t i = 1; i < n; ++i) largest = std::max(largest, std::abs(a.gi(i, j)));
+        for (int64_t i = 1; i < n; ++i) {
+            largest = std::max(largest, std::abs(a.gi(i, j)));
+        }
         m_ind[std::size_t(j)] = m_ind[std::size_t(j)] - largest;
     }
     // the allowed distance: the share of the norm of the box of the set
     Vec box(static_cast<std::size_t>(n));
     for (int64_t i = 0; i < n; ++i) {
         double d = 0, e = 0;
-        for (int64_t j = h; j-- > 0;) d = mag(i, j) + d;
-        for (int64_t j = q; j-- > 0;) e = std::abs(a.gi(i, j)) + e;
+        for (int64_t j = h; j-- > 0;) {
+            d = mag(i, j) + d;
+        }
+        for (int64_t j = q; j-- > 0;) {
+            e = std::abs(a.gi(i, j)) + e;
+        }
         box[std::size_t(i)] = d + e;
     }
     const double dh_max = (diagpercent * 0.5) * priv_norm_up(box);
@@ -309,9 +349,12 @@ PolyZonotope priv_reduce_adaptive_poly(const PolyZonotope &Z, double diagpercent
 
     // the others stay, in their order; the boxed ones become the independent generators
     std::vector<std::size_t> keep, keep_i, drop, drop_i;
-    for (int64_t j = 0; j < h; ++j) (boxed[std::size_t(j)] ? drop : keep).push_back(std::size_t(j));
-    for (int64_t j = 0; j < q; ++j)
+    for (int64_t j = 0; j < h; ++j) {
+        (boxed[std::size_t(j)] ? drop : keep).push_back(std::size_t(j));
+    }
+    for (int64_t j = 0; j < q; ++j) {
         (boxed[std::size_t(h + j)] ? drop_i : keep_i).push_back(std::size_t(j));
+    }
     return aux_compact(aux_reduce_by(Z, a, keep, keep_i, aux_drop_radius(a, drop, drop_i)));
 }
 
@@ -320,11 +363,15 @@ PolyZonotope priv_reduce_adaptive_poly(const PolyZonotope &Z, double diagpercent
 
 PolyZonotope priv_reduce_only_dep(const PolyZonotope &Z, int order) {
     const Host a(Z);
-    if (a.h < int64_t(order + 1) * a.n) return Z;
+    if (a.h < int64_t(order + 1) * a.n) {
+        return Z;
+    }
     // the longest order * n stay, in the order of their length; the rest is boxed
     Vec length(std::size_t(a.h)), v(std::size_t(a.n));
     for (int64_t l = 0; l < a.h; ++l) {
-        for (int64_t i = 0; i < a.n; ++i) v[std::size_t(i)] = a.g(i, l);
+        for (int64_t i = 0; i < a.n; ++i) {
+            v[std::size_t(i)] = a.g(i, l);
+        }
         length[std::size_t(l)] = priv_norm_up(v);
     }
     const std::vector<std::size_t> rank = aux_rank(length, true);
@@ -372,12 +419,15 @@ PolyZonotope priv_poly_exact_plus(const PolyZonotope &Z1, const PolyZonotope &Z2
     // the exponents of a set over the union of the identifiers
     const auto over = [&](const PolyZonotope &Z) {
         std::vector<std::size_t> pos(Z.ids().size());
-        for (std::size_t k = 0; k < pos.size(); ++k)
+        for (std::size_t k = 0; k < pos.size(); ++k) {
             pos[k] = std::size_t(std::lower_bound(id.begin(), id.end(), Z.ids()[k]) - id.begin());
+        }
         Exponents E;
         for (const std::vector<int> &col : Z.exponents()) {
             std::vector<int> c(id.size(), 0);
-            for (std::size_t k = 0; k < pos.size(); ++k) c[pos[k]] = col[k];
+            for (std::size_t k = 0; k < pos.size(); ++k) {
+                c[pos[k]] = col[k];
+            }
             E.push_back(std::move(c));
         }
         return E;
@@ -410,21 +460,32 @@ PolyZonotope priv_poly_lin_comb(const PolyZonotope &Z1, const PolyZonotope &Z2) 
         c[std::size_t(i)] = (a.c[std::size_t(i)] + b.c[std::size_t(i)]) * 0.5;
         int64_t col = 0;
         const auto put = [&](double v) { G[std::size_t((col++) * n + i)] = v; };
-        for (int64_t l = 0; l < h1; ++l) put(a.g(i, l) * 0.5);
-        for (int64_t l = 0; l < h2; ++l) put(b.g(i, l) * 0.5);
-        for (int64_t l = 0; l < h1; ++l) put(a.g(i, l) * 0.5);
-        for (int64_t l = 0; l < h2; ++l) put(-(b.g(i, l) * 0.5));
+        for (int64_t l = 0; l < h1; ++l) {
+            put(a.g(i, l) * 0.5);
+        }
+        for (int64_t l = 0; l < h2; ++l) {
+            put(b.g(i, l) * 0.5);
+        }
+        for (int64_t l = 0; l < h1; ++l) {
+            put(a.g(i, l) * 0.5);
+        }
+        for (int64_t l = 0; l < h2; ++l) {
+            put(-(b.g(i, l) * 0.5));
+        }
         put((a.c[std::size_t(i)] - b.c[std::size_t(i)]) * 0.5);
     }
+    // the independent generators, averaged
     const int64_t q = a.q + b.q;
     Vec GI(std::size_t(n * q));
     for (int64_t i = 0; i < n; ++i) {
         int64_t col = 0;
         const auto put = [&](double v) { GI[std::size_t((col++) * n + i)] = v; };
-        for (int64_t l = 0; l < a.q; ++l)
+        for (int64_t l = 0; l < a.q; ++l) {
             put(l < b.q ? (a.gi(i, l) + b.gi(i, l)) * 0.5 : a.gi(i, l));
-        for (int64_t l = 0; l < b.q; ++l)
+        }
+        for (int64_t l = 0; l < b.q; ++l) {
             put(l < a.q ? (a.gi(i, l) - b.gi(i, l)) * 0.5 : b.gi(i, l));
+        }
     }
     // the exponents: both blocks over the factors of both sets, the fresh factor 1 on the second
     Apart ap = aux_apart(Z1, Z2);
@@ -470,24 +531,32 @@ PolyZonotope priv_poly_interval_map(const Interval &M, const PolyZonotope &Z) {
     }
     const auto dot = [&](int64_t i, const auto &column) {
         double sum = 0;
-        for (int64_t k = n; k-- > 0;) sum = aux_mul(C[std::size_t(i * n + k)], column(k)) + sum;
+        for (int64_t k = n; k-- > 0;) {
+            sum = aux_mul(C[std::size_t(i * n + k)], column(k)) + sum;
+        }
         return sum;
     };
     Vec c(static_cast<std::size_t>(m)), G(static_cast<std::size_t>(m * a.h)),
         GI(static_cast<std::size_t>(m * (a.q + m)), 0.0);
     for (int64_t i = 0; i < m; ++i) {
         c[std::size_t(i)] = dot(i, [&](int64_t k) { return a.c[std::size_t(k)]; });
-        for (int64_t l = 0; l < a.h; ++l)
+        for (int64_t l = 0; l < a.h; ++l) {
             G[std::size_t(l * m + i)] = dot(i, [&](int64_t k) { return a.g(k, l); });
-        for (int64_t l = 0; l < a.q; ++l)
+        }
+        for (int64_t l = 0; l < a.q; ++l) {
             GI[std::size_t(l * m + i)] = dot(i, [&](int64_t k) { return a.gi(k, l); });
+        }
     }
     // the free box of Z: c -+ the row sum of the magnitudes of [G GI], one sum added upward
     Vec blo(static_cast<std::size_t>(n)), bhi(static_cast<std::size_t>(n));
     for (int64_t k = 0; k < n; ++k) {
         double r = 0;
-        for (int64_t l = a.q; l-- > 0;) r = std::abs(a.gi(k, l)) + r;
-        for (int64_t l = a.h; l-- > 0;) r = std::abs(a.g(k, l)) + r;
+        for (int64_t l = a.q; l-- > 0;) {
+            r = std::abs(a.gi(k, l)) + r;
+        }
+        for (int64_t l = a.h; l-- > 0;) {
+            r = std::abs(a.g(k, l)) + r;
+        }
         blo[std::size_t(k)] = a.c[std::size_t(k)] - r;
         bhi[std::size_t(k)] = a.c[std::size_t(k)] + r;
     }
@@ -540,18 +609,26 @@ Vec priv_poly_radius(const PolyZonotope &Z) {
     const Interval box = Z.zonotope().interval();
     const Vec lo = box.inf().data(), hi = box.sup().data();
     Vec out(lo.size());
-    for (std::size_t i = 0; i < lo.size(); ++i) out[i] = 0.5 * (hi[i] - lo[i]);
+    for (std::size_t i = 0; i < lo.size(); ++i) {
+        out[i] = 0.5 * (hi[i] - lo[i]);
+    }
     return out;
 }
 
 bool priv_volume_ratio_exceeds(const PolyZonotope &Z, double ratio) {
     const Host a(Z);
-    if (a.q == 0) return false; // no independent generators: the ratio is 0
-    if (a.h == 0) return true;  // no dependent ones: the ratio is Inf
+    if (a.q == 0) {
+        return false; // no independent generators: the ratio is 0
+    }
+    if (a.h == 0) {
+        return true; // no dependent ones: the ratio is Inf
+    }
     Vec rad_ind(std::size_t(a.n));
     for (int64_t i = 0; i < a.n; ++i) {
         Vec v(std::size_t(a.q));
-        for (int64_t j = 0; j < a.q; ++j) v[std::size_t(j)] = std::abs(a.gi(i, j));
+        for (int64_t j = 0; j < a.q; ++j) {
+            v[std::size_t(j)] = std::abs(a.gi(i, j));
+        }
         rad_ind[std::size_t(i)] = priv_sum_up(v);
     }
     const PolyZonotope dep(Z.center(), Z.generators(), Z.center().zeros_like({0, a.n}),
@@ -559,11 +636,12 @@ bool priv_volume_ratio_exceeds(const PolyZonotope &Z, double ratio) {
     const Vec rad_dep = priv_poly_radius(dep);
     // the dimensions where both parts have width
     double vol_ind = 1, vol_dep = 1;
-    for (std::size_t i = 0; i < rad_ind.size(); ++i)
+    for (std::size_t i = 0; i < rad_ind.size(); ++i) {
         if (rad_dep[i] > 0 && rad_ind[i] > 0) {
             vol_ind = vol_ind * (rad_ind[i] + rad_ind[i]);
             vol_dep = vol_dep * (rad_dep[i] + rad_dep[i]);
         }
+    }
     return !(vol_ind <= priv_pow(ratio, int(a.n)) * vol_dep);
 }
 

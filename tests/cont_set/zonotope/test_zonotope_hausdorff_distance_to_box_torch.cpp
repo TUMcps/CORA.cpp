@@ -20,13 +20,14 @@ namespace {
 /// kinks.
 void hausdorff_distance_gradient() {
     const std::vector<torch::Tensor> Z = test::random_zonotope_rows(2, 4);
-    for (const std::string method : {"exact", "naive", "wgreedy", "wopt"})
+    for (const std::string method : {"exact", "naive", "wgreedy", "wopt"}) {
         test::gradcheck(
             "hausdorff_distance_to_box " + method,
             [&](const Inputs &x) {
                 return Inputs{Zonotope(x[0], x[1]).hausdorff_distance_to_box(method)};
             },
             Z);
+    }
 }
 
 } // namespace

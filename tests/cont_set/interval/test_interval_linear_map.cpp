@@ -33,7 +33,9 @@ std::vector<double> random_vector(cora::Rng &rng, int n, double lo, double hi) {
 std::vector<double> point_of(const Interval &I, const std::vector<double> &t) {
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
     std::vector<double> x(lo.size());
-    for (std::size_t i = 0; i < x.size(); ++i) x[i] = lo[i] + t[i] * (hi[i] - lo[i]);
+    for (std::size_t i = 0; i < x.size(); ++i) {
+        x[i] = lo[i] + t[i] * (hi[i] - lo[i]);
+    }
     return x;
 }
 
@@ -50,8 +52,11 @@ void mtimes_is_the_hull_of_the_image(const std::string &b) {
     for (int trial = 0; trial < 50; ++trial) {
         const std::vector<double> x = point_of(I, random_vector(rng, n, 0.0, 1.0));
         std::vector<double> y(n, 0.0);
-        for (int i = 0; i < n; ++i)
-            for (int j = 0; j < n; ++j) y[i] += M[i * n + j] * x[j];
+        for (int i = 0; i < n; ++i) {
+            for (int j = 0; j < n; ++j) {
+                y[i] += M[i * n + j] * x[j];
+            }
+        }
         check(image.contains(vec(y)), b + ": an image point left M * I");
     }
     // For a matrix that is a permutation with signs the hull is the image itself.

@@ -57,11 +57,15 @@ ConformModels aux_go_models(const NonlinearSysDT &self, const ConformSuite &s) {
     std::vector<Tensor> Cs, Ds, ys;
     for (int64_t i = 0; i < M; ++i) {
         std::optional<Tensor> u;
-        if (s.U) u = s.u.slice(0, i, i + 1).squeeze(0) + s.U->center();
+        if (s.U) {
+            u = s.u.slice(0, i, i + 1).squeeze(0) + s.U->center();
+        }
         const Tensor x0 = s.x0.slice(0, i, i + 1).squeeze(0) + s.X0.center();
         const GOModel G = priv_go_linearized(self, x0, u, s.K, s.r, s.s);
         Cs.push_back(G.C);
-        if (s.U) Ds.push_back(G.D);
+        if (s.U) {
+            Ds.push_back(G.D);
+        }
         ys.push_back(G.y->squeeze(0));
     }
     return priv_conform_stack(Cs, Ds, ys);
@@ -73,9 +77,10 @@ ConformModels aux_go_models(const NonlinearSysDT &self, const ConformSuite &s) {
 /// Raises if the inputs of NonlinearSysDT::conform are wrong.
 void aux_check_inputs(const ReachProblem<> &problem, const alg::Conform &alg) {
     std::visit([](const auto &a) { a.validate(); }, alg);
-    if (!(problem.t_final >= 0))
+    if (!(problem.t_final >= 0)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("conform: t_final must be >= 0 (0: the whole suite)"));
+    }
 }
 
 } // namespace
@@ -87,7 +92,9 @@ ConformResult NonlinearSysDT::conform(const Trajectory &test_suite, const ReachP
                                       const alg::Conform &alg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(problem, alg);
+    if (checks.on()) {
+        aux_check_inputs(problem, alg);
+    }
 
     // 1. the backend of the data (a suite without outputs is refused below)
     const Tensor like = test_suite.y() ? *test_suite.y() : Tensor();

@@ -69,8 +69,9 @@ std::vector<lean::NnGraphLayer> aux_graph(const NeuralNetwork &nn, const std::ve
         const Layer &layer = nn.layers()[k];
         lean::NnGraphLayer g{layer.dense(), layer.b, nn.source(k)};
         // each residual through its map's matrix, the identity without one
-        for (const NeuralNetwork::Residual &r : layer.residuals)
+        for (const NeuralNetwork::Residual &r : layer.residuals) {
             g.residuals.push_back({r.source, r.map ? r.map->dense() : Tensor()});
+        }
         g.activation = aux_activation(nn.activations()[k]);
         g.slots = none[k] ? "none" : "all";
         graph.push_back(g);
@@ -83,8 +84,11 @@ std::vector<lean::NnGraphLayer> aux_graph(const NeuralNetwork &nn, const std::ve
 void aux_check(const std::string &what, const NeuralNetwork &nn, const Zonotope &X,
                const std::vector<bool> &none, bool record) {
     ZonoNet net(nn, kInf, kInf, "singh", "sequential");
-    for (std::size_t k = 0; k < none.size(); ++k)
-        if (none[k]) net.slots[k] = 0;
+    for (std::size_t k = 0; k < none.size(); ++k) {
+        if (none[k]) {
+            net.slots[k] = 0;
+        }
+    }
     const ZonoPropagation out =
         net.forward(X.center().expand_dims(0), Tensor(), X.generators().expand_dims(0), Tensor(),
                     nullptr, record);
@@ -168,7 +172,9 @@ NeuralNetwork aux_block_then_pool(oracle::Random &rnd, double scale) {
 /// a . b of two linear images of the input: a product of the halves, then their sum.
 NeuralNetwork aux_dot(oracle::Random &rnd, int64_t n, double scale) {
     std::vector<double> sum(std::size_t(2 * n), 0.0);
-    for (int64_t i = 0; i < n; ++i) sum[std::size_t(i)] = 1.0;
+    for (int64_t i = 0; i < n; ++i) {
+        sum[std::size_t(i)] = 1.0;
+    }
     return {{aux_layer(rnd.matrix(2 * n, 2) * scale, rnd.point(2 * n) * 0.25),
              aux_layer(aux_mat(sum, 1, 2 * n), rnd.point(1) * 0.0)},
             {Activation::product, Activation::identity}};
@@ -220,7 +226,9 @@ Zonotope aux_input(oracle::Random &rnd, int64_t n, int64_t m, double scale) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available() || !oracle::serves("neuralNetwork.evaluateGraph")) return 0;
+    if (!oracle::available() || !oracle::serves("neuralNetwork.evaluateGraph")) {
+        return 0;
+    }
 
     oracle::run("neuralNetwork.evaluateGraph", [&](oracle::Random &rnd) {
         // narrow and wide inputs: some neurons fixed, most crossing zero

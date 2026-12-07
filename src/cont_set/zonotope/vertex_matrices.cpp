@@ -42,9 +42,11 @@ namespace {
 Tensor aux_corner_signs(const Tensor &like, int64_t h) {
     const int64_t K = int64_t(1) << h;
     std::vector<double> signs(static_cast<std::size_t>(K * h));
-    for (int64_t k = 0; k < K; ++k)
-        for (int64_t j = 0; j < h; ++j)
+    for (int64_t k = 0; k < K; ++k) {
+        for (int64_t j = 0; j < h; ++j) {
             signs[std::size_t(k * h + j)] = ((k >> (h - 1 - j)) & 1) ? 1.0 : -1.0;
+        }
+    }
     return Tensor::like(like, signs, {K, h});
 }
 
@@ -54,8 +56,9 @@ Tensor aux_signed_sums(const Tensor &S, const Tensor &Gt, int64_t entries) {
     const int64_t K = S.shape()[0], h = S.shape()[1];
     const std::vector<double> zeros(static_cast<std::size_t>(K * entries));
     Tensor sum = Tensor::like(S, zeros, {K, entries});
-    for (int64_t j = h - 1; j >= 0; --j)
+    for (int64_t j = h - 1; j >= 0; --j) {
         sum = sum + S.slice(-1, j, j + 1).multiply(Gt.slice(-2, j, j + 1));
+    }
     return sum;
 }
 
@@ -64,15 +67,17 @@ Tensor aux_signed_sums(const Tensor &S, const Tensor &Gt, int64_t entries) {
 
 /// Raises if the inputs of Zonotope::vertex_matrices are wrong.
 void aux_check_inputs(const Zonotope &self) {
-    if (!(self.elem_rank() == 2))
+    if (!(self.elem_rank() == 2)) {
         CORA_FAIL(Error::not_supported,
                   std::string("vertex_matrices: a matrix zonotope (Zonotope::matrix)"));
+    }
     const int64_t h = self.nr_generators();
-    if (!(h <= kMaxCornerCoordinates))
+    if (!(h <= kMaxCornerCoordinates)) {
         CORA_FAIL(Error::not_supported, "vertices: " + std::to_string(h) + " generators give 2^" +
                                             std::to_string(h) + " corners, at most " +
                                             std::to_string(kMaxCornerCoordinates) +
                                             " are supported");
+    }
 }
 
 } // namespace
@@ -83,7 +88,9 @@ void aux_check_inputs(const Zonotope &self) {
 std::vector<Tensor> Zonotope::vertex_matrices() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this);
+    if (checks.on()) {
+        aux_check_inputs(*this);
+    }
 
     // 1. number of generators, and the size of the matrices
     const int64_t h = nr_generators(), rows = c_.size(-2), cols = c_.size(-1);

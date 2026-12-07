@@ -36,10 +36,11 @@ namespace {
 /// Raises if the inputs of Zonotope::corners are wrong.
 void aux_check_inputs(const Zonotope &Z) {
     const int64_t m = Z.nr_generators();
-    if (!(m <= 30))
+    if (!(m <= 30)) {
         CORA_FAIL(Error::not_supported, "corners: " + std::to_string(m) + " generators give 2^" +
                                             std::to_string(m) +
                                             " corners, at most 30 generators are supported");
+    }
 }
 
 } // namespace
@@ -50,7 +51,9 @@ void aux_check_inputs(const Zonotope &Z) {
 Tensor Zonotope::corners() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this);
+    if (checks.on()) {
+        aux_check_inputs(*this);
+    }
 
     // 1. number of generators
     const int64_t m = nr_generators();
@@ -59,8 +62,11 @@ Tensor Zonotope::corners() const {
     // 3. sign j of corner k is bit j of k
     std::vector<double> signs(std::size_t(m * count));
     // 4. fill the signs
-    for (int64_t k = 0; k < count; ++k)
-        for (int64_t j = 0; j < m; ++j) signs[k * m + j] = ((k >> j) & 1) ? 1.0 : -1.0;
+    for (int64_t k = 0; k < count; ++k) {
+        for (int64_t j = 0; j < m; ++j) {
+            signs[k * m + j] = ((k >> j) & 1) ? 1.0 : -1.0;
+        }
+    }
     // 5. offsets of the corners from the center
     const Tensor rows = Tensor::like(c_, signs, {count, m}).matmul(G_);
     // 6. the corners as rows s' G + c' (..., 2^m, n)

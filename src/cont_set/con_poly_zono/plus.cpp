@@ -39,16 +39,19 @@ namespace {
 
 /// Raises if the inputs of aux_same_dim are wrong.
 void aux_check_inputs(int64_t n, int64_t m) {
-    if (!(n == m))
+    if (!(n == m)) {
         CORA_FAIL(Error::dimension_mismatch, "plus: the sets differ in dimension, " +
                                                  std::to_string(n) + " and " + std::to_string(m));
+    }
 }
 
 /// The dimensions agree, else Error::dimension_mismatch.
 void aux_same_dim(int64_t n, int64_t m) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(n, m);
+    if (checks.on()) {
+        aux_check_inputs(n, m);
+    }
 }
 
 
@@ -56,10 +59,11 @@ void aux_same_dim(int64_t n, int64_t m) {
 
 /// Raises if the inputs of ConPolyZono::plus are wrong.
 void aux_check_inputs(const ConPolyZono &self, const Tensor &v) {
-    if (!(v.ndim() == 1 && v.shape()[0] == self.dim()))
+    if (!(v.ndim() == 1 && v.shape()[0] == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "plus: the point needs " + std::to_string(self.dim()) +
                                                  " entries, got the shape " +
                                                  shape_text(v.shape()));
+    }
 }
 
 } // namespace
@@ -99,7 +103,9 @@ ConPolyZono ConPolyZono::plus(const Zonotope &Z) const {
 ConPolyZono ConPolyZono::plus(const Tensor &v) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, v);
+    if (checks.on()) {
+        aux_check_inputs(*this, v);
+    }
 
     // 1. a point moves the center
     return {PolyZonotope(c() + v, generators(), independent_generators(), exponents(), ids(),

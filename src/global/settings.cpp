@@ -29,7 +29,9 @@ namespace {
 /// The process default: false only if the environment says CORACPP_CHECKS=0 (or off, false).
 bool aux_default_from_environment() {
     const char *value = std::getenv("CORACPP_CHECKS");
-    if (!value) return true;
+    if (!value) {
+        return true;
+    }
     return !(std::strcmp(value, "0") == 0 || std::strcmp(value, "off") == 0 ||
              std::strcmp(value, "OFF") == 0 || std::strcmp(value, "false") == 0);
 }
@@ -49,7 +51,9 @@ thread_local signed char aux_override = -1;
 
 bool checks_enabled() noexcept {
     // 1. a scope's setting wins
-    if (aux_override >= 0) return aux_override == 1;
+    if (aux_override >= 0) {
+        return aux_override == 1;
+    }
     // 2. else the default
     return aux_default().load(std::memory_order_relaxed);
 }

@@ -40,8 +40,9 @@ std::vector<std::optional<Range>>
 NonlinearSys::hessian_enclosure(const Range &x, const std::optional<Range> &u) const {
     // check inputs
     InputChecks checks;
-    if (checks.on())
+    if (checks.on()) {
         validate_point("hessian_enclosure", x.lo, u ? std::optional<Tensor>(u->lo) : std::nullopt);
+    }
 
     // 1. the enclosure of the nonzero Hessian entries
     return Expr::enclose_nonzero(hessian_, variables(x, u));

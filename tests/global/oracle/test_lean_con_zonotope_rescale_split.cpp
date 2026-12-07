@@ -33,7 +33,9 @@ namespace oracle = test::oracle;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     // the scaling at the ranges of the linear programs
     oracle::run("conZonotope.rescale", [](oracle::Random &rnd) {
         for (const int64_t m : {4, 6}) {

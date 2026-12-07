@@ -49,13 +49,18 @@ lean::Zonotope aux_without_bias(const lean::Zonotope &Y, int64_t m,
     const Tensor G = Y.generators().gather();
     std::vector<int64_t> keep;
     keep.reserve(static_cast<std::size_t>(G.shape()[1]));
-    for (int64_t j = 0; j < m; ++j) keep.push_back(j);
+    for (int64_t j = 0; j < m; ++j) {
+        keep.push_back(j);
+    }
     int64_t h = m;
     for (std::size_t k = 0; k < layers.size(); ++k) {
         const std::string &kind = layers[k].kind;
         const bool activation = kind == "relu" || kind == "sigmoid" || kind == "tanh";
-        if (activation)
-            for (int64_t i = 0; i < sizes[k]; ++i) keep.push_back(h + i);
+        if (activation) {
+            for (int64_t i = 0; i < sizes[k]; ++i) {
+                keep.push_back(h + i);
+            }
+        }
         h += sizes[k];
     }
     return lean::Zonotope(Y.center().gather(), G.take(keep, -1));
@@ -92,7 +97,9 @@ Zonotope aux_set(oracle::Random &rnd, int64_t n, int64_t m) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("neuralNetwork.evaluate", [&](oracle::Random &rnd) {
         // the dense layer and the identity (the oracle's linear layer of the unit matrix)
         const Zonotope Z = aux_set(rnd, 4, 3);
@@ -111,9 +118,10 @@ int main() {
         const Zonotope B = aux_set(rnd, 8, 3);
         const Tensor gamma = rnd.point(2), beta = rnd.point(2), mu = rnd.point(2),
                      var = rnd.point(2).abs() + 0.25;
-        for (const double eps : {1e-5, 0.0})
+        for (const double eps : {1e-5, 0.0}) {
             aux_check("batch norm", Layer::batch_norm(gamma, beta, mu, var, {2, 2, 2}, eps),
                       lean::NnLayer::batch_norm(gamma, beta, mu, var, {2, 2, 2}, eps), B, 3);
+        }
         // the average pools: 2 x 2 of 2 x 4 x 4, and 3 x 2 at stride 1 with pads
         const Zonotope P = aux_set(rnd, 32, 3);
         aux_check("avg pool", Layer::avg_pool2d({2, 2}, {2, 4, 4}),
@@ -122,9 +130,10 @@ int main() {
                   Layer::avg_pool2d({3, 2}, {2, 4, 4}, {1, 1}, {1, 0, 1, 1}),
                   lean::NnLayer::avg_pool({3, 2}, {2, 4, 4}, {1, 1}, {1, 0, 1, 1}), P, 3);
         // the Lipschitz-constrained layer: lambda 1 and one below the rows' norms
-        for (const double lambda : {1.0, 0.7, 3.0})
+        for (const double lambda : {1.0, 0.7, 3.0}) {
             aux_check("lip constr linear", Layer::lip_constr_linear(W, b, lambda),
                       lean::NnLayer::lip_linear(W, b, lambda), Z, 3);
+        }
         // a dense network of sigmoid and tanh activation layers
         const Tensor W1 = rnd.matrix(5, 4), b1 = rnd.point(5), W2 = rnd.matrix(3, 5),
                      b2 = rnd.point(3);

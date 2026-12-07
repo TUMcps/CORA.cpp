@@ -51,22 +51,26 @@ Interval aux_box(test::oracle::Random &rnd, int n, bool zeros) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("interval.signCora", [](test::oracle::Random &rnd) {
-        for (const bool zeros : {false, true})
+        for (const bool zeros : {false, true}) {
             for (const int n : {2, 4, 6}) {
                 const Interval I = aux_box(rnd, n, zeros);
                 test::oracle::check(I.sign(), lean::Interval(I).sign_cora());
             }
+        }
     });
     test::oracle::run("interval.supportFuncCora", [](test::oracle::Random &rnd) {
-        for (const bool zeros : {false, true})
+        for (const bool zeros : {false, true}) {
             for (const int n : {2, 4, 6}) {
                 const Interval I = aux_box(rnd, n, zeros);
                 const Tensor d = rnd.direction(n);
                 test::oracle::check(I.support_function(d),
                                     lean::Interval(I).support_function_cora(d));
             }
+        }
     });
     return test::finish("lean interval sign and support function");
 }

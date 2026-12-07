@@ -35,12 +35,15 @@ void run(const std::string &b) {
     Rng rng(4);
     const std::vector<StlInterval> samples = stl_test::samples(rng);
     // a time is in the intersection exactly where it is in both
-    for (const StlInterval &I : samples)
-        for (const StlInterval &J : samples)
-            for (const double t : stl_test::grid())
+    for (const StlInterval &I : samples) {
+        for (const StlInterval &J : samples) {
+            for (const double t : stl_test::grid()) {
                 check(stl_test::member(I.and_(J), t) ==
                           (stl_test::member(I, t) && stl_test::member(J, t)),
                       b + ": and_ is the intersection");
+            }
+        }
+    }
     // an invalid input is refused
     check(test::raises([] { StlInterval(-1, 1).and_(StlInterval(1)); },
                        Error::wrong_input_in_constructor),

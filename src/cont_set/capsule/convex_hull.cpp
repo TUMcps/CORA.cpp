@@ -39,10 +39,11 @@ namespace {
 
 /// Raises if the inputs of Capsule::convex_hull are wrong.
 void aux_check_inputs(const Capsule &self, const Capsule &S) {
-    if (!(S.dim() == self.dim()))
+    if (!(S.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "convex_hull: the capsules differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
+    }
 }
 
 } // namespace
@@ -53,7 +54,9 @@ void aux_check_inputs(const Capsule &self, const Capsule &S) {
 Capsule Capsule::convex_hull(const Capsule &S) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, S);
+    if (checks.on()) {
+        aux_check_inputs(*this, S);
+    }
 
     // 1. center and generator: from the two centers
     const Tensor c = cc().add(S.cc()) / 2.0, g = cc().subtract(S.cc()) / 2.0;

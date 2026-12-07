@@ -58,7 +58,9 @@ aux_bounds(const std::vector<Polytope> &pieces) {
 
 Interval Polygon::interval_impl() const {
     // 1. no piece: empty
-    if (pieces_.empty()) return Interval::empty(2);
+    if (pieces_.empty()) {
+        return Interval::empty(2);
+    }
     // 2. the bounds of the pieces' boxes
     const auto [lo, hi] = aux_bounds(pieces_);
     // 3. the box

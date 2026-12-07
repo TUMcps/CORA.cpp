@@ -42,8 +42,9 @@ torch::Tensor loss(const torch::Tensor &A, const torch::Tensor &c, const torch::
             .reach({.initial_set = X0, .t_final = 1.0}, test::lin::algorithm(algorithm, 0.1, 6));
     const Tensor direction = from_torch(d, custom_backward);
     torch::Tensor total = torch::zeros({}, A.options());
-    for (const Zonotope &Z : r.time_interval)
+    for (const Zonotope &Z : r.time_interval) {
         total = total + to_torch(Z.support_function(direction)).sum();
+    }
     return total;
 }
 
@@ -62,16 +63,17 @@ void gradients(const torch::TensorOptions &opts, const std::string &where) {
                           G = G0.clone().requires_grad_(true);
             grads[custom] = torch::autograd::grad({loss(A, c, G, algorithm, custom, d)}, {A, c, G});
         }
-        for (int i = 0; i < 3; ++i)
+        for (int i = 0; i < 3; ++i) {
             check(max_diff(grads[0][i], grads[1][i]) < 1e-9,
                   what + ": the custom backward differs from autograd (input " + std::to_string(i) +
                       ")");
+        }
 
         // Central differences over every entry of A, c and G.
         const double h = 1e-6;
         const torch::Tensor tensors[3] = {A0, c0, G0};
         double worst = 0.0;
-        for (int which = 0; which < 3; ++which)
+        for (int which = 0; which < 3; ++which) {
             for (int64_t at = 0; at < tensors[which].numel(); ++at) {
                 auto value = [&](double shift) {
                     torch::NoGradGuard no_grad;
@@ -83,6 +85,7 @@ void gradients(const torch::TensorOptions &opts, const std::string &where) {
                 const double got = grads[0][which].to(torch::kCPU).view({-1})[at].item<double>();
                 worst = std::max(worst, std::abs(want - got) / (1.0 + std::abs(want)));
             }
+        }
         check(worst < 1e-5,
               what + ": a gradient is off from central differences by " + std::to_string(worst));
     }

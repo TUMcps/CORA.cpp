@@ -27,8 +27,11 @@ namespace {
 template <class F>
 bool aux_classifies(const Polygon &R, Rng &rng, F in) {
     const Tensor X = test::random_points(rng, 300, -4, 4);
-    for (int i = 0; i < 300; ++i)
-        if (R.contains(test::row(X, i)) != in(test::row(X, i))) return false;
+    for (int i = 0; i < 300; ++i) {
+        if (R.contains(test::row(X, i)) != in(test::row(X, i))) {
+            return false;
+        }
+    }
     return true;
 }
 

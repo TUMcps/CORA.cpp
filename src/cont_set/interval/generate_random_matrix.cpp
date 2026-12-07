@@ -41,10 +41,11 @@ namespace {
 CORA_FROM_NUMBERS Tensor aux_random(Rng &rng, int64_t rows, int64_t cols, double scale,
                                     bool normal) {
     std::vector<double> values(rows * cols);
-    if (normal)
+    if (normal) {
         rng.normal(values.data(), values.size(), scale);
-    else
+    } else {
         rng.uniform(values.data(), values.size(), 0.0, scale);
+    }
     return Tensor::from_data(values, {rows, cols});
 }
 
@@ -59,9 +60,15 @@ int64_t aux_random_size(Rng &rng) {
 std::optional<std::array<int64_t, 2>>
 aux_given_size(const std::optional<std::array<int64_t, 2>> &dimension,
                const std::optional<Tensor> &center, const std::optional<Tensor> &max_radius) {
-    if (dimension) return dimension;
-    if (center) return std::array<int64_t, 2>{center->size(-2), center->size(-1)};
-    if (max_radius) return std::array<int64_t, 2>{max_radius->size(-2), max_radius->size(-1)};
+    if (dimension) {
+        return dimension;
+    }
+    if (center) {
+        return std::array<int64_t, 2>{center->size(-2), center->size(-1)};
+    }
+    if (max_radius) {
+        return std::array<int64_t, 2>{max_radius->size(-2), max_radius->size(-1)};
+    }
     return std::nullopt;
 }
 
@@ -70,7 +77,9 @@ std::array<int64_t, 2> aux_size(Rng &rng, const std::optional<std::array<int64_t
                                 const std::optional<Tensor> &center,
                                 const std::optional<Tensor> &max_radius) {
     const auto n = aux_given_size(dimension, center, max_radius);
-    if (n) return *n;
+    if (n) {
+        return *n;
+    }
     const int64_t rows = aux_random_size(rng);
     return {rows, aux_random_size(rng)};
 }
@@ -82,24 +91,29 @@ std::array<int64_t, 2> aux_size(Rng &rng, const std::optional<std::array<int64_t
 void aux_check_inputs(const std::optional<std::array<int64_t, 2>> &dimension,
                       const std::optional<Tensor> &center,
                       const std::optional<Tensor> &max_radius) {
-    if (!(!dimension || (dimension->at(0) >= 1 && dimension->at(1) >= 1)))
+    if (!(!dimension || (dimension->at(0) >= 1 && dimension->at(1) >= 1))) {
         CORA_FAIL(Error::wrong_value,
                   std::string("generate_random_matrix: the dimension needs rows, columns >= 1"));
-    if (!(!max_radius || max_radius->min().item() >= 0))
+    }
+    if (!(!max_radius || max_radius->min().item() >= 0)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("generate_random_matrix: max_radius must be nonnegative"));
+    }
     // the given center and radius are matrices of one shape (a single radius is repeated)
     const std::optional<std::array<int64_t, 2>> n = aux_given_size(dimension, center, max_radius);
-    if (!n) return;
+    if (!n) {
+        return;
+    }
     const Shape drawn{(*n)[0], (*n)[1]};
     const Shape c_shape = center ? center->shape() : drawn;
     const Shape r_shape = max_radius && max_radius->numel() != 1 ? max_radius->shape() : drawn;
-    if (!(c_shape.size() == 2 && c_shape == r_shape))
+    if (!(c_shape.size() == 2 && c_shape == r_shape)) {
         CORA_FAIL(
             Error::wrong_input_in_constructor,
             "generate_random_matrix: the center and the radius must be matrices of one shape, "
             "got " +
                 shape_text(c_shape) + " and " + shape_text(r_shape));
+    }
 }
 
 } // namespace
@@ -112,7 +126,9 @@ CORA_FROM_NUMBERS Interval Interval::generate_random_matrix(
     const std::optional<Tensor> &max_radius) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(dimension, center, max_radius);
+    if (checks.on()) {
+        aux_check_inputs(dimension, center, max_radius);
+    }
 
     // 1. the size: given, else that of the center or the radii, else random
     const std::array<int64_t, 2> n = aux_size(rng, dimension, center, max_radius);
@@ -121,7 +137,9 @@ CORA_FROM_NUMBERS Interval Interval::generate_random_matrix(
     // 3. the radius: given or randomly drawn
     Tensor r = max_radius ? *max_radius : aux_random(rng, n[0], n[1], 10.0, false);
     // 4. one radius for all
-    if (max_radius && r.numel() == 1) r = r.reshape({1, 1}).tile({n[0], n[1]});
+    if (max_radius && r.numel() == 1) {
+        r = r.reshape({1, 1}).tile({n[0], n[1]});
+    }
     // 5. the matrix
     return from_center_delta(c, r);
 }

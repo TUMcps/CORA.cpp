@@ -39,11 +39,15 @@ Polytope Polytope::box() const {
     // 1. dimension
     const int64_t n = dim();
     // 2. R^n: R^n
-    if (priv_is_fullspace(*this)) return inf(n);
+    if (priv_is_fullspace(*this)) {
+        return inf(n);
+    }
     // 3. the box of the set
     const Interval I = interval_impl();
     // 4. empty
-    if (I.is_empty()) return empty(n);
+    if (I.is_empty()) {
+        return empty(n);
+    }
     // 5. the unit rows
     const Tensor eye = identity_block(I.inf().expand_dims(-1), n);
     // 6. the bounds as halfspaces

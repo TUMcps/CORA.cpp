@@ -51,11 +51,14 @@ std::vector<double> aux_monomials(const Exponents &E, const std::vector<double> 
                                   int64_t N) {
     const auto h = int64_t(E.size());
     std::vector<double> mono(std::size_t(h * N), 1.0);
-    for (int64_t j = 0; j < h; ++j)
-        for (int64_t i = 0; i < p; ++i)
-            for (int64_t k = 0; k < N; ++k)
+    for (int64_t j = 0; j < h; ++j) {
+        for (int64_t i = 0; i < p; ++i) {
+            for (int64_t k = 0; k < N; ++k) {
                 mono[std::size_t(j * N + k)] *=
                     std::pow(a[std::size_t(i * N + k)], E[std::size_t(j)][std::size_t(i)]);
+            }
+        }
+    }
     return mono;
 }
 

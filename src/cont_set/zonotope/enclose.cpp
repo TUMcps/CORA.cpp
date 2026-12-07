@@ -38,21 +38,24 @@ namespace {
 
 /// Raises if the inputs of Zonotope::enclose are wrong.
 void aux_check_inputs(const Zonotope &self, const Zonotope &Z2, int64_t elem_rank) {
-    if (!(Z2.dim() == self.dim()))
+    if (!(Z2.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "enclose: the zonotopes differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(Z2.dim()));
-    if (!(elem_rank == 1 && Z2.elem_rank() == 1))
+    }
+    if (!(elem_rank == 1 && Z2.elem_rank() == 1)) {
         CORA_FAIL(Error::not_supported, std::string("enclose: not for a matrix zonotope"));
+    }
 }
 
 /// Raises if the inputs of Zonotope::enclose are wrong.
 void aux_check_inputs(const Zonotope &self, const Tensor &M, const Zonotope &Zplus) {
     // the second zonotope of CORA's three-argument form must lie in the space of the first
-    if (!(M.size(-2) == self.dim() && M.size(-1) == self.dim() && Zplus.dim() == self.dim()))
+    if (!(M.size(-2) == self.dim() && M.size(-1) == self.dim() && Zplus.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
                   "enclose: M must be square of the dimension " + std::to_string(self.dim()) +
                       " of the zonotope, and Zplus of the same dimension");
+    }
 }
 
 } // namespace
@@ -63,7 +66,9 @@ void aux_check_inputs(const Zonotope &self, const Tensor &M, const Zonotope &Zpl
 Zonotope Zonotope::enclose(const Zonotope &Z2) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, Z2, elem_rank_);
+    if (checks.on()) {
+        aux_check_inputs(*this, Z2, elem_rank_);
+    }
 
     // 1. generators of the second set
     const Tensor &G2 = Z2.generators();
@@ -81,7 +86,9 @@ Zonotope Zonotope::enclose(const Zonotope &Z2) const {
     // 7. generators: sums and differences of the common ones, and the distance
     std::vector<Tensor> parts{(cut + shorter) / 2.0, half_distance, (cut - shorter) / 2.0};
     // 8. the remaining generators of the longer set
-    if (total > common) parts.push_back(longer.slice(-2, common, total));
+    if (total > common) {
+        parts.push_back(longer.slice(-2, common, total));
+    }
     // 9. zonotope: center in the middle
     return {(c_ + Z2.center()) / 2.0, Tensor::concat(parts, -2)};
 }
@@ -89,7 +96,9 @@ Zonotope Zonotope::enclose(const Zonotope &Z2) const {
 Zonotope Zonotope::enclose(const Tensor &M, const Zonotope &Zplus) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, M, Zplus);
+    if (checks.on()) {
+        aux_check_inputs(*this, M, Zplus);
+    }
 
     // 1. hull of the set and its image plus Zplus
     return enclose(linear_map(M) + Zplus);
@@ -97,7 +106,9 @@ Zonotope Zonotope::enclose(const Tensor &M, const Zonotope &Zplus) const {
 
 Set Zonotope::enclose_impl(const ContSet &S2) const {
     // 1. other classes are not handled
-    if (S2.class_id() != ClassId::zonotope) priv_noops("enclose", *this, &S2);
+    if (S2.class_id() != ClassId::zonotope) {
+        priv_noops("enclose", *this, &S2);
+    }
     // 2. enclose the zonotope
     return enclose(static_cast<const Zonotope &>(S2));
 }

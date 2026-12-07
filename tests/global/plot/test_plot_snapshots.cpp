@@ -112,10 +112,12 @@ void snapshots_of_the_layers() {
     // the group: every cell's layers in one snapshot
     const FigureGrid grid = group_figure();
     std::string all;
-    for (int r = 0; r < 2; ++r)
-        for (int c = 0; c < 2; ++c)
+    for (int r = 0; r < 2; ++r) {
+        for (int c = 0; c < 2; ++c) {
             all += "cell " + std::to_string(r) + " " + std::to_string(c) + "\n" +
                    dump_layers(grid.at(r, c));
+        }
+    }
     check_snapshot(all, test::snapshot_path(here, "group.layers"), "group layers", 1e-9);
     check_snapshot(dump_layers(three_dimensional_figure()),
                    test::snapshot_path(here, "zonotope_3d.layers"), "3-D layers", 1e-9);

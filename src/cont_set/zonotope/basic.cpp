@@ -18,7 +18,9 @@ namespace {
 /// The axes [from, to) of a shape, without a heap vector (these run on every set operation).
 Shape aux_axes(const Shape &s, int64_t from, int64_t to) {
     Shape part;
-    for (int64_t i = from; i < to; ++i) part.push_back(s[i]);
+    for (int64_t i = from; i < to; ++i) {
+        part.push_back(s[i]);
+    }
     return part;
 }
 
@@ -58,7 +60,9 @@ Shape Zonotope::batch_shape() const { return aux_axes(c_.shape(), 0, c_.ndim() -
 // a matrix zonotope has as many dimensions as entries
 int64_t Zonotope::dim_impl() const {
     int64_t n = 1;
-    for (int64_t i = c_.ndim() - elem_rank_; i < c_.ndim(); ++i) n *= c_.shape()[i];
+    for (int64_t i = c_.ndim() - elem_rank_; i < c_.ndim(); ++i) {
+        n *= c_.shape()[i];
+    }
     return n;
 }
 

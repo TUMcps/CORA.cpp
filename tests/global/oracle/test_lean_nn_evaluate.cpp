@@ -123,8 +123,9 @@ std::vector<lean::NnLayer> aux_lean_layers(const NeuralNetwork &nn) {
 NeuralNetwork aux_random_network(oracle::Random &rnd, const std::vector<int64_t> &sizes,
                                  const std::vector<Activation> &activations) {
     std::vector<NeuralNetwork::Layer> layers;
-    for (std::size_t k = 0; k + 1 < sizes.size(); ++k)
+    for (std::size_t k = 0; k + 1 < sizes.size(); ++k) {
         layers.push_back({rnd.matrix(sizes[k + 1], sizes[k]), rnd.point(sizes[k + 1])});
+    }
     return {layers, activations};
 }
 
@@ -143,7 +144,9 @@ NeuralNetwork aux_positive_network(oracle::Random &rnd, const std::vector<int64_
         double low = 0.0;
         for (std::size_t j = 0; j < n; ++j) {
             double radius = 0.0;
-            for (std::size_t k = 0; k < h; ++k) radius += std::abs(G[k * n + j]);
+            for (std::size_t k = 0; k < h; ++k) {
+                radius += std::abs(G[k * n + j]);
+            }
             low += W[i * n + j] * c[j] - std::abs(W[i * n + j]) * radius;
         }
         // a multiple of 1/64, so that the bias is exact
@@ -162,13 +165,18 @@ lean::Zonotope aux_without_bias_generators(const lean::Zonotope &Y,
     // the generators of the input stay, then each activation's; a linear layer's are zero
     std::vector<int64_t> keep;
     keep.reserve(static_cast<size_t>(G.shape()[1]));
-    for (int64_t j = 0; j < inputs; ++j) keep.push_back(j);
+    for (int64_t j = 0; j < inputs; ++j) {
+        keep.push_back(j);
+    }
     int64_t h = inputs, n = G.shape()[0];
     for (const lean::NnLayer &layer : layers) {
-        if (layer.kind == "linear")
+        if (layer.kind == "linear") {
             n = layer.W.shape()[0];
-        else
-            for (int64_t i = 0; i < n; ++i) keep.push_back(h + i);
+        } else {
+            for (int64_t i = 0; i < n; ++i) {
+                keep.push_back(h + i);
+            }
+        }
         h += n;
     }
     return lean::Zonotope(Y.center().gather(), G.take(keep, -1));
@@ -239,12 +247,14 @@ void aux_check_gi(const std::string &label, const NeuralNetwork &nn, const Tenso
         std::vector<int64_t> keep;
         const std::vector<double> v = M.data();
         const int64_t cols = M.shape()[1];
-        for (int64_t j = 0; j < cols; ++j)
-            for (int64_t i = 0; i < M.shape()[0]; ++i)
+        for (int64_t j = 0; j < cols; ++j) {
+            for (int64_t i = 0; i < M.shape()[0]; ++i) {
                 if (v[std::size_t(i * cols + j)] != 0.0) {
                     keep.push_back(j);
                     break;
                 }
+            }
+        }
         return M.take(keep, -1);
     };
     oracle::check(label + " c", out.center().expand_dims(-1), Y.c);
@@ -282,13 +292,19 @@ double aux_edge(double l, bool tanh) {
     const auto gap = [&](double u) {
         const double a = scale * l, b = scale * u;
         double sum = 0.0;
-        for (int i = 0; i < 20; ++i) sum += (2 * i - 19) * sigma(a + i * (b - a) / 19.0);
+        for (int i = 0; i < 20; ++i) {
+            sum += (2 * i - 19) * sigma(a + i * (b - a) / 19.0);
+        }
         const double m = sum / (70.0 * (b - a));
         return 2.0 * std::atanh(std::sqrt(std::max(0.0, 1.0 - 4.0 * m))) - b;
     };
     double lo = 1e-3, hi = 10.0;
-    if (!(gap(lo) > 0.0) || !(gap(hi) < 0.0)) return 0.0;
-    for (int i = 0; i < 200; ++i) (gap(0.5 * (lo + hi)) > 0.0 ? lo : hi) = 0.5 * (lo + hi);
+    if (!(gap(lo) > 0.0) || !(gap(hi) < 0.0)) {
+        return 0.0;
+    }
+    for (int i = 0; i < 200; ++i) {
+        (gap(0.5 * (lo + hi)) > 0.0 ? lo : hi) = 0.5 * (lo + hi);
+    }
     return 0.5 * (lo + hi);
 }
 
@@ -299,7 +315,9 @@ double aux_edge(double l, bool tanh) {
 
 int main() {
     // order 1 only: no benchmark runs order k (docs/oracle-requests.md, activation layers)
-    if (!oracle::available() || !oracle::serves("neuralNetwork.evaluate")) return 0;
+    if (!oracle::available() || !oracle::serves("neuralNetwork.evaluate")) {
+        return 0;
+    }
     const std::vector<std::pair<std::string, Activation>> kinds{
         {"relu", Activation::relu}, {"sigmoid", Activation::sigmoid}, {"tanh", Activation::tanh}};
     // plus the lines of verify without a CORA layer: sign, and the square's chord-tangent band
@@ -322,10 +340,11 @@ int main() {
                 oracle::check(name, nn.evaluate(Z, options),
                               lean::evaluate_layer(layer, lean::Zonotope(Z), "singh"));
                 // CORA's ReLU is nnLeakyReLULayer at alpha 0, whose computeApproxPoly is this line
-                if (activation == Activation::relu)
+                if (activation == Activation::relu) {
                     oracle::check("leaky relu 0", nn.evaluate(Z, options),
                                   lean::evaluate_layer(lean::NnLayer::leaky_relu(0.0),
                                                        lean::Zonotope(Z), "singh"));
+                }
             }
         }
     });
@@ -392,13 +411,14 @@ int main() {
     oracle::run("neuralNetwork.evaluate", [&](oracle::Random &rnd) {
         for (const int64_t n : {2, 4}) {
             std::vector<double> D(std::size_t(n * n * n), 0.0), S(std::size_t(n * n * n), 0.0);
-            for (int64_t t = 0; t < n; ++t)
+            for (int64_t t = 0; t < n; ++t) {
                 for (int64_t q = 0; q < n; ++q) {
                     const int64_t row = t * n + q;
                     D[std::size_t(row * n + t)] += 1.0;
                     D[std::size_t(row * n + q)] -= 1.0;
                     S[std::size_t(q * n * n + row)] = 1.0;
                 }
+            }
             const NeuralNetwork dense({{Tensor::from_data(D, {n * n, n}), Tensor::zeros({n * n})},
                                        {Tensor::from_data(S, {n, n * n}), Tensor::zeros({n})}},
                                       {Activation::exp, Activation::reciprocal});
@@ -415,34 +435,45 @@ int main() {
                 Tensor::from_data({0.0, 1e-9, 1e-3, 0.05, 0.3, 3.0, 30.0, 0.7}, {n, 1});
             const Tensor G = widths.diag().matmul(rnd.matrix(n, m));
             const Zonotope Z = Zonotope(rnd.point(n) * 2.0, G.matrix_transpose());
-            for (const std::string &error : errors) aux_check_layer(name, activation, Z, error);
+            for (const std::string &error : errors) {
+                aux_check_layer(name, activation, Z, error);
+            }
         }
     });
 
     // narrow boxes around 0 (4 m near 1) and the stationary point at an end, a few ulps off
     oracle::run("nnLayer.evaluateZonotope", [&](oracle::Random &) {
         for (const auto &[name, activation] : kinds) {
-            if (activation == Activation::relu) continue;
+            if (activation == Activation::relu) {
+                continue;
+            }
             std::vector<double> lo, hi;
-            for (const double w : {1e-300, 1e-100, 1e-20, 1e-12, 1e-9, 1e-6, 1e-3, 0.1, 1.0})
+            for (const double w : {1e-300, 1e-100, 1e-20, 1e-12, 1e-9, 1e-6, 1e-3, 0.1, 1.0}) {
                 for (const auto &[a, b] : std::vector<std::pair<double, double>>{
-                         {-w, w}, {0.0, w}, {-w, 0.0}, {w, 2 * w}, {-2 * w, -w}, {-w, 3 * w}})
+                         {-w, w}, {0.0, w}, {-w, 0.0}, {w, 2 * w}, {-2 * w, -w}, {-w, 3 * w}}) {
                     lo.push_back(a), hi.push_back(b);
+                }
+            }
             // the box [l, u] whose stationary point t0 is u, then at its neighbours
             for (const double l : {-0.3, -1.0, -3.0, -8.0, -20.0}) {
                 const double u = aux_edge(l, activation == Activation::tanh);
-                if (u <= l) continue;
+                if (u <= l) {
+                    continue;
+                }
                 for (const int ulps : {0, 1, -1, 2, -2, 5, -5, 1000, -1000}) {
                     double v = u;
-                    for (int i = 0; i < std::abs(ulps); ++i)
+                    for (int i = 0; i < std::abs(ulps); ++i) {
                         v = std::nextafter(v, ulps > 0 ? 1e300 : -1e300);
+                    }
                     lo.push_back(l), hi.push_back(v);
                     // and the mirror image, where it is -t0 at the lower end
                     lo.push_back(-v), hi.push_back(-l);
                 }
             }
             const Zonotope Z = cora::bench::box_zonotope(lo, hi);
-            for (const std::string &error : errors) aux_check_layer(name, activation, Z, error);
+            for (const std::string &error : errors) {
+                aux_check_layer(name, activation, Z, error);
+            }
         }
     });
 
@@ -480,7 +511,9 @@ int main() {
         test::set_env("CORACPP_BENCHMARK_DATA", folder.c_str());
         using cora::bench::box_zonotope;
         std::vector<double> lo(12, 0.0), hi(12, 0.0);
-        for (int i = 0; i < 6; ++i) lo[std::size_t(i)] = -0.4, hi[std::size_t(i)] = 0.4;
+        for (int i = 0; i < 6; ++i) {
+            lo[std::size_t(i)] = -0.4, hi[std::size_t(i)] = 0.4;
+        }
         const Zonotope quad = box_zonotope(lo, hi);
         const Zonotope nav = box_zonotope({2.9, 2.9, 0, 0}, {3.1, 3.1, 0, 0});
         const Zonotope cart = box_zonotope({-0.04, -0.02, -0.04, -0.02}, {0.04, 0.02, 0.04, 0.02});

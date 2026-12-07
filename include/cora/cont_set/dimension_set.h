@@ -30,10 +30,11 @@ namespace cora::detail {
 
 /// Raises Error::wrong_input_in_constructor if the dimension n of a set of class id is negative.
 inline void check_dimension(ClassId id, int64_t n) {
-    if (!(n >= 0))
+    if (!(n >= 0)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   std::string(::cora::class_name(id)) +
                       ": the dimension must be a nonnegative integer, got " + std::to_string(n));
+    }
 }
 
 /// Raises Error::wrong_value if lift(N, dims) of a set of dimension n is refused: it needs N >= n
@@ -48,7 +49,9 @@ class DimensionSet : public ContSet {
     DimensionSet(ClassId id, int64_t n) : ContSet(id), n_(n) {
         // check inputs
         InputChecks checks;
-        if (checks.on()) check_dimension(id, n);
+        if (checks.on()) {
+            check_dimension(id, n);
+        }
     }
 
     int64_t dim_impl() const override { return n_; }

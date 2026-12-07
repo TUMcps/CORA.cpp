@@ -38,7 +38,9 @@ namespace cora {
 
 double Noise::scale() const {
     // 1. a radius without generators is the scale
-    if (!generators.defined()) return radius;
+    if (!generators.defined()) {
+        return radius;
+    }
     // 2. CORA's mean over the rows of the sum of the absolute generators
     return to_torch(generators).abs().sum(1).mean().item<double>();
 }

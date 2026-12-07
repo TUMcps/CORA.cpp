@@ -38,11 +38,13 @@ namespace {
 
 /// Raises if the split is refused: a batch, or an empty set.
 void aux_check_inputs(const ConZonotope &cz) {
-    if (cz.c().ndim() != 1)
+    if (cz.c().ndim() != 1) {
         CORA_FAIL(Error::not_supported,
                   std::string("split: it supports a single set, not a batch"));
-    if (priv_is_empty(priv_host_con_zonotope(cz)))
+    }
+    if (priv_is_empty(priv_host_con_zonotope(cz))) {
         CORA_FAIL(Error::empty_set, std::string("split: the set is empty"));
+    }
 }
 
 /// The set intersected with the two halves of the box I at the middle of coordinate d
@@ -70,7 +72,9 @@ void aux_check_inputs(const ConZonotope &self, int64_t N) {
 std::pair<ConZonotope, ConZonotope> ConZonotope::split(int64_t N) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, N);
+    if (checks.on()) {
+        aux_check_inputs(*this, N);
+    }
 
     // 1. split along the dimension
     return aux_split_dim(*this, interval(), N);
@@ -79,7 +83,9 @@ std::pair<ConZonotope, ConZonotope> ConZonotope::split(int64_t N) const {
 std::vector<std::pair<ConZonotope, ConZonotope>> ConZonotope::split() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this);
+    if (checks.on()) {
+        aux_check_inputs(*this);
+    }
 
     // 1. the box
     const Interval I = interval();
@@ -88,7 +94,9 @@ std::vector<std::pair<ConZonotope, ConZonotope>> ConZonotope::split() const {
     // 3. room for every dimension
     pieces.reserve(std::size_t(dim()));
     // 4. one split per dimension
-    for (int64_t d = 0; d < dim(); ++d) pieces.push_back(aux_split_dim(*this, I, d));
+    for (int64_t d = 0; d < dim(); ++d) {
+        pieces.push_back(aux_split_dim(*this, I, d));
+    }
     // 5. all pieces
     return pieces;
 }

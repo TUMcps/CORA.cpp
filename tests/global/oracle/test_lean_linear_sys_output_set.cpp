@@ -22,7 +22,9 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("linearSys.outputSet", [](test::oracle::Random &rnd) {
         for (const auto &[n, p, m] : {std::tuple{2, 1, 3}, {3, 2, 4}, {5, 5, 9}}) {
             const Tensor A = rnd.matrix(n, n), C = rnd.matrix(p, n);

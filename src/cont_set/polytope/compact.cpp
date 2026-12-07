@@ -49,7 +49,9 @@ const char *const kMethods[] = {"all", "A", "Ae", "aligned", "zeros", "AtoAe", "
 
 /// Applies the halfspace method to H (normalized); true if H is found to be empty.
 bool aux_apply(const std::string &method, HostH &H, double tol) {
-    if (method == "zeros") return priv_compact_zeros(H, tol);
+    if (method == "zeros") {
+        return priv_compact_zeros(H, tol);
+    }
     if (method == "aligned") {
         priv_compact_aligned_inequalities(H, tol);
         return priv_compact_aligned_equalities(H);
@@ -70,7 +72,9 @@ bool aux_apply(const std::string &method, HostH &H, double tol) {
         H.b = inequalities.b;
         return empty;
     }
-    if (method == "Ae") return priv_compact_aligned_equalities(H);
+    if (method == "Ae") {
+        return priv_compact_aligned_equalities(H);
+    }
     if (method == "all") {
         bool minimal = false;
         return priv_compact_all(H, tol, minimal);
@@ -92,7 +96,9 @@ struct Compacted {
 /// for at most one vertex.
 Tensor aux_extreme_vertices(const Tensor &V, int64_t n) {
     const Rows points = priv_host_points(V);
-    if (points.size() <= 1) return V;
+    if (points.size() <= 1) {
+        return V;
+    }
     return n == 1 ? Tensor::concat({V.min(-2, true), V.max(-2, true)}, -2)
                   : V.take(priv_extreme_points(points), -2);
 }
@@ -100,11 +106,17 @@ Tensor aux_extreme_vertices(const Tensor &V, int64_t n) {
 /// The polytope with the halfspaces compacted by the method: a contradiction is the empty set, no
 /// row left is R^n. The method "V" leaves the halfspaces to the polytope as it is.
 Compacted aux_compacted(const Polytope &P, const std::string &method, double tol) {
-    if (method == "V") return {P, true};
+    if (method == "V") {
+        return {P, true};
+    }
     HostH H = priv_host_h(P.constraints());
     priv_normalize_rows(H);
-    if (aux_apply(method, H, tol)) return {Polytope::empty(P.dim()), false};
-    if (H.A.empty() && H.Ae.empty()) return {Polytope::inf(P.dim()), false};
+    if (aux_apply(method, H, tol)) {
+        return {Polytope::empty(P.dim()), false};
+    }
+    if (H.A.empty() && H.Ae.empty()) {
+        return {Polytope::inf(P.dim()), false};
+    }
     const Polytope::Constraints C = priv_tensors_h(P.is_h_rep() ? P.A() : P.V(), H);
     return {Polytope(C.A, C.b, C.Ae, C.be), P.is_v_rep()};
 }
@@ -116,13 +128,15 @@ Compacted aux_compacted(const Polytope &P, const std::string &method, double tol
 /// polytope does not have.
 void aux_check_inputs(const std::string &method, const Tol &tol, const Tensor &like, bool v_rep) {
     check_tol(tol, like.dtype(), "compact");
-    if (!(std::find(std::begin(kMethods), std::end(kMethods), method) != std::end(kMethods)))
+    if (!(std::find(std::begin(kMethods), std::end(kMethods), method) != std::end(kMethods))) {
         CORA_FAIL(Error::wrong_value, "compact: the method must be 'all', 'A', 'Ae', 'aligned', "
                                       "'zeros', 'AtoAe' or 'V', got '" +
                                           method + "'");
-    if (!(method != "V" || v_rep))
+    }
+    if (!(method != "V" || v_rep)) {
         CORA_FAIL(Error::not_supported,
                   std::string("compact: the vertex representation is not provided"));
+    }
 }
 
 } // namespace
@@ -135,8 +149,9 @@ void aux_check_inputs(const std::string &method, const Tol &tol, const Tensor &l
 Polytope Polytope::compact(const std::optional<std::string> &method_arg, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on())
+    if (checks.on()) {
         aux_check_inputs(method_arg.value_or("all"), tol_arg, is_h_rep() ? A_ : V_, is_v_rep());
+    }
 
     // 1. the method
     const std::string method = method_arg.value_or("all");
@@ -145,8 +160,9 @@ Polytope Polytope::compact(const std::optional<std::string> &method_arg, Tol tol
     // 3. the compacted polytope
     Compacted compacted = aux_compacted(*this, method, tol);
     // 4. it keeps the vertices of the input, the extreme ones for the method V
-    if (compacted.keeps_vertices)
+    if (compacted.keeps_vertices) {
         compacted.set.V_ = method == "V" ? aux_extreme_vertices(V_, dim()) : V_;
+    }
     // 5. the result
     return std::move(compacted.set);
 }

@@ -46,9 +46,10 @@ namespace {
 NeuralNetwork aux_chain(oracle::Random &rnd, const std::vector<int64_t> &sizes,
                         const std::vector<Activation> &activations) {
     std::vector<Layer> layers;
-    for (std::size_t k = 0; k + 1 < sizes.size(); ++k)
+    for (std::size_t k = 0; k + 1 < sizes.size(); ++k) {
         layers.push_back(Layer::linear(rnd.matrix(sizes[k + 1], sizes[k]) * 0.5,
                                        rnd.point(sizes[k + 1]) * 0.25));
+    }
     return NeuralNetwork(layers, activations);
 }
 
@@ -70,7 +71,9 @@ Tensor aux_normals(Rng &rng, int64_t n) {
 std::vector<std::vector<int64_t>> aux_wide(const std::vector<std::vector<int>> &orders) {
     std::vector<std::vector<int64_t>> out;
     out.reserve(orders.size());
-    for (const std::vector<int> &o : orders) out.emplace_back(o.begin(), o.end());
+    for (const std::vector<int> &o : orders) {
+        out.emplace_back(o.begin(), o.end());
+    }
     return out;
 }
 
@@ -79,8 +82,9 @@ void aux_check_orders(const std::string &what, const std::vector<std::vector<int
                       const std::vector<std::vector<int64_t>> &theirs) {
     const std::vector<std::vector<int64_t>> wide = aux_wide(mine);
     oracle::check(what + " layers", int64_t(wide.size()), int64_t(theirs.size()));
-    for (std::size_t k = 0; k < wide.size() && k < theirs.size(); ++k)
+    for (std::size_t k = 0; k < wide.size() && k < theirs.size(); ++k) {
         oracle::check(what + " layer " + std::to_string(k), wide[k], theirs[k]);
+    }
 }
 
 /// A box that is a point, as CORA.cpp's tensor of that shape.
@@ -100,8 +104,11 @@ void aux_check_random(const RandomOptions &o) {
     Rng rng(o.seed);
     const std::array<int64_t, 4> sizes{o.inputs, o.outputs, o.layers, o.hidden};
     std::vector<double> size_draws;
-    for (const int64_t s : sizes)
-        if (s == 0) size_draws.push_back(aux_units(rng, 1).data()[0]);
+    for (const int64_t s : sizes) {
+        if (s == 0) {
+            size_draws.push_back(aux_units(rng, 1).data()[0]);
+        }
+    }
     // one draw of W's units and one of b's per layer
     std::vector<std::pair<Tensor, Tensor>> draws;
     for (const Layer &L : nn.layers()) {
@@ -129,15 +136,18 @@ void aux_check_init(const NeuralNetwork &nn, const std::string &method, uint64_t
     Rng rng(seed);
     std::vector<Tensor> draws;
     for (std::size_t k = 0; k < nn.layers().size(); ++k) {
-        if (!which.empty() && std::find(which.begin(), which.end(), int64_t(k)) == which.end())
+        if (!which.empty() && std::find(which.begin(), which.end(), int64_t(k)) == which.end()) {
             continue;
+        }
         const int64_t q = nn.layers()[k].W.numel();
         draws.push_back(shi ? aux_normals(rng, q) : aux_units(rng, q));
     }
     const std::vector<std::optional<lean::Interval>> theirs =
         lean::init_weights(nn, method, which, draws, shi);
     for (std::size_t k = 0; k < nn.layers().size(); ++k) {
-        if (!theirs[k]) continue;
+        if (!theirs[k]) {
+            continue;
+        }
         aux_check_point("initWeights " + method + " W" + std::to_string(k), fresh.layers()[k].W,
                         *theirs[k]);
     }
@@ -149,7 +159,9 @@ void aux_check_init(const NeuralNetwork &nn, const std::string &method, uint64_t
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     const Activation id = Activation::identity, relu = Activation::relu;
     const std::vector<std::pair<std::vector<int64_t>, std::vector<Activation>>> chains{
         {{3, 2}, {relu}}, {{4, 5, 3}, {relu, id}}, {{2, 3, 4, 2}, {relu, relu, id}}};
@@ -175,7 +187,9 @@ int main() {
     // random networks, the sizes given and drawn
     oracle::run("neuralNetwork.generateRandom", [&](oracle::Random &) {
         aux_check_random({.inputs = 3, .outputs = 2, .layers = 2, .hidden = 4, .seed = 3});
-        for (const uint64_t seed : {1u, 2u, 5u, 11u}) aux_check_random({.seed = seed});
+        for (const uint64_t seed : {1u, 2u, 5u, 11u}) {
+            aux_check_random({.seed = seed});
+        }
         aux_check_random({.inputs = 2, .outputs = 0, .layers = 3, .hidden = 0, .seed = 17});
     });
     // the weights drawn again (sqrt and arithmetic only on the draws), all layers and the last
@@ -208,12 +222,16 @@ int main() {
             std::vector<std::vector<double>> heu(nn.layers().size());
             std::vector<std::vector<int>> orders(nn.layers().size());
             for (std::size_t k = 0; k < heu.size(); ++k) {
-                if (acts[k] == id) continue;
+                if (acts[k] == id) {
+                    continue;
+                }
                 heu[k] = rnd.point(nn.layers()[k].outputs()).abs().data();
-                for (std::size_t j = 0; j < heu[k].size(); ++j) orders[k].push_back(1 + int(j % 3));
+                for (std::size_t j = 0; j < heu[k].size(); ++j) {
+                    orders[k].push_back(1 + int(j % 3));
+                }
             }
-            for (const auto &[type, tname] : types)
-                for (const auto &[kind, kname] : kinds)
+            for (const auto &[type, tname] : types) {
+                for (const auto &[kind, kname] : kinds) {
                     for (const int max_order : {2, 5}) {
                         const RefineOptions o{max_order, type, kind, 0.25};
                         const std::string what = "refine " + tname + " " + kname;
@@ -221,6 +239,8 @@ int main() {
                             what, nn.refine(orders, heu, o),
                             lean::refine(nn, aux_wide(orders), heu, tname, kname, max_order, 0.25));
                     }
+                }
+            }
         }
     });
     return test::finish("lean nn weights");

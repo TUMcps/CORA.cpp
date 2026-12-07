@@ -39,8 +39,11 @@ namespace {
 Tensor aux_corners(const Interval &v, int64_t n) {
     const int64_t corners = int64_t(1) << n;
     std::vector<double> bits(corners * n);
-    for (int64_t c = 0; c < corners; ++c)
-        for (int64_t j = 0; j < n; ++j) bits[c * n + j] = double((c >> (n - 1 - j)) & 1);
+    for (int64_t c = 0; c < corners; ++c) {
+        for (int64_t j = 0; j < n; ++j) {
+            bits[c * n + j] = double((c >> (n - 1 - j)) & 1);
+        }
+    }
     const Tensor upper = Tensor::like(v.inf(), bits, {corners, n});
     const Tensor lo = v.inf().expand_dims(-2), hi = v.sup().expand_dims(-2);
     return Tensor::where(upper, hi, lo);
@@ -52,11 +55,12 @@ Tensor aux_corners(const Interval &v, int64_t n) {
 /// Raises if the inputs of Interval::vertex_matrices are wrong.
 void aux_check_inputs(const Interval &self) {
     const int64_t n = self.dim(1) * self.dim(2);
-    if (!(n <= kMaxCornerCoordinates))
+    if (!(n <= kMaxCornerCoordinates)) {
         CORA_FAIL(Error::not_supported,
                   "vertex_matrices: " + std::to_string(n) + " entries give 2^" + std::to_string(n) +
                       " vertices, at most " + std::to_string(kMaxCornerCoordinates) +
                       " entries are supported");
+    }
 }
 
 } // namespace
@@ -67,7 +71,9 @@ void aux_check_inputs(const Interval &self) {
 std::vector<Tensor> Interval::vertex_matrices() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this);
+    if (checks.on()) {
+        aux_check_inputs(*this);
+    }
 
     // 1. the size
     const int64_t rows = dim(1), cols = dim(2), n = rows * cols;

@@ -37,19 +37,21 @@ namespace {
 
 /// Raises if the inputs of ContSet::minus are wrong.
 void aux_check_inputs(const ContSet &self, const Tensor &p) {
-    if (!(is_vector(p, self.dim())))
+    if (!(is_vector(p, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "minus: the point must be a vector of the set's dimension " +
                       std::to_string(self.dim()) + ", got the shape " + shape_text(p.shape()));
+    }
 }
 
 /// Raises if the inputs of ContSet::minus are wrong.
 void aux_check_inputs(const Tensor &p, const ContSet &S) {
-    if (!(is_vector(p, S.dim())))
+    if (!(is_vector(p, S.dim()))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "minus: the point must be a vector of the set's dimension " +
 
                       std::to_string(S.dim()) + ", got the shape " + shape_text(p.shape()));
+    }
 }
 
 } // namespace
@@ -60,7 +62,9 @@ void aux_check_inputs(const Tensor &p, const ContSet &S) {
 Set ContSet::minus(const Tensor &p) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, p);
+    if (checks.on()) {
+        aux_check_inputs(*this, p);
+    }
 
     // 1. the class checks the rest
     checks.hand_over();
@@ -72,7 +76,9 @@ Set ContSet::minus(const Tensor &p) const {
 Set ContSet::minus(const Tensor &p, const ContSet &S) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(p, S);
+    if (checks.on()) {
+        aux_check_inputs(p, S);
+    }
 
     // 1. -S + p: the matrix -I maps, the vector translates
     checks.hand_over();

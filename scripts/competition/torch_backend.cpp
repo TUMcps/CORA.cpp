@@ -35,7 +35,9 @@ using tb::Zonotope;
 /// MATLAB doubles; `CORACPP_DTYPE=float32` shows what a GPU can do instead.
 torch::ScalarType dtype() {
     const char *want = std::getenv("CORACPP_DTYPE");
-    if (want != nullptr && std::string(want) == "float32") return torch::kFloat;
+    if (want != nullptr && std::string(want) == "float32") {
+        return torch::kFloat;
+    }
     return torch::kDouble;
 }
 
@@ -75,16 +77,23 @@ class TorchRunner : public Runner {
   public:
     TorchRunner(const Params &in, const torch::TensorOptions &opts)
         : in_(in), opts_(opts), device_(opts.device()) {
-        if (in_.operation == "startup" || in_.operation == "generateRandom") return;
+        if (in_.operation == "startup" || in_.operation == "generateRandom") {
+            return;
+        }
         s_ = Set::random(in_, opts_);
         const std::vector<int64_t> batch =
             in_.batch > 1 ? std::vector<int64_t>{in_.batch} : std::vector<int64_t>{};
         if (in_.operation == "minkSum") {
             other_ = Set::random(in_, opts_);
         } else if (in_.operation == "randPoint") {
-            if (in_.kind != "standard") throw std::runtime_error("randPoint type " + in_.kind);
+            if (in_.kind != "standard") {
+                throw std::runtime_error("randPoint type " + in_.kind);
+            }
         } else if (in_.operation == "supportFunc") {
-            if (in_.kind != "upper") throw std::runtime_error("supportFunc type " + in_.kind);
+            if (in_.kind != "upper") {
+                throw std::runtime_error("supportFunc type " + in_.kind);
+            }
+            // one random unit direction per batch entry
             std::vector<int64_t> shape = batch;
             shape.push_back(in_.n);
             const torch::Tensor d = torch::randn(shape, opts_);
@@ -126,7 +135,9 @@ class TorchRunner : public Runner {
     /// A CUDA call only queues work, so a measurement that did not wait would time the
     /// queueing. Reading a containment answer back already waits.
     void sync() override {
-        if (device_.is_cuda()) torch::cuda::synchronize();
+        if (device_.is_cuda()) {
+            torch::cuda::synchronize();
+        }
     }
 
   private:
@@ -157,7 +168,9 @@ class TorchRunner : public Runner {
 bool built() { return true; }
 
 bool supports(const std::string &device) {
-    if (device == "cpu") return true;
+    if (device == "cpu") {
+        return true;
+    }
     return device == "gpu" && torch::cuda::is_available();
 }
 
@@ -183,7 +196,9 @@ std::unique_ptr<Runner> prepare(const Params &in) {
 
 void warm_up() {
     std::vector<std::string> devices{"cpu"};
-    if (torch::cuda::is_available()) devices.emplace_back("gpu");
+    if (torch::cuda::is_available()) {
+        devices.emplace_back("gpu");
+    }
     for (const std::string &device : devices) {
         for (const char *set : kRepresentations) {
             for (const char *op : kOperations) {
@@ -215,9 +230,10 @@ void check_gradients(const std::string &device) {
     const torch::Tensor want_g = d.unsqueeze(-1) * d.unsqueeze(0).matmul(z.g).sign();
     const double err_c = (z.c.grad() - d).abs().max().item<double>();
     const double err_g = (z.g.grad() - want_g).abs().max().item<double>();
-    if (!(err_c < 1e-12 && err_g < 1e-12))
+    if (!(err_c < 1e-12 && err_g < 1e-12)) {
         throw std::runtime_error("libtorch on " + device +
                                  ": the gradient of supportFunc is wrong");
+    }
 }
 
 } // namespace cora::comp::torch_backend

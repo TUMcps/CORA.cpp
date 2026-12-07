@@ -53,9 +53,10 @@ void enclose_many_encloses(const std::string &b) {
     cora::Rng rng(44);
     std::vector<Zonotope> Zs;
     Zs.reserve(4);
-    for (int k = 0; k < 4; ++k)
+    for (int k = 0; k < 4; ++k) {
         Zs.push_back(Zonotope::generate_random(rng, 3, std::nullopt, 5) +
                      vec({1.0 * k, -2.0 * k, 0.5}));
+    }
     const Tensor direction = vec({1.0, -2.0, 0.5});
     const auto [E, inverse] = Zonotope::enclose_many(Zs, direction);
     for (const Zonotope &Z : Zs) {
@@ -69,10 +70,13 @@ void enclose_many_encloses(const std::string &b) {
     const Tensor G = inverse.matmul(E.generators().matrix_transpose()); // as columns
     const std::vector<double> g = G.data();
     const int64_t m = G.shape()[1];
-    for (int64_t i = 0; i < 3; ++i)
-        for (int64_t j = 0; j < m; ++j)
-            if (i != j)
+    for (int64_t i = 0; i < 3; ++i) {
+        for (int64_t j = 0; j < m; ++j) {
+            if (i != j) {
                 check(std::abs(g[i * m + j]) < 1e-12, b + ": the box is axis-aligned in the frame");
+            }
+        }
+    }
     check(
         close(inverse.matmul(inverse.inv()), std::vector<double>{1, 0, 0, 0, 1, 0, 0, 0, 1}, 1e-12),
         b + ": the inverse is invertible");

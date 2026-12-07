@@ -103,12 +103,13 @@ void pieces_cover_the_set(const std::string &b) {
     const Tensor normal = vec({1.0, -2.0, 0.5}), orig = vec({0.0, 1.0, 0.0});
     const std::vector<std::pair<Zonotope, Zonotope>> cuts{Z.split(1, 4), Z.split(normal),
                                                           Z.split(orig, vec({1.0, 1.0, 0.0}))};
-    for (const auto &[first, second] : cuts)
+    for (const auto &[first, second] : cuts) {
         for (int k = 0; k < 40; ++k) {
             const Tensor p = points.slice(-2, k, k + 1);
             check(first.contains(p, "exact", 1e-9) || second.contains(p, "exact", 1e-9),
                   b + ": a point of Z is in neither piece");
         }
+    }
     const Tensor lift = vec({1.0, 1.0, 1.0});
     const auto planes = Z.split(lift, Z.center().multiply(lift).sum().item() + 0.1);
     check(planes.size() == 2, b + ": a plane near the center cuts the set");

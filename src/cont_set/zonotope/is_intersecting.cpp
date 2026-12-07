@@ -108,7 +108,9 @@ void aux_check_inputs(const Tol &tol_arg, const Tensor &c, const std::string &me
 bool Zonotope::is_intersecting(const Zonotope &S, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, c_, S, method);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, c_, S, method);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
@@ -120,12 +122,16 @@ bool Zonotope::is_intersecting(const Zonotope &S, const std::string &method, Tol
 bool Zonotope::is_intersecting(const Interval &I, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, I, tol_arg, c_, method);
+    if (checks.on()) {
+        aux_check_inputs(*this, I, tol_arg, c_, method);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
     // 2. the empty box intersects nothing
-    if (I.is_empty()) return false;
+    if (I.is_empty()) {
+        return false;
+    }
     // 3. exact: the sets overlap; approx: the boxes overlap
     return method == "exact" ? aux_overlap_exact(*this, I.zonotope(), tol)
                              : aux_boxes_overlap(*this, I, tol);
@@ -134,7 +140,9 @@ bool Zonotope::is_intersecting(const Interval &I, const std::string &method, Tol
 Mask Zonotope::is_intersecting(const Tensor &p, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol_arg, c_, method, p);
+    if (checks.on()) {
+        aux_check_inputs(tol_arg, c_, method, p);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());

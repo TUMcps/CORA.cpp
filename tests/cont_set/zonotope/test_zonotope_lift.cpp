@@ -47,7 +47,9 @@ void lift_is_a_permutation(const std::string &b) {
     for (int k = 0; k < 20; ++k) {
         const std::vector<double> d = test::random_direction(rng, 4);
         std::vector<double> pulled(4);
-        for (int i = 0; i < 4; ++i) pulled[i] = d[dims[i]]; // the direction on the states of Z
+        for (int i = 0; i < 4; ++i) {
+            pulled[i] = d[dims[i]]; // the direction on the states of Z
+        }
         check(test::close(test::support(L, d), test::support(Z, pulled), 1e-12),
               b + ": the support function along the pulled-back direction");
     }

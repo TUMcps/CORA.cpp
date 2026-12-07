@@ -25,13 +25,19 @@ namespace {
 // Whether a wire-form tensor or box has only zero entries ("0*2^0" is the text of zero).
 bool aux_zero(const Json &j) {
     if (j.kind == Json::Kind::object) {
-        for (const auto &member : j.members)
-            if (!aux_zero(member.second)) return false;
+        for (const auto &member : j.members) {
+            if (!aux_zero(member.second)) {
+                return false;
+            }
+        }
         return true;
     }
     if (j.kind == Json::Kind::array) {
-        for (const Json &item : j.items)
-            if (!aux_zero(item)) return false;
+        for (const Json &item : j.items) {
+            if (!aux_zero(item)) {
+                return false;
+            }
+        }
         return true;
     }
     return j.kind != Json::Kind::string || j.text.rfind("0*", 0) == 0;
@@ -54,7 +60,9 @@ Ellipsoid::Ellipsoid(const cora::Ellipsoid &E)
 cora::Ellipsoid Ellipsoid::nominal() const {
     const cora::Tensor Q = Tensor::from_json(dtype_, json_.at("Q")).gather();
     const cora::Tensor q = Tensor::from_json(dtype_, json_.at("q")).gather();
-    if (q.size(-1) == 0) return cora::Ellipsoid::empty(q.size(-2));
+    if (q.size(-1) == 0) {
+        return cora::Ellipsoid::empty(q.size(-2));
+    }
     return {q.squeeze(-1), Q};
 }
 

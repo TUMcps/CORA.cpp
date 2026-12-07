@@ -76,10 +76,12 @@ Exponents aux_exponents(const PolyZonotope &A, const PolyZonotope &S) {
     };
     const std::vector<int> none1(p1, 0), none2(p2, 0);
     for (int t = 0; t < 2; ++t) {
-        for (int64_t j = 0; j < A.num_dependent(); ++j)
+        for (int64_t j = 0; j < A.num_dependent(); ++j) {
             E.push_back(column(A.exponents()[std::size_t(j)], none2, t));
-        for (int64_t j = 0; j < S.num_dependent(); ++j)
+        }
+        for (int64_t j = 0; j < S.num_dependent(); ++j) {
             E.push_back(column(none1, S.exponents()[std::size_t(j)], t));
+        }
     }
     E.push_back(column(none1, none2, 1));
     return E;
@@ -90,10 +92,11 @@ Exponents aux_exponents(const PolyZonotope &A, const PolyZonotope &S) {
 
 /// Raises if the inputs of PolyZonotope::linear_combination are wrong.
 void aux_check_inputs(const PolyZonotope &self, const PolyZonotope &S) {
-    if (!(S.dim() == self.dim()))
+    if (!(S.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "linear_combination: the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
+    }
 }
 
 } // namespace
@@ -104,7 +107,9 @@ void aux_check_inputs(const PolyZonotope &self, const PolyZonotope &S) {
 PolyZonotope PolyZonotope::linear_combination(const PolyZonotope &S) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, S);
+    if (checks.on()) {
+        aux_check_inputs(*this, S);
+    }
 
     // 1. the generators
     const Tensor G = aux_generators(*this, S);

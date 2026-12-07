@@ -46,19 +46,22 @@ void matches_matlab_cora(const std::string &b) {
             double ti_err = 0.0, tp_err = 0.0;
             for (std::size_t k = 0; k < steps; ++k) {
                 // Only the first step of the standard algorithm is CORA's.
-                if (algorithm == "standard" && k > 0) break;
+                if (algorithm == "standard" && k > 0) {
+                    break;
+                }
                 for (std::size_t i = 0; i < s->dirs.size() / n; ++i) {
                     const Eigen::VectorXd d = host_matrix(s->dirs, s->dirs.size() / n, n).row(i);
                     ti_err = std::max(
                         ti_err, std::abs(support(r.time_interval[k], d) - s->time_interval[k][i]));
                 }
             }
-            for (std::size_t k = 0; k < s->time_point.size(); ++k)
+            for (std::size_t k = 0; k < s->time_point.size(); ++k) {
                 for (std::size_t i = 0; i < s->dirs.size() / n; ++i) {
                     const Eigen::VectorXd d = host_matrix(s->dirs, s->dirs.size() / n, n).row(i);
                     tp_err = std::max(tp_err,
                                       std::abs(support(r.time_point[k], d) - s->time_point[k][i]));
                 }
+            }
             check(ti_err < 1e-12,
                   what + ": enclosures differ from MATLAB CORA by " + std::to_string(ti_err));
             check(tp_err < 1e-12,

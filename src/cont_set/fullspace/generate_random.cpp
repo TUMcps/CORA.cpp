@@ -38,9 +38,10 @@ namespace {
 
 /// Raises if the inputs of Fullspace::generate_random are wrong.
 void aux_check_inputs(const std::optional<int64_t> &dimension) {
-    if (!(!dimension || *dimension >= 0))
+    if (!(!dimension || *dimension >= 0)) {
         CORA_FAIL(Error::wrong_value, "generate_random: the dimension must be nonnegative, got " +
                                           std::to_string(*dimension));
+    }
 }
 
 } // namespace
@@ -51,7 +52,9 @@ void aux_check_inputs(const std::optional<int64_t> &dimension) {
 Fullspace Fullspace::generate_random(Rng &rng, std::optional<int64_t> dimension) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(dimension);
+    if (checks.on()) {
+        aux_check_inputs(dimension);
+    }
 
     // 1. dimension given or drawn
     return Fullspace(dimension ? *dimension : priv_random_dimension(rng));

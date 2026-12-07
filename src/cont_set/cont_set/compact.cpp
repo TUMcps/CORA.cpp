@@ -49,9 +49,10 @@ void aux_check_inputs(const std::optional<std::vector<std::string>> &compact_met
         check_tol(tol, "compact"); // the check of tol
         const bool known =
             !method || std::find(methods->begin(), methods->end(), *method) != methods->end();
-        if (!(known))
+        if (!(known)) {
             CORA_FAIL(Error::wrong_value,
                       "compact: the method '" + *method + "' is not one of the class's");
+        }
     }
 }
 
@@ -63,7 +64,9 @@ void aux_check_inputs(const std::optional<std::vector<std::string>> &compact_met
 Set ContSet::compact(const std::optional<std::string> &method, Tol tol) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(compact_methods_impl(), tol, method);
+    if (checks.on()) {
+        aux_check_inputs(compact_methods_impl(), tol, method);
+    }
 
     // 1. the class checks the rest
     checks.hand_over();

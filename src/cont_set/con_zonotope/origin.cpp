@@ -32,9 +32,10 @@ namespace {
 
 /// Raises if the inputs of ConZonotope::origin are wrong.
 void aux_check_inputs(int64_t n) {
-    if (!(n >= 1))
+    if (!(n >= 1)) {
         CORA_FAIL(Error::wrong_value,
                   "origin: the dimension must be positive, got " + std::to_string(n));
+    }
 }
 
 } // namespace
@@ -45,7 +46,9 @@ void aux_check_inputs(int64_t n) {
 CORA_FROM_NUMBERS ConZonotope ConZonotope::origin(int64_t n) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(n);
+    if (checks.on()) {
+        aux_check_inputs(n);
+    }
 
     // 1. the origin
     return {Tensor::zeros({n}), Tensor::zeros({0, n})};

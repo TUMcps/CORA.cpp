@@ -35,12 +35,13 @@ void rad_bounds_the_distance_to_the_center(const std::string &b) {
     check(close(test::interval_matrix(C, D).half_width(), D.abs()), b + ": |D|");
     const Interval A = test::random_matrix(rng, 3, 1.0);
     bool within = true;
-    for (int trial = 0; trial < 20; ++trial)
+    for (int trial = 0; trial < 20; ++trial) {
         within = within && (test::member(A, rng) - A.center())
                                    .abs()
                                    .less_equal(A.half_width() + 1e-15)
                                    .min()
                                    .item() != 0;
+    }
     check(within, b + ": members are within rad of the center");
     const Interval T = test::random_matrix(rng, 2, 1.0);
     const Interval batch = Interval::stack({T, test::example()});

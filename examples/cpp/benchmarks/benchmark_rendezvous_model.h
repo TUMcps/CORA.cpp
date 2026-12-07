@@ -55,22 +55,40 @@ inline Variant variant(const std::string &name) {
     };
     const Windows early{{0, 0.1}, {0.1, 0.15}, {0.15, 0.2}, {0.2, 3}};
     // timed, x first, t_u, the abort hyperplane or windows, the passive bound
-    if (name == "SRA01") return {true, false, 125, 120.0, {}, {}, -120};
-    if (name == "SRA02") return {true, false, 125, std::nullopt, {{120, 125}}, {{120, 125}}, -120};
-    if (name == "SRA03") return {true, false, 145, std::nullopt, {{120, 145}}, {{120, 145}}, -120};
-    if (name == "SRA04") return {true, true, 240, 240.0, {}, {}, -240};
-    if (name == "SRA05") return {true, false, 240, std::nullopt, {{235, 240}}, {{235, 240}}, -120};
-    if (name == "SRA06") return {true, false, 240, std::nullopt, {{230, 240}}, {{230, 240}}, -120};
-    if (name == "SRA07")
+    if (name == "SRA01") {
+        return {true, false, 125, 120.0, {}, {}, -120};
+    }
+    if (name == "SRA02") {
+        return {true, false, 125, std::nullopt, {{120, 125}}, {{120, 125}}, -120};
+    }
+    if (name == "SRA03") {
+        return {true, false, 145, std::nullopt, {{120, 145}}, {{120, 145}}, -120};
+    }
+    if (name == "SRA04") {
+        return {true, true, 240, 240.0, {}, {}, -240};
+    }
+    if (name == "SRA05") {
+        return {true, false, 240, std::nullopt, {{235, 240}}, {{235, 240}}, -120};
+    }
+    if (name == "SRA06") {
+        return {true, false, 240, std::nullopt, {{230, 240}}, {{230, 240}}, -120};
+    }
+    if (name == "SRA07") {
         return {true, false, 150, std::nullopt, {{50, 120}, {120, 150}}, docking(50, 150), 40};
+    }
+    // the models that approach, on top of the early windows
     Windows approach = early;
     if (name == "SRA08" || name == "SRU02") {
         const double t_u = name == "SRA08" ? 240 : 260;
         approach.push_back({3, t_u});
         return {true, false, t_u, std::nullopt, approach, docking(0, t_u), 40};
     }
-    if (name == "SRU01") return {true, true, 260, 260.0, {}, {}, -260};
-    if (name == "SRNA01") return {false, false, 0, std::nullopt, {}, {}, 0};
+    if (name == "SRU01") {
+        return {true, true, 260, 260.0, {}, {}, -260};
+    }
+    if (name == "SRNA01") {
+        return {false, false, 0, std::nullopt, {}, {}, 0};
+    }
     CORA_FAIL(Error::wrong_value, "rendezvous: unknown instance " + name);
 }
 
@@ -84,8 +102,12 @@ inline Interval window(const std::array<double, 2> &w) {
 inline std::vector<Transition> aborts(const Variant &v, const Windows &windows,
                                       const LinearReset &id) {
     std::vector<Transition> out;
-    if (v.abort_at) out.emplace_back(hyperplane({0, 0, 0, 0, -1}, -*v.abort_at), id, 2);
-    for (const auto &w : windows) out.emplace_back(window(w), id, 2);
+    if (v.abort_at) {
+        out.emplace_back(hyperplane({0, 0, 0, 0, -1}, -*v.abort_at), id, 2);
+    }
+    for (const auto &w : windows) {
+        out.emplace_back(window(w), id, 2);
+    }
     return out;
 }
 
@@ -129,7 +151,9 @@ inline HybridAutomaton automaton(const std::string &name, const Variant &v) {
         v.x_first ? Polytope(matrix(2, 5, {1, 0, 0, 0, 0, 0, 0, 0, 0, 1}), vec({-100, v.t_u}))
                   : Polytope(matrix(2, 5, {0, 0, 0, 0, 1, 1, 0, 0, 0, 0}), vec({v.t_u, -100}));
     std::vector<Transition> from_approach{Transition(docking_guard, id, 1)};
-    for (Transition &t : aborts(v, v.approach_aborts, id)) from_approach.push_back(t);
+    for (Transition &t : aborts(v, v.approach_aborts, id)) {
+        from_approach.push_back(t);
+    }
     std::vector<double> rows2 = {0, 0, 0, 0, 1};
     rows2.insert(rows2.end(), region.begin(), region.end());
     std::vector<double> b2 = {v.t_u};
@@ -156,14 +180,15 @@ inline std::pair<HybridReachProblem, alg::HybridStandard> options(const std::str
     a.taylor_terms = 3;
     // the guard intersection of each script
     using alg::Enclose;
-    if (name == "SRA01" || name == "SRNA01" || name == "SRU01")
+    if (name == "SRA01" || name == "SRNA01" || name == "SRU01") {
         a.guard_intersect = alg::ZonoGirard{{Enclose::box}};
-    else if (name == "SRA04")
+    } else if (name == "SRA04") {
         a.guard_intersect = alg::ZonoGirard{{Enclose::pca}};
-    else if (name == "SRA07" || name == "SRA08" || name == "SRU02")
+    } else if (name == "SRA07" || name == "SRA08" || name == "SRU02") {
         a.guard_intersect = alg::NondetGuard{{Enclose::pca, Enclose::box}};
-    else
+    } else {
         a.guard_intersect = alg::NondetGuard{{Enclose::pca}};
+    }
     return {problem, a};
 }
 

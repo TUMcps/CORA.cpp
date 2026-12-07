@@ -44,7 +44,9 @@ Tensor aux_rows(const Tensor &T, int64_t from, int64_t to) { return T.slice(0, f
 /// The bundle with every member shifted by `offset` (n): the same shape, far from the original.
 ZonoBundle aux_shifted(const ZonoBundle &bundle, const Tensor &offset) {
     std::vector<Zonotope> members;
-    for (const Zonotope &Z : bundle.zonotopes()) members.push_back(Z + offset);
+    for (const Zonotope &Z : bundle.zonotopes()) {
+        members.push_back(Z + offset);
+    }
     return ZonoBundle(std::move(members));
 }
 
@@ -72,7 +74,9 @@ void aux_check_con_zonotope(const ConZonotope &mine, const lean::ConZonotope &th
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("zonoBundle.and", [](oracle::Random &rnd) {
         const ZonoBundle a = rnd.zono_bundle(3, 2, 4), b = rnd.zono_bundle(3, 3, 2);
         oracle::check(a.intersect(b), lean::ZonoBundle(a).intersect(b));

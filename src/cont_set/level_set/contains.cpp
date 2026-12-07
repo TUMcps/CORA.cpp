@@ -83,18 +83,20 @@ bool aux_box_holds(CompOp op, double lo, double hi, double tol) {
 /// Raises if the inputs of LevelSet::contains are wrong.
 void aux_check_inputs(const LevelSet &self, const Tol &tol_arg, const Tensor &points) {
     check_tol(tol_arg, points.dtype(), "contains");
-    if (!(is_vector(points, self.dim())))
+    if (!(is_vector(points, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "contains: the points must be (..., " + std::to_string(self.dim()) +
                       "), one per row, got the shape " + shape_text(points.shape()));
+    }
 }
 
 /// Raises if the inputs of LevelSet::contains are wrong.
 void aux_check_inputs(const LevelSet &self, const Tol &tol_arg, const Interval &I) {
     check_tol(tol_arg, I.inf().dtype(), "contains");
-    if (!(I.elem_rank() == 1 && I.inf().ndim() == 1 && I.dim() == self.dim()))
+    if (!(I.elem_rank() == 1 && I.inf().ndim() == 1 && I.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "contains: the box must be a single box of " +
                                                  std::to_string(self.dim()) + " states");
+    }
 }
 
 } // namespace
@@ -105,7 +107,9 @@ void aux_check_inputs(const LevelSet &self, const Tol &tol_arg, const Interval &
 bool LevelSet::contains(const Tensor &points, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, points);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, points);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, points.dtype());
@@ -116,9 +120,13 @@ bool LevelSet::contains(const Tensor &points, Tol tol_arg) const {
     // 4. number of points
     const std::size_t m = eq_.size(), count = m == 0 ? 0 : v.size() / m;
     // 5. every constraint at every point
-    for (std::size_t i = 0; i < m; ++i)
-        for (std::size_t j = 0; j < count; ++j)
-            if (!aux_point_holds(ops_[i], v[j * m + i], tol)) return false;
+    for (std::size_t i = 0; i < m; ++i) {
+        for (std::size_t j = 0; j < count; ++j) {
+            if (!aux_point_holds(ops_[i], v[j * m + i], tol)) {
+                return false;
+            }
+        }
+    }
     // 6. contained
     return true;
 }
@@ -126,20 +134,27 @@ bool LevelSet::contains(const Tensor &points, Tol tol_arg) const {
 bool LevelSet::contains(const Interval &I, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, I);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, I);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, I.inf().dtype());
 
     // 2. empty: contained
-    if (I.is_empty()) return true;
+    if (I.is_empty()) {
+        return true;
+    }
     // 3. the values of the constraints over the box, per row
     const Interval F = fun_han(I);
     // 4. the bounds of the constraints
     const std::vector<double> lo = F.inf().data(), hi = F.sup().data();
     // 5. every constraint
-    for (std::size_t i = 0; i < eq_.size(); ++i)
-        if (!aux_box_holds(ops_[i], lo[i], hi[i], tol)) return false;
+    for (std::size_t i = 0; i < eq_.size(); ++i) {
+        if (!aux_box_holds(ops_[i], lo[i], hi[i], tol)) {
+            return false;
+        }
+    }
     // 6. contained
     return true;
 }

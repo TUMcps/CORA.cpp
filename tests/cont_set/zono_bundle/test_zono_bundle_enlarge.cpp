@@ -43,10 +43,11 @@ void members_about_their_centers(const std::string &b) {
     const ZonoBundle bundle = test::random_zono_bundle(rng, 3, 3, 4);
     const Tensor factor = vec({0.5, 2.0, 3.0});
     const ZonoBundle R = Set(bundle)->enlarge(factor).as<ZonoBundle>();
-    for (std::size_t i = 0; i < 3; ++i)
+    for (std::size_t i = 0; i < 3; ++i) {
         check(close((R.zonotopes()[i]).generators(),
                     bundle.zonotopes()[i].enlarge(factor).as<Zonotope>().generators(), 0),
               b + ": member " + std::to_string(i));
+    }
 }
 
 /// A factor of the wrong size is refused; the same call with the checks off.

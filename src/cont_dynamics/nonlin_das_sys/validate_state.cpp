@@ -37,10 +37,11 @@ namespace {
 /// Raises if the inputs of NonlinDASys::validate_state are wrong.
 void aux_check_inputs(const Tensor &x, const Tensor &y, int64_t n, int64_t p, const char *op) {
     if (!(x.defined() && y.defined() && x.shape() == std::vector<int64_t>({n}) &&
-          y.shape() == std::vector<int64_t>({p})))
+          y.shape() == std::vector<int64_t>({p}))) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string(op) + ": the state must be a vector (" + std::to_string(n) +
                       ") and the algebraic variables (" + std::to_string(p) + ")");
+    }
 }
 
 } // namespace
@@ -51,7 +52,9 @@ void aux_check_inputs(const Tensor &x, const Tensor &y, int64_t n, int64_t p, co
 void NonlinDASys::validate_state(const char *op, const Tensor &x, const Tensor &y) const {
     // check inputs
     Validation checks;
-    if (checks.on()) aux_check_inputs(x, y, n_, p_, op);
+    if (checks.on()) {
+        aux_check_inputs(x, y, n_, p_, op);
+    }
 }
 
 } // namespace cora

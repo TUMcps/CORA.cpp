@@ -42,8 +42,9 @@ int main() {
                                   rp = test::point(R, alpha, {0.5});
         // the sum of the points of the summands
         std::vector<double> sum(2);
-        for (int i = 0; i < 2; ++i)
+        for (int i = 0; i < 2; ++i) {
             sum[std::size_t(i)] = pp[std::size_t(i)] + qp[std::size_t(i)] + rp[std::size_t(i)];
+        }
         check(close(Tensor::from_data(sp, {2}), Tensor::from_data(sum, {2}), 1e-12),
               b + ": the points add");
         check(close(S.center(), (P.center() + Q.center() + R.center()), 1e-12),

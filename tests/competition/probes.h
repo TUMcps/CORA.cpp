@@ -64,8 +64,9 @@ inline Mat<double> across_the_boundary(const Zonotope<double> &z, Eigen::Index p
     for (Eigen::Index b = 0; b < batch; ++b) {
         const Eigen::VectorXd reach = z.block(b).cwiseAbs().rowwise().sum();
         const Eigen::VectorXd corner = z.c.col(b) + reach.cwiseProduct(offset.col(b));
-        for (Eigen::Index k = 0; k < points; ++k)
+        for (Eigen::Index k = 0; k < points; ++k) {
             out.col(b * points + k) = corner + jitter.col(b * points + k).cwiseProduct(reach);
+        }
     }
     return out;
 }

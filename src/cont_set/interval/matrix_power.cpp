@@ -40,13 +40,15 @@ namespace {
 
 /// Raises if the inputs of Interval::matrix_power are wrong.
 void aux_check_inputs(const Interval &self, const Tensor &inf, int64_t exponent) {
-    if (!(self.dim(1) == self.dim(2)))
+    if (!(self.dim(1) == self.dim(2))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "matrix_power: the base must be a square matrix, got the shape " +
                       shape_text(inf.shape()));
-    if (!(exponent >= 0))
+    }
+    if (!(exponent >= 0)) {
         CORA_FAIL(Error::wrong_value, "matrix_power: the exponent must be nonnegative, got " +
                                           std::to_string(exponent));
+    }
 }
 
 } // namespace
@@ -57,7 +59,9 @@ void aux_check_inputs(const Interval &self, const Tensor &inf, int64_t exponent)
 Interval Interval::matrix_power(int64_t exponent) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, inf_, exponent);
+    if (checks.on()) {
+        aux_check_inputs(*this, inf_, exponent);
+    }
 
     // 1. the zeroth power
     if (exponent == 0) {
@@ -67,7 +71,9 @@ Interval Interval::matrix_power(int64_t exponent) const {
     // 2. the base
     Interval P = *this;
     // 3. repeated products
-    for (int64_t i = 1; i < exponent; ++i) P = priv_matmul(*this, P);
+    for (int64_t i = 1; i < exponent; ++i) {
+        P = priv_matmul(*this, P);
+    }
     // 4. the power
     return P;
 }

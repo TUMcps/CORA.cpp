@@ -69,13 +69,16 @@ void intersect_strip_property(const std::string &b) {
             (P.matmul(C.matrix_transpose()) - y).square().sum(-1, false).sqrt().data();
         std::vector<bool> in_strip;
         in_strip.reserve(misfit.size());
-        for (const double r : misfit) in_strip.push_back(r <= phi);
+        for (const double r : misfit) {
+            in_strip.push_back(r <= phi);
+        }
         const Tensor S = test::select_rows(P, in_strip);
         const auto [R, sigma_sq] = E.intersect_strip(C, phi, y);
         updated += !R.is_empty() && sigma_sq != 0.0;
-        if (S.shape()[0] > 0)
+        if (S.shape()[0] > 0) {
             check(!R.is_empty() && test::all_inside(R, S, 1e-9),
                   b + ": Gollamudi: the points of E in the strip are in the result");
+        }
     }
     check(updated > 0, b + ": Gollamudi: some strip cut an ellipsoid");
     // Liu: the prior is level sigma_sq_prev of E, the measurement (y - C x)' V^-1 (y - C x) <= 1
@@ -95,12 +98,15 @@ void intersect_strip_property(const std::string &b) {
             const std::vector<double> form = d.multiply(d.matmul(V.inv())).sum(-1, false).data();
             std::vector<bool> in_set;
             in_set.reserve(form.size());
-            for (const double f : form) in_set.push_back(f <= 1.0);
+            for (const double f : form) {
+                in_set.push_back(f <= 1.0);
+            }
             const Tensor S = test::select_rows(P, in_set);
             const auto [R, sigma_sq] = E.intersect_strip(C, {V, bar_V}, y, prior);
-            if (S.shape()[0] > 0)
+            if (S.shape()[0] > 0) {
                 check(!R.is_empty() && test::all_inside(R, S, 1e-9),
                       b + ": Liu: the points in both sets are in the result");
+            }
             // r is not used in the checks above: the cast to void silences the unused warning
             static_cast<void>(r);
         }

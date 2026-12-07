@@ -36,9 +36,10 @@ namespace {
 
 /// Raises if the inputs of Stl::next are wrong.
 void aux_check_inputs(double a) {
-    if (!(std::isfinite(a) && a >= 0))
+    if (!(std::isfinite(a) && a >= 0)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   std::string("next: the time must be finite and non-negative"));
+    }
 }
 
 } // namespace
@@ -49,7 +50,9 @@ void aux_check_inputs(double a) {
 Stl Stl::next(double a) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(a);
+    if (checks.on()) {
+        aux_check_inputs(a);
+    }
 
     // 1. the temporal node of the formula
     return priv_temporal(StlKind::next, *this, nullptr, StlInterval(a));

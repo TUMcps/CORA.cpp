@@ -64,46 +64,54 @@ namespace cora::alg {
 
 /// Raises if the step size is not positive and finite (the name of the algorithm in the message).
 inline void check_time_step(double time_step, const char *name) {
-    if (!(time_step > 0 && time_step < 1e300))
+    if (!(time_step > 0 && time_step < 1e300)) {
         CORA_FAIL(Error::wrong_value,
                   std::string(name) + ": time_step must be positive and finite, got " +
                       std::to_string(time_step) + "; e.g. alg::" + name + "{.time_step = 0.01}");
+    }
 }
 
 /// A positive step size, checked with the name of the algorithm in the message.
 inline void validate_time_step(double time_step, const char *name) {
     // check inputs
     Validation checks;
-    if (checks.on()) check_time_step(time_step, name);
+    if (checks.on()) {
+        check_time_step(time_step, name);
+    }
 }
 
 /// Raises if the order is below `least` (its name in the message).
 inline void check_order(int value, int least, const char *what, const char *name) {
-    if (!(value >= least))
+    if (!(value >= least)) {
         CORA_FAIL(Error::wrong_value, std::string(name) + ": " + what + " must be at least " +
                                           std::to_string(least) + ", got " + std::to_string(value));
+    }
 }
 
 /// An order of at least `least`, checked with its name in the message.
 inline void validate_order(int value, int least, const char *what, const char *name) {
     // check inputs
     Validation checks;
-    if (checks.on()) check_order(value, least, what, name);
+    if (checks.on()) {
+        check_order(value, least, what, name);
+    }
 }
 
 /// Raises if the partition is empty, or its blocks leave a gap or run backwards.
 inline void check_partition(const std::vector<std::array<int64_t, 2>> &partition,
                             const char *name) {
-    if (!(!partition.empty()))
+    if (!(!partition.empty())) {
         CORA_FAIL(Error::wrong_value,
                   std::string(name) +
                       ": partition must list the blocks of the state, e.g. {{0, 1}, {2, 2}}");
+    }
     int64_t next = 0;
     for (const std::array<int64_t, 2> &block : partition) {
-        if (!(block[0] == next && block[1] >= block[0]))
+        if (!(block[0] == next && block[1] >= block[0])) {
             CORA_FAIL(Error::wrong_value,
                       std::string(name) + ": the blocks of partition must follow each other from 0 "
                                           "without a gap, each [first, last] with first <= last");
+        }
         next = block[1] + 1;
     }
 }
@@ -113,7 +121,9 @@ inline void validate_partition(const std::vector<std::array<int64_t, 2>> &partit
                                const char *name) {
     // check inputs
     Validation checks;
-    if (checks.on()) check_partition(partition, name);
+    if (checks.on()) {
+        check_partition(partition, name);
+    }
 }
 
 
@@ -246,9 +256,10 @@ struct Krylov {
 
 /// Raises if a constant of Krylov is out of its range.
 inline void check_krylov(const Krylov &o) {
-    if (!(o.krylov_error >= 0 && o.krylov_error < 1e300))
+    if (!(o.krylov_error >= 0 && o.krylov_error < 1e300)) {
         CORA_FAIL(Error::wrong_value, "Krylov: krylov_error must be nonnegative and finite, got " +
                                           std::to_string(o.krylov_error));
+    }
 }
 
 /// Refuses invalid values of the options.
@@ -260,7 +271,9 @@ inline void Krylov::validate() const {
 
     // check inputs
     Validation checks;
-    if (checks.on()) check_krylov(*this);
+    if (checks.on()) {
+        check_krylov(*this);
+    }
 }
 
 
@@ -358,20 +371,24 @@ struct ReachAvoidKrylov {
 
 /// Raises if a constant of ReachAvoidKrylov is out of its range.
 inline void check_reach_avoid_krylov(const ReachAvoidKrylov &o) {
-    if (!(o.time_step >= 0 && o.time_step < 1e300))
+    if (!(o.time_step >= 0 && o.time_step < 1e300)) {
         CORA_FAIL(Error::wrong_value, "ReachAvoidKrylov: time_step must be nonnegative, got " +
                                           std::to_string(o.time_step));
-    if (!(o.krylov_error >= 0 && o.krylov_error < 1e300))
+    }
+    if (!(o.krylov_error >= 0 && o.krylov_error < 1e300)) {
         CORA_FAIL(Error::wrong_value,
                   "ReachAvoidKrylov: krylov_error must be nonnegative and finite, got " +
                       std::to_string(o.krylov_error));
+    }
 }
 
 /// Refuses invalid values of the options.
 inline void ReachAvoidKrylov::validate() const {
     // check inputs
     Validation checks;
-    if (checks.on()) check_reach_avoid_krylov(*this);
+    if (checks.on()) {
+        check_reach_avoid_krylov(*this);
+    }
 
     // the step, the orders and the error
     validate_time_step(min_time_step, "ReachAvoidKrylov");
@@ -424,9 +441,10 @@ struct RungeKutta4 {
 
 /// Raises if the tensor order is neither 2 nor 3.
 inline void check_tensor_order(int tensor_order, const char *name) {
-    if (!(tensor_order == 2 || tensor_order == 3))
+    if (!(tensor_order == 2 || tensor_order == 3)) {
         CORA_FAIL(Error::wrong_value, std::string(name) + ": tensor_order must be 2 or 3, got " +
                                           std::to_string(tensor_order));
+    }
 }
 
 /// The orders of CORA's alg "lin" that NonlinearSys reach and a nonlinear location share: the
@@ -435,7 +453,9 @@ inline void validate_tensor_orders(int tensor_order, int error_order, int interm
                                    const char *name) {
     // check inputs
     Validation checks;
-    if (checks.on()) check_tensor_order(tensor_order, name);
+    if (checks.on()) {
+        check_tensor_order(tensor_order, name);
+    }
 
     // CORA asks for errorOrder and intermediateOrder only at tensorOrder 3
     if (tensor_order == 3) {
@@ -537,10 +557,11 @@ struct Polynomialization {
 
 /// Raises if a constant of Polynomialization is out of its range.
 inline void check_polynomialization(const Polynomialization &o) {
-    if (!(o.tensor_order == 3))
+    if (!(o.tensor_order == 3)) {
         CORA_FAIL(Error::not_supported,
                   std::string("Polynomialization: only tensor_order 3 is ported (the Hessian as a "
                               "set); order 2 has no static error and CORA's poly needs order > 2"));
+    }
 }
 
 /// Refuses invalid values of the options.
@@ -552,7 +573,9 @@ inline void Polynomialization::validate() const {
 
     // check inputs
     Validation checks;
-    if (checks.on()) check_polynomialization(*this);
+    if (checks.on()) {
+        check_polynomialization(*this);
+    }
 }
 
 
@@ -592,23 +615,28 @@ struct LinearizationAdaptive {
 /// Raises if a constant of LinearizationAdaptive is out of its range.
 inline void check_linearization_adaptive(const LinearizationAdaptive &o) {
     if (!(o.zeta_z > 0 && o.zeta_z < 1 && o.zeta_k > 0 && o.zeta_k < 1 && o.decr_factor > 0 &&
-          o.decr_factor < 1))
+          o.decr_factor < 1)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("LinearizationAdaptive: zeta_z, zeta_k and decr_factor "
                               "must lie in (0, 1)"));
-    if (!(o.zeta_phi.size() == 3))
+    }
+    if (!(o.zeta_phi.size() == 3)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("LinearizationAdaptive: zeta_phi needs three entries"));
-    if (!(o.fuel >= 1))
+    }
+    if (!(o.fuel >= 1)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("LinearizationAdaptive: fuel must be at least 1"));
+    }
 }
 
 /// Refuses invalid values of the options.
 inline void LinearizationAdaptive::validate() const {
     // check inputs
     Validation checks;
-    if (checks.on()) check_linearization_adaptive(*this);
+    if (checks.on()) {
+        check_linearization_adaptive(*this);
+    }
 
     validate_order(taylor_terms, 1, "taylor_terms", "LinearizationAdaptive");
     validate_order(zonotope_order, 1, "zonotope_order", "LinearizationAdaptive");
@@ -650,23 +678,28 @@ struct PolynomializationAdaptive {
 /// Raises if a constant of PolynomializationAdaptive is out of its range.
 inline void check_polynomialization_adaptive(const PolynomializationAdaptive &o) {
     if (!(o.zeta_z > 0 && o.zeta_z < 1 && o.decr_factor > 0 && o.decr_factor < 1 &&
-          o.d_h_used > 0 && o.d_h_used <= 1 && o.max_poly_zono_ratio > 0))
+          o.d_h_used > 0 && o.d_h_used <= 1 && o.max_poly_zono_ratio > 0)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("PolynomializationAdaptive: zeta_z, decr_factor and "
                               "d_h_used must lie in (0, 1], max_poly_zono_ratio above 0"));
-    if (!(o.zeta_phi.size() == 3))
+    }
+    if (!(o.zeta_phi.size() == 3)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("PolynomializationAdaptive: zeta_phi needs three entries"));
-    if (!(o.fuel >= 1))
+    }
+    if (!(o.fuel >= 1)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("PolynomializationAdaptive: fuel must be at least 1"));
+    }
 }
 
 /// Refuses invalid values of the options.
 inline void PolynomializationAdaptive::validate() const {
     // check inputs
     Validation checks;
-    if (checks.on()) check_polynomialization_adaptive(*this);
+    if (checks.on()) {
+        check_polynomialization_adaptive(*this);
+    }
 
     validate_order(taylor_terms, 1, "taylor_terms", "PolynomializationAdaptive");
     validate_order(max_dep_gen_order, 1, "max_dep_gen_order", "PolynomializationAdaptive");
@@ -707,10 +740,11 @@ struct DaeLinearization {
 
 /// Raises if a constant of DaeLinearization is out of its range.
 inline void check_dae_linearization(const DaeLinearization &o) {
-    if (!(o.tensor_order == 2))
+    if (!(o.tensor_order == 2)) {
         CORA_FAIL(Error::not_supported,
                   std::string("DaeLinearization: only tensor_order 2 is ported (the Hessian over "
                               "the reachable set); order 3 is CORA's priv_linError_thirdOrder"));
+    }
 }
 
 /// Refuses invalid values of the options.
@@ -723,7 +757,9 @@ inline void DaeLinearization::validate() const {
 
     // check inputs
     Validation checks;
-    if (checks.on()) check_dae_linearization(*this);
+    if (checks.on()) {
+        check_dae_linearization(*this);
+    }
 }
 
 
@@ -755,16 +791,19 @@ enum class CutBox {
 
 /// Raises if no enclosure method is named.
 inline void check_enclose(const std::vector<Enclose> &enclose, const char *name) {
-    if (!(!enclose.empty()))
+    if (!(!enclose.empty())) {
         CORA_FAIL(Error::wrong_value,
                   std::string(name) + ": enclose must name a method, e.g. {Enclose::box}");
+    }
 }
 
 /// The enclosure methods of a guard intersection, one at least.
 inline void validate_enclose(const std::vector<Enclose> &enclose, const char *name) {
     // check inputs
     Validation checks;
-    if (checks.on()) check_enclose(enclose, name);
+    if (checks.on()) {
+        check_enclose(enclose, name);
+    }
 }
 
 /// CORA's guardIntersect "zonoGirard": the intersection of each set with the hyperplane of the
@@ -892,20 +931,25 @@ struct HybridStandard {
 
 /// Raises if a constant of HybridStandard is out of its range.
 inline void check_hybrid_standard(const HybridStandard &o) {
-    if (!(!o.time_step.empty()))
+    if (!(!o.time_step.empty())) {
         CORA_FAIL(Error::wrong_value,
                   std::string("HybridStandard: time_step must give one step size, or one per "
                               "location, e.g. {.time_step = {0.01}}"));
+    }
 }
 
 /// Refuses invalid values of the options.
 inline void HybridStandard::validate() const {
     // check inputs
     Validation checks;
-    if (checks.on()) check_hybrid_standard(*this);
+    if (checks.on()) {
+        check_hybrid_standard(*this);
+    }
 
     // every step size and order, then the guard method
-    for (double dt : time_step) validate_time_step(dt, "HybridStandard");
+    for (double dt : time_step) {
+        validate_time_step(dt, "HybridStandard");
+    }
     validate_order(taylor_terms, 1, "taylor_terms", "HybridStandard");
     validate_order(zonotope_order, 1, "zonotope_order", "HybridStandard");
     validate_order(intermediate_terms, 2, "intermediate_terms", "HybridStandard");
@@ -945,20 +989,24 @@ struct DiscreteLinearization {
 
 /// Raises if a constant of DiscreteLinearization is out of its range.
 inline void check_discrete_linearization(const DiscreteLinearization &o) {
-    if (!(o.tensor_order == 2 || o.tensor_order == 3))
+    if (!(o.tensor_order == 2 || o.tensor_order == 3)) {
         CORA_FAIL(Error::wrong_value, "DiscreteLinearization: tensor_order must be 2 or 3, got " +
                                           std::to_string(o.tensor_order));
-    if (!(o.tensor_order_output == 2 || o.tensor_order_output == 3))
+    }
+    if (!(o.tensor_order_output == 2 || o.tensor_order_output == 3)) {
         CORA_FAIL(Error::wrong_value,
                   "DiscreteLinearization: tensor_order_output must be 2 or 3, got " +
                       std::to_string(o.tensor_order_output));
+    }
 }
 
 /// Refuses invalid values of the options.
 inline void DiscreteLinearization::validate() const {
     // check inputs
     Validation checks;
-    if (checks.on()) check_discrete_linearization(*this);
+    if (checks.on()) {
+        check_discrete_linearization(*this);
+    }
 
     // the orders of the sets, then the two tensor orders
     validate_order(zonotope_order, 1, "zonotope_order", "DiscreteLinearization");
@@ -1042,7 +1090,9 @@ inline void check_one_of(const std::string &value, const std::vector<std::string
                          const char *what) {
     if (!(std::find(names.begin(), names.end(), value) != names.end())) {
         std::string list;
-        for (const std::string &n : names) list += " '" + n + "'";
+        for (const std::string &n : names) {
+            list += " '" + n + "'";
+        }
         CORA_FAIL(Error::wrong_value, std::string("ConformWhite: ") + what + " must be one of" +
                                           list + ", got '" + value + "'");
     }
@@ -1058,30 +1108,37 @@ inline void check_conform_white(const ConformWhite &o) {
     check_one_of(o.recursive, {"", "alpha", "unsico"}, "recursive");
 
     // the bounds of the factors and the centers, the weights
-    if (!(o.a_min >= 0 && o.a_max >= o.a_min && o.cp_lim >= 0 && o.robustness >= 0))
+    if (!(o.a_min >= 0 && o.a_max >= o.a_min && o.cp_lim >= 0 && o.robustness >= 0)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("ConformWhite: need 0 <= a_min <= a_max, cp_lim >= 0 "
                               "and robustness >= 0"));
-    for (const double w : o.weights)
-        if (!(w >= 0))
+    }
+    for (const double w : o.weights) {
+        if (!(w >= 0)) {
             CORA_FAIL(Error::wrong_value, std::string("ConformWhite: the weights must be >= 0"));
+        }
+    }
 
     // the counts and the factors of the recursion
     if (!(o.num_rotations >= 0 && o.num_outliers >= 0 && o.batch_size >= 1 && o.num_points >= 1 &&
-          o.num_clusters >= 1))
+          o.num_clusters >= 1)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("ConformWhite: num_rotations and num_outliers must be "
                               ">= 0, batch_size, num_points and num_clusters >= 1"));
-    if (!(o.forgetting > 0 && o.forgetting_cost >= 0))
+    }
+    if (!(o.forgetting > 0 && o.forgetting_cost >= 0)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("ConformWhite: need forgetting > 0 and forgetting_cost >= 0"));
+    }
 }
 
 /// Refuses invalid values of the options.
 inline void ConformWhite::validate() const {
     // check inputs
     Validation checks;
-    if (checks.on()) check_conform_white(*this);
+    if (checks.on()) {
+        check_conform_white(*this);
+    }
 }
 
 /// CORA's identify "dmd" [4]: the least-squares fit of the next state (derivative, output) over the
@@ -1137,15 +1194,18 @@ struct Sparse {
 
 /// Raises if a constant of Sparse is out of its range.
 inline void check_sparse(const Sparse &o) {
-    if (!(o.threshold >= 0 && o.threshold < std::numeric_limits<double>::infinity()))
+    if (!(o.threshold >= 0 && o.threshold < std::numeric_limits<double>::infinity())) {
         CORA_FAIL(Error::wrong_value, std::string("Sparse: the threshold must be >= 0 and finite"));
+    }
 }
 
 /// Refuses invalid values of the options.
 inline void Sparse::validate() const {
     // check inputs
     Validation checks;
-    if (checks.on()) check_sparse(*this);
+    if (checks.on()) {
+        check_sparse(*this);
+    }
 
     validate_order(iterations, 1, "iterations", "Sparse");
 }
@@ -1220,20 +1280,24 @@ struct HybridIdentify {
 /// Raises if a constant of HybridIdentify is out of its range.
 inline void check_hybrid_identify(const HybridIdentify &o) {
     // the counts, then the threshold and the factor of the jumps
-    if (!(o.max_locations >= 1 && o.replicates >= 1 && o.window >= 0))
+    if (!(o.max_locations >= 1 && o.replicates >= 1 && o.window >= 0)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("HybridIdentify: max_locations and replicates must be >= 1, "
                               "window >= 0"));
-    if (!(o.threshold >= 0 && o.threshold <= 1 && o.jump_factor > 1))
+    }
+    if (!(o.threshold >= 0 && o.threshold <= 1 && o.jump_factor > 1)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("HybridIdentify: need 0 <= threshold <= 1 and jump_factor > 1"));
+    }
 }
 
 /// Refuses invalid values of the options.
 inline void HybridIdentify::validate() const {
     // check inputs
     Validation checks;
-    if (checks.on()) check_hybrid_identify(*this);
+    if (checks.on()) {
+        check_hybrid_identify(*this);
+    }
 }
 
 

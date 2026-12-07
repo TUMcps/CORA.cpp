@@ -58,8 +58,9 @@ Tensor Tensor::conv2d(const Tensor &kernel, const ConvSpec &spec) const {
     // 3. the output width
     const int64_t Wo = priv_conv_out(size(3), kernel.size(3), spec, 1);
     // 4. the output has at least one pixel
-    if (Ho < 1 || Wo < 1)
+    if (Ho < 1 || Wo < 1) {
         CORA_FAIL(Error::dimension_mismatch, "CoraTensor::conv2d: the output has no pixel");
+    }
     // 5. the backend convolves
     return Tensor(impl_->conv2d(*kernel.impl_, spec));
 }

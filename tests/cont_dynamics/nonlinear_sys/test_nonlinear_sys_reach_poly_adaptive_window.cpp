@@ -72,7 +72,9 @@ int main() {
         const Rotation R;
         const std::optional<PolySeries> series = PolySeries::make(R.A(), 1.0, 6);
         check(series.has_value(), b + ": an admissible order and halvings exist");
-        if (!series) return;
+        if (!series) {
+            return;
+        }
         const Tensor zero = Tensor({0.0, 0.0});
         const PolyZonotope X0(Zonotope(zero, Tensor({{0.01, 0.0}, {0.0, 0.01}})));
         const PolyZonotope Vs(Tensor({0.0, 0.0}), Tensor::zeros({0, 2}), Tensor::zeros({0, 2}), {},
@@ -88,13 +90,17 @@ int main() {
             bool inside = true, ends = true, diffs = true;
             // the corners, the center and 12 starts drawn from the box (a fixed seed)
             std::vector<std::array<double, 2>> starts;
-            for (const double sx : {-1.0, 0.0, 1.0})
-                for (const double sy : {-1.0, 0.0, 1.0}) starts.push_back({0.01 * sx, 0.01 * sy});
+            for (const double sx : {-1.0, 0.0, 1.0}) {
+                for (const double sy : {-1.0, 0.0, 1.0}) {
+                    starts.push_back({0.01 * sx, 0.01 * sy});
+                }
+            }
             Rng rng(4);
             std::vector<double> draw(24);
             rng.uniform(draw.data(), draw.size(), -0.01, 0.01);
-            for (std::size_t i = 0; i < draw.size(); i += 2)
+            for (std::size_t i = 0; i < draw.size(); i += 2) {
                 starts.push_back({draw[i], draw[i + 1]});
+            }
             for (const std::array<double, 2> &x0 : starts) {
                 for (int k = 0; k <= 40; ++k) {
                     const double t = double(k) / 40;

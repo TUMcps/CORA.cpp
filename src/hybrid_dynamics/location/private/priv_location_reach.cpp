@@ -72,17 +72,19 @@ class BundleSteps {
                                                                       alg.tensor_order,
                                                                       alg.error_order,
                                                                       alg.intermediate_order};
-                if (alg.polynomialization)
+                if (alg.polynomialization) {
                     poly_alg = alg::Polynomialization{dt, alg.taylor_terms, alg.zonotope_order,
                                                       3,  alg.error_order,  alg.intermediate_order};
+                }
                 // the polynomial start set and the algorithm chosen above
                 poly_ = {sys, U, poly_alg, R0.as<PolyZonotope>()};
                 return;
             }
-            if (start_.size() != 1)
+            if (start_.size() != 1) {
                 CORA_FAIL(Error::not_supported,
                           "reach: a nonlinear flow starts from one zonotope, not a bundle; enclose "
                           "the guard intersections with a single method");
+            }
             nonlinear_ = {sys,
                           U,
                           {dt, alg.taylor_terms, alg.zonotope_order, alg.tensor_order,
@@ -93,14 +95,16 @@ class BundleSteps {
         if (const auto *sys = std::get_if<LinearSys>(&loc.flow())) {
             // CORALean's reachFloatInput on a single zonotope, window by window
             if (alg.linear_step == alg::LinearStep::coralean) {
-                if (start_.size() != 1)
+                if (start_.size() != 1) {
                     CORA_FAIL(Error::not_supported,
                               "reach: linear_step = coralean starts from one zonotope, not a "
                               "bundle");
+                }
                 float_stepper_ = std::make_unique<FloatStepper>(sys->A(), dt, alg.taylor_terms);
-                if (!float_stepper_->admissible())
+                if (!float_stepper_->admissible()) {
                     CORA_FAIL(Error::wrong_value,
                               "reach: no Taylor order admits the step; shorten the time step");
+                }
                 float_run_.emplace(float_stepper_->run(U_state, start_[0], alg.zonotope_order));
                 return;
             }
@@ -109,8 +113,9 @@ class BundleSteps {
             const Tensor e_adt = (canonical.A() * dt).expm();
             const Interval F = canonical.correction_matrix_state(dt, alg.taylor_terms);
             const InputSolution in = canonical.input_solution(U_state, dt, alg.taylor_terms);
-            for (const Zonotope &Z : start_)
+            for (const Zonotope &Z : start_) {
                 steps_.emplace_back(Z, e_adt, F, in, alg.zonotope_order);
+            }
             return;
         }
         // a LinParamSys: the input without its center, which is the constant input
@@ -144,39 +149,59 @@ class BundleSteps {
                 step_ ? f.sys->post(*step_, f.U, f.alg) : f.sys->init_reach(start_[0], f.U, f.alg);
             return step_->time_interval;
         }
-        if (float_run_) return float_run_->next();
+        if (float_run_) {
+            return float_run_->next();
+        }
         // the linear flows step every zonotope of the bundle
         std::vector<Zonotope> parts;
         parts.reserve(start_.size());
         if (!mappings_) {
-            for (StandardSteps &s : steps_) parts.push_back(s.next());
+            for (StandardSteps &s : steps_) {
+                parts.push_back(s.next());
+            }
             return priv_bundle(std::move(parts));
         }
         if (param_.empty()) {
             // CORA adds F times the first zonotope of a bundle to every one
             const Zonotope curvature = mappings_->correction * start_.front();
-            for (const Zonotope &Z : start_)
+            for (const Zonotope &Z : start_) {
                 param_.push_back(priv_first_step(Z, curvature, *mappings_, *param_alg_));
+            }
         } else {
-            for (LinParamStep &step : param_) step = priv_next_step(step, *param_alg_);
+            for (LinParamStep &step : param_) {
+                step = priv_next_step(step, *param_alg_);
+            }
         }
-        for (const LinParamStep &step : param_) parts.push_back(step.time_interval);
+        for (const LinParamStep &step : param_) {
+            parts.push_back(step.time_interval);
+        }
         return priv_bundle(std::move(parts));
     }
 
     /// The set at the start of the next step (the initial set before the first).
     Set time_point() const {
-        if (poly_) return poly_step_ ? poly_step_->time_point : poly_->start;
-        if (nonlinear_) return step_ ? step_->time_point : start_[0];
-        if (float_run_) return float_run_->time_point();
+        if (poly_) {
+            return poly_step_ ? poly_step_->time_point : poly_->start;
+        }
+        if (nonlinear_) {
+            return step_ ? step_->time_point : start_[0];
+        }
+        if (float_run_) {
+            return float_run_->time_point();
+        }
         std::vector<Zonotope> parts;
         parts.reserve(start_.size());
-        if (!mappings_)
-            for (const StandardSteps &s : steps_) parts.push_back(s.time_point());
-        else if (param_.empty())
+        if (!mappings_) {
+            for (const StandardSteps &s : steps_) {
+                parts.push_back(s.time_point());
+            }
+        } else if (param_.empty()) {
             parts = start_;
-        else
-            for (const LinParamStep &step : param_) parts.push_back(*step.time_point);
+        } else {
+            for (const LinParamStep &step : param_) {
+                parts.push_back(*step.time_point);
+            }
+        }
         return priv_bundle(std::move(parts));
     }
 
@@ -214,8 +239,11 @@ class BundleSteps {
 
 /// Whether every specification holds for the set.
 bool aux_specs_hold(const std::vector<Specification> &specs, const Set &S) {
-    for (const Specification &spec : specs)
-        if (!spec.check(S)) return false;
+    for (const Specification &spec : specs) {
+        if (!spec.check(S)) {
+            return false;
+        }
+    }
     return true;
 }
 
@@ -234,8 +262,9 @@ std::pair<ReachSet<Set>, bool> aux_flow(const Location &loc, int64_t index, cons
     R.time_point.push_back(R0);
     R.time_point_times.push_back({t0, t0});
     // CORA: tStart = tFinal or an empty invariant leave the start set alone
-    if (within_tol(t0, t_final, numerics::kTimeRound) || priv_region_empty(loc.invariant()))
+    if (within_tol(t0, t_final, numerics::kTimeRound) || priv_region_empty(loc.invariant())) {
         return {R, true};
+    }
     const int steps = static_cast<int>(std::floor((t_final - t0) / dt + numerics::kStepCount));
     BundleSteps step(loc, R0, U, U_state, dt, alg);
     // without the time-point swap the analysis is CORALean's, its invariant test too
@@ -248,9 +277,13 @@ std::pair<ReachSet<Set>, bool> aux_flow(const Location &loc, int64_t index, cons
         R.time_interval_times.push_back({t0 + k * dt, t0 + (k + 1) * dt});
         R.time_point.push_back(step.time_point());
         R.time_point_times.push_back({t0 + (k + 1) * dt, t0 + (k + 1) * dt});
-        if (!aux_specs_hold(specs, ti)) return {R, false};
+        if (!aux_specs_hold(specs, ti)) {
+            return {R, false};
+        }
         // the set has left the invariant (CORALean: a row of it lies strictly beyond the set)
-        if (rows ? !priv_may_meet(inv->constraints(), ti) : !priv_meets(loc.invariant(), ti)) break;
+        if (rows ? !priv_may_meet(inv->constraints(), ti) : !priv_meets(loc.invariant(), ti)) {
+            break;
+        }
     }
     return {R, true};
 }
@@ -262,7 +295,9 @@ std::pair<ReachSet<Set>, bool> aux_flow(const Location &loc, int64_t index, cons
 /// as a zonotope with a zero generator per state; `lean` takes that for a zonotope and a reset
 /// without input.
 Set aux_reset(const LinearReset &reset, const Set &S, const std::optional<Zonotope> &U, bool lean) {
-    if (!lean || !S.is<Zonotope>() || reset.B()) return reset.evaluate(S, U);
+    if (!lean || !S.is<Zonotope>() || reset.B()) {
+        return reset.evaluate(S, U);
+    }
     const Zonotope image = S.as<Zonotope>().linear_map(reset.A());
     const Tensor w = reset.c() ? *reset.c() : image.center().zeros_like();
     const int64_t n = w.shape()[0];
@@ -272,7 +307,9 @@ Set aux_reset(const LinearReset &reset, const Set &S, const std::optional<Zonoto
 /// Whether a set may meet the invariant: the generic test of the pair for a polytope, the box
 /// evaluation for a level set.
 bool aux_meets_invariant(const Location &loc, const Set &S) {
-    if (const auto *P = std::get_if<Polytope>(&loc.invariant())) return is_intersecting(*P, S);
+    if (const auto *P = std::get_if<Polytope>(&loc.invariant())) {
+        return is_intersecting(*P, S);
+    }
     return std::get<LevelSet>(loc.invariant()).is_intersecting(*S);
 }
 
@@ -281,7 +318,9 @@ std::vector<Specification> aux_active(const Location &loc,
                                       const std::vector<Specification> &specs) {
     std::vector<Specification> out;
     for (const Specification &spec : specs) {
-        if (spec.type() == SpecType::unsafe_set && !aux_meets_invariant(loc, spec.set())) continue;
+        if (spec.type() == SpecType::unsafe_set && !aux_meets_invariant(loc, spec.set())) {
+            continue;
+        }
         out.push_back(spec);
     }
     return out;
@@ -297,10 +336,14 @@ Zonotope priv_state_input(const Location &loc, const std::optional<Zonotope> &U)
     // a nonlinear flow takes its input set itself, f(x, u) with u in U (none: the input 0)
     if (std::holds_alternative<NonlinearSys>(loc.flow())) {
         const int64_t m = loc.input_dim();
-        if (U) return *U;
+        if (U) {
+            return *U;
+        }
         return Zonotope(loc.c().zeros_like({m}), loc.c().zeros_like({0, m}));
     }
-    if (!U || !loc.B()) return Zonotope(loc.c(), loc.c().zeros_like({0, n}));
+    if (!U || !loc.B()) {
+        return Zonotope(loc.c(), loc.c().zeros_like({0, n}));
+    }
     const Tensor &B = *loc.B();
     // B U, then the constant input c, as CORALean's inputSetFloat
     return U->linear_map(B) + loc.c();
@@ -319,7 +362,9 @@ LocationResult priv_location_reach(const Location &loc, int64_t index, const Set
     auto [R, verified] = aux_flow(loc, index, R0, t_start[0], t_final, U, U_state, time_step, alg,
                                   aux_active(loc, specs));
     LocationResult out{std::move(R), {}, verified};
-    if (!verified) return out; // the analysis ends at a violation
+    if (!verified) {
+        return out; // the analysis ends at a violation
+    }
 
     // the guards the sets meet, their intersections and resets (CORALean's boxes: dense)
     const bool lean = !alg.time_point_swap;
@@ -340,8 +385,12 @@ LocationResult priv_location_reach(const Location &loc, int64_t index, const Set
         out.jumps.push_back({aux_reset(trans.reset(), before, U, lean), trans.target(), time});
     }
     // an uncertain start time widens the times of the sets (CORA's updateTime)
-    for (TimeRange &t : out.R.time_point_times) t[1] += widen;
-    for (TimeRange &t : out.R.time_interval_times) t[1] += widen;
+    for (TimeRange &t : out.R.time_point_times) {
+        t[1] += widen;
+    }
+    for (TimeRange &t : out.R.time_interval_times) {
+        t[1] += widen;
+    }
     return out;
 }
 

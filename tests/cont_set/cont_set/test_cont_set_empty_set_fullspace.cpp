@@ -25,16 +25,20 @@ namespace {
 
 /// Whether the registry lists op for the two classes.
 bool aux_listed(BinaryOp op, const char *left, const char *right) {
-    for (const BinaryPair &p : binary_pairs())
-        if (p.op == op && p.left == left && p.right == right) return true;
+    for (const BinaryPair &p : binary_pairs()) {
+        if (p.op == op && p.left == left && p.right == right) {
+            return true;
+        }
+    }
     return false;
 }
 
 void the_pairs_are_listed_with_the_empty_set_first() {
     for (const BinaryOp op : {BinaryOp::plus, BinaryOp::intersect, BinaryOp::convex_hull,
-                              BinaryOp::contains, BinaryOp::is_intersecting})
+                              BinaryOp::contains, BinaryOp::is_intersecting}) {
         check(aux_listed(op, "EmptySet", "Fullspace"),
               std::string(binary_op_name(op)) + "(EmptySet, Fullspace) is listed");
+    }
     check(aux_listed(BinaryOp::contains, "Fullspace", "EmptySet"), "contains(Fullspace, EmptySet)");
     check(precedence(ClassId::empty_set) < precedence(ClassId::fullspace), "CORA's precedence");
 }

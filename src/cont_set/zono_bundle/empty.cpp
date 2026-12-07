@@ -34,12 +34,13 @@ namespace {
 
 /// Raises if the inputs of ZonoBundle::empty are wrong.
 void aux_check_inputs(int64_t n) {
-    if (!(n >= 1))
+    if (!(n >= 1)) {
         CORA_FAIL(
             Error::wrong_value,
             "empty: the dimension must be at least 1 (two disjoint points need a coordinate), "
             "got " +
                 std::to_string(n));
+    }
 }
 
 } // namespace
@@ -50,7 +51,9 @@ void aux_check_inputs(int64_t n) {
 CORA_FROM_NUMBERS ZonoBundle ZonoBundle::empty(int64_t n) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(n);
+    if (checks.on()) {
+        aux_check_inputs(n);
+    }
 
     // 1. the first axis
     std::vector<double> axis(std::size_t(n), 0.0);

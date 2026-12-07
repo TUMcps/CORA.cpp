@@ -90,7 +90,9 @@ CORA_FROM_NUMBERS Taylm aux_range_op(const ExprView &v, const Taylm &a, const Ta
 
 /// The model of the subtree e at the models x of the variables.
 Taylm aux_eval(const Expr &e, const std::vector<Taylm> &x, Memo &memo) {
-    if (const auto it = memo.find(e.id()); it != memo.end()) return it->second;
+    if (const auto it = memo.find(e.id()); it != memo.end()) {
+        return it->second;
+    }
     const ExprView v = e.view();
     const int64_t vars = x.front().num_vars();
     const int order = x.front().max_order();
@@ -127,10 +129,11 @@ Taylm aux_eval(const Expr &e, const std::vector<Taylm> &x, Memo &memo) {
         const Taylm den = aux_eval(v.b, x, memo);
         const auto r = den.bounds();
         // a divisor that is a nonzero constant is a product with its inverse
-        if (den.coefficients().size() <= 1 && r[0] == r[1] && r[0] != 0.0)
+        if (den.coefficients().size() <= 1 && r[0] == r[1] && r[0] != 0.0) {
             out = aux_eval(v.a, x, memo).times(1.0 / r[0]);
-        else
+        } else {
             out = aux_range_op(v, aux_eval(v.a, x, memo), &den);
+        }
         break;
     }
     default:
@@ -146,13 +149,16 @@ Taylm aux_eval(const Expr &e, const std::vector<Taylm> &x, Memo &memo) {
 
 /// Raises if the inputs of Taylm::evaluate are wrong.
 void aux_check_inputs(const std::vector<Taylm> &x) {
-    if (!(!x.empty()))
+    if (!(!x.empty())) {
         CORA_FAIL(Error::wrong_value, std::string("Taylm::evaluate: at least one model is needed"));
-    for (const Taylm &t : x)
-        if (!(t.num_vars() == x.front().num_vars()))
+    }
+    for (const Taylm &t : x) {
+        if (!(t.num_vars() == x.front().num_vars())) {
             CORA_FAIL(
                 Error::dimension_mismatch,
                 std::string("Taylm::evaluate: the models must range over the same variables"));
+        }
+    }
 }
 
 } // namespace
@@ -165,7 +171,9 @@ void aux_check_inputs(const std::vector<Taylm> &x) {
 Taylm Taylm::evaluate(const Expr &f, const std::vector<Taylm> &x) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(x);
+    if (checks.on()) {
+        aux_check_inputs(x);
+    }
 
     // 1. the models of the subtrees seen so far
     Memo memo;

@@ -32,8 +32,9 @@ Tensor aux_image(const std::vector<std::vector<Tensor>> &T, const Tensor &x) {
     std::vector<double> z;
     for (const auto &row : T) {
         double value = 0;
-        for (std::size_t k = 0; k < row.size(); ++k)
+        for (std::size_t k = 0; k < row.size(); ++k) {
             value += x.data()[k] * x.matrix_transpose().matmul(row[k]).matmul(x).item();
+        }
         z.push_back(value);
     }
     return Tensor::like(x, z, {int64_t(z.size()), 1});
@@ -74,9 +75,10 @@ void cubic_map_property(const std::string &b) {
         const ConZonotope A = test::random_con_zonotope(rng, 2, 3, 1);
         const ConZonotope R = A.cubic_map(T);
         const Tensor points = test::sample_points(A, rng, 12);
-        for (int64_t j = 0; j < 12; ++j)
+        for (int64_t j = 0; j < 12; ++j) {
             check(R.contains(aux_image(T, points.slice(1, j, j + 1)).squeeze(-1), "exact", 1e-6),
                   b + ": the image of a point is in the enclosure");
+        }
         const std::vector<std::vector<int64_t>> ind{{0}, {1}};
         const ConZonotope S = A.cubic_map(T, ind);
         check(S.dim() == 2, b + ": with an index list");
@@ -94,8 +96,9 @@ void cubic_map_property(const std::string &b) {
         const Tensor x1 = xa.slice(1, j, j + 1), x2 = xb.slice(1, j, j + 1),
                      x3 = xc.slice(1, j, j + 1);
         double z = 0;
-        for (int64_t kk = 0; kk < 2; ++kk)
+        for (int64_t kk = 0; kk < 2; ++kk) {
             z += x3.data()[kk] * x1.matrix_transpose().matmul(M[0][kk]).matmul(x2).item();
+        }
         check(R.contains(Tensor::like(x1, {z}, {1}), "exact", 1e-6), b + ": the mixed image is in");
     }
     check(R.A().shape()[0] == 2 && R.b().shape()[0] == 2,

@@ -60,7 +60,9 @@ std::pair<torch::Tensor, torch::Tensor> priv_input_space(const Perturbation &p,
                                                          const torch::Tensor &x) {
     // a bound of the input box: the given one, or the fallback as a host scalar (no kernel)
     const auto bound = [&](const Tensor &given, double fallback) {
-        if (!given.defined()) return at::native::wrapped_scalar_tensor(fallback);
+        if (!given.defined()) {
+            return at::native::wrapped_scalar_tensor(fallback);
+        }
         return to_torch(given).to(x.options());
     };
     return {bound(p.input_inf, 0.0), bound(p.input_sup, 1.0)};
@@ -89,8 +91,9 @@ torch::Tensor priv_pgd_attack(const NeuralNetwork &net, const torch::Tensor &z0,
     torch::Tensor z = z0.detach();
     double stepsize = pgd.stepsize;
     for (int64_t q = 1; q <= pgd.iterations; ++q) {
-        if (std::find(pgd.decay_at.begin(), pgd.decay_at.end(), q) != pgd.decay_at.end())
+        if (std::find(pgd.decay_at.begin(), pgd.decay_at.end(), q) != pgd.decay_at.end()) {
             stepsize *= pgd.decay;
+        }
         z = to_torch(net.compute_fgsm_attack(from_torch(z), from_torch(t), stepsize));
         z = torch::min(upper, torch::max(lower, z));
     }

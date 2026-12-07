@@ -161,9 +161,10 @@ void random_points_of_a_set(const std::string &b) {
     check(fig.layers().size() == 1 && fig.layers()[0].kind == Figure::Kind::points &&
               fig.layers()[0].polygons[0].size() == 10,
           b + ": ten dots");
-    for (const Point &p : fig.layers()[0].polygons[0])
+    for (const Point &p : fig.layers()[0].polygons[0]) {
         check(p[0] >= -0.001 && p[0] <= 2.001 && p[1] >= -1.001 && p[1] <= 5.001,
               b + ": inside the set");
+    }
     ChecksScope off(false);
     plot_rand_point(fig, box_set(), {0, 2}, 3, rng);
 }

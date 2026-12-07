@@ -69,14 +69,19 @@ int64_t aux_randi(Rng &rng, int64_t lo, int64_t hi) {
 CORA_FROM_NUMBERS Tensor aux_draw(Rng &rng, const std::vector<int64_t> &shape, bool normal,
                                   double lo, double hi) {
     int64_t n = 1;
-    for (const int64_t s : shape) n *= s;
+    for (const int64_t s : shape) {
+        n *= s;
+    }
     std::vector<double> v(static_cast<std::size_t>(n));
     if (normal) {
         // standard normals times the scale afterwards, as CORA's normrnd (randn .* sigma)
         rng.normal(v.data(), v.size(), 1.0);
-        for (double &x : v) x *= hi;
-    } else
+        for (double &x : v) {
+            x *= hi;
+        }
+    } else {
         rng.uniform(v.data(), v.size(), lo, hi);
+    }
     return Tensor::from_data(v, shape);
 }
 
@@ -113,7 +118,9 @@ std::vector<NeuralNetwork::Layer> aux_random_layers(Rng &rng, const std::vector<
 /// Which layers to draw again: all if none are named.
 std::vector<bool> aux_redraw_flags(std::size_t num_layers, const std::vector<int64_t> &which) {
     std::vector<bool> redraw(num_layers, which.empty());
-    for (const int64_t k : which) redraw[std::size_t(k)] = true;
+    for (const int64_t k : which) {
+        redraw[std::size_t(k)] = true;
+    }
     return redraw;
 }
 
@@ -123,7 +130,9 @@ std::vector<NeuralNetwork::Layer> aux_redrawn_layers(std::vector<NeuralNetwork::
                                                      const std::string &method, Rng &rng) {
     for (std::size_t k = 0; k < layers.size(); ++k) {
         NeuralNetwork::Layer &layer = layers[k];
-        if (!redraw[k] || layer.plan || !layer.W.defined()) continue;
+        if (!redraw[k] || layer.plan || !layer.W.defined()) {
+            continue;
+        }
         const double n_in = double(layer.inputs());
         layer.W = method == "glorot"
                       ? aux_draw(rng, layer.W.shape(), false, -1.0 / std::sqrt(n_in),
@@ -140,21 +149,25 @@ std::vector<NeuralNetwork::Layer> aux_redrawn_layers(std::vector<NeuralNetwork::
 /// Raises if the inputs of NeuralNetwork::random are wrong.
 void aux_check_inputs(const RandomOptions &options) {
     if (!(options.inputs >= 0 && options.outputs >= 0 && options.layers >= 0 &&
-          options.hidden >= 0))
+          options.hidden >= 0)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("NeuralNetwork::random: the sizes are positive, or 0 to draw"));
+    }
 }
 
 /// Raises if the method is unknown, or a layer to draw again is no layer of the network.
 void aux_check_inputs(const std::string &method, const std::vector<int64_t> &which,
                       int64_t num_layers) {
-    if (!(method == "glorot" || method == "shi"))
+    if (!(method == "glorot" || method == "shi")) {
         CORA_FAIL(Error::wrong_value,
                   "init_weights: the method is 'glorot' or 'shi', got '" + method + "'");
-    for (const int64_t k : which)
-        if (!(k >= 0 && k < num_layers))
+    }
+    for (const int64_t k : which) {
+        if (!(k >= 0 && k < num_layers)) {
             CORA_FAIL(Error::wrong_value, "init_weights: the layer " + std::to_string(k) + " of " +
                                               std::to_string(num_layers) + " layers");
+        }
+    }
 }
 
 } // namespace
@@ -167,7 +180,9 @@ void aux_check_inputs(const std::string &method, const std::vector<int64_t> &whi
 NeuralNetwork NeuralNetwork::random(const RandomOptions &options) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(options);
+    if (checks.on()) {
+        aux_check_inputs(options);
+    }
 
     // 1. the random stream
     Rng rng(options.seed);
@@ -190,7 +205,9 @@ NeuralNetwork NeuralNetwork::init_weights(const std::string &method, uint64_t se
                                           const std::vector<int64_t> &which) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(method, which, num_layers());
+    if (checks.on()) {
+        aux_check_inputs(method, which, num_layers());
+    }
 
     // 1. the layers to draw again
     const std::vector<bool> redraw = aux_redraw_flags(layers_.size(), which);
@@ -214,7 +231,9 @@ NeuralNetwork NeuralNetwork::to(DType dtype, const std::string &device) const {
     // 2. room for the layers
     layers.reserve(layers_.size());
     // 3. the layers cast
-    for (const Layer &layer : layers_) layers.push_back(layer.to(dtype, device));
+    for (const Layer &layer : layers_) {
+        layers.push_back(layer.to(dtype, device));
+    }
     // 4. the cast network
     return NeuralNetwork(std::move(layers), activations_);
 }

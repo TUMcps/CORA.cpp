@@ -74,7 +74,9 @@ void cos_of_points(const std::string &b) {
     const Interval R = Interval(vec(x), vec(x)).cos();
     std::vector<double> c;
     c.reserve(x.size());
-    for (const double v : x) c.push_back(std::cos(v));
+    for (const double v : x) {
+        c.push_back(std::cos(v));
+    }
     check(close(R.inf(), c, 1e-12) && close(R.sup(), c, 1e-12), b + ": cos of points");
 }
 

@@ -61,9 +61,10 @@ NeuralNetwork new_network(const std::vector<int64_t> &sizes, const std::vector<A
 /// The network on the default backend, as verify wants it (the agent's is a torch network).
 NeuralNetwork to_default(const NeuralNetwork &nn) {
     std::vector<NeuralNetwork::Layer> layers;
-    for (const NeuralNetwork::Layer &layer : nn.layers())
+    for (const NeuralNetwork::Layer &layer : nn.layers()) {
         layers.push_back({Tensor::from_data(layer.W.data(), layer.W.shape()),
                           Tensor::from_data(layer.b.data(), layer.b.shape())});
+    }
     return NeuralNetwork(layers, nn.activations());
 }
 
@@ -123,9 +124,15 @@ int main(int argc, char **argv) {
     // chosen to show the contrast; the results vary across seeds
     uint64_t seed = 8;
     for (int i = 1; i < argc; ++i) {
-        if (std::strcmp(argv[i], "--paper") == 0) paper = true;
-        if (std::strcmp(argv[i], "--device") == 0 && i + 1 < argc) device = argv[++i];
-        if (std::strcmp(argv[i], "--seed") == 0 && i + 1 < argc) seed = std::stoull(argv[++i]);
+        if (std::strcmp(argv[i], "--paper") == 0) {
+            paper = true;
+        }
+        if (std::strcmp(argv[i], "--device") == 0 && i + 1 < argc) {
+            device = argv[++i];
+        }
+        if (std::strcmp(argv[i], "--seed") == 0 && i + 1 < argc) {
+            seed = std::stoull(argv[++i]);
+        }
     }
     const BackendScope backend_scope("torch");
     if (device.rfind("cuda", 0) == 0 && !torch::cuda::is_available()) {

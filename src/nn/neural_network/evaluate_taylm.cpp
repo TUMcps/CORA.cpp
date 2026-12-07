@@ -54,8 +54,12 @@ namespace {
 std::vector<int> aux_orders(const NnOptions &options, std::size_t k, std::size_t neurons) {
     const std::vector<int> given =
         k < options.orders.size() ? options.orders[k] : std::vector<int>{};
-    if (given.empty()) return std::vector<int>(neurons, 1);
-    if (given.size() == neurons) return given;
+    if (given.empty()) {
+        return std::vector<int>(neurons, 1);
+    }
+    if (given.size() == neurons) {
+        return given;
+    }
     return std::vector<int>(neurons, *std::max_element(given.begin(), given.end()));
 }
 
@@ -67,7 +71,9 @@ std::vector<Taylm> aux_affine(const NeuralNetwork::Layer &L, const std::vector<T
     y.reserve(out);
     for (std::size_t i = 0; i < out; ++i) {
         Taylm acc = x[0].times(W[i * in]);
-        for (std::size_t j = 1; j < in; ++j) acc = acc.plus(x[j].times(W[i * in + j]));
+        for (std::size_t j = 1; j < in; ++j) {
+            acc = acc.plus(x[j].times(W[i * in + j]));
+        }
         y.push_back(acc.plus(b[i]));
     }
     return y;
@@ -81,7 +87,9 @@ std::vector<Taylm> aux_affine(const NeuralNetwork::Layer &L, const std::vector<T
 PrivApprox aux_fit(Activation activation, double l, double u, int order, const NnOptions &options) {
     const bool lines =
         options.poly_method == PolyMethod::singh || options.poly_method == PolyMethod::regression;
-    if (!lines || order > 1) return priv_approx_poly(activation, l, u, order, options.poly_method);
+    if (!lines || order > 1) {
+        return priv_approx_poly(activation, l, u, order, options.poly_method);
+    }
     return priv_line_fit(activation, l, u, options);
 }
 
@@ -93,8 +101,9 @@ Taylm aux_neuron(Activation activation, const Taylm &x, int order, const NnOptio
     const int64_t vars = x.num_vars();
     Taylm r = Taylm::constant(a.coeffs.back(), vars, x.max_order())
                   .plus(Taylm::from_range(-a.d, a.d, vars, x.max_order()));
-    for (std::size_t i = 1; i < a.coeffs.size(); ++i)
+    for (std::size_t i = 1; i < a.coeffs.size(); ++i) {
         r = r.plus(x.power(int(i)).times(a.coeffs[a.coeffs.size() - 1 - i]));
+    }
     return r;
 }
 
@@ -103,17 +112,21 @@ Taylm aux_neuron(Activation activation, const Taylm &x, int order, const NnOptio
 
 /// Raises if the inputs of NeuralNetwork::evaluate_taylm are wrong.
 void aux_check_inputs(const NeuralNetwork &self, const std::vector<Taylm> &x) {
-    if (!(int64_t(x.size()) == self.input_dim()))
+    if (!(int64_t(x.size()) == self.input_dim())) {
         CORA_FAIL(Error::dimension_mismatch, "evaluate_taylm: " + std::to_string(x.size()) +
                                                  " models, the network takes " +
                                                  std::to_string(self.input_dim()));
-    if (!(self.is_chain()))
+    }
+    if (!(self.is_chain())) {
         CORA_FAIL(Error::not_supported,
                   std::string("evaluate_taylm: it supports a chain of layers, not a graph"));
-    for (const Taylm &t : x)
-        if (!(t.num_vars() == x[0].num_vars()))
+    }
+    for (const Taylm &t : x) {
+        if (!(t.num_vars() == x[0].num_vars())) {
             CORA_FAIL(Error::dimension_mismatch,
                       std::string("evaluate_taylm: the models must be over the same variables"));
+        }
+    }
 }
 
 } // namespace
@@ -125,17 +138,22 @@ std::vector<Taylm> NeuralNetwork::evaluate_taylm(const std::vector<Taylm> &x,
                                                  const NnOptions &options) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, x);
+    if (checks.on()) {
+        aux_check_inputs(*this, x);
+    }
 
     // 1. the layers in turn: the map, then the activation of each neuron
     std::vector<Taylm> h = x;
     // 2. the layers in turn
     for (std::size_t k = 0; k < layers_.size(); ++k) {
         h = aux_affine(layers_[k], h);
-        if (activations_[k] == Activation::identity) continue;
+        if (activations_[k] == Activation::identity) {
+            continue;
+        }
         const std::vector<int> orders = aux_orders(options, k, h.size());
-        for (std::size_t j = 0; j < h.size(); ++j)
+        for (std::size_t j = 0; j < h.size(); ++j) {
             h[j] = aux_neuron(activations_[k], h[j], orders[j], options);
+        }
     }
     // 3. the outputs
     return h;

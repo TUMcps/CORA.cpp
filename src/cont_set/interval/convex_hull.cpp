@@ -35,10 +35,11 @@ namespace {
 
 /// Raises if the inputs of Interval::convex_hull are wrong.
 void aux_check_inputs(const Interval &self, const Interval &I2) {
-    if (!(I2.dim() == self.dim()))
+    if (!(I2.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "convex_hull: the intervals differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(I2.dim()));
+    }
 }
 
 } // namespace
@@ -49,12 +50,18 @@ void aux_check_inputs(const Interval &self, const Interval &I2) {
 Interval Interval::convex_hull(const Interval &I2) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, I2);
+    if (checks.on()) {
+        aux_check_inputs(*this, I2);
+    }
 
     // 1. empty: the other
-    if (is_empty()) return I2;
+    if (is_empty()) {
+        return I2;
+    }
     // 2. the other is empty
-    if (I2.is_empty()) return *this;
+    if (I2.is_empty()) {
+        return *this;
+    }
     // 3. the hull
     return {inf_.minimum(I2.inf()), sup_.maximum(I2.sup()), elem_rank_, empty_.both(I2.empty_)};
 }

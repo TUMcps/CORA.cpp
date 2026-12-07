@@ -79,7 +79,9 @@ Lean aux_lean(const Problem &P) {
     // the specifications as row matrices
     for (const VerifySpecSet &spec : P.specs) {
         std::vector<double> a;
-        for (const std::vector<double> &row : spec.a) a.insert(a.end(), row.begin(), row.end());
+        for (const std::vector<double> &row : spec.a) {
+            a.insert(a.end(), row.begin(), row.end());
+        }
         const auto r = int64_t(spec.b.size());
         L.specs.push_back(
             {spec.safe, Tensor::from_data(a, {r, S.q}), Tensor::from_data(spec.b, {r, 1})});
@@ -90,14 +92,18 @@ Lean aux_lean(const Problem &P) {
 std::vector<lean::VerifyZonotopeGridStep> aux_lean_grid(const std::vector<VerifyGridStep> &grid) {
     std::vector<lean::VerifyZonotopeGridStep> out;
     out.reserve(grid.size());
-    for (const VerifyGridStep &g : grid) out.push_back({g.dt, g.full, g.budget});
+    for (const VerifyGridStep &g : grid) {
+        out.push_back({g.dt, g.full, g.budget});
+    }
     return out;
 }
 
 /// The pass on the grid, CORA.cpp's against the oracle's, step by step.
 /// The oracle's form of a weight (none if P is empty).
 std::optional<lean::VerifyWeight> aux_weight(const LyapunovWeight &w, int64_t n) {
-    if (w.P.empty()) return std::nullopt;
+    if (w.P.empty()) {
+        return std::nullopt;
+    }
     return lean::VerifyWeight{Tensor::from_data(w.P, {n, n}), Tensor::from_data(w.L, {n, n}), w.a};
 }
 
@@ -105,14 +111,18 @@ std::optional<lean::VerifyWeight> aux_weight(const LyapunovWeight &w, int64_t n)
 void aux_pass(const std::string &name, const Problem &P, const std::vector<VerifyGridStep> &grid,
               const LyapunovWeight &weight = {}) {
     VerifyZonotopePass pass(aux_system(P));
-    if (!weight.P.empty()) pass.set_weight(weight.P, weight.L, weight.a);
+    if (!weight.P.empty()) {
+        pass.set_weight(weight.P, weight.L, weight.a);
+    }
     const auto mine = pass.run(P.specs, grid);
     // the oracle on the same grid
     const Lean L = aux_lean(P);
     const auto theirs = L.sys.verify_zonotope_pass(
         L.x0, L.G0, L.uc, L.GU, L.specs, aux_lean_grid(grid), aux_weight(weight, P.A.shape()[0]));
     test::check(mine.has_value() == theirs.has_value(), name + ": computed by both or neither");
-    if (!mine || !theirs) return;
+    if (!mine || !theirs) {
+        return;
+    }
     test::check(mine->size() == theirs->size(), name + ": the same steps");
     // each full step: its output set, bit for bit, and its flags
     for (std::size_t j = 0; j < mine->size() && j < theirs->size(); ++j) {
@@ -120,17 +130,21 @@ void aux_pass(const std::string &name, const Problem &P, const std::vector<Verif
         const auto &a = (*mine)[j];
         const auto &b = (*theirs)[j];
         test::check(a.has_value() == b.has_value(), at + ": full in both or neither");
-        if (!a || !b) continue;
+        if (!a || !b) {
+            continue;
+        }
         const auto q = int64_t(a->Y.c.size());
         test::oracle::check(at + " c", Tensor::from_data(a->Y.c, {q, 1}), b->c);
         test::oracle::check(at + " r", Tensor::from_data(a->Y.r, {q, 1}), b->r);
         test::check(a->Y.G.size() == b->G.size(), at + ": the same generators");
-        for (std::size_t g = 0; g < a->Y.G.size() && g < b->G.size(); ++g)
+        for (std::size_t g = 0; g < a->Y.G.size() && g < b->G.size(); ++g) {
             test::oracle::check(at + " G" + std::to_string(g), Tensor::from_data(a->Y.G[g], {q, 1}),
                                 b->G[g]);
-        for (std::size_t s = 0; s < a->flags.size() && s < b->flags.size(); ++s)
+        }
+        for (std::size_t s = 0; s < a->flags.size() && s < b->flags.size(); ++s) {
             test::oracle::check(at + " flag " + std::to_string(s), bool(a->flags[s]),
                                 bool(b->flags[s]));
+        }
     }
 }
 
@@ -152,8 +166,9 @@ void aux_witness(const std::string &name, const Problem &P, std::size_t spec, do
 Specification aux_spec(const VerifySpecSet &S) {
     std::vector<std::pair<Tensor, double>> rows;
     rows.reserve(S.b.size());
-    for (std::size_t r = 0; r < S.b.size(); ++r)
+    for (std::size_t r = 0; r < S.b.size(); ++r) {
         rows.emplace_back(Tensor::from_data(S.a[r], {int64_t(S.a[r].size()), 1}), S.b[r]);
+    }
     const Polytope H = test::polytope(rows);
     return S.safe ? Specification::safe_set(H) : Specification::unsafe_set(H);
 }
@@ -172,35 +187,42 @@ void aux_verify(const std::string &name, const Problem &P, double t_final) {
         const Zonotope U(copy(P.U.center()), copy(P.U.generators()));
         std::vector<Specification> eigen_specs;
         eigen_specs.reserve(P.specs.size());
-        for (const VerifySpecSet &S : P.specs) eigen_specs.push_back(aux_spec(S));
+        for (const VerifySpecSet &S : P.specs) {
+            eigen_specs.push_back(aux_spec(S));
+        }
         mine = priv_verify_ra_zonotope(sys, R0, U, t_final, eigen_specs, &trace);
     }
     // the oracle's run on the same grids and witnesses
     const Lean L = aux_lean(P);
     std::vector<std::vector<lean::VerifyZonotopeGridStep>> passes;
     passes.reserve(trace.passes.size());
-    for (const std::vector<VerifyGridStep> &grid : trace.passes)
+    for (const std::vector<VerifyGridStep> &grid : trace.passes) {
         passes.push_back(aux_lean_grid(grid));
+    }
     std::vector<lean::VerifyZonotopeWitness> witnesses;
     witnesses.reserve(trace.witnesses.size());
-    for (const VerifyZonoWitness &w : trace.witnesses)
+    for (const VerifyZonoWitness &w : trace.witnesses) {
         witnesses.push_back({int64_t(w.spec), w.t, Tensor::from_data(w.b, {int64_t(w.b.size()), 1}),
                              Tensor::from_data(w.beta, {int64_t(w.beta.size()), 1})});
+    }
     const std::optional<bool> theirs =
         L.sys.verify_zonotope_run(L.x0, L.G0, L.uc, L.GU, L.specs, passes, witnesses, t_final,
                                   aux_weight(trace.weight, P.A.shape()[0]));
     test::oracle::check(name + " verified", mine.verified, theirs.value_or(false));
     test::oracle::check(name + " falsified", mine.falsification.has_value(),
                         theirs.has_value() && !*theirs);
-    for (std::size_t i = 0; i < trace.passes.size(); ++i)
+    for (std::size_t i = 0; i < trace.passes.size(); ++i) {
         aux_pass(name + " pass " + std::to_string(i), P, trace.passes[i], trace.weight);
+    }
 }
 
 /// A box about c of radius r in every coordinate.
 Zonotope aux_box(const std::vector<double> &c, double r) {
     const auto n = int64_t(c.size());
     std::vector<double> G(std::size_t(n * n), 0.0);
-    for (int64_t i = 0; i < n; ++i) G[std::size_t(i * n + i)] = r;
+    for (int64_t i = 0; i < n; ++i) {
+        G[std::size_t(i * n + i)] = r;
+    }
     return {Tensor::from_data(c, {n}), Tensor::from_data(G, {n, n})};
 }
 
@@ -236,7 +258,9 @@ Problem aux_rotation(const std::vector<VerifySpecSet> &specs) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("linearSys.verifyZonotopePass", [](test::oracle::Random &rnd) {
         // the rotation against an unsafe box it misses, a safe halfspace, and one it enters
         const VerifySpecSet missed = aux_unsafe_box({1.5, 1.5}, {2.0, 2.0});

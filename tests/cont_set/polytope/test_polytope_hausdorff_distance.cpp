@@ -84,7 +84,9 @@ void properties(const std::string &b) {
         std::vector<double> t(static_cast<std::size_t>(n));
         rng.uniform(t.data(), t.size(), -1.0, 1.0);
         double length = 0.0;
-        for (const double x : t) length += x * x;
+        for (const double x : t) {
+            length += x * x;
+        }
         const Polytope shifted(points + vec(t));
         check(close(P.hausdorff_distance(shifted), std::sqrt(length), 1e-6),
               b + ": a translate: the length, " + std::to_string(n) + "D");

@@ -87,9 +87,11 @@ int main() {
             const Interval box = R.time_point[k].interval();
             const std::vector<double> lo = box.inf().data(), hi = box.sup().data(),
                                       x = trajectories[k].data();
-            for (int64_t i = 0; i < 2; ++i)
-                for (int64_t j = 0; j < count; ++j)
+            for (int64_t i = 0; i < 2; ++i) {
+                for (int64_t j = 0; j < count; ++j) {
                     worst[j] = std::max({worst[j], lo[i] - x[j * 2 + i], x[j * 2 + i] - hi[i]});
+                }
+            }
         }
         return worst;
     };

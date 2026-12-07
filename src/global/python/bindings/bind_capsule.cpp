@@ -26,8 +26,12 @@ void bind_capsule(py::module_ &m) {
                  const Tensor center = point_of(c, "the center");
                  const Tensor generator =
                      g.is_none() ? center.zeros_like() : point_of(g, "the generator");
-                 if (r.is_none()) return Capsule(center, generator);
-                 if (is_number(r)) return Capsule(center, generator, py::cast<double>(r));
+                 if (r.is_none()) {
+                     return Capsule(center, generator);
+                 }
+                 if (is_number(r)) {
+                     return Capsule(center, generator, py::cast<double>(r));
+                 }
                  // the radius is absent, a number or an array of the batch shape
                  return Capsule(center, generator, tensor_of(r, "the radius"));
              }),
@@ -64,9 +68,15 @@ void bind_capsule(py::module_ &m) {
         .def(
             "plus",
             [](const Capsule &C, const py::object &S) {
-                if (py::isinstance<Capsule>(S)) return C.plus(py::cast<Capsule>(S));
-                if (py::isinstance<Interval>(S)) return C.plus(py::cast<Interval>(S));
-                if (py::isinstance<Zonotope>(S)) return C.plus(py::cast<Zonotope>(S));
+                if (py::isinstance<Capsule>(S)) {
+                    return C.plus(py::cast<Capsule>(S));
+                }
+                if (py::isinstance<Interval>(S)) {
+                    return C.plus(py::cast<Interval>(S));
+                }
+                if (py::isinstance<Zonotope>(S)) {
+                    return C.plus(py::cast<Zonotope>(S));
+                }
                 return C.plus(point_of(S, "the vector"));
             },
             py::arg("S"), docs::Capsule_plus)
@@ -104,12 +114,15 @@ void bind_capsule(py::module_ &m) {
             "contains",
             [](const Capsule &C, const py::object &S, const std::string &method,
                Tol tol) -> py::object {
-                if (py::isinstance<Capsule>(S))
+                if (py::isinstance<Capsule>(S)) {
                     return py::bool_(C.contains(py::cast<Capsule>(S), method, tol));
-                if (py::isinstance<Zonotope>(S))
+                }
+                if (py::isinstance<Zonotope>(S)) {
                     return py::bool_(C.contains(py::cast<Zonotope>(S), method, tol));
-                if (py::isinstance<Interval>(S))
+                }
+                if (py::isinstance<Interval>(S)) {
                     return py::bool_(C.contains(py::cast<Interval>(S), method, tol));
+                }
                 // containment of points or sets
                 return values(C.contains(point_of(S, "the points"), method, tol));
             },
@@ -119,8 +132,9 @@ void bind_capsule(py::module_ &m) {
             "is_intersecting",
             [](const Capsule &C, const py::object &S, const std::string &method,
                Tol tol) -> py::object {
-                if (py::isinstance<Capsule>(S))
+                if (py::isinstance<Capsule>(S)) {
                     return py::bool_(C.is_intersecting(py::cast<Capsule>(S), method, tol));
+                }
                 return values(C.is_intersecting(point_of(S, "the points"), method, tol));
             },
             py::arg("S"), py::arg("method") = "exact", py::arg("tol") = py::none(),

@@ -44,7 +44,9 @@ inline std::vector<double> ball_run(double h, double v, double dt, int64_t K) {
         // the bounces before t
         while (true) {
             const double th = (v + std::sqrt(v * v + 2 * kG * h)) / kG;
-            if (t0 + th > t) break;
+            if (t0 + th > t) {
+                break;
+            }
             v = -kBounce * (v - kG * th);
             h = 0;
             t0 += th;

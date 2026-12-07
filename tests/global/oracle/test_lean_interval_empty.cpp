@@ -21,13 +21,16 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("interval.empty", [](test::oracle::Random &) {
         for (const int n : {1, 3, 20}) {
             const std::pair<Tensor, Tensor> theirs = lean::Interval::empty(n).gather();
             bool crossed = true;
-            for (int i = 0; i < n; ++i)
+            for (int i = 0; i < n; ++i) {
                 crossed = crossed && theirs.first.data()[i] > theirs.second.data()[i];
+            }
             const Interval mine = Interval::empty(n);
             test::oracle::check(mine.is_empty() && mine.dim() == n,
                                 crossed && theirs.first.size(-2) == n);

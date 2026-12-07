@@ -38,11 +38,12 @@ namespace {
 
 /// Raises if the inputs of ContSet::support_function are wrong.
 void aux_check_inputs(const ContSet &self, const Tensor &d) {
-    if (!(is_vector(d, self.dim())))
+    if (!(is_vector(d, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "support_function: the direction must be a vector of the set's dimension " +
 
                       std::to_string(self.dim()) + ", got the shape " + shape_text(d.shape()));
+    }
 }
 
 } // namespace
@@ -53,7 +54,9 @@ void aux_check_inputs(const ContSet &self, const Tensor &d) {
 Tensor ContSet::support_function(const Tensor &d) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, d);
+    if (checks.on()) {
+        aux_check_inputs(*this, d);
+    }
 
     // 1. the class checks the rest
     checks.hand_over();

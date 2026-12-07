@@ -40,10 +40,18 @@ namespace cora {
 Tensor priv_arx_initial(const Tensor &y0, int64_t p, int64_t q) {
     const Shape &s = y0.shape();
     // the matrix (p, q), the runs (M, p, q), the window (p q) or the windows (M, p q)
-    if (y0.ndim() == 2 && s[0] == p && s[1] == q) return y0.reshape(Shape{1, p, q});
-    if (y0.ndim() == 3 && s[1] == p && s[2] == q) return y0;
-    if (y0.ndim() == 1 && s[0] == p * q) return y0.reshape(Shape{1, p, q});
-    if (y0.ndim() == 2 && s[1] == p * q) return y0.reshape(Shape{s[0], p, q});
+    if (y0.ndim() == 2 && s[0] == p && s[1] == q) {
+        return y0.reshape(Shape{1, p, q});
+    }
+    if (y0.ndim() == 3 && s[1] == p && s[2] == q) {
+        return y0;
+    }
+    if (y0.ndim() == 1 && s[0] == p * q) {
+        return y0.reshape(Shape{1, p, q});
+    }
+    if (y0.ndim() == 2 && s[1] == p * q) {
+        return y0.reshape(Shape{s[0], p, q});
+    }
     // any other shape is refused
     CORA_FAIL(Error::dimension_mismatch,
               "the first outputs must be (p, q), (M, p, q) or the window "
@@ -54,7 +62,9 @@ Tensor priv_arx_initial(const Tensor &y0, int64_t p, int64_t q) {
 Tensor priv_arx_inputs(const std::optional<Tensor> &u, const Tensor &like, int64_t M, int64_t K,
                        int64_t m, bool last_free) {
     // no inputs are zeros; one per step gets a zero last input
-    if (!u) return like.zeros_like(Shape{M, K, m});
+    if (!u) {
+        return like.zeros_like(Shape{M, K, m});
+    }
     const int64_t length = u->ndim() == 1 ? K : u->shape()[u->ndim() - 2];
     if (length == K - 1 && last_free) {
         const Tensor steps = priv_signal(*u, M, K - 1, m, "u");
@@ -73,13 +83,16 @@ Tensor priv_arx_window(const Tensor &u, int64_t k, int64_t p) {
 ArxPoints priv_arx_points(const Tensor &y, const std::optional<Tensor> &u, int64_t p) {
     const int64_t M = y.shape()[0], q = y.shape()[2];
     const int64_t K = u ? std::min(y.shape()[1], u->shape()[1]) : y.shape()[1];
-    if (K <= p)
+    if (K <= p) {
         CORA_FAIL(Error::wrong_value, "identify: the trajectories are too short for an ARX model");
+    }
     // the windows ending before every time point k >= p, all runs at once
     std::vector<Tensor> windows, inputs, next;
     for (int64_t k = p; k < K; ++k) {
         windows.push_back(y.slice(1, k - p, k).reshape(Shape{M, p * q}));
-        if (u) inputs.push_back(priv_arx_window(*u, k, p));
+        if (u) {
+            inputs.push_back(priv_arx_window(*u, k, p));
+        }
         next.push_back(y.slice(1, k, k + 1).squeeze(1));
     }
     return {Tensor::concat(windows, 0), u ? Tensor::concat(inputs, 0) : Tensor(),

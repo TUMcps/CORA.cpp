@@ -52,9 +52,10 @@ namespace {
 /// Why the method is refused, if it is, or the call is for a batch (this bundle or the other set,
 /// whose tensors are like `other`).
 void aux_check_inputs(const ZonoBundle &bundle, const Tensor &other, const std::string &method) {
-    if (method != "exact" && method != "approx")
+    if (method != "exact" && method != "approx") {
         CORA_FAIL(Error::wrong_value,
                   "is_intersecting: the method must be 'exact' or 'approx', got '" + method + "'");
+    }
     priv_check_batch((bundle.zonotopes().front()).center().expand_dims(-1), "is_intersecting");
     priv_check_batch(other, "is_intersecting");
 }
@@ -97,13 +98,17 @@ bool ZonoBundle::is_intersecting(const ZonoBundle &S, const std::string &method,
                                  Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, Z_, S, method);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, Z_, S, method);
+    }
 
     // 1. the tolerance
     const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
 
     // 2. the boxes
-    if (method == "approx") return interval().is_intersecting(S.interval(), tol).all();
+    if (method == "approx") {
+        return interval().is_intersecting(S.interval(), tol).all();
+    }
     // 3. else the bundle of both must not be empty
     return !priv_bundle_is_empty(intersect(S));
 }
@@ -111,13 +116,17 @@ bool ZonoBundle::is_intersecting(const ZonoBundle &S, const std::string &method,
 bool ZonoBundle::is_intersecting(const Zonotope &Z, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, Z_, Z, method);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, Z_, Z, method);
+    }
 
     // 1. the tolerance
     const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
 
     // 2. the boxes, or the emptiness of the bundle of both
-    if (method == "approx") return interval().is_intersecting(Z.interval(), tol).all();
+    if (method == "approx") {
+        return interval().is_intersecting(Z.interval(), tol).all();
+    }
     // 3. else the bundle of both must not be empty
     return !priv_bundle_is_empty(intersect(Z));
 }
@@ -125,13 +134,17 @@ bool ZonoBundle::is_intersecting(const Zonotope &Z, const std::string &method, T
 bool ZonoBundle::is_intersecting(const Interval &I, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, Z_, I, method);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, Z_, I, method);
+    }
 
     // 1. the tolerance
     const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
 
     // 2. the boxes
-    if (method == "approx") return interval().is_intersecting(I, tol).all();
+    if (method == "approx") {
+        return interval().is_intersecting(I, tol).all();
+    }
     // 3. the empty box meets nothing; else as for a zonotope
     return !I.is_empty() && !priv_bundle_is_empty(intersect(I));
 }
@@ -139,7 +152,9 @@ bool ZonoBundle::is_intersecting(const Interval &I, const std::string &method, T
 bool ZonoBundle::is_intersecting(const Tensor &p, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, Z_.front().center().expand_dims(-1), method);
+    if (checks.on()) {
+        aux_check_inputs(*this, Z_.front().center().expand_dims(-1), method);
+    }
 
     // 1. the points are tested with contains, whatever the method
     return contains(p, "exact", tol_arg);

@@ -46,10 +46,11 @@ namespace {
 
 /// Raises if the inputs of Ellipsoid::unite are wrong.
 void aux_check_inputs(const Ellipsoid &self, const Tensor &p) {
-    if (!(p.defined() && p.ndim() == 1 && is_vector(p, self.dim())))
+    if (!(p.defined() && p.ndim() == 1 && is_vector(p, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch, "unite: the point must be a vector (" +
                                                  std::to_string(self.dim()) + "), got the shape " +
                                                  (p.defined() ? shape_text(p.shape()) : "()"));
+    }
 }
 
 
@@ -57,16 +58,19 @@ void aux_check_inputs(const Ellipsoid &self, const Tensor &p) {
 
 /// Raises if the inputs of Ellipsoid::unite are wrong.
 void aux_check_inputs(const Ellipsoid &self, const std::string &method, const Ellipsoid &S) {
-    if (!(method == "outer" || method == "inner"))
+    if (!(method == "outer" || method == "inner")) {
         CORA_FAIL(Error::wrong_value,
                   "unite: the method must be 'outer' or 'inner', got '" + method + "'");
-    if (!(self.Q().ndim() == 2 && S.Q().ndim() == 2))
+    }
+    if (!(self.Q().ndim() == 2 && S.Q().ndim() == 2)) {
         CORA_FAIL(Error::not_supported,
                   std::string("unite: it supports single ellipsoids, not a batch"));
-    if (!(S.dim() == self.dim()))
+    }
+    if (!(S.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "unite: the ellipsoids differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
+    }
 }
 
 } // namespace
@@ -77,17 +81,27 @@ void aux_check_inputs(const Ellipsoid &self, const std::string &method, const El
 Ellipsoid Ellipsoid::unite(const Ellipsoid &S, const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, method, S);
+    if (checks.on()) {
+        aux_check_inputs(*this, method, S);
+    }
 
     // 1. an empty operand
-    if (priv_is_empty(S)) return *this;
+    if (priv_is_empty(S)) {
+        return *this;
+    }
     // 2. inner or empty
-    if (method == "inner" || priv_is_empty(*this)) return method == "inner" ? *this : S;
+    if (method == "inner" || priv_is_empty(*this)) {
+        return method == "inner" ? *this : S;
+    }
 
     // 3. a point inside the other ellipsoid adds nothing
-    if (priv_is_point(S) && contains(S.q_).all()) return *this;
+    if (priv_is_point(S) && contains(S.q_).all()) {
+        return *this;
+    }
     // 4. a point inside
-    if (priv_is_point(*this) && S.contains(q_).all()) return S;
+    if (priv_is_point(*this) && S.contains(q_).all()) {
+        return S;
+    }
     // 5. not supported
     CORA_FAIL(Error::not_supported,
               "unite: the smallest ellipsoid around two ellipsoids needs an SDP solver");
@@ -96,7 +110,9 @@ Ellipsoid Ellipsoid::unite(const Ellipsoid &S, const std::string &method) const 
 Ellipsoid Ellipsoid::unite(const Tensor &p, const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, p);
+    if (checks.on()) {
+        aux_check_inputs(*this, p);
+    }
 
     // 1. the union with the point
     return unite(Ellipsoid(p, Q_.zeros_like({dim(), dim()}), tol_), method);

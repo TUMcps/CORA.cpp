@@ -54,8 +54,9 @@ void aux_check_inputs(const ZonoBundle &self, const ZonoBundle &S) {
 /// Raises if the inputs of ZonoBundle::intersect are wrong.
 void aux_check_inputs(const ZonoBundle &self, const Interval &I) {
     priv_check_operand(self, I.dim(), I.inf().expand_dims(-1), "intersect");
-    if (!(!I.is_empty()))
+    if (!(!I.is_empty())) {
         CORA_FAIL(Error::not_supported, std::string("intersect: the empty box has no zonotope"));
+    }
 }
 
 } // namespace
@@ -66,7 +67,9 @@ void aux_check_inputs(const ZonoBundle &self, const Interval &I) {
 ZonoBundle ZonoBundle::intersect(const ZonoBundle &S) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, S);
+    if (checks.on()) {
+        aux_check_inputs(*this, S);
+    }
 
     // 1. the members of both bundles
     return aux_appended(*this, S.zonotopes());
@@ -76,7 +79,9 @@ ZonoBundle ZonoBundle::intersect(const ZonoBundle &S) const {
 ZonoBundle ZonoBundle::intersect(const Zonotope &Z) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) priv_check_operand(*this, Z.dim(), Z.center().expand_dims(-1), "intersect");
+    if (checks.on()) {
+        priv_check_operand(*this, Z.dim(), Z.center().expand_dims(-1), "intersect");
+    }
 
     // 1. the zonotope joins the bundle
     return aux_appended(*this, {Z});
@@ -85,7 +90,9 @@ ZonoBundle ZonoBundle::intersect(const Zonotope &Z) const {
 ZonoBundle ZonoBundle::intersect(const Interval &I) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, I);
+    if (checks.on()) {
+        aux_check_inputs(*this, I);
+    }
 
     // 1. the box joins the bundle as a zonotope
     return aux_appended(*this, {I.zonotope()});

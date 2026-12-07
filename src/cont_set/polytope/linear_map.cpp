@@ -48,7 +48,9 @@ namespace {
 /// The rows of the halfspaces mapped by the scalar c: the offsets scale, a negative c flips A.
 Polytope aux_scale(const Polytope &P, const Tensor &M) {
     const double c = M.item();
-    if (c == 0.0) return Polytope::origin(P.dim());
+    if (c == 0.0) {
+        return Polytope::origin(P.dim());
+    }
     Polytope::Constraints C = P.constraints();
     if (c < 0) {
         C.A = -C.A;
@@ -56,13 +58,17 @@ Polytope aux_scale(const Polytope &P, const Tensor &M) {
     }
     C.b = C.b * c;
     C.be = C.be * c;
-    if (P.is_v_rep() && !P.is_h_rep()) return Polytope(P.V() * c);
+    if (P.is_v_rep() && !P.is_h_rep()) {
+        return Polytope(P.V() * c);
+    }
     return {C.A, C.b, C.Ae, C.be};
 }
 
 /// The rows of A / M for an invertible square M, as MATLAB's mrdivide: (M' \ A')'.
 Tensor aux_divide(const Tensor &A, const Tensor &M) {
-    if (A.shape()[A.ndim() - 2] == 0) return A;
+    if (A.shape()[A.ndim() - 2] == 0) {
+        return A;
+    }
     return M.matrix_transpose().solve(A.matrix_transpose()).matrix_transpose();
 }
 
@@ -84,7 +90,9 @@ Polytope aux_decomposed(const Polytope &P, const Tensor &M, int64_t r) {
         std::vector<int64_t> keep(static_cast<std::size_t>(r));
         std::iota(keep.begin(), keep.end(), int64_t{0});
         const std::optional<HostH> z = priv_project_h(priv_host_h(rotated), keep);
-        if (!z) return Polytope::empty(m);
+        if (!z) {
+            return Polytope::empty(m);
+        }
         rotated = priv_tensors_h(C.A, *z);
     }
     // back to the space of the image: y = U_r z, and U_perp'y = 0 for the directions it misses
@@ -102,10 +110,11 @@ Polytope aux_decomposed(const Polytope &P, const Tensor &M, int64_t r) {
 
 /// Fails for a batch: the image by a non-invertible matrix supports a single set and matrix.
 void aux_require_single(bool single) {
-    if (!(single))
+    if (!(single)) {
         CORA_FAIL(Error::not_supported,
                   std::string("linear_map: the image of halfspaces by a non-invertible matrix "
                               "supports a single set and matrix, not a batch"));
+    }
 }
 
 /// The image of a polytope in halfspace form where the rows alone give it: a scalar scales the
@@ -114,9 +123,12 @@ void aux_require_single(bool single) {
 std::optional<Polytope> aux_image_of_rows(const Polytope &P, const Tensor &M) {
     const int64_t m = M.shape()[M.ndim() - 2], n = P.dim();
     const bool single = M.ndim() == 2 && P.A().ndim() == 2;
-    if (single && m == 1 && n == 1) return aux_scale(P, M);
-    if (m == n && (!single || M.matrix_rank() == n))
+    if (single && m == 1 && n == 1) {
+        return aux_scale(P, M);
+    }
+    if (m == n && (!single || M.matrix_rank() == n)) {
         return Polytope(aux_divide(P.A(), M), P.b(), aux_divide(P.Ae(), M), P.be());
+    }
     return std::nullopt;
 }
 
@@ -125,7 +137,9 @@ Polytope aux_image_by_decomposition(const Polytope &P, const Tensor &M) {
     const int64_t m = M.shape()[M.ndim() - 2];
     aux_require_single(M.ndim() == 2 && P.A().ndim() == 2);
     const int64_t r = M.matrix_rank();
-    if (priv_is_fullspace(P) && r == m) return Polytope::inf(m);
+    if (priv_is_fullspace(P) && r == m) {
+        return Polytope::inf(m);
+    }
     return aux_decomposed(P, M, r);
 }
 
@@ -134,11 +148,12 @@ Polytope aux_image_by_decomposition(const Polytope &P, const Tensor &M) {
 
 /// Raises if the inputs of Polytope::linear_map are wrong.
 void aux_check_inputs(const Polytope &self, const Tensor &M) {
-    if (!(M.defined() && M.ndim() >= 2 && M.shape().back() == self.dim()))
+    if (!(M.defined() && M.ndim() >= 2 && M.shape().back() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
                   "linear_map: the matrix needs " + std::to_string(self.dim()) +
                       " columns (the dimension of the set), got the shape " +
                       shape_text(M.defined() ? M.shape() : Shape{}));
+    }
 }
 
 } // namespace
@@ -149,17 +164,24 @@ void aux_check_inputs(const Polytope &self, const Tensor &M) {
 Polytope Polytope::linear_map(const Tensor &M) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, M);
+    if (checks.on()) {
+        aux_check_inputs(*this, M);
+    }
 
     // 1. the zero matrix maps to the origin, whatever the set
-    if (M.detach().abs().max().item() <= numerics::kPolytopeZeroMatrix)
+    if (M.detach().abs().max().item() <= numerics::kPolytopeZeroMatrix) {
         return origin(M.shape()[M.ndim() - 2]);
+    }
     // 2. the vertices map on CORA's columns, the order of CORALean's product
-    if (is_v_rep()) return Polytope(M.matmul(V_.matrix_transpose()).matrix_transpose());
+    if (is_v_rep()) {
+        return Polytope(M.matmul(V_.matrix_transpose()).matrix_transpose());
+    }
     // 3. the images that the rows alone give: a scalar, an invertible matrix
     const std::optional<Polytope> by_rows = aux_image_of_rows(*this, M);
     // 4. the answer, if there is one
-    if (by_rows) return *by_rows;
+    if (by_rows) {
+        return *by_rows;
+    }
     // 5. else by the decomposition of the matrix
     return aux_image_by_decomposition(*this, M);
 }

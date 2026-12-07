@@ -37,8 +37,9 @@ NeurNetContrSys::NeurNetContrSys(const cora::NonlinearSys &plant, std::vector<Nn
     : n_(plant.dim()), m_(controls), external_(plant.input_dim() - controls), dt_(dt),
       layers_(std::move(layers)) {
     f_ = Json::array();
-    for (const Expr &e : plant.expressions())
+    for (const Expr &e : plant.expressions()) {
         f_.push(Json::parse(e.to_json(int(n_), [](double x) { return Tensor::encode(x); })));
+    }
 }
 
 std::optional<std::vector<Zonotope>>
@@ -55,15 +56,19 @@ NeurNetContrSys::reach(const Zonotope &X0, const std::optional<Zonotope> &U, dou
                                     {"layers", Wire(layers, dtype)},
                                     {"poly_method", poly_method},
                                     {"X0", X0}};
-    if (U) request.push_back({"U", *U});
+    if (U) {
+        request.push_back({"U", *U});
+    }
     for (const Operand &o : std::vector<Operand>{{"dt", dt_},
                                                  {"tFinal", t_final},
                                                  {"timeStep", alg.time_step},
                                                  {"taylorTerms", alg.taylor_terms},
-                                                 {"zonotopeOrder", alg.zonotope_order}})
+                                                 {"zonotopeOrder", alg.zonotope_order}}) {
         request.push_back(o);
-    if (alg.linear_step == alg::LinearStep::closed_form)
+    }
+    if (alg.linear_step == alg::LinearStep::closed_form) {
         request.push_back({"linearStep", "closedForm"});
+    }
     // a refused run is an error of the oracle: no sets
     try {
         return ask("neurNetContrSys.reach", request).get<std::vector<Zonotope>>("timePoint");

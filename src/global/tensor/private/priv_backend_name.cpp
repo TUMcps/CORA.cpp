@@ -41,8 +41,12 @@ namespace cora {
 
 /// The names of the backends by id.
 const char *priv_backend_name(uint8_t id) {
-    if (id == backend_id::eigen) return "eigen";
-    if (id == backend_id::lean) return "lean";
+    if (id == backend_id::eigen) {
+        return "eigen";
+    }
+    if (id == backend_id::lean) {
+        return "lean";
+    }
     return "torch";
 }
 

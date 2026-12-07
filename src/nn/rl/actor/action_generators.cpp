@@ -36,7 +36,9 @@ int64_t Actor::action_generators(const Noise &noise) const {
     // 1. the set actor of the options
     const auto *set = std::get_if<SetActor>(&options_.method);
     // 2. no set actor: no generators
-    if (!set) return 0;
+    if (!set) {
+        return 0;
+    }
     // 3. the generators of the output set of one observation over the noise ball
     torch::NoGradGuard no_grad;
     // 4. the first parameter for dtype and device

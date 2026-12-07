@@ -53,7 +53,9 @@ std::vector<Tensor> aux_outputs(const Tensor &Y0, const Tensor &U, const Tensor 
     const Tensor B = B_bar.flip(0).permute_dims({1, 0, 2}).reshape(Shape{q, (p + 1) * m});
     std::vector<Tensor> ys;
     ys.reserve(std::size_t(K));
-    for (int64_t k = 0; k < p; ++k) ys.push_back(Y0.slice(1, k, k + 1).squeeze(1));
+    for (int64_t k = 0; k < p; ++k) {
+        ys.push_back(Y0.slice(1, k, k + 1).squeeze(1));
+    }
     Tensor window = Y0.reshape(Shape{M, p * q});
     for (int64_t k = p; k < K; ++k) {
         const Tensor y = window.matmul(A.matrix_transpose()) +
@@ -69,9 +71,10 @@ std::vector<Tensor> aux_outputs(const Tensor &Y0, const Tensor &U, const Tensor 
 
 /// Raises if the inputs of LinearARX::simulate are wrong.
 void aux_check_inputs(int64_t K, int64_t p) {
-    if (!(K >= p))
+    if (!(K >= p)) {
         CORA_FAIL(Error::wrong_value,
                   "simulate: the horizon must hold the " + std::to_string(p) + " given outputs");
+    }
 }
 
 } // namespace
@@ -83,7 +86,9 @@ Trajectory LinearARX::simulate(const Tensor &y0, double t_final,
                                const std::optional<Tensor> &u) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(priv_steps(time_step_, t_final, "simulate") + 1, order());
+    if (checks.on()) {
+        aux_check_inputs(priv_steps(time_step_, t_final, "simulate") + 1, order());
+    }
 
     // 1. the sizes: order, outputs, inputs
     const int64_t p = order(), q = output_dim(), m = input_dim();

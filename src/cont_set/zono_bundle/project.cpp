@@ -36,7 +36,9 @@ Set ZonoBundle::project_impl(const std::vector<int64_t> &dims) const {
     // 2. room for one result per member
     projected.reserve(Z_.size());
     // 3. each member projected
-    for (const Zonotope &Z : Z_) projected.push_back(Z.project(dims).as<Zonotope>());
+    for (const Zonotope &Z : Z_) {
+        projected.push_back(Z.project(dims).as<Zonotope>());
+    }
     // 4. the bundle
     return ZonoBundle(std::move(projected));
 }

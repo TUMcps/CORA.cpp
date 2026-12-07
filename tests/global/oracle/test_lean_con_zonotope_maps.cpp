@@ -33,7 +33,9 @@ namespace oracle = test::oracle;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("conZonotope.origin", [](oracle::Random &) {
         oracle::check(ConZonotope::origin(3), lean::ConZonotope::origin(3));
     });

@@ -91,14 +91,17 @@ Box aux_affine_box(const Chain &c, std::size_t j, const Box &x) {
     const Tensor mid = (x.second + x.first) * 0.5, rad = (x.second - x.first) * 0.5;
     const Tensor mu = aux_times(c.W[j], mid) + c.b[j], r = aux_times(c.W[j].abs(), rad);
     Box out{mu - r, mu + r};
-    if (c.dc[j].defined())
+    if (c.dc[j].defined()) {
         out = {out.first + (c.dc[j] - c.dr[j]), out.second + (c.dc[j] + c.dr[j])};
+    }
     return out;
 }
 
 /// The image of a box under a rising activation.
 Box aux_act_box(Activation a, const Box &x) {
-    if (a == Activation::identity) return x;
+    if (a == Activation::identity) {
+        return x;
+    }
     return {priv_apply(a, x.first), priv_apply(a, x.second)};
 }
 
@@ -115,7 +118,9 @@ Zonotope aux_affine_set(const Chain &c, std::size_t j, const Zonotope &Z) {
 
 /// The zonotope after an activation, by CORA's regression lines (the line of the network class).
 Zonotope aux_act_set(Activation a, const Zonotope &Z) {
-    if (a == Activation::identity) return Z;
+    if (a == Activation::identity) {
+        return Z;
+    }
     NnOptions options;
     options.poly_method = PolyMethod::regression;
     const int64_t n = Z.dim();
@@ -141,16 +146,26 @@ std::pair<std::vector<bool>, int64_t> aux_merge(const std::vector<double> &lo,
     const std::size_t n = lo.size(), nb = buckets.size();
     // the first bucket of each neuron, and the neurons in each bucket
     std::vector<int64_t> first(n, -1), count(nb, 0);
-    for (std::size_t i = 0; i < n; ++i)
-        for (std::size_t b = 0; b < nb && first[i] < 0; ++b)
-            if (buckets[b] - tol <= lo[i] && hi[i] <= buckets[b] + tol) first[i] = int64_t(b);
-    for (std::size_t i = 0; i < n; ++i)
-        if (first[i] >= 0) ++count[std::size_t(first[i])];
+    for (std::size_t i = 0; i < n; ++i) {
+        for (std::size_t b = 0; b < nb && first[i] < 0; ++b) {
+            if (buckets[b] - tol <= lo[i] && hi[i] <= buckets[b] + tol) {
+                first[i] = int64_t(b);
+            }
+        }
+    }
+    for (std::size_t i = 0; i < n; ++i) {
+        if (first[i] >= 0) {
+            ++count[std::size_t(first[i])];
+        }
+    }
     std::vector<bool> merged(n, false);
-    for (std::size_t i = 0; i < n; ++i)
+    for (std::size_t i = 0; i < n; ++i) {
         merged[i] = first[i] >= 0 && count[std::size_t(first[i])] > 1;
+    }
     int64_t buckets_used = 0;
-    for (const int64_t k : count) buckets_used += k > 1 ? 1 : 0;
+    for (const int64_t k : count) {
+        buckets_used += k > 1 ? 1 : 0;
+    }
     return {merged, buckets_used};
 }
 
@@ -168,10 +183,13 @@ std::vector<double> aux_buckets(Activation a, bool dynamic, const std::vector<do
         buckets = NeuralNetwork::merge_buckets(a);
     } else {
         // Fisher-Yates with the engine's own words (std::shuffle differs between libraries)
-        for (std::size_t i = 0; i < lo.size(); ++i) buckets.push_back((lo[i] + hi[i]) * 0.5);
+        for (std::size_t i = 0; i < lo.size(); ++i) {
+            buckets.push_back((lo[i] + hi[i]) * 0.5);
+        }
         std::mt19937_64 engine(seed);
-        for (std::size_t i = buckets.size(); i > 1; --i)
+        for (std::size_t i = buckets.size(); i > 1; --i) {
             std::swap(buckets[i - 1], buckets[std::size_t(engine() % i)]);
+        }
     }
     buckets.resize(std::min<std::size_t>(100, buckets.size()));
     return buckets;
@@ -208,14 +226,19 @@ Zonotope aux_reduce(Chain &c, Zonotope S, const ReduceOptions &options, std::vec
         int searches = options.min_searches;
         // bisect the tolerance until the rate is met (or once, without a rate)
         for (int round = 0;; ++round) {
-            if (round >= kMaxSearches)
+            if (round >= kMaxSearches) {
                 CORA_FAIL(Error::not_converged, "compute_reduced_network: the rate of layer " +
                                                     std::to_string(j) + " was not reached");
+            }
             --searches;
             std::tie(merged, used) = aux_merge(lo, hi, buckets, tol_j);
-            if (rate.empty()) break;
+            if (rate.empty()) {
+                break;
+            }
             const double want = rate[j], got = aux_rate(merged);
-            if (want == got || (searches <= 0 && got <= want)) break;
+            if (want == got || (searches <= 0 && got <= want)) {
+                break;
+            }
             if (got < want) {
                 tol_max = tol_j;
                 tol_j = (tol_min + tol_j) / 2;
@@ -223,14 +246,18 @@ Zonotope aux_reduce(Chain &c, Zonotope S, const ReduceOptions &options, std::vec
                 tol_min = tol_j;
                 tol_j = std::isinf(tol_max) ? 10 * tol_j : (tol_j + tol_max) / 2;
             }
-            if (aux_within(tol_min, tol_max, kBisectionEnd)) tol_j = tol_max;
+            if (aux_within(tol_min, tol_max, kBisectionEnd)) {
+                tol_j = tol_max;
+            }
         }
         tol[j] = tol_j;
         // the neurons that stay, as indices and as the mask of the merged ones
         std::vector<int64_t> keep;
         std::vector<double> mask;
         for (std::size_t i = 0; i < merged.size(); ++i) {
-            if (!merged[i]) keep.push_back(int64_t(i));
+            if (!merged[i]) {
+                keep.push_back(int64_t(i));
+            }
             mask.push_back(merged[i] ? 1.0 : 0.0);
         }
         const Tensor merged_mask = Tensor::like(pre.first, mask, {int64_t(mask.size())});
@@ -270,14 +297,18 @@ Zonotope aux_reduce(Chain &c, Zonotope S, const ReduceOptions &options, std::vec
 
 /// The set through all layers of the chain, with their error intervals.
 Zonotope aux_forward(const Chain &c, Zonotope S) {
-    for (std::size_t j = 0; j < c.size(); ++j) S = aux_act_set(c.act[j], aux_affine_set(c, j, S));
+    for (std::size_t j = 0; j < c.size(); ++j) {
+        S = aux_act_set(c.act[j], aux_affine_set(c, j, S));
+    }
     return S;
 }
 
 /// The neurons at the input and after each layer of the chain.
 std::vector<int64_t> aux_counts(const Chain &c) {
     std::vector<int64_t> counts{c.W[0].shape()[1]};
-    for (const Tensor &W : c.W) counts.push_back(W.shape()[0]);
+    for (const Tensor &W : c.W) {
+        counts.push_back(W.shape()[0]);
+    }
     return counts;
 }
 
@@ -299,12 +330,14 @@ Chain aux_compression_chain(const Tensor &like, int64_t n) {
 /// Raises if the set is no single zonotope of the network's input dimension, or min_searches is
 /// negative.
 void aux_check_inputs(const Zonotope &X, int64_t input_dim, int64_t min_searches) {
-    if (!(X.dim() == input_dim && X.center().ndim() == 1))
+    if (!(X.dim() == input_dim && X.center().ndim() == 1)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "compute_reduced_network: the set must be a single zonotope of dimension " +
                       std::to_string(input_dim) + ", got dimension " + std::to_string(X.dim()));
-    if (!(min_searches >= 0))
+    }
+    if (!(min_searches >= 0)) {
         CORA_FAIL(Error::wrong_value, std::string("compute_reduced_network: min_searches >= 0"));
+    }
 }
 
 /// Raises if an activation is none of ReLU, sigmoid, tanh, exp and softplus (the last may be none).
@@ -313,36 +346,44 @@ void aux_check_activations(const std::vector<Activation> &activations) {
         const Activation a = activations[k];
         if (!(a == Activation::relu || a == Activation::sigmoid || a == Activation::tanh ||
               a == Activation::exp || a == Activation::softplus ||
-              (a == Activation::identity && k + 1 == activations.size())))
+              (a == Activation::identity && k + 1 == activations.size()))) {
             CORA_FAIL(Error::not_supported,
                       std::string("compute_reduced_network: the activations must be ReLU, "
                                   "sigmoid, tanh, exp or softplus (the last may be none)"));
+        }
     }
 }
 
 /// Raises if the tolerance or the rate takes neither one value nor one per layer.
 void aux_check_rates(const std::vector<double> &bucket_tol, const std::vector<double> &rate,
                      std::size_t layers) {
-    for (const std::vector<double> *values : {&bucket_tol, &rate})
-        if (!(values->size() <= 1 || values->size() == layers))
+    for (const std::vector<double> *values : {&bucket_tol, &rate}) {
+        if (!(values->size() <= 1 || values->size() == layers)) {
             CORA_FAIL(Error::wrong_value,
                       "compute_reduced_network: BucketTol and ReductionRate take one value or one "
                       "per layer (" +
                           std::to_string(layers) + "), got " + std::to_string(values->size()));
+        }
+    }
 }
 
 /// Raises if the input box has a negative entry (input compression needs a positive input).
 void aux_check_positive(const Box &box) {
-    if (!(!box.first.less(box.first.zeros_like()).any(0).item()))
+    if (!(!box.first.less(box.first.zeros_like()).any(0).item())) {
         CORA_FAIL(Error::special_error, std::string("compute_reduced_network: the input has to be "
                                                     "positive for input compression."));
+    }
 }
 
 /// Raises if the input compression is on (and the rates reduce) and the input is not positive.
 void aux_check_compression(const Zonotope &X, const ReduceOptions &options,
                            const std::vector<double> &rate) {
-    if (!options.input_compression) return;
-    if (!rate.empty() && *std::min_element(rate.begin(), rate.end()) == 1.0) return;
+    if (!options.input_compression) {
+        return;
+    }
+    if (!rate.empty() && *std::min_element(rate.begin(), rate.end()) == 1.0) {
+        return;
+    }
     aux_check_positive(aux_box(X));
 }
 
@@ -381,7 +422,9 @@ Zonotope aux_compress_input(Chain &c, const Zonotope &S0, const ReduceOptions &p
     c.act.insert(c.act.begin(), Activation::relu);
     c.merged.insert(c.merged.begin(), Tensor());
     tol.insert(tol.begin(), tol[0]);
-    if (!rate.empty()) rate.insert(rate.begin(), rate[0]);
+    if (!rate.empty()) {
+        rate.insert(rate.begin(), rate[0]);
+    }
     return S;
 }
 
@@ -402,7 +445,9 @@ std::pair<std::vector<double>, std::vector<double>> aux_layer_rates(const Reduce
         options.bucket_tol.empty() ? std::vector<double>{kBucketWidth} : options.bucket_tol,
         layers);
     std::vector<double> rate = aux_per_layer(options.reduction_rate, layers);
-    if (options.reduction_rate.empty()) rate.clear();
+    if (options.reduction_rate.empty()) {
+        rate.clear();
+    }
     return {tol, rate};
 }
 
@@ -418,8 +463,9 @@ std::pair<Zonotope, std::vector<int64_t>> aux_reduce_chain(Chain &c, const Zonot
     ReduceOptions plain = options;
     plain.input_compression = false;
     std::vector<int64_t> before = aux_counts(c);
-    if (!rate.empty() && *std::min_element(rate.begin(), rate.end()) == 1.0)
+    if (!rate.empty() && *std::min_element(rate.begin(), rate.end()) == 1.0) {
         return {aux_forward(c, X), before};
+    }
     Zonotope S = X;
     if (options.input_compression) {
         S = aux_compress_input(c, S, plain, tol, rate);
@@ -434,16 +480,18 @@ ReducedNetwork aux_reduced_network(const Chain &c, const std::vector<double> &ra
                                    const std::vector<int64_t> &before, const Zonotope &S) {
     std::vector<NeuralNetwork::Layer> layers;
     layers.reserve(c.size());
-    for (std::size_t k = 0; k < c.size(); ++k)
+    for (std::size_t k = 0; k < c.size(); ++k) {
         layers.push_back(NeuralNetwork::Layer{c.W[k], c.b[k]});
+    }
     ReducedNetwork out{NeuralNetwork(layers, c.act), c.dc, c.dr, c.merged, {}, S};
     if (!rate.empty()) {
         out.reduction_rate = rate;
         return out;
     }
     const std::vector<int64_t> after = aux_counts(c);
-    for (std::size_t i = 0; i < after.size(); ++i)
+    for (std::size_t i = 0; i < after.size(); ++i) {
         out.reduction_rate.push_back(double(after[i]) / double(before[i]));
+    }
     return out;
 }
 
@@ -456,7 +504,9 @@ ReducedNetwork NeuralNetwork::compute_reduced_network(const Zonotope &X,
                                                       const ReduceOptions &options) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(X, input_dim(), options.min_searches);
+    if (checks.on()) {
+        aux_check_inputs(X, input_dim(), options.min_searches);
+    }
 
     // 1. the normal form as a chain of dense layers
     Chain c = aux_normal_chain(*this);

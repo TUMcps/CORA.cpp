@@ -42,19 +42,24 @@ const std::vector<PolyDims> kDims = {{2, 3, 2, 0}, {2, 6, 3, 2}, {3, 9, 4, 3}, {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
 
     // the sum of sets over the identifiers of the first
     oracle::run("polyZonotope.sum", [](oracle::Random &rnd) {
         for (const PolyDims &s : kDims) {
             const PolyZonotope P = oracle::poly_of(oracle::poly_columns(rnd, s));
             std::vector<PolyZonotope> list;
-            for (const int64_t h : {s.h / 2 + 1, s.h})
+            for (const int64_t h : {s.h / 2 + 1, s.h}) {
                 list.push_back(
                     oracle::poly_of(oracle::poly_columns(rnd, {s.n, h, s.p, s.q}, P.ids())));
+            }
             std::vector<lean::PolyZonotope> lean_list;
             lean_list.reserve(list.size());
-            for (const PolyZonotope &Q : list) lean_list.emplace_back(Q);
+            for (const PolyZonotope &Q : list) {
+                lean_list.emplace_back(Q);
+            }
             oracle::check("two", P.sum(list), lean::PolyZonotope(P).sum(lean_list));
             oracle::check("one", P.sum({list[0]}), lean::PolyZonotope(P).sum({lean_list[0]}));
         }
@@ -73,9 +78,10 @@ int main() {
         for (const PolyDims &s : kDims) {
             const PolyZonotope P = oracle::poly_of(oracle::poly_columns(rnd, s));
             const lean::PolyZonotope L(P);
-            for (const int64_t id : P.ids())
+            for (const int64_t id : P.ids()) {
                 oracle::check("factor " + std::to_string(id),
                               P.jacobian(std::vector<int64_t>{id})[0], L.jacobian(id));
+            }
         }
     });
 
@@ -126,7 +132,9 @@ int main() {
             std::vector<std::vector<Tensor>> T;
             for (int64_t i = 0; i < 2; ++i) {
                 T.emplace_back();
-                for (int64_t k = 0; k < s.n; ++k) T.back().push_back(rnd.matrix(s.n, s.n));
+                for (int64_t k = 0; k < s.n; ++k) {
+                    T.back().push_back(rnd.matrix(s.n, s.n));
+                }
             }
             oracle::check(P.cubic_map(T), lean::PolyZonotope(P).cubic_map(T));
         }
@@ -139,9 +147,10 @@ int main() {
             const lean::PolyZonotope L(P);
             const std::vector<int64_t> &id = P.ids();
             for (const std::vector<int64_t> &ids :
-                 {std::vector<int64_t>{}, {id[1]}, {id[0], id[1]}})
+                 {std::vector<int64_t>{}, {id[1]}, {id[0], id[1]}}) {
                 oracle::check("ids " + std::to_string(ids.size()), P.part_zonotope(ids),
                               L.part_zonotope(ids));
+            }
         }
     });
 
@@ -151,10 +160,12 @@ int main() {
             const PolyZonotope P = oracle::poly_of(oracle::poly_columns(rnd, s));
             const lean::PolyZonotope L(P);
             const std::vector<int64_t> &id = P.ids();
-            for (const double tol : {0.0, 0.3, 0.9, 5.0})
-                for (const std::vector<int64_t> &ids : {std::vector<int64_t>{}, {id[0]}})
+            for (const double tol : {0.0, 0.3, 0.9, 5.0}) {
+                for (const std::vector<int64_t> &ids : {std::vector<int64_t>{}, {id[0]}}) {
                     oracle::check("tol " + std::to_string(tol), P.outer_approx(tol, ids),
                                   L.outer_approx(tol, ids));
+                }
+            }
         }
     });
 

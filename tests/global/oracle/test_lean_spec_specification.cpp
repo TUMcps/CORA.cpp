@@ -33,7 +33,9 @@ namespace oracle = test::oracle;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     // the set of a projected specification is the projected set
     oracle::run("interval.project", [](oracle::Random &rnd) {
         for (const std::vector<int64_t> &dims :

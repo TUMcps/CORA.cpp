@@ -33,10 +33,11 @@ namespace {
 
 /// Raises if the inputs of EmptySet::convex_hull are wrong.
 void aux_check_inputs(const Set &S, int64_t n) {
-    if (!(S->dim() == n))
+    if (!(S->dim() == n)) {
         CORA_FAIL(Error::dimension_mismatch, "convex_hull: the sets differ in dimension, " +
                                                  std::to_string(n) + " and " +
                                                  std::to_string(S->dim()));
+    }
 }
 
 } // namespace
@@ -47,7 +48,9 @@ void aux_check_inputs(const Set &S, int64_t n) {
 Set EmptySet::convex_hull(const Set &S) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(S, n_);
+    if (checks.on()) {
+        aux_check_inputs(S, n_);
+    }
 
     // 1. the other set
     return S;

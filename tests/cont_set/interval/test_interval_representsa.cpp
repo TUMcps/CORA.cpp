@@ -50,10 +50,11 @@ void lines_planes_and_halfspaces(const std::string &b) {
     // lines, planes and halfspaces
     const Interval full = box({0, 0}, {1, 2}), seg = box({0, 2}, {1, 2}), pt = box({1, 2}, {1, 2});
     const Interval line1 = box({0}, {5});
-    for (const char *type : {"capsule", "ellipsoid"})
+    for (const char *type : {"capsule", "ellipsoid"}) {
         check(seg.representsa(type, 0) && pt.representsa(type, 0) && line1.representsa(type, 0) &&
                   !full.representsa(type, 0),
               b + ": " + type + ": at most one coordinate with a width (CORA accepts the box)");
+    }
     check(seg.representsa("conHyperplane", 0) && pt.representsa("conHyperplane", 0) &&
               line1.representsa("conHyperplane", 0) && !full.representsa("conHyperplane", 0),
           b + ": conHyperplane: a coordinate of width 0");
@@ -69,9 +70,11 @@ void lines_planes_and_halfspaces(const std::string &b) {
 void sets_that_every_box_is(const std::string &b) {
     const Interval I = box({0, 0}, {1, 2});
     // classes a box represents
-    for (const char *type : {"interval", "zonotope", "conZonotope", "polytope", "polyZonotope",
-                             "zonoBundle", "conPolyZono", "levelSet", "parallelotope", "convexSet"})
+    for (const char *type :
+         {"interval", "zonotope", "conZonotope", "polytope", "polyZonotope", "zonoBundle",
+          "conPolyZono", "levelSet", "parallelotope", "convexSet"}) {
         check(I.representsa(type), b + ": " + type);
+    }
     check(!I.representsa("probZonotope") && !I.representsa("emptySet"),
           b + ": probZonotope, emptySet");
     check(box({-kInf, -kInf}, {kInf, kInf}).representsa("fullspace") &&
@@ -83,10 +86,12 @@ void sets_that_every_box_is(const std::string &b) {
 void the_empty_interval(const std::string &b) {
     const Interval E = Interval::empty(2);
     for (const char *type : {"emptySet", "interval", "polytope", "hyperplane", "capsule",
-                             "zonotope", "conZonotope", "halfspace", "probZonotope"})
+                             "zonotope", "conZonotope", "halfspace", "probZonotope"}) {
         check(E.representsa(type), b + ": the empty interval is " + type);
-    for (const char *type : {"origin", "point", "parallelotope", "fullspace"})
+    }
+    for (const char *type : {"origin", "point", "parallelotope", "fullspace"}) {
         check(!E.representsa(type), b + ": the empty interval is not " + type);
+    }
 }
 
 /// An unknown type, polygon and a negative tolerance are refused, a matrix of intervals answers;

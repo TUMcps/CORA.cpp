@@ -134,10 +134,11 @@ int main(int argc, char **argv) {
                                     .mean()
                                     .item<double>();
         std::cout << (set_based ? "set-based" : "standard ") << "   " << accuracy;
-        for (const double eps : {0.02, 0.05})
+        for (const double eps : {0.02, 0.05}) {
             std::cout
                 << "   "
                 << certified(net, points, targets, eps).to(torch::kDouble).mean().item<double>();
+        }
         std::cout << "\n";
     }
 

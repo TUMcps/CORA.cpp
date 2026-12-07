@@ -30,7 +30,9 @@ namespace {
 #ifdef CORACPP_TORCH
 /// Whether libtorch's accelerator is CUDA and `device` one of its devices.
 bool aux_cuda(Device device) {
-    if (device.type != Device::Type::cuda) return false;
+    if (device.type != Device::Type::cuda) {
+        return false;
+    }
     const auto accelerator = at::accelerator::getAccelerator(false);
     return accelerator.has_value() && *accelerator == c10::DeviceType::CUDA;
 }
@@ -62,7 +64,9 @@ DeviceMemory device_memory([[maybe_unused]] Device device) {
     DeviceMemory m;
 #ifdef CORACPP_TORCH
     // 2. the memory of the CUDA device
-    if (aux_cuda(device)) m = aux_cuda_memory(device);
+    if (aux_cuda(device)) {
+        m = aux_cuda_memory(device);
+    }
 #endif
     // 3. result
     return m;
@@ -74,7 +78,9 @@ DeviceMemory device_memory([[maybe_unused]] Device device) {
 void free_device_cache([[maybe_unused]] Device device) {
 #ifdef CORACPP_TORCH
     // 1. the allocator's cache is free to the driver
-    if (aux_cuda(device)) at::accelerator::emptyCache();
+    if (aux_cuda(device)) {
+        at::accelerator::emptyCache();
+    }
 #endif
 }
 

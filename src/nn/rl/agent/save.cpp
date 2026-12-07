@@ -101,8 +101,9 @@ void aux_save_options(OutputArchive &a, const AgentOptions &o) {
     aux_put(a, "buffer_size", o.buffer_size);
     aux_put(a, "noise.radius", o.noise.radius);
     aux_put(a, "noise.has_generators", o.noise.generators.defined());
-    if (o.noise.generators.defined())
+    if (o.noise.generators.defined()) {
         a.write("noise.generators", to_torch(o.noise.generators).cpu());
+    }
     // the exploration, the actor's optimizer and method
     aux_put(a, "exploration.type", int64_t(o.exploration.type));
     aux_put(a, "exploration.scale", o.exploration.scale);
@@ -139,10 +140,11 @@ void aux_save_network(OutputArchive &archive, const std::string &key, NeuralNetw
     const NeuralNetwork nn = module->network();
     for (const Activation f : nn.activations()) {
         // only the activations without parameters of their own: a dense chain of them
-        if (f == Activation::softplus || f == Activation::group_sort)
+        if (f == Activation::softplus || f == Activation::group_sort) {
             CORA_FAIL(Error::not_supported,
                       "Agent::save: activations with parameters (softplus, group_sort) are not "
                       "saved");
+        }
         activations.push_back(int64_t(f));
     }
     net.write("activations", torch::tensor(activations, torch::kLong));
@@ -180,9 +182,10 @@ void aux_save_settings(OutputArchive &archive, const AgentOptions &options, cons
 void aux_save_networks(OutputArchive &archive, Actor &actor,
                        const std::vector<std::unique_ptr<Critic>> &critics) {
     aux_save_network(archive, "actor", actor.module(), actor.target(), actor.optimizer());
-    for (std::size_t i = 0; i < critics.size(); ++i)
+    for (std::size_t i = 0; i < critics.size(); ++i) {
         aux_save_network(archive, "critic" + std::to_string(i), critics[i]->module(),
                          critics[i]->target(), critics[i]->optimizer());
+    }
 }
 
 /// The state of the training: the generator, the updates, the buffer.

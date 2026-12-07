@@ -50,15 +50,21 @@ Polytope::Polytope(const cora::Polytope &P) : dtype_(), json_(Json::object()) {
 }
 
 bool Polytope::exact() const {
-    for (const char *key : {"E", "b_error", "be_error"})
-        if (const Json *error = json_.find(key))
-            if (!zero_valued(*error)) return false;
+    for (const char *key : {"E", "b_error", "be_error"}) {
+        if (const Json *error = json_.find(key)) {
+            if (!zero_valued(*error)) {
+                return false;
+            }
+        }
+    }
     return true;
 }
 
 CORA_FROM_NUMBERS cora::Polytope Polytope::nominal() const {
     // back to one vertex per row and to the offset vectors (m)
-    if (vertices()) return cora::Polytope(aux_part(dtype_, json_, "V").matrix_transpose());
+    if (vertices()) {
+        return cora::Polytope(aux_part(dtype_, json_, "V").matrix_transpose());
+    }
     const auto offsets = [&](const char *key) {
         const cora::Tensor b = aux_part(dtype_, json_, key);
         return b.reshape({b.numel()});
@@ -72,8 +78,9 @@ CORA_FROM_NUMBERS cora::Polytope Polytope::nominal() const {
 }
 
 cora::Polytope Polytope::gather() const {
-    if (!exact())
+    if (!exact()) {
         CORA_FAIL(Error::wrong_value, "lean: the oracle's polytope has a nonempty error box");
+    }
     return nominal();
 }
 

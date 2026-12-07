@@ -36,7 +36,9 @@ namespace cora {
 
 Set Ellipsoid::project_impl(const std::vector<int64_t> &dims) const {
     // 1. empty
-    if (priv_is_empty(*this)) return Ellipsoid::empty(static_cast<int64_t>(dims.size()));
+    if (priv_is_empty(*this)) {
+        return Ellipsoid::empty(static_cast<int64_t>(dims.size()));
+    }
     // 2. the selection
     const Tensor P = select_dims(q_, dims, dim());
     // 3. the projection

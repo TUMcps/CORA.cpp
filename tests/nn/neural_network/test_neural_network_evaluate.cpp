@@ -40,9 +40,10 @@ Tensor random_matrix(cora::Rng &rng, int64_t rows, int64_t cols, double sigma) {
 /// A random network with the given layer sizes (input first).
 NeuralNetwork random_network(cora::Rng &rng, const std::vector<int64_t> &sizes) {
     std::vector<NeuralNetwork::Layer> layers;
-    for (std::size_t k = 1; k < sizes.size(); ++k)
+    for (std::size_t k = 1; k < sizes.size(); ++k) {
         layers.push_back({random_matrix(rng, sizes[k], sizes[k - 1], 1.0),
                           random_matrix(rng, sizes[k], 1, 0.5).squeeze(-1)});
+    }
     return NeuralNetwork(layers);
 }
 
@@ -104,8 +105,9 @@ void the_enclosure_contains_the_outputs(const std::string &b) {
         for (int k = 0; k < 10; ++k) {
             const std::vector<double> d = test::random_direction(rng, 2);
             const double bound = test::support(Y, d);
-            for (int j = 0; j < 200; ++j)
+            for (int j = 0; j < 200; ++j) {
                 violations += d[0] * y[j] + d[1] * y[200 + j] > bound + 1e-9;
+            }
         }
     }
     check(violations == 0, b + ": " + std::to_string(violations) + " outputs left the enclosure");
@@ -147,8 +149,9 @@ void s_shaped_enclosures_hold_the_outputs(const std::string &b) {
         for (int k = 0; k < 10; ++k) {
             const std::vector<double> d = test::random_direction(rng, 2);
             const double bound = test::support(Y, d);
-            for (int j = 0; j < 200; ++j)
+            for (int j = 0; j < 200; ++j) {
                 violations += d[0] * y[j] + d[1] * y[200 + j] > bound + 1e-9;
+            }
         }
     }
     check(violations == 0, b + ": " + std::to_string(violations) + " outputs left the enclosure");
@@ -185,8 +188,12 @@ void the_joint_set_holds_the_pairs(const std::string &b) {
         const double bound = test::support(XY, d);
         for (int j = 0; j < 300; ++j) {
             double value = 0;
-            for (int i = 0; i < 3; ++i) value += d[std::size_t(i)] * xs[at(i, j)];
-            for (int i = 0; i < 2; ++i) value += d[std::size_t(3) + std::size_t(i)] * ys[at(i, j)];
+            for (int i = 0; i < 3; ++i) {
+                value += d[std::size_t(i)] * xs[at(i, j)];
+            }
+            for (int i = 0; i < 2; ++i) {
+                value += d[std::size_t(3) + std::size_t(i)] * ys[at(i, j)];
+            }
             violations += value > bound + 1e-9;
         }
     }
@@ -212,9 +219,12 @@ void the_joint_set_holds_the_pairs(const std::string &b) {
             // the value of the pair j along d
             for (int j = 0; j < 300; ++j) {
                 double value = 0;
-                for (int i = 0; i < 3; ++i) value += d[std::size_t(i)] * xs[at(i, j)];
-                for (int i = 0; i < 2; ++i)
+                for (int i = 0; i < 3; ++i) {
+                    value += d[std::size_t(i)] * xs[at(i, j)];
+                }
+                for (int i = 0; i < 2; ++i) {
                     value += d[std::size_t(3) + std::size_t(i)] * ys[at(i, j)];
+                }
                 out += value > bound + 1e-9;
             }
         }

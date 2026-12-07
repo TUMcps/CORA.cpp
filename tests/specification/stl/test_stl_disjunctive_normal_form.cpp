@@ -25,9 +25,15 @@ namespace {
 
 /// Whether a | node (a & node, if inside) occurs below a & node.
 bool below(const Stl &phi, bool inside) {
-    if (phi.kind() == StlKind::not_) return below(phi.lhs(), inside);
-    if (phi.kind() != StlKind::and_ && phi.kind() != StlKind::or_) return false;
-    if (phi.kind() == StlKind::or_ && inside) return true;
+    if (phi.kind() == StlKind::not_) {
+        return below(phi.lhs(), inside);
+    }
+    if (phi.kind() != StlKind::and_ && phi.kind() != StlKind::or_) {
+        return false;
+    }
+    if (phi.kind() == StlKind::or_ && inside) {
+        return true;
+    }
     const bool in = inside || phi.kind() == StlKind::and_;
     return below(phi.lhs(), in) || below(phi.rhs(), in);
 }

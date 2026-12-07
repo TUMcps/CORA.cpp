@@ -49,12 +49,14 @@ std::string aux_column_message(const Tensor &x, int64_t n, const std::string &wh
 /// Raises if the inputs of NonlinearSys::validate_point are wrong.
 void aux_check_inputs(const Tensor &x, int64_t n, const char *op, int64_t m,
                       const std::optional<Tensor> &u) {
-    if (!(priv_is_matrix(x, n, 1)))
+    if (!(priv_is_matrix(x, n, 1))) {
         CORA_FAIL(Error::dimension_mismatch,
                   aux_column_message(x, n, std::string(op) + ": the point"));
-    if (!(m == 0 || (u && priv_is_matrix(*u, m, 1))))
+    }
+    if (!(m == 0 || (u && priv_is_matrix(*u, m, 1)))) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string(op) + ": the input must be a column (" + std::to_string(m) + ", 1)");
+    }
 }
 
 } // namespace
@@ -66,7 +68,9 @@ void NonlinearSys::validate_point(const char *op, const Tensor &x,
                                   const std::optional<Tensor> &u) const {
     // check inputs
     Validation checks;
-    if (checks.on()) aux_check_inputs(x, n_, op, m_, u);
+    if (checks.on()) {
+        aux_check_inputs(x, n_, op, m_, u);
+    }
 }
 
 } // namespace cora

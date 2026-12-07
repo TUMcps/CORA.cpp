@@ -39,9 +39,10 @@ namespace {
 
 /// Raises if the inputs of StlExpr::variables are wrong.
 void aux_check_inputs(const std::string &name, int64_t n) {
-    if (!(!name.empty() && n >= 1))
+    if (!(!name.empty() && n >= 1)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   std::string("stl: the name must be non-empty and n at least 1"));
+    }
 }
 
 } // namespace
@@ -53,14 +54,18 @@ void aux_check_inputs(const std::string &name, int64_t n) {
 std::vector<StlExpr> StlExpr::variables(const std::string &name, int64_t n) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(name, n);
+    if (checks.on()) {
+        aux_check_inputs(name, n);
+    }
 
     // 1. the variables
     std::vector<StlExpr> out;
     // 2. room for n
     out.reserve(static_cast<std::size_t>(n));
     // 3. number them from 1
-    for (int64_t i = 0; i < n; ++i) out.push_back(variable(name + std::to_string(i + 1), i));
+    for (int64_t i = 0; i < n; ++i) {
+        out.push_back(variable(name + std::to_string(i + 1), i));
+    }
     // 4. variables
     return out;
 }

@@ -69,10 +69,11 @@ class Set {
     /// The set as its class S; an error if it is of another class.
     template <class S>
     const S &as() const {
-        if (!is<S>())
+        if (!is<S>()) {
             CORA_FAIL(Error::wrong_value, "the set is a " + class_name() + ", not a " +
                                               cora::class_name(S::kClassId) +
                                               "; ask with is<...>() first");
+        }
         return static_cast<const S &>(*set_);
     }
 

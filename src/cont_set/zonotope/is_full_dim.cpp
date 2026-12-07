@@ -38,10 +38,11 @@ namespace {
 
 /// Raises if the call is refused: a batch (a rank per zonotope).
 void aux_check_inputs(const Tensor &G, const char *operation) {
-    if (G.ndim() != 2)
+    if (G.ndim() != 2) {
         CORA_FAIL(Error::not_supported, std::string(operation) + ": " +
                                             (std::string("a rank per zonotope: it supports a "
                                                          "single zonotope, not a batch")));
+    }
 }
 
 
@@ -61,7 +62,9 @@ void aux_check_inputs(const Tol &tol_arg, const Tensor &G) {
 bool Zonotope::is_full_dim(Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol_arg, G_);
+    if (checks.on()) {
+        aux_check_inputs(tol_arg, G_);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, G_.dtype());
@@ -72,18 +75,24 @@ bool Zonotope::is_full_dim(Tol tol_arg) const {
 std::pair<bool, Tensor> Zonotope::is_full_dim_subspace(Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol_arg, G_);
+    if (checks.on()) {
+        aux_check_inputs(tol_arg, G_);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, G_.dtype());
     // 2. dimension
     const int64_t n = dim();
     // 3. no generators: a point
-    if (nr_generators() == 0) return {n == 0, G_.zeros_like({n, 0})};
+    if (nr_generators() == 0) {
+        return {n == 0, G_.zeros_like({n, 0})};
+    }
     // 4. rank of the generators
     const int64_t rank = G_.matrix_rank(tol);
     // 5. full rank: the whole space
-    if (rank == n) return {true, G_.eye_like(n)};
+    if (rank == n) {
+        return {true, G_.eye_like(n)};
+    }
     // 6. the basis (n, r): the left singular vectors of CORA's columns
     return {false, G_.matrix_transpose().svd()[0].slice(-1, 0, rank)};
 }

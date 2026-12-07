@@ -51,9 +51,11 @@ namespace cora {
 
 Tensor Tensor::scalar_op(Binary op, double s, bool scalar_first) && {
     // 1. an arithmetic operation reuses the tensor if nobody else holds it
-    if (op < Binary::equal)
-        if (Impl *mine = unique(); mine && mine->scalar_inplace(op, s, scalar_first))
+    if (op < Binary::equal) {
+        if (Impl *mine = unique(); mine && mine->scalar_inplace(op, s, scalar_first)) {
             return std::move(*this);
+        }
+    }
     // 2. else it makes a new tensor
     return static_cast<const Tensor &>(*this).scalar_op(op, s, scalar_first);
 }

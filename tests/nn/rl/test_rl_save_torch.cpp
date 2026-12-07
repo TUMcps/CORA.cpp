@@ -75,7 +75,9 @@ CtrlEnvironment aux_env(const std::string &device) {
 
 /// Whether two tensors are equal: bit for bit on the CPU, to rounding on a GPU.
 bool aux_same(const torch::Tensor &a, const torch::Tensor &b, bool exact) {
-    if (exact) return torch::equal(a.cpu(), b.cpu());
+    if (exact) {
+        return torch::equal(a.cpu(), b.cpu());
+    }
     return (a - b).abs().max().item<double>() < 1e-10;
 }
 
@@ -83,7 +85,9 @@ bool aux_same(const torch::Tensor &a, const torch::Tensor &b, bool exact) {
 bool aux_same_module(const NeuralNetworkModule &a, const NeuralNetworkModule &b, bool exact) {
     const std::vector<torch::Tensor> p = a->parameters(), q = b->parameters();
     bool same = p.size() == q.size();
-    for (std::size_t k = 0; same && k < p.size(); ++k) same = aux_same(p[k], q[k], exact);
+    for (std::size_t k = 0; same && k < p.size(); ++k) {
+        same = aux_same(p[k], q[k], exact);
+    }
     return same;
 }
 
@@ -91,9 +95,10 @@ bool aux_same_module(const NeuralNetworkModule &a, const NeuralNetworkModule &b,
 bool aux_same_agent(Agent &a, Agent &b, bool exact) {
     bool same = aux_same_module(a.actor().module(), b.actor().module(), exact) &&
                 aux_same_module(a.actor().target(), b.actor().target(), exact);
-    for (std::size_t i = 0; i < a.num_critics(); ++i)
+    for (std::size_t i = 0; i < a.num_critics(); ++i) {
         same = same && aux_same_module(a.critic(i).module(), b.critic(i).module(), exact) &&
                aux_same_module(a.critic(i).target(), b.critic(i).target(), exact);
+    }
     return same;
 }
 

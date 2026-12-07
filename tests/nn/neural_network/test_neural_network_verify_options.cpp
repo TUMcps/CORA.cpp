@@ -77,13 +77,27 @@ void options_and_strategies() {
     for (const std::string field :
          {"order", "dequeue", "enqueue", "refinement", "fm", "position", "affine_slopes"}) {
         NnVerifyOptions w = vnncomp_options("x");
-        if (field == "order") w.falsification_order = "x";
-        if (field == "dequeue") w.verify_dequeue_type = "x";
-        if (field == "enqueue") w.verify_enqueue_type = "x";
-        if (field == "refinement") w.refinement_method = "x";
-        if (field == "fm") w.fourier_motzkin_order = "x";
-        if (field == "position") w.neuron_split_position = "x";
-        if (field == "affine_slopes") w.affine_bab_slopes = "x";
+        if (field == "order") {
+            w.falsification_order = "x";
+        }
+        if (field == "dequeue") {
+            w.verify_dequeue_type = "x";
+        }
+        if (field == "enqueue") {
+            w.verify_enqueue_type = "x";
+        }
+        if (field == "refinement") {
+            w.refinement_method = "x";
+        }
+        if (field == "fm") {
+            w.fourier_motzkin_order = "x";
+        }
+        if (field == "position") {
+            w.neuron_split_position = "x";
+        }
+        if (field == "affine_slopes") {
+            w.affine_bab_slopes = "x";
+        }
         check(test::raises([&] { w.validate(); }, Error::wrong_field_value), "an unknown " + field);
     }
     // the counts of Phase 2, PGD's steps, the batch's budget and the refinement's least move
@@ -94,21 +108,50 @@ void options_and_strategies() {
         NnVerifyOptions w = vnncomp_options("x");
         w.bounding_method = "zonotope-alpha";
         // one count out of range
-        if (field == "alpha_iterations") w.alpha_iterations = -1;
-        if (field == "alpha_step_size") w.alpha_step_size = 0;
-        if (field == "candidates") w.look_ahead_candidates = 0;
-        if (field == "pgd_min_steps") w.pgd_min_steps = 0;
-        if (field == "batch_memory_budget") w.batch_memory_budget = -1;
-        if (field == "min_move") w.refinement_min_move = -0.1;
+        if (field == "alpha_iterations") {
+            w.alpha_iterations = -1;
+        }
+        if (field == "alpha_step_size") {
+            w.alpha_step_size = 0;
+        }
+        if (field == "candidates") {
+            w.look_ahead_candidates = 0;
+        }
+        if (field == "pgd_min_steps") {
+            w.pgd_min_steps = 0;
+        }
+        if (field == "batch_memory_budget") {
+            w.batch_memory_budget = -1;
+        }
+        if (field == "min_move") {
+            w.refinement_min_move = -0.1;
+        }
         // affine-bab's counts
-        if (field == "affine_share") w.affine_bab_time_share = -0.1;
-        if (field == "affine_steps") w.affine_bab_steps = -1;
-        if (field == "affine_batch") w.affine_bab_batch = 0;
-        if (field == "affine_bisections") w.affine_bab_bisections = -1;
-        if (field == "affine_polyak") w.affine_bab_polyak = -1;
-        if (field == "product_steps") w.crown_product_steps = -1;
-        if (field == "crown_share") w.relu_bab_crown_time_share = -0.5;
-        if (field == "folded_margin") w.folded_margin = 0;
+        if (field == "affine_share") {
+            w.affine_bab_time_share = -0.1;
+        }
+        if (field == "affine_steps") {
+            w.affine_bab_steps = -1;
+        }
+        if (field == "affine_batch") {
+            w.affine_bab_batch = 0;
+        }
+        if (field == "affine_bisections") {
+            w.affine_bab_bisections = -1;
+        }
+        if (field == "affine_polyak") {
+            w.affine_bab_polyak = -1;
+        }
+        // the remaining fields
+        if (field == "product_steps") {
+            w.crown_product_steps = -1;
+        }
+        if (field == "crown_share") {
+            w.relu_bab_crown_time_share = -0.5;
+        }
+        if (field == "folded_margin") {
+            w.folded_margin = 0;
+        }
         check(test::raises([&] { w.validate(); }, Error::wrong_field_value), "a wrong " + field);
     }
     vnncomp_options("cora_2024").validate();
@@ -146,9 +189,10 @@ void options_and_strategies() {
     // the ReLU nets among them, safenlp and the certified-training nets: the affine form first
     bool forms = !vnncomp_options("vit_2023").affine_bab;
     for (const std::string name : {"cifar100_2024", "tinyimagenet_2024", "safenlp_2024",
-                                   "challenging_certified_training_2026"})
+                                   "challenging_certified_training_2026"}) {
         forms = forms && vnncomp_options(name).affine_bab &&
                 vnncomp_options(name).refinement_method == "crown-bab";
+    }
     check(forms, "the ReLU nets' preset: crown-bab with affine-bab first");
     check(vnncomp_options("challenging_certified_training_2026").relu_bab_crown_windows &&
               !vnncomp_options("cifar100_2024").relu_bab_crown_windows,
@@ -157,8 +201,9 @@ void options_and_strategies() {
     bool fast = !ours.native_conv && !vnncomp_options("safenlp_2024").native_conv &&
                 !vnncomp_options("vit_2023").crown_bab_search;
     for (const std::string name :
-         {"cifar100_2024", "tinyimagenet_2024", "challenging_certified_training_2026"})
+         {"cifar100_2024", "tinyimagenet_2024", "challenging_certified_training_2026"}) {
         fast = fast && vnncomp_options(name).native_conv && vnncomp_options(name).crown_bab_search;
+    }
     check(fast, "the convolution nets' preset: crown-bab's float32 steps, native convolutions");
     // yolo: crown-bab on plain CROWN's layer bounds, yolo_2023 only (not cctsdb_yolo)
     const NnVerifyOptions yolo = vnncomp_options("yolo_2023"),
@@ -233,7 +278,9 @@ void presets() {
     const NnVerifyOptions rul = vnncomp_options("collins_rul_cnn_2022");
     const NnVerifyOptions room = vnncomp_options("metaroom_2023"), fc = vnncomp_options("mnist_fc");
     const NnVerifyOptions oval = vnncomp_options("oval21"), tiny = vnncomp_options("tinyimagenet");
-    for (const NnVerifyOptions *o : {&cgan, &c100, &rul, &room, &fc, &oval, &tiny}) o->validate();
+    for (const NnVerifyOptions *o : {&cgan, &c100, &rul, &room, &fc, &oval, &tiny}) {
+        o->validate();
+    }
     check(cgan.max_verif_iter == 100 && c100.verify_enqueue_type == "append" &&
               rul.num_approx_err == 100 && room.max_verif_iter == 10 && fc.num_init_gens == 500 &&
               oval.num_approx_err == 10 && tiny.num_approx_err == 0,

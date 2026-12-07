@@ -54,11 +54,15 @@ Tensor Interval::center() const {
     // 2. NaN
     const Tensor nan = c.full_like(c.shape(), std::numeric_limits<double>::quiet_NaN());
     // 3. empty: NaN
-    if (is_empty()) return nan;
+    if (is_empty()) {
+        return nan;
+    }
     // 4. infinite midpoints are NaN
     const Tensor finite_or_nan = Tensor::where(c.isinf(), nan, c);
     // 5. a matrix as it is
-    if (elem_rank_ != 1) return finite_or_nan;
+    if (elem_rank_ != 1) {
+        return finite_or_nan;
+    }
     // 6. the whole space of a box has the origin as its center
     return Tensor::where(aux_whole_space(inf_, sup_), c.zeros_like(), finite_or_nan);
 }

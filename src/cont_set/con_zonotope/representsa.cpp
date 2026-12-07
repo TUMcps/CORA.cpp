@@ -47,18 +47,25 @@ namespace {
 
 /// The types that no set represents (halfspace, probZonotope, fullspace); nothing for the others.
 std::optional<bool> aux_never(const std::string &type) {
-    if (type == "halfspace" || type == "probZonotope" || type == "fullspace") return false;
+    if (type == "halfspace" || type == "probZonotope" || type == "fullspace") {
+        return false;
+    }
     return std::nullopt;
 }
 
 /// Whether the set represents a type decided by its box or its constraints.
 bool aux_by_shape(const ConZonotope &self, const std::string &type, double tol) {
-    if (type == "hyperplane") return self.dim() == 1 && self.interval().representsa("point", tol);
+    if (type == "hyperplane") {
+        return self.dim() == 1 && self.interval().representsa("point", tol);
+    }
     // a set without constraints is the zonotope of its generators
-    if (type == "zonotope") return self.A().numel() == 0;
-    if (type == "interval")
+    if (type == "zonotope") {
+        return self.A().numel() == 0;
+    }
+    if (type == "interval") {
         return self.A().numel() == 0 &&
                Zonotope(self.c(), self.generators()).representsa(type, tol);
+    }
     // conZonotope, polytope, polyZonotope, zonoBundle, convexSet and conPolyZono
     return true;
 }
@@ -68,18 +75,21 @@ bool aux_by_shape(const ConZonotope &self, const std::string &type, double tol) 
 
 /// Raises if the inputs of ConZonotope::representsa are wrong.
 void aux_check_inputs(const std::string &type, const Tol &tol_arg, const Tensor &c) {
-    if (!(priv_is_set_type(type)))
+    if (!(priv_is_set_type(type))) {
         CORA_FAIL(Error::wrong_value,
                   "representsa: '" + type + "' is not a type of set that CORA knows");
+    }
     check_tol(tol_arg, c.dtype(), "representsa");
-    if (!(c.ndim() == 1))
+    if (!(c.ndim() == 1)) {
         CORA_FAIL(Error::not_supported,
                   std::string("representsa: it supports a single set, not a batch"));
+    }
     if (!(type != "conHyperplane" && type != "capsule" && type != "ellipsoid" &&
-          type != "levelSet" && type != "parallelotope" && type != "polygon"))
+          type != "levelSet" && type != "parallelotope" && type != "polygon")) {
         CORA_FAIL(Error::not_supported,
                   "representsa: the comparison of a constrained zonotope with '" + type +
                       "' is not supported");
+    }
 }
 
 } // namespace
@@ -90,18 +100,26 @@ void aux_check_inputs(const std::string &type, const Tol &tol_arg, const Tensor 
 bool ConZonotope::representsa(const std::string &type, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(type, tol_arg, c_);
+    if (checks.on()) {
+        aux_check_inputs(type, tol_arg, c_);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
     // 2. the types that no set represents
     const std::optional<bool> never = aux_never(type);
     // 3. the answer, if there is one
-    if (never) return *never;
+    if (never) {
+        return *never;
+    }
     // 4. empty: no point
-    if (type == "emptySet") return priv_is_empty(priv_host_con_zonotope(*this));
+    if (type == "emptySet") {
+        return priv_is_empty(priv_host_con_zonotope(*this));
+    }
     // 5. a point: the box is one
-    if (type == "origin" || type == "point") return interval().representsa(type, tol);
+    if (type == "origin" || type == "point") {
+        return interval().representsa(type, tol);
+    }
     // 6. the other types
     return aux_by_shape(*this, type, tol);
 }

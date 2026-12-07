@@ -39,18 +39,25 @@ inline double lean_minimum(double a, double b) { return a <= b ? a : (b < a ? b 
 /// `maximumOver f` of n values: nested to the right from the last; 0 for none.
 template <class F>
 double lean_max_over(int64_t n, const F &f) {
-    if (n == 0) return 0.0;
+    if (n == 0) {
+        return 0.0;
+    }
     double acc = f(n - 1);
-    for (int64_t i = n - 2; i >= 0; --i) acc = lean_maximum(f(i), acc);
+    for (int64_t i = n - 2; i >= 0; --i) {
+        acc = lean_maximum(f(i), acc);
+    }
     return acc;
 }
 
 /// CORALean's `half`: exact, NaN where the result is not normal.
 inline double lean_half(double a) {
     const double r = a * 0.5;
-    if (r == 0.0 && a != 0.0) return std::numeric_limits<double>::quiet_NaN();
-    if (!(std::isfinite(r) && (r == 0.0 || std::abs(r) >= DBL_MIN)))
+    if (r == 0.0 && a != 0.0) {
         return std::numeric_limits<double>::quiet_NaN();
+    }
+    if (!(std::isfinite(r) && (r == 0.0 || std::abs(r) >= DBL_MIN))) {
+        return std::numeric_limits<double>::quiet_NaN();
+    }
     return r;
 }
 

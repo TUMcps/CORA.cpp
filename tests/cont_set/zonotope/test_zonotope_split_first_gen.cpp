@@ -57,10 +57,14 @@ void halves_cover_the_set(const std::string &b) {
         double score = 0;
         for (int k = 0; k < 5; ++k) {
             double dot = 0;
-            for (int i = 0; i < 3; ++i) dot += G[i * 5 + j] * G[i * 5 + k];
+            for (int i = 0; i < 3; ++i) {
+                dot += G[i * 5 + j] * G[i * 5 + k];
+            }
             score += std::abs(dot);
         }
-        if (score > best_score) best_score = score, best = j;
+        if (score > best_score) {
+            best_score = score, best = j;
+        }
     }
     const auto [l2, u2] = Z.split(best, 100);
     check(close(lower.center(), l2.center(), 1e-13) &&

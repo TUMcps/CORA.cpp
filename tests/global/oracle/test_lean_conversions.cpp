@@ -32,7 +32,9 @@ namespace oracle = test::oracle;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("zonotope.zonoBundle", [](oracle::Random &rnd) {
         for (const auto &[n, m] : {std::pair{1, 1}, {2, 3}, {5, 30}}) {
             const Zonotope Z = rnd.zonotope(n, m);
@@ -54,12 +56,14 @@ int main() {
     });
     // the empty set and the full space as polytopes
     oracle::run("emptySet.polytope", [](oracle::Random &) {
-        for (const int64_t n : {1, 2, 5})
+        for (const int64_t n : {1, 2, 5}) {
             oracle::check(Polytope(EmptySet(n)), lean::Polytope::from_empty_set(n));
+        }
     });
     oracle::run("fullspace.polytope", [](oracle::Random &) {
-        for (const int64_t n : {1, 2, 5})
+        for (const int64_t n : {1, 2, 5}) {
             oracle::check(Polytope(Fullspace(n)), lean::Polytope::from_fullspace(n));
+        }
     });
     return test::finish("lean conversions");
 }

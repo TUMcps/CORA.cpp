@@ -43,11 +43,13 @@ void the_corners_are_those_of_the_box(const std::string &b) {
     Rng rng(13);
     for (int trial = 0; trial < 10; ++trial) {
         const Zonotope Z = Zonotope::generate_random(rng, 2, std::nullopt, 4);
-        for (const Outline &polygon : Z.vertices())
-            for (const Point &p : polygon)
+        for (const Outline &polygon : Z.vertices()) {
+            for (const Point &p : polygon) {
                 check(Fullspace(2).contains(
                           Interval(test::vec({p[0], p[1]}), test::vec({p[0], p[1]}))),
                       b + ": a vertex of a zonotope is in the whole space");
+            }
+        }
     }
 }
 

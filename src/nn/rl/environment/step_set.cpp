@@ -52,9 +52,10 @@ Zonotope aux_project(const Zonotope &Z, int64_t n) {
 /// Raises if the functions of the set-valued steps are not set. benchmark calls the step too, whose
 /// entry has the checks: it raises either way.
 void aux_check_set_functions(const SetRewardFn &reward, const SetCollisionFn &collision) {
-    if (!(reward && collision))
+    if (!(reward && collision)) {
         CORA_FAIL(Error::wrong_value, "CtrlEnvironment::step_set: set the functions of the "
                                       "set-valued steps (set_set_functions)");
+    }
 }
 
 /// The state's generators zero-padded to the action's, then the action's beside them: the set of
@@ -94,7 +95,9 @@ SetStep aux_reach_step(const NonlinearSys &closed_loop, const Zonotope &state, c
 bool aux_done(const SetCollisionFn &collision, const ReachSet<> &reach, int64_t n,
               const EnvOptions &options, int64_t step_number) {
     ReachSet<> projected = reach;
-    for (Zonotope &Z : projected.time_point) Z = aux_project(Z, n);
+    for (Zonotope &Z : projected.time_point) {
+        Z = aux_project(Z, n);
+    }
     return step_number == options.max_steps || (collision(projected) && options.collision_check);
 }
 
@@ -117,7 +120,9 @@ SetStep CtrlEnvironment::step_set(const Zonotope &state, const Zonotope &action,
     // 4. the reachable sets of the closed loop over the step
     SetStep out = aux_reach_step(closed_loop_, state, R0, options_);
     // 5. no sets: the end of the episode
-    if (out.failed) return out;
+    if (out.failed) {
+        return out;
+    }
     // 6. the reward of the sets
     out.reward = set_reward_(out.reach);
     // 7. the next state: the last time point without the action's dimensions

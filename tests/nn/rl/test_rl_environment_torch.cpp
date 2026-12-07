@@ -229,7 +229,7 @@ int main() {
             const Zonotope end = s.reach.time_point.back();
             bool inside = true;
             // the corners of X and of U: x1(dt) = x1 + x2 dt + u dt^2 / 2, x2(dt) = x2 + u dt
-            for (const double a : {-1.0, 1.0})
+            for (const double a : {-1.0, 1.0}) {
                 for (const double b : {-1.0, 1.0}) {
                     // the factors a and b of the generators move the states and the action together
                     const double x1 = 0.5 + 0.1 * a, x2 = 0.2 * b, u = 1.0 + 0.5 * a + 0.25 * b;
@@ -246,6 +246,7 @@ int main() {
                         inside = inside && sign * e1 <= hi1 + 1e-9 && sign * e2 <= hi2 + 1e-9;
                     }
                 }
+            }
             check(inside, "the reachable set contains the end points of the corners");
             check(s.state.dim() == 2, "the next states are the states' dimensions");
         }

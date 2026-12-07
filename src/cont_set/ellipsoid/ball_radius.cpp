@@ -40,7 +40,9 @@ Tensor Ellipsoid::ball_radius() const {
     // 1. batch shape
     const Shape batch(std::vector<int64_t>(q_.shape().begin(), q_.shape().end() - 1));
     // 2. empty: zero
-    if (priv_is_empty(*this)) return q_.zeros_like(batch);
+    if (priv_is_empty(*this)) {
+        return q_.zeros_like(batch);
+    }
     // 3. the eigenvalues ascend, (..., n, 1): the last is the largest
     const Tensor values = Q_.eigh().first;
     // 4. the eigenvalue axis

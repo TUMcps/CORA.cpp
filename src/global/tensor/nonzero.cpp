@@ -52,8 +52,11 @@ std::vector<int64_t> Tensor::nonzero() const {
     // 2. the positions of the nonzero entries
     std::vector<int64_t> at;
     // 3. every entry
-    for (std::size_t i = 0; i < values.size(); ++i)
-        if (values[i] != 0) at.push_back(static_cast<int64_t>(i));
+    for (std::size_t i = 0; i < values.size(); ++i) {
+        if (values[i] != 0) {
+            at.push_back(static_cast<int64_t>(i));
+        }
+    }
     // 4. result
     return at;
 }

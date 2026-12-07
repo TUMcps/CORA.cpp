@@ -59,12 +59,14 @@ int outside(const ReachSet<PolyZonotope> &R, const std::vector<Tensor> &x, doubl
         const Interval box = R.time_interval[step].interval();
         const std::vector<double> lo = box.inf().data(), hi = box.sup().data(), p = x[k].data();
         const std::size_t N = p.size() / lo.size();
-        for (std::size_t j = 0; j < N; ++j)
-            for (std::size_t i = 0; i < lo.size(); ++i)
+        for (std::size_t j = 0; j < N; ++j) {
+            for (std::size_t i = 0; i < lo.size(); ++i) {
                 count +=
                     !(p[j * lo.size() + i] >= lo[i] - 1e-9 && p[j * lo.size() + i] <= hi[i] + 1e-9)
                         ? 1
                         : 0;
+            }
+        }
     }
     return count;
 }

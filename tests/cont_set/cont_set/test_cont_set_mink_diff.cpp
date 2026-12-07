@@ -39,9 +39,10 @@ void the_difference_of_any_pair(const std::string &b) {
          {static_cast<const ContSet *>(&Q), static_cast<const ContSet *>(&box)}) {
         const Set D = static_cast<const ContSet &>(Z).mink_diff(*T, "inner");
         check(D.is<Zonotope>(), b + ": a zonotope minus a zonotope or a box");
-        for (const std::vector<double> &d : {std::vector<double>{1, 0}, {0, 1}, {1, 1}, {1, -1}})
+        for (const std::vector<double> &d : {std::vector<double>{1, 0}, {0, 1}, {1, 1}, {1, -1}}) {
             check(test::support(D, d) + test::support(*T, d) <= test::support(Z, d) + 1e-9,
                   b + ": the difference plus the subtrahend lies in the minuend");
+        }
         check(test::close(test::support(D, {1.0, 0.0}), 0.5), b + ": the exact width in x");
     }
 }

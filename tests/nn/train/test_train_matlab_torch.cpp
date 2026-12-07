@@ -44,8 +44,9 @@ NeuralNetwork aux_network(const torch::TensorOptions &options, Activation hidden
         torch::Tensor W = torch::zeros({out, in}, torch::kDouble),
                       b = torch::zeros({out}, torch::kDouble);
         for (int64_t i = 0; i < out; ++i) {
-            for (int64_t j = 0; j < in; ++j)
+            for (int64_t j = 0; j < in; ++j) {
                 W[i][j] = 0.8 * std::sin(1.3 * double(i + 1) + 0.7 * double(j + 1) + k);
+            }
             b[i] = 0.1 * std::cos(double(i + 1) + k);
         }
         layers.push_back({from_torch(W.to(options)), from_torch(b.to(options))});
@@ -152,8 +153,9 @@ int main() {
                                      std::abs(r.loss.center[i] - m.center[i]),
                                      std::abs(r.loss.vol[i] - m.vol[i])});
             }
-            for (std::size_t i = 0; i < std::min(m.val.size(), r.loss.val_total.size()); ++i)
+            for (std::size_t i = 0; i < std::min(m.val.size(), r.loss.val_total.size()); ++i) {
                 loss_gap = std::max(loss_gap, std::abs(r.loss.val_total[i] - m.val[i]));
+            }
             if (key == "set_numerr") {
                 // MATLAB's exact pass is not the loss's gradient here (see the gradients test)
                 check(std::abs(r.loss.train[0] - m.train[0]) < 2e-5 &&

@@ -46,8 +46,12 @@ namespace {
 /// The shape of the batch of `like` followed by `tail`.
 Shape aux_shape(const Tensor &like, std::initializer_list<int64_t> tail) {
     Shape shape;
-    for (int64_t i = 0; i + 2 < like.ndim(); ++i) shape.push_back(like.shape()[i]);
-    for (const int64_t size : tail) shape.push_back(size);
+    for (int64_t i = 0; i + 2 < like.ndim(); ++i) {
+        shape.push_back(like.shape()[i]);
+    }
+    for (const int64_t size : tail) {
+        shape.push_back(size);
+    }
     return shape;
 }
 
@@ -59,18 +63,26 @@ Tensor aux_full(const Zonotope &Z) {
 /// The columns of T that enter output i: ind[i], or all of them.
 std::vector<std::vector<int64_t>> aux_indices(const std::vector<std::vector<Tensor>> &T,
                                               const std::vector<std::vector<int64_t>> &ind) {
-    if (!ind.empty()) return ind;
+    if (!ind.empty()) {
+        return ind;
+    }
     std::vector<int64_t> all(T.front().size());
-    for (std::size_t k = 0; k < all.size(); ++k) all[k] = int64_t(k);
+    for (std::size_t k = 0; k < all.size(); ++k) {
+        all[k] = int64_t(k);
+    }
     return std::vector<std::vector<int64_t>>(T.size(), all);
 }
 
 /// The monomials (k, j, h) of z_k z_j z_h with k <= j <= h, in CORA's order.
 std::vector<int64_t> aux_ordered_triples(int64_t N) {
     std::vector<int64_t> flat;
-    for (int64_t k = 0; k < N; ++k)
-        for (int64_t j = k; j < N; ++j)
-            for (int64_t h = j; h < N; ++h) flat.push_back((k * N + j) * N + h);
+    for (int64_t k = 0; k < N; ++k) {
+        for (int64_t j = k; j < N; ++j) {
+            for (int64_t h = j; h < N; ++h) {
+                flat.push_back((k * N + j) * N + h);
+            }
+        }
+    }
     return flat;
 }
 
@@ -78,17 +90,25 @@ std::vector<int64_t> aux_ordered_triples(int64_t N) {
 template <class F>
 Tensor aux_mask(const Tensor &like, int64_t N, F holds) {
     std::vector<double> mask;
-    for (int64_t j = 0; j < N; ++j)
-        for (int64_t a = 0; a < N; ++a)
-            for (int64_t b = 0; b < N; ++b) mask.push_back(holds(j, a, b) ? 1.0 : 0.0);
+    for (int64_t j = 0; j < N; ++j) {
+        for (int64_t a = 0; a < N; ++a) {
+            for (int64_t b = 0; b < N; ++b) {
+                mask.push_back(holds(j, a, b) ? 1.0 : 0.0);
+            }
+        }
+    }
     return Tensor::like(like, mask, {N, N, N});
 }
 
 /// The axes of a tensor with `batch` leading axes that exchange its last three as `order` says.
 std::vector<int> aux_axes(int64_t batch, std::array<int, 3> order) {
     std::vector<int> axes(batch + 3);
-    for (int64_t i = 0; i < batch; ++i) axes[i] = int(i);
-    for (int k = 0; k < 3; ++k) axes[batch + k] = int(batch) + order[k];
+    for (int64_t i = 0; i < batch; ++i) {
+        axes[i] = int(i);
+    }
+    for (int k = 0; k < 3; ++k) {
+        axes[batch + k] = int(batch) + order[k];
+    }
     return axes;
 }
 
@@ -108,7 +128,9 @@ Tensor aux_single_row(const Tensor &Zfull, const std::vector<Tensor> &Ti,
         const Tensor factor = Zfull.slice(-2, k, k + 1).reshape(aux_shape(Zfull, {N, 1, 1}));
         W = W + folded.expand_dims(int(batch)).multiply(factor);
     }
-    if (N == 1) return W.reshape(aux_shape(Zfull, {1, 1})); // no generators: the center alone
+    if (N == 1) {
+        return W.reshape(aux_shape(Zfull, {1, 1})); // no generators: the center alone
+    }
 
     // identical factors of different orders add: W[j,a,b] += W[a,j,b] (j<a<b), W[b,j,a] (j<=a<=b)
     const Tensor first =
@@ -154,7 +176,9 @@ Zonotope aux_from_rows(const std::vector<std::vector<Tensor>> &T,
     const auto indices = aux_indices(T, ind);
     std::vector<Tensor> rows;
     rows.reserve(T.size());
-    for (std::size_t i = 0; i < T.size(); ++i) rows.push_back(row(T[i], indices[i]));
+    for (std::size_t i = 0; i < T.size(); ++i) {
+        rows.push_back(row(T[i], indices[i]));
+    }
     const Tensor all = Tensor::concat(rows, -2);
     // the output columns [c G] as a center and generator rows
     return {all.slice(-1, 0, 1).squeeze(-1),
@@ -168,7 +192,9 @@ Zonotope aux_from_rows(const std::vector<std::vector<Tensor>> &T,
 void aux_check_inputs(const Zonotope &self, const std::vector<std::vector<Tensor>> &T,
                       const std::vector<std::vector<int64_t>> &ind) {
     const std::string problem = priv_cubic_map_problem(T, ind, self.dim());
-    if (!(problem.empty())) CORA_FAIL(Error::wrong_value, "cubic_map: " + problem);
+    if (!(problem.empty())) {
+        CORA_FAIL(Error::wrong_value, "cubic_map: " + problem);
+    }
 }
 
 /// Raises if the inputs of Zonotope::cubic_map are wrong.
@@ -176,11 +202,14 @@ void aux_check_inputs(const Zonotope &self, const std::vector<std::vector<Tensor
                       const std::vector<std::vector<int64_t>> &ind, const Zonotope &Z2,
                       const Zonotope &Z3) {
     const std::string problem = priv_cubic_map_problem(T, ind, self.dim());
-    if (!(problem.empty())) CORA_FAIL(Error::wrong_value, "cubic_map: " + problem);
-    if (!(Z2.dim() == self.dim() && Z3.dim() == self.dim()))
+    if (!(problem.empty())) {
+        CORA_FAIL(Error::wrong_value, "cubic_map: " + problem);
+    }
+    if (!(Z2.dim() == self.dim() && Z3.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
                   "cubic_map: the zonotopes differ in dimension, " + std::to_string(self.dim()) +
                       ", " + std::to_string(Z2.dim()) + " and " + std::to_string(Z3.dim()));
+    }
 }
 
 } // namespace
@@ -192,7 +221,9 @@ Zonotope Zonotope::cubic_map(const std::vector<std::vector<Tensor>> &T,
                              const std::vector<std::vector<int64_t>> &ind) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, T, ind);
+    if (checks.on()) {
+        aux_check_inputs(*this, T, ind);
+    }
 
     // 1. center and generators as one matrix
     const Tensor full = aux_full(*this);
@@ -207,7 +238,9 @@ Zonotope Zonotope::cubic_map(const Zonotope &Z2, const Zonotope &Z3,
                              const std::vector<std::vector<int64_t>> &ind) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, T, ind, Z2, Z3);
+    if (checks.on()) {
+        aux_check_inputs(*this, T, ind, Z2, Z3);
+    }
 
     // 1. center and generators of each zonotope as one matrix
     const std::array<Tensor, 3> fulls{aux_full(*this), aux_full(Z2), aux_full(Z3)};

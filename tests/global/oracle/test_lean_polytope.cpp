@@ -45,9 +45,12 @@ Tensor aux_sphere(oracle::Random &rnd, int64_t n, int64_t k, double radius = 1.0
     std::vector<double> x = rnd.matrix(n, k).data();
     for (int64_t c = 0; c < k; ++c) {
         double norm = 0.0;
-        for (int64_t i = 0; i < n; ++i) norm += x[i * k + c] * x[i * k + c];
-        for (int64_t i = 0; i < n; ++i)
+        for (int64_t i = 0; i < n; ++i) {
+            norm += x[i * k + c] * x[i * k + c];
+        }
+        for (int64_t i = 0; i < n; ++i) {
             x[i * k + c] = shift + radius * x[i * k + c] / std::sqrt(norm);
+        }
     }
     // the draws are CORA's columns (n, k); the vertices are their columns, one per row
     return Tensor::from_data(x, {n, k}).matrix_transpose();
@@ -70,7 +73,9 @@ Polytope aux_extreme(const Polytope &P) { return P.compact("V"); }
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("polytope.Inf",
                 [](oracle::Random &) { oracle::check(Polytope::inf(3), lean::Polytope::inf(3)); });
     oracle::run("polytope.empty", [](oracle::Random &) {

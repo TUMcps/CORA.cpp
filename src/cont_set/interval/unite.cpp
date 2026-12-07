@@ -36,18 +36,20 @@ namespace {
 
 /// Raises if the inputs of Interval::unite are wrong.
 void aux_check_inputs(const Interval &self, const Interval &I2) {
-    if (!(I2.dim() == self.dim()))
+    if (!(I2.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "unite: the intervals differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(I2.dim()));
+    }
 }
 
 /// Raises if the inputs of Interval::unite are wrong.
 void aux_check_inputs(const Interval &self, const Tensor &p) {
-    if (!(priv_fits_elements(p, self)))
+    if (!(priv_fits_elements(p, self))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "unite: the point must have the shape " + shape_text(self.elem_shape()) +
                       " of the elements of the interval, got the shape " + shape_text(p.shape()));
+    }
 }
 
 } // namespace
@@ -58,7 +60,9 @@ void aux_check_inputs(const Interval &self, const Tensor &p) {
 Interval Interval::unite(const Interval &I2) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, I2);
+    if (checks.on()) {
+        aux_check_inputs(*this, I2);
+    }
 
     // 1. CORA's convHull_ ends in or: one code path
     return convex_hull(I2);
@@ -67,7 +71,9 @@ Interval Interval::unite(const Interval &I2) const {
 Interval Interval::unite(const Tensor &p) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, p);
+    if (checks.on()) {
+        aux_check_inputs(*this, p);
+    }
 
     // 1. the hull with the point
     return convex_hull(Interval(p, p, elem_rank_, {}));

@@ -42,7 +42,9 @@ inline int64_t region_dim(const Region &r) {
 
 /// The polytope of a region; a level set is refused with Error::not_supported naming `what`.
 inline const Polytope &region_polytope(const Region &r, const char *what) {
-    if (const auto *P = std::get_if<Polytope>(&r)) return *P;
+    if (const auto *P = std::get_if<Polytope>(&r)) {
+        return *P;
+    }
     CORA_FAIL(Error::not_supported,
               std::string(what) + ": a level set invariant or guard is not supported here");
 }

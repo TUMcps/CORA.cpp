@@ -34,8 +34,12 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool priv_is_matrix_set(const ContSet &S) {
-    if (S.class_id() == ClassId::interval) return static_cast<const Interval &>(S).elem_rank() > 1;
-    if (S.class_id() == ClassId::zonotope) return static_cast<const Zonotope &>(S).elem_rank() > 1;
+    if (S.class_id() == ClassId::interval) {
+        return static_cast<const Interval &>(S).elem_rank() > 1;
+    }
+    if (S.class_id() == ClassId::zonotope) {
+        return static_cast<const Zonotope &>(S).elem_rank() > 1;
+    }
     return false;
 }
 

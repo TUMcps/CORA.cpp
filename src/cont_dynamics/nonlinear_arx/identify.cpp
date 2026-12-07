@@ -58,10 +58,12 @@ void aux_check_inputs(int64_t order, const std::optional<double> &time_step,
                       const alg::NonlinearIdentify &alg, const IdentifyBasis &basis) {
     std::visit([](const auto &a) { a.validate(); }, alg);
     basis.validate();
-    if (!(order >= 1))
+    if (!(order >= 1)) {
         CORA_FAIL(Error::wrong_value, std::string("identify: the order p must be >= 1"));
-    if (!(!time_step || (*time_step > 0 && std::isfinite(*time_step))))
+    }
+    if (!(!time_step || (*time_step > 0 && std::isfinite(*time_step)))) {
         CORA_FAIL(Error::wrong_value, std::string("identify: time_step must be positive"));
+    }
 }
 
 } // namespace
@@ -74,7 +76,9 @@ NonlinearARX NonlinearARX::identify(const Trajectory &trajectories,
                                     const IdentifyBasis &basis, std::optional<double> time_step) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(order, time_step, alg, basis);
+    if (checks.on()) {
+        aux_check_inputs(order, time_step, alg, basis);
+    }
 
     // 1. a uniform time step
     const Trajectory T = trajectories.uniform_time_step(time_step);

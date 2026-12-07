@@ -39,11 +39,13 @@ namespace {
 
 /// Raises if the inputs of Polygon::contains are wrong.
 void aux_check_inputs(const Tensor &p, const Tol &tol) {
-    if (!(p.defined() && p.ndim() >= 1 && p.size(-1) == 2))
+    if (!(p.defined() && p.ndim() >= 1 && p.size(-1) == 2)) {
         CORA_FAIL(Error::dimension_mismatch, std::string("contains: the points must be (..., 2)"));
-    if (!(!tol || *tol == 0))
+    }
+    if (!(!tol || *tol == 0)) {
         CORA_FAIL(Error::not_supported,
                   std::string("contains: only tol = 0 is supported, as in CORALean"));
+    }
 }
 
 } // namespace
@@ -54,7 +56,9 @@ void aux_check_inputs(const Tensor &p, const Tol &tol) {
 bool Polygon::contains(const Tensor &p, Tol tol) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(p, tol);
+    if (checks.on()) {
+        aux_check_inputs(p, tol);
+    }
 
     // 1. the pieces
     const std::vector<Piece> hosts = priv_hosts(*this);
@@ -63,8 +67,12 @@ bool Polygon::contains(const Tensor &p, Tol tol) const {
     // 3. every point in some piece
     for (std::size_t r = 0; 2 * r < x.size(); ++r) {
         bool held = false;
-        for (const Piece &v : hosts) held = held || priv_piece_holds(v, {x[2 * r], x[2 * r + 1]});
-        if (!held) return false;
+        for (const Piece &v : hosts) {
+            held = held || priv_piece_holds(v, {x[2 * r], x[2 * r + 1]});
+        }
+        if (!held) {
+            return false;
+        }
     }
     // 4. contained
     return true;

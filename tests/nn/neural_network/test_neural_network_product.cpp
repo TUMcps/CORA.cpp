@@ -36,7 +36,9 @@ constexpr double kInf = std::numeric_limits<double>::infinity();
 NeuralNetwork aux_product_network(const Tensor &W, const Tensor &b) {
     const int64_t N = W.shape()[0] / 2;
     std::vector<double> first(std::size_t(2 * N), 0.0);
-    for (int64_t i = 0; i < N; ++i) first[std::size_t(i)] = 1.0;
+    for (int64_t i = 0; i < N; ++i) {
+        first[std::size_t(i)] = 1.0;
+    }
     return NeuralNetwork({{W, b}, {Tensor::from_data(first, {1, 2 * N}), Tensor({0.0})}},
                          {Activation::product, Activation::identity});
 }
@@ -69,7 +71,9 @@ std::pair<double, double> aux_bounds(const NeuralNetwork &nn, const Tensor &x, c
     const ZonoInput in = net.input_zonotope(x, r);
     const ZonoPropagation out = net.forward(in.c, in.dr, in.G, Tensor(), nullptr, false);
     double rad = out.G.abs().sum(1).reshape({1}).item();
-    if (out.dr.defined()) rad += out.dr.reshape({1}).item();
+    if (out.dr.defined()) {
+        rad += out.dr.reshape({1}).item();
+    }
     const double c = out.c.reshape({1}).item();
     return {c - rad, c + rad};
 }
@@ -112,8 +116,12 @@ void enclosure_holds(const std::string &b) {
     for (int trial = 0; trial < 6; ++trial) {
         std::vector<double> w(12), c(4), x0(3), r0(3);
         // a random map, offsets and box
-        for (double &v : w) v = U(rng) * 2.0;
-        for (double &v : c) v = U(rng) * 3.0;
+        for (double &v : w) {
+            v = U(rng) * 2.0;
+        }
+        for (double &v : c) {
+            v = U(rng) * 3.0;
+        }
         for (int i = 0; i < 3; ++i) {
             x0[std::size_t(i)] = U(rng);
             r0[std::size_t(i)] = 0.1 + 0.5 * (U(rng) + 1.0);
@@ -126,8 +134,9 @@ void enclosure_holds(const std::string &b) {
             const auto [lo, hi] = aux_bounds(nn, x, r, q0);
             for (int s = 0; s < 200; ++s) {
                 std::vector<double> p(3);
-                for (int i = 0; i < 3; ++i)
+                for (int i = 0; i < 3; ++i) {
                     p[std::size_t(i)] = x0[std::size_t(i)] + r0[std::size_t(i)] * U(rng);
+                }
                 const double y = nn.evaluate(Tensor::from_data(p, {1, 3})).reshape({1}).item();
                 violations += y < lo || y > hi;
             }
@@ -194,7 +203,9 @@ void verify_decides(const std::string &b) {
         aux_product_network(Tensor({{1.0, 0.0}, {1.0, 1.0}}), Tensor({0.0, 0.0}));
     const std::vector<double> lo2{0.0, 0.0}, hi2{1.0, 1.0};
     for (auto [name, o] : presets) {
-        if (b == "lean") o.dtype = DType::float64;
+        if (b == "lean") {
+            o.dtype = DType::float64;
+        }
         check(nn.verify(aux_property(lo, hi, 0.2, false), 20, o).status == "unsat",
               b + " " + name + ": x0 x1 >= 0.2 is unsat");
         check(nn.verify(aux_property(lo, hi, 0.1, false), 20, o).status == "sat",

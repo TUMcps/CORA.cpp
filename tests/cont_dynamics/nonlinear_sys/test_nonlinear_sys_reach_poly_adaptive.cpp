@@ -60,7 +60,9 @@ bool in_box(const PolyZonotope &Z, const std::vector<double> &points, int64_t j,
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
     for (std::size_t i = 0; i < lo.size(); ++i) {
         const double v = points[std::size_t(j) * lo.size() + i];
-        if (!(v >= lo[i] - tol && v <= hi[i] + tol)) return false;
+        if (!(v >= lo[i] - tol && v <= hi[i] + tol)) {
+            return false;
+        }
     }
     return true;
 }
@@ -71,8 +73,9 @@ void check_times(const ReachSet<PolyZonotope> &R, double t_final, const std::str
           b + ": a time and a point set per step boundary");
     check(R.time.front() == 0.0 && R.time.back() >= t_final, b + ": from 0 to t_final or beyond");
     bool increasing = true;
-    for (std::size_t k = 1; k < R.time.size(); ++k)
+    for (std::size_t k = 1; k < R.time.size(); ++k) {
         increasing = increasing && R.time[k] > R.time[k - 1];
+    }
     check(increasing, b + ": the times increase");
 }
 
@@ -91,9 +94,13 @@ int aux_outside(const NonlinearSys &sys, const Zonotope &X0, const std::optional
     std::size_t k = 0;
     for (std::size_t s = 0; s < x.size(); ++s) {
         const double t = double(s) * h;
-        while (k + 1 < R.time_interval.size() && R.time[k + 1] < t) ++k;
+        while (k + 1 < R.time_interval.size() && R.time[k + 1] < t) {
+            ++k;
+        }
         const std::vector<double> d = x[s].data();
-        for (int j = 0; j < 20; ++j) outside += !in_box(R.time_interval[k], d, j, 1e-9);
+        for (int j = 0; j < 20; ++j) {
+            outside += !in_box(R.time_interval[k], d, j, 1e-9);
+        }
     }
     return outside;
 }
@@ -103,8 +110,11 @@ bool box_in(const PolyZonotope &Z, const PolyZonotope &W, double tol) {
     const Interval a = Z.interval(), b = W.interval();
     const std::vector<double> alo = a.inf().data(), ahi = a.sup().data(), blo = b.inf().data(),
                               bhi = b.sup().data();
-    for (std::size_t i = 0; i < alo.size(); ++i)
-        if (!(alo[i] >= blo[i] - tol && ahi[i] <= bhi[i] + tol)) return false;
+    for (std::size_t i = 0; i < alo.size(); ++i) {
+        if (!(alo[i] >= blo[i] - tol && ahi[i] <= bhi[i] + tol)) {
+            return false;
+        }
+    }
     return true;
 }
 

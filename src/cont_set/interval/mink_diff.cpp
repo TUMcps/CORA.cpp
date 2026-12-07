@@ -45,14 +45,18 @@ namespace {
 /// members alike).
 Interval aux_box_or_empty(const Interval &I, const Tensor &lower, const Tensor &upper) {
     const Tensor crossed = lower.greater(upper);
-    if (crossed.max().item() == 0)
+    if (crossed.max().item() == 0) {
         return I.elem_rank() == 1 ? Interval(lower, upper) : Interval::matrix(lower, upper);
+    }
     // every member crossed in some entry, or none
     Tensor per_member = crossed;
-    for (int64_t a = 0; a < I.elem_rank(); ++a) per_member = per_member.any(-1);
-    if (per_member.min().item() == 0)
+    for (int64_t a = 0; a < I.elem_rank(); ++a) {
+        per_member = per_member.any(-1);
+    }
+    if (per_member.min().item() == 0) {
         CORA_FAIL(Error::not_supported,
                   "mink_diff: the members of a batch must all be empty or none");
+    }
     return priv_empty(I);
 }
 
@@ -61,36 +65,41 @@ Interval aux_box_or_empty(const Interval &I, const Tensor &lower, const Tensor &
 
 /// Raises if the inputs of Interval::mink_diff are wrong.
 void aux_check_inputs(const Interval &self, const Interval &S) {
-    if (!(S.dim() == self.dim()))
+    if (!(S.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "mink_diff: the intervals differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
+    }
 }
 
 /// Raises if the inputs of Interval::mink_diff are wrong.
 void aux_check_inputs(const Interval &self, int elem_rank, const Tensor &p) {
-    if (!(elem_rank == 1 && is_vector(p, self.dim())))
+    if (!(elem_rank == 1 && is_vector(p, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "mink_diff: the point must be a vector of the dimension " +
                       std::to_string(self.dim()) + " of the interval, got the shape " +
                       shape_text(p.shape()));
+    }
 }
 
 /// Raises if the inputs of Interval::mink_diff are wrong.
 void aux_check_inputs(const Interval &self, const ContSet &S,
                       const std::optional<std::string> &method) {
     // CORA raises for these as for the other operands
-    if (!(S.dim() == self.dim()))
+    if (!(S.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "mink_diff: the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
-    if (!(!method || *method == "exact" || *method == "inner"))
+    }
+    if (!(!method || *method == "exact" || *method == "inner")) {
         CORA_FAIL(Error::wrong_value,
                   "mink_diff: method must be 'exact' or 'inner', got '" + *method + "'");
+    }
     // there is no exact algorithm for a set that is no box
-    if (!(!method || *method != "exact"))
+    if (!(!method || *method != "exact")) {
         CORA_FAIL(Error::no_exact_alg,
                   "mink_diff: there is no exact algorithm for a " + S.class_name());
+    }
 }
 
 } // namespace
@@ -101,7 +110,9 @@ void aux_check_inputs(const Interval &self, const ContSet &S,
 Interval Interval::mink_diff(const Interval &S) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, S);
+    if (checks.on()) {
+        aux_check_inputs(*this, S);
+    }
 
     // 1. the difference of the bounds
     return aux_box_or_empty(*this, inf_ - S.inf(), sup_ - S.sup());
@@ -110,7 +121,9 @@ Interval Interval::mink_diff(const Interval &S) const {
 Interval Interval::mink_diff(const Tensor &p) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, elem_rank_, p);
+    if (checks.on()) {
+        aux_check_inputs(*this, elem_rank_, p);
+    }
 
     // 1. minus the point
     return minus(p);
@@ -119,7 +132,9 @@ Interval Interval::mink_diff(const Tensor &p) const {
 Interval Interval::mink_diff(const ContSet &S, const std::optional<std::string> &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, S, method);
+    if (checks.on()) {
+        aux_check_inputs(*this, S, method);
+    }
 
     // 1. the support function of S along +-e_i bounds coordinate i of the difference
     const Tensor axes = inf_.eye_like(dim());
@@ -138,7 +153,9 @@ Interval Interval::mink_diff(const ContSet &S, const std::optional<std::string> 
 
 Set Interval::mink_diff_impl(const ContSet &S2, const std::optional<std::string> &method) const {
     // 1. a box takes the exact rule, any other set the support function
-    if (S2.class_id() == ClassId::interval) return mink_diff(static_cast<const Interval &>(S2));
+    if (S2.class_id() == ClassId::interval) {
+        return mink_diff(static_cast<const Interval &>(S2));
+    }
     // 2. the difference
     return mink_diff(S2, method);
 }

@@ -53,9 +53,10 @@ namespace {
 /// Raises if the inputs of LinearSysDT::conform are wrong.
 void aux_check_inputs(const ReachProblem<> &problem, const alg::Conform &alg) {
     std::visit([](const auto &a) { a.validate(); }, alg);
-    if (!(problem.t_final >= 0))
+    if (!(problem.t_final >= 0)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("conform: t_final must be >= 0 (0: the whole suite)"));
+    }
 }
 
 } // namespace
@@ -67,7 +68,9 @@ ConformResult LinearSysDT::conform(const Trajectory &test_suite, const ReachProb
                                    const alg::Conform &alg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(problem, alg);
+    if (checks.on()) {
+        aux_check_inputs(problem, alg);
+    }
     // 1. the setup of the conformance problem
     const ConformSetup setup = priv_conform_setup(*this, test_suite, problem, "conform");
     // 2. its data
@@ -76,10 +79,11 @@ ConformResult LinearSysDT::conform(const Trajectory &test_suite, const ReachProb
     return std::visit(
         [&](const auto &a) -> ConformResult {
             using A = std::decay_t<decltype(a)>;
-            if constexpr (std::is_same_v<A, alg::ConformWhite>)
+            if constexpr (std::is_same_v<A, alg::ConformWhite>) {
                 return priv_conform_result(problem, setup, data, priv_conform_program(data, a));
-            else
+            } else {
                 CORA_FAIL(Error::wrong_value, "conform: unknown algorithm");
+            }
         },
         alg);
 }

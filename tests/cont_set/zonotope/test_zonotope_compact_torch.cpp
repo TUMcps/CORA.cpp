@@ -23,11 +23,12 @@ void compact_gradient() {
     std::vector<torch::Tensor> Z = test::random_zonotope_rows(3, 5);
     Z[1].index_put_({2}, 1e-9);
     Z[1].index_put_({4}, -2 * Z[1].index({0}));
-    for (const std::string method : {"zeros", "all"})
+    for (const std::string method : {"zeros", "all"}) {
         test::gradcheck(
             "compact " + method,
             [&](const Inputs &x) { return test::parts(Zonotope(x[0], x[1]).compact(method, tol)); },
             Z);
+    }
 }
 
 } // namespace

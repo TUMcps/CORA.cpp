@@ -49,10 +49,12 @@ torch::Tensor reach_loss(const torch::Tensor &c, const torch::Tensor &G, const t
         algorithm);
     const Tensor direction = from_torch(d);
     torch::Tensor total = torch::zeros({}, c.options());
-    for (const Zonotope &Z : R.time_point)
+    for (const Zonotope &Z : R.time_point) {
         total = total + to_torch(Z.support_function(direction)).sum();
-    for (const Zonotope &Z : R.time_interval)
+    }
+    for (const Zonotope &Z : R.time_interval) {
         total = total + to_torch(Z.support_function(direction)).sum();
+    }
     return total;
 }
 

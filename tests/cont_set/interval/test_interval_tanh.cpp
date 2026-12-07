@@ -44,8 +44,9 @@ void tanh_encloses_the_image(const std::string &b) {
         const Interval I = Interval::generate_random(rng, 3), R = I.tanh();
         const Tensor x = I.rand_point(20, rng).matrix_transpose();
         bool inside = true;
-        for (int k = 0; k < 20; ++k)
+        for (int k = 0; k < 20; ++k) {
             inside = inside && R.contains(x.slice(-1, k, k + 1).squeeze(-1).tanh());
+        }
         check(inside, b + ": tanh of a sample is in the result");
         check(close(R.inf(), I.inf().tanh(), 0) && close(R.sup(), I.sup().tanh(), 0),
               b + ": the bounds are the images of the bounds");

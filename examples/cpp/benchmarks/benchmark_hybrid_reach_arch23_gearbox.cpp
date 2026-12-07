@@ -85,15 +85,16 @@ HybridAutomaton aux_gearbox() {
 
 cora::bench::HybridInstance aux_instance(const std::string &name) {
     HybridReachProblem problem;
-    if (name == "GRBX01")
+    if (name == "GRBX01") {
         problem.initial_set =
             Interval(vec({0, 0, -0.0168, 0.0029, 0}), vec({0, 0, -0.0166, 0.0031, 0})).zonotope();
-    else if (name == "GRBX02")
+    } else if (name == "GRBX02") {
         problem.initial_set =
             Interval(vec({0, 0, -0.01675, 0.00285, 0}), vec({0, 0, -0.01665, 0.00315, 0}))
                 .zonotope();
-    else
+    } else {
         CORA_FAIL(Error::wrong_value, "gearbox: unknown instance " + name);
+    }
     // the meshed location is final; the options of the script
     problem.final_locations = {1};
     problem.t_final = 0.2;
@@ -104,8 +105,11 @@ cora::bench::HybridInstance aux_instance(const std::string &name) {
     a.guard_intersect = alg::ZonoGirard{{alg::Enclose::box, alg::Enclose::pca}};
     // the script's check: the impulse x5 stays below 20 on every set
     auto check = [](const HybridReachSet &R) {
-        for (const Set &S : cora::bench::all_sets(R))
-            if (S->project({4})->interval().sup().item() >= 20) return false;
+        for (const Set &S : cora::bench::all_sets(R)) {
+            if (S->project({4})->interval().sup().item() >= 20) {
+                return false;
+            }
+        }
         return true;
     };
     return {"Gearbox", name, aux_gearbox(), problem, a, {}, check, true};

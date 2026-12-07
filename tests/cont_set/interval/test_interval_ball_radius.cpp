@@ -47,7 +47,9 @@ void radius_bounds_the_distance(const std::string &b) {
         const Tensor x = I.rand_point(30, rng), c = I.center();
         const std::vector<double> distances = (x - c).square().sum(-1).sqrt().data();
         double farthest = 0;
-        for (const double d : distances) farthest = std::max(farthest, d);
+        for (const double d : distances) {
+            farthest = std::max(farthest, d);
+        }
         check(farthest <= r * (1 + 1e-12), b + ": the sampled points are within the radius");
         const Tensor &corner = I.sup();
         check(close((corner - c).square().sum().sqrt().data()[0], r), b + ": a corner attains it");

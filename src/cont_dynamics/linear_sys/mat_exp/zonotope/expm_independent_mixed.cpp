@@ -45,18 +45,21 @@ namespace {
 
 /// Raises if the inputs of expm_independent_mixed are wrong.
 void aux_check_inputs(const Zonotope &A, int64_t intermediate_order, int64_t max_order) {
-    if (!(A.center().size(-2) == A.center().size(-1)))
+    if (!(A.center().size(-2) == A.center().size(-1))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "expm_independent_mixed: the matrix zonotope must be square, got the shape " +
                       shape_text(A.center().shape()));
-    if (!(intermediate_order >= 1))
+    }
+    if (!(intermediate_order >= 1)) {
         CORA_FAIL(Error::wrong_value,
                   "expm_independent_mixed: the intermediate order must be at least 1, got " +
                       std::to_string(intermediate_order));
-    if (!(max_order >= 0))
+    }
+    if (!(max_order >= 0)) {
         CORA_FAIL(Error::wrong_value,
                   "expm_independent_mixed: the order must be nonnegative, got " +
                       std::to_string(max_order));
+    }
 }
 
 } // namespace
@@ -68,15 +71,18 @@ mat_exp::ZonotopeExpmMixedResult
 mat_exp::expm_independent_mixed(const Zonotope &A, int64_t intermediate_order, int64_t max_order) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(A, intermediate_order, max_order);
+    if (checks.on()) {
+        aux_check_inputs(A, intermediate_order, max_order);
+    }
 
     // 1. the powers up to the intermediate order
     std::vector<Zonotope> zonotope_powers = powers(A, intermediate_order);
     // 2. the sum up to the intermediate order
     Zonotope first = matrix_power(A, 0);
     // 3. the terms of the sum
-    for (int64_t order = 1; order <= intermediate_order; ++order)
+    for (int64_t order = 1; order <= intermediate_order; ++order) {
         first = first + zonotope_powers[std::size_t(order - 1)] * (1.0 / priv_factorial(order));
+    }
     // 4. the box of the matrix
     const Interval box = A.interval();
     // 5. the next power

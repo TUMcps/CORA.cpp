@@ -67,25 +67,31 @@ bool aux_step(const HybridAutomaton &HA, Tensor &x, int64_t &loc, const std::opt
         for (int i = 0; i < kBisections; ++i) {
             const double mid = 0.5 * (lo + hi);
             if (priv_region_contains(L.invariant(), priv_flow_step(L, x, u, mid), kRegionTol,
-                                     "simulate"))
+                                     "simulate")) {
                 lo = mid;
-            else
+            } else {
                 hi = mid;
+            }
         }
         const Tensor at = priv_flow_step(L, x, u, hi);
         // the first transition whose guard holds the point fires
         const Transition *fired = nullptr;
-        for (const Transition &T : L.transitions())
+        for (const Transition &T : L.transitions()) {
             if (priv_region_contains(T.guard(), at, kGuardTol, "simulate")) {
                 fired = &T;
                 break;
             }
-        if (!fired) return false;
+        }
+        if (!fired) {
+            return false;
+        }
         const std::optional<Tensor> uj = fired->reset().input_dim() > 0 ? u : std::nullopt;
         x = fired->reset().evaluate(at, uj);
         loc = fired->target();
         left -= hi;
-        if (left <= 0) return true;
+        if (left <= 0) {
+            return true;
+        }
     }
     return false;
 }
@@ -95,9 +101,15 @@ bool aux_step(const HybridAutomaton &HA, Tensor &x, int64_t &loc, const std::opt
 
 /// The input of run r at step k: none, one for all, one per step, or one per run and step.
 std::optional<Tensor> aux_input(const std::optional<Tensor> &u, int64_t r, int64_t k) {
-    if (!u) return std::nullopt;
-    if (u->ndim() == 1) return u;
-    if (u->ndim() == 2) return u->slice(0, k, k + 1).squeeze(0);
+    if (!u) {
+        return std::nullopt;
+    }
+    if (u->ndim() == 1) {
+        return u;
+    }
+    if (u->ndim() == 2) {
+        return u->slice(0, k, k + 1).squeeze(0);
+    }
     return u->slice(0, r, r + 1).slice(1, k, k + 1).reshape(Shape{u->shape()[2]});
 }
 
@@ -113,32 +125,40 @@ int64_t aux_steps(const HybridSimulationProblem &problem) {
 /// The start location of every run: the given ones, or the same one for all.
 std::vector<int64_t> aux_starts(const HybridSimulationProblem &problem, int64_t M) {
     std::vector<int64_t> starts = problem.start_locations;
-    if (starts.empty()) starts.assign(std::size_t(M), problem.start_location);
+    if (starts.empty()) {
+        starts.assign(std::size_t(M), problem.start_location);
+    }
     return starts;
 }
 
 /// Raises if the inputs of HybridAutomaton::simulate are wrong.
 void aux_check_inputs(const Tensor &x0, int64_t n, const HybridSimulationProblem &problem,
                       int64_t L) {
-    if (!(x0.defined() && (x0.ndim() == 1 || x0.ndim() == 2) && x0.shape().back() == n))
+    if (!(x0.defined() && (x0.ndim() == 1 || x0.ndim() == 2) && x0.shape().back() == n)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "simulate: initial_state must be (n) or (M, n), n = " + std::to_string(n));
-    if (!(problem.time_step > 0 && problem.t_final > problem.t_start))
+    }
+    if (!(problem.time_step > 0 && problem.t_final > problem.t_start)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("simulate: need time_step > 0 and t_final > t_start"));
+    }
     // one start location per run, each a location of the automaton
     const int64_t M = x0.ndim() == 1 ? 1 : x0.shape()[0];
     const std::vector<int64_t> starts = aux_starts(problem, M);
-    if (!(int64_t(starts.size()) == M))
+    if (!(int64_t(starts.size()) == M)) {
         CORA_FAIL(Error::dimension_mismatch, std::string("simulate: one start location per run"));
-    for (const int64_t s : starts)
-        if (!(s >= 0 && s < L))
+    }
+    for (const int64_t s : starts) {
+        if (!(s >= 0 && s < L)) {
             CORA_FAIL(Error::wrong_value, "simulate: no location " + std::to_string(s));
+        }
+    }
     // the input needs one row per step
     const auto &u = problem.input;
-    if (!(!u || u->ndim() == 1 || u->shape()[u->ndim() - 2] >= aux_steps(problem)))
+    if (!(!u || u->ndim() == 1 || u->shape()[u->ndim() - 2] >= aux_steps(problem))) {
         CORA_FAIL(Error::dimension_mismatch, "simulate: the input needs one row per step (" +
                                                  std::to_string(aux_steps(problem)) + ")");
+    }
 }
 
 
@@ -177,7 +197,9 @@ Runs aux_runs(const HybridAutomaton &HA, const Tensor &X0, const std::vector<int
 
 /// The inputs of every step of the M runs: one signal for all, one per run, or a table.
 std::optional<Tensor> aux_inputs(const std::optional<Tensor> &u, int64_t M, int64_t K) {
-    if (!u) return std::nullopt;
+    if (!u) {
+        return std::nullopt;
+    }
     const int64_t m = u->shape().back();
     return u->ndim() == 1   ? u->reshape(Shape{1, 1, m}).broadcast_to(Shape{M, K, m})
            : u->ndim() == 2 ? u->slice(0, 0, K).expand_dims(0).broadcast_to(Shape{M, K, m})
@@ -187,8 +209,9 @@ std::optional<Tensor> aux_inputs(const std::optional<Tensor> &u, int64_t M, int6
 /// The time points of the runs: the steps, the last one at the final time.
 std::vector<double> aux_times(const HybridSimulationProblem &problem, int64_t K) {
     std::vector<double> t;
-    for (int64_t k = 0; k <= K; ++k)
+    for (int64_t k = 0; k <= K; ++k) {
         t.push_back(std::min(problem.t_final, problem.t_start + double(k) * problem.time_step));
+    }
     return t;
 }
 
@@ -200,8 +223,9 @@ std::vector<double> aux_times(const HybridSimulationProblem &problem, int64_t K)
 Trajectory HybridAutomaton::simulate(const HybridSimulationProblem &problem) const {
     // check inputs
     InputChecks checks;
-    if (checks.on())
+    if (checks.on()) {
         aux_check_inputs(problem.initial_state, dim(), problem, int64_t(locations_.size()));
+    }
 
     // 1. the start states, one row per run
     const Tensor X0 = problem.initial_state.ndim() == 1 ? problem.initial_state.expand_dims(0)

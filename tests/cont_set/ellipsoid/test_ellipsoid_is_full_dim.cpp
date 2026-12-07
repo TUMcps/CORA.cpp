@@ -44,10 +44,12 @@ void is_full_dim_known(const std::string &b) {
 /// Stated property: Q = A A' with A of n x r has rank r, so the set is full-dimensional iff r = n.
 void is_full_dim_property(const std::string &b) {
     cora::Rng rng(5);
-    for (int n = 1; n <= 5; ++n)
-        for (int r = 1; r <= n; ++r)
+    for (int n = 1; n <= 5; ++n) {
+        for (int r = 1; r <= n; ++r) {
             check(test::random_ellipsoid(rng, n, r).is_full_dim() == (r == n),
                   b + ": the rank of A A' decides");
+        }
+    }
 }
 
 /// A negative tolerance is refused; with the checks off the answer is the same.

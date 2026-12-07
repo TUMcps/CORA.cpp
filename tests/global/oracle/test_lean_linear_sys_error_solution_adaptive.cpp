@@ -34,7 +34,9 @@ Vec aux_radius(const Zonotope &Z) {
     Vec radius(static_cast<std::size_t>(n));
     for (int64_t i = 0; i < n; ++i) {
         Vec row;
-        for (int64_t l = 0; l < h; ++l) row.push_back(std::abs(G[l * n + i]));
+        for (int64_t l = 0; l < h; ++l) {
+            row.push_back(std::abs(G[l * n + i]));
+        }
         radius[i] = priv_sum_up(row);
     }
     return radius;
@@ -46,10 +48,12 @@ Vec aux_radius(const Zonotope &Z) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("linearSys.errorSolution_adaptive", [](test::oracle::Random &rnd) {
-        for (const int n : {2, 3, 4})
-            for (const double dt : {0.01, 0.05})
+        for (const int n : {2, 3, 4}) {
+            for (const double dt : {0.01, 0.05}) {
                 for (const int eta : {2, 4, 6}) {
                     const Tensor A = rnd.matrix(n, n);
                     const Zonotope V = rnd.zonotope(n, n + 1);
@@ -61,6 +65,8 @@ int main() {
                                 "errorSolution_adaptive: the radius, n = " + std::to_string(n) +
                                     ", eta = " + std::to_string(eta));
                 }
+            }
+        }
     });
     return test::finish("lean linear_sys error_solution_adaptive");
 }

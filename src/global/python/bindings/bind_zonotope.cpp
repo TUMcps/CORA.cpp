@@ -81,7 +81,9 @@ void bind_zonotope(py::module_ &m) {
                 "vertex_matrices",
                 [](const Zonotope &A) {
                     py::list matrices;
-                    for (const Tensor &V : A.vertex_matrices()) matrices.append(matrix(V));
+                    for (const Tensor &V : A.vertex_matrices()) {
+                        matrices.append(matrix(V));
+                    }
                     return matrices;
                 },
                 docs::Zonotope_vertex_matrices)
@@ -117,7 +119,9 @@ void bind_zonotope(py::module_ &m) {
             .def(
                 "linear_map",
                 [](const Zonotope &Z, const py::object &M) {
-                    if (py::isinstance<Interval>(M)) return Z.linear_map(py::cast<Interval>(M));
+                    if (py::isinstance<Interval>(M)) {
+                        return Z.linear_map(py::cast<Interval>(M));
+                    }
                     return Z.linear_map(tensor_of(M, "the matrix"));
                 },
                 py::arg("M"), docs::Zonotope_linear_map)
@@ -140,8 +144,12 @@ void bind_zonotope(py::module_ &m) {
             .def(
                 "cart_prod",
                 [](const Zonotope &Z, const py::object &S) {
-                    if (py::isinstance<Zonotope>(S)) return Z.cart_prod(py::cast<Zonotope>(S));
-                    if (py::isinstance<Interval>(S)) return Z.cart_prod(py::cast<Interval>(S));
+                    if (py::isinstance<Zonotope>(S)) {
+                        return Z.cart_prod(py::cast<Zonotope>(S));
+                    }
+                    if (py::isinstance<Interval>(S)) {
+                        return Z.cart_prod(py::cast<Interval>(S));
+                    }
                     return Z.cart_prod(point_of(S, "the point"));
                 },
                 py::arg("S"), docs::Zonotope_cart_prod)
@@ -161,8 +169,12 @@ void bind_zonotope(py::module_ &m) {
             .def(
                 "convex_hull",
                 [](const Zonotope &Z, const py::object &S) {
-                    if (py::isinstance<Zonotope>(S)) return Z.convex_hull(py::cast<Zonotope>(S));
-                    if (py::isinstance<Interval>(S)) return Z.convex_hull(py::cast<Interval>(S));
+                    if (py::isinstance<Zonotope>(S)) {
+                        return Z.convex_hull(py::cast<Zonotope>(S));
+                    }
+                    if (py::isinstance<Interval>(S)) {
+                        return Z.convex_hull(py::cast<Interval>(S));
+                    }
                     return Z.convex_hull(point_of(S, "the point"));
                 },
                 py::arg("S"), docs::Zonotope_convex_hull)
@@ -170,8 +182,9 @@ void bind_zonotope(py::module_ &m) {
             .def(
                 "intersect",
                 [](const Zonotope &Z, const py::object &S, const std::string &method) {
-                    if (py::isinstance<Interval>(S))
+                    if (py::isinstance<Interval>(S)) {
                         return Z.intersect(py::cast<Interval>(S), method);
+                    }
                     return Z.intersect(py::cast<Zonotope>(S), method);
                 },
                 py::arg("S"), py::arg("method") = "conZonotope", docs::Zonotope_intersect)
@@ -225,8 +238,9 @@ void bind_zonotope(py::module_ &m) {
                 [](const Zonotope &Z, const py::object &M_center, const py::list &M_generators,
                    const Indices &perm, const Indices &comb, const std::vector<int64_t> &map) {
                     std::vector<Tensor> generators;
-                    for (const py::handle &M : M_generators)
+                    for (const py::handle &M : M_generators) {
                         generators.push_back(tensor_of(M, "a generator of M"));
+                    }
                     return Z.tensor_multiplication_zono(tensor_of(M_center, "M_center"), generators,
                                                         {perm, comb, map});
                 },
@@ -264,10 +278,12 @@ void bind_zonotope(py::module_ &m) {
                 "contains",
                 [](const Zonotope &Z, const py::object &S, const std::string &method,
                    Tol tol) -> py::object {
-                    if (py::isinstance<Zonotope>(S))
+                    if (py::isinstance<Zonotope>(S)) {
                         return py::bool_(Z.contains(py::cast<Zonotope>(S), method, tol));
-                    if (py::isinstance<Interval>(S))
+                    }
+                    if (py::isinstance<Interval>(S)) {
                         return py::bool_(Z.contains(py::cast<Interval>(S), method, tol));
+                    }
                     return values(Z.contains(point_of(S, "the points"), method, tol));
                 },
                 // the next step of the same case
@@ -309,8 +325,12 @@ void bind_zonotope(py::module_ &m) {
             .def(
                 "isequal",
                 [](const Zonotope &Z, const py::object &S, Tol tol) {
-                    if (py::isinstance<Zonotope>(S)) return Z.isequal(py::cast<Zonotope>(S), tol);
-                    if (py::isinstance<Interval>(S)) return Z.isequal(py::cast<Interval>(S), tol);
+                    if (py::isinstance<Zonotope>(S)) {
+                        return Z.isequal(py::cast<Zonotope>(S), tol);
+                    }
+                    if (py::isinstance<Interval>(S)) {
+                        return Z.isequal(py::cast<Interval>(S), tol);
+                    }
                     return Z.isequal(point_of(S, "the point"), tol);
                     // the next step of the same case
                 },
@@ -319,10 +339,12 @@ void bind_zonotope(py::module_ &m) {
                 "is_intersecting",
                 [](const Zonotope &Z, const py::object &S, const std::string &method,
                    Tol tol) -> py::object {
-                    if (py::isinstance<Zonotope>(S))
+                    if (py::isinstance<Zonotope>(S)) {
                         return py::bool_(Z.is_intersecting(py::cast<Zonotope>(S), method, tol));
-                    if (py::isinstance<Interval>(S))
+                    }
+                    if (py::isinstance<Interval>(S)) {
                         return py::bool_(Z.is_intersecting(py::cast<Interval>(S), method, tol));
+                    }
                     // intersection with sets or points
                     return values(Z.is_intersecting(point_of(S, "the points"), method, tol));
                 },
@@ -341,17 +363,19 @@ void bind_zonotope(py::module_ &m) {
                    const py::object &y, const py::object &method) {
                     const Tensor Ct = tensor_of(C, "C"), pt = point_of(phi, "phi"),
                                  yt = point_of(y, "y");
-                    if (py::isinstance<py::str>(method))
+                    if (py::isinstance<py::str>(method)) {
                         return Z.intersect_strip(Ct, pt, yt, py::cast<std::string>(method));
+                    }
                     if (py::isinstance<py::dict>(method)) {
                         // the options of a dict
                         const py::dict d = py::cast<py::dict>(method);
                         const auto field = [&](const char *key) {
-                            if (!d.contains(key))
+                            if (!d.contains(key)) {
                                 CORA_FAIL(
                                     Error::wrong_field_value,
                                     std::string("intersect_strip: the observer needs the key '") +
                                         key + "'");
+                            }
                             return tensor_of(d[key], key);
                         };
                         return Z.intersect_strip(Ct, pt, yt,
@@ -365,9 +389,10 @@ void bind_zonotope(py::module_ &m) {
                 "enclose_points",
                 [](const py::object &points, const py::object &method) {
                     // enclose points with a method
-                    if (py::isinstance<py::str>(method))
+                    if (py::isinstance<py::str>(method)) {
                         return Zonotope::enclose_points(point_of(points, "the points"),
                                                         py::cast<std::string>(method));
+                    }
                     return Zonotope::enclose_points(point_of(points, "the points"),
                                                     tensor_of(method, "the frame U"));
                 },
@@ -387,10 +412,12 @@ void bind_zonotope(py::module_ &m) {
                    const std::optional<std::string> &method) {
                     // no method: CORA's default "approx"
                     const std::string mode = method.value_or("approx");
-                    if (py::isinstance<Zonotope>(S2))
+                    if (py::isinstance<Zonotope>(S2)) {
                         return Z.mink_diff(py::cast<Zonotope>(S2), mode);
-                    if (py::isinstance<Interval>(S2))
+                    }
+                    if (py::isinstance<Interval>(S2)) {
                         return Z.mink_diff(py::cast<Interval>(S2), mode);
+                    }
                     return Z.mink_diff(point_of(S2, "the point"), mode);
                 },
                 py::arg("S2"), py::arg("method") = py::none(), docs::Zonotope_mink_diff)
@@ -449,13 +476,16 @@ void bind_zonotope(py::module_ &m) {
                 "unite",
                 [](const Zonotope &Z, const py::object &S, const std::string &method,
                    const std::optional<int> &order) {
-                    if (py::isinstance<Zonotope>(S))
+                    if (py::isinstance<Zonotope>(S)) {
                         return Z.unite(py::cast<Zonotope>(S), method, order);
-                    if (py::isinstance<Interval>(S))
+                    }
+                    if (py::isinstance<Interval>(S)) {
                         return Z.unite(py::cast<Interval>(S), method, order);
+                    }
                     // a list of zonotopes is a union
-                    if (py::isinstance<py::list>(S) || py::isinstance<py::tuple>(S))
+                    if (py::isinstance<py::list>(S) || py::isinstance<py::tuple>(S)) {
                         return Z.unite(py::cast<std::vector<Zonotope>>(S), method, order);
+                    }
                     return Z.unite(point_of(S, "the point"), method, order);
                 },
                 py::arg("S"), py::arg("method") = "linprog", py::arg("order") = py::none(),

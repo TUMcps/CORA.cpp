@@ -57,7 +57,9 @@ Columns aux_by_exponent(const PolyZonotope &P) {
     for (int64_t j = 0; j < h; ++j) {
         std::vector<double> column;
         column.reserve(std::size_t(n));
-        for (int64_t i = 0; i < n; ++i) column.push_back(g[std::size_t(j * n + i)]);
+        for (int64_t i = 0; i < n; ++i) {
+            column.push_back(g[std::size_t(j * n + i)]);
+        }
         out[P.exponents()[std::size_t(j)]] = column;
     }
     return out;
@@ -72,7 +74,9 @@ std::vector<std::vector<double>> aux_independent(const PolyZonotope &P) {
     for (int64_t j = 0; j < q; ++j) {
         std::vector<double> column;
         column.reserve(std::size_t(n));
-        for (int64_t i = 0; i < n; ++i) column.push_back(g[std::size_t(j * n + i)]);
+        for (int64_t i = 0; i < n; ++i) {
+            column.push_back(g[std::size_t(j * n + i)]);
+        }
         out.push_back(column);
     }
     std::sort(out.begin(), out.end());
@@ -148,9 +152,11 @@ int aux_outside(const NeuralNetwork &nn, const PolyZonotope &X, const PolyZonoto
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
     const std::size_t m = lo.size();
     int outside = 0;
-    for (std::size_t i = 0; i < m; ++i)
-        for (std::size_t j = 0; j < 400; ++j)
+    for (std::size_t i = 0; i < m; ++i) {
+        for (std::size_t j = 0; j < 400; ++j) {
             outside += y[i * 400 + j] < lo[i] - 1e-9 || y[i * 400 + j] > hi[i] + 1e-9;
+        }
+    }
     return outside;
 }
 
@@ -163,15 +169,21 @@ void every_method_encloses_the_activation(const std::string &b) {
         int order;
     };
     std::vector<Case> cases;
-    for (const Activation a : {Activation::sigmoid, Activation::tanh})
+    for (const Activation a : {Activation::sigmoid, Activation::tanh}) {
         for (const PolyMethod m :
              {PolyMethod::regression, PolyMethod::ridge_regression, PolyMethod::bernstein,
-              PolyMethod::taylor, PolyMethod::throw_catch})
-            for (int order = 1; order <= 4; ++order) cases.push_back({a, m, order});
-    for (int order = 1; order <= 4; ++order)
+              PolyMethod::taylor, PolyMethod::throw_catch}) {
+            for (int order = 1; order <= 4; ++order) {
+                cases.push_back({a, m, order});
+            }
+        }
+    }
+    for (int order = 1; order <= 4; ++order) {
         for (const PolyMethod m : {PolyMethod::regression, PolyMethod::ridge_regression,
-                                   PolyMethod::bernstein, PolyMethod::taylor, PolyMethod::bounds})
+                                   PolyMethod::bernstein, PolyMethod::taylor, PolyMethod::bounds}) {
             cases.push_back({Activation::relu, m, order});
+        }
+    }
     cases.push_back({Activation::relu, PolyMethod::singh, 2});
     // every case on every range
     int bad = 0;
@@ -196,8 +208,8 @@ void powers_of_sets_with_even_exponents_and_independent_generators_hold(const st
     const PolyZonotope X(Tensor({0.2}), Tensor({{1.0}, {0.5}, {-0.4}}), Tensor({{0.8}}),
                          {{2, 0}, {1, 1}, {0, 3}}, {1, 2});
     int outside = 0;
-    for (const Activation a : {Activation::sigmoid, Activation::tanh, Activation::relu})
-        for (const bool in_gi : {true, false})
+    for (const Activation a : {Activation::sigmoid, Activation::tanh, Activation::relu}) {
+        for (const bool in_gi : {true, false}) {
             for (int order = 2; order <= 4; ++order) {
                 const NeuralNetwork nn({{Tensor({{1.0}}), Tensor({0.0})}}, {a});
                 const PolyZonotope Y = nn.evaluate(X, {.add_approx_error_to_gi = in_gi,
@@ -205,6 +217,8 @@ void powers_of_sets_with_even_exponents_and_independent_generators_hold(const st
                                                        .orders = {{order}}});
                 outside += aux_outside(nn, X, Y, rng);
             }
+        }
+    }
     check(outside == 0, b + ": " + std::to_string(outside) + " outputs left the set");
 }
 

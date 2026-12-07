@@ -31,8 +31,12 @@ Tensor chain(int64_t n) {
     std::vector<double> A(size_t(n * n), 0.0);
     for (int64_t i = 0; i < n; ++i) {
         A[size_t(i * n + i)] = -1.0;
-        if (i > 0) A[size_t(i * n + i - 1)] = 0.6;
-        if (i + 1 < n) A[size_t(i * n + i + 1)] = -0.5;
+        if (i > 0) {
+            A[size_t(i * n + i - 1)] = 0.6;
+        }
+        if (i + 1 < n) {
+            A[size_t(i * n + i + 1)] = -0.5;
+        }
     }
     return Tensor::from_data(A, {n, n});
 }
@@ -43,7 +47,9 @@ Tensor shear(int64_t n) {
     std::vector<double> A(size_t(n * n), 0.0);
     for (int64_t i = 0; i < n; ++i) {
         A[size_t(i * n + i)] = -1.0;
-        if (i + 1 < n) A[size_t(i * n + i + 1)] = 3.0;
+        if (i + 1 < n) {
+            A[size_t(i * n + i + 1)] = 3.0;
+        }
     }
     return Tensor::from_data(A, {n, n});
 }
@@ -60,7 +66,9 @@ int main() {
     const int64_t n = 40;
     const Tensor A = chain(n);
     std::vector<double> v(n);
-    for (int64_t i = 0; i < n; ++i) v[size_t(i)] = std::sin(1.0 + i);
+    for (int64_t i = 0; i < n; ++i) {
+        v[size_t(i)] = std::sin(1.0 + i);
+    }
     const Tensor v0 = Tensor::from_data(v, {n, 1});
     const HostMatVec M = priv_state_matvec(LinearSys(A));
     const double dt = 0.5;
@@ -98,7 +106,9 @@ int main() {
     const int64_t m = 8;
     const Tensor S = shear(m);
     std::vector<double> u(m);
-    for (int64_t i = 0; i < m; ++i) u[size_t(i)] = std::cos(2.0 + i);
+    for (int64_t i = 0; i < m; ++i) {
+        u[size_t(i)] = std::cos(2.0 + i);
+    }
     const Tensor u0 = Tensor::from_data(u, {m, 1});
     const HostMatVec N = priv_state_matvec(LinearSys(S));
     // 100 steps of 0.1, e^{t mu_A} over the horizon is 5e8

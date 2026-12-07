@@ -21,14 +21,17 @@ namespace {
 
 /// The measurement model of the method of Liu from a Python dict with the keys V and bar_V.
 Ellipsoid::StripMeasurement strip_measurement_of(const py::handle &o) {
-    if (!py::isinstance<py::dict>(o))
+    if (!py::isinstance<py::dict>(o)) {
         CORA_FAIL(Error::wrong_value, "intersect_strip: the method 'Liu2016' takes a dict with "
                                       "the matrices V and bar_V as the width");
+    }
     const py::dict d = py::cast<py::dict>(o);
-    for (const char *key : {"V", "bar_V"})
-        if (!d.contains(key))
+    for (const char *key : {"V", "bar_V"}) {
+        if (!d.contains(key)) {
             CORA_FAIL(Error::wrong_field_value,
                       std::string("intersect_strip: the model needs the key '") + key + "'");
+        }
+    }
     return {tensor_of(d["V"], "V"), tensor_of(d["bar_V"], "bar_V")};
 }
 
@@ -118,8 +121,9 @@ void bind_ellipsoid(py::module_ &m) {
             "is_intersecting",
             [](const Ellipsoid &E, const py::object &S, const std::string &method,
                Tol tol) -> py::object {
-                if (py::isinstance<Ellipsoid>(S))
+                if (py::isinstance<Ellipsoid>(S)) {
                     return py::bool_(E.is_intersecting(ellipsoid_of(S), method, tol));
+                }
                 return values(E.is_intersecting(point_of(S, "the points"), method, tol));
             },
             py::arg("S"), py::arg("method") = "exact", py::arg("tol") = py::none(),
@@ -128,7 +132,9 @@ void bind_ellipsoid(py::module_ &m) {
         .def(
             "plus",
             [](const Ellipsoid &E, const py::object &S, const std::string &method) {
-                if (py::isinstance<Ellipsoid>(S)) return E.plus(ellipsoid_of(S), method);
+                if (py::isinstance<Ellipsoid>(S)) {
+                    return E.plus(ellipsoid_of(S), method);
+                }
                 return E.plus(point_of(S, "the vector"));
             },
             py::arg("S"), py::arg("method") = "outer:halder", docs::Ellipsoid_plus_2)
@@ -137,14 +143,18 @@ void bind_ellipsoid(py::module_ &m) {
             "mink_diff",
             [](const Ellipsoid &E, const py::object &S2, const std::optional<std::string> &) {
                 // one algorithm: the method of the base class is accepted and not needed
-                if (py::isinstance<Ellipsoid>(S2)) return E.mink_diff(ellipsoid_of(S2));
+                if (py::isinstance<Ellipsoid>(S2)) {
+                    return E.mink_diff(ellipsoid_of(S2));
+                }
                 return E.mink_diff(point_of(S2, "the vector"));
             },
             py::arg("S2"), py::arg("method") = py::none(), docs::Ellipsoid_mink_diff)
         .def(
             "unite",
             [](const Ellipsoid &E, const py::object &S, const std::string &method) {
-                if (py::isinstance<Ellipsoid>(S)) return E.unite(ellipsoid_of(S), method);
+                if (py::isinstance<Ellipsoid>(S)) {
+                    return E.unite(ellipsoid_of(S), method);
+                }
                 return E.unite(point_of(S, "the point"), method);
             },
             py::arg("S"), py::arg("method") = "outer", docs::Ellipsoid_unite)
@@ -189,11 +199,12 @@ void bind_ellipsoid(py::module_ &m) {
             [](const Ellipsoid &E, const py::object &C, const py::object &phi, const py::object &y,
                double sigma_sq_prev, const std::optional<std::string> &method) {
                 const bool liu = py::isinstance<py::dict>(phi);
-                if (method && *method != (liu ? "Liu2016" : "Gollamudi1996"))
+                if (method && *method != (liu ? "Liu2016" : "Gollamudi1996")) {
                     CORA_FAIL(Error::wrong_value,
                               "intersect_strip: the method '" + *method +
                                   "' does not go with this width (a number: 'Gollamudi1996', "
                                   "a dict of V and bar_V: 'Liu2016')");
+                }
                 const Tensor Ct = tensor_of(C, "C"), yt = point_of(y, "y");
                 const auto result =
                     liu ? E.intersect_strip(Ct, strip_measurement_of(phi), yt, sigma_sq_prev)
@@ -206,14 +217,18 @@ void bind_ellipsoid(py::module_ &m) {
         .def(
             "intersect",
             [](const Ellipsoid &E, const py::object &S, const std::string &method) {
-                if (py::isinstance<Ellipsoid>(S)) return E.intersect(ellipsoid_of(S), method);
+                if (py::isinstance<Ellipsoid>(S)) {
+                    return E.intersect(ellipsoid_of(S), method);
+                }
                 return E.intersect(point_of(S, "the point"));
             },
             py::arg("S"), py::arg("method") = "outer", docs::Ellipsoid_intersect_2)
         .def(
             "cart_prod",
             [](const Ellipsoid &E, const py::object &S, const std::string &method) {
-                if (py::isinstance<Ellipsoid>(S)) return E.cart_prod(ellipsoid_of(S), method);
+                if (py::isinstance<Ellipsoid>(S)) {
+                    return E.cart_prod(ellipsoid_of(S), method);
+                }
                 // Cartesian product with an ellipsoid or a point
                 return E.cart_prod(point_of(S, "the point"), method);
             },
@@ -222,13 +237,16 @@ void bind_ellipsoid(py::module_ &m) {
             "contains",
             [](const Ellipsoid &E, const py::object &S, const std::string &method,
                Tol tol) -> py::object {
-                if (py::isinstance<Zonotope>(S))
+                if (py::isinstance<Zonotope>(S)) {
                     return py::bool_(E.contains(py::cast<Zonotope>(S), method, tol));
+                }
                 // the next step of the same case
-                if (py::isinstance<Interval>(S))
+                if (py::isinstance<Interval>(S)) {
                     return py::bool_(E.contains(py::cast<Interval>(S), method, tol));
-                if (py::isinstance<Ellipsoid>(S))
+                }
+                if (py::isinstance<Ellipsoid>(S)) {
                     return py::bool_(E.contains(ellipsoid_of(S), method, tol));
+                }
                 return values(E.contains(point_of(S, "the points"), method, tol));
             },
             py::arg("S"), py::arg("method") = "exact", py::arg("tol") = py::none(),
@@ -238,8 +256,9 @@ void bind_ellipsoid(py::module_ &m) {
             "enclose",
             [](const Ellipsoid &E, const ContSet &S2) {
                 // enclose with an ellipsoid or a set
-                if (S2.class_id() == ClassId::ellipsoid)
+                if (S2.class_id() == ClassId::ellipsoid) {
                     return object_of(Set(E.enclose(static_cast<const Ellipsoid &>(S2))));
+                }
                 return object_of(static_cast<const ContSet &>(E).enclose(S2));
             },
             py::arg("S2"), docs::Ellipsoid_enclose)

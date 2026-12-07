@@ -80,8 +80,11 @@ bool in_box(const Zonotope &Z, const Trajectory &T, int64_t j, double tol) {
     const Interval I = Z.interval();
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
     const std::vector<double> p = T.points_at(j).data();
-    for (std::size_t i = 0; i < lo.size(); ++i)
-        if (!(p[i] >= lo[i] - tol && p[i] <= hi[i] + tol)) return false; // a NaN is outside
+    for (std::size_t i = 0; i < lo.size(); ++i) {
+        if (!(p[i] >= lo[i] - tol && p[i] <= hi[i] + tol)) {
+            return false; // a NaN is outside
+        }
+    }
     return true;
 }
 
@@ -97,10 +100,12 @@ int escapes(const NonlinDASys &sys, const Zonotope &X0, const Tensor &y_guess, c
             // sampled at half steps: the even samples are the time points
             const Trajectory T = sys.simulate(x0.slice(0, j, j + 1).squeeze(0), y_guess, u, t_final,
                                               alg::RungeKutta4{.time_step = R.time_step / 2});
-            for (std::size_t k = 0; k < R.time_point.size(); ++k)
+            for (std::size_t k = 0; k < R.time_point.size(); ++k) {
                 outside += !in_box(R.time_point[k], T, int64_t(2 * k), 1e-9);
-            for (std::size_t k = 0; k < R.time_interval.size(); ++k)
+            }
+            for (std::size_t k = 0; k < R.time_interval.size(); ++k) {
                 outside += !in_box(R.time_interval[k], T, int64_t(2 * k + 1), 1e-9);
+            }
         }
     }
     return outside;

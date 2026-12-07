@@ -63,10 +63,14 @@ std::vector<Set> aux_operands(Random &rnd, int64_t n) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     const auto each_dimension = [](auto body) {
         return [body](Random &rnd) {
-            for (const int64_t n : {1, 2, 5, 20}) body(rnd, n);
+            for (const int64_t n : {1, 2, 5, 20}) {
+                body(rnd, n);
+            }
         };
     };
     test::oracle::run("emptySet.empty", each_dimension([](Random &, int64_t n) {
@@ -75,13 +79,15 @@ int main() {
                                 lean::EmptySet::empty(n).dim()); // the constructor
                       }));
     test::oracle::run("emptySet.and", each_dimension([](Random &rnd, int64_t n) {
-                          for (const Set &S : aux_operands(rnd, n))
+                          for (const Set &S : aux_operands(rnd, n)) {
                               check(EmptySet(n).intersect(*S).dim(),
                                     lean::EmptySet(n).intersect(*S).dim());
+                          }
                       }));
     test::oracle::run("emptySet.plus", each_dimension([](Random &rnd, int64_t n) {
-                          for (const Set &S : aux_operands(rnd, n))
+                          for (const Set &S : aux_operands(rnd, n)) {
                               check(EmptySet(n).plus(*S).dim(), lean::EmptySet(n).plus(*S).dim());
+                          }
                       }));
     test::oracle::run("emptySet.convHull", each_dimension([](Random &rnd, int64_t n) {
                           const Interval I = rnd.box(n);
@@ -94,18 +100,21 @@ int main() {
                                               lean::EmptySet(n).convex_hull(lean::Zonotope(Z)));
                       }));
     test::oracle::run("emptySet.contains", each_dimension([](Random &rnd, int64_t n) {
-                          for (const Set &S : aux_operands(rnd, n))
+                          for (const Set &S : aux_operands(rnd, n)) {
                               check(EmptySet(n).contains(*S), lean::EmptySet(n).contains(*S));
+                          }
                       }));
     test::oracle::run("emptySet.isIntersecting", each_dimension([](Random &rnd, int64_t n) {
-                          for (const Set &S : aux_operands(rnd, n))
+                          for (const Set &S : aux_operands(rnd, n)) {
                               check(EmptySet(n).is_intersecting(*S),
                                     lean::EmptySet(n).is_intersecting(*S));
+                          }
                       }));
     test::oracle::run("emptySet.isequal", each_dimension([](Random &, int64_t n) {
                           // the oracle reads only the dimension of S, so S is an empty set
-                          for (const Set &S : {Set(EmptySet(n)), Set(Interval::empty(n))})
+                          for (const Set &S : {Set(EmptySet(n)), Set(Interval::empty(n))}) {
                               check(EmptySet(n).isequal(*S), lean::EmptySet(n).isequal(*S));
+                          }
                       }));
     test::oracle::run("emptySet.isBounded", each_dimension([](Random &, int64_t n) {
                           check(EmptySet(n).is_bounded(), lean::EmptySet(n).is_bounded());
@@ -128,29 +137,35 @@ int main() {
         "emptySet.interval", each_dimension([](Random &, int64_t n) {
             const std::pair<Tensor, Tensor> theirs = lean::EmptySet(n).interval().gather();
             bool crossed = true;
-            for (int64_t i = 0; i < n; ++i)
+            for (int64_t i = 0; i < n; ++i) {
                 crossed = crossed && theirs.first.data()[i] > theirs.second.data()[i];
+            }
             const Interval mine = EmptySet(n).interval();
             check(mine.is_empty() && mine.dim() == n, crossed && theirs.first.size(-2) == n);
         }));
     test::oracle::run("emptySet.lift", each_dimension([](Random &, int64_t n) {
                           std::vector<int64_t> dims;
                           dims.reserve(n);
-                          for (int64_t i = 0; i < n; ++i)
+                          for (int64_t i = 0; i < n; ++i) {
                               dims.push_back(n + 2 - 1 - i); // a permutation into n + 2
+                          }
                           check(EmptySet(n).lift(n + 2, dims).dim(),
                                 lean::EmptySet(n).lift(n + 2, dims).dim());
                       }));
     test::oracle::run("emptySet.project", each_dimension([](Random &, int64_t n) {
                           std::vector<int64_t> dims;
-                          for (int64_t i = 0; i < n; i += 2) dims.push_back(i);
+                          for (int64_t i = 0; i < n; i += 2) {
+                              dims.push_back(i);
+                          }
                           const Set P = EmptySet(n).project(dims);
                           check(P.as<EmptySet>().dim(), lean::EmptySet(n).project(dims).dim());
                       }));
     test::oracle::run("emptySet.projectHighDim", each_dimension([](Random &, int64_t n) {
                           std::vector<int64_t> dims;
                           dims.reserve(n);
-                          for (int64_t i = 0; i < n; ++i) dims.push_back(n + 2 - 1 - i);
+                          for (int64_t i = 0; i < n; ++i) {
+                              dims.push_back(n + 2 - 1 - i);
+                          }
                           check(EmptySet(n).project_high_dim(n + 2, dims).dim(),
                                 lean::EmptySet(n).project_high_dim(n + 2, dims).dim());
                       }));
@@ -178,9 +193,10 @@ int main() {
         }));
     // the types the oracle answers: it proves the empty set is the empty set and no other
     test::oracle::run("emptySet.representsa", each_dimension([](Random &, int64_t n) {
-                          for (const char *type : {"emptySet", "point", "origin", "fullspace"})
+                          for (const char *type : {"emptySet", "point", "origin", "fullspace"}) {
                               check(EmptySet(n).representsa(type, 0.0),
                                     lean::EmptySet(n).representsa(type));
+                          }
                       }));
     test::oracle::run("emptySet.not", each_dimension([](Random &, int64_t n) {
                           check(EmptySet(n).complement(), lean::EmptySet(n).complement());

@@ -53,7 +53,9 @@ void aux_check_inputs(const Tensor &c, const Tensor &G, const Tensor &A, const T
 Polytope ConZonotope::factor_polytope_of(const Tensor &c, const Tensor &G, Tensor A, Tensor b) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(c, G, A, b);
+    if (checks.on()) {
+        aux_check_inputs(c, G, A, b);
+    }
 
     // 1. the equalities
     return Polytope::equalities(std::move(A), std::move(b));

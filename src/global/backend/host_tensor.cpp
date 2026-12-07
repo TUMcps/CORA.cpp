@@ -52,7 +52,9 @@ constexpr DType aux_dtype() {
 
 std::string aux_text(const Shape &s) {
     std::string text = "(";
-    for (int64_t i = 0; i < s.size(); ++i) text += (i ? ", " : "") + std::to_string(s[i]);
+    for (int64_t i = 0; i < s.size(); ++i) {
+        text += (i ? ", " : "") + std::to_string(s[i]);
+    }
     return text + ")";
 }
 
@@ -62,12 +64,16 @@ std::string aux_text(const Shape &s) {
 /// The larger of a and b, NaN if either is: torch.maximum.
 template <class T>
 T aux_max(T a, T b) {
-    if (std::isnan(a)) return a;
+    if (std::isnan(a)) {
+        return a;
+    }
     return a > b ? a : b;
 }
 template <class T>
 T aux_min(T a, T b) {
-    if (std::isnan(a)) return a;
+    if (std::isnan(a)) {
+        return a;
+    }
     return a < b ? a : b;
 }
 
@@ -75,7 +81,9 @@ T aux_min(T a, T b) {
 template <class T>
 T aux_remainder(T a, T b) {
     T r = std::fmod(a, b);
-    if (r != 0 && ((r < 0) != (b < 0))) r += b;
+    if (r != 0 && ((r < 0) != (b < 0))) {
+        r += b;
+    }
     return r;
 }
 
@@ -189,8 +197,9 @@ Shape aux_broadcast_strides(const Shape &s, const Shape &out) {
     const Shape st = strides_of(s);
     Shape r;
     const int64_t shift = out.size() - s.size();
-    for (int64_t d = 0; d < out.size(); ++d)
+    for (int64_t d = 0; d < out.size(); ++d) {
         r.push_back(d < shift || s[d - shift] == 1 ? 0 : st[d - shift]);
+    }
     return r;
 }
 
@@ -199,31 +208,45 @@ Shape aux_broadcast_strides(const Shape &s, const Shape &out) {
 template <std::size_t N, class F>
 void aux_walk(const Shape &out, const std::array<Shape, N> &strides, F f) {
     const int64_t rank = out.size();
-    if (out.numel() == 0) return;
+    if (out.numel() == 0) {
+        return;
+    }
     if (rank == 0) {
         std::array<int64_t, N> zero{};
         std::apply(f, zero);
         return;
     }
     Shape idx;
-    for (int64_t d = 0; d < rank; ++d) idx.push_back(0);
+    for (int64_t d = 0; d < rank; ++d) {
+        idx.push_back(0);
+    }
     std::array<int64_t, N> base{};
     const int64_t inner = out.back();
     while (true) {
         for (int64_t j = 0; j < inner; ++j) {
             std::array<int64_t, N> at;
-            for (std::size_t k = 0; k < N; ++k) at[k] = base[k] + j * strides[k].back();
+            for (std::size_t k = 0; k < N; ++k) {
+                at[k] = base[k] + j * strides[k].back();
+            }
             std::apply(f, at);
         }
         // advance the outer axes like an odometer
         int64_t d = rank - 2;
         for (; d >= 0; --d) {
-            for (std::size_t k = 0; k < N; ++k) base[k] += strides[k][d];
-            if (++idx[d] < out[d]) break;
-            for (std::size_t k = 0; k < N; ++k) base[k] -= strides[k][d] * out[d];
+            for (std::size_t k = 0; k < N; ++k) {
+                base[k] += strides[k][d];
+            }
+            if (++idx[d] < out[d]) {
+                break;
+            }
+            for (std::size_t k = 0; k < N; ++k) {
+                base[k] -= strides[k][d] * out[d];
+            }
             idx[d] = 0;
         }
-        if (d < 0) return;
+        if (d < 0) {
+            return;
+        }
     }
 }
 
@@ -231,8 +254,12 @@ void aux_walk(const Shape &out, const std::array<Shape, N> &strides, F f) {
 /// outer axes only, for kernels that run the row themselves.
 template <std::size_t N, class F>
 void aux_walk_rows(const Shape &out, const std::array<Shape, N> &strides, F f) {
-    if (out.numel() == 0) return;
-    if (out.empty()) return aux_walk<N>(out, strides, f); // a scalar: its one entry
+    if (out.numel() == 0) {
+        return;
+    }
+    if (out.empty()) {
+        return aux_walk<N>(out, strides, f); // a scalar: its one entry
+    }
     Shape rows = out;
     rows.back() = 1;
     aux_walk<N>(rows, strides, f);
@@ -242,15 +269,23 @@ void aux_walk_rows(const Shape &out, const std::array<Shape, N> &strides, F f) {
 template <class T, class F>
 void aux_binary_row(const T *a, int64_t sa, const T *b, int64_t sb, T *out, int64_t n, F f) {
     if (sa == 1 && sb == 1) {
-        for (int64_t j = 0; j < n; ++j) out[j] = f(a[j], b[j]);
+        for (int64_t j = 0; j < n; ++j) {
+            out[j] = f(a[j], b[j]);
+        }
     } else if (sa == 1 && sb == 0) {
         const T s = b[0];
-        for (int64_t j = 0; j < n; ++j) out[j] = f(a[j], s);
+        for (int64_t j = 0; j < n; ++j) {
+            out[j] = f(a[j], s);
+        }
     } else if (sa == 0 && sb == 1) {
         const T s = a[0];
-        for (int64_t j = 0; j < n; ++j) out[j] = f(s, b[j]);
+        for (int64_t j = 0; j < n; ++j) {
+            out[j] = f(s, b[j]);
+        }
     } else {
-        for (int64_t j = 0; j < n; ++j) out[j] = f(a[j * sa], b[j * sb]);
+        for (int64_t j = 0; j < n; ++j) {
+            out[j] = f(a[j * sa], b[j * sb]);
+        }
     }
 }
 
@@ -260,13 +295,19 @@ void aux_binary_into(const HostTensor<T> &a, const HostTensor<T> &b, T *out, con
                      F f) {
     const int64_t n = shape.numel();
     if (a.shape == shape && b.shape == shape) {
-        for (int64_t i = 0; i < n; ++i) out[i] = f(a.p[i], b.p[i]);
+        for (int64_t i = 0; i < n; ++i) {
+            out[i] = f(a.p[i], b.p[i]);
+        }
     } else if (b.shape.numel() == 1 && a.shape == shape) {
         const T s = b.p[0];
-        for (int64_t i = 0; i < n; ++i) out[i] = f(a.p[i], s);
+        for (int64_t i = 0; i < n; ++i) {
+            out[i] = f(a.p[i], s);
+        }
     } else if (a.shape.numel() == 1 && b.shape == shape) {
         const T s = a.p[0];
-        for (int64_t i = 0; i < n; ++i) out[i] = f(s, b.p[i]);
+        for (int64_t i = 0; i < n; ++i) {
+            out[i] = f(s, b.p[i]);
+        }
     } else {
         // the outer axes by the odometer, each row as one loop
         const std::array<Shape, 3> st = {aux_broadcast_strides(a.shape, shape),
@@ -295,19 +336,25 @@ struct Extents {
 };
 Extents aux_extents(const Shape &s, int axis) {
     Extents e{1, s[axis], 1};
-    for (int64_t d = 0; d < axis; ++d) e.outer *= s[d];
-    for (int64_t d = axis + 1; d < s.size(); ++d) e.inner *= s[d];
+    for (int64_t d = 0; d < axis; ++d) {
+        e.outer *= s[d];
+    }
+    for (int64_t d = axis + 1; d < s.size(); ++d) {
+        e.inner *= s[d];
+    }
     return e;
 }
 
 /// The shape after a reduction along `axis`.
 Shape aux_reduced(const Shape &s, int axis, bool keepdims) {
     Shape r;
-    for (int64_t d = 0; d < s.size(); ++d)
-        if (d != axis)
+    for (int64_t d = 0; d < s.size(); ++d) {
+        if (d != axis) {
             r.push_back(s[d]);
-        else if (keepdims)
+        } else if (keepdims) {
             r.push_back(1);
+        }
+    }
     return r;
 }
 
@@ -317,10 +364,14 @@ template <class T, class F>
 void aux_fold_right(const T *x, const Extents &e, T init, T *out, F f) {
     for (int64_t o = 0; o < e.outer; ++o) {
         T *acc = out + o * e.inner;
-        for (int64_t i = 0; i < e.inner; ++i) acc[i] = init;
+        for (int64_t i = 0; i < e.inner; ++i) {
+            acc[i] = init;
+        }
         for (int64_t l = e.len - 1; l >= 0; --l) {
             const T *row = x + (o * e.len + l) * e.inner;
-            for (int64_t i = 0; i < e.inner; ++i) acc[i] = f(row[i], acc[i]);
+            for (int64_t i = 0; i < e.inner; ++i) {
+                acc[i] = f(row[i], acc[i]);
+            }
         }
     }
 }
@@ -328,17 +379,24 @@ void aux_fold_right(const T *x, const Extents &e, T init, T *out, F f) {
 /// The best entry along the axis in order (first wins ties) and its index, by `better`.
 template <class T, class B>
 void aux_select(const T *x, const Extents &e, T *value, T *index, B better) {
-    for (int64_t o = 0; o < e.outer; ++o)
+    for (int64_t o = 0; o < e.outer; ++o) {
         for (int64_t i = 0; i < e.inner; ++i) {
             T best = x[o * e.len * e.inner + i];
             int64_t at = 0;
             for (int64_t l = 1; l < e.len; ++l) {
                 const T v = x[(o * e.len + l) * e.inner + i];
-                if (!std::isnan(best) && (better(v, best) || std::isnan(v))) best = v, at = l;
+                if (!std::isnan(best) && (better(v, best) || std::isnan(v))) {
+                    best = v, at = l;
+                }
             }
-            if (value) value[o * e.inner + i] = best;
-            if (index) index[o * e.inner + i] = T(at);
+            if (value) {
+                value[o * e.inner + i] = best;
+            }
+            if (index) {
+                index[o * e.inner + i] = T(at);
+            }
         }
+    }
 }
 
 
@@ -361,7 +419,9 @@ Shape aux_with_matrix(const Shape &batch, int64_t rows, int64_t cols) {
 /// The batch axes of a shape (all but the last two).
 Shape aux_batch(const Shape &s) {
     Shape b;
-    for (int64_t d = 0; d + 2 < s.size(); ++d) b.push_back(s[d]);
+    for (int64_t d = 0; d + 2 < s.size(); ++d) {
+        b.push_back(s[d]);
+    }
     return b;
 }
 
@@ -369,13 +429,15 @@ Shape aux_batch(const Shape &s) {
 int64_t aux_matrices(const Shape &s) { return aux_batch(s).numel(); }
 
 void aux_require_matrix(const Shape &s, const char *op, bool square) {
-    if (s.size() < 2)
+    if (s.size() < 2) {
         CORA_FAIL(Error::dimension_mismatch, std::string("CoraTensor::") + op +
                                                  ": needs a matrix (..., n, m), got " +
                                                  aux_text(s));
-    if (square && s[s.size() - 1] != s[s.size() - 2])
+    }
+    if (square && s[s.size() - 1] != s[s.size() - 2]) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("CoraTensor::") + op + ": needs square matrices, got " + aux_text(s));
+    }
 }
 
 // The matrices of a batch transposed, (..., r, c) to (..., c, r), in tiles that stay in cache.
@@ -390,11 +452,15 @@ Tensor::Ptr aux_transpose_matrices(const HostTensor<T> &a) {
     for (int64_t z = 0; z < count; ++z) {
         const T *src = a.p + z * r * c;
         T *dst = t->p + z * r * c;
-        for (int64_t i0 = 0; i0 < r; i0 += kTile)
-            for (int64_t j0 = 0; j0 < c; j0 += kTile)
-                for (int64_t i = i0; i < std::min(i0 + kTile, r); ++i)
-                    for (int64_t j = j0; j < std::min(j0 + kTile, c); ++j)
+        for (int64_t i0 = 0; i0 < r; i0 += kTile) {
+            for (int64_t j0 = 0; j0 < c; j0 += kTile) {
+                for (int64_t i = i0; i < std::min(i0 + kTile, r); ++i) {
+                    for (int64_t j = j0; j < std::min(j0 + kTile, c); ++j) {
                         dst[j * r + i] = src[i * c + j];
+                    }
+                }
+            }
+        }
     }
     return t;
 }
@@ -408,7 +474,9 @@ Tensor::Ptr aux_transpose_matrices(const HostTensor<T> &a) {
 
 Shape strides_of(const Shape &shape) {
     Shape st;
-    for (int64_t d = 0; d < shape.size(); ++d) st.push_back(0);
+    for (int64_t d = 0; d < shape.size(); ++d) {
+        st.push_back(0);
+    }
     int64_t step = 1;
     for (int64_t d = shape.size() - 1; d >= 0; --d) {
         st[d] = step;
@@ -419,10 +487,11 @@ Shape strides_of(const Shape &shape) {
 
 int axis_of(int axis, int64_t rank, const char *op) {
     const int64_t a = axis < 0 ? axis + rank : axis;
-    if (a < 0 || a >= rank)
+    if (a < 0 || a >= rank) {
         CORA_FAIL(Error::wrong_value, std::string("CoraTensor::") + op + ": no axis " +
                                           std::to_string(axis) + " in a tensor of " +
                                           std::to_string(rank) + " axes");
+    }
     return static_cast<int>(a);
 }
 
@@ -433,9 +502,10 @@ Shape broadcast_shapes(const Shape &a, const Shape &b) {
     for (int64_t d = 0; d < rank; ++d) {
         const int64_t da = d - (rank - a.size()), db = d - (rank - b.size());
         const int64_t x = da >= 0 ? a[da] : 1, y = db >= 0 ? b[db] : 1;
-        if (x != y && x != 1 && y != 1)
+        if (x != y && x != 1 && y != 1) {
             CORA_FAIL(Error::dimension_mismatch, "CoraTensor: the shapes " + aux_text(a) + " and " +
                                                      aux_text(b) + " do not broadcast");
+        }
         r.push_back(x == 1 ? y : x);
     }
     return r;
@@ -445,7 +515,9 @@ Shape broadcast_shapes(const Shape &a, const Shape &b) {
 BatchPairs batch_pairs(const Shape &a, const Shape &b, const char *op) {
     aux_require_matrix(a, op, false);
     aux_require_matrix(b, op, false);
-    if (a.size() == 2 && b.size() == 2) return {}; // two matrices: one pair, nothing to broadcast
+    if (a.size() == 2 && b.size() == 2) {
+        return {}; // two matrices: one pair, nothing to broadcast
+    }
     const Shape ba = aux_batch(a), bb = aux_batch(b);
     const Shape batch = broadcast_shapes(ba, bb);
     return {batch, aux_broadcast_strides(ba, batch), aux_broadcast_strides(bb, batch)};
@@ -489,25 +561,33 @@ std::vector<double> HostTensor<T>::data() const {
 
 template <class T>
 Tensor::Ptr HostTensor<T>::to(Device target) const {
-    if (target.type != Device::Type::cpu)
+    if (target.type != Device::Type::cpu) {
         CORA_FAIL(Error::wrong_value, "CoraTensor: the host backends run on the CPU only");
+    }
     return self();
 }
 
 // A copy in the other dtype; lean has float64 only.
 template <class T>
 Tensor::Ptr HostTensor<T>::to(DType target) const {
-    if (target == dtype) return self();
-    if (backend == backend_id::lean)
+    if (target == dtype) {
+        return self();
+    }
+    if (backend == backend_id::lean) {
         CORA_FAIL(Error::not_supported, "CoraTensor: the lean backend computes in float64 only");
+    }
     const int64_t n = shape.numel();
     if (target == DType::float32) {
         auto r = HostTensor<float>::make(shape, backend);
-        for (int64_t i = 0; i < n; ++i) r->p[i] = static_cast<float>(p[i]);
+        for (int64_t i = 0; i < n; ++i) {
+            r->p[i] = static_cast<float>(p[i]);
+        }
         return r;
     }
     auto r = HostTensor<double>::make(shape, backend);
-    for (int64_t i = 0; i < n; ++i) r->p[i] = static_cast<double>(p[i]);
+    for (int64_t i = 0; i < n; ++i) {
+        r->p[i] = static_cast<double>(p[i]);
+    }
     return r;
 }
 
@@ -516,7 +596,9 @@ template <class T>
 Tensor::Ptr HostTensor<T>::like(const double *values, const Shape &s) const {
     auto r = fresh(s);
     const int64_t n = s.numel();
-    for (int64_t i = 0; i < n; ++i) r->p[i] = static_cast<T>(values[i]);
+    for (int64_t i = 0; i < n; ++i) {
+        r->p[i] = static_cast<T>(values[i]);
+    }
     return r;
 }
 
@@ -530,7 +612,9 @@ Tensor::Ptr HostTensor<T>::full(const Shape &s, double value) const {
 template <class T>
 Tensor::Ptr HostTensor<T>::arange(int64_t n) const {
     auto r = fresh(Shape{n});
-    for (int64_t i = 0; i < n; ++i) r->p[i] = T(i);
+    for (int64_t i = 0; i < n; ++i) {
+        r->p[i] = T(i);
+    }
     return r;
 }
 
@@ -552,10 +636,15 @@ Tensor::Ptr HostTensor<T>::scalar(Binary op, double s, bool scalar_first) const 
     const T v = static_cast<T>(s);
     const int64_t n = shape.numel();
     aux_with_binary<T>(op, [&](auto f) {
-        if (scalar_first)
-            for (int64_t i = 0; i < n; ++i) r->p[i] = f(v, p[i]);
-        else
-            for (int64_t i = 0; i < n; ++i) r->p[i] = f(p[i], v);
+        if (scalar_first) {
+            for (int64_t i = 0; i < n; ++i) {
+                r->p[i] = f(v, p[i]);
+            }
+        } else {
+            for (int64_t i = 0; i < n; ++i) {
+                r->p[i] = f(p[i], v);
+            }
+        }
     });
     return r;
 }
@@ -566,7 +655,9 @@ Tensor::Ptr HostTensor<T>::unary(Unary op) const {
     auto r = fresh(shape);
     const int64_t n = shape.numel();
     aux_with_unary<T>(op, [&](auto f) {
-        for (int64_t i = 0; i < n; ++i) r->p[i] = f(p[i]);
+        for (int64_t i = 0; i < n; ++i) {
+            r->p[i] = f(p[i]);
+        }
     });
     return r;
 }
@@ -587,7 +678,9 @@ Tensor::Ptr HostTensor<T>::where(const Tensor::Impl &a, const Tensor::Impl &b) c
     aux_walk_rows<4>(out, st, [&](int64_t ic, int64_t ia, int64_t ib, int64_t io) {
         const T *c = p + ic, *x = pa + ia, *y = pb + ib;
         T *o = r->p + io;
-        for (int64_t j = 0; j < len; ++j) o[j] = c[j * sc] != T(0) ? x[j * sa] : y[j * sb];
+        for (int64_t j = 0; j < len; ++j) {
+            o[j] = c[j * sc] != T(0) ? x[j * sa] : y[j * sb];
+        }
     });
     return r;
 }
@@ -595,21 +688,30 @@ Tensor::Ptr HostTensor<T>::where(const Tensor::Impl &a, const Tensor::Impl &b) c
 // In place: only on memory of its own, and only when the result keeps this shape.
 template <class T>
 bool HostTensor<T>::binary_inplace(Binary op, const Tensor::Impl &o) {
-    if (!owns() || broadcast_shapes(shape, o.shape) != shape) return false;
+    if (!owns() || broadcast_shapes(shape, o.shape) != shape) {
+        return false;
+    }
     aux_with_binary<T>(op, [&](auto f) { aux_binary_into(*this, of(o), p, shape, f); });
     return true;
 }
 
 template <class T>
 bool HostTensor<T>::scalar_inplace(Binary op, double s, bool scalar_first) {
-    if (!owns()) return false;
+    if (!owns()) {
+        return false;
+    }
     const T v = static_cast<T>(s);
     const int64_t n = shape.numel();
     aux_with_binary<T>(op, [&](auto f) {
-        if (scalar_first)
-            for (int64_t i = 0; i < n; ++i) p[i] = f(v, p[i]);
-        else
-            for (int64_t i = 0; i < n; ++i) p[i] = f(p[i], v);
+        if (scalar_first) {
+            for (int64_t i = 0; i < n; ++i) {
+                p[i] = f(v, p[i]);
+            }
+        } else {
+            for (int64_t i = 0; i < n; ++i) {
+                p[i] = f(p[i], v);
+            }
+        }
     });
     return true;
 }
@@ -617,10 +719,14 @@ bool HostTensor<T>::scalar_inplace(Binary op, double s, bool scalar_first) {
 // Every entry replaced by its value.
 template <class T>
 bool HostTensor<T>::unary_inplace(Unary op) {
-    if (!owns()) return false;
+    if (!owns()) {
+        return false;
+    }
     const int64_t n = shape.numel();
     aux_with_unary<T>(op, [&](auto f) {
-        for (int64_t i = 0; i < n; ++i) p[i] = f(p[i]);
+        for (int64_t i = 0; i < n; ++i) {
+            p[i] = f(p[i]);
+        }
     });
     return true;
 }
@@ -632,15 +738,18 @@ bool HostTensor<T>::unary_inplace(Unary op) {
 template <class T>
 Tensor::Ptr HostTensor<T>::reduce(Reduce op, int axis, bool keepdims) const {
     axis = axis_of(axis, shape.size(), "reduce");
-    if (backend == backend_id::eigen && op == Reduce::sum && axis + 1 == shape.size())
+    if (backend == backend_id::eigen && op == Reduce::sum && axis + 1 == shape.size()) {
         return eigen::sum_last(*this, keepdims);
+    }
     // the sum over the rows of each matrix (the generator axis), columnwise
-    if (backend == backend_id::eigen && op == Reduce::sum && axis + 2 == shape.size())
+    if (backend == backend_id::eigen && op == Reduce::sum && axis + 2 == shape.size()) {
         return eigen::sum_rows(*this, keepdims);
+    }
     const Extents e = aux_extents(shape, axis);
     auto r = fresh(aux_reduced(shape, axis, keepdims));
-    if (e.len == 0 && op != Reduce::sum && op != Reduce::prod)
+    if (e.len == 0 && op != Reduce::sum && op != Reduce::prod) {
         CORA_FAIL(Error::empty_set, "CoraTensor: the max, min or arg of an empty axis");
+    }
     T *none = nullptr;
     const auto above = [](T a, T b) { return a > b; };
     const auto below = [](T a, T b) { return a < b; };
@@ -674,12 +783,14 @@ Tensor::Ptr HostTensor<T>::cumsum(int axis) const {
     axis = axis_of(axis, shape.size(), "cumsum");
     const Extents e = aux_extents(shape, axis);
     auto r = fresh(shape);
-    for (int64_t o = 0; o < e.outer; ++o)
+    for (int64_t o = 0; o < e.outer; ++o) {
         for (int64_t l = 0; l < e.len; ++l) {
             const int64_t at = (o * e.len + l) * e.inner;
-            for (int64_t i = 0; i < e.inner; ++i)
+            for (int64_t i = 0; i < e.inner; ++i) {
                 r->p[at + i] = l == 0 ? p[at + i] : r->p[at - e.inner + i] + p[at + i];
+            }
         }
+    }
     return r;
 }
 
@@ -689,10 +800,11 @@ Tensor::Ptr HostTensor<T>::cumsum(int axis) const {
 // A view of the same memory: the new tensor keeps this one alive.
 template <class T>
 Tensor::Ptr HostTensor<T>::reshape(const Shape &s) const {
-    if (s.numel() != shape.numel())
+    if (s.numel() != shape.numel()) {
         CORA_FAIL(Error::dimension_mismatch, "CoraTensor::reshape: " + aux_text(shape) +
                                                  " has another number of entries than " +
                                                  aux_text(s));
+    }
     return borrow(p, s, backend, self());
 }
 
@@ -701,8 +813,12 @@ template <class T>
 Tensor::Ptr HostTensor<T>::permute_dims(const std::vector<int> &axes) const {
     const int64_t nd = static_cast<int64_t>(axes.size());
     bool last_two = nd >= 2 && axes[nd - 1] == nd - 2 && axes[nd - 2] == nd - 1;
-    for (int64_t d = 0; last_two && d + 2 < nd; ++d) last_two = axes[d] == d;
-    if (last_two) return aux_transpose_matrices(*this);
+    for (int64_t d = 0; last_two && d + 2 < nd; ++d) {
+        last_two = axes[d] == d;
+    }
+    if (last_two) {
+        return aux_transpose_matrices(*this);
+    }
     const Shape st = strides_of(shape);
     Shape out, strides;
     for (const int a : axes) {
@@ -717,10 +833,13 @@ Tensor::Ptr HostTensor<T>::permute_dims(const std::vector<int> &axes) const {
 // A copy that walks the source with stride zero along the broadcast axes.
 template <class T>
 Tensor::Ptr HostTensor<T>::broadcast_to(const Shape &s) const {
-    if (broadcast_shapes(shape, s) != s)
+    if (broadcast_shapes(shape, s) != s) {
         CORA_FAIL(Error::dimension_mismatch, "CoraTensor::broadcast_to: " + aux_text(shape) +
                                                  " does not broadcast to " + aux_text(s));
-    if (s == shape) return self();
+    }
+    if (s == shape) {
+        return self();
+    }
     auto r = fresh(s);
     aux_gather(p, 0, aux_broadcast_strides(shape, s), s, r->p);
     return r;
@@ -751,9 +870,10 @@ Tensor::Ptr HostTensor<T>::take(const Tensor::Impl &idx, int axis) const {
     std::vector<int64_t> at(static_cast<std::size_t>(k));
     for (int64_t j = 0; j < k; ++j) {
         const int64_t l = static_cast<int64_t>(ix[j]);
-        if (l < 0 || l >= e.len)
+        if (l < 0 || l >= e.len) {
             CORA_FAIL(Error::wrong_value, "CoraTensor::take: the index " + std::to_string(l) +
                                               " is outside 0.." + std::to_string(e.len - 1));
+        }
         at[static_cast<std::size_t>(j)] = l;
     }
     // single entries (a gather along the last axis, im2col) one by one, else whole blocks
@@ -761,14 +881,18 @@ Tensor::Ptr HostTensor<T>::take(const Tensor::Impl &idx, int axis) const {
         for (int64_t o = 0; o < e.outer; ++o) {
             const T *src = p + o * e.len;
             T *dst = r->p + o * k;
-            for (int64_t j = 0; j < k; ++j) dst[j] = src[at[static_cast<std::size_t>(j)]];
+            for (int64_t j = 0; j < k; ++j) {
+                dst[j] = src[at[static_cast<std::size_t>(j)]];
+            }
         }
         return r;
     }
-    for (int64_t o = 0; o < e.outer; ++o)
-        for (int64_t j = 0; j < k; ++j)
+    for (int64_t o = 0; o < e.outer; ++o) {
+        for (int64_t j = 0; j < k; ++j) {
             std::copy_n(p + (o * e.len + at[static_cast<std::size_t>(j)]) * e.inner, e.inner,
                         r->p + (o * k + j) * e.inner);
+        }
+    }
     return r;
 }
 
@@ -798,19 +922,26 @@ Tensor::Ptr HostTensor<T>::take_along_axis(const Tensor::Impl &idx, int axis) co
     if (axis == nd - 2 && idx.shape.size() == nd && idx.shape.back() == 1 &&
         std::equal(shape.begin(), shape.begin() + axis, idx.shape.begin())) {
         const int64_t rows = idx.shape[axis], n = shape.back();
-        if (rows * n == 0) return r;
+        if (rows * n == 0) {
+            return r;
+        }
         const int64_t count = out.numel() / (rows * n);
-        for (int64_t z = 0; z < count; ++z)
+        for (int64_t z = 0; z < count; ++z) {
             for (int64_t j = 0; j < rows; ++j) {
                 const int64_t l = static_cast<int64_t>(ix[z * rows + j]);
-                if (l < 0 || l >= len) outside(l);
+                if (l < 0 || l >= len) {
+                    outside(l);
+                }
                 std::copy_n(p + (z * len + l) * n, n, r->p + (z * rows + j) * n);
             }
+        }
         return r;
     }
     aux_walk<3>(out, st, [&](int64_t ixx, int64_t ii, int64_t io) {
         const int64_t l = static_cast<int64_t>(ix[ii]);
-        if (l < 0 || l >= len) outside(l);
+        if (l < 0 || l >= len) {
+            outside(l);
+        }
         r->p[io] = p[ixx + l * axis_stride];
     });
     // every index was in range, so the result is filled
@@ -825,10 +956,11 @@ Tensor::Ptr HostTensor<T>::concat(std::span<const Tensor::Impl *const> parts, in
     for (const Tensor::Impl *q : parts) {
         Shape probe = q->shape;
         probe[axis] = shape[axis];
-        if (probe != shape)
+        if (probe != shape) {
             CORA_FAIL(Error::dimension_mismatch,
                       "CoraTensor::concat: " + aux_text(shape) + " and " + aux_text(q->shape) +
                           " differ outside the axis " + std::to_string(axis));
+        }
         out[axis] += q->shape[axis];
     }
     const Extents e = aux_extents(out, axis);
@@ -851,18 +983,24 @@ Tensor::Ptr HostTensor<T>::argsort(int axis, bool descending) const {
     auto r = fresh(shape);
     std::vector<int64_t> order(e.len);
     std::vector<T> line(e.len);
-    for (int64_t o = 0; o < e.outer; ++o)
+    for (int64_t o = 0; o < e.outer; ++o) {
         for (int64_t i = 0; i < e.inner; ++i) {
-            for (int64_t l = 0; l < e.len; ++l) line[l] = p[(o * e.len + l) * e.inner + i];
+            for (int64_t l = 0; l < e.len; ++l) {
+                line[l] = p[(o * e.len + l) * e.inner + i];
+            }
             std::iota(order.begin(), order.end(), 0);
-            if (descending)
+            if (descending) {
                 std::stable_sort(order.begin(), order.end(),
                                  [&](int64_t a, int64_t b) { return line[a] > line[b]; });
-            else
+            } else {
                 std::stable_sort(order.begin(), order.end(),
                                  [&](int64_t a, int64_t b) { return line[a] < line[b]; });
-            for (int64_t l = 0; l < e.len; ++l) r->p[(o * e.len + l) * e.inner + i] = T(order[l]);
+            }
+            for (int64_t l = 0; l < e.len; ++l) {
+                r->p[(o * e.len + l) * e.inner + i] = T(order[l]);
+            }
         }
+    }
     return r;
 }
 
@@ -872,12 +1010,15 @@ Tensor::Ptr HostTensor<T>::argsort(int axis, bool descending) const {
 // Each entry nests its sum to the right from zero; the loop over j keeps that order per entry.
 template <class T>
 Tensor::Ptr HostTensor<T>::matmul(const Tensor::Impl &o) const {
-    if (backend == backend_id::eigen) return eigen::matmul(*this, of(o));
+    if (backend == backend_id::eigen) {
+        return eigen::matmul(*this, of(o));
+    }
     const BatchPairs bp = batch_pairs(shape, o.shape, "matmul");
     const int64_t n = shape[shape.size() - 2], k = shape.back(), m = o.shape.back();
-    if (o.shape[o.shape.size() - 2] != k)
+    if (o.shape[o.shape.size() - 2] != k) {
         CORA_FAIL(Error::dimension_mismatch, "CoraTensor::matmul: " + aux_text(shape) + " times " +
                                                  aux_text(o.shape) + ": inner sizes differ");
+    }
     auto r = fresh(aux_with_matrix(bp.batch, n, m));
     const T *b = of(o).p;
     parallel_for(bp.batch.numel(), (long long)bp.batch.numel() * n * k * m, [&](int64_t z) {
@@ -891,7 +1032,9 @@ Tensor::Ptr HostTensor<T>::matmul(const Tensor::Impl &o) const {
             for (int64_t q = k - 1; q >= 0; --q) {
                 const T a = A[i * k + q];
                 const T *brow = B + q * m;
-                for (int64_t j = 0; j < m; ++j) row[j] = a * brow[j] + row[j];
+                for (int64_t j = 0; j < m; ++j) {
+                    row[j] = a * brow[j] + row[j];
+                }
             }
         }
     });
@@ -904,9 +1047,10 @@ Tensor::Ptr HostTensor<T>::solve(const Tensor::Impl &rhs) const {
     aux_require_matrix(shape, "solve", true);
     const BatchPairs bp = batch_pairs(shape, rhs.shape, "solve");
     const int64_t n = shape.back(), m = rhs.shape.back();
-    if (rhs.shape[rhs.shape.size() - 2] != n)
+    if (rhs.shape[rhs.shape.size() - 2] != n) {
         CORA_FAIL(Error::dimension_mismatch, "CoraTensor::solve: A " + aux_text(shape) + " and B " +
                                                  aux_text(rhs.shape) + " differ in rows");
+    }
     auto r = fresh(aux_with_matrix(bp.batch, n, m));
     const T *b = of(rhs).p;
     parallel_for(bp.batch.numel(), (long long)bp.batch.numel() * n * n * (n + m), [&](int64_t z) {
@@ -925,9 +1069,10 @@ Tensor::Ptr HostTensor<T>::cholesky() const {
     auto r = fresh(shape);
     for (int64_t z = 0; z < count; ++z) {
         const Eigen::LLT<RowMat<T>> llt(aux_matrix(p, z, n, n));
-        if (llt.info() != Eigen::Success)
+        if (llt.info() != Eigen::Success) {
             CORA_FAIL(Error::wrong_value,
                       "CoraTensor::cholesky: the matrix is not positive definite");
+        }
         Map<T>(r->p + z * n * n, n, n) = llt.matrixL();
     }
     return r;
@@ -995,8 +1140,11 @@ Tensor::Ptr HostTensor<T>::diag() const {
     const int64_t n = shape[shape.size() - 2], count = aux_matrices(shape);
     auto r = fresh(aux_with_matrix(aux_batch(shape), n, n));
     std::fill(r->p, r->p + count * n * n, T(0));
-    for (int64_t z = 0; z < count; ++z)
-        for (int64_t i = 0; i < n; ++i) r->p[z * n * n + i * n + i] = p[z * n + i];
+    for (int64_t z = 0; z < count; ++z) {
+        for (int64_t i = 0; i < n; ++i) {
+            r->p[z * n * n + i * n + i] = p[z * n + i];
+        }
+    }
     return r;
 }
 
@@ -1006,7 +1154,9 @@ Tensor::Ptr HostTensor<T>::diag() const {
 // CORALean's exponential is an interval Taylor series, which no point function reproduces.
 template <class T>
 Tensor::Ptr HostTensor<T>::expm() const {
-    if (backend == backend_id::eigen) return eigen::expm(*this);
+    if (backend == backend_id::eigen) {
+        return eigen::expm(*this);
+    }
     CORA_FAIL(Error::special_error,
               "CoraTensor: the lean backend has no expm; CORALean's exponential is an interval "
               "Taylor series (1/i! as bounds), which no point function reproduces");
@@ -1015,7 +1165,9 @@ Tensor::Ptr HostTensor<T>::expm() const {
 template <class T>
 std::pair<Tensor::Ptr, Tensor::Ptr>
 HostTensor<T>::zonotope_linear_map(const Tensor::Impl &c, const Tensor::Impl &G) const {
-    if (backend == backend_id::eigen) return eigen::zonotope_linear_map(*this, of(c), of(G));
+    if (backend == backend_id::eigen) {
+        return eigen::zonotope_linear_map(*this, of(c), of(G));
+    }
     return Impl::zonotope_linear_map(c, G);
 }
 
@@ -1024,8 +1176,9 @@ template <class T>
 std::pair<Tensor::Ptr, Tensor::Ptr>
 HostTensor<T>::zonotope_interval_map(const Tensor::Impl &sup, const Tensor::Impl &c,
                                      const Tensor::Impl &G) const {
-    if (backend == backend_id::eigen && aux_batch(c.shape) == aux_batch(G.shape))
+    if (backend == backend_id::eigen && aux_batch(c.shape) == aux_batch(G.shape)) {
         return eigen::zonotope_interval_map(*this, of(sup), of(c), of(G));
+    }
     return Impl::zonotope_interval_map(sup, c, G);
 }
 
@@ -1033,8 +1186,9 @@ template <class T>
 std::pair<Tensor::Ptr, Tensor::Ptr>
 HostTensor<T>::zonotope_linear_combination(const Tensor::Impl &G1, const Tensor::Impl &c2,
                                            const Tensor::Impl &G2) const {
-    if (backend == backend_id::eigen) // the front end gave the centers the generators' batch
+    if (backend == backend_id::eigen) { // the front end gave the centers the generators' batch
         return eigen::zonotope_linear_combination(*this, of(G1), of(c2), of(G2));
+    }
     return Impl::zonotope_linear_combination(G1, c2, G2);
 }
 
@@ -1042,33 +1196,43 @@ HostTensor<T>::zonotope_linear_combination(const Tensor::Impl &G1, const Tensor:
 template <class T>
 std::pair<Tensor::Ptr, Tensor::Ptr> HostTensor<T>::interval_matmul(const Tensor::Impl &sup,
                                                                    const Tensor::Impl &M) const {
-    if (backend == backend_id::eigen) return eigen::interval_matmul(*this, of(sup), of(M), false);
+    if (backend == backend_id::eigen) {
+        return eigen::interval_matmul(*this, of(sup), of(M), false);
+    }
     return Impl::interval_matmul(sup, M);
 }
 
 template <class T>
 std::pair<Tensor::Ptr, Tensor::Ptr> HostTensor<T>::matmul_interval(const Tensor::Impl &inf,
                                                                    const Tensor::Impl &sup) const {
-    if (backend == backend_id::eigen) return eigen::interval_matmul(of(inf), of(sup), *this, true);
+    if (backend == backend_id::eigen) {
+        return eigen::interval_matmul(of(inf), of(sup), *this, true);
+    }
     return Impl::matmul_interval(inf, sup);
 }
 
 // Eigen's scores of all columns at once on eigen; the specification on lean.
 template <class T>
 std::pair<Tensor::Ptr, Tensor::Ptr> HostTensor<T>::girard_split(int64_t keep) const {
-    if (backend == backend_id::eigen) return eigen::girard_split(*this, keep);
+    if (backend == backend_id::eigen) {
+        return eigen::girard_split(*this, keep);
+    }
     return Impl::girard_split(keep);
 }
 
 template <class T>
 Tensor::Ptr HostTensor<T>::abs_sum() const {
-    if (backend == backend_id::eigen) return eigen::abs_sum(*this);
+    if (backend == backend_id::eigen) {
+        return eigen::abs_sum(*this);
+    }
     return Impl::abs_sum();
 }
 
 template <class T>
 Tensor::Ptr HostTensor<T>::abs_sum_rows() const {
-    if (backend == backend_id::eigen) return eigen::abs_sum_rows(*this);
+    if (backend == backend_id::eigen) {
+        return eigen::abs_sum_rows(*this);
+    }
     return Impl::abs_sum_rows();
 }
 

@@ -55,15 +55,10 @@ namespace {
 /// The exponent matrix I of h generators over h factors.
 Exponents aux_identity(int64_t h) {
     Exponents E(std::size_t(h), std::vector<int>(std::size_t(h), 0));
-    for (int64_t j = 0; j < h; ++j) E[std::size_t(j)][std::size_t(j)] = 1;
+    for (int64_t j = 0; j < h; ++j) {
+        E[std::size_t(j)][std::size_t(j)] = 1;
+    }
     return E;
-}
-
-/// The identifiers 1, ..., p.
-std::vector<int64_t> aux_ids(int64_t p) {
-    std::vector<int64_t> id(static_cast<std::size_t>(p), 0);
-    for (int64_t i = 0; i < p; ++i) id[std::size_t(i)] = i + 1;
-    return id;
 }
 
 /// The indices of the rows of G that are not zero: a zero generator adds nothing.
@@ -71,12 +66,14 @@ std::vector<int64_t> aux_nonzero_indices(const Tensor &G) {
     const int64_t q = G.shape()[0], n = G.shape()[1];
     const std::vector<double> g = G.data();
     std::vector<int64_t> keep;
-    for (int64_t j = 0; j < q; ++j)
-        for (int64_t i = 0; i < n; ++i)
+    for (int64_t j = 0; j < q; ++j) {
+        for (int64_t i = 0; i < n; ++i) {
             if (g[std::size_t(j * n + i)] != 0.0) {
                 keep.push_back(j);
                 break;
             }
+        }
+    }
     return keep;
 }
 
@@ -89,7 +86,9 @@ Tensor aux_nonzero_rows(const Tensor &GI) {
 /// The exponent columns j of E.
 Exponents aux_columns(const Exponents &E, const std::vector<int64_t> &columns) {
     Exponents out;
-    for (const int64_t j : columns) out.push_back(E[std::size_t(j)]);
+    for (const int64_t j : columns) {
+        out.push_back(E[std::size_t(j)]);
+    }
     return out;
 }
 
@@ -100,33 +99,39 @@ Exponents aux_columns(const Exponents &E, const std::vector<int64_t> &columns) {
 void aux_check_inputs(const Tensor &c_, const Tensor &G, const Tensor &GI_, const Exponents &E,
                       const std::vector<int64_t> &id_) {
     // the tensors, then the shapes of the center and of both generator matrices
-    if (!(c_.defined() && G.defined() && GI_.defined()))
+    if (!(c_.defined() && G.defined() && GI_.defined())) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   std::string("PolyZonotope: the center and the generators must be tensors"));
-    if (!(c_.ndim() == 1))
+    }
+    if (!(c_.ndim() == 1)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   "PolyZonotope: the center must be a vector (n), got the shape " +
                       shape_text(c_.shape()));
+    }
     const int64_t n = c_.shape()[0];
     // one generator per row: G (h, n), GI (q, n)
-    if (!(G.ndim() == 2 && G.shape()[1] == n && GI_.ndim() == 2 && GI_.shape()[1] == n))
+    if (!(G.ndim() == 2 && G.shape()[1] == n && GI_.ndim() == 2 && GI_.shape()[1] == n)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   "PolyZonotope: the generator rows need " + std::to_string(n) +
                       " entries (the dimension of the center), got the shapes " +
                       shape_text(G.shape()) + " and " + shape_text(GI_.shape()));
+    }
     // the exponents: one column per dependent generator, one entry per identifier, nonnegative
-    if (!(int64_t(E.size()) == G.shape()[0]))
+    if (!(int64_t(E.size()) == G.shape()[0])) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   "PolyZonotope: the exponent matrix needs one column per dependent generator (" +
                       std::to_string(G.shape()[0]) + "), got " + std::to_string(E.size()));
+    }
     for (const std::vector<int> &col : E) {
-        if (!(col.size() == id_.size()))
+        if (!(col.size() == id_.size())) {
             CORA_FAIL(Error::wrong_input_in_constructor,
                       "PolyZonotope: every exponent column needs one entry per identifier (" +
                           std::to_string(id_.size()) + "), got " + std::to_string(col.size()));
-        if (!(std::all_of(col.begin(), col.end(), [](int e) { return e >= 0; })))
+        }
+        if (!(std::all_of(col.begin(), col.end(), [](int e) { return e >= 0; }))) {
             CORA_FAIL(Error::wrong_input_in_constructor,
                       std::string("PolyZonotope: the exponents must be nonnegative"));
+        }
     }
 }
 
@@ -142,7 +147,9 @@ PolyZonotope::PolyZonotope(Tensor c, Tensor G, Tensor GI, Exponents E, std::vect
     : ContSet(kClassId), c_(std::move(c)), GI_(std::move(GI)), id_(std::move(id)) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(c_, G, GI_, E, id_);
+    if (checks.on()) {
+        aux_check_inputs(c_, G, GI_, E, id_);
+    }
 
     // 1. equal exponents add, zero generators go
     MergedColumns merged = priv_merge_columns(G, E);
@@ -161,7 +168,9 @@ PolyZonotope::PolyZonotope(Tensor c, Tensor G, const Tensor &GI, Exponents E,
     // 1. the dependent generators that are not zero
     const std::vector<int64_t> keep = aux_nonzero_indices(G_);
     // 2. none is zero: nothing to drop
-    if (int64_t(keep.size()) == G_.shape()[0]) return;
+    if (int64_t(keep.size()) == G_.shape()[0]) {
+        return;
+    }
     // 3. their exponents
     E_ = aux_columns(E_, keep);
     // 4. the generators
@@ -179,7 +188,7 @@ PolyZonotope::PolyZonotope(Tensor c, Tensor G, Tensor GI, Exponents E, std::vect
 // the zonotope: its generators are dependent with the identity exponents
 PolyZonotope::PolyZonotope(const Zonotope &Z)
     : PolyZonotope(Z.center(), Z.generators(), Z.center().zeros_like({0, Z.dim()}),
-                   aux_identity(Z.nr_generators()), aux_ids(Z.nr_generators())) {}
+                   aux_identity(Z.nr_generators()), priv_ids(Z.nr_generators())) {}
 
 PolyZonotope::PolyZonotope(const ConZonotope &)
     : PolyZonotope(detail::refuse_conversion<PolyZonotope>(

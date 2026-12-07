@@ -33,11 +33,13 @@ struct LeanBackend : Tensor::Backend {
     std::string name() const override { return "lean"; }
     Tensor::Ptr make(const std::vector<double> &data, const Shape &shape, const std::string &device,
                      DType dtype) const override {
-        if (!device.empty() && device != "cpu")
+        if (!device.empty() && device != "cpu") {
             CORA_FAIL(Error::wrong_value, "CoraTensor: the lean backend runs on the CPU only");
-        if (dtype != DType::float64)
+        }
+        if (dtype != DType::float64) {
             CORA_FAIL(Error::not_supported,
                       "CoraTensor: the lean backend computes in float64 only");
+        }
         auto t = host::HostTensor<double>::make(shape, backend_id::lean);
         std::copy(data.begin(), data.end(), t->p);
         return t;

@@ -39,8 +39,9 @@ namespace {
 /// Raises if the inputs of Zonotope::lift are wrong.
 void aux_check_inputs(int64_t elem_rank) {
     // lift_plan fails checks on or off: the generic checks do not see the permutation
-    if (!(elem_rank == 1))
+    if (!(elem_rank == 1)) {
         CORA_FAIL(Error::not_supported, std::string("lift: not for a matrix zonotope"));
+    }
 }
 
 } // namespace
@@ -51,7 +52,9 @@ void aux_check_inputs(int64_t elem_rank) {
 Zonotope Zonotope::lift(int64_t N, const std::vector<int64_t> &dims) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(elem_rank_);
+    if (checks.on()) {
+        aux_check_inputs(elem_rank_);
+    }
 
     // 1. where the lifted dimensions come from (fails checks on or off)
     const detail::LiftPlan plan = detail::lift_plan(dim(), N, dims);

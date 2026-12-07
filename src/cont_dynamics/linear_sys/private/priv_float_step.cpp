@@ -40,7 +40,9 @@ class Series {
           remainder_(priv_float_remainder_bound(priv_float_norm_upper_bound(scaled_), eta)),
           spread_(priv_float_symmetric(A, r * remainder_)) {
         powers_.push_back(Interval::matrix(A.eye_like(), A.eye_like()));
-        for (int i = 1; i <= eta; ++i) powers_.push_back(priv_matmul(point_, powers_.back()));
+        for (int i = 1; i <= eta; ++i) {
+            powers_.push_back(priv_matmul(point_, powers_.back()));
+        }
         // the box of every order of the input solution, and of the remainder
         for (int i = 0; i <= eta; ++i) {
             const auto [lo, hi] = priv_float_taylor_coeff(r, i + 1);
@@ -77,7 +79,9 @@ class Series {
     /// remainder, added one after the other.
     Zonotope input_solution(const Zonotope &V) const {
         Zonotope S = V.linear_map(terms_[0]);
-        for (std::size_t i = 1; i < terms_.size(); ++i) S = S.plus(V.linear_map(terms_[i]));
+        for (std::size_t i = 1; i < terms_.size(); ++i) {
+            S = S.plus(V.linear_map(terms_[i]));
+        }
         return S.plus(V.linear_map(spread_));
     }
 
@@ -101,8 +105,11 @@ std::optional<int> priv_float_order(const Tensor &A, double time_step, int taylo
     const double nrm =
         priv_float_norm_upper_bound(priv_float_smul(Interval::matrix(A, A), time_step, time_step));
     const int first = std::max(taylor_terms, 2);
-    for (int eta = first; eta < first + 4096; ++eta)
-        if (nrm <= double(eta + 2) * 0.5) return eta;
+    for (int eta = first; eta < first + 4096; ++eta) {
+        if (nrm <= double(eta + 2) * 0.5) {
+            return eta;
+        }
+    }
     return std::nullopt;
 }
 
@@ -122,8 +129,9 @@ struct FloatStepper::Matrices {
 
 // The order is searched once; without an admissible one there are no matrices
 FloatStepper::FloatStepper(const Tensor &A, double time_step, int taylor_terms) {
-    if (const std::optional<int> order = priv_float_order(A, time_step, taylor_terms))
+    if (const std::optional<int> order = priv_float_order(A, time_step, taylor_terms)) {
         m_ = std::make_unique<Matrices>(A, *order, time_step);
+    }
 }
 
 FloatStepper::~FloatStepper() = default;
@@ -200,7 +208,9 @@ std::optional<FloatStep> priv_float_one_step(const Tensor &A, const Tensor &xs, 
                                              const Zonotope &R, double time_step, int taylor_terms,
                                              int zonotope_order) {
     const FloatStepper stepper(A, time_step, taylor_terms);
-    if (!stepper.admissible()) return std::nullopt;
+    if (!stepper.admissible()) {
+        return std::nullopt;
+    }
     return stepper.step(xs, V, R, zonotope_order);
 }
 

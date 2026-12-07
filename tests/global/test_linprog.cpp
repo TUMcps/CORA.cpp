@@ -26,16 +26,23 @@ double brute_force(const std::vector<double> &f, const std::vector<double> &A,
                    const std::vector<double> &b) {
     const int m = static_cast<int>(b.size());
     double best = 1e300;
-    for (int i = 0; i < m; ++i)
+    for (int i = 0; i < m; ++i) {
         for (int j = i + 1; j < m; ++j) {
             const double det = A[2 * i] * A[2 * j + 1] - A[2 * i + 1] * A[2 * j];
-            if (std::abs(det) < 1e-12) continue;
+            if (std::abs(det) < 1e-12) {
+                continue;
+            }
             const double x = (b[i] * A[2 * j + 1] - A[2 * i + 1] * b[j]) / det;
             const double y = (A[2 * i] * b[j] - b[i] * A[2 * j]) / det;
             bool ok = true;
-            for (int k = 0; k < m; ++k) ok = ok && A[2 * k] * x + A[2 * k + 1] * y <= b[k] + 1e-9;
-            if (ok) best = std::min(best, f[0] * x + f[1] * y);
+            for (int k = 0; k < m; ++k) {
+                ok = ok && A[2 * k] * x + A[2 * k + 1] * y <= b[k] + 1e-9;
+            }
+            if (ok) {
+                best = std::min(best, f[0] * x + f[1] * y);
+            }
         }
+    }
     return best;
 }
 
@@ -187,7 +194,9 @@ void multipliers() {
         lp.lb.assign(std::size_t(n), -1.0);
         lp.ub.assign(std::size_t(n), 1.0);
         r = linprog(lp);
-        if (r.status != Status::optimal) continue;
+        if (r.status != Status::optimal) {
+            continue;
+        }
         // the dual value over the box [-1, 1]^n
         double dual = 0.0;
         bool signs = true;
@@ -199,9 +208,10 @@ void multipliers() {
         // the residual of the stationarity condition, paid by the box
         for (int j = 0; j < n; ++j) {
             double g = lp.f[std::size_t(j)] + r.dual_eq[0] * e[std::size_t(j)];
-            for (int i = 0; i < rows; ++i)
+            for (int i = 0; i < rows; ++i) {
                 g += r.dual_ineq[std::size_t(i)] *
                      lp.Aineq[std::size_t(i) * std::size_t(n) + std::size_t(j)];
+            }
             dual -= std::abs(g);
         }
         check(signs && std::abs(dual - r.fval) < 1e-7, "strong duality " + std::to_string(trial));
@@ -219,16 +229,25 @@ void shared_phase_one() {
         // random rows, equalities and the unit box
         lp.Aineq.assign(std::size_t(rows) * std::size_t(n), 0.0);
         lp.bineq.assign(std::size_t(rows), 0.0);
-        for (double &x : lp.Aineq) rng.uniform(&x, 1, -0.5, 0.5);
-        for (double &x : lp.bineq) rng.uniform(&x, 1, 0.5, 1.5);
+        for (double &x : lp.Aineq) {
+            rng.uniform(&x, 1, -0.5, 0.5);
+        }
+        for (double &x : lp.bineq) {
+            rng.uniform(&x, 1, 0.5, 1.5);
+        }
         lp.Aeq.assign(2 * std::size_t(n), 0.0);
-        for (double &x : lp.Aeq) rng.uniform(&x, 1, -0.5, 0.5);
+        for (double &x : lp.Aeq) {
+            rng.uniform(&x, 1, -0.5, 0.5);
+        }
         lp.beq = {0.1, -0.05};
         lp.lb.assign(std::size_t(n), -1.0);
         lp.ub.assign(std::size_t(n), 1.0);
         std::vector<std::vector<double>> costs(4, std::vector<double>(std::size_t(n)));
-        for (auto &f : costs)
-            for (double &x : f) rng.uniform(&x, 1, -0.5, 0.5);
+        for (auto &f : costs) {
+            for (double &x : f) {
+                rng.uniform(&x, 1, -0.5, 0.5);
+            }
+        }
         // together and one by one
         const std::vector<LinProgResult> together = linprog_costs(lp, costs);
         bool same = together.size() == costs.size();
@@ -249,8 +268,9 @@ void shared_phase_one() {
     none.beq = {5.0};
     none.lb = {0.0};
     none.ub = {1.0};
-    for (const LinProgResult &r : linprog_costs(none, {{1.0}, {-1.0}}))
+    for (const LinProgResult &r : linprog_costs(none, {{1.0}, {-1.0}})) {
         check(r.status == Status::infeasible, "infeasible for every cost");
+    }
 }
 
 } // namespace

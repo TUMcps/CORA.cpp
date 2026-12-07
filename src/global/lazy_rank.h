@@ -34,7 +34,9 @@ class LazyRank {
 
     /// The ranking of the keys 0, 1, ...
     explicit LazyRank(const std::vector<double> &key) : entries_(key.size()) {
-        for (std::size_t i = 0; i < key.size(); ++i) entries_[i] = {key[i], i};
+        for (std::size_t i = 0; i < key.size(); ++i) {
+            entries_[i] = {key[i], i};
+        }
     }
 
     /// The ranking of the entries (key, index); the indices must be increasing.
@@ -45,7 +47,9 @@ class LazyRank {
 
     /// The next entry (not empty); the entries up to it are sorted.
     const Entry &peek() {
-        if (pos_ == sorted_) extend();
+        if (pos_ == sorted_) {
+            extend();
+        }
         return entries_[pos_];
     }
 
@@ -53,7 +57,9 @@ class LazyRank {
 
   private:
     static bool less(const Entry &a, const Entry &b) {
-        if (a.first != b.first) return a.first < b.first;
+        if (a.first != b.first) {
+            return a.first < b.first;
+        }
         return a.second < b.second;
     }
 
@@ -61,10 +67,14 @@ class LazyRank {
     /// last block takes whatever remains once it is less than twice as long.
     void extend() {
         std::size_t end = std::max<std::size_t>(256, 4 * sorted_);
-        if (2 * end >= entries_.size()) end = entries_.size();
+        if (2 * end >= entries_.size()) {
+            end = entries_.size();
+        }
         const auto from = entries_.begin() + static_cast<std::ptrdiff_t>(sorted_);
         const auto to = entries_.begin() + static_cast<std::ptrdiff_t>(end);
-        if (end < entries_.size()) std::nth_element(from, to, entries_.end(), less);
+        if (end < entries_.size()) {
+            std::nth_element(from, to, entries_.end(), less);
+        }
         std::sort(from, to, less);
         sorted_ = end;
     }

@@ -88,8 +88,11 @@ LinParamSys aux_switching(ParamType type) {
 /// The lowest bound of x1, x4 and x7 over the sets.
 double aux_lowest(const std::vector<Zonotope> &sets) {
     double low = std::numeric_limits<double>::infinity();
-    for (const Zonotope &S : sets)
-        for (double v : S.project({0, 3, 6})->interval().inf().data()) low = std::min(low, v);
+    for (const Zonotope &S : sets) {
+        for (double v : S.project({0, 3, 6})->interval().inf().data()) {
+            low = std::min(low, v);
+        }
+    }
     return low;
 }
 
@@ -122,10 +125,11 @@ bool aux_plad(bool bnd42) {
     for (int i = 0; i < 4; ++i) {
         const ReachSet<> R = (i % 2 == 0 ? sys_c : sys_n).reach(problem, a);
         // BND42 checks every set, BND30 the first of each call (the script's length(R(i)))
-        if (bnd42)
+        if (bnd42) {
             checked.insert(checked.end(), R.time_interval.begin(), R.time_interval.end());
-        else
+        } else {
             checked.push_back(R.time_interval.front());
+        }
         problem.initial_set = R.time_point.back();
     }
     return aux_above(checked, bnd42 ? 42 : 30);
@@ -135,10 +139,13 @@ bool aux_plad(bool bnd42) {
 /// aux_inViaProj: its comment says Z1 in Z2, its call contains(Z1proj, Z2proj) the converse).
 bool aux_in_via_proj(const Zonotope &Z1, const Zonotope &Z2) {
     const int64_t n = Z1.dim();
-    for (int64_t i = 0; i < n; ++i)
-        for (int64_t j = i + 1; j < n; ++j)
-            if (!Z1.project({i, j}).as<Zonotope>().contains(Z2.project({i, j}).as<Zonotope>()))
+    for (int64_t i = 0; i < n; ++i) {
+        for (int64_t j = i + 1; j < n; ++j) {
+            if (!Z1.project({i, j}).as<Zonotope>().contains(Z2.project({i, j}).as<Zonotope>())) {
                 return false;
+            }
+        }
+    }
     return true;
 }
 
@@ -186,15 +193,16 @@ int main(int argc, char **argv) {
         const auto start = std::chrono::steady_clock::now();
         bool verified = false;
         std::string label = name;
-        if (name == "PLAA01_BND42" || name == "PLAA01_BND50")
+        if (name == "PLAA01_BND42" || name == "PLAA01_BND50") {
             verified = aux_plaa(name == "PLAA01_BND42");
-        else if (name == "PLAD01_BND30" || name == "PLAD01_BND42")
+        } else if (name == "PLAD01_BND30" || name == "PLAD01_BND42") {
             verified = aux_plad(name == "PLAD01_BND42");
-        else if (name == "PLAN01") {
+        } else if (name == "PLAN01") {
             verified = aux_plan();
             label = "PLAN01_UNB50";
-        } else
+        } else {
             CORA_FAIL(Error::wrong_value, "platoon: unknown instance " + name);
+        }
         const std::chrono::duration<double> wall = std::chrono::steady_clock::now() - start;
         label[6] = '-';
         cora::bench::print_line("Platoon", label, verified, wall.count());

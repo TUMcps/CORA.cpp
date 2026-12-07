@@ -34,8 +34,9 @@ namespace {
 
 /// Raises if the inputs of Zonotope::mat_zonotope are wrong.
 void aux_check_inputs(int64_t elem_rank) {
-    if (!(elem_rank == 1))
+    if (!(elem_rank == 1)) {
         CORA_FAIL(Error::not_supported, std::string("mat_zonotope: a vector zonotope"));
+    }
 }
 
 } // namespace
@@ -46,7 +47,9 @@ void aux_check_inputs(int64_t elem_rank) {
 Zonotope Zonotope::mat_zonotope() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(elem_rank_);
+    if (checks.on()) {
+        aux_check_inputs(elem_rank_);
+    }
 
     // 1. shape of the generators
     Shape shape = G_.shape();

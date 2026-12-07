@@ -41,10 +41,11 @@ Batch ReplayBuffer::sample(int64_t batch) {
     InputChecks checks;
 
     // 1. fail if there is nothing to sample
-    if (!(size_ > 0 && batch > 0))
+    if (!(size_ > 0 && batch > 0)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("ReplayBuffer::sample: ") +
                       (size_ == 0 ? "the buffer is empty" : "the batch size must be positive"));
+    }
     // 2. the indices come from a seeded CPU generator, moved to the device
     const torch::Tensor at =
         torch::randint(size_, {batch}, generator_, torch::TensorOptions().dtype(torch::kLong))
@@ -53,7 +54,9 @@ Batch ReplayBuffer::sample(int64_t batch) {
     Batch b{state_.index_select(0, at), action_.index_select(0, at), reward_.index_select(0, at),
             next_state_.index_select(0, at), terminated_.index_select(0, at)};
     // 4. its action generators
-    if (gens_.defined()) b.action_gens = gens_.index_select(0, at);
+    if (gens_.defined()) {
+        b.action_gens = gens_.index_select(0, at);
+    }
     // 5. the batch
     return b;
 }

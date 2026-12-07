@@ -39,7 +39,9 @@ bool priv_bundle_is_empty(const ZonoBundle &bundle) {
 
 bool priv_con_zonotope_in_zonotope(const ConZonotope &A, const Zonotope &B, double tol) {
     const ConZonotope inner = A.compact();
-    if (inner.factor_programs().is_empty()) return true;
+    if (inner.factor_programs().is_empty()) {
+        return true;
+    }
     // the largest value of A along every facet normal of B stays below the facet's offset
     const Polytope P = B.polytope();
     const Tensor &C = P.A();
@@ -47,7 +49,9 @@ bool priv_con_zonotope_in_zonotope(const ConZonotope &A, const Zonotope &B, doub
     for (std::size_t k = 0; k < d.size(); ++k) {
         const Tensor row = C.slice(-2, int64_t(k), int64_t(k) + 1).squeeze(-2);
         const double largest = inner.support_function_range(row).sup().item();
-        if (!(largest <= d[k] || within_tol(largest, d[k], tol))) return false;
+        if (!(largest <= d[k] || within_tol(largest, d[k], tol))) {
+            return false;
+        }
     }
     return true;
 }

@@ -32,7 +32,9 @@ std::atomic<long long> aux_allocations{0};
 // Every tensor's memory and every shared state comes from here: count them.
 void *operator new(std::size_t n) {
     ++aux_allocations;
-    if (void *p = std::malloc(n == 0 ? 1 : n)) return p;
+    if (void *p = std::malloc(n == 0 ? 1 : n)) {
+        return p;
+    }
     throw std::bad_alloc();
 }
 void operator delete(void *p) noexcept { std::free(p); }

@@ -56,16 +56,23 @@ void minnorm_is_the_inradius(const std::string &b) {
         for (int k = 0; k < 400; ++k) {
             std::vector<double> d = test::random_direction(rng, n);
             double len = 0, shift = 0;
-            for (int i = 0; i < n; ++i) len += d[i] * d[i];
+            for (int i = 0; i < n; ++i) {
+                len += d[i] * d[i];
+            }
             len = std::sqrt(len);
-            for (int i = 0; i < n; ++i) shift += d[i] / len * Z.center().data()[i];
+            for (int i = 0; i < n; ++i) {
+                shift += d[i] / len * Z.center().data()[i];
+            }
             const double reach = test::support(Z, d) / len - shift;
             check(reach >= val - 1e-9, b + ": the ball of radius minnorm leaves the zonotope");
             least = std::min(least, reach);
         }
         check(least <= val * 1.5 + 1e-9, b + ": sampled directions come close to the inradius");
+        // how far the minimizer is from the center
         double distance = 0;
-        for (int i = 0; i < n; ++i) distance += std::pow(x.data()[i] - Z.center().data()[i], 2);
+        for (int i = 0; i < n; ++i) {
+            distance += std::pow(x.data()[i] - Z.center().data()[i], 2);
+        }
         // the point lies at the distance
         check(close(std::sqrt(distance), val, 1e-9), b + ": the point lies at distance minnorm");
         check(Z.contains(x, "exact", 1e-9), b + ": and in the zonotope");

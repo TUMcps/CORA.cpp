@@ -55,8 +55,9 @@ void zonotope_is_the_box(const std::string &b) {
               b + ": the interval hull of the zonotope is the box");
         const Tensor x = I.rand_point(20, rng).matrix_transpose();
         bool inside = true;
-        for (int k = 0; k < 20; ++k)
+        for (int k = 0; k < 20; ++k) {
             inside = inside && Z.contains(x.slice(-1, k, k + 1).matrix_transpose());
+        }
         check(inside, b + ": a sample of the box is in the zonotope");
     }
 }

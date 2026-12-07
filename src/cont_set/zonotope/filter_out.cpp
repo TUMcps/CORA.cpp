@@ -39,14 +39,17 @@ namespace {
 
 /// Raises if the inputs of Zonotope::filter_out are wrong.
 void aux_check_inputs(const std::vector<Zonotope> &Zs) {
-    if (!(!Zs.empty()))
+    if (!(!Zs.empty())) {
         CORA_FAIL(Error::wrong_value,
                   std::string("filter_out: the list of zonotopes must not be empty"));
-    for (const Zonotope &Z : Zs)
-        if (!(Z.dim() == Zs.front().dim() && Z.center().ndim() == 1))
+    }
+    for (const Zonotope &Z : Zs) {
+        if (!(Z.dim() == Zs.front().dim() && Z.center().ndim() == 1)) {
             CORA_FAIL(Error::wrong_value,
                       "filter_out: the zonotopes must be single sets of one dimension, got " +
                           shape_text(Z.center().shape()));
+        }
+    }
 }
 
 } // namespace
@@ -57,16 +60,21 @@ void aux_check_inputs(const std::vector<Zonotope> &Zs) {
 std::vector<int64_t> Zonotope::filter_out(const std::vector<Zonotope> &Zs) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(Zs);
+    if (checks.on()) {
+        aux_check_inputs(Zs);
+    }
 
     // 1. indices of the cells that stay
     std::vector<int64_t> kept;
     // 2. a cell stays unless another one contains it
     for (std::size_t i = 0; i < Zs.size(); ++i) {
         bool covered = false;
-        for (std::size_t j = 0; j < Zs.size() && !covered; ++j)
+        for (std::size_t j = 0; j < Zs.size() && !covered; ++j) {
             covered = j != i && Zs[j].contains(Zs[i]);
-        if (!covered) kept.push_back(int64_t(i));
+        }
+        if (!covered) {
+            kept.push_back(int64_t(i));
+        }
     }
     // 3. indices
     return kept;

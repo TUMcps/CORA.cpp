@@ -130,7 +130,9 @@ struct Pass {
 /// The largest entry of t.
 double aux_max_all(const Tensor &t) {
     double m = -std::numeric_limits<double>::infinity();
-    for (double v : t.max(-1, true).data()) m = std::max(m, v);
+    for (double v : t.max(-1, true).data()) {
+        m = std::max(m, v);
+    }
     return m;
 }
 
@@ -145,11 +147,12 @@ Csr aux_csr(const std::vector<double> &m, int64_t n) {
     Csr c;
     c.row_ptr.assign(1, 0);
     for (int64_t i = 0; i < n; ++i) {
-        for (int64_t j = 0; j < n; ++j)
+        for (int64_t j = 0; j < n; ++j) {
             if (m[i * n + j] != 0) {
                 c.col_idx.push_back(j);
                 c.val.push_back(m[i * n + j]);
             }
+        }
         c.row_ptr.push_back(static_cast<int64_t>(c.val.size()));
     }
     return c;
@@ -180,13 +183,19 @@ std::vector<double> aux_mul_rows(const std::vector<double> &x, int64_t n, double
         [[maybe_unused]] const VerifyFlushDenormals flush; // the flag is per thread
         const int64_t i0 = blk * kRows, i1 = std::min(n, i0 + kRows);
         for (int64_t k = 0; k < n; ++k) {
-            if (empty(k)) continue;
+            if (empty(k)) {
+                continue;
+            }
             for (int64_t i = i0; i < i1; ++i) {
                 const double xik = x[i * n + k];
-                if (xik != 0) add(k, xik, &out[i * n]);
+                if (xik != 0) {
+                    add(k, xik, &out[i * n]);
+                }
             }
         }
-        for (int64_t e = i0 * n; e < i1 * n; ++e) out[e] /= d;
+        for (int64_t e = i0 * n; e < i1 * n; ++e) {
+            out[e] /= d;
+        }
     }
     return out;
 }
@@ -196,8 +205,9 @@ std::vector<double> aux_mul_csr(const std::vector<double> &x, const Csr &B, int6
     return aux_mul_rows(
         x, n, d, [&](int64_t k) { return B.row_ptr[k] == B.row_ptr[k + 1]; },
         [&](int64_t k, double xik, double *row) {
-            for (int64_t q = B.row_ptr[k]; q < B.row_ptr[k + 1]; ++q)
+            for (int64_t q = B.row_ptr[k]; q < B.row_ptr[k + 1]; ++q) {
                 row[B.col_idx[q]] += xik * B.val[q];
+            }
         });
 }
 
@@ -211,9 +221,15 @@ Banded aux_banded(const std::vector<double> &m, int64_t n) {
     for (int64_t k = 0; k < n; ++k) {
         const double *row = &m[k * n];
         int64_t lo = 0, hi = n;
-        while (lo < hi && row[lo] == 0) ++lo;
-        while (hi > lo && row[hi - 1] == 0) --hi;
-        if (lo == hi) lo = hi = 0;
+        while (lo < hi && row[lo] == 0) {
+            ++lo;
+        }
+        while (hi > lo && row[hi - 1] == 0) {
+            --hi;
+        }
+        if (lo == hi) {
+            lo = hi = 0;
+        }
         b.lo[k] = lo;
         b.hi[k] = hi;
         b.val.insert(b.val.end(), row + lo, row + hi);
@@ -230,21 +246,27 @@ std::vector<double> aux_mul_band(const std::vector<double> &x, const Banded &B, 
         x, n, d, [&](int64_t k) { return B.lo[k] == B.hi[k]; },
         [&](int64_t k, double xik, double *row) {
             const double *v = &B.val[B.offset[k]] - B.lo[k];
-            for (int64_t j = B.lo[k]; j < B.hi[k]; ++j) row[j] += xik * v[j];
+            for (int64_t j = B.lo[k]; j < B.hi[k]; ++j) {
+                row[j] += xik * v[j];
+            }
         });
 }
 
 /// The multiplications that square m are cheaper as sparse rows than as a dense product.
 bool aux_sparse_square_wins(const std::vector<double> &m, int64_t n) {
     std::vector<double> row_count(n, 0.0), col_count(n, 0.0);
-    for (int64_t i = 0; i < n; ++i)
-        for (int64_t j = 0; j < n; ++j)
+    for (int64_t i = 0; i < n; ++i) {
+        for (int64_t j = 0; j < n; ++j) {
             if (m[i * n + j] != 0) {
                 row_count[i] += 1;
                 col_count[j] += 1;
             }
+        }
+    }
     double flops = 0;
-    for (int64_t k = 0; k < n; ++k) flops += col_count[k] * row_count[k];
+    for (int64_t k = 0; k < n; ++k) {
+        flops += col_count[k] * row_count[k];
+    }
     return flops < 0.1 * double(n) * double(n) * double(n);
 }
 
@@ -254,21 +276,28 @@ bool aux_sparse_square_wins(const std::vector<double> &m, int64_t n) {
 /// e^{A time_step} by scaling and squaring with a Taylor series of the scaled A, whose terms are
 /// products with sparse A; the first squarings stay sparse too. A dense A uses the backend.
 Tensor aux_expm(const Tensor &A, const Expmat &E, double time_step) {
-    if (!E.sparse_a) return (A * time_step).expm();
+    if (!E.sparse_a) {
+        return (A * time_step).expm();
+    }
     const int64_t n = A.shape()[0];
     // The scaled norm the series takes: 2^k / k! is below 1e-18 at k = 27.
     const double theta = 2.0;
     std::vector<double> col_sum(n, 0.0);
-    for (std::size_t q = 0; q < E.a.val.size(); ++q)
+    for (std::size_t q = 0; q < E.a.val.size(); ++q) {
         col_sum[E.a.col_idx[q]] += std::abs(E.a.val[q]);
+    }
     const double norm1 = *std::max_element(col_sum.begin(), col_sum.end()) * time_step;
     const int s = norm1 > theta ? static_cast<int>(std::ceil(std::log2(norm1 / theta))) : 0;
     const double h = std::ldexp(time_step, -s);
     // The Taylor series of e^{A h}: term_k = term_{k-1} (A h) / k, summed until it is negligible.
     Csr X = E.a;
-    for (double &v : X.val) v *= h;
+    for (double &v : X.val) {
+        v *= h;
+    }
     std::vector<double> sum(n * n, 0.0), term(n * n, 0.0);
-    for (int64_t i = 0; i < n; ++i) sum[i * n + i] = term[i * n + i] = 1.0;
+    for (int64_t i = 0; i < n; ++i) {
+        sum[i * n + i] = term[i * n + i] = 1.0;
+    }
     for (int k = 1; k <= 60; ++k) {
         term = aux_mul_csr(term, X, n, k);
         double max_term = 0, max_sum = 0;
@@ -277,7 +306,9 @@ Tensor aux_expm(const Tensor &A, const Expmat &E, double time_step) {
             max_term = std::max(max_term, std::abs(term[i]));
             max_sum = std::max(max_sum, std::abs(sum[i]));
         }
-        if (max_term <= numerics::kExpmTermRatio * max_sum) break;
+        if (max_term <= numerics::kExpmTermRatio * max_sum) {
+            break;
+        }
     }
     // Square back up to e^{A time_step}; sparse products while they are cheaper than a dense one.
     int squared = 0;
@@ -289,7 +320,9 @@ Tensor aux_expm(const Tensor &A, const Expmat &E, double time_step) {
         ++squared;
     }
     Tensor result = Tensor::like(A, sum, {n, n});
-    for (; squared < s; ++squared) result = result.matmul(result);
+    for (; squared < s; ++squared) {
+        result = result.matmul(result);
+    }
     return result;
 }
 
@@ -316,7 +349,9 @@ IntMat aux_center_radius(const Tensor &A, const VerifyCorrection &M) {
 bool aux_intmat(const Tensor &A, bool isu, Expmat &E, double time_step, IntMat &F, IntMat &G) {
     const std::optional<VerifyCorrection> f =
         priv_verify_correction_state(*E.powers, E.scales, time_step);
-    if (!f) return false;
+    if (!f) {
+        return false;
+    }
     F = aux_center_radius(A, *f);
     if (!isu) {
         G = IntMat{A.zeros_like(), A.zeros_like()};
@@ -324,7 +359,9 @@ bool aux_intmat(const Tensor &A, bool isu, Expmat &E, double time_step, IntMat &
     }
     const std::optional<VerifyCorrection> g =
         priv_verify_correction_input(*E.powers, E.scales, time_step);
-    if (!g) return false;
+    if (!g) {
+        return false;
+    }
     G = aux_center_radius(A, *g);
     return true;
 }
@@ -333,13 +370,19 @@ bool aux_intmat(const Tensor &A, bool isu, Expmat &E, double time_step, IntMat &
 /// sum_j A^{j-1} dt^j / j! until it stops changing if A is singular; empty if it diverges.
 std::optional<Tensor> aux_particular(const Tensor &A, const Tensor &X, Expmat &E,
                                      const Tensor &Delta, double time_step) {
-    if (E.Ainv) return E.Ainv->matmul((Delta - A.eye_like()).matmul(X));
+    if (E.Ainv) {
+        return E.Ainv->matmul((Delta - A.eye_like()).matmul(X));
+    }
     Tensor Asum = A.eye_like() * time_step;
     for (int eta = 2;; ++eta) {
         const Tensor add_term = aux_power_tensor(E, A, eta - 1) * (std::pow(time_step, eta) / eta);
         // Too large a step size diverges; an unbounded loop would never end.
-        if (std::isinf(aux_max_all(add_term.abs())) || eta > 1000) return std::nullopt;
-        if (aux_all_le(add_term.abs(), Asum.abs() * machine_eps())) break;
+        if (std::isinf(aux_max_all(add_term.abs())) || eta > 1000) {
+            return std::nullopt;
+        }
+        if (aux_all_le(add_term.abs(), Asum.abs() * machine_eps())) {
+            break;
+        }
         Asum = Asum + add_term;
     }
     return Asum.matmul(X);
@@ -360,8 +403,12 @@ std::optional<Tensor> aux_over_pu(const Tensor &A, const Tensor &GU, Expmat &E, 
             diag[i] += add_diag[i];
         }
         parts.push_back(add);
-        if (stop) break;
-        if (++eta == kMaxEta) return std::nullopt;
+        if (stop) {
+            break;
+        }
+        if (++eta == kMaxEta) {
+            return std::nullopt;
+        }
     }
     return Tensor::concat(parts, -1);
 }
@@ -378,9 +425,13 @@ SpecRows aux_spec_rows(const std::vector<Specification> &specs, bool normalize =
     auto add = [&](const SpecRow &h, double sign) {
         const std::vector<double> &a = h.a; // a nonzero row of p entries (checked by verify)
         double norm = 0;
-        for (double v : a) norm += v * v;
+        for (double v : a) {
+            norm += v * v;
+        }
         norm = normalize ? std::sqrt(norm) : 1.0;
-        for (double v : a) rows.Cs.push_back(sign * v / norm);
+        for (double v : a) {
+            rows.Cs.push_back(sign * v / norm);
+        }
         rows.ds.push_back(sign * h.b / norm);
         ++rows.nr;
     };
@@ -389,7 +440,9 @@ SpecRows aux_spec_rows(const std::vector<Specification> &specs, bool normalize =
         // Each halfspace of a safe set is a row of its own: the set holds if all of them do.
         switch (spec.type()) {
         case SpecType::safe_set:
-            for (const SpecRow &h : halfspaces) add(h, 1.0);
+            for (const SpecRow &h : halfspaces) {
+                add(h, 1.0);
+            }
             break;
         case SpecType::unsafe_set:
             add(halfspaces[0], -1.0); // one halfspace (checked by verify)
@@ -441,7 +494,9 @@ std::vector<double> aux_propagate(const std::vector<double> &l0, const Banded &D
 #pragma omp parallel num_threads(threads) if (threads > 1)
     {
         std::optional<VerifyFlushDenormals> flushing; // the flag is per thread
-        if (flush) flushing.emplace();
+        if (flush) {
+            flushing.emplace();
+        }
 #ifdef _OPENMP
         const int64_t t = omp_get_thread_num(), nt = omp_get_num_threads();
 #else
@@ -459,11 +514,17 @@ std::vector<double> aux_propagate(const std::vector<double> &l0, const Banded &D
                 for (int64_t k = k0; k < std::min(n, k0 + block); ++k) {
                     const double xk = x[k];
                     const int64_t j0 = std::max(c0, D.lo[k]), j1 = std::min(c1, D.hi[k]);
-                    if (xk == 0 || j0 >= j1) continue;
+                    if (xk == 0 || j0 >= j1) {
+                        continue;
+                    }
                     const double *v = &D.val[D.offset[k] - D.lo[k]];
-                    for (int64_t j = j0; j < j1; ++j) sum[j - c0] += xk * v[j];
+                    for (int64_t j = j0; j < j1; ++j) {
+                        sum[j - c0] += xk * v[j];
+                    }
                 }
-                for (int64_t j = c0; j < c1; ++j) y[j] += sum[j - c0];
+                for (int64_t j = c0; j < c1; ++j) {
+                    y[j] += sum[j - c0];
+                }
             }
             // the next row needs this one whole
 #pragma omp barrier
@@ -492,7 +553,9 @@ Pass aux_pass(const Zonotope &R0, const Tensor &l_t, const std::vector<double> &
         pass.LT = Tensor::like(l_t, aux_propagate(l_t.data(), D, N), {N + 1, n});
     } else {
         std::vector<Tensor> rows{l_t};
-        for (int k = 0; k < N; ++k) rows.push_back(rows.back().matmul(Delta));
+        for (int k = 0; k < N; ++k) {
+            rows.push_back(rows.back().matmul(Delta));
+        }
         pass.LT = Tensor::concat(rows, -2);
     }
     const std::vector<double> ltc = pass.LT.matmul(aux_center_column(R0)).data();
@@ -504,18 +567,23 @@ Pass aux_pass(const Zonotope &R0, const Tensor &l_t, const std::vector<double> &
         std::vector<Tensor> cols;
         Tensor P = Pu.zeros_like();
         cols.reserve(N);
-        for (int k = 0; k < N; ++k) cols.push_back(P = Delta.matmul(P) + Pu);
+        for (int k = 0; k < N; ++k) {
+            cols.push_back(P = Delta.matmul(P) + Pu);
+        }
         PuProj = l_t.matmul(Tensor::concat(cols, -1)).data();
     }
     pass.affine_tp.assign(std::size_t(N + 1) * S, 0.0);
-    for (int k = 0; k <= N; ++k)
+    for (int k = 0; k <= N; ++k) {
         for (int s = 0; s < S; ++s) {
             const std::size_t r = std::size_t(k) * S + s;
             double sum_abs = 0;
-            for (int64_t j = 0; j < m0; ++j) sum_abs += std::abs(pass.ltg[r * m0 + j]);
+            for (int64_t j = 0; j < m0; ++j) {
+                sum_abs += std::abs(pass.ltg[r * m0 + j]);
+            }
             const double Pus = (isu && k > 0) ? PuProj[std::size_t(s) * N + (k - 1)] : 0.0;
             pass.affine_tp[r] = -ds[s] + ltc[r] + sum_abs + Pus;
         }
+    }
 
     // The curvature term F R0 + G u, evaluated along l_k for k < N.
     const Tensor cx = F.center.matmul(aux_center_column(R0)),
@@ -540,9 +608,13 @@ Pass aux_pass(const Zonotope &R0, const Tensor &l_t, const std::vector<double> &
     pass.Cbloat.assign(std::size_t(N) * S, 0.0);
     for (std::size_t r = 0; r < pass.Cbloat.size(); ++r) {
         double sum_abs = 0;
-        for (int64_t j = 0; j < m0; ++j) sum_abs += std::abs(lg1[r * m0 + j]);
+        for (int64_t j = 0; j < m0; ++j) {
+            sum_abs += std::abs(lg1[r * m0 + j]);
+        }
         double c = lw[r * nw] + sum_abs + lr[r * nw];
-        if (isu) c = (c + lw[r * nw + 1]) + lr[r * nw + 1];
+        if (isu) {
+            c = (c + lw[r * nw + 1]) + lr[r * nw + 1];
+        }
         pass.Cbloat[r] = c;
     }
     // per row the bound is the center term, the absolute generator sums and the particular terms
@@ -561,7 +633,9 @@ constexpr double kBoundLimit = 536870912.0; // 2^29: the largest exponent of the
 template <class F>
 double aux_sum_up(int64_t n, const F &f) {
     double sum = 0;
-    for (int64_t j = n - 1; j >= 0; --j) sum = f(j) + sum;
+    for (int64_t j = n - 1; j >= 0; --j) {
+        sum = f(j) + sum;
+    }
     return sum;
 }
 
@@ -619,9 +693,13 @@ SupportBounds aux_support_bounds(const std::vector<double> &ltc, const std::vect
 double aux_exp_up(double a) {
     constexpr int kDepth = 30;
     double h = a;
-    for (int i = 0; i < kDepth; ++i) h *= 0.5;
+    for (int i = 0; i < kDepth; ++i) {
+        h *= 0.5;
+    }
     double u = (1.0 + h) + (h * h + h * h);
-    for (int i = 0; i < kDepth; ++i) u = u * u;
+    for (int i = 0; i < kDepth; ++i) {
+        u = u * u;
+    }
     return u;
 }
 
@@ -629,8 +707,12 @@ double aux_exp_up(double a) {
 int64_t aux_steps_to(const ExactTime &tf, double dt) {
     auto N = static_cast<int64_t>(std::ceil(tf.nearest() / dt));
     const ExactTime step(dt);
-    while (step.times(static_cast<std::uint32_t>(N)) < tf) ++N;
-    while (N > 0 && tf <= step.times(static_cast<std::uint32_t>(N - 1))) --N;
+    while (step.times(static_cast<std::uint32_t>(N)) < tf) {
+        ++N;
+    }
+    while (N > 0 && tf <= step.times(static_cast<std::uint32_t>(N - 1))) {
+        --N;
+    }
     return N;
 }
 
@@ -639,7 +721,9 @@ int64_t aux_steps_to(const ExactTime &tf, double dt) {
 /// max(0, max_l x_l / s_l): CORALean's maximum zero (maximumOver fun l => divUp (x l) (s l)).
 double aux_scaled_max(const std::vector<double> &x, const std::vector<double> &s) {
     double beta = 0;
-    for (std::size_t l = 0; l < x.size(); ++l) beta = std::max(beta, x[l] / s[l]);
+    for (std::size_t l = 0; l < x.size(); ++l) {
+        beta = std::max(beta, x[l] / s[l]);
+    }
     return beta;
 }
 
@@ -661,7 +745,9 @@ std::optional<SoundInputBoxes> aux_input_boxes(Expmat &E, const SoundRun &run, i
     if (in.has_u || in.has_m) {
         std::optional<VerifyInputSolution> I =
             priv_verify_input_solution(*E.powers, E.scales, dt, in.u0, in.M, k);
-        if (!I) return std::nullopt;
+        if (!I) {
+            return std::nullopt;
+        }
         b.w_lo = std::move(I->w_lo);
         b.w_hi = std::move(I->w_hi);
         b.V = std::move(I->V);
@@ -672,12 +758,16 @@ std::optional<SoundInputBoxes> aux_input_boxes(Expmat &E, const SoundRun &run, i
     if (in.has_u) {
         const std::optional<VerifyCorrection> G =
             priv_verify_correction_input(*E.powers, E.scales, dt);
-        if (!G) return std::nullopt;
+        if (!G) {
+            return std::nullopt;
+        }
         for (int64_t l = 0; l < n; ++l) {
             double lo = 0, hi = 0;
             for (int64_t j = n - 1; j >= 0; --j) {
                 const double u = in.u0[j];
-                if (u == 0) continue;
+                if (u == 0) {
+                    continue;
+                }
                 const double p = G->inf[std::size_t(l) * n + j] * u;
                 const double q = G->sup[std::size_t(l) * n + j] * u;
                 lo = std::min(p, q) + lo;
@@ -695,7 +785,9 @@ std::optional<SoundInputBoxes> aux_input_boxes(Expmat &E, const SoundRun &run, i
         double acc = 0;
         for (const std::vector<double> &Vi : b.V) {
             double rs = 0;
-            for (int64_t c = k - 1; c >= 0; --c) rs = std::abs(Vi[std::size_t(l) * k + c]) + rs;
+            for (int64_t c = k - 1; c >= 0; --c) {
+                rs = std::abs(Vi[std::size_t(l) * k + c]) + rs;
+            }
             acc = acc + rs;
         }
         mu[l] = acc + b.rho[l];
@@ -769,7 +861,9 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
     const Tensor wr = Tensor::like(A, Fr, {n, n}).matmul(vt);
     const std::vector<double> fv = Tensor::like(A, Fm, {n, n}).matmul(vt).data();
     double beta_f = 0;
-    for (int64_t i = 0; i < n; ++i) beta_f = std::max(beta_f, fv[i] / run.s[i]);
+    for (int64_t i = 0; i < n; ++i) {
+        beta_f = std::max(beta_f, fv[i] / run.s[i]);
+    }
     // the growth bound over N dt
     const double a = std::max(run.mu, 0.0) * (double(N) * dt);
     if (!(a <= kBoundLimit)) {
@@ -791,7 +885,9 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
                           {N + 1, n});
     } else {
         std::vector<Tensor> rows{run.L};
-        for (int64_t k = 0; k < N; ++k) rows.push_back(rows.back().matmul(D));
+        for (int64_t k = 0; k < N; ++k) {
+            rows.push_back(rows.back().matmul(D));
+        }
         LT = Tensor::concat(rows, -2);
     }
     // along every row by l: c, G, F_c c, F_c G, P_i M and their sum; by |l|: F_r v, s and rho
@@ -800,24 +896,33 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
     const int64_t k_in = has_input ? run.in.k : 0;
     const int64_t nv = has_input ? static_cast<int64_t>(inb->V.size()) : 0;
     std::vector<Tensor> cols{aux_center_column(R0)};
-    if (m0 > 0) cols.push_back(aux_generator_columns(R0));
+    if (m0 > 0) {
+        cols.push_back(aux_generator_columns(R0));
+    }
     cols.push_back(wc);
-    if (mw > 0) cols.push_back(WG);
+    if (mw > 0) {
+        cols.push_back(WG);
+    }
     if (k_in > 0 && nv > 0) {
         // the orders side by side, order by order
         std::vector<double> cat(std::size_t(n) * k_in * nv);
-        for (int64_t l = 0; l < n; ++l)
-            for (int64_t i = 0; i < nv; ++i)
-                for (int64_t c = 0; c < k_in; ++c)
+        for (int64_t l = 0; l < n; ++l) {
+            for (int64_t i = 0; i < nv; ++i) {
+                for (int64_t c = 0; c < k_in; ++c) {
                     cat[(std::size_t(l) * nv + i) * k_in + c] =
                         inb->V[std::size_t(i)][std::size_t(l) * k_in + c];
+                }
+            }
+        }
         cols.push_back(Tensor::like(A, cat, {n, nv * k_in}));
         cols.push_back(Tensor::like(A, inb->Vs, {n, k_in}));
     }
     const std::vector<double> lp = LT.matmul(Tensor::concat(cols, -1)).data();
     const Tensor LTabs = LT.abs();
     std::vector<Tensor> acols{wr, Tensor::like(A, run.s, {n, 1})};
-    if (has_input) acols.push_back(Tensor::like(A, inb->rho, {n, 1}));
+    if (has_input) {
+        acols.push_back(Tensor::like(A, inb->rho, {n, 1}));
+    }
     const std::vector<double> la = LTabs.matmul(Tensor::concat(acols, -1)).data();
     // the columns of the two products, row by row
     const std::size_t rows = std::size_t(N + 1) * S;
@@ -825,8 +930,11 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
     const int64_t wa = has_input ? 3 : 2;
     auto columns = [&](const std::vector<double> &P, int64_t width, int64_t from, int64_t count) {
         std::vector<double> out_cols(rows * std::size_t(count));
-        for (std::size_t r = 0; r < rows; ++r)
-            for (int64_t j = 0; j < count; ++j) out_cols[r * count + j] = P[r * width + from + j];
+        for (std::size_t r = 0; r < rows; ++r) {
+            for (int64_t j = 0; j < count; ++j) {
+                out_cols[r * count + j] = P[r * width + from + j];
+            }
+        }
         return out_cols;
     };
     const std::vector<double> ltc = columns(lp, wp, 0, 1);
@@ -842,12 +950,13 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
     std::vector<double> err(rows);
     {
         std::vector<double> acc = run.E0;
-        for (int64_t k = 0; k <= N; ++k)
+        for (int64_t k = 0; k <= N; ++k) {
             for (int q = 0; q < S; ++q) {
                 const std::size_t r = std::size_t(k) * S + q;
                 err[r] = Y * acc[q];
                 acc[q] = acc[q] + wn[r] * ball->r;
             }
+        }
     }
     const SupportBounds sb = aux_support_bounds(ltc, out.ltg, m0, err, run.beta_x);
     // the input along every row l_k, k < N: l'w, l'(G u0), the outer and inner support, summed
@@ -872,13 +981,17 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
             double t1 = 0;
             for (int64_t i = 0; i < nv; ++i) {
                 double rs = 0;
-                for (int64_t c = k - 1; c >= 0; --c) rs = std::abs(lv[(r * nv + i) * k + c]) + rs;
+                for (int64_t c = k - 1; c >= 0; --c) {
+                    rs = std::abs(lv[(r * nv + i) * k + c]) + rs;
+                }
                 t1 = t1 + rs;
             }
             const double t2 = lrho[r];
             outer[r] = (t1 + t2) + e * inb->beta_u;
             double mig = 0;
-            for (int64_t c = k - 1; c >= 0; --c) mig = std::abs(lvs[r * k + c]) + mig;
+            for (int64_t c = k - 1; c >= 0; --c) {
+                mig = std::abs(lvs[r * k + c]) + mig;
+            }
             inner[r] = (mig - t2) - e * inb->beta_u;
         }
     }
@@ -886,7 +999,7 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
     const std::size_t rows_all = std::size_t(N + 1) * S;
     std::vector<double> cw(rows_all, 0.0), cwd(rows_all, 0.0), cov(rows_all, 0.0),
         cin(rows_all, 0.0);
-    for (int64_t k = 0; k < N; ++k)
+    for (int64_t k = 0; k < N; ++k) {
         for (int q = 0; q < S; ++q) {
             const std::size_t r = std::size_t(k) * S + q, next = r + S;
             cw[next] = cw[r] + w_up[r];
@@ -894,9 +1007,10 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
             cov[next] = cov[r] + outer[r];
             cin[next] = cin[r] + inner[r];
         }
+    }
     // falsification: the first time point k dt <= T, in order, whose lower distance is above 0
     const ExactTime step(dt);
-    for (int64_t k = 1; k <= N; ++k)
+    for (int64_t k = 1; k <= N; ++k) {
         for (int q = 0; q < S; ++q) {
             const std::size_t r = std::size_t(k) * S + q;
             if (0 < ((sb.down[r] + cwd[r]) + cin[r]) - run.d[q] &&
@@ -907,9 +1021,10 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
                 return out;
             }
         }
+    }
     // the steps: the larger end plus the curvature terms and the outer input below 0
     out.flag.assign(S, std::vector<char>(N, 0));
-    for (int64_t k = 0; k < N; ++k)
+    for (int64_t k = 0; k < N; ++k) {
         for (int q = 0; q < S; ++q) {
             const std::size_t r = std::size_t(k) * S + q, next = r + S;
             const double t2 = aux_sum_up(mw, [&](int64_t j) { return std::abs(lg1[r * mw + j]); });
@@ -918,6 +1033,7 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
             const double a1 = (sb.up[next] + cw[next]) - run.d[q];
             out.flag[q][k] = (((std::max(a0, a1) + cb) + g_up[r]) + cov[next]) < 0;
         }
+    }
     return out;
 }
 
@@ -929,7 +1045,9 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
 SoundInput aux_sound_input(const LinearSys &sys, const Zonotope &U, int64_t n) {
     SoundInput in;
     in.u0.assign(n, 0.0);
-    if (!sys.B()) return in;
+    if (!sys.B()) {
+        return in;
+    }
     const std::vector<double> B = sys.B()->data(), uc = U.center().data();
     const std::vector<double> GU = U.generators().data(); // one generator per row
     const int64_t q = sys.B()->shape()[1], k = U.nr_generators();
@@ -938,12 +1056,17 @@ SoundInput aux_sound_input(const LinearSys &sys, const Zonotope &U, int64_t n) {
     for (int64_t l = 0; l < n; ++l) {
         const double *Bl = &B[std::size_t(l) * q];
         in.u0[l] = aux_sum_up(q, [&](int64_t j) { return Bl[j] * uc[j]; });
-        for (int64_t c = 0; c < k; ++c)
+        for (int64_t c = 0; c < k; ++c) {
             in.M[std::size_t(l) * k + c] =
                 aux_sum_up(q, [&](int64_t j) { return Bl[j] * GU[std::size_t(c) * q + j]; });
+        }
     }
-    for (double v : in.u0) in.has_u = in.has_u || v != 0;
-    for (double v : in.M) in.has_m = in.has_m || v != 0;
+    for (double v : in.u0) {
+        in.has_u = in.has_u || v != 0;
+    }
+    for (double v : in.M) {
+        in.has_m = in.has_m || v != 0;
+    }
     return in;
 }
 
@@ -987,11 +1110,12 @@ VerifyResult aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zo
         const std::vector<double> lc = run.L.matmul(aux_center_column(R0)).data();
         const std::vector<double> lg = run.L.matmul(aux_generator_columns(R0)).data();
         const SupportBounds b0 = aux_support_bounds(lc, lg, m0, run.E0, run.beta_x);
-        for (int q = 0; q < run.S; ++q)
+        for (int q = 0; q < run.S; ++q) {
             if (0 < b0.down[q] - run.d[q]) {
                 res.falsification = Falsification{aux_extreme_x0(R0, lg, q), 0.0};
                 return finish();
             }
+        }
     }
     double dt = aux_time_step(t_final / kStepsDiv, t_final);
     const ExactTime T(t_final);
@@ -1008,7 +1132,9 @@ VerifyResult aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zo
             dt *= kShrinkNonconverged;
             continue;
         }
-        if (pass.kind == SoundPass::Kind::no_bound) return finish();
+        if (pass.kind == SoundPass::Kind::no_bound) {
+            return finish();
+        }
         if (pass.kind == SoundPass::Kind::falsified) {
             const ExactTime t = ExactTime(dt).times(static_cast<std::uint32_t>(pass.k));
             res.falsification = Falsification{
@@ -1023,19 +1149,27 @@ VerifyResult aux_verify_sound(const LinearSys &sys, const Zonotope &R0, const Zo
             const ExactTime step(dt);
             for (int64_t k = 0; k < N; ++k) {
                 const ExactTime t1 = t0 + step;
-                if (pass.flag[q][k]) priv_verify_setdiff_exact(unsat[q], t0, t1);
+                if (pass.flag[q][k]) {
+                    priv_verify_setdiff_exact(unsat[q], t0, t1);
+                }
                 t0 = t1;
             }
             // what is left, and its latest end: the next pass's horizon
             for (const auto &iv : unsat[q]) {
                 all_verified = false;
-                if (last < iv[1]) last = iv[1];
+                if (last < iv[1]) {
+                    last = iv[1];
+                }
             }
         }
-        if (all_verified) break;
+        if (all_verified) {
+            break;
+        }
         tf = last;
         dt *= kShrinkFixed;
-        if (dt < numerics::kMinTimeStep) return finish();
+        if (dt < numerics::kMinTimeStep) {
+            return finish();
+        }
     }
     res.verified = true;
     return finish();
@@ -1081,12 +1215,15 @@ VerifyResult priv_verify_ra_support_function(const LinearSys &sys, const Zonotop
         const std::vector<double> a = A.data();
         const std::optional<double> kappa =
             priv_verify_energy_growth(a, E.scales, n, 1.0 / t_final);
-        if (kappa || std::max(priv_verify_log_norm_up(a, E.scales, n), 0.0) * t_final <= 1.0)
+        if (kappa || std::max(priv_verify_log_norm_up(a, E.scales, n), 0.0) * t_final <= 1.0) {
             return aux_verify_sound(sys, R0, U, t_final, aux_spec_rows(specs, false), E, kappa,
                                     start);
+        }
     }
     [[maybe_unused]] const VerifyFlushDenormals flush; // a no-op off x86
-    if (isu || is_u) E.Ainv = priv_inverse(A);
+    if (isu || is_u) {
+        E.Ainv = priv_inverse(A);
+    }
 
 
     // Initial set ---------------------------------------------------------------------------------
@@ -1098,7 +1235,9 @@ VerifyResult priv_verify_ra_support_function(const LinearSys &sys, const Zonotop
         const int64_t m0 = R0.nr_generators();
         for (int s = 0; s < S; ++s) {
             double sum_abs = 0;
-            for (int64_t j = 0; j < m0; ++j) sum_abs += std::abs(lg[s * m0 + j]);
+            for (int64_t j = 0; j < m0; ++j) {
+                sum_abs += std::abs(lg[s * m0 + j]);
+            }
             if (-ds[s] + lc[s] + sum_abs > 0) {
                 res.falsification = Falsification{aux_extreme_x0(R0, lg, s), 0.0};
                 return finish();
@@ -1137,13 +1276,15 @@ VerifyResult priv_verify_ra_support_function(const LinearSys &sys, const Zonotop
 
         // The affine solution at the time points: a positive distance is a hit.
         const Pass pass = aux_pass(R0, l_t, ds, isu, Delta, Pu, u, F, G, N, E.sparse_a);
-        for (int k = 1; k <= N; ++k)
-            for (int s = 0; s < S; ++s)
+        for (int k = 1; k <= N; ++k) {
+            for (int s = 0; s < S; ++s) {
                 if (pass.affine_tp[std::size_t(k) * S + s] > 0) {
                     res.falsification = Falsification{
                         aux_extreme_x0(R0, pass.ltg, std::size_t(k) * S + s), time_step * k};
                     return finish();
                 }
+            }
+        }
 
         // Outer distance per step: the larger end point plus curvature and the particular solution.
         std::vector<double> over_pu(std::size_t(N + 1) * S, 0.0);
@@ -1162,14 +1303,15 @@ VerifyResult priv_verify_ra_support_function(const LinearSys &sys, const Zonotop
             std::vector<double> under_pu(std::size_t(N + 1) * S, 0.0);
             const std::vector<double> d_under = pass.LT.matmul(*under_g).abs().sum(-1, true).data();
             const std::vector<double> d_over = pass.LT.matmul(*over_g).abs().sum(-1, true).data();
-            for (int k = 1; k <= N; ++k)
+            for (int k = 1; k <= N; ++k) {
                 for (int s = 0; s < S; ++s) {
                     const std::size_t r = std::size_t(k) * S + s, prev = r - S;
                     under_pu[r] = under_pu[prev] + d_under[prev];
                     over_pu[r] = over_pu[prev] + d_over[prev];
                 }
+            }
             // The inner approximation of the solution at the time points reaches a halfspace.
-            for (int k = 0; k <= N; ++k)
+            for (int k = 0; k <= N; ++k) {
                 for (int s = 0; s < S; ++s) {
                     const std::size_t r = std::size_t(k) * S + s;
                     if (pass.affine_tp[r] + under_pu[r] > 0) {
@@ -1178,6 +1320,7 @@ VerifyResult priv_verify_ra_support_function(const LinearSys &sys, const Zonotop
                         return finish();
                     }
                 }
+            }
         }
 
         // Time intervals whose outer distance is below 0 for every halfspace are verified.
@@ -1194,7 +1337,9 @@ VerifyResult priv_verify_ra_support_function(const LinearSys &sys, const Zonotop
         }
         for (int s = 0; s < S; ++s) {
             bool spec_neg = true;
-            for (double w : worst[s]) spec_neg = spec_neg && w < 0;
+            for (double w : worst[s]) {
+                spec_neg = spec_neg && w < 0;
+            }
             // Without an uncertain input the verified set is cleared only if all are verified.
             if (is_u ? spec_neg : all_neg) {
                 unsat[s].clear();
@@ -1202,7 +1347,9 @@ VerifyResult priv_verify_ra_support_function(const LinearSys &sys, const Zonotop
             }
             double t0 = 0, t1 = time_step;
             for (int k = 0; k < N; ++k) {
-                if (worst[s][k] < 0) aux_remove_from_unsat(unsat[s], t0, t1);
+                if (worst[s][k] < 0) {
+                    aux_remove_from_unsat(unsat[s], t0, t1);
+                }
                 t0 += time_step;
                 t1 += time_step;
             }
@@ -1211,15 +1358,22 @@ VerifyResult priv_verify_ra_support_function(const LinearSys &sys, const Zonotop
         // Without an uncertain input, the horizon shrinks to the last unverified time.
         bool all_verified = true;
         double last_unsat = 0;
-        for (const Intervals &iv : unsat)
+        for (const Intervals &iv : unsat) {
             if (!iv.empty()) {
                 all_verified = false;
                 last_unsat = std::max(last_unsat, iv.back()[1]);
             }
-        if (all_verified) break;
-        if (!is_u) t_final = last_unsat;
+        }
+        if (all_verified) {
+            break;
+        }
+        if (!is_u) {
+            t_final = last_unsat;
+        }
         time_step *= kShrinkFixed;
-        if (time_step < numerics::kMinTimeStep) return finish();
+        if (time_step < numerics::kMinTimeStep) {
+            return finish();
+        }
     }
     res.verified = true;
     return finish();

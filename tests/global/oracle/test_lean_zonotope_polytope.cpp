@@ -26,7 +26,9 @@ namespace oracle = test::oracle;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
 
     oracle::run("zonotope.polytope", [](oracle::Random &rnd) {
         // n dimensions with n - 1, n and a few more generators

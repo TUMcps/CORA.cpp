@@ -42,12 +42,14 @@ namespace {
 
 /// Raises if the inputs of EmptySet::representsa are wrong.
 void aux_check_inputs(const std::string &type, const Tol &tol) {
-    if (!(priv_is_set_type(type)))
+    if (!(priv_is_set_type(type))) {
         CORA_FAIL(Error::wrong_value,
                   "representsa: '" + type + "' is not a type of set that CORA knows");
-    if (!(!priv_type_in(type, {"levelSet", "polygon"})))
+    }
+    if (!(!priv_type_in(type, {"levelSet", "polygon"}))) {
         CORA_FAIL(Error::not_supported, "representsa: the comparison of the empty set to '" + type +
                                             "' is not supported");
+    }
     check_tol(tol, "representsa");
 }
 
@@ -59,7 +61,9 @@ void aux_check_inputs(const std::string &type, const Tol &tol) {
 bool EmptySet::representsa(const std::string &type, Tol tol) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(type, tol);
+    if (checks.on()) {
+        aux_check_inputs(type, tol);
+    }
 
     // 1. empty types
     return !priv_type_in(type, {"origin", "point", "halfspace", "hyperplane", "parallelotope",

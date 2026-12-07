@@ -61,17 +61,25 @@ Zonotope priv_union_linprog(const Zonotope &iterative,
     std::fill(lp.f.begin() + n, lp.f.end(), 1.0);
     const std::vector<double> a = A.data(), ag = AG.data(), dv = d.data();
     for (int64_t i = 0; i < k; ++i) {
-        for (int64_t j = 0; j < n; ++j) lp.Aineq.push_back(-a[i * n + j]);
-        for (int64_t j = 0; j < ng; ++j) lp.Aineq.push_back(-ag[i * ng + j]);
+        for (int64_t j = 0; j < n; ++j) {
+            lp.Aineq.push_back(-a[i * n + j]);
+        }
+        for (int64_t j = 0; j < ng; ++j) {
+            lp.Aineq.push_back(-ag[i * ng + j]);
+        }
         lp.bineq.push_back(-dv[i]);
     }
+    // scal >= 0
     for (int64_t j = 0; j < ng; ++j) {
-        for (int64_t l = 0; l < n + ng; ++l) lp.Aineq.push_back(l == n + j ? -1.0 : 0.0);
+        for (int64_t l = 0; l < n + ng; ++l) {
+            lp.Aineq.push_back(l == n + j ? -1.0 : 0.0);
+        }
         lp.bineq.push_back(0.0);
     }
     const LinProgResult r = linprog(lp);
-    if (r.status != LinProgResult::Status::optimal)
+    if (r.status != LinProgResult::Status::optimal) {
         CORA_FAIL(Error::solver_issue, "unite: the linear program of 'linprog' has no solution");
+    }
     const Tensor c = Tensor::like(G, std::vector<double>(r.x.begin(), r.x.begin() + n), {n, 1});
     // the scaling of the generators is the second part of the solution
     const Tensor scal = Tensor::like(G, std::vector<double>(r.x.begin() + n, r.x.end()), {1, ng});

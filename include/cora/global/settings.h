@@ -67,14 +67,18 @@ class InputChecks {
   public:
     /// Enters a public function, with the checks of the current setting.
     InputChecks() noexcept {
-        if constexpr (detail::checks_compiled)
+        if constexpr (detail::checks_compiled) {
             active_ = ++detail::entry_depth == 1 && checks_enabled();
+        }
     }
 
     /// Leaves the public function.
     ~InputChecks() {
-        if constexpr (detail::checks_compiled)
-            if (!released_) --detail::entry_depth;
+        if constexpr (detail::checks_compiled) {
+            if (!released_) {
+                --detail::entry_depth;
+            }
+        }
     }
 
     /// The guard cannot be copied.
@@ -89,7 +93,9 @@ class InputChecks {
     /// Ends this entry before its function returns: the depth is back to what it was.
     void hand_over() noexcept {
         if constexpr (detail::checks_compiled) {
-            if (released_) return;
+            if (released_) {
+                return;
+            }
             --detail::entry_depth;
             released_ = true;
             active_ = false;

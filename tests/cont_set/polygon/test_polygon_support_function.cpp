@@ -33,8 +33,9 @@ void against_vertices() {
         double best = -INFINITY;
         for (const Polytope &P : pgon.pieces()) {
             const std::vector<double> v = P.V().data();
-            for (std::size_t l = 0; 2 * l < v.size(); ++l)
+            for (std::size_t l = 0; 2 * l < v.size(); ++l) {
                 best = std::max(best, d[0] * v[2 * l] + d[1] * v[2 * l + 1]);
+            }
         }
         check(close(pgon.support_function(vec(d)).data()[0], best),
               "support_function: the best vertex");

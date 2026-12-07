@@ -49,7 +49,9 @@ Tensor aux_without_repeats(const Tensor &V, int64_t h) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
 
     oracle::run("zonotope.vertices", [](oracle::Random &rnd) {
         for (const int m : {1, 2, 3, 5, 12, 40}) {

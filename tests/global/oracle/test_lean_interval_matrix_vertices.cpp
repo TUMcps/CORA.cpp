@@ -30,11 +30,16 @@ std::vector<std::vector<double>> aux_sorted(const lean::MatrixVertices &L, int64
                                             int64_t cols) {
     std::vector<std::vector<double>> matrices;
     matrices.reserve(L.V.size());
-    for (const lean::Tensor &V : L.V) matrices.push_back(V.gather().data());
+    for (const lean::Tensor &V : L.V) {
+        matrices.push_back(V.gather().data());
+    }
     const auto stacked = [&](const std::vector<double> &M) {
         std::vector<double> v;
-        for (int64_t j = 0; j < cols; ++j)
-            for (int64_t i = 0; i < rows; ++i) v.push_back(M[i * cols + j]);
+        for (int64_t j = 0; j < cols; ++j) {
+            for (int64_t i = 0; i < rows; ++i) {
+                v.push_back(M[i * cols + j]);
+            }
+        }
         return v;
     };
     std::sort(matrices.begin(), matrices.end(),
@@ -48,7 +53,9 @@ std::vector<std::vector<double>> aux_sorted(const lean::MatrixVertices &L, int64
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("intervalMatrix.vertices", [](test::oracle::Random &rnd) {
         for (const auto &[m, n] : {std::pair{2, 2}, std::pair{1, 3}, std::pair{3, 2}}) {
             const Interval A = rnd.box_matrix(m, n);
@@ -56,9 +63,10 @@ int main() {
             const std::vector<std::vector<double>> theirs = aux_sorted(L.vertices(), m, n);
             const std::vector<double> mine = A.vertex_matrices()[0].data();
             bool same = mine.size() == theirs.size() * m * n;
-            for (std::size_t k = 0; same && k < theirs.size(); ++k)
+            for (std::size_t k = 0; same && k < theirs.size(); ++k) {
                 same = std::memcmp(mine.data() + k * m * n, theirs[k].data(),
                                    m * n * sizeof(double)) == 0;
+            }
             test::check(same, "intervalMatrix.vertices: the same matrices as the oracle's");
         }
     });

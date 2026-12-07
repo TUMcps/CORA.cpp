@@ -47,10 +47,11 @@ Tensor aux_where(const Tensor &mask, double value) {
 
 /// Raises if the inputs of Interval::dirac are wrong.
 void aux_check_inputs(int64_t n) {
-    if (!(n >= 0))
+    if (!(n >= 0)) {
         CORA_FAIL(Error::wrong_value,
                   "dirac: the order of the derivative must be nonnegative, got " +
                       std::to_string(n));
+    }
 }
 
 } // namespace
@@ -61,7 +62,9 @@ void aux_check_inputs(int64_t n) {
 Interval Interval::dirac(int64_t n) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(n);
+    if (checks.on()) {
+        aux_check_inputs(n);
+    }
 
     // 1. infinity
     const double kInf = std::numeric_limits<double>::infinity();
@@ -74,11 +77,14 @@ Interval Interval::dirac(int64_t n) const {
     // 5. and at an end
     const Tensor lower_end = s.equal(s.ones_like()), upper_end = s.equal(-s.ones_like());
     // 6. order 0
-    if (n == 0) return with(zero, aux_where(contains_zero, kInf));
+    if (n == 0) {
+        return with(zero, aux_where(contains_zero, kInf));
+    }
     // 7. order 1
-    if (n == 1)
+    if (n == 1) {
         return with(aux_where(mid.maximum(lower_end), -kInf),
                     aux_where(mid.maximum(upper_end), kInf));
+    }
     // 8. higher orders
     return with(aux_where(contains_zero, -kInf), aux_where(contains_zero, kInf));
 }

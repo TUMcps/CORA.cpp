@@ -50,11 +50,14 @@ void aux_check_inputs(const Interval &self, int64_t N, const std::vector<int64_t
 Interval Interval::lift(int64_t N, const std::vector<int64_t> &dims) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, N, dims);
+    if (checks.on()) {
+        aux_check_inputs(*this, N, dims);
+    }
 
     // 1. empty
-    if (is_empty())
+    if (is_empty()) {
         CORA_FAIL(Error::not_supported, "lift: the operation is not supported for empty intervals");
+    }
     // 2. infinity
     const double kInf = std::numeric_limits<double>::infinity();
     // 3. the free dimensions

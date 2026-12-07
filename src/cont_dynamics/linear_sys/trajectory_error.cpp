@@ -98,7 +98,9 @@ Series aux_series(const LinearSys &sys, const Sets &sets, const TimePowers &t, d
     TaylorLinSys taylor(sys.A());
     // powers of the expansion point, t_c^i
     std::vector<double> tc(order + 1, 1.0);
-    for (int i = 1; i <= order; ++i) tc[i] = tc[i - 1] * t_c;
+    for (int i = 1; i <= order; ++i) {
+        tc[i] = tc[i - 1] * t_c;
+    }
     Series s{sets.origin, sets.origin, sets.origin, sys.A().zeros_like({sys.dim(), sys.dim()}), {}};
     double factorial = 1.0;
     for (int i = 1; i <= order; ++i) {
@@ -145,8 +147,9 @@ TrajectoryError aux_tilde(const Series &s, const Interval &E, const Tensor &n) {
     const Tensor n_col = n.expand_dims(-1);
     const Tensor center = s.c_center.matrix_transpose().matmul(n_col);
     Tensor radius = E.sup().matrix_transpose().matmul(n_col.abs());
-    for (const Tensor &G : s.c_generators)
+    for (const Tensor &G : s.c_generators) {
         radius = radius + G.matrix_transpose().matmul(n_col).abs();
+    }
     const Interval c_tilde{(center - radius).squeeze(-1), (center + radius).squeeze(-1)};
     const Interval d_tilde = (s.u_tilde.linear_map(n_col.matrix_transpose()) * -1.0).interval();
     return {s.E_err, c_tilde, d_tilde};
@@ -159,19 +162,22 @@ TrajectoryError aux_tilde(const Series &s, const Interval &E, const Tensor &n) {
 void aux_check_inputs(const LinearSys &self, int order, double t_min, double t_max,
                       const std::vector<Tensor> &f, const Zonotope &R0, const Tensor &u,
                       const Tensor &n) {
-    if (!(self.A().ndim() == 2 && order >= 1 && t_min <= t_max))
+    if (!(self.A().ndim() == 2 && order >= 1 && t_min <= t_max)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("trajectory_error: needs a single system, order >= 1 and "
                               "t_min <= t_max"));
-    if (!(f.size() == 1 || f.size() == 2))
+    }
+    if (!(f.size() == 1 || f.size() == 2)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("trajectory_error: f holds one or two flow values"));
+    }
     const std::vector<int64_t> vec{self.dim()};
     if (!(R0.dim() == self.dim() && u.shape() == vec && n.shape() == vec && f[0].shape() == vec &&
-          f.back().shape() == vec))
+          f.back().shape() == vec)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "trajectory_error: R0, f, u and n must match the " + std::to_string(self.dim()) +
                       " states, with u, n and f of shape (" + std::to_string(self.dim()) + ")");
+    }
 }
 
 } // namespace
@@ -186,7 +192,9 @@ TrajectoryError LinearSys::trajectory_error(const std::vector<Tensor> &f, const 
                                             double t_c, int order, const Tensor &n) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, order, t_min, t_max, f, R0, u, n);
+    if (checks.on()) {
+        aux_check_inputs(*this, order, t_min, t_max, f, R0, u, n);
+    }
 
     // 1. the sets of the expansion: the centered set, the start point and the input as a point
     const Sets sets = aux_sets(R0, u, dim());

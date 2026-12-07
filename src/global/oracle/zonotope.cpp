@@ -26,9 +26,10 @@ namespace cora::lean {
 namespace {
 
 void aux_same_dtype(const std::string &a, const std::string &b) {
-    if (a != b)
+    if (a != b) {
         CORA_FAIL(Error::wrong_value, "lean: an operation on the dtypes '" + a + "' and '" + b +
                                           "' is not allowed; round one with roundTo first");
+    }
 }
 
 // the layouts cross here only: CORALean's columns (n, 1), (n, m); cora::Zonotope's rows (#163)
@@ -43,7 +44,9 @@ cora::Zonotope aux_from_columns(const cora::Tensor &c, const cora::Tensor &G) {
 
 Interval aux_zero_box(int64_t n, const std::string &dtype) {
     Json zero = Json::object(), data = Json::array();
-    for (int64_t i = 0; i < n; ++i) data.push("0*2^0");
+    for (int64_t i = 0; i < n; ++i) {
+        data.push("0*2^0");
+    }
     zero.set("rows", n).set("cols", int64_t(1)).set("data", data);
     return Interval::from_json(dtype, Json::object().set("inf", zero).set("sup", zero));
 }
@@ -131,9 +134,10 @@ Zonotope Zonotope::exact_plus(const Zonotope &Z2, int k) const {
 }
 
 Zonotope Zonotope::reduce(int order, const std::string &method) const {
-    if (method != "girard" && method != "combastel")
+    if (method != "girard" && method != "combastel") {
         CORA_FAIL(Error::wrong_value, "lean: the reduction method '" + method +
                                           "' is unknown; use 'girard' or 'combastel'");
+    }
     return aux_set("zonotope.reduce", {{"Z", *this}, {"order", order}, {"method", method}});
 }
 
@@ -248,7 +252,9 @@ Zonotope Zonotope::tensor_multiplication_zono(const Tensor3 &M_center,
                                               const TensorLists &list) const {
     const Wire center(M_center);
     Json generators = Json::array();
-    for (const Tensor3 &G : M_generators) generators.push(Wire(G).json);
+    for (const Tensor3 &G : M_generators) {
+        generators.push(Wire(G).json);
+    }
     Json M = Json::object();
     M.set("c", center.json).set("G", generators);
     return aux_set("zonotope.tensorMultiplication_zono", {{"Z", *this},
@@ -261,9 +267,10 @@ Zonotope Zonotope::tensor_multiplication_zono(const Tensor3 &M_center,
 // One {"plus", "minus"} object per direction; a vertex that is not certified is null.
 std::vector<Zonotope::VertexPair> Zonotope::underapproximate(const std::vector<Tensor> &S) const {
     std::vector<VertexPair> pairs;
-    for (const Reply &r : ask("zonotope.underapproximate", {{"Z", *this}, {"S", S}}).list("V"))
+    for (const Reply &r : ask("zonotope.underapproximate", {{"Z", *this}, {"S", S}}).list("V")) {
         pairs.push_back(
             {r.get<std::optional<Tensor>>("plus"), r.get<std::optional<Tensor>>("minus")});
+    }
     return pairs;
 }
 

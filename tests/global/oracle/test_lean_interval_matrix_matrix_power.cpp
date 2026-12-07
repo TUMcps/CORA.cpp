@@ -18,13 +18,16 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("intervalMatrix.mpower", [](test::oracle::Random &rnd) {
         for (const int n : {2, 3, 5}) {
             const Interval A = rnd.box_matrix(n, n);
             const lean::IntervalMatrix L{lean::Interval(A)};
-            for (const int k : {0, 1, 2, 3, 5})
+            for (const int k : {0, 1, 2, 3, 5}) {
                 test::oracle::check(A.matrix_power(k), L.matrix_power(k));
+            }
         }
     });
     return test::finish("lean interval_matrix matrix_power");

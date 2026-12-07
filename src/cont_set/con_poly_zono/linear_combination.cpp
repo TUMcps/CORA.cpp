@@ -37,9 +37,10 @@ namespace {
 
 /// Raises if the inputs of ConPolyZono::linear_combination are wrong.
 void aux_check_inputs(const ConPolyZono &self, const ConPolyZono &S) {
-    if (!(S.dim() == self.dim()))
+    if (!(S.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("linear_combination: the sets differ in dimension"));
+    }
 }
 
 } // namespace
@@ -50,7 +51,9 @@ void aux_check_inputs(const ConPolyZono &self, const ConPolyZono &S) {
 ConPolyZono ConPolyZono::linear_combination(const ConPolyZono &S) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, S);
+    if (checks.on()) {
+        aux_check_inputs(*this, S);
+    }
 
     // 1. the polynomial parts combined, the constraints of both over one more factor
     return {poly_.linear_combination(S.poly_), cons_.cart_prod(S.cons_).pad_vars(1)};

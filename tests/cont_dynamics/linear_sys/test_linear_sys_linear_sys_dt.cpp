@@ -43,10 +43,11 @@ void sampling_matches(const std::string &b) {
                      alg::Exact{.time_step = 0.05})
             .points();
     const Trajectory T = dt.simulate(x0, 0.5, test::vec({0.5}));
-    for (std::size_t k = 0; k < x.size(); ++k)
+    for (std::size_t k = 0; k < x.size(); ++k) {
         check(test::close(T.x()->slice(2, int64_t(k), int64_t(k) + 1).reshape(Shape{2, 2}), x[k],
                           1e-12),
               b + ": the run at " + std::to_string(k));
+    }
     check(test::raises([&] { sys.linear_sys_dt(0.0); }, Error::wrong_value), b + ": dt 0");
     ChecksScope off(false);
     check(test::close(sys.linear_sys_dt(0.05).A(), dt.A(), 0), b + ": the checks off");

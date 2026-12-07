@@ -37,7 +37,9 @@ Tensor aux_fractions(const Tensor &like, int64_t N, Rng &rng) {
     std::vector<int64_t> shape = like.shape();
     shape.back() = N;
     int64_t count = 1;
-    for (const int64_t d : shape) count *= d;
+    for (const int64_t d : shape) {
+        count *= d;
+    }
     std::vector<double> u(count);
     rng.uniform(u.data(), u.size(), 0.0, 1.0);
     return Tensor::like(like, u, shape);

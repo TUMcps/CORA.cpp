@@ -66,16 +66,22 @@ CrossingSpace aux_space(const ZonoPropagation &out, const ZonoNet &net, const Zo
     // per ReLU layer the neurons crossing 0 at its bounds, numbered in order
     for (const ZonoLayerRecord &rec : out.layers) {
         const auto k = std::size_t(rec.index);
-        if (net.activations[k] != Activation::relu) continue;
+        if (net.activations[k] != Activation::relu) {
+            continue;
+        }
         const bool given = k < bounds.l.size() && bounds.l[k].defined();
         const Tensor l = given ? bounds.l[k] : rec.l, u = given ? bounds.u[k] : rec.u;
         const std::vector<double> lv = l.data(), uv = u.data();
         // their positions, and each neuron's number (-1: not crossing)
         s.idx[k].assign(lv.size(), -1);
-        for (std::size_t i = 0; i < lv.size(); ++i)
-            if (lv[i] < 0 && uv[i] > 0) s.pos[k].push_back(int64_t(i));
-        for (std::size_t j = 0; j < s.pos[k].size(); ++j)
+        for (std::size_t i = 0; i < lv.size(); ++i) {
+            if (lv[i] < 0 && uv[i] > 0) {
+                s.pos[k].push_back(int64_t(i));
+            }
+        }
+        for (std::size_t j = 0; j < s.pos[k].size(); ++j) {
             s.idx[k][std::size_t(s.pos[k][j])] = s.U + int64_t(j);
+        }
         s.U += int64_t(s.pos[k].size());
         if (!s.pos[k].empty()) {
             ls.push_back(l.squeeze(0).take(s.pos[k], 0));
@@ -83,9 +89,13 @@ CrossingSpace aux_space(const ZonoPropagation &out, const ZonoNet &net, const Zo
         }
     }
     // the others read the zero column U
-    for (std::vector<int64_t> &v : s.idx)
-        for (int64_t &i : v)
-            if (i < 0) i = s.U;
+    for (std::vector<int64_t> &v : s.idx) {
+        for (int64_t &i : v) {
+            if (i < 0) {
+                i = s.U;
+            }
+        }
+    }
     if (!ls.empty()) {
         s.l = Tensor::concat(ls, 0);
         s.u = Tensor::concat(us, 0);
@@ -99,8 +109,11 @@ std::vector<Tensor> aux_expand(const CrossingSpace &s, const Tensor &X) {
     std::vector<int64_t> shape = X.shape();
     shape.back() = 1;
     const Tensor Xe = Tensor::concat({X, X.zeros_like(shape)}, -1);
-    for (std::size_t k = 0; k < s.idx.size(); ++k)
-        if (!s.pos[k].empty()) out[k] = Xe.take(s.idx[k], -1);
+    for (std::size_t k = 0; k < s.idx.size(); ++k) {
+        if (!s.pos[k].empty()) {
+            out[k] = Xe.take(s.idx[k], -1);
+        }
+    }
     return out;
 }
 
@@ -113,7 +126,9 @@ Tensor aux_gather(const CrossingSpace &s, const std::vector<Tensor> &layers, con
         return like.zeros_like(shape);
     }
     for (std::size_t k = 0; k < s.pos.size(); ++k) {
-        if (s.pos[k].empty()) continue;
+        if (s.pos[k].empty()) {
+            continue;
+        }
         if (k < layers.size() && layers[k].defined()) {
             parts.push_back(layers[k].take(s.pos[k], -1));
         } else {
@@ -199,14 +214,19 @@ class CrownBab {
     /// per ReLU layer (K, n), and the rows' root bounds (K).
     std::vector<Tensor> line_slopes(Tensor *root) const {
         const Bounded b = bound(root_nodes(), root_slopes(), root_slopes() * 0.0, o_.root_steps);
-        if (root) *root = b.best.squeeze(0);
+        if (root) {
+            *root = b.best.squeeze(0);
+        }
         // the chord (-1) where the row's Lambda is below 0: there its upper line is read
         const Tensor below = b.score.greater(b.score.zeros_like({1}));
         const Tensor a = Tensor::where(below, b.alpha.full_like({1}, -1.0), b.alpha);
         std::vector<Tensor> out(space_.idx.size());
         const Tensor chords = Tensor::concat({a.squeeze(0), a.full_like({K_, 1}, -1.0)}, -1);
-        for (std::size_t k = 0; k < space_.idx.size(); ++k)
-            if (!space_.pos[k].empty()) out[k] = chords.take(space_.idx[k], -1);
+        for (std::size_t k = 0; k < space_.idx.size(); ++k) {
+            if (!space_.pos[k].empty()) {
+                out[k] = chords.take(space_.idx[k], -1);
+            }
+        }
         return out;
     }
 
@@ -277,9 +297,13 @@ Tensor CrownBab::evaluate(const Pass &p, const std::vector<Tensor> &signs, const
     opt.lines = p.lines.get();
     // the products' planes in the pass's dtype
     std::vector<Tensor> mix = mix_, side = side_;
-    for (std::vector<Tensor> *v : {&mix, &side})
-        for (Tensor &t : *v)
-            if (t.defined()) t = t.to(p.x.dtype());
+    for (std::vector<Tensor> *v : {&mix, &side}) {
+        for (Tensor &t : *v) {
+            if (t.defined()) {
+                t = t.to(p.x.dtype());
+            }
+        }
+    }
     if (!mix.empty()) {
         opt.product_mix = &mix;
         opt.product_side = &side;
@@ -292,19 +316,25 @@ Tensor CrownBab::evaluate(const Pass &p, const std::vector<Tensor> &signs, const
 }
 
 void CrownBab::tune_planes() const {
-    if (tuned_ || o_.product_steps <= 0) return;
+    if (tuned_ || o_.product_steps <= 0) {
+        return;
+    }
     tuned_ = true;
     // the product layers: mix 0 (the set's line), side 1/2
     const std::size_t L = net_.W.size();
     std::vector<Tensor> mix(L), side(L), m_m1(L), m_m2(L), s_m1(L), s_m2(L);
     bool any = false;
     for (std::size_t k = 0; k < L; ++k) {
-        if (net_.activations[k] != Activation::product) continue;
+        if (net_.activations[k] != Activation::product) {
+            continue;
+        }
         mix[k] = x_.full_like({1, K_, net_.widths[k] / 2}, o_.product_start);
         side[k] = mix[k] * 0.0 + 0.5;
         any = true;
     }
-    if (!any) return;
+    if (!any) {
+        return;
+    }
     const double started = now_seconds();
     const Tensor S = root_nodes(), beta = root_slopes() * 0.0;
     const std::vector<Tensor> signs = aux_expand(space_, S);
@@ -319,14 +349,20 @@ void CrownBab::tune_planes() const {
         const Tensor value = evaluate(exact_, signs, a1[0], beta, more ? &ga : nullptr, nullptr,
                                       nullptr, nullptr, more ? &gm : nullptr, more ? &gs : nullptr);
         const Tensor up = best.defined() ? value.greater(best).reshape({1, K_, 1}) : Tensor();
-        if (t == 0) stats_["crown_bab_planes_before"] = value.max(1).item();
+        if (t == 0) {
+            stats_["crown_bab_planes_before"] = value.max(1).item();
+        }
         for (std::size_t k = 0; k < L && up.defined(); ++k) {
-            if (!mix[k].defined()) continue;
+            if (!mix[k].defined()) {
+                continue;
+            }
             best_mix[k] = Tensor::where(up, mix[k], best_mix[k]);
             best_side[k] = Tensor::where(up, side[k], best_side[k]);
         }
         best = best.defined() ? best.maximum(value) : value;
-        if (!more) break;
+        if (!more) {
+            break;
+        }
         // projected Adam on the planes and the lower slopes, all in [0, 1]
         const std::vector<Tensor> g_a{aux_gather(space_, ga, a1[0])};
         priv_adam_slopes(a1, a_m1, a_m2, g_a, t + 1, o_.alpha_step);
@@ -374,9 +410,13 @@ Bounded CrownBab::bound(const Tensor &S, const Tensor &alpha, const Tensor &beta
             r.score = aux_gather(space_, ic, a1[0]);
             r.corner = corner;
         }
-        if (!more) break;
+        if (!more) {
+            break;
+        }
         // all decided: no more steps
-        if (r.best.max(1).min().item() > o_.margin) break;
+        if (r.best.max(1).min().item() > o_.margin) {
+            break;
+        }
         // projected Adam: the slopes in [0, 1], the multipliers at least 0
         const std::vector<Tensor> g_a{aux_gather(space_, ga, a1[0])},
             g_b{aux_gather(space_, gb, b1[0])};
@@ -436,7 +476,9 @@ Tensor CrownBab::look_ahead(const Tensor &S, const Tensor &alpha, const Tensor &
     const Tensor pick = choose(S, b);
     const int64_t N = S.shape()[0], U = space_.U;
     const int64_t k = std::min<int64_t>(o_.fsb, U);
-    if (k <= 1 || N == 0) return pick;
+    if (k <= 1 || N == 0) {
+        return pick;
+    }
     const Tensor hot = aux_onehot(b.best.argmax(1), K_).expand_dims(-1);
     const Tensor score = b.score.multiply(hot).sum(1);
     const Tensor free = S.equal(S.zeros_like());
@@ -472,13 +514,17 @@ Tensor CrownBab::look_ahead(const Tensor &S, const Tensor &alpha, const Tensor &
 
 Tensor CrownBab::branch(const Tensor &S, const Tensor &alpha, const Tensor &beta, const Bounded &b,
                         int64_t batch) const {
-    if (std::min<int64_t>(o_.fsb, space_.U) <= 1) return choose(S, b);
+    if (std::min<int64_t>(o_.fsb, space_.U) <= 1) {
+        return choose(S, b);
+    }
     try {
         priv_oom_site("crown_bab_look_ahead");
         return look_ahead(S, alpha, beta, b, batch);
     } catch (const std::exception &error) {
         // out of memory in the children's passes: the score's pick (any neuron splits soundly)
-        if (!priv_is_oom(error)) std::rethrow_exception(std::current_exception());
+        if (!priv_is_oom(error)) {
+            std::rethrow_exception(std::current_exception());
+        }
         aux_out_of_memory(x_, stats_);
         return choose(S, b);
     }
@@ -487,8 +533,12 @@ Tensor CrownBab::branch(const Tensor &S, const Tensor &alpha, const Tensor &beta
 int64_t CrownBab::per_node_bytes(const ZonoNet &net, int64_t item) const {
     // per row and neuron of every layer: Lambda, the lines, the reverse and the slopes' steps
     int64_t width = net.n0;
-    for (const int64_t w : net.widths) width += w;
-    for (const NeuralNetwork::Layer &layer : net.maps) width += layer.work();
+    for (const int64_t w : net.widths) {
+        width += w;
+    }
+    for (const NeuralNetwork::Layer &layer : net.maps) {
+        width += layer.work();
+    }
     return item * K_ * (16 * width + 12 * space_.U);
 }
 
@@ -506,16 +556,24 @@ int CrownBab::run(const std::function<bool(const Tensor &)> &check) {
         root = bound(S0, a0, a0.zeros_like(), o_.root_steps);
     } catch (const std::exception &error) {
         // out of memory at the root: no bound, the polytope stays open
-        if (!priv_is_oom(error)) std::rethrow_exception(std::current_exception());
+        if (!priv_is_oom(error)) {
+            std::rethrow_exception(std::current_exception());
+        }
         aux_out_of_memory(x_, stats_);
         return 0;
     }
     const double margin = root.best.max(1).item();
     stats_["crown_bab_root_margin"] = std::min(
         stats_.count("crown_bab_root_margin") ? stats_["crown_bab_root_margin"] : kInf, margin);
-    if (margin > o_.margin) return 1;
-    if (check(root.corner.reshape({K_, x_.shape()[1]}))) return 2;
-    if (U == 0) return 0; // no neuron to split: the lines are exact up to the slopes
+    if (margin > o_.margin) {
+        return 1;
+    }
+    if (check(root.corner.reshape({K_, x_.shape()[1]}))) {
+        return 2;
+    }
+    if (U == 0) {
+        return 0; // no neuron to split: the lines are exact up to the slopes
+    }
     // the open nodes as a stack of batches, the last batch's children first
     const int64_t node_bytes = 8 * (U + 2 * K_ * U + 2);
     // a batch: what the steps' passes hold (the search's, if any; the record's passes in chunks)
@@ -530,7 +588,9 @@ int CrownBab::run(const std::function<bool(const Tensor &)> &check) {
         {S0, root.alpha, root.beta, branch(S0, root.alpha, root.beta, root, batch), root.best}};
     int64_t held = 1;
     while (!stack.empty()) {
-        if (late()) return 0;
+        if (late()) {
+            return 0;
+        }
         // up to half a batch of parents: two children each
         Nodes p = stack.back();
         stack.pop_back();
@@ -542,7 +602,9 @@ int CrownBab::run(const std::function<bool(const Tensor &)> &check) {
         const int64_t M = p.S.shape()[0];
         held -= M;
         // a node with every crossing neuron split and still open: the search cannot decide it
-        if (p.next.min().item() < 0) return 0;
+        if (p.next.min().item() < 0) {
+            return 0;
+        }
         // the children: +1 inactive (z <= 0), -1 active (z >= 0) on the parent's neuron
         const Tensor hot = aux_onehot(p.next, U);
         const Tensor S2 = Tensor::concat({p.S + hot, p.S - hot}, 0);
@@ -553,9 +615,13 @@ int CrownBab::run(const std::function<bool(const Tensor &)> &check) {
             b = bound(S2, A2, B2, o_.steps);
         } catch (const std::exception &error) {
             // out of memory: the parents back on the stack, half the batch (one node: open)
-            if (!priv_is_oom(error)) std::rethrow_exception(std::current_exception());
+            if (!priv_is_oom(error)) {
+                std::rethrow_exception(std::current_exception());
+            }
             aux_out_of_memory(x_, stats_);
-            if (batch == 1) return 0;
+            if (batch == 1) {
+                return 0;
+            }
             batch = (batch + 1) / 2;
             stats_["crown_bab_batch"] = double(batch);
             held += M;
@@ -570,7 +636,9 @@ int CrownBab::run(const std::function<bool(const Tensor &)> &check) {
         stats_["crown_bab_verified_nodes"] += double(2 * M - int64_t(open.size()));
         const double depth = p.S.not_equal(p.S.zeros_like()).sum(1).max().item() + 1;
         stats_["crown_bab_depth"] = std::max(stats_["crown_bab_depth"], depth);
-        if (open.empty()) continue;
+        if (open.empty()) {
+            continue;
+        }
         Nodes next{S2.take(open, 0), b.alpha.take(open, 0), b.beta.take(open, 0), Tensor(),
                    b.best.take(open, 0)};
         const Bounded kept{next.best, Tensor(), Tensor(), b.score.take(open, 0), Tensor()};
@@ -582,7 +650,9 @@ int CrownBab::run(const std::function<bool(const Tensor &)> &check) {
             const int64_t W = std::min<int64_t>(o_.witnesses, int64_t(open.size()));
             const Tensor pick = next_low.negative().topk(W, 0).second;
             const Tensor corners = b.corner.take(open, 0).take(pick, 0);
-            if (check(corners.reshape({W * K_, x_.shape()[1]}))) return 2;
+            if (check(corners.reshape({W * K_, x_.shape()[1]}))) {
+                return 2;
+            }
         }
         held += next.S.shape()[0];
         stack.push_back(next);
@@ -607,7 +677,9 @@ int priv_crown_bab(const ZonoPropagation &out, const ZonoNet &net, const ZonoBou
                    const Tensor &x, const Tensor &rad, const Tensor &rows, const Tensor &offsets,
                    const CrownBabOptions &o, const std::function<bool(const Tensor &)> &check,
                    std::map<std::string, double> &stats, const CrownBabSearch *search) {
-    if (x.shape()[0] != 1) CORA_FAIL(Error::wrong_value, "verify: crown-bab bounds one box");
+    if (x.shape()[0] != 1) {
+        CORA_FAIL(Error::wrong_value, "verify: crown-bab bounds one box");
+    }
     // one polytope's search
     CrownBab bab(out, net, bounds, x, rad, rows, offsets, o, stats, search);
     return bab.run(check);
@@ -617,7 +689,9 @@ Tensor priv_crown_bab_roots(const ZonoPropagation &out, const ZonoNet &net,
                             const ZonoBounds &bounds, const Tensor &x, const Tensor &rad,
                             const Tensor &rows, const Tensor &offsets, const CrownBabOptions &o,
                             std::map<std::string, double> &stats, const CrownBabSearch *search) {
-    if (x.shape()[0] != 1) CORA_FAIL(Error::wrong_value, "verify: crown-bab bounds one box");
+    if (x.shape()[0] != 1) {
+        CORA_FAIL(Error::wrong_value, "verify: crown-bab bounds one box");
+    }
     const CrownBab bab(out, net, bounds, x, rad, rows, offsets, o, stats, search);
     return bab.roots();
 }
@@ -628,7 +702,9 @@ std::vector<Tensor> priv_crown_bab_slopes(const ZonoPropagation &out, const Zono
                                           const Tensor &offsets, const CrownBabOptions &o,
                                           std::map<std::string, double> &stats,
                                           const CrownBabSearch *search, Tensor *root) {
-    if (x.shape()[0] != 1) CORA_FAIL(Error::wrong_value, "verify: crown-bab bounds one box");
+    if (x.shape()[0] != 1) {
+        CORA_FAIL(Error::wrong_value, "verify: crown-bab bounds one box");
+    }
     // every row takes all the steps: none stops them as a polytope's verified row would
     CrownBabOptions all = o;
     all.margin = kInf;
@@ -642,8 +718,11 @@ std::vector<Tensor> priv_crown_bab_slopes(const ZonoPropagation &out, const Zono
 ZonoNet priv_zono_net_to(const ZonoNet &net, DType dtype, bool native) {
     ZonoNet copy = net;
     const auto to = [&](std::vector<Tensor> &ts) {
-        for (Tensor &t : ts)
-            if (t.defined()) t = t.to(dtype);
+        for (Tensor &t : ts) {
+            if (t.defined()) {
+                t = t.to(dtype);
+            }
+        }
     };
     to(copy.W);
     to(copy.b);
@@ -651,13 +730,17 @@ ZonoNet priv_zono_net_to(const ZonoNet &net, DType dtype, bool native) {
     to(copy.WT);
     to(copy.abs_wT);
     // the maps (a residual's too), native where asked
-    for (NeuralNetwork::Layer &layer : copy.maps)
+    for (NeuralNetwork::Layer &layer : copy.maps) {
         layer = native ? layer.to(dtype).native_convolution() : layer.to(dtype);
-    for (std::vector<NeuralNetwork::Residual> &rs : copy.residuals)
-        for (NeuralNetwork::Residual &r : rs)
-            if (r.map)
+    }
+    for (std::vector<NeuralNetwork::Residual> &rs : copy.residuals) {
+        for (NeuralNetwork::Residual &r : rs) {
+            if (r.map) {
                 r.map = std::make_shared<const NeuralNetwork::Layer>(
                     native ? r.map->to(dtype).native_convolution() : r.map->to(dtype));
+            }
+        }
+    }
     return copy;
 }
 
@@ -682,9 +765,13 @@ ZonoPropagation priv_record_to(const ZonoPropagation &out, DType dtype) {
 
 ZonoBounds priv_bounds_to(const ZonoBounds &bounds, DType dtype) {
     ZonoBounds copy = bounds;
-    for (std::vector<Tensor> *ts : {&copy.l, &copy.u})
-        for (Tensor &t : *ts)
-            if (t.defined()) t = t.to(dtype);
+    for (std::vector<Tensor> *ts : {&copy.l, &copy.u}) {
+        for (Tensor &t : *ts) {
+            if (t.defined()) {
+                t = t.to(dtype);
+            }
+        }
+    }
     return copy;
 }
 

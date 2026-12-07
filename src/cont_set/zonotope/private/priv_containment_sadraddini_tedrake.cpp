@@ -46,7 +46,9 @@ double priv_containment_sadraddini_tedrake(const HostZonotope &inner, const Host
     const int64_t n = inner.n, mi = inner.m + 1, mc = outer.m;
     std::vector<double> Gin(std::size_t(n * mi));
     for (int64_t i = 0; i < n; ++i) {
-        for (int64_t j = 0; j + 1 < mi; ++j) Gin[i * mi + j] = inner.G[i * inner.m + j];
+        for (int64_t j = 0; j + 1 < mi; ++j) {
+            Gin[i * mi + j] = inner.G[i * inner.m + j];
+        }
         Gin[i * mi + mi - 1] = inner.c[i] - outer.c[i];
     }
 
@@ -57,15 +59,18 @@ double priv_containment_sadraddini_tedrake(const HostZonotope &inner, const Host
     lp.f.assign(lp.n, 0.0);
     lp.f.back() = 1.0;
     // G_out Gamma = G_in, column by column
-    for (int64_t j = 0; j < mi; ++j)
+    for (int64_t j = 0; j < mi; ++j) {
         for (int64_t i = 0; i < n; ++i) {
             std::vector<double> row(lp.n, 0.0);
-            for (int64_t k = 0; k < mc; ++k) row[j * mc + k] = outer.G[i * mc + k];
+            for (int64_t k = 0; k < mc; ++k) {
+                row[j * mc + k] = outer.G[i * mc + k];
+            }
             lp.Aeq.insert(lp.Aeq.end(), row.begin(), row.end());
             lp.beq.push_back(Gin[i * mi + j]);
         }
+    }
     // |Gamma| <= Lambda
-    for (int64_t v = 0; v < block; ++v)
+    for (int64_t v = 0; v < block; ++v) {
         for (const double sign : {1.0, -1.0}) {
             std::vector<double> row(lp.n, 0.0);
             row[v] = sign;
@@ -73,10 +78,13 @@ double priv_containment_sadraddini_tedrake(const HostZonotope &inner, const Host
             lp.Aineq.insert(lp.Aineq.end(), row.begin(), row.end());
             lp.bineq.push_back(0.0);
         }
+    }
     // the row sums of Lambda are at most tau
     for (int64_t k = 0; k < mc; ++k) {
         std::vector<double> row(lp.n, 0.0);
-        for (int64_t j = 0; j < mi; ++j) row[block + j * mc + k] = 1.0;
+        for (int64_t j = 0; j < mi; ++j) {
+            row[block + j * mc + k] = 1.0;
+        }
         row.back() = -1.0;
         lp.Aineq.insert(lp.Aineq.end(), row.begin(), row.end());
         lp.bineq.push_back(0.0);

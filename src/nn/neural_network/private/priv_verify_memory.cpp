@@ -63,7 +63,9 @@ std::atomic<int64_t> &aux_oom_armed() {
 bool priv_is_oom(const std::exception &error) {
     // std's, CORA's and torch's (by its message)
     const auto *cora_error = dynamic_cast<const Error *>(&error);
-    if (cora_error && cora_error->id() == Error::out_of_memory) return true;
+    if (cora_error && cora_error->id() == Error::out_of_memory) {
+        return true;
+    }
     const std::string what = error.what();
     return dynamic_cast<const std::bad_alloc *>(&error) != nullptr ||
            what.find("out of memory") != std::string::npos ||
@@ -75,10 +77,14 @@ bool priv_is_oom(const std::exception &error) {
 
 void priv_oom_site(const char *site) {
     // nothing armed: one load
-    if (aux_oom_armed().load(std::memory_order_relaxed) == 0) return;
+    if (aux_oom_armed().load(std::memory_order_relaxed) == 0) {
+        return;
+    }
     const std::lock_guard<std::mutex> lock(aux_oom_mutex());
     auto it = aux_oom_sites().find(site);
-    if (it == aux_oom_sites().end()) return;
+    if (it == aux_oom_sites().end()) {
+        return;
+    }
     // the calls to skip first, then the ones that throw
     auto &[skip, count] = it->second;
     if (skip > 0) {
@@ -97,8 +103,12 @@ void priv_inject_oom(const std::string &site, int64_t skip, int64_t count) {
     const std::lock_guard<std::mutex> lock(aux_oom_mutex());
     auto &sites = aux_oom_sites();
     const bool had = sites.erase(site) > 0;
-    if (had) aux_oom_armed().fetch_sub(1, std::memory_order_relaxed);
-    if (count <= 0) return;
+    if (had) {
+        aux_oom_armed().fetch_sub(1, std::memory_order_relaxed);
+    }
+    if (count <= 0) {
+        return;
+    }
     sites[site] = {skip, count};
     aux_oom_armed().fetch_add(1, std::memory_order_relaxed);
 }

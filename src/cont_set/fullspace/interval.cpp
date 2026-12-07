@@ -30,7 +30,9 @@ namespace cora {
 
 Interval Fullspace::interval_impl() const {
     // 1. R^0 has no box
-    if (n_ == 0) CORA_FAIL(Error::out_of_domain, "interval: the dimension must be positive in R^0");
+    if (n_ == 0) {
+        CORA_FAIL(Error::out_of_domain, "interval: the dimension must be positive in R^0");
+    }
     // 2. the unbounded box
     return Interval::unbounded(n_);
 }

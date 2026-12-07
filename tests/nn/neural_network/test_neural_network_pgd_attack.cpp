@@ -63,9 +63,15 @@ struct Instance {
 
 /// The activation of a value.
 double aux_act(Activation a, double v) {
-    if (a == Activation::relu) return std::max(v, 0.0);
-    if (a == Activation::sigmoid) return 1.0 / (1.0 + std::exp(-v));
-    if (a == Activation::tanh) return std::tanh(v);
+    if (a == Activation::relu) {
+        return std::max(v, 0.0);
+    }
+    if (a == Activation::sigmoid) {
+        return 1.0 / (1.0 + std::exp(-v));
+    }
+    if (a == Activation::tanh) {
+        return std::tanh(v);
+    }
     return v;
 }
 
@@ -92,9 +98,10 @@ double aux_ibp_min(const Instance &in, Vec lo, Vec hi) {
     }
     // the least of a . y over the output box
     double s = 0.0;
-    for (int64_t j = 0; j < in.m; ++j)
+    for (int64_t j = 0; j < in.m; ++j) {
         s += in.a[std::size_t(j)] > 0 ? in.a[std::size_t(j)] * lo[std::size_t(j)]
                                       : in.a[std::size_t(j)] * hi[std::size_t(j)];
+    }
     return s - 1e-9 * (std::abs(s) + 1.0);
 }
 
@@ -127,7 +134,9 @@ Instance aux_instance(int seed, Rng &rng) {
     Vec h(2);
     rng.uniform(h.data(), 2, 4.0, 9.0);
     in.sizes = {in.n, int64_t(h[0])};
-    if (seed % 2 == 0) in.sizes.push_back(int64_t(h[1]));
+    if (seed % 2 == 0) {
+        in.sizes.push_back(int64_t(h[1]));
+    }
     in.sizes.push_back(in.m);
     // the layers, float32 weights as an ONNX network has
     std::vector<NeuralNetwork::Layer> layers;
@@ -136,8 +145,12 @@ Instance aux_instance(int seed, Rng &rng) {
         Vec W(std::size_t(in.sizes[i + 1] * in.sizes[i])), b(std::size_t(in.sizes[i + 1]));
         rng.normal(W.data(), W.size(), 1.5 / std::sqrt(double(in.sizes[i])));
         rng.normal(b.data(), b.size(), 0.5);
-        for (double &w : W) w = double(float(w));
-        for (double &v : b) v = double(float(v));
+        for (double &w : W) {
+            w = double(float(w));
+        }
+        for (double &v : b) {
+            v = double(float(v));
+        }
         layers.push_back({Tensor::from_data(W, {in.sizes[i + 1], in.sizes[i]}),
                           Tensor::from_data(b, {in.sizes[i + 1]})});
         activations.push_back(i + 2 < in.sizes.size() ? in.act : Activation::identity);
@@ -158,16 +171,19 @@ Instance aux_instance(int seed, Rng &rng) {
     // the 2% quantile of a . y over uniform samples, and a threshold below the certified least
     Vec u(std::size_t(kSamples * in.n));
     rng.uniform(u.data(), u.size(), 0.0, 1.0);
-    for (int64_t s = 0; s < kSamples; ++s)
+    for (int64_t s = 0; s < kSamples; ++s) {
         for (int64_t d = 0; d < in.n; ++d) {
             double &v = u[std::size_t(s * in.n + d)];
             v = in.lo[std::size_t(d)] + (in.hi[std::size_t(d)] - in.lo[std::size_t(d)]) * v;
         }
+    }
     const Vec y = in.net->evaluate(Tensor::from_data(u, {kSamples, in.n})).data();
     Vec v(std::size_t(kSamples), 0.0);
-    for (std::size_t s = 0; s < v.size(); ++s)
-        for (int64_t j = 0; j < in.m; ++j)
+    for (std::size_t s = 0; s < v.size(); ++s) {
+        for (int64_t j = 0; j < in.m; ++j) {
             v[s] += in.a[std::size_t(j)] * y[s * std::size_t(in.m) + std::size_t(j)];
+        }
+    }
     std::nth_element(v.begin(), v.begin() + kSamples / 50, v.end());
     in.reachable = v[std::size_t(kSamples / 50)];
     in.unreachable = aux_certified_min(in) - 1e-6;
@@ -199,8 +215,12 @@ Run aux_run(const Instance &in, double t, const std::string &method, const NnVer
         run.candidates.push_back(x);
         const Vec y = in.net->evaluate(Tensor::from_data(x, {1, in.n})).data();
         double s = 0.0;
-        for (int64_t j = 0; j < in.m; ++j) s += in.a[std::size_t(j)] * y[std::size_t(j)];
-        if (s <= t) return y;
+        for (int64_t j = 0; j < in.m; ++j) {
+            s += in.a[std::size_t(j)] * y[std::size_t(j)];
+        }
+        if (s <= t) {
+            return y;
+        }
         return std::nullopt;
     };
     NnProblem problem(*in.net, aux_property(in, t), o, confirm);
@@ -211,23 +231,34 @@ Run aux_run(const Instance &in, double t, const std::string &method, const NnVer
 
 /// True if x (n) lies in the input box of the instance.
 bool aux_inside(const Instance &in, const Vec &x) {
-    if (x.size() != std::size_t(in.n)) return false;
-    for (std::size_t d = 0; d < x.size(); ++d)
-        if (!(x[d] >= in.lo[d] && x[d] <= in.hi[d])) return false;
+    if (x.size() != std::size_t(in.n)) {
+        return false;
+    }
+    for (std::size_t d = 0; d < x.size(); ++d) {
+        if (!(x[d] >= in.lo[d] && x[d] <= in.hi[d])) {
+            return false;
+        }
+    }
     return true;
 }
 
 /// The checks of an attack's run on the halfspace a . y <= t; true if it found a counterexample.
 bool aux_check(const Instance &in, double t, const std::string &what, const Run &run) {
     bool inside = true;
-    for (const Vec &x : run.candidates) inside = inside && aux_inside(in, x);
+    for (const Vec &x : run.candidates) {
+        inside = inside && aux_inside(in, x);
+    }
     check(inside, what + ": every candidate lies in the input box");
-    if (run.result.x.empty()) return false;
+    if (run.result.x.empty()) {
+        return false;
+    }
     check(aux_inside(in, run.result.x), what + ": the counterexample lies in the input box");
     // the replay of the counterexample
     const Vec y = in.net->evaluate(Tensor::from_data(run.result.x, {1, in.n})).data();
     double s = 0.0;
-    for (int64_t j = 0; j < in.m; ++j) s += in.a[std::size_t(j)] * y[std::size_t(j)];
+    for (int64_t j = 0; j < in.m; ++j) {
+        s += in.a[std::size_t(j)] * y[std::size_t(j)];
+    }
     check(s <= t, what + ": the counterexample's float64 output is unsafe");
     check(run.result.y.size() == y.size() && std::equal(y.begin(), y.end(), run.result.y.begin()),
           what + ": the counterexample's output is its replay");

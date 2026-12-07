@@ -43,16 +43,19 @@ namespace {
 
 /// Raises if the inputs of Capsule::representsa are wrong.
 void aux_check_inputs(const std::string &type, const Tol &tol_arg, const Tensor &cc) {
-    if (!(priv_is_set_type(type)))
+    if (!(priv_is_set_type(type))) {
         CORA_FAIL(Error::wrong_value,
                   "representsa: '" + type + "' is not a type of set that CORA knows");
+    }
     check_tol(tol_arg, cc.dtype(), "representsa");
-    if (!(cc.ndim() == 2))
+    if (!(cc.ndim() == 2)) {
         CORA_FAIL(Error::not_supported,
                   std::string("representsa: it supports a single capsule, not a batch"));
-    if (!(!priv_type_in(type, {"conPolyZono", "levelSet", "polyZonotope", "parallelotope"})))
+    }
+    if (!(!priv_type_in(type, {"conPolyZono", "levelSet", "polyZonotope", "parallelotope"}))) {
         CORA_FAIL(Error::not_supported,
                   "representsa: the comparison of a capsule with '" + type + "' is not supported");
+    }
 }
 
 
@@ -70,10 +73,16 @@ bool aux_on_one_axis(const Tensor &g, double tol, int64_t n) {
 /// Whether the capsule is the set of the type, for the types the shape of the capsule decides: one
 /// dimension, no generator (a ball), no radius (a segment).
 bool aux_decided_by_shape(const std::string &type, bool one_dim, bool ball, bool segment) {
-    if (type == "ellipsoid") return one_dim || ball || segment;
-    if (priv_type_in(type, {"conHyperplane", "conZonotope", "polytope", "zonoBundle", "zonotope"}))
+    if (type == "ellipsoid") {
+        return one_dim || ball || segment;
+    }
+    if (priv_type_in(type,
+                     {"conHyperplane", "conZonotope", "polytope", "zonoBundle", "zonotope"})) {
         return one_dim || segment;
-    if (type == "hyperplane") return one_dim;
+    }
+    if (type == "hyperplane") {
+        return one_dim;
+    }
     // the sets that every capsule is, and the ones that none is
     return type == "capsule" || type == "convexSet";
 }
@@ -86,19 +95,26 @@ bool aux_decided_by_shape(const std::string &type, bool one_dim, bool ball, bool
 bool Capsule::representsa(const std::string &type, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(type, tol_arg, cc());
+    if (checks.on()) {
+        aux_check_inputs(type, tol_arg, cc());
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, cc().dtype());
     // 2. the empty capsule is what representsa_emptyObject says
-    if (is_empty()) return !priv_type_in(type, {"origin", "point", "fullspace"});
+    if (is_empty()) {
+        return !priv_type_in(type, {"origin", "point", "fullspace"});
+    }
     // 3. shape: no generator (a ball), no radius (a segment)
     const bool ball = aux_zero(gc(), tol), segment = aux_zero(rc(), tol);
     // 4. a point is a ball without radius
-    if (type == "origin" || type == "point")
+    if (type == "origin" || type == "point") {
         return ball && segment && (type == "point" || aux_zero(cc(), tol));
+    }
     // 5. a box has no radius and its generator on one axis
-    if (type == "interval") return dim() == 1 || (segment && aux_on_one_axis(gc(), tol, dim()));
+    if (type == "interval") {
+        return dim() == 1 || (segment && aux_on_one_axis(gc(), tol, dim()));
+    }
     // 6. the other types follow from the shape
     return aux_decided_by_shape(type, dim() == 1, ball, segment);
 }

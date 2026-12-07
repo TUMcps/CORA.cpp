@@ -22,7 +22,9 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("interval.prod", [](test::oracle::Random &rnd) {
         for (const int n : {2, 5, 12}) {
             const Interval I = rnd.box(n);
@@ -31,11 +33,12 @@ int main() {
         const Tensor c = rnd.matrix(6, 3), r = Tensor::from_data({0.5, 0.25, 1.0}, {1, 3});
         const Interval M = Interval::matrix(c - r, c + r);
         const lean::Interval theirs = lean::Interval(M).prod();
-        if (theirs.inf().rows() == 1)
+        if (theirs.inf().rows() == 1) {
             test::oracle::check(M.prod(1), theirs);
-        else
+        } else {
             test::oracle::skipped(
                 "the oracle's interval.prod of a matrix is a column (older oracle)");
+        }
     });
     return test::finish("lean interval prod");
 }

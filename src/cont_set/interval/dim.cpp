@@ -35,9 +35,10 @@ namespace {
 
 /// Raises if the inputs of Interval::dim are wrong.
 void aux_check_inputs(int rc) {
-    if (!(rc == 1 || rc == 2))
+    if (!(rc == 1 || rc == 2)) {
         CORA_FAIL(Error::wrong_value,
                   "dim: rc must be 1 (rows) or 2 (columns), got " + std::to_string(rc));
+    }
 }
 
 } // namespace
@@ -48,10 +49,14 @@ void aux_check_inputs(int rc) {
 int64_t Interval::dim(int rc) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(rc);
+    if (checks.on()) {
+        aux_check_inputs(rc);
+    }
 
     // 1. a box is a column
-    if (elem_rank_ == 1) return rc == 1 ? inf_.size(-1) : 1;
+    if (elem_rank_ == 1) {
+        return rc == 1 ? inf_.size(-1) : 1;
+    }
     // 2. the length
     return inf_.size(rc == 1 ? -2 : -1);
 }

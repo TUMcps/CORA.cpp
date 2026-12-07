@@ -45,14 +45,17 @@ namespace {
 Rows aux_corners(const Interval &I) {
     const int64_t n = I.dim();
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
-    for (int64_t i = 0; i < n; ++i)
-        if (std::isinf(lo[std::size_t(i)]) || std::isinf(hi[std::size_t(i)]))
+    for (int64_t i = 0; i < n; ++i) {
+        if (std::isinf(lo[std::size_t(i)]) || std::isinf(hi[std::size_t(i)])) {
             CORA_FAIL(Error::not_supported, "convex_hull: the box is unbounded");
+        }
+    }
     Rows corners;
     for (int64_t k = 0; k < (int64_t{1} << n); ++k) {
         Row corner(static_cast<std::size_t>(n));
-        for (int64_t i = 0; i < n; ++i)
+        for (int64_t i = 0; i < n; ++i) {
             corner[std::size_t(i)] = ((k >> i) & 1) ? hi[std::size_t(i)] : lo[std::size_t(i)];
+        }
         corners.push_back(corner);
     }
     return corners;
@@ -82,14 +85,24 @@ Polytope aux_hull(const Polytope &P, const Operand &S) {
     const int64_t n = P.dim();
     const bool p_empty = priv_polytope_is_empty(P);
     // the hull with the empty set is the other set
-    if (p_empty && S.empty) return Polytope::empty(n);
-    if (p_empty) return S.set;
-    if (S.empty) return P;
-    if (priv_is_fullspace(P) || S.fullspace) return Polytope::inf(n);
+    if (p_empty && S.empty) {
+        return Polytope::empty(n);
+    }
+    if (p_empty) {
+        return S.set;
+    }
+    if (S.empty) {
+        return P;
+    }
+    if (priv_is_fullspace(P) || S.fullspace) {
+        return Polytope::inf(n);
+    }
     // vertices on both sides: the hull takes its columns from them, which keeps the gradients
     if (P.is_v_rep() && S.vertices) {
         const Tensor given = Tensor::concat({P.V(), *S.vertices}, -2);
-        if (n == 1) return Polytope(given);
+        if (n == 1) {
+            return Polytope(given);
+        }
         return Polytope(given.take(priv_extreme_points(priv_host_points(given)), -2));
     }
     Rows all = priv_polytope_vertices(P);
@@ -97,15 +110,21 @@ Polytope aux_hull(const Polytope &P, const Operand &S) {
     all.insert(all.end(), second.begin(), second.end());
     const Tensor &like = P.is_h_rep() ? P.A() : P.V();
     // in 1D the extremes, which the constructor picks; else the extreme points
-    if (n == 1) return Polytope(priv_points_tensor(like, n, all));
+    if (n == 1) {
+        return Polytope(priv_points_tensor(like, n, all));
+    }
     Rows kept;
-    for (const int64_t k : priv_extreme_points(all)) kept.push_back(all[std::size_t(k)]);
+    for (const int64_t k : priv_extreme_points(all)) {
+        kept.push_back(all[std::size_t(k)]);
+    }
     return Polytope(priv_points_tensor(like, n, kept));
 }
 
 /// Raises if the hull is refused: the dimensions must agree.
 void aux_check_inputs(const Polytope &P, int64_t n2) {
-    if (P.dim() == n2) return;
+    if (P.dim() == n2) {
+        return;
+    }
     CORA_FAIL(Error::dimension_mismatch, "convex_hull: the sets differ in dimension, " +
                                              std::to_string(P.dim()) + " and " +
                                              std::to_string(n2));
@@ -117,9 +136,10 @@ void aux_check_inputs(const Polytope &P, int64_t n2) {
 /// Raises if the inputs of Polytope::convex_hull are wrong.
 void aux_check_inputs(const Polytope &self, const Tensor &p) {
     const bool point = p.defined() && p.ndim() == 1 && p.size(-1) == self.dim();
-    if (!(point))
+    if (!(point)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "convex_hull: the point must be a vector (" + std::to_string(self.dim()) + ")");
+    }
 }
 
 } // namespace
@@ -132,7 +152,9 @@ void aux_check_inputs(const Polytope &self, const Tensor &p) {
 Polytope Polytope::convex_hull(const Polytope &P2) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, P2.dim());
+    if (checks.on()) {
+        aux_check_inputs(*this, P2.dim());
+    }
 
     // 1. the operand
     Operand S{priv_polytope_is_empty(P2), priv_is_fullspace(P2), P2,
@@ -145,7 +167,9 @@ Polytope Polytope::convex_hull(const Polytope &P2) const {
 Polytope Polytope::convex_hull(const Interval &I) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, I.dim());
+    if (checks.on()) {
+        aux_check_inputs(*this, I.dim());
+    }
 
     // 1. the operand
     Operand S{I.is_empty(), aux_interval_fullspace(I), priv_polytope_of_interval(I),
@@ -157,7 +181,9 @@ Polytope Polytope::convex_hull(const Interval &I) const {
 Polytope Polytope::convex_hull(const Tensor &p) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, p);
+    if (checks.on()) {
+        aux_check_inputs(*this, p);
+    }
 
     // 1. a point is the polytope of one vertex, the row (1, n)
     const Tensor row = p.expand_dims(0);

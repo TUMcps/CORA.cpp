@@ -66,10 +66,11 @@ class PolyStepper {
                 const alg::Linearization &alg)
         : stepper_(A, alg.time_step, std::max(2, alg.taylor_terms)), xs_(xs),
           X_(priv_poly_plus(R, Zonotope((xs * -1.0).squeeze(-1), xs.zeros_like({0, xs.size(0)})))) {
-        if (!stepper_.admissible())
+        if (!stepper_.admissible()) {
             CORA_FAIL(Error::not_converged,
                       "cora: no admissible Taylor order for the linearized system (the time_step "
                       "may be too large)");
+        }
     }
 
     /// The sets over the step and at its end for the input set V.
@@ -132,9 +133,10 @@ PolyStepPieces::PolyStepPieces(const NonlinearSys &sys, const PolyZonotope &R,
                .plus(R_delta.linear_map(lin.sys.correction_matrix_state(dt, eta)))
                .plus(PU + Pu.input_curvature[0])) {
     // the centered input set (CORA's params.U); none for a system without inputs
-    if (const int64_t m = sys.input_dim(); m > 0)
+    if (const int64_t m = sys.input_dim(); m > 0) {
         U0 = U ? *U - U->center()
                : Zonotope(R.center().zeros_like({m}), R.center().zeros_like({0, m}));
+    }
 }
 
 PolyNonlinearStep priv_lin_reach_poly(const NonlinearSys &sys, const PolyZonotope &R,
@@ -142,8 +144,9 @@ PolyNonlinearStep priv_lin_reach_poly(const NonlinearSys &sys, const PolyZonotop
                                       const alg::Linearization &alg) {
     // CORALean's loop at tensor order 2 with a linear step of CORALean's, bit for bit at nearest
     if (alg.linear_step != alg::LinearStep::cora && alg.tensor_order == 2 &&
-        alg.error_bound == alg::ErrorBound::loop)
+        alg.error_bound == alg::ErrorBound::loop) {
         return aux_lean_step(sys, R, error, U, alg);
+    }
     const double dt = alg.time_step;
     const int eta = alg.taylor_terms;
     PolyStepPieces s(sys, R, U, dt, eta);

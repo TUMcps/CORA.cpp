@@ -44,8 +44,9 @@ int main() {
                                          Tensor({-1.0, 0.0}), Tensor({0.0, -2.0})};
     const std::vector<double> scales = {0.05, 0.1, 0.2, 0.4};
     std::vector<Zonotope> singles;
-    for (std::size_t b = 0; b < centers.size(); ++b)
+    for (std::size_t b = 0; b < centers.size(); ++b) {
         singles.emplace_back(centers[b], Tensor::eye(2) * scales[b]);
+    }
     const Zonotope batch_r0 = Zonotope::stack(singles);
 
 

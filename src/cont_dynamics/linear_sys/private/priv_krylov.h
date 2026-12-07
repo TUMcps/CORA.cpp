@@ -74,7 +74,9 @@ struct HostMatVec {
     void apply(const double *x, double *y) const { M->matvec_down(x, y); }
     /// CORALean's Krylov.quadBoundUp of the matrix, formed on the first call.
     double quad_bound() const {
-        if (!quad_) quad_ = M->quad_bound_up();
+        if (!quad_) {
+            quad_ = M->quad_bound_up();
+        }
         return *quad_;
     }
     /// A certified Lyapunov weight of the matrix, solved and checked on the first call (see

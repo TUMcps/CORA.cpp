@@ -41,14 +41,17 @@ Polytope::Constraints Polytope::constraints() const {
     InputChecks checks;
 
     // 1. the halfspace form
-    if (is_h_rep()) return {A_, b_, Ae_, be_};
+    if (is_h_rep()) {
+        return {A_, b_, Ae_, be_};
+    }
     // 2. dimension
     const int64_t n = dim();
     // 3. no vertex: the empty set, which is the row 0 <= -1
     if (priv_has_no_vertices(*this)) {
-        if (n == 0)
+        if (n == 0) {
             return {zeros_block(V_, 0, 0), V_.zeros_like({0}), zeros_block(V_, 0, 0),
                     V_.zeros_like({0})};
+        }
         return {zeros_block(V_, 1, n), V_.zeros_like({1}) - 1.0, zeros_block(V_, 0, n),
                 V_.zeros_like({0})};
     }

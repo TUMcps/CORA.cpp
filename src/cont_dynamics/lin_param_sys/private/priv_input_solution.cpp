@@ -51,7 +51,9 @@ namespace {
 bool aux_origin_contained(const Zonotope &V, const Tensor &v_trans) {
     const Zonotope full = V + v_trans.squeeze(-1);
     const Tensor origin = full.center().zeros_like();
-    if (full.representsa("interval", machine_eps())) return full.interval().contains(origin).all();
+    if (full.representsa("interval", machine_eps())) {
+        return full.interval().contains(origin).all();
+    }
     return full.contains(origin).all();
 }
 
@@ -137,8 +139,9 @@ LinParamInput priv_input_solution(const LinParamSys &sys, const LinParamSeries &
     const Zonotope trans = (integral * Interval(v, v).zonotope()).compact("zeros", eps);
     input_set = input_set.compact("zeros", eps);
     Zonotope correction = Zonotope(c.zeros_like().squeeze(-1), c.zeros_like({0, n}));
-    if (!aux_origin_contained(V, v_trans))
+    if (!aux_origin_contained(V, v_trans)) {
         correction = aux_input_tie(sys, series, r, taylor_terms) * point;
+    }
     return {(input_set + trans).reduce(zonotope_order), trans, correction};
 }
 

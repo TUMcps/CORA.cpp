@@ -40,7 +40,9 @@ using Row = std::vector<double>;
 /// The dot product, summed from the first entry.
 double aux_dot(const Row &a, const Row &b) {
     double sum = 0.0;
-    for (std::size_t k = 0; k < a.size(); ++k) sum += a[k] * b[k];
+    for (std::size_t k = 0; k < a.size(); ++k) {
+        sum += a[k] * b[k];
+    }
     return sum;
 }
 
@@ -48,11 +50,16 @@ double aux_dot(const Row &a, const Row &b) {
 std::vector<Row> aux_columns(const Row &a) {
     const std::size_t n = a.size();
     std::size_t skip = 0;
-    for (std::size_t i = 1; i < n; ++i)
-        if (std::abs(a[i]) > std::abs(a[skip])) skip = i;
+    for (std::size_t i = 1; i < n; ++i) {
+        if (std::abs(a[i]) > std::abs(a[skip])) {
+            skip = i;
+        }
+    }
     std::vector<Row> B = {a};
     for (std::size_t i = 0; i < n; ++i) {
-        if (i == skip) continue;
+        if (i == skip) {
+            continue;
+        }
         Row e(n, 0.0);
         e[i] = 1.0;
         B.push_back(e);
@@ -68,10 +75,14 @@ std::vector<Row> aux_orthonormalize(const std::vector<Row> &B) {
         Row v = B[j];
         for (const Row &q : Q) {
             const double r = aux_dot(q, B[j]);
-            for (std::size_t i = 0; i < n; ++i) v[i] -= r * q[i];
+            for (std::size_t i = 0; i < n; ++i) {
+                v[i] -= r * q[i];
+            }
         }
         const double norm = std::sqrt(aux_dot(v, v));
-        for (double &x : v) x /= norm;
+        for (double &x : v) {
+            x /= norm;
+        }
         Q.push_back(v);
     }
     return Q;

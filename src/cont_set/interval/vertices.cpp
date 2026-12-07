@@ -37,10 +37,12 @@ std::vector<Outline> Interval::vertices_impl() const {
     // 3. the outlines
     std::vector<Outline> out;
     // 4. one per member
-    for (std::size_t b = 0; b + 1 < lo.size(); b += 2) // (x, y) of each batch member
-        if (!empty[b / 2])
+    for (std::size_t b = 0; b + 1 < lo.size(); b += 2) { // (x, y) of each batch member
+        if (!empty[b / 2]) {
             out.push_back(
                 {{lo[b], lo[b + 1]}, {hi[b], lo[b + 1]}, {hi[b], hi[b + 1]}, {lo[b], hi[b + 1]}});
+        }
+    }
     // 5. the outlines
     return out;
 }

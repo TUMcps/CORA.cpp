@@ -64,8 +64,9 @@ void system(const std::string &b) {
         down[j] -= 1e-6;
         const std::vector<double> yp = sys.output(x, Tensor::from_data(up, {5})).data(),
                                   ym = sys.output(x, Tensor::from_data(down, {5})).data();
-        for (std::size_t i = 0; i < 2; ++i)
+        for (std::size_t i = 0; i < 2; ++i) {
             match = match && std::abs((yp[i] - ym[i]) / 2e-6 - d[i * 5 + j]) < 1e-7;
+        }
     }
     check(match, b + ": D matches the central differences");
     // a ReLU layer, and the checks

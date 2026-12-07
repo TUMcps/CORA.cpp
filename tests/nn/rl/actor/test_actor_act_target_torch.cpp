@@ -31,7 +31,9 @@ int main() {
     check(torch::equal(actor.act_target(x), actor.act(x)), "the target starts as the network");
     {
         torch::NoGradGuard no_grad;
-        for (torch::Tensor &p : actor.module()->parameters()) p.add_(0.5);
+        for (torch::Tensor &p : actor.module()->parameters()) {
+            p.add_(0.5);
+        }
     }
     actor.update_target(1.0);
     check(torch::allclose(actor.act_target(x), actor.act(x)),

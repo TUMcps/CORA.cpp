@@ -75,8 +75,9 @@ const std::array<Advisory, kAdvisories> &aux_advisories() {
 /// The nine networks, one per previous advisory.
 std::vector<NeuralNetwork> aux_networks() {
     std::vector<NeuralNetwork> nets;
-    for (int i = 1; i <= kAdvisories; ++i)
+    for (int i = 1; i <= kAdvisories; ++i) {
         nets.push_back(load_network("vcas_" + std::to_string(i)));
+    }
     return nets;
 }
 
@@ -151,9 +152,12 @@ ClosedLoopVerdict aux_reach(bool middle, double hdot0, const std::vector<NeuralN
         int next = -1;
         for (int j = 0; j < kAdvisories && next < 0; ++j) {
             bool wins = true;
-            for (int i = 0; i < kAdvisories; ++i)
+            for (int i = 0; i < kAdvisories; ++i) {
                 wins = wins && (i == j || hi[std::size_t(i)] <= lo[std::size_t(j)]);
-            if (wins) next = j + 1;
+            }
+            if (wins) {
+                next = j + 1;
+            }
         }
         if (next < 0) {
             std::cerr << "  unable to determine the maximum at step " << k << '\n';

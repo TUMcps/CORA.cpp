@@ -32,14 +32,18 @@ namespace {
 Json aux_node(const char *op, std::vector<Json> args,
               std::vector<std::pair<std::string, Json>> more = {}) {
     Json list = Json::array();
-    for (Json &a : args) list.push(std::move(a));
+    for (Json &a : args) {
+        list.push(std::move(a));
+    }
     more.emplace_back("args", std::move(list));
     more.emplace_back("op", Json(op));
     // the members sorted by name: args, exponent, from, op, to
     std::sort(more.begin(), more.end(),
               [](const auto &a, const auto &b) { return a.first < b.first; });
     Json node = Json::object();
-    for (auto &[key, value] : more) node.set(key, std::move(value));
+    for (auto &[key, value] : more) {
+        node.set(key, std::move(value));
+    }
     return node;
 }
 
@@ -60,8 +64,12 @@ const char *aux_cmp(StlCmp op) {
 
 /// The largest variable index below an expression, -1 for none.
 int64_t aux_top(const StlExpr &e) {
-    if (e.kind() == StlExprKind::variable) return e.index();
-    if (e.kind() == StlExprKind::number) return -1;
+    if (e.kind() == StlExprKind::variable) {
+        return e.index();
+    }
+    if (e.kind() == StlExprKind::number) {
+        return -1;
+    }
     const int64_t l = aux_top(e.left());
     return e.kind() == StlExprKind::pow ? l : std::max(l, aux_top(e.right()));
 }
@@ -69,8 +77,12 @@ int64_t aux_top(const StlExpr &e) {
 /// The largest variable index below a formula, -1 for none.
 int64_t aux_top(const Stl &phi) {
     const StlKind k = phi.kind();
-    if (k == StlKind::true_ || k == StlKind::false_) return -1;
-    if (k == StlKind::comparison) return std::max(aux_top(phi.expr_lhs()), aux_top(phi.expr_rhs()));
+    if (k == StlKind::true_ || k == StlKind::false_) {
+        return -1;
+    }
+    if (k == StlKind::comparison) {
+        return std::max(aux_top(phi.expr_lhs()), aux_top(phi.expr_rhs()));
+    }
     const bool unary =
         k == StlKind::not_ || k == StlKind::next || k == StlKind::finally || k == StlKind::globally;
     return unary ? aux_top(phi.lhs()) : std::max(aux_top(phi.lhs()), aux_top(phi.rhs()));
@@ -106,7 +118,9 @@ Json stl_json(const Stl &phi) {
     // the window of a temporal node: from (and to, but not for next)
     const auto window = [&](bool to) {
         std::vector<std::pair<std::string, Json>> w{{"from", Tensor::encode(phi.from())}};
-        if (to) w.emplace_back("to", Tensor::encode(phi.to()));
+        if (to) {
+            w.emplace_back("to", Tensor::encode(phi.to()));
+        }
         return w;
     };
     switch (phi.kind()) {
@@ -142,7 +156,9 @@ Json stl_json(const Stl &phi) {
 
 Json stl_json(const StlInterval &I) {
     Json j = Json::object();
-    if (I.is_empty_object()) return j.set("empty", true);
+    if (I.is_empty_object()) {
+        return j.set("empty", true);
+    }
     j.set("lb", Tensor::encode(I.lower())).set("lc", I.left_closed()).set("rc", I.right_closed());
     return j.set("ub", std::isinf(I.upper()) ? Json("inf") : Json(Tensor::encode(I.upper())));
 }

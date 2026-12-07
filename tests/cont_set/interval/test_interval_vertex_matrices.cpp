@@ -45,8 +45,9 @@ void vertices_span_the_set(const std::string &b) {
     const Tensor V = A.vertex_matrices()[0];
     check(V.shape() == std::vector<int64_t>{64, 2, 3}, b + ": 2^6 vertices");
     bool inside = true;
-    for (int64_t k = 0; k < 64; ++k)
+    for (int64_t k = 0; k < 64; ++k) {
         inside = inside && A.contains(V.slice(0, k, k + 1).reshape({2, 3}), 0.0);
+    }
     check(inside, b + ": every vertex is in the set");
     check(close(V.sum(0) * (1.0 / 64), A.center(), 1e-12), b + ": the mean is the center");
     const Interval E = test::interval_matrix(Interval::matrix(

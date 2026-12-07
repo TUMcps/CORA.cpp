@@ -75,14 +75,18 @@ Eliminated aux_eliminate(const HostConZonotope &H, double eps) {
     const double tol = double(std::max(p, w)) * eps * norm_inf;
     // the pivot is the entry of the largest share of its row in the block that is left
     e.order.resize(static_cast<std::size_t>(m));
-    for (int64_t j = 0; j < m; ++j) e.order[j] = j;
+    for (int64_t j = 0; j < m; ++j) {
+        e.order[j] = j;
+    }
     for (int64_t i = 0; i < p && i < m; ++i) {
         double best = 0.0;
         int64_t row_best = i, col_best = i;
         for (int64_t j = i; j < m; ++j) {
             for (int64_t r = i; r < p; ++r) {
                 double sum = 0.0;
-                for (int64_t k = i; k < m; ++k) sum += std::abs(e.M[r * w + k]);
+                for (int64_t k = i; k < m; ++k) {
+                    sum += std::abs(e.M[r * w + k]);
+                }
                 const double v = sum == 0.0 ? 0.0 : std::abs(e.M[r * w + j]) / sum;
                 if (v > best) {
                     best = v;
@@ -91,20 +95,33 @@ Eliminated aux_eliminate(const HostConZonotope &H, double eps) {
                 }
             }
         }
-        if (best <= tol) continue;
-        for (int64_t k = 0; k < w; ++k) std::swap(e.M[i * w + k], e.M[row_best * w + k]);
-        for (int64_t r = 0; r < p; ++r) std::swap(e.M[r * w + i], e.M[r * w + col_best]);
+        // no entry above the tolerance: nothing to pivot on
+        if (best <= tol) {
+            continue;
+        }
+        for (int64_t k = 0; k < w; ++k) {
+            std::swap(e.M[i * w + k], e.M[row_best * w + k]);
+        }
+        for (int64_t r = 0; r < p; ++r) {
+            std::swap(e.M[r * w + i], e.M[r * w + col_best]);
+        }
         // pivot rows and columns are swapped into place
         std::swap(e.order[i], e.order[col_best]);
         // the pivot row, scaled to 1, leaves every other row without this column
         const double pivot = e.M[i * w + i];
         std::vector<double> scaled(static_cast<std::size_t>(w));
-        for (int64_t k = i; k < w; ++k) scaled[k] = e.M[i * w + k] / pivot;
+        for (int64_t k = i; k < w; ++k) {
+            scaled[k] = e.M[i * w + k] / pivot;
+        }
         for (int64_t r = 0; r < p; ++r) {
             const double factor = e.M[r * w + i];
-            for (int64_t k = i; k < w; ++k) e.M[r * w + k] -= factor * scaled[k];
+            for (int64_t k = i; k < w; ++k) {
+                e.M[r * w + k] -= factor * scaled[k];
+            }
         }
-        for (int64_t k = i; k < w; ++k) e.M[i * w + k] = scaled[k];
+        for (int64_t k = i; k < w; ++k) {
+            e.M[i * w + k] = scaled[k];
+        }
     }
     return e;
 }
@@ -123,10 +140,14 @@ bool aux_iterate(const std::vector<double> &M, int64_t p, int64_t m, std::vector
     for (int64_t i = 0; i < p; ++i) {
         for (int64_t j = 0; j < m; ++j) {
             const double a = M[i * w + j];
-            if (a == 0.0) continue;
+            if (a == 0.0) {
+                continue;
+            }
             double sum_lo = 0.0, sum_hi = 0.0;
             for (int64_t k = 0; k < m; ++k) {
-                if (k == j) continue;
+                if (k == j) {
+                    continue;
+                }
                 const double u = M[i * w + k] * lo[k], v = M[i * w + k] * hi[k];
                 sum_lo += std::min(u, v);
                 sum_hi += std::max(u, v);
@@ -137,7 +158,9 @@ bool aux_iterate(const std::vector<double> &M, int64_t p, int64_t m, std::vector
             lo[j] = std::max(lo[j], range_lo[j]);
             hi[j] = std::min(hi[j], range_hi[j]);
             // the ranges are intersected; empty means infeasible
-            if (lo[j] > hi[j]) return false;
+            if (lo[j] > hi[j]) {
+                return false;
+            }
         }
     }
     return true;
@@ -157,7 +180,9 @@ struct Rescaling {
 /// The host form of the set; fails if it is empty.
 HostConZonotope aux_nonempty_host(const ConZonotope &self) {
     HostConZonotope H = priv_host_con_zonotope(self);
-    if (priv_is_empty(H)) CORA_FAIL(Error::empty_set, std::string("rescale: the set is empty"));
+    if (priv_is_empty(H)) {
+        CORA_FAIL(Error::empty_set, std::string("rescale: the set is empty"));
+    }
     return H;
 }
 
@@ -175,7 +200,9 @@ Rescaling aux_iterated_ranges(const ConZonotope &self, const HostConZonotope &H)
     const int64_t p = H.p, m = H.m, w = m + 1;
     std::vector<double> a(std::size_t(p * m)), rhs(static_cast<std::size_t>(p));
     for (int64_t i = 0; i < p; ++i) {
-        for (int64_t j = 0; j < m; ++j) a[i * m + j] = e.M[i * w + j];
+        for (int64_t j = 0; j < m; ++j) {
+            a[i * m + j] = e.M[i * w + j];
+        }
         rhs[i] = e.M[i * w + m];
     }
     // the eliminated rows on the permuted factors
@@ -184,8 +211,9 @@ Rescaling aux_iterated_ranges(const ConZonotope &self, const HostConZonotope &H)
         Polytope::equalities(Tensor::like(self.A(), a, {p, m}), Tensor::like(self.b(), rhs, {p})),
         {},
         {}};
-    if (!aux_iterate(e.M, p, m, s.lo, s.hi))
+    if (!aux_iterate(e.M, p, m, s.lo, s.hi)) {
         CORA_FAIL(Error::empty_set, "rescale: the set is empty");
+    }
     return s;
 }
 
@@ -194,16 +222,19 @@ Rescaling aux_iterated_ranges(const ConZonotope &self, const HostConZonotope &H)
 
 /// Raises if the inputs of ConZonotope::rescale are wrong.
 void aux_check_inputs(const std::string &method, const ConZonotope &self) {
-    if (!(method == "exact" || method == "iter"))
+    if (!(method == "exact" || method == "iter")) {
         CORA_FAIL(Error::wrong_value,
                   "rescale: the method must be 'exact' or 'iter', got '" + method + "'");
-    if (!(self.c().ndim() == 1))
+    }
+    if (!(self.c().ndim() == 1)) {
         CORA_FAIL(
             Error::not_supported,
             std::string("rescale: a linear program per factor; it supports a single set, not a "
                         "batch"));
-    if (!(self.A().numel() != 0))
+    }
+    if (!(self.A().numel() != 0)) {
         CORA_FAIL(Error::special_error, std::string("rescale: no constraints left!"));
+    }
 }
 
 } // namespace
@@ -214,7 +245,9 @@ void aux_check_inputs(const std::string &method, const ConZonotope &self) {
 ConZonotope ConZonotope::rescale(const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(method, *this);
+    if (checks.on()) {
+        aux_check_inputs(method, *this);
+    }
 
     // 1. the host form of the set
     const HostConZonotope H = aux_nonempty_host(*this);

@@ -51,8 +51,12 @@ constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();
 /// Sets v[k][it], growing the lists as MATLAB does when an element is assigned.
 template <class T>
 void aux_put(std::vector<std::vector<T>> &v, int k, int it, T val) {
-    if (static_cast<int>(v.size()) <= k) v.resize(k + 1);
-    if (static_cast<int>(v[k].size()) <= it) v[k].resize(it + 1, T());
+    if (static_cast<int>(v.size()) <= k) {
+        v.resize(k + 1);
+    }
+    if (static_cast<int>(v[k].size()) <= it) {
+        v[k].resize(it + 1, T());
+    }
     v[k][it] = val;
 }
 
@@ -60,29 +64,41 @@ void aux_put(std::vector<std::vector<T>> &v, int k, int it, T val) {
 double aux_min(std::initializer_list<double> values) {
     double m = std::numeric_limits<double>::infinity();
     bool any = false;
-    for (double v : values)
-        if (!std::isnan(v)) m = any ? std::min(m, v) : v, any = true;
+    for (double v : values) {
+        if (!std::isnan(v)) {
+            m = any ? std::min(m, v) : v, any = true;
+        }
+    }
     return any ? m : kNaN;
 }
 
 double aux_max(std::initializer_list<double> values) {
     double m = -std::numeric_limits<double>::infinity();
     bool any = false;
-    for (double v : values)
-        if (!std::isnan(v)) m = any ? std::max(m, v) : v, any = true;
+    for (double v : values) {
+        if (!std::isnan(v)) {
+            m = any ? std::max(m, v) : v, any = true;
+        }
+    }
     return any ? m : kNaN;
 }
 
 /// Whether any entry of the list is below (or above) the limit.
 bool aux_any_below(const std::vector<double> &v, double limit) {
-    for (double x : v)
-        if (x < limit) return true;
+    for (double x : v) {
+        if (x < limit) {
+            return true;
+        }
+    }
     return false;
 }
 
 bool aux_any_above(const std::vector<double> &v, double limit) {
-    for (double x : v)
-        if (x > limit) return true;
+    for (double x : v) {
+        if (x > limit) {
+            return true;
+        }
+    }
     return false;
 }
 
@@ -113,7 +129,9 @@ void aux_solve2x2(double a, double b, double c, double d, double r1, double r2, 
 /// The 2-norm of the column sums |V| of a matrix (n, m): MATLAB's vecnorm(sum(abs(V), 2)).
 double aux_row_sum_norm(const Tensor &V) {
     double s = 0;
-    for (double v : V.abs_sum().data()) s += v * v;
+    for (double v : V.abs_sum().data()) {
+        s += v * v;
+    }
     return std::sqrt(s);
 }
 
@@ -125,16 +143,20 @@ double aux_row_sum_norm(const Tensor &V) {
 // Bounds and bookkeeping --------------------------------------------------------------------------
 
 LinErrorBound::LinErrorBound(double emax_, double t_final_) : emax(emax_), t_final(t_final_) {
-    if (!std::isfinite(emax_) || emax_ <= 0)
+    if (!std::isfinite(emax_) || emax_ <= 0) {
         CORA_FAIL(Error::wrong_value, "linErrorBound: the error margin must be a positive number");
-    if (!std::isfinite(t_final_) || t_final_ < 0)
+    }
+    if (!std::isfinite(t_final_) || t_final_ < 0) {
         CORA_FAIL(Error::wrong_value, "linErrorBound: the time horizon must be non-negative");
+    }
 }
 
 void LinErrorBound::next_bounds(double time_step, double t, int k, int kIter) {
     aux_put(time_steps, k, kIter, time_step);
     // The margin of the step: emax without the final reduction error and the error accumulated.
-    if (static_cast<int>(bound_remacc.size()) <= k) bound_remacc.resize(k + 1);
+    if (static_cast<int>(bound_remacc.size()) <= k) {
+        bound_remacc.resize(k + 1);
+    }
     bound_remacc[k] = k == 0 ? emax - bound_red_max : emax - bound_red_max - cum_acc[k - 1];
     // The accumulating error may use the share of the margin that the step has of the time left.
     aux_put(bound_acc, k, kIter, bound_remacc[k] * time_step / (t_final - t));
@@ -161,8 +183,9 @@ void LinErrorBound::accumulate_errors(int k, int kIter) {
 void LinErrorBound::remove_redundant_values(int k, int kIter) {
     // a step is kept by its chosen iteration only
     for (PerStep *v : {&seq_nonacc, &idv_pu_tkplus1, &idv_f, &idv_g, &idv_lin_comb, &idv_pu_tauk,
-                       &step_acc, &bound_rem, &bound_acc, &bound_red})
+                       &step_acc, &bound_rem, &bound_acc, &bound_red}) {
         (*v)[k] = {(*v)[k][kIter]};
+    }
     // The step size is the last per-step list.
     time_steps[k] = {time_steps[k][kIter]};
 }
@@ -192,9 +215,13 @@ bool LinErrorBound::check_errors(const std::vector<double> &RoutError,
         red_bound.push_back(bound_red[k][0]);
     }
     std::vector<char> full(K);
-    for (std::size_t k = 0; k < K; ++k) full[k] = !std::isnan(nonacc[k]);
+    for (std::size_t k = 0; k < K; ++k) {
+        full[k] = !std::isnan(nonacc[k]);
+    }
     std::vector<double> tp = RoutTpError;
-    if (tp.empty()) tp.assign(K, 0.0);
+    if (tp.empty()) {
+        tp.assign(K, 0.0);
+    }
 
     // The bounds and errors the committed values are checked against.
     std::vector<double> acc_total_bound(K), total_error(K), total_error_tp(K);
@@ -206,50 +233,81 @@ bool LinErrorBound::check_errors(const std::vector<double> &RoutError,
 
     // All errors and bounds are non-negative; the full errors stay below emax.
     std::vector<double> full_err, full_tp, full_nonacc;
-    for (std::size_t k = 0; k < K; ++k)
+    for (std::size_t k = 0; k < K; ++k) {
         if (full[k]) {
             full_err.push_back(RoutError[k]);
             full_tp.push_back(tp[k]);
             full_nonacc.push_back(nonacc[k]);
         }
+    }
     for (const std::vector<double> *v : std::initializer_list<const std::vector<double> *>{
              &full_err, &full_tp, &full_nonacc, &acc, &step_red, &nonacc_bound, &acc_bound,
-             &red_bound, &acc_total_bound})
-        if (aux_any_below(*v, 0.0)) res = false;
-    if (aux_any_above(full_err, emax) || aux_any_above(full_tp, emax)) res = false;
+             &red_bound, &acc_total_bound}) {
+        if (aux_any_below(*v, 0.0)) {
+            res = false;
+        }
+    }
+    if (aux_any_above(full_err, emax) || aux_any_above(full_tp, emax)) {
+        res = false;
+    }
 
     // The recomputed full errors match the ongoing computation.
     bool any_tp = false;
-    for (double v : tp) any_tp = any_tp || v != 0;
+    for (double v : tp) {
+        any_tp = any_tp || v != 0;
+    }
     for (std::size_t k = 0; k < K; ++k) {
-        if (!full[k]) continue;
+        if (!full[k]) {
+            continue;
+        }
         const double agree = numerics::kInternalConsistency;
-        if (std::abs(total_error[k] - RoutError[k]) > agree) internal_ok = false;
-        if (any_tp && std::abs(total_error_tp[k] - tp[k]) > agree) internal_ok = false;
+        if (std::abs(total_error[k] - RoutError[k]) > agree) {
+            internal_ok = false;
+        }
+        if (any_tp && std::abs(total_error_tp[k] - tp[k]) > agree) {
+            internal_ok = false;
+        }
     }
 
     // Non-accumulating errors, accumulating errors and their linearly increasing bound.
-    if (aux_any_above(nonacc, emax)) res = false;
-    for (std::size_t k = 0; k < K; ++k)
-        if (nonacc[k] > nonacc_bound[k]) internal_ok = false;
-    if (aux_any_above(cum_acc, emax) || aux_any_above(cum_acc, emax - bound_red_max)) res = false;
-    for (std::size_t k = 0; k < K; ++k)
-        if (acc[k] > cum_acc[k] || acc[k] > acc_bound[k]) internal_ok = false;
+    if (aux_any_above(nonacc, emax)) {
+        res = false;
+    }
+    for (std::size_t k = 0; k < K; ++k) {
+        if (nonacc[k] > nonacc_bound[k]) {
+            internal_ok = false;
+        }
+    }
+    if (aux_any_above(cum_acc, emax) || aux_any_above(cum_acc, emax - bound_red_max)) {
+        res = false;
+    }
+    for (std::size_t k = 0; k < K; ++k) {
+        if (acc[k] > cum_acc[k] || acc[k] > acc_bound[k]) {
+            internal_ok = false;
+        }
+    }
     const double final_value = emax - bound_red_max;
     double cum_t = 0;
     std::vector<double> cumsum_t(K);
-    for (std::size_t k = 0; k < K; ++k) cumsum_t[k] = cum_t += t_vec[k];
+    for (std::size_t k = 0; k < K; ++k) {
+        cumsum_t[k] = cum_t += t_vec[k];
+    }
     for (std::size_t k = 0; k < K; ++k) {
         const double lin_bound = final_value * cumsum_t[k] / cumsum_t[K - 1];
-        if (cum_acc[k] > lin_bound || lin_bound - acc_total_bound[k] < -10 * machine_eps())
+        if (cum_acc[k] > lin_bound || lin_bound - acc_total_bound[k] < -10 * machine_eps()) {
             internal_ok = false;
+        }
     }
 
     // Reduction errors.
-    if (aux_any_above(cum_red, emax)) res = false;
-    for (std::size_t k = 0; k < K; ++k)
-        if (step_red[k] > cum_red[k] || step_red[k] > red_bound[k] || cum_red[k] > bound_red_max)
+    if (aux_any_above(cum_red, emax)) {
+        res = false;
+    }
+    for (std::size_t k = 0; k < K; ++k) {
+        if (step_red[k] > cum_red[k] || step_red[k] > red_bound[k] || cum_red[k] > bound_red_max) {
             internal_ok = false;
+        }
+    }
     return res;
 }
 
@@ -278,14 +336,18 @@ void LinErrorBound::compute_error_bound_reduction(const Tensor &A, const Tensor 
 
     // Weights, ordering and the cumulative error of the ordered sets.
     double total = 0;
-    for (double e : err_v) total += e;
+    for (double e : err_v) {
+        total += e;
+    }
     std::vector<int> tau(steps_for_error_bound);
     std::iota(tau.begin(), tau.end(), 0);
     std::stable_sort(tau.begin(), tau.end(),
                      [&](int a, int b) { return err_v[a] / total < err_v[b] / total; });
     std::vector<double> cumsum(steps_for_error_bound);
     double run = 0;
-    for (int i = 0; i < steps_for_error_bound; ++i) cumsum[i] = run += err_v[tau[i]];
+    for (int i = 0; i < steps_for_error_bound; ++i) {
+        cumsum[i] = run += err_v[tau[i]];
+    }
 
     // How much could be reduced if a share of emax were allocated to the reduction error?
     const int meshsize = 1000;
@@ -295,11 +357,12 @@ void LinErrorBound::compute_error_bound_reduction(const Tensor &A, const Tensor 
     for (int i = 1; i <= meshsize - 1; ++i) {
         const double pct = (i - 1) * d;
         int idx = 0;
-        for (int j = steps_for_error_bound; j >= 1; --j)
+        for (int j = steps_for_error_bound; j >= 1; --j) {
             if (cumsum[j - 1] < emax * pct) {
                 idx = j;
                 break;
             }
+        }
         const double N = 1.0 / (1.0 - pct);
         const double final_order =
             idx == 0 ? N * (steps_for_error_bound + 1) : N * (steps_for_error_bound + 1 - idx);
@@ -316,7 +379,9 @@ void LinErrorBound::compute_error_bound_reduction(const Tensor &A, const Tensor 
 // Approximation functions -------------------------------------------------------------------------
 
 void LinErrorBound::update_coefficients_approx_fun(int k, int kIter, bool fullcomp) {
-    if (!use_approx_fun) return;
+    if (!use_approx_fun) {
+        return;
+    }
     const double dt = time_steps[k][kIter];
     if (kIter == 0) {
         // Initial guess: b = 0 for the quadratic functions.
@@ -339,9 +404,10 @@ void LinErrorBound::update_coefficients_approx_fun(int k, int kIter, bool fullco
     // a dt^2 + b dt through the two most recent values.
     const double dt_prev = time_steps[k][kIter - 1];
     const double m11 = dt_prev * dt_prev, m12 = dt_prev, m21 = dt * dt, m22 = dt;
-    if (std::abs(1 / aux_cond2x2(m11, m12, m21, m22)) < machine_eps())
+    if (std::abs(1 / aux_cond2x2(m11, m12, m21, m22)) < machine_eps()) {
         CORA_FAIL(Error::special_error,
                   "LinearSys::verify: estimation of the time step size failed");
+    }
     aux_solve2x2(m11, m12, m21, m22, idv_pu_tkplus1[k][kIter - 1], idv_pu_tkplus1[k][kIter],
                  coeff_pu_tkplus1_a, coeff_pu_tkplus1_b);
     if (fullcomp) {
@@ -427,8 +493,9 @@ double LinErrorBound::approx_fun(double t, int k, int kIter, bool fullcomp, doub
                                  double max_time_step) const {
     // The first guess of the first step may be far too large: shrink it before predicting.
     if (k == 0 && (seq_nonacc[k][kIter] / bound_rem[k][kIter] > 1e3 ||
-                   step_acc[k][kIter] / bound_acc[k][kIter] > 1e3))
+                   step_acc[k][kIter] / bound_acc[k][kIter] > 1e3)) {
         return 0.01 * time_step;
+    }
 
     // The safety factor makes the bounds more likely to hold if the functions underestimate.
     const double safety_factor = 0.90;
@@ -490,12 +557,13 @@ double LinErrorBound::bisection(double t, int k, bool fullcomp, double time_step
             const double slope_nonacc = (bisect_ub_nonacc - bisect_lb_nonacc) /
                                         (bisect_ub_time_step_nonacc - bisect_lb_time_step_nonacc);
             double add;
-            if (is_u)
+            if (is_u) {
                 add = (emax - bound_red_max * t / t_final - eacc_total - bisect_lb_acc -
                        bisect_lb_nonacc) /
                       (slope_acc + slope_nonacc - bound_red_max / t_final);
-            else
+            } else {
                 add = (emax - bisect_lb_nonacc) / slope_nonacc;
+            }
             pred_enonacc = bisect_lb_time_step_nonacc + add;
         } else {
             const double factor = k == 0 ? 0.5
@@ -505,7 +573,9 @@ double LinErrorBound::bisection(double t, int k, bool fullcomp, double time_step
                            factor * (bisect_ub_time_step_nonacc - bisect_lb_time_step_nonacc);
         }
         // For safety if the slopes misbehave.
-        if (pred_enonacc < 0) pred_enonacc = inf;
+        if (pred_enonacc < 0) {
+            pred_enonacc = inf;
+        }
     }
     return aux_min({pred_enonacc, pred_eacc, max_time_step});
 }
@@ -519,13 +589,16 @@ double LinErrorBound::estimate_time_step_size(double t, int k, int kIter, bool f
         const double ubs[2] = {bisect_ub_time_step_acc, bisect_ub_time_step_nonacc};
         const bool oks[2] = {bisect_ub_accok, bisect_ub_nonaccok};
         bool refuse = false;
-        for (int i = 0; i < 2; ++i)
+        for (int i = 0; i < 2; ++i) {
             refuse = refuse || time_step <= lbs[i] || (time_step >= ubs[i] && !oks[i]) ||
                      (time_step <= ubs[i] && oks[i]);
+        }
         use_approx_fun = !refuse;
     }
     // The approximation functions may have been dropped above.
-    if (!use_approx_fun) time_step = bisection(t, k, fullcomp, time_step, max_time_step, is_u);
+    if (!use_approx_fun) {
+        time_step = bisection(t, k, fullcomp, time_step, max_time_step, is_u);
+    }
     return time_step;
 }
 

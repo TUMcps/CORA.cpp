@@ -53,8 +53,12 @@ double aux_tinv95(int64_t df) {
                                    1.8331, 1.8125, 1.7959, 1.7823, 1.7709, 1.7613, 1.7531, 1.7459,
                                    1.7396, 1.7341, 1.7291, 1.7247, 1.7207, 1.7171, 1.7139, 1.7109,
                                    1.7081, 1.7056, 1.7033, 1.7011, 1.6991, 1.6973};
-    if (df < 1) return 0.0;
-    if (df <= 30) return table[df - 1];
+    if (df < 1) {
+        return 0.0;
+    }
+    if (df <= 30) {
+        return table[df - 1];
+    }
     // beyond the table: the normal quantile with the first Cornish-Fisher correction
     const double z = 1.6448536269514722;
     return z + (z * z * z + z) / (4.0 * double(df));
@@ -68,9 +72,13 @@ void aux_mean_conf(const std::vector<std::vector<double>> &rows, std::vector<dou
     conf.assign(width, 0.0);
     for (std::size_t j = 0; j < width; ++j) {
         double sum = 0.0, square = 0.0;
-        for (const auto &row : rows) sum += row[j];
+        for (const auto &row : rows) {
+            sum += row[j];
+        }
         const double mu = sum / double(seeds);
-        for (const auto &row : rows) square += (row[j] - mu) * (row[j] - mu);
+        for (const auto &row : rows) {
+            square += (row[j] - mu) * (row[j] - mu);
+        }
         // MATLAB's std (N - 1) and tinv(.95, seeds - 1)
         const double deviation = seeds > 1 ? std::sqrt(square / double(seeds - 1)) : 0.0;
         mean[j] = mu;
@@ -112,9 +120,10 @@ void aux_add_agent(Statistics &out, const std::vector<std::vector<const Agent *>
 /// Raises if there is no agent or not one history per agent.
 void aux_check_histories(const std::vector<std::vector<const Agent *>> &agents,
                          const std::vector<std::vector<RlHistory>> &histories) {
-    if (!(!agents.empty() && agents.size() == histories.size()))
+    if (!(!agents.empty() && agents.size() == histories.size())) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("evaluate_agents_statistically: one history per agent"));
+    }
 }
 
 } // namespace
@@ -137,8 +146,9 @@ Statistics evaluate_agents_statistically(const std::vector<std::vector<const Age
     // 3. the perturbations of the evaluations
     out.perturbation = perturbation;
     // 4. the statistics of each agent over the seeds
-    for (std::size_t k = 0; k < agents.front().size(); ++k)
+    for (std::size_t k = 0; k < agents.front().size(); ++k) {
         aux_add_agent(out, agents, histories, k, env, perturbation, initial);
+    }
     // 5. the statistics
     return out;
 }

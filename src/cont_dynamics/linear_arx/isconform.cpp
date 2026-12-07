@@ -47,9 +47,10 @@ namespace {
 
 /// Raises if the inputs of LinearARX::isconform are wrong.
 void aux_check_inputs(const ReachProblem<> &problem) {
-    if (!(!std::isinf(problem.t_final)))
+    if (!(!std::isinf(problem.t_final))) {
         CORA_FAIL(Error::not_supported,
                   std::string("isconform: the infinite horizon needs states (LinearSysDT)"));
+    }
 }
 
 } // namespace
@@ -61,7 +62,9 @@ ConformCheck LinearARX::isconform(const Trajectory &test_suite, const ReachProbl
                                   Tol tol) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(problem);
+    if (checks.on()) {
+        aux_check_inputs(problem);
+    }
 
     // 1. the test suite with the windows of outputs and inputs
     const ConformSuite s = priv_arx_conform_suite(test_suite, problem, order(), output_dim(),

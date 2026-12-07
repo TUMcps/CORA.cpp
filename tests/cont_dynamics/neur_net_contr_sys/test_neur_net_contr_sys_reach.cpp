@@ -41,10 +41,12 @@ int outside(const ReachSet<S> &R, const Trajectory &traj) {
             const std::vector<double> lo = box->inf().data(), hi = box->sup().data(),
                                       p = traj.points_at(int64_t(k)).data(); // rows (N, n)
             const std::size_t N = p.size() / lo.size();
-            for (std::size_t j = 0; j < N; ++j)
-                for (std::size_t i = 0; i < lo.size(); ++i)
+            for (std::size_t j = 0; j < N; ++j) {
+                for (std::size_t i = 0; i < lo.size(); ++i) {
                     count += !(p[j * lo.size() + i] >= lo[i] - 1e-9 &&
                                p[j * lo.size() + i] <= hi[i] + 1e-9);
+                }
+            }
         }
     }
     return count;

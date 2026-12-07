@@ -30,7 +30,9 @@ int main() {
         sys.reach({.initial_set = X0, .t_final = -1.0}, alg::Standard{.time_step = 0.1});
         return 1;
     } catch (const Error &e) {
-        if (e.id() != Error::wrong_value) return 1;
+        if (e.id() != Error::wrong_value) {
+            return 1;
+        }
         std::cout << "consumer: " << e.identifier() << "\n";
     }
     // a pair of the registry

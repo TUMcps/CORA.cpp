@@ -42,18 +42,24 @@ namespace {
 Exponents aux_exponents(const Exponents &E, int64_t p, int64_t a) {
     const int64_t h = int64_t(E.size()), rows = a * p + a;
     Exponents out(std::size_t(a + 2 * a * h), std::vector<int>(std::size_t(rows), 0));
-    for (int64_t i = 0; i < a; ++i) out[std::size_t(i)][std::size_t(a * p + i)] = 1;
-    for (int64_t j = 0; j < a; ++j)
-        for (int64_t l = 0; l < h; ++l)
+    for (int64_t i = 0; i < a; ++i) {
+        out[std::size_t(i)][std::size_t(a * p + i)] = 1;
+    }
+    for (int64_t j = 0; j < a; ++j) {
+        for (int64_t l = 0; l < h; ++l) {
             for (int64_t k = 0; k < p; ++k) {
                 const int e = E[std::size_t(l)][std::size_t(k)];
                 out[std::size_t(a + j * h + l)][std::size_t(j * p + k)] = e;
                 out[std::size_t(a + a * h + j * h + l)][std::size_t(j * p + k)] = e;
             }
+        }
+    }
     // the weight of copy j on the third block
-    for (int64_t j = 0; j < a; ++j)
-        for (int64_t l = 0; l < h; ++l)
+    for (int64_t j = 0; j < a; ++j) {
+        for (int64_t l = 0; l < h; ++l) {
             out[std::size_t(a + a * h + j * h + l)][std::size_t(a * p + j)] = 1;
+        }
+    }
     return out;
 }
 
@@ -62,9 +68,10 @@ Exponents aux_exponents(const Exponents &E, int64_t p, int64_t a) {
 
 /// Raises if the inputs of ConPolyZono::convex_hull are wrong.
 void aux_check_inputs(const ConPolyZono &self, const ConPolyZono &S) {
-    if (!(S.dim() == self.dim()))
+    if (!(S.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("convex_hull: the sets differ in dimension"));
+    }
 }
 
 } // namespace
@@ -75,7 +82,9 @@ void aux_check_inputs(const ConPolyZono &self, const ConPolyZono &S) {
 ConPolyZono ConPolyZono::convex_hull(const ConPolyZono &S) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, S);
+    if (checks.on()) {
+        aux_check_inputs(*this, S);
+    }
 
     // 1. both sets over a common set of factors, linearly combined
     const ConPolyZono X = dependent().linear_combination(S.dependent());
@@ -84,11 +93,15 @@ ConPolyZono ConPolyZono::convex_hull(const ConPolyZono &S) const {
     // 3. the center: as many copies as there are, summed from the last
     Tensor c = X.c().zeros_like();
     // 4. sum the copies
-    for (int64_t j = 0; j < a; ++j) c = X.c() + c;
+    for (int64_t j = 0; j < a; ++j) {
+        c = X.c() + c;
+    }
     // 5. the rows of the centers, one per copy
     std::vector<Tensor> rows(std::size_t(a), X.c().expand_dims(0));
     // 6. the generators, twice per copy
-    for (int64_t j = 0; j < 2 * a; ++j) rows.push_back(X.generators());
+    for (int64_t j = 0; j < 2 * a; ++j) {
+        rows.push_back(X.generators());
+    }
     // 7. the constraint on the weights of the copies
     const PolyLevelSet row(c.ones_like({1, a}), c.full_like({1}, double(1 - a)),
                            priv_identity_exponents(a), a);

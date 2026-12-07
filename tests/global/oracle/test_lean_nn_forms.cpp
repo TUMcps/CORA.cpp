@@ -48,9 +48,10 @@ namespace {
 NeuralNetwork aux_chain(oracle::Random &rnd, const std::vector<int64_t> &sizes,
                         const std::vector<Activation> &activations) {
     std::vector<Layer> layers;
-    for (std::size_t k = 0; k + 1 < sizes.size(); ++k)
+    for (std::size_t k = 0; k + 1 < sizes.size(); ++k) {
         layers.push_back(Layer::linear(rnd.matrix(sizes[k + 1], sizes[k]) * 0.5,
                                        rnd.point(sizes[k + 1]) * 0.25));
+    }
     return NeuralNetwork(layers, activations);
 }
 
@@ -79,7 +80,9 @@ void aux_check_bounds(const std::string &what, const NeuralNetwork &nn,
     for (std::size_t k = 0; k < mine.size() && k < theirs.size(); ++k) {
         const std::string at = what + " layer " + std::to_string(k);
         oracle::check(at + " set", mine[k].l.defined(), theirs[k].l.defined());
-        if (!mine[k].l.defined() || !theirs[k].l.defined()) continue;
+        if (!mine[k].l.defined() || !theirs[k].l.defined()) {
+            continue;
+        }
         oracle::check(at + " l", mine[k].l, theirs[k].l);
         oracle::check(at + " u", mine[k].u, theirs[k].u);
     }
@@ -124,7 +127,9 @@ void aux_check_chains(const std::string &op, oracle::Random &rnd) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
 
 
     // The forms -----------------------------------------------------------------------------------
@@ -225,8 +230,9 @@ int main() {
     });
 
     // the gradients and the Jacobian of ReLU and identity chains
-    for (const std::string op : {"backprop", "backpropIntervalBatch", "sensitivity"})
+    for (const std::string op : {"backprop", "backpropIntervalBatch", "sensitivity"}) {
         oracle::run("neuralNetwork." + op, [&](oracle::Random &rnd) { aux_check_chains(op, rnd); });
+    }
     return test::finish("lean nn forms");
 }
 

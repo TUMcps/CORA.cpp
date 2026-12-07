@@ -43,8 +43,9 @@ void uminus_is_the_set_of_negations(const std::string &b) {
         const Interval I = Interval::generate_random(rng, 3), R = -I;
         const Tensor x = I.rand_point(20, rng).matrix_transpose();
         bool inside = true;
-        for (int k = 0; k < 20; ++k)
+        for (int k = 0; k < 20; ++k) {
             inside = inside && R.contains(-x.slice(-1, k, k + 1).squeeze(-1));
+        }
         check(inside, b + ": the negation of a sample is in the result");
         check(close(R.half_width(), I.half_width(), 0) && close(R.center(), -I.center(), 0),
               b + ": the same radius and the negated center");

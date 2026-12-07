@@ -48,13 +48,16 @@ namespace {
 /// Raises if the inputs of NonlinearSysDT::compute_go are wrong.
 void aux_check_inputs(int64_t K, const Tensor &x0, int64_t n, int64_t m,
                       const std::optional<Tensor> &u) {
-    if (!(K >= 1))
+    if (!(K >= 1)) {
         CORA_FAIL(Error::wrong_value, std::string("compute_go: needs at least one time point"));
-    if (!(x0.ndim() == 1 && x0.shape()[0] == n))
+    }
+    if (!(x0.ndim() == 1 && x0.shape()[0] == n)) {
         CORA_FAIL(Error::dimension_mismatch, std::string("compute_go: x0 must be one state (n)"));
+    }
     if (!(m == 0 || (u && ((u->ndim() == 1 && u->shape()[0] == m) ||
-                           (u->ndim() == 2 && u->shape()[0] >= K && u->shape()[1] == m)))))
+                           (u->ndim() == 2 && u->shape()[0] >= K && u->shape()[1] == m))))) {
         CORA_FAIL(Error::dimension_mismatch, std::string("compute_go: u must be (m) or (K, m)"));
+    }
 }
 
 } // namespace
@@ -67,16 +70,19 @@ GOModel NonlinearSysDT::compute_go(int64_t steps, const Tensor &x0,
     // check inputs
     InputChecks checks;
 
-    if (checks.on()) aux_check_inputs(steps, x0, dim(), input_dim(), u);
+    if (checks.on()) {
+        aux_check_inputs(steps, x0, dim(), input_dim(), u);
+    }
 
     // 1. the number of inputs
     const int64_t m = input_dim();
     // 2. the inputs at every time point: none
     std::optional<Tensor> u_k;
     // 3. or the given one repeated, or the given signal
-    if (m > 0)
+    if (m > 0) {
         u_k = u->ndim() == 1 ? u->expand_dims(0).broadcast_to(Shape{steps, m})
                              : u->slice(0, 0, steps);
+    }
     // 4. the run and its Jacobians
     return priv_go_linearized(*this, x0, u_k, steps, 0, 0);
 }

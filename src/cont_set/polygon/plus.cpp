@@ -42,7 +42,9 @@ namespace {
 std::vector<Polytope> aux_shifted(const std::vector<Polytope> &pieces, const Tensor &v) {
     std::vector<Polytope> out;
     out.reserve(pieces.size());
-    for (const Polytope &P : pieces) out.emplace_back(P.V() + v.reshape({1, 2}));
+    for (const Polytope &P : pieces) {
+        out.emplace_back(P.V() + v.reshape({1, 2}));
+    }
     return out;
 }
 
@@ -51,8 +53,9 @@ std::vector<Polytope> aux_shifted(const std::vector<Polytope> &pieces, const Ten
 
 /// Raises if the inputs of Polygon::plus are wrong.
 void aux_check_inputs(const Tensor &p) {
-    if (!(p.defined() && p.numel() == 2))
+    if (!(p.defined() && p.numel() == 2)) {
         CORA_FAIL(Error::dimension_mismatch, std::string("plus: the point must have two entries"));
+    }
 }
 
 } // namespace
@@ -67,13 +70,14 @@ Polygon Polygon::plus(const Polygon &S) const {
     // 1. the pieces
     std::vector<Polytope> pieces;
     // 2. every pair of pieces
-    for (const Polytope &P : pieces_)
+    for (const Polytope &P : pieces_) {
         for (const Polytope &Q : S.pieces_) {
             // the vertex l = i k2 + j is p_i + q_j
             const int64_t k1 = P.V().size(0), k2 = Q.V().size(0);
             const Tensor sums = P.V().reshape({k1, 1, 2}) + Q.V().reshape({1, k2, 2});
             pieces.emplace_back(sums.reshape({k1 * k2, 2}));
         }
+    }
     // 3. the polygon
     return priv_polygon(std::move(pieces), like_);
 }
@@ -81,7 +85,9 @@ Polygon Polygon::plus(const Polygon &S) const {
 Polygon Polygon::plus(const Tensor &p) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(p);
+    if (checks.on()) {
+        aux_check_inputs(p);
+    }
 
     // 1. shifted
     return priv_polygon(aux_shifted(pieces_, p), like_);

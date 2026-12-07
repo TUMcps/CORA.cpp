@@ -29,11 +29,15 @@ Stl aux_build(StlKind kind, const Stl &a, const Stl &b) {
 
 /// One pass (aux_rewrite): the formula and the number of distributions made.
 std::pair<Stl, int64_t> aux_rewrite(const Stl &phi, StlKind outer, StlKind inner) {
-    if (phi.kind() != outer && phi.kind() != inner) return {phi, 0};
+    if (phi.kind() != outer && phi.kind() != inner) {
+        return {phi, 0};
+    }
     auto [lhs, c1] = aux_rewrite(phi.lhs(), outer, inner);
     auto [rhs, c2] = aux_rewrite(phi.rhs(), outer, inner);
     const int64_t cnt = c1 + c2;
-    if (phi.kind() == inner) return {aux_build(inner, lhs, rhs), cnt};
+    if (phi.kind() == inner) {
+        return {aux_build(inner, lhs, rhs), cnt};
+    }
     // both operands are inner nodes: the four combinations, left to right
     if (lhs.kind() == inner && rhs.kind() == inner) {
         const Stl l1 = lhs.lhs(), l2 = lhs.rhs(), r1 = rhs.lhs(), r2 = rhs.rhs();
@@ -42,15 +46,17 @@ std::pair<Stl, int64_t> aux_rewrite(const Stl &phi, StlKind outer, StlKind inner
                           aux_build(outer, l2, r2)),
                 cnt + 1};
     }
-    if (lhs.kind() == inner)
+    if (lhs.kind() == inner) {
         return {
             aux_build(inner, aux_build(outer, rhs, lhs.lhs()), aux_build(outer, rhs, lhs.rhs())),
             cnt + 1};
+    }
     // CORA looks at the kind of the original right operand here (the rewritten one agrees)
-    if (rhs.kind() == inner && phi.rhs().kind() == inner)
+    if (rhs.kind() == inner && phi.rhs().kind() == inner) {
         return {
             aux_build(inner, aux_build(outer, lhs, rhs.lhs()), aux_build(outer, lhs, rhs.rhs())),
             cnt + 1};
+    }
     return {aux_build(outer, lhs, rhs), cnt};
 }
 
@@ -65,7 +71,9 @@ Stl priv_normal_form(const Stl &phi, StlKind outer, StlKind inner, StlNnf nnf) {
     while (true) {
         auto [next, cnt] = aux_rewrite(res, outer, inner);
         res = next;
-        if (cnt == 0) return res;
+        if (cnt == 0) {
+            return res;
+        }
     }
 }
 

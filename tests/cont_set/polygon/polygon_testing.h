@@ -31,7 +31,9 @@ namespace test {
 /// The polygon of the boundary rows.
 inline cora::Polygon boundary(const std::vector<std::vector<double>> &rows) {
     std::vector<double> data;
-    for (const std::vector<double> &r : rows) data.insert(data.end(), r.begin(), r.end());
+    for (const std::vector<double> &r : rows) {
+        data.insert(data.end(), r.begin(), r.end());
+    }
     return cora::Polygon(cora::Tensor::from_data(data, {int64_t(rows.size()), 2}));
 }
 
@@ -47,7 +49,9 @@ inline cora::Polygon l_shape() {
 inline cora::Polytope random_piece(cora::Rng &rng, double cx, double cy, int k = 6) {
     std::vector<double> x(2 * std::size_t(k));
     rng.normal(x.data(), x.size(), 1.0);
-    for (int i = 0; i < k; ++i) x[2 * i] += cx, x[2 * i + 1] += cy;
+    for (int i = 0; i < k; ++i) {
+        x[2 * i] += cx, x[2 * i + 1] += cy;
+    }
     return cora::Polytope(cora::Tensor::from_data(x, {k, 2}));
 }
 
@@ -57,7 +61,9 @@ inline cora::Polygon random_polygon(cora::Rng &rng, int m, int k = 6) {
     rng.uniform(c.data(), c.size(), -2, 2);
     std::vector<cora::Polytope> pieces;
     pieces.reserve(std::size_t(m));
-    for (int i = 0; i < m; ++i) pieces.push_back(random_piece(rng, c[2 * i], c[2 * i + 1], k));
+    for (int i = 0; i < m; ++i) {
+        pieces.push_back(random_piece(rng, c[2 * i], c[2 * i + 1], k));
+    }
     return cora::Polygon(pieces);
 }
 

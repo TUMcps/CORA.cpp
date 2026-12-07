@@ -56,8 +56,9 @@ namespace {
 /// Raises if the method is refused.
 void aux_check_method(const std::string &method) {
     if (method == "exact" || method == "exact:venum" || method == "exact:polymax" ||
-        method == "approx")
+        method == "approx") {
         return;
+    }
     CORA_FAIL(Error::no_specific_alg, "contains: no algorithm '" + method + "' for this set");
 }
 
@@ -69,8 +70,10 @@ bool aux_all(const Tensor &mask) { return mask.numel() == 0 || mask.min().item()
 bool aux_points_in_halfspaces(const Polytope::Constraints &C, const Tensor &points, double tol) {
     const Tensor p = points.matrix_transpose();
     if (C.b.numel() > 0 &&
-        !aux_all((C.A.matmul(p) - C.b.expand_dims(-1)).scalar_op(Tensor::Binary::less_equal, tol)))
+        !aux_all(
+            (C.A.matmul(p) - C.b.expand_dims(-1)).scalar_op(Tensor::Binary::less_equal, tol))) {
         return false;
+    }
     return C.be.numel() == 0 || aux_all((C.Ae.matmul(p) - C.be.expand_dims(-1))
                                             .abs()
                                             .scalar_op(Tensor::Binary::less_equal, tol));
@@ -83,10 +86,14 @@ bool aux_points_in_vertices(const Rows &vertices, int64_t n, const Tensor &p, do
         bool vertex = false;
         for (const Row &v : vertices) {
             bool same = true;
-            for (int64_t i = 0; i < n; ++i) same = same && within_tol(x[i], v[i], tol);
+            for (int64_t i = 0; i < n; ++i) {
+                same = same && within_tol(x[i], v[i], tol);
+            }
             vertex = vertex || same;
         }
-        if (!vertex && !priv_in_hull(vertices, x)) return false;
+        if (!vertex && !priv_in_hull(vertices, x)) {
+            return false;
+        }
     }
     return true;
 }
@@ -94,7 +101,9 @@ bool aux_points_in_vertices(const Rows &vertices, int64_t n, const Tensor &p, do
 /// Whether the points (N, n) are in P by the routes of CORA's point cloud: the halfspaces if P has
 /// them, else the vertices.
 bool aux_points_in_polytope(const Polytope &P, const Tensor &p, double tol) {
-    if (P.is_h_rep()) return aux_points_in_halfspaces({P.A(), P.b(), P.Ae(), P.be()}, p, tol);
+    if (P.is_h_rep()) {
+        return aux_points_in_halfspaces({P.A(), P.b(), P.Ae(), P.be()}, p, tol);
+    }
     if (P.dim() == 1) {
         const Tensor lo = P.V().min(), hi = P.V().max();
         return aux_all(p.greater_equal(lo).multiply(p.less_equal(hi)));
@@ -112,8 +121,9 @@ double aux_support(const ContSet &S, const Tensor &like, const Row &direction) {
         return priv_support(priv_host_h(Q.constraints()), direction, true).value;
     }
     const Tensor value = S.support_function(priv_vector_tensor(like, direction));
-    if (value.numel() != 1)
+    if (value.numel() != 1) {
         CORA_FAIL(Error::not_supported, "contains: the set must be a single set, not a batch");
+    }
     return value.item();
 }
 
@@ -130,24 +140,33 @@ bool aux_set_in_halfspaces(const Polytope::Constraints &C, const ContSet &S, dou
     const auto [rows, offsets] = priv_equality_to_inequality(H);
     for (std::size_t i = 0; i < rows.size(); ++i) {
         const double bound = aux_support(S, C.A, rows[i]);
-        if (bound > offsets[i] && !within_tol(offsets[i], bound, tol)) return false;
+        if (bound > offsets[i] && !within_tol(offsets[i], bound, tol)) {
+            return false;
+        }
     }
     return true;
 }
 
 /// A polytope with vertices counts as the points of its vertices.
 const Polytope *aux_vertex_polytope(const ContSet &S) {
-    if (S.class_id() != ClassId::polytope) return nullptr;
+    if (S.class_id() != ClassId::polytope) {
+        return nullptr;
+    }
     const Polytope &Q = static_cast<const Polytope &>(S);
     return Q.is_v_rep() ? &Q : nullptr;
 }
 
 /// Whether S is the empty set (a box without bounds, a polytope without points).
 bool aux_is_empty(const ContSet &S) {
-    if (S.class_id() == ClassId::empty_set) return true;
-    if (S.class_id() == ClassId::interval) return static_cast<const Interval &>(S).is_empty();
-    if (S.class_id() == ClassId::polytope)
+    if (S.class_id() == ClassId::empty_set) {
+        return true;
+    }
+    if (S.class_id() == ClassId::interval) {
+        return static_cast<const Interval &>(S).is_empty();
+    }
+    if (S.class_id() == ClassId::polytope) {
         return priv_polytope_is_empty(static_cast<const Polytope &>(S));
+    }
     return false;
 }
 
@@ -159,21 +178,31 @@ const Tensor &aux_like(const Polytope &P) { return P.is_h_rep() ? P.A() : P.V();
 
 /// Fails for a batch of polytopes.
 void aux_require_single(const Tensor &like) {
-    if (like.ndim() != 2)
+    if (like.ndim() != 2) {
         CORA_FAIL(Error::not_supported, "contains: a single polytope is supported, not a batch");
+    }
 }
 
 /// Whether P contains S where the answer is clear without looking at the form: R^n holds every set,
 /// and only R^n holds R^n; the empty set is in every set, and no other set is in the empty set.
 /// Nothing for the others.
 std::optional<bool> aux_trivial(const Polytope &P, const ContSet &S, const std::string &method) {
-    if (priv_is_fullspace(P)) return true;
-    if (S.class_id() == ClassId::fullspace) return false;
-    if (aux_is_empty(S)) return true;
-    if (priv_polytope_is_empty(P)) return false;
+    if (priv_is_fullspace(P)) {
+        return true;
+    }
+    if (S.class_id() == ClassId::fullspace) {
+        return false;
+    }
+    if (aux_is_empty(S)) {
+        return true;
+    }
+    if (priv_polytope_is_empty(P)) {
+        return false;
+    }
     if (method == "approx" && S.class_id() != ClassId::interval &&
-        S.class_id() != ClassId::zonotope)
+        S.class_id() != ClassId::zonotope) {
         CORA_FAIL(Error::not_supported, "contains: 'approx' needs a zonotope or a box");
+    }
     return std::nullopt;
 }
 
@@ -190,10 +219,13 @@ bool aux_contains_by_form(const Polytope &P, const ContSet &S, const std::string
     }
     // all vertex polytopes are bounded, so an unbounded set is not in one
     if (by_vertices && S.class_id() == ClassId::polytope &&
-        !priv_polytope_is_bounded(static_cast<const Polytope &>(S)))
+        !priv_polytope_is_bounded(static_cast<const Polytope &>(S))) {
         return false;
+    }
     const Polytope::Constraints C = P.constraints();
-    if (vertex_set) return aux_points_in_halfspaces(C, vertex_set->V(), tol);
+    if (vertex_set) {
+        return aux_points_in_halfspaces(C, vertex_set->V(), tol);
+    }
     return aux_set_in_halfspaces(C, S, tol);
 }
 
@@ -205,11 +237,12 @@ void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &A,
                       const std::string &method, const Tensor &p) {
     check_tol(tol_arg, (self.is_h_rep() ? A : V).dtype(), "contains");
     aux_check_method(method);
-    if (!(p.defined() && is_vector(p, self.dim())))
+    if (!(p.defined() && is_vector(p, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch, "contains: the points must be (..., " +
                                                  std::to_string(self.dim()) +
                                                  "), one per row, got the shape " +
                                                  (p.defined() ? shape_text(p.shape()) : "()"));
+    }
 }
 
 /// Raises if the inputs of Polytope::contains are wrong.
@@ -217,10 +250,11 @@ void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &li
                       const std::string &method, const ContSet &S) {
     check_tol(tol_arg, like.dtype(), "contains");
     aux_check_method(method);
-    if (!(S.dim() == self.dim()))
+    if (!(S.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "contains: the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
+    }
 }
 
 } // namespace
@@ -233,16 +267,24 @@ void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &li
 bool Polytope::contains(const Tensor &p, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, A_, V_, method, p);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, A_, V_, method, p);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, aux_like(*this).dtype());
     // 2. R^n holds every point
-    if (priv_is_fullspace(*this)) return true;
+    if (priv_is_fullspace(*this)) {
+        return true;
+    }
     // 3. a single polytope
-    if (is_h_rep()) aux_require_single(A_);
+    if (is_h_rep()) {
+        aux_require_single(A_);
+    }
     // 4. no point is in
-    if (p.numel() == 0) return true;
+    if (p.numel() == 0) {
+        return true;
+    }
     // 5. the points as rows
     return aux_points_in_polytope(*this, p.reshape({p.numel() / dim(), dim()}), tol);
 }
@@ -253,7 +295,9 @@ bool Polytope::contains(const Tensor &p, const std::string &method, Tol tol_arg)
 bool Polytope::contains(const ContSet &S, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, aux_like(*this), method, S);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, aux_like(*this), method, S);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, aux_like(*this).dtype());
@@ -262,9 +306,13 @@ bool Polytope::contains(const ContSet &S, const std::string &method, Tol tol_arg
     // 3. the clear cases
     const std::optional<bool> trivial = aux_trivial(*this, S, method);
     // 4. the answer, if clear
-    if (trivial) return *trivial;
+    if (trivial) {
+        return *trivial;
+    }
     // 5. in 1D a set is its two bounds
-    if (dim() == 1) return aux_contains_hull(*this, S, tol);
+    if (dim() == 1) {
+        return aux_contains_hull(*this, S, tol);
+    }
     // 6. by the form of the polytope
     return aux_contains_by_form(*this, S, method, tol);
 }

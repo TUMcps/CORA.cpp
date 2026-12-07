@@ -48,7 +48,9 @@ double aux_error(const HybridAutomaton &HA, const Tensor &x, const std::optional
     for (int64_t m = 0; m < M; ++m) {
         const Tensor run = x.slice(0, m, m + 1).squeeze(0);
         std::optional<Tensor> um;
-        if (u) um = u->slice(0, m, m + 1).squeeze(0);
+        if (u) {
+            um = u->slice(0, m, m + 1).squeeze(0);
+        }
         const int64_t l = HA.best_initial_location(run, dt, um);
         const Trajectory s =
             HA.simulate({.initial_state = run.slice(0, 0, 1).squeeze(0),

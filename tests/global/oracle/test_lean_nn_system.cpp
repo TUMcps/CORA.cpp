@@ -37,9 +37,10 @@ namespace {
 NeuralNetwork aux_chain(oracle::Random &rnd, const std::vector<int64_t> &sizes,
                         const std::vector<Activation> &activations) {
     std::vector<Layer> layers;
-    for (std::size_t k = 0; k + 1 < sizes.size(); ++k)
+    for (std::size_t k = 0; k + 1 < sizes.size(); ++k) {
         layers.push_back(Layer::linear(rnd.matrix(sizes[k + 1], sizes[k]) * 0.5,
                                        rnd.point(sizes[k + 1]) * 0.25));
+    }
     return NeuralNetwork(layers, activations);
 }
 
@@ -54,8 +55,11 @@ void aux_check_point(const std::string &what, const Tensor &mine, const lean::In
 int64_t aux_class(const NeuralNetwork &nn, const Tensor &x) {
     const std::vector<double> y = nn.evaluate(x.expand_dims(0)).data();
     int64_t best = 0;
-    for (std::size_t i = 1; i < y.size(); ++i)
-        if (y[i] > y[std::size_t(best)]) best = int64_t(i);
+    for (std::size_t i = 1; i < y.size(); ++i) {
+        if (y[i] > y[std::size_t(best)]) {
+            best = int64_t(i);
+        }
+    }
     return best;
 }
 
@@ -65,7 +69,9 @@ int64_t aux_class(const NeuralNetwork &nn, const Tensor &x) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     const Activation id = Activation::identity, relu = Activation::relu;
     const std::vector<std::pair<std::vector<int64_t>, std::vector<Activation>>> chains{
         {{3, 2}, {relu}},

@@ -38,7 +38,9 @@ using Layer = NeuralNetwork::Layer;
 /// Random values of a shape.
 Tensor aux_random(Rng &rng, const std::vector<int64_t> &shape, double scale) {
     int64_t n = 1;
-    for (const int64_t s : shape) n *= s;
+    for (const int64_t s : shape) {
+        n *= s;
+    }
     std::vector<double> v(static_cast<std::size_t>(n));
     rng.normal(v.data(), v.size(), scale);
     return Tensor::from_data(v, shape);
@@ -126,7 +128,9 @@ void graphs(const std::string &b) {
             const ZonoInput ir = zr.input_zonotope(x, r);
             const ZonoPropagation o = zr.forward(ir.c, ir.dr, ir.G, Tensor(), nullptr, true);
             Tensor rad = o.G.abs().sum(1);
-            if (o.dr.defined()) rad = rad + o.dr;
+            if (o.dr.defined()) {
+                rad = rad + o.dr;
+            }
             bool inside = true;
             for (int i = 0; i < 50; ++i) {
                 const Tensor p = x + r.multiply(aux_random(rng, {6, 3}, 1.0).clip(-1.0, 1.0));
@@ -163,8 +167,11 @@ void verdicts(const std::string &b) {
     const NeuralNetwork net = aux_graph(w, Activation::relu);
     // the minimum of y1 - y2 over [-1, 1]^2 on a grid
     std::vector<double> grid;
-    for (int i = 0; i <= 100; ++i)
-        for (int j = 0; j <= 100; ++j) grid.insert(grid.end(), {i / 50.0 - 1, j / 50.0 - 1});
+    for (int i = 0; i <= 100; ++i) {
+        for (int j = 0; j <= 100; ++j) {
+            grid.insert(grid.end(), {i / 50.0 - 1, j / 50.0 - 1});
+        }
+    }
     const Tensor y = net.evaluate(Tensor::from_data(grid, {101 * 101, 2}));
     const double low = (y.slice(1, 0, 1) - y.slice(1, 1, 2)).min().item();
     for (const double t : {low - 0.3, low + 0.05}) {

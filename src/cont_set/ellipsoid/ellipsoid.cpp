@@ -54,14 +54,18 @@ namespace {
 
 /// The zero center (..., n) of a shape matrix (..., n, n); Q itself if it is no matrix.
 Tensor aux_default_center(const Tensor &Q) {
-    if (!Q.defined() || Q.ndim() < 2) return Q;
+    if (!Q.defined() || Q.ndim() < 2) {
+        return Q;
+    }
     const Shape shape(std::vector<int64_t>(Q.shape().begin(), Q.shape().end() - 1));
     return Q.zeros_like(shape);
 }
 
 /// Whether every entry of t is finite.
 bool aux_finite(const Tensor &t) {
-    if (t.numel() == 0) return true;
+    if (t.numel() == 0) {
+        return true;
+    }
     return t.detach().isfinite().sum().item() == double(t.numel());
 }
 
@@ -70,26 +74,39 @@ void aux_check_inputs(const Tensor &q, const Tensor &Q, double tol) {
     const auto fail = [](const std::string &text) {
         CORA_FAIL(Error::wrong_input_in_constructor, "Ellipsoid: " + text);
     };
-    if (Q.ndim() < 2) return fail("the shape matrix must be a matrix (..., n, n)");
+    if (Q.ndim() < 2) {
+        return fail("the shape matrix must be a matrix (..., n, n)");
+    }
     // the center is a vector (..., n): one axis fewer than Q, so swapped arguments fail here
-    if (q.ndim() != Q.ndim() - 1)
+    if (q.ndim() != Q.ndim() - 1) {
         return fail("the center must be a vector (..., n) and the shape matrix (..., n, n), "
                     "the center first; got the shapes " +
                     shape_text(q.shape()) + " and " + shape_text(Q.shape()));
+    }
     const int64_t rows = Q.size(-2), cols = Q.size(-1);
     // the remaining checks are those of CORA's inputArgsCheck
-    if (!aux_finite(Q) || !aux_finite(q)) return fail("the entries must be finite");
-    if (rows != cols) return fail("The shape matrix needs to be a square matrix.");
-    if (q.size(-1) != rows) return fail("Dimensions of the shape matrix and center are different.");
+    if (!aux_finite(Q) || !aux_finite(q)) {
+        return fail("the entries must be finite");
+    }
+    if (rows != cols) {
+        return fail("The shape matrix needs to be a square matrix.");
+    }
+    if (q.size(-1) != rows) {
+        return fail("Dimensions of the shape matrix and center are different.");
+    }
     const std::vector<int64_t> q_batch(q.shape().begin(), q.shape().end() - 1),
         Q_batch(Q.shape().begin(), Q.shape().end() - 2);
-    if (q_batch != Q_batch)
+    if (q_batch != Q_batch) {
         return fail("the shape matrix and the center must have one batch shape");
-    if (Q.numel() == 0) return;
+    }
+    if (Q.numel() == 0) {
+        return;
+    }
     // symmetric up to tol and no eigenvalue below -tol
     const bool symmetric = within_tol(Q, Q.matrix_transpose(), tol).min().item() != 0.0;
-    if (!symmetric || Q.eigh().first.min().item() < -tol)
+    if (!symmetric || Q.eigh().first.min().item() < -tol) {
         return fail("The shape matrix needs to be positive semidefinite/symmetric.");
+    }
 }
 
 
@@ -98,9 +115,10 @@ void aux_check_inputs(const Tensor &q, const Tensor &Q, double tol) {
 /// Raises if the center or the shape matrix is no tensor, the tolerance is negative, or the matrix
 /// is no shape matrix.
 void aux_check_constructor(const Tensor &q, const Tensor &Q, const Tol &tol) {
-    if (!(Q.defined() && q.defined()))
+    if (!(Q.defined() && q.defined())) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   std::string("Ellipsoid: the shape matrix and the center must be tensors"));
+    }
     check_tol(tol, Q.dtype(), "Ellipsoid");
     aux_check_inputs(q, Q, resolve_tol(tol, Q.dtype()));
 }
@@ -108,40 +126,48 @@ void aux_check_constructor(const Tensor &q, const Tensor &Q, const Tol &tol) {
 /// Raises if the inputs of Ellipsoid::Ellipsoid are wrong.
 void aux_check_inputs(const std::string &method, const Interval &I) {
     // only the method "outer" is available, and only for a nonempty box
-    if (!(method == "outer" || method == "inner"))
+    if (!(method == "outer" || method == "inner")) {
         CORA_FAIL(Error::wrong_value,
                   "Ellipsoid: the method must be 'outer' or 'inner', got '" + method + "'");
-    if (!(method == "outer"))
+    }
+    if (!(method == "outer")) {
         CORA_FAIL(Error::not_supported,
                   std::string("Ellipsoid: the method 'inner' needs an SDP solver"));
-    if (!(!I.is_empty())) CORA_FAIL(Error::empty_set, std::string("Ellipsoid: the box is empty"));
+    }
+    if (!(!I.is_empty())) {
+        CORA_FAIL(Error::empty_set, std::string("Ellipsoid: the box is empty"));
+    }
     // a flat edge leaves fewer than n generators: the box needs the minimum volume ellipsoid
     const Tensor rad = I.half_width();
-    if (!(rad.min().item() > 0.0 || rad.max().item() == 0.0))
+    if (!(rad.min().item() > 0.0 || rad.max().item() == 0.0)) {
         CORA_FAIL(
             Error::not_supported,
             std::string(
                 "Ellipsoid: a box with a flat edge needs the minimum volume enclosing ellipsoid"));
+    }
 }
 
 /// Raises if the inputs of Ellipsoid::Ellipsoid are wrong.
 void aux_check_inputs(const std::string &method, const Zonotope &Z) {
     if (!(method == "outer:exact" || method == "outer:norm" || method == "outer:norm_bnd" ||
-          method == "inner:exact" || method == "inner:norm"))
+          method == "inner:exact" || method == "inner:norm")) {
         CORA_FAIL(Error::wrong_value, "Ellipsoid: unknown method '" + method + "'");
-    if (!(Z.center().ndim() == 1))
+    }
+    if (!(Z.center().ndim() == 1)) {
         CORA_FAIL(Error::not_supported,
                   std::string("Ellipsoid: a zonotope converts one at a time, not as a batch"));
+    }
 }
 
 /// Fails unless the zonotope has n independent generators, the one that converts without an SDP;
 /// an algorithm that cannot go on fails, checks or not.
 void aux_require_independent(const Tensor &G, int64_t n) {
-    if (!(G.size(-2) == n && G.matrix_rank() == n))
+    if (!(G.size(-2) == n && G.matrix_rank() == n)) {
         CORA_FAIL(
             Error::not_supported,
             std::string(
                 "Ellipsoid: only a zonotope of n independent generators converts without an SDP"));
+    }
 }
 
 } // namespace
@@ -155,7 +181,9 @@ Ellipsoid::Ellipsoid(Tensor q, Tensor Q, Tol tol)
     : ContSet(kClassId), Q_(std::move(Q)), q_(std::move(q)), tol_(0.0) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_constructor(q_, Q_, tol);
+    if (checks.on()) {
+        aux_check_constructor(q_, Q_, tol);
+    }
 
     // 1. tolerance
     tol_ = resolve_tol(tol, Q_.dtype());
@@ -170,7 +198,9 @@ Ellipsoid::Ellipsoid(const Interval &I, const std::string &method)
     : Ellipsoid(Ellipsoid::empty(0)) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(method, I);
+    if (checks.on()) {
+        aux_check_inputs(method, I);
+    }
 
     // 1. radii below the minimum are widened to it, unless they are 0
     const Tensor rad = I.half_width();
@@ -191,7 +221,9 @@ Ellipsoid::Ellipsoid(const Zonotope &Z, const std::string &method)
     : Ellipsoid(Ellipsoid::empty(0)) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(method, Z);
+    if (checks.on()) {
+        aux_check_inputs(method, Z);
+    }
 
     // 1. the generators are the rows of G (m, n): G' G is CORA's G G' of the columns
     const Tensor &c = Z.center(), &G = Z.generators();

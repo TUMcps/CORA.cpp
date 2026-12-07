@@ -33,9 +33,10 @@ namespace {
 
 /// Raises if the inputs of Specification::project are wrong.
 void aux_check_inputs(SpecType type) {
-    if (!(type != SpecType::custom && type != SpecType::logic))
+    if (!(type != SpecType::custom && type != SpecType::logic)) {
         CORA_FAIL(Error::not_supported,
                   std::string("project: only a set specification can be projected"));
+    }
 }
 
 } // namespace
@@ -46,7 +47,9 @@ void aux_check_inputs(SpecType type) {
 Specification Specification::project(const std::vector<int64_t> &dims) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(type_);
+    if (checks.on()) {
+        aux_check_inputs(type_);
+    }
 
     // 1. the set checks its dimensions
     checks.hand_over();
@@ -70,7 +73,9 @@ std::vector<Specification> project(const std::vector<Specification> &specs,
     // 3. room for one per specification
     out.reserve(specs.size());
     // 4. project each specification
-    for (const Specification &spec : specs) out.push_back(spec.project(dims));
+    for (const Specification &spec : specs) {
+        out.push_back(spec.project(dims));
+    }
     // 5. projected specifications
     return out;
 }

@@ -56,7 +56,9 @@ void star_split() {
         const Polygon pgon = test::boundary(rows);
         // the pieces' own areas against the shoelace area of the boundary
         double sum = 0;
-        for (const Polytope &P : pgon.pieces()) sum += P.volume();
+        for (const Polytope &P : pgon.pieces()) {
+            sum += P.volume();
+        }
         check(close(sum, shoelace, 1e-9) && close(pgon.volume(), shoelace, 1e-9),
               "class: the pieces of a star boundary add up to its area, without overlap");
         check(pgon.is_full_dim(), "class: a star boundary has an interior");

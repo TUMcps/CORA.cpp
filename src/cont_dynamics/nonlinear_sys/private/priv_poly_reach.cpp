@@ -55,8 +55,9 @@ namespace {
 /// and the remainder E of the exponential, which add on factors of their own.
 PolyZonotope aux_constant_input(const LinearSys &sys, TaylorLinSys &taylor, const PolyZonotope &U,
                                 double dt, int eta) {
-    if (const std::optional<Tensor> Ainv = taylor.Ainv())
+    if (const std::optional<Tensor> Ainv = taylor.Ainv()) {
         return U.linear_map(Ainv->matmul(taylor.e_adt(dt) - sys.A().eye_like()));
+    }
     const Tensor Asum = priv_series(sys, taylor, dt, eta);
     return U.linear_map(Asum).plus(U.linear_map(priv_remainder(sys, dt, eta)));
 }

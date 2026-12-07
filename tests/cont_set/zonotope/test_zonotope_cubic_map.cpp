@@ -47,17 +47,20 @@ void count_and_ind(const std::string &b) {
     const int n = 3, m = 3;
     const Zonotope Z = Zonotope::generate_random(rng, n, std::nullopt, m);
     Grid T(2, std::vector<Tensor>());
-    for (auto &row : T)
+    for (auto &row : T) {
         for (int k = 0; k < n; ++k) {
             std::vector<double> data(n * n);
             rng.normal(data.data(), data.size(), 1.0);
             row.push_back(Tensor::from_data(data, {n, n}));
         }
+    }
     const Zonotope R = Z.cubic_map(T);
     check(R.dim() == 2 && R.nr_generators() == 19, b + ": 2 outputs, 19 generators");
     // ind {0, 2} equals T with the matrix of column 1 set to zero
     Grid T0 = T;
-    for (auto &row : T0) row[1] = row[1].zeros_like();
+    for (auto &row : T0) {
+        row[1] = row[1].zeros_like();
+    }
     const Zonotope via_ind = Z.cubic_map(T, {{0, 2}, {0, 2}});
     check(close(via_ind.generators(), Z.cubic_map(T0).generators(), 1e-12), b + ": ind");
     check(close(via_ind.center(), Z.cubic_map(T0).center(), 1e-12), b + ": ind: center");
@@ -69,20 +72,23 @@ void the_map_of_the_set_is_enclosed(const std::string &b) {
     const int n = 3, m = 4;
     const Zonotope Z = Zonotope::generate_random(rng, n, std::nullopt, m);
     Grid T(2, std::vector<Tensor>());
-    for (auto &row : T)
+    for (auto &row : T) {
         for (int k = 0; k < n; ++k) {
             std::vector<double> data(n * n);
             rng.normal(data.data(), data.size(), 1.0);
             row.push_back(Tensor::from_data(data, {n, n}));
         }
+    }
     const Zonotope R = Z.cubic_map(T);
     const Tensor points = Z.rand_point(100, rng).matrix_transpose(); // as columns (n, N)
     for (int s = 0; s < 100; ++s) {
         const Tensor x = points.slice(-1, s, s + 1);
         std::vector<double> z(2, 0.0);
-        for (int i = 0; i < 2; ++i)
-            for (int k = 0; k < n; ++k)
+        for (int i = 0; i < 2; ++i) {
+            for (int k = 0; k < n; ++k) {
                 z[i] += x.data()[k] * x.matrix_transpose().matmul(T[i][k]).matmul(x).item();
+            }
+        }
         for (int t = 0; t < 10; ++t) {
             // mapped points stay in the enclosure
             const std::vector<double> d = test::random_direction(rng, 2);

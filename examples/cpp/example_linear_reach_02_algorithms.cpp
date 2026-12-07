@@ -63,10 +63,11 @@ int main() {
     // The extent of an enclosure along x1 is its support function in the direction (1, 0).
     const Tensor x1 = Tensor::from_data({1.0, 0.0}, {2});
     std::cout << std::fixed << std::setprecision(5) << "step   standard   wrapping-free\n";
-    for (std::size_t k = 0; k < Rstandard.time_interval.size(); ++k)
+    for (std::size_t k = 0; k < Rstandard.time_interval.size(); ++k) {
         std::cout << std::setw(4) << k << "   "
                   << Rstandard.time_interval[k].support_function(x1).data()[0] << "    "
                   << RwrappingFree.time_interval[k].support_function(x1).data()[0] << "\n";
+    }
 
     // example completed
     return 0;

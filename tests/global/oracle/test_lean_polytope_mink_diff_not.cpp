@@ -41,13 +41,17 @@ Polytope aux_halfspaces(oracle::Random &rnd, int64_t n, int64_t m) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("polytope.minkDiffCora", [](oracle::Random &rnd) {
         for (const int64_t n : {2, 3, 4}) {
             const Polytope P = aux_halfspaces(rnd, n, n + 2);
             // a box around the origin: the radius is at most 0.1
             std::vector<double> r(n);
-            for (double &x : r) x = rnd.uniform(0, 0.1);
+            for (double &x : r) {
+                x = rnd.uniform(0, 0.1);
+            }
             const Tensor rad = Tensor::from_data(r, {n});
             const Interval I(rad * -1.0, rad);
             oracle::check(P.mink_diff(I).as<Polytope>(), lean::Polytope(P).mink_diff_cora(I));

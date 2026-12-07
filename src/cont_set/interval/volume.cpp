@@ -45,7 +45,9 @@ Tensor Interval::volume() const {
     // 3. their product
     const Tensor product = width.prod(-1);
     // 4. empty or no coordinates
-    if (is_empty() || width.size(-1) == 0) return product.zeros_like();
+    if (is_empty() || width.size(-1) == 0) {
+        return product.zeros_like();
+    }
     // 5. a flat box
     const Tensor degenerate = width.equal(width.zeros_like()).any(-1);
     // 6. the volume

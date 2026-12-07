@@ -44,10 +44,11 @@ namespace {
 void aux_check_inputs(const Noise &noise, int64_t n, int64_t batch) {
     if (!(n >= 1 && batch >= 1 &&
           (!noise.generators.defined() ||
-           (noise.generators.shape().size() == 2 && noise.generators.shape()[0] == n))))
+           (noise.generators.shape().size() == 2 && noise.generators.shape()[0] == n)))) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("noise_generators: n, batch >= 1 and the generators of the noise "
                               "are (n, q)"));
+    }
 }
 
 } // namespace
@@ -59,7 +60,9 @@ torch::Tensor noise_generators(const Noise &noise, int64_t n, int64_t batch,
                                const torch::TensorOptions &options) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(noise, n, batch);
+    if (checks.on()) {
+        aux_check_inputs(noise, n, batch);
+    }
 
     // 1. the noise generators, one row each
     const torch::Tensor rows = noise.generators.defined()

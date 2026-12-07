@@ -29,11 +29,14 @@ Zonotope row_major(const Zonotope &A) {
     const int64_t n = A.center().size(-2), m = A.center().size(-1), h = n * m;
     const std::vector<double> in = A.generators().data();
     std::vector<double> out(in.size());
-    for (int64_t i = 0; i < n; ++i)
-        for (int64_t j = 0; j < m; ++j)
-            for (int64_t e = 0; e < h; ++e)
+    for (int64_t i = 0; i < n; ++i) {
+        for (int64_t j = 0; j < m; ++j) {
+            for (int64_t e = 0; e < h; ++e) {
                 out[std::size_t(((i * m + j) * n + e / m) * m + e % m)] =
                     in[std::size_t(((j * n + i) * n + e / m) * m + e % m)];
+            }
+        }
+    }
     return Zonotope::matrix(A.center(), Tensor::like(A.center(), out, {h, n, m}));
 }
 
@@ -43,7 +46,9 @@ Zonotope row_major(const Zonotope &A) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("intervalMatrix.matZonotope", [](oracle::Random &rnd) {
         for (const auto &[m, n] : {std::pair{2, 2}, std::pair{1, 3}, std::pair{3, 2}}) {
             const Interval A = rnd.box_matrix(m, n);

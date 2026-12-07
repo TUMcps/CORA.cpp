@@ -35,9 +35,12 @@ std::vector<double> aux_point(const PolyZonotope &P, const std::vector<double> &
     const std::vector<double> G = P.generators().data(); // one generator per row
     for (int64_t j = 0; j < h; ++j) {
         double mono = 1;
-        for (std::size_t r = 0; r < alpha.size(); ++r)
+        for (std::size_t r = 0; r < alpha.size(); ++r) {
             mono *= std::pow(alpha[r], P.exponents()[std::size_t(j)][r]);
-        for (int64_t i = 0; i < n; ++i) p[std::size_t(i)] += G[std::size_t(j * n + i)] * mono;
+        }
+        for (int64_t i = 0; i < n; ++i) {
+            p[std::size_t(i)] += G[std::size_t(j * n + i)] * mono;
+        }
     }
     return p;
 }

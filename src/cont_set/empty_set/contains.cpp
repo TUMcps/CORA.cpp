@@ -44,19 +44,21 @@ namespace {
 
 /// Raises if the inputs of EmptySet::contains are wrong.
 void aux_check_inputs(const ContSet &S, int64_t n, const Tol &tol_arg) {
-    if (!(S.dim() == n))
+    if (!(S.dim() == n)) {
         CORA_FAIL(Error::dimension_mismatch, "contains: the sets differ in dimension, " +
                                                  std::to_string(n) + " and " +
                                                  std::to_string(S.dim()));
+    }
     check_tol(tol_arg, S.center().dtype(), "contains");
 }
 
 /// Raises if the inputs of EmptySet::contains are wrong.
 void aux_check_inputs(const Tensor &p, int64_t n, const Tol &tol_arg) {
-    if (!(is_vector(p, n)))
+    if (!(is_vector(p, n))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "contains: the points must be (..., " + std::to_string(n) +
                       "), one per row, got the shape " + shape_text(p.shape()));
+    }
     check_tol(tol_arg, p.dtype(), "contains");
 }
 
@@ -68,7 +70,9 @@ void aux_check_inputs(const Tensor &p, int64_t n, const Tol &tol_arg) {
 bool EmptySet::contains(const ContSet &S, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(S, n_, tol_arg);
+    if (checks.on()) {
+        aux_check_inputs(S, n_, tol_arg);
+    }
 
     // 1. only the empty set
     return priv_is_empty_set(S);
@@ -77,7 +81,9 @@ bool EmptySet::contains(const ContSet &S, Tol tol_arg) const {
 bool EmptySet::contains(const Tensor &p, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(p, n_, tol_arg);
+    if (checks.on()) {
+        aux_check_inputs(p, n_, tol_arg);
+    }
 
     // 1. only no point at all, (..., 0, n), is in the empty set
     return p.numel() == 0;

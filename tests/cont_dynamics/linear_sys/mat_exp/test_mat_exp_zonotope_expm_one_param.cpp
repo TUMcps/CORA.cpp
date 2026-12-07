@@ -27,8 +27,9 @@ namespace {
 /// whose half is moved to the center.
 std::vector<double> generator_coefficients(double b, int64_t order) {
     std::vector<double> c;
-    for (int64_t l = 1; l <= order; ++l)
+    for (int64_t l = 1; l <= order; ++l) {
         c.push_back(l % 2 ? std::pow(b, l) : 2 * std::pow(b, l) - 1);
+    }
     return c;
 }
 
@@ -84,9 +85,13 @@ void series_for_one_parameter(const std::string &bname) {
                                    taylor(M, r, N), 1e-12);
             for (int64_t k = 1; k <= N; ++k) {
                 std::vector<double> powers_of_b;
-                for (int64_t l = 1; l <= k; ++l) powers_of_b.push_back(std::pow(b, l));
+                for (int64_t l = 1; l <= k; ++l) {
+                    powers_of_b.push_back(std::pow(b, l));
+                }
                 Tensor power = M;
-                for (int64_t j = 1; j < k; ++j) power = power.matmul(M);
+                for (int64_t j = 1; j < k; ++j) {
+                    power = power.matmul(M);
+                }
                 // the exact powers
                 powers_exact = powers_exact && close(test::member(R.powers[k - 1], powers_of_b),
                                                      power * std::pow(r, double(k)), 1e-12);

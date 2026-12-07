@@ -30,14 +30,18 @@ constexpr int kPrecision = 53;
 // a list of booleans, as the oracle reads the masks
 Wire aux_flags(const std::vector<bool> &flags) {
     Json j = Json::array();
-    for (const bool b : flags) j.push(Json(b));
+    for (const bool b : flags) {
+        j.push(Json(b));
+    }
     return Wire(j, "");
 }
 
 // the three gains of the algorithm, a column of exact scalars
 Wire aux_gains(const alg::LinearizationAdaptive &alg) {
     Json data = Json::array(), column = Json::object();
-    for (const double g : alg.zeta_phi) data.push(Tensor::encode(g));
+    for (const double g : alg.zeta_phi) {
+        data.push(Tensor::encode(g));
+    }
     column.set("rows", Json(int64_t(3))).set("cols", Json(int64_t(1))).set("data", data);
     return Wire(column, "");
 }
@@ -45,7 +49,9 @@ Wire aux_gains(const alg::LinearizationAdaptive &alg) {
 // the options of poly-adaptive the oracle reads; the others are CORA's defaults
 std::vector<Operand> aux_poly_options(const alg::PolynomializationAdaptive &alg, bool empty) {
     Json data = Json::array(), column = Json::object();
-    for (const double g : alg.zeta_phi) data.push(Tensor::encode(g));
+    for (const double g : alg.zeta_phi) {
+        data.push(Tensor::encode(g));
+    }
     column.set("rows", Json(int64_t(3))).set("cols", Json(int64_t(1))).set("data", data);
     return {{"taylorTerms", alg.taylor_terms},
             {"redFactor", alg.zeta_z},
@@ -69,13 +75,19 @@ cora::Interval aux_poly_box(const Reply &set) {
 
 // the linear step of the oracle's linearStep option; CORA's own is left to the oracle's default
 void aux_linear_step(std::vector<Operand> &request, alg::LinearStep step) {
-    if (step == alg::LinearStep::closed_form) request.push_back({"linearStep", "closedForm"});
-    if (step == alg::LinearStep::coralean) request.push_back({"linearStep", "reachFloatInput"});
+    if (step == alg::LinearStep::closed_form) {
+        request.push_back({"linearStep", "closedForm"});
+    }
+    if (step == alg::LinearStep::coralean) {
+        request.push_back({"linearStep", "reachFloatInput"});
+    }
 }
 
 // CORA's loop instead of the region (errorBound: loop, with its enlargement 1.1)
 void aux_error_bound(std::vector<Operand> &request, const alg::Linearization &alg) {
-    if (alg.error_bound != alg::ErrorBound::loop) return;
+    if (alg.error_bound != alg::ErrorBound::loop) {
+        return;
+    }
     request.push_back({"errorBound", "loop"});
     request.push_back({"enlarge", 1.1});
 }
@@ -89,8 +101,9 @@ void aux_error_bound(std::vector<Operand> &request, const alg::Linearization &al
 
 NonlinearSys::NonlinearSys(const cora::NonlinearSys &sys) : n_(sys.dim()), m_(sys.input_dim()) {
     f_ = Json::array();
-    for (const Expr &e : sys.expressions())
+    for (const Expr &e : sys.expressions()) {
         f_.push(Json::parse(e.to_json(int(n_), [](double x) { return Tensor::encode(x); })));
+    }
 }
 
 std::vector<Operand> NonlinearSys::system() const {
@@ -106,7 +119,9 @@ AdaptiveRun NonlinearSys::reach_adaptive(const Zonotope &R0, const std::optional
     // the start set, the input set and the options of the algorithm
     std::vector<Operand> request = system();
     request.push_back({"R0", R0});
-    if (U) request.push_back({"U", *U});
+    if (U) {
+        request.push_back({"U", *U});
+    }
     for (const Operand &o : std::vector<Operand>{{"sets", true},
                                                  {"tFinal", t_final},
                                                  {"taylorTerms", alg.taylor_terms},
@@ -115,16 +130,21 @@ AdaptiveRun NonlinearSys::reach_adaptive(const Zonotope &R0, const std::optional
                                                  {"decrFactor", alg.decr_factor},
                                                  {"zetaphi", aux_gains(alg)},
                                                  {"zetaK", alg.zeta_k},
-                                                 {"fuel", alg.fuel}})
+                                                 {"fuel", alg.fuel}}) {
         request.push_back(o);
-    if (max_steps > 0) request.push_back({"maxSteps", max_steps});
+    }
+    if (max_steps > 0) {
+        request.push_back({"maxSteps", max_steps});
+    }
     aux_linear_step(request, alg.linear_step);
     // the steps with their tensor orders, the end and the sets
     const Reply r = ask("nonlinearSys.reachAdaptive", request);
     // the time is exact in the oracle, generally not a double: the exact sum of the steps, rounded
     const std::vector<double> steps = r.get<std::vector<double>>("steps");
     ExactTime t;
-    for (const double h : steps) t = t + h;
+    for (const double h : steps) {
+        t = t + h;
+    }
     return {steps, r.get<std::vector<int64_t>>("tensorOrders"), t.nearest(),
             r.get<Zonotope>("timePoint"), r.get<std::vector<Zonotope>>("timeInterval")};
 }
@@ -138,11 +158,15 @@ AdaptiveStepResult NonlinearSys::lin_reach_adaptive(const std::optional<Zonotope
                                                     const alg::LinearizationAdaptive &alg) const {
     // the orders as naturals, null for Inf
     Json orders = Json::array();
-    for (const int64_t q : st.orders) orders.push(q < 0 ? Json() : Json(q));
+    for (const int64_t q : st.orders) {
+        orders.push(q < 0 ? Json() : Json(q));
+    }
     // the set, the input set, the options and the state of the step
     std::vector<Operand> request = system();
     request.push_back({"R", R});
-    if (U) request.push_back({"U", *U});
+    if (U) {
+        request.push_back({"U", *U});
+    }
     for (const Operand &o :
          std::vector<Operand>{{"tFinal", t_final},
                               {"taylorTerms", alg.taylor_terms},
@@ -165,11 +189,14 @@ AdaptiveStepResult NonlinearSys::lin_reach_adaptive(const std::optional<Zonotope
                               {"minorder", st.minorder},
                               {"zeroWidthDim", st.zero_width},
                               {"kappaDeltat", st.kappa_deltat},
-                              {"kappaAbstrerr", st.kappa_abstrerr}})
+                              {"kappaAbstrerr", st.kappa_abstrerr}}) {
         request.push_back(o);
+    }
     // the step sizes so far, latest first
     Json steps = Json::array();
-    for (const double h : st.steps) steps.push(Tensor::encode(h));
+    for (const double h : st.steps) {
+        steps.push(Tensor::encode(h));
+    }
     request.push_back({"steps", Wire(steps, "")});
     aux_linear_step(request, alg.linear_step);
     const Reply r = ask("nonlinearSys.linReachAdaptive", request);
@@ -188,14 +215,19 @@ NonlinearSys::lin_reach_poly(const std::optional<Zonotope> &U, const PolyZonotop
     // the set, the input set and the options of the step
     std::vector<Operand> request = system();
     request.push_back({"R", R});
-    if (U) request.push_back({"U", *U});
+    if (U) {
+        request.push_back({"U", *U});
+    }
     for (const Operand &o : std::vector<Operand>{{"timeStep", alg.time_step},
                                                  {"taylorTerms", alg.taylor_terms},
                                                  {"zonotopeOrder", alg.zonotope_order},
                                                  {"enlarge", 1.1},
-                                                 {"reduce", reduce}})
+                                                 {"reduce", reduce}}) {
         request.push_back(o);
-    if (abstrerr) request.push_back({"abstrerr", Tensor::from(*abstrerr)});
+    }
+    if (abstrerr) {
+        request.push_back({"abstrerr", Tensor::from(*abstrerr)});
+    }
     // a failed step is an error of the oracle: no step
     try {
         const Reply r = ask("nonlinearSys.linReachPoly", request);
@@ -215,20 +247,27 @@ std::optional<LinReachResult> NonlinearSys::lin_reach(const std::optional<Zonoto
     // the window, the input set and the options of the step
     std::vector<Operand> request = system();
     request.push_back({"R", R});
-    if (U) request.push_back({"U", *U});
+    if (U) {
+        request.push_back({"U", *U});
+    }
     for (const Operand &o : std::vector<Operand>{{"timeStep", alg.time_step},
                                                  {"taylorTerms", alg.taylor_terms},
-                                                 {"zonotopeOrder", alg.zonotope_order}})
+                                                 {"zonotopeOrder", alg.zonotope_order}}) {
         request.push_back(o);
+    }
     aux_linear_step(request, alg.linear_step);
     aux_error_bound(request, alg);
-    if (abstrerr) request.push_back({"abstrerr", Tensor::from(*abstrerr)});
+    if (abstrerr) {
+        request.push_back({"abstrerr", Tensor::from(*abstrerr)});
+    }
     // a failed step is an error of the oracle: no step
     try {
         const Reply r = ask("nonlinearSys.linReach", request);
         LinReachResult out{r.get<Zonotope>("timeInterval"), r.get<Zonotope>("timePoint"),
                            std::nullopt};
-        if (with_abstrerr) out.abstrerr = r.get<Tensor>("abstrerr").gather();
+        if (with_abstrerr) {
+            out.abstrerr = r.get<Tensor>("abstrerr").gather();
+        }
         return out;
     } catch (const std::runtime_error &) {
         return std::nullopt;
@@ -242,12 +281,15 @@ std::optional<std::vector<Zonotope>> NonlinearSys::reach(const Zonotope &X0,
     // the window, the input set and the options of the run
     std::vector<Operand> request = system();
     request.push_back({"X0", X0});
-    if (U) request.push_back({"U", *U});
+    if (U) {
+        request.push_back({"U", *U});
+    }
     for (const Operand &o : std::vector<Operand>{{"tFinal", t_final},
                                                  {"timeStep", alg.time_step},
                                                  {"taylorTerms", alg.taylor_terms},
-                                                 {"zonotopeOrder", alg.zonotope_order}})
+                                                 {"zonotopeOrder", alg.zonotope_order}}) {
         request.push_back(o);
+    }
     aux_linear_step(request, alg.linear_step);
     aux_error_bound(request, alg);
     // a failed step is an error of the oracle: no run
@@ -266,18 +308,24 @@ PolyAdaptiveRun NonlinearSys::reach_poly_adaptive(const Zonotope &R0,
     // the start set, the input set and the options of the algorithm
     std::vector<Operand> request = system();
     request.push_back({"R0", R0});
-    if (U) request.push_back({"U", *U});
+    if (U) {
+        request.push_back({"U", *U});
+    }
     request.push_back({"sets", true});
     request.push_back({"tFinal", t_final});
     request.push_back({"maxSteps", max_steps});
     // the steps and the sets over them
-    for (const Operand &o : aux_poly_options(alg, third_order_empty)) request.push_back(o);
+    for (const Operand &o : aux_poly_options(alg, third_order_empty)) {
+        request.push_back(o);
+    }
     const Reply r = ask("nonlinearSys.reachPolyAdaptive", request);
     PolyAdaptiveRun run{r.get<std::vector<double>>("steps"),
                         r.get<double>("t"),
                         aux_poly_box(r.member("timePoint")),
                         {}};
-    for (const Reply &set : r.list("timeInterval")) run.time_interval.push_back(aux_poly_box(set));
+    for (const Reply &set : r.list("timeInterval")) {
+        run.time_interval.push_back(aux_poly_box(set));
+    }
     return run;
 }
 
@@ -286,17 +334,21 @@ NonlinearSys::lin_reach_poly_adaptive_pass(const std::optional<Zonotope> &U, con
                                            double time_step, const cora::Tensor &error_adm,
                                            const alg::PolynomializationAdaptive &alg,
                                            bool third_order_empty) const {
+    // the request: the system, the sets and the step
     std::vector<Operand> request = system();
     request.push_back({"R", R});
-    if (U) request.push_back({"U", *U});
+    if (U) {
+        request.push_back({"U", *U});
+    }
     request.push_back({"timeStep", time_step});
     request.push_back({"errorAdm", Tensor::from(error_adm)});
     request.push_back({"zonotopeOrder", 1000});
     // a pass takes only these options
     (void)third_order_empty;
     for (const Operand &o : std::vector<Operand>{
-             {"taylorTerms", alg.taylor_terms}, {"redFactor", alg.zeta_z}, {"fuel", alg.fuel}})
+             {"taylorTerms", alg.taylor_terms}, {"redFactor", alg.zeta_z}, {"fuel", alg.fuel}}) {
         request.push_back(o);
+    }
     try {
         const Reply r = ask("nonlinearSys.linReachPolyAdaptivePass", request);
         return PolyAdaptivePassResult{aux_poly_box(r.member("timeInterval")),
@@ -317,15 +369,18 @@ std::optional<AdaptivePassResult> NonlinearSys::lin_reach_adaptive_pass(
     // the window, the input set and the state of the pass
     std::vector<Operand> request = system();
     request.push_back({"R", R});
-    if (U) request.push_back({"U", *U});
+    if (U) {
+        request.push_back({"U", *U});
+    }
     for (const Operand &o : std::vector<Operand>{{"timeStep", time_step},
                                                  {"taylorTerms", alg.taylor_terms},
                                                  {"zonotopeOrder", alg.zonotope_order},
                                                  {"tensorOrder", tensor_order},
                                                  {"errorAdm", Tensor::from(error_adm)},
                                                  {"redFactor", alg.zeta_z},
-                                                 {"fuel", alg.fuel}})
+                                                 {"fuel", alg.fuel}}) {
         request.push_back(o);
+    }
     aux_linear_step(request, alg.linear_step);
     // the loop's failure is an error of the oracle: no pass
     try {
@@ -350,7 +405,9 @@ AbstrErrResult NonlinearSys::abstr_err_adaptive(const std::optional<Zonotope> &U
     std::vector<Operand> request = system();
     request.push_back({"xs", Tensor::from(xs)});
     request.push_back({"Rmax", Rmax});
-    if (U) request.push_back({"U", *U});
+    if (U) {
+        request.push_back({"U", *U});
+    }
     request.push_back({"tensorOrder", tensor_order});
     request.push_back({"redFactor", red_factor});
     const Reply r = ask("nonlinearSys.abstrErrAdaptive", request);
@@ -363,7 +420,9 @@ NonlinearSys::orders_adaptive(const std::optional<Zonotope> &U, const cora::Tens
                               const std::vector<bool> &g_zero) const {
     // the input set, the matrix of the linearization and the flags of the dimensions
     std::vector<Operand> request = system();
-    if (U) request.push_back({"U", *U});
+    if (U) {
+        request.push_back({"U", *U});
+    }
     request.push_back({"A", Tensor::from(A)});
     request.push_back({"xs", Tensor::from(xs)});
     request.push_back({"zeroWidthDim", aux_flags(zero_width)});

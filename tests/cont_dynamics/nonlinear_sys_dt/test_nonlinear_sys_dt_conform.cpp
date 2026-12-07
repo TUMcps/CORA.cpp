@@ -116,11 +116,12 @@ void the_measurements_lie_in_the_sets(const std::string &b) {
             const Tensor Ck = G.C.slice(0, k, k + 1).squeeze(0);
             std::vector<Tensor> gens{
                 Ck.matmul(r.sets.initial_set->generators().matrix_transpose())};
-            for (int64_t j = 0; j <= k; ++j)
+            for (int64_t j = 0; j <= k; ++j) {
                 gens.push_back(G.D.slice(0, k, k + 1)
                                    .slice(1, j, j + 1)
                                    .reshape(Shape{2, 1})
                                    .matmul(r.sets.input_set->generators().matrix_transpose()));
+            }
             // the output set at k and the deviations of the test case
             const Zonotope Y(test::vec({0, 0}), Tensor::concat(gens, 1).matrix_transpose());
             const Tensor dev =
@@ -149,8 +150,12 @@ Trajectory aux_with_combinations(const Trajectory &T, int64_t extra) {
         std::vector<double> w(static_cast<std::size_t>(S));
         rng.uniform(w.data(), w.size(), 0.0, 1.0);
         double sum = 0;
-        for (const double v : w) sum += v;
-        for (double &v : w) v /= sum;
+        for (const double v : w) {
+            sum += v;
+        }
+        for (double &v : w) {
+            v /= sum;
+        }
         parts.push_back(y.multiply(Tensor::like(y, w, {1, S, 1, 1})).sum(1, true));
     }
     return Trajectory(T.u(), T.x(), Tensor::concat(parts, 1), {}, T.time_step());

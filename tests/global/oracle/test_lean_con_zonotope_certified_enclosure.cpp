@@ -29,7 +29,9 @@ namespace oracle = test::oracle;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("conZonotope.contains", [](oracle::Random &rnd) {
         int proved = 0;
         for (const auto &[n, m] : {std::pair{2, 2}, {3, 3}, {2, 3}}) {

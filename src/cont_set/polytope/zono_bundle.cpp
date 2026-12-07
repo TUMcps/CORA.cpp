@@ -47,19 +47,22 @@ Zonotope aux_strip(const Tensor &V, const Tensor &B) {
 
 /// Raises if the inputs of Polytope::zono_bundle are wrong.
 void aux_check_inputs(const Polytope &self, const Tensor &like) {
-    if (!(like.ndim() == 2))
+    if (!(like.ndim() == 2)) {
         CORA_FAIL(Error::not_supported,
                   std::string("zono_bundle: it supports a single polytope, not a batch"));
-    if (!(!priv_is_fullspace(self) && priv_polytope_is_bounded(self)))
+    }
+    if (!(!priv_is_fullspace(self) && priv_polytope_is_bounded(self))) {
         CORA_FAIL(Error::special_error,
                   std::string("Polytope is unbounded and can therefore not be converted "
                               "into a zonotope bundle."));
+    }
 }
 
 /// Fails for a set without vertices: it is no zonotope bundle.
 void aux_require_vertices(const Rows &vertices) {
-    if (vertices.empty())
+    if (vertices.empty()) {
         CORA_FAIL(Error::special_error, std::string("The empty set is no zonotope bundle."));
+    }
 }
 
 } // namespace
@@ -71,7 +74,9 @@ ZonoBundle Polytope::zono_bundle() const {
     // check inputs
     InputChecks checks;
 
-    if (checks.on()) aux_check_inputs(*this, is_h_rep() ? A_ : V_);
+    if (checks.on()) {
+        aux_check_inputs(*this, is_h_rep() ? A_ : V_);
+    }
 
     // 1. the backend of the points
     const Tensor &like = is_h_rep() ? A_ : V_;
@@ -86,9 +91,10 @@ ZonoBundle Polytope::zono_bundle() const {
     // 6. the strips
     std::vector<Zonotope> strips;
     // 7. one per row
-    for (const Row &a : priv_equality_to_inequality(H).first)
+    for (const Row &a : priv_equality_to_inequality(H).first) {
         strips.push_back(
             aux_strip(V, priv_points_tensor(like, dim(), gram_schmidt(a)).matrix_transpose()));
+    }
     // 8. the bundle
     return ZonoBundle(strips);
 }

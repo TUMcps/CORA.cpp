@@ -35,19 +35,23 @@ namespace {
 
 /// Raises if the inputs of NonlinearSys::simulate_random are wrong.
 void aux_check_inputs(const RandomSimulationProblem &problem, int64_t points, int64_t m) {
-    if (!(problem.initial_set.has_value()))
+    if (!(problem.initial_set.has_value())) {
         CORA_FAIL(Error::wrong_value,
                   std::string("simulate_random: the problem needs an initial_set"));
-    if (!(points >= 1))
+    }
+    if (!(points >= 1)) {
         CORA_FAIL(Error::wrong_value,
                   "simulate_random: needs at least one point, got " + std::to_string(points));
-    if (!(m > 0 || !problem.input_set))
+    }
+    if (!(m > 0 || !problem.input_set)) {
         CORA_FAIL(Error::not_supported,
                   std::string("simulate_random: the system has no inputs; leave input_set empty"));
-    if (!(m == 0 || (problem.input_set && (*problem.input_set)->dim() == m)))
+    }
+    if (!(m == 0 || (problem.input_set && (*problem.input_set)->dim() == m))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "simulate_random: the input_set must be a set of the " + std::to_string(m) +
                       " inputs");
+    }
 }
 
 } // namespace
@@ -60,14 +64,18 @@ Trajectory NonlinearSys::simulate_random(const RandomSimulationProblem &problem,
                                          Rng &rng) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(problem, points, m_);
+    if (checks.on()) {
+        aux_check_inputs(problem, points, m_);
+    }
 
     // 1. the start points as rows (N, n)
     const Tensor x0 = (*problem.initial_set)->rand_point(points, rng);
     // 2. the input of each trajectory: none
     std::optional<Tensor> u;
     // 3. or one constant input per trajectory, from the input set
-    if (m_ > 0) u = (*problem.input_set)->rand_point(points, rng);
+    if (m_ > 0) {
+        u = (*problem.input_set)->rand_point(points, rng);
+    }
     // 4. the simulation from them
     return simulate({.initial_state = x0, .input = u, .t_final = problem.t_final}, alg);
 }

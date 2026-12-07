@@ -42,9 +42,10 @@ namespace {
 
 /// Raises if the inputs of ConZonotope::polytope are wrong.
 void aux_check_inputs(const Tensor &c) {
-    if (!(c.ndim() == 1))
+    if (!(c.ndim() == 1)) {
         CORA_FAIL(Error::not_supported,
                   std::string("polytope: it supports a single set, not a batch"));
+    }
 }
 
 } // namespace
@@ -55,7 +56,9 @@ void aux_check_inputs(const Tensor &c) {
 Polytope ConZonotope::polytope() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(c_);
+    if (checks.on()) {
+        aux_check_inputs(c_);
+    }
 
     // 1. the facets of the lifted zonotope, cut at 0 in the constraint coordinates
     const Zonotope lifted = Zonotope(

@@ -23,7 +23,9 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("conZonotope.intervalTight", [](test::oracle::Random &rnd) {
         // k <= 3: the oracle's passes are not memoized, its cost grows like (columns of G)^k
         for (const int k : {0, 1, 2, 3}) {

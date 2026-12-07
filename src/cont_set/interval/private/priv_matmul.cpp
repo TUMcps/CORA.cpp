@@ -28,7 +28,9 @@ Tensor aux_nested_sum(const Tensor &t) {
     const int64_t n = t.size(-2);
     Tensor acc = t.slice(-2, n - 1, n);
     acc = acc + acc.zeros_like();
-    for (int64_t k = n - 2; k >= 0; --k) acc = t.slice(-2, k, k + 1) + acc;
+    for (int64_t k = n - 2; k >= 0; --k) {
+        acc = t.slice(-2, k, k + 1) + acc;
+    }
     return acc.squeeze(-2);
 }
 
@@ -45,7 +47,9 @@ Interval priv_matmul(const Interval &A, const Interval &B) {
         priv_times(a.expand_dims(-1), b.expand_dims(-1), c.expand_dims(-3), d.expand_dims(-3));
     const Tensor low = aux_nested_sum(lo), high = aux_nested_sum(hi);
     // a box B gives a box
-    if (B.elem_rank() == 1) return {low.squeeze(-1), high.squeeze(-1)};
+    if (B.elem_rank() == 1) {
+        return {low.squeeze(-1), high.squeeze(-1)};
+    }
     return Interval::matrix(low, high);
 }
 

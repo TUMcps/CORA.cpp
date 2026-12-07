@@ -39,8 +39,9 @@ namespace {
 
 /// Raises if the inputs of PolyZonotope::restore_id are wrong.
 void aux_check_inputs(const std::vector<int64_t> &ids) {
-    if (!(std::set<int64_t>(ids.begin(), ids.end()).size() == ids.size()))
+    if (!(std::set<int64_t>(ids.begin(), ids.end()).size() == ids.size())) {
         CORA_FAIL(Error::wrong_value, std::string("restore_id: ids must not contain duplicates"));
+    }
 }
 
 } // namespace
@@ -51,17 +52,24 @@ void aux_check_inputs(const std::vector<int64_t> &ids) {
 PolyZonotope PolyZonotope::restore_id(const std::vector<int64_t> &ids) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(ids);
+    if (checks.on()) {
+        aux_check_inputs(ids);
+    }
 
     // 1. identifiers
     std::vector<int64_t> id = id_;
     // 2. the new ones
-    for (const int64_t v : ids)
-        if (priv_find_id(id_, v) < 0) id.push_back(v);
+    for (const int64_t v : ids) {
+        if (priv_find_id(id_, v) < 0) {
+            id.push_back(v);
+        }
+    }
     // 3. zero exponents for the new identifiers in every column
     Exponents E = E_;
     // 4. pad the exponents
-    for (std::vector<int> &col : E) col.resize(id.size(), 0);
+    for (std::vector<int> &col : E) {
+        col.resize(id.size(), 0);
+    }
     // 5. the set
     return {c_, G_, GI_, std::move(E), std::move(id), detail::Verbatim{}};
 }

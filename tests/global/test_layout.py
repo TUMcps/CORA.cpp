@@ -326,13 +326,69 @@ class MainSteps(unittest.TestCase):
         good = "    // 1. a\n    a();\n\n    // 2. b\n    b();\n"
         self.assertEqual(self.issues(good), [])
         self.assertEqual(self.issues("    // 1. the sum\n    return a();\n"), [])
-        # a statement without a comment, a one-statement body, an unnumbered comment, two statements in one step
+        # a statement without a comment, a one-statement body, an unnumbered comment, four statements in one step
         for body in (good + "\n    c();\n", "    return a();\n", "    // the sum\n    return a();\n",
-                     "    // 1. a and b\n    a();\n    b();\n"):
+                     "    // 1. a and b\n    a();\n    b();\n    c();\n    d();\n"):
             self.assertTrue(any("numbered comment" in i for i in self.issues(body)), body)
         # the input checks are not steps
         guard = "    // check inputs\n    InputChecks checks;\n    if (checks.on()) aux_check_inputs(x);\n\n"
         self.assertEqual(self.issues(guard + "    // 1. a\n    return a();\n"), [])
+
+    # a numbered comment covers up to MAX_GROUP statements below it (#445)
+    def test_one_step_groups_a_few_trivial_statements(self):
+        self.assertEqual(self.issues("    // 1. a\n    a();\n    b();\n    c();\n"), [])
+        self.assertEqual(self.issues("    // 1. a\n    a();\n    b();\n\n    // 2. c\n    c();\n"), [])
+        # a fourth statement, an empty line, a loop or a branch ends the group
+        loop = "    for (int i = 0; i < n; ++i) {\n        a();\n    }\n"
+        for body in ("    // 1. a\n    a();\n    b();\n    c();\n    d();\n",
+                     "    // 1. a\n    a();\n\n    b();\n",
+                     "    // 1. a\n    a();\n" + loop,
+                     "    // 1. a\n" + loop + "    a();\n"):
+            self.assertTrue(any("numbered comment" in i for i in self.issues(body)), body)
+        # every statement still counts toward the limit of 10
+        self.assertTrue(any("at most 10" in i for i in self.issues(steps(9) + "    // 10. a\n    a();\n    b();\n")))
+
+    def test_fix_drops_the_comments_that_repeat(self):
+        body = ("    // 1. the entries\n    a();\n    // 2. room for them\n    b();\n"
+                "    // 3. room for them\n    c();\n    // 4. room for them\n    d();\n    // 5. e\n    e();\n")
+        fixed = main_steps.renumber(self.file(body).split("\n"))
+        self.assertEqual([x.strip() for x in fixed if x.startswith("    ")],
+                         ["// 1. the entries", "a();", "// 2. room for them", "b();", "c();", "d();",
+                          "// 3. e", "e();"])
+        # a repeat above a loop stays, and so does one past the group
+        loop = "    for (int i = 0; i < n; ++i) {\n        a();\n    }\n"
+        kept = "    // 1. a\n    a();\n    // 2. a\n" + loop
+        self.assertEqual(main_steps.renumber(self.file(kept).split("\n")), self.file(kept).split("\n"))
+
+    # the steps in a loop or branch body (#444)
+    LOOP = "    // 3. per member\n    for (const Capsule &C : Cs) {\n%s    }\n"
+
+    def nested(self, inner):
+        return self.issues(steps(2) + self.LOOP % inner)
+
+    def test_the_steps_of_a_body_carry_the_number_of_their_step(self):
+        self.assertEqual(self.nested("        // 3.a x\n        a();\n        // 3.b y\n        b();\n"), [])
+        # a body with one idea takes none; one letter alone, the wrong number or letter fail
+        self.assertEqual(self.nested("        a();\n        b();\n"), [])
+        for inner in ("        // 3.a x\n        a();\n",
+                      "        // 2.a x\n        a();\n        // 2.b y\n        b();\n",
+                      "        // 3.a x\n        a();\n        // 3.c y\n        b();\n",
+                      "        // 3. x\n        a();\n        // 3. y\n        b();\n"):
+            self.assertTrue(any("loop or branch body" in i for i in self.nested(inner)), inner)
+
+    def test_every_branch_body_restarts_at_a(self):
+        branch = ("    // 3. either\n    if (a) {\n        // 3.a x\n        a();\n        // 3.b y\n        b();\n"
+                  "    } else {\n        // 3.a z\n        c();\n        // 3.b w\n        d();\n    }\n")
+        self.assertEqual(self.issues(steps(2) + branch), [])
+
+    def test_fix_numbers_the_steps_of_a_body(self):
+        body = steps(2) + self.LOOP % "        // 7. x\n        a();\n        // 7. y\n        b();\n"
+        fixed = main_steps.renumber(self.file(body).split("\n"))
+        self.assertEqual([x.strip() for x in fixed if x.startswith("        //")], ["// 3.a x", "// 3.b y"])
+        # one comment alone loses its number
+        body = steps(2) + self.LOOP % "        // 3.a x\n        a();\n"
+        fixed = main_steps.renumber(self.file(body).split("\n"))
+        self.assertEqual([x.strip() for x in fixed if x.startswith("        //")], ["// x"])
 
 
 # the comment rules
@@ -345,8 +401,8 @@ class Comments(unittest.TestCase):
         def with_statements(count):
             return CPP_TEST.replace("    helper();\n", "".join(f"    x{k} = {k};\n" for k in range(count)))
 
-        self.fails(with_statements(18), "without a comment")
-        self.assertEqual(check(with_statements(17)), [])
+        self.fails(with_statements(19), "without a comment")
+        self.assertEqual(check(with_statements(18)), [])
 
     def test_a_block_comment_is_one_line(self):
         self.fails(CPP_TEST.replace("    helper();", "    // first\n    // second\n    helper();"), "block comment")

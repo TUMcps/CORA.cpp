@@ -39,7 +39,9 @@ std::vector<Outline> Polygon::vertices_impl() const {
     // 2. of the pieces
     for (const Piece &p : priv_hosts(*this)) {
         const Piece hull = priv_hull(p);
-        if (!hull.empty()) out.emplace_back(hull.begin(), hull.end());
+        if (!hull.empty()) {
+            out.emplace_back(hull.begin(), hull.end());
+        }
     }
     // 3. the outlines
     return out;

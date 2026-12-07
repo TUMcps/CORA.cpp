@@ -31,8 +31,12 @@ const char *const kFalse[] = {"origin",     "point",         "halfspace", "probZ
 
 void the_table_of_cora(const std::string &b) {
     const EmptySet E(3);
-    for (const char *type : kTrue) check(E.representsa(type), b + ": true for " + type);
-    for (const char *type : kFalse) check(!E.representsa(type), b + ": false for " + type);
+    for (const char *type : kTrue) {
+        check(E.representsa(type), b + ": true for " + type);
+    }
+    for (const char *type : kFalse) {
+        check(!E.representsa(type), b + ": false for " + type);
+    }
 }
 
 /// Random dimensions and tolerances (fixed seed): the answer depends on the type alone, and the
@@ -43,10 +47,12 @@ void the_answer_depends_on_the_type_alone() {
     for (int trial = 0; trial < 20; ++trial) {
         const EmptySet E = EmptySet::generate_random(rng);
         const double tol = 1e-3 * trial;
-        for (const char *type : kTrue)
+        for (const char *type : kTrue) {
             check(E.representsa(type, tol), std::string("true: ") + type);
-        for (const char *type : kFalse)
+        }
+        for (const char *type : kFalse) {
             check(!E.representsa(type, tol), std::string("false: ") + type);
+        }
         check(E.representsa("emptySet") && !Fullspace(E.dim()).representsa("emptySet"),
               "the complement is not empty");
         check(E.representsa("fullspace") ==

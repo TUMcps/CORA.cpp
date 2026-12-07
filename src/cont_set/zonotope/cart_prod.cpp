@@ -66,37 +66,41 @@ Zonotope aux_blocks(const Zonotope &Z1, const Zonotope &Z2) {
 
 /// Raises if the inputs of Zonotope::cart_prod are wrong.
 void aux_check_inputs(int64_t elem_rank, const Zonotope &Z2, const Tensor &c) {
-    if (!(elem_rank == 1 && Z2.elem_rank() == 1 && aux_batch(c, 1) == aux_batch(Z2.center(), 1)))
+    if (!(elem_rank == 1 && Z2.elem_rank() == 1 && aux_batch(c, 1) == aux_batch(Z2.center(), 1))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "cart_prod: the zonotopes must have the same batch shape, got " +
                       shape_text(c.shape()) + " and " + shape_text(Z2.center().shape()));
+    }
 }
 
 /// Raises if the inputs of Zonotope::cart_prod are wrong.
 void aux_check_inputs(int64_t elem_rank, const Interval &I, const Tensor &c) {
     // a box of column bounds, as its zonotope
-    if (!(elem_rank == 1 && I.elem_rank() == 1 && aux_batch(c, 1) == aux_batch(I.inf(), 1)))
+    if (!(elem_rank == 1 && I.elem_rank() == 1 && aux_batch(c, 1) == aux_batch(I.inf(), 1))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "cart_prod: the interval must be a box of the batch shape of the "
                   "zonotope, got the shape " +
                       shape_text(I.inf().shape()));
+    }
 }
 
 /// Raises if the inputs of Zonotope::cart_prod are wrong.
 void aux_check_inputs(int64_t elem_rank, const Tensor &p) {
     // a point (..., n2); the product adds its coordinates
-    if (!(elem_rank == 1 && p.ndim() >= 1))
+    if (!(elem_rank == 1 && p.ndim() >= 1)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "cart_prod: the point must be a vector (n), got the shape " +
                       shape_text(p.shape()));
+    }
 }
 
 /// Raises if the inputs of Zonotope::cart_prod are wrong.
 void aux_check_inputs(const Zonotope &Z, const Tensor &p) {
-    if (!(Z.elem_rank() == 1 && p.ndim() >= 1))
+    if (!(Z.elem_rank() == 1 && p.ndim() >= 1)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "cart_prod: the point must be a vector (n), got the shape " +
                       shape_text(p.shape()));
+    }
 }
 
 } // namespace
@@ -109,7 +113,9 @@ void aux_check_inputs(const Zonotope &Z, const Tensor &p) {
 Zonotope Zonotope::cart_prod(const Zonotope &Z2) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(elem_rank_, Z2, c_);
+    if (checks.on()) {
+        aux_check_inputs(elem_rank_, Z2, c_);
+    }
 
     // 1. product: block-diagonal generators
     return aux_blocks(*this, Z2);
@@ -118,7 +124,9 @@ Zonotope Zonotope::cart_prod(const Zonotope &Z2) const {
 Zonotope Zonotope::cart_prod(const Interval &I) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(elem_rank_, I, c_);
+    if (checks.on()) {
+        aux_check_inputs(elem_rank_, I, c_);
+    }
 
     // 1. product with the zonotope of the box
     return aux_blocks(*this, I.zonotope());
@@ -127,7 +135,9 @@ Zonotope Zonotope::cart_prod(const Interval &I) const {
 Zonotope Zonotope::cart_prod(const Tensor &p) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(elem_rank_, p);
+    if (checks.on()) {
+        aux_check_inputs(elem_rank_, p);
+    }
 
     // 1. dimension of the point
     const int64_t n2 = p.size(-1);
@@ -138,7 +148,9 @@ Zonotope Zonotope::cart_prod(const Tensor &p) const {
 Zonotope Zonotope::cart_prod(const Tensor &p, const Zonotope &Z) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(Z, p);
+    if (checks.on()) {
+        aux_check_inputs(Z, p);
+    }
 
     // 1. dimension of the point
     const int64_t n1 = p.size(-1);

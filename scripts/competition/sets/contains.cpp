@@ -50,7 +50,9 @@ unsigned long long binomial(Index m, Index k) {
     unsigned long long c = 1;
     for (Index i = 0; i < k; ++i) {
         c = c * static_cast<unsigned long long>(m - i) / static_cast<unsigned long long>(i + 1);
-        if (c > kMaxFacetNormals) return c;
+        if (c > kMaxFacetNormals) {
+            return c;
+        }
     }
     return c;
 }
@@ -59,23 +61,33 @@ unsigned long long binomial(Index m, Index k) {
 std::vector<std::vector<Index>> combinations(Index m, Index k) {
     std::vector<std::vector<Index>> out;
     std::vector<Index> s(static_cast<std::size_t>(k));
-    for (Index i = 0; i < k; ++i) s[static_cast<std::size_t>(i)] = i;
+    for (Index i = 0; i < k; ++i) {
+        s[static_cast<std::size_t>(i)] = i;
+    }
     while (true) {
         out.push_back(s);
         Index i = k;
-        while (i >= 1 && s[static_cast<std::size_t>(i - 1)] == m - k + i - 1) --i;
-        if (i == 0) return out;
+        while (i >= 1 && s[static_cast<std::size_t>(i - 1)] == m - k + i - 1) {
+            --i;
+        }
+        if (i == 0) {
+            return out;
+        }
         ++s[static_cast<std::size_t>(i - 1)];
-        for (Index j = i; j < k; ++j)
+        for (Index j = i; j < k; ++j) {
             s[static_cast<std::size_t>(j)] = s[static_cast<std::size_t>(j - 1)] + 1;
+        }
     }
 }
 
 /// Every undecided point of one set, settled by the exact LP.
 void settle_by_lp(const Eigen::Ref<const Eigen::MatrixXd> &g, const Eigen::MatrixXd &r,
                   const std::vector<char> &open, double tol, std::uint8_t *out) {
-    for (Index k = 0; k < r.cols(); ++k)
-        if (open[static_cast<std::size_t>(k)]) out[k] = contains_lp(g, r.col(k), tol) ? 1 : 0;
+    for (Index k = 0; k < r.cols(); ++k) {
+        if (open[static_cast<std::size_t>(k)]) {
+            out[k] = contains_lp(g, r.col(k), tol) ? 1 : 0;
+        }
+    }
 }
 
 /// A full-dimensional zonotope is the intersection of the slabs |h'(x - c)| <= sum_j |h'g_j|, one
@@ -92,7 +104,9 @@ void by_facets(const Eigen::Ref<const Eigen::MatrixXd> &g, const Eigen::MatrixXd
             return;
         }
         const double bound = reach * (1.0 + kFacetTol);
-        for (Index k = 0; k < points; ++k) out[k] = std::abs(r(0, k)) <= bound ? 1 : 0;
+        for (Index k = 0; k < points; ++k) {
+            out[k] = std::abs(r(0, k)) <= bound ? 1 : 0;
+        }
         return;
     }
 
@@ -105,8 +119,11 @@ void by_facets(const Eigen::Ref<const Eigen::MatrixXd> &g, const Eigen::MatrixXd
         for (Index i = 0; i < n; ++i) {
             for (Index col = 0; col < n - 1; ++col) {
                 Index row = 0;
-                for (Index t = 0; t < n; ++t)
-                    if (t != i) minor(row++, col) = g(t, s[static_cast<std::size_t>(col)]);
+                for (Index t = 0; t < n; ++t) {
+                    if (t != i) {
+                        minor(row++, col) = g(t, s[static_cast<std::size_t>(col)]);
+                    }
+                }
             }
             normals(f, i) = (i % 2 == 0 ? 1.0 : -1.0) * minor.determinant();
         }
@@ -120,20 +137,25 @@ void by_facets(const Eigen::Ref<const Eigen::MatrixXd> &g, const Eigen::MatrixXd
     }
     // A normal far smaller than the rest is numerical dust, not a facet.
     std::vector<Index> keep;
-    for (Index f = 0; f < faces; ++f)
-        if (scale(f) > kFacetTol * top) keep.push_back(f);
+    for (Index f = 0; f < faces; ++f) {
+        if (scale(f) > kFacetTol * top) {
+            keep.push_back(f);
+        }
+    }
     if (keep.empty()) {
         settle_by_lp(g, r, all_open, kFacetTol, out);
         return;
     }
 
     Eigen::MatrixXd h(static_cast<Index>(keep.size()), n);
-    for (std::size_t i = 0; i < keep.size(); ++i)
+    for (std::size_t i = 0; i < keep.size(); ++i) {
         h.row(static_cast<Index>(i)) = normals.row(keep[i]);
+    }
     const Eigen::VectorXd reach = (h * g).cwiseAbs().rowwise().sum() * (1.0 + kFacetTol);
     const Eigen::MatrixXd projected = (h * r).cwiseAbs(); // (F, points)
-    for (Index k = 0; k < points; ++k)
+    for (Index k = 0; k < points; ++k) {
         out[k] = (projected.col(k).array() <= reach.array()).all() ? 1 : 0;
+    }
 }
 
 /// `p` is in the zonotope iff the affine set A = {b | G b = r} meets [-1, 1]^m: alternating
@@ -168,13 +190,18 @@ void by_projection(const Eigen::Ref<const Eigen::MatrixXd> &g, const Eigen::Matr
             const Eigen::RowVectorXd slack = y.cwiseAbs().colwise().sum();
             bool done = true;
             for (Index k = 0; k < points; ++k) {
-                if (reach(k) <= 1.0 + tol) inside[static_cast<std::size_t>(k)] = 1;
+                if (reach(k) <= 1.0 + tol) {
+                    inside[static_cast<std::size_t>(k)] = 1;
+                }
                 // Relative to the terms compared, so rounding cannot fake a separation.
-                if (gap(k) > tol * slack(k) * (1.0 + wnorm(k)))
+                if (gap(k) > tol * slack(k) * (1.0 + wnorm(k))) {
                     outside[static_cast<std::size_t>(k)] = 1;
+                }
                 done &= inside[static_cast<std::size_t>(k)] | outside[static_cast<std::size_t>(k)];
             }
-            if (done) break;
+            if (done) {
+                break;
+            }
         }
         y.noalias() = q.transpose() * a;
         spread.noalias() = q * y;
@@ -189,7 +216,9 @@ void by_projection(const Eigen::Ref<const Eigen::MatrixXd> &g, const Eigen::Matr
         open[i] = static_cast<char>(!(inside[i] | outside[i]));
         any_open |= open[i] != 0;
     }
-    if (any_open) settle_by_lp(g, r, open, tol, out);
+    if (any_open) {
+        settle_by_lp(g, r, open, tol, out);
+    }
 }
 
 } // namespace

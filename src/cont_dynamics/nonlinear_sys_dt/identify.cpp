@@ -56,11 +56,13 @@ void aux_check_inputs(const std::optional<double> &time_step, const Trajectory &
                       const alg::NonlinearIdentify &alg, const IdentifyBasis &basis) {
     std::visit([](const auto &a) { a.validate(); }, alg);
     basis.validate();
-    if (!(!time_step || (*time_step > 0 && std::isfinite(*time_step))))
+    if (!(!time_step || (*time_step > 0 && std::isfinite(*time_step)))) {
         CORA_FAIL(Error::wrong_value, std::string("identify: time_step must be positive"));
-    if (!(trajectories.x() && trajectories.num_steps() >= 2))
+    }
+    if (!(trajectories.x() && trajectories.num_steps() >= 2)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("identify: needs states at two or more time points"));
+    }
 }
 
 } // namespace
@@ -74,7 +76,9 @@ NonlinearSysDT NonlinearSysDT::identify(const Trajectory &trajectories,
                                         std::optional<double> time_step) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(time_step, trajectories, alg, basis);
+    if (checks.on()) {
+        aux_check_inputs(time_step, trajectories, alg, basis);
+    }
 
     // 1. the trajectories resampled to a uniform time step
     const Trajectory T = trajectories.uniform_time_step(time_step);

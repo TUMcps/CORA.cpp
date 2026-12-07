@@ -38,12 +38,15 @@ void is_bad_dir_property(const std::string &b) {
     for (int k = 0; k < 5; ++k) {
         const Ellipsoid E1 = test::random_ellipsoid(rng, 3);
         const Tensor L = test::normal_matrix(rng, 3, 8).matrix_transpose();
-        for (const bool bad : E1.is_bad_dir(Ellipsoid(E1.Q() * 4.0), L))
+        for (const bool bad : E1.is_bad_dir(Ellipsoid(E1.Q() * 4.0), L)) {
             check(bad, b + ": a larger copy is bad in every direction");
-        for (const bool bad : E1.is_bad_dir(Ellipsoid(E1.Q() * 0.25), L))
+        }
+        for (const bool bad : E1.is_bad_dir(Ellipsoid(E1.Q() * 0.25), L)) {
             check(!bad, b + ": a smaller copy is bad in none");
-        for (const bool bad : E1.is_bad_dir(Ellipsoid(E1.Q()), L))
+        }
+        for (const bool bad : E1.is_bad_dir(Ellipsoid(E1.Q()), L)) {
             check(!bad, b + ": the same ellipsoid is bad in none");
+        }
     }
 }
 

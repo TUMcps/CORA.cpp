@@ -43,7 +43,9 @@ namespace {
 /// The identifiers of all summands, sorted.
 std::vector<int64_t> aux_all_ids(const PolyZonotope &first, const std::vector<PolyZonotope> &list) {
     std::vector<int64_t> id = first.ids();
-    for (const PolyZonotope &S : list) id = priv_merge_ids(id, S.ids()).id;
+    for (const PolyZonotope &S : list) {
+        id = priv_merge_ids(id, S.ids()).id;
+    }
     return id;
 }
 
@@ -66,15 +68,18 @@ Exponents aux_all_exponents(const PolyZonotope &first, const std::vector<PolyZon
 template <class Part>
 Tensor aux_stack(const PolyZonotope &first, const std::vector<PolyZonotope> &list, Part part) {
     std::vector<Tensor> G = {part(first)};
-    for (const PolyZonotope &S : list) G.push_back(part(S));
+    for (const PolyZonotope &S : list) {
+        G.push_back(part(S));
+    }
     return Tensor::concat(G, -2);
 }
 
 /// The center of the sum: the centers of the list nested to the right, as CORALean's sumDown.
 Tensor aux_center_sum(const Tensor &c, const std::vector<PolyZonotope> &list) {
     Tensor c_sum;
-    for (std::size_t j = list.size(); j-- > 0;)
+    for (std::size_t j = list.size(); j-- > 0;) {
         c_sum = c_sum.defined() ? list[j].center() + c_sum : list[j].center();
+    }
     return c_sum.defined() ? c + c_sum : c;
 }
 
@@ -83,11 +88,13 @@ Tensor aux_center_sum(const Tensor &c, const std::vector<PolyZonotope> &list) {
 
 /// Raises if the inputs of PolyZonotope::sum are wrong.
 void aux_check_inputs(const PolyZonotope &self, const std::vector<PolyZonotope> &list) {
-    for (const PolyZonotope &S : list)
-        if (!(S.dim() == self.dim()))
+    for (const PolyZonotope &S : list) {
+        if (!(S.dim() == self.dim())) {
             CORA_FAIL(Error::dimension_mismatch, "sum: the sets differ in dimension, " +
                                                      std::to_string(self.dim()) + " and " +
                                                      std::to_string(S.dim()));
+        }
+    }
 }
 
 } // namespace
@@ -98,7 +105,9 @@ void aux_check_inputs(const PolyZonotope &self, const std::vector<PolyZonotope> 
 PolyZonotope PolyZonotope::sum(const std::vector<PolyZonotope> &list) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, list);
+    if (checks.on()) {
+        aux_check_inputs(*this, list);
+    }
 
     // 1. the identifiers of all summands
     std::vector<int64_t> id = aux_all_ids(*this, list);

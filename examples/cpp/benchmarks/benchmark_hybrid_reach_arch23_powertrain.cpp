@@ -170,7 +170,9 @@ bool aux_run(const Model &m, const std::vector<Zonotope> &R0, const alg::HybridS
         second.input_set = aux_inputs(m, 5);
         const HybridReachSet R2 = m.HA.reach(second, a);
         std::cerr << "  " << R1.branches.size() << " + " << R2.branches.size() << " branches\n";
-        if (!R1.verified || !R2.verified) return false;
+        if (!R1.verified || !R2.verified) {
+            return false;
+        }
     }
     return true;
 }
@@ -183,8 +185,9 @@ bool aux_run(const Model &m, const std::vector<Zonotope> &R0, const alg::HybridS
 int main(int argc, char **argv) {
     const std::vector<std::string> family = {"DTN01", "DTN02", "DTN03", "DTN04", "DTN05", "DTN06"};
     return cora::bench::run_family(argc, argv, family, [](const std::string &name) {
-        if (name.size() != 5 || name < "DTN01" || name > "DTN06")
+        if (name.size() != 5 || name < "DTN01" || name > "DTN06") {
             CORA_FAIL(Error::wrong_value, "powertrain: unknown instance " + name);
+        }
         // every set of the run is kept: DTN04 peaks at 10 GB, DTN06 at 13 GB and DTN05 at 20 GB
         const double gb = name == "DTN04" ? 12 : name == "DTN05" ? 24 : name == "DTN06" ? 16 : 0;
         cora::bench::require_memory_gb(gb);
@@ -205,12 +208,14 @@ int main(int argc, char **argv) {
         const Tensor delta = m.delta * scale;
         // DTN06 splits the initial segment into four
         std::vector<Zonotope> R0;
-        if (name == "DTN06")
-            for (double s : {0.75, 0.25, -0.25, -0.75})
+        if (name == "DTN06") {
+            for (double s : {0.75, 0.25, -0.25, -0.75}) {
                 R0.emplace_back(m.center + delta * s,
                                 delta.expand_dims(-2) * 0.25); // one generator row
-        else
+            }
+        } else {
             R0.emplace_back(m.center, delta.expand_dims(-2));
+        }
         const auto start = std::chrono::steady_clock::now();
         const bool verified = aux_run(m, R0, a);
         const std::chrono::duration<double> wall = std::chrono::steady_clock::now() - start;

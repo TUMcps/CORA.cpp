@@ -44,8 +44,9 @@ void members_are_enclosed(const std::string &b) {
     const mat_exp::ExpmMixedResult R = mat_exp::expm_independent_mixed(A, 3, 9);
     const Interval total = test::interval_matrix(R.enclosure + R.enclosure_rest);
     bool inside = true;
-    for (int trial = 0; trial < 20; ++trial)
+    for (int trial = 0; trial < 20; ++trial) {
         inside = inside && total.contains(test::member(A, rng).expm(), 1e-12);
+    }
     check(inside, b + ": exp of members");
     check(R.powers.size() == 3 && R.powers2.size() == 6, b + ": sizes");
 }

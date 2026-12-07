@@ -43,7 +43,9 @@ Tensor aux_rows(const Tensor &T, int64_t from, int64_t to) { return T.slice(0, f
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("conZonotope.and", [](oracle::Random &rnd) {
         const ConZonotope a = rnd.con_zonotope(3, 5, 2), b = rnd.con_zonotope(3, 4, 1);
         const ConZonotope mine = a.intersect(b);

@@ -60,7 +60,9 @@ std::vector<Tensor> aux_with_input(const Tensor &A, const Tensor &B, const Tenso
     const Tensor ones = A.ones_like({1, N});
     const Tensor u_n = u.shape().back() == N ? u : u.matmul(ones);
     std::vector<int64_t> state_rows(n);
-    for (int64_t i = 0; i < n; ++i) state_rows[i] = i;
+    for (int64_t i = 0; i < n; ++i) {
+        state_rows[i] = i;
+    }
 
     Tensor z = Tensor::concat({x0, u_n}, -2);
     std::vector<Tensor> trajectory;
@@ -73,7 +75,9 @@ std::vector<Tensor> aux_with_input(const Tensor &A, const Tensor &B, const Tenso
 
 /// The trajectory in rows (..., N, n), from the columns of the recursion.
 std::vector<Tensor> aux_rows(std::vector<Tensor> columns) {
-    for (Tensor &x : columns) x = x.matrix_transpose();
+    for (Tensor &x : columns) {
+        x = x.matrix_transpose();
+    }
     return columns;
 }
 
@@ -84,38 +88,45 @@ std::vector<Tensor> aux_rows(std::vector<Tensor> columns) {
 void aux_check_inputs(const LinearSys &self, const SimulationProblem &problem,
                       const alg::LinearSimulate &alg) {
     // the other discrete-time fields have no meaning for a flow
-    if (!(!problem.input_signal && !problem.with_output))
+    if (!(!problem.input_signal && !problem.with_output)) {
         CORA_FAIL(
             Error::not_supported,
             std::string("simulate: input_signal and with_output are for discrete-time systems"));
+    }
     // the start points as rows of the system's dimension
     const Tensor &points = problem.initial_state;
-    if (!(points.defined() && points.shape().size() >= 2 && points.shape().back() == self.dim()))
+    if (!(points.defined() && points.shape().size() >= 2 && points.shape().back() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
                   "simulate: the initial states must be rows (..., N, " +
                       std::to_string(self.dim()) + "), got the shape " +
                       (points.defined() ? shape_text(points.shape()) : std::string("(none)")));
+    }
     // a positive, finite horizon, and the options
-    if (!(problem.t_final > 0 && problem.t_final < 1e300))
+    if (!(problem.t_final > 0 && problem.t_final < 1e300)) {
         CORA_FAIL(Error::wrong_value, "simulate: t_final must be positive and finite, got " +
                                           std::to_string(problem.t_final));
+    }
     std::visit([](const auto &a) { a.validate(); }, alg);
     // a constant input: B, and one row per trajectory or one vector for all
-    if (!problem.input) return;
+    if (!problem.input) {
+        return;
+    }
     const std::optional<Tensor> &B = self.B();
     const Tensor &u = *problem.input;
     const int64_t N = points.shape()[points.shape().size() - 2];
-    if (!(B.has_value()))
+    if (!(B.has_value())) {
         CORA_FAIL(Error::wrong_value,
                   std::string("simulate: an input needs B; use LinearSys(A, B)"));
+    }
     const int64_t m = B->shape().back();
     if (!(u.defined() && ((u.shape().size() == 1 && u.shape()[0] == m) ||
                           (u.shape().size() == 2 && u.shape()[1] == m &&
-                           (u.shape()[0] == N || u.shape()[0] == 1)))))
+                           (u.shape()[0] == N || u.shape()[0] == 1))))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "simulate: the input must be (N, m) or (m) with m = " + std::to_string(m) +
                       " and N = " + std::to_string(N) + ", got " +
                       (u.defined() ? shape_text(u.shape()) : std::string("(none)")));
+    }
 }
 
 } // namespace
@@ -129,7 +140,9 @@ std::vector<Tensor> LinearSys::simulate_points(const SimulationProblem &problem,
                                                const alg::LinearSimulate &alg) const {
     // check inputs
     Validation checks;
-    if (checks.on()) aux_check_inputs(*this, problem, alg);
+    if (checks.on()) {
+        aux_check_inputs(*this, problem, alg);
+    }
 
     // 1. the recursion runs on the columns (..., n, N) of CORA
     const Tensor x0 = problem.initial_state.matrix_transpose();

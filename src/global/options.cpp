@@ -34,7 +34,9 @@ namespace {
 /// The Levenshtein distance of a and b.
 std::size_t aux_distance(const std::string &a, const std::string &b) {
     std::vector<std::size_t> row(b.size() + 1);
-    for (std::size_t j = 0; j <= b.size(); ++j) row[j] = j;
+    for (std::size_t j = 0; j <= b.size(); ++j) {
+        row[j] = j;
+    }
     for (std::size_t i = 1; i <= a.size(); ++i) {
         std::size_t diagonal = row[0];
         row[0] = i;
@@ -60,10 +62,14 @@ std::string did_you_mean(const std::string &name, const std::vector<std::string>
     // 3. the candidate of least distance
     for (const std::string &c : candidates) {
         const std::size_t d = aux_distance(name, c);
-        if (best.empty() || d < best_distance) best = c, best_distance = d;
+        if (best.empty() || d < best_distance) {
+            best = c, best_distance = d;
+        }
     }
     // 4. close: at most a third of the longer name differs
-    if (best.empty() || 3 * best_distance > std::max(name.size(), best.size())) return "";
+    if (best.empty() || 3 * best_distance > std::max(name.size(), best.size())) {
+        return "";
+    }
     // 5. the hint
     return " (did you mean '" + best + "'?)";
 }

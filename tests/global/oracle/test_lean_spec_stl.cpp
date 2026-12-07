@@ -71,8 +71,9 @@ int aux_pick(oracle::Random &rnd, int k) {
 
 /// A random expression over x of the given depth.
 StlExpr aux_expr(oracle::Random &rnd, const std::vector<StlExpr> &x, int depth) {
-    if (depth == 0)
+    if (depth == 0) {
         return aux_pick(rnd, 3) == 0 ? StlExpr(rnd.scalar()) : x[aux_pick(rnd, int(x.size()))];
+    }
     const StlExpr a = aux_expr(rnd, x, depth - 1), b = aux_expr(rnd, x, depth - 1);
     switch (aux_pick(rnd, 4)) {
     case 0:
@@ -136,16 +137,19 @@ Stl aux_formula(oracle::Random &rnd, const std::vector<StlExpr> &x, int depth) {
 /// The same wire form, under the name `what`.
 void aux_same(const std::string &what, const lean::Json &mine, const lean::Json &theirs) {
     const bool ok = mine.dump() == theirs.dump();
-    if (!ok)
+    if (!ok) {
         std::cerr << "  " << what << ":\n    CORA.cpp " << mine.dump() << "\n    oracle   "
                   << theirs.dump() << "\n";
+    }
     test::check(ok, what + ": the oracle's structure");
 }
 
 /// A list of formulas as a JSON array.
 lean::Json aux_list(const std::vector<Stl> &list) {
     lean::Json a = lean::Json::array();
-    for (const Stl &phi : list) a.push(lean::stl_json(phi));
+    for (const Stl &phi : list) {
+        a.push(lean::stl_json(phi));
+    }
     return a;
 }
 
@@ -157,8 +161,12 @@ std::pair<lean::Json, lean::Json> aux_times(const StlTimes &times) {
     lean::Json ints = lean::Json::array(), points = lean::Json::array();
     for (std::size_t k = 0; k < times.time_int.size(); ++k) {
         lean::Json w = lean::Json::array(), p = lean::Json::array();
-        for (const StlInterval &I : times.time_int[k]) w.push(lean::stl_json(I));
-        for (const double t : times.time_point[k]) p.push(lean::Tensor::encode(t));
+        for (const StlInterval &I : times.time_int[k]) {
+            w.push(lean::stl_json(I));
+        }
+        for (const double t : times.time_point[k]) {
+            p.push(lean::Tensor::encode(t));
+        }
         ints.push(std::move(w));
         points.push(std::move(p));
     }
@@ -171,16 +179,21 @@ std::pair<lean::Json, lean::Json> aux_times(const StlTimes &times) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     const std::vector<StlExpr> x = StlExpr::variables("x", 2);
     constexpr int kTrials = 24;
     // the constructor: true, false and the variables
     oracle::run("stl.stl", [](oracle::Random &) {
-        for (const bool value : {true, false})
+        for (const bool value : {true, false}) {
             aux_same("stl", lean::stl_json(Stl(value)),
                      lean::ask("stl.stl", {{"value", value}}).get<lean::Json>("phi"));
+        }
         lean::Json vars = lean::Json::array();
-        for (const StlExpr &v : StlExpr::variables("x", 3)) vars.push(lean::stl_json(v));
+        for (const StlExpr &v : StlExpr::variables("x", 3)) {
+            vars.push(lean::stl_json(v));
+        }
         aux_same("stl", vars, lean::ask("stl.stl", {{"n", 3}}).get<lean::Json>("vars"));
     });
     // the logic and temporal builders of two formulas
@@ -276,15 +289,17 @@ int main() {
             const Stl phi = aux_formula(rnd, x, 1 + aux_pick(rnd, 3));
             aux_same("assignIdentifiers", aux_list(phi.assign_identifiers().second),
                      lean::ask_stl("stl.assignIdentifiers", phi).get<lean::Json>("list"));
-            for (const char *type : {"cnf", "dnf"})
+            for (const char *type : {"cnf", "dnf"}) {
                 aux_same(
                     std::string("getClauses ") + type, aux_list(phi.get_clauses(type)),
                     lean::ask_stl("stl.getClauses", phi, {{"type", type}}).get<lean::Json>("list"));
+            }
             // the variables: x<i+1> is index i
             std::vector<std::string> theirs;
             for (const int64_t i :
-                 lean::ask_stl("stl.getVariables", phi).get<std::vector<int64_t>>("vars"))
+                 lean::ask_stl("stl.getVariables", phi).get<std::vector<int64_t>>("vars")) {
                 theirs.push_back("x" + std::to_string(i + 1));
+            }
             test::check(phi.get_variables() == theirs, "getVariables: the oracle's names");
             oracle::check("isPredicate", phi.is_predicate(),
                           lean::ask_stl("stl.isPredicate", phi).get<bool>("value"));
@@ -305,11 +320,12 @@ int main() {
     oracle::run("stl.isequal", [&](oracle::Random &rnd) {
         for (int trial = 0; trial < kTrials; ++trial) {
             const Stl a = aux_formula(rnd, x, 2), b = aux_formula(rnd, x, 2);
-            for (const Stl &other : {b.and_(a), a.and_(b), a.or_(b), b})
+            for (const Stl &other : {b.and_(a), a.and_(b), a.or_(b), b}) {
                 oracle::check("isequal", a.and_(b).isequal(other),
                               lean::ask_stl("stl.isequal", a.and_(b),
                                             {aux_operand("psi", lean::stl_json(other))})
                                   .get<bool>("value"));
+            }
         }
     });
     return test::finish("lean spec stl");

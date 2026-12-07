@@ -50,13 +50,16 @@ Zonotope Zonotope::tensor_multiplication_zono(const Tensor &M_center,
                                               const TensorLists &list) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, M_center, list, M_generators);
+    if (checks.on()) {
+        aux_check_inputs(*this, M_center, list, M_generators);
+    }
 
     // 1. product with the center matrix
     Zonotope result = priv_tensor_multiplication(*this, M_center, list);
     // 2. plus the product with each generator matrix
-    for (const Tensor &M : M_generators)
+    for (const Tensor &M : M_generators) {
         result = result.plus(priv_tensor_multiplication(*this, M, list));
+    }
     // 3. zonotope
     return result;
 }

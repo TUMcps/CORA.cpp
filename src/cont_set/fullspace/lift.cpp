@@ -34,7 +34,9 @@ namespace cora {
 Fullspace Fullspace::lift(int64_t N, const std::vector<int64_t> &dims) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) detail::check_lift(dim(), N, dims);
+    if (checks.on()) {
+        detail::check_lift(dim(), N, dims);
+    }
 
     // 1. the whole space
     return Fullspace(N);

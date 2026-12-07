@@ -58,10 +58,11 @@ Layout aux_layout(int64_t h, int64_t q, int order) {
         out.ind.push_back({out.ind.back().end, out.ind.back().end + ind_new});
         out.ind_ext.push_back({out.ind_ext.back().end, out.ind_ext.back().end + n1 + n2 + ind_new});
         if (out.dep_ext.back().end > numerics::kMaxPowerGenerators ||
-            out.ind_ext.back().end > numerics::kMaxPowerGenerators)
+            out.ind_ext.back().end > numerics::kMaxPowerGenerators) {
             CORA_FAIL(Error::wrong_value, "evaluate: the powers of order " + std::to_string(order) +
                                               " of " + std::to_string(h) +
                                               " generators are too many");
+        }
     }
     return out;
 }
@@ -70,21 +71,33 @@ Layout aux_layout(int64_t h, int64_t q, int order) {
 /// of a list with itself (equal) the squares first, then twice each pair i < j.
 Row aux_products(const Row &a, const Row &b, bool equal) {
     Row out;
-    if (a.empty() || b.empty()) return out;
-    if (equal) {
-        const std::size_t n = a.size();
-        for (std::size_t i = 0; i < n; ++i) out.push_back(a[i] * b[i]);
-        for (std::size_t i = 0; i + 1 < n; ++i)
-            for (std::size_t j = i + 1; j < n; ++j) out.push_back(2 * a[i] * b[j]);
+    if (a.empty() || b.empty()) {
         return out;
     }
-    for (const double bj : b)
-        for (const double ai : a) out.push_back(ai * bj);
+    if (equal) {
+        const std::size_t n = a.size();
+        for (std::size_t i = 0; i < n; ++i) {
+            out.push_back(a[i] * b[i]);
+        }
+        for (std::size_t i = 0; i + 1 < n; ++i) {
+            for (std::size_t j = i + 1; j < n; ++j) {
+                out.push_back(2 * a[i] * b[j]);
+            }
+        }
+        return out;
+    }
+    for (const double bj : b) {
+        for (const double ai : a) {
+            out.push_back(ai * bj);
+        }
+    }
     return out;
 }
 
 void aux_append(Row &out, const Row &part, double scale) {
-    for (const double v : part) out.push_back(scale * v);
+    for (const double v : part) {
+        out.push_back(scale * v);
+    }
 }
 
 /// The set of a product of two powers (CORA's calcSquared): the centre and the new dependent
@@ -110,7 +123,9 @@ void aux_product(double c1, const Row &G1, const Row &GI1, double c2, const Row 
     aux_append(GI, quad, 1.0);
     // the cross terms of the dependent and the independent generators, twice for a square
     if (equal) {
-        for (const double v : aux_products(GI1, G2, false)) GI.push_back(2 * v);
+        for (const double v : aux_products(GI1, G2, false)) {
+            GI.push_back(2 * v);
+        }
         return;
     }
     aux_append(GI, aux_products(G1, GI2, false), 1.0);
@@ -120,20 +135,32 @@ void aux_product(double c1, const Row &G1, const Row &GI1, double c2, const Row 
 /// The columns [a_i + b_j] in the order of aux_products.
 Exponents aux_exponent_sums(const Exponents &A, const Exponents &B, bool equal) {
     Exponents out;
-    if (A.empty() || B.empty()) return out;
+    if (A.empty() || B.empty()) {
+        return out;
+    }
     const auto sum = [&](std::size_t i, std::size_t j) {
         std::vector<int> column = A[i];
-        for (std::size_t r = 0; r < column.size(); ++r) column[r] += B[j][r];
+        for (std::size_t r = 0; r < column.size(); ++r) {
+            column[r] += B[j][r];
+        }
         return column;
     };
     if (equal) {
-        for (std::size_t i = 0; i < A.size(); ++i) out.push_back(sum(i, i));
-        for (std::size_t i = 0; i + 1 < A.size(); ++i)
-            for (std::size_t j = i + 1; j < A.size(); ++j) out.push_back(sum(i, j));
+        for (std::size_t i = 0; i < A.size(); ++i) {
+            out.push_back(sum(i, i));
+        }
+        for (std::size_t i = 0; i + 1 < A.size(); ++i) {
+            for (std::size_t j = i + 1; j < A.size(); ++j) {
+                out.push_back(sum(i, j));
+            }
+        }
         return out;
     }
-    for (std::size_t j = 0; j < B.size(); ++j)
-        for (std::size_t i = 0; i < A.size(); ++i) out.push_back(sum(i, j));
+    for (std::size_t j = 0; j < B.size(); ++j) {
+        for (std::size_t i = 0; i < A.size(); ++i) {
+            out.push_back(sum(i, j));
+        }
+    }
     return out;
 }
 
@@ -200,11 +227,13 @@ PrivNeuron priv_eval_poly(double c, const Row &G, const Row &GI, const Row &coef
         const double a = coeffs[std::size_t(order - i)];
         c_out[std::size_t(i - 1)] *= a;
         for (int64_t k = lay.dep_ext[std::size_t(i - 1)].begin;
-             k < lay.dep_ext[std::size_t(i - 1)].end; ++k)
+             k < lay.dep_ext[std::size_t(i - 1)].end; ++k) {
             G_ext[std::size_t(k)] *= a;
+        }
         for (int64_t k = lay.ind_ext[std::size_t(i - 1)].begin;
-             k < lay.ind_ext[std::size_t(i - 1)].end; ++k)
+             k < lay.ind_ext[std::size_t(i - 1)].end; ++k) {
             GI_ext[std::size_t(k)] *= a;
+        }
     }
     // the generators of the factors of a power add to the power's own, from the highest down
     PrivNeuron out;
@@ -214,12 +243,15 @@ PrivNeuron priv_eval_poly(double c, const Row &G, const Row &GI, const Row &coef
                           const std::vector<Seg> &own_seg, int i) {
         const std::size_t i1 = std::size_t(i / 2 - 1), i2 = std::size_t((i + 1) / 2 - 1);
         int64_t at = ext_seg[std::size_t(i - 1)].begin;
-        for (int64_t k = 0; k < ext_seg[i1].size(); ++k)
+        for (int64_t k = 0; k < ext_seg[i1].size(); ++k) {
             ext[std::size_t(ext_seg[i1].begin + k)] += ext[std::size_t(at++)];
-        for (int64_t k = 0; k < ext_seg[i2].size(); ++k)
+        }
+        for (int64_t k = 0; k < ext_seg[i2].size(); ++k) {
             ext[std::size_t(ext_seg[i2].begin + k)] += ext[std::size_t(at++)];
-        for (int64_t k = 0; k < own_seg[std::size_t(i - 1)].size(); ++k)
+        }
+        for (int64_t k = 0; k < own_seg[std::size_t(i - 1)].size(); ++k) {
             own[std::size_t(own_seg[std::size_t(i - 1)].begin + k)] = ext[std::size_t(at++)];
+        }
     };
     for (int i = order; i >= 2; --i) {
         fold(G_ext, out.G, lay.dep_ext, lay.dep, i);
@@ -228,7 +260,9 @@ PrivNeuron priv_eval_poly(double c, const Row &G, const Row &GI, const Row &coef
     // the first power, and the centre
     std::copy(G_ext.begin(), G_ext.begin() + lay.dep[0].end, out.G.begin());
     std::copy(GI_ext.begin(), GI_ext.begin() + lay.ind[0].end, out.GI.begin());
-    for (const double v : c_out) out.c += v;
+    for (const double v : c_out) {
+        out.c += v;
+    }
     out.c += coeffs.back();
     return out;
 }

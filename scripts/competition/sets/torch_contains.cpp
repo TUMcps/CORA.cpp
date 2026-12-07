@@ -61,12 +61,16 @@ constexpr int64_t kMinWorkPerHostThread = 1 << 19;
 class HostThreads {
   public:
     HostThreads(bool host, int64_t work) : previous_(host ? torch::get_num_threads() : 0) {
-        if (previous_ <= 0) return;
+        if (previous_ <= 0) {
+            return;
+        }
         const int64_t by_work = std::max<int64_t>(1, work / kMinWorkPerHostThread);
         torch::set_num_threads(static_cast<int>(std::min<int64_t>(by_work, previous_)));
     }
     ~HostThreads() {
-        if (previous_ > 0) torch::set_num_threads(previous_);
+        if (previous_ > 0) {
+            torch::set_num_threads(previous_);
+        }
     }
 
     HostThreads(const HostThreads &) = delete;
@@ -82,7 +86,9 @@ unsigned long long binomial(int64_t m, int64_t k) {
     unsigned long long c = 1;
     for (int64_t i = 0; i < k; ++i) {
         c = c * static_cast<unsigned long long>(m - i) / static_cast<unsigned long long>(i + 1);
-        if (c > kMaxFacetNormals) return c;
+        if (c > kMaxFacetNormals) {
+            return c;
+        }
     }
     return c;
 }
@@ -91,15 +97,22 @@ unsigned long long binomial(int64_t m, int64_t k) {
 std::vector<int64_t> combinations(int64_t m, int64_t k) {
     std::vector<int64_t> out;
     std::vector<int64_t> s(static_cast<std::size_t>(k));
-    for (int64_t i = 0; i < k; ++i) s[static_cast<std::size_t>(i)] = i;
+    for (int64_t i = 0; i < k; ++i) {
+        s[static_cast<std::size_t>(i)] = i;
+    }
     while (true) {
         out.insert(out.end(), s.begin(), s.end());
         int64_t i = k;
-        while (i >= 1 && s[static_cast<std::size_t>(i - 1)] == m - k + i - 1) --i;
-        if (i == 0) return out;
+        while (i >= 1 && s[static_cast<std::size_t>(i - 1)] == m - k + i - 1) {
+            --i;
+        }
+        if (i == 0) {
+            return out;
+        }
         ++s[static_cast<std::size_t>(i - 1)];
-        for (int64_t j = i; j < k; ++j)
+        for (int64_t j = i; j < k; ++j) {
             s[static_cast<std::size_t>(j)] = s[static_cast<std::size_t>(j - 1)] + 1;
+        }
     }
 }
 
@@ -124,19 +137,29 @@ Perms permutations(int64_t k, const torch::TensorOptions &opts) {
     const torch::Device dev = opts.device();
     const Key key{k, static_cast<int8_t>(dev.type()), dev.index()};
     const std::lock_guard<std::mutex> lock(guard);
-    if (const auto it = cache.find(key); it != cache.end()) return it->second;
+    if (const auto it = cache.find(key); it != cache.end()) {
+        return it->second;
+    }
 
     std::vector<int64_t> sigma(static_cast<std::size_t>(k));
-    for (int64_t i = 0; i < k; ++i) sigma[static_cast<std::size_t>(i)] = i;
+    for (int64_t i = 0; i < k; ++i) {
+        sigma[static_cast<std::size_t>(i)] = i;
+    }
     std::vector<int64_t> index;
     std::vector<double> signs;
     do {
-        for (int64_t i = 0; i < k; ++i) index.push_back(i * k + sigma[static_cast<std::size_t>(i)]);
+        for (int64_t i = 0; i < k; ++i) {
+            index.push_back(i * k + sigma[static_cast<std::size_t>(i)]);
+        }
         int inversions = 0;
         // the sign of a permutation is that of its number of inversions
-        for (std::size_t i = 0; i < sigma.size(); ++i)
-            for (std::size_t j = i + 1; j < sigma.size(); ++j)
-                if (sigma[i] > sigma[j]) ++inversions;
+        for (std::size_t i = 0; i < sigma.size(); ++i) {
+            for (std::size_t j = i + 1; j < sigma.size(); ++j) {
+                if (sigma[i] > sigma[j]) {
+                    ++inversions;
+                }
+            }
+        }
         signs.push_back(inversions % 2 == 0 ? 1.0 : -1.0);
     } while (std::next_permutation(sigma.begin(), sigma.end()));
 
@@ -157,7 +180,9 @@ Perms permutations(int64_t k, const torch::TensorOptions &opts) {
 /// product, which beats cuSOLVER's batched LU on a device.
 torch::Tensor small_det(const torch::Tensor &minors) {
     const int64_t k = minors.size(-1);
-    if (k > 4 || minors.device().is_cpu()) return torch::linalg_det(minors);
+    if (k > 4 || minors.device().is_cpu()) {
+        return torch::linalg_det(minors);
+    }
     const Perms p = permutations(k, minors.options());
     return minors.flatten(-2, -1)
         .index_select(-1, p.index)
@@ -175,15 +200,20 @@ Facets facet_indices(int64_t n, int64_t m, const torch::TensorOptions &opts) {
     const torch::Device dev = opts.device();
     const Key key{n, m, static_cast<int8_t>(dev.type()), dev.index()};
     const std::lock_guard<std::mutex> lock(guard);
-    if (const auto it = cache.find(key); it != cache.end()) return it->second;
+    if (const auto it = cache.find(key); it != cache.end()) {
+        return it->second;
+    }
 
     const std::vector<int64_t> subsets = combinations(m, n - 1);
     // for each i, the other rows: the rows of the minors
     std::vector<int64_t> rows;
     std::vector<double> signs;
     for (int64_t i = 0; i < n; ++i) {
-        for (int64_t j = 0; j < n; ++j)
-            if (j != i) rows.push_back(j);
+        for (int64_t j = 0; j < n; ++j) {
+            if (j != i) {
+                rows.push_back(j);
+            }
+        }
         signs.push_back(i % 2 == 0 ? 1.0 : -1.0);
     }
     // from_blob only borrows and `.to()` on the same device returns the borrow, so each is cloned.
@@ -227,7 +257,9 @@ torch::Tensor patch_by_lp(const torch::Tensor &g, const torch::Tensor &r,
 
     using RowMajor = Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic, Eigen::RowMajor>;
     for (std::size_t i = 0; i < answers.size(); ++i) {
-        if (!todo[i]) continue;
+        if (!todo[i]) {
+            continue;
+        }
         const auto set = static_cast<int64_t>(i) / points;
         const Eigen::MatrixXd block = Eigen::Map<const RowMajor>(gh.data() + set * n * m, n, m);
         const Eigen::VectorXd point =
@@ -236,7 +268,9 @@ torch::Tensor patch_by_lp(const torch::Tensor &g, const torch::Tensor &r,
     }
 
     std::vector<std::uint8_t> bytes(answers.size());
-    for (std::size_t i = 0; i < answers.size(); ++i) bytes[i] = answers[i] ? 1 : 0;
+    for (std::size_t i = 0; i < answers.size(); ++i) {
+        bytes[i] = answers[i] ? 1 : 0;
+    }
     // the answers go back to a bool mask on the device of the input
     return torch::from_blob(bytes.data(), {static_cast<int64_t>(bytes.size())},
                             torch::TensorOptions().dtype(torch::kUInt8))
@@ -285,8 +319,9 @@ torch::Tensor by_facets(const torch::Tensor &g, const torch::Tensor &c, const to
         flat = torch::logical_or(valid.any(-1).logical_not(), top.squeeze(-1) == 0.0);
     }
 
-    if (flat.any().item<bool>())
+    if (flat.any().item<bool>()) {
         return patch_by_lp(g, r, inside, flat.unsqueeze(-1).expand_as(inside), kFacetTol);
+    }
     return inside;
 }
 
@@ -308,7 +343,9 @@ torch::Tensor by_projection(const torch::Tensor &g, const torch::Tensor &c,
         auto [factor, info] = torch::linalg_cholesky_ex(g.matmul(gt), /*upper=*/false,
                                                         /*check_errors=*/false);
         // A Gram matrix that will not factor: `G` lacks full row rank, so no projector or facets.
-        if (info.any().item<bool>()) return all_by_lp(g, c, p);
+        if (info.any().item<bool>()) {
+            return all_by_lp(g, c, p);
+        }
         chol = factor;
     } else {
         auto [factor, upper] = torch::linalg_qr(gt, "reduced"); // (B,m,n), (B,n,n)
@@ -333,8 +370,12 @@ torch::Tensor by_projection(const torch::Tensor &g, const torch::Tensor &c,
 
     /// `P t`, the component of `t` in the row space of `G`.
     const auto row_space = [&](const torch::Tensor &t) {
-        if (held) return t - pi.matmul(t);
-        if (gram) return gt.matmul(torch::cholesky_solve(g.matmul(t), chol));
+        if (held) {
+            return t - pi.matmul(t);
+        }
+        if (gram) {
+            return gt.matmul(torch::cholesky_solve(g.matmul(t), chol));
+        }
         return q.matmul(q.transpose(-2, -1).matmul(t));
     };
 
@@ -355,7 +396,9 @@ torch::Tensor by_projection(const torch::Tensor &g, const torch::Tensor &c,
             // Relative to the terms compared, so rounding cannot fake a separation.
             const torch::Tensor slack = (along.abs().sum(-2) + reach) * tol;
             outside = torch::logical_or(outside, gap > slack);
-            if (torch::logical_or(inside, outside).all().item<bool>()) return inside;
+            if (torch::logical_or(inside, outside).all().item<bool>()) {
+                return inside;
+            }
         }
         x = held ? torch::baddbmm(b0, pi, a) : a - row_space(a) + b0;
     }
@@ -372,7 +415,9 @@ torch::Tensor Zonotope::contains(const torch::Tensor &p) const {
     const int64_t n = g.size(-2), m = g.size(-1);
     const std::vector<int64_t> batch(g.sizes().begin(), g.sizes().end() - 2);
     int64_t b = 1;
-    for (const int64_t d : batch) b *= d;
+    for (const int64_t d : batch) {
+        b *= d;
+    }
     const int64_t points = p.size(-2);
 
     const torch::Tensor gb = g.reshape({b, n, m});

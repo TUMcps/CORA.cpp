@@ -49,7 +49,9 @@ std::pair<Zonotope, Tensor> aux_input_split(const Zonotope &R0,
     if (input) {
         U = *input;
         bool shifted = false;
-        for (double v : U.center().data()) shifted = shifted || v != 0;
+        for (double v : U.center().data()) {
+            shifted = shifted || v != 0;
+        }
         if (shifted) {
             u_trans = U.center();
             U = U - u_trans;
@@ -62,14 +64,18 @@ std::pair<Zonotope, Tensor> aux_input_split(const Zonotope &R0,
 ReachSet<> aux_initial_sets(const Zonotope &R0, const alg::LinParamStandard &a) {
     ReachSet<> out;
     out.time_step = a.time_step;
-    if (a.comp_time_point) out.time_point.push_back(R0);
+    if (a.comp_time_point) {
+        out.time_point.push_back(R0);
+    }
     return out;
 }
 
 /// The sets of a step appended to the reach set.
 void aux_append_step(ReachSet<> &out, const LinParamStep &R) {
     out.time_interval.push_back(R.time_interval);
-    if (R.time_point) out.time_point.push_back(*R.time_point);
+    if (R.time_point) {
+        out.time_point.push_back(*R.time_point);
+    }
 }
 
 
@@ -83,16 +89,19 @@ void aux_check_inputs(const LinParamSys &self, const ReachProblem<> &problem,
     // the fields the system uses
     reject_unused("reach", problem, Uses::nothing);
     // an initial set, a positive horizon of at least one step, an input set of B's columns
-    if (!(problem.initial_set.has_value()))
+    if (!(problem.initial_set.has_value())) {
         CORA_FAIL(Error::wrong_value, std::string("reach: the problem needs an initial_set"));
-    if (!(std::isfinite(problem.t_final) && problem.t_final >= a.time_step))
+    }
+    if (!(std::isfinite(problem.t_final) && problem.t_final >= a.time_step)) {
         CORA_FAIL(Error::wrong_value,
                   "reach: t_final must be finite and at least one time_step, got " +
                       std::to_string(problem.t_final));
-    if (!(!problem.input_set || (B && problem.input_set->dim() == self.input_dim())))
+    }
+    if (!(!problem.input_set || (B && problem.input_set->dim() == self.input_dim()))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "reach: the input set needs B and its " + std::to_string(self.input_dim()) +
                       " columns, got the dimension " + std::to_string(problem.input_set->dim()));
+    }
 }
 
 } // namespace
@@ -104,7 +113,9 @@ ReachSet<> LinParamSys::reach(const ReachProblem<> &problem, const alg::LinParam
     // check inputs
     InputChecks checks;
 
-    if (checks.on()) aux_check_inputs(*this, problem, alg, B_);
+    if (checks.on()) {
+        aux_check_inputs(*this, problem, alg, B_);
+    }
 
     // 1. the algorithm of the standard form
     const auto &a = std::get<alg::LinParamStandard>(alg);
@@ -119,7 +130,9 @@ ReachSet<> LinParamSys::reach(const ReachProblem<> &problem, const alg::LinParam
     for (int k = 0;
          k < static_cast<int>(std::floor(problem.t_final / a.time_step + numerics::kStepCount));
          ++k) {
-        if (k > 0) R = priv_next_step(R, a);
+        if (k > 0) {
+            R = priv_next_step(R, a);
+        }
         aux_append_step(out, R);
     }
     // 6. the reach set

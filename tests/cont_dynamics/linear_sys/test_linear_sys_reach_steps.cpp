@@ -54,9 +54,10 @@ void a_zero_system_stays_put(const std::string &b) {
         const ReachSet<> r = LinearSys(Tensor::zeros({2, 2}))
                                  .reach({.initial_set = X0, .t_final = 2.0},
                                         test::lin::algorithm(algorithm, 0.5, 5));
-        for (const Zonotope &Z : r.time_interval)
+        for (const Zonotope &Z : r.time_interval) {
             check(close(support(Z, d), support(X0, d), 1e-12),
                   b + ": a zero system's enclosure grew");
+        }
     }
 }
 

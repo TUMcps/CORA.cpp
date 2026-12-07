@@ -24,7 +24,9 @@ namespace matlab_reference_conform {
 /// The rows one after the other.
 inline std::vector<double> flat(const std::vector<std::vector<double>> &rows) {
     std::vector<double> out;
-    for (const std::vector<double> &r : rows) out.insert(out.end(), r.begin(), r.end());
+    for (const std::vector<double> &r : rows) {
+        out.insert(out.end(), r.begin(), r.end());
+    }
     return out;
 }
 

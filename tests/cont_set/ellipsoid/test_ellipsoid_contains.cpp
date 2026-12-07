@@ -78,9 +78,10 @@ void contains_property(const std::string &b) {
         bool all = true;
         for (int mask = 0; mask < 16; ++mask) {
             Tensor v = Z.center();
-            for (int j = 0; j < 4; ++j)
+            for (int j = 0; j < 4; ++j) {
                 v = v +
                     Z.generators().slice(0, j, j + 1).squeeze(0) * ((mask >> j) & 1 ? 1.0 : -1.0);
+            }
             all = all && E.contains(v).all();
         }
         check(E.contains(Z) == all, b + ": the search agrees with the vertices");
@@ -92,7 +93,9 @@ void contains_property(const std::string &b) {
             std::vector<double> sel;
             // the corners of the box are contained
             sel.reserve(3);
-            for (int j = 0; j < 3; ++j) sel.push_back(((mask >> j) & 1) ? 1.0 : 0.0);
+            for (int j = 0; j < 3; ++j) {
+                sel.push_back(((mask >> j) & 1) ? 1.0 : 0.0);
+            }
             const Tensor w = Tensor::like(I.inf(), sel, {3});
             const Tensor corner = I.inf() + (I.sup() - I.inf()).multiply(w);
             corners = corners && E.contains(corner).all();

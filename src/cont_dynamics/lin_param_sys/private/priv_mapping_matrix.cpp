@@ -75,7 +75,9 @@ LinParamSeries priv_mapping_matrix(const LinParamSys &sys, double r, int taylor_
 
 Interval priv_power(const LinParamSeries &series, int i) {
     const auto z = static_cast<int>(series.zono_powers.size());
-    if (i <= z) return series.zono_powers[std::size_t(i - 1)].interval();
+    if (i <= z) {
+        return series.zono_powers[std::size_t(i - 1)].interval();
+    }
     return series.int_powers[std::size_t(i - z - 1)];
 }
 

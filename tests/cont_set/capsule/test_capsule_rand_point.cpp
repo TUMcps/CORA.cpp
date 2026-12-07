@@ -33,10 +33,11 @@ void rand_point_property(const std::string &b) {
               b + ": extreme points are inside");
         bool boundary = true;
         const std::vector<double> x = P.data();
-        for (int j = 0; j < 20; ++j)
+        for (int j = 0; j < 20; ++j) {
             boundary =
                 boundary && close(test::axis_distance(C, {x[3 * j], x[3 * j + 1], x[3 * j + 2]}),
                                   C.r().item(), 1e-5);
+        }
         check(boundary, b + ": extreme points are at the radius from the axis");
     }
     const Capsule batch(Tensor::zeros({2, 3}), Tensor::ones({2, 3}),

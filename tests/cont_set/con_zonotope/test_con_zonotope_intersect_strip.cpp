@@ -75,7 +75,9 @@ void intersect_strip_property(const std::string &b) {
             for (int64_t j = 0; j < 120; ++j) {
                 const Tensor x = points.slice(1, j, j + 1);
                 const Tensor d = (C.matmul(x) - y.expand_dims(-1)).abs() - phi.expand_dims(-1);
-                if (d.max().item() > 0) continue;
+                if (d.max().item() > 0) {
+                    continue;
+                }
                 ++inside;
                 check(R.contains(x.squeeze(-1), "exact", 1e-6),
                       b + ": a point in the strip is in the result");

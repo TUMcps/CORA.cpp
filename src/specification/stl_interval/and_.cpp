@@ -35,7 +35,9 @@ StlInterval StlInterval::and_(const StlInterval &other) const {
     InputChecks checks;
 
     // 1. an empty operand gives the empty interval
-    if (empty_ || other.empty_) return {};
+    if (empty_ || other.empty_) {
+        return {};
+    }
     // 2. the larger lower bound
     const double lb = std::max(lower_, other.lower_);
     // 3. the smaller upper bound

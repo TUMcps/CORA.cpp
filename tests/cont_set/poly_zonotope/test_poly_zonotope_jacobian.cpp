@@ -50,7 +50,9 @@ int main() {
                                                           {2, a2 - (k == 1 ? h : 0.0)}},
                                                          {});
             std::vector<double> diff(2);
-            for (std::size_t i = 0; i < 2; ++i) diff[i] = (up[i] - down[i]) / (2 * h);
+            for (std::size_t i = 0; i < 2; ++i) {
+                diff[i] = (up[i] - down[i]) / (2 * h);
+            }
             const std::vector<double> d = test::point(D[std::size_t(k)], {{1, a1}, {2, a2}}, {});
             check(close(Tensor::from_data(d, {2}), Tensor::from_data(diff, {2}), 1e-6),
                   b + ": the derivative along factor " + std::to_string(k + 1));

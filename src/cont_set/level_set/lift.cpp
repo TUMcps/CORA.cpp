@@ -41,7 +41,9 @@ using Memo = std::unordered_map<const void *, Expr>;
 
 /// The expression with state j renamed to state dims[j].
 Expr aux_rename(const Expr &e, const std::vector<int64_t> &dims, Memo &memo) {
-    if (const auto it = memo.find(e.id()); it != memo.end()) return it->second;
+    if (const auto it = memo.find(e.id()); it != memo.end()) {
+        return it->second;
+    }
     const ExprView v = e.view();
     // a leaf is rebuilt, an operation from its renamed operands
     Expr out(0.0);
@@ -117,7 +119,9 @@ Set LevelSet::lift_impl(int64_t N, const std::vector<int64_t> &proj) const {
     // 3. room
     eq.reserve(eq_.size());
     // 4. each renamed
-    for (const Expr &f : eq_) eq.push_back(aux_rename(f, proj, memo));
+    for (const Expr &f : eq_) {
+        eq.push_back(aux_rename(f, proj, memo));
+    }
     // 5. the lifted set
     return LevelSet(std::move(eq), N, ops_);
 }

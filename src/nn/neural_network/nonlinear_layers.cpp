@@ -70,11 +70,12 @@ CORA_FROM_NUMBERS Tensor aux_tensor(const std::vector<double> &values,
 /// The pairs (t, q) of n x n, t major: the t and the q of each.
 std::pair<std::vector<int64_t>, std::vector<int64_t>> aux_pairs(int64_t n) {
     std::vector<int64_t> it, iq;
-    for (int64_t t = 0; t < n; ++t)
+    for (int64_t t = 0; t < n; ++t) {
         for (int64_t q = 0; q < n; ++q) {
             it.push_back(t);
             iq.push_back(q);
         }
+    }
     return {it, iq};
 }
 
@@ -89,8 +90,11 @@ CORA_FROM_NUMBERS Layer aux_round_conv(const std::vector<std::vector<double>> &r
     const int64_t m = int64_t(rows.size());
     // channel ch's kernels are the rows (the kernel tiled over the channels)
     std::vector<double> data;
-    for (int64_t ch = 0; ch < channels; ++ch)
-        for (const std::vector<double> &row : rows) data.insert(data.end(), row.begin(), row.end());
+    for (int64_t ch = 0; ch < channels; ++ch) {
+        for (const std::vector<double> &row : rows) {
+            data.insert(data.end(), row.begin(), row.end());
+        }
+    }
     const std::vector<int64_t> shape = first
                                            ? std::vector<int64_t>{channels * m, 1, pool[0], pool[1]}
                                            : std::vector<int64_t>{channels * m, items, 1, 1};
@@ -143,7 +147,9 @@ RoundRows aux_round_rows(int64_t items) {
         r.diff[size_t(j)][size_t(2 * j + 1)] = -1.0;
         r.pick[size_t(j)][size_t(2 * j + 1)] = 1.0;
     }
-    if (left) r.pick[size_t(pairs)][size_t(items - 1)] = 1.0;
+    if (left) {
+        r.pick[size_t(pairs)][size_t(items - 1)] = 1.0;
+    }
     return r;
 }
 
@@ -155,7 +161,9 @@ CORA_FROM_NUMBERS void aux_pool_round(NeuralNetwork::Block &block, const Pooling
     const int64_t pairs = items / 2, left = items % 2;
     NeuralNetwork::Conv2d spec;
     spec.groups = channels;
-    if (round.first) spec.stride = P.stride;
+    if (round.first) {
+        spec.stride = P.stride;
+    }
     // the input of the round: the image, then one item per channel and pixel
     const std::vector<int64_t> from =
         round.first ? P.input : std::vector<int64_t>{channels * items, P.ho, P.wo};
@@ -180,10 +188,13 @@ CORA_FROM_NUMBERS void aux_pool_round(NeuralNetwork::Block &block, const Pooling
     const int64_t relu_index = previous + int64_t(block.layers.size());
     // the ReLU of pair j at item j of each channel, 0 at an odd last item
     std::vector<int64_t> index;
-    for (int64_t ch = 0; ch < channels; ++ch)
-        for (int64_t j = 0; j < pairs + left; ++j)
-            for (int64_t p = 0; p < P.pixels; ++p)
+    for (int64_t ch = 0; ch < channels; ++ch) {
+        for (int64_t j = 0; j < pairs + left; ++j) {
+            for (int64_t p = 0; p < P.pixels; ++p) {
                 index.push_back(j < pairs ? (ch * pairs + j) * P.pixels + p : -1);
+            }
+        }
+    }
     const int64_t size = channels * (pairs + left) * P.pixels;
     Layer join = Layer::gather(index, channels * pairs * P.pixels, aux_zeros(size));
     join.source = relu_index;
@@ -203,36 +214,40 @@ CORA_FROM_NUMBERS void aux_pool_round(NeuralNetwork::Block &block, const Pooling
 
 /// Raises if the inputs of NeuralNetwork::softmax_layer are wrong.
 void aux_check_inputs(int64_t n) {
-    if (!(n >= 1))
+    if (!(n >= 1)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   std::string("Layer softmax_layer: the input needs a value"));
+    }
 }
 
 /// Raises if the inputs of NeuralNetwork::softplus_layer are wrong.
 void aux_check_inputs(int64_t n, double sharpness) {
     // n values and a positive sharpness
-    if (!(n >= 1 && sharpness > 0 && std::isfinite(sharpness)))
+    if (!(n >= 1 && sharpness > 0 && std::isfinite(sharpness))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   "Layer softplus_layer: n >= 1 and a finite sharpness > 0, got n = " +
                       std::to_string(n) + " and k = " + std::to_string(sharpness));
+    }
 }
 
 /// Raises if the inputs of NeuralNetwork::group_sort_layer are wrong.
 void aux_check_inputs(int64_t n, int64_t group_size) {
-    if (!(n >= 1 && group_size >= 1))
+    if (!(n >= 1 && group_size >= 1)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   "Layer group_sort_layer: n >= 1 and a group size >= 1, got " + std::to_string(n) +
                       " and " + std::to_string(group_size));
+    }
 }
 
 /// Raises if the inputs of NeuralNetwork::max_pool2d_layer are wrong.
 void aux_check_inputs(const std::vector<int64_t> &input, const std::array<int64_t, 2> &pool) {
     if (!(input.size() == 3 && pool[0] >= 1 && pool[1] >= 1 && input[1] >= pool[0] &&
-          input[2] >= pool[1]))
+          input[2] >= pool[1])) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   "Layer max_pool2d_layer: the pool fits into the input (channels, "
                   "height, width), got " +
                       shape_text(input));
+    }
 }
 
 } // namespace
@@ -257,7 +272,9 @@ CORA_FROM_NUMBERS NeuralNetwork::Block NeuralNetwork::exp_layer(int64_t n, int64
 CORA_FROM_NUMBERS NeuralNetwork::Block NeuralNetwork::softmax_layer(int64_t n, int64_t previous) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(n);
+    if (checks.on()) {
+        aux_check_inputs(n);
+    }
 
     // 1. exp(x_t - x_q) for every pair (t, q) at output t * n + q
     const auto [it, iq] = aux_pairs(n);
@@ -283,7 +300,9 @@ CORA_FROM_NUMBERS NeuralNetwork::Block NeuralNetwork::softplus_layer(int64_t n, 
                                                                      int64_t previous) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(n, sharpness);
+    if (checks.on()) {
+        aux_check_inputs(n, sharpness);
+    }
 
     // 1. sharpness 1 is the activation itself; else (1 / k) log(1 + e^(k x)) as CORA computes it
     if (sharpness == 1.0) {
@@ -332,7 +351,9 @@ CORA_FROM_NUMBERS NeuralNetwork::Block
 NeuralNetwork::group_sort_layer(int64_t n, int64_t group_size, int64_t previous) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(n, group_size);
+    if (checks.on()) {
+        aux_check_inputs(n, group_size);
+    }
 
     // 1. the identity map with the group sort activation of the group size
     Layer layer = Layer::identity(n);
@@ -353,7 +374,9 @@ NeuralNetwork::max_pool2d_layer(const std::array<int64_t, 2> &pool,
                                 const std::array<int64_t, 2> &stride_, int64_t previous) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(input, pool);
+    if (checks.on()) {
+        aux_check_inputs(input, pool);
+    }
 
     // 1. the geometry: the stride (the pool if none), the windows per channel
     const Pooling P = aux_pooling(pool, input, stride_);
@@ -363,7 +386,9 @@ NeuralNetwork::max_pool2d_layer(const std::array<int64_t, 2> &pool,
     // 3. the state of the pooling rounds
     PoolRound round{previous, pool[0] * pool[1], true};
     // 4. the rounds
-    while (round.items > 1 || round.first) aux_pool_round(block, P, previous, round);
+    while (round.items > 1 || round.first) {
+        aux_pool_round(block, P, previous, round);
+    }
     // 5. the block
     return block;
 }

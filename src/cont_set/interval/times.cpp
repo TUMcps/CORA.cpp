@@ -41,18 +41,20 @@ namespace {
 
 /// Raises if the inputs of Interval::times are wrong.
 void aux_check_inputs(const Tensor &inf, const Interval &I2) {
-    if (!(priv_broadcastable(inf.shape(), I2.inf().shape())))
+    if (!(priv_broadcastable(inf.shape(), I2.inf().shape()))) {
         CORA_FAIL(Error::dimension_mismatch, "times: the shapes " + shape_text(inf.shape()) +
                                                  " and " + shape_text(I2.inf().shape()) +
                                                  " do not broadcast");
+    }
 }
 
 /// Raises if the inputs of Interval::times are wrong.
 void aux_check_inputs(const Tensor &inf, const Tensor &factor) {
-    if (!(priv_broadcastable(inf.shape(), factor.shape())))
+    if (!(priv_broadcastable(inf.shape(), factor.shape()))) {
         CORA_FAIL(Error::dimension_mismatch, "times: the shapes " + shape_text(inf.shape()) +
                                                  " and " + shape_text(factor.shape()) +
                                                  " do not broadcast");
+    }
 }
 
 } // namespace
@@ -63,7 +65,9 @@ void aux_check_inputs(const Tensor &inf, const Tensor &factor) {
 Interval Interval::times(const Interval &I2) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(inf_, I2);
+    if (checks.on()) {
+        aux_check_inputs(inf_, I2);
+    }
 
     // 1. the products
     const auto [lo, hi] = priv_times(inf_, sup_, I2.inf(), I2.sup());
@@ -74,7 +78,9 @@ Interval Interval::times(const Interval &I2) const {
 Interval Interval::times(const Tensor &factor) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(inf_, factor);
+    if (checks.on()) {
+        aux_check_inputs(inf_, factor);
+    }
 
     // 1. the products
     const auto [lo, hi] = priv_times(inf_, sup_, factor, factor);

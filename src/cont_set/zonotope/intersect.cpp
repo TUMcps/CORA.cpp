@@ -53,9 +53,10 @@ namespace {
 Zonotope aux_intersect_boxes(const Zonotope &Z1, const Zonotope &Z2) {
     const Interval I1 = Z1.interval(), I2 = Z2.interval();
     const Tensor lower = I1.inf().maximum(I2.inf()), upper = I1.sup().minimum(I2.sup());
-    if ((lower - upper).detach().max().item() > resolve_tol({}, Z1.center().dtype()))
+    if ((lower - upper).detach().max().item() > resolve_tol({}, Z1.center().dtype())) {
         CORA_FAIL(Error::empty_set,
                   "intersect: the boxes do not intersect and CORA.cpp has no empty set yet");
+    }
     return Interval(lower.minimum(upper), lower.maximum(upper)).zonotope();
 }
 
@@ -81,8 +82,12 @@ Zonotope aux_average(const Zonotope &Z1, const Zonotope &Z2) {
 /// An enclosure of the intersection of Z1 and Z2: exact for boxes, else by the method.
 Zonotope aux_intersect(const Zonotope &Z1, const Zonotope &Z2, const std::string &method) {
     const double tol = resolve_tol({}, Z1.center().dtype());
-    if (priv_is_box(Z1, tol) && priv_is_box(Z2, tol)) return aux_intersect_boxes(Z1, Z2);
-    if (method == "averaging") return aux_average(Z1, Z2);
+    if (priv_is_box(Z1, tol) && priv_is_box(Z2, tol)) {
+        return aux_intersect_boxes(Z1, Z2);
+    }
+    if (method == "averaging") {
+        return aux_average(Z1, Z2);
+    }
     CORA_FAIL(Error::not_supported, "intersect: method 'conZonotope' for zonotopes that are not "
                                     "boxes needs the class ConZonotope, which does not exist yet");
 }
@@ -92,23 +97,26 @@ Zonotope aux_intersect(const Zonotope &Z1, const Zonotope &Z2, const std::string
 
 /// Raises if the inputs of Zonotope::intersect are wrong.
 void aux_check_inputs(const Zonotope &self, const Zonotope &Z2, const std::string &method) {
-    if (!(Z2.dim() == self.dim()))
+    if (!(Z2.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "intersect: the zonotopes differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(Z2.dim()));
-    if (!(method == "conZonotope" || method == "averaging"))
+    }
+    if (!(method == "conZonotope" || method == "averaging")) {
         CORA_FAIL(Error::wrong_value,
                   "intersect: the method must be 'conZonotope' or 'averaging', got '" + method +
                       "'");
+    }
 }
 
 /// Raises if the inputs of Zonotope::intersect are wrong.
 void aux_check_inputs(const Zonotope &self, const Interval &I, const std::string &method) {
     priv_check_box(self, I, "intersect");
-    if (!(method == "conZonotope" || method == "averaging"))
+    if (!(method == "conZonotope" || method == "averaging")) {
         CORA_FAIL(Error::wrong_value,
                   "intersect: the method must be 'conZonotope' or 'averaging', got '" + method +
                       "'");
+    }
 }
 
 } // namespace
@@ -119,7 +127,9 @@ void aux_check_inputs(const Zonotope &self, const Interval &I, const std::string
 Zonotope Zonotope::intersect(const Zonotope &Z2, const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, Z2, method);
+    if (checks.on()) {
+        aux_check_inputs(*this, Z2, method);
+    }
 
     // 1. intersection by the method
     return aux_intersect(*this, Z2, method);
@@ -128,7 +138,9 @@ Zonotope Zonotope::intersect(const Zonotope &Z2, const std::string &method) cons
 Zonotope Zonotope::intersect(const Interval &I, const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, I, method);
+    if (checks.on()) {
+        aux_check_inputs(*this, I, method);
+    }
 
     // 1. the box as a zonotope is intersected with this one by the method
     return aux_intersect(*this, I.zonotope(), method);

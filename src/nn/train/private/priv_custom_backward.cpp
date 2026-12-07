@@ -52,8 +52,12 @@ using torch::autograd::tensor_list;
 /// sequential, 1 length)].
 torch::Tensor aux_spec(const NeuralNetwork &nn, const ZonotopeBatchOptions &o, bool exact) {
     std::vector<int64_t> v{nn.num_layers()};
-    for (const Activation a : nn.activations()) v.push_back(int64_t(a));
-    for (const int64_t n : nn.num_neurons()) v.push_back(n);
+    for (const Activation a : nn.activations()) {
+        v.push_back(int64_t(a));
+    }
+    for (const int64_t n : nn.num_neurons()) {
+        v.push_back(n);
+    }
     v.push_back(exact);
     v.push_back(std::isinf(o.num_approx_err) ? -1 : int64_t(o.num_approx_err));
     v.push_back(o.poly_method == "singh");
@@ -75,8 +79,12 @@ Rebuilt aux_rebuild(const torch::Tensor &theta, const torch::Tensor &spec_tensor
     const int64_t L = spec[0];
     std::vector<Activation> acts;
     std::vector<int64_t> sizes;
-    for (int64_t k = 0; k < L; ++k) acts.push_back(Activation(spec[1 + k]));
-    for (int64_t k = 0; k <= L; ++k) sizes.push_back(spec[1 + L + k]);
+    for (int64_t k = 0; k < L; ++k) {
+        acts.push_back(Activation(spec[1 + k]));
+    }
+    for (int64_t k = 0; k <= L; ++k) {
+        sizes.push_back(spec[1 + L + k]);
+    }
     std::vector<NeuralNetwork::Layer> layers;
     int64_t at = 0;
     for (int64_t k = 0; k < L; ++k) {
@@ -196,9 +204,10 @@ ZonotopeBatch evaluate_zonotope_batch_custom(const NeuralNetwork &nn, const Tens
     // check inputs
     InputChecks checks;
 
-    if (!(nn.is_dense() && nn.is_chain()))
+    if (!(nn.is_dense() && nn.is_chain())) {
         CORA_FAIL(Error::not_supported,
                   "evaluate_zonotope_batch_custom: the layers must be a dense chain");
+    }
     // the sets come out of the function, the radius only if there is one
     const tensor_list out = ZonotopeFunction::apply(aux_theta(nn), aux_spec(nn, options, exact),
                                                     to_torch(c), to_torch(G));
@@ -211,9 +220,10 @@ std::pair<Tensor, Tensor> evaluate_interval_batch_custom(const NeuralNetwork &nn
     // check inputs
     InputChecks checks;
 
-    if (!(nn.is_dense() && nn.is_chain()))
+    if (!(nn.is_dense() && nn.is_chain())) {
         CORA_FAIL(Error::not_supported,
                   "evaluate_interval_batch_custom: the layers must be a dense chain");
+    }
     // the box comes out of the interval function
     const tensor_list out =
         IntervalFunction::apply(aux_theta(nn), aux_spec(nn, {}, true), to_torch(l), to_torch(u));

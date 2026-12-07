@@ -56,25 +56,30 @@ void aux_check_inputs(const ReachProblem<> &problem, int64_t n, int64_t m, int64
     alg.validate();
     // the fields the system uses, and the initial window
     reject_unused("reach", problem, Uses::input);
-    if (!(problem.initial_set && problem.initial_set->dim() == n))
+    if (!(problem.initial_set && problem.initial_set->dim() == n)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "reach: the initial set is the window of the first p outputs (" +
                       std::to_string(n) + ")");
+    }
     // the sets, the options, the horizon and the nominal input
-    if (!(!problem.input_set || (m > 0 && problem.input_set->dim() == m)))
+    if (!(!problem.input_set || (m > 0 && problem.input_set->dim() == m))) {
         CORA_FAIL(Error::dimension_mismatch, std::string("reach: U must have the input dimension"));
-    if (!(!problem.disturbance_set && !problem.noise_set))
+    }
+    if (!(!problem.disturbance_set && !problem.noise_set)) {
         CORA_FAIL(Error::not_supported,
                   std::string("reach: no disturbance or noise sets for nonlinearARX"));
+    }
     // the horizon holds the given outputs, the nominal input has a row per time point
     const int64_t K = priv_steps(time_step, problem.t_final, "reach") + 1;
-    if (!(K >= p))
+    if (!(K >= p)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("reach: the horizon must hold the given outputs"));
+    }
     if (!(!problem.input || (m > 0 && problem.input->shape().back() == m &&
-                             (problem.input->ndim() == 1 || problem.input->shape()[0] >= K))))
+                             (problem.input->ndim() == 1 || problem.input->shape()[0] >= K)))) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("reach: input must be (m) or one row per time point"));
+    }
 }
 
 
@@ -84,8 +89,12 @@ void aux_check_inputs(const ReachProblem<> &problem, int64_t n, int64_t m, int64
 Zonotope aux_input_at(const ReachProblem<> &problem, int64_t m, int64_t k) {
     const Tensor like = problem.initial_set->center();
     Tensor u = problem.input ? *problem.input : like.zeros_like(Shape{m});
-    if (u.ndim() == 2) u = u.slice(0, k, k + 1).squeeze(0);
-    if (problem.input_set) return *problem.input_set + u;
+    if (u.ndim() == 2) {
+        u = u.slice(0, k, k + 1).squeeze(0);
+    }
+    if (problem.input_set) {
+        return *problem.input_set + u;
+    }
     return Zonotope(u, like.zeros_like(Shape{0, m}));
 }
 
@@ -106,7 +115,9 @@ InputDynamics aux_state_space(const InputDynamics &f, int64_t n, int64_t q, int6
 /// The initial set of the state-space form: the window and the inputs of the first p time points.
 Zonotope aux_initial_state(const ReachProblem<> &problem, int64_t p, int64_t m) {
     Zonotope R = *problem.initial_set;
-    for (int64_t j = 0; j < p && m > 0; ++j) R = R.cart_prod(aux_input_at(problem, m, j));
+    for (int64_t j = 0; j < p && m > 0; ++j) {
+        R = R.cart_prod(aux_input_at(problem, m, j));
+    }
     return R;
 }
 
@@ -117,7 +128,9 @@ ReachSet<> aux_outputs(const NonlinearSysDT &sys, Zonotope R, const ReachProblem
     const Zonotope &Y0 = *problem.initial_set;
     ReachSet<> out;
     out.time_step = sys.time_step();
-    for (int64_t k = 0; k < p; ++k) out.time_point.push_back(aux_block(Y0, k * q, (k + 1) * q));
+    for (int64_t k = 0; k < p; ++k) {
+        out.time_point.push_back(aux_block(Y0, k * q, (k + 1) * q));
+    }
     for (int64_t k = p; k < K; ++k) {
         R = sys.post(R, m > 0 ? std::optional<Zonotope>(aux_input_at(problem, m, k)) : std::nullopt,
                      alg)
@@ -136,7 +149,9 @@ ReachSet<> NonlinearARX::reach(const ReachProblem<> &problem,
                                const alg::DiscreteLinearization &alg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(problem, p_ * output_dim(), m_, p_, time_step_, alg);
+    if (checks.on()) {
+        aux_check_inputs(problem, p_ * output_dim(), m_, p_, time_step_, alg);
+    }
 
     // 1. the sizes: order, outputs, inputs, window
     const int64_t p = p_, q = output_dim(), m = m_, n = p * q;

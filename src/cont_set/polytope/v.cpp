@@ -36,9 +36,10 @@ namespace {
 
 /// Raises if the inputs of Polytope::V are wrong.
 void aux_check_inputs(const Polytope &self) {
-    if (!(self.is_v_rep()))
+    if (!(self.is_v_rep())) {
         CORA_FAIL(Error::special_error, std::string("The vertex representation is not available. "
                                                     "Call the function 'vertices'."));
+    }
 }
 
 } // namespace
@@ -49,7 +50,9 @@ void aux_check_inputs(const Polytope &self) {
 const Tensor &Polytope::V() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this);
+    if (checks.on()) {
+        aux_check_inputs(*this);
+    }
 
     // 1. the vertices
     return V_;

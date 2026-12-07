@@ -24,7 +24,9 @@ namespace cora {
 
 /// The number of inputs of the flow (the columns of B, 0 without B; the inputs of f).
 int64_t Location::input_dim() const {
-    if (const auto *sys = std::get_if<NonlinearSys>(&flow_)) return sys->input_dim();
+    if (const auto *sys = std::get_if<NonlinearSys>(&flow_)) {
+        return sys->input_dim();
+    }
     return B() ? B()->shape().back() : 0;
 }
 

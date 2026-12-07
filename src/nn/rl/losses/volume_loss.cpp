@@ -40,9 +40,10 @@ namespace {
 
 /// Raises if the inputs of volume_loss are wrong.
 void aux_check_inputs(const torch::Tensor &G) {
-    if (!(G.dim() == 3 && G.size(0) >= 1))
+    if (!(G.dim() == 3 && G.size(0) >= 1)) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("volume_loss: the generators are (B, q, k) with B >= 1"));
+    }
 }
 
 } // namespace
@@ -53,7 +54,9 @@ void aux_check_inputs(const torch::Tensor &G) {
 torch::Tensor volume_loss(const torch::Tensor &G) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(G);
+    if (checks.on()) {
+        aux_check_inputs(G);
+    }
 
     // 1. r (B, k): the radius; log(2 r) above 1e-30, else (a point set) 0 and no gradient
     const torch::Tensor r = G.abs().sum(1);

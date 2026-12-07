@@ -22,7 +22,9 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("capsule.supportFunc", [](test::oracle::Random &rnd) {
         for (const int n : {2, 3, 5}) {
             const Capsule C = rnd.capsule(n);

@@ -52,7 +52,9 @@ constexpr double kInf = std::numeric_limits<double>::infinity();
 /// The rows row-major.
 std::vector<double> aux_flatten(const Rows &rows) {
     std::vector<double> flat;
-    for (const Row &row : rows) flat.insert(flat.end(), row.begin(), row.end());
+    for (const Row &row : rows) {
+        flat.insert(flat.end(), row.begin(), row.end());
+    }
     return flat;
 }
 
@@ -74,10 +76,16 @@ bool aux_infeasible_zero_row(const HostH &H) {
         return std::all_of(a.begin(), a.end(),
                            [](double x) { return std::abs(x) <= machine_eps(); });
     };
-    for (std::size_t i = 0; i < H.A.size(); ++i)
-        if (zero_row(H.A[i]) && H.b[i] < 0.0) return true;
-    for (std::size_t i = 0; i < H.Ae.size(); ++i)
-        if (zero_row(H.Ae[i]) && std::abs(H.be[i]) > machine_eps()) return true;
+    for (std::size_t i = 0; i < H.A.size(); ++i) {
+        if (zero_row(H.A[i]) && H.b[i] < 0.0) {
+            return true;
+        }
+    }
+    for (std::size_t i = 0; i < H.Ae.size(); ++i) {
+        if (zero_row(H.Ae[i]) && std::abs(H.be[i]) > machine_eps()) {
+            return true;
+        }
+    }
     return false;
 }
 
@@ -97,8 +105,11 @@ Support priv_support(const HostH &H, const Row &direction, bool upper) {
         return s;
     }
     Row f = direction;
-    if (upper)
-        for (double &x : f) x = -x;
+    if (upper) {
+        for (double &x : f) {
+            x = -x;
+        }
+    }
     const LinProgResult r = aux_solve(H, f);
     if (r.status == LinProgResult::Status::optimal) {
         s.status = Support::Status::optimal;
@@ -112,8 +123,9 @@ Support priv_support(const HostH &H, const Row &direction, bool upper) {
         s.value = upper ? kInf : -kInf;
         // the point at infinity along the improving direction
         s.x.resize(f.size());
-        for (std::size_t i = 0; i < f.size(); ++i)
+        for (std::size_t i = 0; i < f.size(); ++i) {
             s.x[i] = f[i] > 0 ? -kInf : (f[i] < 0 ? kInf : 0.0);
+        }
     }
     return s;
 }
@@ -127,9 +139,15 @@ bool priv_is_empty(const HostH &H) {
         priv_vertices_1d(H, empty);
         return empty;
     }
-    if (H.b.empty() && H.be.empty()) return false;
-    if (aux_infeasible_zero_row(H)) return true;
-    if (H.n == 0) return false;
+    if (H.b.empty() && H.be.empty()) {
+        return false;
+    }
+    if (aux_infeasible_zero_row(H)) {
+        return true;
+    }
+    if (H.n == 0) {
+        return false;
+    }
     return aux_solve(H, Row(std::size_t(H.n), 0.0)).status == LinProgResult::Status::infeasible;
 }
 
@@ -142,17 +160,29 @@ bool priv_is_bounded(const HostH &H) {
     // a coordinate that no row restricts is free
     for (int64_t j = 0; j < H.n; ++j) {
         bool restricted = false;
-        for (const Row &a : H.A) restricted = restricted || a[j] != 0.0;
-        for (const Row &a : H.Ae) restricted = restricted || a[j] != 0.0;
-        if (!restricted) return false;
+        for (const Row &a : H.A) {
+            restricted = restricted || a[j] != 0.0;
+        }
+        for (const Row &a : H.Ae) {
+            restricted = restricted || a[j] != 0.0;
+        }
+        if (!restricted) {
+            return false;
+        }
     }
     // the support function along the axes and the diagonal of a simplex is finite
     for (int64_t i = 0; i <= H.n; ++i) {
         Row direction(std::size_t(H.n), i < H.n ? 0.0 : -1.0);
-        if (i < H.n) direction[i] = 1.0;
+        if (i < H.n) {
+            direction[i] = 1.0;
+        }
         const Support s = priv_support(H, direction, true);
-        if (s.status == Support::Status::unbounded) return false;
-        if (s.status == Support::Status::infeasible) return true;
+        if (s.status == Support::Status::unbounded) {
+            return false;
+        }
+        if (s.status == Support::Status::infeasible) {
+            return true;
+        }
     }
     return true;
 }
@@ -166,7 +196,9 @@ std::optional<Row> priv_chebyshev_center(const HostH &H) {
     for (Row row : H.A) {
         // the row's length multiplies the radius
         double norm = 0.0;
-        for (const double a : row) norm += a * a;
+        for (const double a : row) {
+            norm += a * a;
+        }
         row.push_back(std::sqrt(norm));
         lp.Aineq.insert(lp.Aineq.end(), row.begin(), row.end());
     }
@@ -181,9 +213,12 @@ std::optional<Row> priv_chebyshev_center(const HostH &H) {
     lp.lb[std::size_t(H.n)] = 0.0;
     const LinProgResult r = linprog(lp);
     // no solution: empty; a radius without bound: the center is not defined
-    if (r.status == LinProgResult::Status::infeasible) return std::nullopt;
-    if (r.status == LinProgResult::Status::unbounded)
+    if (r.status == LinProgResult::Status::infeasible) {
+        return std::nullopt;
+    }
+    if (r.status == LinProgResult::Status::unbounded) {
         return Row(std::size_t(H.n), std::numeric_limits<double>::quiet_NaN());
+    }
     return Row(r.x.begin(), r.x.begin() + H.n);
 }
 
@@ -195,7 +230,9 @@ std::optional<std::pair<Row, Row>> priv_box_bounds(const HostH &H) {
         direction[std::size_t(i)] = 1.0;
         const Support up = priv_support(H, direction, true);
         // no point: the set is empty
-        if (up.status == Support::Status::infeasible) return std::nullopt;
+        if (up.status == Support::Status::infeasible) {
+            return std::nullopt;
+        }
         upper[std::size_t(i)] = up.value;
         lower[std::size_t(i)] = priv_support(H, direction, false).value;
     }
@@ -206,17 +243,23 @@ std::optional<std::pair<Row, Row>> priv_box_bounds(const HostH &H) {
 // Hulls of points ---------------------------------------------------------------------------------
 
 bool priv_in_hull(const Rows &points, const Row &x) {
-    if (points.empty()) return false;
+    if (points.empty()) {
+        return false;
+    }
     const std::size_t n = x.size(), p = points.size();
     // sum_k lambda_k v_k = x, sum_k lambda_k = 1, lambda >= 0
     LinProg lp;
     lp.n = int(p);
     lp.f.assign(p, 0.0);
     for (std::size_t i = 0; i < n; ++i) {
-        for (std::size_t k = 0; k < p; ++k) lp.Aeq.push_back(points[k][i]);
+        for (std::size_t k = 0; k < p; ++k) {
+            lp.Aeq.push_back(points[k][i]);
+        }
         lp.beq.push_back(x[i]);
     }
-    for (std::size_t k = 0; k < p; ++k) lp.Aeq.push_back(1.0);
+    for (std::size_t k = 0; k < p; ++k) {
+        lp.Aeq.push_back(1.0);
+    }
     lp.beq.push_back(1.0);
     lp.lb.assign(p, 0.0);
     return linprog(lp).status == LinProgResult::Status::optimal;
@@ -228,13 +271,21 @@ std::vector<int64_t> priv_extreme_points(const Rows &points) {
     // from the back, so that of equal points the first stays
     for (std::size_t i = count; i-- > 0;) {
         Rows others;
-        for (std::size_t k = 0; k < count; ++k)
-            if (k != i && keep[k]) others.push_back(points[k]);
-        if (!others.empty() && priv_in_hull(others, points[i])) keep[i] = false;
+        for (std::size_t k = 0; k < count; ++k) {
+            if (k != i && keep[k]) {
+                others.push_back(points[k]);
+            }
+        }
+        if (!others.empty() && priv_in_hull(others, points[i])) {
+            keep[i] = false;
+        }
     }
     std::vector<int64_t> kept;
-    for (std::size_t i = 0; i < count; ++i)
-        if (keep[i]) kept.push_back(int64_t(i));
+    for (std::size_t i = 0; i < count; ++i) {
+        if (keep[i]) {
+            kept.push_back(int64_t(i));
+        }
+    }
     return kept;
 }
 

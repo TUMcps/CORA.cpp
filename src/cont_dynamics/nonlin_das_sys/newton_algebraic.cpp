@@ -54,8 +54,12 @@ Tensor NonlinDASys::newton_algebraic(const Tensor &x, const Tensor &y, const Ten
             jacobian_columns(x, out, u).second.y.solve(-constraints_columns(x, out, u));
         const bool converged =
             delta_y.vector_norm(Tensor::Norm::two, -2).item() < numerics::kNewtonStep;
-        if (!converged || add_last) out = out + delta_y;
-        if (converged) return out;
+        if (!converged || add_last) {
+            out = out + delta_y;
+        }
+        if (converged) {
+            return out;
+        }
     }
     // 3. no convergence
     CORA_FAIL(Error::not_converged, "Newton's method for the algebraic variables did not converge "

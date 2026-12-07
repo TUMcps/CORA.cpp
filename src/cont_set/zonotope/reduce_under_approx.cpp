@@ -73,8 +73,11 @@ std::pair<Tensor, Tensor> aux_by_length(const Tensor &G, int64_t N) {
 /// The columns of G at the positions that are not i and j.
 Tensor aux_without(const Tensor &G, int64_t i, int64_t j) {
     std::vector<int64_t> keep;
-    for (int64_t k = 0; k < G.shape().back(); ++k)
-        if (k != i && k != j) keep.push_back(k);
+    for (int64_t k = 0; k < G.shape().back(); ++k) {
+        if (k != i && k != j) {
+            keep.push_back(k);
+        }
+    }
     return priv_select_generators(G, keep, -1);
 }
 
@@ -91,8 +94,11 @@ Tensor aux_closeness(const Tensor &G) {
     const Tensor distance =
         norm.matrix_transpose().multiply(residual.vector_norm(Tensor::Norm::two, 0));
     std::vector<double> upper(m * m, 0.0);
-    for (int64_t i = 0; i < m; ++i)
-        for (int64_t j = i + 1; j < m; ++j) upper[i * m + j] = 1.0;
+    for (int64_t i = 0; i < m; ++i) {
+        for (int64_t j = i + 1; j < m; ++j) {
+            upper[i * m + j] = 1.0;
+        }
+    }
     return Tensor::where(Tensor::like(G, upper, {m, m}), distance,
                          distance.full_like({m, m}, std::numeric_limits<double>::infinity()));
 }
@@ -146,16 +152,20 @@ Tensor aux_raghuraman_pattern(const Tensor &big, const Tensor &small) {
 /// The names of CORA's methods that this port does not have.
 bool aux_unsupported(const std::string &method) {
     for (const char *name : {"sadraddini", "scale", "boxLP", "boxCone", "boxWetzlinger", "nlp",
-                             "cluster", "linProg", "wetzlinger"})
-        if (method == name) return true;
+                             "cluster", "linProg", "wetzlinger"}) {
+        if (method == name) {
+            return true;
+        }
+    }
     return false;
 }
 
 /// Raises if the order leaves fewer than `least` generators (`what` names the use).
 void aux_check_kept(int64_t kept, int64_t least, double order, const char *what) {
-    if (!(kept >= least))
+    if (!(kept >= least)) {
         CORA_FAIL(Error::wrong_value, "reduce_under_approx: the order " + format_number(order) +
                                           " leaves no generator" + what);
+    }
 }
 
 
@@ -191,18 +201,22 @@ Zonotope aux_kochdumper(const Zonotope &Z, double order) {
 void aux_check_inputs(const std::string &method, double order, const Tensor &c) {
     // a method of CORA, then one this port has; an order; a single zonotope
     if (!(method == "yang" || method == "raghuraman" || method == "kochdumper" || method == "sum" ||
-          aux_unsupported(method)))
+          aux_unsupported(method))) {
         CORA_FAIL(Error::wrong_value,
                   "reduce_under_approx: '" + method + "' is not a method of CORA");
-    if (aux_unsupported(method))
+    }
+    if (aux_unsupported(method)) {
         CORA_FAIL(Error::not_supported,
                   "reduce_under_approx: the method '" + method + "' is not supported");
-    if (!(!std::isnan(order) && order > 0))
+    }
+    if (!(!std::isnan(order) && order > 0)) {
         CORA_FAIL(Error::wrong_value,
                   "reduce_under_approx: the order must be positive, got " + format_number(order));
-    if (!(c.ndim() == 1))
+    }
+    if (!(c.ndim() == 1)) {
         CORA_FAIL(Error::not_supported,
                   std::string("reduce_under_approx: it supports a single zonotope, not a batch"));
+    }
 }
 
 } // namespace
@@ -213,18 +227,25 @@ void aux_check_inputs(const std::string &method, double order, const Tensor &c) 
 Zonotope Zonotope::reduce_under_approx(const std::string &method, double order) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(method, order, c_);
+    if (checks.on()) {
+        aux_check_inputs(method, order, c_);
+    }
 
     // 1. CORA reduces only when order * n generators would be fewer than there are
     const Zonotope Z = compact("zeros", machine_eps(c_.dtype()));
     // 2. few generators: nothing to reduce
-    if (!(double(Z.dim()) * order < double(Z.nr_generators()))) return Z;
+    if (!(double(Z.dim()) * order < double(Z.nr_generators()))) {
+        return Z;
+    }
     // 3. yang
-    if (method == "yang")
+    if (method == "yang") {
         return Zonotope(Z.center(),
                         (aux_yang(Z.generators().matrix_transpose(), order)).matrix_transpose());
+    }
     // 4. raghuraman
-    if (method == "raghuraman") return aux_raghuraman(Z, order);
+    if (method == "raghuraman") {
+        return aux_raghuraman(Z, order);
+    }
     // 5. kochdumper
     return aux_kochdumper(Z, order);
 }

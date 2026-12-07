@@ -44,7 +44,9 @@ void aux_compare(const std::string &name, const Tensor &A, const Zonotope &X, co
         lean::LinearSys(A).one_step_closed_form(lean::Zonotope(X), lean::Zonotope(U), u, dt, eta);
     const ClosedFormStepper stepper(A, dt, eta);
     test::check(stepper.admissible() == theirs.has_value(), name + ": the same admissibility");
-    if (!stepper.admissible() || !theirs) return;
+    if (!stepper.admissible() || !theirs) {
+        return;
+    }
     const ClosedFormStep mine = stepper.step(X, U, u);
     test::oracle::check(name + " end", mine.time_point, theirs->time_point);
     test::oracle::check(name + " window", mine.time_interval, theirs->time_interval);
@@ -56,17 +58,21 @@ void aux_compare(const std::string &name, const Tensor &A, const Zonotope &X, co
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("linearSys.oneStepClosedForm", [](test::oracle::Random &rnd) {
         // three states at the orders 2, 4, 10 and five at 4: the oracle's time grows with both
         for (const auto &[n, orders] :
              std::vector<std::pair<int64_t, std::vector<int>>>{{3, {2, 4, 10}}, {5, {4}}}) {
             const Tensor A = rnd.matrix(n, n);
-            for (const int eta : orders)
-                for (const double dt : {0.05, 0.2})
+            for (const int eta : orders) {
+                for (const double dt : {0.05, 0.2}) {
                     aux_compare("n" + std::to_string(n) + " eta" + std::to_string(eta) + " dt" +
                                     std::to_string(dt),
                                 A, rnd.zonotope(n, 2), rnd.zonotope(n, 3), rnd.vector(n), dt, eta);
+                }
+            }
         }
     });
     // the system of the oracle's self-test, a point input, and an input set without generators
@@ -84,9 +90,10 @@ int main() {
     test::oracle::run("linearSys.oneStepClosedForm", [](test::oracle::Random &rnd) {
         for (const double scale : {5.0, 1e5}) {
             const Tensor A = rnd.matrix(3, 3) * scale;
-            for (const int eta : {2, 4})
+            for (const int eta : {2, 4}) {
                 aux_compare("stiff " + std::to_string(scale) + " eta" + std::to_string(eta), A,
                             rnd.zonotope(3, 2), rnd.zonotope(3, 2), rnd.vector(3), 1.0, eta);
+            }
         }
     });
     // the Jacobian of a Robertson reaction: stiff; on torch its squarings amplify the rounding
@@ -94,10 +101,12 @@ int main() {
         "linearSys.oneStepClosedForm",
         [](test::oracle::Random &rnd) {
             const Tensor A = Tensor({{-0.4, 0.0, 0.01}, {0.4, -3000.0, -0.01}, {0.0, 3000.0, 0.0}});
-            for (const double dt : {1e-4, 1e-3, 1e-2})
-                for (const int eta : {2, 4, 10})
+            for (const double dt : {1e-4, 1e-3, 1e-2}) {
+                for (const int eta : {2, 4, 10}) {
                     aux_compare("Robertson dt" + std::to_string(dt) + " eta" + std::to_string(eta),
                                 A, rnd.zonotope(3, 2), rnd.zonotope(3, 2), rnd.vector(3), dt, eta);
+                }
+            }
         },
         test::oracle::Tolerance{1e-8,
                                 "the stiff exponential is squared s times: torch's matmul order"});
@@ -107,19 +116,21 @@ int main() {
         const Tensor G = Tensor({{1.0 / 1024.0, 0.0}, {0.0, 1.0 / 1024.0}});
         const Tensor H = Tensor({{1.0 / 32.0, 0.0}, {0.0, 0.0}});
         for (const auto &[dt, eta] : std::vector<std::pair<double, int>>{
-                 {std::ldexp(1.0, -17), 5}, {std::ldexp(1.0, -9), 4}, {std::ldexp(1.0, -9), 8}})
+                 {std::ldexp(1.0, -17), 5}, {std::ldexp(1.0, -9), 4}, {std::ldexp(1.0, -9), 8}}) {
             aux_compare("conserved sum dt" + std::to_string(dt) + " eta" + std::to_string(eta), A,
                         Zonotope(Tensor({0.5, 0.5}), G), Zonotope(Tensor({0.0, 0.0}), H),
                         test::column({0.0, 1.0 / 1024.0}), dt, eta);
+        }
     });
     // sparse generators (diagonal, with a zero column), as the passes of the nonlinear steps have
     test::oracle::run("linearSys.oneStepClosedForm", [](test::oracle::Random &rnd) {
         const Tensor A = Tensor({{-0.4, 0.0, 0.01}, {0.4, -30.0, -0.01}, {0.0, 30.0, 0.0}});
         const Tensor G = Tensor({{1e-3, 0.0, 0.0}, {0.0, 1e-4, 0.0}, {0.0, 0.0, 0.0}});
         const Tensor H = Tensor({{0.0, 0.0, 0.0}, {0.0, 2e-5, 0.0}, {0.0, 0.0, 3e-5}});
-        for (const int eta : {2, 4})
+        for (const int eta : {2, 4}) {
             aux_compare("sparse eta" + std::to_string(eta), A, Zonotope(Tensor({1.0, 0.0, 0.0}), G),
                         Zonotope(rnd.point(3), H), rnd.vector(3), 0.01, eta);
+        }
     });
     // the halvings s: norms up to 40, beyond which the oracle's powers overflow (file docstring)
     test::oracle::run("linearSys.oneStepClosedForm", [](test::oracle::Random &rnd) {

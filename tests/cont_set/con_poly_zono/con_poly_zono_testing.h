@@ -52,11 +52,18 @@ inline std::vector<double> point(const ConPolyZono &S, const std::vector<double>
     const std::vector<double> g = S.generators().data(), gi = S.independent_generators().data();
     for (std::size_t j = 0; j < S.exponents().size(); ++j) {
         double mono = 1;
-        for (std::size_t i = 0; i < a.size(); ++i) mono *= std::pow(a[i], S.exponents()[j][i]);
-        for (int64_t r = 0; r < n; ++r) x[std::size_t(r)] += mono * g[j * std::size_t(n) + r];
+        for (std::size_t i = 0; i < a.size(); ++i) {
+            mono *= std::pow(a[i], S.exponents()[j][i]);
+        }
+        for (int64_t r = 0; r < n; ++r) {
+            x[std::size_t(r)] += mono * g[j * std::size_t(n) + r];
+        }
     }
-    for (std::size_t j = 0; j < b.size(); ++j)
-        for (int64_t r = 0; r < n; ++r) x[std::size_t(r)] += b[j] * gi[j * std::size_t(n) + r];
+    for (std::size_t j = 0; j < b.size(); ++j) {
+        for (int64_t r = 0; r < n; ++r) {
+            x[std::size_t(r)] += b[j] * gi[j * std::size_t(n) + r];
+        }
+    }
     return x;
 }
 
@@ -64,8 +71,11 @@ inline std::vector<double> point(const ConPolyZono &S, const std::vector<double>
 inline bool in_box(const ContSet &S, const std::vector<double> &x) {
     const Interval I = S.interval();
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
-    for (std::size_t i = 0; i < x.size(); ++i)
-        if (x[i] < lo[i] - 1e-9 || x[i] > hi[i] + 1e-9) return false;
+    for (std::size_t i = 0; i < x.size(); ++i) {
+        if (x[i] < lo[i] - 1e-9 || x[i] > hi[i] + 1e-9) {
+            return false;
+        }
+    }
     return true;
 }
 

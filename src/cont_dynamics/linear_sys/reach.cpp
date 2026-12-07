@@ -76,14 +76,16 @@ ReachSet<> aux_reach(const LinearSys &sys, const ReachProblem<> &problem,
     const Zonotope &X0 = *problem.initial_set;
     const double t_final = problem.t_final;
     // from_start is decomposition with the whole state as one block
-    if (const auto *a = std::get_if<alg::FromStart>(&alg))
+    if (const auto *a = std::get_if<alg::FromStart>(&alg)) {
         return priv_reach_from_start(sys, X0, problem.input_set, a->time_step, a->taylor_terms,
                                      a->zonotope_order, priv_one_block(sys.dim()),
                                      priv_num_steps(t_final, a->time_step));
-    if (const auto *a = std::get_if<alg::Decomposition>(&alg))
+    }
+    if (const auto *a = std::get_if<alg::Decomposition>(&alg)) {
         return priv_reach_from_start(sys, X0, problem.input_set, a->time_step, a->taylor_terms,
                                      a->zonotope_order, a->partition,
                                      priv_num_steps(t_final, a->time_step));
+    }
     if (problem.input_set) {
         // The step's propagation, curvature and input solution are the same for every step.
         const Zonotope &U = *problem.input_set;
@@ -125,11 +127,13 @@ void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem,
                       const alg::LinearReach &alg) {
     self.validate(problem);
     std::visit([](const auto &a) { a.validate(); }, alg);
-    if (const auto *a = std::get_if<alg::Decomposition>(&alg))
-        if (!(a->partition.back()[1] == self.dim() - 1))
+    if (const auto *a = std::get_if<alg::Decomposition>(&alg)) {
+        if (!(a->partition.back()[1] == self.dim() - 1)) {
             CORA_FAIL(Error::wrong_value, "reach: the partition must end at the last state " +
                                               std::to_string(self.dim() - 1) + ", got " +
                                               std::to_string(a->partition.back()[1]));
+        }
+    }
 }
 
 /// Raises if the inputs of LinearSys::reach are wrong.
@@ -137,9 +141,10 @@ void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem, cons
                       const std::shared_ptr<const SparseMatrix> &A_sparse, const Tensor &A) {
     self.validate(problem);
     alg.validate();
-    if (!(problem.initial_set->center().ndim() == 1 && (A_sparse || A.ndim() == 2)))
+    if (!(problem.initial_set->center().ndim() == 1 && (A_sparse || A.ndim() == 2))) {
         CORA_FAIL(Error::not_supported,
                   std::string("reach: alg::Krylov takes a single system and initial set"));
+    }
 }
 
 } // namespace
@@ -150,7 +155,9 @@ void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem, cons
 ReachSet<> LinearSys::reach(const ReachProblem<> &problem, const alg::LinearReach &alg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, problem, alg);
+    if (checks.on()) {
+        aux_check_inputs(*this, problem, alg);
+    }
 
     // 1. the sets of the algorithm
     ReachSet<> R = aux_reach(*this, problem, alg);
@@ -167,7 +174,9 @@ ReachSet<> LinearSys::reach(const ReachProblem<> &problem, const alg::Krylov &al
     // check inputs
     InputChecks checks;
 
-    if (checks.on()) aux_check_inputs(*this, problem, alg, A_sparse_, A_);
+    if (checks.on()) {
+        aux_check_inputs(*this, problem, alg, A_sparse_, A_);
+    }
     // 1. the Krylov steps, every set kept
     return aux_reach_krylov(*this, problem, alg, nullptr);
 }
@@ -177,7 +186,9 @@ ReachSet<> LinearSys::reach(const ReachProblem<> &problem, const alg::Krylov &al
     // check inputs
     InputChecks checks;
 
-    if (checks.on()) aux_check_inputs(*this, problem, alg, A_sparse_, A_);
+    if (checks.on()) {
+        aux_check_inputs(*this, problem, alg, A_sparse_, A_);
+    }
     // 1. the Krylov steps, every set handed on
     return aux_reach_krylov(*this, problem, alg, on_time_interval);
 }

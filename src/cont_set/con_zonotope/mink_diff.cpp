@@ -57,8 +57,12 @@ std::vector<Tensor> aux_distinct_columns(const Tensor &V) {
     std::vector<Tensor> columns;
     for (int64_t k = 0; k < K; ++k) {
         std::vector<double> column(static_cast<std::size_t>(n));
-        for (int64_t i = 0; i < n; ++i) column[i] = v[i * K + k];
-        if (seen.insert(column).second) columns.push_back(V.slice(-1, k, k + 1));
+        for (int64_t i = 0; i < n; ++i) {
+            column[i] = v[i * K + k];
+        }
+        if (seen.insert(column).second) {
+            columns.push_back(V.slice(-1, k, k + 1));
+        }
     }
     return columns;
 }
@@ -68,8 +72,9 @@ ConZonotope aux_exact(const ConZonotope &cz, const Zonotope &S) {
     // the corners of S are its vertices (CORA lists the vertices; the same translates result)
     const std::vector<Tensor> vertices = aux_distinct_columns(S.corners().matrix_transpose());
     ConZonotope result = cz.plus(vertices[0].squeeze(-1) * -1.0);
-    for (std::size_t i = 1; i < vertices.size(); ++i)
+    for (std::size_t i = 1; i < vertices.size(); ++i) {
         result = result.intersect(cz.plus(vertices[i].squeeze(-1) * -1.0));
+    }
     return result;
 }
 
@@ -95,8 +100,11 @@ ConZonotope aux_inner_vinod(const ConZonotope &cz, const Zonotope &S) {
     // the support of the centered S along row i of Gamma: sum_k |Gamma_i . g_k|
     const Tensor support = Gamma.matmul(S.generators().matrix_transpose()).abs_sum(); // (N, 1)
     const std::vector<double> s = support.data();
-    for (const double v : s)
-        if (v > 1.0) return ConZonotope::empty(n);
+    for (const double v : s) {
+        if (v > 1.0) {
+            return ConZonotope::empty(n);
+        }
+    }
     const Tensor D = (support.ones_like() - support).reshape({1, N});
     return {cz.c() - S.center(),
             (cz.generators().matrix_transpose().multiply(D)).matrix_transpose(),
@@ -109,19 +117,26 @@ ConZonotope aux_inner_vinod(const ConZonotope &cz, const Zonotope &S) {
 /// The difference of cz and the zonotope S by the method.
 ConZonotope aux_difference(const ConZonotope &cz, const Zonotope &S, const std::string &method) {
     // the generic entry has checked the dimension; the rest is this class's own
-    if (method != "exact" && method != "inner:vertices" && method != "inner:Vinod")
+    if (method != "exact" && method != "inner:vertices" && method != "inner:Vinod") {
         CORA_FAIL(Error::wrong_value, "mink_diff: the method must be exact, "
                                       "inner:vertices or inner:Vinod, got '" +
                                           method + "'");
-    if (cz.c().ndim() != 1 || S.center().ndim() != 1)
+    }
+    if (cz.c().ndim() != 1 || S.center().ndim() != 1) {
         CORA_FAIL(Error::not_supported, "mink_diff: it supports single sets, not a batch");
-    if (method == "inner:vertices") return aux_inner_vertices(cz, S);
-    if (method == "inner:Vinod") return aux_inner_vinod(cz, S);
+    }
+    if (method == "inner:vertices") {
+        return aux_inner_vertices(cz, S);
+    }
+    if (method == "inner:Vinod") {
+        return aux_inner_vinod(cz, S);
+    }
     const Zonotope compacted = S.compact();
-    if (compacted.nr_generators() > Zonotope::kMaxCornerGenerators)
+    if (compacted.nr_generators() > Zonotope::kMaxCornerGenerators) {
         CORA_FAIL(Error::not_supported,
                   "mink_diff: a set of more than 12 generators has too many vertices "
                   "to intersect one by one");
+    }
     return aux_exact(cz, compacted);
 }
 
@@ -137,11 +152,13 @@ Set ConZonotope::mink_diff_impl(const ContSet &S2,
     // 1. method
     const std::string method = method_arg.value_or("exact");
     // 2. a zonotope
-    if (S2.class_id() == ClassId::zonotope)
+    if (S2.class_id() == ClassId::zonotope) {
         return aux_difference(*this, static_cast<const Zonotope &>(S2), method);
+    }
     // 3. a box
-    if (S2.class_id() == ClassId::interval)
+    if (S2.class_id() == ClassId::interval) {
         return aux_difference(*this, static_cast<const Interval &>(S2).zonotope(), method);
+    }
     // 4. not implemented
     CORA_FAIL(Error::noops, "mink_diff is not implemented for ConZonotope and " + S2.class_name());
 }

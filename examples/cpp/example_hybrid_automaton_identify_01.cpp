@@ -132,11 +132,12 @@ int main(int argc, char **argv) {
         // the distance at every point the run reaches
         const std::vector<double> dist =
             (s.x()->reshape(Shape{K + 1, 2}) - run).square().sum(1).sqrt().data();
-        for (const double e : dist)
+        for (const double e : dist) {
             if (!std::isnan(e)) {
                 total += e;
                 ++points;
             }
+        }
         stopped += std::isnan(dist.back()) ? 1 : 0;
     }
     std::cout << "mean distance of the identified runs to the data: " << total / double(points)

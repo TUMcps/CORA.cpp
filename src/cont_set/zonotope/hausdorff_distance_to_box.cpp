@@ -72,7 +72,9 @@ std::vector<double> aux_directions(int64_t n, int64_t sections) {
         dirs = rotated;
     }
     std::vector<double> flat;
-    for (const std::vector<double> &d : dirs) flat.insert(flat.end(), d.begin(), d.end());
+    for (const std::vector<double> &d : dirs) {
+        flat.insert(flat.end(), d.begin(), d.end());
+    }
     // the directions, rotated if asked, are concatenated into one list of numbers
     return flat;
 }
@@ -80,7 +82,9 @@ std::vector<double> aux_directions(int64_t n, int64_t sections) {
 /// The largest | |l' Gbox|_1 - |l' G|_1 | over the grid of directions l (CORA's aux_dH2box_exact).
 Tensor aux_exact(const Tensor &G) {
     const int64_t n = G.shape()[G.ndim() - 2];
-    if (n == 1) return G.abs_sum().zeros_like();
+    if (n == 1) {
+        return G.abs_sum().zeros_like();
+    }
     // nthroot(10000, n - 1), cut to an integer; at least one section
     const double root = std::pow(double(kDirections), 1.0 / double(n - 1)) + numerics::kRootFloor;
     const int64_t sections = std::max<int64_t>(int64_t(std::floor(root)), 1);
@@ -123,15 +127,17 @@ Tensor aux_wopt(const Tensor &G) {
 void aux_check_inputs(const std::optional<std::string> &chosen, int64_t n) {
     const std::string method = chosen.value_or(n <= 3 ? "exact" : "naive");
     if (!(method == "exact" || method == "naive" || method == "ell" || method == "wgreedy" ||
-          method == "wopt"))
+          method == "wopt")) {
         CORA_FAIL(Error::wrong_value,
                   "hausdorff_distance_to_box: the method must be 'exact', 'naive', "
                   "'ell', 'wgreedy' or 'wopt', got '" +
                       method + "'");
-    if (!(method != "ell"))
+    }
+    if (!(method != "ell")) {
         CORA_FAIL(Error::not_supported,
                   std::string("hausdorff_distance_to_box: method 'ell' (a row reduced echelon form "
                               "for the parallelepipeds) is not supported"));
+    }
 }
 
 } // namespace
@@ -142,18 +148,28 @@ void aux_check_inputs(const std::optional<std::string> &chosen, int64_t n) {
 Tensor Zonotope::hausdorff_distance_to_box(const std::optional<std::string> &chosen) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(chosen, dim());
+    if (checks.on()) {
+        aux_check_inputs(chosen, dim());
+    }
 
     // 1. method: given, or the exact one in low dimension
     const std::string method = chosen.value_or(dim() <= 3 ? "exact" : "naive");
     // 2. exact: on the generators as columns, (..., 1, 1) as (...)
-    if (method == "exact") return aux_exact(G_.matrix_transpose()).squeeze(-1).squeeze(-1);
+    if (method == "exact") {
+        return aux_exact(G_.matrix_transpose()).squeeze(-1).squeeze(-1);
+    }
     // 3. naive: the box's ball radius
-    if (method == "naive") return interval().half_width().vector_norm(Tensor::Norm::two, -1);
+    if (method == "naive") {
+        return interval().half_width().vector_norm(Tensor::Norm::two, -1);
+    }
     // 4. wgreedy: on the generators as columns
-    if (method == "wgreedy") return aux_wgreedy(G_.matrix_transpose()).squeeze(-1).squeeze(-1);
+    if (method == "wgreedy") {
+        return aux_wgreedy(G_.matrix_transpose()).squeeze(-1).squeeze(-1);
+    }
     // 5. wopt: on the generators as columns
-    if (method == "wopt") return aux_wopt(G_.matrix_transpose()).squeeze(-1).squeeze(-1);
+    if (method == "wopt") {
+        return aux_wopt(G_.matrix_transpose()).squeeze(-1).squeeze(-1);
+    }
     // 6. no other method is known
     CORA_FAIL(Error::report_to_dev, "hausdorff_distance_to_box: a method without a branch");
 }

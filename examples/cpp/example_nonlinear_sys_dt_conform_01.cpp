@@ -74,7 +74,9 @@ int main(int argc, char **argv) {
                                   .reshape(Shape{M, K, 1});
         std::vector<Tensor> signal;
         signal.reserve(std::size_t(K));
-        for (int64_t k = 0; k < K; ++k) signal.push_back(us.slice(1, k, k + 1).squeeze(1));
+        for (int64_t k = 0; k < K; ++k) {
+            signal.push_back(us.slice(1, k, k + 1).squeeze(1));
+        }
         const Trajectory run = sys.simulate({.initial_state = xs,
                                              .t_final = double(K - 1) * dt,
                                              .input_signal = signal,
@@ -103,7 +105,9 @@ int main(int argc, char **argv) {
         const double seconds =
             std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
         std::cout << what << ": cost " << r.cost.item() << ", outliers";
-        for (const int64_t m : r.outliers) std::cout << " " << m;
+        for (const int64_t m : r.outliers) {
+            std::cout << " " << m;
+        }
         std::cout << (r.outliers.empty() ? " none" : "") << " (" << seconds << " s)\n";
     };
     run("every test case", {.constraints = "half"});

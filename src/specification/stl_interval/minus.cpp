@@ -33,7 +33,9 @@ namespace {
 
 /// The interval [lb, ub] with the lower bound raised to 0 (closed there) if it is negative.
 StlInterval aux_clamped(double lb, double ub, bool lc, bool rc) {
-    if (lb < 0) return {0, ub, true, rc};
+    if (lb < 0) {
+        return {0, ub, true, rc};
+    }
     return {lb, ub, lc, rc};
 }
 
@@ -42,9 +44,10 @@ StlInterval aux_clamped(double lb, double ub, bool lc, bool rc) {
 
 /// Raises if the inputs of StlInterval::minus are wrong.
 void aux_check_inputs(const Interval &J) {
-    if (!(J.inf().numel() == 1))
+    if (!(J.inf().numel() == 1)) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("minus: the Interval must be one-dimensional"));
+    }
 }
 
 } // namespace
@@ -58,7 +61,9 @@ StlInterval StlInterval::minus(const StlInterval &other) const {
     InputChecks checks;
 
     // 1. empty operand: empty
-    if (empty_ || other.empty_) return {};
+    if (empty_ || other.empty_) {
+        return {};
+    }
     // 2. lower - upper' to upper - lower', clamped at zero
     return aux_clamped(lower_ - other.upper_, upper_ - other.lower_, lc_ && other.rc_,
                        rc_ && other.lc_);
@@ -69,7 +74,9 @@ StlInterval StlInterval::minus(double c) const {
     InputChecks checks;
 
     // 1. empty: empty
-    if (empty_) return {};
+    if (empty_) {
+        return {};
+    }
     // 2. shifted by the number
     return aux_clamped(lower_ - c, upper_ - c, lc_, rc_);
 }
@@ -77,12 +84,16 @@ StlInterval StlInterval::minus(double c) const {
 StlInterval StlInterval::minus(const Interval &J) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(J);
+    if (checks.on()) {
+        aux_check_inputs(J);
+    }
 
     // 1. the bounds of the Interval
     const double inf = J.inf().item(), sup = J.sup().item();
     // 2. empty: empty
-    if (empty_ || sup < inf) return {};
+    if (empty_ || sup < inf) {
+        return {};
+    }
     // 3. shifted by the Interval
     return aux_clamped(lower_ - sup, upper_ - inf, lc_, rc_);
 }

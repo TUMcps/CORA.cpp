@@ -50,9 +50,15 @@ struct Net {
         layers.push_back({W, b});
         activations.push_back(a);
         lean_layers.push_back(lean::NnLayer::linear(W, b));
-        if (a == Activation::sigmoid) lean_layers.push_back(lean::NnLayer::sigmoid());
-        if (a == Activation::tanh) lean_layers.push_back(lean::NnLayer::tanh());
-        if (a == Activation::relu) lean_layers.push_back(lean::NnLayer::relu());
+        if (a == Activation::sigmoid) {
+            lean_layers.push_back(lean::NnLayer::sigmoid());
+        }
+        if (a == Activation::tanh) {
+            lean_layers.push_back(lean::NnLayer::tanh());
+        }
+        if (a == Activation::relu) {
+            lean_layers.push_back(lean::NnLayer::relu());
+        }
         return *this;
     }
     NeuralNetwork network() const { return {layers, activations}; }
@@ -61,8 +67,9 @@ struct Net {
     /// identity.
     static Net of(const NeuralNetwork &nn) {
         Net net;
-        for (std::size_t k = 0; k < nn.layers().size(); ++k)
+        for (std::size_t k = 0; k < nn.layers().size(); ++k) {
             net.add(nn.layers()[k].W, nn.layers()[k].b, nn.activations()[k]);
+        }
         return net;
     }
 };
@@ -80,7 +87,9 @@ NonlinearSys pendulum(bool external) {
     return NonlinearSys(
         [external](const std::vector<Expr> &x, const std::vector<Expr> &u) {
             Expr f = -sin(x[0]) - 0.125 * x[1] + u[0];
-            if (external) f = -x[0] + u[0] + u[1];
+            if (external) {
+                f = -x[0] + u[0] + u[1];
+            }
             return std::vector<Expr>{x[1], f};
         },
         2, external ? 2 : 1);
@@ -104,19 +113,23 @@ void aux_compare(const std::string &name, const NonlinearSys &plant, const Net &
                      .error_bound = alg::ErrorBound::loop};
     options.nn.poly_method = regression ? PolyMethod::regression : PolyMethod::singh;
     options.nn.regression_error = RegressionError::bracket;
+    // both implementations on the same problem
     const NeurNetContrSys sys(plant, net.network(), dt);
     const ReachSet<Zonotope> mine = sys.reach(X0, U, t_final, options);
     const std::optional<std::vector<lean::Zonotope>> theirs =
         lean::NeurNetContrSys(plant, net.lean_layers, controls, dt)
             .reach(X0, U, t_final, options.plant, regression ? "regression" : "singh");
     test::check(theirs.has_value() && mine.completed, name + ": the run");
-    if (!theirs || !mine.completed) return;
+    if (!theirs || !mine.completed) {
+        return;
+    }
     // the sets at the ends of the periods are every (dt / time_step)-th of the steps
     const std::size_t steps = std::size_t(std::llround(dt / time_step));
     test::check(theirs->size() * steps + 1 == mine.time_point.size(), name + ": the periods");
-    for (std::size_t p = 0; p < theirs->size(); ++p)
+    for (std::size_t p = 0; p < theirs->size(); ++p) {
         oracle::check(name + " period " + std::to_string(p + 1), mine.time_point[(p + 1) * steps],
                       (*theirs)[p]);
+    }
 }
 
 
@@ -126,7 +139,9 @@ void aux_compare(const std::string &name, const NonlinearSys &plant, const Net &
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     // hand-made plants and networks, one control and two
     oracle::run("neurNetContrSys.reach", [&](oracle::Random &) {
         const NonlinearSys decay(
@@ -143,10 +158,11 @@ int main() {
                     0.25);
         // the pendulum with each activation and both relaxations
         const Zonotope X2 = pendulum_X0();
-        for (const bool regression : {false, true})
+        for (const bool regression : {false, true}) {
             aux_compare(std::string("pendulum, sigmoid") + (regression ? ", regression" : ""),
                         pendulum(false), pendulum_net(Activation::sigmoid), 1, X2, std::nullopt,
                         0.125, 0.125, 0.25, regression);
+        }
         aux_compare("pendulum, tanh", pendulum(false), pendulum_net(Activation::tanh), 1, X2,
                     std::nullopt, 0.125, 0.125, 0.25);
         aux_compare("pendulum, relu", pendulum(false), pendulum_net(Activation::relu), 1, X2,

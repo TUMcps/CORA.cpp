@@ -38,7 +38,9 @@ bool Capsule::is_full_dim_impl(Tol) const {
     // 2. the capsules with positive radius
     const Tensor ball = rc().greater(zero).multiply(present);
     // 3. in higher dimension the radius decides
-    if (dim() != 1) return priv_all(ball);
+    if (dim() != 1) {
+        return priv_all(ball);
+    }
     // 4. on the line a segment of positive length is an interval
     const Tensor segment = present.multiply(gc().abs().greater(zero));
     // 5. full-dimensional

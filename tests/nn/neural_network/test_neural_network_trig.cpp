@@ -101,7 +101,9 @@ void verify_decides(const std::string &b) {
         options.push_back(o);
     }
     for (NnVerifyOptions o : options) {
-        if (b == "lean") o.dtype = DType::float64;
+        if (b == "lean") {
+            o.dtype = DType::float64;
+        }
         const std::string name = b + " " + o.bounding_method;
         const NeuralNetwork s = aux_network(Activation::sin), c = aux_network(Activation::cos);
         check(s.verify(aux_below(0.0, 0.5, -0.6), 20, o).status == "unsat",

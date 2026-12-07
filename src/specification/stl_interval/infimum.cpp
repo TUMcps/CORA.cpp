@@ -35,7 +35,9 @@ StlEndpoint StlInterval::infimum() const {
     InputChecks checks;
 
     // 1. the empty interval has no infimum
-    if (empty_) return {std::nan(""), true};
+    if (empty_) {
+        return {std::nan(""), true};
+    }
     // 2. the lower bound and whether it is attained
     return {lower_, lc_};
 }

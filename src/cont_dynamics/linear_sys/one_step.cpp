@@ -45,14 +45,16 @@ void aux_check_inputs(const LinearSys &self, const Zonotope &X, const Zonotope &
                       double time_step, int taylor_terms) {
     self.validate_step("one_step", X, time_step, taylor_terms);
     // the input set and the constant input live in the state space
-    if (!(U.dim() == self.dim() && u.shape() == std::vector<int64_t>({self.dim()})))
+    if (!(U.dim() == self.dim() && u.shape() == std::vector<int64_t>({self.dim()}))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "one_step: U must have the dimension " + std::to_string(self.dim()) +
                       " and u the shape (" + std::to_string(self.dim()) + "), got " +
                       std::to_string(U.dim()) + " and " + shape_text(u.shape()));
-    if (!(self.A().ndim() == 2))
+    }
+    if (!(self.A().ndim() == 2)) {
         CORA_FAIL(Error::not_supported,
                   std::string("one_step: it supports a single system, not a batch of matrices A"));
+    }
 }
 
 } // namespace
@@ -64,7 +66,9 @@ OneStep LinearSys::one_step(const Zonotope &X, const Zonotope &U, const Tensor &
                             int taylor_terms) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, X, U, u, time_step, taylor_terms);
+    if (checks.on()) {
+        aux_check_inputs(*this, X, U, u, time_step, taylor_terms);
+    }
     // 1. the powers of A, shared by the solutions
     TaylorLinSys taylor(A());
     // 2. the constant input as a point set

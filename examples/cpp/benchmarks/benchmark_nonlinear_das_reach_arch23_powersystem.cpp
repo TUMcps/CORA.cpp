@@ -44,7 +44,9 @@ alg::DaeLinearization aux_options(double time_step) {
     a.zonotope_order = 400;
     a.error_order = 3;
     a.max_error_x.assign(15, 0.0);
-    for (int i = 5; i < 10; ++i) a.max_error_x[std::size_t(i)] = 0.6;
+    for (int i = 5; i < 10; ++i) {
+        a.max_error_x[std::size_t(i)] = 0.6;
+    }
     a.max_error_y.assign(27, 0.01);
     return a;
 }
@@ -63,7 +65,9 @@ DaeDecomposition aux_decomposition(const bench::PowerSystemData &data, const std
     const bench::PowerSystemCase &c = data.at(full);
     std::vector<double> vgen;
     vgen.reserve(c.bus.generator.size());
-    for (const int g : c.bus.generator) vgen.push_back(c.VM[std::size_t(g - 1)]);
+    for (const int g : c.bus.generator) {
+        vgen.push_back(c.VM[std::size_t(g - 1)]);
+    }
     return {{bench::subsystem_index(data, c, sub1), bench::subsystem_index(data, c, sub2)},
             Tensor::from_data(vgen, {static_cast<int64_t>(vgen.size())})};
 }
@@ -89,14 +93,18 @@ Run aux_reach(const NonlinDASys &sys, const Zonotope &start, const Tensor &y0_gu
     const int steps = static_cast<int>(std::ceil((t_final - t_start) / time_step - 1e-9));
     const auto begin = std::chrono::steady_clock::now();
     DaeStep step = sys.init_reach(problem, alg, &dec);
-    for (int k = 1; k < steps; ++k) step = sys.post(step, problem, u, alg, &dec);
+    for (int k = 1; k < steps; ++k) {
+        step = sys.post(step, problem, u, alg, &dec);
+    }
     const std::chrono::duration<double> wall = std::chrono::steady_clock::now() - begin;
     return {step.time_point, steps, wall.count()};
 }
 
 /// Runs the four reach runs and decides the instance; prints the MATLAB line.
 bool aux_run(const std::string &name) {
-    if (name != "TSPS25") CORA_FAIL(Error::wrong_value, "powerSystem: unknown instance " + name);
+    if (name != "TSPS25") {
+        CORA_FAIL(Error::wrong_value, "powerSystem: unknown instance " + name);
+    }
     const bench::PowerSystemData data = bench::load_power_system();
     // the models and their subsystems, in normal operation and under the fault
     const NonlinDASys model = data.model("IEEE14"), fault = data.model("IEEE14_fault");
@@ -107,15 +115,23 @@ bool aux_run(const std::string &name) {
     const Tensor u_normal = aux_input({2, 0.4, 0, 0, 0}, 14),
                  u_fault = aux_input({0, 0.4, 0, 0, 0}, 14);
     std::vector<double> x_guess(15, 0.0), y_guess(27, 0.0);
-    for (int i = 5; i < 10; ++i) x_guess[std::size_t(i)] = 377;
-    for (int i = 10; i < 15; ++i) x_guess[std::size_t(i)] = 1;
-    for (int i = 0; i < 14; ++i) y_guess[std::size_t(i)] = 1;
+    for (int i = 5; i < 10; ++i) {
+        x_guess[std::size_t(i)] = 377;
+    }
+    for (int i = 10; i < 15; ++i) {
+        x_guess[std::size_t(i)] = 1;
+    }
+    for (int i = 0; i < 14; ++i) {
+        y_guess[std::size_t(i)] = 1;
+    }
     const auto [x0, y_steady] = model.steady_state(Tensor::from_data(x_guess, {15}),
                                                    Tensor::from_data(y_guess, {27}), u_normal);
     const Tensor y0_guess = y_steady;
     // the box around it: 0.01 on the angles, 0.1 on the speeds, 0.001 on the voltages
     std::vector<double> radius(15, 0.01);
-    for (int i = 5; i < 15; ++i) radius[std::size_t(i)] = i < 10 ? 0.1 : 0.001;
+    for (int i = 5; i < 15; ++i) {
+        radius[std::size_t(i)] = i < 10 ? 0.1 : 0.001;
+    }
     const Tensor G0 = column(radius).diag();
     const Zonotope R0(x0, G0);
     // the four runs
@@ -133,11 +149,15 @@ bool aux_run(const std::string &name) {
         // CORACPP_BENCHMARK_VERBOSE=1: the end set of the run (center and widths), as MATLAB prints
         if (cora::bench::env_flag("CORACPP_BENCHMARK_VERBOSE")) {
             std::cerr << std::setprecision(12) << "    center:";
-            for (const double v : R.center().data()) std::cerr << " " << v;
+            for (const double v : R.center().data()) {
+                std::cerr << " " << v;
+            }
             std::cerr << "\n    widths:";
             const Interval box = R.interval();
             const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
-            for (std::size_t i = 0; i < lo.size(); ++i) std::cerr << " " << hi[i] - lo[i];
+            for (std::size_t i = 0; i < lo.size(); ++i) {
+                std::cerr << " " << hi[i] - lo[i];
+            }
             std::cerr << "\n";
         }
     };

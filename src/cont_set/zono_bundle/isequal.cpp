@@ -36,9 +36,14 @@ namespace {
 
 /// Whether the bundles have as many members and every pair of the same position is equal.
 bool aux_members_equal(const ZonoBundle &bundle, const ZonoBundle &S, double tol) {
-    if (bundle.parallel_sets() != S.parallel_sets()) return false;
-    for (std::size_t i = 0; i < bundle.zonotopes().size(); ++i)
-        if (!bundle.zonotopes()[i].isequal(S.zonotopes()[i], tol)) return false;
+    if (bundle.parallel_sets() != S.parallel_sets()) {
+        return false;
+    }
+    for (std::size_t i = 0; i < bundle.zonotopes().size(); ++i) {
+        if (!bundle.zonotopes()[i].isequal(S.zonotopes()[i], tol)) {
+            return false;
+        }
+    }
     return true;
 }
 
@@ -60,13 +65,17 @@ void aux_check_inputs(const Tol &tol_arg, const std::vector<Zonotope> &Z, const 
 bool ZonoBundle::isequal(const ZonoBundle &S, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol_arg, Z_, S);
+    if (checks.on()) {
+        aux_check_inputs(tol_arg, Z_, S);
+    }
 
     // 1. the tolerance
     const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
 
     // 2. bundles of different dimensions differ
-    if (S.dim() != dim()) return false;
+    if (S.dim() != dim()) {
+        return false;
+    }
     // 3. the members agree, in this order or in the other
     return aux_members_equal(*this, S, tol) ||
            (contains(S, "exact", tol) && S.contains(*this, "exact", tol));

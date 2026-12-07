@@ -58,7 +58,9 @@ std::pair<Tensor, Tensor> aux_rotations(const Tensor &P) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     // the upper support value along random directions
     oracle::run("ellipsoid.supportFunc", [](oracle::Random &rnd) {
         for (const int64_t n : {2, 3, 5}) {

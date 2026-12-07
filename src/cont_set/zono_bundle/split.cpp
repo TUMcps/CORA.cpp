@@ -39,11 +39,13 @@ namespace {
 
 /// Raises if the split is refused: a batch, or an empty set.
 void aux_check_inputs(const ZonoBundle &bundle) {
-    if ((bundle.zonotopes().front()).center().expand_dims(-1).ndim() != 2)
+    if ((bundle.zonotopes().front()).center().expand_dims(-1).ndim() != 2) {
         CORA_FAIL(Error::not_supported,
                   std::string("split: it supports a single set, not a batch"));
-    if (priv_bundle_is_empty(bundle))
+    }
+    if (priv_bundle_is_empty(bundle)) {
         CORA_FAIL(Error::empty_set, std::string("split: the set is empty"));
+    }
 }
 
 /// The pieces of the box I cut at the middle of coordinate d (CORA's aux_splitOneDim): the lower
@@ -78,7 +80,9 @@ void aux_check_inputs(const ZonoBundle &self, int64_t N) {
 std::pair<ZonoBundle, ZonoBundle> ZonoBundle::split(int64_t N) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, N);
+    if (checks.on()) {
+        aux_check_inputs(*this, N);
+    }
 
     // 1. the cut of the box along the coordinate
     return aux_split_dim(*this, interval(), N);
@@ -87,14 +91,18 @@ std::pair<ZonoBundle, ZonoBundle> ZonoBundle::split(int64_t N) const {
 std::vector<std::pair<ZonoBundle, ZonoBundle>> ZonoBundle::split() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this);
+    if (checks.on()) {
+        aux_check_inputs(*this);
+    }
 
     // 1. the pieces
     std::vector<std::pair<ZonoBundle, ZonoBundle>> pieces;
     // 2. room for one result per member
     pieces.reserve(static_cast<std::size_t>(dim()));
     // 3. the pair of each coordinate, each cut from the box of the bundle
-    for (int64_t d = 0; d < dim(); ++d) pieces.push_back(split(d));
+    for (int64_t d = 0; d < dim(); ++d) {
+        pieces.push_back(split(d));
+    }
     // 4. the pieces
     return pieces;
 }

@@ -43,11 +43,18 @@ namespace {
 
 /// Whether v is a point (..., elem...) of Z: its last axes are the shape of Z's elements.
 bool aux_is_point(const Tensor &v, const Zonotope &Z) {
-    if (v.numel() == 1) return true; // one number for every entry
+    if (v.numel() == 1) {
+        return true; // one number for every entry
+    }
     const Shape elem = Z.elem_shape();
-    if (v.ndim() < elem.size()) return false;
-    for (int64_t i = 0; i < elem.size(); ++i)
-        if (v.size(int(v.ndim() - elem.size() + i)) != elem[i]) return false;
+    if (v.ndim() < elem.size()) {
+        return false;
+    }
+    for (int64_t i = 0; i < elem.size(); ++i) {
+        if (v.size(int(v.ndim() - elem.size() + i)) != elem[i]) {
+            return false;
+        }
+    }
     return true;
 }
 
@@ -56,14 +63,16 @@ bool aux_is_point(const Tensor &v, const Zonotope &Z) {
 
 /// Raises if the inputs of Zonotope::plus are wrong.
 void aux_check_inputs(const Zonotope &self, const Zonotope &Z2, int64_t elem_rank) {
-    if (!(Z2.dim() == self.dim()))
+    if (!(Z2.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "plus: the zonotopes differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(Z2.dim()));
-    if (!(Z2.elem_rank() == elem_rank && Z2.elem_shape() == self.elem_shape()))
+    }
+    if (!(Z2.elem_rank() == elem_rank && Z2.elem_shape() == self.elem_shape())) {
         CORA_FAIL(Error::dimension_mismatch, "plus: the elements differ in shape, " +
                                                  shape_text(self.elem_shape()) + " and " +
                                                  shape_text(Z2.elem_shape()));
+    }
 }
 
 /// Raises if the inputs of Zonotope::plus are wrong.
@@ -73,10 +82,11 @@ void aux_check_inputs(const Zonotope &self, int64_t elem_rank, const Interval &I
 
 /// Raises if the inputs of Zonotope::plus are wrong.
 void aux_check_inputs(const Zonotope &self, const Tensor &v) {
-    if (!(aux_is_point(v, self)))
+    if (!(aux_is_point(v, self))) {
         CORA_FAIL(Error::dimension_mismatch, std::string("plus: the point must be (..., ") +
                                                  shape_text(self.elem_shape()).substr(1) +
                                                  ", got the shape " + shape_text(v.shape()));
+    }
 }
 
 } // namespace
@@ -87,7 +97,9 @@ void aux_check_inputs(const Zonotope &self, const Tensor &v) {
 Zonotope Zonotope::plus(const Zonotope &Z2) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, Z2, elem_rank_);
+    if (checks.on()) {
+        aux_check_inputs(*this, Z2, elem_rank_);
+    }
 
     // 1. center: the batch dims broadcast
     const Tensor c = c_ + Z2.center();
@@ -96,8 +108,12 @@ Zonotope Zonotope::plus(const Zonotope &Z2) const {
     // 3. generators broadcast to the batch of the sum
     const auto widen = [&](const Tensor &G) {
         Shape s;
-        for (int64_t i = 0; i < axis; ++i) s.push_back(c.shape()[i]);
-        for (int64_t i = G.ndim() - elem_rank_ - 1; i < G.ndim(); ++i) s.push_back(G.shape()[i]);
+        for (int64_t i = 0; i < axis; ++i) {
+            s.push_back(c.shape()[i]);
+        }
+        for (int64_t i = G.ndim() - elem_rank_ - 1; i < G.ndim(); ++i) {
+            s.push_back(G.shape()[i]);
+        }
         return G.shape() == s ? G : G.broadcast_to(s);
     };
     // 4. zonotope: the generators of both
@@ -107,7 +123,9 @@ Zonotope Zonotope::plus(const Zonotope &Z2) const {
 Zonotope Zonotope::plus(const Interval &I) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, elem_rank_, I);
+    if (checks.on()) {
+        aux_check_inputs(*this, elem_rank_, I);
+    }
 
     // 1. the box as a zonotope: its center, and its radius as one generator per axis
     return {c_ + I.center(), Tensor::concat({G_, I.half_width().expand_dims(-1).diag()}, -2)};
@@ -118,7 +136,9 @@ Set Zonotope::translate_impl(const Tensor &v) const { return *this + v; }
 Zonotope Zonotope::plus(const Tensor &v) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, v);
+    if (checks.on()) {
+        aux_check_inputs(*this, v);
+    }
 
     // 1. zonotope: shifted center
     return {c_ + v, G_, elem_rank_};

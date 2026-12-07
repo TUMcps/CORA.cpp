@@ -57,15 +57,21 @@ Blocks priv_one_block(int64_t n) { return {{0, n - 1}}; }
 
 std::vector<Zonotope> priv_decompose(const Zonotope &X, const Blocks &blocks) {
     // one block that spans the state is the set itself
-    if (blocks.size() == 1) return {X};
+    if (blocks.size() == 1) {
+        return {X};
+    }
     std::vector<Zonotope> parts;
-    for (const Set &S : X.decompose(blocks)) parts.push_back(S.as<Zonotope>());
+    for (const Set &S : X.decompose(blocks)) {
+        parts.push_back(S.as<Zonotope>());
+    }
     return parts;
 }
 
 Zonotope priv_recompose(const std::vector<Zonotope> &Xb) {
     Zonotope X = Xb.front();
-    for (std::size_t i = 1; i < Xb.size(); ++i) X = X.cart_prod(Xb[i]);
+    for (std::size_t i = 1; i < Xb.size(); ++i) {
+        X = X.cart_prod(Xb[i]);
+    }
     return X;
 }
 
@@ -85,7 +91,9 @@ std::vector<Zonotope> priv_block_plus(const std::vector<Zonotope> &Xb,
                                       const std::vector<Zonotope> &Yb) {
     std::vector<Zonotope> out;
     out.reserve(Xb.size());
-    for (std::size_t i = 0; i < Xb.size(); ++i) out.push_back(Xb[i].plus(Yb[i]));
+    for (std::size_t i = 0; i < Xb.size(); ++i) {
+        out.push_back(Xb[i].plus(Yb[i]));
+    }
     return out;
 }
 
@@ -94,7 +102,9 @@ std::vector<Zonotope> priv_block_enclose(const std::vector<Zonotope> &Xb,
                                          const std::vector<Zonotope> &Yb) {
     std::vector<Zonotope> out;
     out.reserve(Xb.size());
-    for (std::size_t i = 0; i < Xb.size(); ++i) out.push_back(Xb[i].enclose(Yb[i]));
+    for (std::size_t i = 0; i < Xb.size(); ++i) {
+        out.push_back(Xb[i].enclose(Yb[i]));
+    }
     return out;
 }
 

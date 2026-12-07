@@ -23,7 +23,9 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
 
     // the input set is centered and mapped by B, the constant input is B (center + u_vec)
     test::oracle::run("linearSys.canonicalForm", [](test::oracle::Random &rnd) {

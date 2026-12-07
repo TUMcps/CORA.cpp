@@ -30,8 +30,9 @@ bool has(const std::string &text, const std::string &what) {
 
 std::size_t count(const std::string &text, const std::string &what) {
     std::size_t n = 0;
-    for (std::size_t at = text.find(what); at != std::string::npos; at = text.find(what, at + 1))
+    for (std::size_t at = text.find(what); at != std::string::npos; at = text.find(what, at + 1)) {
         ++n;
+    }
     return n;
 }
 
@@ -71,9 +72,10 @@ void layers_are_written_as_their_kind() {
           "and not spelled out");
     check(count(text, "\\addplot") == 4, "one \\addplot per layer");
     // one addplot per layer
-    for (const char *label : {"set", "unsafe", "points", "line"})
+    for (const char *label : {"set", "unsafe", "points", "line"}) {
         check(has(text, std::string("\\addlegendentry{") + label + "}"),
               std::string("legend: ") + label);
+    }
     // The region reaches the limits of the axes, which are written as options.
     check(has(text, "xmin=") && has(text, "ymax="), "limits are written");
 }
@@ -111,12 +113,21 @@ void standalone_documents() {
 }
 
 void thinning_and_numbers() {
+    // the four sides of a square, 100 points each
     Figure fig;
     Outline square;
-    for (int i = 0; i < 100; ++i) square.push_back({i * 0.01, 0});
-    for (int i = 0; i < 100; ++i) square.push_back({1, i * 0.01});
-    for (int i = 0; i < 100; ++i) square.push_back({1 - i * 0.01, 1});
-    for (int i = 0; i < 100; ++i) square.push_back({0, 1 - i * 0.01});
+    for (int i = 0; i < 100; ++i) {
+        square.push_back({i * 0.01, 0});
+    }
+    for (int i = 0; i < 100; ++i) {
+        square.push_back({1, i * 0.01});
+    }
+    for (int i = 0; i < 100; ++i) {
+        square.push_back({1 - i * 0.01, 1});
+    }
+    for (int i = 0; i < 100; ++i) {
+        square.push_back({0, 1 - i * 0.01});
+    }
     // collinear points are thinned
     fig.add_polygons({square}, Color(0, 0, 0), std::nullopt, 1, "", false);
     check(count(fig.tikz(), "(") == 5, "a square of 400 collinear points is its four corners");
@@ -126,7 +137,9 @@ void thinning_and_numbers() {
           "collinear points go at any tolerance");
     Figure wavy;
     Outline curve;
-    for (int i = 0; i <= 100; ++i) curve.push_back({i * 0.01, 0.0005 * (i % 2)});
+    for (int i = 0; i <= 100; ++i) {
+        curve.push_back({i * 0.01, 0.0005 * (i % 2)});
+    }
     curve.push_back({1, 1});
     wavy.add_polyline(curve, Color(0, 0, 0), 1, "");
     check(count(wavy.tikz(), "(") < 10 && count(wavy.tikz({.thin_tolerance = 1e-5}), "(") == 102,
@@ -147,12 +160,13 @@ void size_and_labels_and_sharing() {
               has(text, "title={a {title}}"),
           "texts pass through as LaTeX");
     FigureGrid grid(2, 2);
-    for (int r = 0; r < 2; ++r)
+    for (int r = 0; r < 2; ++r) {
         for (int c = 0; c < 2; ++c) {
             plot(grid.at(r, c), shifted(r + 3 * c));
             grid.at(r, c).xlabel = "$x$";
             grid.at(r, c).ylabel = "$y$";
         }
+    }
     const std::string separate = grid.tikz();
     check(has(separate, "group size=2 by 2") && count(separate, "\\nextgroupplot") == 4 &&
               !has(separate, "descriptions"),
@@ -202,8 +216,9 @@ void tables_beside_the_file() {
               has(text, "{test_plot_tikz_output_4.dat}") && !has(text, "coordinates"),
           "every layer reads its table");
     check(read("test_plot_tikz_output_1.dat").rfind("x y\n", 0) == 0, "a table has a header");
-    for (int k = 1; k <= 4; ++k)
+    for (int k = 1; k <= 4; ++k) {
         std::remove(("test_plot_tikz_output_" + std::to_string(k) + ".dat").c_str());
+    }
     std::remove(path.c_str());
     check(test::throws([&] { fig.save_tikz("/nonexistent-folder/f.tikz"); }), "an unwritable path");
     // saving grids
@@ -242,7 +257,9 @@ void points_are_not_thinned() {
     Figure fig;
     std::vector<Point> dots;
     dots.reserve(20);
-    for (int i = 0; i < 20; ++i) dots.push_back({i * 0.05, 0});
+    for (int i = 0; i < 20; ++i) {
+        dots.push_back({i * 0.05, 0});
+    }
     fig.add_points(dots, Color(0, 0, 0), 2, "");
     check(count(fig.tikz(), "(") == 20, "twenty collinear points are twenty marks");
 }

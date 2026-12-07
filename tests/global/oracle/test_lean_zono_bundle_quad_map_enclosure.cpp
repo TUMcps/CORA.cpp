@@ -27,7 +27,9 @@ namespace oracle = test::oracle;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("zonoBundle.quadMap", [](oracle::Random &rnd) {
         const ZonoBundle a = rnd.zono_bundle(3, 2, 3);
         const std::vector<Tensor> Q{rnd.matrix(3, 3), rnd.matrix(3, 3)};
@@ -37,8 +39,9 @@ int main() {
         test::check(mine.parallel_sets() == int64_t(theirs.zonotopes().size()),
                     "zonoBundle.quadMap: one member per member");
         // member by member, as the boxes they span
-        for (std::size_t i = 0; i < theirs.zonotopes().size(); ++i)
+        for (std::size_t i = 0; i < theirs.zonotopes().size(); ++i) {
             oracle::check_inside(mine.zonotopes()[i].interval(), theirs.zonotopes()[i].interval());
+        }
     });
     return test::finish("lean zono_bundle quad_map");
 }

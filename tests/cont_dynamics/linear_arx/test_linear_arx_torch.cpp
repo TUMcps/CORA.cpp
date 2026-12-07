@@ -80,8 +80,9 @@ void gradients_of_reach_and_simulate(const torch::TensorOptions &o, const std::s
             .t_final = 0.9,
             .input = from_torch(e.u)};
         torch::Tensor total = torch::zeros({}, o);
-        for (const Zonotope &Y : sys.reach(P).time_point)
+        for (const Zonotope &Y : sys.reach(P).time_point) {
             total = total + to_torch(Y.generators()).abs().sum();
+        }
         return total;
     };
     // by the output matrices, then by the input matrices

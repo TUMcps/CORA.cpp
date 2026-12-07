@@ -37,8 +37,9 @@ split_logic(const std::vector<Specification> &specs) {
     // 1. the two lists
     std::vector<Specification> non_logic, logic;
     // 2. each specification goes to the list of its kind
-    for (const Specification &spec : specs)
+    for (const Specification &spec : specs) {
         (spec.type() == SpecType::logic ? logic : non_logic).push_back(spec);
+    }
     // 3. both lists
     return {non_logic, logic};
 }

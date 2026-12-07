@@ -44,10 +44,12 @@ namespace {
 
 /// Raises if the inputs of LinearSys::linear_sys_dt are wrong.
 void aux_check_inputs(const LinearSys &self, double time_step) {
-    if (!(self.A().ndim() == 2))
+    if (!(self.A().ndim() == 2)) {
         CORA_FAIL(Error::not_supported, std::string("linear_sys_dt: a single system, not a batch"));
-    if (!(time_step > 0 && std::isfinite(time_step)))
+    }
+    if (!(time_step > 0 && std::isfinite(time_step))) {
         CORA_FAIL(Error::wrong_value, std::string("linear_sys_dt: time_step must be positive"));
+    }
 }
 
 } // namespace
@@ -58,16 +60,19 @@ void aux_check_inputs(const LinearSys &self, double time_step) {
 LinearSysDT LinearSys::linear_sys_dt(double time_step) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, time_step);
+    if (checks.on()) {
+        aux_check_inputs(*this, time_step);
+    }
 
     // 1. the system matrix
     const Tensor &A = this->A();
     // 2. the number of states
     const int64_t n = A.shape()[0];
     // 3. without inputs: only the matrix exponential
-    if (!B_)
+    if (!B_) {
         return LinearSysDT((A * time_step).expm(), std::nullopt, std::nullopt, C_, std::nullopt,
                            std::nullopt, std::nullopt, std::nullopt, time_step);
+    }
     // 4. the number of inputs
     const int64_t m = B_->shape()[1];
     // 5. the matrix of the system and the inputs

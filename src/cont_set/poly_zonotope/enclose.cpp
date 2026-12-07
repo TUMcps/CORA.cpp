@@ -69,7 +69,9 @@ Exponents aux_with_row(const Exponents &E, int value, std::size_t count) {
 
 /// The identifier of the new factor: one above the largest identifier of the two sets.
 int64_t aux_new_id(const std::vector<int64_t> &id1, const std::vector<int64_t> &id2) {
-    if (id1.empty() && id2.empty()) return 1;
+    if (id1.empty() && id2.empty()) {
+        return 1;
+    }
     return std::max(id1.empty() ? 0 : *std::max_element(id1.begin(), id1.end()),
                     id2.empty() ? 0 : *std::max_element(id2.begin(), id2.end())) +
            1;
@@ -85,7 +87,9 @@ PolyZonotope aux_enclose_same_factors(const PolyZonotope &A, const PolyZonotope 
                                     -2);
     const auto h = std::size_t(A.num_dependent());
     Exponents E = aux_with_row(A.exponents(), 0, h);
-    for (const std::vector<int> &col : aux_with_row(A.exponents(), 1, h)) E.push_back(col);
+    for (const std::vector<int> &col : aux_with_row(A.exponents(), 1, h)) {
+        E.push_back(col);
+    }
     std::vector<int> last(A.ids().size() + 1, 0);
     last.back() = 1;
     E.push_back(std::move(last));
@@ -108,10 +112,17 @@ PolyZonotope aux_enclose_other_factors(const PolyZonotope &A, const PolyZonotope
     const Tensor G1 = Tensor::concat({A.center().expand_dims(0), A.generators()}, -2),
                  G2 = Tensor::concat({B.center().expand_dims(0), B.generators()}, -2);
     const Tensor G = Tensor::concat({G1, G1, G2, G2 * -1.0}, -2) * 0.5;
+    // the exponents of the four copies of the generators
     Exponents E = aux_with_row(E1, 0, E1.size());
-    for (const std::vector<int> &col : aux_with_row(E1, 1, E1.size())) E.push_back(col);
-    for (const std::vector<int> &col : aux_with_row(E2, 0, E2.size())) E.push_back(col);
-    for (const std::vector<int> &col : aux_with_row(E2, 1, E2.size())) E.push_back(col);
+    for (const std::vector<int> &col : aux_with_row(E1, 1, E1.size())) {
+        E.push_back(col);
+    }
+    for (const std::vector<int> &col : aux_with_row(E2, 0, E2.size())) {
+        E.push_back(col);
+    }
+    for (const std::vector<int> &col : aux_with_row(E2, 1, E2.size())) {
+        E.push_back(col);
+    }
     std::vector<int64_t> id = ids.id;
     id.push_back(new_id);
     return aux_keep_independent(
@@ -123,10 +134,11 @@ PolyZonotope aux_enclose_other_factors(const PolyZonotope &A, const PolyZonotope
 
 /// Raises if the inputs of PolyZonotope::enclose are wrong.
 void aux_check_inputs(const PolyZonotope &self, const PolyZonotope &S) {
-    if (!(S.dim() == self.dim()))
+    if (!(S.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "enclose: the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
+    }
 }
 
 } // namespace
@@ -137,14 +149,18 @@ void aux_check_inputs(const PolyZonotope &self, const PolyZonotope &S) {
 PolyZonotope PolyZonotope::enclose(const PolyZonotope &S) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, S);
+    if (checks.on()) {
+        aux_check_inputs(*this, S);
+    }
 
     // 1. the identifier of the new factor
     const int64_t new_id = aux_new_id(id_, S.id_);
     // 2. the independent generators
     const Tensor GI = aux_independent(*this, S);
     // 3. the same factors: a line segment between the two sets
-    if (id_ == S.id_ && E_ == S.E_) return aux_enclose_same_factors(*this, S, new_id, GI);
+    if (id_ == S.id_ && E_ == S.E_) {
+        return aux_enclose_same_factors(*this, S, new_id, GI);
+    }
     // 4. other factors: over the union of the identifiers
     return aux_enclose_other_factors(*this, S, new_id, GI);
 }

@@ -52,8 +52,9 @@ Row aux_without(const Row &row, std::size_t j) {
 /// bounds it from below and one from above gives the row without it.
 void aux_eliminate(Rows &A, Row &b, std::size_t j) {
     std::vector<std::size_t> zero, negative, positive;
-    for (std::size_t i = 0; i < A.size(); ++i)
+    for (std::size_t i = 0; i < A.size(); ++i) {
         (A[i][j] == 0.0 ? zero : A[i][j] < 0.0 ? negative : positive).push_back(i);
+    }
     Rows rows;
     Row offsets;
     for (const std::size_t i : zero) {
@@ -64,8 +65,9 @@ void aux_eliminate(Rows &A, Row &b, std::size_t j) {
     for (const std::size_t n : negative) {
         for (const std::size_t p : positive) {
             Row row(A[n].size());
-            for (std::size_t k = 0; k < row.size(); ++k)
+            for (std::size_t k = 0; k < row.size(); ++k) {
                 row[k] = A[p][j] * A[n][k] - A[n][j] * A[p][k];
+            }
             rows.push_back(aux_without(row, j));
             offsets.push_back(A[p][j] * b[n] - A[n][j] * b[p]);
         }
@@ -83,20 +85,26 @@ std::optional<HostH> priv_project_h(HostH H, const std::vector<int64_t> &dims) {
     // the compaction finds the empty set; a set that is not found empty is projected
     priv_normalize_rows(H);
     bool minimal = false;
-    if (priv_compact_all(H, numerics::kPolytopeProject, minimal)) return std::nullopt;
+    if (priv_compact_all(H, numerics::kPolytopeProject, minimal)) {
+        return std::nullopt;
+    }
     auto [A, b] = priv_equality_to_inequality(H);
     // the columns that stay, in increasing order; the others go one by one
     std::vector<int64_t> columns(std::size_t(H.n));
     std::iota(columns.begin(), columns.end(), int64_t{0});
     for (int64_t d = 0; d < H.n; ++d) {
-        if (std::find(dims.begin(), dims.end(), d) != dims.end()) continue;
+        if (std::find(dims.begin(), dims.end(), d) != dims.end()) {
+            continue;
+        }
         const auto position = std::find(columns.begin(), columns.end(), d);
         aux_eliminate(A, b, std::size_t(position - columns.begin()));
         columns.erase(position);
         // keep the rows few: normalize and compact (the result of an empty step is empty)
         HostH step{int64_t(columns.size()), A, b, {}, {}};
         priv_normalize_rows(step);
-        if (priv_compact_all(step, numerics::kPolytopeProject, minimal)) return std::nullopt;
+        if (priv_compact_all(step, numerics::kPolytopeProject, minimal)) {
+            return std::nullopt;
+        }
         A = step.A;
         b = step.b;
     }
@@ -105,7 +113,9 @@ std::optional<HostH> priv_project_h(HostH H, const std::vector<int64_t> &dims) {
     for (std::size_t k = 0; k < columns.size(); ++k) {
         const auto place =
             std::size_t(std::find(dims.begin(), dims.end(), columns[k]) - dims.begin());
-        for (std::size_t i = 0; i < A.size(); ++i) out.A[i][place] = A[i][k];
+        for (std::size_t i = 0; i < A.size(); ++i) {
+            out.A[i][place] = A[i][k];
+        }
     }
     return out;
 }
@@ -120,7 +130,9 @@ std::optional<HostH> priv_plus_h(const HostH &H1, const HostH &H2) {
         Rows rows;
         for (const Row &a : second) {
             Row row(a);
-            for (const double x : a) row.push_back(-x);
+            for (const double x : a) {
+                row.push_back(-x);
+            }
             rows.push_back(row);
         }
         for (const Row &a : first) {

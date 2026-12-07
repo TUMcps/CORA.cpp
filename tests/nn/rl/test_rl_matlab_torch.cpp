@@ -60,18 +60,20 @@ Batch aux_batch(int64_t t, const torch::TensorOptions &options) {
 /// The flat row-major weights (W1, b1, W2, b2) of a network of the agent.
 std::vector<double> aux_flat(const NeuralNetwork &nn) {
     std::vector<double> out;
-    for (const auto &layer : nn.layers())
+    for (const auto &layer : nn.layers()) {
         for (const Tensor *p : {&layer.W, &layer.b}) {
             const torch::Tensor t = to_torch(*p).to(torch::kCPU, torch::kFloat64).contiguous();
             out.insert(out.end(), t.data_ptr<double>(), t.data_ptr<double>() + t.numel());
         }
+    }
     return out;
 }
 
 double aux_gap(const std::vector<double> &a, const std::vector<double> &b) {
     double gap = a.size() == b.size() ? 0.0 : 1e9;
-    for (std::size_t i = 0; i < std::min(a.size(), b.size()); ++i)
+    for (std::size_t i = 0; i < std::min(a.size(), b.size()); ++i) {
         gap = std::max(gap, std::abs(a[i] - b[i]));
+    }
     return gap;
 }
 
@@ -94,13 +96,17 @@ void aux_scenario(const std::string &name, bool td3, bool set_actor, bool set_cr
     SetPropagation propagation;
     propagation.custom_backward = custom;
     propagation.exact_backprop = exact;
-    if (set_actor) o.actor.method = SetActor{0.1, omega, propagation};
+    if (set_actor) {
+        o.actor.method = SetActor{0.1, omega, propagation};
+    }
     // the methods of the scenario
-    if (set_critic) o.critic.method = SetCritic{0.01, propagation};
+    if (set_critic) {
+        o.critic.method = SetCritic{0.01, propagation};
+    }
     std::unique_ptr<Agent> agent;
-    if (td3)
+    if (td3) {
         agent = std::make_unique<Td3Agent>(actor, critic, critic2, o);
-    else {
+    } else {
         DdpgOptions d;
         static_cast<AgentOptions &>(d) = o;
         agent = std::make_unique<DdpgAgent>(actor, critic, d);
@@ -124,8 +130,9 @@ void aux_scenario(const std::string &name, bool td3, bool set_actor, bool set_cr
         }
         const RlLoss a =
             agent->actor().train(agent->critic(0), batch.state, agent->options().noise);
-        for (std::size_t k = 0; k < agent->num_critics(); ++k)
+        for (std::size_t k = 0; k < agent->num_critics(); ++k) {
             agent->critic(k).update_target(o.tau);
+        }
         agent->actor().update_target(o.tau);
         const std::vector<double> &w = want.steps[std::size_t(t - 1)];
         // the sizes are scaled by 1/noise in the loss records, as in CORA

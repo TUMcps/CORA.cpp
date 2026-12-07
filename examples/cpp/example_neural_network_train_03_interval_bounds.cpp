@@ -120,12 +120,13 @@ int main() {
     // Evaluation ----------------------------------------------------------------------------------
 
     double gap = 0.0;
-    for (std::size_t k = 0; k < net.layers().size(); ++k)
+    for (std::size_t k = 0; k < net.layers().size(); ++k) {
         gap = std::max(
             gap, (to_torch(runs[0].network.layers()[k].W) - to_torch(runs[1].network.layers()[k].W))
                      .abs()
                      .max()
                      .item<double>());
+    }
     std::cout << "the weights of the two runs differ by " << gap << "\n";
 
     // the custom pass on its own: its gradients in the weights are autograd's

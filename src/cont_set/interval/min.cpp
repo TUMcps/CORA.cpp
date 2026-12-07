@@ -38,7 +38,9 @@ namespace cora {
 Interval Interval::min(const ContSet &Y) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) priv_check_extremum(*this, Y, "min");
+    if (checks.on()) {
+        priv_check_extremum(*this, Y, "min");
+    }
 
     // 1. the box
     const Interval box = Y.interval();
@@ -49,7 +51,9 @@ Interval Interval::min(const ContSet &Y) const {
 Interval Interval::min(const Tensor &Y) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) priv_check_extremum(*this, Y, "min");
+    if (checks.on()) {
+        priv_check_extremum(*this, Y, "min");
+    }
 
     // 1. the minima
     return with(inf_.minimum(Y), sup_.minimum(Y));

@@ -23,15 +23,18 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("interval.lt", [](test::oracle::Random &rnd) {
         for (const int n : {2, 5, 20}) {
             const Interval I = rnd.box(n), J = rnd.box(n), big = I.enlarge(2.0);
             test::oracle::check(I.less(big), lean::Interval(I).lt(lean::Interval(big)));
             test::oracle::check(big.less(I), lean::Interval(big).lt(lean::Interval(I)));
             test::oracle::check(I.less(J), lean::Interval(I).lt(lean::Interval(J)));
-            if (test::oracle::nearest_is_strict())
+            if (test::oracle::nearest_is_strict()) {
                 test::oracle::check(I.less(I), lean::Interval(I).lt(lean::Interval(I)));
+            }
         }
     });
     return test::finish("lean interval less");

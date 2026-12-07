@@ -69,10 +69,12 @@ void sets_that_every_zonotope_is(const std::string &b) {
     const Zonotope Z = zonotope({0, 0}, Tensor({{1.0, 0.0}, {0.0, 1.0}, {1.0, 1.0}}));
     // classes a zonotope represents
     for (const char *type : {"zonotope", "conZonotope", "polytope", "polyZonotope", "zonoBundle",
-                             "conPolyZono", "levelSet", "convexSet"})
+                             "conPolyZono", "levelSet", "convexSet"}) {
         check(Z.representsa(type), b + ": " + type);
-    for (const char *type : {"halfspace", "hyperplane", "probZonotope", "emptySet", "fullspace"})
+    }
+    for (const char *type : {"halfspace", "hyperplane", "probZonotope", "emptySet", "fullspace"}) {
         check(!Z.representsa(type), b + ": not " + type);
+    }
 }
 
 /// An unknown type, the unsupported ones, a batch and a negative tolerance are refused.
@@ -80,9 +82,10 @@ void checks_and_their_switch() {
     const Zonotope Z = zonotope({0, 0}, Tensor({{1.0, 0.0}}));
     check(test::raises([&] { Z.representsa("circle"); }, Error::wrong_value),
           "representsa: a type");
-    for (const char *type : {"conHyperplane", "ellipsoid", "polygon"})
+    for (const char *type : {"conHyperplane", "ellipsoid", "polygon"}) {
         check(test::raises([&] { Z.representsa(type); }, Error::not_supported),
               std::string("representsa: ") + type);
+    }
     check(test::raises([&] { Zonotope::stack({Z, Z}).representsa("point"); }, Error::not_supported),
           "representsa: a batch");
     check(test::raises([&] { Z.representsa("point", -1.0); }, Error::wrong_value),

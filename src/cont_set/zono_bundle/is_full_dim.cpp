@@ -48,14 +48,19 @@ void aux_check_inputs(const Tol &tol_arg, const std::vector<Zonotope> &Z) {
 bool ZonoBundle::is_full_dim(Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol_arg, Z_);
+    if (checks.on()) {
+        aux_check_inputs(tol_arg, Z_);
+    }
 
     // 1. the tolerance
     const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
 
     // 2. every member must be full dimensional
-    for (const Zonotope &Z : Z_)
-        if (!Z.is_full_dim(tol)) return false;
+    for (const Zonotope &Z : Z_) {
+        if (!Z.is_full_dim(tol)) {
+            return false;
+        }
+    }
     // 3. and the intersection of the members
     return con_zonotope().is_full_dim(tol);
 }

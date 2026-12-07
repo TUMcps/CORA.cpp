@@ -34,9 +34,10 @@ void abs_bounds_the_members(const std::string &b) {
     Rng rng(3);
     const Interval A = test::random_matrix(rng, 3, 1.0);
     bool below = true;
-    for (int trial = 0; trial < 30; ++trial)
+    for (int trial = 0; trial < 30; ++trial) {
         below =
             below && test::member(A, rng).abs().less_equal(A.abs().sup() + 1e-15).min().item() != 0;
+    }
     check(below, b + ": |M| <= abs(A) for members");
     check(close(A.abs().sup(), A.infimum().abs().maximum(A.sup().abs())),
           b + ": reached at an end");

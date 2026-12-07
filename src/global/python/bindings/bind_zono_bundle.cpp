@@ -23,9 +23,10 @@ namespace {
 std::vector<Zonotope> zonotopes_of(const py::handle &list) {
     std::vector<Zonotope> out;
     for (const py::handle &o : py::reinterpret_borrow<py::sequence>(list)) {
-        if (!py::isinstance<Zonotope>(o))
+        if (!py::isinstance<Zonotope>(o)) {
             CORA_FAIL(Error::wrong_input_in_constructor,
                       "ZonoBundle: the first input argument has to be a list of Zonotope objects.");
+        }
         out.push_back(py::cast<Zonotope>(o));
     }
     return out;
@@ -42,10 +43,12 @@ void bind_zono_bundle(py::module_ &m) {
         .def(py::init<const Polytope &>(), py::arg("P"), docs::ZonoBundle_ZonoBundle_3)
         .def(py::init([](const py::object &zonotopes) {
                  // a zonotope or a box is a bundle of one member
-                 if (py::isinstance<Zonotope>(zonotopes))
+                 if (py::isinstance<Zonotope>(zonotopes)) {
                      return ZonoBundle::from(py::cast<Zonotope>(zonotopes));
-                 if (py::isinstance<Interval>(zonotopes))
+                 }
+                 if (py::isinstance<Interval>(zonotopes)) {
                      return ZonoBundle::from(py::cast<Interval>(zonotopes));
+                 }
                  return ZonoBundle(zonotopes_of(zonotopes));
              }),
              py::arg("zonotopes"), docs::ZonoBundle_ZonoBundle)
@@ -54,7 +57,9 @@ void bind_zono_bundle(py::module_ &m) {
             [](const ZonoBundle &bundle) {
                 py::list out;
                 // the member zonotopes as a list
-                for (const Zonotope &Z : bundle.zonotopes()) out.append(Z);
+                for (const Zonotope &Z : bundle.zonotopes()) {
+                    out.append(Z);
+                }
                 return out;
             },
             docs::ZonoBundle_zonotopes)
@@ -86,9 +91,15 @@ void bind_zono_bundle(py::module_ &m) {
         .def(
             "plus",
             [](const ZonoBundle &Z, const py::object &S) {
-                if (py::isinstance<Zonotope>(S)) return Z.plus(py::cast<Zonotope>(S));
-                if (py::isinstance<Interval>(S)) return Z.plus(py::cast<Interval>(S));
-                if (py::isinstance<ZonoBundle>(S)) return Z.plus(py::cast<ZonoBundle>(S));
+                if (py::isinstance<Zonotope>(S)) {
+                    return Z.plus(py::cast<Zonotope>(S));
+                }
+                if (py::isinstance<Interval>(S)) {
+                    return Z.plus(py::cast<Interval>(S));
+                }
+                if (py::isinstance<ZonoBundle>(S)) {
+                    return Z.plus(py::cast<ZonoBundle>(S));
+                }
                 return Z.plus(point_of(S, "the point"));
             },
             py::arg("S"), docs::ZonoBundle_plus)
@@ -115,8 +126,12 @@ void bind_zono_bundle(py::module_ &m) {
         .def(
             "unite",
             [](const ZonoBundle &Z, const py::object &S) {
-                if (py::isinstance<Zonotope>(S)) return Z.unite(py::cast<Zonotope>(S));
-                if (py::isinstance<Interval>(S)) return Z.unite(py::cast<Interval>(S));
+                if (py::isinstance<Zonotope>(S)) {
+                    return Z.unite(py::cast<Zonotope>(S));
+                }
+                if (py::isinstance<Interval>(S)) {
+                    return Z.unite(py::cast<Interval>(S));
+                }
                 return Z.unite(py::cast<ZonoBundle>(S));
             },
             py::arg("S"), docs::ZonoBundle_unite)
@@ -130,12 +145,15 @@ void bind_zono_bundle(py::module_ &m) {
         .def(
             "contains",
             [](const ZonoBundle &Z, const py::object &S, const std::string &method, Tol tol) {
-                if (py::isinstance<Zonotope>(S))
+                if (py::isinstance<Zonotope>(S)) {
                     return Z.contains(py::cast<Zonotope>(S), method, tol);
-                if (py::isinstance<Interval>(S))
+                }
+                if (py::isinstance<Interval>(S)) {
                     return Z.contains(py::cast<Interval>(S), method, tol);
-                if (py::isinstance<ZonoBundle>(S))
+                }
+                if (py::isinstance<ZonoBundle>(S)) {
                     return Z.contains(py::cast<ZonoBundle>(S), method, tol);
+                }
                 // the points
                 return Z.contains(point_of(S, "the points"), method, tol);
             },
@@ -144,12 +162,15 @@ void bind_zono_bundle(py::module_ &m) {
         .def(
             "is_intersecting",
             [](const ZonoBundle &Z, const py::object &S, const std::string &method, Tol tol) {
-                if (py::isinstance<Zonotope>(S))
+                if (py::isinstance<Zonotope>(S)) {
                     return Z.is_intersecting(py::cast<Zonotope>(S), method, tol);
-                if (py::isinstance<Interval>(S))
+                }
+                if (py::isinstance<Interval>(S)) {
                     return Z.is_intersecting(py::cast<Interval>(S), method, tol);
-                if (py::isinstance<ZonoBundle>(S))
+                }
+                if (py::isinstance<ZonoBundle>(S)) {
                     return Z.is_intersecting(py::cast<ZonoBundle>(S), method, tol);
+                }
                 return Z.is_intersecting(point_of(S, "the points"), method, tol);
             },
             py::arg("S"), py::arg("method") = "exact", py::arg("tol") = py::none(),
@@ -160,17 +181,27 @@ void bind_zono_bundle(py::module_ &m) {
         .def(
             "intersect",
             [](const ZonoBundle &Z, const py::object &S) {
-                if (py::isinstance<Zonotope>(S)) return Z.intersect(py::cast<Zonotope>(S));
-                if (py::isinstance<Interval>(S)) return Z.intersect(py::cast<Interval>(S));
+                if (py::isinstance<Zonotope>(S)) {
+                    return Z.intersect(py::cast<Zonotope>(S));
+                }
+                if (py::isinstance<Interval>(S)) {
+                    return Z.intersect(py::cast<Interval>(S));
+                }
                 return Z.intersect(py::cast<ZonoBundle>(S));
             },
             py::arg("S"), docs::ZonoBundle_intersect)
         .def(
             "cart_prod",
             [](const ZonoBundle &Z, const py::object &S) {
-                if (py::isinstance<Zonotope>(S)) return Z.cart_prod(py::cast<Zonotope>(S));
-                if (py::isinstance<Interval>(S)) return Z.cart_prod(py::cast<Interval>(S));
-                if (py::isinstance<ZonoBundle>(S)) return Z.cart_prod(py::cast<ZonoBundle>(S));
+                if (py::isinstance<Zonotope>(S)) {
+                    return Z.cart_prod(py::cast<Zonotope>(S));
+                }
+                if (py::isinstance<Interval>(S)) {
+                    return Z.cart_prod(py::cast<Interval>(S));
+                }
+                if (py::isinstance<ZonoBundle>(S)) {
+                    return Z.cart_prod(py::cast<ZonoBundle>(S));
+                }
                 return Z.cart_prod(point_of(S, "the point"));
             },
             py::arg("S"), docs::ZonoBundle_cart_prod)
@@ -184,8 +215,9 @@ void bind_zono_bundle(py::module_ &m) {
         .def(
             "enclose",
             [](const ZonoBundle &Z, const py::object &M, const py::object &S) {
-                if (py::isinstance<Zonotope>(S))
+                if (py::isinstance<Zonotope>(S)) {
                     return Z.enclose(tensor_of(M, "the matrix"), py::cast<Zonotope>(S));
+                }
                 return Z.enclose(tensor_of(M, "the matrix"), py::cast<ZonoBundle>(S));
             },
             py::arg("M"), py::arg("S"), docs::ZonoBundle_enclose_3);

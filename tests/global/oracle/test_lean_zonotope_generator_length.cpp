@@ -22,7 +22,9 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("zonotope.generatorLength", [](test::oracle::Random &rnd) {
         for (const auto &[n, m] : {std::pair{2, 3}, {5, 30}, {20, 200}}) {
             const Zonotope Z = rnd.zonotope(n, m);

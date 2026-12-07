@@ -36,19 +36,25 @@ std::vector<double> run(const std::string &algorithm) {
     const ReachSet<> R = LinearSys(A).reach({.initial_set = X0, .t_final = 1.0},
                                             test::lin::algorithm(algorithm, 0.1, 8));
     std::vector<double> all;
-    for (const auto *sets : {&R.time_interval, &R.time_point})
-        for (const Zonotope &Z : *sets)
+    for (const auto *sets : {&R.time_interval, &R.time_point}) {
+        for (const Zonotope &Z : *sets) {
             for (const Tensor *t : {&Z.center(), &Z.generators()}) {
                 const std::vector<double> v = t->data();
                 all.insert(all.end(), v.begin(), v.end());
             }
+        }
+    }
     return all;
 }
 
 double max_diff(const std::vector<double> &a, const std::vector<double> &b) {
-    if (a.size() != b.size()) return 1e300;
+    if (a.size() != b.size()) {
+        return 1e300;
+    }
     double worst = 0.0;
-    for (std::size_t i = 0; i < a.size(); ++i) worst = std::max(worst, std::abs(a[i] - b[i]));
+    for (std::size_t i = 0; i < a.size(); ++i) {
+        worst = std::max(worst, std::abs(a[i] - b[i]));
+    }
     // worst is the largest entrywise gap; 1e300 above stands for a size mismatch
     return worst;
 }
@@ -67,7 +73,9 @@ int main() {
             eigen = run(algorithm);
         }
         for (const std::string &other : test::backends()) {
-            if (other == "eigen") continue;
+            if (other == "eigen") {
+                continue;
+            }
             const BackendScope scope(other);
             check(max_diff(eigen, run(algorithm)) < 1e-10,
                   name + ": eigen and " + other + " differ");
@@ -86,9 +94,10 @@ int main() {
         answers.push_back(Specification::unsafe_set(Polytope(Tensor({{0.0, 1.0}}), vec({-1.4})))
                               .check(R.time_interval));
     });
-    for (std::size_t i = 2; i < answers.size(); ++i)
+    for (std::size_t i = 2; i < answers.size(); ++i) {
         check(answers[i] == answers[i % 2],
               "a specification is answered differently on another backend");
+    }
 
     return test::finish("linear_sys backends");
 }

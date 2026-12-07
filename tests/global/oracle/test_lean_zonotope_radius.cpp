@@ -24,13 +24,16 @@ namespace oracle = test::oracle;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("zonotope.radiusCora", [](oracle::Random &rnd) {
-        for (const int64_t n : {2, 4, 6})
+        for (const int64_t n : {2, 4, 6}) {
             for (const int64_t m : {1, 3, 8}) {
                 const Zonotope Z = rnd.zonotope(n, m);
                 oracle::check(Z.ball_radius(), lean::Zonotope(Z).radius_cora());
             }
+        }
     });
     return test::finish("lean zonotope radius");
 }

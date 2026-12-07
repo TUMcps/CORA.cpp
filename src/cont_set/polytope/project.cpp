@@ -50,21 +50,25 @@ std::vector<int64_t> aux_all_dims(int64_t n) {
 
 /// Raises if the inputs of Polytope::project are wrong.
 void aux_check_inputs(const Polytope &self, const std::vector<int64_t> &dims) {
-    if (!(!dims.empty()))
+    if (!(!dims.empty())) {
         CORA_FAIL(Error::wrong_value,
                   std::string("project: name at least one dimension, e.g. {0, 1}"));
-    for (const int64_t d : dims)
-        if (!(d >= 0 && d < self.dim()))
+    }
+    for (const int64_t d : dims) {
+        if (!(d >= 0 && d < self.dim())) {
             CORA_FAIL(Error::wrong_value, "project: the dimension " + std::to_string(d) +
                                               " is outside 0.." + std::to_string(self.dim() - 1) +
                                               " (dimensions are 0-based)");
+        }
+    }
     // the halfspaces cannot repeat a dimension (the vertices can)
     std::vector<int64_t> sorted = dims;
     std::sort(sorted.begin(), sorted.end());
-    if (!(self.is_v_rep() || std::adjacent_find(sorted.begin(), sorted.end()) == sorted.end()))
+    if (!(self.is_v_rep() || std::adjacent_find(sorted.begin(), sorted.end()) == sorted.end())) {
         CORA_FAIL(Error::not_supported,
                   std::string("project: a repeated dimension is not supported for "
                               "halfspaces"));
+    }
 }
 
 } // namespace
@@ -75,16 +79,24 @@ void aux_check_inputs(const Polytope &self, const std::vector<int64_t> &dims) {
 Polytope Polytope::project(const std::vector<int64_t> &dims) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, dims);
+    if (checks.on()) {
+        aux_check_inputs(*this, dims);
+    }
 
     // 1. all dimensions in order: the set itself
-    if (dims == aux_all_dims(dim())) return *this;
+    if (dims == aux_all_dims(dim())) {
+        return *this;
+    }
     // 2. the vertices
-    if (is_v_rep()) return Polytope(V_.take(dims, -1));
+    if (is_v_rep()) {
+        return Polytope(V_.take(dims, -1));
+    }
     // 3. the halfspaces projected
     const std::optional<HostH> projected = priv_project_h(priv_host_h(constraints()), dims);
     // 4. no point: empty
-    if (!projected) return empty(int64_t(dims.size()));
+    if (!projected) {
+        return empty(int64_t(dims.size()));
+    }
     // 5. the rows
     const Constraints C = priv_tensors_h(A_, *projected);
     // 6. the polytope

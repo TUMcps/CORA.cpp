@@ -88,7 +88,9 @@ void same_programs() {
         std::vector<double> f(static_cast<std::size_t>(m));
         rng.uniform(f.data(), f.size(), -0.5, 0.5);
         direct.f = f;
-        for (double &x : direct.f) x = -x;
+        for (double &x : direct.f) {
+            x = -x;
+        }
         // the program with the box as bounds, solved directly
         const LinProgResult r = linprog(direct);
         const auto best = lp.maximum(f);

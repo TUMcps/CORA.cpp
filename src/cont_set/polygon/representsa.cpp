@@ -38,11 +38,16 @@ bool Polygon::representsa(const std::string &type, Tol) const {
     InputChecks checks;
 
     // 1. a polygon
-    if (type == "polygon") return true;
+    if (type == "polygon") {
+        return true;
+    }
     // 2. empty
     if (type == "emptySet") {
-        for (const Polytope &P : pieces_)
-            if (P.V().size(0) > 0) return false;
+        for (const Polytope &P : pieces_) {
+            if (P.V().size(0) > 0) {
+                return false;
+            }
+        }
         return true;
     }
     // 3. not supported

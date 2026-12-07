@@ -61,17 +61,24 @@ constexpr double kInf = std::numeric_limits<double>::infinity();
 /// Whether the columns of M1 and M2 (n x k each) agree up to order: each column of M1 takes the
 /// first unused column of M2 that equals it up to tol (CORA's compareMatrices).
 bool aux_same_columns(const Rows &M1, const Rows &M2, double tol) {
-    if (M1.size() != M2.size()) return false;
+    if (M1.size() != M2.size()) {
+        return false;
+    }
     std::vector<bool> used(M2.size(), false);
     for (const Row &a : M1) {
         bool found = false;
         for (std::size_t j = 0; j < M2.size() && !found; ++j) {
             bool equal = !used[j];
-            for (std::size_t i = 0; equal && i < a.size(); ++i)
+            for (std::size_t i = 0; equal && i < a.size(); ++i) {
                 equal = within_tol(a[i], M2[j][i], tol);
-            if (equal) found = used[j] = true;
+            }
+            if (equal) {
+                found = used[j] = true;
+            }
         }
-        if (!found) return false;
+        if (!found) {
+            return false;
+        }
     }
     return true;
 }
@@ -79,7 +86,9 @@ bool aux_same_columns(const Rows &M1, const Rows &M2, double tol) {
 /// The bounds of a one-dimensional set as its vertices (a point once), -Inf and Inf included.
 Row aux_bounds_1d(const Polytope &P) {
     Row v;
-    for (const Row &p : priv_polytope_vertices(P)) v.push_back(p[0]);
+    for (const Row &p : priv_polytope_vertices(P)) {
+        v.push_back(p[0]);
+    }
     return v;
 }
 
@@ -88,11 +97,19 @@ bool aux_equal_1d(const Row &v1, const Row &v2, double tol) {
     const auto infinite = [](const Row &v) {
         return std::any_of(v.begin(), v.end(), [](double x) { return std::isinf(x); });
     };
-    if (infinite(v1) != infinite(v2) || v1.size() != v2.size()) return false;
-    if (infinite(v1)) return v1 == v2;
+    if (infinite(v1) != infinite(v2) || v1.size() != v2.size()) {
+        return false;
+    }
+    if (infinite(v1)) {
+        return v1 == v2;
+    }
     Rows a, b;
-    for (const double x : v1) a.push_back({x});
-    for (const double x : v2) b.push_back({x});
+    for (const double x : v1) {
+        a.push_back({x});
+    }
+    for (const double x : v2) {
+        b.push_back({x});
+    }
     return aux_same_columns(a, b, tol);
 }
 
@@ -117,7 +134,9 @@ bool aux_nonredundant(const Rows &rows, std::size_t j, double tol) {
     HostH others;
     others.n = int64_t(rows[j].size()) - 1;
     for (std::size_t i = 0; i < rows.size(); ++i) {
-        if (i == j) continue;
+        if (i == j) {
+            continue;
+        }
         others.A.emplace_back(rows[i].begin(), rows[i].end() - 1);
         others.b.push_back(rows[i].back());
     }
@@ -131,11 +150,16 @@ bool aux_nonredundant(const Rows &rows, std::size_t j, double tol) {
 bool aux_rows_covered(const Rows &rows, const Rows &other, double tol) {
     for (std::size_t j = 0; j < rows.size(); ++j) {
         const bool found = std::any_of(other.begin(), other.end(), [&](const Row &r) {
-            for (std::size_t k = 0; k < r.size(); ++k)
-                if (!within_tol(r[k], rows[j][k], tol)) return false;
+            for (std::size_t k = 0; k < r.size(); ++k) {
+                if (!within_tol(r[k], rows[j][k], tol)) {
+                    return false;
+                }
+            }
             return true;
         });
-        if (!found && aux_nonredundant(rows, j, tol)) return false;
+        if (!found && aux_nonredundant(rows, j, tol)) {
+            return false;
+        }
     }
     return true;
 }
@@ -153,20 +177,29 @@ bool aux_equal_rows(const Polytope &P, const Polytope &S, double tol) {
 /// Whether two polytopes are equal where R^n decides: R^n is equal to R^n only; nothing for the
 /// others.
 std::optional<bool> aux_fullspace_cases(const Polytope &P, const Polytope &S) {
-    if (priv_is_fullspace(P)) return priv_is_fullspace(S);
-    if (priv_is_fullspace(S)) return false;
+    if (priv_is_fullspace(P)) {
+        return priv_is_fullspace(S);
+    }
+    if (priv_is_fullspace(S)) {
+        return false;
+    }
     return std::nullopt;
 }
 
 /// Whether two polytopes of dimension 2 and more, none of them R^n, are equal: two vertex sets by
 /// their extreme vertices up to order, else by their rows if full-dimensional, else by containment.
 bool aux_equal_general(const Polytope &P, const Polytope &S, double tol) {
-    if (P.is_v_rep() && S.is_v_rep())
+    if (P.is_v_rep() && S.is_v_rep()) {
         return aux_same_columns(priv_polytope_vertices(P), priv_polytope_vertices(S),
                                 numerics::kPolytopeVertexMerge);
+    }
     const bool full = P.is_full_dim(), full_S = S.is_full_dim();
-    if (full != full_S) return false;
-    if (full) return aux_equal_rows(P, S, tol);
+    if (full != full_S) {
+        return false;
+    }
+    if (full) {
+        return aux_equal_rows(P, S, tol);
+    }
     return P.contains(S, "exact", tol) && S.contains(P, "exact", tol);
 }
 
@@ -192,27 +225,30 @@ std::optional<bool> aux_by_kind(const Polytope &P, const ContSet &S, double tol)
 /// Raises if the inputs of Polytope::isequal are wrong.
 void aux_check_inputs(const Tol &tol_arg, const Tensor &like, const Polytope &S) {
     check_tol(tol_arg, like.dtype(), "isequal");
-    if (!(like.ndim() == 2 && (S.is_h_rep() ? S.A() : S.V()).ndim() == 2))
+    if (!(like.ndim() == 2 && (S.is_h_rep() ? S.A() : S.V()).ndim() == 2)) {
         CORA_FAIL(Error::not_supported,
                   std::string("isequal: it supports single polytopes, not a batch"));
+    }
 }
 
 /// Raises if the inputs of Polytope::isequal are wrong.
 void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &like,
                       const Tensor &p) {
     check_tol(tol_arg, like.dtype(), "isequal");
-    if (!(p.defined() && is_vector(p, self.dim()) && p.ndim() == 1 && like.ndim() == 2))
+    if (!(p.defined() && is_vector(p, self.dim()) && p.ndim() == 1 && like.ndim() == 2)) {
         CORA_FAIL(Error::dimension_mismatch, "isequal: a point must be a vector (" +
                                                  std::to_string(self.dim()) +
                                                  ") and the polytope single");
+    }
 }
 
 /// Raises if the inputs of Polytope::isequal with a set are wrong.
 void aux_check_inputs(const Tol &tol_arg, const Tensor &like) {
     check_tol(tol_arg, like.dtype(), "isequal");
-    if (!(like.ndim() == 2))
+    if (!(like.ndim() == 2)) {
         CORA_FAIL(Error::not_supported,
                   std::string("isequal: it supports a single polytope, not a batch"));
+    }
 }
 
 } // namespace
@@ -225,18 +261,26 @@ void aux_check_inputs(const Tol &tol_arg, const Tensor &like) {
 bool Polytope::isequal(const Polytope &S, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol_arg, is_h_rep() ? A_ : V_, S);
+    if (checks.on()) {
+        aux_check_inputs(tol_arg, is_h_rep() ? A_ : V_, S);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
     // 2. another dimension
-    if (S.dim() != dim()) return false;
+    if (S.dim() != dim()) {
+        return false;
+    }
     // 3. R^n is equal to R^n only
     const std::optional<bool> fullspace = aux_fullspace_cases(*this, S);
     // 4. the answer, if R^n decides it
-    if (fullspace) return *fullspace;
+    if (fullspace) {
+        return *fullspace;
+    }
     // 5. in 1D by the bounds
-    if (dim() == 1) return aux_equal_1d(aux_bounds_1d(*this), aux_bounds_1d(S), tol);
+    if (dim() == 1) {
+        return aux_equal_1d(aux_bounds_1d(*this), aux_bounds_1d(S), tol);
+    }
     // 6. else by the vertices or the rows
     return aux_equal_general(*this, S, tol);
 }
@@ -247,20 +291,27 @@ bool Polytope::isequal(const Polytope &S, Tol tol_arg) const {
 bool Polytope::isequal(const Tensor &p, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, is_h_rep() ? A_ : V_, p);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, is_h_rep() ? A_ : V_, p);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
     // 2. the set is that point: one vertex, equal up to tol
-    if (!representsa("point", tol)) return false;
+    if (!representsa("point", tol)) {
+        return false;
+    }
     // 3. its vertices
     const Rows vertices = priv_polytope_vertices(*this);
     // 4. the point
     const Row x = p.data();
     // 5. every vertex is the point
     return std::all_of(vertices.begin(), vertices.end(), [&](const Row &v) {
-        for (std::size_t i = 0; i < x.size(); ++i)
-            if (!within_tol(v[i], x[i], tol)) return false;
+        for (std::size_t i = 0; i < x.size(); ++i) {
+            if (!within_tol(v[i], x[i], tol)) {
+                return false;
+            }
+        }
         return true;
     });
 }
@@ -268,18 +319,26 @@ bool Polytope::isequal(const Tensor &p, Tol tol_arg) const {
 bool Polytope::isequal(const ContSet &S, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol_arg, is_h_rep() ? A_ : V_);
+    if (checks.on()) {
+        aux_check_inputs(tol_arg, is_h_rep() ? A_ : V_);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
     // 2. the sets of the same dimension
-    if (S.dim() != dim()) return false;
+    if (S.dim() != dim()) {
+        return false;
+    }
     // 3. a polytope, the empty set and the full space decide by themselves
     const std::optional<bool> by_kind = aux_by_kind(*this, S, tol);
     // 4. the answer, if there is one
-    if (by_kind) return *by_kind;
+    if (by_kind) {
+        return *by_kind;
+    }
     // 5. a set of lower precedence decides itself
-    if (precedence(S.class_id()) < precedence(class_id())) return cora::isequal(S, *this, tol);
+    if (precedence(S.class_id()) < precedence(class_id())) {
+        return cora::isequal(S, *this, tol);
+    }
     // 6. else by containment both ways
     return contains(S, "exact", tol) && less_equal(S, tol);
 }

@@ -34,13 +34,17 @@ int main() {
         // reordered generators and flipped independent generators
         const std::vector<int64_t> order = {3, 2, 1, 0};
         Exponents E;
-        for (const int64_t j : order) E.push_back(P.exponents()[std::size_t(j)]);
+        for (const int64_t j : order) {
+            E.push_back(P.exponents()[std::size_t(j)]);
+        }
         const PolyZonotope Q(P.center(), P.generators().take(order, -2),
                              P.independent_generators() * -1.0, E, P.ids());
         check(P.isequal(Q), b + ": order and the sign of independent generators");
         // swapped identifiers: the factor of identifier 1 is the second one
         Exponents Es;
-        for (const std::vector<int> &col : P.exponents()) Es.push_back({col[1], col[0]});
+        for (const std::vector<int> &col : P.exponents()) {
+            Es.push_back({col[1], col[0]});
+        }
         // the same set under the swapped identifiers, and another one
         check(P.isequal(
                   PolyZonotope(P.center(), P.generators(), P.independent_generators(), Es, {2, 1})),

@@ -60,10 +60,11 @@ Tensor Tensor::conv_transpose2d(const Tensor &kernel, const std::array<int64_t, 
     // 3. the width that a convolution of the given size would output
     const int64_t Wo = priv_conv_out(size_[1], kernel.size(3), spec, 1);
     // 4. the input is the convolution's output of the given size
-    if (size_[0] < 1 || size_[1] < 1 || Ho != size(2) || Wo != size(3))
+    if (size_[0] < 1 || size_[1] < 1 || Ho != size(2) || Wo != size(3)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "CoraTensor::conv_transpose2d: the rows are not the convolution's outputs of "
                   "an input of the given size");
+    }
     // 5. the backend transposes the convolution
     return Tensor(impl_->conv_transpose2d(*kernel.impl_, size_, spec));
 }

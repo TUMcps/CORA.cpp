@@ -40,8 +40,11 @@ namespace {
 /// The normals of the vertex differences of the piece, vertex l before m.
 std::vector<Point> aux_normals(const Piece &r) {
     std::vector<Point> out;
-    for (const Point &a : r)
-        for (const Point &b : r) out.push_back({a[1] - b[1], b[0] - a[0]});
+    for (const Point &a : r) {
+        for (const Point &b : r) {
+            out.push_back({a[1] - b[1], b[0] - a[0]});
+        }
+    }
     return out;
 }
 
@@ -50,8 +53,11 @@ bool aux_separated(const Piece &p, const Piece &q) {
     std::vector<Point> normals = aux_normals(p);
     const std::vector<Point> more = aux_normals(q);
     normals.insert(normals.end(), more.begin(), more.end());
-    for (const Point &d : normals)
-        if (priv_bound_dot(p, d) < -priv_bound_dot(q, {-d[0], -d[1]})) return true;
+    for (const Point &d : normals) {
+        if (priv_bound_dot(p, d) < -priv_bound_dot(q, {-d[0], -d[1]})) {
+            return true;
+        }
+    }
     return false;
 }
 
@@ -60,9 +66,10 @@ bool aux_separated(const Piece &p, const Piece &q) {
 
 /// Raises if the inputs of Polygon::is_intersecting are wrong.
 void aux_check_inputs(const Tol &tol) {
-    if (!(!tol || *tol == 0))
+    if (!(!tol || *tol == 0)) {
         CORA_FAIL(Error::not_supported,
                   std::string("is_intersecting: only tol = 0 is supported, as in CORALean"));
+    }
 }
 
 } // namespace
@@ -73,14 +80,20 @@ void aux_check_inputs(const Tol &tol) {
 bool Polygon::is_intersecting(const Polygon &S, Tol tol) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol);
+    if (checks.on()) {
+        aux_check_inputs(tol);
+    }
 
     // 1. the pieces of both
     const std::vector<Piece> A = priv_hosts(*this), B = priv_hosts(S);
     // 2. a pair that meets
-    for (const Piece &p : A)
-        for (const Piece &q : B)
-            if (!aux_separated(p, q)) return true;
+    for (const Piece &p : A) {
+        for (const Piece &q : B) {
+            if (!aux_separated(p, q)) {
+                return true;
+            }
+        }
+    }
     // 3. none
     return false;
 }

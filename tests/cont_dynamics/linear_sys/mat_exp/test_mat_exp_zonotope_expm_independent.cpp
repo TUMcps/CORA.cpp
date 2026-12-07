@@ -44,10 +44,11 @@ void expm_encloses_the_exponentials(const std::string &b) {
     for (const int64_t order : {4, 8}) {
         const Interval box = mat_exp::expm_independent(A, order).interval();
         bool inside = true;
-        for (int trial = 0; trial < 20; ++trial)
+        for (int trial = 0; trial < 20; ++trial) {
             inside =
                 inside &&
                 box.contains(test::exponential(test::member(A, test::coefficients(rng, 2))), 1e-12);
+        }
         check(inside, b + ": exp(M) of every member is inside, order " + std::to_string(order));
     }
     const Zonotope order2 = mat_exp::expm_independent(A, 2);

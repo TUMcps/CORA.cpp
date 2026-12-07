@@ -83,9 +83,13 @@ Vec aux_matmul(const Vec &L, const Vec &R, int64_t a, int64_t n, int64_t b) {
         double *row = &out[std::size_t(i * b)];
         for (int64_t k = n - 1; k >= 0; --k) {
             const double x = L[std::size_t(i * n + k)];
-            if (x == 0) continue;
+            if (x == 0) {
+                continue;
+            }
             const double *r = &R[std::size_t(k * b)];
-            for (int64_t j = 0; j < b; ++j) row[j] = x * r[j] + row[j];
+            for (int64_t j = 0; j < b; ++j) {
+                row[j] = x * r[j] + row[j];
+            }
         }
     }
     return out;
@@ -102,7 +106,9 @@ std::pair<Vec, Vec> aux_mul_vec(const Vec &M, const Vec &x, int64_t q, int64_t n
     Vec mid(q), half(q);
     for (int64_t l = 0; l < q; ++l) {
         double sum = 0;
-        for (int64_t k = n - 1; k >= 0; --k) sum = M[std::size_t(l * n + k)] * x[k] + sum;
+        for (int64_t k = n - 1; k >= 0; --k) {
+            sum = M[std::size_t(l * n + k)] * x[k] + sum;
+        }
         std::tie(mid[l], half[l]) = aux_mid(sum, sum);
     }
     return {std::move(mid), std::move(half)};
@@ -129,10 +135,11 @@ struct State {
 /// step_verifyZonoMagFloat: |c| + sum_j |g_j|.
 Vec aux_mag(const State &st, int64_t n, int64_t m) {
     Vec out(n);
-    for (int64_t l = 0; l < n; ++l)
+    for (int64_t l = 0; l < n; ++l) {
         out[l] = lean_absolute(st.c[l]) + lean_sum(m, [&](int64_t j) {
                      return lean_absolute(st.G[std::size_t(l * m + j)]);
                  });
+    }
     return out;
 }
 
@@ -170,7 +177,9 @@ State aux_carry(const Vec &s, const Vec &D, double r, const Vec &w_lo, const Vec
     // Phi and its error, the same way
     out.Phi = aux_matmul(D, st.Phi, n, n, n);
     Vec width(out.Phi.size());
-    for (std::size_t e = 0; e < width.size(); ++e) width[e] = out.Phi[e] - out.Phi[e];
+    for (std::size_t e = 0; e < width.size(); ++e) {
+        width[e] = out.Phi[e] - out.Phi[e];
+    }
     const double local_p = r * aux_scaled_norm(s, st.Phi);
     const double width_p = aux_scaled_norm(s, width);
     out.phi = ((norm_e * st.phi) + local_p) + width_p;
@@ -186,7 +195,9 @@ void aux_weight(const LyapunovCertificate &c, const Vec &s, double dt, const Sta
     const auto n = int64_t(s.size());
     const double g = std::exp(c.rate * dt);
     double count = 0.0;
-    for (int64_t i = 0; i < n; ++i) count = 1.0 + count;
+    for (int64_t i = 0; i < n; ++i) {
+        count = 1.0 + count;
+    }
     const double kn =
         (std::sqrt(c.upper) * std::sqrt(count)) * lean_max_over(n, [&](int64_t i) { return s[i]; });
     const double back =
@@ -212,27 +223,40 @@ Vecs aux_box_out(const Vecs &L, const std::vector<char> &keep, Vec &b) {
             stay.push_back(L[g]);
             continue;
         }
-        for (std::size_t i = 0; i < n; ++i) out[i] = out[i] + lean_absolute(L[g][i]);
+        for (std::size_t i = 0; i < n; ++i) {
+            out[i] = out[i] + lean_absolute(L[g][i]);
+        }
     }
-    for (std::size_t i = 0; i < n; ++i) b[i] = b[i] + out[i];
+    for (std::size_t i = 0; i < n; ++i) {
+        b[i] = b[i] + out[i];
+    }
     return stay;
 }
 
 /// step_verifyGirardFloat: sum |g_i| - max |g_i|, both folded from the first entry.
 double aux_girard(const Vec &g) {
     double sum = 0, mx = 0;
-    for (double x : g) sum = sum + lean_absolute(x);
-    for (double x : g) mx = lean_maximum(mx, lean_absolute(x));
+    for (double x : g) {
+        sum = sum + lean_absolute(x);
+    }
+    for (double x : g) {
+        mx = lean_maximum(mx, lean_absolute(x));
+    }
     return sum - mx;
 }
 
 /// step_verifyGirardHatFloat: |g| with its first largest entry set to 0.
 Vec aux_girard_hat(const Vec &g) {
     std::size_t idx = 0;
-    for (std::size_t i = 1; i < g.size(); ++i)
-        if (!(lean_absolute(g[i]) <= lean_absolute(g[idx]))) idx = i;
+    for (std::size_t i = 1; i < g.size(); ++i) {
+        if (!(lean_absolute(g[i]) <= lean_absolute(g[idx]))) {
+            idx = i;
+        }
+    }
     Vec out(g.size());
-    for (std::size_t i = 0; i < g.size(); ++i) out[i] = i == idx ? 0.0 : lean_absolute(g[i]);
+    for (std::size_t i = 0; i < g.size(); ++i) {
+        out[i] = i == idx ? 0.0 : lean_absolute(g[i]);
+    }
     return out;
 }
 
@@ -249,8 +273,9 @@ VerifyZono aux_of_boxes(const Vec &cen_lo, const Vec &cen_hi, const Vecs &cols_l
     Z.r.resize(n);
     Vec cm_half(n), gh_sum(n, 0.0);
     // the center, then each generator: midpoints, their half-widths summed
-    for (std::size_t l = 0; l < n; ++l)
+    for (std::size_t l = 0; l < n; ++l) {
         std::tie(Z.c[l], cm_half[l]) = aux_mid(cen_lo[l], cen_hi[l]);
+    }
     for (std::size_t g = 0; g < cols_lo.size(); ++g) {
         Vec mid(n);
         for (std::size_t l = 0; l < n; ++l) {
@@ -261,8 +286,12 @@ VerifyZono aux_of_boxes(const Vec &cen_lo, const Vec &cen_hi, const Vecs &cols_l
         Z.G.push_back(std::move(mid));
     }
     // the generators P stay, the half-widths join the box
-    for (const Vec &g : P) Z.G.push_back(g);
-    for (std::size_t l = 0; l < n; ++l) Z.r[l] = (rad[l] + cm_half[l]) + gh_sum[l];
+    for (const Vec &g : P) {
+        Z.G.push_back(g);
+    }
+    for (std::size_t l = 0; l < n; ++l) {
+        Z.r[l] = (rad[l] + cm_half[l]) + gh_sum[l];
+    }
     return Z;
 }
 
@@ -276,17 +305,23 @@ VerifyZono aux_map(const Vec &C, const VerifyZono &T, int64_t q, int64_t n) {
     Vec hsum(q, 0.0);
     auto add = [&](const Vec &x) {
         auto [gm, gh] = aux_mul_vec(C, x, q, n);
-        for (int64_t l = 0; l < q; ++l) hsum[l] = hsum[l] + gh[l];
+        for (int64_t l = 0; l < q; ++l) {
+            hsum[l] = hsum[l] + gh[l];
+        }
         Y.G.push_back(std::move(gm));
     };
-    for (const Vec &g : T.G) add(g);
+    for (const Vec &g : T.G) {
+        add(g);
+    }
     for (int64_t i = 0; i < n; ++i) {
         Vec e(n, 0.0);
         e[i] = T.r[i];
         add(e);
     }
     Y.r.resize(q);
-    for (int64_t l = 0; l < q; ++l) Y.r[l] = ch[l] + hsum[l];
+    for (int64_t l = 0; l < q; ++l) {
+        Y.r[l] = ch[l] + hsum[l];
+    }
     return Y;
 }
 
@@ -307,7 +342,9 @@ double aux_support(const VerifyZono &Z, const Vec &l, const Vec &w) {
     Vec mu(q), al(q);
     for (int64_t i = 0; i < q; ++i) {
         double sg = 0;
-        for (const Vec &g : Z.G) sg = sg + lean_absolute(g[i]);
+        for (const Vec &g : Z.G) {
+            sg = sg + lean_absolute(g[i]);
+        }
         mu[i] = (lean_absolute(Z.c[i]) + sg) + Z.r[i];
         al[i] = lean_absolute(l[i]);
     }
@@ -316,14 +353,21 @@ double aux_support(const VerifyZono &Z, const Vec &l, const Vec &w) {
 
 /// step_verifyFarkasFloat: lambda >= 0 and lambda'b < inf_Z (H'lambda)'y.
 bool aux_farkas(const VerifyZono &Z, const VerifySpecSet &S, const Vec &lam) {
-    if (lam.size() != S.b.size()) return false;
-    for (double v : lam)
-        if (!(0.0 <= v)) return false;
+    if (lam.size() != S.b.size()) {
+        return false;
+    }
+    for (double v : lam) {
+        if (!(0.0 <= v)) {
+            return false;
+        }
+    }
     const std::size_t q = Z.c.size();
     Vec hi(q, 0.0), neg(q), width(q);
     double lb = 0;
     for (std::size_t k = 0; k < lam.size(); ++k) {
-        for (std::size_t i = 0; i < q; ++i) hi[i] = hi[i] + lam[k] * S.a[k][i];
+        for (std::size_t i = 0; i < q; ++i) {
+            hi[i] = hi[i] + lam[k] * S.a[k][i];
+        }
         lb = lb + lam[k] * S.b[k];
     }
     for (std::size_t i = 0; i < q; ++i) {
@@ -338,7 +382,9 @@ std::optional<Vec> aux_cramer(const VerifySpecSet &S, double d0, double d1, std:
                               std::size_t j) {
     auto x = [&](std::size_t k, std::size_t c) { return c < S.a[k].size() ? S.a[k][c] : 0.0; };
     const double det = x(i, 0) * x(j, 1) - x(i, 1) * x(j, 0);
-    if (det <= 0 && 0 <= det) return std::nullopt;
+    if (det <= 0 && 0 <= det) {
+        return std::nullopt;
+    }
     Vec lam(S.b.size(), 0.0);
     lam[i] = (d0 * x(j, 1) - d1 * x(j, 0)) / det;
     lam[j] = (x(i, 0) * d1 - x(i, 1) * d0) / det;
@@ -352,16 +398,25 @@ bool aux_apart(const VerifyZono &Z, const VerifySpecSet &S) {
     for (std::size_t k = 0; k < r; ++k) {
         Vec unit(r, 0.0);
         unit[k] = 1.0;
-        if (aux_farkas(Z, S, unit)) return true;
+        if (aux_farkas(Z, S, unit)) {
+            return true;
+        }
     }
-    if (Z.c.size() != 2) return false;
-    for (const Vec &g : Z.G)
-        for (const auto &[d0, d1] : {std::pair{-g[1], g[0]}, std::pair{g[1], -g[0]}})
-            for (std::size_t i = 0; i < r; ++i)
+    if (Z.c.size() != 2) {
+        return false;
+    }
+    for (const Vec &g : Z.G) {
+        for (const auto &[d0, d1] : {std::pair{-g[1], g[0]}, std::pair{g[1], -g[0]}}) {
+            for (std::size_t i = 0; i < r; ++i) {
                 for (std::size_t j = i + 1; j < r; ++j) {
                     const std::optional<Vec> lam = aux_cramer(S, d0, d1, i, j);
-                    if (lam && aux_farkas(Z, S, *lam)) return true;
+                    if (lam && aux_farkas(Z, S, *lam)) {
+                        return true;
+                    }
                 }
+            }
+        }
+    }
     return false;
 }
 
@@ -417,21 +472,32 @@ VerifyZono aux_interval(const Vec &s, const VerifyCorrection &F, const Vec &gu_l
 // The specifications and the reduction ------------------------------------------------------------
 
 bool priv_verify_spec_holds(const VerifyZono &Z, const VerifySpecSet &S) {
-    if (!S.safe) return aux_apart(Z, S);
+    if (!S.safe) {
+        return aux_apart(Z, S);
+    }
     const Vec zero(Z.c.size(), 0.0);
-    for (std::size_t k = 0; k < S.b.size(); ++k)
-        if (!(aux_support(Z, S.a[k], zero) < S.b[k])) return false;
+    for (std::size_t k = 0; k < S.b.size(); ++k) {
+        if (!(aux_support(Z, S.a[k], zero) < S.b[k])) {
+            return false;
+        }
+    }
     return true;
 }
 
 Vecs priv_verify_girard_reduce(Vecs P, Vecs added, Vec &b, double budget) {
     // the axis-aligned new generators into the box, the others appended
     std::vector<char> keep(added.size());
-    for (std::size_t g = 0; g < added.size(); ++g) keep[g] = !(aux_girard(added[g]) <= 0);
-    for (Vec &g : aux_box_out(added, keep, b)) P.push_back(std::move(g));
+    for (std::size_t g = 0; g < added.size(); ++g) {
+        keep[g] = !(aux_girard(added[g]) <= 0);
+    }
+    for (Vec &g : aux_box_out(added, keep, b)) {
+        P.push_back(std::move(g));
+    }
     // the generators in increasing order of the metric (stable)
     std::vector<double> gir(P.size());
-    for (std::size_t g = 0; g < P.size(); ++g) gir[g] = aux_girard(P[g]);
+    for (std::size_t g = 0; g < P.size(); ++g) {
+        gir[g] = aux_girard(P[g]);
+    }
     std::vector<std::size_t> order(P.size());
     std::iota(order.begin(), order.end(), 0);
     std::stable_sort(order.begin(), order.end(),
@@ -442,15 +508,21 @@ Vecs priv_verify_girard_reduce(Vecs P, Vecs added, Vec &b, double budget) {
     std::size_t count = 0;
     for (const std::size_t g : order) {
         const Vec hat = aux_girard_hat(P[g]);
-        for (std::size_t i = 0; i < n; ++i) S[i] = S[i] + hat[i];
+        for (std::size_t i = 0; i < n; ++i) {
+            S[i] = S[i] + hat[i];
+        }
         const double omega = 4.0 * lean_sum(int64_t(n), [&](int64_t i) {
                                  return S[std::size_t(i)] * S[std::size_t(i)];
                              });
-        if (!(omega <= budget * budget)) break;
+        if (!(omega <= budget * budget)) {
+            break;
+        }
         ++count;
     }
     std::vector<char> stay(P.size(), 1);
-    for (std::size_t i = 0; i < count; ++i) stay[order[i]] = 0;
+    for (std::size_t i = 0; i < count; ++i) {
+        stay[order[i]] = 0;
+    }
     return aux_box_out(P, stay, b);
 }
 
@@ -461,21 +533,28 @@ VerifyZonotopePass::VerifyZonotopePass(VerifyZonoSystem sys)
     : sys_(std::move(sys)), powers_(sys_.A.data(), sys_.n) {
     const int64_t n = sys_.n, k = sys_.k, p = sys_.p;
     s_ = priv_verify_balance_scales(powers_.A(), n);
-    for (double v : s_) scales_ok_ = scales_ok_ && 0 < v;
+    for (double v : s_) {
+        scales_ok_ = scales_ok_ && 0 < v;
+    }
     // [B uc] and [B GU], points at nearest
     u0_.assign(n, 0.0);
     MU_.assign(std::size_t(n * p), 0.0);
     for (int64_t l = 0; l < n; ++l) {
         u0_[l] =
             lean_sum(k, [&](int64_t j) { return sys_.B[std::size_t(l * k + j)] * sys_.uc[j]; });
-        for (int64_t c = 0; c < p; ++c)
+        for (int64_t c = 0; c < p; ++c) {
             MU_[std::size_t(l * p + c)] = lean_sum(k, [&](int64_t j) {
                 return sys_.B[std::size_t(l * k + j)] * sys_.GU[std::size_t(j * p + c)];
             });
+        }
     }
     // which input parts are nonzero
-    for (double v : u0_) has_u_ = has_u_ || !(v <= 0 && 0 <= v);
-    for (double v : MU_) has_m_ = has_m_ || !(v <= 0 && 0 <= v);
+    for (double v : u0_) {
+        has_u_ = has_u_ || !(v <= 0 && 0 <= v);
+    }
+    for (double v : MU_) {
+        has_m_ = has_m_ || !(v <= 0 && 0 <= v);
+    }
 }
 
 void VerifyZonotopePass::set_weight(std::vector<double> P, std::vector<double> L, double a) {
@@ -498,10 +577,15 @@ VerifyZonotopePass::Step &VerifyZonotopePass::step(double dt, bool full) {
                 Vec(n, 0.0), Vec(n, 0.0), {}, Vec(std::size_t(n * p), 0.0), Vec(n, 0.0)};
         }
         // the ball's center on the host, and the row magnitudes of the orders folded in order
-        if (S.ball) S.D = S.ball->D.data();
+        if (S.ball) {
+            S.D = S.ball->D.data();
+        }
         S.vs.assign(n, 0.0);
-        for (int64_t l = 0; S.input && l < n; ++l)
-            for (const Vec &V : S.input->V) S.vs[l] = S.vs[l] + aux_row_mag(V, l, p);
+        for (int64_t l = 0; S.input && l < n; ++l) {
+            for (const Vec &V : S.input->V) {
+                S.vs[l] = S.vs[l] + aux_row_mag(V, l, p);
+            }
+        }
         // G u0 as a box, each entry summed from the last index
         S.gu_lo.assign(n, 0.0);
         S.gu_hi.assign(n, 0.0);
@@ -513,7 +597,9 @@ VerifyZonotopePass::Step &VerifyZonotopePass::step(double dt, bool full) {
                 double lo = 0, hi = 0;
                 for (int64_t j = n - 1; j >= 0; --j) {
                     const double u = u0_[j];
-                    if (u == 0) continue;
+                    if (u == 0) {
+                        continue;
+                    }
                     const double a = G->inf[std::size_t(l * n + j)] * u;
                     const double b = G->sup[std::size_t(l * n + j)] * u;
                     lo = lean_minimum(a, b) + lo;
@@ -536,23 +622,35 @@ std::optional<std::vector<std::optional<VerifyZonoStep>>>
 VerifyZonotopePass::run(const std::vector<VerifySpecSet> &specs,
                         const std::vector<VerifyGridStep> &grid, std::size_t *failed) {
     const int64_t n = sys_.n, m = sys_.m, p = sys_.p;
-    if (failed) *failed = grid.size();
-    if (!scales_ok_) return std::nullopt;
+    if (failed) {
+        *failed = grid.size();
+    }
+    if (!scales_ok_) {
+        return std::nullopt;
+    }
     // the state at t = 0: <x0, G0>, Phi = I, no errors, no input
     State st;
     st.c = sys_.x0;
     st.G = sys_.G0;
     st.Phi.assign(std::size_t(n * n), 0.0);
-    for (int64_t i = 0; i < n; ++i) st.Phi[std::size_t(i * n + i)] = 1.0;
+    for (int64_t i = 0; i < n; ++i) {
+        st.Phi[std::size_t(i * n + i)] = 1.0;
+    }
     st.b.assign(n, 0.0);
     std::vector<std::optional<VerifyZonoStep>> out;
     out.reserve(grid.size());
     // step by step: the cached data of the step size, the input, the carry, the output set
     for (const VerifyGridStep &g : grid) {
-        if (failed) *failed = out.size();
-        if (!(0 < g.dt)) return std::nullopt;
+        if (failed) {
+            *failed = out.size();
+        }
+        if (!(0 < g.dt)) {
+            return std::nullopt;
+        }
         Step &S = step(g.dt, g.full);
-        if (!S.ball || !S.input || !S.gu_ok) return std::nullopt;
+        if (!S.ball || !S.input || !S.gu_ok) {
+            return std::nullopt;
+        }
         const VerifyInputSolution &I = *S.input;
         // step_verifyZonoInputStepFloat: the orders carried by Phi, the remainder, the reduction
         Vecs added;
@@ -564,9 +662,13 @@ VerifyZonotopePass::run(const std::vector<VerifySpecSet> &specs,
                     std::fill(row.begin(), row.end(), 0.0);
                     for (int64_t k = n - 1; k >= 0; --k) {
                         const double x = st.Phi[std::size_t(l * n + k)];
-                        if (x == 0) continue;
+                        if (x == 0) {
+                            continue;
+                        }
                         const double *r = &I.V[i][std::size_t(k * p)];
-                        for (int64_t j = 0; j < p; ++j) row[j] = x * r[j] + row[j];
+                        for (int64_t j = 0; j < p; ++j) {
+                            row[j] = x * r[j] + row[j];
+                        }
                     }
                     later[l] =
                         later[l] + lean_sum(p, [&](int64_t j) { return lean_absolute(row[j]); });
@@ -575,14 +677,17 @@ VerifyZonotopePass::run(const std::vector<VerifySpecSet> &specs,
             }
             const Vec X = aux_matmul(st.Phi, I.V[i], n, n, p);
             // the first order: its columns are generators, its widths (0 at nearest) the box
-            for (int64_t l = 0; l < n; ++l)
+            for (int64_t l = 0; l < n; ++l) {
                 first[l] = lean_sum(p, [&](int64_t j) {
                     const double x = X[std::size_t(l * p + j)];
                     return x - x;
                 });
+            }
             for (int64_t j = 0; j < p; ++j) {
                 Vec col(n);
-                for (int64_t l = 0; l < n; ++l) col[l] = X[std::size_t(l * p + j)];
+                for (int64_t l = 0; l < n; ++l) {
+                    col[l] = X[std::size_t(l * p + j)];
+                }
                 added.push_back(std::move(col));
             }
         }
@@ -605,25 +710,34 @@ VerifyZonotopePass::run(const std::vector<VerifySpecSet> &specs,
         // step_verifyZonoWeightedFloat: the weight's carry, if a certificate is accepted
         if (cert_ && cert_->ok) {
             double range = 1.0;
-            for (int i = 0; i < 29; ++i) range = range + range;
-            if (!(cert_->rate * g.dt <= range)) return std::nullopt;
+            for (int i = 0; i < 29; ++i) {
+                range = range + range;
+            }
+            if (!(cert_->rate * g.dt <= range)) {
+                return std::nullopt;
+            }
             aux_weight(*cert_, s_, g.dt, st, st2);
         }
         // a full step: the time-interval set in the outputs, and its flags
         if (!g.full) {
             out.emplace_back(std::nullopt);
         } else {
-            if (!S.F) return std::nullopt;
+            if (!S.F) {
+                return std::nullopt;
+            }
             VerifyZonoStep z;
             z.Y =
                 aux_map(sys_.C, aux_interval(s_, *S.F, S.gu_lo, S.gu_hi, st, st2, n, m), sys_.q, n);
-            for (const VerifySpecSet &spec : specs)
+            for (const VerifySpecSet &spec : specs) {
                 z.flags.push_back(priv_verify_spec_holds(z.Y, spec));
+            }
             out.emplace_back(std::move(z));
         }
         st = std::move(st2);
     }
-    if (failed) *failed = grid.size();
+    if (failed) {
+        *failed = grid.size();
+    }
     return out;
 }
 
@@ -633,24 +747,35 @@ VerifyZonotopePass::run(const std::vector<VerifySpecSet> &specs,
 bool VerifyZonotopePass::witness(const VerifySpecSet &S, double t, const Vec &b, const Vec &beta) {
     const int64_t n = sys_.n, m = sys_.m, k = sys_.k, p = sys_.p, q = sys_.q;
     bool ok = 0 < t && scales_ok_;
-    for (double v : b) ok = ok && lean_absolute(v) <= 1.0;
-    for (double v : beta) ok = ok && lean_absolute(v) <= 1.0;
+    for (double v : b) {
+        ok = ok && lean_absolute(v) <= 1.0;
+    }
+    for (double v : beta) {
+        ok = ok && lean_absolute(v) <= 1.0;
+    }
     // x0 + G0 b and B (uc + GU beta), points at nearest
     Vec x0(n), u(k), U0(n);
-    for (int64_t i = 0; i < n; ++i)
+    for (int64_t i = 0; i < n; ++i) {
         x0[i] = sys_.x0[i] +
                 lean_sum(m, [&](int64_t j) { return sys_.G0[std::size_t(i * m + j)] * b[j]; });
-    for (int64_t i = 0; i < k; ++i)
+    }
+    for (int64_t i = 0; i < k; ++i) {
         u[i] = sys_.uc[i] +
                lean_sum(p, [&](int64_t j) { return sys_.GU[std::size_t(i * p + j)] * beta[j]; });
-    for (int64_t i = 0; i < n; ++i)
+    }
+    for (int64_t i = 0; i < n; ++i) {
         U0[i] = lean_sum(k, [&](int64_t j) { return sys_.B[std::size_t(i * k + j)] * u[j]; });
+    }
     // e^{A t} as a ball and the input's solution over [0, t]
     const std::optional<VerifyExpBall> ball = priv_verify_exp_ball(sys_.A, s_, t);
-    if (!ball) return false;
+    if (!ball) {
+        return false;
+    }
     const std::optional<VerifyInputSolution> I =
         priv_verify_input_solution(powers_, s_, t, U0, {}, 0);
-    if (!I) return false;
+    if (!I) {
+        return false;
+    }
     // x(t) within e r nu s of D x0 + w
     const Vec DX = aux_matmul(ball->D.data(), x0, n, n, 1);
     const double nu = lean_maximum(0.0, lean_max_over(n, [&](int64_t i) {
@@ -679,17 +804,26 @@ bool VerifyZonotopePass::witness(const VerifySpecSet &S, double t, const Vec &b,
     auto up = [&](const Vec &a) {
         return lean_sum(q, [&](int64_t i) { return lean_maximum(a[i] * ylo[i], a[i] * yhi[i]); });
     };
-    if (!ok) return false;
+    if (!ok) {
+        return false;
+    }
     if (S.safe) {
         for (std::size_t r = 0; r < S.b.size(); ++r) {
             Vec na(q);
-            for (int64_t i = 0; i < q; ++i) na[i] = -S.a[r][i];
-            if (S.b[r] < -up(na)) return true;
+            for (int64_t i = 0; i < q; ++i) {
+                na[i] = -S.a[r][i];
+            }
+            if (S.b[r] < -up(na)) {
+                return true;
+            }
         }
         return false;
     }
-    for (std::size_t r = 0; r < S.b.size(); ++r)
-        if (!(up(S.a[r]) <= S.b[r])) return false;
+    for (std::size_t r = 0; r < S.b.size(); ++r) {
+        if (!(up(S.a[r]) <= S.b[r])) {
+            return false;
+        }
+    }
     return true;
 }
 

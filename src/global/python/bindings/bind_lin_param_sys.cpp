@@ -24,14 +24,17 @@ void bind_lin_param_sys(py::module_ &m) {
         .def(py::init([](const Zonotope &A, const py::object &B, const py::object &c,
                          const std::string &type) {
                  const auto opt = [](const py::object &o, const char *what, bool is_matrix) {
-                     if (o.is_none()) return std::optional<Tensor>();
+                     if (o.is_none()) {
+                         return std::optional<Tensor>();
+                     }
                      return std::optional<Tensor>(is_matrix ? matrix_of(o, what)
                                                             : point_of(o, what));
                  };
                  // constant or varying parameters, as CORA's 'constParam' and 'varParam'
-                 if (type != "constant" && type != "varying")
+                 if (type != "constant" && type != "varying") {
                      CORA_FAIL(Error::wrong_value,
                                "LinParamSys: type is 'constant' or 'varying', got '" + type + "'");
+                 }
                  return LinParamSys(A, opt(B, "B", true), opt(c, "c", false),
                                     type == "constant" ? ParamType::constant : ParamType::varying);
              }),

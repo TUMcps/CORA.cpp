@@ -36,11 +36,12 @@ namespace {
 
 /// Raises if the inputs of LevelSet::gradient are wrong.
 void aux_check_inputs(const LevelSet &self, int64_t i, int64_t j) {
-    if (!(i >= 0 && i < self.num_equations() && j >= 0 && j < self.dim()))
+    if (!(i >= 0 && i < self.num_equations() && j >= 0 && j < self.dim())) {
         CORA_FAIL(Error::wrong_value, "gradient: the constraint " + std::to_string(i) +
                                           " and state " + std::to_string(j) + " must lie in " +
                                           std::to_string(self.num_equations()) + " x " +
                                           std::to_string(self.dim()));
+    }
 }
 
 } // namespace
@@ -51,7 +52,9 @@ void aux_check_inputs(const LevelSet &self, int64_t i, int64_t j) {
 const Expr &LevelSet::gradient(int64_t i, int64_t j) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, i, j);
+    if (checks.on()) {
+        aux_check_inputs(*this, i, j);
+    }
 
     // 1. the entry
     return grad_[std::size_t(i)][std::size_t(j)];

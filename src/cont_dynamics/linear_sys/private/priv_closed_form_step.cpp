@@ -43,15 +43,20 @@ using Mat = std::vector<double>;
 
 /// The first order from taylor_terms (within 4096 orders) with norm <= (order + 2) / 2.
 std::optional<int> aux_admissible_order(double norm, int taylor_terms) {
-    for (int eta = taylor_terms; eta < taylor_terms + 4096; ++eta)
-        if (norm <= double(eta + 2) * 0.5) return eta;
+    for (int eta = taylor_terms; eta < taylor_terms + 4096; ++eta) {
+        if (norm <= double(eta + 2) * 0.5) {
+            return eta;
+        }
+    }
     return std::nullopt;
 }
 
 /// B = |A| dt.
 Mat aux_magnitude_scaled(const Tensor &A, double dt) {
     Mat B = A.abs().data();
-    for (double &x : B) x = priv_float_mul(dt, x);
+    for (double &x : B) {
+        x = priv_float_mul(dt, x);
+    }
     return B;
 }
 
@@ -64,7 +69,9 @@ std::vector<Mat> aux_taylor_sums(const Mat &M, std::size_t n, int orders) {
         P = priv_float_dense_matmul(M, P, n);
         const double inv = 1.0 / priv_float_factorial(k + 1);
         Mat S = priv_float_dense_scale(inv, P);
-        for (std::size_t e = 0; e < S.size(); ++e) S[e] += sums.back()[e];
+        for (std::size_t e = 0; e < S.size(); ++e) {
+            S[e] += sums.back()[e];
+        }
         sums.push_back(std::move(S));
     }
     return sums;
@@ -75,11 +82,12 @@ std::vector<Mat> aux_taylor_sums(const Mat &M, std::size_t n, int orders) {
 std::pair<Mat, Mat> aux_hull_of_terms(const std::vector<std::pair<Mat, Mat>> &terms,
                                       std::size_t entries, const Mat &r) {
     Mat lo(entries, 0.0), hi(entries, 0.0);
-    for (std::size_t i = terms.size(); i-- > 0;)
+    for (std::size_t i = terms.size(); i-- > 0;) {
         for (std::size_t e = 0; e < entries; ++e) {
             lo[e] = std::min(terms[i].first[e], 0.0) + lo[e];
             hi[e] = std::max(terms[i].second[e], 0.0) + hi[e];
         }
+    }
     for (std::size_t e = 0; e < entries; ++e) {
         lo[e] -= r[e];
         hi[e] += r[e];
@@ -94,8 +102,9 @@ Mat aux_entrywise_remainder(const Tensor &A, double r, int eta) {
     const std::vector<Mat> B_sums = aux_taylor_sums(B, n, eta + 8);
     const double tail = priv_float_remainder_bound(priv_float_dense_norm(B, n), eta + 8);
     Mat W(n * n);
-    for (std::size_t e = 0; e < W.size(); ++e)
+    for (std::size_t e = 0; e < W.size(); ++e) {
         W[e] = (B_sums[std::size_t(eta) + 8][e] + tail) - B_sums[std::size_t(eta)][e];
+    }
     return W;
 }
 
@@ -125,14 +134,18 @@ Mat aux_squaring_remainder(const Tensor &A, double r, int eta, int halvings) {
     const Mat X = aux_exp_squaring(A.abs().data(), n, r, halvings).second;
     const Mat T = aux_taylor_sums(aux_magnitude_scaled(A, r), n, eta).back();
     Mat W(n * n);
-    for (std::size_t e = 0; e < W.size(); ++e) W[e] = X[e] - T[e];
+    for (std::size_t e = 0; e < W.size(); ++e) {
+        W[e] = X[e] - T[e];
+    }
     return W;
 }
 
 /// The powers A^0 to A^eta by left multiplication.
 std::vector<Mat> aux_powers(const Mat &a, std::size_t n, int eta) {
     std::vector<Mat> powers{priv_float_dense_identity(n)};
-    for (int i = 1; i <= eta; ++i) powers.push_back(priv_float_dense_matmul(a, powers.back(), n));
+    for (int i = 1; i <= eta; ++i) {
+        powers.push_back(priv_float_dense_matmul(a, powers.back(), n));
+    }
     return powers;
 }
 
@@ -163,22 +176,31 @@ std::pair<Mat, Mat> aux_input_correction(std::size_t n, double r, int eta,
 
 /// Whether every entry of the box is finite.
 bool aux_finite(const Interval &I) {
-    for (const Tensor &T : {I.inf(), I.sup()})
-        for (const double x : T.data())
-            if (!std::isfinite(x)) return false;
+    for (const Tensor &T : {I.inf(), I.sup()}) {
+        for (const double x : T.data()) {
+            if (!std::isfinite(x)) {
+                return false;
+            }
+        }
+    }
     return true;
 }
 
 bool aux_finite(const Tensor &T) {
-    for (const double x : T.data())
-        if (!std::isfinite(x)) return false;
+    for (const double x : T.data()) {
+        if (!std::isfinite(x)) {
+            return false;
+        }
+    }
     return true;
 }
 
 /// r W.
 Mat aux_scaled(const Mat &W, double r) {
     Mat out(W);
-    for (double &x : out) x = r * x;
+    for (double &x : out) {
+        x = r * x;
+    }
     return out;
 }
 
@@ -212,7 +234,9 @@ Zonotope aux_input_solution(const std::vector<Interval> &terms, const Interval &
         center = center + Z.center();
         generators.push_back(Z.generators());
     };
-    for (std::size_t i = 1; i < terms.size(); ++i) add(terms[i]);
+    for (std::size_t i = 1; i < terms.size(); ++i) {
+        add(terms[i]);
+    }
     add(remainder);
     return {center, Tensor::concat(generators, -2)};
 }
@@ -244,10 +268,12 @@ EntrywiseCorrections aux_on(const Tensor &A, const HostCorrections &h) {
 std::optional<int> priv_closed_form_halvings(const Tensor &A, double time_step) {
     const std::size_t n = std::size_t(A.size(-1));
     const Mat a = A.data();
-    for (int s = 0; s < 128; ++s)
+    for (int s = 0; s < 128; ++s) {
         if (priv_float_dense_norm(priv_float_dense_scale(priv_float_halved(time_step, s), a), n) <=
-            0.5)
+            0.5) {
             return s;
+        }
+    }
     return std::nullopt;
 }
 
@@ -262,7 +288,9 @@ std::optional<EntrywiseCorrections> priv_entrywise_corrections(const Tensor &A, 
                                                                int taylor_terms) {
     // the admissible order, then the remainder at it and F and G
     const std::optional<int> order = priv_closed_form_order(A, time_step, taylor_terms);
-    if (!order) return std::nullopt;
+    if (!order) {
+        return std::nullopt;
+    }
     return aux_corrections(A, time_step, *order, aux_entrywise_remainder(A, time_step, *order),
                            priv_float_corr_coeff_low_tight);
 }
@@ -272,7 +300,9 @@ std::optional<EntrywiseCorrections> priv_squaring_corrections(const Tensor &A, d
     // the halvings of |A| dt, then the remainder by squaring and F and G at the order asked for
     const std::optional<int> halvings = priv_closed_form_halvings(A.abs(), time_step);
     // exception 4: no count below 128 halves |A| dt to norm 1/2, the callers keep CORA's expm
-    if (!halvings) return std::nullopt;
+    if (!halvings) {
+        return std::nullopt;
+    }
     // CORA's coefficient, bounded from below (corrCoeffLowTight)
     return aux_corrections(A, time_step, taylor_terms,
                            aux_squaring_remainder(A, time_step, taylor_terms, *halvings),
@@ -285,7 +315,9 @@ std::optional<EntrywiseCorrections> priv_squaring_corrections(const Tensor &A, d
 std::optional<Tensor> priv_squaring_remainder(const Tensor &A, double time_step, int taylor_terms) {
     // the halvings of |A| dt, then the remainder by squaring
     const std::optional<int> halvings = priv_closed_form_halvings(A.abs(), time_step);
-    if (!halvings) return std::nullopt;
+    if (!halvings) {
+        return std::nullopt;
+    }
     return Tensor::like(A, aux_squaring_remainder(A, time_step, taylor_terms, *halvings),
                         Shape{A.size(-1), A.size(-1)});
 }
@@ -298,14 +330,19 @@ priv_exp_squaring(const std::vector<double> &a, std::size_t n, double r, int hal
 std::optional<EntrywiseCorrections> priv_taylor_corrections(const Tensor &A, double time_step,
                                                             int taylor_terms) {
     // exception 1: a batch (..., n, n) keeps CORA's expm, the host matrices are one (n, n)
-    if (A.ndim() != 2) return std::nullopt;
+    if (A.ndim() != 2) {
+        return std::nullopt;
+    }
     // exception 2: a gradient keeps CORA's expm, the host matrices carry none
-    if (A.requires_grad()) return std::nullopt;
+    if (A.requires_grad()) {
+        return std::nullopt;
+    }
     const char *choice = std::getenv("CORACPP_TAYLOR");
     const bool entrywise = choice != nullptr && std::string(choice) == "entrywise";
-    if (choice != nullptr && !entrywise)
+    if (choice != nullptr && !entrywise) {
         CORA_FAIL(Error::wrong_value,
                   "CORACPP_TAYLOR: the only value is entrywise, got " + std::string(choice));
+    }
     // the last results are kept, as CORA keeps its own (eta_e is in the hundreds for a stiff A)
     struct Entry {
         std::vector<double> a;
@@ -317,16 +354,22 @@ std::optional<EntrywiseCorrections> priv_taylor_corrections(const Tensor &A, dou
     // one cache per thread: a shared one under a lock cost CVDP23 (8 threads) a third of its time
     thread_local std::deque<Entry> recent;
     const std::vector<double> a = A.data();
-    for (const Entry &e : recent)
-        if (e.dt == time_step && e.terms == taylor_terms && e.entrywise == entrywise && e.a == a)
+    for (const Entry &e : recent) {
+        if (e.dt == time_step && e.terms == taylor_terms && e.entrywise == entrywise && e.a == a) {
             return e.value ? std::optional(aux_on(A, *e.value)) : std::nullopt;
+        }
+    }
     auto r = entrywise ? priv_entrywise_corrections(A, time_step, taylor_terms)
                        : priv_squaring_corrections(A, time_step, taylor_terms);
     // exception 3: where the powers of A or e^{|A| dt} overflow (a very stiff A), CORA's expm
-    if (r && !(aux_finite(r->F) && aux_finite(r->G) && aux_finite(r->W))) r = std::nullopt;
+    if (r && !(aux_finite(r->F) && aux_finite(r->G) && aux_finite(r->W))) {
+        r = std::nullopt;
+    }
     recent.push_back(
         {a, time_step, taylor_terms, entrywise, r ? std::optional(aux_host(*r)) : std::nullopt});
-    if (recent.size() > 8) recent.pop_front();
+    if (recent.size() > 8) {
+        recent.pop_front();
+    }
     return r;
 }
 
@@ -357,7 +400,9 @@ struct ClosedFormStepper::Matrices {
         // [-r W, r W]
         const Mat scaled_w = aux_scaled(W, r);
         Mat neg_scaled_w(scaled_w);
-        for (double &x : neg_scaled_w) x = -x;
+        for (double &x : neg_scaled_w) {
+            x = -x;
+        }
         remainder = box({neg_scaled_w, scaled_w});
         F = box(aux_state_correction(n, r, eta, powers, W));
         G = box(aux_input_correction(n, r, eta, powers, scaled_w));
@@ -368,9 +413,13 @@ struct ClosedFormStepper::Matrices {
 
 ClosedFormStepper::ClosedFormStepper(const Tensor &A, double time_step, int taylor_terms) {
     const std::optional<int> enclosed = priv_closed_form_order(A, time_step, taylor_terms);
-    if (!enclosed) return;
+    if (!enclosed) {
+        return;
+    }
     const std::optional<int> halvings = priv_closed_form_halvings(A, time_step);
-    if (halvings) m_ = std::make_unique<Matrices>(A, time_step, *enclosed, *halvings);
+    if (halvings) {
+        m_ = std::make_unique<Matrices>(A, time_step, *enclosed, *halvings);
+    }
 }
 
 // the matrices stay behind the pointer

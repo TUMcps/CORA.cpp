@@ -33,9 +33,10 @@ void contains_impl_agrees_with_the_entry(const std::string &b) {
               !cora::detail::contains_impl(Z, J, std::nullopt),
           b + ": a zonotope contains a box");
     for (const ContSet *B : {static_cast<const ContSet *>(&J), static_cast<const ContSet *>(&K),
-                             static_cast<const ContSet *>(&Z)})
+                             static_cast<const ContSet *>(&Z)}) {
         check(cora::detail::contains_impl(Z, *B, std::nullopt) == contains(Z, *B),
               b + ": as the entry");
+    }
 }
 
 /// A pair without an entry is noops; the entry checks the dimensions.

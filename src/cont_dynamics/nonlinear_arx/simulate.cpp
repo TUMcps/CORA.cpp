@@ -48,7 +48,9 @@ std::vector<Tensor> aux_outputs(const NonlinearARX &self, const Tensor &Y0,
     const int64_t M = Y0.shape()[0], p = self.order(), q = self.output_dim();
     std::vector<Tensor> ys;
     ys.reserve(std::size_t(K));
-    for (int64_t k = 0; k < p; ++k) ys.push_back(Y0.slice(1, k, k + 1).squeeze(1));
+    for (int64_t k = 0; k < p; ++k) {
+        ys.push_back(Y0.slice(1, k, k + 1).squeeze(1));
+    }
     Tensor window = Y0.reshape(Shape{M, p * q});
     for (int64_t k = p; k < K; ++k) {
         const Tensor y = self.next_output(
@@ -64,11 +66,13 @@ std::vector<Tensor> aux_outputs(const NonlinearARX &self, const Tensor &Y0,
 
 /// Raises if the inputs of NonlinearARX::simulate are wrong.
 void aux_check_inputs(int64_t K, int64_t p, const std::optional<Tensor> &u, int64_t m) {
-    if (!(K >= p))
+    if (!(K >= p)) {
         CORA_FAIL(Error::wrong_value,
                   "simulate: the horizon must hold the " + std::to_string(p) + " given outputs");
-    if (!(!u || m > 0))
+    }
+    if (!(!u || m > 0)) {
         CORA_FAIL(Error::not_supported, std::string("simulate: the model has no inputs"));
+    }
 }
 
 } // namespace
@@ -80,7 +84,9 @@ Trajectory NonlinearARX::simulate(const Tensor &y0, double t_final,
                                   const std::optional<Tensor> &u) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(priv_steps(time_step_, t_final, "simulate") + 1, p_, u, m_);
+    if (checks.on()) {
+        aux_check_inputs(priv_steps(time_step_, t_final, "simulate") + 1, p_, u, m_);
+    }
 
     // 1. the sizes: order, outputs, inputs
     const int64_t p = p_, q = output_dim(), m = m_;

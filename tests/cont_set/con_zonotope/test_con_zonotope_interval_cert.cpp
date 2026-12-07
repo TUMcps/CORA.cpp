@@ -63,19 +63,21 @@ void arbitrary_weights(const std::string &b) {
         const Interval I = cz.interval_cert(aux_weights(3, 0, 2, value));
         check(test::inside_box(points, I, 0.0), b + ": the box holds the points");
         // weights at or below zero are zero: the box of the zonotope
-        if (value <= 0.0)
+        if (value <= 0.0) {
             check(close(I.inf(), zono.inf(), 1e-12) && close(I.sup(), zono.sup(), 1e-12),
                   b + ": no multipliers: the box of the zonotope");
+        }
     }
     // multipliers of the programs of a random direction, scrambled, still hold the points
     ConZonotope::Certificate w = aux_weights(3, 0, 2, 0.0);
     std::vector<double> noise(2 * 3 * 2);
     rng.normal(noise.data(), noise.size(), 2.0);
-    for (std::size_t i = 0; i < 3; ++i)
+    for (std::size_t i = 0; i < 3; ++i) {
         for (std::size_t k = 0; k < 2; ++k) {
             w.up[i].zu[k] = noise[i * 4 + k];
             w.lo[i].zl[k] = noise[i * 4 + 2 + k];
         }
+    }
     check(test::inside_box(points, cz.interval_cert(w), 0.0), b + ": scrambled multipliers");
 }
 

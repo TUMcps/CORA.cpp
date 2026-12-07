@@ -56,7 +56,9 @@ double aux_fd_gap(const NeuralNetwork &nn, const MethodOptions &method, const to
         const auto loss = make_loss(method);
         const LossValue v = (*loss)(tt::on(nn, p), from_torch(x), from_torch(t));
         const torch::Tensor total = to_torch(v.total);
-        if (backward) total.backward();
+        if (backward) {
+            total.backward();
+        }
         return total.item<double>();
     };
     // the network as leaves of the graph
@@ -90,7 +92,9 @@ std::vector<torch::Tensor> aux_loss_grads(const NeuralNetwork &nn, const MethodO
     const LossValue v = (*make_loss(method))(tt::on(nn, params), from_torch(x), from_torch(t));
     to_torch(v.total).backward();
     std::vector<torch::Tensor> grads;
-    for (const torch::Tensor &q : params) grads.push_back(q.grad());
+    for (const torch::Tensor &q : params) {
+        grads.push_back(q.grad());
+    }
     return grads;
 }
 
@@ -123,9 +127,13 @@ double aux_custom_gap(const NeuralNetwork &nn, const torch::Tensor &x, const tor
         }
         ((yc * wc).sum() + (y_gen * w_gen).sum() + (y_dr * w_dr).sum()).backward();
         std::vector<torch::Tensor> g{cg.grad(), Gg.grad()};
-        for (const torch::Tensor &q : p) g.push_back(q.grad());
+        for (const torch::Tensor &q : p) {
+            g.push_back(q.grad());
+        }
         grads.push_back(g);
-        if (!custom) outs = {yc.detach(), y_gen.detach(), y_dr.detach()};
+        if (!custom) {
+            outs = {yc.detach(), y_gen.detach(), y_dr.detach()};
+        }
     }
     // the forward values of the other setting of the lines
     ZonotopeBatchOptions other;
@@ -212,8 +220,9 @@ int main() {
                 tt::on(nn, reference).evaluate_zonotope_batch(from_torch(x), from_torch(G));
             ((to_torch(Yr.c) * wc).sum() + (to_torch(Yr.G) * w_gen).sum()).backward();
             double gap = 0.0;
-            for (std::size_t k = 0; k < params.size(); ++k)
+            for (std::size_t k = 0; k < params.size(); ++k) {
                 gap = std::max(gap, aux_max_diff(params[k].grad(), reference[k].grad()));
+            }
             std::cout << "  custom zonotope weights vs autograd, " << kind << at << ": " << gap
                       << "\n";
             check(gap < 1e-8,
@@ -229,8 +238,9 @@ int main() {
                 tt::on(nn, ireference).evaluate_interval_batch(from_torch(l), from_torch(u));
             ((to_torch(rl) * gl).sum() + (to_torch(ru) * gu).sum()).backward();
             gap = 0.0;
-            for (std::size_t k = 0; k < iparams.size(); ++k)
+            for (std::size_t k = 0; k < iparams.size(); ++k) {
                 gap = std::max(gap, aux_max_diff(iparams[k].grad(), ireference[k].grad()));
+            }
             std::cout << "  custom interval weights vs autograd, " << kind << at << ": " << gap
                       << "\n";
             check(gap < 1e-8,
@@ -247,7 +257,7 @@ int main() {
             const std::string name = act == Activation::relu   ? "relu"
                                      : act == Activation::tanh ? "tanh"
                                                                : "sigmoid";
-            for (const double errors : {std::numeric_limits<double>::infinity(), 2.0})
+            for (const double errors : {std::numeric_limits<double>::infinity(), 2.0}) {
                 for (const bool exact : {false, true}) {
                     // the gaps of the gradients and of the values
                     double values = 0.0;
@@ -259,6 +269,7 @@ int main() {
                     check(gap < 1e-10, "zonotope batch: autograd = custom pass, " + what);
                     check(values == 0.0, "zonotope batch: held lines keep the values, " + what);
                 }
+            }
         }
 
         // the weights' gradients of each method's loss are finite differences'
@@ -357,7 +368,9 @@ int main() {
                 (to_torch(Y.c).sum() + to_torch(Y.G).sum()).backward();
                 // the weights' and the set's gradients
                 std::vector<torch::Tensor> g{cg.grad(), Gg.grad()};
-                for (const torch::Tensor &q : p) g.push_back(q.grad());
+                for (const torch::Tensor &q : p) {
+                    g.push_back(q.grad());
+                }
                 grads.push_back(g);
             }
             // both finite everywhere, and equal unless the width is subnormal
@@ -371,9 +384,10 @@ int main() {
             }
             check(finite,
                   "autograd and the exact custom pass: finite at an almost point set" + dt + at);
-            if (!subnormal)
+            if (!subnormal) {
                 check(gap < 1e-6,
                       "custom zonotope pass (exact): autograd's at an almost point set" + dt + at);
+            }
         }
     }
     return test::finish("train gradients (libtorch)");

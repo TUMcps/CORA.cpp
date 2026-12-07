@@ -39,7 +39,9 @@ Dynamics aux_dynamics(const Tensor &A, int64_t n) {
         std::vector<Expr> out;
         for (int64_t i = 0; i < n; ++i) {
             Expr row(0.0);
-            for (int64_t j = 0; j < n; ++j) row = row + Expr(a[i * n + j]) * x[j];
+            for (int64_t j = 0; j < n; ++j) {
+                row = row + Expr(a[i * n + j]) * x[j];
+            }
             out.push_back(row);
         }
         return out;
@@ -52,18 +54,21 @@ Dynamics aux_dynamics(const Tensor &A, int64_t n) {
 /// Raises if the inputs of LinearSys::nonlinear_sys are wrong.
 void aux_check_inputs(const Tensor &A, const std::optional<Tensor> &B,
                       const std::optional<Tensor> &C) {
-    if (!(A.ndim() == 2))
+    if (!(A.ndim() == 2)) {
         CORA_FAIL(Error::not_supported,
                   std::string("nonlinear_sys: it supports a single system, not a batch of "
                               "matrices A"));
-    if (!(!B))
+    }
+    if (!(!B)) {
         CORA_FAIL(Error::not_supported,
                   std::string("nonlinear_sys: a system with inputs does not convert; NonlinearSys "
                               "has no inputs"));
-    if (!(!C || priv_is_identity(*C)))
+    }
+    if (!(!C || priv_is_identity(*C))) {
         CORA_FAIL(Error::not_supported,
                   std::string("nonlinear_sys: an output matrix C other than the identity does not "
                               "convert; NonlinearSys has no output map"));
+    }
 }
 
 } // namespace
@@ -74,7 +79,9 @@ void aux_check_inputs(const Tensor &A, const std::optional<Tensor> &B,
 NonlinearSys LinearSys::nonlinear_sys() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(A_, B_, C_);
+    if (checks.on()) {
+        aux_check_inputs(A_, B_, C_);
+    }
 
     // 1. the dynamics of the linear system on the symbolic states
     const Dynamics f = aux_dynamics(A_, dim());

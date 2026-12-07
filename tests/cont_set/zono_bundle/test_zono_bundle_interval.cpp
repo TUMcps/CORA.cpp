@@ -45,7 +45,9 @@ void batch(const std::string &b) {
     const Interval boxes =
         ZonoBundle({Zonotope::stack({A1, A2}), Zonotope::stack({B1, B2})}).interval();
     const Interval second = ZonoBundle({A2, B2}).interval();
-    if (second.is_empty() || boxes.is_empty()) return;
+    if (second.is_empty() || boxes.is_empty()) {
+        return;
+    }
     check(close(boxes.inf().slice(0, 1, 2).squeeze(0), second.inf(), 0),
           b + ": member 2 of a batch");
 }

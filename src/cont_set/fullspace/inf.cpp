@@ -32,9 +32,10 @@ namespace {
 
 /// Raises if the inputs of Fullspace::inf are wrong.
 void aux_check_inputs(int64_t n) {
-    if (!(n >= 0))
+    if (!(n >= 0)) {
         CORA_FAIL(Error::wrong_value,
                   "inf: the dimension must be nonnegative, got " + std::to_string(n));
+    }
 }
 
 } // namespace
@@ -45,7 +46,9 @@ void aux_check_inputs(int64_t n) {
 Fullspace Fullspace::inf(int64_t n) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(n);
+    if (checks.on()) {
+        aux_check_inputs(n);
+    }
 
     // 1. the whole space
     return Fullspace(n);

@@ -41,7 +41,9 @@ namespace cora {
 
 std::string priv_text(const Shape &s) {
     std::string text = "(";
-    for (int64_t i = 0; i < s.size(); ++i) text += (i ? ", " : "") + std::to_string(s[i]);
+    for (int64_t i = 0; i < s.size(); ++i) {
+        text += (i ? ", " : "") + std::to_string(s[i]);
+    }
     return text + ")";
 }
 

@@ -45,10 +45,11 @@ void reach_encloses_runs(const std::string &b) {
                      test::arx::nonlinear_inputs().expand_dims(0);
     const Tensor y = sys.simulate(y0, 1.25, u).y()->squeeze(1);
     bool inside = R.time_point.size() == 6;
-    for (int64_t k = 0; k < 6 && inside; ++k)
+    for (int64_t k = 0; k < 6 && inside; ++k) {
         inside = R.time_point[std::size_t(k)]
                      .contains(y.slice(1, k, k + 1).squeeze(1), "exact", 1e-9)
                      .all();
+    }
     check(inside, b + ": the runs lie in the sets");
 }
 
@@ -62,8 +63,9 @@ void holds_the_exact_linear_sets(const std::string &b) {
         test::arx::linear_as_nonlinear().reach(linear, alg::DiscreteLinearization{});
     const ReachSet<> Rl = test::arx::linear().reach(linear);
     bool holds = true;
-    for (std::size_t k = 0; k < 10; ++k)
+    for (std::size_t k = 0; k < 10; ++k) {
         holds = holds && Rn.time_point[k].contains(Rl.time_point[k], "exact", 1e-9);
+    }
     check(holds, b + ": the exact sets of the linear model");
 }
 

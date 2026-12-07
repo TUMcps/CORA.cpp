@@ -48,7 +48,9 @@ void aux_check(const std::string &what, const cora::Taylm &mine, const lean::Tay
     test::check(mine.coefficients().size() == terms.size(), what + ": the number of terms");
     std::size_t i = 0;
     for (const auto &[m, c] : mine.coefficients()) {
-        if (i >= terms.size()) break;
+        if (i >= terms.size()) {
+            break;
+        }
         test::check(m == terms[i].first, what + ": the monomials in the map's order");
         test::check(!aux_negative_zero(c), what + ": a case without -0");
         oracle::check(what + " coefficient " + std::to_string(i), c, terms[i].second);
@@ -85,52 +87,70 @@ bool aux_signed(const cora::Taylm &T) { return T.remainder()[0] != 0 && T.remain
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
 
     // the sums: equal monomials merged in the map, the remainders added
     oracle::run("taylm.plus", [](oracle::Random &rnd) {
         const std::vector<cora::Taylm> T = aux_models(rnd, 3);
-        for (std::size_t a = 0; a < T.size(); ++a)
-            for (std::size_t b = a % 2; b < T.size(); b += 2)
+        for (std::size_t a = 0; a < T.size(); ++a) {
+            for (std::size_t b = a % 2; b < T.size(); b += 2) {
                 aux_check("plus", T[a].plus(T[b]), lean::Taylm(T[a]).plus(lean::Taylm(T[b])));
+            }
+        }
         const double s = rnd.scalar();
-        for (const cora::Taylm &t : T) aux_check("plus s", t.plus(s), lean::Taylm(t).plus(s));
+        for (const cora::Taylm &t : T) {
+            aux_check("plus s", t.plus(s), lean::Taylm(t).plus(s));
+        }
     });
 
     // the differences: the second negated, then the sum
     oracle::run("taylm.minus", [](oracle::Random &rnd) {
         const std::vector<cora::Taylm> T = aux_models(rnd, 3);
-        for (std::size_t a = 0; a < T.size(); ++a)
-            for (std::size_t b = 0; b < T.size(); ++b)
-                if (a != b && aux_signed(T[b]))
+        for (std::size_t a = 0; a < T.size(); ++a) {
+            for (std::size_t b = 0; b < T.size(); ++b) {
+                if (a != b && aux_signed(T[b])) {
                     aux_check("minus", T[a].minus(T[b]),
                               lean::Taylm(T[a]).minus(lean::Taylm(T[b])));
+                }
+            }
+        }
         const double s = rnd.scalar();
-        for (const cora::Taylm &t : T) aux_check("minus s", t.minus(s), lean::Taylm(t).minus(s));
+        for (const cora::Taylm &t : T) {
+            aux_check("minus s", t.minus(s), lean::Taylm(t).minus(s));
+        }
     });
 
     oracle::run("taylm.uminus", [](oracle::Random &rnd) {
-        for (const cora::Taylm &t : aux_models(rnd, 3))
-            if (aux_signed(t)) aux_check("uminus", t.uminus(), lean::Taylm(t).uminus());
+        for (const cora::Taylm &t : aux_models(rnd, 3)) {
+            if (aux_signed(t)) {
+                aux_check("uminus", t.uminus(), lean::Taylm(t).uminus());
+            }
+        }
     });
 
     oracle::run("taylm.uplus", [](oracle::Random &rnd) {
-        for (const cora::Taylm &t : aux_models(rnd, 3))
+        for (const cora::Taylm &t : aux_models(rnd, 3)) {
             aux_check("uplus", t.uplus(), lean::Taylm(t).uplus());
+        }
     });
 
     // the products at the first model's order, which CORA.cpp truncates at, and with a number
     oracle::run("taylm.times", [](oracle::Random &rnd) {
         for (const int order : {2, 3, 6}) {
             const std::vector<cora::Taylm> T = aux_models(rnd, order);
-            for (std::size_t a = 0; a < T.size(); ++a)
-                for (std::size_t b = 0; b < T.size(); ++b)
+            for (std::size_t a = 0; a < T.size(); ++a) {
+                for (std::size_t b = 0; b < T.size(); ++b) {
                     aux_check("times", T[a].times(T[b]),
                               lean::Taylm(T[a]).times(lean::Taylm(T[b]), T[a].max_order()));
+                }
+            }
             for (const cora::Taylm &t : T) {
                 const double s = rnd.scalar();
-                if (s > 0 || aux_signed(t))
+                if (s > 0 || aux_signed(t)) {
                     aux_check("times s", t.times(s), lean::Taylm(t).times(s));
+                }
             }
         }
     });
@@ -139,9 +159,11 @@ int main() {
     oracle::run("taylm.power", [](oracle::Random &rnd) {
         for (const int order : {2, 6}) {
             const std::vector<cora::Taylm> T = aux_models(rnd, order);
-            for (const cora::Taylm &t : T)
-                for (const int k : {0, 1, 2, 3, 5, 8})
+            for (const cora::Taylm &t : T) {
+                for (const int k : {0, 1, 2, 3, 5, 8}) {
                     aux_check("power " + std::to_string(k), t.power(k), lean::Taylm(t).power(k));
+                }
+            }
         }
     });
 

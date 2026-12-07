@@ -54,8 +54,9 @@ void properties(const std::string &b) {
     for (int k = 0; k < 6; ++k) {
         const Polytope P1(test::sphere_points(rng, 2, 5)), P2 = test::random_polytope(rng, 2, 3);
         bool vertices = true;
-        for (int64_t c = 0; c < P1.V().size(-2); ++c)
+        for (int64_t c = 0; c < P1.V().size(-2); ++c) {
             vertices = vertices && P2.contains(P1.V().slice(-2, c, c + 1), "exact", 1e-9);
+        }
         same = same && P1.less_equal(P2, 1e-9) == vertices;
     }
     check(same, b + ": P <= S exactly if the vertices of P are in S");

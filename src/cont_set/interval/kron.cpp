@@ -38,16 +38,18 @@ namespace {
 
 /// Raises if the inputs of Interval::kron are wrong.
 void aux_check_inputs(const Tensor &B) {
-    if (!(B.ndim() >= 2))
+    if (!(B.ndim() >= 2)) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("kron: the numeric factor must be a matrix"));
+    }
 }
 
 /// Raises if the inputs of Interval::kron are wrong.
 void aux_check_kron_matrix(const Tensor &A) {
-    if (!(A.ndim() >= 2))
+    if (!(A.ndim() >= 2)) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("kron: the numeric factor must be a matrix"));
+    }
 }
 
 } // namespace
@@ -73,7 +75,9 @@ Interval Interval::kron(const Interval &I2) const {
 Interval Interval::kron(const Tensor &B) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(B);
+    if (checks.on()) {
+        aux_check_inputs(B);
+    }
 
     // 1. the products at both ends
     const Tensor c1 = inf_matrix().kron(B), c2 = sup_matrix().kron(B);
@@ -84,7 +88,9 @@ Interval Interval::kron(const Tensor &B) const {
 Interval Interval::kron(const Tensor &A, const Interval &I) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_kron_matrix(A);
+    if (checks.on()) {
+        aux_check_kron_matrix(A);
+    }
 
     // 1. the products at both ends
     const Tensor c1 = A.kron(I.inf_matrix()), c2 = A.kron(I.sup_matrix());

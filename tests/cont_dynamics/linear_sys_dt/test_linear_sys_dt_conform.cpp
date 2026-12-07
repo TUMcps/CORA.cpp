@@ -78,13 +78,14 @@ void the_sets_hold_the_data(const std::string &b) {
             P.t_final = 3 * sys.time_step();
             const ReachSet<> Y =
                 sys.output_set(sys.reach(P, alg::DiscreteStandard{.zonotope_order = 1000}), P);
-            for (int64_t k = 0; k < 4; ++k)
+            for (int64_t k = 0; k < 4; ++k) {
                 check(Y.time_point[std::size_t(k)]
                           .contains(
                               suite.y()->slice(0, m, m + 1).slice(2, k, k + 1).reshape(Shape{3, 2}),
                               "exact", 1e-7)
                           .all(),
                       what + ": reach of test case " + std::to_string(m));
+            }
         }
         // shrunk by one percent, some measurement is outside: the cost is least
         ReachProblem<> small = r.sets;

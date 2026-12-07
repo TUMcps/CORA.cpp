@@ -66,10 +66,15 @@ SetColors aux_set_colors(Figure &fig, const PlotOptions &options) {
 
 // The color of a reachable set: the options, else CORA's blue by the scheme, else the next color.
 Color aux_reach_color(Figure &fig, const PlotOptions &options) {
-    if (options.face_color) return *options.face_color;
-    if (options.color) return *options.color;
-    if (aux_scheme() == Scheme::cont_dynamics)
+    if (options.face_color) {
+        return *options.face_color;
+    }
+    if (options.color) {
+        return *options.color;
+    }
+    if (aux_scheme() == Scheme::cont_dynamics) {
         return cora_color("CORA:reachSet", options.num_colors, options.cidx);
+    }
     return fig.next_color();
 }
 
@@ -78,74 +83,93 @@ Color aux_reach_color(Figure &fig, const PlotOptions &options) {
 
 // The figure must have the dimension (2 or 3) that the plot needs; it takes it if it is empty.
 void aux_check_figure(Figure &fig, int dimension) {
-    if (fig.dimension != dimension && !fig.layers().empty())
+    if (fig.dimension != dimension && !fig.layers().empty()) {
         CORA_FAIL(Error::wrong_value, "plot: this figure is " + std::to_string(fig.dimension) +
                                           "-dimensional, but this plot needs " +
                                           std::to_string(dimension) + "; use a figure of its own");
+    }
     fig.dimension = dimension;
 }
 
 // The dimension is in fewest..most; axes are named unless they are; three make a 3-D figure.
 void aux_check_dims(Figure &fig, const PlotDims &dims, std::size_t most = 3,
                     std::size_t fewest = 1) {
-    if (dims.size() < fewest || dims.size() > most)
+    if (dims.size() < fewest || dims.size() > most) {
         CORA_FAIL(Error::wrong_value, "plot: dims must name " + std::to_string(fewest) +
                                           (fewest == most ? "" : " to " + std::to_string(most)) +
                                           " dimensions, e.g. {0, 1}, but " +
                                           std::to_string(dims.size()) + " were given");
+    }
     aux_check_figure(fig, dims.size() == 3 ? 3 : 2);
     std::string *labels[3] = {&fig.xlabel, &fig.ylabel, &fig.zlabel};
-    for (std::size_t i = 0; i < dims.size(); ++i)
-        if (labels[i]->empty()) *labels[i] = "x[" + std::to_string(dims[i]) + "]";
+    for (std::size_t i = 0; i < dims.size(); ++i) {
+        if (labels[i]->empty()) {
+            *labels[i] = "x[" + std::to_string(dims[i]) + "]";
+        }
+    }
 }
 
 // The axes of a plot over time: the time and the dimension.
 void aux_time_axes(Figure &fig, int64_t dim) {
     aux_check_figure(fig, 2);
-    if (fig.xlabel.empty()) fig.xlabel = "t";
-    if (fig.ylabel.empty()) fig.ylabel = "x[" + std::to_string(dim) + "]";
+    if (fig.xlabel.empty()) {
+        fig.xlabel = "t";
+    }
+    if (fig.ylabel.empty()) {
+        fig.ylabel = "x[" + std::to_string(dim) + "]";
+    }
 }
 
 // The vertices of S projected onto dims, per batch member: a bar for one dimension, as in CORA.
 std::vector<Outline> aux_polygons(const ContSet &S, const PlotDims &dims) {
-    if (dims.size() == 2) return S.project(dims)->vertices();
+    if (dims.size() == 2) {
+        return S.project(dims)->vertices();
+    }
     const Interval box = S.project(dims)->interval();
     const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
     const std::vector<uint8_t> empty = box.empty_mask().flags(box.batch_shape());
     std::vector<Outline> bars;
     bars.reserve(lo.size());
-    for (std::size_t b = 0; b < lo.size(); ++b)
-        if (!empty[b])
+    for (std::size_t b = 0; b < lo.size(); ++b) {
+        if (!empty[b]) {
             bars.push_back(lo[b] == hi[b] ? Outline{{lo[b], 0}} : Outline{{lo[b], 0}, {hi[b], 0}});
+        }
+    }
     return bars;
 }
 
 // The faces of the polytopes of S projected onto three dimensions, per batch member.
 std::vector<std::vector<Point3>> aux_faces(const ContSet &S, const PlotDims &dims) {
     std::vector<std::vector<Point3>> faces;
-    for (const std::vector<Point3> &corners : S.project(dims)->vertices_3d())
-        for (std::vector<Point3> &face : hull_faces(corners)) faces.push_back(std::move(face));
+    for (const std::vector<Point3> &corners : S.project(dims)->vertices_3d()) {
+        for (std::vector<Point3> &face : hull_faces(corners)) {
+            faces.push_back(std::move(face));
+        }
+    }
     return faces;
 }
 
 // The values of a point set (N, n) or of x[k] over time, as the plane points of dims.
 std::vector<Point> aux_points(const Tensor &points, const PlotDims &dims) {
     const std::vector<int64_t> shape = points.shape();
-    if (shape.size() != 2)
+    if (shape.size() != 2) {
         CORA_FAIL(Error::wrong_value, "plot: points must be a matrix (N, n) without batch "
                                       "dimensions, but have " +
                                           std::to_string(shape.size()) + " dimensions");
-    if (dims[0] >= shape[1] || dims[1] >= shape[1] || dims[0] < 0 || dims[1] < 0)
+    }
+    if (dims[0] >= shape[1] || dims[1] >= shape[1] || dims[0] < 0 || dims[1] < 0) {
         CORA_FAIL(Error::wrong_value, "plot: the dimensions " + std::to_string(dims[0]) + " and " +
                                           std::to_string(dims[1]) + " do not exist in " +
                                           std::to_string(shape[1]) + "-dimensional points");
+    }
     const std::vector<double> v = points.data();
     const int64_t N = shape[0], n = shape[1];
     std::vector<Point> out;
     out.reserve(N);
-    for (int64_t j = 0; j < N; ++j)
+    for (int64_t j = 0; j < N; ++j) {
         out.push_back({v[static_cast<std::size_t>(j * n + dims[0])],
                        v[static_cast<std::size_t>(j * n + dims[1])]});
+    }
     return out;
 }
 
@@ -159,19 +183,23 @@ struct PlotRow {
 std::vector<PlotRow> aux_rows(const Polytope &P, const PlotDims &dims) {
     const Polytope::Constraints C = P.constraints();
     const int64_t n = P.dim();
-    if (dims[0] >= n || dims[1] >= n || dims[0] < 0 || dims[1] < 0)
+    if (dims[0] >= n || dims[1] >= n || dims[0] < 0 || dims[1] < 0) {
         CORA_FAIL(Error::wrong_value, "plot: the dimensions " + std::to_string(dims[0]) + " and " +
                                           std::to_string(dims[1]) +
                                           " do not exist in the halfspace");
+    }
     std::vector<PlotRow> rows;
     // a matrix with its offsets, times sign, as rows on the two dimensions
     const auto add = [&](const Tensor &A, const Tensor &b, double sign) {
-        if (A.numel() == 0) return;
+        if (A.numel() == 0) {
+            return;
+        }
         const std::vector<double> a = A.data(), offsets = b.data();
-        for (std::size_t i = 0; i < offsets.size(); ++i)
+        for (std::size_t i = 0; i < offsets.size(); ++i) {
             rows.push_back({{sign * a[i * static_cast<std::size_t>(n) + std::size_t(dims[0])],
                              sign * a[i * static_cast<std::size_t>(n) + std::size_t(dims[1])]},
                             sign * offsets[i]});
+        }
     };
     add(C.A, C.b, 1.0);
     add(C.Ae, C.be, 1.0);
@@ -185,13 +213,15 @@ std::vector<PlotRow> aux_rows(const Polytope &P, const PlotDims &dims) {
 // Which sets of R are drawn: "ti" or "tp", every step-th; without time-interval sets, points.
 template <class S>
 const std::vector<S> &aux_sets(const ReachSet<S> &R, const PlotOptions &options) {
-    if (options.set != "ti" && options.set != "tp")
+    if (options.set != "ti" && options.set != "tp") {
         CORA_FAIL(Error::wrong_value, "plot: set must be \"ti\" (the time-interval sets) or "
                                       "\"tp\" (the time-point sets), but is \"" +
                                           options.set + "\"");
-    if (options.step < 1)
+    }
+    if (options.step < 1) {
         CORA_FAIL(Error::wrong_value,
                   "plot: step must be at least 1, but is " + std::to_string(options.step));
+    }
     if (options.set == "ti" && R.time_interval.empty()) {
         warn("CORA:plot",
              "No time-interval reachable set. Time-point reachable set plotted instead.");
@@ -208,7 +238,9 @@ std::vector<Point> aux_ranges(const std::vector<S> &sets, int64_t dim) {
         const ContSet &set = Z;
         const Interval box = set.project({dim})->interval();
         const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
-        for (std::size_t b = 0; b < lo.size(); ++b) ranges.push_back({lo[b], hi[b]});
+        for (std::size_t b = 0; b < lo.size(); ++b) {
+            ranges.push_back({lo[b], hi[b]});
+        }
     }
     return ranges;
 }
@@ -216,9 +248,10 @@ std::vector<Point> aux_ranges(const std::vector<S> &sets, int64_t dim) {
 // The seconds of a ReachSet are known only if the algorithm recorded its step.
 template <class S>
 double aux_time_step(const ReachSet<S> &R) {
-    if (!(R.time_step > 0))
+    if (!(R.time_step > 0)) {
         CORA_FAIL(Error::wrong_value, "plot_over_time: the reachable set has no time_step; the "
                                       "algorithms of reach set it, or set R.time_step");
+    }
     return R.time_step;
 }
 
@@ -242,8 +275,11 @@ template <class S>
 void aux_add_reach_faces(Figure &fig, const std::vector<S> &sets, const PlotDims &dims,
                          const Color &color, const PlotOptions &options) {
     std::vector<std::vector<Point3>> faces;
-    for (std::size_t k = 0; k < sets.size(); k += static_cast<std::size_t>(options.step))
-        for (std::vector<Point3> &face : aux_faces(sets[k], dims)) faces.push_back(std::move(face));
+    for (std::size_t k = 0; k < sets.size(); k += static_cast<std::size_t>(options.step)) {
+        for (std::vector<Point3> &face : aux_faces(sets[k], dims)) {
+            faces.push_back(std::move(face));
+        }
+    }
     const std::optional<Color> fill = options.filled ? std::optional<Color>(color) : std::nullopt;
     fig.add_surface(std::move(faces), options.edge_color.value_or(color), fill,
                     options.line_width.value_or(1.0), options.label)
@@ -265,7 +301,9 @@ std::vector<Outline> aux_outlines(const std::vector<S> &sets, const PlotDims &di
 template <class S>
 void aux_add_time_points(Figure &fig, const ReachSet<S> &R, const PlotDims &dims,
                          const PlotOptions &options) {
-    if (!options.time_points) return;
+    if (!options.time_points) {
+        return;
+    }
     Figure::Layer &layer =
         fig.add_polygons(aux_outlines(R.time_point, dims, options.step),
                          cora_color("CORA:reachSet:dark"), std::nullopt, 0.5, "", false);
@@ -285,10 +323,11 @@ std::vector<Outline> aux_time_shapes(const std::vector<S> &sets, int64_t dim, do
         const double t0 = static_cast<double>(k) * dt, t1 = t0 + dt;
         for (std::size_t b = 0; b < batch; ++b) {
             const double lo = ranges[i + b][0], hi = ranges[i + b][1];
-            if (intervals)
+            if (intervals) {
                 shapes.push_back({{t0, lo}, {t1, lo}, {t1, hi}, {t0, hi}});
-            else
+            } else {
                 shapes.push_back(lo == hi ? Outline{{t0, lo}} : Outline{{t0, lo}, {t0, hi}});
+            }
         }
     }
     return shapes;
@@ -296,18 +335,23 @@ std::vector<Outline> aux_time_shapes(const std::vector<S> &sets, int64_t dim, do
 
 // Trajectories need points, and a step to place them on the time axis.
 void aux_check_time_step(double time_step) {
-    if (!(time_step > 0))
+    if (!(time_step > 0)) {
         CORA_FAIL(Error::wrong_value, "plot_over_time: time_step must be positive, but is " +
                                           std::to_string(time_step));
+    }
 }
 
 // The points of the dimensions dims at each time of a trajectory list.
 std::vector<std::vector<Point>> aux_trajectory(const std::vector<Tensor> &x, const PlotDims &dims,
                                                const std::string &name) {
-    if (x.empty()) CORA_FAIL(Error::wrong_value, name + ": no trajectory points given");
+    if (x.empty()) {
+        CORA_FAIL(Error::wrong_value, name + ": no trajectory points given");
+    }
     std::vector<std::vector<Point>> at;
     at.reserve(x.size());
-    for (const Tensor &xk : x) at.push_back(aux_points(xk, dims));
+    for (const Tensor &xk : x) {
+        at.push_back(aux_points(xk, dims));
+    }
     return at;
 }
 
@@ -317,7 +361,9 @@ std::vector<Outline> aux_lines(const std::vector<std::vector<Point>> &at) {
     for (std::size_t j = 0; j < at[0].size(); ++j) {
         Outline line;
         line.reserve(at.size());
-        for (const auto &points : at) line.push_back(points[j]);
+        for (const auto &points : at) {
+            line.push_back(points[j]);
+        }
         lines.push_back(std::move(line));
     }
     return lines;
@@ -330,8 +376,9 @@ std::vector<Outline> aux_lines_over_time(const std::vector<std::vector<Point>> &
     for (std::size_t j = 0; j < at[0].size(); ++j) {
         Outline line;
         line.reserve(at.size());
-        for (std::size_t k = 0; k < at.size(); ++k)
+        for (std::size_t k = 0; k < at.size(); ++k) {
             line.push_back({static_cast<double>(k) * time_step, at[k][j][0]});
+        }
         lines.push_back(std::move(line));
     }
     return lines;
@@ -340,9 +387,10 @@ std::vector<Outline> aux_lines_over_time(const std::vector<std::vector<Point>> &
 // Only the first line carries the label, so the legend names the trajectories once.
 void aux_add_lines(Figure &fig, std::vector<Outline> lines, const PlotOptions &options) {
     const Color color = options.color.value_or(cora_color("CORA:simulations"));
-    for (std::size_t j = 0; j < lines.size(); ++j)
+    for (std::size_t j = 0; j < lines.size(); ++j) {
         fig.add_polyline(std::move(lines[j]), color, options.line_width.value_or(0.8),
                          j == 0 ? options.label : "");
+    }
 }
 
 /// The side of a halfspace a'x <= b that a specification forbids: 1 for a safe set, -1 for an
@@ -361,10 +409,11 @@ double aux_forbidden_sign(const Specification &spec) {
 
 // The polytope of a specification, whose rows are the regions.
 const Polytope &aux_spec_polytope(const Specification &spec) {
-    if (!spec.set().is<Polytope>())
+    if (!spec.set().is<Polytope>()) {
         CORA_FAIL(Error::not_supported, "plot: a specification is drawn as the rows of a "
                                         "Polytope, not a " +
                                             spec.set().class_name());
+    }
     return spec.set().as<Polytope>();
 }
 
@@ -377,13 +426,14 @@ const Polytope &aux_spec_polytope(const Specification &spec) {
 
 void use_cora_colors(const std::string &scheme) {
     // 1. the scheme by its name
-    if (scheme == "CORA:default")
+    if (scheme == "CORA:default") {
         aux_scheme() = Scheme::standard;
-    else if (scheme == "CORA:contDynamics")
+    } else if (scheme == "CORA:contDynamics") {
         aux_scheme() = Scheme::cont_dynamics;
-    else
+    } else {
         CORA_FAIL(Error::wrong_value, "use_cora_colors: unknown color scheme '" + scheme +
                                           "'; use \"CORA:default\" or \"CORA:contDynamics\"");
+    }
 }
 
 
@@ -419,7 +469,9 @@ void plot(Figure &fig, const ReachSet<S> &R, const PlotDims &dims, const PlotOpt
     // 3. fill and outline have one color
     const Color color = aux_reach_color(fig, options);
     // 4. 3-D: the faces of the sets
-    if (dims.size() == 3) return aux_add_reach_faces(fig, sets, dims, color, options);
+    if (dims.size() == 3) {
+        return aux_add_reach_faces(fig, sets, dims, color, options);
+    }
     // 5. 2-D: the polygons of the sets
     std::vector<Outline> polygons = aux_outlines(sets, dims, options.step);
     // 6. the plane is drawn to scale
@@ -502,10 +554,11 @@ void plot(Figure &fig, const Tensor &points, const PlotDims &dims, const PlotOpt
     // 1. the figure takes the dimensions
     aux_check_dims(fig, dims);
     // 2. points must be a matrix
-    if (points.ndim() != 2)
+    if (points.ndim() != 2) {
         CORA_FAIL(Error::wrong_value, "plot: points must be a matrix (N, n) without batch "
                                       "dimensions, but have " +
                                           std::to_string(points.ndim()) + " dimensions");
+    }
     // 3. the points as markers
     fig.add_points(aux_points(points, dims), options.color.value_or(cora_color("CORA:simulations")),
                    options.line_width.value_or(2.0), options.label);

@@ -47,7 +47,9 @@ void aux_check(const std::string &what, const cora::Taylm &mine, const lean::Tay
     test::check(mine.coefficients().size() == terms.size(), what + ": the number of terms");
     std::size_t i = 0;
     for (const auto &[m, c] : mine.coefficients()) {
-        if (i >= terms.size()) break;
+        if (i >= terms.size()) {
+            break;
+        }
         test::check(m == terms[i].first, what + ": the monomials in the map's order");
         oracle::check(what + " coefficient " + std::to_string(i), c + 0.0, terms[i].second);
         ++i;
@@ -64,8 +66,9 @@ void aux_check(const std::string &what, const cora::Taylm &mine, const lean::Tay
 NeuralNetwork aux_random_network(oracle::Random &rnd, const std::vector<int64_t> &sizes,
                                  const std::vector<Activation> &activations, double bias) {
     std::vector<NeuralNetwork::Layer> layers;
-    for (std::size_t k = 0; k + 1 < sizes.size(); ++k)
+    for (std::size_t k = 0; k + 1 < sizes.size(); ++k) {
         layers.push_back({rnd.matrix(sizes[k + 1], sizes[k]), rnd.point(sizes[k + 1]) * bias});
+    }
     return {layers, activations};
 }
 
@@ -76,11 +79,15 @@ std::vector<lean::NnLayer> aux_lean_layers(const NeuralNetwork &nn,
     for (std::size_t k = 0; k < nn.layers().size(); ++k) {
         layers.push_back(lean::NnLayer::linear(nn.layers()[k].W, nn.layers()[k].b));
         const Activation a = nn.activations()[k];
-        if (a == Activation::identity) continue;
+        if (a == Activation::identity) {
+            continue;
+        }
         lean::NnLayer layer = a == Activation::relu      ? lean::NnLayer::relu()
                               : a == Activation::sigmoid ? lean::NnLayer::sigmoid()
                                                          : lean::NnLayer::tanh();
-        if (k < orders.size()) layer.order = orders[k];
+        if (k < orders.size()) {
+            layer.order = orders[k];
+        }
         layers.push_back(layer);
     }
     return layers;
@@ -93,12 +100,15 @@ void aux_check_network(const std::string &what, const NeuralNetwork &nn,
     const std::vector<cora::Taylm> mine = nn.evaluate_taylm(x, options);
     std::vector<lean::Taylm> in;
     in.reserve(x.size());
-    for (const cora::Taylm &t : x) in.emplace_back(t);
+    for (const cora::Taylm &t : x) {
+        in.emplace_back(t);
+    }
     const std::vector<lean::Taylm> theirs = lean::nn_evaluate_taylm(
         aux_lean_layers(nn, options.orders), in, poly_method, regression_error);
     test::check(mine.size() == theirs.size(), what + ": one model per output");
-    for (std::size_t i = 0; i < mine.size() && i < theirs.size(); ++i)
+    for (std::size_t i = 0; i < mine.size() && i < theirs.size(); ++i) {
         aux_check(what + " output " + std::to_string(i), mine[i], theirs[i]);
+    }
 }
 
 /// The inputs: the models of a box, of a zonotope, and of a box with a product in place of the
@@ -119,51 +129,60 @@ std::vector<std::vector<cora::Taylm>> aux_inputs(oracle::Random &rnd, int64_t n,
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
 
     // the constant: one term, none for a zero
     oracle::run("taylm.constant", [](oracle::Random &rnd) {
         for (const auto &[vars, order] :
-             std::vector<std::pair<int64_t, int>>{{1, 2}, {2, 3}, {3, 5}})
-            for (const double c : {rnd.scalar(), 0.0, rnd.scalar() * 1e-3})
+             std::vector<std::pair<int64_t, int>>{{1, 2}, {2, 3}, {3, 5}}) {
+            for (const double c : {rnd.scalar(), 0.0, rnd.scalar() * 1e-3}) {
                 aux_check("constant", cora::Taylm::constant(c, vars, order),
                           lean::taylm_constant(c, vars, order));
+            }
+        }
     });
 
     // the range: its middle the constant, its half width the remainder
     oracle::run("taylm.fromRange", [](oracle::Random &rnd) {
         for (const auto &[vars, order] :
-             std::vector<std::pair<int64_t, int>>{{1, 2}, {2, 4}, {3, 3}})
+             std::vector<std::pair<int64_t, int>>{{1, 2}, {2, 4}, {3, 3}}) {
             for (int i = 0; i < 4; ++i) {
                 const double c = i == 0 ? 0.0 : rnd.scalar(), r = rnd.uniform(0.0, 2.0);
                 aux_check("fromRange", cora::Taylm::from_range(c - r, c + r, vars, order),
                           lean::taylm_from_range(c - r, c + r, vars, order));
             }
+        }
     });
 
     // ReLU networks at orders 1 and 2 and per neuron, biases small and large
     oracle::run("neuralNetwork.evaluateTaylm", [](oracle::Random &rnd) {
         const std::vector<std::vector<std::vector<int>>> order_sets{
             {}, {{2}, {2}}, {{2, 1, 2}, {1, 2, 2}}, {{1, 2}, {2}}};
-        for (const double bias : {0.3, 3.0})
+        for (const double bias : {0.3, 3.0}) {
             for (const std::vector<std::vector<int>> &orders : order_sets) {
                 const NeuralNetwork nn = aux_random_network(
                     rnd, {2, 3, 3, 2}, {Activation::relu, Activation::relu, Activation::identity},
                     bias);
                 NnOptions options;
                 options.orders = orders;
-                for (const int max_order : {2, 3})
-                    for (const std::vector<cora::Taylm> &x : aux_inputs(rnd, 2, max_order))
+                for (const int max_order : {2, 3}) {
+                    for (const std::vector<cora::Taylm> &x : aux_inputs(rnd, 2, max_order)) {
                         aux_check_network("relu order " + std::to_string(orders.size()), nn, x,
                                           options, "singh");
+                    }
+                }
             }
+        }
         // a wider layer and three variables
         const NeuralNetwork wide =
             aux_random_network(rnd, {3, 6, 1}, {Activation::relu, Activation::identity}, 1.0);
         NnOptions two;
         two.orders = {{2}};
-        for (const std::vector<cora::Taylm> &x : aux_inputs(rnd, 3, 4))
+        for (const std::vector<cora::Taylm> &x : aux_inputs(rnd, 3, 4)) {
             aux_check_network("relu wide order 2", wide, x, two, "singh");
+        }
     });
 
     // sigmoid and tanh at order 1: singh, and regression with the bracket's or extremum's error
@@ -181,16 +200,18 @@ int main() {
                 aux_check_network(name + " regression bracket", nn, x, bracket, "regression",
                                   "bracket");
                 // the oracle's extremum is the sigmoid's only
-                if (a == Activation::sigmoid)
+                if (a == Activation::sigmoid) {
                     aux_check_network(name + " regression extremum", nn, x, extremum, "regression",
                                       "extremum");
+                }
             }
         }
         // two layers, ReLU then tanh, at order 1
         const NeuralNetwork mixed = aux_random_network(
             rnd, {2, 3, 3, 1}, {Activation::relu, Activation::tanh, Activation::identity}, 0.5);
-        for (const std::vector<cora::Taylm> &x : aux_inputs(rnd, 2, 3))
+        for (const std::vector<cora::Taylm> &x : aux_inputs(rnd, 2, 3)) {
             aux_check_network("relu tanh", mixed, x, NnOptions{}, "singh");
+        }
     });
     return test::finish("neuralNetwork evaluateTaylm against CORALean");
 }

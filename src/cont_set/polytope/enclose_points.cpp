@@ -39,12 +39,13 @@ namespace {
 
 /// Raises if the inputs of Polytope::enclose_points are wrong.
 void aux_check_inputs(const Tensor &points) {
-    if (!(points.defined() && points.ndim() == 2))
+    if (!(points.defined() && points.ndim() == 2)) {
         CORA_FAIL(
             Error::wrong_value,
             "enclose_points: the points must be a matrix (N, n), one per row, got the shape " +
                 (points.defined() ? shape_text(points.shape())
                                   : std::string("of an empty tensor")));
+    }
 }
 
 } // namespace
@@ -55,12 +56,16 @@ void aux_check_inputs(const Tensor &points) {
 Polytope Polytope::enclose_points(const Tensor &points) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(points);
+    if (checks.on()) {
+        aux_check_inputs(points);
+    }
 
     // 1. the points
     const Rows cloud = priv_host_points(points);
     // 2. a single point
-    if (cloud.size() <= 1) return Polytope(points);
+    if (cloud.size() <= 1) {
+        return Polytope(points);
+    }
     // 3. the extreme points
     return Polytope(points.take(priv_extreme_points(cloud), -2));
 }

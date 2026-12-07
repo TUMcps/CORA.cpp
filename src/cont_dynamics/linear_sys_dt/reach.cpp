@@ -46,12 +46,16 @@ namespace {
 /// The uncertain input of step k mapped by B, with the constant offset; none without input set.
 std::optional<Zonotope> aux_input_of(const LinearSysDT &self, const ReachProblem<> &problem,
                                      int64_t k) {
-    if (!self.B()) return std::nullopt;
+    if (!self.B()) {
+        return std::nullopt;
+    }
     const Tensor u =
         problem.input ? (problem.input->ndim() == 1 ? *problem.input
                                                     : problem.input->slice(0, k, k + 1).squeeze(0))
                       : self.B()->zeros_like(Shape{self.input_dim()});
-    if (problem.input_set) return (*problem.input_set + u).linear_map(*self.B());
+    if (problem.input_set) {
+        return (*problem.input_set + u).linear_map(*self.B());
+    }
     return std::nullopt;
 }
 
@@ -61,16 +65,20 @@ Zonotope aux_next_set(const LinearSysDT &self, const Zonotope &X0, const ReachPr
                       int64_t k, int order) {
     const int64_t m = self.input_dim();
     Zonotope X = X0.linear_map(self.A());
-    if (const std::optional<Zonotope> U = aux_input_of(self, problem, k))
+    if (const std::optional<Zonotope> U = aux_input_of(self, problem, k)) {
         X = X + *U;
-    else if (self.B() && problem.input) {
+    } else if (self.B() && problem.input) {
         // a nominal input without uncertainty is a translation
         const Tensor u = problem.input->ndim() == 1 ? *problem.input
                                                     : problem.input->slice(0, k, k + 1).squeeze(0);
         X = X + self.B()->matmul(u.reshape(Shape{m, 1})).reshape(Shape{self.dim()});
     }
-    if (self.c()) X = X + *self.c();
-    if (problem.disturbance_set) X = X + problem.disturbance_set->linear_map(*self.E());
+    if (self.c()) {
+        X = X + *self.c();
+    }
+    if (problem.disturbance_set) {
+        X = X + problem.disturbance_set->linear_map(*self.E());
+    }
     return X.reduce(order);
 }
 
@@ -84,24 +92,29 @@ void aux_check_inputs(const LinearSysDT &self, const ReachProblem<> &problem,
     std::visit([](const auto &a) { a.validate(); }, alg);
     // the fields the system uses, then the sets of the states, the inputs and the disturbance
     reject_unused("reach", problem, Uses::disturbance_set | Uses::noise_set | Uses::input);
-    if (!(problem.initial_set && problem.initial_set->dim() == self.dim()))
+    if (!(problem.initial_set && problem.initial_set->dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("reach: the initial set of the states is required"));
-    if (!(!problem.input_set || (B && problem.input_set->dim() == self.input_dim())))
+    }
+    if (!(!problem.input_set || (B && problem.input_set->dim() == self.input_dim()))) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("reach: U needs B and the input dimension"));
+    }
     if (!(!problem.disturbance_set ||
-          (E && problem.disturbance_set->dim() == self.disturbance_dim())))
+          (E && problem.disturbance_set->dim() == self.disturbance_dim()))) {
         CORA_FAIL(Error::dimension_mismatch, std::string("reach: W needs E and its dimension"));
+    }
     // the horizon and the options of the algorithm
-    if (!(problem.t_final > 0))
+    if (!(problem.t_final > 0)) {
         CORA_FAIL(Error::wrong_value, std::string("reach: t_final must be positive"));
+    }
     // the nominal input has one row per step
     const int64_t m = self.input_dim(), steps = priv_steps(self, problem.t_final, "reach");
     if (!(!problem.input || (problem.input->shape().back() == m &&
-                             (problem.input->ndim() == 1 || problem.input->shape()[0] >= steps))))
+                             (problem.input->ndim() == 1 || problem.input->shape()[0] >= steps)))) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("reach: input must be (m) or one row per step"));
+    }
 }
 
 } // namespace
@@ -113,7 +126,9 @@ ReachSet<> LinearSysDT::reach(const ReachProblem<> &problem,
                               const alg::LinearDiscreteReach &alg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, problem, B_, E_, alg);
+    if (checks.on()) {
+        aux_check_inputs(*this, problem, B_, E_, alg);
+    }
 
     // 1. the order to which the sets are reduced
     const int order = std::get<alg::DiscreteStandard>(alg).zonotope_order;

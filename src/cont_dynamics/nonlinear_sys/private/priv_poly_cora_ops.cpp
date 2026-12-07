@@ -65,7 +65,9 @@ std::vector<std::size_t> aux_ranked(const PolyZonotope &Z) {
     });
     std::vector<std::size_t> order;
     order.reserve(rank.size());
-    for (const auto &entry : rank) order.push_back(entry.second);
+    for (const auto &entry : rank) {
+        order.push_back(entry.second);
+    }
     return order;
 }
 
@@ -75,7 +77,9 @@ PolyZonotope aux_pick(const PolyZonotope &Z, const std::vector<int64_t> &dep,
                       const std::vector<int64_t> &ind, bool with_center) {
     const int64_t n = Z.dim();
     Exponents E;
-    for (const int64_t l : dep) E.push_back(Z.exponents()[std::size_t(l)]);
+    for (const int64_t l : dep) {
+        E.push_back(Z.exponents()[std::size_t(l)]);
+    }
     const auto rows = [&](const Tensor &M, const std::vector<int64_t> &idx) {
         return idx.empty() ? M.zeros_like({0, n}) : priv_rows(M, idx);
     };
@@ -108,12 +112,13 @@ PolyZonotope priv_poly_enclose_shared(const PolyZonotope &A, const PolyZonotope 
                                     -2);
     // the exponents: the new factor 0 on the first block, 1 on the second and on the center column
     Exponents E;
-    for (int block = 0; block < 2; ++block)
+    for (int block = 0; block < 2; ++block) {
         for (const std::vector<int> &col : A.exponents()) {
             std::vector<int> c = col;
             c.push_back(block);
             E.push_back(std::move(c));
         }
+    }
     std::vector<int> last(A.ids().size() + 1, 0);
     last.back() = 1;
     E.push_back(std::move(last));
@@ -126,9 +131,10 @@ PolyZonotope priv_poly_enclose_shared(const PolyZonotope &A, const PolyZonotope 
     Tensor GI = Z.generators();
     const int64_t q = A.independent_generators().shape()[0];
     // as many generators in both: [(G1 + G2)/2; (c1 - c2)/2; (G1 - G2)/2], the center in the middle
-    if (q == B.independent_generators().shape()[0])
+    if (q == B.independent_generators().shape()[0]) {
         GI = Tensor::concat(
             {GI.slice(-2, 0, q), GI.slice(-2, 2 * q, 2 * q + 1), GI.slice(-2, q, 2 * q)}, -2);
+    }
     return priv_poly_construct(
         {(A.center() + B.center()) * 0.5, G, GI, std::move(E), std::move(id), detail::Verbatim{}});
 }
@@ -149,10 +155,16 @@ PolyZonotope priv_poly_reduce_cora(const PolyZonotope &Z, int order) {
             gone[std::size_t(r)] = 1;
             (r < h ? removed_dep : removed_ind).push_back(r < h ? r : r - h);
         }
-        for (int64_t l = 0; l < h; ++l)
-            if (!gone[std::size_t(l)]) kept_dep.push_back(l);
-        for (int64_t j = 0; j < q; ++j)
-            if (!gone[std::size_t(h + j)]) kept_ind.push_back(j);
+        for (int64_t l = 0; l < h; ++l) {
+            if (!gone[std::size_t(l)]) {
+                kept_dep.push_back(l);
+            }
+        }
+        for (int64_t j = 0; j < q; ++j) {
+            if (!gone[std::size_t(h + j)]) {
+                kept_ind.push_back(j);
+            }
+        }
         // the removed ones boxed by the zonotope reduction to order 1, joined to the kept ones
         const Zonotope boxed =
             priv_poly_construct(aux_pick(Z, removed_dep, removed_ind, false)).zonotope().reduce(1);

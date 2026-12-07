@@ -57,7 +57,9 @@ ConPolyZono aux_set(oracle::Random &rnd, int64_t q = 2) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     // the conversions, and the two sets of no generator
     oracle::run("conPolyZono.ofZonotope", [](oracle::Random &rnd) {
         const Zonotope Z = rnd.zonotope(3, 4);

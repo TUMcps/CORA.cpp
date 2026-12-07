@@ -47,7 +47,9 @@ namespace {
 NonlinearSys aux_closed_loop(const NonlinearSys &plant) {
     const int64_t n = plant.dim(), m = plant.input_dim();
     std::vector<Expr> components = plant.expressions();
-    for (int64_t i = 0; i < m; ++i) components.emplace_back(0.0);
+    for (int64_t i = 0; i < m; ++i) {
+        components.emplace_back(0.0);
+    }
     return NonlinearSys([components](const std::vector<Expr> &) { return components; }, n + m);
 }
 
@@ -65,10 +67,11 @@ CtrlEnvironment::CtrlEnvironment(const NonlinearSys &plant, RewardFn reward, Col
       tensor_options_(
           torch::TensorOptions().dtype(torch::kFloat64).device(torch_device(options.device))) {
     // 1. fail without inputs or reward and collision
-    if (!(plant.input_dim() > 0 && reward_ && collision_))
+    if (!(plant.input_dim() > 0 && reward_ && collision_)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("CtrlEnvironment: the plant needs inputs (the action), and a reward "
                               "and a collision function"));
+    }
     // 2. validate the options
     options_.validate(plant.dim());
 }

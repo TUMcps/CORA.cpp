@@ -81,7 +81,9 @@ Host aux_host_cut(const ConZonotope::Cut &K) {
 /// and `dotDown`, which agree at nearest): a_0 b_0 + (a_1 b_1 + (... + 0)).
 double aux_dot(const double *a, std::ptrdiff_t sa, const double *b, std::ptrdiff_t sb, int64_t k) {
     double acc = 0.0;
-    for (int64_t l = k; l-- > 0;) acc = a[l * sa] * b[l * sb] + acc;
+    for (int64_t l = k; l-- > 0;) {
+        acc = a[l * sa] * b[l * sb] + acc;
+    }
     return acc;
 }
 
@@ -91,9 +93,15 @@ double aux_clamp(double w) { return priv_float_max(0.0, w); }
 /// The clamped weights of one end.
 ConZonotope::CertWeights aux_clamped(const ConZonotope::CertWeights &w) {
     ConZonotope::CertWeights out;
-    for (const double x : w.y) out.y.push_back(aux_clamp(x));
-    for (const double x : w.zu) out.zu.push_back(aux_clamp(x));
-    for (const double x : w.zl) out.zl.push_back(aux_clamp(x));
+    for (const double x : w.y) {
+        out.y.push_back(aux_clamp(x));
+    }
+    for (const double x : w.zu) {
+        out.zu.push_back(aux_clamp(x));
+    }
+    for (const double x : w.zl) {
+        out.zl.push_back(aux_clamp(x));
+    }
     return out;
 }
 
@@ -114,14 +122,18 @@ double aux_bound(const Host &H, const Vec &a, const ConZonotope::CertWeights &we
     }
     // the right-hand sides, each with its slack (zero) rounded up
     Vec bs(std::size_t(H.m)), beu(std::size_t(H.p)), bel(std::size_t(H.p));
-    for (int64_t k = 0; k < H.m; ++k) bs[std::size_t(k)] = H.d[std::size_t(k)] + 0.0;
+    for (int64_t k = 0; k < H.m; ++k) {
+        bs[std::size_t(k)] = H.d[std::size_t(k)] + 0.0;
+    }
     for (int64_t k = 0; k < H.p; ++k) {
         beu[std::size_t(k)] = H.b[std::size_t(k)] + 0.0;
         bel[std::size_t(k)] = -H.b[std::size_t(k)] + 0.0;
     }
     // the residuals summed from the last on (CORALean's `sumUp`)
     double sum = 0.0;
-    for (std::size_t j = R.size(); j-- > 0;) sum = R[j] + sum;
+    for (std::size_t j = R.size(); j-- > 0;) {
+        sum = R[j] + sum;
+    }
     const double val = aux_dot(a.data(), 1, H.c.data(), 1, H.n) +
                        (aux_dot(w.y.data(), 1, bs.data(), 1, H.m) +
                         (aux_dot(w.zu.data(), 1, beu.data(), 1, H.p) +
@@ -186,7 +198,9 @@ LinProg aux_program(const ConZonotope::Cut &K, const Host &H) {
 /// The cost -s G_i'x of the program for max s e_i'(c + G x).
 Vec aux_cost(const Host &H, int64_t i, double s) {
     Vec f;
-    for (int64_t j = 0; j < H.h; ++j) f.push_back(-s * H.G[std::size_t(i * H.h + j)]);
+    for (int64_t j = 0; j < H.h; ++j) {
+        f.push_back(-s * H.G[std::size_t(i * H.h + j)]);
+    }
     return f;
 }
 
@@ -198,13 +212,22 @@ std::optional<ConZonotope::CertWeights> aux_dual(const Host &H, const LinProgRes
     w.zu.assign(std::size_t(H.p), 0.0);
     w.zl.assign(std::size_t(H.p), 0.0);
     // without factors there is no program: the weights stay zero
-    if (H.h == 0) return w;
-    if (r.status != LinProgResult::Status::optimal) return std::nullopt;
+    if (H.h == 0) {
+        return w;
+    }
+    if (r.status != LinProgResult::Status::optimal) {
+        return std::nullopt;
+    }
     // the equality multiplier is free, split in its two halves; a non-number stays 0 (looser)
-    for (std::size_t k = 0; k < r.dual_ineq.size(); ++k)
-        if (std::isfinite(r.dual_ineq[k])) w.y[k] = r.dual_ineq[k];
+    for (std::size_t k = 0; k < r.dual_ineq.size(); ++k) {
+        if (std::isfinite(r.dual_ineq[k])) {
+            w.y[k] = r.dual_ineq[k];
+        }
+    }
     for (std::size_t k = 0; k < r.dual_eq.size(); ++k) {
-        if (!std::isfinite(r.dual_eq[k])) continue;
+        if (!std::isfinite(r.dual_eq[k])) {
+            continue;
+        }
         w.zu[k] = std::max(r.dual_eq[k], 0.0);
         w.zl[k] = std::max(-r.dual_eq[k], 0.0);
     }
@@ -217,7 +240,9 @@ std::optional<ConZonotope::CertWeights> aux_dual(const Host &H, const LinProgRes
 /// The solutions of the programs for both ends of every coordinate (the costs differ only); none
 /// without factors.
 std::vector<LinProgResult> aux_solve_ends(const ConZonotope::Cut &K, const Host &H) {
-    if (H.h == 0) return {};
+    if (H.h == 0) {
+        return {};
+    }
     std::vector<Vec> costs;
     for (int64_t i = 0; i < H.n; ++i) {
         costs.push_back(aux_cost(H, i, 1.0));
@@ -234,7 +259,9 @@ std::optional<ConZonotope::Certificate> aux_multipliers(const Host &H,
         const std::size_t k = std::size_t(2 * i);
         auto up = aux_dual(H, H.h > 0 ? solved[k] : LinProgResult{});
         auto lo = aux_dual(H, H.h > 0 ? solved[k + 1] : LinProgResult{});
-        if (!up || !lo) return std::nullopt;
+        if (!up || !lo) {
+            return std::nullopt;
+        }
         w.up.push_back(std::move(*up));
         w.lo.push_back(std::move(*lo));
     }
@@ -249,7 +276,9 @@ Interval aux_intersection(const Interval &cert, const Interval &tight, const Ten
     for (std::size_t i = 0; i < inf.size(); ++i) {
         inf[i] = priv_float_max(inf[i], tinf[i]);
         sup[i] = priv_float_min(sup[i], tsup[i]);
-        if (inf[i] > sup[i]) return Interval::empty(c.shape()[0]);
+        if (inf[i] > sup[i]) {
+            return Interval::empty(c.shape()[0]);
+        }
     }
     return {Tensor::like(c, inf, {c.shape()[0]}), Tensor::like(c, sup, {c.shape()[0]})};
 }
@@ -259,29 +288,35 @@ Interval aux_intersection(const Interval &cert, const Interval &tight, const Ten
 
 /// Raises if the inputs of Cut::certificate are wrong.
 void aux_check_inputs(const Tensor &c) {
-    if (!(c.ndim() == 1))
+    if (!(c.ndim() == 1)) {
         CORA_FAIL(Error::not_supported, std::string("certificate: a single set, not a batch"));
+    }
 }
 
 /// Raises if the inputs of Cut::interval_cert are wrong.
 void aux_check_inputs(const ConZonotope::Cut &K, const ConZonotope::Certificate &w) {
-    if (!(K.c.ndim() == 1))
+    if (!(K.c.ndim() == 1)) {
         CORA_FAIL(Error::not_supported, std::string("interval_cert: a single set, not a batch"));
+    }
     // a multiplier per end of each coordinate, of the sizes of the rows
     const int64_t n = K.c.shape()[0], m = K.C.shape()[0], p = K.A.shape()[0];
-    if (!(int64_t(w.up.size()) == n && int64_t(w.lo.size()) == n))
+    if (!(int64_t(w.up.size()) == n && int64_t(w.lo.size()) == n)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "interval_cert: " + std::to_string(n) + " coordinates need " + std::to_string(n) +
                       " multipliers per end, got " + std::to_string(w.up.size()) + " and " +
                       std::to_string(w.lo.size()));
-    for (const auto *ends : {&w.up, &w.lo})
-        for (const ConZonotope::CertWeights &e : *ends)
+    }
+    for (const auto *ends : {&w.up, &w.lo}) {
+        for (const ConZonotope::CertWeights &e : *ends) {
             if (!(int64_t(e.y.size()) == m && int64_t(e.zu.size()) == p &&
-                  int64_t(e.zl.size()) == p))
+                  int64_t(e.zl.size()) == p)) {
                 CORA_FAIL(Error::dimension_mismatch,
                           "interval_cert: the multipliers need " + std::to_string(m) +
                               " values for the rows and " + std::to_string(p) +
                               " for each half of the equalities");
+            }
+        }
+    }
 }
 
 } // namespace
@@ -294,7 +329,9 @@ void aux_check_inputs(const ConZonotope::Cut &K, const ConZonotope::Certificate 
 std::optional<ConZonotope::Certificate> ConZonotope::Cut::certificate() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(c);
+    if (checks.on()) {
+        aux_check_inputs(c);
+    }
 
     // 1. the cut on the host
     const Host H = aux_host_cut(*this);
@@ -307,7 +344,9 @@ std::optional<ConZonotope::Certificate> ConZonotope::Cut::certificate() const {
 Interval ConZonotope::Cut::interval_cert(const Certificate &w) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, w);
+    if (checks.on()) {
+        aux_check_inputs(*this, w);
+    }
 
     // 1. the cut on the host
     const Host H = aux_host_cut(*this);
@@ -332,7 +371,9 @@ Interval ConZonotope::Cut::interval_cert_tight(int passes) const {
     // 1. the two boxes
     const Interval cert = interval_cert(), tight = interval_tight(passes);
     // 2. empty if either is
-    if (cert.is_empty() || tight.is_empty()) return Interval::empty(c.shape()[0]);
+    if (cert.is_empty() || tight.is_empty()) {
+        return Interval::empty(c.shape()[0]);
+    }
     // 3. their intersection
     return aux_intersection(cert, tight, c);
 }

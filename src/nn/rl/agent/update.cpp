@@ -69,15 +69,18 @@ void aux_train_actor(Actor &actor, const std::vector<std::unique_ptr<Critic>> &c
     out.actor_vol = l.vol.detach();
     out.actor_updated = true;
     // the targets follow the networks
-    for (const auto &critic : critics) critic->update_target(options.tau);
+    for (const auto &critic : critics) {
+        critic->update_target(options.tau);
+    }
     actor.update_target(options.tau);
 }
 
 /// Raises if the buffer holds fewer transitions than a batch.
 void aux_check_ready(bool ready, int64_t batch_size) {
-    if (!(ready))
+    if (!(ready)) {
         CORA_FAIL(Error::wrong_value, "Agent::update: the buffer holds fewer than batch_size = " +
                                           std::to_string(batch_size) + " transitions");
+    }
 }
 
 } // namespace
@@ -102,7 +105,9 @@ UpdateResult Agent::update() {
     // 6. one more update
     ++updates_;
     // 7. the actor, if it is due
-    if (update_actor()) aux_train_actor(*actor_, critics_, batch, options_, out);
+    if (update_actor()) {
+        aux_train_actor(*actor_, critics_, batch, options_, out);
+    }
     // 8. the losses of the update
     return out;
 }

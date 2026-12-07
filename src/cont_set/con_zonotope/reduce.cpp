@@ -48,12 +48,14 @@ namespace {
 
 /// Raises if the inputs of ConZonotope::reduce are wrong.
 void aux_check_inputs(int order, const std::string &method) {
-    if (!(order >= 1))
+    if (!(order >= 1)) {
         CORA_FAIL(Error::wrong_value,
                   "reduce: the order must be at least 1, got " + std::to_string(order));
-    if (!(method == "girard"))
+    }
+    if (!(method == "girard")) {
         CORA_FAIL(Error::not_supported,
                   "reduce: the method '" + method + "' is not ported; use 'girard'");
+    }
 }
 
 } // namespace
@@ -64,14 +66,18 @@ void aux_check_inputs(int order, const std::string &method) {
 ConZonotope ConZonotope::reduce(int order, const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(order, method);
+    if (checks.on()) {
+        aux_check_inputs(order, method);
+    }
 
     // 1. the compact set
     const ConZonotope cz = priv_compact(*this);
     // 2. dimension and number of constraints
     const int64_t n = cz.dim(), p = cz.A().shape()[cz.A().ndim() - 2];
     // 3. small enough: as it is
-    if (cz.nr_generators() <= order * n + p) return cz;
+    if (cz.nr_generators() <= order * n + p) {
+        return cz;
+    }
 
     // 4. the zonotope [G; A] with the center [c; -b] is reduced; its rows are read back
     const Tensor lifted = Tensor::concat({cz.generators().matrix_transpose(), cz.A()}, -2);

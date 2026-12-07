@@ -24,9 +24,10 @@ using test::check;
 namespace {
 
 void the_radius_is_infinite(const std::string &b) {
-    for (const int64_t n : {1, 2, 7})
+    for (const int64_t n : {1, 2, 7}) {
         check(Fullspace(n).ball_radius() == std::numeric_limits<double>::infinity(),
               b + ": dimension " + std::to_string(n));
+    }
     check(std::isnan(Fullspace(0).ball_radius()), b + ": NaN in R^0, as CORA");
 }
 

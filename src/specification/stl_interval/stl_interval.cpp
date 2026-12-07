@@ -28,12 +28,14 @@ namespace {
 
 /// Raises if the inputs of StlInterval::StlInterval are wrong.
 void aux_check_inputs(double lb, double ub) {
-    if (!(!std::isnan(lb) && !std::isnan(ub)))
+    if (!(!std::isnan(lb) && !std::isnan(ub))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   std::string("StlInterval: the bounds must not be NaN"));
-    if (!(lb >= 0))
+    }
+    if (!(lb >= 0)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   std::string("StlInterval: the lower bound must be non-negative"));
+    }
 }
 
 } // namespace
@@ -44,10 +46,14 @@ void aux_check_inputs(double lb, double ub) {
 StlInterval::StlInterval(double lb, double ub, bool lc, bool rc) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(lb, ub);
+    if (checks.on()) {
+        aux_check_inputs(lb, ub);
+    }
 
     // 1. an infinite lower bound or no points leave the empty interval
-    if (std::isinf(lb) || lb > ub || (lb == ub && !(lc && rc))) return;
+    if (std::isinf(lb) || lb > ub || (lb == ub && !(lc && rc))) {
+        return;
+    }
     // 2. lower bound
     lower_ = lb;
     // 3. upper bound

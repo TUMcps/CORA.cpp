@@ -58,12 +58,15 @@ struct Poly {
 Poly aux_multiply(const Poly &a, const Poly &b) {
     const std::size_t m1 = a.E.size(), m2 = b.E.size();
     Exponents E;
-    for (std::size_t j1 = 0; j1 < m1; ++j1)
+    for (std::size_t j1 = 0; j1 < m1; ++j1) {
         for (std::size_t j2 = 0; j2 < m2; ++j2) {
             std::vector<int> col = a.E[j1];
-            for (std::size_t i = 0; i < col.size(); ++i) col[i] += b.E[j2][i];
+            for (std::size_t i = 0; i < col.size(); ++i) {
+                col[i] += b.E[j2][i];
+            }
             E.push_back(std::move(col));
         }
+    }
     return {a.coef.multiply(b.coef.matrix_transpose()).reshape({int64_t(m1 * m2), 1}),
             std::move(E)};
 }
@@ -82,10 +85,16 @@ Factors aux_factors(const std::vector<int64_t> &id_, const std::vector<int64_t> 
                     const PolyZonotope &inner) {
     Factors f;
     std::vector<int64_t> idp;
-    for (const int64_t v : id_)
-        if (std::find(idu.begin(), idu.end(), v) == idu.end()) f.idr.push_back(v);
-    for (const int64_t v : inner.ids())
-        if (priv_find_id(f.idr, v) < 0) idp.push_back(v);
+    for (const int64_t v : id_) {
+        if (std::find(idu.begin(), idu.end(), v) == idu.end()) {
+            f.idr.push_back(v);
+        }
+    }
+    for (const int64_t v : inner.ids()) {
+        if (priv_find_id(f.idr, v) < 0) {
+            idp.push_back(v);
+        }
+    }
     f.id = f.idr;
     f.id.insert(f.id.end(), idp.begin(), idp.end());
     return f;
@@ -102,7 +111,9 @@ std::vector<std::vector<Poly>> aux_powers(const Exponents &E, const std::vector<
     int d = 0;
     for (const int64_t u : idu) {
         const std::size_t at = std::size_t(priv_find_id(id_, u));
-        for (const std::vector<int> &col : E) d = std::max(d, col[at]);
+        for (const std::vector<int> &col : E) {
+            d = std::max(d, col[at]);
+        }
     }
     // the polynomial of the factor k, and its powers
     for (int64_t k = 0; k < nu; ++k) {
@@ -113,8 +124,9 @@ std::vector<std::vector<Poly>> aux_powers(const Exponents &E, const std::vector<
                      std::move(Ek)};
         powers[std::size_t(k)].push_back({row.ones_like({1, 1}), {std::vector<int>(pin, 0)}});
         powers[std::size_t(k)].push_back(p);
-        for (int e = 2; e <= d; ++e)
+        for (int e = 2; e <= d; ++e) {
             powers[std::size_t(k)].push_back(aux_multiply(p, powers[std::size_t(k)].back()));
+        }
     }
     return powers;
 }
@@ -135,18 +147,21 @@ Terms aux_terms(const PolyZonotope &self, const std::vector<int64_t> &id_,
     Terms t;
     for (std::size_t j = 0; j < E_.size(); ++j) {
         Poly product = powers[0][std::size_t(E_[j][std::size_t(priv_find_id(id_, idu[0]))])];
-        for (std::size_t k = 1; k < idu.size(); ++k)
+        for (std::size_t k = 1; k < idu.size(); ++k) {
             product = aux_multiply(
                 product, powers[k][std::size_t(E_[j][std::size_t(priv_find_id(id_, idu[k]))])]);
+        }
         t.parts.push_back(
             product.coef.multiply(self.generators().slice(-2, int64_t(j), int64_t(j) + 1)));
         // the exponents of each term over the remaining factors and those of the inner set
         for (const std::vector<int> &term : product.E) {
             std::vector<int> col(f.id.size(), 0);
-            for (std::size_t i = 0; i < f.idr.size(); ++i)
+            for (std::size_t i = 0; i < f.idr.size(); ++i) {
                 col[i] = E_[j][std::size_t(priv_find_id(id_, f.idr[i]))];
-            for (std::size_t i = 0; i < pin; ++i)
+            }
+            for (std::size_t i = 0; i < pin; ++i) {
                 col[std::size_t(priv_find_id(f.id, inner.ids()[i]))] += term[i];
+            }
             t.E.push_back(std::move(col));
         }
     }
@@ -169,15 +184,18 @@ PolyZonotope aux_merge_and_fold(const PolyZonotope &self, const Terms &t, std::v
 /// Raises if the inputs of PolyZonotope::subs are wrong.
 void aux_check_inputs(const std::vector<int64_t> &idu, int64_t nu, const std::vector<int64_t> &id,
                       const PolyZonotope &inner) {
-    if (!(int64_t(idu.size()) == nu &&
-          std::all_of(idu.begin(), idu.end(), [&](int64_t v) { return priv_find_id(id, v) >= 0; })))
+    if (!(int64_t(idu.size()) == nu && std::all_of(idu.begin(), idu.end(), [&](int64_t v) {
+              return priv_find_id(id, v) >= 0;
+          }))) {
         CORA_FAIL(Error::wrong_value,
                   std::string("subs: the number of coordinates of inner must match the "
                               "number of factors ids"));
+    }
     if (!(inner.independent_generators().shape()[0] == 0 ||
-          inner.independent_generators().abs().max().item() == 0.0))
+          inner.independent_generators().abs().max().item() == 0.0)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("subs: inner must not have independent generators"));
+    }
 }
 
 } // namespace
@@ -189,12 +207,16 @@ PolyZonotope PolyZonotope::subs(const PolyZonotope &inner,
                                 const std::optional<std::vector<int64_t>> &ids) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(ids ? *ids : id_, inner.dim(), id_, inner);
+    if (checks.on()) {
+        aux_check_inputs(ids ? *ids : id_, inner.dim(), id_, inner);
+    }
 
     // 1. the factors that are substituted
     const std::vector<int64_t> idu = ids ? *ids : id_;
     // 2. nothing to do without dependent generators
-    if (num_dependent() == 0) return *this;
+    if (num_dependent() == 0) {
+        return *this;
+    }
 
     // 3. the factors that stay and those of inner that are new, then the union of both
     const Factors f = aux_factors(id_, idu, inner);

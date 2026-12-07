@@ -40,11 +40,13 @@ void aux_check(const Zonotope &Z, const Tensor &p, bool independent) {
     const double norm = Z.zonotope_norm(p.squeeze(-1)).item();
     const double bound = lean::Zonotope(Z).zonotope_norm(lean::Tensor::from(p));
     const double slack = kAgree * std::max(1.0, std::abs(norm));
-    if (std::isinf(bound))
+    if (std::isinf(bound)) {
         return test::check(std::isinf(norm), "zonotopeNorm: infinite only where CORA's is");
+    }
     test::check(bound <= norm + slack, "zonotopeNorm: a lower bound");
-    if (independent)
+    if (independent) {
         test::check(std::abs(bound - norm) <= slack, "zonotopeNorm: the norm for n generators");
+    }
 }
 
 } // namespace
@@ -53,15 +55,21 @@ void aux_check(const Zonotope &Z, const Tensor &p, bool independent) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("zonotope.zonotopeNorm", [](oracle::Random &rnd) {
         for (const int n : {1, 2, 3}) {
             // n independent generators
             const Zonotope square(Tensor::zeros({n}), rnd.matrix(n, n).matrix_transpose());
-            for (int k = 0; k < 3; ++k) aux_check(square, rnd.vector(n), true);
+            for (int k = 0; k < 3; ++k) {
+                aux_check(square, rnd.vector(n), true);
+            }
             // more generators than dimensions: the oracle bounds the minimum from below
             const Zonotope wide(Tensor::zeros({n}), rnd.matrix(n, n + 2).matrix_transpose());
-            for (int k = 0; k < 3; ++k) aux_check(wide, rnd.vector(n), false);
+            for (int k = 0; k < 3; ++k) {
+                aux_check(wide, rnd.vector(n), false);
+            }
         }
         // generators in a plane (the last coordinate 0): a point off the plane has no norm
         for (const int n : {2, 3}) {

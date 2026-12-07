@@ -34,7 +34,9 @@ CORA_FROM_NUMBERS Interval StlInterval::interval() const {
     InputChecks checks;
 
     // 1. the empty interval is the empty Interval
-    if (empty_) return Interval::empty(1);
+    if (empty_) {
+        return Interval::empty(1);
+    }
     // 2. the bounds as an Interval
     return {Tensor::from_data({lower_}, {1}), Tensor::from_data({upper_}, {1})};
 }

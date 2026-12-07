@@ -107,8 +107,9 @@ void the_two_backends_agree(const torch::TensorOptions &opts, const std::string 
         const bool *answers = from_torch.data_ptr<bool>();
 
         bool same = true;
-        for (std::size_t k = 0; k < from_eigen.size(); ++k)
+        for (std::size_t k = 0; k < from_eigen.size(); ++k) {
             same &= (from_eigen[k] != 0) == answers[k];
+        }
         check(same, where + ": the backends disagreed about containment at " + std::to_string(n) +
                         "x" + std::to_string(m));
     }
@@ -121,7 +122,9 @@ void the_two_backends_agree(const torch::TensorOptions &opts, const std::string 
 
 int main() {
     std::vector<std::string> devices{"cpu"};
-    if (torch::cuda::is_available()) devices.emplace_back("gpu");
+    if (torch::cuda::is_available()) {
+        devices.emplace_back("gpu");
+    }
 
     for (const std::string &device : devices) {
         const auto opts = torch::TensorOptions()
@@ -133,9 +136,12 @@ int main() {
         the_two_backends_agree(opts, device);
         cora::comp::torch_backend::check_gradients(device); // throws when they are wrong
     }
-    if (devices.size() == 1)
+    if (devices.size() == 1) {
         std::cout << "no CUDA device: the gpu half of these tests did not run\n";
-    if (failures == 0) std::cout << "all libtorch tests passed\n";
+    }
+    if (failures == 0) {
+        std::cout << "all libtorch tests passed\n";
+    }
     return failures == 0 ? 0 : 1;
 }
 

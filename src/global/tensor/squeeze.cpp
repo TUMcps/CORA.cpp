@@ -50,12 +50,17 @@ Tensor Tensor::squeeze(int axis) const {
     // 1. the axis, counted from the back if negative
     const int a = detail::axis_of(axis, ndim(), "squeeze");
     // 2. the axis must have size 1
-    if (shape()[a] != 1) CORA_FAIL(Error::wrong_value, "CoraTensor::squeeze: the axis is not 1");
+    if (shape()[a] != 1) {
+        CORA_FAIL(Error::wrong_value, "CoraTensor::squeeze: the axis is not 1");
+    }
     // 3. the shape without it
     Shape s;
     // 4. every other axis stays
-    for (int d = 0; d < ndim(); ++d)
-        if (d != a) s.push_back(shape()[d]);
+    for (int d = 0; d < ndim(); ++d) {
+        if (d != a) {
+            s.push_back(shape()[d]);
+        }
+    }
     // 5. result
     return reshape(s);
 }

@@ -32,10 +32,11 @@ void pairs_of_members(const std::string &b) {
     check(P.parallel_sets() == 4 && P.dim() == 3, b + ": four members of dimension 3");
     const std::vector<Zonotope> expected{A1.cart_prod(B1), A1.cart_prod(B2), A2.cart_prod(B1),
                                          A2.cart_prod(B2)};
-    for (std::size_t i = 0; i < 4; ++i)
+    for (std::size_t i = 0; i < 4; ++i) {
         check(close((P.zonotopes()[i]).center(), expected[i].center(), 0) &&
                   close((P.zonotopes()[i]).generators(), expected[i].generators(), 0),
               b + ": pair " + std::to_string(i));
+    }
 }
 
 /// A zonotope, a box and a point multiply every member; a point may come first.
@@ -64,10 +65,11 @@ void points_of_the_product(const std::string &b) {
                      B = test::random_zono_bundle(rng, 3, 2, 3, &y0);
     const ZonoBundle P = A.cart_prod(B);
     const Tensor xs = test::bundle_points(A, rng, 6, x0), ys = test::bundle_points(B, rng, 6, y0);
-    for (int k = 0; k < 6; ++k)
+    for (int k = 0; k < 6; ++k) {
         check(test::in_every_member(
                   P, Tensor::concat({xs.slice(-2, k, k + 1), ys.slice(-2, k, k + 1)}, -1)),
               b + ": a pair of points");
+    }
 }
 
 /// A point that is no column, another batch shape and an empty box are refused; the same call with

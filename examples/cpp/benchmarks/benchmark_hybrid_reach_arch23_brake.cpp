@@ -52,8 +52,11 @@ Tensor aux_A(int64_t pad) {
 
 /// Whether x2 <= x0 on every set (the scripts' check).
 bool aux_below(const std::vector<Set> &sets) {
-    for (const Set &S : sets)
-        if (S->project({1})->interval().sup().item() > x0) return false;
+    for (const Set &S : sets) {
+        if (S->project({1})->interval().sup().item() > x0) {
+            return false;
+        }
+    }
     return true;
 }
 
@@ -141,7 +144,9 @@ bool aux_brknp01() {
     try {
         reached = HA.reach(problem, a);
     } catch (const Error &e) {
-        if (e.id() != Error::reach_set_explosion) throw;
+        if (e.id() != Error::reach_set_explosion) {
+            throw;
+        }
         std::cerr << "  " << e.what() << '\n';
         return false;
     }
@@ -173,14 +178,15 @@ int main(int argc, char **argv) {
     return cora::bench::run_family(argc, argv, family, [](const std::string &name) {
         const auto start = std::chrono::steady_clock::now();
         bool verified = false;
-        if (name == "BRKDC01")
+        if (name == "BRKDC01") {
             verified = aux_brkdc01();
-        else if (name == "BRKNC01")
+        } else if (name == "BRKNC01") {
             verified = aux_brknc01();
-        else if (name == "BRKNP01")
+        } else if (name == "BRKNP01") {
             verified = aux_brknp01();
-        else
+        } else {
             CORA_FAIL(Error::wrong_value, "brake: unknown instance " + name);
+        }
         const std::chrono::duration<double> wall = std::chrono::steady_clock::now() - start;
         cora::bench::print_line("Brake", name, verified, wall.count());
         return verified == (name != "BRKNP01");

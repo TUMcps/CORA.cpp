@@ -38,11 +38,12 @@ namespace {
 /// Raises if the inputs of Polytope::minus are wrong.
 void aux_check_inputs(const Polytope &self, const Tensor &v) {
     // the checks of plus are off inside (&self) entry
-    if (!(v.defined() && is_vector(v, self.dim())))
+    if (!(v.defined() && is_vector(v, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "minus: the point must be a vector (..., " + std::to_string(self.dim()) +
                       "), got the shape " +
                       (v.defined() ? shape_text(v.shape()) : std::string("()")));
+    }
 }
 
 } // namespace
@@ -54,7 +55,9 @@ void aux_check_inputs(const Polytope &self, const Tensor &v) {
 Polytope Polytope::minus(const Tensor &v) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, v);
+    if (checks.on()) {
+        aux_check_inputs(*this, v);
+    }
 
     // 1. the sum with the negated point
     return plus(-v);

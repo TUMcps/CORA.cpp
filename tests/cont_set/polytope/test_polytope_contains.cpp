@@ -44,9 +44,10 @@ void points(const std::string &b) {
     const Tensor many = Tensor({{0.5, 0.5}, {2.0, 0.5}, {0.0, 1.0}});
     check(H.contains(many) == false && H.contains(many.take({0, 2}, -2)),
           b + ": a cloud: all or nothing");
-    for (const char *method : {"exact:venum", "exact:polymax", "approx"})
+    for (const char *method : {"exact:venum", "exact:polymax", "approx"}) {
         check(H.contains(vec({0.5, 0.5}), method) && !H.contains(vec({2.0, 0.5}), method),
               b + ": " + method);
+    }
     // the vertex routes
     check(V.contains(vec({0.5, 0.5}), "exact:polymax"), b + ": vertices: polymax");
     check(Polytope(Tensor({{1.0}, {4.0}})).contains(vec({2.0})), b + ": 1D vertices");

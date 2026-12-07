@@ -59,16 +59,18 @@ namespace {
 
 /// Raises if the set is refused: another dimension, or a zonotope with too many corners.
 void aux_check_zonotope(const Capsule &C, const Zonotope &Z, const char *operation) {
-    if (Z.dim() != C.dim())
+    if (Z.dim() != C.dim()) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string(operation) + ": " +
                       ("the sets differ in dimension, " + std::to_string(C.dim()) + " and " +
                        std::to_string(Z.dim())));
-    if (Z.compact().nr_generators() > Zonotope::kMaxCornerGenerators)
+    }
+    if (Z.compact().nr_generators() > Zonotope::kMaxCornerGenerators) {
         CORA_FAIL(Error::not_supported,
                   std::string(operation) + ": " +
                       (std::string("a set of more than 12 generators has too many corners to "
                                    "test one by one")));
+    }
 }
 
 
@@ -109,11 +111,14 @@ void aux_check_inputs(const Capsule &self, const Tol &tol_arg, const Tensor &cc,
 void aux_check_inputs(const Capsule &self, const Tol &tol_arg, const Tensor &cc,
                       const Interval &I) {
     check_tol(tol_arg, cc.dtype(), "contains");
-    if (!(I.dim() == self.dim() && (I.is_empty() || I.elem_rank() == 1)))
+    if (!(I.dim() == self.dim() && (I.is_empty() || I.elem_rank() == 1))) {
         CORA_FAIL(Error::dimension_mismatch, "contains: the interval must be a box of dimension " +
                                                  std::to_string(self.dim()) + ", got the shape " +
                                                  shape_text(I.inf().shape()));
-    if (!I.is_empty()) aux_check_zonotope(self, I.zonotope(), "contains");
+    }
+    if (!I.is_empty()) {
+        aux_check_zonotope(self, I.zonotope(), "contains");
+    }
 }
 
 } // namespace
@@ -124,7 +129,9 @@ void aux_check_inputs(const Capsule &self, const Tol &tol_arg, const Tensor &cc,
 Mask Capsule::contains(const Tensor &p, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, cc(), p);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, cc(), p);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, cc().dtype());
@@ -139,7 +146,9 @@ Mask Capsule::contains(const Tensor &p, Tol tol_arg) const {
 bool Capsule::contains(const Capsule &S, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, cc(), S);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, cc(), S);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, cc().dtype());
@@ -158,7 +167,9 @@ bool Capsule::contains(const Capsule &S, Tol tol_arg) const {
 bool Capsule::contains(const Zonotope &Z, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, cc(), Z);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, cc(), Z);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, cc().dtype());
@@ -169,12 +180,16 @@ bool Capsule::contains(const Zonotope &Z, Tol tol_arg) const {
 bool Capsule::contains(const Interval &I, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, cc(), I);
+    if (checks.on()) {
+        aux_check_inputs(*this, tol_arg, cc(), I);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, cc().dtype());
     // 2. the empty box is contained in every set
-    if (I.is_empty()) return true;
+    if (I.is_empty()) {
+        return true;
+    }
     // 3. a box is the zonotope of its axes
     const Zonotope Z = I.zonotope();
     // 4. a convex set holds a zonotope exactly if it holds its corners

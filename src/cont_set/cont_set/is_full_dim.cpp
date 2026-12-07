@@ -46,7 +46,9 @@ void aux_check_inputs(const Tol &tol, const Tensor &center_impl) {
 bool ContSet::is_full_dim(Tol tol) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol, center_impl());
+    if (checks.on()) {
+        aux_check_inputs(tol, center_impl());
+    }
 
     // 1. the class checks the rest
     checks.hand_over();

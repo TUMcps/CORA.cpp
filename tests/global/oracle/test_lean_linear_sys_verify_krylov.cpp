@@ -47,7 +47,9 @@ struct Problem {
 Zonotope aux_box(const std::vector<double> &c, double r) {
     const auto n = int64_t(c.size());
     std::vector<double> G(std::size_t(n * n), 0.0);
-    for (int64_t i = 0; i < n; ++i) G[std::size_t(i * n + i)] = r;
+    for (int64_t i = 0; i < n; ++i) {
+        G[std::size_t(i * n + i)] = r;
+    }
     return {Tensor::from_data(c, {n}), Tensor::from_data(G, {n, n})};
 }
 
@@ -73,12 +75,14 @@ void aux_verify(const std::string &name, const Problem &P) {
     const CanonicalInput input = priv_canonical_input(sys, P.U);
     std::vector<lean::VerifyKrylovDirection> dirs;
     dirs.reserve(trace.dirs.size());
-    for (const VerifyKrylovTraceDirection &d : trace.dirs)
+    for (const VerifyKrylovTraceDirection &d : trace.dirs) {
         dirs.push_back({Tensor::from_data(d.w, {n, 1}), d.plan, d.limit, d.strict, d.group});
+    }
     std::optional<lean::VerifyWeight> cert;
-    if (!trace.P.empty())
+    if (!trace.P.empty()) {
         cert = lean::VerifyWeight{Tensor::from_data(trace.P, {n, n}),
                                   Tensor::from_data(trace.L, {n, n}), trace.a};
+    }
     const lean::LinearSys oracle(P.A);
     const lean::VerifyKrylovPass theirs = oracle.verify_krylov_pass(
         P.R0.center().expand_dims(-1), P.R0.generators().matrix_transpose(), input.u_trans,
@@ -102,10 +106,13 @@ void aux_verify(const std::string &name, const Problem &P) {
         }
         // the bounds on every step
         test::check(a.bounds.has_value() == b.bounds.has_value(), at + ": bounds in both");
-        if (!a.bounds || !b.bounds) continue;
+        if (!a.bounds || !b.bounds) {
+            continue;
+        }
         test::check(a.bounds->size() == b.bounds->size(), at + ": the same steps");
-        for (std::size_t j = 0; j < a.bounds->size() && j < b.bounds->size(); ++j)
+        for (std::size_t j = 0; j < a.bounds->size() && j < b.bounds->size(); ++j) {
             test::oracle::check(at + " bound " + std::to_string(j), (*a.bounds)[j], (*b.bounds)[j]);
+        }
     }
 }
 
@@ -129,7 +136,9 @@ Problem aux_rotation(const Specification &spec, double time_step) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("linearSys.verifyKrylovPass", [](test::oracle::Random &rnd) {
         // a damped rotation, y = x: a safe halfspace that holds and one the start leaves
         const Zonotope U1(Tensor::from_data({0.2}, {1}), Tensor::from_data({0.1}, {1, 1}));
@@ -137,9 +146,10 @@ int main() {
         aux_verify("fails", aux_rotation(aux_half({1.0, 0.0}, 0.95, true), 0.02));
         aux_verify("unsafe", aux_rotation(aux_half({-1.0, 0.0}, -1.6, false), 0.02));
         // a limit that a finer step reaches: the step is halved
-        for (const double b : {1.25, 1.22})
+        for (const double b : {1.25, 1.22}) {
             aux_verify("halved " + std::to_string(b),
                        aux_rotation(aux_half({1.0, 0.0}, b, true), 0.25));
+        }
         // a stable but non-normal block: the Gershgorin carry grows, the weight is tried
         const Tensor A3({{-1.0, 8.0, 0.0}, {0.0, -1.0, 8.0}, {0.0, 0.0, -1.0}});
         const Tensor B3({{0.0}, {0.0}, {1.0}});

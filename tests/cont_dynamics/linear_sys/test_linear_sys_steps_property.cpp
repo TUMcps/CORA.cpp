@@ -127,10 +127,11 @@ void the_adaptive_error_encloses_the_series(const std::string &b) {
         const Case c = random_case(rng);
         for (const double zeta : {0.5, 1e-3, 1e-9}) {
             const Zonotope R = c.sys.error_solution_adaptive(c.U, std::nullopt, kStep, zeta);
-            for (int64_t j = 0; j < kPoints; ++j)
+            for (int64_t j = 0; j < kPoints; ++j) {
                 check(R.contains(
                           exact_state(c.sys.A(), c.u.zeros_like(), column_of(c.inputs, j), kStep)),
                       b + ": zeta " + std::to_string(zeta));
+            }
         }
     }
 }

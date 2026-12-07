@@ -72,7 +72,9 @@ torch::Tensor aux_ball_point(const AttackActor &attack, const Noise &noise,
     const torch::Tensor u =
         torch::rand({N, G0.size(0)}, generator, observation.options().device(torch::kCPU));
     const torch::Tensor uniform = (2.0 * u - 1.0).to(observation.device());
-    if (attack.kind == AttackActor::Kind::rand) return observation + uniform.matmul(G0);
+    if (attack.kind == AttackActor::Kind::rand) {
+        return observation + uniform.matmul(G0);
+    }
     return observation + uniform.sign().matmul(G0);
 }
 
@@ -85,8 +87,9 @@ torch::Tensor aux_samples(const AttackActor &attack, double epsilon,
     const int64_t N = observation.size(0), n = observation.size(1), I = attack.samples;
     const torch::Tensor b = aux_beta(attack, {N, I, n}, observation, generator);
     // symmetric around the observation: (2 b - 1) epsilon of the Beta sample b
-    if (attack.kind == AttackActor::Kind::naive)
+    if (attack.kind == AttackActor::Kind::naive) {
         return observation.unsqueeze(1) + (2.0 * b - 1.0) * epsilon;
+    }
     // against the gradient of the value with respect to the observation, normalized
     const torch::Tensor x = torch::cat({observation, a_star}, 1);
     const torch::Tensor grad =
@@ -122,9 +125,10 @@ torch::Tensor aux_least_valued(const AttackActor &attack, const Noise &noise,
 
 /// Raises if the inputs of attack_observation are wrong.
 void aux_check_inputs(const torch::Tensor &observation, const NeuralNetwork &actor) {
-    if (!(observation.dim() == 2 && observation.size(1) == actor.input_dim()))
+    if (!(observation.dim() == 2 && observation.size(1) == actor.input_dim())) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("attack_observation: the observations are (N, n) of the actor's n"));
+    }
 }
 
 } // namespace
@@ -137,13 +141,16 @@ torch::Tensor attack_observation(const AttackActor &attack, const Noise &noise,
                                  const NeuralNetwork &critic, torch::Generator &generator) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(observation, actor);
+    if (checks.on()) {
+        aux_check_inputs(observation, actor);
+    }
 
     // 1. the attack takes no gradients
     torch::NoGradGuard no_grad;
     // 2. a point (rand) or a corner (extreme) of the ball
-    if (attack.kind == AttackActor::Kind::rand || attack.kind == AttackActor::Kind::extreme)
+    if (attack.kind == AttackActor::Kind::rand || attack.kind == AttackActor::Kind::extreme) {
         return aux_ball_point(attack, noise, observation, generator);
+    }
     // 3. naive and grad: the sample that the critic values least, if below the value without attack
     return aux_least_valued(attack, noise, observation, actor, critic, generator);
 }

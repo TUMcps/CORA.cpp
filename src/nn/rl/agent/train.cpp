@@ -60,13 +60,18 @@ double aux_exploration_factor(double factor, double decay) {
 /// (CORA's rule, with MATLAB's sample standard deviation).
 bool aux_stalled(const std::vector<double> &reward, double early_stop) {
     const double window = early_stop + 1.0;
-    if (std::isinf(early_stop) || double(reward.size()) <= early_stop + 1.0) return false;
+    if (std::isinf(early_stop) || double(reward.size()) <= early_stop + 1.0) {
+        return false;
+    }
     const std::size_t count = std::size_t(window);
     double mean = 0.0, sum = 0.0;
-    for (std::size_t i = reward.size() - count; i < reward.size(); ++i) mean += reward[i];
+    for (std::size_t i = reward.size() - count; i < reward.size(); ++i) {
+        mean += reward[i];
+    }
     mean /= double(count);
-    for (std::size_t i = reward.size() - count; i < reward.size(); ++i)
+    for (std::size_t i = reward.size() - count; i < reward.size(); ++i) {
         sum += (reward[i] - mean) * (reward[i] - mean);
+    }
     return std::sqrt(sum / double(count - 1)) < std::abs(0.01 * mean);
 }
 
@@ -96,7 +101,9 @@ struct EpisodeStats {
 /// The weights of the sizes of the sets of the actor and the critics at the scale.
 void aux_scale_weights(Agent &agent, double scale) {
     agent.actor().set_weight_scale(scale);
-    for (std::size_t i = 0; i < agent.num_critics(); ++i) agent.critic(i).set_weight_scale(scale);
+    for (std::size_t i = 0; i < agent.num_critics(); ++i) {
+        agent.critic(i).set_weight_scale(scale);
+    }
 }
 
 /// One episode: reset, then act, store and update until all environments are done.
@@ -136,8 +143,9 @@ EpisodeStats aux_run_episode(Agent &agent, Environment &env, const RlTrainOption
         // the returns and the stop of the environments that are done
         s.returns = s.returns + reward * active.to(opts.dtype());
         active = active & ~done;
-        if (options.vis_rate > 0 && episode % options.vis_rate == 0)
+        if (options.vis_rate > 0 && episode % options.vis_rate == 0) {
             agent.buffer().store_visual(next.slice(0, 0, 1), episode);
+        }
         obs = next;
         if (agent.ready()) {
             const UpdateResult u = agent.update();
@@ -174,7 +182,9 @@ RlHistory aux_run_episodes(Agent &agent, Environment &env, const RlTrainOptions 
     };
     RlHistory history;
     double factor = 1.0;
-    if (log) *log << "   Epoch      Time   Actor loss  Critic loss       Reward           Q0\n";
+    if (log) {
+        *log << "   Epoch      Time   Actor loss  Critic loss       Reward           Q0\n";
+    }
     for (int64_t episode = 1; episode <= options.episodes; ++episode) {
         // the ramp of the weights of the sizes of the sets
         const double ramp =
@@ -184,11 +194,14 @@ RlHistory aux_run_episodes(Agent &agent, Environment &env, const RlTrainOptions 
         aux_scale_weights(agent, ramp);
         factor = aux_exploration_factor(factor, agent.options().exploration.decay);
         aux_record_episode(history, aux_run_episode(agent, env, options, episode, factor));
-        if (log && episode % options.print_freq == 0)
+        if (log && episode % options.print_freq == 0) {
             aux_print_row(*log, episode, elapsed(), history);
+        }
         if (aux_stalled(history.reward, options.early_stop)) {
             history.stopped_early = true;
-            if (log) *log << "Stopped early: the return of the last episodes did not change.\n";
+            if (log) {
+                *log << "Stopped early: the return of the last episodes did not change.\n";
+            }
             break;
         }
     }
@@ -199,11 +212,12 @@ RlHistory aux_run_episodes(Agent &agent, Environment &env, const RlTrainOptions 
 /// Raises if the options are invalid or the environment does not fit the actor.
 void aux_check_environment(const Environment &env, const NeuralNetwork &actor) {
     const int64_t n = actor.input_dim(), m = actor.output_dim();
-    if (!(env.observation_dim() == n && env.action_dim() == m))
+    if (!(env.observation_dim() == n && env.action_dim() == m)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "Agent::train: the environment has " + std::to_string(env.observation_dim()) +
                       " observations and " + std::to_string(env.action_dim()) +
                       " actions, the actor " + std::to_string(n) + " and " + std::to_string(m));
+    }
 }
 
 } // namespace
@@ -214,7 +228,9 @@ void aux_check_environment(const Environment &env, const NeuralNetwork &actor) {
 RlHistory Agent::train(Environment &env, const RlTrainOptions &options, std::ostream *log) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) options.validate();
+    if (checks.on()) {
+        options.validate();
+    }
 
     // 1. fail if the environment does not fit the actor
     aux_check_environment(env, actor_->network());

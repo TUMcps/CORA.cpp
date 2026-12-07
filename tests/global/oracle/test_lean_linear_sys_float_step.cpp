@@ -37,7 +37,9 @@ void aux_compare(const std::string &name, const Tensor &A, const Zonotope &X0, c
             .reach(lean::Zonotope(X0), lean::Zonotope(U), dt,
                    alg::Standard{.time_step = dt, .taylor_terms = eta, .zonotope_order = rho});
     test::check(mine.has_value(), name + ": an admissible order");
-    if (!mine) return;
+    if (!mine) {
+        return;
+    }
     test::oracle::check(name + " window", mine->first, theirs.time_interval[0]);
     test::oracle::check(name + " end", mine->second, theirs.time_point[1]);
 }
@@ -48,16 +50,22 @@ void aux_compare(const std::string &name, const Tensor &A, const Zonotope &X0, c
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("linearSys.reach", [](test::oracle::Random &rnd) {
         const Tensor A = rnd.matrix(3, 3);
-        for (const int gx : {2, 4})
-            for (const int gu : {2, 3})
-                for (const int eta : {4, 6})
-                    for (const int rho : {1, 10})
+        for (const int gx : {2, 4}) {
+            for (const int gu : {2, 3}) {
+                for (const int eta : {4, 6}) {
+                    for (const int rho : {1, 10}) {
                         aux_compare("gx" + std::to_string(gx) + " gu" + std::to_string(gu) +
                                         " eta" + std::to_string(eta) + " rho" + std::to_string(rho),
                                     A, rnd.zonotope(3, gx), rnd.zonotope(3, gu), 0.05, eta, rho);
+                    }
+                }
+            }
+        }
     });
     // the map by an interval matrix that every term of the step is made of
     test::oracle::run("zonotope.mtimesInterval", [](test::oracle::Random &rnd) {

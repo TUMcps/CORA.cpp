@@ -40,9 +40,10 @@ namespace {
 
 /// Raises if the inputs of PolyLevelSet::get_subset are wrong.
 void aux_check_inputs(int64_t k, int64_t p) {
-    if (!(k >= 0 && k < p))
+    if (!(k >= 0 && k < p)) {
         CORA_FAIL(Error::wrong_value, "get_subset: the factor " + std::to_string(k) +
                                           " is not in [0, " + std::to_string(p) + ")");
+    }
 }
 
 } // namespace
@@ -53,7 +54,9 @@ void aux_check_inputs(int64_t k, int64_t p) {
 PolyLevelSet PolyLevelSet::get_subset(int64_t k, double cen, double rad) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(k, p_);
+    if (checks.on()) {
+        aux_check_inputs(k, p_);
+    }
 
     // 1. the subset of the monomials
     ExpandedColumns x = priv_get_subset_expand(A_.matrix_transpose(), R_, std::size_t(k), cen, rad);

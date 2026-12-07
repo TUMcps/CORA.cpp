@@ -53,8 +53,9 @@ void members_are_enclosed(const std::string &b) {
         const std::optional<Interval> E = mat_exp::expm_taylor_horner_scaling(A, 8, style, 2);
         const std::optional<Interval> F = mat_exp::expm_taylor_horner_scaling(P, 8, style, 2);
         bool inside = E && F;
-        for (int trial = 0; inside && trial < 20; ++trial)
+        for (int trial = 0; inside && trial < 20; ++trial) {
             inside = E->contains(test::member(A, rng).expm(), 1e-12);
+        }
         inside = inside && F->contains(P.center().expm(), 1e-12);
         check(inside, b + ": style " + std::to_string(style));
     }

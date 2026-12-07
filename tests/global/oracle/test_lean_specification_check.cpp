@@ -44,9 +44,10 @@ std::pair<Tensor, Tensor> aux_polytope(oracle::Random &rnd, const ContSet &S, in
                                        int64_t p) {
     const Tensor A = rnd.matrix(p, n);
     std::vector<double> b(p);
-    for (int64_t i = 0; i < p; ++i)
+    for (int64_t i = 0; i < p; ++i) {
         b[i] =
             S.support_function(A.slice(-2, i, i + 1).squeeze(-2)).item() + rnd.uniform(-1.0, 1.0);
+    }
     return {A, Tensor::from_data(b, {p})};
 }
 
@@ -56,7 +57,9 @@ std::pair<Tensor, Tensor> aux_polytope(oracle::Random &rnd, const ContSet &S, in
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("specification.check", [](oracle::Random &rnd) {
         int proved = 0, total = 0;
         for (const int n : {2, 3}) {
@@ -66,7 +69,9 @@ int main() {
                     const Zonotope Z = rnd.zonotope(n, n + 1);
                     for (const char *kind : {"safeSet", "unsafeSet"}) {
                         // several unsafe rows: test_specification_check_agreement
-                        if (p > 1 && std::string(kind) == "unsafeSet") continue;
+                        if (p > 1 && std::string(kind) == "unsafeSet") {
+                            continue;
+                        }
                         for (const bool box : {true, false}) {
                             const ContSet &S = box ? static_cast<const ContSet &>(I) : Z;
                             const auto [A, b] = aux_polytope(rnd, S, n, p);

@@ -65,8 +65,12 @@ std::optional<std::pair<Zonotope, Zonotope>> aux_linear_step(const LinearSys &li
     // eta + 2 >= 2 ||A dt||, from the larger of eta and 2
     const double norm = lin.A().abs_sum().max().item() * dt;
     int eta = std::max(taylor_terms, 2);
-    while (double(eta + 2) < 2 * norm && eta < 4096) ++eta;
-    if (!(double(eta + 2) >= 2 * norm)) return std::nullopt;
+    while (double(eta + 2) < 2 * norm && eta < 4096) {
+        ++eta;
+    }
+    if (!(double(eta + 2) >= 2 * norm)) {
+        return std::nullopt;
+    }
     // the constant input is the center of V, the time-varying one V without it
     const Tensor &v = V.center();
     const int64_t n = lin.dim();
@@ -102,11 +106,15 @@ std::optional<AdaptivePass> priv_lin_reach_adaptive_pass(const NonlinearSys &sys
     TaylorLinSys taylor(J.x);
     std::optional<FloatStepper> float_stepper;
     std::optional<ClosedFormStepper> closed_stepper;
-    if (lean) float_stepper.emplace(J.x, dt, alg.taylor_terms);
-    if (closed_form)
+    if (lean) {
+        float_stepper.emplace(J.x, dt, alg.taylor_terms);
+    }
+    if (closed_form) {
         closed_stepper.emplace(J.x, dt, std::max(2, alg.taylor_terms)); // at least order 2
-    if ((lean && !float_stepper->admissible()) || (closed_form && !closed_stepper->admissible()))
+    }
+    if ((lean && !float_stepper->admissible()) || (closed_form && !closed_stepper->admissible())) {
         return std::nullopt;
+    }
     const auto step = [&](const Zonotope &V) -> std::optional<std::pair<Zonotope, Zonotope>> {
         if (closed_form) {
             // the constant input is the center of V, the time-varying one V without it
@@ -115,7 +123,9 @@ std::optional<AdaptivePass> priv_lin_reach_adaptive_pass(const NonlinearSys &sys
                 closed_stepper->step(R - x, V - V.center(), V.center().expand_dims(-1));
             return std::make_pair(S.time_interval + x, S.time_point + x);
         }
-        if (!lean) return aux_linear_step(lin, taylor, alg.taylor_terms, xs_t, V, R, dt);
+        if (!lean) {
+            return aux_linear_step(lin, taylor, alg.taylor_terms, xs_t, V, R, dt);
+        }
         const FloatStep S = float_stepper->step(xs_t, V, R, alg.zonotope_order);
         return std::make_pair(S.first, S.second);
     };
@@ -126,7 +136,9 @@ std::optional<AdaptivePass> priv_lin_reach_adaptive_pass(const NonlinearSys &sys
     const std::optional<Vec> found =
         priv_error_loop_adaptive(error_adm, alg.fuel, [&](const Vec &adm) {
             Box ebox{Vec(adm.size()), adm};
-            for (std::size_t i = 0; i < adm.size(); ++i) ebox.lo[i] = -adm[i];
+            for (std::size_t i = 0; i < adm.size(); ++i) {
+                ebox.lo[i] = -adm[i];
+            }
             const auto window = step(Vbase + priv_box_zonotope(like, ebox));
             if (!window) {
                 failed = true;
@@ -136,16 +148,22 @@ std::optional<AdaptivePass> priv_lin_reach_adaptive_pass(const NonlinearSys &sys
             Verror = priv_abstr_err_adaptive(sys, kappa, J.x, J.u, xs, *Rmax, U, alg.zeta_z);
             return priv_norm_mag(priv_zonotope_box(*Verror));
         });
-    if (failed || !found) return std::nullopt;
+    if (failed || !found) {
+        return std::nullopt;
+    }
     const Vec &true_error = *found;
 
     // the sets with the error in the input, and the radius of the solution of the error
     const auto S = step(Vbase + *Verror);
-    if (!S) return std::nullopt;
+    if (!S) {
+        return std::nullopt;
+    }
 
     const Vec error_radius = priv_row_sums(*Verror);
     std::vector<char> gzero(static_cast<std::size_t>(n));
-    for (std::size_t i = 0; i < gzero.size(); ++i) gzero[i] = error_radius[i] <= 0;
+    for (std::size_t i = 0; i < gzero.size(); ++i) {
+        gzero[i] = error_radius[i] <= 0;
+    }
     return AdaptivePass{S->first,
                         S->second,
                         J.x,

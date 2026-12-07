@@ -33,7 +33,9 @@ namespace cora {
 /// A tensor of the shape and backend of `like` filled with `value`; without `like` (a constant
 /// with no state to follow), a 1x1 one on the current backend.
 CORA_FROM_NUMBERS Tensor priv_constant(const Tensor &like, double value) {
-    if (!like.defined()) return Tensor::from_data({value}, {1, 1});
+    if (!like.defined()) {
+        return Tensor::from_data({value}, {1, 1});
+    }
     return like.full_like(like.shape(), value);
 }
 

@@ -43,14 +43,16 @@ namespace {
 
 /// Raises if the inputs of expm_independent_mixed are wrong.
 void aux_check_inputs(const Interval &A, int64_t intermediate_order, int64_t max_order) {
-    if (!(A.inf().size(-2) == A.inf().size(-1)))
+    if (!(A.inf().size(-2) == A.inf().size(-1))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "expm_independent_mixed: the matrix must be square, got the shape " +
                       shape_text(A.inf().shape()));
-    if (!(intermediate_order >= 1 && max_order >= 0))
+    }
+    if (!(intermediate_order >= 1 && max_order >= 0)) {
         CORA_FAIL(
             Error::wrong_value,
             std::string("expm_independent_mixed: needs intermediate_order >= 1, max_order >= 0"));
+    }
 }
 
 } // namespace
@@ -62,15 +64,18 @@ mat_exp::ExpmMixedResult
 mat_exp::expm_independent_mixed(const Interval &A, int64_t intermediate_order, int64_t max_order) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(A, intermediate_order, max_order);
+    if (checks.on()) {
+        aux_check_inputs(A, intermediate_order, max_order);
+    }
 
     // 1. the powers up to the intermediate order
     std::vector<Interval> pow = powers(A, intermediate_order);
     // 2. the sum up to the intermediate order
     Interval first = priv_identity(A);
     // 3. the terms of the sum
-    for (int64_t i = 1; i <= intermediate_order; ++i)
+    for (int64_t i = 1; i <= intermediate_order; ++i) {
         first = priv_sum(first, pow[i - 1] * (1.0 / priv_factorial(i)));
+    }
     // 4. the series continued from the next power
     const mat_exp::ExpmResult rest = expm_independent(A, max_order, intermediate_order + 1,
                                                       A.matmul(pow[intermediate_order - 1]));

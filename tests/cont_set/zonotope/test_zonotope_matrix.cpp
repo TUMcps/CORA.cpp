@@ -42,8 +42,9 @@ void members_are_the_combinations(const std::string &b) {
     Rng rng(3);
     const Zonotope A = test::random_set(rng, 3, 3, 0.5);
     bool inside = true;
-    for (int trial = 0; trial < 20; ++trial)
+    for (int trial = 0; trial < 20; ++trial) {
         inside = inside && A.contains(test::member(A, test::coefficients(rng, 3)), "exact", 1e-9);
+    }
     check(inside, b + ": the combinations with |b| <= 1 are members");
     check(!A.contains(test::member(A, {1.5, 0.0, 0.0}), "exact", 1e-9), b + ": b = 1.5 is outside");
 }

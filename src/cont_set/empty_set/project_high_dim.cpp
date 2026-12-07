@@ -33,7 +33,9 @@ namespace cora {
 EmptySet EmptySet::project_high_dim(int64_t N, const std::vector<int64_t> &proj) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) detail::check_lift(dim(), N, proj, "project_high_dim");
+    if (checks.on()) {
+        detail::check_lift(dim(), N, proj, "project_high_dim");
+    }
 
     // 1. more dimensions
     return EmptySet(N);

@@ -37,7 +37,7 @@ namespace {
 /// Raises if the inputs of Interval::from_center_delta are wrong.
 void aux_check_inputs(const Tensor &center, const Tensor &delta) {
     if (!(center.defined() && delta.defined() && center.ndim() >= 2 &&
-          center.shape() == delta.shape()))
+          center.shape() == delta.shape())) {
         CORA_FAIL(
             Error::wrong_input_in_constructor,
             "from_center_delta: the center and the delta must be matrices of one "
@@ -45,6 +45,7 @@ void aux_check_inputs(const Tensor &center, const Tensor &delta) {
                 (center.defined() && delta.defined()
                      ? ", got " + shape_text(center.shape()) + " and " + shape_text(delta.shape())
                      : std::string(", got an undefined tensor")));
+    }
 }
 
 } // namespace
@@ -55,7 +56,9 @@ void aux_check_inputs(const Tensor &center, const Tensor &delta) {
 Interval Interval::from_center_delta(const Tensor &center, const Tensor &delta) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(center, delta);
+    if (checks.on()) {
+        aux_check_inputs(center, delta);
+    }
 
     // 1. the delta is a radius up to its sign
     const Tensor R = delta.abs();

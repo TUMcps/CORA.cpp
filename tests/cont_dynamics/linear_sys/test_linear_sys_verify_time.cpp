@@ -24,9 +24,14 @@ using test::check;
 namespace {
 
 bool same(const VerifyTime &T, const VerifyTime::Bounds &expected) {
-    if (T.bounds.size() != expected.size()) return false;
-    for (std::size_t i = 0; i < expected.size(); ++i)
-        if (T.bounds[i] != expected[i]) return false;
+    if (T.bounds.size() != expected.size()) {
+        return false;
+    }
+    for (std::size_t i = 0; i < expected.size(); ++i) {
+        if (T.bounds[i] != expected[i]) {
+            return false;
+        }
+    }
     return true;
 }
 
@@ -82,9 +87,10 @@ int main() {
     // is_intersecting.
     const double iv[5][2] = {{0, 0.4}, {0.5, 0.6}, {2.5, 2.8}, {8, 9}, {8.2, 8.7}};
     const bool hit[5] = {false, false, false, true, true};
-    for (int i = 0; i < 5; ++i)
+    for (int i = 0; i < 5; ++i) {
         check(T.is_intersecting(iv[i][0], iv[i][1]) == hit[i],
               "is_intersecting " + std::to_string(i));
+    }
 
     // unify, and compact of touching intervals.
     const VerifyTime U = VerifyTime::unify(

@@ -47,7 +47,7 @@ double aux_distance_reference(const std::vector<std::vector<double>> &A,
     const std::size_t m = b.size();
     double best = INFINITY;
     // the equality projection onto the rows of a subset (n = 2: one or two rows), kept if feasible
-    for (std::size_t i = 0; i < m; ++i)
+    for (std::size_t i = 0; i < m; ++i) {
         for (std::size_t j = i; j < m; ++j) {
             std::vector<double> q = p;
             if (i == j) {
@@ -56,15 +56,21 @@ double aux_distance_reference(const std::vector<std::vector<double>> &A,
                 q = {p[0] - s * A[i][0], p[1] - s * A[i][1]};
             } else {
                 const double det = A[i][0] * A[j][1] - A[i][1] * A[j][0];
-                if (std::abs(det) < 1e-12) continue;
+                if (std::abs(det) < 1e-12) {
+                    continue;
+                }
                 q = {(b[i] * A[j][1] - A[i][1] * b[j]) / det,
                      (A[i][0] * b[j] - b[i] * A[j][0]) / det};
             }
             bool ok = true;
-            for (std::size_t k = 0; k < m; ++k)
+            for (std::size_t k = 0; k < m; ++k) {
                 ok = ok && A[k][0] * q[0] + A[k][1] * q[1] <= b[k] + 1e-9;
-            if (ok) best = std::min(best, std::hypot(q[0] - p[0], q[1] - p[1]));
+            }
+            if (ok) {
+                best = std::min(best, std::hypot(q[0] - p[0], q[1] - p[1]));
+            }
         }
+    }
     return best;
 }
 
@@ -111,7 +117,9 @@ void run(const std::string &b) {
     // a trace not sampled uniformly is interpolated
     const std::vector<double> tn = {0, 0.1, 0.25, 0.5, 0.8, 1.0, 1.3};
     std::vector<double> d;
-    for (const double s : tn) d.push_back(s), d.push_back(std::sin(2 * s));
+    for (const double s : tn) {
+        d.push_back(s), d.push_back(std::sin(2 * s));
+    }
     check(near((x1 < 1.2).globally(StlInterval(0, 1)).robustness(Tensor::from_data(d, {7, 2}), tn),
                0.33333333333333348),
           b + ": interpolated");
@@ -130,7 +138,9 @@ void run(const std::string &b) {
         // the unsafe set: both fail, {x1 + u0 x2 <= u1, u2 x1 + x2 <= u3}
         const double dist = aux_distance_reference({{1, u[0]}, {u[2], 1}}, {u[1], u[3]}, pt);
         const bool in_unsafe = pt[0] + u[0] * pt[1] <= u[1] && u[2] * pt[0] + pt[1] <= u[3];
-        if (!in_unsafe && std::isfinite(dist)) check(near(val, dist), b + ": nearest point");
+        if (!in_unsafe && std::isfinite(dist)) {
+            check(near(val, dist), b + ": nearest point");
+        }
     }
 
     // invalid input and the checks off

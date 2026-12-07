@@ -111,7 +111,9 @@ Zonotope priv_krylov_input_solution(const HostMatVec &A, const Zonotope &V, cons
             u[size_t(r)] = G[size_t(g * n + r)];
             zero = zero && within_tol(u[size_t(r)], 0.0);
         }
-        if (zero) continue;
+        if (zero) {
+            continue;
+        }
         const HostMatVec integrator = priv_integrator_matvec(A, u);
         const KrylovSubspace S = priv_krylov_subspace(
             integrator, aux_last_unit(n), order, alg.krylov_error, alg.krylov_step, t_final, like);
@@ -120,7 +122,9 @@ Zonotope priv_krylov_input_solution(const HostMatVec &A, const Zonotope &V, cons
         // the Taylor terms V H^i e_1 dt^i / i!, i = 1..eta+1, of the state rows
         Tensor power = S.H;
         for (int i = 1; i <= alg.taylor_terms + 1; ++i) {
-            if (i > 1) power = power.matmul(S.H);
+            if (i > 1) {
+                power = power.matmul(S.H);
+            }
             const Tensor term =
                 S.V.matmul(power.slice(-1, 0, 1)) * std::pow(dt, i) / priv_factorial(i);
             terms.push_back(term.slice(0, 0, n));
@@ -132,8 +136,11 @@ Zonotope priv_krylov_input_solution(const HostMatVec &A, const Zonotope &V, cons
     }
     // entries below eps are 0, as CORA rounds them
     std::vector<double> radius = error.data();
-    for (double &r : radius)
-        if (std::abs(r) < machine_eps()) r = 0.0;
+    for (double &r : radius) {
+        if (std::abs(r) < machine_eps()) {
+            r = 0.0;
+        }
+    }
     const Tensor r = Tensor::like(like, radius, {n});
     Interval box(r.negative(), r);
     if (bound > 0) {

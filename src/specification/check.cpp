@@ -72,7 +72,9 @@ bool aux_check_set(const ContSet &S, const ContSet &R, SpecType type) {
     const BinaryOp op = type == SpecType::safe_set ? BinaryOp::contains : BinaryOp::is_intersecting;
     // not under the input checks: a nested entry does not check, and the operands must fit
     detail::check_operands(op, S, R, std::nullopt, "check: ");
-    if (type == SpecType::safe_set) return detail::contains_impl(S, R, std::nullopt);
+    if (type == SpecType::safe_set) {
+        return detail::contains_impl(S, R, std::nullopt);
+    }
     const bool intersecting = detail::is_intersecting_impl(S, R, std::nullopt);
     return type == SpecType::invariant ? intersecting : !intersecting;
 }
@@ -87,8 +89,11 @@ Tensor aux_point(const Tensor &points, const std::vector<double> &data, std::siz
 /// Whether every set satisfies the specification, ok(set, window) deciding for one.
 template <class S, class F>
 bool aux_all_hold(const std::vector<S> &sets, const F &ok) {
-    for (const S &set : sets)
-        if (!ok(set, std::nullopt)) return false;
+    for (const S &set : sets) {
+        if (!ok(set, std::nullopt)) {
+            return false;
+        }
+    }
     return true;
 }
 
@@ -101,11 +106,14 @@ bool aux_window_holds(const ReachSet<S> &R, const std::vector<S> &sets, const Ti
     const bool intervals = !R.time_interval.empty();
     const std::size_t K = sets.size();
     const auto time_at = [&](std::size_t j) { return aux_step_time(R, j); };
-    if (K == 0 || !aux_overlap(window, {time_at(0), time_at(intervals ? K : K - 1)}, tol))
+    if (K == 0 || !aux_overlap(window, {time_at(0), time_at(intervals ? K : K - 1)}, tol)) {
         return false;
+    }
     for (std::size_t j = 0; j < K; ++j) {
         const TimeSpan step{time_at(j), intervals ? time_at(j + 1) : time_at(j)};
-        if (!aux_overlap(window, step, tol)) continue;
+        if (!aux_overlap(window, step, tol)) {
+            continue;
+        }
         const ContSet *set = &static_cast<const ContSet &>(sets[j]);
         TimeSpan at = step;
         if (intervals &&
@@ -118,7 +126,9 @@ bool aux_window_holds(const ReachSet<S> &R, const std::vector<S> &sets, const Ti
                 at = {time_at(k), time_at(k)};
             }
         }
-        if (!ok(*set, at)) return false;
+        if (!ok(*set, at)) {
+            return false;
+        }
     }
     return true;
 }
@@ -129,18 +139,22 @@ bool aux_window_holds(const ReachSet<S> &R, const std::vector<S> &sets, const Ti
 /// Raises if the inputs of Specification::check_points are wrong.
 void aux_check_inputs(SpecType type, const Tensor &points, const std::vector<double> &times,
                       const std::optional<TimeSpan> &time) {
-    if (!(type != SpecType::custom && type != SpecType::logic))
+    if (!(type != SpecType::custom && type != SpecType::logic)) {
         CORA_FAIL(Error::not_supported,
                   std::string("check_points: only a set specification has a points form"));
-    if (!(points.ndim() == 2))
+    }
+    if (!(points.ndim() == 2)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("check_points: give the points as (N, n), one per row"));
-    if (!(times.size() <= 1 || times.size() == static_cast<std::size_t>(points.shape()[0])))
+    }
+    if (!(times.size() <= 1 || times.size() == static_cast<std::size_t>(points.shape()[0]))) {
         CORA_FAIL(Error::special_error,
                   std::string("check_points: the times are empty, one, or one per point"));
-    if (!(!time || !times.empty()))
+    }
+    if (!(!time || !times.empty())) {
         CORA_FAIL(Error::special_error,
                   std::string("check: a timed specification requires a time interval"));
+    }
     check_tol(std::nullopt, "check_points");
 }
 
@@ -149,16 +163,18 @@ template <class S>
 void aux_check_inputs(const Tol &tol_arg, const ReachSet<S> &R,
                       const std::optional<TimeSpan> &time) {
     check_tol(tol_arg, "check");
-    if (!(!time || R.time_step > 0 || !R.time.empty()))
+    if (!(!time || R.time_step > 0 || !R.time.empty())) {
         CORA_FAIL(Error::special_error,
                   std::string("check: the times of the reach set are unknown (time_step is 0)"));
+    }
 }
 
 /// Raises if the time window [t0, t1] has t0 > t1.
 void aux_check_window(const TimeSpan &time) {
-    if (!(time.first <= time.second))
+    if (!(time.first <= time.second)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("check: the time window [t0, t1] needs t0 <= t1"));
+    }
 }
 
 } // namespace
@@ -171,15 +187,21 @@ void aux_check_window(const TimeSpan &time) {
 bool Specification::check_in(const ContSet &R, const std::optional<TimeSpan> &time,
                              double tol) const {
     // 1. a timed specification needs the time of the set
-    if (time_ && !time)
+    if (time_ && !time) {
         CORA_FAIL(Error::special_error, "check: a timed specification requires a time interval");
+    }
     // 2. outside the window of the specification, it holds
-    if (time_ && !aux_overlap(*time_, *time, tol)) return true;
+    if (time_ && !aux_overlap(*time_, *time, tol)) {
+        return true;
+    }
     // 3. a custom specification asks its predicate
-    if (type_ == SpecType::custom) return custom_(R);
+    if (type_ == SpecType::custom) {
+        return custom_(R);
+    }
     // 4. logic is checked on traces
-    if (type_ == SpecType::logic)
+    if (type_ == SpecType::logic) {
         CORA_FAIL(Error::not_supported, "check: a logic specification is checked on traces");
+    }
     // 5. a set specification: the set classes decide
     return aux_check_set(set_->get(), R, type_);
 }
@@ -195,7 +217,9 @@ bool Specification::check(const ContSet &R) const {
 bool Specification::check(const ContSet &R, const TimeSpan &time) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_window(time);
+    if (checks.on()) {
+        aux_check_window(time);
+    }
 
     // 1. the specification holds for the set over the time
     return check_in(R, time, resolve_tol(std::nullopt));
@@ -207,7 +231,9 @@ bool Specification::check(const ContSet &R, const TimeSpan &time) const {
 bool Specification::check_points(const Tensor &points, const std::vector<double> &times) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(type_, points, times, time_);
+    if (checks.on()) {
+        aux_check_inputs(type_, points, times, time_);
+    }
 
     // 1. number of points
     const std::size_t N = static_cast<std::size_t>(points.shape()[0]);
@@ -219,8 +245,12 @@ bool Specification::check_points(const Tensor &points, const std::vector<double>
     const std::vector<double> data = points.data();
     // 5. a point in the window must satisfy the type of the specification
     for (std::size_t i = 0; i < N; ++i) {
-        if (time_ && !aux_contains(*time_, times.size() == 1 ? times[0] : times[i], tol)) continue;
-        if (P.contains(aux_point(points, data, i)) == (type_ == SpecType::unsafe_set)) return false;
+        if (time_ && !aux_contains(*time_, times.size() == 1 ? times[0] : times[i], tol)) {
+            continue;
+        }
+        if (P.contains(aux_point(points, data, i)) == (type_ == SpecType::unsafe_set)) {
+            return false;
+        }
     }
     // 6. all satisfy it
     return true;
@@ -230,7 +260,9 @@ template <class S>
 bool Specification::check(const ReachSet<S> &R, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol_arg, R, time_);
+    if (checks.on()) {
+        aux_check_inputs(tol_arg, R, time_);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg);
@@ -241,7 +273,9 @@ bool Specification::check(const ReachSet<S> &R, Tol tol_arg) const {
     // 3. the sets of the steps: the time intervals if there are any
     const std::vector<S> &sets = !R.time_interval.empty() ? R.time_interval : R.time_point;
     // 4. without window, every set must satisfy it
-    if (!time_) return aux_all_hold(sets, ok);
+    if (!time_) {
+        return aux_all_hold(sets, ok);
+    }
     // 5. with window, the steps that meet it
     return aux_window_holds(R, sets, *time_, tol, ok);
 }

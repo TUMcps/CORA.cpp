@@ -35,8 +35,9 @@ namespace cora {
 
 Tensor Capsule::center_impl() const {
     // 1. a batch cannot hold members of different shapes
-    if (c_.ndim() == 1 && is_empty())
+    if (c_.ndim() == 1 && is_empty()) {
         return c_.full_like(c_.shape(), std::numeric_limits<double>::quiet_NaN());
+    }
     // 2. center
     return c_;
 }

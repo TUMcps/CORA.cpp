@@ -63,7 +63,9 @@ void bounded_by_the_generator_lengths(const std::string &b) {
         const std::vector<double> G = Z.generators().data();
         for (int j = 0; j < 5; ++j) {
             double len = 0;
-            for (int i = 0; i < n; ++i) len += G[i * 5 + j] * G[i * 5 + j];
+            for (int i = 0; i < n; ++i) {
+                len += G[i * 5 + j] * G[i * 5 + j];
+            }
             sum += std::sqrt(len);
         }
         check(Z.hausdorff_distance_to_box("exact").item() <= sum + 1e-9,

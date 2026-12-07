@@ -66,8 +66,11 @@ bool aux_same(double a, double b) { return within_tol(a, b, machine_eps()); }
 template <class T>
 std::vector<T> aux_select(const std::vector<T> &values, const std::vector<bool> &keep) {
     std::vector<T> out;
-    for (std::size_t i = 0; i < values.size(); ++i)
-        if (keep[i]) out.push_back(values[i]);
+    for (std::size_t i = 0; i < values.size(); ++i) {
+        if (keep[i]) {
+            out.push_back(values[i]);
+        }
+    }
     return out;
 }
 
@@ -81,7 +84,9 @@ int aux_rank_2x2(const Row &u, const Row &v) {
     const double frobenius = u[0] * u[0] + u[1] * u[1] + v[0] * v[0] + v[1] * v[1];
     const double s1 = std::sqrt(
         (frobenius + std::sqrt(std::max(frobenius * frobenius - 4.0 * det * det, 0.0))) / 2.0);
-    if (s1 == 0.0) return 0;
+    if (s1 == 0.0) {
+        return 0;
+    }
     const double s2 = std::abs(det) / s1;
     const double singular = 2.0 * (std::nextafter(s1, HUGE_VAL) - s1);
     return (s1 > singular ? 1 : 0) + (s2 > singular ? 1 : 0);
@@ -91,7 +96,9 @@ int aux_rank_2x2(const Row &u, const Row &v) {
 /// below tol.
 bool aux_equal_rows(const Row &a, const Row &b, double tol) {
     double sum = 0.0;
-    for (std::size_t k = 0; k < a.size(); ++k) sum += std::abs(a[k] - b[k]);
+    for (std::size_t k = 0; k < a.size(); ++k) {
+        sum += std::abs(a[k] - b[k]);
+    }
     return sum < tol;
 }
 
@@ -131,8 +138,9 @@ bool aux_two_halfspaces(HostH &H) {
 /// The normalized rows ordered by angle, and the angles in degrees.
 std::vector<double> aux_sort_by_angle(HostH &H) {
     std::vector<double> angles(H.A.size());
-    for (std::size_t i = 0; i < H.A.size(); ++i)
+    for (std::size_t i = 0; i < H.A.size(); ++i) {
         angles[i] = std::atan2(H.A[i][1], H.A[i][0]) * 180.0 / kPi;
+    }
     std::vector<std::size_t> order(H.A.size());
     std::iota(order.begin(), order.end(), std::size_t{0});
     std::stable_sort(order.begin(), order.end(),
@@ -161,11 +169,17 @@ void aux_remove_parallel(HostH &H, std::vector<double> &angles) {
             std::size_t best = count;
             for (std::size_t k = 0; k < count; ++k) {
                 parallel[k] = aux_same(priv_dot(H.A[start], H.A[k]), 1.0);
-                if (parallel[k] && (best == count || H.b[k] < H.b[best])) best = k;
+                if (parallel[k] && (best == count || H.b[k] < H.b[best])) {
+                    best = k;
+                }
             }
             for (std::size_t k = 0; k < count; ++k) {
-                if (parallel[k]) kept[k] = false;
-                if (parallel[k]) unchecked[k] = false;
+                if (parallel[k]) {
+                    kept[k] = false;
+                }
+                if (parallel[k]) {
+                    unchecked[k] = false;
+                }
             }
             kept[best] = true;
         }
@@ -183,9 +197,13 @@ void aux_remove_parallel(HostH &H, std::vector<double> &angles) {
 /// The rows that are aligned with the row i (same normal up to eps), by the products `dot`.
 std::vector<bool> aux_aligned(const HostH &H, const Rows &dot, std::size_t i) {
     std::vector<bool> aligned(H.A.size(), true);
-    for (std::size_t j = 0; j < H.A.size(); ++j)
-        for (std::size_t k = 0; k < H.A[i].size(); ++k)
-            if (!aux_zero(H.A[i][k] - dot[j][i] * H.A[i][k])) aligned[j] = false;
+    for (std::size_t j = 0; j < H.A.size(); ++j) {
+        for (std::size_t k = 0; k < H.A[i].size(); ++k) {
+            if (!aux_zero(H.A[i][k] - dot[j][i] * H.A[i][k])) {
+                aligned[j] = false;
+            }
+        }
+    }
     return aligned;
 }
 
@@ -194,26 +212,42 @@ std::vector<bool> aux_aligned(const HostH &H, const Rows &dot, std::size_t i) {
 std::vector<bool> aux_irredundant(HostH &H) {
     const std::size_t count = H.A.size();
     Rows dot(count, Row(count));
-    for (std::size_t i = 0; i < count; ++i)
-        for (std::size_t j = 0; j < count; ++j) dot[i][j] = priv_dot(H.A[i], H.A[j]);
+    for (std::size_t i = 0; i < count; ++i) {
+        for (std::size_t j = 0; j < count; ++j) {
+            dot[i][j] = priv_dot(H.A[i], H.A[j]);
+        }
+    }
     std::vector<bool> irredundant(count, false), redundant(count, false);
     for (std::size_t i = 0; i < count; ++i) {
         const std::vector<bool> aligned = aux_aligned(H, dot, i);
         if (std::count(aligned.begin(), aligned.end(), true) > 1) {
             double smallest = HUGE_VAL;
-            for (std::size_t j = 0; j < count; ++j)
-                if (aligned[j]) smallest = std::min(smallest, H.b[j]);
-            for (std::size_t j = 0; j < count; ++j)
-                if (aligned[j] && H.b[j] != smallest) redundant[j] = true;
+            for (std::size_t j = 0; j < count; ++j) {
+                if (aligned[j]) {
+                    smallest = std::min(smallest, H.b[j]);
+                }
+            }
+            for (std::size_t j = 0; j < count; ++j) {
+                if (aligned[j] && H.b[j] != smallest) {
+                    redundant[j] = true;
+                }
+            }
         }
         // orthogonal to all the rows that are not aligned with it (or anti-parallel)
         bool orthogonal = true;
-        for (std::size_t j = 0; j < count; ++j)
-            if (!aligned[j] && !aux_zero(dot[j][i])) orthogonal = false;
-        if (orthogonal) irredundant[i] = true;
+        for (std::size_t j = 0; j < count; ++j) {
+            if (!aligned[j] && !aux_zero(dot[j][i])) {
+                orthogonal = false;
+            }
+        }
+        if (orthogonal) {
+            irredundant[i] = true;
+        }
     }
     std::vector<bool> keep(count);
-    for (std::size_t i = 0; i < count; ++i) keep[i] = !redundant[i];
+    for (std::size_t i = 0; i < count; ++i) {
+        keep[i] = !redundant[i];
+    }
     H.A = aux_select(H.A, keep);
     H.b = aux_select(H.b, keep);
     return aux_select(irredundant, keep);
@@ -229,15 +263,23 @@ std::vector<bool> aux_irredundant(HostH &H) {
 void priv_normalize_offsets(HostH &H) {
     // an inequality's offset becomes +1 or -1, an equality's 1; zero stays
     for (std::size_t i = 0; i < H.A.size(); ++i) {
-        if (H.b[i] == 0.0) continue;
+        if (H.b[i] == 0.0) {
+            continue;
+        }
         const double scale = std::abs(H.b[i]);
-        for (double &a : H.A[i]) a /= scale;
+        for (double &a : H.A[i]) {
+            a /= scale;
+        }
         H.b[i] = H.b[i] > 0.0 ? 1.0 : -1.0;
     }
     // and each equality's offset 1
     for (std::size_t i = 0; i < H.Ae.size(); ++i) {
-        if (H.be[i] == 0.0) continue;
-        for (double &a : H.Ae[i]) a /= H.be[i];
+        if (H.be[i] == 0.0) {
+            continue;
+        }
+        for (double &a : H.Ae[i]) {
+            a /= H.be[i];
+        }
         H.be[i] = 1.0;
     }
 }
@@ -246,15 +288,23 @@ void priv_normalize_rows(HostH &H) {
     // every row of nonzero length gets length 1, its offset scaled alike
     for (std::size_t i = 0; i < H.A.size(); ++i) {
         const double norm = priv_norm(H.A[i]);
-        if (aux_zero(norm)) continue;
-        for (double &a : H.A[i]) a /= norm;
+        if (aux_zero(norm)) {
+            continue;
+        }
+        for (double &a : H.A[i]) {
+            a /= norm;
+        }
         H.b[i] /= norm;
     }
     // the equalities too
     for (std::size_t i = 0; i < H.Ae.size(); ++i) {
         const double norm = priv_norm(H.Ae[i]);
-        if (aux_zero(norm)) continue;
-        for (double &a : H.Ae[i]) a /= norm;
+        if (aux_zero(norm)) {
+            continue;
+        }
+        for (double &a : H.Ae[i]) {
+            a /= norm;
+        }
         H.be[i] /= norm;
     }
 }
@@ -268,7 +318,9 @@ std::pair<Rows, Row> priv_equality_to_inequality(const HostH &H) {
     }
     for (std::size_t i = 0; i < H.Ae.size(); ++i) {
         Row negated = H.Ae[i];
-        for (double &a : negated) a = -a;
+        for (double &a : negated) {
+            a = -a;
+        }
         A.push_back(negated);
         b.push_back(-H.be[i]);
     }
@@ -284,7 +336,7 @@ bool priv_compact_zeros(HostH &H, double tol) {
     };
     std::vector<bool> keep(H.A.size(), true), keep_eq(H.Ae.size(), true);
     bool any_zero = false, any_zero_eq = false;
-    for (std::size_t i = 0; i < H.A.size(); ++i)
+    for (std::size_t i = 0; i < H.A.size(); ++i) {
         if (is_zero_row(H.A[i])) {
             keep[i] = false;
             any_zero = true;
@@ -294,7 +346,8 @@ bool priv_compact_zeros(HostH &H, double tol) {
                 return true;
             }
         }
-    for (std::size_t i = 0; i < H.Ae.size(); ++i)
+    }
+    for (std::size_t i = 0; i < H.Ae.size(); ++i) {
         if (is_zero_row(H.Ae[i])) {
             keep_eq[i] = false;
             any_zero_eq = true;
@@ -304,6 +357,7 @@ bool priv_compact_zeros(HostH &H, double tol) {
                 return true;
             }
         }
+    }
     if (any_zero) {
         H.A = aux_select(H.A, keep);
         H.b = aux_select(H.b, keep);
@@ -326,12 +380,17 @@ void priv_compact_to_equality(HostH &H, double tol) {
     }
     // a row with a partner of opposite sign becomes an equality, the partner goes
     for (std::size_t i = 0; i < count; ++i) {
-        if (moved[i]) continue;
+        if (moved[i]) {
+            continue;
+        }
         bool any_inverted = false;
         for (std::size_t j = 0; j < count; ++j) {
             bool inverted = true;
-            for (std::size_t k = 0; k < joined[i].size(); ++k)
-                if (!within_tol(joined[j][k] + joined[i][k], 0.0, tol)) inverted = false;
+            for (std::size_t k = 0; k < joined[i].size(); ++k) {
+                if (!within_tol(joined[j][k] + joined[i][k], 0.0, tol)) {
+                    inverted = false;
+                }
+            }
             if (inverted) {
                 moved[j] = true;
                 any_inverted = true;
@@ -345,7 +404,9 @@ void priv_compact_to_equality(HostH &H, double tol) {
     }
     // the rows that became equalities are no inequalities any more
     std::vector<bool> keep(count);
-    for (std::size_t i = 0; i < count; ++i) keep[i] = !moved[i];
+    for (std::size_t i = 0; i < count; ++i) {
+        keep[i] = !moved[i];
+    }
     H.A = aux_select(H.A, keep);
     H.b = aux_select(H.b, keep);
 }
@@ -401,24 +462,40 @@ void priv_compact_aligned_inequalities(HostH &H, double tol) {
 bool priv_compact_aligned_equalities(HostH &H) {
     const std::size_t count = H.Ae.size();
     Rows dot(count, Row(count));
-    for (std::size_t i = 0; i < count; ++i)
-        for (std::size_t j = 0; j < count; ++j) dot[i][j] = priv_dot(H.Ae[i], H.Ae[j]);
+    for (std::size_t i = 0; i < count; ++i) {
+        for (std::size_t j = 0; j < count; ++j) {
+            dot[i][j] = priv_dot(H.Ae[i], H.Ae[j]);
+        }
+    }
+    // the equalities that no earlier one is aligned with
     std::vector<bool> irredundant(count, true);
     for (std::size_t i = 0; i < count; ++i) {
-        if (!irredundant[i]) continue;
+        if (!irredundant[i]) {
+            continue;
+        }
         std::vector<bool> aligned(count, true);
-        for (std::size_t j = 0; j < count; ++j)
-            for (std::size_t k = 0; k < H.Ae[i].size(); ++k)
-                if (!aux_zero(H.Ae[i][k] - dot[j][i] * H.Ae[i][k])) aligned[j] = false;
-        if (std::count(aligned.begin(), aligned.end(), true) <= 1) continue;
+        for (std::size_t j = 0; j < count; ++j) {
+            for (std::size_t k = 0; k < H.Ae[i].size(); ++k) {
+                if (!aux_zero(H.Ae[i][k] - dot[j][i] * H.Ae[i][k])) {
+                    aligned[j] = false;
+                }
+            }
+        }
+        if (std::count(aligned.begin(), aligned.end(), true) <= 1) {
+            continue;
+        }
         // aligned equalities must agree in the offset, else no point satisfies both
-        for (std::size_t j = 0; j < count; ++j)
+        for (std::size_t j = 0; j < count; ++j) {
             if (aligned[j] && !aux_same(H.be[j], H.be[i])) {
                 aux_clear(H);
                 return true;
             }
-        for (std::size_t j = 0; j < count; ++j)
-            if (aligned[j]) irredundant[j] = false;
+        }
+        for (std::size_t j = 0; j < count; ++j) {
+            if (aligned[j]) {
+                irredundant[j] = false;
+            }
+        }
         irredundant[i] = true;
     }
     H.Ae = aux_select(H.Ae, irredundant);
@@ -439,8 +516,12 @@ bool priv_compact_1d(HostH &H, double tol) {
             for (std::size_t i = 0; i < H.Ae.size(); ++i) {
                 near_one = near_one || within_tol(H.be[i], 1.0, tol);
                 near_zero = near_zero || within_tol(H.be[i], 0.0, tol);
-                if (aux_same(H.be[i], 1.0)) ones.push_back(H.Ae[i][0]);
-                if (aux_same(H.be[i], 0.0)) zeros.push_back(H.Ae[i][0]);
+                if (aux_same(H.be[i], 1.0)) {
+                    ones.push_back(H.Ae[i][0]);
+                }
+                if (aux_same(H.be[i], 0.0)) {
+                    zeros.push_back(H.Ae[i][0]);
+                }
             }
             // x = 0 and x = c cannot both hold
             const auto disagree = [&](const std::vector<double> &a) {
@@ -458,15 +539,18 @@ bool priv_compact_1d(HostH &H, double tol) {
             H.be = {offset};
         }
     }
-    if (H.A.empty()) return false;
+    if (H.A.empty()) {
+        return false;
+    }
     // the unit rows x <= b and -x <= b with the smallest offsets
     Rows equalities = H.Ae;
     Row offsets = H.be;
     HostH normalized = H;
     priv_normalize_rows(normalized);
     // be_ = be / |Ae| of CORA's normalization of the equalities too
-    for (std::size_t i = 0; i < equalities.size(); ++i)
+    for (std::size_t i = 0; i < equalities.size(); ++i) {
         offsets[i] = H.be[i] / std::abs(equalities[i][0]);
+    }
     bool has_upper = false, has_lower = false;
     double upper = HUGE_VAL, lower = HUGE_VAL;
     for (std::size_t i = 0; i < normalized.A.size(); ++i) {
@@ -491,11 +575,12 @@ bool priv_compact_1d(HostH &H, double tol) {
     H.A = {{1.0}, {-1.0}};
     H.b = {upper, lower};
     if (!H.Ae.empty()) {
-        for (const double value : offsets)
+        for (const double value : offsets) {
             if (value > upper || value < -lower) {
                 aux_clear(H);
                 return true;
             }
+        }
         // the equality alone satisfies the rows
         H.A.clear();
         H.b.clear();
@@ -511,19 +596,27 @@ bool priv_compact_2d(HostH &H) {
         aux_clear(H);
         return true;
     }
-    if (H.A.empty()) return false;
+    if (H.A.empty()) {
+        return false;
+    }
     std::vector<double> angles = aux_sort_by_angle(H);
     aux_remove_parallel(H, angles);
     std::size_t count = H.A.size();
-    if (count == 1) return false;
+    if (count == 1) {
+        return false;
+    }
     if (count == 2) {
         const bool empty = aux_two_halfspaces(H);
-        if (empty) aux_clear(H);
+        if (empty) {
+            aux_clear(H);
+        }
         return empty;
     }
     // the rows turned by 90 degrees counter-clockwise
     Rows turned(count);
-    for (std::size_t i = 0; i < count; ++i) turned[i] = {H.A[i][1], -H.A[i][0]};
+    for (std::size_t i = 0; i < count; ++i) {
+        turned[i] = {H.A[i][1], -H.A[i][0]};
+    }
     std::vector<bool> kept(count, true), unchecked(count, true);
     std::size_t start = 0, middle = 1, end = 2;
     while (std::find(unchecked.begin(), unchecked.end(), true) != unchecked.end()) {
@@ -564,9 +657,13 @@ bool priv_compact_2d(HostH &H) {
 // Several dimensions ------------------------------------------------------------------------------
 
 bool priv_compact_nd(HostH &H, double tol) {
-    if (H.b.empty()) return false;
+    if (H.b.empty()) {
+        return false;
+    }
     std::vector<bool> irredundant = aux_irredundant(H);
-    if (std::all_of(irredundant.begin(), irredundant.end(), [](bool x) { return x; })) return false;
+    if (std::all_of(irredundant.begin(), irredundant.end(), [](bool x) { return x; })) {
+        return false;
+    }
     if (priv_is_empty(H)) {
         aux_clear(H);
         return true;
@@ -575,7 +672,9 @@ bool priv_compact_nd(HostH &H, double tol) {
     const std::size_t count = H.A.size();
     std::vector<bool> keep(count, true);
     for (std::size_t i = 0; i < count; ++i) {
-        if (irredundant[i]) continue;
+        if (irredundant[i]) {
+            continue;
+        }
         keep[i] = false;
         HostH rest = H;
         rest.A = aux_select(H.A, keep);
@@ -590,8 +689,11 @@ bool priv_compact_nd(HostH &H, double tol) {
             (s.value < H.b[i] || within_tol(s.value, H.b[i], tol))) {
             keep[i] = false;
             // the rows active at the optimal point are needed
-            for (std::size_t j = 0; j < count; ++j)
-                if (within_tol(priv_dot(H.A[j], s.x), H.b[j], tol)) irredundant[j] = true;
+            for (std::size_t j = 0; j < count; ++j) {
+                if (within_tol(priv_dot(H.A[j], s.x), H.b[j], tol)) {
+                    irredundant[j] = true;
+                }
+            }
         }
     }
     H.A = aux_select(H.A, keep);
@@ -601,10 +703,14 @@ bool priv_compact_nd(HostH &H, double tol) {
 
 bool priv_compact_all(HostH &H, double tol, bool &minimal) {
     minimal = false;
-    if (priv_compact_zeros(H, tol)) return true;
+    if (priv_compact_zeros(H, tol)) {
+        return true;
+    }
     // equalities can only be redundant if they are aligned
     priv_compact_to_equality(H, tol);
-    if (priv_compact_aligned_equalities(H)) return true;
+    if (priv_compact_aligned_equalities(H)) {
+        return true;
+    }
     priv_compact_aligned_inequalities(H, tol);
     const bool empty = H.n == 1   ? priv_compact_1d(H, tol)
                        : H.n == 2 ? priv_compact_2d(H)

@@ -64,7 +64,9 @@ std::vector<double> aux_grid(double t0, double t1, double h) {
     const int steps = priv_num_steps(t1 - t0, h);
     std::vector<double> t;
     t.reserve(std::size_t(steps) + 1);
-    for (int i = 0; i < steps; ++i) t.push_back(t0 + i * h);
+    for (int i = 0; i < steps; ++i) {
+        t.push_back(t0 + i * h);
+    }
     t.push_back(t1);
     return t;
 }
@@ -150,17 +152,20 @@ PolyNonlinearStep aux_next(const NonlinearSys &sys, const PolyNonlinearStep &ste
 template <class S>
 void aux_check_inputs(const NeurNetContrSys &sys, const S &X0, const std::optional<Zonotope> &U,
                       double t_final) {
-    if (!(t_final > 0 && t_final < 1e300))
+    if (!(t_final > 0 && t_final < 1e300)) {
         CORA_FAIL(Error::wrong_value,
                   "reach: t_final must be positive and finite, got " + std::to_string(t_final));
-    if (!(X0.dim() == sys.dim()))
+    }
+    if (!(X0.dim() == sys.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "reach: the initial set has the dimension " +
                                                  std::to_string(X0.dim()) + ", the system " +
                                                  std::to_string(sys.dim()));
-    if (!(bool(U) == (sys.num_external_inputs() > 0)))
+    }
+    if (!(bool(U) == (sys.num_external_inputs() > 0))) {
         CORA_FAIL(Error::wrong_value,
                   "reach: the system has " + std::to_string(sys.num_external_inputs()) +
                       " external inputs; the input set must be given exactly then");
+    }
 }
 
 /// The checks of the problem, for either kind of set.
@@ -169,7 +174,9 @@ void aux_validate(const NeurNetContrSys &sys, const S &X0, const std::optional<Z
                   double t_final, const ClosedLoopOptions &options) {
     // check inputs
     Validation checks;
-    if (checks.on()) aux_check_inputs(sys, X0, U, t_final);
+    if (checks.on()) {
+        aux_check_inputs(sys, X0, U, t_final);
+    }
 
     options.plant.validate();
 }
@@ -194,9 +201,11 @@ bool aux_period(const NeurNetContrSys &sys, const S &X, const std::optional<Zono
         R.time_point.push_back(aux_project(step->time_point, sys.dim()));
         R.time.push_back(inner[i + 1]);
         // the set over the step against the specification
-        for (const TimedSpecification &spec : specs)
-            if (!priv_holds(spec, aux_zonotope(R.time_interval.back()), inner[i], inner[i + 1]))
+        for (const TimedSpecification &spec : specs) {
+            if (!priv_holds(spec, aux_zonotope(R.time_interval.back()), inner[i], inner[i + 1])) {
                 return false;
+            }
+        }
     }
     return true;
 }
@@ -223,8 +232,9 @@ ReachSet<S> aux_reach(const NeurNetContrSys &sys, S X, const std::optional<Zonot
         }
     } catch (const Error &e) {
         // the sets so far are returned when they explode, or leave a domain (tan at a pole)
-        if (e.id() != Error::reach_set_explosion && e.id() != Error::out_of_domain)
+        if (e.id() != Error::reach_set_explosion && e.id() != Error::out_of_domain) {
             std::rethrow_exception(std::current_exception());
+        }
         R.exploded = true;
         R.completed = false;
     }

@@ -44,7 +44,9 @@ bool aux_in_range(const std::vector<int64_t> &positions, int64_t count) {
 /// The rows of M (..., rows, n) and of its offsets o (..., rows) at the positions.
 std::pair<Tensor, Tensor> aux_rows(const Tensor &M, const Tensor &o,
                                    const std::vector<int64_t> &positions) {
-    if (positions.empty()) return {M.slice(-2, 0, 0), o.slice(-1, 0, 0)};
+    if (positions.empty()) {
+        return {M.slice(-2, 0, 0), o.slice(-1, 0, 0)};
+    }
     return {M.take(positions, -2), o.take(positions, -1)};
 }
 
@@ -54,10 +56,11 @@ std::pair<Tensor, Tensor> aux_rows(const Tensor &M, const Tensor &o,
 /// Fails if a position is outside the rows of the halfspaces.
 void aux_require_in_range(const std::vector<int64_t> &rows, int64_t m,
                           const std::vector<int64_t> &eq_rows, int64_t me) {
-    if (!(aux_in_range(rows, m) && aux_in_range(eq_rows, me)))
+    if (!(aux_in_range(rows, m) && aux_in_range(eq_rows, me))) {
         CORA_FAIL(Error::wrong_value, "select_rows: the positions must be in [0, " +
                                           std::to_string(m) + ") and [0, " + std::to_string(me) +
                                           ")");
+    }
 }
 
 } // namespace

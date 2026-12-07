@@ -28,7 +28,9 @@ ZonoBundle aux_set(const char *op, std::initializer_list<Operand> operands) {
 
 std::vector<Zonotope> aux_members(const cora::ZonoBundle &bundle) {
     std::vector<Zonotope> members;
-    for (const cora::Zonotope &Z : bundle.zonotopes()) members.emplace_back(Z);
+    for (const cora::Zonotope &Z : bundle.zonotopes()) {
+        members.emplace_back(Z);
+    }
     return members;
 }
 
@@ -46,7 +48,9 @@ ZonoBundle::ZonoBundle(std::vector<Zonotope> zonotopes) : Z_(std::move(zonotopes
 cora::ZonoBundle ZonoBundle::nominal() const {
     std::vector<cora::Zonotope> members;
     members.reserve(Z_.size());
-    for (const Zonotope &Z : Z_) members.push_back(Z.gather().first);
+    for (const Zonotope &Z : Z_) {
+        members.push_back(Z.gather().first);
+    }
     return cora::ZonoBundle(std::move(members));
 }
 
@@ -54,13 +58,17 @@ cora::ZonoBundle ZonoBundle::nominal() const {
 
 Json ZonoBundle::to_json() const {
     Json list = Json::array();
-    for (const Zonotope &Z : Z_) list.push(Z.to_json());
+    for (const Zonotope &Z : Z_) {
+        list.push(Z.to_json());
+    }
     return Json::object().set("Zs", list);
 }
 
 ZonoBundle ZonoBundle::from_json(const std::string &dtype, const Json &j) {
     std::vector<Zonotope> members;
-    for (const Json &z : j.at("Zs").items) members.push_back(Zonotope::from_json(dtype, z));
+    for (const Json &z : j.at("Zs").items) {
+        members.push_back(Zonotope::from_json(dtype, z));
+    }
     return ZonoBundle(std::move(members));
 }
 

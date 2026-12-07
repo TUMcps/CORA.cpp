@@ -79,8 +79,12 @@ Interval aux_free_box(const PolyZonotope &Z) {
     std::vector<double> lo(n), hi(n);
     for (std::size_t i = 0; i < n; ++i) {
         double rg = 0, rgi = 0;
-        for (std::size_t l = h; l-- > 0;) rg = std::abs(G[l * n + i]) + rg;
-        for (std::size_t l = q; l-- > 0;) rgi = std::abs(GI[l * n + i]) + rgi;
+        for (std::size_t l = h; l-- > 0;) {
+            rg = std::abs(G[l * n + i]) + rg;
+        }
+        for (std::size_t l = q; l-- > 0;) {
+            rgi = std::abs(GI[l * n + i]) + rgi;
+        }
         lo[i] = (c[i] - rg) - rgi;
         hi[i] = (c[i] + rg) + rgi;
     }
@@ -103,15 +107,18 @@ bool aux_close_box(const Interval &mine, const Interval &theirs, double rel) {
 /// The values agree to rel (relative to the larger of the two and 1).
 bool aux_close(const std::vector<double> &a, const std::vector<double> &b, double rel) {
     bool ok = a.size() == b.size();
-    for (std::size_t i = 0; ok && i < a.size(); ++i)
+    for (std::size_t i = 0; ok && i < a.size(); ++i) {
         ok = std::abs(a[i] - b[i]) <= rel * (1 + std::max(std::abs(a[i]), std::abs(b[i])));
+    }
     return ok;
 }
 
 /// The body at nearest on the default backend, for the oracle op `op` (skipped if it lacks it).
 template <class F>
 void aux_run(const std::string &op, F body) {
-    if (!test::oracle::serves(op)) return;
+    if (!test::oracle::serves(op)) {
+        return;
+    }
     test::oracle::op_name() = op;
     const lean::DTypeScope dtype("nearest");
     body();
@@ -123,7 +130,9 @@ void aux_run(const std::string &op, F body) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     // the fixture's Taylor order and fuel: the oracle keeps every generator and is slow
     alg::PolynomializationAdaptive alg;
     alg.taylor_terms = 6;
@@ -142,7 +151,9 @@ int main() {
             const auto theirs = oracle.lin_reach_poly_adaptive_pass(
                 U, c.R, c.dt, priv_column(c.R.center().expand_dims(-1), adm), alg, c.empty);
             test::check(mine.has_value() && theirs.has_value(), b + ": both converge");
-            if (!mine || !theirs) continue;
+            if (!mine || !theirs) {
+                continue;
+            }
             test::check(test::oracle::agree(b + " xs",
                                             priv_column(c.R.center().expand_dims(-1), mine->xs),
                                             lean::Tensor(theirs->xs)),

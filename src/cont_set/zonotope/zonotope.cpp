@@ -33,12 +33,20 @@ namespace {
 
 /// Whether G (batch..., h, elem...) fits the center c (batch..., elem...).
 bool aux_fits(const Shape &c, const Shape &G, int64_t elem_rank) {
-    if (G.size() != c.size() + 1 || c.size() < elem_rank) return false;
+    if (G.size() != c.size() + 1 || c.size() < elem_rank) {
+        return false;
+    }
     const int64_t batch = c.size() - elem_rank;
-    for (int64_t i = 0; i < batch; ++i)
-        if (c[i] != G[i]) return false;
-    for (int64_t i = batch; i < c.size(); ++i)
-        if (c[i] != G[i + 1]) return false;
+    for (int64_t i = 0; i < batch; ++i) {
+        if (c[i] != G[i]) {
+            return false;
+        }
+    }
+    for (int64_t i = batch; i < c.size(); ++i) {
+        if (c[i] != G[i + 1]) {
+            return false;
+        }
+    }
     return true;
 }
 
@@ -47,19 +55,22 @@ bool aux_fits(const Shape &c, const Shape &G, int64_t elem_rank) {
 
 /// Raises if the inputs of Zonotope::Zonotope are wrong.
 void aux_check_inputs(const Tensor &c_, const Tensor &G_, int64_t elem_rank_) {
-    if (!(c_.defined() && G_.defined()))
+    if (!(c_.defined() && G_.defined())) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   std::string("Zonotope: the center and the generators must be tensors"));
-    if (!(c_.ndim() >= elem_rank_))
+    }
+    if (!(c_.ndim() >= elem_rank_)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   "Zonotope: the center must be (batch..., elem...) with " +
                       std::to_string(elem_rank_) + " element dims, got the shape " +
                       shape_text(c_.shape()));
-    if (!(aux_fits(c_.shape(), G_.shape(), elem_rank_)))
+    }
+    if (!(aux_fits(c_.shape(), G_.shape(), elem_rank_))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   "Zonotope: the generators must be (batch..., h, elem...) for the center " +
                       shape_text(c_.shape()) + ", one generator per row, got the shape " +
                       shape_text(G_.shape()));
+    }
 }
 
 } // namespace
@@ -75,7 +86,9 @@ Zonotope::Zonotope(Tensor c, Tensor G, int64_t elem_rank)
     : ContSet(kClassId), c_(std::move(c)), G_(std::move(G)), elem_rank_(elem_rank) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(c_, G_, elem_rank_);
+    if (checks.on()) {
+        aux_check_inputs(c_, G_, elem_rank_);
+    }
 }
 
 } // namespace cora

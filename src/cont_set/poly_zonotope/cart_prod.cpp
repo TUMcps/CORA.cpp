@@ -36,9 +36,10 @@ namespace {
 
 /// Raises if the inputs of PolyZonotope::cart_prod are wrong.
 void aux_check_inputs(const Zonotope &Z) {
-    if (!(Z.center().ndim() == 1))
+    if (!(Z.center().ndim() == 1)) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("cart_prod: the zonotope must be a single set"));
+    }
 }
 
 } // namespace
@@ -49,7 +50,9 @@ void aux_check_inputs(const Zonotope &Z) {
 PolyZonotope PolyZonotope::cart_prod(const Zonotope &Z) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(Z);
+    if (checks.on()) {
+        aux_check_inputs(Z);
+    }
 
     // 1. dimensions and generator counts
     const int64_t n = dim(), n2 = Z.dim(), q = GI_.shape()[0], q2 = Z.nr_generators();

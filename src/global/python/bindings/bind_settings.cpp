@@ -78,12 +78,13 @@ void bind_settings(py::module_ &m) {
             static const char *agree[] = {"exact", "ulp", "sum", "norm"};
             // the tensor operations with their kind and agreement
             py::list out;
-            for (const OpInfo &op : tensor_ops())
+            for (const OpInfo &op : tensor_ops()) {
                 out.append(py::dict(py::arg("name") = op.name,
                                     py::arg("kind") = kinds[static_cast<int>(op.kind)],
                                     py::arg("gradient") = grads[static_cast<int>(op.gradient)],
                                     py::arg("agreement") = agree[static_cast<int>(op.agreement)],
                                     py::arg("k") = op.k, py::arg("summary") = op.summary));
+            }
             return out;
         },
         docs::tensor_ops);

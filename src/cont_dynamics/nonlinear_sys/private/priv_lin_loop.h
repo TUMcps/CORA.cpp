@@ -87,8 +87,9 @@ LinLoopStep<Set> priv_lin_loop(const NonlinearSys &sys, const Tensor &like, cons
         const Vec true_error = priv_norm_mag(priv_zonotope_box(Verror));
         priv_check_exploded(priv_column(like, true_error));
         bool holds = true;
-        for (std::size_t i = 0; i < true_error.size(); ++i)
+        for (std::size_t i = 0; i < true_error.size(); ++i) {
             holds = holds && true_error[i] <= applied.hi[i];
+        }
         if (holds) {
             // the sets with the accepted remainder in the input
             auto S = step(L.Vbase + Verror);

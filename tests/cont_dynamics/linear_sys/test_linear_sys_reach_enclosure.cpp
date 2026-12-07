@@ -62,13 +62,14 @@ void encloses_the_trajectories(const std::string &b) {
             rng.normal(dirs.data(), dirs.size(), 1.0);
             rng.uniform(times.data(), times.size(), 0.0, 1.0);
             double worst = 1e9;
-            for (std::size_t k = 0; k < r.time_interval.size(); ++k)
+            for (std::size_t k = 0; k < r.time_interval.size(); ++k) {
                 for (int i = 0; i < samples; ++i) {
                     const Eigen::MatrixXd flow = (tc.A * (double(k) + times(i)) * tc.dt).exp();
                     const Eigen::VectorXd x = flow * (c0 + g0 * beta.col(i));
                     const Eigen::VectorXd d = dirs.col(i);
                     worst = std::min(worst, (support(r.time_interval[k], d) - d.dot(x)) / d.norm());
                 }
+            }
             check(worst >= -1e-9,
                   what + ": a trajectory left its enclosure by " + std::to_string(-worst));
         }
@@ -87,13 +88,14 @@ void encloses_both_time_points(const std::string &b) {
                                  .reach({.initial_set = X0, .t_final = 1.0},
                                         test::lin::algorithm(algorithm, 0.2, 6));
         double worst = 1e9;
-        for (std::size_t k = 0; k < r.time_interval.size(); ++k)
+        for (std::size_t k = 0; k < r.time_interval.size(); ++k) {
             for (int i = 0; i < 40; ++i) {
                 const Eigen::VectorXd d = dirs.col(i);
                 const double hull = support(r.time_interval[k], d);
                 worst = std::min({worst, hull - support(r.time_point[k], d),
                                   hull - support(r.time_point[k + 1], d)});
             }
+        }
         // the time points stay inside their enclosures
         check(worst >= -1e-9, b + ": " + name(algorithm) + ": a time point left its enclosure");
     }

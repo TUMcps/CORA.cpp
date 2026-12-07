@@ -30,7 +30,7 @@ std::pair<Tensor, std::vector<int64_t>> aux_points(Rng &rng) {
     std::vector<double> pts;
     std::vector<int64_t> truth;
     const double centers[3][2] = {{0, 0}, {10, 0}, {0, 10}};
-    for (int c = 0; c < 3; ++c)
+    for (int c = 0; c < 3; ++c) {
         for (int i = 0; i < 20; ++i) {
             double e[2];
             rng.normal(e, 2, 0.5);
@@ -38,6 +38,7 @@ std::pair<Tensor, std::vector<int64_t>> aux_points(Rng &rng) {
             pts.push_back(centers[c][1] + e[1]);
             truth.push_back(c);
         }
+    }
     return {test::vec(pts).reshape(Shape{60, 2}), truth};
 }
 
@@ -50,8 +51,11 @@ void finds_separated_clusters(const std::string &b) {
     bool same = true;
     for (int t = 0; t < 3; ++t) {
         std::set<int64_t> labels;
-        for (std::size_t i = 0; i < truth.size(); ++i)
-            if (truth[i] == t) labels.insert(c.labels[i]);
+        for (std::size_t i = 0; i < truth.size(); ++i) {
+            if (truth[i] == t) {
+                labels.insert(c.labels[i]);
+            }
+        }
         same = same && labels.size() == 1;
     }
     check(same, b + ": the clusters are found");
@@ -59,8 +63,11 @@ void finds_separated_clusters(const std::string &b) {
     bool means = true;
     for (int64_t j = 0; j < 3; ++j) {
         std::vector<int64_t> mine;
-        for (std::size_t i = 0; i < c.labels.size(); ++i)
-            if (c.labels[i] == j) mine.push_back(int64_t(i));
+        for (std::size_t i = 0; i < c.labels.size(); ++i) {
+            if (c.labels[i] == j) {
+                mine.push_back(int64_t(i));
+            }
+        }
         means = means && test::close(c.centers.slice(0, j, j + 1).squeeze(0),
                                      X.take(mine, 0).mean(0), 1e-12);
     }

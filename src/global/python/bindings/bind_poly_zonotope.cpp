@@ -37,7 +37,9 @@ void bind_poly_zonotope(py::module_ &m) {
                  std::vector<int64_t> ids;
                  if (id.is_none()) {
                      const std::size_t p = exps.empty() ? 0 : exps.front().size();
-                     for (std::size_t i = 0; i < p; ++i) ids.push_back(int64_t(i) + 1);
+                     for (std::size_t i = 0; i < p; ++i) {
+                         ids.push_back(int64_t(i) + 1);
+                     }
                  } else {
                      ids = py::cast<std::vector<int64_t>>(id);
                  }
@@ -63,9 +65,11 @@ void bind_poly_zonotope(py::module_ &m) {
                 const auto p = P.num_factors(), h = P.num_dependent();
                 py::array_t<int64_t> out({p, h});
                 auto view = out.mutable_unchecked<2>();
-                for (int64_t i = 0; i < p; ++i)
-                    for (int64_t j = 0; j < h; ++j)
+                for (int64_t i = 0; i < p; ++i) {
+                    for (int64_t j = 0; j < h; ++j) {
                         view(i, j) = P.exponents()[std::size_t(j)][std::size_t(i)];
+                    }
+                }
                 return out;
             },
             "The exponent matrix E (p, h)")
@@ -99,9 +103,15 @@ void bind_poly_zonotope(py::module_ &m) {
         .def(
             "plus",
             [](const PolyZonotope &P, const py::object &S) {
-                if (py::isinstance<PolyZonotope>(S)) return P.plus(py::cast<PolyZonotope>(S));
-                if (py::isinstance<Zonotope>(S)) return P.plus(py::cast<Zonotope>(S));
-                if (py::isinstance<Interval>(S)) return P.plus(py::cast<Interval>(S));
+                if (py::isinstance<PolyZonotope>(S)) {
+                    return P.plus(py::cast<PolyZonotope>(S));
+                }
+                if (py::isinstance<Zonotope>(S)) {
+                    return P.plus(py::cast<Zonotope>(S));
+                }
+                if (py::isinstance<Interval>(S)) {
+                    return P.plus(py::cast<Interval>(S));
+                }
                 return P.plus(point_of(S, "the point"));
             },
             py::arg("S"), docs::PolyZonotope_plus)
@@ -110,7 +120,9 @@ void bind_poly_zonotope(py::module_ &m) {
         .def(
             "linear_map",
             [](const PolyZonotope &P, const py::object &M) {
-                if (py::isinstance<Interval>(M)) return P.linear_map(py::cast<Interval>(M));
+                if (py::isinstance<Interval>(M)) {
+                    return P.linear_map(py::cast<Interval>(M));
+                }
                 return P.linear_map(tensor_of(M, "the matrix"));
             },
             py::arg("M"), docs::PolyZonotope_linear_map)
@@ -130,7 +142,9 @@ void bind_poly_zonotope(py::module_ &m) {
                 // the matrices Q[i] of the map
                 std::vector<Tensor> matrices;
                 matrices.reserve(Q.size());
-                for (const py::object &q : Q) matrices.push_back(tensor_of(q, "a matrix of Q"));
+                for (const py::object &q : Q) {
+                    matrices.push_back(tensor_of(q, "a matrix of Q"));
+                }
                 return P.quad_map(matrices);
             },
             py::arg("Q"), docs::PolyZonotope_quad_map)
@@ -183,10 +197,11 @@ void bind_poly_zonotope(py::module_ &m) {
         .def(
             "compact",
             [](const PolyZonotope &P, const std::optional<std::string> &method, Tol) {
-                if (method && *method != "all")
+                if (method && *method != "all") {
                     CORA_FAIL(Error::no_specific_alg, "compact: a polynomial zonotope has the "
                                                       "method 'all' only, got '" +
                                                           *method + "'");
+                }
                 return P.compact();
             },
             py::arg("method") = py::none(), py::arg("tol") = py::none(), docs::PolyZonotope_compact)
@@ -194,8 +209,9 @@ void bind_poly_zonotope(py::module_ &m) {
         .def(
             "get_subset",
             [](const PolyZonotope &P, const std::vector<int64_t> &ids, const py::object &val) {
-                if (py::isinstance<Interval>(val))
+                if (py::isinstance<Interval>(val)) {
                     return P.get_subset(ids, py::cast<Interval>(val));
+                }
                 return P.get_subset(ids, tensor_of(val, "val"));
             },
             py::arg("id"), py::arg("val"), docs::PolyZonotope_get_subset)
@@ -217,8 +233,12 @@ void bind_poly_zonotope(py::module_ &m) {
             "isequal",
             [](const PolyZonotope &P, const py::object &S, Tol tol) {
                 // a zonotope or a box is compared as a polynomial zonotope
-                if (py::isinstance<Zonotope>(S)) return P.isequal(py::cast<Zonotope>(S), tol);
-                if (py::isinstance<Interval>(S)) return P.isequal(py::cast<Interval>(S), tol);
+                if (py::isinstance<Zonotope>(S)) {
+                    return P.isequal(py::cast<Zonotope>(S), tol);
+                }
+                if (py::isinstance<Interval>(S)) {
+                    return P.isequal(py::cast<Interval>(S), tol);
+                }
                 return P.isequal(py::cast<PolyZonotope>(S), tol);
             },
             py::arg("S"), py::arg("tol") = py::none(), docs::PolyZonotope_isequal)

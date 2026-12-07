@@ -20,8 +20,12 @@ namespace cora {
 
 Shape priv_replace_tail(const Tensor &t, int k, std::initializer_list<int64_t> tail) {
     Shape shape;
-    for (int64_t d = 0; d + k < t.ndim(); ++d) shape.push_back(t.shape()[d]);
-    for (const int64_t size : tail) shape.push_back(size);
+    for (int64_t d = 0; d + k < t.ndim(); ++d) {
+        shape.push_back(t.shape()[d]);
+    }
+    for (const int64_t size : tail) {
+        shape.push_back(size);
+    }
     return shape;
 }
 
@@ -38,8 +42,12 @@ Tensor priv_stack_generators(const Tensor &Gs) {
 
 // a part without generators is left out: not every backend joins empty tensors
 Tensor priv_join(const Tensor &A, const Tensor &B) {
-    if (B.size(-3) == 0) return A;
-    if (A.size(-3) == 0) return B;
+    if (B.size(-3) == 0) {
+        return A;
+    }
+    if (A.size(-3) == 0) {
+        return B;
+    }
     return Tensor::concat({A, B}, -3);
 }
 

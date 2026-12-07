@@ -34,20 +34,24 @@ namespace test {
 inline cora::Zonotope::TensorLists triples(int m) {
     cora::Zonotope::TensorLists list;
     std::vector<std::array<int, 3>> sorted;
-    for (int a = 0; a < m; ++a)
-        for (int b = a; b < m; ++b)
+    for (int a = 0; a < m; ++a) {
+        for (int b = a; b < m; ++b) {
             for (int c = b; c < m; ++c) {
                 sorted.push_back({a, b, c});
                 list.comb.push_back({a, b, c});
             }
-    for (int a = 0; a < m; ++a)
-        for (int b = 0; b < m; ++b)
+        }
+    }
+    for (int a = 0; a < m; ++a) {
+        for (int b = 0; b < m; ++b) {
             for (int c = 0; c < m; ++c) {
                 std::array<int, 3> key{a, b, c};
                 std::sort(key.begin(), key.end());
                 list.perm.push_back({a, b, c});
                 list.map.push_back(std::find(sorted.begin(), sorted.end(), key) - sorted.begin());
             }
+        }
+    }
     return list;
 }
 

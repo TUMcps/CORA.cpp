@@ -42,8 +42,9 @@ Tensor priv_flow_step(const Location &loc, const Tensor &x, const std::optional<
         // the exponential of the augmented matrix: the affine part B u + c as a last column
         const int64_t n = sys->dim();
         Tensor affine = loc.c();
-        if (sys->B() && u)
+        if (sys->B() && u) {
             affine = affine + sys->B()->matmul(u->reshape(Shape{u->shape()[0], 1})).squeeze(-1);
+        }
         const Tensor top = Tensor::concat({sys->A(), affine.reshape(Shape{n, 1})}, 1);
         const Tensor M = Tensor::concat({top, top.zeros_like(Shape{1, n + 1})}, 0) * tau;
         const Tensor E = M.expm();
@@ -65,20 +66,27 @@ Tensor priv_flow_step(const Location &loc, const Tensor &x, const std::optional<
 // The Regions -------------------------------------------------------------------------------------
 
 bool priv_region_contains(const Region &R, const Tensor &x, double tol, const char *op) {
-    if (region_level_set(R))
+    if (region_level_set(R)) {
         CORA_FAIL(Error::not_supported,
                   std::string(op) + ": a level set invariant or guard is not supported");
+    }
     const Polytope::Constraints C = std::get<Polytope>(R).constraints();
     const std::vector<double> p = x.data();
     const auto check = [&](const Tensor &A, const Tensor &b, bool equality) {
-        if (!A.defined() || A.ndim() != 2 || A.shape()[0] == 0) return true;
+        if (!A.defined() || A.ndim() != 2 || A.shape()[0] == 0) {
+            return true;
+        }
         const std::vector<double> a = A.data(), c = b.data();
         const int64_t rows = A.shape()[0], n = A.shape()[1];
         for (int64_t r = 0; r < rows; ++r) {
             double v = -c[std::size_t(r)];
-            for (int64_t j = 0; j < n; ++j) v += a[std::size_t(r * n + j)] * p[std::size_t(j)];
+            for (int64_t j = 0; j < n; ++j) {
+                v += a[std::size_t(r * n + j)] * p[std::size_t(j)];
+            }
             const double bound = tol * std::max(1.0, std::abs(c[std::size_t(r)]));
-            if (v > bound || (equality && v < -bound)) return false;
+            if (v > bound || (equality && v < -bound)) {
+                return false;
+            }
         }
         return true;
     };

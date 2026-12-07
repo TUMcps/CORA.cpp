@@ -83,8 +83,9 @@ void bind_fullspace(py::module_ &m) {
         .def(
             "linear_map",
             [](const Fullspace &F, const py::object &M) {
-                if (py::isinstance<Interval>(M))
+                if (py::isinstance<Interval>(M)) {
                     return object_of(F.linear_map(py::cast<Interval>(M)));
+                }
                 return object_of(F.linear_map(tensor_of(M, "the matrix")));
             },
             py::arg("M"), docs::Fullspace_linear_map);

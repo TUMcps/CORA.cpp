@@ -39,7 +39,7 @@ namespace {
 std::vector<Expr> aux_second_derivatives(const std::vector<Expr> &jacobian, int64_t rows,
                                          int64_t d) {
     std::vector<Expr> H(std::size_t(rows * d * d), Expr(0.0));
-    for (int64_t i = 0; i < rows; ++i)
+    for (int64_t i = 0; i < rows; ++i) {
         for (int64_t j = 0; j < d; ++j) {
             const Expr &first = jacobian[std::size_t(i * d + j)];
             for (int64_t k = j; k < d; ++k) {
@@ -48,6 +48,7 @@ std::vector<Expr> aux_second_derivatives(const std::vector<Expr> &jacobian, int6
                 H[std::size_t((i * d + k) * d + j)] = h;
             }
         }
+    }
     return H;
 }
 
@@ -70,7 +71,9 @@ std::pair<Hessians, Hessians> NonlinDASys::hessian_enclosure(const Range &x, con
                                                              const Range &u) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(x, y, u, n_, p_, m_);
+    if (checks.on()) {
+        aux_check_inputs(x, y, u, n_, p_, m_);
+    }
 
     // 1. the number of variables
     const int64_t d = n_ + p_ + m_;

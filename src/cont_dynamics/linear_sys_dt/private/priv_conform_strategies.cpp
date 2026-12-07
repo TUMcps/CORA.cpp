@@ -58,7 +58,9 @@ ConformRun aux_run(const ConformData &d, const std::vector<int64_t> &dropped) {
     ConformRun run;
     run.constrained.assign(std::size_t(d.deviations.shape()[0]), 1);
     run.costed.assign(std::size_t(d.G.shape()[0]), 1);
-    for (const int64_t m : dropped) run.constrained[std::size_t(m)] = 0;
+    for (const int64_t m : dropped) {
+        run.constrained[std::size_t(m)] = 0;
+    }
     return run;
 }
 
@@ -74,7 +76,9 @@ std::vector<int64_t> aux_rmse(const ConformData &d, int count) {
     const Tensor n = nan.ones_like().subtract(nan).sum(1).maximum(1.0);
     const std::vector<double> rms = sq.divide(n).sqrt().data();
     std::vector<int64_t> order(static_cast<std::size_t>(M));
-    for (int64_t m = 0; m < M; ++m) order[std::size_t(m)] = m;
+    for (int64_t m = 0; m < M; ++m) {
+        order[std::size_t(m)] = m;
+    }
     std::stable_sort(order.begin(), order.end(), [&](int64_t a, int64_t b) {
         return rms[std::size_t(a)] > rms[std::size_t(b)];
     });
@@ -97,21 +101,26 @@ std::vector<int64_t> aux_search(const ConformData &d, const alg::ConformWhite &a
     for (int i = 0; i < alg.num_outliers && best_fval > 0; ++i) {
         std::vector<Node> next;
         std::set<std::vector<int64_t>> seen;
-        for (const Node &node : level)
+        for (const Node &node : level) {
             for (const int64_t m : node.solved.active) {
                 // the node without test case m, once per set of dropped test cases
                 std::vector<int64_t> dropped = node.dropped;
                 dropped.push_back(m);
                 std::sort(dropped.begin(), dropped.end());
-                if (!seen.insert(dropped).second) continue;
+                if (!seen.insert(dropped).second) {
+                    continue;
+                }
                 ConformSolved s = priv_conform_solve(d, alg, aux_run(d, dropped), false);
-                if (!greedy && s.fval > node.solved.fval) continue;
+                if (!greedy && s.fval > node.solved.fval) {
+                    continue;
+                }
                 if (s.fval < best_fval) {
                     best_fval = s.fval;
                     best = dropped;
                 }
                 next.push_back({dropped, std::move(s)});
             }
+        }
         // greedy: the best node of the level only
         if (greedy && !next.empty()) {
             const auto it =
@@ -134,7 +143,9 @@ std::vector<int64_t> aux_search(const ConformData &d, const alg::ConformWhite &a
 void aux_unsico(const Tensor &like, std::vector<double> &A, std::vector<double> &b, int64_t n_a,
                 const std::vector<std::vector<double>> &points, int clusters, uint64_t seed) {
     const int64_t R = int64_t(b.size());
-    if (clusters >= R / 2.0) return;
+    if (clusters >= R / 2.0) {
+        return;
+    }
     std::vector<double> rows;
     for (int64_t r = 0; r < R; ++r) {
         rows.insert(rows.end(), A.begin() + long(r * n_a), A.begin() + long((r + 1) * n_a));
@@ -143,27 +154,35 @@ void aux_unsico(const Tensor &like, std::vector<double> &A, std::vector<double> 
     const KMeans km = kmeans(Tensor::like(like, rows, {R, n_a + 1}), clusters, {.seed = seed});
     // a clustering that does not split the rows keeps them
     if (std::all_of(km.labels.begin(), km.labels.end(),
-                    [&](int64_t l) { return l == km.labels.front(); }))
+                    [&](int64_t l) { return l == km.labels.front(); })) {
         return;
+    }
     std::vector<double> A_out, b_out;
     for (int64_t c = 0; c < clusters; ++c) {
         // the rows of the cluster and their envelope
         std::vector<double> Ac, bc, top(std::size_t(n_a), -kInf);
         double low = kInf;
         for (int64_t r = 0; r < R; ++r) {
-            if (km.labels[std::size_t(r)] != c) continue;
+            if (km.labels[std::size_t(r)] != c) {
+                continue;
+            }
             Ac.insert(Ac.end(), A.begin() + long(r * n_a), A.begin() + long((r + 1) * n_a));
             bc.push_back(b[std::size_t(r)]);
-            for (int64_t j = 0; j < n_a; ++j)
+            for (int64_t j = 0; j < n_a; ++j) {
                 top[std::size_t(j)] = std::max(top[std::size_t(j)], A[std::size_t(r * n_a + j)]);
+            }
             low = std::min(low, b[std::size_t(r)]);
         }
         // the envelope may not cut off an optimal point
-        if (bc.empty()) continue;
+        if (bc.empty()) {
+            continue;
+        }
         bool cuts = false;
         for (const std::vector<double> &p : points) {
             double v = -low;
-            for (int64_t j = 0; j < n_a; ++j) v += top[std::size_t(j)] * p[std::size_t(j)];
+            for (int64_t j = 0; j < n_a; ++j) {
+                v += top[std::size_t(j)] * p[std::size_t(j)];
+            }
             cuts = cuts || v > 0;
         }
         if (cuts) {
@@ -184,9 +203,15 @@ void aux_unsico(const Tensor &like, std::vector<double> &A, std::vector<double> 
 void aux_normalize(std::vector<double> &A, std::vector<double> &b, int64_t n_a) {
     for (std::size_t r = 0; r < b.size(); ++r) {
         double sum = 0;
-        for (int64_t j = 0; j < n_a; ++j) sum += A[r * std::size_t(n_a) + std::size_t(j)];
-        if (sum >= 0) continue;
-        for (int64_t j = 0; j < n_a; ++j) A[r * std::size_t(n_a) + std::size_t(j)] /= -sum;
+        for (int64_t j = 0; j < n_a; ++j) {
+            sum += A[r * std::size_t(n_a) + std::size_t(j)];
+        }
+        if (sum >= 0) {
+            continue;
+        }
+        for (int64_t j = 0; j < n_a; ++j) {
+            A[r * std::size_t(n_a) + std::size_t(j)] /= -sum;
+        }
         b[r] /= -sum;
     }
 }
@@ -200,7 +225,9 @@ std::vector<std::vector<double>> aux_points(const std::vector<double> &A,
     LinProg lp;
     lp.n = int(n_a);
     lp.Aineq = A;
-    for (const double x : b) lp.bineq.push_back(x - alg.robustness);
+    for (const double x : b) {
+        lp.bineq.push_back(x - alg.robustness);
+    }
     lp.lb.assign(std::size_t(n_a), alg.a_min);
     lp.ub.assign(std::size_t(n_a), alg.a_max);
     // the random costs, each the cost times draws in [0, 2)
@@ -209,24 +236,31 @@ std::vector<std::vector<double>> aux_points(const std::vector<double> &A,
     for (int j = 1; j < alg.num_points; ++j) {
         std::vector<double> r(static_cast<std::size_t>(n_a));
         rng.uniform(r.data(), r.size(), 0.0, 2.0);
-        for (int64_t a = 0; a < n_a; ++a) r[std::size_t(a)] *= c[std::size_t(a)];
+        for (int64_t a = 0; a < n_a; ++a) {
+            r[std::size_t(a)] *= c[std::size_t(a)];
+        }
         costs.push_back(r);
     }
-    for (const LinProgResult &res : linprog_costs(lp, costs))
+    for (const LinProgResult &res : linprog_costs(lp, costs)) {
         points.push_back(res.status == LinProgResult::Status::optimal ? res.x : p);
+    }
     return points;
 }
 
 /// CORA's recursive identification: the batches of test cases one after the other.
 ConformSolution aux_recursive(const ConformData &data, const alg::ConformWhite &alg) {
-    if (alg.cost != "interval")
+    if (alg.cost != "interval") {
         CORA_FAIL(Error::not_supported, "conform: the recursion needs cost = 'interval'");
-    if (alg.recursive == "unsico" && alg.constraints == "gen")
+    }
+    if (alg.recursive == "unsico" && alg.constraints == "gen") {
         CORA_FAIL(Error::not_supported, "conform: recursive 'unsico' needs constraints 'half'");
+    }
     ConformData d = data; // the recursion keeps the centers (CORA's n_c = 0)
     d.Q = std::nullopt;
     alg::ConformWhite a = alg;
-    if (alg.recursive == "unsico") a.constraints = "half";
+    if (alg.recursive == "unsico") {
+        a.constraints = "half";
+    }
     const int64_t M = d.deviations.shape()[0], Mg = d.G.shape()[0];
     const int64_t n_a = d.eta_x + d.eta_u;
     Rng rng(static_cast<uint64_t>(alg.seed));
@@ -239,17 +273,24 @@ ConformSolution aux_recursive(const ConformData &data, const alg::ConformWhite &
         run.costed.assign(std::size_t(Mg), Mg == 1 ? 1 : 0);
         for (int64_t m = start; m < stop; ++m) {
             run.constrained[std::size_t(m)] = 1;
-            if (Mg > 1) run.costed[std::size_t(m)] = 1;
+            if (Mg > 1) {
+                run.costed[std::size_t(m)] = 1;
+            }
         }
-        if (start > 0) run.earlier_cost = last.cost * alg.forgetting_cost;
+        if (start > 0) {
+            run.earlier_cost = last.cost * alg.forgetting_cost;
+        }
         last = priv_conform_solve(d, a, run, false);
-        if (!last.solution.feasible || stop == M) break;
+        if (!last.solution.feasible || stop == M) {
+            break;
+        }
         // the next batch: the factors bounded below, or the rows underapproximated
         if (alg.recursive == "alpha") {
             const std::vector<double> alpha = last.solution.alpha.data();
             run.lb = std::vector<double>(std::size_t(n_a));
-            for (int64_t i = 0; i < n_a; ++i)
+            for (int64_t i = 0; i < n_a; ++i) {
                 (*run.lb)[std::size_t(i)] = alg.forgetting * alpha[std::size_t(i)];
+            }
             continue;
         }
         std::vector<double> A = run.A, b = run.b;
@@ -259,12 +300,16 @@ ConformSolution aux_recursive(const ConformData &data, const alg::ConformWhite &
         const std::vector<std::vector<double>> points =
             aux_points(A, b, last.cost, last.solution.alpha.data(), alg, n_a, rng);
         aux_unsico(d.G, A, b, n_a, points, alg.num_clusters, uint64_t(alg.seed));
-        for (double &x : b) x *= alg.forgetting;
+        for (double &x : b) {
+            x *= alg.forgetting;
+        }
         run.A = A;
         run.b = b;
     }
     // the centers stay: moves of zero for a system that has them
-    if (data.Q) last.solution.dc = data.G.zeros_like(Shape{data.Q->shape()[3]});
+    if (data.Q) {
+        last.solution.dc = data.G.zeros_like(Shape{data.Q->shape()[3]});
+    }
     return last.solution;
 }
 
@@ -274,12 +319,15 @@ ConformSolution aux_recursive(const ConformData &data, const alg::ConformWhite &
 // ===========================================  MAIN  =========================================== //
 
 ConformSolution priv_conform_program(const ConformData &data, const alg::ConformWhite &alg) {
-    if (!alg.recursive.empty()) return aux_recursive(data, alg);
+    if (!alg.recursive.empty()) {
+        return aux_recursive(data, alg);
+    }
     // the test cases left out: none, by their deviation, or by the search
     std::vector<int64_t> dropped;
-    if (alg.num_outliers > 0)
+    if (alg.num_outliers > 0) {
         dropped =
             alg.outlier_method == "rmse" ? aux_rmse(data, alg.num_outliers) : aux_search(data, alg);
+    }
     ConformSolution s = priv_conform_solve(data, alg, aux_run(data, dropped), true).solution;
     s.outliers = dropped;
     return s;

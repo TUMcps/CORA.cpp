@@ -97,8 +97,12 @@ void points(const std::string &b) {
 void reach_set(const std::string &b) {
     ReachSet<> R;
     R.time_step = 1.0;
-    for (const double x : {0.5, 1.5, 2.5}) R.time_interval.push_back(around(x, 0.5, 0.1));
-    for (const double x : {0.0, 1.0, 2.0, 3.0}) R.time_point.push_back(around(x, 0.5, 0.0));
+    for (const double x : {0.5, 1.5, 2.5}) {
+        R.time_interval.push_back(around(x, 0.5, 0.1));
+    }
+    for (const double x : {0.0, 1.0, 2.0, 3.0}) {
+        R.time_point.push_back(around(x, 0.5, 0.0));
+    }
     // untimed, then windows on the steps and outside the horizon
     const Polytope band = box(1.4, 1.6, 0.0, 1.0);
     check(Specification::unsafe_set(band).check(R) == false, b + ": untimed: step 1 touches");
@@ -128,15 +132,21 @@ void reach_set(const std::string &b) {
     // the same sets in another representation: a Set (a hybrid branch) and a PolyZonotope
     ReachSet<Set> generic;
     generic.time_step = 1.0;
-    for (const Zonotope &Z : R.time_interval) generic.time_interval.emplace_back(Z);
-    for (const Zonotope &Z : R.time_point) generic.time_point.emplace_back(Z);
+    for (const Zonotope &Z : R.time_interval) {
+        generic.time_interval.emplace_back(Z);
+    }
+    for (const Zonotope &Z : R.time_point) {
+        generic.time_point.emplace_back(Z);
+    }
     check(!Specification::unsafe_set(band).with_time(1.2, 1.3).check(generic),
           b + ": a ReachSet<Set>: window on step 1");
     check(Specification::unsafe_set(band).with_time(2.5, 2.6).check(generic),
           b + ": a ReachSet<Set>: window on step 2");
     ReachSet<PolyZonotope> poly;
     poly.time_step = 1.0;
-    for (const Zonotope &Z : R.time_interval) poly.time_interval.emplace_back(Z);
+    for (const Zonotope &Z : R.time_interval) {
+        poly.time_interval.emplace_back(Z);
+    }
     const Specification dim2 = Specification::custom([](const ContSet &S) { return S.dim() == 2; });
     check(dim2.check(poly), b + ": a ReachSet<PolyZonotope>");
 }

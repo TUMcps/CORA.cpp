@@ -38,7 +38,9 @@ namespace cora {
 Interval Interval::max(const ContSet &Y) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) priv_check_extremum(*this, Y, "max");
+    if (checks.on()) {
+        priv_check_extremum(*this, Y, "max");
+    }
 
     // 1. the box
     const Interval box = Y.interval();
@@ -49,7 +51,9 @@ Interval Interval::max(const ContSet &Y) const {
 Interval Interval::max(const Tensor &Y) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) priv_check_extremum(*this, Y, "max");
+    if (checks.on()) {
+        priv_check_extremum(*this, Y, "max");
+    }
 
     // 1. the maxima
     return with(inf_.maximum(Y), sup_.maximum(Y));

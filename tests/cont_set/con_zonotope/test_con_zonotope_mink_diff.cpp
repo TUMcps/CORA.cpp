@@ -53,7 +53,9 @@ void mink_diff_property(const std::string &b) {
                 .plus(ConZonotope(vec({0.0, 0.0}), Tensor({{4.0, 0.0}, {0.0, 4.0}})));
         const Zonotope S(vec({0.0, 0.0}), Tensor({{0.2, 0.0}, {0.1, 0.2}}));
         const ConZonotope r = cz.mink_diff(Set(S)).as<ConZonotope>();
-        if (r.representsa("emptySet")) continue;
+        if (r.representsa("emptySet")) {
+            continue;
+        }
         const Interval sum = r.plus(S).interval(), box = cz.interval();
         check(test::inside_box(sum.inf(), box) && test::inside_box(sum.sup(), box),
               b + ": the difference plus S is inside");

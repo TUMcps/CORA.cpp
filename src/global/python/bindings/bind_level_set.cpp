@@ -21,9 +21,15 @@ namespace {
 
 /// The comparison of a constraint from its CORA string.
 CompOp comp_op_of(const std::string &op) {
-    if (op == "<=") return CompOp::le;
-    if (op == "<") return CompOp::lt;
-    if (op == "==") return CompOp::eq;
+    if (op == "<=") {
+        return CompOp::le;
+    }
+    if (op == "<") {
+        return CompOp::lt;
+    }
+    if (op == "==") {
+        return CompOp::eq;
+    }
     CORA_FAIL(Error::wrong_value, "LevelSet: a comparison is '<=', '<' or '==', got '" + op + "'");
 }
 
@@ -44,7 +50,9 @@ void bind_level_set(py::module_ &m) {
                  [](const std::vector<Expr> &eq, int64_t n, const std::vector<std::string> &ops) {
                      std::vector<CompOp> o;
                      o.reserve(ops.size());
-                     for (const std::string &s : ops) o.push_back(comp_op_of(s));
+                     for (const std::string &s : ops) {
+                         o.push_back(comp_op_of(s));
+                     }
                      return LevelSet(eq, n, std::move(o));
                  }),
              py::arg("eq"), py::arg("n"), py::arg("ops"), docs::LevelSet_LevelSet)
@@ -61,7 +69,9 @@ void bind_level_set(py::module_ &m) {
             "comp_ops",
             [](const LevelSet &L) {
                 std::vector<std::string> out;
-                for (const CompOp op : L.comp_ops()) out.emplace_back(comp_op_name(op));
+                for (const CompOp op : L.comp_ops()) {
+                    out.emplace_back(comp_op_name(op));
+                }
                 return out;
             },
             docs::LevelSet_comp_ops)
@@ -71,7 +81,9 @@ void bind_level_set(py::module_ &m) {
         .def(
             "fun_han",
             [](const LevelSet &L, const py::object &x) -> py::object {
-                if (py::isinstance<Interval>(x)) return py::cast(L.fun_han(py::cast<Interval>(x)));
+                if (py::isinstance<Interval>(x)) {
+                    return py::cast(L.fun_han(py::cast<Interval>(x)));
+                }
                 return matrix(L.fun_han(point_of(x, "the points")));
             },
             py::arg("x"), docs::LevelSet_fun_han)
@@ -79,8 +91,9 @@ void bind_level_set(py::module_ &m) {
         .def(
             "contains",
             [](const LevelSet &L, const py::object &S, const std::string &method, Tol tol) {
-                if (py::isinstance<Interval>(S))
+                if (py::isinstance<Interval>(S)) {
                     return L.contains(py::cast<Interval>(S), method, tol);
+                }
                 return L.contains(point_of(S, "the points"), method, tol);
             },
             py::arg("S"), py::arg("method") = "exact", py::arg("tol") = py::none(),

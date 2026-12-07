@@ -6,8 +6,9 @@ ColumnLimit: 100
 AccessModifierOffset: -2
 PointerAlignment: Right
 AllowShortFunctionsOnASingleLine: All
-AllowShortIfStatementsOnASingleLine: WithoutElse
-AllowShortLoopsOnASingleLine: true
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+InsertBraces: true
 NamespaceIndentation: None
 AlwaysBreakTemplateDeclarations: Yes
 BreakBeforeBraces: Attach

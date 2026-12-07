@@ -41,16 +41,23 @@ Tensor priv_matrix_bounds(const Interval &I, bool upper) {
 
 bool priv_joinable(const Interval &I, const Interval &I2, int dim) {
     const Tensor A = priv_matrix_bounds(I, false), B = priv_matrix_bounds(I2, false);
-    if (A.ndim() != B.ndim()) return false;
+    if (A.ndim() != B.ndim()) {
+        return false;
+    }
     // the matrix dimensions are the last two: dim 1 is the rows (-2), dim 2 the columns (-1)
     const int64_t joined = A.ndim() - 3 + dim;
-    for (int64_t i = 0; i < A.ndim(); ++i)
-        if (i != joined && A.shape()[i] != B.shape()[i]) return false;
+    for (int64_t i = 0; i < A.ndim(); ++i) {
+        if (i != joined && A.shape()[i] != B.shape()[i]) {
+            return false;
+        }
+    }
     return true;
 }
 
 Interval priv_join(const std::vector<Interval> &Is, int dim) {
-    if (Is.size() == 1) return Is[0]; // one interval is itself, a box stays a box
+    if (Is.size() == 1) {
+        return Is[0]; // one interval is itself, a box stays a box
+    }
     std::vector<Tensor> infs, sups;
     bool boxes = true;
     for (const Interval &I : Is) {
@@ -61,7 +68,9 @@ Interval priv_join(const std::vector<Interval> &Is, int dim) {
     const int axis = dim - 3; // -2 for the rows, -1 for the columns
     Tensor lo = Tensor::concat(infs, axis), hi = Tensor::concat(sups, axis);
     // boxes stacked are a box; anything else is an interval matrix
-    if (boxes && dim == 1) return {lo.squeeze(-1), hi.squeeze(-1)};
+    if (boxes && dim == 1) {
+        return {lo.squeeze(-1), hi.squeeze(-1)};
+    }
     return Interval::matrix(std::move(lo), std::move(hi));
 }
 

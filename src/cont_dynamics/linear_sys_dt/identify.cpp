@@ -54,8 +54,11 @@ Tensor aux_fit_matrix(const Trajectory &T, const DataPoints &points,
     const Tensor candidates = priv_dmd_candidates(points.x, points.x_next, points.u);
     const std::vector<double> errors = priv_simulation_error(candidates, T).data();
     int64_t best = 0;
-    for (std::size_t i = 1; i < errors.size(); ++i)
-        if (errors[i] < errors[std::size_t(best)]) best = int64_t(i);
+    for (std::size_t i = 1; i < errors.size(); ++i) {
+        if (errors[i] < errors[std::size_t(best)]) {
+            best = int64_t(i);
+        }
+    }
     Tensor M = candidates.slice(0, best, best + 1).squeeze(0);
     const int64_t n = M.shape()[0], q = M.shape()[1];
     if (const auto *fit = std::get_if<alg::SimulationFit>(&alg)) {
@@ -74,11 +77,13 @@ Tensor aux_fit_matrix(const Trajectory &T, const DataPoints &points,
 void aux_check_inputs(const Trajectory &trajectories, const std::optional<double> &time_step,
                       const alg::LinearIdentify &alg) {
     std::visit([](const auto &a) { a.validate(); }, alg);
-    if (!(trajectories.x() && trajectories.num_steps() >= 2))
+    if (!(trajectories.x() && trajectories.num_steps() >= 2)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("identify: needs states at two or more time points"));
-    if (!(!time_step || (*time_step > 0 && std::isfinite(*time_step))))
+    }
+    if (!(!time_step || (*time_step > 0 && std::isfinite(*time_step)))) {
         CORA_FAIL(Error::wrong_value, std::string("identify: time_step must be positive"));
+    }
 }
 
 } // namespace
@@ -90,7 +95,9 @@ LinearSysDT LinearSysDT::identify(const Trajectory &trajectories, const alg::Lin
                                   std::optional<double> time_step) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(trajectories, time_step, alg);
+    if (checks.on()) {
+        aux_check_inputs(trajectories, time_step, alg);
+    }
 
     // 1. a uniform time step
     const Trajectory T = trajectories.uniform_time_step(time_step);

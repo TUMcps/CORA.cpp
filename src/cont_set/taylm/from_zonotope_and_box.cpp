@@ -45,9 +45,13 @@ std::vector<Taylm> Taylm::from_zonotope_and_box(const Zonotope &Z, const Interva
     // 4. room for both
     out.reserve(x.size() + u.size());
     // 5. the state models, with room for the input variables
-    for (const Taylm &t : x) out.push_back(t.embedded(0, m));
+    for (const Taylm &t : x) {
+        out.push_back(t.embedded(0, m));
+    }
     // 6. the input models, with room for the state variables
-    for (const Taylm &t : u) out.push_back(t.embedded(p, 0));
+    for (const Taylm &t : u) {
+        out.push_back(t.embedded(p, 0));
+    }
     // 7. the models of both
     return out;
 }

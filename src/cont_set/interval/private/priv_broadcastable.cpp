@@ -22,7 +22,9 @@ bool priv_broadcastable(const std::vector<int64_t> &a, const std::vector<int64_t
     const std::size_t common = a.size() < b.size() ? a.size() : b.size();
     for (std::size_t i = 1; i <= common; ++i) {
         const int64_t x = a[a.size() - i], y = b[b.size() - i];
-        if (x != y && x != 1 && y != 1) return false;
+        if (x != y && x != 1 && y != 1) {
+            return false;
+        }
     }
     return true;
 }
@@ -30,9 +32,14 @@ bool priv_broadcastable(const std::vector<int64_t> &a, const std::vector<int64_t
 // numbers of the shape of the elements of I, with batch dimensions or without
 bool priv_fits_elements(const Tensor &x, const Interval &I) {
     const Shape elem = I.elem_shape();
-    if (x.ndim() < elem.size()) return false;
-    for (int64_t a = 1; a <= elem.size(); ++a)
-        if (x.size(static_cast<int>(-a)) != elem[elem.size() - a]) return false;
+    if (x.ndim() < elem.size()) {
+        return false;
+    }
+    for (int64_t a = 1; a <= elem.size(); ++a) {
+        if (x.size(static_cast<int>(-a)) != elem[elem.size() - a]) {
+            return false;
+        }
+    }
     return true;
 }
 

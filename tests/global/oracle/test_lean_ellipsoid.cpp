@@ -61,7 +61,9 @@ Ellipsoid aux_flat_ellipsoid(oracle::Random &rnd, int64_t n) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     // the box of the ellipsoid, then CORA's M E
     oracle::run("ellipsoid.interval", [](oracle::Random &rnd) {
         for (const int64_t n : {2, 3, 5}) {

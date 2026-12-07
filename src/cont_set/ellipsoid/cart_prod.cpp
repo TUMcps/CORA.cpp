@@ -48,29 +48,36 @@ namespace {
 
 /// The refusal of method: only "outer" is computed.
 void aux_check_mode(const std::string &method) {
-    if (method == "outer") return;
-    if (method == "inner" || method == "exact")
+    if (method == "outer") {
+        return;
+    }
+    if (method == "inner" || method == "exact") {
         CORA_FAIL(Error::not_supported,
                   "cart_prod supports only method = 'outer' for ellipsoids, got '" + method + "'");
+    }
     CORA_FAIL(Error::wrong_value, "cart_prod: the method must be 'exact', 'outer' or 'inner'");
 }
 
 /// The refusal of operands of different batch shapes or an empty one, if any.
 void aux_check_operand(const Ellipsoid &E1, const Ellipsoid &E2) {
-    if (priv_is_empty(E1) || priv_is_empty(E2))
+    if (priv_is_empty(E1) || priv_is_empty(E2)) {
         CORA_FAIL(Error::empty_set, std::string("cart_prod: an ellipsoid is empty"));
+    }
     const auto batch = [](const Ellipsoid &E) {
         return std::vector<int64_t>(E.Q().shape().begin(), E.Q().shape().end() - 2);
     };
-    if (batch(E1) != batch(E2))
+    if (batch(E1) != batch(E2)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "cart_prod: the ellipsoids must have the same batch shape, got " +
                       shape_text(E1.Q().shape()) + " and " + shape_text(E2.Q().shape()));
+    }
 }
 
 /// Raises if the point is refused.
 void aux_check_point(const Tensor &p) {
-    if (p.defined() && p.ndim() >= 1) return;
+    if (p.defined() && p.ndim() >= 1) {
+        return;
+    }
     CORA_FAIL(Error::dimension_mismatch,
               "cart_prod: the point must be a vector (..., n), got the shape " +
                   (p.defined() ? shape_text(p.shape()) : std::string("()")));
@@ -147,7 +154,9 @@ void aux_check_inputs(const std::string &method, const Tensor &p, const Ellipsoi
 Ellipsoid Ellipsoid::cart_prod(const Ellipsoid &S, const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, method, S);
+    if (checks.on()) {
+        aux_check_inputs(*this, method, S);
+    }
 
     // 1. the product
     return aux_of_box(aux_boxes(*this, S));
@@ -156,7 +165,9 @@ Ellipsoid Ellipsoid::cart_prod(const Ellipsoid &S, const std::string &method) co
 Ellipsoid Ellipsoid::cart_prod(const Tensor &p, const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, method, p);
+    if (checks.on()) {
+        aux_check_inputs(*this, method, p);
+    }
 
     // 1. a point is an ellipsoid without extent
     const Ellipsoid point = aux_point(p);
@@ -167,7 +178,9 @@ Ellipsoid Ellipsoid::cart_prod(const Tensor &p, const std::string &method) const
 Ellipsoid Ellipsoid::cart_prod(const Tensor &p, const Ellipsoid &E, const std::string &method) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(method, p, E);
+    if (checks.on()) {
+        aux_check_inputs(method, p, E);
+    }
 
     // 1. the point comes first in the product
     const Ellipsoid point = aux_point(p);

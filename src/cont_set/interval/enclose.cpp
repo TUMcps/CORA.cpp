@@ -34,10 +34,11 @@ namespace {
 
 /// Raises if the inputs of Interval::enclose are wrong.
 void aux_check_inputs(const Interval &self, const Interval &I2) {
-    if (!(I2.dim() == self.dim()))
+    if (!(I2.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "enclose: the intervals differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(I2.dim()));
+    }
 }
 
 } // namespace
@@ -48,7 +49,9 @@ void aux_check_inputs(const Interval &self, const Interval &I2) {
 Interval Interval::enclose(const Interval &I2) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, I2);
+    if (checks.on()) {
+        aux_check_inputs(*this, I2);
+    }
 
     // 1. the hull
     return convex_hull(I2);
@@ -56,7 +59,9 @@ Interval Interval::enclose(const Interval &I2) const {
 
 Set Interval::enclose_impl(const ContSet &S2) const {
     // 1. only intervals
-    if (S2.class_id() != ClassId::interval) priv_noops("enclose", *this, &S2);
+    if (S2.class_id() != ClassId::interval) {
+        priv_noops("enclose", *this, &S2);
+    }
     // 2. the hull
     return enclose(static_cast<const Interval &>(S2));
 }

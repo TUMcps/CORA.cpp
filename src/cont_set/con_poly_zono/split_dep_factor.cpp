@@ -38,9 +38,10 @@ namespace {
 
 /// Raises if the inputs of ConPolyZono::split_dep_factor are wrong.
 void aux_check_inputs(const ConPolyZono &self, int64_t id) {
-    if (!(priv_find_id(self.ids(), id) >= 0))
+    if (!(priv_find_id(self.ids(), id) >= 0)) {
         CORA_FAIL(Error::wrong_value,
                   "split_dep_factor: " + std::to_string(id) + " is not an identifier of the set");
+    }
 }
 
 } // namespace
@@ -51,7 +52,9 @@ void aux_check_inputs(const ConPolyZono &self, int64_t id) {
 std::pair<ConPolyZono, ConPolyZono> ConPolyZono::split_dep_factor(int64_t id) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, id);
+    if (checks.on()) {
+        aux_check_inputs(*this, id);
+    }
 
     // 1. the range of the factor and its middle
     const Tensor lo = c().full_like({1}, -1.0), mid = c().zeros_like({1}), hi = c().ones_like({1});

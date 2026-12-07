@@ -79,7 +79,9 @@ Series aux_series(const LinearSys &sys, const Zonotope &Vdyn, double time_step, 
         }
         const double gain = 1 - former / aux_entry(radius, critical);
         const bool stop = taylor_terms ? eta == *taylor_terms : (gain < zeta_tabs || former == 0);
-        if (stop) return {AVsum, Asum, M};
+        if (stop) {
+            return {AVsum, Asum, M};
+        }
         former = aux_entry(radius, critical);
     }
 }
@@ -92,18 +94,21 @@ void aux_check_inputs(const LinearSys &self, const Zonotope &Vdyn,
                       const std::optional<Zonotope> &Vstat, double time_step, double zeta_tabs,
                       const std::optional<int> &taylor_terms) {
     self.validate_step("error_solution_adaptive", Vdyn, time_step, 1);
-    if (!(!Vstat || Vstat->dim() == self.dim()))
+    if (!(!Vstat || Vstat->dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("error_solution_adaptive: Vstat must have the dimension of A"));
-    if (!(zeta_tabs >= 0 && zeta_tabs < 1 && (!taylor_terms || *taylor_terms >= 2)))
+    }
+    if (!(zeta_tabs >= 0 && zeta_tabs < 1 && (!taylor_terms || *taylor_terms >= 2))) {
         CORA_FAIL(Error::wrong_value,
                   std::string("error_solution_adaptive: needs zeta_tabs in [0, 1) and "
                               "taylor_terms of at least 2"));
-    if (!(self.A().ndim() == 2))
+    }
+    if (!(self.A().ndim() == 2)) {
         CORA_FAIL(
             Error::not_supported,
             std::string("error_solution_adaptive: it supports a single system, not a batch of "
                         "matrices A"));
+    }
 }
 
 } // namespace
@@ -117,7 +122,9 @@ Zonotope LinearSys::error_solution_adaptive(const Zonotope &Vdyn,
                                             std::optional<int> taylor_terms) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, Vdyn, Vstat, time_step, zeta_tabs, taylor_terms);
+    if (checks.on()) {
+        aux_check_inputs(*this, Vdyn, Vstat, time_step, zeta_tabs, taylor_terms);
+    }
 
     // 1. the series of the dynamic part, until its radius stops growing
     const Series s = aux_series(*this, Vdyn, time_step, zeta_tabs, taylor_terms);
@@ -128,7 +135,9 @@ Zonotope LinearSys::error_solution_adaptive(const Zonotope &Vdyn,
     // 4. the dynamic part with the remainder
     const Zonotope dynamic = s.AVsum.plus(Vdyn.linear_map(E) * time_step);
     // 5. without a static part, the dynamic part is the solution
-    if (!Vstat) return dynamic;
+    if (!Vstat) {
+        return dynamic;
+    }
     // 6. the integral of the static part, with the remainder
     const Interval integral =
         Interval::matrix(s.Asum + E.inf() * time_step, s.Asum + E.sup() * time_step);

@@ -45,18 +45,22 @@ namespace {
 /// Raises if the inputs of Capsule::generate_random are wrong.
 void aux_check_inputs(const std::optional<int64_t> &dimension, const std::optional<Tensor> &center,
                       const std::optional<double> &radius) {
-    if (!(!dimension || *dimension >= 1))
+    if (!(!dimension || *dimension >= 1)) {
         CORA_FAIL(Error::wrong_value, "generate_random: the dimension must be at least 1, got " +
                                           std::to_string(*dimension));
-    if (!(!center || center->ndim() >= 1))
+    }
+    if (!(!center || center->ndim() >= 1)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("generate_random: the center must be a vector (..., n)"));
-    if (!(!(dimension && center) || center->size(-1) == *dimension))
+    }
+    if (!(!(dimension && center) || center->size(-1) == *dimension)) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("generate_random: the center and the dimension differ"));
-    if (!(!radius || *radius >= 0.0))
+    }
+    if (!(!radius || *radius >= 0.0)) {
         CORA_FAIL(Error::wrong_value,
                   "generate_random: the radius must be nonnegative, got " + format_number(*radius));
+    }
 }
 
 } // namespace
@@ -69,7 +73,9 @@ CORA_FROM_NUMBERS Capsule Capsule::generate_random(Rng &rng, std::optional<int64
                                                    std::optional<double> radius) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(dimension, center, radius);
+    if (checks.on()) {
+        aux_check_inputs(dimension, center, radius);
+    }
 
     // 1. dimension: given, of the center, or randomly drawn
     const int64_t n = dimension ? *dimension

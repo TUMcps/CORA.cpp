@@ -63,7 +63,9 @@ ReachSet<PolyZonotope> priv_reach_poly_adaptive(const NonlinearSys &sys,
     const PolyZonotope &X0 = *problem.initial_set;
     const int64_t n = sys.dim(), m = sys.input_dim();
     std::optional<Zonotope> U = problem.input_set;
-    if (m > 0 && !U) U = Zonotope(X0.center().zeros_like({m}), X0.center().zeros_like({0, m}));
+    if (m > 0 && !U) {
+        U = Zonotope(X0.center().zeros_like({m}), X0.center().zeros_like({0, m}));
+    }
     const bool third_order_empty = aux_third_order_empty(sys, X0, U);
 
     // the state before the first step (linReachPolyAdaptiveInit)
@@ -74,7 +76,9 @@ ReachSet<PolyZonotope> priv_reach_poly_adaptive(const NonlinearSys &sys,
 
     // the steps, each reduced for the next
     while (priv_adaptive_continues(st.steps, st.t, problem.t_final)) {
-        if (priv_volume_ratio_exceeds(st.R, alg.max_poly_zono_ratio)) st.R = priv_restructure(st.R);
+        if (priv_volume_ratio_exceeds(st.R, alg.max_poly_zono_ratio)) {
+            st.R = priv_restructure(st.R);
+        }
         st = priv_lin_reach_poly_adaptive(sys, U, alg, third_order_empty, problem.t_final, st);
         st.R = priv_reduce_only_dep(priv_reduce_adaptive_poly(st.R, alg.zeta_z),
                                     alg.max_dep_gen_order);

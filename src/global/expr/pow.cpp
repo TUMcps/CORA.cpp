@@ -42,9 +42,13 @@ namespace cora {
 
 Expr pow(const Expr &a, int n) {
     // 1. a^0 is 1
-    if (n == 0) return Expr(1.0);
+    if (n == 0) {
+        return Expr(1.0);
+    }
     // 2. a^1 is a
-    if (n == 1) return a;
+    if (n == 1) {
+        return a;
+    }
     // 3. else a power node
     return ExprMaker::make(ExprOp::pow, a, ExprMaker::make(ExprOp::constant), 0, n);
 }
@@ -52,9 +56,13 @@ Expr pow(const Expr &a, int n) {
 // An integer exponent is the integer power, whose range knows the sign of the base.
 Expr pow(const Expr &a, double p) {
     // 1. an integral exponent is an integer power
-    if (p == std::round(p) && std::abs(p) < 1e9) return pow(a, static_cast<int>(p));
+    if (p == std::round(p) && std::abs(p) < 1e9) {
+        return pow(a, static_cast<int>(p));
+    }
     // 2. a constant base is evaluated
-    if (ExprMaker::is_const(a)) return Expr(std::pow(ExprMaker::node(a).value, p));
+    if (ExprMaker::is_const(a)) {
+        return Expr(std::pow(ExprMaker::node(a).value, p));
+    }
     // 3. else a real power node
     return ExprMaker::make(ExprOp::rpow, a, ExprMaker::make(ExprOp::constant), p);
 }

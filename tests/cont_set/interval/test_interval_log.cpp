@@ -51,13 +51,17 @@ void log_encloses_the_image(const std::string &b) {
         std::vector<double> lo(3), hi(3);
         rng.uniform(lo.data(), 3, 0.01, 5);
         rng.uniform(hi.data(), 3, 0.01, 5);
-        for (int i = 0; i < 3; ++i)
-            if (lo[i] > hi[i]) std::swap(lo[i], hi[i]);
+        for (int i = 0; i < 3; ++i) {
+            if (lo[i] > hi[i]) {
+                std::swap(lo[i], hi[i]);
+            }
+        }
         const Interval I(vec(lo), vec(hi)), R = I.log();
         const Tensor x = I.rand_point(20, rng).matrix_transpose();
         bool inside = true;
-        for (int k = 0; k < 20; ++k)
+        for (int k = 0; k < 20; ++k) {
             inside = inside && R.contains(x.slice(-1, k, k + 1).squeeze(-1).log());
+        }
         check(inside, b + ": log of a sample is in the result");
         check(close(R.inf(), I.inf().log(), 0) && close(R.sup(), I.sup().log(), 0),
               b + ": the bounds are the images of the bounds");

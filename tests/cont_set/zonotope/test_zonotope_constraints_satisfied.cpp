@@ -48,7 +48,9 @@ void true_is_sound(const std::string &b) {
         rng.normal(data.data(), data.size(), 1.0);
         rng.normal(rhs.data(), rhs.size(), 8.0);
         const Tensor C = Tensor::from_data(data, {2, 3}), d = vec(rhs);
-        if (!Z.constraints_satisfied(C, d)) continue;
+        if (!Z.constraints_satisfied(C, d)) {
+            continue;
+        }
         ++accepted;
         const Tensor values =
             C.matmul(Z.rand_point(100, rng).matrix_transpose()) - d.expand_dims(-1);

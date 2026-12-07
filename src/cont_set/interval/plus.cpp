@@ -37,10 +37,11 @@ namespace {
 
 /// Raises if the inputs of Interval::plus are wrong.
 void aux_check_inputs(const Interval &self, const Interval &I2) {
-    if (!(I2.dim() == self.dim()))
+    if (!(I2.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "plus: the intervals differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(I2.dim()));
+    }
 }
 
 } // namespace
@@ -51,7 +52,9 @@ void aux_check_inputs(const Interval &self, const Interval &I2) {
 Interval Interval::plus(const Interval &I2) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, I2);
+    if (checks.on()) {
+        aux_check_inputs(*this, I2);
+    }
 
     // 1. the sum
     return {inf_ + I2.inf(), sup_ + I2.sup(), std::max(elem_rank_, I2.elem_rank_),

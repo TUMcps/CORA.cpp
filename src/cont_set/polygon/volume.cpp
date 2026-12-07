@@ -39,7 +39,9 @@ double Polygon::volume() const {
     // 1. the area
     double area = 0;
     // 2. of the disjoint parts
-    for (const Piece &part : priv_disjoint(priv_hosts(*this))) area += priv_area(part);
+    for (const Piece &part : priv_disjoint(priv_hosts(*this))) {
+        area += priv_area(part);
+    }
     // 3. the volume
     return area;
 }

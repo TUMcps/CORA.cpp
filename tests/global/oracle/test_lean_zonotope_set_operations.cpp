@@ -40,8 +40,11 @@ namespace {
 std::vector<std::vector<double>> aux_sorted_columns(const std::vector<double> &data, int64_t n,
                                                     int64_t k) {
     std::vector<std::vector<double>> columns(k, std::vector<double>(n));
-    for (int64_t i = 0; i < n; ++i)
-        for (int64_t j = 0; j < k; ++j) columns[j][i] = data[i * k + j];
+    for (int64_t i = 0; i < n; ++i) {
+        for (int64_t j = 0; j < k; ++j) {
+            columns[j][i] = data[i * k + j];
+        }
+    }
     std::sort(columns.begin(), columns.end());
     return columns;
 }
@@ -66,7 +69,9 @@ void aux_check_same_generators(const Zonotope &mine, const lean::Zonotope &their
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     const std::vector<std::pair<int, int>> sizes{{2, 3}, {5, 30}, {20, 200}};
     oracle::run("zonotope.abs", [&](oracle::Random &rnd) {
         for (const auto &[n, m] : sizes) {

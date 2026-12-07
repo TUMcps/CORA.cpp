@@ -55,9 +55,10 @@ namespace {
 /// Corollary 1 of [1]: x(1) - (A x(0) + B u(0) + c) in E W and y(0) - (C x(0) + D u(0) + k) in F V.
 ConformCheck aux_infinite_horizon(const LinearSysDT &sys, const Trajectory &suite,
                                   const ReachProblem<> &problem, Tol tol) {
-    if (!suite.x() || suite.x()->shape()[2] < 2 || !suite.y())
+    if (!suite.x() || suite.x()->shape()[2] < 2 || !suite.y()) {
         CORA_FAIL(Error::wrong_value, "isconform: an infinite horizon needs the measured states "
                                       "at two time points and the outputs");
+    }
     const int64_t M = suite.num_trajectories(), S = suite.num_samples();
     const int64_t n = sys.dim(), p = sys.output_dim();
     const Tensor x = *suite.x(), y = *suite.y();
@@ -66,11 +67,12 @@ ConformCheck aux_infinite_horizon(const LinearSysDT &sys, const Trajectory &suit
     const Tensor y0 = y.slice(2, 0, 1).reshape(Shape{M * S, p});
     // the inputs at time 0 of every realization
     std::optional<Tensor> u0;
-    if (sys.input_dim() > 0 && suite.u())
+    if (sys.input_dim() > 0 && suite.u()) {
         u0 = suite.u()
                  ->slice(1, 0, 1)
                  .broadcast_to(Shape{M, S, sys.input_dim()})
                  .reshape(Shape{M * S, sys.input_dim()});
+    }
     const Trajectory step =
         sys.simulate(x0, sys.time_step(), u0 ? std::optional<Tensor>(u0->expand_dims(1)) : u0);
     const Tensor w = x1 - step.x()->slice(2, 1, 2).reshape(Shape{M * S, n});
@@ -104,7 +106,9 @@ ConformCheck LinearSysDT::isconform(const Trajectory &test_suite, const ReachPro
     InputChecks checks;
 
     // 1. infinite horizon: its own check
-    if (std::isinf(problem.t_final)) return aux_infinite_horizon(*this, test_suite, problem, tol);
+    if (std::isinf(problem.t_final)) {
+        return aux_infinite_horizon(*this, test_suite, problem, tol);
+    }
     // 2. the setup of the conformance problem
     const ConformSetup setup = priv_conform_setup(*this, test_suite, problem, "isconform");
     // 3. its data

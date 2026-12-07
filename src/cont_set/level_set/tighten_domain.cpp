@@ -107,10 +107,12 @@ double aux_lower(const Iv &R, double a) {
 /// aux_sin_ with the float definition of CORALean's periodicFloat); an infinite end stays.
 Iv aux_periodic(const Iv &R1, const Iv &R2, const Iv &prev) {
     double sup_new = prev.hi, inf_new = prev.lo;
-    if (std::isfinite(prev.hi))
+    if (std::isfinite(prev.hi)) {
         sup_new = std::min(prev.hi, std::max(aux_upper(R1, prev.hi), aux_upper(R2, prev.hi)));
-    if (std::isfinite(prev.lo))
+    }
+    if (std::isfinite(prev.lo)) {
         inf_new = std::max(prev.lo, std::min(aux_lower(R1, prev.lo), aux_lower(R2, prev.lo)));
+    }
     return {inf_new, sup_new};
 }
 
@@ -118,8 +120,9 @@ Iv aux_periodic(const Iv &R1, const Iv &R2, const Iv &prev) {
 CORA_FROM_NUMBERS std::vector<Range> aux_ranges(const std::vector<Iv> &box) {
     std::vector<Range> out;
     out.reserve(box.size());
-    for (const Iv &b : box)
+    for (const Iv &b : box) {
         out.emplace_back(Tensor::from_data({b.lo}, {1, 1}), Tensor::from_data({b.hi}, {1, 1}));
+    }
     return out;
 }
 
@@ -134,7 +137,9 @@ class Contractor {
 
     /// Pushes f = 0 back to the variables; false if that shows that no point satisfies it.
     bool run() {
-        if (!backward(f_, {0.0, 0.0})) return false;
+        if (!backward(f_, {0.0, 0.0})) {
+            return false;
+        }
         box_ = cut_;
         return true;
     }
@@ -144,7 +149,9 @@ class Contractor {
   private:
     /// The range of the subtree over the original box (once per subtree).
     Iv forward(const Expr &e) {
-        if (const auto it = forward_.find(e.id()); it != forward_.end()) return it->second;
+        if (const auto it = forward_.find(e.id()); it != forward_.end()) {
+            return it->second;
+        }
         const Range r = e.enclose(ranges_);
         return forward_.emplace(e.id(), Iv{r.lo.data()[0], r.hi.data()[0]}).first->second;
     }
@@ -153,7 +160,9 @@ class Contractor {
     bool backward(const Expr &e, const Iv &target) {
         // only the values the subtree takes over the box can reach the target
         const Iv t = detail::meet(target, forward(e));
-        if (t.empty()) return false;
+        if (t.empty()) {
+            return false;
+        }
         const ExprView v = e.view();
         // each operation inverts as far as it soundly can
         switch (v.op) {
@@ -208,7 +217,9 @@ class Contractor {
         // cosh: the two mirrored branches of acosh
         case ExprOp::cosh: {
             const Iv nonneg = detail::meet(t, {1.0, kInf});
-            if (nonneg.empty()) return false;
+            if (nonneg.empty()) {
+                return false;
+            }
             return backward_mirror(v,
                                    detail::widen({std::acosh(nonneg.lo), std::acosh(nonneg.hi)}));
         }
@@ -228,7 +239,9 @@ class Contractor {
     template <class Inverse>
     bool backward_branch(const ExprView &v, const Iv &t, const Iv &image, Inverse inverse) {
         const Iv cut = detail::meet(t, image);
-        if (cut.empty()) return false;
+        if (cut.empty()) {
+            return false;
+        }
         const double a = inverse(cut.lo), b = inverse(cut.hi);
         // an inverse that falls (acos -> cos) swaps the ends
         return backward(v.a, detail::widen({std::min(a, b), std::max(a, b)}));
@@ -238,9 +251,15 @@ class Contractor {
     bool backward_mirror(const ExprView &v, const Iv &r) {
         const Iv a = forward(v.a);
         const Iv pos = detail::meet(a, r), neg = detail::meet(a, -r);
-        if (pos.empty() && neg.empty()) return false;
-        if (pos.empty()) return backward(v.a, neg);
-        if (neg.empty()) return backward(v.a, pos);
+        if (pos.empty() && neg.empty()) {
+            return false;
+        }
+        if (pos.empty()) {
+            return backward(v.a, neg);
+        }
+        if (neg.empty()) {
+            return backward(v.a, pos);
+        }
         return backward(v.a, {neg.lo, pos.hi});
     }
 
@@ -253,7 +272,9 @@ class Contractor {
             r2 = detail::widen(r1 + kPiIv);
         } else {
             const Iv cut = detail::meet(t, {-1.0, 1.0});
-            if (cut.empty()) return false;
+            if (cut.empty()) {
+                return false;
+            }
             if (v.op == ExprOp::sin) {
                 // asin(t) and pi - asin(t)
                 r1 = detail::widen({std::asin(cut.lo), std::asin(cut.hi)});
@@ -270,11 +291,16 @@ class Contractor {
 
     /// a^n = t for an integer n >= 1: the roots, two of them for an even n.
     bool backward_power(const ExprView &v, const Iv &t) {
-        if (v.index < 1) return true;
-        if (v.index % 2 == 1)
+        if (v.index < 1) {
+            return true;
+        }
+        if (v.index % 2 == 1) {
             return backward(v.a, detail::widen({aux_root(t.lo, v.index), aux_root(t.hi, v.index)}));
+        }
         const Iv nonneg = detail::meet(t, {0.0, kInf});
-        if (nonneg.empty()) return false;
+        if (nonneg.empty()) {
+            return false;
+        }
         const Iv r =
             detail::widen({std::pow(nonneg.lo, 1.0 / v.index), std::pow(nonneg.hi, 1.0 / v.index)});
         // the operand is in [r.lo, r.hi] or in its mirror; take the hull of what the range allows
@@ -284,7 +310,9 @@ class Contractor {
     /// sqrt(a) = t: a in [t.lo^2, t.hi^2] for t >= 0.
     bool backward_sqrt(const ExprView &v, const Iv &t) {
         const Iv nonneg = detail::meet(t, {0.0, kInf});
-        if (nonneg.empty()) return false;
+        if (nonneg.empty()) {
+            return false;
+        }
         return backward(v.a, detail::widen({nonneg.lo * nonneg.lo, nonneg.hi * nonneg.hi}));
     }
 
@@ -302,7 +330,9 @@ std::vector<Iv> aux_host_box(const Interval &I) {
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
     std::vector<Iv> box;
     box.reserve(lo.size());
-    for (std::size_t i = 0; i < lo.size(); ++i) box.push_back({lo[i], hi[i]});
+    for (std::size_t i = 0; i < lo.size(); ++i) {
+        box.push_back({lo[i], hi[i]});
+    }
     return box;
 }
 
@@ -312,7 +342,9 @@ std::optional<std::vector<Iv>> aux_contract(const std::vector<Expr> &constraints
                                             std::vector<Iv> box) {
     for (const Expr &f : constraints) {
         Contractor c(f, box);
-        if (!c.run()) return std::nullopt;
+        if (!c.run()) {
+            return std::nullopt;
+        }
         box = c.box();
     }
     return box;
@@ -335,21 +367,25 @@ Interval aux_interval_of(const std::vector<Iv> &box, const Tensor &like) {
 /// Raises if the inputs of LevelSet::tighten_domain are wrong.
 void aux_check_inputs(const LevelSet &self, const std::string &type, const std::vector<CompOp> &ops,
                       const Interval &I) {
-    if (!(type == "forwardBackward" || type == "split" || type == "taylor" || type == "linear"))
+    if (!(type == "forwardBackward" || type == "split" || type == "taylor" || type == "linear")) {
         CORA_FAIL(Error::wrong_value,
                   "tighten_domain: the type must be forwardBackward, split, taylor or "
                   "linear, got '" +
                       type + "'");
-    if (!(type == "forwardBackward"))
+    }
+    if (!(type == "forwardBackward")) {
         CORA_FAIL(Error::not_supported, "tighten_domain: the contractor '" + type +
                                             "' is not ported, only forwardBackward");
-    if (!(std::all_of(ops.begin(), ops.end(), [](CompOp op) { return op == CompOp::eq; })))
+    }
+    if (!(std::all_of(ops.begin(), ops.end(), [](CompOp op) { return op == CompOp::eq; }))) {
         CORA_FAIL(Error::noops, std::string("tighten_domain: all constraints must be equalities"));
+    }
     if (!(!I.is_empty() && I.elem_rank() == 1 &&
-          I.inf().shape() == std::vector<int64_t>({self.dim()})))
+          I.inf().shape() == std::vector<int64_t>({self.dim()}))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "tighten_domain: the box must be a single nonempty box of " +
                       std::to_string(self.dim()) + " states");
+    }
 }
 
 } // namespace
@@ -362,14 +398,18 @@ void aux_check_inputs(const LevelSet &self, const std::string &type, const std::
 std::optional<Interval> LevelSet::tighten_domain(const Interval &I, const std::string &type) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, type, ops_, I);
+    if (checks.on()) {
+        aux_check_inputs(*this, type, ops_, I);
+    }
 
     // 1. the box as host intervals
     const std::vector<Iv> box = aux_host_box(I);
     // 2. each constraint cuts the box the previous ones left
     const std::optional<std::vector<Iv>> cut = aux_contract(eq_, box);
     // 3. no point satisfies a constraint
-    if (!cut) return std::nullopt;
+    if (!cut) {
+        return std::nullopt;
+    }
     // 4. the tighter box
     return aux_interval_of(*cut, I.inf());
 }

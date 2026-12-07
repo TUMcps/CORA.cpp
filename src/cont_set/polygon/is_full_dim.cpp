@@ -34,13 +34,18 @@ namespace cora {
 
 bool Polygon::is_full_dim_impl(Tol) const {
     // 1. some piece with an interior
-    for (const Piece &p : priv_hosts(*this))
-        for (const Point &a : p)
-            for (const Point &b : p)
+    for (const Piece &p : priv_hosts(*this)) {
+        for (const Point &a : p) {
+            for (const Point &b : p) {
                 for (const Point &c : p) {
                     const double o = priv_orient(a, b, c);
-                    if (priv_distinct(a, b, c) && (0.0 < o || o < 0.0)) return true;
+                    if (priv_distinct(a, b, c) && (0.0 < o || o < 0.0)) {
+                        return true;
+                    }
                 }
+            }
+        }
+    }
     // 2. none
     return false;
 }

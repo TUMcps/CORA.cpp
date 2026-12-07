@@ -44,8 +44,11 @@ std::vector<std::optional<Range>> Expr::enclose_nonzero(const std::vector<Expr> 
     // 1. the expressions that are not zero
     std::vector<Expr> nonzero;
     // 2. the nonzero ones
-    for (const Expr &e : exprs)
-        if (!e.is_zero()) nonzero.push_back(e);
+    for (const Expr &e : exprs) {
+        if (!e.is_zero()) {
+            nonzero.push_back(e);
+        }
+    }
     // 3. their enclosures
     const std::vector<Range> ranges = Expr::enclose(nonzero, x);
     // 4. an enclosure per expression, none for a zero
@@ -55,8 +58,9 @@ std::vector<std::optional<Range>> Expr::enclose_nonzero(const std::vector<Expr> 
     // 6. the next nonzero enclosure
     std::size_t next = 0;
     // 7. each expression
-    for (const Expr &e : exprs)
+    for (const Expr &e : exprs) {
         out.push_back(e.is_zero() ? std::nullopt : std::optional<Range>(ranges[next++]));
+    }
     // 8. result
     return out;
 }

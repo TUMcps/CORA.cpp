@@ -108,13 +108,15 @@ void bind_linear_sys(py::module_ &m) {
                  // custom_backward: hand-written backward pass of the matrix exponential (torch)
                  const auto t = [&](const py::object &o, const char *what) {
 #ifdef CORACPP_PYTHON_TORCH
-                     if (custom_backward) return from_torch(py::cast<torch::Tensor>(o), true);
+                     if (custom_backward)
+                         return from_torch(py::cast<torch::Tensor>(o), true);
 #endif
                      if (custom_backward)
                          CORA_FAIL(Error::install, "custom_backward needs the torch build");
                      return matrix_of(o, what);
                  };
-                 if (B.is_none()) return LinearSys(t(A, "A"));
+                 if (B.is_none())
+                     return LinearSys(t(A, "A"));
                  // the output matrix is optional
                  return LinearSys(t(A, "A"), t(B, "B"),
                                   C.is_none() ? std::nullopt : std::optional<Tensor>(t(C, "C")));
@@ -126,7 +128,8 @@ void bind_linear_sys(py::module_ &m) {
         .def_property_readonly(
             "B",
             [](const LinearSys &sys) -> std::optional<Array> {
-                if (!sys.B()) return std::nullopt;
+                if (!sys.B())
+                    return std::nullopt;
                 return matrix(*sys.B());
             },
             docs::LinearSys_B)
@@ -134,7 +137,8 @@ void bind_linear_sys(py::module_ &m) {
             "C",
             [](const LinearSys &sys) -> std::optional<Array> {
                 // the output matrix is optional
-                if (!sys.C()) return std::nullopt;
+                if (!sys.C())
+                    return std::nullopt;
                 return matrix(*sys.C());
             },
             docs::LinearSys_C)
@@ -232,7 +236,8 @@ void bind_linear_sys(py::module_ &m) {
             [](const LinearSys &sys, const Zonotope &R_init, const std::optional<Zonotope> &U,
                const py::object &u_trans, const std::string &alg, const py::kwargs &kwargs) {
                 py::dict options;
-                for (const auto &item : kwargs) options[item.first] = item.second;
+                for (const auto &item : kwargs)
+                    options[item.first] = item.second;
                 return sys.init_reach(R_init, U,
                                       u_trans.is_none()
                                           ? std::nullopt
@@ -247,7 +252,8 @@ void bind_linear_sys(py::module_ &m) {
             [](const LinearSys &sys, const ReachState &state, const std::string &alg,
                const py::kwargs &kwargs) {
                 py::dict options;
-                for (const auto &item : kwargs) options[item.first] = item.second;
+                for (const auto &item : kwargs)
+                    options[item.first] = item.second;
                 return sys.post(state, linear_reach_algorithm(alg, options, "post"));
             },
             py::arg("state"), py::arg("alg") = "standard", docs::LinearSys_post)
@@ -269,7 +275,8 @@ void bind_linear_sys(py::module_ &m) {
                 // one flow value, or the values at the start and the end
                 std::vector<Tensor> flows;
                 if (py::isinstance<py::list>(f) || py::isinstance<py::tuple>(f))
-                    for (const py::handle &x : f) flows.push_back(point_of(x, "f"));
+                    for (const py::handle &x : f)
+                        flows.push_back(point_of(x, "f"));
                 else
                     flows.push_back(point_of(f, "f"));
                 return sys.trajectory_error(flows, point_of(u, "u"), R0, t_min, t_max, t_c, order,
@@ -283,12 +290,14 @@ void bind_linear_sys(py::module_ &m) {
         // equal systems have equal matrices
         .def("__eq__",
              [](const LinearSys &a, const py::object &b) -> py::object {
-                 if (!py::isinstance<LinearSys>(b)) return not_implemented();
+                 if (!py::isinstance<LinearSys>(b))
+                     return not_implemented();
                  return py::cast(a == b.cast<const LinearSys &>());
              })
         .def("__ne__",
              [](const LinearSys &a, const py::object &b) -> py::object {
-                 if (!py::isinstance<LinearSys>(b)) return not_implemented();
+                 if (!py::isinstance<LinearSys>(b))
+                     return not_implemented();
                  return py::cast(a != b.cast<const LinearSys &>());
              })
         .def("__repr__", &LinearSys::display)
@@ -309,7 +318,8 @@ void bind_linear_sys(py::module_ &m) {
             [](const Trajectory &trajectories, const std::string &alg, const py::kwargs &kwargs) {
                 // the options of the algorithm are the keywords
                 py::dict options;
-                for (const auto &item : kwargs) options[item.first] = item.second;
+                for (const auto &item : kwargs)
+                    options[item.first] = item.second;
                 const LinearFit fit = LinearSys::identify(
                     trajectories, step_algorithm<alg::LinearIdentify>(alg, options, "identify"));
                 return py::make_tuple(fit.sys, values(fit.c));

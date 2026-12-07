@@ -33,7 +33,9 @@ StlInterval StlInterval::left_closure() const {
     InputChecks checks;
 
     // 1. the empty interval stays empty
-    if (empty_) return *this;
+    if (empty_) {
+        return *this;
+    }
     // 2. the lower end closed
     return {lower_, upper_, true, rc_};
 }

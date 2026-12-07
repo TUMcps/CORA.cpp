@@ -41,14 +41,16 @@ namespace {
 void aux_check_inputs(const Tensor &x, int64_t n, const char *op, int64_t m,
                       const std::optional<Tensor> &u) {
     // the point and the input are vectors
-    if (!(x.defined() && x.shape() == std::vector<int64_t>({n})))
+    if (!(x.defined() && x.shape() == std::vector<int64_t>({n}))) {
         CORA_FAIL(Error::dimension_mismatch, std::string(op) + ": the point must be a vector (" +
                                                  std::to_string(n) + "), got the shape " +
                                                  (x.defined() ? shape_text(x.shape()) : "none"));
+    }
     // the input is needed exactly when the system has inputs
-    if (!(m == 0 || (u && u->defined() && u->shape() == std::vector<int64_t>({m}))))
+    if (!(m == 0 || (u && u->defined() && u->shape() == std::vector<int64_t>({m})))) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string(op) + ": the input must be a vector (" + std::to_string(m) + ")");
+    }
 }
 
 } // namespace
@@ -60,7 +62,9 @@ void NonlinearSys::validate_vectors(const char *op, const Tensor &x,
                                     const std::optional<Tensor> &u) const {
     // check inputs
     Validation checks;
-    if (checks.on()) aux_check_inputs(x, n_, op, m_, u);
+    if (checks.on()) {
+        aux_check_inputs(x, n_, op, m_, u);
+    }
 }
 
 } // namespace cora

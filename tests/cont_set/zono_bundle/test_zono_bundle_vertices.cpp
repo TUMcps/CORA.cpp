@@ -23,8 +23,11 @@ namespace {
 
 /// Whether the polygon has the corner (x, y).
 bool aux_has(const Outline &polygon, double x, double y) {
-    for (const Point &p : polygon)
-        if (close(p[0], x, 1e-9) && close(p[1], y, 1e-9)) return true;
+    for (const Point &p : polygon) {
+        if (close(p[0], x, 1e-9) && close(p[1], y, 1e-9)) {
+            return true;
+        }
+    }
     return false;
 }
 

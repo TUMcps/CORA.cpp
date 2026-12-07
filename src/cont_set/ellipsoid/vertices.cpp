@@ -56,7 +56,9 @@ Outline aux_outline(const std::vector<double> &qs, const double *g, std::size_t 
 std::vector<Outline> aux_outlines(const std::vector<double> &qs, const std::vector<double> &Gs) {
     std::vector<Outline> out;
     out.reserve(qs.size() / 2);
-    for (std::size_t b = 0; b < qs.size() / 2; ++b) out.push_back(aux_outline(qs, &Gs[4 * b], b));
+    for (std::size_t b = 0; b < qs.size() / 2; ++b) {
+        out.push_back(aux_outline(qs, &Gs[4 * b], b));
+    }
     return out;
 }
 
@@ -67,7 +69,9 @@ std::vector<Outline> aux_outlines(const std::vector<double> &qs, const std::vect
 
 std::vector<Outline> Ellipsoid::vertices_impl() const {
     // 1. empty: refused
-    if (priv_is_empty(*this)) CORA_FAIL(Error::empty_set, "vertices: the ellipsoid is empty");
+    if (priv_is_empty(*this)) {
+        CORA_FAIL(Error::empty_set, "vertices: the ellipsoid is empty");
+    }
     // 2. the symmetric root of Q has a positive determinant, so the outline runs counter-clockwise
     const Tensor G = priv_generator_columns(Q_).matmul(Q_.svd()[0].matrix_transpose());
     // 3. centers and generators

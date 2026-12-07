@@ -42,10 +42,11 @@ double aux_smallest_eigenvalue(const Tensor &M) { return M.eigh().first.min().it
 std::pair<Tensor, Tensor> priv_simdiag(const Tensor &M1, const Tensor &M2, double tol) {
     const bool symmetric = within_tol(M1, M1.matrix_transpose(), tol).min().item() != 0.0 &&
                            within_tol(M2, M2.matrix_transpose(), tol).min().item() != 0.0;
-    if (!symmetric || aux_smallest_eigenvalue(M1) < tol || aux_smallest_eigenvalue(M2) < -tol)
+    if (!symmetric || aux_smallest_eigenvalue(M1) < tol || aux_smallest_eigenvalue(M2) < -tol) {
         CORA_FAIL(Error::special_error,
                   "simdiag: both matrices need to be symmetric, the first positive definite and "
                   "the second positive semidefinite");
+    }
     const std::array<Tensor, 3> usv = M1.svd();
     const Tensor S_inv_root = (1.0 / usv[1].sqrt()).diag();
     const Tensor U1_t = usv[0].matrix_transpose();

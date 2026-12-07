@@ -44,9 +44,13 @@ std::string LinearSys::display() const {
     // 4. the system matrix
     text += "System matrix:\n" + format_matrix(sys.A(), "    ");
     // 5. the input matrix, if any
-    if (sys.B()) text += "Input matrix:\n" + format_matrix(*sys.B(), "    ");
+    if (sys.B()) {
+        text += "Input matrix:\n" + format_matrix(*sys.B(), "    ");
+    }
     // 6. the identity output without a matrix C
-    if (!sys.C()) return text + "Output equation: y = x\n";
+    if (!sys.C()) {
+        return text + "Output equation: y = x\n";
+    }
     // 7. the output equation and matrix
     return text + "Output equation: y = Cx\nOutput matrix:\n" + format_matrix(*sys.C(), "    ");
 }

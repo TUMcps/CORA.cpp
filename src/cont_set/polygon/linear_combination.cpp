@@ -39,8 +39,11 @@ Polygon Polygon::linear_combination(const Polygon &S) const {
     // 1. the pieces
     std::vector<Polytope> pieces;
     // 2. combined with every piece
-    for (const Polytope &P : pieces_)
-        for (const Polytope &Q : S.pieces_) pieces.emplace_back(Tensor::concat({P.V(), Q.V()}, 0));
+    for (const Polytope &P : pieces_) {
+        for (const Polytope &Q : S.pieces_) {
+            pieces.emplace_back(Tensor::concat({P.V(), Q.V()}, 0));
+        }
+    }
     // 3. the polygon
     return priv_polygon(std::move(pieces), like_);
 }

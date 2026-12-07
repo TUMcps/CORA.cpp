@@ -32,9 +32,10 @@ namespace {
 
 /// Raises if the inputs of Interval::unbounded are wrong.
 void aux_check_inputs(int64_t n) {
-    if (!(n >= 0))
+    if (!(n >= 0)) {
         CORA_FAIL(Error::wrong_value,
                   "unbounded: the dimension must be nonnegative, got " + std::to_string(n));
+    }
 }
 
 } // namespace
@@ -45,7 +46,9 @@ void aux_check_inputs(int64_t n) {
 CORA_FROM_NUMBERS Interval Interval::unbounded(int64_t n) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(n);
+    if (checks.on()) {
+        aux_check_inputs(n);
+    }
 
     // 1. infinity
     const double kInf = std::numeric_limits<double>::infinity();

@@ -41,26 +41,29 @@ namespace {
 /// Raises if the inputs of ZonoBundle::unite are wrong.
 void aux_check_inputs(const ZonoBundle &self, const ZonoBundle &S) {
     // the union is taken on the constrained zonotopes and converted back
-    if (!(S.dim() == self.dim()))
+    if (!(S.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "unite: the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
+    }
 }
 
 /// Raises if the inputs of ZonoBundle::unite are wrong.
 void aux_check_inputs(const ZonoBundle &self, const Zonotope &Z) {
-    if (!(Z.dim() == self.dim()))
+    if (!(Z.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "unite: the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(Z.dim()));
+    }
 }
 
 /// Raises if the inputs of ZonoBundle::unite are wrong.
 void aux_check_inputs(const ZonoBundle &self, const Interval &I) {
-    if (!(I.dim() == self.dim()))
+    if (!(I.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "unite: the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(I.dim()));
+    }
 }
 
 } // namespace
@@ -71,7 +74,9 @@ void aux_check_inputs(const ZonoBundle &self, const Interval &I) {
 ZonoBundle ZonoBundle::unite(const ZonoBundle &S) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, S);
+    if (checks.on()) {
+        aux_check_inputs(*this, S);
+    }
 
     // 1. the union of the intersections, as constrained zonotopes
     return con_zonotope().unite(S.con_zonotope()).zono_bundle();
@@ -80,7 +85,9 @@ ZonoBundle ZonoBundle::unite(const ZonoBundle &S) const {
 ZonoBundle ZonoBundle::unite(const Zonotope &Z) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, Z);
+    if (checks.on()) {
+        aux_check_inputs(*this, Z);
+    }
 
     // 1. a zonotope is its constrained zonotope without constraints
     return con_zonotope().unite(Z).zono_bundle();
@@ -89,7 +96,9 @@ ZonoBundle ZonoBundle::unite(const Zonotope &Z) const {
 ZonoBundle ZonoBundle::unite(const Interval &I) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, I);
+    if (checks.on()) {
+        aux_check_inputs(*this, I);
+    }
 
     // 1. the box is a zonotope as well
     return con_zonotope().unite(I).zono_bundle();

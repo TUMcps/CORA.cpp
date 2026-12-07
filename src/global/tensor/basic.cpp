@@ -202,9 +202,10 @@ Tensor Tensor::argmin(int axis, bool keepdims) const {
 
 // A view where the backend can (the host backends always), else a copy.
 Tensor Tensor::reshape(const Shape &s) const {
-    if (s.numel() != numel())
+    if (s.numel() != numel()) {
         CORA_FAIL(Error::dimension_mismatch, "CoraTensor::reshape: " + priv_text(shape()) +
                                                  " cannot hold the shape " + priv_text(s));
+    }
     return Tensor(impl_->reshape(s));
 }
 
@@ -304,7 +305,9 @@ Tensor Tensor::count_nonzero(int axis, bool keepdims) const {
 Tensor Tensor::expand_dims(int axis) const {
     const int a = detail::axis_of(axis, ndim() + 1, "expand_dims");
     Shape s;
-    for (int d = 0; d <= ndim(); ++d) s.push_back(d == a ? 1 : shape()[d < a ? d : d - 1]);
+    for (int d = 0; d <= ndim(); ++d) {
+        s.push_back(d == a ? 1 : shape()[d < a ? d : d - 1]);
+    }
     return reshape(s);
 }
 

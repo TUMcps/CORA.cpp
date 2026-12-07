@@ -94,7 +94,9 @@ inline std::shared_ptr<const void> keep_alive(const py::handle &o) {
     PyObject *p = o.ptr();
     Py_INCREF(p);
     return std::shared_ptr<const void>(p, [](const void *q) {
-        if (!python_alive()) return; // the interpreter is gone: leak, as Python does at exit
+        if (!python_alive()) {
+            return; // the interpreter is gone: leak, as Python does at exit
+        }
         py::gil_scoped_acquire gil;
         Py_DECREF(static_cast<PyObject *>(const_cast<void *>(q)));
     });
@@ -106,13 +108,18 @@ inline std::shared_ptr<const void> keep_alive(const py::handle &o) {
 inline Tensor host_tensor(const py::handle &o, bool column) {
     const uint8_t id = backend().name() == "lean" ? backend_id::lean : backend_id::eigen;
     py::array a = py::array::ensure(o);
-    if (!a) CORA_FAIL(Error::wrong_value, "cora: expected a numpy array");
+    if (!a) {
+        CORA_FAIL(Error::wrong_value, "cora: expected a numpy array");
+    }
     const bool f32 = a.dtype().is(py::dtype::of<float>()) && id == backend_id::eigen;
     const bool usable = f32 || a.dtype().is(py::dtype::of<double>());
-    if (!usable || !(a.flags() & py::array::c_style))
+    if (!usable || !(a.flags() & py::array::c_style)) {
         a = py::array_t < double, py::array::c_style | py::array::forcecast > ::ensure(o);
+    }
     Shape shape(std::vector<int64_t>(a.shape(), a.shape() + a.ndim()));
-    if (column && a.ndim() == 1) shape.push_back(1);
+    if (column && a.ndim() == 1) {
+        shape.push_back(1);
+    }
     return host_borrow(a.data(), f32 ? DType::float32 : DType::float64, shape, keep_alive(a), id);
 }
 
@@ -132,16 +139,22 @@ inline py::array host_array(const Tensor &t, const Shape &shape) {
                      [](void *p) { delete static_cast<Tensor::Ptr *>(p); });
     py::array out(f32 ? py::dtype::of<float>() : py::dtype::of<double>(), dims, strides, v.data,
                   base);
-    if (!v.unique) out.attr("setflags")(py::arg("write") = false);
+    if (!v.unique) {
+        out.attr("setflags")(py::arg("write") = false);
+    }
     return out;
 }
 
 /// A matrix (or a batch) in the array type of its backend.
 inline Array matrix(const Tensor &t) {
 #ifdef CORACPP_PYTHON_TORCH // NOLINT(backend): the bindings convert to torch tensors
-    if (is_torch(t)) return py::cast(to_torch(t));
+    if (is_torch(t)) {
+        return py::cast(to_torch(t));
+    }
 #endif
-    if (is_host(t)) return host_array(t, t.shape());
+    if (is_host(t)) {
+        return host_array(t, t.shape());
+    }
     CORA_FAIL(Error::not_supported, "cora: a tensor of a backend Python cannot take; "
                                     "use the eigen, torch or lean backend");
 }
@@ -151,12 +164,16 @@ inline Array matrix(const Tensor &t) {
 inline std::optional<Tensor> as_tensor(const py::handle &o) {
 #ifdef CORACPP_PYTHON_TORCH // NOLINT(backend): the bindings convert to torch tensors
     py::detail::make_caster<torch::Tensor> torch_caster;
-    if (torch_caster.load(o, /*convert=*/false)) return from_torch(py::cast<torch::Tensor>(o));
+    if (torch_caster.load(o, /*convert=*/false)) {
+        return from_torch(py::cast<torch::Tensor>(o));
+    }
 #endif
     if (py::isinstance<py::array>(o) || py::isinstance<py::list>(o) ||
         py::isinstance<py::tuple>(o)) {
         const py::array a = py::array_t<double, py::array::forcecast>::ensure(o);
-        if (!a || a.ndim() == 0) return std::nullopt;
+        if (!a || a.ndim() == 0) {
+            return std::nullopt;
+        }
         return host_tensor(o, false);
     }
     return std::nullopt;
@@ -167,14 +184,20 @@ inline std::optional<Tensor> as_tensor(const py::handle &o) {
 inline Tensor point_of(const py::handle &o, const char *what) {
 #ifdef CORACPP_PYTHON_TORCH // NOLINT(backend): the bindings convert to torch tensors
     py::detail::make_caster<torch::Tensor> torch_caster;
-    if (torch_caster.load(o, /*convert=*/false)) return from_torch(py::cast<torch::Tensor>(o));
+    if (torch_caster.load(o, /*convert=*/false)) {
+        return from_torch(py::cast<torch::Tensor>(o));
+    }
 #endif
     if (py::isinstance<py::array>(o) || py::isinstance<py::list>(o) ||
         py::isinstance<py::tuple>(o) || py::isinstance<py::float_>(o) ||
         py::isinstance<py::int_>(o)) {
         py::array a = py::array_t<double, py::array::forcecast>::ensure(o);
-        if (a && a.ndim() >= 1) return host_tensor(o, false);
-        if (a && a.ndim() == 0) return host_tensor(a.reshape({1}), false);
+        if (a && a.ndim() >= 1) {
+            return host_tensor(o, false);
+        }
+        if (a && a.ndim() == 0) {
+            return host_tensor(a.reshape({1}), false);
+        }
     }
     CORA_FAIL(Error::wrong_value,
               std::string("cora: ") + what +
@@ -184,7 +207,9 @@ inline Tensor point_of(const py::handle &o, const char *what) {
 /// A mask in the array type of its backend: a bool for one set, a bool array of the batch shape
 /// for a batch (#163).
 inline py::object values(const Mask &m) {
-    if (m.tensor().ndim() == 0) return py::bool_(m.all());
+    if (m.tensor().ndim() == 0) {
+        return py::bool_(m.all());
+    }
     const Array a = matrix(m.tensor());
     // numpy and torch name the cast differently
     return py::hasattr(a, "astype") ? py::object(a.attr("astype")("bool"))
@@ -194,17 +219,25 @@ inline py::object values(const Mask &m) {
 /// A tensor in the array type of its backend, of its own shape; a 0-d result is a float.
 inline py::object values(const Tensor &t) {
 #ifdef CORACPP_PYTHON_TORCH // NOLINT(backend): the bindings convert to torch tensors
-    if (is_torch(t)) return py::cast(to_torch(t));
+    if (is_torch(t)) {
+        return py::cast(to_torch(t));
+    }
 #endif
-    if (t.ndim() == 0) return py::cast(t.item());
-    if (is_host(t)) return host_array(t, t.shape());
+    if (t.ndim() == 0) {
+        return py::cast(t.item());
+    }
+    if (is_host(t)) {
+        return host_array(t, t.shape());
+    }
     CORA_FAIL(Error::not_supported, "cora: a tensor of a backend Python cannot take; "
                                     "use the eigen, torch or lean backend");
 }
 
 /// As as_tensor, an Error if it is not an array.
 inline Tensor tensor_of(const py::handle &o, const char *what) {
-    if (std::optional<Tensor> t = as_tensor(o)) return *t;
+    if (std::optional<Tensor> t = as_tensor(o)) {
+        return *t;
+    }
     CORA_FAIL(Error::wrong_value,
               std::string("cora: ") + what + " must be a numpy array or a torch tensor");
 }
@@ -213,9 +246,10 @@ inline Tensor tensor_of(const py::handle &o, const char *what) {
 /// A vector is no matrix (it is one point, as point_of reads it), so it is refused.
 inline Tensor matrix_of(const py::handle &o, const char *what) {
     const Tensor t = point_of(o, what);
-    if (t.ndim() < 2)
+    if (t.ndim() < 2) {
         CORA_FAIL(Error::wrong_value,
                   std::string("cora: ") + what + " must be a matrix (rows, cols), not a vector");
+    }
     return t;
 }
 
@@ -224,19 +258,46 @@ inline Tensor matrix_of(const py::handle &o, const char *what) {
 
 /// Any cora set as a Set: a copy of a library set, the object itself for a Python subclass.
 inline Set set_of(const py::handle &o) {
-    if (py::isinstance<Zonotope>(o)) return Set(py::cast<Zonotope>(o));
-    if (py::isinstance<ConZonotope>(o)) return Set(py::cast<ConZonotope>(o));
-    if (py::isinstance<ZonoBundle>(o)) return Set(py::cast<ZonoBundle>(o));
-    if (py::isinstance<Polytope>(o)) return Set(py::cast<Polytope>(o));
-    if (py::isinstance<Polygon>(o)) return Set(py::cast<Polygon>(o));
-    if (py::isinstance<Ellipsoid>(o)) return Set(py::cast<Ellipsoid>(o));
-    if (py::isinstance<Capsule>(o)) return Set(py::cast<Capsule>(o));
-    if (py::isinstance<PolyZonotope>(o)) return Set(py::cast<PolyZonotope>(o));
-    if (py::isinstance<ConPolyZono>(o)) return Set(py::cast<ConPolyZono>(o));
-    if (py::isinstance<LevelSet>(o)) return Set(py::cast<LevelSet>(o));
-    if (py::isinstance<Interval>(o)) return Set(py::cast<Interval>(o));
-    if (py::isinstance<EmptySet>(o)) return Set(py::cast<EmptySet>(o));
-    if (py::isinstance<Fullspace>(o)) return Set(py::cast<Fullspace>(o));
+    if (py::isinstance<Zonotope>(o)) {
+        return Set(py::cast<Zonotope>(o));
+    }
+    if (py::isinstance<ConZonotope>(o)) {
+        return Set(py::cast<ConZonotope>(o));
+    }
+    if (py::isinstance<ZonoBundle>(o)) {
+        return Set(py::cast<ZonoBundle>(o));
+    }
+    if (py::isinstance<Polytope>(o)) {
+        return Set(py::cast<Polytope>(o));
+    }
+    if (py::isinstance<Polygon>(o)) {
+        return Set(py::cast<Polygon>(o));
+    }
+    if (py::isinstance<Ellipsoid>(o)) {
+        return Set(py::cast<Ellipsoid>(o));
+    }
+    if (py::isinstance<Capsule>(o)) {
+        return Set(py::cast<Capsule>(o));
+    }
+    if (py::isinstance<PolyZonotope>(o)) {
+        return Set(py::cast<PolyZonotope>(o));
+    }
+    if (py::isinstance<ConPolyZono>(o)) {
+        return Set(py::cast<ConPolyZono>(o));
+    }
+    // the remaining set classes
+    if (py::isinstance<LevelSet>(o)) {
+        return Set(py::cast<LevelSet>(o));
+    }
+    if (py::isinstance<Interval>(o)) {
+        return Set(py::cast<Interval>(o));
+    }
+    if (py::isinstance<EmptySet>(o)) {
+        return Set(py::cast<EmptySet>(o));
+    }
+    if (py::isinstance<Fullspace>(o)) {
+        return Set(py::cast<Fullspace>(o));
+    }
     if (py::isinstance<ContSet>(o)) {
         // the Python object owns the C++ part; the Set keeps the object alive
         const ContSet *S = py::cast<const ContSet *>(o);
@@ -306,25 +367,39 @@ T value_of(const py::handle &o, const char *name) {
     if constexpr (std::is_same_v<T, Tensor>) {
         return point_of(o, name);
     } else if constexpr (std::is_same_v<T, std::optional<Tensor>>) {
-        if (o.is_none()) return std::nullopt;
+        if (o.is_none()) {
+            return std::nullopt;
+        }
         return point_of(o, name);
     } else if constexpr (std::is_same_v<T, std::optional<Set>>) {
-        if (o.is_none()) return std::nullopt;
+        if (o.is_none()) {
+            return std::nullopt;
+        }
         return set_of(o);
     } else if constexpr (std::is_same_v<T, alg::LinearStep>) {
         // "cora", "closed_form" or "coralean"
         const std::string text = py::cast<std::string>(o);
-        if (text == "cora") return alg::LinearStep::cora;
-        if (text == "closed_form") return alg::LinearStep::closed_form;
-        if (text == "coralean") return alg::LinearStep::coralean;
+        if (text == "cora") {
+            return alg::LinearStep::cora;
+        }
+        if (text == "closed_form") {
+            return alg::LinearStep::closed_form;
+        }
+        if (text == "coralean") {
+            return alg::LinearStep::coralean;
+        }
         CORA_FAIL(Error::wrong_value, std::string("cora: ") + name +
                                           " must be 'cora', 'closed_form' or 'coralean', got '" +
                                           text + "'");
     } else if constexpr (std::is_same_v<T, alg::ErrorBound>) {
         // "region" or "loop"
         const std::string text = py::cast<std::string>(o);
-        if (text == "region") return alg::ErrorBound::region;
-        if (text == "loop") return alg::ErrorBound::loop;
+        if (text == "region") {
+            return alg::ErrorBound::region;
+        }
+        if (text == "loop") {
+            return alg::ErrorBound::loop;
+        }
         CORA_FAIL(Error::wrong_value,
                   std::string("cora: ") + name + " must be 'region' or 'loop', got '" + text + "'");
     } else {
@@ -338,7 +413,9 @@ S fill(S s, py::dict &kwargs) {
     std::apply(
         [&](const auto &...f) {
             (([&] {
-                 if (!kwargs.contains(f.name)) return;
+                 if (!kwargs.contains(f.name)) {
+                     return;
+                 }
                  using T = std::decay_t<decltype(s.*(f.member))>;
                  s.*(f.member) = value_of<T>(kwargs[f.name], f.name);
                  PyDict_DelItemString(kwargs.ptr(), f.name);
@@ -364,8 +441,9 @@ template <class Variant, std::size_t... I>
 std::vector<std::string> algorithm_fields(std::index_sequence<I...>) {
     std::vector<std::string> out;
     (([&] {
-         for (const std::string &f : field_names<std::variant_alternative_t<I, Variant>>())
+         for (const std::string &f : field_names<std::variant_alternative_t<I, Variant>>()) {
              out.push_back(f);
+         }
      }()),
      ...);
     return out;
@@ -378,7 +456,9 @@ std::optional<Variant> algorithm(const std::string &name, py::dict &kwargs) {
         return std::nullopt;
     } else {
         using A = std::variant_alternative_t<I, Variant>;
-        if (name == A::name) return Variant(fill(A{}, kwargs));
+        if (name == A::name) {
+            return Variant(fill(A{}, kwargs));
+        }
         return algorithm<Variant, I + 1>(name, kwargs);
     }
 }
@@ -390,9 +470,10 @@ inline void refuse_leftovers(const py::dict &kwargs, const std::vector<std::stri
                              const std::string &alg = "") {
     for (const auto &item : kwargs) {
         const std::string key = py::cast<std::string>(item.first);
-        if (std::find(others.begin(), others.end(), key) != others.end())
+        if (std::find(others.begin(), others.end(), key) != others.end()) {
             CORA_FAIL(Error::redundant_name_value_pair,
                       where + ": '" + key + "' is not an option of the algorithm '" + alg + "'");
+        }
         CORA_FAIL(Error::redundant_name_value_pair,
                   where + ": unknown keyword '" + key + "'" + did_you_mean(key, known));
     }
@@ -402,7 +483,9 @@ inline void refuse_leftovers(const py::dict &kwargs, const std::vector<std::stri
 inline std::string unknown_algorithm(const std::string &name, const std::vector<std::string> &known,
                                      const std::string &where) {
     std::string list;
-    for (const std::string &k : known) list += (list.empty() ? "'" : ", '") + k + "'";
+    for (const std::string &k : known) {
+        list += (list.empty() ? "'" : ", '") + k + "'";
+    }
     return where + ": unknown alg '" + name + "'" + did_you_mean(name, known) + "; use " + list;
 }
 

@@ -51,7 +51,9 @@ using Matrix = std::vector<std::vector<double>>;
 Matrix aux_basis_inverse(Matrix A) {
     const std::size_t n = A.size();
     Matrix B(n, std::vector<double>(n, 0.0));
-    for (std::size_t i = 0; i < n; ++i) B[i][i] = 1.0;
+    for (std::size_t i = 0; i < n; ++i) {
+        B[i][i] = 1.0;
+    }
     for (std::size_t k = 0; k < n; ++k) {
         // row k to a unit pivot, then cleared from every other row
         const double p = A[k][k];
@@ -61,11 +63,12 @@ Matrix aux_basis_inverse(Matrix A) {
             row_b[j] = B[k][j] / p;
             f[j] = A[j][k];
         }
-        for (std::size_t i = 0; i < n; ++i)
+        for (std::size_t i = 0; i < n; ++i) {
             for (std::size_t j = 0; j < n; ++j) {
                 A[i][j] = i == k ? row_a[j] : A[i][j] - f[i] * row_a[j];
                 B[i][j] = i == k ? row_b[j] : B[i][j] - f[i] * row_b[j];
             }
+        }
     }
     return B;
 }
@@ -77,7 +80,9 @@ Matrix aux_basis_inverse(Matrix A) {
 double aux_dot(std::size_t m, const std::function<double(std::size_t)> &a,
                const std::function<double(std::size_t)> &b) {
     double sum = 0.0;
-    for (std::size_t l = 0; l < m; ++l) sum += a(l) * b(l);
+    for (std::size_t l = 0; l < m; ++l) {
+        sum += a(l) * b(l);
+    }
     return sum;
 }
 
@@ -93,17 +98,21 @@ double aux_entry(const std::vector<double> &gi, std::size_t n, std::size_t i, st
 Matrix aux_right_inverse(const std::vector<double> &gi, std::size_t n, std::size_t q) {
     const auto G = [&](std::size_t i, std::size_t l) { return aux_entry(gi, n, i, l); };
     Matrix gram(n, std::vector<double>(n));
-    for (std::size_t i = 0; i < n; ++i)
-        for (std::size_t j = 0; j < n; ++j)
+    for (std::size_t i = 0; i < n; ++i) {
+        for (std::size_t j = 0; j < n; ++j) {
             gram[i][j] = aux_dot(
                 q, [&](std::size_t l) { return G(i, l); }, [&](std::size_t l) { return G(j, l); });
+        }
+    }
     const Matrix inverse = aux_basis_inverse(gram);
     Matrix H(q, std::vector<double>(n));
-    for (std::size_t j = 0; j < q; ++j)
-        for (std::size_t i = 0; i < n; ++i)
+    for (std::size_t j = 0; j < q; ++j) {
+        for (std::size_t i = 0; i < n; ++i) {
             H[j][i] = aux_dot(
                 n, [&](std::size_t l) { return G(l, j); },
                 [&](std::size_t l) { return inverse[l][i]; });
+        }
+    }
     return H;
 }
 
@@ -119,7 +128,9 @@ Radius aux_radius(const Matrix &H, std::size_t n) {
     r.row_sum.assign(H.size(), 0.0);
     double largest = 0.0;
     for (std::size_t j = 0; j < H.size(); ++j) {
-        for (std::size_t i = 0; i < n; ++i) r.row_sum[j] += std::abs(H[j][i]);
+        for (std::size_t i = 0; i < n; ++i) {
+            r.row_sum[j] += std::abs(H[j][i]);
+        }
         largest = j == 0 ? r.row_sum[j] : std::max(largest, r.row_sum[j]);
     }
     r.B = 1.0 / ((largest + largest) + (largest + largest));
@@ -130,19 +141,27 @@ Radius aux_radius(const Matrix &H, std::size_t n) {
 bool aux_ball_cert(const std::vector<double> &gi, std::size_t n, std::size_t q, const Matrix &H,
                    const Radius &R) {
     const auto G = [&](std::size_t i, std::size_t l) { return aux_entry(gi, n, i, l); };
-    if (!(0.0 < R.B)) return false;
+    if (!(0.0 < R.B)) {
+        return false;
+    }
     double residual = 0.0;
     for (std::size_t i = 0; i < n; ++i) {
         double row = 0.0;
-        for (std::size_t j = 0; j < n; ++j)
+        for (std::size_t j = 0; j < n; ++j) {
             row += std::abs((i == j ? 1.0 : 0.0) - aux_dot(
                                                        q, [&](std::size_t l) { return G(i, l); },
                                                        [&](std::size_t l) { return H[l][j]; }));
+        }
         residual = i == 0 ? row : std::max(residual, row);
     }
-    if (!(residual <= 0.5)) return false;
-    for (std::size_t j = 0; j < q; ++j)
-        if (!((R.B + R.B) * R.row_sum[j] <= 1.0)) return false;
+    if (!(residual <= 0.5)) {
+        return false;
+    }
+    for (std::size_t j = 0; j < q; ++j) {
+        if (!((R.B + R.B) * R.row_sum[j] <= 1.0)) {
+            return false;
+        }
+    }
     return true;
 }
 
@@ -162,12 +181,16 @@ void aux_check_inputs(const Tol &tol_arg, const Tensor &c) {
 bool PolyZonotope::is_full_dim(Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol_arg, c_);
+    if (checks.on()) {
+        aux_check_inputs(tol_arg, c_);
+    }
 
     // 1. a set without generators is full-dimensional only in dimension 0
     const std::size_t n = std::size_t(dim()), q = std::size_t(GI_.shape()[0]);
     // 2. degenerate sizes
-    if (q == 0 || n == 0) return n == 0;
+    if (q == 0 || n == 0) {
+        return n == 0;
+    }
 
     // 3. the candidate right inverse H of G = GI' and the radius of the box around it
     const std::vector<double> gi = GI_.data();

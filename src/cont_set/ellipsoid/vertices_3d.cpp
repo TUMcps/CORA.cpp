@@ -42,9 +42,11 @@ std::vector<Point3> aux_solid(const std::vector<double> &qs, const double *g, st
     std::vector<Point3> points;
     for (const Point3 &u : sphere) {
         Point3 p = {qs[3 * b], qs[3 * b + 1], qs[3 * b + 2]};
-        for (int i = 0; i < 3; ++i)
-            for (int j = 0; j < 3; ++j)
+        for (int i = 0; i < 3; ++i) {
+            for (int j = 0; j < 3; ++j) {
                 p[static_cast<std::size_t>(i)] += g[3 * i + j] * u[static_cast<std::size_t>(j)];
+            }
+        }
         points.push_back(p);
     }
     return points;
@@ -56,8 +58,9 @@ std::vector<std::vector<Point3>> aux_solids(const std::vector<double> &qs,
                                             const std::vector<Point3> &sphere) {
     std::vector<std::vector<Point3>> out;
     out.reserve(qs.size() / 3);
-    for (std::size_t b = 0; b < qs.size() / 3; ++b)
+    for (std::size_t b = 0; b < qs.size() / 3; ++b) {
         out.push_back(aux_solid(qs, &Gs[9 * b], b, sphere));
+    }
     return out;
 }
 
@@ -68,7 +71,9 @@ std::vector<std::vector<Point3>> aux_solids(const std::vector<double> &qs,
 
 std::vector<std::vector<Point3>> Ellipsoid::vertices_3d_impl() const {
     // 1. empty: refused
-    if (priv_is_empty(*this)) CORA_FAIL(Error::empty_set, "vertices_3d: the ellipsoid is empty");
+    if (priv_is_empty(*this)) {
+        CORA_FAIL(Error::empty_set, "vertices_3d: the ellipsoid is empty");
+    }
     // 2. the generators
     const Tensor G = priv_generator_columns(Q_).matmul(Q_.svd()[0].matrix_transpose());
     // 3. centers and generators

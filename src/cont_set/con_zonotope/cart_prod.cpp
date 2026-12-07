@@ -50,7 +50,9 @@ std::vector<int64_t> aux_batch(const Tensor &t) {
 
 /// Raises if the product is refused: the centers must have one batch shape.
 void aux_check_batch(const Tensor &c1, const Tensor &c2) {
-    if (aux_batch(c1.expand_dims(-1)) == aux_batch(c2.expand_dims(-1))) return;
+    if (aux_batch(c1.expand_dims(-1)) == aux_batch(c2.expand_dims(-1))) {
+        return;
+    }
     CORA_FAIL(Error::dimension_mismatch,
               "cart_prod: the sets must have the same batch shape, got " + shape_text(c1.shape()) +
                   " and " + shape_text(c2.shape()));
@@ -78,7 +80,9 @@ ConZonotope aux_point(const Tensor &p) {
 
 /// Raises if the point is refused.
 void aux_check_point(const Tensor &p) {
-    if (p.ndim() >= 1) return;
+    if (p.ndim() >= 1) {
+        return;
+    }
     CORA_FAIL(Error::dimension_mismatch,
               "cart_prod: the point must be a vector (n), got the shape " + shape_text(p.shape()));
 }
@@ -115,7 +119,9 @@ ConZonotope aux_product(const ConZonotope &cz1, const ConZonotope &cz2) {
 ConZonotope ConZonotope::cart_prod(const ConZonotope &S) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, S);
+    if (checks.on()) {
+        aux_check_inputs(*this, S);
+    }
 
     // 1. the product
     return aux_product(*this, S);
@@ -124,7 +130,9 @@ ConZonotope ConZonotope::cart_prod(const ConZonotope &S) const {
 ConZonotope ConZonotope::cart_prod(const Zonotope &Z) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, Z);
+    if (checks.on()) {
+        aux_check_inputs(*this, Z);
+    }
 
     // 1. a zonotope is a set without constraints
     const ConZonotope S(Z);
@@ -135,7 +143,9 @@ ConZonotope ConZonotope::cart_prod(const Zonotope &Z) const {
 ConZonotope ConZonotope::cart_prod(const Interval &I) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, I);
+    if (checks.on()) {
+        aux_check_inputs(*this, I);
+    }
 
     // 1. a box is a set without constraints
     const ConZonotope S(I);
@@ -146,7 +156,9 @@ ConZonotope ConZonotope::cart_prod(const Interval &I) const {
 ConZonotope ConZonotope::cart_prod(const Tensor &p) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, p);
+    if (checks.on()) {
+        aux_check_inputs(*this, p);
+    }
 
     // 1. a point has no generators
     const ConZonotope S = aux_point(p);
@@ -157,7 +169,9 @@ ConZonotope ConZonotope::cart_prod(const Tensor &p) const {
 ConZonotope ConZonotope::cart_prod(const Tensor &p, const ConZonotope &cz) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(p, cz);
+    if (checks.on()) {
+        aux_check_inputs(p, cz);
+    }
 
     // 1. a point has no generators
     const ConZonotope S = aux_point(p);

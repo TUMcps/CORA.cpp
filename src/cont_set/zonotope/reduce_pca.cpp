@@ -54,8 +54,11 @@ namespace {
 std::vector<int64_t> aux_nonzero_rows(const Tensor &G) {
     const std::vector<double> size = G.abs().sum(-1).data();
     std::vector<int64_t> keep;
-    for (std::size_t j = 0; j < size.size(); ++j)
-        if (size[j] > 0) keep.push_back(int64_t(j));
+    for (std::size_t j = 0; j < size.size(); ++j) {
+        if (size[j] > 0) {
+            keep.push_back(int64_t(j));
+        }
+    }
     return keep;
 }
 
@@ -64,8 +67,9 @@ std::vector<int64_t> aux_nonzero_rows(const Tensor &G) {
 
 /// Raises if the inputs of Zonotope::reduce_pca are wrong.
 void aux_check_inputs(const Tensor &c, const Tensor &G) {
-    if (!(c.ndim() == 1 && G.ndim() == 2))
+    if (!(c.ndim() == 1 && G.ndim() == 2)) {
         CORA_FAIL(Error::not_supported, std::string("reduce_pca: not for a batch of zonotopes"));
+    }
 }
 
 } // namespace
@@ -76,12 +80,16 @@ void aux_check_inputs(const Tensor &c, const Tensor &G) {
 Zonotope Zonotope::reduce_pca() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(c_, G_);
+    if (checks.on()) {
+        aux_check_inputs(c_, G_);
+    }
 
     // 1. the nonzero generators
     const std::vector<int64_t> keep = aux_nonzero_rows(G_);
     // 2. with at most n of them nothing is reduced
-    if (int64_t(keep.size()) <= dim()) return *this;
+    if (int64_t(keep.size()) <= dim()) {
+        return *this;
+    }
     // 3. the rows of the kept generators
     const Tensor G = G_.take(keep, -2);
     // 4. the axes: the covariance of the points [G, -G] has them; its scale does not matter

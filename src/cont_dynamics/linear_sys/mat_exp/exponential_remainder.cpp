@@ -74,13 +74,15 @@ Interval aux_series(const Tensor &M, int64_t size, int64_t max_order) {
 
 /// Raises if the inputs of exponential_remainder are wrong.
 void aux_check_inputs(const Interval &A, int64_t max_order) {
-    if (!(A.inf().size(-2) == A.inf().size(-1)))
+    if (!(A.inf().size(-2) == A.inf().size(-1))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "exponential_remainder: the matrix must be square, got the shape " +
                       shape_text(A.inf().shape()));
-    if (!(max_order >= 0))
+    }
+    if (!(max_order >= 0)) {
         CORA_FAIL(Error::wrong_value, "exponential_remainder: the order must be nonnegative, got " +
                                           std::to_string(max_order));
+    }
 }
 
 } // namespace
@@ -91,12 +93,16 @@ void aux_check_inputs(const Interval &A, int64_t max_order) {
 Interval mat_exp::exponential_remainder(const Interval &A, int64_t max_order) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(A, max_order);
+    if (checks.on()) {
+        aux_check_inputs(A, max_order);
+    }
 
     // 1. the largest absolute values of the entries
     const Tensor M = A.abs().sup();
     // 2. a single matrix without gradient: CORALean's float definition
-    if (M.ndim() == 2 && !M.requires_grad()) return aux_squaring(M, max_order);
+    if (M.ndim() == 2 && !M.requires_grad()) {
+        return aux_squaring(M, max_order);
+    }
     // 3. a batch or a gradient keeps CORA's expm (the host matrices are one (n, n))
     return aux_series(M, A.inf().size(-2), max_order);
 }

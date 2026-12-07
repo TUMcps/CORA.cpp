@@ -50,28 +50,37 @@ std::string aux_problem(const ConZonotope &cz, const ConZonotope &cz2) {
     const int64_t p2 = cz2.A().shape()[cz2.A().ndim() - 2];
     const std::string image =
         "enclose: only valid if the second set is a linear image of the first";
-    if (p != p2) return image;
-    if (p == 0) return "";
+    if (p != p2) {
+        return image;
+    }
+    if (p == 0) {
+        return "";
+    }
     const Tensor A1 = cz.A().slice(-1, 0, g), A2 = cz2.A().slice(-1, 0, g);
     const double eps = machine_eps(cz.c().dtype());
-    if ((A1 - A2).abs().max().item() > eps || (cz.b() - cz2.b()).abs().max().item() > eps)
+    if ((A1 - A2).abs().max().item() > eps || (cz.b() - cz2.b()).abs().max().item() > eps) {
         return image;
+    }
     // the longer set's constraints beyond the common factors
     const ConZonotope &longer = g2 <= g1 ? cz : cz2;
     const Tensor rest = longer.A().slice(-1, g, longer.A().shape().back());
-    if (rest.shape().back() > 0 && rest.abs().max().item() > 0)
+    if (rest.shape().back() > 0 && rest.abs().max().item() > 0) {
         return "enclose: the constraints of the longer set use factors that the other lacks";
+    }
     return "";
 }
 
 /// Fails if the second set is refused: another dimension, or no image of the first set.
 void aux_require_enclosable(const ConZonotope &cz, const ConZonotope &cz2) {
-    if (cz2.dim() != cz.dim())
+    if (cz2.dim() != cz.dim()) {
         CORA_FAIL(Error::dimension_mismatch, "enclose: the sets differ in dimension, " +
                                                  std::to_string(cz.dim()) + " and " +
                                                  std::to_string(cz2.dim()));
+    }
     const std::string problem = aux_problem(cz, cz2);
-    if (problem.empty()) return;
+    if (problem.empty()) {
+        return;
+    }
     CORA_FAIL(Error::special_error, problem);
 }
 
@@ -93,19 +102,22 @@ ConZonotope aux_enclosure(const ConZonotope &cz, const ConZonotope &cz2) {
 
 /// Raises if the inputs of ConZonotope::enclose are wrong.
 void aux_check_inputs(const ConZonotope &self, const Tensor &M, const ConZonotope &S) {
-    if (!(M.ndim() >= 2 && M.shape().back() == self.dim() && M.shape()[M.ndim() - 2] == S.dim()))
+    if (!(M.ndim() >= 2 && M.shape().back() == self.dim() && M.shape()[M.ndim() - 2] == S.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "enclose: M must be (" + std::to_string(S.dim()) +
                                                  ", " + std::to_string(self.dim()) +
                                                  "), got the shape " + shape_text(M.shape()));
+    }
 }
 
 /// Raises if the inputs of ConZonotope::enclose are wrong.
 void aux_check_inputs(const ConZonotope &self, const Tensor &M, const Tensor &t) {
-    if (!(M.ndim() >= 2 && M.shape().back() == self.dim() && is_vector(t, M.shape()[M.ndim() - 2])))
+    if (!(M.ndim() >= 2 && M.shape().back() == self.dim() &&
+          is_vector(t, M.shape()[M.ndim() - 2]))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "enclose: M must be (k, " + std::to_string(self.dim()) +
                       ") and t a vector (k), got the shapes " + shape_text(M.shape()) + " and " +
                       shape_text(t.shape()));
+    }
 }
 
 } // namespace
@@ -129,7 +141,9 @@ ConZonotope ConZonotope::enclose(const ConZonotope &cz2) const {
 ConZonotope ConZonotope::enclose(const Tensor &M, const ConZonotope &S) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, M, S);
+    if (checks.on()) {
+        aux_check_inputs(*this, M, S);
+    }
 
     // 1. the second set is M this + S
     const ConZonotope image = priv_minkowski_sum(priv_affine_image(*this, M, std::nullopt), S);
@@ -141,7 +155,9 @@ ConZonotope ConZonotope::enclose(const Tensor &M, const ConZonotope &S) const {
 ConZonotope ConZonotope::enclose(const Tensor &M, const Tensor &t) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, M, t);
+    if (checks.on()) {
+        aux_check_inputs(*this, M, t);
+    }
 
     // 1. the image
     const ConZonotope image = priv_affine_image(*this, M, t);

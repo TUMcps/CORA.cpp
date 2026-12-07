@@ -48,7 +48,9 @@ Interval aux_box(test::oracle::Random &rnd, int n, double low, double high) {
     for (int i = 0; i < n; ++i) {
         a[i] = rnd.uniform(low, high);
         b[i] = rnd.uniform(low, high);
-        if (a[i] > b[i]) std::swap(a[i], b[i]);
+        if (a[i] > b[i]) {
+            std::swap(a[i], b[i]);
+        }
     }
     return {test::vec(a), test::vec(b)};
 }
@@ -70,7 +72,9 @@ void aux_function(const std::string &name, double low, double high, F mine, G th
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     using L = const lean::Interval &;
     using M = const Interval &;
     aux_function("exp", -5, 5, [](M I) { return I.exp(); }, [](L I) { return I.exp(kTerms); });

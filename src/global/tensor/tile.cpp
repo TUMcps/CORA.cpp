@@ -51,10 +51,12 @@ namespace {
 
 // Raises if there is not one repetition per axis, or too many axes for the lifted shape.
 void aux_check_reps(const std::vector<int64_t> &reps, int64_t ndim) {
-    if (static_cast<int64_t>(reps.size()) != ndim)
+    if (static_cast<int64_t>(reps.size()) != ndim) {
         CORA_FAIL(Error::wrong_value, "CoraTensor::tile: give one repetition per axis");
-    if (ndim * 2 > Shape::kMaxRank)
+    }
+    if (ndim * 2 > Shape::kMaxRank) {
         CORA_FAIL(Error::not_supported, "CoraTensor::tile: too many axes");
+    }
 }
 
 // The shapes (1, s0, 1, s1, ...), (r0, s0, r1, s1, ...) and (r0 s0, r1 s1, ...).

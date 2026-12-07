@@ -38,14 +38,18 @@ namespace {
 
 /// The text of the vertices, or that they are not computed.
 std::string aux_vertices_text(const Polytope &P) {
-    if (!P.is_v_rep()) return "- vertices: (not computed)\n";
+    if (!P.is_v_rep()) {
+        return "- vertices: (not computed)\n";
+    }
     return "- vertices (" + std::to_string(P.V().size(-2)) + "):\n" +
            format_matrix(P.V().matrix_transpose(), "    ");
 }
 
 /// The text of the constraints, or that they are not computed.
 std::string aux_constraints_text(const Polytope &P) {
-    if (!P.is_h_rep()) return "- constraints: (not computed)\n";
+    if (!P.is_h_rep()) {
+        return "- constraints: (not computed)\n";
+    }
     const std::string rows = std::to_string(P.A().shape()[P.A().ndim() - 2]);
     const std::string rows_eq = std::to_string(P.Ae().shape()[P.Ae().ndim() - 2]);
     std::string text =

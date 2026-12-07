@@ -61,7 +61,9 @@ void aux_overrides(const std::string &b) {
     const Tensor A = rnd.matrix(6, 6) * 0.4, G = rnd.matrix(8, 6 * 11).reshape({8, 6, 11});
     const Tensor x = rnd.matrix(3, 9).round();
     // expm, where the backend has one (lean has none)
-    if (b != "lean") aux_agree(b + " expm", A.expm(), derived::expm(A), 1e-13);
+    if (b != "lean") {
+        aux_agree(b + " expm", A.expm(), derived::expm(A), 1e-13);
+    }
     aux_agree(b + " sort", x.sort(-1, true), derived::sort(x, -1, true), 0);
     const auto [v, i] = x.topk(4);
     const auto [dv, di] = derived::topk(x, 4, -1, true);
@@ -69,12 +71,14 @@ void aux_overrides(const std::string &b) {
     aux_agree(b + " topk indices", i, di, 0);
     const Tensor B = rnd.matrix(2, 3);
     aux_agree(b + " kron", A.kron(B), derived::kron(A, B), 0);
-    for (const Norm ord : {Norm::one, Norm::inf, Norm::fro, Norm::two})
+    for (const Norm ord : {Norm::one, Norm::inf, Norm::fro, Norm::two}) {
         aux_agree(b + " matrix_norm", G.matrix_norm(ord), derived::matrix_norm(G, ord),
                   aux_sum_bound(11));
-    for (const Norm ord : {Norm::one, Norm::inf, Norm::two})
+    }
+    for (const Norm ord : {Norm::one, Norm::inf, Norm::two}) {
         aux_agree(b + " vector_norm", G.vector_norm(ord, -2),
                   derived::vector_norm(G, ord, -2, false), aux_sum_bound(6));
+    }
     // the convolution and its transpose: uneven padding, a stride, a dilation and two groups
     Tensor::ConvSpec spec;
     spec.stride = {2, 1};
@@ -153,15 +157,19 @@ void aux_abs_sum_bits(const std::string &b) {
     const double nan = std::numeric_limits<double>::quiet_NaN();
     const Tensor odd =
         Tensor::from_data({1, -inf, 2, inf, -inf, 3, nan, 1, 0, 1e308, 1e308, -1e308}, {4, 3});
-    if (b == "lean")
+    if (b == "lean") {
         aux_agree(b + " abs_sum non-finite", odd.abs_sum(), odd.abs().sum(-1, true), 0);
+    }
     // abs_sum_rows adds the rows from the last, as lean's fold: the same bits on lean and eigen
     for (int64_t m = 1; m <= 40; ++m) {
         const Tensor y = aux_adversarial(rnd, m, 7);
         const std::vector<double> d = y.data();
         std::vector<double> ref(7, 0.0);
-        for (int64_t j = 0; j < 7; ++j)
-            for (int64_t i = m; i-- > 0;) ref[j] = std::abs(d[i * 7 + j]) + ref[j];
+        for (int64_t j = 0; j < 7; ++j) {
+            for (int64_t i = m; i-- > 0;) {
+                ref[j] = std::abs(d[i * 7 + j]) + ref[j];
+            }
+        }
         aux_agree(b + " abs_sum_rows " + std::to_string(m), y.abs_sum_rows(),
                   Tensor::from_data(ref, {7, 1}),
                   b.rfind("torch", 0) == 0 ? aux_sum_bound(m) : 0.0);

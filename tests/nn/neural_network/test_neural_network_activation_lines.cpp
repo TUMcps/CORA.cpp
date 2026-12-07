@@ -37,8 +37,12 @@ namespace {
 
 /// The function of an activation on a number.
 std::function<double(double)> aux_f(Activation a) {
-    if (a == Activation::softplus) return [](double x) { return std::log(1.0 + std::exp(x)); };
-    if (a == Activation::root) return [](double x) { return std::sqrt(x); };
+    if (a == Activation::softplus) {
+        return [](double x) { return std::log(1.0 + std::exp(x)); };
+    }
+    if (a == Activation::root) {
+        return [](double x) { return std::sqrt(x); };
+    }
     return [](double x) { return std::sqrt(1.0 / x); };
 }
 
@@ -84,7 +88,9 @@ void lines(const std::string &b) {
                 const double half = aux_half_range(f, m[i], k.l[i], k.u[i]);
                 check(r[i] >= half - 1e-12 && r[i] <= half + 1e-5,
                       what + ": the radius is the range's half");
-                if (k.l[i] == k.u[i]) check(r[i] <= 1e-12, what + ": a point has no radius");
+                if (k.l[i] == k.u[i]) {
+                    check(r[i] <= 1e-12, what + ": a point has no radius");
+                }
             }
         }
     }
@@ -134,15 +140,22 @@ void lines(const std::string &b) {
 std::pair<long double, long double> aux_exact_band(Activation a, long double m, long double l,
                                                    long double u) {
     const auto f = [a](long double x) {
-        if (a == Activation::softplus) return logl(1.0L + expl(x));
+        if (a == Activation::softplus) {
+            return logl(1.0L + expl(x));
+        }
         return a == Activation::root ? sqrtl(x) : sqrtl(1.0L / x);
     };
     const auto g = [&](long double x) { return f(x) - m * x; };
     long double lo = std::min(g(l), g(u)), hi = std::max(g(l), g(u));
-    if (a == Activation::softplus && m > 0 && m < 1) lo = std::min(lo, g(logl(m / (1.0L - m))));
-    if (a == Activation::root && m > 0) hi = std::max(hi, g(1.0L / (4.0L * m * m)));
-    if (a == Activation::inv_sqrt_root && m < 0)
+    if (a == Activation::softplus && m > 0 && m < 1) {
+        lo = std::min(lo, g(logl(m / (1.0L - m))));
+    }
+    if (a == Activation::root && m > 0) {
+        hi = std::max(hi, g(1.0L / (4.0L * m * m)));
+    }
+    if (a == Activation::inv_sqrt_root && m < 0) {
         lo = std::min(lo, g(powl(-2.0L * m, -2.0L / 3.0L)));
+    }
     return {lo, hi};
 }
 
@@ -158,7 +171,9 @@ void extrema(const std::string &b) {
             // scales 1e-3 to 1e3; root and inv_sqrt_root on x > 0, softplus up to 40
             const double scale = std::pow(10.0, double(i % 7) - 3.0);
             double p = normal(rng) * scale, q = normal(rng) * scale;
-            if (a != Activation::softplus) p = std::abs(p) + 1e-3, q = std::abs(q) + 1e-3;
+            if (a != Activation::softplus) {
+                p = std::abs(p) + 1e-3, q = std::abs(q) + 1e-3;
+            }
             lv.push_back(std::min({p, q, 40.0}));
             uv.push_back(std::min(std::max(p, q), 40.0));
         }

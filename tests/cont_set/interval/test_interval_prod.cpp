@@ -68,8 +68,9 @@ void prod_encloses_the_image(const std::string &b) {
         const Interval I = Interval::generate_random(rng, 4), P = I.prod();
         const Tensor x = I.rand_point(20, rng).matrix_transpose();
         bool inside = true;
-        for (int k = 0; k < 20; ++k)
+        for (int k = 0; k < 20; ++k) {
             inside = inside && P.contains(x.slice(-1, k, k + 1).squeeze(-1).prod(-1, true));
+        }
         check(inside, b + ": the product of a sample is in the result");
     }
 }

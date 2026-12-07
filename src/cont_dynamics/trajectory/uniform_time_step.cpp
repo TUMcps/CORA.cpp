@@ -63,8 +63,9 @@ std::vector<double> aux_weights(const std::vector<double> &t, const std::vector<
 /// a trajectory).
 bool aux_is_uniform(const std::vector<double> &t, double dt) {
     bool uniform = true;
-    for (std::size_t i = 1; i < t.size(); ++i)
+    for (std::size_t i = 1; i < t.size(); ++i) {
         uniform = uniform && std::abs(t[i] - t[i - 1] - dt) < machine_eps();
+    }
     return uniform;
 }
 
@@ -72,7 +73,9 @@ bool aux_is_uniform(const std::vector<double> &t, double dt) {
 std::vector<double> aux_grid(double t_end, double dt) {
     std::vector<double> q;
     const auto count = int64_t(std::floor(t_end / dt));
-    for (int64_t i = 0; i <= count; ++i) q.push_back(double(i) * dt);
+    for (int64_t i = 0; i <= count; ++i) {
+        q.push_back(double(i) * dt);
+    }
     return q;
 }
 
@@ -86,7 +89,9 @@ Tensor aux_resample(const Tensor &a, const std::vector<double> &W, int64_t K_new
 Tensor aux_resample_inputs(const Tensor &u, const std::vector<double> &W, int64_t K_new,
                            int64_t K) {
     Tensor full = u;
-    if (full.shape()[1] < K) full = Tensor::concat({full, full.slice(1, K - 2, K - 1)}, 1);
+    if (full.shape()[1] < K) {
+        full = Tensor::concat({full, full.slice(1, K - 2, K - 1)}, 1);
+    }
     return aux_resample(full, W, K_new, K);
 }
 
@@ -95,12 +100,14 @@ Tensor aux_resample_inputs(const Tensor &u, const std::vector<double> &W, int64_
 
 /// Raises if the inputs of Trajectory::uniform_time_step are wrong.
 void aux_check_inputs(const std::vector<double> &t, double dt) {
-    if (!(t.size() >= 2))
+    if (!(t.size() >= 2)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("uniform_time_step: needs at least two time points"));
-    if (!(dt > 0 && std::isfinite(dt)))
+    }
+    if (!(dt > 0 && std::isfinite(dt))) {
         CORA_FAIL(Error::wrong_value,
                   std::string("uniform_time_step: the time step must be positive"));
+    }
 }
 
 } // namespace
@@ -111,12 +118,16 @@ void aux_check_inputs(const std::vector<double> &t, double dt) {
 Trajectory Trajectory::uniform_time_step(std::optional<double> time_step) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(t_, time_step.value_or(time_step_));
+    if (checks.on()) {
+        aux_check_inputs(t_, time_step.value_or(time_step_));
+    }
 
     // 1. the time step: given, or the one of the trajectory
     const double dt = time_step.value_or(time_step_);
     // 2. a trajectory whose steps all equal dt is kept
-    if (aux_is_uniform(t_, dt)) return *this;
+    if (aux_is_uniform(t_, dt)) {
+        return *this;
+    }
     // 3. the new time points, uniform up to the last one
     const std::vector<double> q = aux_grid(t_.back(), dt);
     // 4. the weights of the interpolation to them

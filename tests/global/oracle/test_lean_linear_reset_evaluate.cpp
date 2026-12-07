@@ -23,7 +23,9 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     // the reset of a state set, then with an input set, on two sizes
     test::oracle::run("resetEvaluate", [](test::oracle::Random &rnd) {
         for (const auto &[n, m] : {std::pair{2, 3}, {5, 12}}) {

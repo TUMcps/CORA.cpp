@@ -32,7 +32,9 @@ namespace {
 
 /// Raises if the inputs of StlInterval::to_left are wrong.
 void aux_check_inputs(bool empty) {
-    if (!(!empty)) CORA_FAIL(Error::empty_set, std::string("to_left: the interval is empty"));
+    if (!(!empty)) {
+        CORA_FAIL(Error::empty_set, std::string("to_left: the interval is empty"));
+    }
 }
 
 } // namespace
@@ -43,7 +45,9 @@ void aux_check_inputs(bool empty) {
 StlInterval StlInterval::to_left() const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(empty_);
+    if (checks.on()) {
+        aux_check_inputs(empty_);
+    }
 
     // 1. the times before: from zero up to the lower bound
     return {0, lower_, true, !lc_};

@@ -92,13 +92,14 @@ int main(int argc, char **argv) {
               << "\n";
     // the measured outputs of the first run lie in the sets
     int64_t inside = 0;
-    for (int64_t k = 0; k < K; ++k)
+    for (int64_t k = 0; k < K; ++k) {
         inside += R.time_point[std::size_t(k)]
                           .contains(y.slice(0, 0, 1).reshape(Shape{K, 1}).slice(0, k, k + 1),
                                     "exact", 1e-6)
                           .all()
                       ? 1
                       : 0;
+    }
     std::cout << "measured outputs in their sets: " << inside << " of " << K << "\n";
 
     // example completed

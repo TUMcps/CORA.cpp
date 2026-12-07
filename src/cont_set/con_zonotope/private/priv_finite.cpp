@@ -25,7 +25,9 @@ namespace cora {
 
 /// Whether every entry of t is finite.
 bool priv_finite(const Tensor &t) {
-    if (t.numel() == 0) return true;
+    if (t.numel() == 0) {
+        return true;
+    }
     return t.detach().isfinite().sum().item() == double(t.numel());
 }
 

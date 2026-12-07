@@ -38,7 +38,9 @@ std::vector<double> priv_hash_vector(std::size_t p) {
         }
         return v;
     }();
-    if (p <= table.size()) return {table.begin(), table.begin() + std::ptrdiff_t(p)};
+    if (p <= table.size()) {
+        return {table.begin(), table.begin() + std::ptrdiff_t(p)};
+    }
     std::mt19937 gen(5489);
     std::vector<double> v(p);
     for (double &x : v) {
@@ -55,16 +57,23 @@ std::vector<int64_t> priv_least_equal_column(const Exponents &E) {
     // an open-addressing table of column indices, compared by their exponents
     const std::size_t h = E.size();
     std::size_t capacity = 16;
-    while (capacity < 2 * h) capacity *= 2;
+    while (capacity < 2 * h) {
+        capacity *= 2;
+    }
     std::vector<int64_t> table(capacity, -1), rep(h);
     for (std::size_t j = 0; j < h; ++j) {
         std::size_t hash = 1469598103934665603ULL; // FNV-1a over the exponents
-        for (const int e : E[j]) hash = (hash ^ static_cast<std::size_t>(e)) * 1099511628211ULL;
+        for (const int e : E[j]) {
+            hash = (hash ^ static_cast<std::size_t>(e)) * 1099511628211ULL;
+        }
         // probe from the hash to the first column equal to this one, or to a free slot
         std::size_t slot = (hash ^ (hash >> 29)) & (capacity - 1);
-        while (table[slot] >= 0 && E[std::size_t(table[slot])] != E[j])
+        while (table[slot] >= 0 && E[std::size_t(table[slot])] != E[j]) {
             slot = (slot + 1) & (capacity - 1);
-        if (table[slot] < 0) table[slot] = int64_t(j);
+        }
+        if (table[slot] < 0) {
+            table[slot] = int64_t(j);
+        }
         rep[j] = table[slot];
     }
     return rep;
@@ -72,12 +81,15 @@ std::vector<int64_t> priv_least_equal_column(const Exponents &E) {
 
 Tensor priv_rows(const Tensor &G, const std::vector<int64_t> &index) {
     const int64_t n = G.shape()[1];
-    if (index.empty()) return G.zeros_like({0, n});
+    if (index.empty()) {
+        return G.zeros_like({0, n});
+    }
     // all rows in their order: the tensor itself
     if (int64_t(index.size()) == G.shape()[0]) {
         int64_t next = 0;
-        if (std::all_of(index.begin(), index.end(), [&](int64_t j) { return j == next++; }))
+        if (std::all_of(index.begin(), index.end(), [&](int64_t j) { return j == next++; })) {
             return G;
+        }
     }
     return G.take(index, -2);
 }
@@ -88,7 +100,9 @@ bool priv_is_even(const std::vector<int> &exponents) {
 
 MergedColumns priv_merge_columns(const Tensor &G, const Exponents &E) {
     const int64_t h = G.shape()[0], n = G.shape()[1];
-    if (h == 0) return {G, E};
+    if (h == 0) {
+        return {G, E};
+    }
     const std::vector<double> g = G.data();
     // the columns that are not zero, with a hash of their exponents
     std::vector<int64_t> live;
@@ -96,13 +110,17 @@ MergedColumns priv_merge_columns(const Tensor &G, const Exponents &E) {
     bool changed = false;
     for (int64_t j = 0; j < h; ++j) {
         bool nonzero = false;
-        for (int64_t i = 0; i < n && !nonzero; ++i) nonzero = g[std::size_t(j * n + i)] != 0.0;
+        for (int64_t i = 0; i < n && !nonzero; ++i) {
+            nonzero = g[std::size_t(j * n + i)] != 0.0;
+        }
         if (!nonzero) {
             changed = true;
             continue;
         }
         std::size_t x = 1469598103934665603ULL;
-        for (const int e : E[std::size_t(j)]) x = (x ^ std::size_t(e)) * 1099511628211ULL;
+        for (const int e : E[std::size_t(j)]) {
+            x = (x ^ std::size_t(e)) * 1099511628211ULL;
+        }
         hash[std::size_t(j)] = x;
         live.push_back(j);
     }
@@ -117,30 +135,37 @@ MergedColumns priv_merge_columns(const Tensor &G, const Exponents &E) {
     bool repeated = false;
     for (std::size_t r = 0; r < order.size();) {
         std::size_t end = r;
-        while (end < order.size() && hash[std::size_t(order[end])] == hash[std::size_t(order[r])])
+        while (end < order.size() && hash[std::size_t(order[end])] == hash[std::size_t(order[r])]) {
             ++end;
+        }
         std::vector<int64_t> leaders; // the distinct exponents of this run
         for (std::size_t t = r; t < end; ++t) {
             const int64_t j = order[t];
             int64_t lead = j;
-            for (const int64_t l : leaders)
+            for (const int64_t l : leaders) {
                 if (E[std::size_t(l)] == E[std::size_t(j)]) {
                     lead = l;
                     break;
                 }
-            if (lead == j)
+            }
+            if (lead == j) {
                 leaders.push_back(j);
-            else
+            } else {
                 repeated = true;
+            }
             first[std::size_t(j)] = lead;
         }
         r = end;
     }
-    if (!repeated && !changed) return {G, E};
+    if (!repeated && !changed) {
+        return {G, E};
+    }
     // no two columns equal: CORA returns the columns as they are, the zero ones removed
     if (!repeated) {
         Exponents kept;
-        for (const int64_t j : live) kept.push_back(E[std::size_t(j)]);
+        for (const int64_t j : live) {
+            kept.push_back(E[std::size_t(j)]);
+        }
         return {priv_rows(G, live), std::move(kept)};
     }
     // the groups, the columns of each in order: the leaders by their first column
@@ -172,7 +197,9 @@ MergedColumns priv_merge_columns(const Tensor &G, const Exponents &E) {
     // ties by the place of the first column, which makes the sort stable
     std::sort(rank.begin(), rank.end(), [&](std::size_t a, std::size_t b) {
         const bool multiple_a = members[a].size() > 1, multiple_b = members[b].size() > 1;
-        if (multiple_a != multiple_b) return !multiple_a;
+        if (multiple_a != multiple_b) {
+            return !multiple_a;
+        }
         return key[a] != key[b] ? key[a] < key[b] : a < b;
     });
     // a group adds up from its last column to the first (CORALean's compactGens, not MATLAB's)
@@ -184,23 +211,30 @@ MergedColumns priv_merge_columns(const Tensor &G, const Exponents &E) {
         E_out.push_back(E[std::size_t(leaders[rank[t]])]);
         for (int64_t i = 0; i < n; ++i) {
             double sum = 0.0;
-            for (std::size_t m = group.size(); m-- > 0;)
+            for (std::size_t m = group.size(); m-- > 0;) {
                 sum = g[std::size_t(group[m] * n + i)] + sum;
+            }
             merged[t * std::size_t(n) + std::size_t(i)] = sum;
         }
     }
     // sums that cancelled (x and -x) go too, as the second pass of CORA's constructor removes them
     std::vector<int64_t> nonzero;
-    for (int64_t t = 0; t < k; ++t)
-        for (int64_t i = 0; i < n; ++i)
+    for (int64_t t = 0; t < k; ++t) {
+        for (int64_t i = 0; i < n; ++i) {
             if (merged[std::size_t(t * n + i)] != 0.0) {
                 nonzero.push_back(t);
                 break;
             }
+        }
+    }
     const Tensor all = Tensor::like(G, merged, {k, n});
-    if (int64_t(nonzero.size()) == k) return {all, std::move(E_out)};
+    if (int64_t(nonzero.size()) == k) {
+        return {all, std::move(E_out)};
+    }
     Exponents kept;
-    for (const int64_t t : nonzero) kept.push_back(E_out[std::size_t(t)]);
+    for (const int64_t t : nonzero) {
+        kept.push_back(E_out[std::size_t(t)]);
+    }
     return {priv_rows(all, nonzero), std::move(kept)};
 }
 
@@ -217,9 +251,10 @@ MergedIds priv_merge_ids(const std::vector<int64_t> &id1, const std::vector<int6
     const auto place = [&](const std::vector<int64_t> &id) {
         std::vector<std::size_t> position;
         position.reserve(id.size());
-        for (const int64_t v : id)
+        for (const int64_t v : id) {
             position.push_back(
                 std::size_t(std::lower_bound(out.id.begin(), out.id.end(), v) - out.id.begin()));
+        }
         return position;
     };
     out.position1 = place(id1);
@@ -230,8 +265,11 @@ MergedIds priv_merge_ids(const std::vector<int64_t> &id1, const std::vector<int6
 Exponents priv_extend_exponents(const Exponents &E, const std::vector<std::size_t> &position,
                                 std::size_t rows) {
     Exponents out(E.size(), std::vector<int>(rows, 0));
-    for (std::size_t j = 0; j < E.size(); ++j)
-        for (std::size_t i = 0; i < position.size(); ++i) out[j][position[i]] = E[j][i];
+    for (std::size_t j = 0; j < E.size(); ++j) {
+        for (std::size_t i = 0; i < position.size(); ++i) {
+            out[j][position[i]] = E[j][i];
+        }
+    }
     return out;
 }
 
@@ -241,20 +279,28 @@ Exponents priv_extend_exponents(const Exponents &E, const std::vector<std::size_
 void priv_drop_unused_ids(Exponents &E, std::vector<int64_t> &id) {
     // the identifiers with a nonzero exponent in some generator
     std::vector<std::size_t> used;
-    for (std::size_t i = 0; i < id.size(); ++i)
+    for (std::size_t i = 0; i < id.size(); ++i) {
         if (std::any_of(E.begin(), E.end(),
-                        [&](const std::vector<int> &col) { return col[i] != 0; }))
+                        [&](const std::vector<int> &col) { return col[i] != 0; })) {
             used.push_back(i);
-    if (used.size() == id.size()) return;
+        }
+    }
+    if (used.size() == id.size()) {
+        return;
+    }
     // the exponents of the others are removed from every column
     std::vector<int64_t> id_new;
     id_new.reserve(used.size());
     // the rows of the unused identifiers leave every column
-    for (const std::size_t i : used) id_new.push_back(id[i]);
+    for (const std::size_t i : used) {
+        id_new.push_back(id[i]);
+    }
     for (std::vector<int> &col : E) {
         std::vector<int> col_new;
         col_new.reserve(used.size());
-        for (const std::size_t i : used) col_new.push_back(col[i]);
+        for (const std::size_t i : used) {
+            col_new.push_back(col[i]);
+        }
         col = std::move(col_new);
     }
     id = std::move(id_new);
@@ -268,10 +314,14 @@ PolyZonotope priv_fold_constants(const PolyZonotope &set) {
         (std::all_of(col.begin(), col.end(), [](int e) { return e == 0; }) ? constant : rest)
             .push_back(j);
     }
-    if (constant.empty()) return set;
+    if (constant.empty()) {
+        return set;
+    }
     // the others keep their exponents, the constants add up in the center
     Exponents E;
-    for (const int64_t j : rest) E.push_back(set.exponents()[std::size_t(j)]);
+    for (const int64_t j : rest) {
+        E.push_back(set.exponents()[std::size_t(j)]);
+    }
     const Tensor c = set.center() + priv_rows(set.generators(), constant).sum(-2);
     return {c,
             priv_rows(set.generators(), rest),
@@ -301,7 +351,9 @@ std::vector<int64_t> priv_append_fresh_ids(const std::vector<int64_t> &ids, int6
     // the new identifiers count on from the largest one
     std::vector<int64_t> out = ids;
     const int64_t top = ids.empty() ? int64_t(0) : *std::max_element(ids.begin(), ids.end());
-    for (int64_t j = 1; j <= count; ++j) out.push_back(top + j);
+    for (int64_t j = 1; j <= count; ++j) {
+        out.push_back(top + j);
+    }
     return out;
 }
 
@@ -350,15 +402,21 @@ Tensor priv_pair_independent(const Tensor &A, const Tensor &B) {
     const int64_t qa = A.shape()[0], qb = B.shape()[0], common = std::min(qa, qb);
     std::vector<Tensor> sums{(A.slice(-2, 0, common) + B.slice(-2, 0, common)) * 0.5};
     std::vector<Tensor> diffs{(A.slice(-2, 0, common) - B.slice(-2, 0, common)) * 0.5};
-    if (qa > common) sums.push_back(A.slice(-2, common, qa));
-    if (qb > common) diffs.push_back(B.slice(-2, common, qb));
+    if (qa > common) {
+        sums.push_back(A.slice(-2, common, qa));
+    }
+    if (qb > common) {
+        diffs.push_back(B.slice(-2, common, qb));
+    }
     sums.insert(sums.end(), diffs.begin(), diffs.end());
     return Tensor::concat(sums, -2);
 }
 
 Tensor priv_matmul_nested(const Tensor &A, const Tensor &B) {
     const int64_t k = A.shape().back();
-    if (k == 0) return A.matmul(B);
+    if (k == 0) {
+        return A.matmul(B);
+    }
     // the last term plus zero, then each earlier term plus the sum of those after it
     Tensor sum;
     for (int64_t l = k; l-- > 0;) {
@@ -380,12 +438,15 @@ PolyZonotope priv_multiply(const PolyZonotope &a, const PolyZonotope &b) {
     Exponents E;
     E.reserve(Ea.size() * Eb.size());
     // the sums of the exponent columns
-    for (const std::vector<int> &x : Ea)
+    for (const std::vector<int> &x : Ea) {
         for (const std::vector<int> &y : Eb) {
             std::vector<int> e = x;
-            for (std::size_t i = 0; i < e.size(); ++i) e[i] += y[i];
+            for (std::size_t i = 0; i < e.size(); ++i) {
+                e[i] += y[i];
+            }
             E.push_back(std::move(e));
         }
+    }
     return {a.center().zeros_like(), G, a.center().zeros_like({0, n}), std::move(E), a.ids(),
             detail::Verbatim{}};
 }

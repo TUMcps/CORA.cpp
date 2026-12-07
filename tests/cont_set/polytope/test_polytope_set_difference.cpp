@@ -29,8 +29,11 @@ void frames(const std::string &b) {
     const std::vector<Polytope> pieces = test::square_h().set_difference(inner);
     check(pieces.size() == 4, b + ": four pieces around a square hole");
     auto in_pieces = [&](const Tensor &p) {
-        for (const Polytope &piece : pieces)
-            if (piece.contains(p, "exact", 1e-9)) return true;
+        for (const Polytope &piece : pieces) {
+            if (piece.contains(p, "exact", 1e-9)) {
+                return true;
+            }
+        }
         return false;
     };
     check(in_pieces(vec({0.1, 0.5})) && in_pieces(vec({0.9, 0.9})) && !in_pieces(vec({0.5, 0.5})),
@@ -57,8 +60,9 @@ void properties(const std::string &b) {
     for (int k = 0; k < 60; ++k) {
         const Tensor x = vec(test::random_direction(rng, 2));
         bool in_piece = false;
-        for (const Polytope &piece : pieces)
+        for (const Polytope &piece : pieces) {
             in_piece = in_piece || piece.contains(x, "exact", 1e-9);
+        }
         // the points that are strictly inside P1 and strictly outside P2 are covered
         const bool wanted = P1.contains(x, "exact", 0.0) && !P2.contains(x, "exact", 1e-9);
         same = same && (!wanted || in_piece) && (!in_piece || P1.contains(x, "exact", 1e-8));

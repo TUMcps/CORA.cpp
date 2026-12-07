@@ -83,14 +83,18 @@ void aux_linear(const StlExpr &e, const std::vector<std::string> &names, std::ve
         aux_linear(e.left(), names, c, d);
         aux_linear(e.right(), names, c2, d2);
         const double s = k == StlExprKind::add ? 1 : -1;
-        for (std::size_t i = 0; i < c.size(); ++i) c[i] += s * c2[i];
+        for (std::size_t i = 0; i < c.size(); ++i) {
+            c[i] += s * c2[i];
+        }
         d += s * d2;
     } else if (k == StlExprKind::mul) {
         // the numeric factor scales the other
         const bool left_number = e.left().kind() == StlExprKind::number;
         const double a = (left_number ? e.left() : e.right()).value();
         aux_linear(left_number ? e.right() : e.left(), names, c, d);
-        for (double &v : c) v *= a;
+        for (double &v : c) {
+            v *= a;
+        }
         d *= a;
     } else {
         CORA_FAIL(Error::not_supported, "robustness: the comparison is not linear");
@@ -126,11 +130,15 @@ Region aux_safe_set(const Stl &clause, const std::vector<std::string> &names) {
             double d1 = 0, d2 = 0;
             aux_linear(s.expr_lhs(), names, row.c, d1);
             aux_linear(s.expr_rhs(), names, c2, d2);
-            for (std::size_t i = 0; i < c2.size(); ++i) row.c[i] -= c2[i];
+            for (std::size_t i = 0; i < c2.size(); ++i) {
+                row.c[i] -= c2[i];
+            }
             row.d = d2 - d1;
             // a greater-than reads -c x <= -d
             if (!less) {
-                for (double &v : row.c) v = -v;
+                for (double &v : row.c) {
+                    v = -v;
+                }
                 row.d = -row.d;
             }
         }
@@ -146,7 +154,9 @@ std::vector<Region> aux_reverse(const Region &S) {
         Row r = row;
         if (row.linear) {
             // ~polytope(A, b) is polytope(-A, -b - eps)
-            for (double &v : r.c) v = -v;
+            for (double &v : r.c) {
+                v = -v;
+            }
             r.d = -row.d - machine_eps();
         } else {
             r.sign = -row.sign;
@@ -170,13 +180,15 @@ CORA_FROM_NUMBERS Polytope aux_polytope(const Region &R, std::size_t n) {
 /// The unsafe regions of a predicate (CORA's aux_preprocessTemporalLogic and aux_safe2unsafe).
 std::vector<Region> aux_unsafe(const Stl &pred, const std::vector<std::string> &names) {
     const std::vector<Stl> clauses = pred.disjunctive_normal_form().get_clauses("dnf");
-    if (clauses.size() == 1) return aux_reverse(aux_safe_set(clauses[0], names));
+    if (clauses.size() == 1) {
+        return aux_reverse(aux_safe_set(clauses[0], names));
+    }
     // a union of safe sets: all combinations of one reversed constraint of each
     std::vector<Region> list = aux_reverse(aux_safe_set(clauses[0], names));
     for (std::size_t i = 1; i < clauses.size(); ++i) {
         const std::vector<Region> next = aux_reverse(aux_safe_set(clauses[i], names));
         std::vector<Region> joined;
-        for (const Region &b : next)
+        for (const Region &b : next) {
             for (const Region &a : list) {
                 Region both = a;
                 both.rows.insert(both.rows.end(), b.rows.begin(), b.rows.end());
@@ -184,10 +196,12 @@ std::vector<Region> aux_unsafe(const Stl &pred, const std::vector<std::string> &
                 // two polytopes that do not meet are dropped
                 if (!both.level && !aux_polytope(a, names.size())
                                         .is_intersecting(aux_polytope(b, names.size()), "exact",
-                                                         numerics::kStlPolytopeMeet))
+                                                         numerics::kStlPolytopeMeet)) {
                     continue;
+                }
                 joined.push_back(both);
             }
+        }
         list = joined;
     }
     return list;
@@ -205,7 +219,9 @@ double aux_point(const Region &R, const std::vector<std::string> &names, const d
         for (const Row &row : R.rows) {
             double g = 0;
             if (row.linear) {
-                for (std::size_t i = 0; i < n; ++i) g += row.c[i] * p[i];
+                for (std::size_t i = 0; i < n; ++i) {
+                    g += row.c[i] * p[i];
+                }
                 g -= row.d;
             } else {
                 g = row.sign * (priv_eval(row.e1, names, p) - priv_eval(row.e2, names, p));
@@ -219,35 +235,48 @@ double aux_point(const Region &R, const std::vector<std::string> &names, const d
     bool inside = true;
     for (std::size_t k = 0; k < R.rows.size(); ++k) {
         double s = 0, l = 0;
-        for (std::size_t i = 0; i < n; ++i)
+        for (std::size_t i = 0; i < n; ++i) {
             s += R.rows[k].c[i] * p[i], l += R.rows[k].c[i] * R.rows[k].c[i];
+        }
         len[k] = std::sqrt(l), off[k] = s - R.rows[k].d;
         inside = inside && off[k] <= machine_eps();
     }
     if (inside) {
         double val = -kInf;
-        for (std::size_t k = 0; k < off.size(); ++k) val = std::max(val, off[k] / len[k]);
+        for (std::size_t k = 0; k < off.size(); ++k) {
+            val = std::max(val, off[k] / len[k]);
+        }
         return val;
     }
     // parallel rows form a halfspace: the distance to its facet
     bool halfspace = true;
-    for (std::size_t k = 1; k < off.size() && halfspace; ++k)
-        for (std::size_t i = 0; i < n; ++i)
+    for (std::size_t k = 1; k < off.size() && halfspace; ++k) {
+        for (std::size_t i = 0; i < n; ++i) {
             if (std::abs(R.rows[k].c[i] / len[k] - R.rows[0].c[i] / len[0]) >
-                numerics::kParallelRows)
+                numerics::kParallelRows) {
                 halfspace = false;
+            }
+        }
+    }
     if (halfspace) {
         double val = -kInf;
-        for (std::size_t k = 0; k < off.size(); ++k) val = std::max(val, off[k] / len[k]);
+        for (std::size_t k = 0; k < off.size(); ++k) {
+            val = std::max(val, off[k] / len[k]);
+        }
         return val;
     }
     // else the Euclidean distance to the polytope
     std::vector<double> A, b, q, pt(p, p + n);
-    for (const Row &row : R.rows) A.insert(A.end(), row.c.begin(), row.c.end()), b.push_back(row.d);
-    if (!priv_project_polytope(A, b, n, pt, q))
+    for (const Row &row : R.rows) {
+        A.insert(A.end(), row.c.begin(), row.c.end()), b.push_back(row.d);
+    }
+    if (!priv_project_polytope(A, b, n, pt, q)) {
         CORA_FAIL(Error::solver_issue, "robustness: the quadratic program is infeasible");
+    }
     double sum = 0;
-    for (std::size_t i = 0; i < n; ++i) sum += (pt[i] - q[i]) * (pt[i] - q[i]);
+    for (std::size_t i = 0; i < n; ++i) {
+        sum += (pt[i] - q[i]) * (pt[i] - q[i]);
+    }
     return std::sqrt(sum);
 }
 
@@ -258,28 +287,38 @@ double aux_point(const Region &R, const std::vector<std::string> &names, const d
 StlTrace aux_resample(const StlTrace &tr) {
     const std::size_t m = tr.m;
     double mx = -kInf, sum = 0;
-    for (std::size_t i = 1; i < m; ++i)
+    for (std::size_t i = 1; i < m; ++i) {
         mx = std::max(mx, tr.t[i] - tr.t[i - 1]), sum += tr.t[i] - tr.t[i - 1];
+    }
     const double dt = sum / static_cast<double>(m - 1);
-    if (m < 2 || std::abs(dt - mx) <= machine_eps()) return tr;
+    if (m < 2 || std::abs(dt - mx) <= machine_eps()) {
+        return tr;
+    }
     // the samples in increasing time, the first of equal times
     std::vector<std::size_t> order(m);
-    for (std::size_t i = 0; i < m; ++i) order[i] = i;
+    for (std::size_t i = 0; i < m; ++i) {
+        order[i] = i;
+    }
     // equal times keep their order by the index as a second key
     std::sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) {
         return tr.t[a] != tr.t[b] ? tr.t[a] < tr.t[b] : a < b;
     });
     std::vector<std::size_t> uniq;
-    for (const std::size_t i : order)
-        if (uniq.empty() || tr.t[i] != tr.t[uniq.back()]) uniq.push_back(i);
-    if (uniq.size() < 2)
+    for (const std::size_t i : order) {
+        if (uniq.empty() || tr.t[i] != tr.t[uniq.back()]) {
+            uniq.push_back(i);
+        }
+    }
+    if (uniq.size() < 2) {
         CORA_FAIL(Error::wrong_value, "robustness: the trace needs two different times");
+    }
     // the grid 0:dt:t_end, as MATLAB's colon counts it
     const double tend = tr.t[order.back()];
     std::size_t count = static_cast<std::size_t>(std::floor(tend / dt));
     if ((static_cast<double>(count) + 1) * dt <=
-        tend + 3 * machine_eps() * std::max(std::abs(tend), dt))
+        tend + 3 * machine_eps() * std::max(std::abs(tend), dt)) {
         ++count;
+    }
     StlTrace out;
     out.m = count + 1, out.n = tr.n, out.names = tr.names;
     for (std::size_t k = 0; k < out.m; ++k) {
@@ -287,7 +326,9 @@ StlTrace aux_resample(const StlTrace &tr) {
         out.t.push_back(tq);
         // the segment of tq, the end segments extrapolate
         std::size_t s = 0;
-        while (s + 2 < uniq.size() && tr.t[uniq[s + 1]] <= tq) ++s;
+        while (s + 2 < uniq.size() && tr.t[uniq[s + 1]] <= tq) {
+            ++s;
+        }
         const double t0 = tr.t[uniq[s]], t1 = tr.t[uniq[s + 1]];
         for (std::size_t j = 0; j < tr.n; ++j) {
             const double y0 = tr.row(uniq[s])[j], y1 = tr.row(uniq[s + 1])[j];
@@ -305,35 +346,50 @@ using Row1 = std::vector<double>;
 /// The robustness of a temporal formula at every sample (CORA's aux_robustnessTemporalLogic).
 Row1 aux_logic(const Stl &phi, const std::vector<Row1> &r, const std::vector<double> &time,
                int depth) {
-    if (!phi.temporal()) return r[static_cast<std::size_t>(phi.id() - 1)];
+    if (!phi.temporal()) {
+        return r[static_cast<std::size_t>(phi.id() - 1)];
+    }
     const StlKind k = phi.kind();
-    if (k == StlKind::not_)
+    if (k == StlKind::not_) {
         CORA_FAIL(Error::not_supported, "robustness: a negation of a temporal operator");
+    }
     Row1 r1 =
         aux_logic(phi.lhs(), r, time, k == StlKind::and_ || k == StlKind::or_ ? depth : depth + 1);
     const std::size_t m = r1.size();
     if (k == StlKind::and_ || k == StlKind::or_) {
         const Row1 r2 = aux_logic(phi.rhs(), r, time, depth);
-        for (std::size_t i = 0; i < m; ++i)
+        for (std::size_t i = 0; i < m; ++i) {
             r1[i] = k == StlKind::and_ ? std::min(r1[i], r2[i]) : std::max(r1[i], r2[i]);
+        }
         return r1;
     }
     Row1 res(m, -kInf);
     if (k == StlKind::next) {
         // the samples from the time of the shift on, then -inf
         std::size_t out = 0;
-        for (std::size_t i = 0; i < m; ++i)
-            if (time[i] >= phi.from()) res[out++] = r1[i];
+        for (std::size_t i = 0; i < m; ++i) {
+            if (time[i] >= phi.from()) {
+                res[out++] = r1[i];
+            }
+        }
         return res;
     }
     const bool two = k == StlKind::until || k == StlKind::release;
     Row1 r2;
-    if (two) r2 = aux_logic(phi.rhs(), r, time, depth + 1);
-    if (k == StlKind::release)
-        for (std::size_t i = 0; i < m; ++i) r1[i] = -r1[i], r2[i] = -r2[i];
+    if (two) {
+        r2 = aux_logic(phi.rhs(), r, time, depth + 1);
+    }
+    if (k == StlKind::release) {
+        for (std::size_t i = 0; i < m; ++i) {
+            r1[i] = -r1[i], r2[i] = -r2[i];
+        }
+    }
     std::vector<std::size_t> index;
-    for (std::size_t i = 0; i < m; ++i)
-        if (time[i] >= phi.from() && time[i] <= phi.to()) index.push_back(i);
+    for (std::size_t i = 0; i < m; ++i) {
+        if (time[i] >= phi.from() && time[i] <= phi.to()) {
+            index.push_back(i);
+        }
+    }
     // the window slides one sample per start sample cnt; below the top level only the first counts
     for (std::size_t cnt = 0; !index.empty() && index.front() < m; ++cnt) {
         index.erase(
@@ -341,23 +397,34 @@ Row1 aux_logic(const Stl &phi, const std::vector<Row1> &r, const std::vector<dou
             index.end());
         if (k == StlKind::finally || k == StlKind::globally) {
             double v = k == StlKind::finally ? -kInf : kInf;
-            for (const std::size_t i : index)
+            for (const std::size_t i : index) {
                 v = k == StlKind::finally ? std::max(v, r1[i]) : std::min(v, r1[i]);
+            }
             res[cnt] = v;
         } else {
             // until: the best witness of the right operand with the left one holding up to it
             for (const std::size_t i : index) {
                 double low = r2[i];
-                for (std::size_t j = cnt; j <= i; ++j) low = std::min(low, r1[j]);
+                for (std::size_t j = cnt; j <= i; ++j) {
+                    low = std::min(low, r1[j]);
+                }
                 res[cnt] = std::max(res[cnt], low);
             }
         }
-        for (std::size_t &i : index) ++i;
-        if (depth == 0) break;
+        for (std::size_t &i : index) {
+            ++i;
+        }
+        if (depth == 0) {
+            break;
+        }
     }
-    if (k == StlKind::release)
-        for (double &v : res)
-            if (!std::isinf(v)) v = -v;
+    if (k == StlKind::release) {
+        for (double &v : res) {
+            if (!std::isinf(v)) {
+                v = -v;
+            }
+        }
+    }
     return res;
 }
 
@@ -377,18 +444,23 @@ double Stl::robustness(const Tensor &x, const std::vector<double> &t) const {
     // 3. the unsafe regions of each predicate
     std::vector<std::vector<Region>> sets;
     // 4. the regions of each predicate
-    for (const Stl &pred : preds) sets.push_back(aux_unsafe(pred, tr0.names));
+    for (const Stl &pred : preds) {
+        sets.push_back(aux_unsafe(pred, tr0.names));
+    }
     // 5. resample the trace
     const StlTrace tr = aux_resample(tr0);
     // 6. the robustness of each predicate at each sample
     std::vector<Row1> r(preds.size(), Row1(tr.m));
     // 7. the least distance to the unsafe regions, at each sample
-    for (std::size_t j = 0; j < preds.size(); ++j)
+    for (std::size_t j = 0; j < preds.size(); ++j) {
         for (std::size_t i = 0; i < tr.m; ++i) {
             double val = kInf;
-            for (const Region &R : sets[j]) val = std::min(val, aux_point(R, tr.names, tr.row(i)));
+            for (const Region &R : sets[j]) {
+                val = std::min(val, aux_point(R, tr.names, tr.row(i)));
+            }
             r[j][i] = val;
         }
+    }
     // 8. the robustness of the formula
     return aux_logic(phi, r, tr.t, 0)[0];
 }

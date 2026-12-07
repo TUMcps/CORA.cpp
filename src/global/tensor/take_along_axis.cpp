@@ -51,9 +51,10 @@ Tensor Tensor::take_along_axis(const Tensor &idx, int axis) const {
     // 1. both are on one backend
     detail::check_pair(*this, idx, "take_along_axis");
     // 2. the indices have the rank of the tensor
-    if (idx.ndim() != ndim())
+    if (idx.ndim() != ndim()) {
         CORA_FAIL(Error::wrong_value,
                   "CoraTensor::take_along_axis: the indices need the rank of the tensor");
+    }
     // 3. the axis, counted from the back if negative
     const int a = detail::axis_of(axis, ndim(), "take_along_axis");
     // 4. the backend takes the entries

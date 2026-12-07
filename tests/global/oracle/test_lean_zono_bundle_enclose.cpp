@@ -34,8 +34,11 @@ std::vector<std::vector<double>> aux_sorted_columns(const Zonotope &Z) {
     const int64_t n = Z.dim(), m = Z.nr_generators();
     const std::vector<double> data = Z.generators().matrix_transpose().data();
     std::vector<std::vector<double>> columns(m, std::vector<double>(n));
-    for (int64_t i = 0; i < n; ++i)
-        for (int64_t j = 0; j < m; ++j) columns[j][i] = data[i * m + j];
+    for (int64_t i = 0; i < n; ++i) {
+        for (int64_t j = 0; j < m; ++j) {
+            columns[j][i] = data[i * m + j];
+        }
+    }
     std::sort(columns.begin(), columns.end());
     return columns;
 }
@@ -61,13 +64,16 @@ void aux_check(const ZonoBundle &mine, const lean::ZonoBundle &theirs) {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!oracle::available()) return 0;
+    if (!oracle::available()) {
+        return 0;
+    }
     oracle::run("zonoBundle.encloseCora", [](oracle::Random &rnd) {
-        for (const int64_t n : {2, 3})
+        for (const int64_t n : {2, 3}) {
             for (const int64_t k : {1, 2, 3}) {
                 const ZonoBundle a = rnd.zono_bundle(n, k, 3), b = rnd.zono_bundle(n, k, 2);
                 aux_check(a.enclose(b), lean::ZonoBundle(a).enclose_cora(lean::ZonoBundle(b)));
             }
+        }
     });
     return test::finish("lean zono_bundle enclose");
 }

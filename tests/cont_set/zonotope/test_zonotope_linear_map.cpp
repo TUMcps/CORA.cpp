@@ -39,8 +39,11 @@ void mtimes_by_a_matrix(const std::string &b) {
     for (int k = 0; k < 5; ++k) {
         const std::vector<double> d = random_direction(rng, n);
         std::vector<double> Mtd(n, 0.0);
-        for (int i = 0; i < n; ++i)
-            for (int j = 0; j < n; ++j) Mtd[j] += M[i * n + j] * d[i];
+        for (int i = 0; i < n; ++i) {
+            for (int j = 0; j < n; ++j) {
+                Mtd[j] += M[i * n + j] * d[i];
+            }
+        }
         check(close(support(MZ, d), support(Z, Mtd), 1e-10), b + ": linear_map by a matrix");
     }
 }
@@ -73,7 +76,9 @@ void mtimes_by_an_interval_matrix(const std::string &b) {
     for (int trial = 0; trial < 20; ++trial) {
         std::vector<double> M = centre, u(n * n);
         rng.uniform(u.data(), u.size(), -1.0, 1.0);
-        for (int i = 0; i < n * n; ++i) M[i] += radius[i] * u[i];
+        for (int i = 0; i < n * n; ++i) {
+            M[i] += radius[i] * u[i];
+        }
         const Zonotope image = Z.linear_map(Tensor::from_data(M, {n, n}));
         for (int k = 0; k < 3; ++k) {
             const std::vector<double> d = random_direction(rng, n);

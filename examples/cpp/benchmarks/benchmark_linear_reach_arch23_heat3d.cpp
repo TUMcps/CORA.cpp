@@ -64,8 +64,8 @@ Heat aux_mesh(int64_t samples) {
     std::vector<int64_t> rows, cols;
     std::vector<double> vals;
     // one row per cell: its neighbours, its diagonal, and the outflow at x = 1
-    for (int64_t z = 0; z < samples; ++z)
-        for (int64_t y = 0; y < samples; ++y)
+    for (int64_t z = 0; z < samples; ++z) {
+        for (int64_t y = 0; y < samples; ++y) {
             for (int64_t x = 0; x < samples; ++x) {
                 const int64_t i = x + y * samples + z * samples * samples;
                 double diag = -6 * a;
@@ -86,20 +86,30 @@ Heat aux_mesh(int64_t samples) {
                         diag += a;
                     }
                 }
-                if (outflow) diag += leaving;
+                if (outflow) {
+                    diag += leaving;
+                }
                 rows.push_back(i), cols.push_back(i), vals.push_back(diag);
             }
+        }
+    }
     // the initial region: x in [0, 0.4], y in [0, 0.2], z in [0, 0.1] (0.2 for 5 samples)
     const int64_t nx = int64_t(std::floor(0.4 * double(samples) + 1e-9)) + 1;
     const int64_t ny = int64_t(std::floor(0.2 * double(samples) + 1e-9)) + 1;
     const int64_t nz = int64_t(std::floor(0.1 * double(samples) + 1e-9)) + 1;
     std::vector<int64_t> hot;
-    for (int64_t z = 0; z < nz; ++z)
-        for (int64_t y = 0; y < ny; ++y)
-            for (int64_t x = 0; x < nx; ++x) hot.push_back(x + y * samples + z * samples * samples);
+    for (int64_t z = 0; z < nz; ++z) {
+        for (int64_t y = 0; y < ny; ++y) {
+            for (int64_t x = 0; x < nx; ++x) {
+                hot.push_back(x + y * samples + z * samples * samples);
+            }
+        }
+    }
     const int64_t m = int64_t(hot.size());
     std::vector<double> c(size_t(n), 0.0), G(size_t(n * m), 0.0), C(size_t(n), 0.0);
-    for (int64_t j = 0; j < m; ++j) c[size_t(hot[j])] = 1.0, G[size_t(hot[j] * m + j)] = 0.1;
+    for (int64_t j = 0; j < m; ++j) {
+        c[size_t(hot[j])] = 1.0, G[size_t(hot[j] * m + j)] = 0.1;
+    }
     C[size_t((samples / 2) * (1 + samples + samples * samples))] = 1.0;
     return {SparseMatrix(n, n, rows, cols, vals), Tensor::from_data(c, {n, 1}),
             Tensor::from_data(G, {n, m}), Tensor::from_data(C, {1, n})};
@@ -117,7 +127,9 @@ bool aux_heat03(const std::string &name) {
     const bool mesh = name == "HEAT04";
     bench::Json meta;
     std::string bin;
-    if (!mesh) std::tie(meta, bin) = bench::read_instance_files(name);
+    if (!mesh) {
+        std::tie(meta, bin) = bench::read_instance_files(name);
+    }
     const Heat heat = mesh ? aux_mesh(50)
                            : Heat{bench::read_sparse(meta["matrices"]["A"], bin),
                                   bench::read_tensor(meta["matrices"], bin, "R0c"),

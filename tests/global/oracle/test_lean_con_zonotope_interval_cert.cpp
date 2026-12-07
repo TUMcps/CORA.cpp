@@ -41,7 +41,9 @@ bool aux_same(const ConZonotope::CertWeights &a, const ConZonotope::CertWeights 
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("conZonotope.intervalCert", [](test::oracle::Random &rnd) {
         // a constrained zonotope at the multipliers of CORA.cpp's programs, which are sent
         const ConZonotope cz = rnd.con_zonotope(3, 5, 2);
@@ -50,15 +52,18 @@ int main() {
                              cz.b(), Tensor::zeros({0, 5}), Tensor::zeros({0})}
                 .certificate();
         test::check(w.has_value(), "intervalCert: the programs have a solution");
-        if (!w) return;
+        if (!w) {
+            return;
+        }
         const lean::ConZonotope::Cert theirs = lean::ConZonotope(cz).interval_cert(*w);
         test::oracle::check(cz.interval_cert(*w), theirs.I);
         test::oracle::check(cz.interval_cert(), theirs.I);
         // the oracle echoes the multipliers it was sent
         bool echoed = theirs.weights.up.size() == w->up.size();
-        for (std::size_t i = 0; echoed && i < w->up.size(); ++i)
+        for (std::size_t i = 0; echoed && i < w->up.size(); ++i) {
             echoed = aux_same(theirs.weights.up[i], w->up[i]) &&
                      aux_same(theirs.weights.lo[i], w->lo[i]);
+        }
         test::check(echoed, "intervalCert: the multipliers sent are the ones used");
         // arbitrary multipliers, including negative ones, are clamped alike
         ConZonotope::Certificate scrambled = *w;
@@ -77,7 +82,9 @@ int main() {
         const ConZonotope::Cut cut = cz.cut(guard);
         const std::optional<ConZonotope::Certificate> w = cut.certificate();
         test::check(w.has_value(), "intervalCert: the cut has a solution");
-        if (!w) return;
+        if (!w) {
+            return;
+        }
         test::oracle::check(cut.interval_cert(*w), lean::ConZonotope(cut).interval_cert(*w).I);
     });
     // the multipliers of the oracle's own simplex, read back and applied by CORA.cpp

@@ -33,8 +33,9 @@ void corners_attain_the_support(const std::string &b) {
         for (int k = 0; k < 20; ++k) {
             const std::vector<double> d = test::random_direction(rng, 3);
             double best = -1e300;
-            for (const Point3 &p : V)
+            for (const Point3 &p : V) {
                 best = std::max(best, d[0] * p[0] + d[1] * p[1] + d[2] * p[2]);
+            }
             check(close(best, test::support(Z, d), 1e-9),
                   b + ": corners reach the support function");
         }

@@ -48,14 +48,18 @@ struct Controls {
 
 Controls aux_read_controls(const std::string &path) {
     std::ifstream file(path);
-    if (!file) throw std::runtime_error("trafficscenario: cannot read " + path);
+    if (!file) {
+        throw std::runtime_error("trafficscenario: cannot read " + path);
+    }
     Controls c;
     std::string line;
     // the fields of a line, separated by ';'
     auto fields = [](const std::string &l) {
         std::vector<double> out;
         std::stringstream in(l);
-        for (std::string f; std::getline(in, f, ';');) out.push_back(std::stod(f));
+        for (std::string f; std::getline(in, f, ';');) {
+            out.push_back(std::stod(f));
+        }
         return out;
     };
     std::getline(file, line);
@@ -63,7 +67,9 @@ Controls aux_read_controls(const std::string &path) {
     c.t.push_back(first[0]);
     c.x0.assign(first.begin() + 1, first.end());
     while (std::getline(file, line)) {
-        if (line.empty()) continue;
+        if (line.empty()) {
+            continue;
+        }
         const std::vector<double> f = fields(line);
         c.t.push_back(f[0]);
         c.u.push_back({f[1], f[2]});
@@ -85,9 +91,11 @@ NonlinearSys aux_controlled_car(const std::vector<double> &K, const std::array<d
     return NonlinearSys(
         [K, u_ref](const std::vector<Expr> &x, const std::vector<Expr> &w) {
             std::array<Expr, 2> u{u_ref[0], u_ref[1]};
-            for (std::size_t i = 0; i < 2; ++i)
-                for (std::size_t j = 0; j < 5; ++j)
+            for (std::size_t i = 0; i < 2; ++i) {
+                for (std::size_t j = 0; j < 5; ++j) {
                     u[i] = u[i] + K[i * 5 + j] * (x[j] - x[j + 5] + w[j + 2]);
+                }
+            }
             std::vector<Expr> dx = aux_car({x[0], x[1], x[2], x[3], x[4]}, {w[0], w[1]}, u);
             const std::vector<Expr> dr =
                 aux_car({x[5], x[6], x[7], x[8], x[9]}, {Expr(0.0), Expr(0.0)},
@@ -108,17 +116,22 @@ struct Body {
     Body() {
         std::vector<Expr> v;
         v.reserve(5);
-        for (int i = 0; i < 5; ++i) v.push_back(Expr::var(i));
+        for (int i = 0; i < 5; ++i) {
+            v.push_back(Expr::var(i));
+        }
         f = {v[0] + cos(v[2]) * v[3] - sin(v[2]) * v[4],
              v[1] + cos(v[2]) * v[4] + sin(v[2]) * v[3]};
-        for (const Expr &fi : f)
+        for (const Expr &fi : f) {
             for (int j = 0; j < 5; ++j) {
                 A.push_back(fi.diff(j));
                 for (int k = 0; k < 5; ++k) {
                     Q.push_back(A.back().diff(k));
-                    for (int l = 0; l < 5; ++l) T.push_back(Q.back().diff(l));
+                    for (int l = 0; l < 5; ++l) {
+                        T.push_back(Q.back().diff(l));
+                    }
                 }
             }
+        }
     }
 };
 
@@ -126,9 +139,13 @@ struct Body {
 std::vector<double> aux_values(const std::vector<Expr> &e, const std::vector<double> &p) {
     std::vector<Tensor> z;
     z.reserve(p.size());
-    for (double v : p) z.push_back(column({v}));
+    for (double v : p) {
+        z.push_back(column({v}));
+    }
     std::vector<double> out;
-    for (const Tensor &t : Expr::eval_tensor(e, z)) out.push_back(t.item());
+    for (const Tensor &t : Expr::eval_tensor(e, z)) {
+        out.push_back(t.item());
+    }
     return out;
 }
 
@@ -157,10 +174,13 @@ std::vector<Outline> aux_occupancy(const Body &body, const Zonotope &S, const Zo
         Range rem(column({0.0}));
         for (std::size_t j = 0; j < 5; ++j) {
             Range quad(column({0.0}));
-            for (std::size_t k = 0; k < 5; ++k)
-                for (std::size_t l = 0; l < 5; ++l)
-                    if (!body.T[((i * 5 + j) * 5 + k) * 5 + l].is_zero())
+            for (std::size_t k = 0; k < 5; ++k) {
+                for (std::size_t l = 0; l < 5; ++l) {
+                    if (!body.T[((i * 5 + j) * 5 + k) * 5 + l].is_zero()) {
                         quad = quad + d[k] * T[((i * 5 + j) * 5 + k) * 5 + l] * d[l];
+                    }
+                }
+            }
             rem = rem + d[j] * quad;
         }
         rlo.push_back(rem.lo.item() / 6);
@@ -179,7 +199,7 @@ std::array<double, 4> aux_input_hull(const std::vector<std::vector<Zonotope>> &R
                                      const Controls &c) {
     // K (x - x_ref) over the difference of the two halves of each set
     std::array<double, 2> lo{1e300, 1e300}, hi{-1e300, -1e300};
-    for (std::size_t i = 0; i < R.size(); ++i)
+    for (std::size_t i = 0; i < R.size(); ++i) {
         for (const Zonotope &S : R[i]) {
             const Tensor &C = S.center(), &G = S.generators();
             const Zonotope diff(C.slice(-1, 0, 5) - C.slice(-1, 5, 10),
@@ -192,14 +212,16 @@ std::array<double, 4> aux_input_hull(const std::vector<std::vector<Zonotope>> &R
                 hi[k] = std::max(hi[k], h[k]);
             }
         }
+    }
     return {lo[0], hi[0], lo[1], hi[1]};
 }
 
 /// Reaches, computes the occupancy and decides TRAF22; prints the MATLAB line.
 bool aux_run(const std::string &name) {
     // the controls of the scenario
-    if (name != "TRAF22")
+    if (name != "TRAF22") {
         CORA_FAIL(Error::wrong_value, "trafficscenario: unknown instance " + name);
+    }
     const std::string folder = std::getenv("CORACPP_BENCHMARK_DATA")
                                    ? std::getenv("CORACPP_BENCHMARK_DATA")
                                    : CORACPP_BENCHMARK_DATA;
@@ -208,12 +230,16 @@ bool aux_run(const std::string &name) {
     // the start set (car with measurement errors, reference exact) and the inputs (w, v)
     const std::vector<double> v = {0.0004, 0.0004, 0.006, 0.002, 0.002};
     std::vector<double> G0(50, 0.0), x0 = c.x0;
-    for (std::size_t i = 0; i < 5; ++i) G0[i * 5 + i] = v[i];
+    for (std::size_t i = 0; i < 5; ++i) {
+        G0[i * 5 + i] = v[i];
+    }
     x0.insert(x0.end(), c.x0.begin(), c.x0.end());
     Zonotope X(vec(x0), matrix(10, 5, G0).matrix_transpose());
     const std::vector<double> u_rad = {0.02, 0.3, 0.0004, 0.0004, 0.006, 0.002, 0.002};
     std::vector<double> GU(49, 0.0);
-    for (std::size_t i = 0; i < 7; ++i) GU[i * 7 + i] = u_rad[i];
+    for (std::size_t i = 0; i < 7; ++i) {
+        GU[i * 7 + i] = u_rad[i];
+    }
     const Zonotope U(vec(std::vector<double>(7, 0.0)), matrix(7, 7, GU));
     // each segment from the end of the one before
     std::vector<std::vector<Zonotope>> R;
@@ -237,8 +263,11 @@ bool aux_run(const std::string &name) {
         Interval(vec({-4.508 / 2 + 2.578 / 2, -1.610 / 2}), vec({4.508 / 2 + 2.578 / 2, 1.610 / 2}))
             .zonotope();
     std::size_t polygons = 0;
-    for (const std::vector<Zonotope> &segment : R)
-        for (const Zonotope &S : segment) polygons += aux_occupancy(body, S, vehicle).size();
+    for (const std::vector<Zonotope> &segment : R) {
+        for (const Zonotope &S : segment) {
+            polygons += aux_occupancy(body, S, vehicle).size();
+        }
+    }
     // the script's contains(U, U_) with U = [-0.7, 0.7] x [-11, 11]
     const std::array<double, 4> h = aux_input_hull(R, c);
     const bool verified = h[0] >= -0.7 && h[1] <= 0.7 && h[2] >= -11 && h[3] <= 11;
@@ -248,15 +277,20 @@ bool aux_run(const std::string &name) {
               << h[0] << ", " << h[1] << "] x [" << h[2] << ", " << h[3] << "]  (MATLAB CORA: 1)"
               << '\n';
     // with CORACPP_BENCHMARK_VERBOSE: the first time-interval set and the last set, to compare
-    if (cora::bench::env_flag("CORACPP_BENCHMARK_VERBOSE"))
+    if (cora::bench::env_flag("CORACPP_BENCHMARK_VERBOSE")) {
         for (const Zonotope *Z : {&R.front().front(), &X}) {
             const Interval I = Z->interval();
             std::cerr << "    center " << Z->center().data().size() << ":";
-            for (double x : Z->center().data()) std::cerr << " " << x;
+            for (double x : Z->center().data()) {
+                std::cerr << " " << x;
+            }
             std::cerr << "\n    radius:";
-            for (double x : I.half_width().data()) std::cerr << " " << x;
+            for (double x : I.half_width().data()) {
+                std::cerr << " " << x;
+            }
             std::cerr << "\n    generators: " << Z->nr_generators() << '\n';
         }
+    }
     return verified;
 }
 

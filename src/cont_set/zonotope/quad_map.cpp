@@ -76,7 +76,9 @@ Zonotope aux_outputs(const Tensor &like, int64_t width, const std::vector<Tensor
     }
     const Tensor c = Tensor::concat(centers, -2), G = Tensor::concat(rows, -2);
     // the outputs are columns (..., k, 1) and (..., k, width); as a center and generator rows
-    if (nonempty <= 1) return {c.squeeze(-1), G.abs_sum().matrix_transpose()};
+    if (nonempty <= 1) {
+        return {c.squeeze(-1), G.abs_sum().matrix_transpose()};
+    }
     return Zonotope(c.squeeze(-1), G.matrix_transpose()).compact("zeros", 0.0);
 }
 
@@ -86,17 +88,22 @@ Zonotope aux_outputs(const Tensor &like, int64_t width, const std::vector<Tensor
 /// Raises if the inputs of Zonotope::quad_map are wrong.
 void aux_check_inputs(const Zonotope &self, const std::vector<Tensor> &Q) {
     const std::string problem = priv_quad_map_problem(Q, self.dim());
-    if (!(problem.empty())) CORA_FAIL(Error::dimension_mismatch, "quad_map: " + problem);
+    if (!(problem.empty())) {
+        CORA_FAIL(Error::dimension_mismatch, "quad_map: " + problem);
+    }
 }
 
 /// Raises if the inputs of Zonotope::quad_map are wrong.
 void aux_check_inputs(const Zonotope &self, const std::vector<Tensor> &Q, const Zonotope &Z2) {
     const std::string problem = priv_quad_map_problem(Q, self.dim());
-    if (!(problem.empty())) CORA_FAIL(Error::dimension_mismatch, "quad_map: " + problem);
-    if (!(Z2.dim() == self.dim()))
+    if (!(problem.empty())) {
+        CORA_FAIL(Error::dimension_mismatch, "quad_map: " + problem);
+    }
+    if (!(Z2.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "quad_map: the zonotopes differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(Z2.dim()));
+    }
 }
 
 } // namespace
@@ -107,7 +114,9 @@ void aux_check_inputs(const Zonotope &self, const std::vector<Tensor> &Q, const 
 Zonotope Zonotope::quad_map(const std::vector<Tensor> &Q) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, Q);
+    if (checks.on()) {
+        aux_check_inputs(*this, Q);
+    }
 
     // 1. center and generators as rows, and as columns
     const Tensor full_t = aux_full_rows(*this), full = full_t.matrix_transpose();
@@ -122,7 +131,9 @@ Zonotope Zonotope::quad_map(const std::vector<Tensor> &Q) const {
 Zonotope Zonotope::quad_map(const Zonotope &Z2, const std::vector<Tensor> &Q) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, Q, Z2);
+    if (checks.on()) {
+        aux_check_inputs(*this, Q, Z2);
+    }
 
     // 1. center and generators of both as rows, and of each as columns
     const Tensor full_t = aux_full_rows(*this), full = full_t.matrix_transpose(),

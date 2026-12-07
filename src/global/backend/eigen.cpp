@@ -55,7 +55,9 @@ Shape aux_matrix_shape(const Shape &batch, int64_t rows, int64_t cols) {
 /// The shape of a center (batch..., n) as the row matrices (batch..., 1, n) it is in memory.
 Shape aux_row_shape(const Shape &c) {
     Shape s;
-    for (int64_t i = 0; i + 1 < c.size(); ++i) s.push_back(c[i]);
+    for (int64_t i = 0; i + 1 < c.size(); ++i) {
+        s.push_back(c[i]);
+    }
     s.push_back(1);
     s.push_back(c.back());
     return s;
@@ -79,12 +81,16 @@ void aux_product(const T *A, const T *B, T *C, int64_t n, int64_t k, int64_t m) 
     }
     if (m == 1) {     // a matrix times a vector: one dot product per row, summed in a register
         if (k == 2) { // a zonogon's rows, unrolled for the compiler: 0 + x is x, the same sums
-            for (int64_t i = 0; i < n; ++i) C[i] = A[2 * i] * B[0] + A[2 * i + 1] * B[1];
+            for (int64_t i = 0; i < n; ++i) {
+                C[i] = A[2 * i] * B[0] + A[2 * i + 1] * B[1];
+            }
             return;
         }
         for (int64_t i = 0; i < n; ++i) {
             T sum = T(0);
-            for (int64_t q = 0; q < k; ++q) sum += A[i * k + q] * B[q];
+            for (int64_t q = 0; q < k; ++q) {
+                sum += A[i * k + q] * B[q];
+            }
             C[i] = sum;
         }
         return;
@@ -94,7 +100,9 @@ void aux_product(const T *A, const T *B, T *C, int64_t n, int64_t k, int64_t m) 
         std::fill(row, row + m, T(0));
         for (int64_t q = 0; q < k; ++q) {
             const T aiq = A[i * k + q];
-            for (int64_t j = 0; j < m; ++j) row[j] += aiq * B[q * m + j];
+            for (int64_t j = 0; j < m; ++j) {
+                row[j] += aiq * B[q * m + j];
+            }
         }
     }
 }
@@ -112,7 +120,9 @@ void aux_products(const T *a, const Shape &sa, const T *b, const Shape &sb, T *o
     };
     // work Eigen would not split anyway runs here, without asking for threads
     if (work < kSerialWork) {
-        for (int64_t z = 0; z < bp.batch.numel(); ++z) product(z);
+        for (int64_t z = 0; z < bp.batch.numel(); ++z) {
+            product(z);
+        }
         return;
     }
     const EigenThreads narrow(work);
@@ -124,12 +134,15 @@ void aux_products(const T *a, const Shape &sa, const T *b, const Shape &sb, T *o
 template <class T, int K>
 void aux_dots_bt(const T *__restrict A, const T *__restrict B, T *__restrict C, int64_t n,
                  int64_t m) {
-    for (int64_t i = 0; i < n; ++i)
+    for (int64_t i = 0; i < n; ++i) {
         for (int64_t j = 0; j < m; ++j) {
             T sum = T(0);
-            for (int q = 0; q < K; ++q) sum += A[i * K + q] * B[j * K + q];
+            for (int q = 0; q < K; ++q) {
+                sum += A[i * K + q] * B[j * K + q];
+            }
             C[i * m + j] = sum;
         }
+    }
 }
 
 /// C = A B' of one pair, (n, k) times (m, k)': a small product is the dot products of the rows.
@@ -159,12 +172,15 @@ void aux_product_bt(const T *A, const T *B, T *C, int64_t n, int64_t k, int64_t 
         break;
     }
     // any other inner size: the same loop at run time
-    for (int64_t i = 0; i < n; ++i)
+    for (int64_t i = 0; i < n; ++i) {
         for (int64_t j = 0; j < m; ++j) {
             T sum = T(0);
-            for (int64_t q = 0; q < k; ++q) sum += A[i * k + q] * B[j * k + q];
+            for (int64_t q = 0; q < k; ++q) {
+                sum += A[i * k + q] * B[j * k + q];
+            }
             C[i * m + j] = sum;
         }
+    }
 }
 
 /// out = a x b' for every pair of the batch, as aux_products.
@@ -178,7 +194,9 @@ void aux_products_bt(const T *a, const Shape &sa, const T *b, const Shape &sb, T
         aux_product_bt(a + left * n * k, b + right * k * m, out + z * n * m, n, k, m);
     };
     if (work < kSerialWork) {
-        for (int64_t z = 0; z < bp.batch.numel(); ++z) product(z);
+        for (int64_t z = 0; z < bp.batch.numel(); ++z) {
+            product(z);
+        }
         return;
     }
     const EigenThreads narrow(work);
@@ -188,9 +206,10 @@ void aux_products_bt(const T *a, const Shape &sa, const T *b, const Shape &sb, T
 /// The batch pairs of a product, with its inner sizes checked.
 host::BatchPairs aux_pairs(const Shape &a, const Shape &b, const char *op) {
     host::BatchPairs bp = host::batch_pairs(a, b, op);
-    if (aux_rows(b) != a.back())
+    if (aux_rows(b) != a.back()) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("CoraTensor::") + op + ": the inner sizes of the product differ");
+    }
     return bp;
 }
 
@@ -199,8 +218,11 @@ host::BatchPairs aux_pairs(const Shape &a, const Shape &b, const char *op) {
 template <class T>
 void aux_abs_rows(const T *__restrict a, int64_t m, int64_t n, T *__restrict sum) {
     std::fill(sum, sum + n, T(0));
-    for (int64_t i = m; i-- > 0;)
-        for (int64_t j = 0; j < n; ++j) sum[j] = std::abs(a[i * n + j]) + sum[j];
+    for (int64_t i = m; i-- > 0;) {
+        for (int64_t j = 0; j < n; ++j) {
+            sum[j] = std::abs(a[i * n + j]) + sum[j];
+        }
+    }
 }
 
 /// Memory of this thread for the temporaries of a kernel, reused from call to call so that a
@@ -208,7 +230,9 @@ void aux_abs_rows(const T *__restrict a, int64_t m, int64_t n, T *__restrict sum
 template <class T>
 T *aux_scratch(int64_t count) {
     thread_local std::vector<T> buffer;
-    if (static_cast<int64_t>(buffer.size()) < count) buffer.resize(count);
+    if (static_cast<int64_t>(buffer.size()) < count) {
+        buffer.resize(count);
+    }
     return buffer.data();
 }
 
@@ -217,8 +241,9 @@ struct EigenBackend : Tensor::Backend {
     std::string name() const override { return "eigen"; }
     Tensor::Ptr make(const std::vector<double> &data, const Shape &shape, const std::string &device,
                      DType dtype) const override {
-        if (!device.empty() && device != "cpu")
+        if (!device.empty() && device != "cpu") {
             CORA_FAIL(Error::wrong_value, "CoraTensor: the eigen backend runs on the CPU only");
+        }
         if (dtype == DType::float32) {
             auto t = H<float>::make(shape, backend_id::eigen);
             std::transform(data.begin(), data.end(), t->p,
@@ -263,16 +288,18 @@ template <class T>
 Tensor::Ptr sum_last(const HostTensor<T> &a, bool keepdims) {
     const int64_t len = a.shape.back();
     Shape out = a.shape;
-    if (keepdims)
+    if (keepdims) {
         out.back() = 1;
-    else
+    } else {
         out = Shape(std::vector<int64_t>(a.shape.begin(), a.shape.end() - 1));
+    }
     auto r = a.fresh(out);
     const int64_t rows = out.numel(); // an empty axis has no entries, so count the outputs
-    if (len == 0)
+    if (len == 0) {
         std::fill(r->p, r->p + rows, T(0));
-    else
+    } else {
         Map<T>(r->p, rows, 1) = MapC<T>(a.p, rows, len).rowwise().sum();
+    }
     return r;
 }
 
@@ -281,8 +308,12 @@ template <class T>
 Tensor::Ptr sum_rows(const HostTensor<T> &a, bool keepdims) {
     const int64_t rows = aux_rows(a.shape), cols = a.shape.back();
     Shape out; // the batch axes, then the kept axis
-    for (int64_t i = 0; i + 2 < a.shape.size(); ++i) out.push_back(a.shape[i]);
-    if (keepdims) out.push_back(1);
+    for (int64_t i = 0; i + 2 < a.shape.size(); ++i) {
+        out.push_back(a.shape[i]);
+    }
+    if (keepdims) {
+        out.push_back(1);
+    }
     out.push_back(cols);
     auto r = a.fresh(out);
     const int64_t count = out.numel() / std::max<int64_t>(cols, 1);
@@ -292,7 +323,9 @@ Tensor::Ptr sum_rows(const HostTensor<T> &a, bool keepdims) {
         auto sum = Map<T>(r->p + z * cols, 1, cols);
         const T *m = a.p + z * rows * cols;
         sum.setZero();
-        for (int64_t i = 0; i < rows; ++i) sum += MapC<T>(m + i * cols, 1, cols);
+        for (int64_t i = 0; i < rows; ++i) {
+            sum += MapC<T>(m + i * cols, 1, cols);
+        }
     }
     return r;
 }
@@ -321,7 +354,9 @@ zonotope_linear_map(const HostTensor<T> &M, const HostTensor<T> &c, const HostTe
         const Shape as = center ? aux_row_shape(a.shape) : a.shape;
         const BatchPairs bp = host::batch_pairs(as, M.shape, "zonotope_linear_map");
         Shape out = bp.batch;
-        if (!center) out.push_back(aux_rows(as));
+        if (!center) {
+            out.push_back(aux_rows(as));
+        }
         out.push_back(aux_rows(M.shape));
         auto r = a.fresh(out);
         aux_products_bt(a.p, as, M.p, M.shape, r->p, bp);
@@ -352,7 +387,9 @@ std::pair<Tensor::Ptr, Tensor::Ptr> interval_matmul(const HostTensor<T> &inf,
     const auto both = [&](const T *a1, const T *b1, const T *a2, const T *b2, T *dst) {
         aux_products(a1, left, b1, right, dst, bp);
         aux_products(a2, left, b2, right, tmp, bp);
-        for (int64_t i = 0; i < n; ++i) dst[i] = dst[i] + tmp[i];
+        for (int64_t i = 0; i < n; ++i) {
+            dst[i] = dst[i] + tmp[i];
+        }
     };
     if (point_left) {
         both(mp, inf.p, mn, sup.p, lo->p);
@@ -379,7 +416,9 @@ zonotope_interval_map(const HostTensor<T> &inf, const HostTensor<T> &sup, const 
     T *t = aux_scratch<T>(2 * n * k + k + n), *s = t + n * k, *reach = s + n * k, *box = reach + k;
     const long long work = (long long)count * n * k * (m + 2);
     std::optional<EigenThreads> narrow;
-    if (work >= kSerialWork) narrow.emplace(work);
+    if (work >= kSerialWork) {
+        narrow.emplace(work);
+    }
     for (int64_t z = 0; z < count; ++z) {
         // the center T and radius S of the interval matrix of this member
         const auto [l, r] = bp.at(z);
@@ -392,13 +431,17 @@ zonotope_interval_map(const HostTensor<T> &inf, const HostTensor<T> &sup, const 
         const auto cz = MapC<T>(c.p + r * k, 1, k);
         // the box S |[c; G]|' 1, and c T', G T'; |c| + (|g_0| + (... + 0)), CORALean's order
         aux_abs_rows(G.p + r * m * k, m, k, reach);
-        for (int64_t j = 0; j < k; ++j) reach[j] = std::abs(c.p[r * k + j]) + reach[j];
+        for (int64_t j = 0; j < k; ++j) {
+            reach[j] = std::abs(c.p[r * k + j]) + reach[j];
+        }
         Map<T>(box, n, 1).noalias() = MapC<T>(s, n, k) * MapC<T>(reach, k, 1);
         Map<T>(Tc->p + z * n, 1, n).noalias() = cz * MapC<T>(t, n, k).transpose();
         Map<T> out(TG->p + z * (m + n) * n, m + n, n);
         out.topRows(m).noalias() = Gz * MapC<T>(t, n, k).transpose();
         out.bottomRows(n).setZero();
-        for (int64_t i = 0; i < n; ++i) out(m + i, i) = box[i];
+        for (int64_t i = 0; i < n; ++i) {
+            out(m + i, i) = box[i];
+        }
     }
     return {Tc, TG};
 }
@@ -415,7 +458,9 @@ zonotope_linear_combination(const HostTensor<T> &c1, const HostTensor<T> &G1,
     shape[shape.size() - 2] = 2 * m + 1;
     auto c = c1.fresh(c1.shape), G = G1.fresh(shape);
     const int64_t nc = c1.shape.numel();
-    for (int64_t i = 0; i < nc; ++i) c->p[i] = (c1.p[i] + c2.p[i]) * T(0.5);
+    for (int64_t i = 0; i < nc; ++i) {
+        c->p[i] = (c1.p[i] + c2.p[i]) * T(0.5);
+    }
     for (int64_t z = 0; z < count; ++z) {
         const T *a = G1.p + z * m * n, *b = G2.p + z * m * n;
         T *mean = G->p + z * (2 * m + 1) * n, *spread = mean + m * n, *shift = spread + m * n;
@@ -423,7 +468,9 @@ zonotope_linear_combination(const HostTensor<T> &c1, const HostTensor<T> &G1,
             mean[i] = (a[i] + b[i]) * T(0.5);
             spread[i] = (a[i] - b[i]) * T(0.5);
         }
-        for (int64_t j = 0; j < n; ++j) shift[j] = (c1.p[z * n + j] - c2.p[z * n + j]) * T(0.5);
+        for (int64_t j = 0; j < n; ++j) {
+            shift[j] = (c1.p[z * n + j] - c2.p[z * n + j]) * T(0.5);
+        }
     }
     return {c, G};
 }
@@ -436,13 +483,16 @@ void aux_girard_scores(const T *g, int64_t m, int64_t n, T *score) {
     // kBlock rows side by side: independent sums, each in the order of its row
     for (; i + kBlock <= m; i += kBlock) {
         T sum[kBlock] = {}, most[kBlock] = {};
-        for (int64_t j = 0; j < n; ++j)
+        for (int64_t j = 0; j < n; ++j) {
             for (int64_t r = 0; r < kBlock; ++r) {
                 const T a = std::abs(g[(i + r) * n + j]);
                 sum[r] += a;
                 most[r] = a > most[r] ? a : most[r];
             }
-        for (int64_t r = 0; r < kBlock; ++r) score[i + r] = sum[r] - most[r];
+        }
+        for (int64_t r = 0; r < kBlock; ++r) {
+            score[i + r] = sum[r] - most[r];
+        }
     }
     // the rows left over, one at a time
     for (; i < m; ++i) {
@@ -462,9 +512,12 @@ std::pair<Tensor::Ptr, Tensor::Ptr> girard_split(const HostTensor<T> &G, int64_t
     const int64_t m = aux_rows(G.shape), n = G.shape.back();
     const int64_t count = G.shape.numel() / std::max<int64_t>(n * m, 1);
     Shape batch;
-    for (int64_t i = 0; i + 2 < G.shape.size(); ++i) batch.push_back(G.shape[i]);
+    for (int64_t i = 0; i + 2 < G.shape.size(); ++i) {
+        batch.push_back(G.shape[i]);
+    }
     auto kept = G.fresh(aux_matrix_shape(batch, keep, 1)),
          rest = G.fresh(aux_matrix_shape(batch, m - keep, 1));
+    // per matrix: the rows in the order of their scores
     std::vector<int64_t> order(m);
     T *score = aux_scratch<T>(m);
     for (int64_t z = 0; z < count; ++z) {
@@ -472,8 +525,12 @@ std::pair<Tensor::Ptr, Tensor::Ptr> girard_split(const HostTensor<T> &G, int64_t
         std::iota(order.begin(), order.end(), 0);
         std::stable_sort(order.begin(), order.end(),
                          [&](int64_t a, int64_t b) { return score[a] > score[b]; });
-        for (int64_t j = 0; j < keep; ++j) kept->p[z * keep + j] = T(order[j]);
-        for (int64_t j = keep; j < m; ++j) rest->p[z * (m - keep) + j - keep] = T(order[j]);
+        for (int64_t j = 0; j < keep; ++j) {
+            kept->p[z * keep + j] = T(order[j]);
+        }
+        for (int64_t j = keep; j < m; ++j) {
+            rest->p[z * (m - keep) + j - keep] = T(order[j]);
+        }
     }
     return {kept, rest};
 }
@@ -486,10 +543,11 @@ Tensor::Ptr abs_sum(const HostTensor<T> &a) {
     out.back() = 1;
     auto r = a.fresh(out);
     const int64_t rows = out.numel(); // an empty axis has no entries, so count the outputs
-    if (len == 0)
+    if (len == 0) {
         std::fill(r->p, r->p + rows, T(0));
-    else
+    } else {
         Map<T>(r->p, rows, 1) = MapC<T>(a.p, rows, len).cwiseAbs().rowwise().sum();
+    }
     return r;
 }
 
@@ -502,7 +560,9 @@ Tensor::Ptr abs_sum_rows(const HostTensor<T> &a) {
     out.back() = 1;
     auto r = a.fresh(out);
     const int64_t count = out.numel() / std::max<int64_t>(n, 1);
-    for (int64_t z = 0; z < count; ++z) aux_abs_rows(a.p + z * m * n, m, n, r->p + z * n);
+    for (int64_t z = 0; z < count; ++z) {
+        aux_abs_rows(a.p + z * m * n, m, n, r->p + z * n);
+    }
     return r;
 }
 
@@ -545,8 +605,9 @@ Tensor from_eigen(const Eigen::MatrixXd &m) {
 }
 
 Eigen::MatrixXd to_eigen(const Tensor &t) {
-    if (!is_host(t) || t.ndim() != 2 || t.dtype() != DType::float64)
+    if (!is_host(t) || t.ndim() != 2 || t.dtype() != DType::float64) {
         CORA_FAIL(Error::wrong_value, "to_eigen: takes a float64 matrix of a host backend");
+    }
     const auto &h = static_cast<const H<double> &>(t.impl());
     return MapC<double>(h.p, h.shape[0], h.shape[1]);
 }
@@ -562,16 +623,20 @@ bool is_host(const Tensor &t) {
 
 Tensor host_borrow(const void *data, DType dtype, const Shape &shape,
                    const std::shared_ptr<const void> &owner, uint8_t backend) {
-    if (backend == backend_id::lean && dtype != DType::float64)
+    if (backend == backend_id::lean && dtype != DType::float64) {
         CORA_FAIL(Error::not_supported, "CoraTensor: the lean backend computes in float64 only");
-    if (dtype == DType::float32)
+    }
+    if (dtype == DType::float32) {
         return Tensor(H<float>::borrow(static_cast<const float *>(data), shape, backend, owner));
+    }
     return Tensor(H<double>::borrow(static_cast<const double *>(data), shape, backend, owner));
 }
 
 // Unique: the memory is the tensor's own and the caller's tensor is its only holder.
 HostView host_view(const Tensor &t) {
-    if (!is_host(t)) CORA_FAIL(Error::wrong_value, "host_view: not a tensor of a host backend");
+    if (!is_host(t)) {
+        CORA_FAIL(Error::wrong_value, "host_view: not a tensor of a host backend");
+    }
     const bool alone = t.ptr().use_count() == 1;
     if (t.dtype() == DType::float32) {
         const auto &h = static_cast<const H<float> &>(t.impl());

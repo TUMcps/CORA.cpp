@@ -45,7 +45,9 @@ torch::Tensor total_width(const torch::Tensor &A, bool custom_backward) {
     // Width -------------------------------------------------------------------------------
 
     torch::Tensor width = torch::zeros({}, torch::kDouble);
-    for (const Zonotope &Z : R.time_interval) width = width + to_torch(Z.generators()).abs().sum();
+    for (const Zonotope &Z : R.time_interval) {
+        width = width + to_torch(Z.generators()).abs().sum();
+    }
     return width;
 }
 

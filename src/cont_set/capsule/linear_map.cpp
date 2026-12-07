@@ -40,10 +40,11 @@ namespace {
 
 /// Raises if the inputs of Capsule::linear_map are wrong.
 void aux_check_inputs(const Capsule &self, const Tensor &M) {
-    if (!(M.defined() && M.ndim() >= 2 && M.size(-1) == self.dim()))
+    if (!(M.defined() && M.ndim() >= 2 && M.size(-1) == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
                   "linear_map: the matrix needs " + std::to_string(self.dim()) +
                       " columns (the dimension of C), got the shape " + shape_text(M.shape()));
+    }
 }
 
 } // namespace
@@ -54,7 +55,9 @@ void aux_check_inputs(const Capsule &self, const Tensor &M) {
 Capsule Capsule::linear_map(const Tensor &M) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, M);
+    if (checks.on()) {
+        aux_check_inputs(*this, M);
+    }
 
     // 1. center and generator: mapped, the generator as a generator row
     const auto [c, g] = Tensor::zonotope_linear_map(M, c_, g_.expand_dims(-2));

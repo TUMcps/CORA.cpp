@@ -75,21 +75,29 @@ bool aux_by_type(const Interval &box, const std::string &type, double tol) {
     const Tensor flat = within_tol(box.half_width(), zero, tol); // the coordinates of width zero
     const Tensor sloped = flat.scalar_op(Tensor::Binary::equal, 0);
     const bool is_point = aux_all(flat), one_dim = box.dim() == 1;
-    if (type == "origin")
+    if (type == "origin") {
         return aux_all(within_tol(inf, zero, tol)) && aux_all(within_tol(sup, zero, tol));
-    if (type == "point") return is_point;
-    if (type == "capsule" || type == "ellipsoid")
+    }
+    if (type == "point") {
+        return is_point;
+    }
+    if (type == "capsule" || type == "ellipsoid") {
         return one_dim || is_point || aux_count_is(sloped, Tensor::Binary::less_equal, 1);
-    if (type == "conHyperplane")
+    }
+    if (type == "conHyperplane") {
         return one_dim || is_point || aux_count_is(flat, Tensor::Binary::greater_equal, 1);
+    }
     if (type == "halfspace") {
         const Tensor infinite = inf.isinf().sum(-1) + sup.isinf().sum(-1);
         return aux_all(infinite.scalar_op(Tensor::Binary::equal, 2.0 * double(box.dim()) - 1));
     }
-    if (type == "hyperplane") return aux_count_is(flat, Tensor::Binary::equal, 1);
-    if (type == "fullspace")
+    if (type == "hyperplane") {
+        return aux_count_is(flat, Tensor::Binary::equal, 1);
+    }
+    if (type == "fullspace") {
         return aux_all(inf.equal(inf.full_like(inf.shape(), -kInf))) &&
                aux_all(sup.equal(sup.full_like(sup.shape(), kInf)));
+    }
     // the sets that every box is, and the one that none is
     return type != "probZonotope" && type != "emptySet";
 }
@@ -99,12 +107,14 @@ bool aux_by_type(const Interval &box, const std::string &type, double tol) {
 
 /// Raises if the inputs of Interval::representsa are wrong.
 void aux_check_inputs(const std::string &type, const Tol &tol_arg, const Tensor &inf) {
-    if (!(priv_is_set_type(type)))
+    if (!(priv_is_set_type(type))) {
         CORA_FAIL(Error::wrong_value,
                   "representsa: '" + type + "' is not a type of set that CORA knows");
-    if (!(type != "polygon"))
+    }
+    if (!(type != "polygon")) {
         CORA_FAIL(Error::not_supported,
                   std::string("representsa: the type 'polygon' is not supported"));
+    }
     check_tol(tol_arg, inf.dtype(), "representsa");
 }
 
@@ -116,15 +126,21 @@ void aux_check_inputs(const std::string &type, const Tol &tol_arg, const Tensor 
 bool Interval::representsa(const std::string &type, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(type, tol_arg, inf_);
+    if (checks.on()) {
+        aux_check_inputs(type, tol_arg, inf_);
+    }
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, inf_.dtype());
 
     // 2. an empty box represents the types that every empty set does
-    if (is_empty()) return !aux_empty_is_not(type);
+    if (is_empty()) {
+        return !aux_empty_is_not(type);
+    }
     // 3. an interval matrix is the box of its entries
-    if (elem_rank_ == 2) return priv_vec(*this).representsa(type, tol);
+    if (elem_rank_ == 2) {
+        return priv_vec(*this).representsa(type, tol);
+    }
     // 4. the type decided by widths and infinite bounds
     return aux_by_type(*this, type, tol);
 }

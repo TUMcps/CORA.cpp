@@ -36,7 +36,9 @@ namespace {
 
 double aux_mean(const std::vector<double> &v, std::size_t from, std::size_t to) {
     double sum = 0.0;
-    for (std::size_t i = from; i < to; ++i) sum += v[i];
+    for (std::size_t i = from; i < to; ++i) {
+        sum += v[i];
+    }
     return sum / double(to - from);
 }
 

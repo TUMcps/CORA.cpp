@@ -63,9 +63,15 @@ struct Instance {
 
 /// The activation of a value.
 double aux_act(Activation a, double v) {
-    if (a == Activation::relu) return std::max(v, 0.0);
-    if (a == Activation::sigmoid) return 1.0 / (1.0 + std::exp(-v));
-    if (a == Activation::tanh) return std::tanh(v);
+    if (a == Activation::relu) {
+        return std::max(v, 0.0);
+    }
+    if (a == Activation::sigmoid) {
+        return 1.0 / (1.0 + std::exp(-v));
+    }
+    if (a == Activation::tanh) {
+        return std::tanh(v);
+    }
     return v;
 }
 
@@ -76,11 +82,14 @@ bool aux_unsafe(const Instance &in, const double *y) {
         bool inside = true;
         for (int64_t k = 0; k < in.K && inside; ++k) {
             double s = 0.0;
-            for (int64_t j = 0; j < in.m; ++j)
+            for (int64_t j = 0; j < in.m; ++j) {
                 s += in.A[std::size_t((p * in.K + k) * in.m + j)] * y[j];
+            }
             inside = s <= in.bb[std::size_t(p * in.K + k)];
         }
-        if (inside) return true;
+        if (inside) {
+            return true;
+        }
     }
     return false;
 }
@@ -136,7 +145,9 @@ bool aux_certified(const Instance &in) {
                 }
                 excluded = s > 1e-9;
             }
-            if (!excluded) return false;
+            if (!excluded) {
+                return false;
+            }
         }
     }
     return true;
@@ -151,19 +162,22 @@ Tensor aux_samples(const Instance &in, Rng &rng) {
     // the grid's points
     for (int64_t g = 0; g < grid; ++g) {
         int64_t rest = g;
-        for (int64_t d = 0; d < in.n; ++d, rest /= per)
+        for (int64_t d = 0; d < in.n; ++d, rest /= per) {
             x[std::size_t(g * in.n + d)] =
                 plo[std::size_t(d)] +
                 (phi[std::size_t(d)] - plo[std::size_t(d)]) * double(rest % per) / double(per - 1);
+        }
     }
     // the uniform points
     Vec u(std::size_t(kSamples * in.n));
     rng.uniform(u.data(), u.size(), 0.0, 1.0);
-    for (int64_t s = 0; s < kSamples; ++s)
-        for (int64_t d = 0; d < in.n; ++d)
+    for (int64_t s = 0; s < kSamples; ++s) {
+        for (int64_t d = 0; d < in.n; ++d) {
             x[std::size_t((grid + s) * in.n + d)] =
                 plo[std::size_t(d)] +
                 (phi[std::size_t(d)] - plo[std::size_t(d)]) * u[std::size_t(s * in.n + d)];
+        }
+    }
     return Tensor::from_data(x, {grid + kSamples, in.n});
 }
 
@@ -171,9 +185,11 @@ Tensor aux_samples(const Instance &in, Rng &rng) {
 double aux_quantile(const Vec &y, int64_t m, const Vec &a, double q) {
     const std::size_t S = y.size() / std::size_t(m);
     Vec v(S, 0.0);
-    for (std::size_t s = 0; s < S; ++s)
-        for (int64_t j = 0; j < m; ++j)
+    for (std::size_t s = 0; s < S; ++s) {
+        for (int64_t j = 0; j < m; ++j) {
             v[s] += a[std::size_t(j)] * y[s * std::size_t(m) + std::size_t(j)];
+        }
+    }
     const std::size_t at = std::min(S - 1, std::size_t(q * double(S)));
     std::nth_element(v.begin(), v.begin() + std::ptrdiff_t(at), v.end());
     return v[at];
@@ -189,7 +205,9 @@ Instance aux_instance(int seed, Rng &rng) {
     Vec h(2);
     rng.uniform(h.data(), 2, 4.0, 9.0);
     in.sizes = {in.n, int64_t(h[0])};
-    if (seed % 2 == 0) in.sizes.push_back(int64_t(h[1]));
+    if (seed % 2 == 0) {
+        in.sizes.push_back(int64_t(h[1]));
+    }
     in.sizes.push_back(in.m);
     // the layers, float32 weights as an ONNX network has
     std::vector<NeuralNetwork::Layer> layers;
@@ -199,8 +217,12 @@ Instance aux_instance(int seed, Rng &rng) {
         rng.normal(W.data(), W.size(), 1.5 / std::sqrt(double(in.sizes[i])));
         rng.normal(b.data(), b.size(), 0.5);
         // float32 weights, as an ONNX network has
-        for (double &w : W) w = double(float(w));
-        for (double &v : b) v = double(float(v));
+        for (double &w : W) {
+            w = double(float(w));
+        }
+        for (double &v : b) {
+            v = double(float(v));
+        }
         layers.push_back({Tensor::from_data(W, {in.sizes[i + 1], in.sizes[i]}),
                           Tensor::from_data(b, {in.sizes[i + 1]})});
         activations.push_back(i + 2 < in.sizes.size() ? in.act : Activation::identity);
@@ -231,15 +253,21 @@ Instance aux_instance(int seed, Rng &rng) {
     for (int64_t row = 0; row < in.P * in.K; ++row) {
         Vec a(std::size_t(in.m));
         rng.normal(a.data(), a.size(), 1.0);
-        for (int64_t j = 0; j < in.m; ++j) in.A[std::size_t(row * in.m + j)] = a[std::size_t(j)];
+        for (int64_t j = 0; j < in.m; ++j) {
+            in.A[std::size_t(row * in.m + j)] = a[std::size_t(j)];
+        }
         // a random row, its threshold by the kind
         double t = 0.0;
-        if (kind == 0) t = aux_quantile(ys, in.m, a, seed % 2 == 0 ? 0.003 : 0.03);
+        if (kind == 0) {
+            t = aux_quantile(ys, in.m, a, seed % 2 == 0 ? 0.003 : 0.03);
+        }
         if (kind == 1) {
             const double lo0 = aux_quantile(ys, in.m, a, 0.0), hi0 = aux_quantile(ys, in.m, a, 1.0);
             t = lo0 - 0.05 * (hi0 - lo0);
         }
-        if (kind == 2) t = aux_quantile(ys, in.m, a, 0.15);
+        if (kind == 2) {
+            t = aux_quantile(ys, in.m, a, 0.15);
+        }
         in.bb[std::size_t(row)] = t;
     }
     // the polytopes, all of case 0
@@ -248,9 +276,14 @@ Instance aux_instance(int seed, Rng &rng) {
     in.property.poly_case.assign(std::size_t(in.P), 0);
     // the ground truth
     const std::size_t S = ys.size() / std::size_t(in.m);
-    for (std::size_t s = 0; s < S && in.truth == "unknown"; ++s)
-        if (aux_unsafe(in, &ys[s * std::size_t(in.m)])) in.truth = "sat";
-    if (in.truth == "unknown" && aux_certified(in)) in.truth = "unsat";
+    for (std::size_t s = 0; s < S && in.truth == "unknown"; ++s) {
+        if (aux_unsafe(in, &ys[s * std::size_t(in.m)])) {
+            in.truth = "sat";
+        }
+    }
+    if (in.truth == "unknown" && aux_certified(in)) {
+        in.truth = "unsat";
+    }
     return in;
 }
 
@@ -289,8 +322,9 @@ bool aux_check(const Instance &in, const std::string &what, const NnVerifyResult
         // the witness: in the input box, and its float64 output in the unsafe set
         const Vec lo = in.property.lo.data(), hi = in.property.hi.data();
         bool inside = r.x.size() == std::size_t(in.n);
-        for (std::size_t d = 0; inside && d < r.x.size(); ++d)
+        for (std::size_t d = 0; inside && d < r.x.size(); ++d) {
             inside = r.x[d] >= lo[d] && r.x[d] <= hi[d];
+        }
         check(inside, what + ": the witness lies in the input box");
         if (inside) {
             const Vec y = in.net->evaluate(Tensor::from_data(r.x, {1, in.n})).data();
@@ -298,7 +332,9 @@ bool aux_check(const Instance &in, const std::string &what, const NnVerifyResult
         }
         check(in.truth != "unsat", what + ": sat, but the cell bounds certify unsat");
     }
-    if (r.status == "unsat") check(in.truth != "sat", what + ": unsat, but a sample is unsafe");
+    if (r.status == "unsat") {
+        check(in.truth != "sat", what + ": unsat, but a sample is unsafe");
+    }
     return r.status != "unknown";
 }
 

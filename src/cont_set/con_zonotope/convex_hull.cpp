@@ -137,7 +137,9 @@ ConZonotope aux_many(const std::vector<ConZonotope> &sets) {
                      O = zeros_block(like, m, m);
         // the rows of the set (if it has constraints) at its weight, the weight first
         std::vector<int64_t> weight_first{m};
-        for (int64_t j = 0; j < m; ++j) weight_first.push_back(j);
+        for (int64_t j = 0; j < m; ++j) {
+            weight_first.push_back(j);
+        }
         const Polytope own =
             S.factor_polytope().half_scaled_left(0).select_cols(weight_first).pad_left(3 * m);
         // then the two bounds of its factors
@@ -166,11 +168,14 @@ ConZonotope aux_many(const std::vector<ConZonotope> &sets) {
 // Checks and dispatch -----------------------------------------------------------------------------
 
 void aux_check_inputs(const ConZonotope &cz, int64_t other_dim, const std::string &method) {
-    if (other_dim != cz.dim())
+    if (other_dim != cz.dim()) {
         CORA_FAIL(Error::dimension_mismatch, "convex_hull: the sets differ in dimension, " +
                                                  std::to_string(cz.dim()) + " and " +
                                                  std::to_string(other_dim));
-    if (method == "exact" || method == "exact:Raghuraman" || method == "exact:Kochdumper") return;
+    }
+    if (method == "exact" || method == "exact:Raghuraman" || method == "exact:Kochdumper") {
+        return;
+    }
     CORA_FAIL(Error::wrong_value,
               "convex_hull: the method '" + method +
                   "' is unknown; use 'exact', 'exact:Raghuraman' or 'exact:Kochdumper'");
@@ -178,7 +183,9 @@ void aux_check_inputs(const ConZonotope &cz, int64_t other_dim, const std::strin
 
 /// The hull of two sets by the method.
 ConZonotope aux_hull(const ConZonotope &cz1, const ConZonotope &cz2, const std::string &method) {
-    if (method == "exact:Kochdumper") return aux_kochdumper(cz1, cz2);
+    if (method == "exact:Kochdumper") {
+        return aux_kochdumper(cz1, cz2);
+    }
     return aux_raghuraman(cz1, cz2);
 }
 
@@ -188,13 +195,14 @@ ConZonotope aux_hull(const ConZonotope &cz1, const ConZonotope &cz2, const std::
 /// Raises if the inputs of ConZonotope::convex_hull are wrong.
 void aux_check_inputs(const ConZonotope &self, const Tensor &p, const std::string &method) {
     // the hull of the set and a point
-    if (!(is_vector(p, self.dim())))
+    if (!(is_vector(p, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch, ([&] {
                       // a point is a set without generators
                       return "convex_hull: the point must be a vector (" +
                              std::to_string(self.dim()) + "), got the shape " +
                              shape_text(p.shape());
                   })());
+    }
     aux_check_inputs(self, self.dim(), method);
 }
 
@@ -213,7 +221,9 @@ void aux_check_inputs(const ConZonotope &self, const std::vector<ConZonotope> &o
 ConZonotope ConZonotope::convex_hull(const ConZonotope &S, const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, S.dim(), method);
+    if (checks.on()) {
+        aux_check_inputs(*this, S.dim(), method);
+    }
 
     // 1. the hull
     return aux_hull(*this, S, method);
@@ -222,7 +232,9 @@ ConZonotope ConZonotope::convex_hull(const ConZonotope &S, const std::string &me
 ConZonotope ConZonotope::convex_hull(const Zonotope &Z, const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, Z.dim(), method);
+    if (checks.on()) {
+        aux_check_inputs(*this, Z.dim(), method);
+    }
 
     // 1. the hull with the zonotope
     return aux_hull(*this, ConZonotope(Z), method);
@@ -231,7 +243,9 @@ ConZonotope ConZonotope::convex_hull(const Zonotope &Z, const std::string &metho
 ConZonotope ConZonotope::convex_hull(const Interval &I, const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, I.dim(), method);
+    if (checks.on()) {
+        aux_check_inputs(*this, I.dim(), method);
+    }
 
     // 1. the hull with the box
     return aux_hull(*this, ConZonotope(I), method);
@@ -240,7 +254,9 @@ ConZonotope ConZonotope::convex_hull(const Interval &I, const std::string &metho
 ConZonotope ConZonotope::convex_hull(const Tensor &p, const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, p, method);
+    if (checks.on()) {
+        aux_check_inputs(*this, p, method);
+    }
 
     // 1. the hull with the point
     return aux_hull(*this, ConZonotope(p, zeros_block(p.expand_dims(-1), 0, dim())), method);
@@ -249,7 +265,9 @@ ConZonotope ConZonotope::convex_hull(const Tensor &p, const std::string &method)
 ConZonotope ConZonotope::convex_hull(const std::vector<ConZonotope> &others) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, others);
+    if (checks.on()) {
+        aux_check_inputs(*this, others);
+    }
 
     // 1. the sets
     std::vector<ConZonotope> sets{*this};

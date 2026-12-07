@@ -30,9 +30,10 @@ namespace {
 
 /// The values with every group of g consecutive entries sorted ascending.
 std::vector<double> aux_sorted(std::vector<double> x, int64_t g) {
-    for (std::size_t i = 0; i < x.size(); i += std::size_t(g))
+    for (std::size_t i = 0; i < x.size(); i += std::size_t(g)) {
         std::sort(x.begin() + std::ptrdiff_t(i),
                   x.begin() + std::ptrdiff_t(std::min(x.size(), i + std::size_t(g))));
+    }
     return x;
 }
 
@@ -73,7 +74,9 @@ void gradient(const std::string &b) {
         const auto loss = [&](const std::vector<double> &p) {
             const std::vector<double> y = nn.evaluate(Tensor::from_data(p, {1, 7})).data();
             double s = 0;
-            for (std::size_t i = 0; i < 7; ++i) s += w[i] * y[i];
+            for (std::size_t i = 0; i < 7; ++i) {
+                s += w[i] * y[i];
+            }
             return s;
         };
         // central differences

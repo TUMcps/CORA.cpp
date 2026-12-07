@@ -26,7 +26,9 @@ namespace cora {
 
 inline double priv_factorial(int64_t n) {
     double f = 1.0;
-    for (int64_t i = 2; i <= n; ++i) f *= static_cast<double>(i);
+    for (int64_t i = 2; i <= n; ++i) {
+        f *= static_cast<double>(i);
+    }
     return f;
 }
 

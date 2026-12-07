@@ -38,9 +38,10 @@ namespace {
 
 /// Raises if the inputs of PolyLevelSet::copies are wrong.
 void aux_check_inputs(int64_t a) {
-    if (!(a >= 0))
+    if (!(a >= 0)) {
         CORA_FAIL(Error::wrong_value,
                   "copies: the number of copies must be nonnegative, got " + std::to_string(a));
+    }
 }
 
 } // namespace
@@ -51,12 +52,16 @@ void aux_check_inputs(int64_t a) {
 PolyLevelSet PolyLevelSet::copies(int64_t a) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(a);
+    if (checks.on()) {
+        aux_check_inputs(a);
+    }
 
     // 1. copy j: its rows, its monomials and its block of factors
     PolyLevelSet out = none(b_, 0);
     // 2. each copy
-    for (int64_t j = 0; j < a; ++j) out = out.cart_prod(*this);
+    for (int64_t j = 0; j < a; ++j) {
+        out = out.cart_prod(*this);
+    }
     // 3. the copies
     return out;
 }

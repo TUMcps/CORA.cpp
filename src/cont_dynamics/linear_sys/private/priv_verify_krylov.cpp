@@ -65,12 +65,17 @@ Vec aux_row(const KrylovWindow &W, const Vec &v) {
     Vec acc(static_cast<size_t>(k), 0.0);
     for (int64_t r = n - 1; r >= 0; --r) {
         const double x = v[size_t(r)];
-        if (x == 0.0) continue;
+        if (x == 0.0) {
+            continue;
+        }
         const double *Vr = &W.V_host[size_t(r * k)];
-        for (int64_t l = 0; l < k; ++l) acc[size_t(l)] = x * Vr[l] + acc[size_t(l)];
+        for (int64_t l = 0; l < k; ++l) {
+            acc[size_t(l)] = x * Vr[l] + acc[size_t(l)];
+        }
     }
-    for (int64_t l = 0; l < k; ++l)
+    for (int64_t l = 0; l < k; ++l) {
         acc[size_t(l)] = aux_mul_lo(W.norm, W.norm, acc[size_t(l)], acc[size_t(l)]);
+    }
     return acc;
 }
 
@@ -108,12 +113,17 @@ bool VerifyKrylovStepper::start_window() {
     k_ = k;
     // the scales of H, positive, then the ball of e^{H dt} and [F]
     s_ = priv_verify_balance_scales(W.H_host, k);
-    for (double x : s_)
-        if (!(0.0 < x)) return false;
+    for (double x : s_) {
+        if (!(0.0 < x)) {
+            return false;
+        }
+    }
     const std::optional<VerifyExpBall> ball = priv_verify_exp_ball(W.H, s_, dt_);
     VerifyPowers powers(W.H_host, k);
     const std::optional<VerifyCorrection> F = priv_verify_correction_state(powers, s_, dt_);
-    if (!ball || !F) return false;
+    if (!ball || !F) {
+        return false;
+    }
     D_ = ball->D.data();
     r_d_ = ball->r;
     // ||S^-1 D S|| and g_l >= sum_m |F_lm| s_m
@@ -125,12 +135,13 @@ bool VerifyKrylovStepper::start_window() {
     F_lo_ = F->inf;
     F_hi_ = F->sup;
     g_.assign(size_t(k), 0.0);
-    for (int64_t l = 0; l < k; ++l)
+    for (int64_t l = 0; l < k; ++l) {
         g_[size_t(l)] = lean_sum(k, [&](int64_t j) {
             const double a = lean_absolute(F_lo_[size_t(l * k + j)]);
             const double b = lean_absolute(F_hi_[size_t(l * k + j)]);
             return lean_maximum(a, b) * s_[j];
         });
+    }
     // the rows of the vectors [c, G, uc, GU], their magnitudes against s and g, and W_v e_1
     const size_t m = v_.G.size(), nr = m + 2 + v_.GU.size();
     rows_.assign(nr, Vec());
@@ -162,14 +173,17 @@ bool VerifyKrylovStepper::start_window() {
 
 std::optional<double> VerifyKrylovStepper::next() {
     if (left_ == 0) {
-        if (window_ >= wins_.size() || !start_window()) return std::nullopt;
+        if (window_ >= wins_.size() || !start_window()) {
+            return std::nullopt;
+        }
     }
     const int64_t k = k_;
     // y_{i+1} = D y_i, its error E_{i+1}, and [F] y_i
     Vec &y2 = y2_;
     y2.resize(size_t(k));
-    for (int64_t l = 0; l < k; ++l)
+    for (int64_t l = 0; l < k; ++l) {
         y2[size_t(l)] = lean_sum(k, [&](int64_t j) { return D_[size_t(l * k + j)] * y_[j]; });
+    }
     const double ym =
         lean_max_over(k, [&](int64_t l) { return lean_absolute(y_[size_t(l)]) / s_[l]; });
     const double gap = lean_max_over(k, [&](int64_t l) { return (y2[l] - y2[l]) / s_[l]; });
@@ -221,7 +235,9 @@ std::optional<double> VerifyKrylovStepper::next() {
     const double bound = (hom + integral_) + dt_ * lean_maximum(integrand, 0.0);
     // tuning: the points at the step's end, the error and the input's integral from below
     double points = err_ * v_.n_r + at_y2[0];
-    for (size_t r = 1; r <= m; ++r) points += std::abs(at_y2[r]);
+    for (size_t r = 1; r <= m; ++r) {
+        points += std::abs(at_y2[r]);
+    }
     const double step_low = at_y2[m + 1] + err_ * v_.n_u;
     floor_ = points + integral_low_ + dt_ * std::max(step_low, 0.0);
     integral_low_ += dt_ * step_low;
@@ -241,14 +257,20 @@ std::optional<std::vector<double>> priv_verify_krylov_bounds(const VerifyKrylovV
                                                              bool zero_direction,
                                                              const std::vector<KrylovWindow> &wins,
                                                              int64_t ratio, double dt, int64_t N) {
-    if (!(0.0 < dt)) return std::nullopt;
-    if (zero_direction) return std::vector<double>(size_t(N), 0.0);
+    if (!(0.0 < dt)) {
+        return std::nullopt;
+    }
+    if (zero_direction) {
+        return std::vector<double>(size_t(N), 0.0);
+    }
     VerifyKrylovStepper stepper(vectors, wins, ratio, dt);
     std::vector<double> out;
     out.reserve(size_t(N));
     for (int64_t j = 0; j < N; ++j) {
         const std::optional<double> b = stepper.next();
-        if (!b) return std::nullopt;
+        if (!b) {
+            return std::nullopt;
+        }
         out.push_back(*b);
     }
     return out;

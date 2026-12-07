@@ -714,7 +714,7 @@ def check_comments(lines, lang, issues, begin, end):
         # a comment resets the run of code lines
         if kind:
             run = 0
-        elif text.strip():
+        elif text.strip() and not CLOSER.match(text):
             start = i if run == 0 else start
             run += 1
             if run == MAX_CODE_RUN + 1:
@@ -987,26 +987,98 @@ def step_issues(lines, body):
     return issues
 
 
-def uncommented_steps(lines, body):
-    """The first lines of the steps of a main function without a numbered comment above them: every
-    statement at the function's indent is a step (`return` too) and has `// n. what it does` (or
-    `// n.a`) above it; the input checks are not steps."""
-    if not body:
-        return []
+# a statement that is a loop or a branch: it stands alone under its comment
+COMPOUND = re.compile(r"(?:for|while|if|switch|do|try)\b|else\b|\{")
+
+# the statements one numbered comment covers: up to the next numbered comment or empty line (#445)
+MAX_GROUP = 3
+
+
+def top_steps(lines, body):
+    """The statements of a main function at its own indent, the input checks left out: [(start line,
+    first code line)]."""
     found = []
-    for start, _, code in units(lines, body[0], body[-1] + 1, 4):
-        if not code or code.startswith(("InputChecks checks", "Validation checks", "if (checks.on())")):
-            continue
-        if not STEP.match(lines[start]):
-            found.append(start)
+    for start, _, code in units(lines, body[0], body[-1] + 1, 4) if body else []:
+        if code and not code.startswith(("InputChecks checks", "Validation checks", "if (checks.on())")):
+            found.append((start, code))
     return found
+
+
+def groups(lines, body):
+    """The steps of a main function as groups [(start line, first code line)]: a numbered comment above a
+    statement opens a group, and the statements right below it (no empty line, no numbered comment) join
+    it up to MAX_GROUP, a loop or a branch always alone. The statements of no group are the uncommented."""
+    out, current, orphans = [], None, []
+    for start, code in top_steps(lines, body):
+        compound = bool(COMPOUND.match(code))
+        if STEP.match(lines[start]):
+            current = [(start, code)]
+            out.append(current)
+            if compound:
+                current = None
+        elif current and not compound and len(current) < MAX_GROUP and lines[start - 1].strip():
+            current.append((start, code))
+        else:
+            current = None
+            orphans.append(start)
+    return out, orphans
+
+
+def uncommented_steps(lines, body):
+    """The first lines of the steps of a main function that no numbered comment covers (see `groups`): every
+    statement at the function's indent is a step (`return` too); the input checks are not steps."""
+    return groups(lines, body)[1]
+
+
+def nested_steps(lines, body):
+    """[(line, the number and letter the comment should carry, or None for none)] of the numbered comments
+    inside the loops and branches of a main function: they carry the number of the enclosing step and
+    run a, b, ... in their body; the comment of a body that has only one takes none."""
+    out, number, bodies = [], 0, {}  # bodies: indent -> the entries of `out` in the body at that indent
+    for i in list(body) + [None]:
+        text = lines[i] if i is not None else "x"
+        if not text.strip():
+            continue
+        indent = len(text) - len(text.lstrip()) if i is not None else 0
+        # a line at a shallower indent ends the bodies below it; a body of one comment takes no letter
+        for key in [k for k in bodies if k > indent]:
+            entries = bodies.pop(key)
+            if len(entries) == 1:
+                out[entries[0]][1] = None
+        m = STEP.match(text) if i is not None else None
+        if not m:
+            continue
+        if indent == 4:
+            number = int(m.group(2))
+        elif indent > 4:
+            entries = bodies.setdefault(indent, [])
+            entries.append(len(out))
+            out.append([i, f"{number}.{chr(ord('a') + len(entries) - 1)}"])
+    return [tuple(x) for x in out]
+
+
+def nested_issues(lines, body):
+    """The numbered comments inside loops and branches that do not read as nested_steps says."""
+    issues = []
+    for i, want in nested_steps(lines, body):
+        m = STEP.match(lines[i])
+        have = m.group(2) + ("." + m.group(3) if m.group(3) else "")
+        if want is None:
+            issues.append(f"line {i + 1}: a loop or branch body with one idea takes no step number: "
+                          "run scripts/ci/main_steps.py --fix")
+        elif have != want:
+            issues.append(f"line {i + 1}: the steps of a loop or branch body carry the number of the enclosing "
+                          f"step and run a, b, ...; expected {want}: run scripts/ci/main_steps.py --fix")
+    return issues
 
 
 def check_step_comments(functions, lines, issues):
     """Every step of a main function (one statement) has a numbered comment above it."""
     for _, _, _, body in functions:
         issues += [f"line {i + 1}: every statement of a main function is a step with a numbered comment above "
-                   "it ('// n. what it does'); keep the algorithm visible, helpers only for real sub-steps"
+                   "it ('// n. what it does'), or one of at most 3 statements right below such a comment "
+                   "(no loop or branch, no empty line); keep the algorithm visible, helpers only for real "
+                   "sub-steps"
                    for i in uncommented_steps(lines, body)]
 
 
@@ -1019,6 +1091,7 @@ def check_main_steps(path, lines, issues):
     check_step_comments(functions, lines, issues)
     for name, first, sig, body in functions:
         issues += step_issues(lines, body)
+        issues += nested_issues(lines, body)
         if any(i in skip for i in range(first - 1, sig + 1)):
             continue
         # the statements of the body against the limit
@@ -1234,6 +1307,9 @@ SETUP = re.compile(r"^const\b")
 CHECK_USE = re.compile(r"\bCORA_CHECK\b|\bchecks\.(on|hand_over)\(\)|\baux_check_inputs\(")
 
 MAX_CODE_RUN = 20  # lines of code without a comment
+
+# a line of closing brackets only (`}`, `});`) is no code of its own: the braces of every loop and branch (#444)
+CLOSER = re.compile(r"^\s*[})\]]+[;,]?\s*$")
 
 MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September",
           "October", "November", "December")

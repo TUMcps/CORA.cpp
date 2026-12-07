@@ -51,10 +51,15 @@ double aux_hull_volume(const Tensor &like, const Rows &points, int64_t k) {
         return hi - lo;
     }
     const HostH F = priv_constraints_of_points(like, points, k);
-    if (!F.Ae.empty() || F.A.empty()) return 0.0;
+    if (!F.Ae.empty() || F.A.empty()) {
+        return 0.0;
+    }
     Row center(std::size_t(k), 0.0);
-    for (const Row &p : points)
-        for (std::size_t i = 0; i < center.size(); ++i) center[i] += p[i] / double(points.size());
+    for (const Row &p : points) {
+        for (std::size_t i = 0; i < center.size(); ++i) {
+            center[i] += p[i] / double(points.size());
+        }
+    }
     double volume = 0.0;
     for (std::size_t i = 0; i < F.A.size(); ++i) {
         // the vertices on the facet, in coordinates of its hyperplane
@@ -62,12 +67,18 @@ double aux_hull_volume(const Tensor &like, const Rows &points, int64_t k) {
         const Rows basis(frame.begin() + 1, frame.end());
         Rows facet;
         for (const Row &p : points) {
-            if (!within_tol(priv_dot(F.A[i], p), F.b[i], numerics::kPolytopeFacet)) continue;
+            if (!within_tol(priv_dot(F.A[i], p), F.b[i], numerics::kPolytopeFacet)) {
+                continue;
+            }
             Row q;
-            for (const Row &u : basis) q.push_back(priv_dot(u, p));
+            for (const Row &u : basis) {
+                q.push_back(priv_dot(u, p));
+            }
             facet.push_back(q);
         }
-        if (facet.size() < std::size_t(k)) continue;
+        if (facet.size() < std::size_t(k)) {
+            continue;
+        }
         const double height = F.b[i] - priv_dot(F.A[i], center);
         volume += height * aux_hull_volume(like, facet, k - 1) / double(k);
     }
@@ -79,9 +90,10 @@ double aux_hull_volume(const Tensor &like, const Rows &points, int64_t k) {
 
 /// Raises if the inputs of Polytope::volume are wrong.
 void aux_check_inputs(const Tensor &like) {
-    if (!(like.ndim() == 2))
+    if (!(like.ndim() == 2)) {
         CORA_FAIL(Error::not_supported,
                   std::string("volume: it supports a single polytope, not a batch"));
+    }
 }
 
 } // namespace
@@ -93,19 +105,26 @@ double Polytope::volume() const {
     // check inputs
     InputChecks checks;
 
-    if (checks.on()) aux_check_inputs(is_h_rep() ? A_ : V_);
+    if (checks.on()) {
+        aux_check_inputs(is_h_rep() ? A_ : V_);
+    }
 
     // 1. unbounded: infinite
-    if (priv_is_fullspace(*this) || !priv_polytope_is_bounded(*this))
+    if (priv_is_fullspace(*this) || !priv_polytope_is_bounded(*this)) {
         return std::numeric_limits<double>::infinity();
+    }
     // 2. no interior: zero
-    if (priv_polytope_is_empty(*this) || !is_full_dim()) return 0.0;
+    if (priv_polytope_is_empty(*this) || !is_full_dim()) {
+        return 0.0;
+    }
     // 3. the vertices
     const Rows vertices = priv_polytope_vertices(*this);
     // 4. dimension
     const int64_t n = dim();
     // 5. fewer than n + 1 vertices span no volume
-    if (int64_t(vertices.size()) <= n) return 0.0;
+    if (int64_t(vertices.size()) <= n) {
+        return 0.0;
+    }
     // 6. the volume of the hull
     return aux_hull_volume(is_h_rep() ? A_ : V_, vertices, n);
 }

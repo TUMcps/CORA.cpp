@@ -69,12 +69,18 @@ struct Tune {
 
     PolyAdaptiveState start(const PolyAdaptiveState &st, bool last) const {
         PolyAdaptiveState out = st;
-        if (!(st.i == 2 && third_order_empty && !last)) return out;
+        if (!(st.i == 2 && third_order_empty && !last)) {
+            return out;
+        }
         // the orders lose one (to 0 at most), and the least of them is found again
         int minorder = -1;
         for (int &q : out.orders) {
-            if (q >= 0) q = std::max(q - 1, 0);
-            if (q >= 0) minorder = minorder < 0 ? q : std::min(minorder, q);
+            if (q >= 0) {
+                q = std::max(q - 1, 0);
+            }
+            if (q >= 0) {
+                minorder = minorder < 0 ? q : std::min(minorder, q);
+            }
         }
         out.minorder = std::max(minorder, 0);
         return out;

@@ -67,12 +67,14 @@ std::pair<Tensor, Tensor> aux_by_length(const Tensor &A, const Tensor &b) {
 
 /// Raises if the inputs of Polytope::normalize_constraints are wrong.
 void aux_check_inputs(const Polytope &self, const std::string &type) {
-    if (!(self.is_h_rep()))
+    if (!(self.is_h_rep())) {
         CORA_FAIL(Error::special_error,
                   std::string("Halfspace representation not computed... nothing to normalize!"));
-    if (!(type == "b" || type == "be" || type == "A" || type == "Ae"))
+    }
+    if (!(type == "b" || type == "be" || type == "A" || type == "Ae")) {
         CORA_FAIL(Error::wrong_value,
                   "normalize_constraints: the type must be b, be, A or Ae, got '" + type + "'");
+    }
 }
 
 } // namespace
@@ -83,7 +85,9 @@ void aux_check_inputs(const Polytope &self, const std::string &type) {
 Polytope Polytope::normalize_constraints(const std::string &type) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, type);
+    if (checks.on()) {
+        aux_check_inputs(*this, type);
+    }
 
     // 1. the parts
     Parts parts;

@@ -32,9 +32,10 @@ namespace {
 
 /// Raises if the inputs of Interval::empty are wrong.
 void aux_check_inputs(int64_t n) {
-    if (!(n >= 0))
+    if (!(n >= 0)) {
         CORA_FAIL(Error::wrong_value,
                   "empty: the dimension must be nonnegative, got " + std::to_string(n));
+    }
 }
 
 } // namespace
@@ -45,7 +46,9 @@ void aux_check_inputs(int64_t n) {
 CORA_FROM_NUMBERS Interval Interval::empty(int64_t n) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(n);
+    if (checks.on()) {
+        aux_check_inputs(n);
+    }
 
     // 1. the bounds keep the dimension; the mask says the set is empty
     const Tensor zero = Tensor::zeros({n});

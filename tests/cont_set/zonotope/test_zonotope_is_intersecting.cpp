@@ -69,17 +69,23 @@ void intersecting_property(const std::string &b) {
         const Zonotope Z2 = Zonotope::generate_random(rng, 3, std::nullopt, 3) + vec(shift);
         const bool res = Z1.is_intersecting(Z2);
         check(res == Z2.is_intersecting(Z1), b + ": symmetric");
-        if (Z1.contains(Z2.rand_point(5, rng), "exact", 0.0).all())
+        if (Z1.contains(Z2.rand_point(5, rng), "exact", 0.0).all()) {
             check(res, b + ": a point of Z2 is in Z1");
+        }
         for (int j = 0; j < 100; ++j) {
             const std::vector<double> d = test::random_direction(rng, 3);
             std::vector<double> minus(d);
-            for (double &x : minus) x = -x;
-            if (test::support(Z1, d) + test::support(Z2, minus) < 0) check(!res, b + ": separated");
+            for (double &x : minus) {
+                x = -x;
+            }
+            if (test::support(Z1, d) + test::support(Z2, minus) < 0) {
+                check(!res, b + ": separated");
+            }
         }
         // approx never misses an intersection
-        if (res)
+        if (res) {
             check(Z1.is_intersecting(Z2, "approx"), b + ": approx never misses an intersection");
+        }
     }
 }
 

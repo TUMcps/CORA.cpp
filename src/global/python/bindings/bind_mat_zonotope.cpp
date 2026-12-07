@@ -55,10 +55,13 @@ void bind_mat_zonotope(py::module_ &parent) {
         "powers",
         [](const Zonotope &A, int64_t max_order, std::optional<int64_t> initial_order,
            const std::optional<Zonotope> &initial_power) {
-            if (initial_order.has_value() != initial_power.has_value())
+            if (initial_order.has_value() != initial_power.has_value()) {
                 CORA_FAIL(Error::wrong_value,
                           "powers: give initial_order and initial_power together");
-            if (initial_order) return mat_exp::powers(A, max_order, *initial_order, *initial_power);
+            }
+            if (initial_order) {
+                return mat_exp::powers(A, max_order, *initial_order, *initial_power);
+            }
             return mat_exp::powers(A, max_order);
         },
         py::arg("A"), py::arg("max_order"), py::arg("initial_order") = py::none(),
@@ -79,9 +82,12 @@ void bind_mat_zonotope(py::module_ &parent) {
     m.def(
         "expm_one_param",
         [](const Zonotope &A, double r, int64_t max_order, const py::object &u_trans) {
-            if (u_trans.is_none()) return mat_exp::expm_one_param(A, r, max_order);
-            if (py::isinstance<Zonotope>(u_trans))
+            if (u_trans.is_none()) {
+                return mat_exp::expm_one_param(A, r, max_order);
+            }
+            if (py::isinstance<Zonotope>(u_trans)) {
                 return mat_exp::expm_one_param(A, r, max_order, py::cast<Zonotope>(u_trans));
+            }
             const Tensor u = point_of(u_trans, "u_trans"); // the zonotope (u, 0)
             return mat_exp::expm_one_param(A, r, max_order,
                                            Zonotope(u, u.zeros_like({0, u.shape().back()})));

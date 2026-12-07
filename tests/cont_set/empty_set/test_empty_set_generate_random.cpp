@@ -38,9 +38,10 @@ void the_dimension_is_given_or_drawn(const std::string &b) {
     check(seen.size() == 10, b + ": all of 1..10 occur");
     Rng first(9), second(9);
     bool repeatable = true;
-    for (int i = 0; i < 20; ++i)
+    for (int i = 0; i < 20; ++i) {
         repeatable = repeatable && EmptySet::generate_random(first).dim() ==
                                        EmptySet::generate_random(second).dim();
+    }
     check(repeatable, b + ": the same seed gives the same dimensions");
 }
 

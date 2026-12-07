@@ -125,7 +125,9 @@ void adaptive_reach_matches_matlab() {
         {0.00136393850468, -0.000244395548046}};
     check(R.time_interval.size() == 13,
           "the number of steps is " + std::to_string(R.time_interval.size()));
-    if (R.time_interval.size() != 13) return;
+    if (R.time_interval.size() != 13) {
+        return;
+    }
     for (int k = 0; k < 13; ++k) {
         const std::string w = "step " + std::to_string(k + 1) + ": ";
         check(test::close(R.time[k + 1], end_times[k], 1e-9), w + "end time");
@@ -167,7 +169,9 @@ void adaptive_reach_rand02_matches_matlab() {
     const double err[8] = {0.00199542719836, 0.00196540474507, 0.00174100142285, 0.00169191394379,
                            0.00169712922754, 0.00174754257855, 0.00157413342407, 0.00152197280866};
     check(R.time_interval.size() >= 66, "RAND02: at least 66 steps");
-    if (R.time_interval.size() < 66) return;
+    if (R.time_interval.size() < 66) {
+        return;
+    }
     for (int i = 0; i < 8; ++i) {
         const int k = step[i] - 1;
         const std::string w = "RAND02 step " + std::to_string(step[i]) + ": ";

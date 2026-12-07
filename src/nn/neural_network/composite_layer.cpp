@@ -70,8 +70,9 @@ int64_t aux_count(const std::vector<int64_t> &shape) {
 /// The joined shape of the branches' shapes along dim (the ranks and the other dimensions match).
 std::vector<int64_t> aux_joined(const std::vector<std::vector<int64_t>> &shapes, int64_t dim) {
     std::vector<int64_t> joined = shapes[0];
-    for (std::size_t i = 1; i < shapes.size(); ++i)
+    for (std::size_t i = 1; i < shapes.size(); ++i) {
         joined[std::size_t(dim)] += shapes[i][std::size_t(dim)];
+    }
     return joined;
 }
 
@@ -103,8 +104,9 @@ std::vector<int64_t> aux_branch_sizes(const std::vector<NeuralNetwork::Block> &b
                                       int64_t input_size) {
     std::vector<int64_t> sizes;
     sizes.reserve(branches.size());
-    for (const NeuralNetwork::Block &branch : branches)
+    for (const NeuralNetwork::Block &branch : branches) {
         sizes.push_back(branch.layers.empty() ? input_size : branch.layers.back().outputs());
+    }
     return sizes;
 }
 
@@ -112,8 +114,11 @@ std::vector<int64_t> aux_branch_sizes(const std::vector<NeuralNetwork::Block> &b
 std::vector<std::vector<int64_t>> aux_output_shapes(const std::vector<std::vector<int64_t>> &given,
                                                     const std::vector<int64_t> &sizes) {
     std::vector<std::vector<int64_t>> shapes = given;
-    if (shapes.empty())
-        for (const int64_t size : sizes) shapes.push_back({size});
+    if (shapes.empty()) {
+        for (const int64_t size : sizes) {
+            shapes.push_back({size});
+        }
+    }
     return shapes;
 }
 
@@ -128,7 +133,9 @@ int64_t aux_append_branch(NeuralNetwork::Block &block, const NeuralNetwork::Bloc
         layer.source = layer.source == NeuralNetwork::kPrevious
                            ? (j == 0 ? previous : offset + int64_t(j) - 1)
                            : absolute(layer.source);
-        for (NeuralNetwork::Residual &r : layer.residuals) r.source = absolute(r.source);
+        for (NeuralNetwork::Residual &r : layer.residuals) {
+            r.source = absolute(r.source);
+        }
         block.layers.push_back(layer);
         block.activations.push_back(branch.activations[j]);
     }
@@ -142,8 +149,9 @@ std::vector<int64_t> aux_append_branches(NeuralNetwork::Block &block,
                                          int64_t previous) {
     std::vector<int64_t> tails;
     tails.reserve(branches.size());
-    for (const NeuralNetwork::Block &branch : branches)
+    for (const NeuralNetwork::Block &branch : branches) {
         tails.push_back(aux_append_branch(block, branch, previous));
+    }
     return tails;
 }
 
@@ -151,7 +159,9 @@ std::vector<int64_t> aux_append_branches(NeuralNetwork::Block &block,
 Layer aux_add_layer(const std::vector<int64_t> &tails, const std::vector<int64_t> &sizes) {
     Layer join = Layer::identity(sizes[0]);
     join.source = tails[0];
-    for (std::size_t i = 1; i < tails.size(); ++i) join.residuals.push_back({tails[i], nullptr});
+    for (std::size_t i = 1; i < tails.size(); ++i) {
+        join.residuals.push_back({tails[i], nullptr});
+    }
     return join;
 }
 
@@ -187,48 +197,57 @@ CORA_FROM_NUMBERS Layer aux_concat_layer(const std::vector<int64_t> &tails,
 
 /// Raises if a branch has no activation for a layer or the other way round.
 void aux_check_branch(const NeuralNetwork::Block &branch) {
-    if (!(branch.layers.size() == branch.activations.size()))
+    if (!(branch.layers.size() == branch.activations.size())) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   std::string("composite_layer: a layer and an activation each"));
+    }
 }
 
 /// Raises if the branches of an add differ in output size.
 void aux_check_sizes(const std::vector<int64_t> &sizes) {
-    for (const int64_t size : sizes)
-        if (!(size == sizes[0]))
+    for (const int64_t size : sizes) {
+        if (!(size == sizes[0])) {
             CORA_FAIL(Error::wrong_input_in_constructor,
                       "composite_layer: the branches of an add have the same output size, got " +
                           std::to_string(sizes[0]) + " and " + std::to_string(size));
+        }
+    }
 }
 
 /// Raises if the output shapes do not fit the outputs of their branches, the concat dimension is
 /// none of theirs, or they differ in rank or in a dimension that is not joined.
 void aux_check_shapes(const std::vector<std::vector<int64_t>> &shapes,
                       const std::vector<int64_t> &sizes, int64_t concat_dim) {
-    for (std::size_t i = 0; i < shapes.size(); ++i)
-        if (!(aux_count(shapes[i]) == sizes[i]))
+    for (std::size_t i = 0; i < shapes.size(); ++i) {
+        if (!(aux_count(shapes[i]) == sizes[i])) {
             CORA_FAIL(Error::wrong_input_in_constructor,
                       "composite_layer: the output shape " + shape_text(shapes[i]) +
                           " does not fit the " + std::to_string(sizes[i]) + " outputs of branch " +
                           std::to_string(i));
-    if (!(concat_dim >= 0 && concat_dim < int64_t(shapes[0].size())))
+        }
+    }
+    if (!(concat_dim >= 0 && concat_dim < int64_t(shapes[0].size()))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   "composite_layer: the concat dimension is a dimension of the "
                   "output shapes, got " +
                       std::to_string(concat_dim));
+    }
 
     // the ranks agree, and so do the dimensions that are not joined
     for (const std::vector<int64_t> &shape : shapes) {
-        if (!(shape.size() == shapes[0].size()))
+        if (!(shape.size() == shapes[0].size())) {
             CORA_FAIL(Error::wrong_input_in_constructor,
                       "composite_layer: the branches' output shapes need the same rank, got " +
                           shape_text(shapes[0]) + " and " + shape_text(shape));
-        for (std::size_t d = 0; d < shape.size(); ++d)
-            if (!(int64_t(d) == concat_dim || shape[d] == shapes[0][d]))
+        }
+        for (std::size_t d = 0; d < shape.size(); ++d) {
+            if (!(int64_t(d) == concat_dim || shape[d] == shapes[0][d])) {
                 CORA_FAIL(Error::wrong_input_in_constructor,
                           "composite_layer: the output shapes differ in a dimension "
                           "that is not joined: " +
                               shape_text(shapes[0]) + " and " + shape_text(shape));
+            }
+        }
     }
 }
 
@@ -239,17 +258,21 @@ void aux_check_inputs(const std::vector<NeuralNetwork::Block> &branches, int64_t
                       const std::vector<std::vector<int64_t>> &output_shapes,
                       Aggregation aggregation, int64_t concat_dim) {
     if (!(!branches.empty() && input_size >= 1 &&
-          (output_shapes.empty() || output_shapes.size() == branches.size())))
+          (output_shapes.empty() || output_shapes.size() == branches.size()))) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   "composite_layer: branches, an input size >= 1 and one output shape per "
                   "branch (or none), got " +
                       std::to_string(branches.size()) + " branches");
-    for (const NeuralNetwork::Block &branch : branches) aux_check_branch(branch);
+    }
+    for (const NeuralNetwork::Block &branch : branches) {
+        aux_check_branch(branch);
+    }
     const std::vector<int64_t> sizes = aux_branch_sizes(branches, input_size);
-    if (aggregation == Aggregation::add)
+    if (aggregation == Aggregation::add) {
         aux_check_sizes(sizes);
-    else
+    } else {
         aux_check_shapes(aux_output_shapes(output_shapes, sizes), sizes, concat_dim);
+    }
 }
 
 } // namespace
@@ -264,7 +287,9 @@ CORA_FROM_NUMBERS NeuralNetwork::Block NeuralNetwork::composite_layer(
     const std::vector<std::vector<int64_t>> &output_shapes, int64_t concat_dim, int64_t previous) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(branches, input_size, output_shapes, aggregation, concat_dim);
+    if (checks.on()) {
+        aux_check_inputs(branches, input_size, output_shapes, aggregation, concat_dim);
+    }
 
     // 1. the block of the branches' layers
     Block block;

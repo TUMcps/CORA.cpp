@@ -19,16 +19,19 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    if (!test::oracle::available()) return 0;
+    if (!test::oracle::available()) {
+        return 0;
+    }
     test::oracle::run("interval.intervalMatrix", [](test::oracle::Random &rnd) {
         for (const int n : {2, 5, 20}) {
             // the oracle's constructor at CORA.cpp's center and radius (exact doubles)
             const Interval I = rnd.box(n);
             const Interval M = Interval::horzcat({I, rnd.box(n), rnd.box(n)});
-            for (const Interval &B : {I, M})
+            for (const Interval &B : {I, M}) {
                 test::oracle::check(B.interval_matrix(), lean::Interval::interval_matrix(
                                                              lean::Tensor::from(B.center()),
                                                              lean::Tensor::from(B.half_width())));
+            }
         }
     });
     return test::finish("lean interval interval_matrix");

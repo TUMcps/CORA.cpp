@@ -74,19 +74,23 @@ class LeanStepper {
     LeanStepper(const Tensor &A, const Tensor &xs, const Zonotope &R, const alg::Linearization &alg)
         : xs_(xs), R_(R), order_(alg.zonotope_order),
           closed_form_(alg.linear_step == alg::LinearStep::closed_form) {
-        if (closed_form_)
+        if (closed_form_) {
             closed_.emplace(A, alg.time_step, std::max(2, alg.taylor_terms)); // CORALean: >= 2
-        else
+        } else {
             lean_.emplace(A, alg.time_step, alg.taylor_terms);
-        if (!(closed_form_ ? closed_->admissible() : lean_->admissible()))
+        }
+        if (!(closed_form_ ? closed_->admissible() : lean_->admissible())) {
             CORA_FAIL(Error::not_converged,
                       "cora: no admissible Taylor order for the linearized system (the time_step "
                       "may be too large)");
+        }
     }
 
     /// The sets over the step and at its end, for the input set V.
     FloatStep operator()(const Zonotope &V) const {
-        if (!closed_form_) return lean_->step(xs_, V, R_, order_);
+        if (!closed_form_) {
+            return lean_->step(xs_, V, R_, order_);
+        }
         // the constant input is the center of V, the time-varying one V without it
         const ClosedFormStep S =
             closed_->step(R_ - xs_.squeeze(-1), V - V.center(), V.center().expand_dims(-1));
@@ -110,7 +114,9 @@ double aux_bound(const Box &b) {
     double out = 0;
     for (std::size_t i = 0; i < b.lo.size(); ++i) {
         const double v = std::max(std::abs(b.lo[i]), std::abs(b.hi[i]));
-        if (std::isnan(v)) return v;
+        if (std::isnan(v)) {
+            return v;
+        }
         out = std::max(out, v);
     }
     return out;
@@ -128,7 +134,9 @@ std::optional<Box> aux_region(const NonlinearSys &sys, const Tensor &like, const
         Omega.hi[i] = X.hi[i] + delta;
     }
     const double M = aux_bound(priv_enclosure(sys, like, Omega, Ub));
-    if (!(M * dt < delta)) return std::nullopt;
+    if (!(M * dt < delta)) {
+        return std::nullopt;
+    }
     // X + [0, dt] f(Omega, U), twice
     const auto picard = [&](const Box &O) {
         const Box F = priv_enclosure(sys, like, O, Ub);
@@ -156,9 +164,10 @@ NonlinearStep aux_region_step(const NonlinearSys &sys, const Zonotope &R,
     const Box X = priv_zonotope_box(R);
     const std::optional<Box> Ub = Uz ? std::optional<Box>(priv_zonotope_box(*Uz)) : std::nullopt;
     const std::optional<Box> Omega = aux_region(sys, like, X, Ub, alg.time_step);
-    if (!Omega)
+    if (!Omega) {
         CORA_FAIL(Error::not_converged,
                   "cora: the region check of the step failed (the time_step may be too large)");
+    }
     // x*, A, B and f(x*, u*) + B (U - u*)
     const AdaptiveLinearization L = priv_linearize_adaptive(sys, Uz, like, alg.time_step);
     const Vec us = Uz ? Uz->center().expand_dims(-1).data() : Vec{};
@@ -228,14 +237,19 @@ double priv_ratio_max(const Tensor &true_error, const Tensor &applied) {
     // a 0/0 entry is skipped, as MATLAB's max skips NaN
     for (std::size_t i = 0; i < e.size(); ++i) {
         const double r = e[i] / a[i];
-        if (!std::isnan(r) && (std::isnan(out) || r > out)) out = r;
+        if (!std::isnan(r) && (std::isnan(out) || r > out)) {
+            out = r;
+        }
     }
     return out;
 }
 
 bool priv_exploded(const Tensor &error) {
-    for (const double v : error.data())
-        if (v > 1e100) return true;
+    for (const double v : error.data()) {
+        if (v > 1e100) {
+            return true;
+        }
+    }
     return false;
 }
 
@@ -272,15 +286,19 @@ NonlinearStep priv_lin_reach(const NonlinearSys &sys, const Zonotope &R, const T
         if (R.center().expand_dims(-1).requires_grad() ||
             R.generators().matrix_transpose().requires_grad() ||
             (U && (U->center().expand_dims(-1).requires_grad() ||
-                   U->generators().matrix_transpose().requires_grad())))
+                   U->generators().matrix_transpose().requires_grad()))) {
             CORA_FAIL(Error::not_supported,
                       "linearization: the closed_form, region and coralean steps compute on host "
                       "numbers and are not differentiable; use linear_step cora and error_bound "
                       "loop for gradients");
+        }
         // CORALean's region at tensor order 2, else CORA's loop with the step of CORALean's
-        if (alg.error_bound == alg::ErrorBound::region && alg.tensor_order == 2)
+        if (alg.error_bound == alg::ErrorBound::region && alg.tensor_order == 2) {
             return aux_region_step(sys, R, U, alg);
-        if (alg.tensor_order == 2) return aux_loop_step(sys, R, error, U, alg);
+        }
+        if (alg.tensor_order == 2) {
+            return aux_loop_step(sys, R, error, U, alg);
+        }
         return aux_lean_step(sys, R, error, U, alg);
     }
     const double dt = alg.time_step;

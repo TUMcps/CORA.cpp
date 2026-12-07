@@ -35,13 +35,16 @@ namespace {
 
 /// Raises if the inputs of Capsule::stack are wrong.
 void aux_check_inputs(const std::vector<Capsule> &Cs) {
-    if (!(!Cs.empty()))
+    if (!(!Cs.empty())) {
         CORA_FAIL(Error::wrong_value, std::string("stack: give at least one capsule"));
-    for (const Capsule &C : Cs)
-        if (!(C.c().shape() == Cs[0].c().shape()))
+    }
+    for (const Capsule &C : Cs) {
+        if (!(C.c().shape() == Cs[0].c().shape())) {
             CORA_FAIL(Error::dimension_mismatch,
                       "stack: the capsules must have one shape, got the centers " +
                           shape_text(Cs[0].c().shape()) + " and " + shape_text(C.c().shape()));
+        }
+    }
 }
 
 } // namespace
@@ -52,17 +55,21 @@ void aux_check_inputs(const std::vector<Capsule> &Cs) {
 Capsule Capsule::stack(const std::vector<Capsule> &Cs) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(Cs);
+    if (checks.on()) {
+        aux_check_inputs(Cs);
+    }
 
     // 1. centers, generators and radii of the members
     std::vector<Tensor> cs, gs, rs;
     // 2. empty masks of the members
     std::vector<EmptyMask> masks;
-    // 3. collect the parts of each member
+    // 3. per member: its parts, then its mask
     for (const Capsule &C : Cs) {
+        // 3.a center, generator and radius as one more entry of the stack
         cs.push_back(C.c_.expand_dims(-1));
         gs.push_back(C.g_.expand_dims(-1));
         rs.push_back(C.rc());
+        // 3.b whether the member is empty
         masks.push_back(C.empty_mask());
     }
     // 4. stacked along a new first axis

@@ -28,7 +28,9 @@ void uniform() {
     const Polygon L = test::l_shape();
     const Tensor X = L.rand_point(3000, rng);
     int upper = 0;
-    for (int i = 0; i < 3000; ++i) upper += test::row(X, i).data()[1] > 1;
+    for (int i = 0; i < 3000; ++i) {
+        upper += test::row(X, i).data()[1] > 1;
+    }
     check(X.shape() == Shape{3000, 2} && L.contains(X), "rand_point: (N, 2) points of the L");
     check(std::abs(upper / 3000.0 - 1.0 / 3) < 0.05, "rand_point: a third above y = 1");
 }

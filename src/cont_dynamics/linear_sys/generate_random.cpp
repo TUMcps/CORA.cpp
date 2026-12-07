@@ -74,15 +74,22 @@ CORA_FROM_NUMBERS Tensor aux_jordan(Rng &rng, int64_t n, double real_low, double
     std::vector<Tensor> blocks;
     if (n - 2 * pairs > 0) {
         std::vector<double> diagonal(n - 2 * pairs);
-        for (double &x : diagonal) x = aux_uniform(rng, real_low, real_high);
+        for (double &x : diagonal) {
+            x = aux_uniform(rng, real_low, real_high);
+        }
         blocks.push_back(Tensor::from_data(diagonal, {n - 2 * pairs, 1}).diag());
     }
     std::vector<double> real(pairs), imaginary(pairs);
-    for (double &x : real) x = aux_uniform(rng, real_low, real_high);
-    for (double &x : imaginary) x = aux_uniform(rng, 0, imaginary_max);
-    for (int64_t i = 0; i < pairs; ++i)
+    for (double &x : real) {
+        x = aux_uniform(rng, real_low, real_high);
+    }
+    for (double &x : imaginary) {
+        x = aux_uniform(rng, 0, imaginary_max);
+    }
+    for (int64_t i = 0; i < pairs; ++i) {
         blocks.push_back(
             Tensor::from_data({real[i], -imaginary[i], imaginary[i], real[i]}, {2, 2}));
+    }
     return Tensor::block_diag(blocks);
 }
 
@@ -122,14 +129,16 @@ void aux_check_inputs(const std::optional<int64_t> &state_dimension,
                       const std::optional<Interval> &imaginary_interval) {
     if (!((!state_dimension || *state_dimension >= 1) &&
           (!input_dimension || *input_dimension >= 1) &&
-          (!output_dimension || *output_dimension >= 1)))
+          (!output_dimension || *output_dimension >= 1))) {
         CORA_FAIL(Error::wrong_value,
                   std::string("generate_random: the dimensions must be at least 1"));
+    }
     if (!((!real_interval || real_interval->dim() == 1) &&
-          (!imaginary_interval || imaginary_interval->dim() == 1)))
+          (!imaginary_interval || imaginary_interval->dim() == 1))) {
         CORA_FAIL(Error::wrong_value,
                   std::string("generate_random: real_interval and imaginary_interval "
                               "must be boxes of one dimension"));
+    }
 }
 
 } // namespace
@@ -146,9 +155,10 @@ LinearSys LinearSys::generate_random(Rng &rng, std::optional<int64_t> state_dime
                                      const std::optional<Interval> &imaginary_interval) {
     // check inputs
     InputChecks checks;
-    if (checks.on())
+    if (checks.on()) {
         aux_check_inputs(state_dimension, input_dimension, output_dimension, real_interval,
                          imaginary_interval);
+    }
 
     // 1. the number of states: given or randomly drawn
     const int64_t n = state_dimension ? *state_dimension : aux_integer(rng, 4, 10);

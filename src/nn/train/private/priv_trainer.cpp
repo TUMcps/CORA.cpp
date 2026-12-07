@@ -42,7 +42,9 @@ namespace {
 /// The iterations (1-based) at which to validate or print: the first, every `freq`-th, the last.
 std::set<int64_t> aux_iterations(int64_t freq, int64_t total) {
     std::set<int64_t> at = {1, total};
-    for (int64_t i = freq; i <= total; i += freq) at.insert(i);
+    for (int64_t i = freq; i <= total; i += freq) {
+        at.insert(i);
+    }
     return at;
 }
 
@@ -50,7 +52,9 @@ std::set<int64_t> aux_iterations(int64_t freq, int64_t total) {
 double aux_iter_scale(const TrainOptions &o, int64_t iter, int64_t per_epoch) {
     const double ramp = double(o.ramp_up - o.warm_up) * double(per_epoch);
     const double since = double(iter) - double(o.warm_up) * double(per_epoch);
-    if (ramp == 0.0) return since > 0.0 ? 1.0 : 0.0;
+    if (ramp == 0.0) {
+        return since > 0.0 ? 1.0 : 0.0;
+    }
     return std::min(std::max(since / ramp, 0.0), 1.0);
 }
 
@@ -67,15 +71,21 @@ FitRun::FitRun(NeuralNetworkModule &model, Loss &loss, torch::optim::Optimizer &
       log_(log), started_(std::chrono::steady_clock::now()) {
     const int64_t total = options.max_epoch * per_epoch_;
     print_at_ = aux_iterations(options.print_freq, total);
-    if (validating) validate_at_ = aux_iterations(options.val_freq, total);
-    if (log_) *log_ << "Epoch  Iteration      Time   Loss (train)     Loss (val)\n";
+    if (validating) {
+        validate_at_ = aux_iterations(options.val_freq, total);
+    }
+    if (log_) {
+        *log_ << "Epoch  Iteration      Time   Loss (train)     Loss (val)\n";
+    }
 }
 
 
 // The run -----------------------------------------------------------------------------------------
 
 bool FitRun::next_epoch() {
-    if (epoch_ >= options_.max_epoch || history_.stopped_early) return false;
+    if (epoch_ >= options_.max_epoch || history_.stopped_early) {
+        return false;
+    }
     ++epoch_;
     model_->train();
     return true;
@@ -89,11 +99,15 @@ void FitRun::step(const torch::Tensor &x, const torch::Tensor &t) {
     optimizer_.zero_grad();
     const LossValue v = loss_(model_->network(), from_torch(x), from_torch(t));
     to_torch(v.total).backward();
-    if (options_.grad_threshold > 0.0)
+    if (options_.grad_threshold > 0.0) {
         clip_grad_norm(model_->parameters(), options_.grad_threshold);
+    }
     // CORA decays the rate at the iterations epoch * per_epoch, before the update
-    for (const int64_t e : options_.lr_decay_epoch)
-        if (iter_ == e * per_epoch_) scale_lr(optimizer_, options_.lr_decay);
+    for (const int64_t e : options_.lr_decay_epoch) {
+        if (iter_ == e * per_epoch_) {
+            scale_lr(optimizer_, options_.lr_decay);
+        }
+    }
     optimizer_.step();
     // the values of the iteration stay on the device: one host transfer where they are printed
     const auto value = [](const Tensor &a) {
@@ -101,7 +115,9 @@ void FitRun::step(const torch::Tensor &x, const torch::Tensor &t) {
     };
     pending_.push_back(torch::stack({value(v.center), value(v.vol), value(v.total)}));
     // a bound on the values held on the device
-    if (pending_.size() >= 1024) flush();
+    if (pending_.size() >= 1024) {
+        flush();
+    }
     history_.iter_scale.push_back(scale);
     if (log_ && print_at_.count(iter_) && !validate_at_.count(iter_)) {
         flush();
@@ -142,13 +158,17 @@ void FitRun::record_validation(double v) {
             history_.train.back(), v);
         *log_ << line;
     }
-    if (double(non_decreasing_) > options_.early_stop) history_.stopped_early = true;
+    if (double(non_decreasing_) > options_.early_stop) {
+        history_.stopped_early = true;
+    }
 }
 
 bool FitRun::end_epoch() { return history_.stopped_early; }
 
 void FitRun::flush() {
-    if (pending_.empty()) return;
+    if (pending_.empty()) {
+        return;
+    }
     // one copy to the host of all the iterations' values
     const torch::Tensor values = torch::stack(pending_).to(torch::kCPU).contiguous();
     const auto a = values.accessor<double, 2>();

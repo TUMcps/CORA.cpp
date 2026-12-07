@@ -48,21 +48,26 @@ namespace {
 void aux_check_inputs(const Ellipsoid &self, const std::string &method,
                       const std::optional<int64_t> &number_of_generators, const Tensor &Q) {
     if (!(method == "outer:box" || method == "outer:norm" || method == "outer:norm_bnd" ||
-          method == "inner:box" || method == "inner:norm" || method == "inner:norm_bnd"))
+          method == "inner:box" || method == "inner:norm" || method == "inner:norm_bnd")) {
         CORA_FAIL(Error::wrong_value, "zonotope: unknown method '" + method + "'");
-    if (!(!number_of_generators || *number_of_generators >= 1))
+    }
+    if (!(!number_of_generators || *number_of_generators >= 1)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("zonotope: the number of generators must be positive"));
-    if (!(!priv_is_empty(self)))
+    }
+    if (!(!priv_is_empty(self))) {
         CORA_FAIL(
             Error::empty_set,
             std::string("zonotope: the ellipsoid is empty and CORA.cpp has no empty zonotope"));
-    if (!(method == "outer:box" || method == "inner:box"))
+    }
+    if (!(method == "outer:box" || method == "inner:box")) {
         CORA_FAIL(Error::not_supported, "zonotope: the method '" + method +
                                             "' needs the equal-area partition of the sphere");
-    if (!(Q.ndim() == 2))
+    }
+    if (!(Q.ndim() == 2)) {
         CORA_FAIL(Error::not_supported,
                   std::string("zonotope: it supports a single ellipsoid, not a batch"));
+    }
 }
 
 } // namespace
@@ -74,20 +79,28 @@ Zonotope Ellipsoid::zonotope(const std::string &method,
                              std::optional<int64_t> number_of_generators) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, method, number_of_generators, Q_);
+    if (checks.on()) {
+        aux_check_inputs(*this, method, number_of_generators, Q_);
+    }
 
     // 1. the range factor
     const Tensor G = priv_range_factor(*this);
     // 2. rank and dimension
     const int64_t rank = G.shape().back(), n = dim();
     // 3. no extent
-    if (rank == 0) return Zonotope(q_, G.matrix_transpose());
+    if (rank == 0) {
+        return Zonotope(q_, G.matrix_transpose());
+    }
     // 4. the generators: the range factor
     Tensor generators = G;
     // 5. the symmetric root if full rank
-    if (rank == n) generators = G.matmul(Q_.svd()[0].matrix_transpose());
+    if (rank == n) {
+        generators = G.matmul(Q_.svd()[0].matrix_transpose());
+    }
     // 6. a box inside
-    if (method == "inner:box") generators = generators / std::sqrt(static_cast<double>(rank));
+    if (method == "inner:box") {
+        generators = generators / std::sqrt(static_cast<double>(rank));
+    }
     // 7. the zonotope
     return Zonotope(q_, generators.matrix_transpose());
 }

@@ -42,14 +42,16 @@ namespace {
 void aux_check_inputs(const LinearSys &self, const Zonotope &X, const Tensor &u, double time_step,
                       int taylor_terms) {
     self.validate_step("affine_solution", X, time_step, taylor_terms);
-    if (!(u.shape() == std::vector<int64_t>({self.dim()})))
+    if (!(u.shape() == std::vector<int64_t>({self.dim()}))) {
         CORA_FAIL(Error::dimension_mismatch, "affine_solution: u must be a vector (" +
                                                  std::to_string(self.dim()) + "), got " +
                                                  shape_text(u.shape()));
-    if (!(self.A().ndim() == 2))
+    }
+    if (!(self.A().ndim() == 2)) {
         CORA_FAIL(Error::not_supported,
                   std::string("affine_solution: it supports a single system, not a batch of "
                               "matrices A"));
+    }
 }
 
 } // namespace
@@ -61,7 +63,9 @@ AffineSolution LinearSys::affine_solution(const Zonotope &X, const Tensor &u, do
                                           int taylor_terms) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, X, u, time_step, taylor_terms);
+    if (checks.on()) {
+        aux_check_inputs(*this, X, u, time_step, taylor_terms);
+    }
 
     // 1. the powers of A
     TaylorLinSys taylor(A());

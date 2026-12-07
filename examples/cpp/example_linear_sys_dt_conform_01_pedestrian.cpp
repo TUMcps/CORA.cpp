@@ -87,7 +87,9 @@ int main() {
     std::cout << "cost (interval norm of the output sets): " << result.cost.item() << "\n";
     const std::vector<double> alpha = result.scaling.data();
     std::cout << "scaling factors of R0 and U:";
-    for (const double a : alpha) std::cout << " " << a;
+    for (const double a : alpha) {
+        std::cout << " " << a;
+    }
     std::cout << "\n";
     const ConformCheck check = sys.isconform(suite, result.sets);
     std::cout << "every measurement in its reachable set: " << (check.conform ? "yes" : "no")

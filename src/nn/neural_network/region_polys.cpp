@@ -72,11 +72,12 @@ void aux_check_inputs(double tol, int order, double l_max, double u_max, double 
                       double d_end, const std::vector<double> &p_start,
                       const std::vector<double> &p_end) {
     if (!(tol > 0 && order >= 1 && l_max < u_max && d_start >= 0 && d_end >= 0 &&
-          !p_start.empty() && !p_end.empty()))
+          !p_start.empty() && !p_end.empty())) {
         CORA_FAIL(Error::wrong_value,
                   "find_region_polys: tol > 0, order >= 1, l_max < u_max, radii >= 0 and "
                   "outer polynomials, got tol = " +
                       std::to_string(tol) + ", order = " + std::to_string(order));
+    }
 }
 
 
@@ -90,10 +91,11 @@ RegionPoly aux_region_from_below(Activation activation, double tol, int order, d
     while (d > tol) {
         if (std::isfinite(d)) {
             u_i = l + (u_i - l) * 0.5;
-            if (u_i - l < tol)
+            if (u_i - l < tol) {
                 CORA_FAIL(Error::not_converged, "find_region_polys: no polynomial at [" +
                                                     std::to_string(l) + ", " + std::to_string(u) +
                                                     "], reached " + std::to_string(u_i));
+            }
         }
         const PrivApprox fit = aux_fit(activation, l, u_i, order);
         p = fit.coeffs;
@@ -102,7 +104,9 @@ RegionPoly aux_region_from_below(Activation activation, double tol, int order, d
     // a lower order while it stays within tol
     for (int o = order - 1; o >= 0; --o) {
         const PrivApprox lower = aux_fit(activation, l, u_i, o);
-        if (lower.d >= tol) break;
+        if (lower.d >= tol) {
+            break;
+        }
         p = lower.coeffs;
         d = lower.d;
     }
@@ -116,10 +120,11 @@ RegionPoly aux_region_from_above(Activation activation, double tol, int order, d
     while (d > tol) {
         if (std::isfinite(d)) {
             l_i = u - (u - l_i) / 2;
-            if (u - l_i < tol)
+            if (u - l_i < tol) {
                 CORA_FAIL(Error::not_converged, "find_region_polys: no polynomial at [" +
                                                     std::to_string(l) + ", " + std::to_string(u) +
                                                     "], reached " + std::to_string(l_i));
+            }
         }
         // the polynomial, then its error again (CORA calls computeApproxError on it)
         const PrivApprox fit =
@@ -137,7 +142,9 @@ void aux_fill_regions(std::vector<RegionPoly> &regions, Activation activation, d
     while (l < u) {
         regions.push_back(aux_region_from_below(activation, tol, order, l, u));
         l = regions.back().u;
-        if (l == u) break;
+        if (l == u) {
+            break;
+        }
         regions.push_back(aux_region_from_above(activation, tol, order, l, u));
         u = regions.back().l;
     }
@@ -159,8 +166,11 @@ CORA_FROM_NUMBERS std::vector<double> NeuralNetwork::merge_buckets(Activation ac
     // 2. the buckets found
     std::vector<double> buckets;
     // 3. the finite values of the activation at the infinities
-    for (const double v : priv_apply(activation, limits).data())
-        if (std::isfinite(v)) buckets.push_back(v);
+    for (const double v : priv_apply(activation, limits).data()) {
+        if (std::isfinite(v)) {
+            buckets.push_back(v);
+        }
+    }
     // 4. the buckets
     return buckets;
 }
@@ -174,12 +184,18 @@ NeuralNetwork::find_region_polys(Activation activation, double tol, int order, d
                                  const std::vector<double> &p_end, double d_end) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol, order, l_max, u_max, d_start, d_end, p_start, p_end);
+    if (checks.on()) {
+        aux_check_inputs(tol, order, l_max, u_max, d_start, d_end, p_start, p_end);
+    }
 
     // 1. the start and end polynomials are expected to be within tol
-    if (d_start > tol) warn("CORA:nn", "findRegionPolys: dStart > tol.");
+    if (d_start > tol) {
+        warn("CORA:nn", "findRegionPolys: dStart > tol.");
+    }
     // 2. fail if the end polynomial is off
-    if (d_end > tol) warn("CORA:nn", "findRegionPolys: dEnd > tol.");
+    if (d_end > tol) {
+        warn("CORA:nn", "findRegionPolys: dEnd > tol.");
+    }
 
     // 3. the outer regions, and those between them from both sides
     std::vector<RegionPoly> regions{{-kInfinity, l_max, p_start, d_start}};

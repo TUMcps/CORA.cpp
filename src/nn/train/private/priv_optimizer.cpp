@@ -37,10 +37,11 @@ namespace cora {
 std::unique_ptr<torch::optim::Optimizer>
 make_optimizer(const std::vector<torch::Tensor> &parameters, const OptimizerOptions &options) {
     options.validate();
-    if (options.kind == OptimizerOptions::Kind::sgd)
+    if (options.kind == OptimizerOptions::Kind::sgd) {
         return std::make_unique<torch::optim::SGD>(parameters, torch::optim::SGDOptions(options.lr)
                                                                    .momentum(options.momentum)
                                                                    .weight_decay(options.lambda));
+    }
     return std::make_unique<torch::optim::Adam>(parameters,
                                                 torch::optim::AdamOptions(options.lr)
                                                     .betas({options.beta1, options.beta2})
@@ -50,11 +51,17 @@ make_optimizer(const std::vector<torch::Tensor> &parameters, const OptimizerOpti
 }
 
 void clip_grad_norm(const std::vector<torch::Tensor> &parameters, double max_norm) {
+    // the global norm of the gradients
     torch::NoGradGuard no_grad;
     std::vector<torch::Tensor> norms;
-    for (const torch::Tensor &p : parameters)
-        if (p.grad().defined()) norms.push_back(p.grad().norm());
-    if (norms.empty()) return;
+    for (const torch::Tensor &p : parameters) {
+        if (p.grad().defined()) {
+            norms.push_back(p.grad().norm());
+        }
+    }
+    if (norms.empty()) {
+        return;
+    }
     // torch's clip_grad_norm_ on the device: scale by max_norm / (norm + 1e-6) where that is < 1
     const torch::Tensor total = torch::stack(norms).norm();
     const torch::Tensor scale =
@@ -62,31 +69,39 @@ void clip_grad_norm(const std::vector<torch::Tensor> &parameters, double max_nor
              .reciprocal() *
          max_norm)
             .clamp_max(1.0);
-    for (const torch::Tensor &p : parameters)
-        if (p.grad().defined()) p.mutable_grad().mul_(scale);
+    for (const torch::Tensor &p : parameters) {
+        if (p.grad().defined()) {
+            p.mutable_grad().mul_(scale);
+        }
+    }
 }
 
 void scale_lr(torch::optim::Optimizer &optimizer, double factor) {
     for (auto &group : optimizer.param_groups()) {
         auto &options = group.options();
-        if (auto *sgd = dynamic_cast<torch::optim::SGDOptions *>(&options))
+        if (auto *sgd = dynamic_cast<torch::optim::SGDOptions *>(&options)) {
             sgd->lr(sgd->lr() * factor);
+        }
         // the options of Adam, as torch has them
-        else if (auto *adam = dynamic_cast<torch::optim::AdamOptions *>(&options))
+        else if (auto *adam = dynamic_cast<torch::optim::AdamOptions *>(&options)) {
             adam->lr(adam->lr() * factor);
-        else if (auto *adamw = dynamic_cast<torch::optim::AdamWOptions *>(&options))
+        } else if (auto *adamw = dynamic_cast<torch::optim::AdamWOptions *>(&options)) {
             adamw->lr(adamw->lr() * factor);
+        }
     }
 }
 
 double current_lr(const torch::optim::Optimizer &optimizer) {
     const torch::optim::OptimizerOptions &options = optimizer.param_groups().front().options();
-    if (const auto *sgd = dynamic_cast<const torch::optim::SGDOptions *>(&options))
+    if (const auto *sgd = dynamic_cast<const torch::optim::SGDOptions *>(&options)) {
         return sgd->lr();
-    if (const auto *adam = dynamic_cast<const torch::optim::AdamOptions *>(&options))
+    }
+    if (const auto *adam = dynamic_cast<const torch::optim::AdamOptions *>(&options)) {
         return adam->lr();
-    if (const auto *adamw = dynamic_cast<const torch::optim::AdamWOptions *>(&options))
+    }
+    if (const auto *adamw = dynamic_cast<const torch::optim::AdamWOptions *>(&options)) {
         return adamw->lr();
+    }
     return 0.0;
 }
 

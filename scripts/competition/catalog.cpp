@@ -35,8 +35,11 @@ Params::Params(const std::string &params) {
 }
 
 bool known(const char *const *list, std::size_t n, const std::string &name) {
-    for (std::size_t i = 0; i < n; ++i)
-        if (name == list[i]) return true;
+    for (std::size_t i = 0; i < n; ++i) {
+        if (name == list[i]) {
+            return true;
+        }
+    }
     // the loop found no entry: the name is not in the list
     return false;
 }

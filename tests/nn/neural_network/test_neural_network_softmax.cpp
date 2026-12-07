@@ -31,15 +31,18 @@ namespace {
 /// softmax(x) of n logits as the ONNX front end lowers it: 1 / sum_j exp(x_j - x_i).
 NeuralNetwork softmax_network(int64_t n) {
     std::vector<double> diff(std::size_t(n * n * n), 0.0), sum(std::size_t(n * n * n), 0.0);
-    for (int64_t i = 0; i < n; ++i)
+    for (int64_t i = 0; i < n; ++i) {
         for (int64_t j = 0; j < n; ++j) {
             // row (i, j) of the differences: x_j - x_i
             diff[std::size_t((i * n + j) * n + j)] += 1.0;
             diff[std::size_t((i * n + j) * n + i)] -= 1.0;
             sum[std::size_t(i * n * n + i * n + j)] = 1.0;
         }
+    }
     std::vector<double> eye(std::size_t(n * n), 0.0);
-    for (int64_t i = 0; i < n; ++i) eye[std::size_t(i * n + i)] = 1.0;
+    for (int64_t i = 0; i < n; ++i) {
+        eye[std::size_t(i * n + i)] = 1.0;
+    }
     const std::vector<double> zero(std::size_t(n * n), 0.0);
     return NeuralNetwork(
         {{Tensor::from_data(diff, {n * n, n}), Tensor::from_data(zero, {n * n})},
@@ -51,10 +54,14 @@ NeuralNetwork softmax_network(int64_t n) {
 /// The softmax of a point.
 std::vector<double> aux_softmax(const std::vector<double> &x) {
     double total = 0;
-    for (const double v : x) total += std::exp(v);
+    for (const double v : x) {
+        total += std::exp(v);
+    }
     std::vector<double> y;
     y.reserve(x.size());
-    for (const double v : x) y.push_back(std::exp(v) / total);
+    for (const double v : x) {
+        y.push_back(std::exp(v) / total);
+    }
     return y;
 }
 
@@ -104,12 +111,14 @@ void lower_end_at_the_minimum(const std::string &b) {
         const long double me = e.slope.item(), mr = r.slope.item();
         // exp: the minimum over the line at log m, where it lies in [l, u]
         const long double xe = std::log(me);
-        if (me > 0 && xe >= l && xe <= u)
+        if (me > 0 && xe >= l && xe <= u) {
             violations += std::exp(xe) - me * xe < (long double)(e.offset.item()) - e.radius.item();
+        }
         // the reciprocal after 1: the minimum at 1 / sqrt(-m), where it lies in [max(l, 1), u]
         const long double xr = 1.0L / std::sqrt(-mr);
-        if (xr >= std::max(l, 1.0) && xr <= u)
+        if (xr >= std::max(l, 1.0) && xr <= u) {
             violations += 1.0L / xr - mr * xr < (long double)(r.offset.item()) - r.radius.item();
+        }
     }
     check(violations == 0, b + ": the lines of exp and 1 / max(x, 1) hold at their minima");
 }
@@ -129,8 +138,9 @@ void softmax_of_a_box(const std::string &b) {
         const std::vector<double> x{c[0] + r[0] * d0 / 2.0, c[1] + r[1] * d1 / 2.0,
                                     c[2] + r[2] * d2 / 2.0};
         const std::vector<double> y = aux_softmax(x);
-        for (std::size_t i = 0; i < 3; ++i)
+        for (std::size_t i = 0; i < 3; ++i) {
             violations += y[i] < I.inf().data()[i] || y[i] > I.sup().data()[i];
+        }
     }
     check(violations == 0, b + ": the softmax of a box holds 125 sampled points");
     check(I.inf().data()[1] > 0.0 && I.sup().data()[2] < 1.0,
@@ -208,7 +218,9 @@ void heuristics_through_the_activations(const std::string &b) {
             o.num_init_gens = 1;
             o.exact_backprop = exact;
             o.mini_batch_size = 16;
-            if (b == "lean") o.dtype = DType::float64;
+            if (b == "lean") {
+                o.dtype = DType::float64;
+            }
             const std::string status =
                 nn.verify(aux_below({0.6, 0.6}, {1.4, 1.4}, 0, 1, least - 100.0), 10, o).status;
             check(status == "unsat", b + ": a gradient heuristic decides through activation " +
@@ -266,7 +278,9 @@ void negative_slopes(const std::string &b) {
         const ZonoInput in = net.input_zonotope(Tensor({{center, 0.0}}), Tensor({{0.3, 0.4}}));
         const ZonoPropagation out = net.forward(in.c, in.dr, in.G, Tensor(), nullptr, false);
         double rad = out.G.abs().sum(1).reshape({1}).item();
-        if (out.dr.defined()) rad += out.dr.reshape({1}).item();
+        if (out.dr.defined()) {
+            rad += out.dr.reshape({1}).item();
+        }
         const double c = out.c.reshape({1}).item();
         // sampled points of the box inside the bounds
         for (int s = 0; s < 400; ++s) {

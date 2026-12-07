@@ -60,12 +60,20 @@ Rows aux_rows(const ConZonotope::Cut &cut) {
     const Vec C = priv_host_rows(cut.C), d = priv_host_rows(cut.d), A = priv_host_rows(cut.A),
               b = priv_host_rows(cut.b);
     rows.a = C;
-    for (const double x : d) rows.r.push_back(x + 0.0);
+    for (const double x : d) {
+        rows.r.push_back(x + 0.0);
+    }
     // an equality is its two halves
     rows.a.insert(rows.a.end(), A.begin(), A.end());
-    for (const double x : b) rows.r.push_back(x + 0.0);
-    for (const double x : A) rows.a.push_back(-x);
-    for (const double x : b) rows.r.push_back(-x + 0.0);
+    for (const double x : b) {
+        rows.r.push_back(x + 0.0);
+    }
+    for (const double x : A) {
+        rows.a.push_back(-x);
+    }
+    for (const double x : b) {
+        rows.r.push_back(-x + 0.0);
+    }
     return rows;
 }
 
@@ -124,15 +132,20 @@ FactorBox aux_contract(const Rows &rows, int passes) {
     for (int k = 0; k < passes; ++k) {
         const Vec before_lo = box.lo, before_hi = box.hi;
         aux_pass(rows, box.lo, box.hi);
-        if (aux_same(box.lo, before_lo) && aux_same(box.hi, before_hi)) break;
+        if (aux_same(box.lo, before_lo) && aux_same(box.hi, before_hi)) {
+            break;
+        }
     }
     return box;
 }
 
 /// Whether a factor has no value: the constraints have no point.
 bool aux_has_empty_range(const FactorBox &box) {
-    for (std::size_t j = 0; j < box.lo.size(); ++j)
-        if (box.lo[j] > box.hi[j]) return true;
+    for (std::size_t j = 0; j < box.lo.size(); ++j) {
+        if (box.lo[j] > box.hi[j]) {
+            return true;
+        }
+    }
     return false;
 }
 
@@ -162,11 +175,13 @@ Interval aux_image_box(const Tensor &c, const Tensor &G, const FactorBox &box) {
 
 /// Raises if the inputs of ConZonotope::interval_tight are wrong.
 void aux_check_inputs(const Tensor &c, int passes) {
-    if (!(c.ndim() == 1))
+    if (!(c.ndim() == 1)) {
         CORA_FAIL(Error::not_supported, std::string("interval_tight: a single set, not a batch"));
-    if (!(passes >= 0))
+    }
+    if (!(passes >= 0)) {
         CORA_FAIL(Error::wrong_value,
                   "interval_tight: passes must be nonnegative, got " + std::to_string(passes));
+    }
 }
 
 } // namespace
@@ -183,7 +198,9 @@ Interval ConZonotope::Cut::interval_tight(int passes) const {
     // 2. the factor ranges contracted pass by pass
     const FactorBox box = aux_contract(rows, passes);
     // 3. a factor without a value: the constraints have no point
-    if (aux_has_empty_range(box)) return Interval::empty(c.shape()[0]);
+    if (aux_has_empty_range(box)) {
+        return Interval::empty(c.shape()[0]);
+    }
     // 4. the box of the image
     return aux_image_box(c, G, box);
 }
@@ -191,7 +208,9 @@ Interval ConZonotope::Cut::interval_tight(int passes) const {
 Interval ConZonotope::interval_tight(int passes) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(c_, passes);
+    if (checks.on()) {
+        aux_check_inputs(c_, passes);
+    }
 
     // 1. the set as a cut without rows of its own
     return Cut{

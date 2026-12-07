@@ -42,12 +42,14 @@ namespace {
 /// Raises if the inputs of ZonoBundle::generate_random are wrong.
 void aux_check_inputs(const std::optional<int64_t> &dimension,
                       const std::optional<int64_t> &nr_zonotopes) {
-    if (!(!dimension || *dimension >= 1))
+    if (!(!dimension || *dimension >= 1)) {
         CORA_FAIL(Error::wrong_value, "generate_random: the dimension must be at least 1, got " +
                                           std::to_string(*dimension));
-    if (!(!nr_zonotopes || *nr_zonotopes >= 1))
+    }
+    if (!(!nr_zonotopes || *nr_zonotopes >= 1)) {
         CORA_FAIL(Error::wrong_value, "generate_random: nr_zonotopes must be at least 1, got " +
                                           std::to_string(*nr_zonotopes));
+    }
 }
 
 /// The number of zonotopes: given, else CORA's 1 + randi(4) (the draw is made either way).
@@ -85,7 +87,9 @@ CORA_FROM_NUMBERS std::vector<Zonotope> aux_members(Rng &rng, int64_t n, int64_t
                                                     const std::vector<double> &p) {
     std::vector<Zonotope> members;
     members.reserve(std::size_t(k));
-    for (int64_t i = 0; i < k; ++i) members.push_back(aux_member(rng, n, p));
+    for (int64_t i = 0; i < k; ++i) {
+        members.push_back(aux_member(rng, n, p));
+    }
     return members;
 }
 
@@ -98,7 +102,9 @@ CORA_FROM_NUMBERS ZonoBundle ZonoBundle::generate_random(Rng &rng, std::optional
                                                          std::optional<int64_t> nr_zonotopes) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(dimension, nr_zonotopes);
+    if (checks.on()) {
+        aux_check_inputs(dimension, nr_zonotopes);
+    }
 
     // 1. the dimension
     const int64_t n = dimension ? *dimension : priv_random_dimension(rng);

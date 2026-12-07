@@ -81,11 +81,12 @@ void rdivide_encloses_the_image(const std::string &b) {
         const Tensor x = I.rand_point(20, rng).matrix_transpose(),
                      y = D.rand_point(20, rng).matrix_transpose();
         bool inside = true;
-        for (int k = 0; k < 20; ++k)
+        for (int k = 0; k < 20; ++k) {
             inside =
                 inside &&
                 R.contains(
                     x.slice(-1, k, k + 1).squeeze(-1).divide(y.slice(-1, k, k + 1).squeeze(-1)));
+        }
         check(inside, b + ": x / y is in the result");
     }
 }

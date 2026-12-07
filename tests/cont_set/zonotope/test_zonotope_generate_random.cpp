@@ -35,7 +35,9 @@ void generate_random_follows_cora(const std::string &b) {
     bool short_enough = true;
     for (int j = 0; j < 8; ++j) {
         double norm = 0.0;
-        for (int i = 0; i < 5; ++i) norm += G[i * 8 + j] * G[i * 8 + j];
+        for (int i = 0; i < 5; ++i) {
+            norm += G[i * 8 + j] * G[i * 8 + j];
+        }
         short_enough &= std::sqrt(norm) <= 1.0 + 1e-12;
     }
     check(short_enough, b + ": generators are at most unit length");
@@ -56,7 +58,9 @@ void generate_random_options(const std::string &b) {
     for (const char *distribution : {"exp", "gamma"}) {
         const Zonotope W = Zonotope::generate_random(rng, 2, std::nullopt, 400, distribution);
         const std::vector<double> G = W.generators().data();
-        for (int j = 0; j < 400; ++j) longest = std::max(longest, std::hypot(G[j], G[400 + j]));
+        for (int j = 0; j < 400; ++j) {
+            longest = std::max(longest, std::hypot(G[j], G[400 + j]));
+        }
     }
     check(longest > 1.0, b + ": exponential and gamma lengths exceed the uniform bound");
     check(test::raises([&] { Zonotope::generate_random(rng, 2, center); }, Error::wrong_value),

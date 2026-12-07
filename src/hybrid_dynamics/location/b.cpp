@@ -36,10 +36,11 @@ const std::optional<Tensor> &Location::B() const {
     // 2. the input matrix of the flow
     return std::visit(
         [](const auto &f) -> const std::optional<Tensor> & {
-            if constexpr (std::is_same_v<std::decay_t<decltype(f)>, NonlinearSys>)
+            if constexpr (std::is_same_v<std::decay_t<decltype(f)>, NonlinearSys>) {
                 return none;
-            else
+            } else {
                 return f.B();
+            }
         },
         flow_);
 }

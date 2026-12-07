@@ -37,13 +37,15 @@ void box_encloses_and_is_tight(const std::string &b) {
     const Zonotope A = test::random_set(rng, 3, 4, 0.5);
     const Interval box = A.interval();
     bool inside = true;
-    for (int trial = 0; trial < 30; ++trial)
+    for (int trial = 0; trial < 30; ++trial) {
         inside = inside && box.contains(test::member(A, test::coefficients(rng, 4)), 1e-12);
+    }
     check(inside, b + ": every member is in the box");
     // the corner b_i = sign(G_i[0, 0]) maximizes the entry (0, 0)
     std::vector<double> corner;
-    for (const double g : A.generators().slice(-1, 0, 1).slice(-2, 0, 1).data())
+    for (const double g : A.generators().slice(-1, 0, 1).slice(-2, 0, 1).data()) {
         corner.push_back(g >= 0 ? 1.0 : -1.0);
+    }
     const Tensor reached = test::member(A, corner), bound = box.interval().sup();
     check(close(reached.slice(0, 0, 1).slice(1, 0, 1), bound.slice(0, 0, 1).slice(1, 0, 1), 1e-12),
           b + ": the upper bound is attained");

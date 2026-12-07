@@ -52,7 +52,9 @@ std::vector<int64_t> aux_batch(const Polytope &P) {
 
 /// Raises if the product is refused: the polytopes must have one batch shape.
 void aux_check_inputs(const Polytope &P1, const Polytope &P2) {
-    if (aux_batch(P1) == aux_batch(P2)) return;
+    if (aux_batch(P1) == aux_batch(P2)) {
+        return;
+    }
     CORA_FAIL(Error::dimension_mismatch,
               "cart_prod: the sets must have the same batch shape, got " +
                   shape_text(aux_data(P1).shape()) + " and " + shape_text(aux_data(P2).shape()));
@@ -60,13 +62,15 @@ void aux_check_inputs(const Polytope &P1, const Polytope &P2) {
 
 /// Raises if the point is refused: it must be a vector (..., n).
 void aux_check_point(const Tensor &p) {
-    if (!p.defined() || p.ndim() < 1)
+    if (!p.defined() || p.ndim() < 1) {
         CORA_FAIL(Error::dimension_mismatch, "cart_prod: the point must be a vector (n)");
-    if (p.ndim() != 1)
+    }
+    if (p.ndim() != 1) {
         CORA_FAIL(
             Error::not_supported,
             "cart_prod: the Cartesian product is only supported for single points, got the shape " +
                 shape_text(p.shape()));
+    }
 }
 
 
@@ -96,7 +100,9 @@ void aux_check_inputs(const Tensor &p, const Polytope &P) {
 Polytope aux_product(const Polytope &P1, const Polytope &P2) {
     if (!P1.is_h_rep() && !P2.is_h_rep()) {
         const int64_t n1 = P1.dim(), n2 = P2.dim(), m1 = P1.V().size(-2), m2 = P2.V().size(-2);
-        if (m1 * m2 == 0) return Polytope(zeros_block(P1.V(), 0, n1 + n2));
+        if (m1 * m2 == 0) {
+            return Polytope(zeros_block(P1.V(), 0, n1 + n2));
+        }
         // [repelem(V1, 1, m2); repmat(V2, 1, m1)] in rows: the vertex pairs side by side
         std::vector<int64_t> first(std::size_t(m1 * m2)), second(std::size_t(m1 * m2));
         for (int64_t k = 0; k < m1 * m2; ++k) {
@@ -120,7 +126,9 @@ Polytope aux_product(const Polytope &P1, const Polytope &P2) {
 Polytope Polytope::cart_prod(const Polytope &P2) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, P2);
+    if (checks.on()) {
+        aux_check_inputs(*this, P2);
+    }
 
     // 1. the product
     return aux_product(*this, P2);
@@ -129,7 +137,9 @@ Polytope Polytope::cart_prod(const Polytope &P2) const {
 Polytope Polytope::cart_prod(const Interval &I) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, priv_polytope_of_interval(I));
+    if (checks.on()) {
+        aux_check_inputs(*this, priv_polytope_of_interval(I));
+    }
 
     // 1. a box is the polytope of its bounds
     const Polytope P2 = priv_polytope_of_interval(I);
@@ -143,7 +153,9 @@ Polytope Polytope::cart_prod(const Interval &I) const {
 Polytope Polytope::cart_prod(const Tensor &p) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, p);
+    if (checks.on()) {
+        aux_check_inputs(*this, p);
+    }
 
     // 1. a point is a polytope of one vertex
     const Polytope P2 = aux_point(p);
@@ -154,7 +166,9 @@ Polytope Polytope::cart_prod(const Tensor &p) const {
 Polytope Polytope::cart_prod(const Tensor &p, const Polytope &P) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(p, P);
+    if (checks.on()) {
+        aux_check_inputs(p, P);
+    }
 
     // 1. a point is a polytope of one vertex
     const Polytope P1 = aux_point(p);

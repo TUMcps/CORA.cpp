@@ -35,7 +35,9 @@ StlInterval StlInterval::right_closure() const {
     InputChecks checks;
 
     // 1. empty or unbounded: nothing to close
-    if (empty_ || std::isinf(upper_)) return *this;
+    if (empty_ || std::isinf(upper_)) {
+        return *this;
+    }
     // 2. the upper end closed
     return {lower_, upper_, lc_, true};
 }

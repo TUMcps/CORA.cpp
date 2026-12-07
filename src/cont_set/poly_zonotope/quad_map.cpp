@@ -45,12 +45,13 @@ Tensor aux_products(const Tensor &Gext, const std::vector<Tensor> &Q) {
     const int64_t N = Gext.shape()[0];
     std::vector<int64_t> upper, lower;
     std::vector<double> weight;
-    for (int64_t j = 0; j < N; ++j)
+    for (int64_t j = 0; j < N; ++j) {
         for (int64_t k = j; k < N; ++k) {
             upper.push_back(j * N + k);
             lower.push_back(k * N + j);
             weight.push_back(k == j ? 0.0 : 1.0);
         }
+    }
     const Tensor w = Tensor::like(Gext, weight, {1, int64_t(weight.size())});
     std::vector<Tensor> rows;
     for (const Tensor &Qi : Q) {
@@ -63,12 +64,15 @@ Tensor aux_products(const Tensor &Gext, const std::vector<Tensor> &Q) {
 /// The exponents of the products (j, k), j <= k, of the columns of Eext.
 Exponents aux_exponents(const Exponents &Eext) {
     Exponents out;
-    for (std::size_t j = 0; j < Eext.size(); ++j)
+    for (std::size_t j = 0; j < Eext.size(); ++j) {
         for (std::size_t k = j; k < Eext.size(); ++k) {
             std::vector<int> col = Eext[j];
-            for (std::size_t i = 0; i < col.size(); ++i) col[i] += Eext[k][i];
+            for (std::size_t i = 0; i < col.size(); ++i) {
+                col[i] += Eext[k][i];
+            }
             out.push_back(std::move(col));
         }
+    }
     return out;
 }
 
@@ -94,8 +98,9 @@ PolyZonotope aux_zonotope_map(const PolyZonotope &S, const std::vector<Tensor> &
 /// the dependent part; zero if there is no independent generator.
 Independent aux_independent_part(const PolyZonotope &S, const std::vector<Tensor> &Q) {
     const auto m = int64_t(Q.size());
-    if (S.independent_generators().shape()[0] == 0)
+    if (S.independent_generators().shape()[0] == 0) {
         return {S.center().zeros_like({m}), S.generators().zeros_like({0, m})};
+    }
     const Zonotope R = Zonotope(S.center().zeros_like(), S.independent_generators());
     const Zonotope Dnoc =
         PolyZonotope(S.center(), S.generators(), S.generators().zeros_like({0, S.dim()}),
@@ -111,13 +116,16 @@ Independent aux_independent_part(const PolyZonotope &S, const std::vector<Tensor
 
 /// Raises if the inputs of PolyZonotope::quad_map are wrong.
 void aux_check_inputs(const PolyZonotope &self, const std::vector<Tensor> &Q) {
-    if (!(!Q.empty()))
+    if (!(!Q.empty())) {
         CORA_FAIL(Error::wrong_value, std::string("quad_map: Q needs at least one matrix"));
-    for (const Tensor &Qi : Q)
-        if (!(Qi.ndim() == 2 && Qi.shape()[0] == self.dim() && Qi.shape()[1] == self.dim()))
+    }
+    for (const Tensor &Qi : Q) {
+        if (!(Qi.ndim() == 2 && Qi.shape()[0] == self.dim() && Qi.shape()[1] == self.dim())) {
             CORA_FAIL(Error::dimension_mismatch,
                       "quad_map: every matrix must be (" + std::to_string(self.dim()) + ", " +
                           std::to_string(self.dim()) + "), got " + shape_text(Qi.shape()));
+        }
+    }
 }
 
 } // namespace
@@ -128,10 +136,14 @@ void aux_check_inputs(const PolyZonotope &self, const std::vector<Tensor> &Q) {
 PolyZonotope PolyZonotope::quad_map(const std::vector<Tensor> &Q) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, Q);
+    if (checks.on()) {
+        aux_check_inputs(*this, Q);
+    }
 
     // 1. no dependent part: the quadratic map of the zonotope
-    if (num_dependent() == 0) return aux_zonotope_map(*this, Q);
+    if (num_dependent() == 0) {
+        return aux_zonotope_map(*this, Q);
+    }
     // 2. the dependent part: all products of the rows of [c; G]
     const Tensor Gquad = aux_products(Tensor::concat({c_.expand_dims(0), G_}, -2), Q);
     // 3. the exponents of the products, the center with exponent 0

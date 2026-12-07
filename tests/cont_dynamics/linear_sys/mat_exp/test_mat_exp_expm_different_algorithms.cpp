@@ -49,8 +49,9 @@ void results_enclose(const std::string &b) {
     bool inside = true;
     for (const int style : {0, 1, 2, 4}) {
         const std::optional<Interval> E = mat_exp::expm_different_algorithms(A, 7, style);
-        for (int trial = 0; trial < 10; ++trial)
+        for (int trial = 0; trial < 10; ++trial) {
             inside = inside && E && E->contains(test::member(A, rng).expm(), 1e-12);
+        }
     }
     check(inside, b + ": exp of members");
     const Interval E =

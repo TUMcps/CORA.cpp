@@ -41,7 +41,9 @@ class ExactTime {
 
     /// The double x (finite) exactly: its 53-bit mantissa placed at its exponent.
     explicit ExactTime(double x) {
-        if (x == 0 || !std::isfinite(x)) return;
+        if (x == 0 || !std::isfinite(x)) {
+            return;
+        }
         int e = 0;
         const double f = std::frexp(std::abs(x), &e); // |x| = f 2^e, f in [0.5, 1)
         auto mantissa = static_cast<std::uint64_t>(std::ldexp(f, 53));
@@ -51,8 +53,12 @@ class ExactTime {
             at = 0;
         }
         words_[std::size_t(at / 64)] = mantissa << (at % 64);
-        if (at % 64 != 0) words_[std::size_t(at / 64) + 1] = mantissa >> (64 - at % 64);
-        if (x < 0) *this = negated();
+        if (at % 64 != 0) {
+            words_[std::size_t(at / 64) + 1] = mantissa >> (64 - at % 64);
+        }
+        if (x < 0) {
+            *this = negated();
+        }
     }
 
 
@@ -77,7 +83,9 @@ class ExactTime {
         ExactTime out;
         for (int bit = 31; bit >= 0; --bit) {
             out = out + out;
-            if ((k >> bit) & 1U) out = out + *this;
+            if ((k >> bit) & 1U) {
+                out = out + *this;
+            }
         }
         return out;
     }
@@ -90,17 +98,27 @@ class ExactTime {
 
     /// The nearest double (ties to even).
     double nearest() const {
-        if (negative()) return -negated().nearest();
+        if (negative()) {
+            return -negated().nearest();
+        }
         const int top = highest_bit();
-        if (top < 0) return 0.0;
+        if (top < 0) {
+            return 0.0;
+        }
         // the 53 bits from the highest, then the bit after them and whether any below is set
         const int low = top >= 52 ? top - 52 : 0;
         std::uint64_t mantissa = 0;
-        for (int i = top; i >= low; --i) mantissa = 2 * mantissa + bit(i);
+        for (int i = top; i >= low; --i) {
+            mantissa = 2 * mantissa + bit(i);
+        }
         bool sticky = false;
-        for (int i = low - 2; i >= 0 && !sticky; --i) sticky = bit(i) != 0;
+        for (int i = low - 2; i >= 0 && !sticky; --i) {
+            sticky = bit(i) != 0;
+        }
         const bool half = low > 0 && bit(low - 1) != 0;
-        if (half && (sticky || (mantissa & 1U) != 0)) ++mantissa;
+        if (half && (sticky || (mantissa & 1U) != 0)) {
+            ++mantissa;
+        }
         return std::ldexp(static_cast<double>(mantissa), low - kFraction);
     }
 
@@ -108,26 +126,37 @@ class ExactTime {
     /// numerator rounded as it is built from its highest bit (v = 2 v + bit), over the denominator.
     double rat_up() const {
         const int top = highest_bit();
-        if (negative() || top < 0) return 0.0;
+        if (negative() || top < 0) {
+            return 0.0;
+        }
         int zeros = 0;
-        while (zeros < kFraction && bit(zeros) == 0) ++zeros; // the factors 2 of the numerator
+        while (zeros < kFraction && bit(zeros) == 0) {
+            ++zeros; // the factors 2 of the numerator
+        }
         double numerator = 0;
         for (int i = top; i >= zeros; --i) {
             numerator = numerator + numerator;
-            if (bit(i) != 0) numerator = numerator + 1.0;
+            if (bit(i) != 0) {
+                numerator = numerator + 1.0;
+            }
         }
         return numerator / std::ldexp(1.0, kFraction - zeros);
     }
 
     /// The exact value as the oracle's text m*2^e: the integer of 2^-1074 in decimal.
     std::string text() const {
-        if (negative()) return "-" + negated().text();
+        if (negative()) {
+            return "-" + negated().text();
+        }
         // the decimal digits, nine at a time, from the remainders of division by 10^9
         std::array<std::uint64_t, kWords> rest = words_;
         std::string digits;
         const auto zero = [&] {
-            for (const std::uint64_t w : rest)
-                if (w != 0) return false;
+            for (const std::uint64_t w : rest) {
+                if (w != 0) {
+                    return false;
+                }
+            }
             return true;
         };
         do {
@@ -140,7 +169,9 @@ class ExactTime {
                 remainder = low % kBillion;
             }
             std::string group = std::to_string(remainder);
-            if (!zero()) group.insert(0, 9 - group.size(), '0');
+            if (!zero()) {
+                group.insert(0, 9 - group.size(), '0');
+            }
             digits.insert(0, group);
         } while (!zero());
         return digits + "*2^-" + std::to_string(kFraction);
@@ -157,14 +188,19 @@ class ExactTime {
 
     /// The index of the highest set bit, -1 for 0.
     int highest_bit() const {
-        for (int i = int(kWords) * 64 - 1; i >= 0; --i)
-            if (bit(i) != 0) return i;
+        for (int i = int(kWords) * 64 - 1; i >= 0; --i) {
+            if (bit(i) != 0) {
+                return i;
+            }
+        }
         return -1;
     }
 
     ExactTime negated() const {
         ExactTime inverted;
-        for (std::size_t i = 0; i < kWords; ++i) inverted.words_[i] = ~words_[i];
+        for (std::size_t i = 0; i < kWords; ++i) {
+            inverted.words_[i] = ~words_[i];
+        }
         ExactTime one;
         one.words_[0] = 1;
         return inverted + one;

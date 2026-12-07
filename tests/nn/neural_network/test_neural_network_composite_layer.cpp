@@ -36,7 +36,9 @@ Block aux_branch(double scale, Activation a) {
 /// The branch's function.
 std::vector<double> aux_apply(double scale, Activation a, double x0, double x1) {
     std::vector<double> y{scale * x0 + x1 + 0.1, 0.5 * x0 - scale * x1 - 0.2};
-    for (double &v : y) v = a == Activation::relu ? std::max(v, 0.0) : v;
+    for (double &v : y) {
+        v = a == Activation::relu ? std::max(v, 0.0) : v;
+    }
     return y;
 }
 
@@ -78,8 +80,9 @@ void adding_and_joining(const std::string &b) {
                               cc = out.c.data();
     const std::vector<double> reach = out.G.abs().sum(1).data();
     bool inside = true;
-    for (std::size_t i = 0; i < 2; ++i)
+    for (std::size_t i = 0; i < 2; ++i) {
         inside = inside && std::abs(y0[i] - cc[i]) <= reach[i] + 1e-12;
+    }
     check(inside, b + ": a batch of zonotopes encloses a point");
 }
 
