@@ -8,9 +8,11 @@
 // count as not measured. Every array is a Tensor, so a suite lives on any backend and device.
 //
 // Syntax:
-//           Trajectory T(u, x, y, t);   Trajectory T(u, x, y, {}, dt, "name");
+//           Trajectory T(u, x, y, t);
+//           Trajectory T(u, x, y, {}, dt, "name");
 //           Trajectory S = Trajectory::concat({T1, T2});
-//           Trajectory R = Trajectory::from_points(x, {}, dt);   Tensor X = R.points_at(k);
+//           Trajectory R = Trajectory::from_points(x, {}, dt);
+//           Tensor X = R.points_at(k);
 //
 // Operations:
 //           the constructor (trajectory.cpp), concat (concat.cpp), uniform_time_step

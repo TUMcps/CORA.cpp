@@ -6,7 +6,8 @@
 // precedence on the left (checked at compile time), and found for either order of operands.
 //
 // Syntax:
-//           Set S = detail::lookup(BinaryOp::plus, S1, S2);   binary_pairs();
+//           Set S = detail::lookup(BinaryOp::plus, S1, S2);
+//           binary_pairs();
 //           register_binary(BinaryOp::plus, "Ball", "Zonotope", f);
 //
 // Inputs:

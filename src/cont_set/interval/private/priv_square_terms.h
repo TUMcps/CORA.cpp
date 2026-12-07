@@ -3,7 +3,8 @@
 // The bounds are (lo, hi) and (s, S).
 //
 // Syntax:
-//           auto [lo, hi] = priv_dependent_sums(A);   auto [s, S] = priv_diagonal_pair_sums(A);
+//           auto [lo, hi] = priv_dependent_sums(A);
+//           auto [s, S] = priv_diagonal_pair_sums(A);
 //
 // Inputs:
 //           A - a square interval (..., n, n), the bounds of an interval matrix

@@ -1,7 +1,8 @@
 // error - the identifiers of cora::Error, its one raise, and the warning hook
 //
 // Syntax:
-//           detail::raise(Error::wrong_value, "...");   warn("CORA:deprecated", "...");
+//           detail::raise(Error::wrong_value, "...");
+//           warn("CORA:deprecated", "...");
 //
 // See also: cora/global/error.h
 

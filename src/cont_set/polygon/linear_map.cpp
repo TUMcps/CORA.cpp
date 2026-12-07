@@ -6,7 +6,8 @@
 // pgon) is ContSet's, through this map: CORALean's Polygon.times.
 //
 // Syntax:
-//           Set R = pgon.linear_map(M);   Set R = M * pgon;
+//           Set R = pgon.linear_map(M);
+//           Set R = M * pgon;
 //
 // Inputs:
 //           M - the matrix (2, 2)

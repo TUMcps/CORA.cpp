@@ -4,7 +4,8 @@
 // the exponent matrices and the identifiers on the host; the generators stay tensors.
 //
 // Syntax:
-//           MergedColumns m = priv_merge_columns(G, E);   Union u = priv_merge_ids(id1, id2);
+//           MergedColumns m = priv_merge_columns(G, E);
+//           Union u = priv_merge_ids(id1, id2);
 //
 // See also: poly_zonotope.h
 

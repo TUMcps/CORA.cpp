@@ -1,7 +1,8 @@
 // zono_bundle - lean::ZonoBundle, a zonotope bundle of exact values, computed by CORALean
 //
 // Syntax:
-//           lean::ZonoBundle bundle(cora_bundle);   lean::ZonoBundle r = bundle.intersect(other);
+//           lean::ZonoBundle bundle(cora_bundle);
+//           lean::ZonoBundle r = bundle.intersect(other);
 //           r.nominal();
 //
 // Operations:

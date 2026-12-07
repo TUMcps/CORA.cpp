@@ -6,7 +6,8 @@
 // single initial set: no batches. The sampling time is part of the system.
 //
 // Syntax:
-//           NonlinearSysDT sys(f, n, m, dt);  NonlinearSysDT sys(f, n, m, dt, g, r);
+//           NonlinearSysDT sys(f, n, m, dt);
+//           NonlinearSysDT sys(f, n, m, dt, g, r);
 //           ReachSet<> R = sys.reach({.initial_set = X0, .input_set = U, .t_final = 1}, alg);
 //           ReachSet<> Y = sys.output_set(R, problem, alg);
 //

@@ -12,8 +12,10 @@
 // than a mode of the same one.
 //
 // Syntax:
-//           CtrlEnvironment env(plant, reward, collision, options);   obs = env.reset();
-//           StepResult r = env.step(action);   SetStep s = env.step_set(state, action);
+//           CtrlEnvironment env(plant, reward, collision, options);
+//           obs = env.reset();
+//           StepResult r = env.step(action);
+//           SetStep s = env.step_set(state, action);
 //
 // Inputs:
 //           plant - x' = f(x, u)

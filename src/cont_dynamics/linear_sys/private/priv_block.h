@@ -5,8 +5,10 @@
 // blocks on each other and costs less than the product of the whole set.
 //
 // Syntax:
-//           std::vector<Zonotope> Xb = priv_decompose(X, blocks);   priv_recompose(Xb);
-//           priv_block_mtimes(M, blocks, Xb);   priv_block_plus(Xb, Yb);
+//           std::vector<Zonotope> Xb = priv_decompose(X, blocks);
+//           priv_recompose(Xb);
+//           priv_block_mtimes(M, blocks, Xb);
+//           priv_block_plus(Xb, Yb);
 //
 // Inputs:
 //           blocks - first and last coordinate of each block (0-based, inclusive)

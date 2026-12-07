@@ -6,7 +6,8 @@
 // one member.
 //
 // Syntax:
-//           ZonoBundle bundle({Z1, Z2});   ZonoBundle E = ZonoBundle::empty(n);
+//           ZonoBundle bundle({Z1, Z2});
+//           ZonoBundle E = ZonoBundle::empty(n);
 //           ConZonotope cz = bundle.con_zonotope();
 //
 // Operations:

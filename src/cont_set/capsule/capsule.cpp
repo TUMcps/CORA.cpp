@@ -6,7 +6,11 @@
 // and of a zonotope (its box in the basis of the left singular vectors of [-G, G], rotated back).
 //
 // Syntax:
-//           Capsule C(c, g, r);   Capsule C(c, g);   Capsule C(c);   Capsule C(I);   Capsule C(Z);
+//           Capsule C(c, g, r);
+//           Capsule C(c, g);
+//           Capsule C(c);
+//           Capsule C(I);
+//           Capsule C(Z);
 //
 // Inputs:
 //           c - center (..., n)

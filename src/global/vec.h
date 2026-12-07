@@ -1,7 +1,9 @@
 // vec - the few operations on points of the plane and of space that geometry code needs
 //
 // Syntax:
-//           Point3 n = cross(a, b);   double s = dot(a, b);   double len = norm(a);
+//           Point3 n = cross(a, b);
+//           double s = dot(a, b);
+//           double len = norm(a);
 //           double z = cross(p, q);   (the same for Point, with sub and segment_distance)
 //
 // See also: cora/cont_set/cont_set.h (Point, Point3)

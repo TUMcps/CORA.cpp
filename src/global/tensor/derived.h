@@ -7,7 +7,8 @@
 // tests/global/tensor/test_tensor_overrides.cpp calls both).
 //
 // Syntax:
-//           Tensor E = derived::expm(A);   detail::check_pair(a, b, "add");
+//           Tensor E = derived::expm(A);
+//           detail::check_pair(a, b, "add");
 //
 // See also: tensor.h, derived.cpp, fused.cpp
 

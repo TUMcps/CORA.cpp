@@ -4,7 +4,8 @@
 // mixed-integer solver and "ub_convex" a semidefinite one, neither is supported.
 //
 // Syntax:
-//           val = Z.norm();   val = Z.norm(Tensor::Norm::one, "ub");
+//           val = Z.norm();
+//           val = Z.norm(Tensor::Norm::one, "ub");
 //
 // Inputs:
 //           type - Tensor::Norm: one, two (default), inf or fro (ContSet::norm)

@@ -1,7 +1,8 @@
 // nonlinear_sys - lean::NonlinearSys, lin-adaptive reachability of x' = f(x, u) by CORALean
 //
 // Syntax:
-//           lean::NonlinearSys sys(my_sys);   auto run = sys.reach_adaptive(R0, U, t_final, alg);
+//           lean::NonlinearSys sys(my_sys);
+//           auto run = sys.reach_adaptive(R0, U, t_final, alg);
 //           double v = lean::NonlinearSys::varphi_total_adaptive(alg, varphi, lim, prev, curr);
 //
 // Operations:

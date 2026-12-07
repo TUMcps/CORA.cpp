@@ -8,7 +8,8 @@
 // Immutable: every operation returns a new interval.
 //
 // Syntax:
-//           Interval I(inf, sup);   Interval A = Interval::matrix(inf, sup);
+//           Interval I(inf, sup);
+//           Interval A = Interval::matrix(inf, sup);
 //           Interval A = Interval::from_center_delta(C, D);
 //
 // Operators:

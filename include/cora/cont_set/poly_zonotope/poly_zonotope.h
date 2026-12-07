@@ -9,7 +9,9 @@
 // generators that have the same exponents and drops those that are zero.
 //
 // Syntax:
-//           PolyZonotope pZ(c, G, GI, E, id);   PolyZonotope pZ(Z);   PolyZonotope pZ(I);
+//           PolyZonotope pZ(c, G, GI, E, id);
+//           PolyZonotope pZ(Z);
+//           PolyZonotope pZ(I);
 //
 // Operations:
 //           one file each in src/cont_set/poly_zonotope/, named as CORA's @polyZonotope; the

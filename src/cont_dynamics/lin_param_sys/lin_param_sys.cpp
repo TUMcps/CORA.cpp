@@ -1,7 +1,8 @@
 // lin_param_sys - the constructor of a linear parametric system, as CORA's linParamSys
 //
 // Syntax:
-//           LinParamSys sys(A);   LinParamSys sys(A, B, c, ParamType::varying);
+//           LinParamSys sys(A);
+//           LinParamSys sys(A, B, c, ParamType::varying);
 //
 // Inputs:
 //           A - the matrix zonotope of the system matrices (n, n)

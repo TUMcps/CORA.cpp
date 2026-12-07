@@ -6,7 +6,8 @@
 // (not ported). A halfspace piece is held by its vertices (its outline).
 //
 // Syntax:
-//           Polygon pgon({P1, P2});   Polygon pgon(V);
+//           Polygon pgon({P1, P2});
+//           Polygon pgon(V);
 //
 // Inputs:
 //           pieces - polytopes of two dimensions, bounded, not a batch

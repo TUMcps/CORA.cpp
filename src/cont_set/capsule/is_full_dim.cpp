@@ -4,7 +4,8 @@
 // member.
 //
 // Syntax:
-//           res = C.is_full_dim();   res = C.is_full_dim(tol);
+//           res = C.is_full_dim();
+//           res = C.is_full_dim(tol);
 //
 // Inputs:
 //           tol - checked, relaxes nothing (CORA's isFullDim has none)

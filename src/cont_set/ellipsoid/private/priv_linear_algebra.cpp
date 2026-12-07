@@ -1,7 +1,8 @@
 // priv_linear_algebra - simultaneous diagonalization, congruence and generators of shape matrices
 //
 // Syntax:
-//           auto [T, D] = priv_simdiag(M1, M2, tol);   Tensor Q = priv_congruence(M, Q);
+//           auto [T, D] = priv_simdiag(M1, M2, tol);
+//           Tensor Q = priv_congruence(M, Q);
 //           Tensor G = priv_generator_columns(Q);
 //
 // Inputs:

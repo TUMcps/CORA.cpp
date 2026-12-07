@@ -5,7 +5,9 @@
 // it has no random points: shape (0, n) (CORA's have no columns, (n, 0)).
 //
 // Syntax:
-//           EmptySet E(n);   EmptySet E = EmptySet::empty(n);   EmptySet F = M * E;
+//           EmptySet E(n);
+//           EmptySet E = EmptySet::empty(n);
+//           EmptySet F = M * E;
 //
 // Operators:
 //           M * E (linear_map), s * E, as in CORA

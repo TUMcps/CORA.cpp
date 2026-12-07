@@ -9,7 +9,8 @@
 // the checks off no condition is evaluated: the helper is not called.
 //
 // Syntax:
-//           cora::ChecksScope off(false);   cora::set_checks_enabled(false);
+//           cora::ChecksScope off(false);
+//           cora::set_checks_enabled(false);
 //           InputChecks checks;   if (checks.on()) aux_check_inputs(...);   checks.hand_over();
 //
 // See also: global/error.h, global/tensor/tensor.h (BackendScope), global/oracle/oracle.h

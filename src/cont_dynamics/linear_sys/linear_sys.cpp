@@ -4,7 +4,9 @@
 // copies of the system share it.
 //
 // Syntax:
-//           LinearSys sys(A);   LinearSys sys(A, B);   LinearSys sys(A, B, C);
+//           LinearSys sys(A);
+//           LinearSys sys(A, B);
+//           LinearSys sys(A, B, C);
 //
 // Inputs:
 //           A - (..., n, n), or a SparseMatrix (n, n) with B

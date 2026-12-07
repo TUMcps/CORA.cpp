@@ -1,7 +1,9 @@
 // con_zonotope - lean::ConZonotope, a constrained zonotope of exact values, computed by CORALean
 //
 // Syntax:
-//           lean::ConZonotope cz(cora_cz);   lean::ConZonotope r = cz.intersect(cz2); r.gather();
+//           lean::ConZonotope cz(cora_cz);
+//           lean::ConZonotope r = cz.intersect(cz2);
+//           r.gather();
 //
 // Operations:
 //           one method per `conZonotope.*` op of the oracle, named as CORA.cpp names CORA's

@@ -1,7 +1,8 @@
 // is_full_dim - whether the empty set has a nonempty interior, as CORA's emptySet.isFullDim
 //
 // Syntax:
-//           bool b = E.is_full_dim();   bool b = E.is_full_dim(tol);
+//           bool b = E.is_full_dim();
+//           bool b = E.is_full_dim(tol);
 //
 // Inputs:
 //           tol - ignored

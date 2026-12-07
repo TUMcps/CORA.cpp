@@ -4,8 +4,10 @@
 // only the affine map c + G x is added.
 //
 // Syntax:
-//           HostConZonotope H = priv_host_con_zonotope(cz);   auto r = priv_range(H, d);
-//           bool empty = priv_is_empty(H);   auto lo_hi = priv_factor_ranges(H);
+//           HostConZonotope H = priv_host_con_zonotope(cz);
+//           auto r = priv_range(H, d);
+//           bool empty = priv_is_empty(H);
+//           auto lo_hi = priv_factor_ranges(H);
 //
 // Inputs:
 //           H - a single constrained zonotope on the host

@@ -7,7 +7,9 @@
 // points), or over a box (an interval enclosure of its range); both stay differentiable.
 //
 // Syntax:
-//           Expr x = Expr::var(0);   Expr f = sin(x) * x + 1;   f.diff(0).eval({0.5});
+//           Expr x = Expr::var(0);
+//           Expr f = sin(x) * x + 1;
+//           f.diff(0).eval({0.5});
 //
 // Operations:
 //           + - * / (also with numbers), pow(e, n) for an integer or real n, sqrt, sin, cos,

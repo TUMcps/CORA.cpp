@@ -12,7 +12,8 @@
 // convolution or a gather (conv2d.cpp) and form a graph (a ResNet's residuals).
 //
 // Syntax:
-//           NeuralNetwork nn({{W1, b1}, {W2, b2}});   Zonotope Y = nn.evaluate(X);
+//           NeuralNetwork nn({{W1, b1}, {W2, b2}});
+//           Zonotope Y = nn.evaluate(X);
 //           PolyZonotope XY = nn.evaluate_with_input(PolyZonotope(X));
 //
 // Operations:

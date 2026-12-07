@@ -5,7 +5,9 @@
 // zonotope or a box gives dependent generators with E = I.
 //
 // Syntax:
-//           PolyZonotope pZ(c, G, GI, E, id);   PolyZonotope pZ(Z);   PolyZonotope pZ(I);
+//           PolyZonotope pZ(c, G, GI, E, id);
+//           PolyZonotope pZ(Z);
+//           PolyZonotope pZ(I);
 //
 // Inputs:
 //           c - center (n)

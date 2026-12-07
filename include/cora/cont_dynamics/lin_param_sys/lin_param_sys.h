@@ -6,7 +6,8 @@
 // initReach and post step by step; the mappings of one step size are computed once.
 //
 // Syntax:
-//           LinParamSys sys(A, B);   LinParamSys sys(A, B, c, ParamType::varying);
+//           LinParamSys sys(A, B);
+//           LinParamSys sys(A, B, c, ParamType::varying);
 //           ReachSet R = sys.reach({.initial_set = X0, .t_final = 2}, alg::LinParamStandard{});
 //
 // Operations:

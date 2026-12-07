@@ -8,8 +8,13 @@
 // for every set; empty(n) is such a set.
 //
 // Syntax:
-//           Capsule C(c, g, r);   Capsule C(c);   Capsule C(I);   Capsule C(Z);
-//           Capsule::empty(n);   Capsule::origin(n);   Capsule::stack({C1, C2});
+//           Capsule C(c, g, r);
+//           Capsule C(c);
+//           Capsule C(I);
+//           Capsule C(Z);
+//           Capsule::empty(n);
+//           Capsule::origin(n);
+//           Capsule::stack({C1, C2});
 //
 // Operators:
 //           M * C (linear_map)

@@ -6,8 +6,10 @@
 // of their input.
 //
 // Syntax:
-//           HostH H = priv_host_h(P.constraints());   bool empty = priv_is_empty(H);
-//           auto s = priv_support(H, direction, true);   Rows V = priv_vertices(H);
+//           HostH H = priv_host_h(P.constraints());
+//           bool empty = priv_is_empty(H);
+//           auto s = priv_support(H, direction, true);
+//           Rows V = priv_vertices(H);
 //
 // See also: polytope.h
 

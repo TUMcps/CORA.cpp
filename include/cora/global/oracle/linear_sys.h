@@ -1,7 +1,8 @@
 // linear_sys - lean::LinearSys, the reachability of x' = A x + B u computed by CORALean
 //
 // Syntax:
-//           lean::LinearSys sys(A, B);   auto R = sys.reach(X0, t_final, alg::Standard{...});
+//           lean::LinearSys sys(A, B);
+//           auto R = sys.reach(X0, t_final, alg::Standard{...});
 //           lean::Zonotope Z = sys.homogeneous_solution(X, time_step, taylor_terms);
 //
 // Operations:

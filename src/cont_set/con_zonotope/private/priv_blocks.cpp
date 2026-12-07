@@ -1,7 +1,8 @@
 // priv_blocks - the exact set maps that the operations of the class share
 //
 // Syntax:
-//           ConZonotope c = priv_compact(cz);   ConZonotope s = priv_minkowski_sum(cz1, cz2);
+//           ConZonotope c = priv_compact(cz);
+//           ConZonotope s = priv_minkowski_sum(cz1, cz2);
 //
 // Inputs:
 //           czs - constrained zonotopes, or their tensors, of one batch shape

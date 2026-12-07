@@ -3,7 +3,8 @@
 // A grid gives a groupplot; with external_data the tables of the coordinates are written.
 //
 // Syntax:
-//           std::string text = figure().tikz({.standalone = true});   figure().save_tikz("a.tikz");
+//           std::string text = figure().tikz({.standalone = true});
+//           figure().save_tikz("a.tikz");
 //
 // Inputs:
 //           layers - the layers of the figure, stacked by their zorder

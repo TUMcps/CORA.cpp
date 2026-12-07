@@ -1,7 +1,8 @@
 // priv_predicates - whether an ellipsoid is empty or a point, and the refusal of a batch
 //
 // Syntax:
-//           bool empty = priv_is_empty(E);   bool point = priv_is_point(E);
+//           bool empty = priv_is_empty(E);
+//           bool point = priv_is_point(E);
 //           priv_check_unbatched(E, "is_bigger");
 //
 // Inputs:

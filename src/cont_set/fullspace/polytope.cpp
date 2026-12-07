@@ -1,7 +1,8 @@
 // polytope - the whole space as a polytope, as CORA's fullspace.polytope
 //
 // Syntax:
-//           Polytope P(F);   // CORA: P = polytope(F)
+//           Polytope P(F);
+//           // CORA: P = polytope(F)
 //
 // Inputs:
 //           F - the whole space of n dimensions

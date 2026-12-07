@@ -5,7 +5,8 @@
 // retry. On the CPU, and in a build without libtorch, there is nothing to ask: -1 and no-ops.
 //
 // Syntax:
-//           const DeviceMemory m = device_memory(x.device_id());   free_device_cache(device);
+//           const DeviceMemory m = device_memory(x.device_id());
+//           free_device_cache(device);
 //
 // See also: cora/global/tensor/tensor.h, cora/global/backend/torch.h
 

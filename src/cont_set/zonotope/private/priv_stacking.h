@@ -1,8 +1,10 @@
 // priv_stacking - the helpers of the matrix zonotope that reshape and join matrices
 //
 // Syntax:
-//           Tensor v = priv_stack_columns(T);   Tensor G = priv_stack_generators(Gs);
-//           Tensor J = priv_join(A, B);   Tensor Z = priv_no_generators(C);
+//           Tensor v = priv_stack_columns(T);
+//           Tensor G = priv_stack_generators(Gs);
+//           Tensor J = priv_join(A, B);
+//           Tensor Z = priv_no_generators(C);
 //
 // Inputs:
 //           T - matrices (..., n, m)

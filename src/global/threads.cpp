@@ -1,7 +1,9 @@
 // threads - the thread pool's width and the bar a parallel region must clear
 //
 // Syntax:
-//           configure_threads();   int nt = threads_for(iterations, work);   set_num_threads(4);
+//           configure_threads();
+//           int nt = threads_for(iterations, work);
+//           set_num_threads(4);
 //           EigenThreads narrow(work);
 //
 // Inputs:

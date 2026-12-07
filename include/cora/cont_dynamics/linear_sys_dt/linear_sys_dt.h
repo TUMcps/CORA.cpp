@@ -8,7 +8,8 @@
 // torch gradients flow from the measurements and the matrices to the result.
 //
 // Syntax:
-//           LinearSysDT sys(A, dt);   LinearSysDT sys(A, B, c, C, D, k, E, F, dt);
+//           LinearSysDT sys(A, dt);
+//           LinearSysDT sys(A, B, c, C, D, k, E, F, dt);
 //           Trajectory T = sys.simulate(x0, t_final, u);
 //           ConformResult r = sys.conform(suite, {.initial_set = R0, .input_set = U});
 //

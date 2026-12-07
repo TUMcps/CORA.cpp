@@ -6,7 +6,9 @@
 // centroid clip the pieces exactly. Immutable, not a batch; holes are not supported yet.
 //
 // Syntax:
-//           Polygon pgon(V);   Polygon pgon({P1, P2});   Polygon pgon = Polygon::from(Z);
+//           Polygon pgon(V);
+//           Polygon pgon({P1, P2});
+//           Polygon pgon = Polygon::from(Z);
 //
 // Operations:
 //           constructor (polygon.cpp), empty, from, pieces, center, interval, vertices,

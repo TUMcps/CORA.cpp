@@ -5,7 +5,8 @@
 // and bundles), each like an operand so that the backend, the device and the batch shape follow.
 //
 // Syntax:
-//           Tensor Z = zeros_block(like, rows, cols);   Tensor N = null_space(A);
+//           Tensor Z = zeros_block(like, rows, cols);
+//           Tensor N = null_space(A);
 //
 // See also: cora/global/tensor/tensor.h (Tensor::block_diag)
 

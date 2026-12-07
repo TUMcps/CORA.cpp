@@ -9,7 +9,10 @@
 // boundedness) in the object; here every property is computed when it is asked for.
 //
 // Syntax:
-//           Polytope P(A, b);   Polytope P(A, b, Ae, be);   Polytope P(V);   Polytope P(box);
+//           Polytope P(A, b);
+//           Polytope P(A, b, Ae, be);
+//           Polytope P(V);
+//           Polytope P(box);
 //
 // Operations:
 //           one file each in src/cont_set/polytope/, named as CORA's (rand_point, project,

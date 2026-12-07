@@ -1,7 +1,9 @@
 // empty_mask - the flags of the empty members of a batch of sets (#163)
 //
 // Syntax:
-//           const EmptyMask &m = S.empty_mask();   EmptyMask m(batch, flags);   m.flags(batch);
+//           const EmptyMask &m = S.empty_mask();
+//           EmptyMask m(batch, flags);
+//           m.flags(batch);
 //
 // Inputs:
 //           batch - the batch shape of the set

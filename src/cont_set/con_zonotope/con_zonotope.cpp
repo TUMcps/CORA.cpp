@@ -3,7 +3,9 @@
 // All entries are finite and share one batch shape.
 //
 // Syntax:
-//           ConZonotope cz(c, G);   ConZonotope cz(c, G, A, b);   ConZonotope cz(c, G, F);
+//           ConZonotope cz(c, G);
+//           ConZonotope cz(c, G, A, b);
+//           ConZonotope cz(c, G, F);
 //           ConZonotope cz(Z);
 //           ConZonotope cz = ConZonotope::from_matrix(Zfull, A, b);
 //

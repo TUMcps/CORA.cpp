@@ -12,7 +12,8 @@
 // verifySpecHoldsFloat, verifyGirardReduceFloat and verifyZonotopeWitnessFloat.
 //
 // Syntax:
-//           VerifyZonotopePass pass(sys);   auto steps = pass.run(specs, grid);
+//           VerifyZonotopePass pass(sys);
+//           auto steps = pass.run(specs, grid);
 //
 // Inputs:
 //           sys - the system, its initial set and its input set on the host

@@ -1,8 +1,10 @@
 // priv_combinations - the n-subsets of {0, ..., total - 1}, and the matrices they pick from G
 //
 // Syntax:
-//           Combinations subsets(total, n);   flat = subsets.next(count);
-//           Tensor P = priv_column_subsets(G, members);   Tensor d = priv_abs_det(P);
+//           Combinations subsets(total, n);
+//           flat = subsets.next(count);
+//           Tensor P = priv_column_subsets(G, members);
+//           Tensor d = priv_abs_det(P);
 //
 // Inputs:
 //           total, n - the subsets of size n of total indices

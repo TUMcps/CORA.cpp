@@ -8,7 +8,8 @@
 // (..., N, n), as for every set. Immutable. Not the competition's zonotope.
 //
 // Syntax:
-//           Zonotope Z(c, G);   Zonotope A = Zonotope::matrix(C, G);
+//           Zonotope Z(c, G);
+//           Zonotope A = Zonotope::matrix(C, G);
 //           Zonotope Z = Zonotope::generate_random(rng);
 //
 // Operators:

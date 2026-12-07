@@ -9,7 +9,9 @@
 // for the whole set. A batch of sets is not supported.
 //
 // Syntax:
-//           ok = spec.check(R);   ok = spec.check(R, {t0, t1});   ok = spec.check(reach_set);
+//           ok = spec.check(R);
+//           ok = spec.check(R, {t0, t1});
+//           ok = spec.check(reach_set);
 //           ok = spec.check_points(points, times);
 //
 // Inputs:

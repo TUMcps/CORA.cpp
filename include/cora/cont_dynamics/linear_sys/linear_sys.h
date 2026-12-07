@@ -7,7 +7,8 @@
 // operation takes the problem (CORA's params) and the algorithm (CORA's options) apart.
 //
 // Syntax:
-//           LinearSys sys(A);   LinearSys sys(A, B, C);
+//           LinearSys sys(A);
+//           LinearSys sys(A, B, C);
 //           ReachSet R = sys.reach({.initial_set = X0, .t_final = 2}, alg::Standard{});
 //           VerifyResult r = sys.verify(problem, specs, alg::ReachAvoidZonotope{});
 //

@@ -11,7 +11,8 @@
 // them.
 //
 // Syntax:
-//           auto loss = make_loss(SetOptions{...});   LossValue v = (*loss)(net, x, t);
+//           auto loss = make_loss(SetOptions{...});
+//           LossValue v = (*loss)(net, x, t);
 //
 // Inputs:
 //           net - a dense chain on the torch backend, x, t - rows on the network's device

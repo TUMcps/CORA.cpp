@@ -1,8 +1,11 @@
 // plot - draws sets, reachable sets, specifications and trajectories into a figure
 //
 // Syntax:
-//           plot(fig, S, dims, options);   plot(fig, R, dims, options);   plot(fig, spec, dims)
-//           plot_over_time(fig, R, dim, options);   plot_rand_point(fig, S, dims, N, rng)
+//           plot(fig, S, dims, options);
+//           plot(fig, R, dims, options);
+//           plot(fig, spec, dims)
+//           plot_over_time(fig, R, dim, options);
+//           plot_rand_point(fig, S, dims, N, rng)
 //
 // Inputs:
 //           dims - the one, two or three dimensions to show (0-based)

@@ -1,7 +1,8 @@
 // interval_matrix - lean::IntervalMatrix, an interval matrix of exact values, and its oracle ops
 //
 // Syntax:
-//           lean::IntervalMatrix A(lean::Interval(inf, sup));   A.exact_square();
+//           lean::IntervalMatrix A(lean::Interval(inf, sup));
+//           A.exact_square();
 //
 // Values:
 //           the bounds are exact; an operation returns what the oracle proves to enclose the real

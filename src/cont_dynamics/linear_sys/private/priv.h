@@ -3,7 +3,8 @@
 // Not for callers of the class: reach uses them.
 //
 // Syntax:
-//           priv_reach_standard(X0, e_adt, F, steps);   priv_num_steps(t_final, time_step);
+//           priv_reach_standard(X0, e_adt, F, steps);
+//           priv_num_steps(t_final, time_step);
 //
 // See also: linear_sys.h, reach.cpp
 

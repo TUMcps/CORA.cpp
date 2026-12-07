@@ -1,7 +1,9 @@
 // interval - lean::Interval, a box (or interval matrix) of exact values, and its oracle operations
 //
 // Syntax:
-//           lean::Interval I(inf, sup);   lean::Interval J = I.plus(I2).sin();   J.gather();
+//           lean::Interval I(inf, sup);
+//           lean::Interval J = I.plus(I2).sin();
+//           J.gather();
 //
 // Values:
 //           the bounds are exact; an operation returns the box the oracle proves to enclose the

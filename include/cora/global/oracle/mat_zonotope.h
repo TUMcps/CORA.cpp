@@ -1,7 +1,9 @@
 // mat_zonotope - lean::MatZonotope, a matrix zonotope of exact values plus an error box (CORALean)
 //
 // Syntax:
-//           lean::MatZonotope A(mZ);   A.matmul(B).plus(C).transpose();   A.gather();
+//           lean::MatZonotope A(mZ);
+//           A.matmul(B).plus(C).transpose();
+//           A.gather();
 //
 // Values:
 //           the matrices C + sum_i b_i G_i of exact values (a list of generator matrices) and an

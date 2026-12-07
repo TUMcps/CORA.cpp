@@ -5,7 +5,9 @@
 // (Error::not_supported). A point p is the interval [p, p] wherever a set is an operand.
 //
 // Syntax:
-//           Fullspace F(n);   Fullspace F = Fullspace::inf(n);   Set R = M * F;
+//           Fullspace F(n);
+//           Fullspace F = Fullspace::inf(n);
+//           Set R = M * F;
 //
 // Operations:
 //           inf, box, intersect, plus, convex_hull, contains, is_intersecting, isequal,

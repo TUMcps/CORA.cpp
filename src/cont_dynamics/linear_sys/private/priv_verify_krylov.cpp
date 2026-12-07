@@ -5,7 +5,8 @@
 // minimum and absolute, the corner products of Interval.mulLo and mulHi.
 //
 // Syntax:
-//           VerifyKrylovStepper s(vectors, windows, ratio, dt);   auto b = s.next();
+//           VerifyKrylovStepper s(vectors, windows, ratio, dt);
+//           auto b = s.next();
 //
 // Inputs:
 //           vectors - the initial set and the input in the state space

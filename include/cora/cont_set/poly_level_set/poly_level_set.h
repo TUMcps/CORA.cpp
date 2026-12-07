@@ -10,7 +10,8 @@
 // plot of its own.
 //
 // Syntax:
-//           PolyLevelSet P(A, b, R, p);   PolyLevelSet::none(like, p);
+//           PolyLevelSet P(A, b, R, p);
+//           PolyLevelSet::none(like, p);
 //
 // Operations:
 //           lhs, level_set, contains, cart_prod, and_rows, pad_vars, reindex_vars, copies,

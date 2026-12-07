@@ -1,7 +1,9 @@
 // polytope - lean::Polytope, a polytope of exact values in either form, computed by CORALean
 //
 // Syntax:
-//           lean::Polytope P(cora_polytope);   lean::Polytope R = P.intersect(P2); R.gather();
+//           lean::Polytope P(cora_polytope);
+//           lean::Polytope R = P.intersect(P2);
+//           R.gather();
 //
 // Operations:
 //           one method per `polytope.*` op of the oracle, named as CORA.cpp names CORA's (`and`

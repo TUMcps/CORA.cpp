@@ -1,7 +1,8 @@
 // zonotope - the constructors of a zonotope, checked, as CORA's zonotope constructor
 //
 // Syntax:
-//           Zonotope Z(c, G);   Zonotope A = Zonotope::matrix(C, G);
+//           Zonotope Z(c, G);
+//           Zonotope A = Zonotope::matrix(C, G);
 //
 // Inputs:
 //           c - center (batch..., n); C (batch..., r, c) of matrices

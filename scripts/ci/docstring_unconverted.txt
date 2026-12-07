@@ -32,10 +32,8 @@ include/cora/cont_set/set.h
 include/cora/cont_set/taylm/taylm.h
 include/cora/cont_set/zono_bundle/zono_bundle.h
 include/cora/cont_set/zonotope/zonotope.h
-include/cora/global/backend/eigen.h
 include/cora/global/backend/host.h
 include/cora/global/backend/lean.h
-include/cora/global/backend/torch.h
 include/cora/global/error.h
 include/cora/global/expr.h
 include/cora/global/linprog.h
@@ -48,18 +46,15 @@ include/cora/global/oracle/fullspace.h
 include/cora/global/oracle/hybrid_automaton.h
 include/cora/global/oracle/interval.h
 include/cora/global/oracle/interval_matrix.h
-include/cora/global/oracle/json.h
 include/cora/global/oracle/krylov.h
 include/cora/global/oracle/linear_sys.h
 include/cora/global/oracle/location.h
 include/cora/global/oracle/mat_zonotope.h
 include/cora/global/oracle/neur_net_contr_sys.h
 include/cora/global/oracle/nonlinear_sys.h
-include/cora/global/oracle/oracle.h
 include/cora/global/oracle/poly_zonotope.h
 include/cora/global/oracle/polygon.h
 include/cora/global/oracle/polytope.h
-include/cora/global/oracle/stl.h
 include/cora/global/oracle/taylm.h
 include/cora/global/oracle/tensor.h
 include/cora/global/oracle/zono_bundle.h
@@ -73,7 +68,6 @@ include/cora/global/settings.h
 include/cora/global/sparse_matrix.h
 include/cora/global/tensor/tensor.h
 include/cora/global/tensor/tolerance.h
-include/cora/global/threads.h
 include/cora/global/within_tol.h
 include/cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h
 include/cora/hybrid_dynamics/linear_reset/linear_reset.h
@@ -91,7 +85,6 @@ include/cora/nn/rl/losses.h
 include/cora/nn/rl/options.h
 include/cora/nn/rl/replay_buffer.h
 include/cora/nn/train/custom_backward.h
-include/cora/nn/train/loss.h
 include/cora/nn/train/module.h
 include/cora/nn/train/optimizer.h
 include/cora/nn/train/options.h
@@ -167,12 +160,10 @@ src/cont_dynamics/linear_sys/private/priv_float_scalars.h
 src/cont_dynamics/linear_sys/private/priv_float_step.cpp
 src/cont_dynamics/linear_sys/private/priv_float_step.h
 src/cont_dynamics/linear_sys/private/priv_krylov.h
-src/cont_dynamics/linear_sys/private/priv_krylov_float.cpp
 src/cont_dynamics/linear_sys/private/priv_krylov_lyapunov.cpp
 src/cont_dynamics/linear_sys/private/priv_krylov_rounding.h
 src/cont_dynamics/linear_sys/private/priv_krylov_subspace.cpp
 src/cont_dynamics/linear_sys/private/priv_krylov_windows.cpp
-src/cont_dynamics/linear_sys/private/priv_lin_error_bound.cpp
 src/cont_dynamics/linear_sys/private/priv_lin_error_bound.h
 src/cont_dynamics/linear_sys/private/priv_reach_krylov.cpp
 src/cont_dynamics/linear_sys/private/priv_reach_standard.cpp
@@ -185,8 +176,6 @@ src/cont_dynamics/linear_sys/private/priv_verify_correction.h
 src/cont_dynamics/linear_sys/private/priv_verify_energy.cpp
 src/cont_dynamics/linear_sys/private/priv_verify_energy.h
 src/cont_dynamics/linear_sys/private/priv_verify_exp_ball.h
-src/cont_dynamics/linear_sys/private/priv_verify_krylov.cpp
-src/cont_dynamics/linear_sys/private/priv_verify_krylov.h
 src/cont_dynamics/linear_sys/private/priv_verify_ra_support_function.cpp
 src/cont_dynamics/linear_sys/private/priv_verify_ra_zonotope.cpp
 src/cont_dynamics/linear_sys/private/priv_verify_time.cpp
@@ -314,7 +303,6 @@ src/cont_set/capsule/enclose.cpp
 src/cont_set/capsule/enclose_points.cpp
 src/cont_set/capsule/generate_random.cpp
 src/cont_set/capsule/interval.cpp
-src/cont_set/capsule/is_full_dim.cpp
 src/cont_set/capsule/is_intersecting.cpp
 src/cont_set/capsule/isnan.cpp
 src/cont_set/capsule/lift.cpp
@@ -385,9 +373,7 @@ src/cont_set/con_zonotope/origin.cpp
 src/cont_set/con_zonotope/plus.cpp
 src/cont_set/con_zonotope/polytope.cpp
 src/cont_set/con_zonotope/private/priv.h
-src/cont_set/con_zonotope/private/priv_blocks.cpp
 src/cont_set/con_zonotope/private/priv_fourier_motzkin.cpp
-src/cont_set/con_zonotope/private/priv_linear_programs.cpp
 src/cont_set/con_zonotope/project.cpp
 src/cont_set/con_zonotope/quad_map.cpp
 src/cont_set/con_zonotope/rand_point.cpp
@@ -426,7 +412,6 @@ src/cont_set/cont_set/minus.cpp
 src/cont_set/cont_set/ne.cpp
 src/cont_set/cont_set/norm.cpp
 src/cont_set/cont_set/plus.cpp
-src/cont_set/cont_set/private/priv_noops.h
 src/cont_set/cont_set/private/priv_random_dimension.cpp
 src/cont_set/cont_set/private/priv_random_dimension.h
 src/cont_set/cont_set/private/priv_set_type.cpp
@@ -471,7 +456,6 @@ src/cont_set/ellipsoid/origin.cpp
 src/cont_set/ellipsoid/plus.cpp
 src/cont_set/ellipsoid/private/priv.h
 src/cont_set/ellipsoid/private/priv_linear_algebra.cpp
-src/cont_set/ellipsoid/private/priv_predicates.cpp
 src/cont_set/ellipsoid/private/priv_range_factor.cpp
 src/cont_set/ellipsoid/private/priv_rank.cpp
 src/cont_set/ellipsoid/project.cpp
@@ -615,7 +599,6 @@ src/cont_set/interval/private/priv_embed.h
 src/cont_set/interval/private/priv_join.cpp
 src/cont_set/interval/private/priv_join.h
 src/cont_set/interval/private/priv_matmul.cpp
-src/cont_set/interval/private/priv_square_terms.h
 src/cont_set/interval/private/priv_times.h
 src/cont_set/interval/private/priv_vec.h
 src/cont_set/interval/prod.cpp
@@ -791,8 +774,6 @@ src/cont_set/polytope/plus.cpp
 src/cont_set/polytope/polytope.cpp
 src/cont_set/polytope/private/priv.h
 src/cont_set/polytope/private/priv_compact.cpp
-src/cont_set/polytope/private/priv_host.cpp
-src/cont_set/polytope/private/priv_linear_programs.cpp
 src/cont_set/polytope/private/priv_project.cpp
 src/cont_set/polytope/private/priv_vertices.cpp
 src/cont_set/polytope/project.cpp
@@ -883,7 +864,6 @@ src/cont_set/zonotope/linear_map.cpp
 src/cont_set/zonotope/mat_zonotope.cpp
 src/cont_set/zonotope/matmul.cpp
 src/cont_set/zonotope/mink_diff.cpp
-src/cont_set/zonotope/norm.cpp
 src/cont_set/zonotope/operators.cpp
 src/cont_set/zonotope/origin.cpp
 src/cont_set/zonotope/plus.cpp
@@ -928,7 +908,6 @@ src/cont_set/zonotope/volume.cpp
 src/cont_set/zonotope/zonotope.cpp
 src/global/backend/eigen.cpp
 src/global/backend/lean.cpp
-src/global/blocks.h
 src/global/error.cpp
 src/global/exact_time.h
 src/global/expr/acos.cpp
@@ -961,10 +940,8 @@ src/global/expr/to_json.cpp
 src/global/expr/variable_columns.cpp
 src/global/gram_schmidt.cpp
 src/global/gram_schmidt.h
-src/global/kmeans.h
 src/global/lazy_rank.h
 src/global/linprog.cpp
-src/global/oracle/con_poly_zono.cpp
 src/global/oracle/hybrid_automaton.cpp
 src/global/oracle/location.cpp
 src/global/oracle/neur_net_contr_sys.cpp
@@ -972,8 +949,6 @@ src/global/oracle/polygon.cpp
 src/global/plot/color.cpp
 src/global/plot/geometry.cpp
 src/global/plot/plot.cpp
-src/global/plot/svg.cpp
-src/global/plot/tikz.cpp
 src/global/python/bindings.cpp
 src/global/python/bindings/bind_con_poly_zono.cpp
 src/global/python/bindings/bind_con_zonotope.cpp
@@ -996,7 +971,6 @@ src/global/rng/normal.cpp
 src/global/rng/rng.cpp
 src/global/rng/uniform.cpp
 src/global/scalar_interval.h
-src/global/settings.cpp
 src/global/sparse_matrix/augment_column.cpp
 src/global/sparse_matrix/host_dense.cpp
 src/global/sparse_matrix/matvec.cpp
@@ -1012,7 +986,6 @@ src/global/tensor/binary.cpp
 src/global/tensor/conv2d.cpp
 src/global/tensor/conv_transpose2d.cpp
 src/global/tensor/cumsum.cpp
-src/global/tensor/derived.h
 src/global/tensor/derived_conv2d.cpp
 src/global/tensor/derived_conv_lists.cpp
 src/global/tensor/derived_conv_transpose2d.cpp
@@ -1025,7 +998,6 @@ src/global/tensor/derived_topk.cpp
 src/global/tensor/derived_vector_norm.cpp
 src/global/tensor/detail_axis_of.cpp
 src/global/tensor/detail_check_pair.cpp
-src/global/tensor/device_memory.h
 src/global/tensor/diag.cpp
 src/global/tensor/diagonal.cpp
 src/global/tensor/dtype_name.cpp
@@ -1062,17 +1034,14 @@ src/global/tensor/sum.cpp
 src/global/tensor/svd.cpp
 src/global/tensor/take.cpp
 src/global/tensor/take_along_axis.cpp
-src/global/tensor/tensor.cpp
 src/global/tensor/tensor_print.cpp
 src/global/tensor/tile.cpp
 src/global/tensor/to.cpp
-src/global/tensor/tolerance.cpp
 src/global/tensor/topk.cpp
 src/global/tensor/tril.cpp
 src/global/tensor/triu.cpp
 src/global/tensor/unary.cpp
 src/global/tensor/vector_norm.cpp
-src/global/threads.cpp
 src/global/vec.h
 src/global/vertex_matrices.cpp
 src/global/vertex_matrices.h
@@ -1095,7 +1064,6 @@ src/hybrid_dynamics/location/private/priv_guard_intersect_level_set.cpp
 src/hybrid_dynamics/location/private/priv_guard_intersect_zono_girard.cpp
 src/hybrid_dynamics/location/private/priv_location_reach.cpp
 src/hybrid_dynamics/location/private/priv_pot_int.cpp
-src/hybrid_dynamics/location/private/priv_sets.cpp
 src/hybrid_dynamics/transition/transition.cpp
 src/nn/neural_network/activation_lines.cpp
 src/nn/neural_network/backprop.cpp
@@ -1124,7 +1092,6 @@ src/nn/neural_network/private/priv_verify_attacks.cpp
 src/nn/neural_network/private/priv_verify_heuristics.cpp
 src/nn/neural_network/private/priv_verify_memory.cpp
 src/nn/neural_network/private/priv_verify_options.cpp
-src/nn/neural_network/private/priv_verify_problem.cpp
 src/nn/neural_network/private/priv_verify_zonotack.cpp
 src/nn/neural_network/private/priv_verify_zonotack.h
 src/nn/neural_network/private/priv_zono_batch.cpp
@@ -1156,7 +1123,6 @@ src/nn/rl/replay_buffer/basic.cpp
 src/nn/rl/replay_buffer/replay_buffer.cpp
 src/nn/train/private/priv_custom_backward.cpp
 src/nn/train/private/priv_loss_common.h
-src/nn/train/private/priv_module.cpp
 src/nn/train/private/priv_optimizer.cpp
 src/nn/train/private/priv_options.cpp
 src/nn/train/private/priv_set_loss.cpp

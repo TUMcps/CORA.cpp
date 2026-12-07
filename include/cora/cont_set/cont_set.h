@@ -9,7 +9,8 @@
 // batch wherever the backend does; a point is (..., n), N points are (..., N, n) (#163).
 //
 // Syntax:
-//           Tensor v = S.support_function(d);   Interval I = S.interval();
+//           Tensor v = S.support_function(d);
+//           Interval I = S.interval();
 //           Set P = S.project(d);
 //
 // Operations:

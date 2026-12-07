@@ -7,7 +7,9 @@
 // symmetry and rank decisions of its operations.
 //
 // Syntax:
-//           Ellipsoid E(q, Q);   Ellipsoid E(Q);   Ellipsoid::empty(n);
+//           Ellipsoid E(q, Q);
+//           Ellipsoid E(Q);
+//           Ellipsoid::empty(n);
 //
 // Operations:
 //           constructors (ellipsoid.cpp), empty, origin, center, interval, is_bounded,

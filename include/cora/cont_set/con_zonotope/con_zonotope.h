@@ -7,7 +7,9 @@
 // offset; empty if the constraints have no solution in the box.
 //
 // Syntax:
-//           ConZonotope cz(c, G, A, b);   ConZonotope cz(Z);   ConZonotope::empty(n);
+//           ConZonotope cz(c, G, A, b);
+//           ConZonotope cz(Z);
+//           ConZonotope::empty(n);
 //
 // Operations:
 //           constructors (con_zonotope.cpp), empty, center, interval, is_bounded, is_full_dim,

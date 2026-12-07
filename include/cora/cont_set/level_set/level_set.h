@@ -10,7 +10,8 @@
 // compact_, and the methods split, taylor and linear of tightenDomain (docs/cora-differences.md).
 //
 // Syntax:
-//           LevelSet ls(f, n, CompOp::eq);   LevelSet ls({f1, f2}, n, {CompOp::le, CompOp::eq});
+//           LevelSet ls(f, n, CompOp::eq);
+//           LevelSet ls({f1, f2}, n, {CompOp::le, CompOp::eq});
 //
 // Operations:
 //           contains, is_intersecting, tighten_domain, intersect, complement, lift_impl,

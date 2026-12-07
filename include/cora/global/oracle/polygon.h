@@ -1,7 +1,9 @@
 // polygon - lean::Polygon, a polygon of exact values, computed by CORALean
 //
 // Syntax:
-//           lean::Polygon pgon(cora_polygon);   lean::Polygon r = pgon.plus(other); r.nominal();
+//           lean::Polygon pgon(cora_polygon);
+//           lean::Polygon r = pgon.plus(other);
+//           r.nominal();
 //
 // Operations:
 //           one method per `polygon.*` op of the oracle, named as CORA.cpp names CORA's (`or` is

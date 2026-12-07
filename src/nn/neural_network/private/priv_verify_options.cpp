@@ -8,7 +8,8 @@
 // only, which the refinement does not read, so the factor box of Fourier-Motzkin decides alone.
 //
 // Syntax:
-//           NnVerifyOptions o = vnncomp_options("cora_2024");   o.validate();
+//           NnVerifyOptions o = vnncomp_options("cora_2024");
+//           o.validate();
 //
 // See also: cora/nn/neural_network/verify.h, verify.cpp
 //

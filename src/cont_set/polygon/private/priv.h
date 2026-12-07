@@ -6,7 +6,8 @@
 // CORA.cpp's exact geometry of convex pieces, counter-clockwise.
 //
 // Syntax:
-//           Piece v = priv_host(P);   bool b = priv_piece_holds(v, x);
+//           Piece v = priv_host(P);
+//           bool b = priv_piece_holds(v, x);
 //           Piece c = priv_clip(v, a, b);
 //
 // See also: polygon.h, priv_lean.cpp, priv_clip.cpp, priv_split.cpp

@@ -5,7 +5,8 @@
 // machine's <. Compiled without fused multiply-add (CMakeLists.txt), as every product rounds.
 //
 // Syntax:
-//           double o = priv_orient(p, q, r);   bool b = priv_piece_holds(v, x);
+//           double o = priv_orient(p, q, r);
+//           bool b = priv_piece_holds(v, x);
 //
 // See also: priv.h, contains.cpp, is_intersecting.cpp, isequal.cpp
 

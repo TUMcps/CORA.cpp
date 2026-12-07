@@ -5,7 +5,8 @@
 // Moving the module (to(device), to(dtype)) moves them; the structure (the activations) is kept.
 //
 // Syntax:
-//           NeuralNetworkModule model(nn);   NeuralNetwork net = model->network();
+//           NeuralNetworkModule model(nn);
+//           NeuralNetwork net = model->network();
 //
 // See also: cora/nn/train/module.h
 //

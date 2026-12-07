@@ -10,7 +10,8 @@
 // supported.
 //
 // Syntax:
-//           Specification spec = Specification::safe_set(Polytope(A, b));   spec.check(R);
+//           Specification spec = Specification::safe_set(Polytope(A, b));
+//           spec.check(R);
 //
 // Operations:
 //           check (check.cpp); safe_set, unsafe_set, invariant, custom, with_time,

@@ -5,7 +5,9 @@
 // derived operations are in derived.cpp, the fused ones in fused.cpp, the table in ops.cpp.
 //
 // Syntax:
-//           BackendScope scope("torch");   Tensor t({{1, 2}, {3, 4}});   Tensor z = t.zeros_like();
+//           BackendScope scope("torch");
+//           Tensor t({{1, 2}, {3, 4}});
+//           Tensor z = t.zeros_like();
 //
 // See also: tensor.h, derived.cpp, eigen.cpp, torch.cpp
 

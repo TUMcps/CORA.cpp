@@ -1,7 +1,9 @@
 // tolerance - the machine epsilon, the dtype's default and the scopes that override it
 //
 // Syntax:
-//           resolve_tol(tol, dtype);   ToleranceScope loose(1e-10);   set_default_tolerance(t);
+//           resolve_tol(tol, dtype);
+//           ToleranceScope loose(1e-10);
+//           set_default_tolerance(t);
 //
 // See also: cora/global/tensor/tolerance.h
 

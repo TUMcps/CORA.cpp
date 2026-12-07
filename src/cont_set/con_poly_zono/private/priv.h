@@ -4,7 +4,8 @@
 // the operation files. Exponents are one column per generator, as in PolyZonotope.
 //
 // Syntax:
-//           ConPolyZono S = priv_set(c, G, GI, E, cons);   Tensor R = priv_block_rows(A, B);
+//           ConPolyZono S = priv_set(c, G, GI, E, cons);
+//           Tensor R = priv_block_rows(A, B);
 //
 // See also: con_poly_zono.h
 

@@ -1,7 +1,9 @@
 // empty_set - lean::EmptySet, the empty set of n dimensions, and its oracle operations
 //
 // Syntax:
-//           lean::EmptySet E(3);   bool b = E.contains(S);   lean::EmptySet F = E.lift(5, dims);
+//           lean::EmptySet E(3);
+//           bool b = E.contains(S);
+//           lean::EmptySet F = E.lift(5, dims);
 //
 // Values:
 //           the set is its dimension; it holds no scalar, so every answer is exact

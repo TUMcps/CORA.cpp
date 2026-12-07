@@ -1,7 +1,8 @@
 // stl - the wire form of STL formulas and STL intervals for the oracle's stl ops (CORALean)
 //
 // Syntax:
-//           Json f = lean::stl_json(phi);   Reply r = lean::ask_stl("stl.desugar", phi);
+//           Json f = lean::stl_json(phi);
+//           Reply r = lean::ask_stl("stl.desugar", phi);
 //
 // Meaning:
 //           a formula, an expression or an interval as CORALean's StlCodec writes it, with the

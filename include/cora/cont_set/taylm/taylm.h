@@ -11,8 +11,10 @@
 // bernstein and linQuad, sin/cos/exp/log expansions, plot, subsref and the matrix functions.
 //
 // Syntax:
-//           auto x = Taylm::from_interval(I);   Taylm f = Taylm::evaluate(expr, x);
-//           auto [lo, hi] = f.bounds();   Interval r = f.interval();
+//           auto x = Taylm::from_interval(I);
+//           Taylm f = Taylm::evaluate(expr, x);
+//           auto [lo, hi] = f.bounds();
+//           Interval r = f.interval();
 //
 // Operations:
 //           plus, minus, uminus, times, power, interval, evaluate (one file each in

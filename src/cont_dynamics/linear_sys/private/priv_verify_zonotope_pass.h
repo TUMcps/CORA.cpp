@@ -12,7 +12,8 @@
 // verifySpecHoldsFloat, verifyGirardReduceFloat and verifyZonotopeWitnessFloat.
 //
 // Syntax:
-//           VerifyZonotopePass pass(sys);   auto steps = pass.run(specs, grid);
+//           VerifyZonotopePass pass(sys);
+//           auto steps = pass.run(specs, grid);
 //           bool falsified = pass.witness(spec, t, b, beta);
 //
 // Inputs:

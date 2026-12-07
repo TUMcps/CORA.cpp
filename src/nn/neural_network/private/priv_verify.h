@@ -7,7 +7,8 @@
 // most max_candidates of them, go to the problem's confirm check.
 //
 // Syntax:
-//           priv_register_builtins();   bool found = priv_confirm_rows(problem, x, loss, result);
+//           priv_register_builtins();
+//           bool found = priv_confirm_rows(problem, x, loss, result);
 //
 // See also: cora/nn/neural_network/verify.h
 //

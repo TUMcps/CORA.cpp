@@ -8,7 +8,8 @@
 // bit for bit; no merge happens unless an operation says so (compact, reduce).
 //
 // Syntax:
-//           ConPolyZono cPZ(c, G, E, A, b, EC, GI, id);   ConPolyZono cPZ(poly, cons);
+//           ConPolyZono cPZ(c, G, E, A, b, EC, GI, id);
+//           ConPolyZono cPZ(poly, cons);
 //           ConPolyZono cPZ(Z);   ConPolyZono cPZ(poly);   ConPolyZono cPZ(cz);   ConPolyZono
 //           cPZ(I);
 //

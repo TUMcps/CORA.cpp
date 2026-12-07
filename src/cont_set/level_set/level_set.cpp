@@ -5,7 +5,8 @@
 // fun_han evaluates the constraints at points (CORA's funHan) or over a box.
 //
 // Syntax:
-//           LevelSet ls(eq, n, ops);   LevelSet ls(f, n, op);
+//           LevelSet ls(eq, n, ops);
+//           LevelSet ls(f, n, op);
 //
 // Inputs:
 //           eq - the constraints f_i

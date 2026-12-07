@@ -1,7 +1,9 @@
 // ellipsoid - lean::Ellipsoid, an ellipsoid of exact values, computed by CORALean
 //
 // Syntax:
-//           lean::Ellipsoid E(cora_E);   lean::Ellipsoid R = E.cart_prod(p);   R.gather();
+//           lean::Ellipsoid E(cora_E);
+//           lean::Ellipsoid R = E.cart_prod(p);
+//           R.gather();
 //
 // Operations:
 //           one method per `ellipsoid.*` op of the oracle, named as CORA.cpp names CORA's

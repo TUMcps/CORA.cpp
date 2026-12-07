@@ -10,7 +10,9 @@
 // when the table has no entry.
 //
 // Syntax:
-//           Set S = plus(Z, I);   Set S = Set(Z) + Set(I);   bool b = contains(S1, S2, tol);
+//           Set S = plus(Z, I);
+//           Set S = Set(Z) + Set(I);
+//           bool b = contains(S1, S2, tol);
 //           bool same = (Set(Z) == Set(I));   for (const BinaryPair &p : binary_pairs()) ...
 //
 // Operations:

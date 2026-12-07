@@ -14,7 +14,9 @@
 //
 // Syntax:
 //           LyapunovCertificate c = priv_lyapunov_certificate(A, P, L, a);
-//           RestartedBound r(c);   r.step(dt, eps);   double bound = r.bound();
+//           RestartedBound r(c);
+//           r.step(dt, eps);
+//           double bound = r.bound();
 //
 // Inputs:
 //           A - the sparse matrix

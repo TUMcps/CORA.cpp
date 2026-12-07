@@ -8,7 +8,9 @@
 // to the limits. A FigureGrid is several figures in rows and columns (a pgfplots groupplot).
 //
 // Syntax:
-//           plot(R, {0, 1});   figure().save("reach.svg");   figure().save_tikz("reach.tikz");
+//           plot(R, {0, 1});
+//           figure().save("reach.svg");
+//           figure().save_tikz("reach.tikz");
 //           Figure f;   plot(f, R, {0, 1});   FigureGrid g(2, 2);   plot(g.at(0, 1), R);
 //
 // See also: cora/global/plot/plot.h, plot/color.h, plot/tikz.h

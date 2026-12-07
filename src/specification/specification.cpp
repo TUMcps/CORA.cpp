@@ -1,7 +1,9 @@
 // specification - the constructors of a specification, as CORA's specification(set, type)
 //
 // Syntax:
-//           Specification::safe_set(S);   Specification::unsafe_set(S);   spec.with_time(t0, t1);
+//           Specification::safe_set(S);
+//           Specification::unsafe_set(S);
+//           spec.with_time(t0, t1);
 //
 // Inputs:
 //           S - the set: to lie in (safe), to avoid (unsafe), or to meet (invariant)

@@ -1,7 +1,9 @@
 // capsule - lean::Capsule, a capsule of exact values, computed by CORALean
 //
 // Syntax:
-//           lean::Capsule C(cora_capsule);   lean::Capsule R = C.convex_hull(C2);   R.gather();
+//           lean::Capsule C(cora_capsule);
+//           lean::Capsule R = C.convex_hull(C2);
+//           R.gather();
 //
 // Operations:
 //           one method per `capsule.*` op of the oracle, named as CORA.cpp names CORA's

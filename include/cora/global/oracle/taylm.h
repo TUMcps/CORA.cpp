@@ -1,7 +1,8 @@
 // taylm - lean::Taylm, a Taylor model computed by CORALean
 //
 // Syntax:
-//           lean::Taylm T(cora_T);   lean::Taylm R = T.times(T.plus(2.0), T.max_order());
+//           lean::Taylm T(cora_T);
+//           lean::Taylm R = T.times(T.plus(2.0), T.max_order());
 //           lean::Taylm C = lean::taylm_constant(0.5, 2, 3);
 //
 // Operations:
