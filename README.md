@@ -34,7 +34,7 @@ from cora.sets import Polytope, Zonotope
 from cora.specification import Specification
 
 A = Tensor([[-0.1, 1], [-1, -0.1]])                                    # x' = A x
-X0 = Zonotope(Tensor([1, 0]), 0.1 * Tensor.eye(2))                    # center, generators
+X0 = Zonotope(Tensor([1, 0]), 0.1 * Tensor.eye(2))                     # center, generators
 R = LinearSys(A).reach(X0, t_final=5.0, alg="standard", time_step=0.1)
 spec = Specification.unsafe_set(Polytope(Tensor([[1, 0]]), Tensor([-0.75])))  # stay out of x1 <= -0.75
 safe = spec.check(R.time_interval)

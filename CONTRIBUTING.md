@@ -415,7 +415,8 @@ adds a pair at run time.
 
 To prototype in Python first, decorate a function with
 `@register_algorithm(LinearSys, "my_alg")` (`from cora.dynamics import LinearSys, register_algorithm`).
-`sys.reach(X0, t_final=..., alg="my_alg")` then checks the problem and calls it (see `src/global/python/cora/dynamics/extend.py`).
+`sys.reach(X0, t_final=..., alg="my_alg")` then checks the problem and calls it (see
+`src/global/python/cora/dynamics/extend.py`).
 
 **A backend:** implement `Tensor::Impl` and `Tensor::Backend` (`src/global/backend/eigen.cpp` is
 the model) and register it in `aux_make_backend` (`src/global/tensor/backend.cpp`). Only the backend and tensor
@@ -480,7 +481,8 @@ The build writes the type stubs of the compiled module into the package (`cora/_
 `cora/_cora/lean.pyi`, and `py.typed`, PEP 561), so editors complete and type-check `cora`. The compiled
 module is flat; the Python files `cora/sets.py`, `cora/dynamics/`, ... import their names from it and
 list them in `__all__`, so the editor finds `cora.sets.Zonotope` through them, while `cora/_home.py`
-sets the `__module__` of each class and function to its public module. The stubs are made from the bindings themselves by `scripts/stubs.py` (standard library only), which parses the
+sets the `__module__` of each class and function to its public module. The stubs are made from the
+bindings themselves by `scripts/stubs.py` (standard library only), which parses the
 signatures pybind11 prints: an argument without `py::arg` or a function without a docstring is
 reported by `stubs.py --lacking` and fails `tests/python/test_stubs.py`, so give every binding both.
 `Array` is a numpy float64 array or a torch tensor, which is what the module takes and returns
