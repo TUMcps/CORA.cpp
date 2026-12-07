@@ -1,7 +1,9 @@
 // lean - the lean backend of Tensor: float64 tensors whose operations round and order as CORALean's
 //
 // Syntax:
-//           BackendScope scope("lean");   Tensor t({{1, 2}, {3, 4}});   bool b = is_lean(t);
+//           BackendScope scope("lean");
+//           Tensor t({{1, 2}, {3, 4}});
+//           bool b = is_lean(t);
 //
 // See also: tensor.h, eigen.h, lean/oracle.h
 

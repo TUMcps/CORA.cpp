@@ -1,13 +1,13 @@
-// project - the projection of a capsule onto some dimensions, as CORA's capsule.project
+// project - the projection of a capsule onto some dimensions
 //
-// The center and the generator are projected, the radius stays: the projection of a capsule is a
-// capsule.
+// Center and generator are projected, the radius stays: the projection of a capsule is a capsule.
 //
 // Syntax:
 //           Cres = C.project(dims);
 //
 // Inputs:
-//           dims - the 0-based dimensions, in the order of the result
+//           C - a capsule of dimension n
+//           dims - the dimensions to keep, 0-based, in the order of the result
 //
 // Outputs:
 //           Cres - the projected capsule

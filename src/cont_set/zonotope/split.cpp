@@ -1,13 +1,10 @@
-// split - a zonotope cut into zonotopes that together cover it, as CORA's zonotope.split
+// split - a zonotope cut into zonotopes that together cover it
 //
 // One pair per coordinate of the box (no argument); the pair of halves (c - g/2 and c + g/2, g
-// halved) of the box or the generator; the pair of the direction split, whose generators lose
-// their part along dir, which becomes the generator of the pieces; for a plane both pieces, or Z
-// alone if it misses Z.
-//
-// CORA indexes the nonzero generators of the box by N, so a flat coordinate shifts it or breaks
-// it; CORA.cpp indexes the coordinates. The split with 'bundle' needs zonoBundle and is not
-// supported.
+// halved) of the box or of the generator N of the reduced zonotope; the pair of the direction
+// split, whose generators lose their part along dir, which becomes the generator of the pieces; for
+// a plane both pieces, or Z alone if it misses Z. The generators of the box are indexed by
+// coordinate, so a flat coordinate does not shift the index.
 //
 // Syntax:
 //           pieces = Z.split();
@@ -18,13 +15,20 @@
 //           pieces = Z.split(a, d);
 //
 // Inputs:
-//           N - a coordinate of the box around Z (0-based), or with max_order a generator
-//           dir - the normal of the cutting plane through the center
-//           orig_dir, aux_dir - the plane is normal to aux_dir minus its part along orig_dir
-//           a, d - the plane a'x = d
+//           Z - a zonotope of dimension n, not a batch except for N
+//           N - a coordinate of the box around Z, 0-based; with max_order a generator of Z reduced
+//             to that order
+//           max_order - the order Z is reduced to first, at least 1
+//           dir - the normal of the cutting plane through the center (n)
+//           orig_dir - the direction that the plane is cut along (n)
+//           aux_dir - the plane is normal to aux_dir minus its part along orig_dir (n)
+//           a - the normal of the plane a'x = d (n)
+//           d - the offset of the plane a'x = d
 //
 // Outputs:
-//           pieces - the pieces that cover Z (or the box); not a batch, except for N
+//           pieces - the pieces that cover Z, or the box
+//           Z1 - the first piece
+//           Z2 - the second piece
 //
 // See also: split_first_gen, split_longest_gen, reduce
 
@@ -62,8 +66,8 @@ Tensor aux_unit(const Tensor &dir) {
     return dir.divide(dir.vector_norm(Tensor::Norm::two, -2, true));
 }
 
-/// The generator rows without their part along the unit vector u (n, 1), and the generator (n)
-/// with the sum of the absolute parts, alignedVal * u (CORA's loop over the generators).
+/// The generator rows without their part along the unit vector u (n, 1), and the generator (n) with
+/// the sum of the absolute parts, alignedVal * u.
 std::pair<Tensor, Tensor> aux_decompose(const Tensor &G, const Tensor &u) {
     const Tensor aligned = G.matmul(u); // (m, 1): the part of each along u
     return {G - aligned.matmul(u.matrix_transpose()),
@@ -83,7 +87,7 @@ std::pair<Zonotope, Zonotope> aux_cut(const Tensor &c, const Tensor &G, const Te
 
 // Steps -------------------------------------------------------------------------------------------
 
-/// The part of aux_dir perpendicular to orig_dir, as CORA computes it: aux_dir minus its part along
+/// The part of aux_dir perpendicular to orig_dir: aux_dir minus its part along
 /// orig_dir, as a column.
 Tensor aux_perpendicular(const Tensor &orig_dir, const Tensor &aux_dir) {
     const Tensor orig = orig_dir.expand_dims(-1), aux = aux_dir.expand_dims(-1);
@@ -264,7 +268,7 @@ std::vector<Zonotope> Zonotope::split(const Tensor &a, double d) const {
         aux_check_split_plane(*this, c_, a);
     }
 
-    // 1. CORA's column of the normal
+    // 1. the normal as a column
     const Tensor column = a.expand_dims(-1);
     // 2. generators without the part along the normal, and the new generator along it
     const auto [rest, new_gen] = aux_decompose(G_, aux_unit(column));

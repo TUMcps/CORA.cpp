@@ -5,7 +5,8 @@
 // the projection of their product: s = x + y with x in the first set and y in the second.
 //
 // Syntax:
-//           auto Hp = priv_project_h(H, dims);   auto Hs = priv_plus_h(H1, H2);
+//           auto Hp = priv_project_h(H, dims);
+//           auto Hs = priv_plus_h(H1, H2);
 //
 // Inputs:
 //           H, H1, H2 - single polytopes in halfspace form

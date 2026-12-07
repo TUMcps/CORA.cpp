@@ -8,7 +8,8 @@
 //
 // Syntax:
 //           Actor actor(nn, options, tensor_options);   a = actor.act(obs);
-//           RlLoss l = actor.train(critic, state, noise);   actor.update_target(tau);
+//           RlLoss l = actor.train(critic, state, noise);
+//           actor.update_target(tau);
 //
 // Inputs:
 //           nn - a dense chain, options - ActorOptions, tensor_options - dtype and device

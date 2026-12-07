@@ -3,7 +3,8 @@
 // Not for callers of the class: the operations of the capsule use them.
 //
 // Syntax:
-//           Tensor d = priv_axis_distance(c, g, p);   bool ok = priv_all(priv_at_most(a, b, tol));
+//           Tensor d = priv_axis_distance(c, g, p);
+//           bool ok = priv_all(priv_at_most(a, b, tol));
 //
 // See also: capsule.h
 

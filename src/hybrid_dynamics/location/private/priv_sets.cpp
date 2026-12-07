@@ -5,7 +5,8 @@
 // the bases of a guard hyperplane.
 //
 // Syntax:
-//           std::vector<Zonotope> parts = priv_zonotopes(S);   Set S = priv_bundle(parts);
+//           std::vector<Zonotope> parts = priv_zonotopes(S);
+//           Set S = priv_bundle(parts);
 //
 // See also: priv.h
 

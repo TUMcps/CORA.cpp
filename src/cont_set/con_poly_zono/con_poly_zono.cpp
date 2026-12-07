@@ -7,7 +7,8 @@
 // generator per side). Also: origin, empty, zonotope, isequal, representsa, display.
 //
 // Syntax:
-//           ConPolyZono cPZ(c, G, E, A, b, EC, GI, id);   ConPolyZono cPZ(Z);
+//           ConPolyZono cPZ(c, G, E, A, b, EC, GI, id);
+//           ConPolyZono cPZ(Z);
 //
 // Inputs:
 //           c - (n)

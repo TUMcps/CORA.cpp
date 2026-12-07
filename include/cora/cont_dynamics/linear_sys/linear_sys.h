@@ -7,18 +7,10 @@
 // operation takes the problem (CORA's params) and the algorithm (CORA's options) apart.
 //
 // Syntax:
-//           LinearSys sys(A);   LinearSys sys(A, B, C);
+//           LinearSys sys(A);
+//           LinearSys sys(A, B, C);
 //           ReachSet R = sys.reach({.initial_set = X0, .t_final = 2}, alg::Standard{});
 //           VerifyResult r = sys.verify(problem, specs, alg::ReachAvoidZonotope{});
-//
-// Operations:
-//           reach, output_set, simulate, simulate_random, verify, linear_sys_dt, identify (one
-//           file each); the building blocks of reach correction_matrix_state,
-//           correction_matrix_input, expm_remainder, input_solution, canonical_form,
-//           homogeneous_solution, particular_solution_*, affine_solution, one_step, init_reach,
-//           post, error_solution_adaptive; validate; equality, printing, generate_random,
-//           nonlinear_sys; the algorithms of reach and verify in private/; the constructors
-//           (linear_sys.cpp)
 //
 // See also: cora/cont_dynamics/algorithms.h, cora/cont_dynamics/cont_dynamics.h
 

@@ -168,6 +168,7 @@ void bind_interval(py::module_ &m) {
         .def("triu", &Interval::triu, py::arg("K") = 0, docs::Interval_triu)
         .def(
             "volume", [](const Interval &I) { return values(I.volume()); }, docs::Interval_volume)
+        .def("capsule", &Interval::capsule, docs::Interval_capsule)
         .def("zonotope", &Interval::zonotope, docs::Interval_zonotope)
         .def("sqrt", &Interval::sqrt, docs::Interval_sqrt)
         // tangent functions

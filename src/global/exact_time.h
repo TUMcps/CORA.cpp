@@ -9,7 +9,8 @@
 //
 // Syntax:
 //           ExactTime t;   t = t + dt;   bool last = ExactTime(t_final) - t < ExactTime(dt);
-//           double h = (ExactTime(t_final) - t).rat_up();   double time = t.nearest();
+//           double h = (ExactTime(t_final) - t).rat_up();
+//           double time = t.nearest();
 //           std::string exact = t.text();   (the oracle's m*2^e)
 //
 // See also: cont_dynamics/nonlinear_sys/private/priv_adaptive_step.h

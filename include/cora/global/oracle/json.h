@@ -1,7 +1,8 @@
 // json - a minimal JSON value with parse and dump, the wire format of the CORALean oracle
 //
 // Syntax:
-//           Json j = Json::parse(text);   std::string text = j.dump();
+//           Json j = Json::parse(text);
+//           std::string text = j.dump();
 //
 // Supports:
 //           null, booleans, strings (with \" \ \n escapes), numbers (kept as text), arrays and

@@ -4,9 +4,6 @@
 //           lean::NeurNetContrSys loop(plant, layers, 1, dt);
 //           auto sets = loop.reach(X0, U, t_final, alg, "singh");
 //
-// Operations:
-//           reach (neurNetContrSys.reach): the state sets at the ends of the control periods
-//
 // Outputs:
 //           the oracle's float definition at a dtype of the unguaranteed ops (nearest)
 //

@@ -1,11 +1,9 @@
 // ellipsoid - lean::Ellipsoid, an ellipsoid of exact values, computed by CORALean
 //
 // Syntax:
-//           lean::Ellipsoid E(cora_E);   lean::Ellipsoid R = E.cart_prod(p);   R.gather();
-//
-// Operations:
-//           one method per `ellipsoid.*` op of the oracle, named as CORA.cpp names CORA's
-//           (`cartProd` is cart_prod with a point, `isFullDim` is_full_dim, `isBigger` is_bigger)
+//           lean::Ellipsoid E(cora_E);
+//           lean::Ellipsoid R = E.cart_prod(p);
+//           R.gather();
 //
 // Parts:
 //           the oracle's set is {Q, q} and the error box E of the sound float operations; at

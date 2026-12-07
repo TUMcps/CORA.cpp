@@ -13,11 +13,6 @@
 //           ReachSet<> R = sys.reach({.initial_set = X0, .y0_guess = y0, .t_final = 1},
 //           alg::DaeLinearization{.time_step = 0.01});
 //
-// Operations:
-//           reach, init_reach and post (reach.cpp), consistent_initial_state, steady_state,
-//           linearize, simulate (one file each); the constructor and the derivatives
-//           (nonlin_das_sys.cpp)
-//
 // See also: cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h, cora/global/expr.h
 
 // Authors:       Claude Sonnet 5.5

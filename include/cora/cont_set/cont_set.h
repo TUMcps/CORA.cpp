@@ -9,16 +9,9 @@
 // batch wherever the backend does; a point is (..., n), N points are (..., N, n) (#163).
 //
 // Syntax:
-//           Tensor v = S.support_function(d);   Interval I = S.interval();
+//           Tensor v = S.support_function(d);
+//           Interval I = S.interval();
 //           Set P = S.project(d);
-//
-// Operations:
-//           support_function, interval, rand_point, project, vertices, vertices_3d, display,
-//           center, is_bounded, is_full_dim, reduce, linear_map, enlarge, minus,
-//           mink_diff, decompose, project_high_dim, project_on_hyperplane,
-//           uminus, uplus, times, compact, generate_random, lift, norm, enclose (one file each in
-//           src/cont_set/cont_set/, the checks; the classes implement the _impl forms, and a
-//           class that does not gets CORA's noops)
 //
 // See also: cont_set/set.h, cont_set/registry.h, cont_set/zonotope/zonotope.h
 

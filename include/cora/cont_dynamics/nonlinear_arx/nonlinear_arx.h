@@ -11,10 +11,6 @@
 //           Trajectory T = sys.simulate(y0, t_final, u);
 //           ReachSet<> R = sys.reach({.initial_set = Y0, .input_set = U, .t_final = 1}, alg);
 //
-// Operations:
-//           the constructor (nonlinear_arx.cpp), simulate, compute_go, reach, nonlinear_sys_dt,
-//           identify (one file each)
-//
 // See also: cora/cont_dynamics/linear_arx/linear_arx.h,
 //           cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h
 

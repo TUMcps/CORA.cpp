@@ -1,6 +1,6 @@
 // underapproximate - vertices of a zonotope in given directions, an inner approximation
 //
-// The default is the generators if there are at least as many as dimensions, else
+// The default directions are the generators if there are at least as many as dimensions, else
 // dominant_directions (not for a batch). The vertices lie in Z, and so does their convex hull.
 //
 // Syntax:
@@ -8,10 +8,13 @@
 //           V = Z.underapproximate(S_rows);
 //
 // Inputs:
-//           S_rows - directions as rows (k, n); default: the generators, else dominant_directions
+//           Z - a zonotope of dimension n
+//           S_rows - the directions as rows (k, n); default: the generators, else
+//             dominant_directions
 //
 // Outputs:
-//           V - (..., 2k, n): the vertices c + sum_j sign(s_i' g_j) g_j and c - the sum, per s_i
+//           V - for each direction s_i the vertices c + sum_j sign(s_i' g_j) g_j and c - the sum,
+//             as rows (..., 2k, n)
 //
 // See also: dominant_directions, vertices
 
@@ -102,7 +105,7 @@ Tensor Zonotope::underapproximate(const Tensor &S_rows) const {
         aux_check_inputs(*this, S_rows);
     }
 
-    // 1. CORA's columns of the directions (n, k)
+    // 1. the directions as columns (n, k)
     const Tensor S = S_rows.matrix_transpose();
     // 2. sign(s_i' g_j) for every direction and generator, (..., k, m)
     const Tensor signs = S.matrix_transpose().matmul(G_.matrix_transpose()).sign();

@@ -1,16 +1,9 @@
 // polytope - lean::Polytope, a polytope of exact values in either form, computed by CORALean
 //
 // Syntax:
-//           lean::Polytope P(cora_polytope);   lean::Polytope R = P.intersect(P2); R.gather();
-//
-// Operations:
-//           one method per `polytope.*` op of the oracle, named as CORA.cpp names CORA's (`and`
-//           is intersect, `cartProd` cart_prod, `convHull` convex_hull, `conZonotope`
-//           con_zonotope);
-//           halfspace form: Inf, empty, origin, and, cartProd, contains, isequal, representsa,
-//           minus, lift; vertex form: and, interval, center, convHull, enclosePoints,
-//           conZonotope, isBounded, isFullDim, mtimes, plus, or, project, supportFunc; both
-//           forms: projectHighDim, isIntersecting
+//           lean::Polytope P(cora_polytope);
+//           lean::Polytope R = P.intersect(P2);
+//           R.gather();
 //
 // Parts:
 //           the halfspace form is {A x <= b, Ae x = be} widened by error boxes of the sound float

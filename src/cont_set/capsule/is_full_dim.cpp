@@ -1,16 +1,18 @@
 // is_full_dim - whether a capsule has a nonempty interior
 //
-// CORA tests r > 0 and misses the second case; the empty capsule has no interior. A batch: every
-// member.
+// The interior is nonempty if r > 0. In one dimension a segment of positive length also has one.
+// The empty capsule has none. Of a batch, every member must have one.
 //
 // Syntax:
-//           res = C.is_full_dim();   res = C.is_full_dim(tol);
+//           res = C.is_full_dim();
+//           res = C.is_full_dim(tol);
 //
 // Inputs:
-//           tol - checked, relaxes nothing (CORA's isFullDim has none)
+//           C - a capsule of dimension n
+//           tol - accepted as for every set, relaxes nothing: the test is exact
 //
 // Outputs:
-//           res - true if r > 0, or r = 0 and the dimension is 1 with g != 0
+//           res - true if r > 0, or if the dimension is 1 and g != 0
 //
 // See also: is_bounded
 

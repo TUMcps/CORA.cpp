@@ -12,7 +12,8 @@
 // chosen by the options of the actor and the critic (options.h).
 //
 // Syntax:
-//           DdpgAgent agent(actor_nn, critic_nn, options);   RlHistory h = agent.train(env, {});
+//           DdpgAgent agent(actor_nn, critic_nn, options);
+//           RlHistory h = agent.train(env, {});
 //           Td3Agent agent(actor_nn, critic_nn1, critic_nn2, options);
 //           a = agent.act(obs);   agent.observe(t);   if (agent.ready()) agent.update();
 //

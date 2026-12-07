@@ -4,7 +4,8 @@
 // them. The linear programs of the class run on the host, on one (unbatched) set.
 //
 // Syntax:
-//           ConZonotope Z = priv_compact(cz);   HostConZonotope H = priv_host_con_zonotope(cz);
+//           ConZonotope Z = priv_compact(cz);
+//           HostConZonotope H = priv_host_con_zonotope(cz);
 //           bool empty = priv_is_empty(H);
 //
 // See also: con_zonotope.h

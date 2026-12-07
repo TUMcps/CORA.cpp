@@ -45,6 +45,8 @@ void bind_zonotope(py::module_ &m) {
                         docs::Zonotope_filter_out)
             // the simplex around it, and the matrix zonotope of its columns
             .def("simplex", &Zonotope::simplex, docs::Zonotope_simplex)
+            .def("capsule", &Zonotope::capsule, docs::Zonotope_capsule)
+            .def("poly_zonotope", &Zonotope::poly_zonotope, docs::Zonotope_poly_zonotope)
             .def("polytope", &Zonotope::polytope, docs::Zonotope_polytope)
             .def("mat_zonotope", &Zonotope::mat_zonotope, docs::Zonotope_mat_zonotope)
             // matrix zonotopes: sets of matrices

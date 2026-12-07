@@ -9,11 +9,9 @@
 // generators that have the same exponents and drops those that are zero.
 //
 // Syntax:
-//           PolyZonotope pZ(c, G, GI, E, id);   PolyZonotope pZ(Z);   PolyZonotope pZ(I);
-//
-// Operations:
-//           one file each in src/cont_set/poly_zonotope/, named as CORA's @polyZonotope; the
-//           constructor checks its input (poly_zonotope.cpp)
+//           PolyZonotope pZ(c, G, GI, E, id);
+//           PolyZonotope pZ(Z);
+//           PolyZonotope pZ(I);
 //
 // See also: cora/cont_set/zonotope/zonotope.h, cora/cont_set/cont_set.h
 //

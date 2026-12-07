@@ -1,16 +1,16 @@
-// vertices_3d - points on the surface of a three-dimensional capsule, for plots
+// vertices_3d - points on the surface of a capsule of dimension 3, for plots
 //
-// The points of two spheres of 200 Fibonacci points around c + g and c - g; their convex hull is
-// the capsule up to the spacing. CORA plots the hull of two zonotopes that enclose the spheres.
+// The points are those of two spheres, 200 Fibonacci points each, around c + g and c - g. Their
+// convex hull is the capsule up to the spacing.
 //
 // Syntax:
 //           V = C.vertices_3d();
 //
 // Inputs:
-//           -
+//           C - a capsule of dimension 3
 //
 // Outputs:
-//           V - the points, one list per batch member
+//           V - the points, one list per nonempty member
 //
 // See also: vertices
 

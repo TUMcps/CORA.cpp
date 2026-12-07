@@ -1,18 +1,19 @@
-// convex_hull - a capsule that encloses two capsules, as CORA's capsule.convHull_
+// convex_hull - a capsule that contains two capsules
 //
-// The radius is max(|g| + r, |S.g| + S.r): every point of each capsule is within that of its
-// center. The hull with an empty capsule is the other one (CORA stops with an unassigned output
-// there). The generator is half the difference of the centers, as CORALean computes it, not
-// c - (c + S.c) / 2.
+// The segment runs from the center of C to the center of S. The radius is the larger of |g| + r and
+// |S.g| + S.r, so each capsule lies within it of its own center; the result is an enclosure, not
+// the smallest convex set. The hull with an empty capsule is the other capsule.
 //
 // Syntax:
 //           Cres = C.convex_hull(S);
 //
 // Inputs:
-//           S - capsule of the dimension of C
+//           C - a capsule of dimension n
+//           S - a capsule of dimension n
 //
 // Outputs:
-//           Cres - the axis between the two centers, c_ = (c + S.c)/2 and g_ = (c - S.c)/2
+//           Cres - the capsule with center (c + S.c) / 2, generator (c - S.c) / 2 and radius
+//             max(|g|_2 + r, |S.g|_2 + S.r)
 //
 // See also: enclose, Interval::convex_hull
 

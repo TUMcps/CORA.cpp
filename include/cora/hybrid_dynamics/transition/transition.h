@@ -7,9 +7,6 @@
 // Syntax:
 //           Transition trans(guard, reset, target);
 //
-// Operations:
-//           the constructor checks its input (transition.cpp)
-//
 // See also: cora/hybrid_dynamics/location/location.h, linear_reset.h
 
 // Authors:       Claude Opus 5.5

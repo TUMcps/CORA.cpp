@@ -5,10 +5,9 @@
 // set (a zonotope or a zonotope bundle, with the input set) or points.
 //
 // Syntax:
-//           LinearReset reset(A);   LinearReset reset(A, B, c);   reset.evaluate(X, U);
-//
-// Operations:
-//           evaluate (evaluate.cpp); the constructor checks its input (linear_reset.cpp)
+//           LinearReset reset(A);
+//           LinearReset reset(A, B, c);
+//           reset.evaluate(X, U);
 //
 // See also: cora/hybrid_dynamics/transition/transition.h
 

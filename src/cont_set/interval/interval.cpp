@@ -1,7 +1,8 @@
 // interval - the constructor of an interval, checked, as CORA's interval constructor
 //
 // Syntax:
-//           Interval I(inf, sup);   Interval A = Interval::matrix(inf, sup);
+//           Interval I(inf, sup);
+//           Interval A = Interval::matrix(inf, sup);
 //
 // Inputs:
 //           inf, sup - the bounds of one shape: (..., n) for a box, (..., r, c) for a matrix

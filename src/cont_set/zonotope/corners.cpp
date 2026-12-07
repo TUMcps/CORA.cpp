@@ -1,17 +1,17 @@
 // corners - the corners of a zonotope: c + G s for every sign vector s
 //
 // The corners contain the vertices, so a convex set holds Z exactly if it holds them; the
-// containment tests of other sets ask for them. Not every corner is a vertex (CORA's vertices
-// removes the inner ones); at most 30 generators (2^30 corners).
+// containment tests of other sets ask for them. Not every corner is a vertex (vertices removes the
+// inner ones). At most 30 generators: there are 2^h corners.
 //
 // Syntax:
-//           Tensor P = Z.corners();
+//           P = Z.corners();
 //
 // Inputs:
-//           -
+//           Z - a zonotope with center c (..., n) and generators G (..., h, n)
 //
 // Outputs:
-//           P - c + G s for the 2^m sign vectors s in {-1, 1}^m, as rows (..., 2^m, n)
+//           P - c + G s for the 2^h sign vectors s in {-1, 1}^h, as rows (..., 2^h, n)
 //
 // See also: vertices, Capsule::contains, ConZonotope::contains
 

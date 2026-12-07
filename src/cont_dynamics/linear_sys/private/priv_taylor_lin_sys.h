@@ -5,7 +5,9 @@
 // size counts as used before if it matches up to 1e-10).
 //
 // Syntax:
-//           TaylorLinSys taylor(A);   Tensor e_adt = taylor.e_adt(0.1);   auto F = taylor.F(0.1);
+//           TaylorLinSys taylor(A);
+//           Tensor e_adt = taylor.e_adt(0.1);
+//           auto F = taylor.F(0.1);
 //
 // Inputs:
 //           A - system matrix (n, n)

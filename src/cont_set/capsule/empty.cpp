@@ -1,19 +1,21 @@
-// empty - the empty capsule of n dimensions, as CORA's capsule.empty
+// empty - the empty capsule, and whether a capsule is empty
 //
-// CORA's empty capsule has a center without columns and no radius. Here it is flagged in
-// empty_mask(), as every set; is_empty() is true when every member of a batch is flagged.
+// The empty capsule of dimension n is flagged in empty_mask(); its center and generator are 0 (n)
+// and its radius 0.
 //
 // Syntax:
-//           Capsule C = Capsule::empty(n);
-//           bool none = C.is_empty();
+//           C = Capsule::empty(n);
+//           res = C.is_empty();
 //
 // Inputs:
-//           n - dimension, n >= 0 (default 0)
+//           n - the dimension, an integer >= 0
+//           C - a capsule of dimension n
 //
 // Outputs:
-//           C - the origin with the radius 0, flagged empty
+//           C - the empty capsule {} of dimension n
+//           res - whether the capsule is empty; of a batch, whether every member is
 //
-// See also: origin, Capsule::is_empty
+// See also: origin, ContSet::empty_mask
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026

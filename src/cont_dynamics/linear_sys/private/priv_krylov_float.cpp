@@ -13,7 +13,8 @@
 // term and no product is fused: the results are the oracle's bit for bit (test_lean_krylov).
 //
 // Syntax:
-//           ArnoldiFloat s = priv_arnoldi_start(c);   priv_arnoldi_extend(s, A, passes, eps);
+//           ArnoldiFloat s = priv_arnoldi_start(c);
+//           priv_arnoldi_extend(s, A, passes, eps);
 //           double b = priv_krylov_error_bound(s, A.quad_bound(), k, t, q);
 //
 // Inputs:

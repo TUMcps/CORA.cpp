@@ -1,27 +1,35 @@
 // mink_diff - the Minkowski difference of a zonotope and a zonotope, a box or a point
 //
-// "approx" is the least squares on the facets; "inner" and "exact" (linear programs; exact for
-// two dimensions or when the generators of both are aligned) give Zres + S in Z; "outer" contains
-// the difference. A box is enclosed by a zonotope. "inner:conZonotope" needs ConZonotope,
-// "inner:RaghuramanKoeln" and "outer:scaling" are not supported, nor a minuend that is not full-
-// dimensional. Where CORA returns the empty set, CORA.cpp raises empty_set.
+// "approx" is the least squares on the facets; "inner" and "exact" (linear programs; exact for two
+// dimensions or when the generators of both are aligned) give Zres + S in Z; "outer" contains the
+// difference. A box is enclosed by a zonotope. A difference that is empty raises Error::empty_set,
+// and so does a minuend that is not full-dimensional. Not a batch.
 //
 // Syntax:
 //           Zres = Z.mink_diff(S);
-//           Zres = Z.mink_diff(S, "outer");
-//           Zres = Z.mink_diff(subtrahend_interval);
-//           Zres = Z.mink_diff(subtrahend_interval, method);
+//           Zres = Z.mink_diff(S, method);
+//           Zres = Z.mink_diff(I);
+//           Zres = Z.mink_diff(I, method);
 //           Zres = Z.mink_diff(p);
 //           Zres = Z.mink_diff(p, method);
 //
 // Inputs:
-//           S - the subtrahend: a zonotope, a box (with a warning) or a point
-//           method - "approx" (default), "inner", "exact", "outer" or "outer:coarse"
-//           subtrahend_interval - a box (an interval)
-//           p - a tensor
+//           Z - a zonotope of dimension n, not a batch
+//           S - the subtrahend: a zonotope of dimension n
+//           I - the subtrahend: a box of dimension n, with a warning
+//           p - the subtrahend: a point (n)
+//           method - how the difference is computed:
+//             "approx" (default)         the least squares on the facets
+//             "inner"                    a linear program: Zres + S lies in Z
+//             "exact"                    the same linear program
+//             "outer"                    a zonotope that contains the difference
+//             "outer:coarse"             a coarser outer enclosure
+//             "inner:conZonotope"        needs a ConZonotope, else Error::not_supported
+//             "inner:RaghuramanKoeln"    Error::not_supported
+//             "outer:scaling"            Error::not_supported
 //
 // Outputs:
-//           Zres - the center c - c2 and the generators of Z scaled; not a batch
+//           Zres - the zonotope with center c - c2 and the generators of Z scaled
 //
 // See also: plus, contains
 //
@@ -60,8 +68,8 @@ namespace {
     CORA_FAIL(Error::empty_set, "mink_diff: " + why + " and CORA.cpp has no empty set yet");
 }
 
-/// Whether the generators of both are the same up to a common scaling (CORA's aux_areAligned):
-/// the same shape, and equal columns after dividing by the longest.
+/// Whether the generators of both are the same up to a common scaling: the same shape, and equal
+/// columns after dividing by the longest.
 bool aux_are_aligned(const Tensor &Gmin, const Tensor &Gsub) {
     if (Gmin.shape() != Gsub.shape()) {
         return false;
@@ -109,7 +117,7 @@ std::optional<std::vector<double>> aux_solve(const std::vector<double> &f, const
 
 /// The factors alpha, a row (1, m), of the minuend's generators that the method picks. The facets
 /// are C (k, n) and their offsets K_new (2k, 1) with the subtrahend taken off; the slack of the
-/// first half d of a set of offsets is d - C c + C c2 (CORA's delta_d).
+/// first half d of a set of offsets is d - C c + C c2.
 Tensor aux_scalings(const std::string &method, const Zonotope &minuend, const Zonotope &subtrahend,
                     const Tensor &C, const Tensor &K_new) {
     const Tensor &Gm = minuend.generators().matrix_transpose();
@@ -182,7 +190,7 @@ Tensor aux_scalings(const std::string &method, const Zonotope &minuend, const Zo
 
 // The algorithms ----------------------------------------------------------------------------------
 
-/// CORA's aux_minkDiffZono: the generators of the minuend scaled so that the difference fits
+/// The generators of the minuend scaled so that the difference fits
 /// the facets.
 Zonotope aux_mink_diff_zono(const Zonotope &minuend, const Zonotope &subtrahend,
                             const std::string &method) {
@@ -204,7 +212,7 @@ Zonotope aux_mink_diff_zono(const Zonotope &minuend, const Zonotope &subtrahend,
 
     const Tensor alpha = aux_scalings(method, minuend, subtrahend, C, K - delta_K);
     const Tensor scaled = Gm.multiply(alpha);
-    // CORA drops the generators that came out exactly zero
+    // the generators that came out exactly zero are dropped
     const Tensor values = scaled.detach();
     const Tensor kept = values.not_equal(values.zeros_like()).any(-2);
     return Zonotope((cm - cs).squeeze(-1),
@@ -214,7 +222,7 @@ Zonotope aux_mink_diff_zono(const Zonotope &minuend, const Zonotope &subtrahend,
 
 // The options -------------------------------------------------------------------------------------
 
-/// Raises if the method is refused: CORA's list of methods.
+/// Raises if the method is refused: a method that is not in the list.
 void aux_check_inputs(const std::string &method, const char *operation) {
     for (const char *known : {"exact", "inner", "outer", "outer:coarse", "outer:scaling", "approx",
                               "inner:conZonotope", "inner:RaghuramanKoeln"}) {
@@ -229,7 +237,7 @@ void aux_check_inputs(const std::string &method, const char *operation) {
                    method + "'"));
 }
 
-/// CORA's minkDiff of two zonotopes, after the checks.
+/// The difference of two zonotopes, after the checks.
 Zonotope aux_mink_diff(const Zonotope &minuend, const Zonotope &subtrahend,
                        const std::string &method) {
     if (subtrahend.nr_generators() == 0) {

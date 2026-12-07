@@ -1,4 +1,4 @@
-// vertices_3d - the corners of a three-dimensional zonotope, as CORA's zonotope.vertices_
+// vertices_3d - the corners of a zonotope of dimension 3
 //
 // A flat zonotope gives its polygon, a segment its two ends, a point itself.
 //
@@ -6,7 +6,7 @@
 //           V = Z.vertices_3d();
 //
 // Inputs:
-//           -
+//           Z - a zonotope of dimension 3
 //
 // Outputs:
 //           V - one list of corners per batch member

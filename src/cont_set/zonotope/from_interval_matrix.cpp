@@ -1,16 +1,16 @@
-// from_interval_matrix - an interval matrix as a matrix zonotope, as CORA's matZonotope
+// from_interval_matrix - an interval matrix as a matrix zonotope
 //
-// The center is the center matrix; generator k is the radius of the entry k (column-major) times
-// the matrix with a one there: one generator per entry.
+// The center is the center matrix; generator k is the radius of entry k (column-major) times the
+// matrix with a one there: one generator per entry.
 //
 // Syntax:
 //           Zonotope M = Zonotope::from_interval_matrix(A);
 //
 // Inputs:
-//           A - interval matrix: an Interval of matrix bounds (..., rows, cols)
+//           A - an interval matrix: an Interval with matrix bounds (..., rows, cols)
 //
 // Outputs:
-//           M - the same set of matrices, with rows * cols generators
+//           M - the same set of matrices, a matrix zonotope with rows * cols generators
 //
 // See also: Zonotope::matrix, interval
 

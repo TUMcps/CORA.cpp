@@ -1,15 +1,14 @@
-// unite - a zonotope that encloses the union of zonotopes, as CORA's zonotope.or
+// unite - a zonotope that contains the union of zonotopes
 //
-// "linprog": the enclosure of pairwise enclose, its generators rescaled and its center moved, by
-// a linear program, to the least that still covers every set along its facet normals;
-// "iterative": the pairwise enclose alone; "parallelotope": the box around all of them in the
-// frame of the principal axes of their generators. "tedrake" and "althoff", and an order
-// reduction (order), are Error::not_supported.
+// "linprog" encloses the sets pairwise, then rescales the generators and moves the center, by a
+// linear program, to the least that still covers every set along its facet normals. "iterative" is
+// the pairwise enclosure alone. "parallelotope" is the box around all of them in the frame of the
+// principal axes of their generators. An order reduction (order) is not supported. Not a batch.
 //
 // Syntax:
 //           Zu = Z.unite({Z2, Z3});
-//           Zu = Z.unite({Z2, Z3}, "iterative");
-//           Zu = Z.unite({Z2, Z3}, "iterative", order);
+//           Zu = Z.unite({Z2, Z3}, method);
+//           Zu = Z.unite({Z2, Z3}, method, order);
 //           Zu = Z.unite(Z2);
 //           Zu = Z.unite(Z2, method);
 //           Zu = Z.unite(Z2, method, order);
@@ -21,15 +20,21 @@
 //           Zu = Z.unite(p, method, order);
 //
 // Inputs:
-//           Zs - the other sets: zonotopes, a box (as its zonotope) or a point
-//           method - "linprog" (default), "iterative" or "parallelotope"
-//           order - an integer; optional
-//           Z2 - a zonotope
-//           I - a box (an interval)
-//           p - a tensor
+//           Z - a zonotope of dimension n, not a batch
+//           Z2 - a zonotope of dimension n
+//           Z3 - a zonotope of dimension n
+//           I - a box of dimension n
+//           p - a point (n)
+//           method - how the union is enclosed:
+//             "linprog" (default)   the pairwise enclosure, tightened by a linear program
+//             "iterative"           the pairwise enclosure
+//             "parallelotope"       the box in the frame of the principal axes
+//             "tedrake"             Error::not_supported
+//             "althoff"             Error::not_supported
+//           order - the order to reduce to, an integer; optional, not supported
 //
 // Outputs:
-//           Zu - a zonotope that contains the union. Not a batch
+//           Zu - a zonotope that contains the union
 //
 // See also: enclose, convex_hull, reduce
 //
@@ -58,7 +63,7 @@ namespace cora::sets {
 namespace {
 // The three methods -------------------------------------------------------------------------------
 
-/// The sets enclosed pairwise, level by level, until one is left (CORA's aux_unionIterative).
+/// The sets enclosed pairwise, level by level, until one is left.
 Zonotope aux_iterative(std::vector<Zonotope> Zs) {
     while (Zs.size() > 1) {
         std::vector<Zonotope> next;
@@ -74,7 +79,7 @@ Zonotope aux_iterative(std::vector<Zonotope> Zs) {
 }
 
 /// The iterative enclosure with the least generator scalings and the center that cover every set
-/// along its facet normals (CORA's aux_unionLinprog).
+/// along its facet normals.
 Zonotope aux_linprog(const std::vector<Zonotope> &Zs) {
     // the support value of every set along every row of A, and the largest of them
     const auto support = [&](const Tensor &A) {
@@ -91,8 +96,7 @@ Zonotope aux_linprog(const std::vector<Zonotope> &Zs) {
     return priv_union_linprog(aux_iterative(Zs), support);
 }
 
-/// The box around all sets in the frame of the principal axes of their generators (CORA's
-/// aux_unionParallelotope).
+/// The box around all sets in the frame of the principal axes of their generators.
 Zonotope aux_parallelotope(const std::vector<Zonotope> &Zs) {
     std::vector<Tensor> columns;
     for (const Zonotope &Z : Zs) {
@@ -163,7 +167,7 @@ Zonotope aux_unite(const Zonotope &Z, std::vector<Zonotope> Zs, const Interval *
         aux_check_inputs(Z, Zs, box, method, order);
     }
 
-    // this set first, as CORA's cell array
+    // this set first, then the others in order
     if (box) {
         Zs.push_back(box->zonotope());
     }

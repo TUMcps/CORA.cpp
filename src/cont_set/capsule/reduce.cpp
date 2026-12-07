@@ -1,12 +1,13 @@
-// reduce - the order reduction of a capsule, as CORA's capsule.reduce
+// reduce - the order reduction of a capsule
 //
-// A capsule has one generator, so CORA's reduce returns it unchanged.
+// A capsule has one generator, so reducing it returns the same capsule.
 //
 // Syntax:
 //           Cres = C.reduce(order);
 //
 // Inputs:
-//           order - the target order, checked by the entry
+//           C - a capsule of dimension n
+//           order - the target order, checked by the common entry
 //
 // Outputs:
 //           Cres - the same capsule

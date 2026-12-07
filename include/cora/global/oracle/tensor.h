@@ -1,7 +1,8 @@
 // tensor - lean::Tensor, a matrix of exact values in a CORALean dtype
 //
 // Syntax:
-//           lean::Tensor T = lean::Tensor::from(x);   auto [v, err] = T.round_to("dyadic:8");
+//           lean::Tensor T = lean::Tensor::from(x);
+//           auto [v, err] = T.round_to("dyadic:8");
 //           cora::Tensor y = value.gather();
 //
 // Values:

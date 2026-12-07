@@ -7,9 +7,12 @@
 // whether a point is a convex combination and the indices of the extreme points.
 //
 // Syntax:
-//           Support s = priv_support(H, direction, true);   bool empty = priv_is_empty(H);
-//           bool bounded = priv_is_bounded(H);   auto c = priv_chebyshev_center(H);
-//           bool in = priv_in_hull(points, x);   auto kept = priv_extreme_points(points);
+//           Support s = priv_support(H, direction, true);
+//           bool empty = priv_is_empty(H);
+//           bool bounded = priv_is_bounded(H);
+//           auto c = priv_chebyshev_center(H);
+//           bool in = priv_in_hull(points, x);
+//           auto kept = priv_extreme_points(points);
 //
 // Inputs:
 //           H - a single polytope in halfspace form

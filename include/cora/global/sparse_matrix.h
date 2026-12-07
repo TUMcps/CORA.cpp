@@ -6,10 +6,9 @@
 // summed), or from a dense matrix.
 //
 // Syntax:
-//           SparseMatrix A(rows, cols, i, j, v);   A.matvec(x, y);   Tensor D = A.dense();
-//
-// Operations:
-//           matvec, matvec_down, quad_bound_up, transpose, dense (sparse_matrix.cpp)
+//           SparseMatrix A(rows, cols, i, j, v);
+//           A.matvec(x, y);
+//           Tensor D = A.dense();
 //
 // See also: LinearSys, benchmark_data.h
 

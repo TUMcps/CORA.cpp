@@ -3,7 +3,8 @@
 // It raises Error::noops naming the operation and the class(es), as CORA does.
 //
 // Syntax:
-//           priv_noops("reduce", S);   priv_noops("enclose", S1, &S2);
+//           priv_noops("reduce", S);
+//           priv_noops("enclose", S1, &S2);
 //
 // Inputs:
 //           operation - the name of the operation

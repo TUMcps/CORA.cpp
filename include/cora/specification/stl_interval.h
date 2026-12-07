@@ -10,11 +10,6 @@
 //           StlInterval I(0, 2);   StlInterval(0, 2, false, true);   (open at 0, closed at 2)
 //           StlInterval();   (empty)   StlInterval(1);   (the point [1, 1])
 //
-// Operations:
-//           and_, plus, minus, minkowski_difference, left_closure, right_closure, to_left,
-//           to_right (one file each in src/specification/stl_interval/), infimum, supremum, dim,
-//           interval, contains, isequal, representsa
-//
 // See also: specification/specification.h
 
 // Authors:       Claude Sonnet 5.5

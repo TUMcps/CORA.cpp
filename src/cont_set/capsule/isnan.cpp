@@ -1,15 +1,15 @@
-// isnan - whether a capsule holds NaN, as CORA's capsule.isnan
+// isnan - whether a capsule holds NaN
 //
-// CORA answers false for every capsule; the constructor refuses non-finite entries, so it is true.
+// A capsule holds only finite numbers: the constructor refuses the rest.
 //
 // Syntax:
 //           res = C.isnan();
 //
 // Inputs:
-//           -
+//           C - a capsule of dimension n
 //
 // Outputs:
-//           res - false
+//           res - always false
 //
 // See also: is_bounded
 

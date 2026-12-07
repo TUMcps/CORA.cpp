@@ -5,7 +5,8 @@
 // infinities and NaN never agree.
 //
 // Syntax:
-//           bool same = within_tol(a, b);   within_tol(a, b, 1e-12);
+//           bool same = within_tol(a, b);
+//           within_tol(a, b, 1e-12);
 //           Tensor same = within_tol(A, B);   (elementwise, broadcast; 1 where they agree, else 0)
 //
 // Inputs:

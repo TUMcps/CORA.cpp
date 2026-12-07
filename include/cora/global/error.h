@@ -8,7 +8,8 @@
 //
 // Syntax:
 //           if (!(Z.dim() == n)) CORA_FAIL(Error::dimension_mismatch, "...");
-//           CORA_FAIL(Error::not_converged, "...");   warn("CORA:solver", "...");
+//           CORA_FAIL(Error::not_converged, "...");
+//           warn("CORA:solver", "...");
 //
 // See also: global/settings.h, global/within_tol.h
 

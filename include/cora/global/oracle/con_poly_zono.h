@@ -1,11 +1,9 @@
 // con_poly_zono - lean::ConPolyZono, a constrained polynomial zonotope of CORALean
 //
 // Syntax:
-//           lean::ConPolyZono S(cora_cpz);   lean::ConPolyZono r = S.intersect(S2); r.gather();
-//
-// Operations:
-//           one method per `conPolyZono.*` op of the oracle, named as CORA.cpp names them
-//           (`and` is intersect, `mtimes` linear_map, `linComb` linear_combination)
+//           lean::ConPolyZono S(cora_cpz);
+//           lean::ConPolyZono r = S.intersect(S2);
+//           r.gather();
 //
 // Parts:
 //           the oracle's set {c, G, GI, Exp, E, A, b, EC, b_error}: the polynomial part on the

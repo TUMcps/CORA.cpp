@@ -1,19 +1,21 @@
-// quad_map - an enclosure of a quadratic map of zonotopes, as CORA's zonotope.quadMap
+// quad_map - an enclosure of a quadratic map of zonotopes
 //
-// Output i is x' Q[i] x (or x1' Q[i] x2 for the zonotopes Z and Z2). For N generators the single
-// map has the center x0' Q x0 plus the squares, the N squares halved and the N(N+1)/2 mixed terms
-// as generators; the mixed map has the (N+1)(N2+1) - 1 products. With at most one nonzero Q the
-// generators are one box generator, else those that are not zero.
+// Output i is x' Q[i] x, or x1' Q[i] x2 for the zonotopes Z and Z2. For N generators the single map
+// has the center x0' Q x0, the N squares halved and the N(N + 1)/2 mixed terms as generators; the
+// mixed map has the (N + 1)(N2 + 1) - 1 products. With at most one nonzero Q the generators are one
+// box generator, else those that are not zero.
 //
 // Syntax:
 //           Zres = Z.quad_map(Q);
 //           Zres = Z.quad_map(Z2, Q);
 //
 // Inputs:
-//           Q - the matrices of the outputs, Q[i] (n, n); a CORA matZonotope entry is not supported
+//           Z - a zonotope of dimension n
+//           Z2 - a zonotope of dimension n
+//           Q - the matrices of the outputs, Q[i] (n, n); a matrix zonotope entry is not supported
 //
 // Outputs:
-//           Zres - a zonotope with one dimension per matrix that encloses the image
+//           Zres - a zonotope with one dimension per matrix that contains the image
 //
 // See also: cubic_map, linear_map
 //
@@ -46,7 +48,7 @@ Tensor aux_full_rows(const Zonotope &Z) {
     return Tensor::concat({Z.center().expand_dims(-2), Z.generators()}, -2);
 }
 
-/// Whether any entry of the matrix is nonzero (CORA's any(Q{i}(:))).
+/// Whether any entry of the matrix is nonzero.
 bool aux_nonempty(const Tensor &Q) { return Q.abs().sum().item() != 0; }
 
 

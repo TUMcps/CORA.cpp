@@ -1,8 +1,8 @@
 // dominant_directions - n generators whose parallelotope tightly encloses the zonotope
 //
-// Both filter lengths are cut to the number of nonzero generators. A singular P scores infinity
-// and the first subset wins a tie; the columns come in the order of the length filter. Not for a
-// batch; fewer than n nonzero generators raise degenerate_set.
+// Both filter lengths are cut to the number of nonzero generators. A singular P scores infinity and
+// the first subset wins a tie; the columns come in the order of the length filter. Not for a batch;
+// fewer than n nonzero generators raise degenerate_set.
 //
 // Syntax:
 //           S = Z.dominant_directions();
@@ -10,11 +10,12 @@
 //           S = Z.dominant_directions(filter_length1, filter_length2);
 //
 // Inputs:
-//           filter_length1 - how many of the longest generators are considered (CORA: n + 5)
-//           filter_length2 - how many n-subsets of largest |det| are scored (CORA: n + 3)
+//           Z - a zonotope of dimension n, not a batch
+//           filter_length1 - how many of the longest generators are considered; default n + 5
+//           filter_length2 - how many n-subsets of largest |det| are scored; default n + 3
 //
 // Outputs:
-//           S - (n, n): the columns of the subset P for which P box(P^-1 Z) has the least volume
+//           S - the columns of the subset P for which P box(P^-1 Z) has the least volume (n, n)
 //
 // See also: reduce, box
 
@@ -45,7 +46,7 @@ namespace cora::sets {
 
 namespace {
 
-/// The generators of the zonotope that are not zero (CORA's nonzeroFilter without a tolerance).
+/// The generators of the zonotope that are not zero.
 Tensor aux_nonzero_generators(const Tensor &G) {
     const Tensor values = G.detach();
     const Tensor present =
@@ -53,7 +54,7 @@ Tensor aux_nonzero_generators(const Tensor &G) {
     return priv_select_generators(G, present.nonzero(), -1);
 }
 
-/// The nonzero generators of the zonotope as CORA's columns (n, count); they must span the n
+/// The nonzero generators of the zonotope as columns (n, count); they must span the n
 /// dimensions.
 Tensor aux_spanning_generators(const Tensor &G_rows, int64_t n) {
     const Tensor G = aux_nonzero_generators(G_rows.matrix_transpose());
@@ -71,7 +72,7 @@ Tensor aux_spanning_generators(const Tensor &G_rows, int64_t n) {
 // Volumes -----------------------------------------------------------------------------------------
 
 /// The volume of P box(P^-1 Z) up to the factor 2^n, for the matrices P (B, n, n): infinity if P is
-/// singular (CORA's priv_volumeFilter).
+/// singular.
 Tensor aux_volumes(const Tensor &P, const Tensor &G) {
     const int64_t n = P.shape().back();
     const Tensor singular_values = P.svd()[1]; // (B, n, 1), descending
@@ -158,7 +159,7 @@ Tensor Zonotope::dominant_directions(std::optional<int> length1, std::optional<i
     const int filter_length1 = length1.value_or(int(dim()) + 5);
     // 2. how many of the subsets of largest volume are kept
     const int filter_length2 = length2.value_or(int(dim()) + 3);
-    // 3. the nonzero generators, CORA's columns (the result takes them, with gradients)
+    // 3. the nonzero generators, columns (the result takes them, with gradients)
     const Tensor G = aux_spanning_generators(G_, dim());
     // 4. the choice is made on detached values
     const Tensor Gd = G.detach();

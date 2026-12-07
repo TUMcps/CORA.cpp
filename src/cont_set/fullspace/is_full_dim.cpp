@@ -1,7 +1,8 @@
 // is_full_dim - whether the whole space has a nonempty interior, as CORA's fullspace.isFullDim
 //
 // Syntax:
-//           bool b = F.is_full_dim();   bool b = F.is_full_dim(tol);
+//           bool b = F.is_full_dim();
+//           bool b = F.is_full_dim(tol);
 //
 // Inputs:
 //           tol - ignored

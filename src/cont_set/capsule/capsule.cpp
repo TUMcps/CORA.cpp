@@ -1,40 +1,45 @@
-// capsule - the constructors of a capsule, checked, as CORA's capsule
+// capsule - the constructors of a capsule, checked
 //
-// All entries are finite, r is nonnegative, and they share one batch shape.
+//           C = {c + t g + r b | |t| <= 1, |b|_2 <= 1}
 //
-// Also the capsules of a box (the segment along a widest edge, the ball over the other half-widths)
-// and of a zonotope (its box in the basis of the left singular vectors of [-G, G], rotated back).
+// A segment from c - g to c + g, thickened by a ball of radius r. All entries are finite, r is
+// nonnegative, and they share one batch shape.
 //
 // Syntax:
-//           Capsule C(c, g, r);   Capsule C(c, g);   Capsule C(c);   Capsule C(I);   Capsule C(Z);
+//           Capsule C(c);
+//           Capsule C(c, g);
+//           Capsule C(c, g, r);
+//           Capsule C(I);
+//           Capsule C(Z);
+//           Capsule C = Capsule::empty(n);
+//           Capsule C = Capsule::origin(n);
 //
 // Inputs:
-//           c - center (..., n)
-//           g - generator (..., n), default 0
-//           r - radius (...) or a number, default 0
-//           I - box (..., n)
-//           Z - zonotope (n, m), not a batch
+//           c - center (batch..., n)
+//           g - generator (batch..., n); default 0
+//           r - radius (batch...), nonnegative, or one number for every member; default 0
+//           I - a box of dimension n, not empty
+//           Z - a zonotope of dimension n, not a batch
+//           n - the dimension
 //
 // Outputs:
-//           C - the capsule {x | min_t |x - (c + t g)| <= r, t in [-1, 1]}
+//           C - the capsule with center c, generator g and radius r; the one that contains I or Z;
+//             the empty capsule; the capsule {0}
 //
-// See also: empty, origin, Zonotope::Zonotope
+// See also: empty, origin, conversions
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   02-December-2026
+// Last update:   07-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
 // CORA: contSet/@capsule/capsule.m
-// CORA: contSet/@interval/capsule.m
-// CORA: contSet/@zonotope/capsule.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/capsule/capsule.h"
 #include "cont_set/capsule/private/priv.h"
-#include "cora/cont_set/zonotope/zonotope.h"
 #include "global/format.h"
 
 namespace cora::sets {
@@ -42,6 +47,7 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Steps -------------------------------------------------------------------------------------------
 
 /// Whether every entry of t is finite.
 bool aux_finite(const Tensor &t) { return priv_all(t.detach().isfinite()); }
@@ -60,6 +66,9 @@ Shape aux_radius_shape(const Tensor &c) {
 Tensor aux_radius_like(const Tensor &c, double value) {
     return c.defined() ? c.full_like(aux_radius_shape(c), value) : Tensor();
 }
+
+
+// Checks ------------------------------------------------------------------------------------------
 
 /// Why the data are no capsule, if they are none.
 void aux_check_inputs(const Tensor &c, const Tensor &g, const Tensor &r) {
@@ -95,28 +104,6 @@ void aux_check_inputs(const Tensor &c, const Tensor &g, const Tensor &r) {
     }
 }
 
-
-// Checks ------------------------------------------------------------------------------------------
-
-/// Raises if the inputs of Capsule::Capsule are wrong.
-void aux_check_inputs(const Interval &I) {
-    if (!(!I.is_empty())) {
-        CORA_FAIL(Error::empty_set, std::string("Capsule: the box is empty"));
-    }
-    if (!(I.elem_rank() == 1)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("Capsule: the box must be a vector, not an interval matrix"));
-    }
-}
-
-/// Raises if the inputs of Capsule::Capsule are wrong.
-void aux_check_inputs(const Zonotope &Z) {
-    if (!(Z.center().ndim() == 1)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("Capsule: a zonotope converts one at a time, not as a batch"));
-    }
-}
-
 } // namespace
 
 
@@ -143,63 +130,6 @@ Capsule::Capsule(const Tensor &c, const Tensor &g, double r)
 Capsule::Capsule(const Tensor &c, const Tensor &g) : Capsule(c, g, 0.0) {}
 
 Capsule::Capsule(const Tensor &c) : Capsule(c, c.defined() ? c.zeros_like() : Tensor(), 0.0) {}
-
-
-// From the other sets -----------------------------------------------------------------------------
-
-Capsule::Capsule(const Interval &I) : ContSet(kClassId) {
-    // check inputs
-    InputChecks checks;
-    if (checks.on()) {
-        aux_check_inputs(I);
-    }
-
-    // 1. half widths of the box, as a column
-    const Tensor rad = I.half_width().expand_dims(-1);
-    // 2. dimension
-    const int64_t n = rad.shape()[rad.ndim() - 2];
-    // 3. the first widest edge: one-hot over the rows
-    const Tensor widest = rad.argmax(static_cast<int>(rad.ndim()) - 2, true);
-    // 4. the axis of the capsule: the widest edge
-    const Tensor on_axis = rad.arange_like(n).reshape({n, 1}).equal(widest);
-    // 5. the other edges
-    const Tensor others =
-        rad.multiply(on_axis.multiply(rad.ones_like()).negative().add(rad.ones_like()));
-    // 6. center: of the box
-    c_ = I.center();
-    // 7. generator: along the widest edge
-    g_ = rad.multiply(on_axis).squeeze(-1);
-    // 8. radius: the norm of the other edges
-    r_ = priv_norm(others).squeeze(-1).squeeze(-1);
-}
-
-// B' Z, its box as a capsule, rotated back by B; B is orthogonal, so the radius stays
-Capsule::Capsule(const Zonotope &Z) : ContSet(kClassId) {
-    // check inputs
-    InputChecks checks;
-    if (checks.on()) {
-        aux_check_inputs(Z);
-    }
-
-    // 1. dimension
-    const int64_t n = Z.dim();
-    // 2. generators of the zonotope, transposed
-    const Tensor G = Z.generators().matrix_transpose();
-    // 3. B: the left singular vectors of [-G, G]
-    Tensor B = Tensor::concat({G.negative(), G}, 1).svd()[0];
-    // 4. complete B to n columns
-    if (B.shape().back() < n) {
-        B = Tensor::concat({B, G.eye_like(n)}, 1).qr().first;
-    }
-    // 5. the box of the rotated zonotope as a capsule
-    const Capsule rotated(Z.linear_map(B.matrix_transpose()).interval());
-    // 6. center: rotated back
-    c_ = B.matmul(rotated.cc()).squeeze(-1);
-    // 7. generator: rotated back
-    g_ = B.matmul(rotated.gc()).squeeze(-1);
-    // 8. radius: unchanged
-    r_ = rotated.r_;
-}
 
 } // namespace cora::sets
 

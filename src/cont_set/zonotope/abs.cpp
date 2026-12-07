@@ -1,15 +1,16 @@
-// abs - the entrywise absolute value of center and generators, as CORA's zonotope.abs
+// abs - the entrywise absolute value of the center and the generators
 //
-// The result is not the image of Z under abs, but it bounds |x| for every x in Z.
+// The result is not the image of Z under abs, but it contains |x| for every x in Z.
 //
 // Syntax:
 //           Zres = Z.abs();
 //
 // Inputs:
-//           -
+//           Z - a zonotope with center c (batch..., elem...) and generators G (batch..., h,
+//             elem...)
 //
 // Outputs:
-//           Zres - the zonotope (|c|, |G|), which holds the corner |c| + sum_j |G_j|
+//           Zres - the zonotope with center |c| and generators |G| (batch..., h, elem...)
 //
 // See also: box, interval
 

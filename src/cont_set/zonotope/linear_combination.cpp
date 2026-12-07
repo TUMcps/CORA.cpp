@@ -1,15 +1,16 @@
-// linear_combination - a zonotope enclosing the segments between two zonotopes, as CORA's linComb
+// linear_combination - a zonotope that contains the segments between two zonotopes
 //
-// The center is (c+c2)/2; the generators are (G+G2)/2, (G-G2)/2 and (c-c2)/2.
+// The center is (c + c2) / 2; the generators are (G + G2) / 2, (G - G2) / 2 and (c - c2) / 2.
 //
 // Syntax:
 //           Zres = Z.linear_combination(Z2);
 //
 // Inputs:
-//           Z2 - zonotope Z2 = M*Z + t: it shares its generator factors with Z (m generators)
+//           Z - a zonotope of dimension n with m generators
+//           Z2 - the zonotope M Z + t: it shares its generator factors with Z (m generators)
 //
 // Outputs:
-//           Zres - encloses conv(Z, Z2) with 2m + 1 generators
+//           Zres - a zonotope with 2 m + 1 generators that contains conv(Z, Z2)
 //
 // See also: linear_map, plus
 

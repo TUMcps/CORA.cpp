@@ -1,24 +1,48 @@
-// zonotope - the class of zonotopes Z = {c + G b | |b|_inf <= 1}, as CORA's zonotope
+// zonotope - the class of zonotopes
 //
-// Batch first, as PyTorch: the center c is (batch..., elem...), the generators G are
-// (batch..., h, elem...), one generator per row (#163). A vector zonotope has elem = (n), a matrix
-// zonotope (Zonotope::matrix, CORA's matZonotope) elem = (r, c): a set of matrix-shaped points,
-// whose box, sum, reduction, containment and volume are the zonotope's; its exponential is in
-// mat_exp. Points and directions given to or returned by the operations are (..., n), N points
-// (..., N, n), as for every set. Immutable. Not the competition's zonotope.
+//           Z = {c + G b | |b|_inf <= 1}
+//
+// The center c and the generators G, one per row: G b = sum_i b_i G_i. Batch first, as PyTorch: the
+// center c is (batch..., elem...), the generators G are (batch..., h, elem...). A vector zonotope
+// has elem = (n), a matrix zonotope (Zonotope::matrix) elem = (r, c): a set of matrix-shaped
+// points, whose box, sum, reduction, containment and volume are the zonotope's; its exponential is
+// in mat_exp. Points and directions given to or returned by the operations are (..., n), N points
+// (..., N, n), as for every set. Immutable. Not the zonotope of the competition entry (cora::comp).
 //
 // Syntax:
-//           Zonotope Z(c, G);   Zonotope A = Zonotope::matrix(C, G);
-//           Zonotope Z = Zonotope::generate_random(rng);
+//           Zonotope Z(c, G);
+//           Zonotope A = Zonotope::matrix(M, G);
+//           Zonotope Z(I);
+//           Zonotope Z(C);
+//           Zonotope Z(cZ);
+//           Zonotope Z(E);
+//           Zonotope Z(P);
+//           Zonotope Z(bundle);
+//           Zonotope Z(poly);
+//           Zonotope Z = Zonotope::origin(n);
+//
+// Inputs:
+//           c - center (batch..., n)
+//           G - generators (batch..., h, n), one per row; of a matrix zonotope (batch..., h, r, c)
+//           M - center of a matrix zonotope (batch..., r, c)
+//           I - a box of dimension n
+//           C - a capsule of dimension n
+//           cZ - a constrained zonotope of dimension n; with a method: conversions.cpp
+//           E - an ellipsoid of dimension n; with a method: conversions.cpp
+//           P - a polytope of dimension n; with a method: conversions.cpp
+//           bundle - a zonotope bundle of dimension n
+//           poly - a polynomial zonotope of dimension n
+//           n - the dimension
+//
+// Outputs:
+//           Z - the zonotope with center c and generators G; the zonotope of I; one that contains
+//             the other set; the zonotope {0}
+//           A - the matrix zonotope with center M and generators G
 //
 // Operators:
 //           M * Z and matmul(M, Z) (NumPy's M @ x for every point x), Z * M and matmul(Z, M),
 //           A * B and matmul(A, B) of a matrix zonotope A, s * Z, Z + Z2 and Z + I (plus),
 //           Z + v, Z - v, -Z
-//
-// Operations:
-//           one file each in src/cont_set/zonotope/, named as CORA's @zonotope; the constructor
-//           checks its input (zonotope.cpp)
 //
 // See also: cora/cont_set/cont_set.h, cora/cont_set/interval/interval.h
 
@@ -86,9 +110,9 @@ class Zonotope : public ContSet {
         Tensor C;
     };
 
-    /// The lists of tensor_multiplication, as CORA's options.list: perm (P, 3) the ordered triples
-    /// of generators, comb (C, 3) the unordered ones (only its row count C is read: the number of
-    /// generators of the result), map (P) the column in [0, C) that triple p adds to.
+    /// The lists of tensor_multiplication: perm (P, 3) the ordered triples of generators, comb (C,
+    /// 3) the unordered ones (only its row count C is read: the number of generators of the
+    /// result), map (P) the column in [0, C) that triple p adds to.
     struct TensorLists {
         /// The ordered triples of generators, one row each.
         std::vector<std::vector<int64_t>> perm;
@@ -134,19 +158,19 @@ class Zonotope : public ContSet {
 
     // Conversions ---------------------------------------------------------------------------------
 
-    /// The zonotope of another set class, as the member of that class (CORA's zonotope(S)).
+    /// The zonotope of another set class, as the member of that class.
     explicit Zonotope(const Interval &I);
 
     /// The zonotope that holds a capsule.
     explicit Zonotope(const Capsule &C);
 
-    /// The zonotope of a constrained zonotope, by the method (CORA's zonotope(cZ)).
+    /// The zonotope of a constrained zonotope, by the method.
     explicit Zonotope(const ConZonotope &cz, const std::string &method = "nullSpace");
 
     /// The zonotope that holds or lies in an ellipsoid, by the method.
     explicit Zonotope(const Ellipsoid &E, const std::string &method = "outer:box");
 
-    /// The zonotope that holds or lies in a polytope, by the method.
+    /// The zonotope that holds a polytope, by the method ("outer").
     explicit Zonotope(const Polytope &P, const std::string &method = "outer");
 
     /// The zonotope of least volume that a zonotope bundle is contained in.
@@ -155,14 +179,22 @@ class Zonotope : public ContSet {
     /// The zonotope that holds a polynomial zonotope.
     explicit Zonotope(const PolyZonotope &poly);
 
-    /// The same set in halfspace form (CORA's polytope): the facets [C; -C] x <= [d; d'] of the
-    /// cross products of its generators, in CORALean's order and arithmetic. Not a batch.
+    /// The capsule that holds the zonotope: its box in the basis of the left singular vectors of
+    /// [-G, G], as a capsule, rotated back. Not a batch.
+    Capsule capsule() const;
+
+    /// The zonotope as a polynomial zonotope: its generators are dependent, with the identity as
+    /// exponents and the factors 1, ..., h; no independent generators.
+    PolyZonotope poly_zonotope() const;
+
+    /// The same set in halfspace form: the facets [C; -C] x <= [d; d'] of the cross products of its
+    /// generators, in a fixed order and arithmetic. Not a batch.
     Polytope polytope() const;
 
 
     // Operations ----------------------------------------------------------------------------------
 
-    /// |c| and |G| entrywise, as CORA computes it: not the image of the set under abs.
+    /// |c| and |G| entrywise, not the image of the set under abs.
     Zonotope abs() const;
 
     /// An upper bound (...) of the distance from the center: the smaller of the sum of the
@@ -195,7 +227,7 @@ class Zonotope : public ContSet {
     static Zonotope cart_prod(const Tensor &p, const Zonotope &Z);
 
     /// Without the generators of norm <= tol (method "zeros", the default); "all" also merges the
-    /// parallel ones, "aligned" leaves the set as it is (as CORA). "all" is not for a batch.
+    /// parallel ones, "aligned" leaves the set as it is. "all" is not for a batch.
     Zonotope compact(const std::optional<std::string> &method = std::nullopt,
                      Tol tol = std::nullopt) const;
 
@@ -242,16 +274,16 @@ class Zonotope : public ContSet {
 
     /// n generators (as columns, (n, n)) that span a parallelotope of small volume around the
     /// zonotope: of the filter_length1 longest generators, the n-subsets of the filter_length2
-    /// largest determinants, and of them the least volume (CORA: n + 5 and n + 3). Not a batch.
+    /// largest determinants (default n + 5 and n + 3), and of them the least volume. Not a batch.
     Tensor dominant_directions(std::optional<int> filter_length1 = std::nullopt,
                                std::optional<int> filter_length2 = std::nullopt) const;
 
-    /// A zonotope that encloses both (CORA's enclose): the generators in common are combined
-    /// as in linear_combination, the others of the longer one are kept.
+    /// A zonotope that encloses both: the generators in common are combined as in
+    /// linear_combination, the others of the longer one are kept.
     Zonotope enclose(const Zonotope &Z2) const;
 
-    /// The same with the second zonotope M * Z + Zplus (CORA's enclose(Z, M, Zplus)), for a
-    /// square M (..., n, n): the enclosure of a set and its image under a map and a shift.
+    /// The same with the second zonotope M * Z + Zplus, for a square M (..., n, n): the enclosure
+    /// of a set and its image under a map and a shift.
     Zonotope enclose(const Tensor &M, const Zonotope &Zplus) const;
 
     /// A box in the frame whose first axis is the direction (n), as a zonotope, around the
@@ -270,17 +302,15 @@ class Zonotope : public ContSet {
     /// sums of points with the same coefficients on them), a subset of the plus; k defaults to all.
     Zonotope exact_plus(const Zonotope &Z2, std::optional<int64_t> k = std::nullopt) const;
 
-    /// The indices (0-based) of the zonotopes of a list that no other one contains (CORA's
-    /// filterOut keeps the cells that no union of the others covers; this is the easy cover).
+    /// The indices (0-based) of the zonotopes of a list that no other one contains.
     static std::vector<int64_t> filter_out(const std::vector<Zonotope> &Zs);
 
     /// The matrix zonotope of an interval matrix A (an Interval of matrix bounds): the center
-    /// matrix and one generator per entry, column by column (CORA's intervalMatrix.matZonotope).
+    /// matrix and one generator per entry, column by column.
     static Zonotope from_interval_matrix(const Interval &A);
 
-    /// A random zonotope, as CORA's generateRandom: dimension (default that of center, else
-    /// 1..10), center, nr_generators (default 2 dimension), distribution of the lengths
-    /// ("uniform", "exp", "gamma").
+    /// A random zonotope: dimension (default that of center, else 1..10), center, nr_generators
+    /// (default 2 dimension), distribution of the lengths ("uniform", "exp", "gamma").
     static Zonotope generate_random(Rng &rng, std::optional<int64_t> dimension = std::nullopt,
                                     const std::optional<Tensor> &center = std::nullopt,
                                     std::optional<int64_t> nr_generators = std::nullopt,
@@ -290,13 +320,13 @@ class Zonotope : public ContSet {
     Tensor generator_length() const;
 
     /// A bound on the Euclidean Hausdorff distance between the zonotope and its box, (...):
-    /// method "exact" (sampled directions, CORA's default for n <= 3), "naive" (the norm of the
+    /// method "exact" (sampled directions, the default for n <= 3), "naive" (the norm of the
     /// radius, the default above), "wgreedy" or "wopt". "ell" is not supported.
     Tensor hausdorff_distance_to_box(const std::optional<std::string> &method = std::nullopt) const;
 
     /// A zonotope that encloses the intersection with a zonotope. Two boxes intersect exactly (an
     /// error if they do not meet, as the empty set is not a class yet). Otherwise "averaging"
-    /// weights the generators of both; "conZonotope" (CORA's default) needs ConZonotope.
+    /// weights the generators of both; "conZonotope" needs ConZonotope.
     Zonotope intersect(const Zonotope &Z2, const std::string &method = "conZonotope") const;
 
     /// The intersection with a box, by the method.
@@ -307,7 +337,7 @@ class Zonotope : public ContSet {
     Zonotope intersect_strip(const Tensor &C, const Tensor &phi, const Tensor &y,
                              const std::string &method = "normGen") const;
 
-    /// The intersection with the strip around y (CORA's intersectStrip), for the observer matrices.
+    /// The intersection with the strip around y, for the observer matrices.
     Zonotope intersect_strip(const Tensor &C, const Tensor &phi, const Tensor &y,
                              const Tensor &lambda) const;
 
@@ -352,7 +382,7 @@ class Zonotope : public ContSet {
     bool isequal(const Tensor &p, Tol tol = std::nullopt) const;
 
     /// The zonotope in N dimensions whose state dims[i] is state i (a permutation: new dimensions
-    /// would be unbounded). CORA's lift_ projects onto dims, the inverse permutation.
+    /// would be unbounded).
     Zonotope lift(int64_t N, const std::vector<int64_t> &dims) const;
 
     /// Encloses the segments between matching points of Z and Z2 = M*Z + t (same generator
@@ -369,12 +399,12 @@ class Zonotope : public ContSet {
     /// [M] * Z for an interval matrix (an Interval with (..., n, n) bounds): an enclosure.
     Zonotope linear_map(const Interval &M) const;
 
-    /// The same set as a matrix zonotope of n x 1 matrices (CORA's zonotope.matZonotope).
+    /// The same set as a matrix zonotope of n x 1 matrices.
     Zonotope mat_zonotope() const;
 
-    /// A B of two matrix zonotopes, an enclosure: C_A C_B, then G_A(i) C_B, C_A G_B(j) and
-    /// G_A(i) G_B(j), j fastest (CORALean's order). For a vector zonotope B, {A x | x in B}: C c,
-    /// C g_j, G_i c and G_i g_j, the generators of A fastest. A 1 x 1 scalar factor is refused.
+    /// A B of two matrix zonotopes, an enclosure: C_A C_B, then G_A(i) C_B, C_A G_B(j) and G_A(i)
+    /// G_B(j), j fastest. For a vector zonotope B, {A x | x in B}: C c, C g_j, G_i c and G_i g_j,
+    /// the generators of A fastest. A 1 x 1 scalar factor is refused.
     Zonotope matmul(const Zonotope &B) const;
 
     /// The Minkowski difference with a zonotope, a box or a point, by scaling the generators:
@@ -408,12 +438,12 @@ class Zonotope : public ContSet {
     /// - v).
     Zonotope plus(const Tensor &v) const;
 
-    /// The zonotope in N dimensions whose state dims[i] is state i of this one and zero elsewhere
-    /// (CORA's projectHighDim_); dims lists positions 0..N-1, a repeated one keeps the last.
+    /// The zonotope in N dimensions whose state dims[i] is state i of this one and zero elsewhere;
+    /// dims lists positions 0..N-1, a repeated one keeps the last.
     Zonotope project_high_dim(int64_t N, const std::vector<int64_t> &dims) const;
 
     /// An enclosure of {(x' Q_i x)_i | x in Z}: Q[i] are the (n, n) matrices of the outputs. Its
-    /// center and generators are those of CORA's quadMap (squares, then the mixed terms); with at
+    /// center and generators are the squares, then the mixed terms; with at
     /// most one nonzero Q a single box generator. (matZonotope entries of Q are not supported.)
     Zonotope quad_map(const std::vector<Tensor> &Q) const;
 
@@ -427,27 +457,27 @@ class Zonotope : public ContSet {
     Tensor rand_point(int64_t N, Rng &rng, const std::string &type) const;
 
     /// The rank of the generators (singular values up to tol count as zero). Not a batch. tol
-    /// default: the repository tolerance (docs/architecture.md; CORA's own default is 0).
+    /// default: the repository tolerance (docs/architecture.md).
     int64_t rank(Tol tol = std::nullopt) const;
 
     /// A zonotope of at most order * n generators (n the dimension) that contains this one, by
     /// Girard's method: the longest generators stay, the others become a box. Not a batch.
     Zonotope reduce(int order = 1) const;
 
-    /// CORA's reduce(Z, 'adaptive', diag_percent): the generators of least Girard metric are boxed
-    /// while the box's distance stays within diag_percent of ||box(Z)|| (CORALean's
-    /// reduceAdaptive); the others stay in order, then n box generators. Not a batch.
+    /// The reduction by the adaptive method: the generators of least Girard metric are boxed
+    /// while the box's distance stays within diag_percent of ||box(Z)||; the others stay in order,
+    /// then n box generators. Not a batch.
     Zonotope reduce_adaptive(double diag_percent) const;
 
-    /// CORA's reduce(Z, 'pca', 1): with more nonzero generators than dimensions, the box of the
-    /// generators in their principal axes (the left singular vectors of G G'). Not a batch.
+    /// The reduction by the principal axes: with more nonzero generators than dimensions, the box
+    /// of the generators in their principal axes (the left singular vectors of G G'). Not a batch.
     Zonotope reduce_pca() const;
 
-    /// A zonotope inside this one with at most order * n generators (CORA's reduceUnderApprox),
-    /// method "yang", "raghuraman" or "kochdumper". Not a batch.
+    /// A zonotope inside this one with at most order * n generators, method "yang", "raghuraman" or
+    /// "kochdumper". Not a batch.
     Zonotope reduce_under_approx(const std::string &method, double order) const;
 
-    /// Whether the zonotope is also a set of the CORA type ("origin", "point", "interval",
+    /// Whether the zonotope is also a set of the class ("origin", "point", "interval",
     /// "capsule", ...), judged after dropping the zero generators. Not a batch.
     bool representsa(const std::string &type, Tol tol = std::nullopt) const;
 
@@ -455,50 +485,46 @@ class Zonotope : public ContSet {
     /// the center and every generator turn by [cos -sin; sin cos] there. Exact in real numbers.
     Zonotope rotate(const std::vector<int64_t> &dims, double angle) const;
 
-    /// A simplex (n + 1 halfspaces) that contains the zonotope (CORA's simplex). Not a batch.
+    /// A simplex (n + 1 halfspaces) that contains the zonotope. Not a batch.
     Polytope simplex() const;
 
-    /// The two halves of the box around the zonotope cut at the center of coordinate N (0-based)
-    /// (CORA's split(Z, N)), and the list for every coordinate (split(Z)). The pieces enclose Z.
-    /// CORA indexes the nonzero generators of the box, so a flat coordinate shifts or breaks it.
+    /// The two halves of the box around the zonotope cut at the center of coordinate N (0-based),
+    /// and the list for every coordinate (split(Z)). The pieces enclose Z. The generators of the
+    /// box are indexed by coordinate, so a flat coordinate does not shift the index.
     std::pair<Zonotope, Zonotope> split(int64_t N) const;
 
     /// The two zonotopes that halve it along the generator of largest length.
     std::vector<std::pair<Zonotope, Zonotope>> split() const;
 
-    /// The two halves along generator N (0-based) of the zonotope reduced to at most max_order
-    /// (CORA's split(Z, N, maxOrder)): centers c -+ g_N/2, that generator halved. They cover Z.
+    /// The two halves along generator N (0-based) of the zonotope reduced to at most max_order:
+    /// centers c -+ g_N/2, that generator halved. They cover Z.
     std::pair<Zonotope, Zonotope> split(int64_t N, int max_order) const;
 
-    /// The pieces cut off by a plane through the zonotope normal to dir (CORA's split(Z, dir)):
-    /// the generators lose their share along dir, which becomes the one generator of the halves.
-    /// Not a batch.
+    /// The pieces cut off by a plane through the zonotope normal to dir: the generators lose their
+    /// share along dir, which becomes the one generator of the halves. Not a batch.
     std::pair<Zonotope, Zonotope> split(const Tensor &dir) const;
 
-    /// As above for the direction aux_dir with the part along orig_dir removed (CORA's
-    /// split(Z, origDir, auxDir)).
+    /// As above for the direction aux_dir with the part along orig_dir removed.
     std::pair<Zonotope, Zonotope> split(const Tensor &orig_dir, const Tensor &aux_dir) const;
 
-    /// The pieces on the two sides of the plane a'x = d (CORA's split(Z, halfspace)): both halves
-    /// of the direction split at that plane, or the zonotope alone if the plane misses it. Not a
-    /// batch.
+    /// The pieces on the two sides of the plane a'x = d: both halves of the direction split at that
+    /// plane, or the zonotope alone if the plane misses it. Not a batch.
     std::vector<Zonotope> split(const Tensor &a, double d) const;
 
-    /// The two halves along the generator g_j of largest sum_k |g_j' g_k| (CORA's splitFirstGen,
-    /// which passes the index to a split by coordinate; CORA.cpp splits that generator). No
-    /// generator: the zonotope twice. Not a batch.
+    /// The two halves along the generator g_j of largest sum_k |g_j' g_k|. No generator: the
+    /// zonotope twice. Not a batch.
     std::pair<Zonotope, Zonotope> split_first_gen() const;
 
-    /// The two halves along the longest generator, centers c + g/2 first (CORA's splitLongestGen);
-    /// no generator: the zonotope twice. Not a batch.
+    /// The two halves along the longest generator, centers c + g/2 first; no generator: the
+    /// zonotope twice. Not a batch.
     std::pair<Zonotope, Zonotope> split_longest_gen() const;
 
     /// A batch of zonotopes of one dimension (and batch shape) as one; those with fewer generators
     /// than the most are padded with zero generators.
     static Zonotope stack(const std::vector<Zonotope> &Zs);
 
-    /// The vector zonotope of a matrix zonotope's matrices stacked column by column (CORA's
-    /// matZonotope.zonotope, MATLAB's vec): rows * cols dimensions.
+    /// The vector zonotope of a matrix zonotope's matrices stacked column by column: rows * cols
+    /// dimensions.
     Zonotope stacked() const;
 
     /// A zonotope (0, H) that encloses {sum_jkl M[i, j, k, l] x_j x_k x_l | x in Z} for a
@@ -521,8 +547,8 @@ class Zonotope : public ContSet {
     /// A zonotope inside this one, as the rows of S select generators.
     Tensor underapproximate(const Tensor &S_rows) const;
 
-    /// A zonotope that contains the union with the sets Zs (CORA's or): method "linprog"
-    /// (default), "iterative" or "parallelotope". Not a batch.
+    /// A zonotope that contains the union with the sets Zs: method "linprog" (default), "iterative"
+    /// or "parallelotope". Not a batch.
     Zonotope unite(const std::vector<Zonotope> &Zs, const std::string &method = "linprog",
                    std::optional<int> order = std::nullopt) const;
 
@@ -617,7 +643,7 @@ Zonotope operator*(const Zonotope &Z, double s);
 
 /// The sum of a box and a zonotope, as a zonotope.
 Zonotope operator+(const Interval &I, const Zonotope &Z);
-/// -Z as CORA's uminus: centre and generators negated, like ContSet::uminus.
+/// -Z: centre and generators negated, like ContSet::uminus.
 Zonotope operator-(const Zonotope &Z);
 
 } // namespace cora::sets

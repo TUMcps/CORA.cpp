@@ -6,7 +6,8 @@
 //
 // Syntax:
 //           Set S = Z.project({0, 1});   if (S.is<Zonotope>()) S.as<Zonotope>().generators();
-//           Set T = S + Set(I);   Interval B = S->interval();
+//           Set T = S + Set(I);
+//           Interval B = S->interval();
 //
 // See also: cont_set/cont_set.h, cont_set/registry.h
 

@@ -1,13 +1,13 @@
-// origin - the zonotope {0}, as CORA's zonotope.origin
+// origin - the zonotope {0}
 //
 // Syntax:
 //           Zonotope Z = Zonotope::origin(n);
 //
 // Inputs:
-//           n - dimension, n >= 1
+//           n - the dimension, n >= 1
 //
 // Outputs:
-//           Z - the zonotope with center 0 (n, 1) and no generators
+//           Z - the zonotope with center 0 (n) and no generators (0, n)
 //
 // See also: Interval::origin
 

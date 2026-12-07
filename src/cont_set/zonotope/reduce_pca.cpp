@@ -1,18 +1,18 @@
-// reduce_pca - CORA's zonotope.reduce with method "pca" and order 1
+// reduce_pca - the reduction to the box of the principal axes of the generators
 //
 // A zonotope with more nonzero generators than dimensions becomes the box of its generators in
 // their principal axes: the axes are the left singular vectors of G G' (the covariance of the
-// points [G, -G] up to its scale), the generators the box of G in them, rotated back. With at
-// most n nonzero generators the zonotope stays. The center stays.
+// points [G, -G] up to its scale), the generators the box of G in them, rotated back. With at most
+// n nonzero generators the zonotope stays. The center stays.
 //
 // Syntax:
 //           Zred = Z.reduce_pca();
 //
 // Inputs:
-//           -
+//           Z - a zonotope of dimension n
 //
 // Outputs:
-//           Zred - a zonotope with at most n generators that encloses Z
+//           Zred - a zonotope with at most n generators that contains Z
 //
 // See also: reduce, reduce_adaptive
 //

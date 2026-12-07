@@ -8,9 +8,6 @@
 // Syntax:
 //           auto branches = lean::HybridAutomaton::reach(locations, 0, R0, 0, t_final, 10, 50);
 //
-// Operations:
-//           reach
-//
 // Outputs:
 //           per stay the location, the producing branch and the time-interval sets
 //

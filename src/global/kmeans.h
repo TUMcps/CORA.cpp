@@ -6,7 +6,8 @@
 // deterministic. The best of several replicates (the least sum of distances) is kept.
 //
 // Syntax:
-//           KMeans c = kmeans(points, k);   KMeans c = kmeans(points, k, {.replicates = 10});
+//           KMeans c = kmeans(points, k);
+//           KMeans c = kmeans(points, k, {.replicates = 10});
 //
 // References:
 //    [1] S. P. Lloyd. "Least squares quantization in PCM", IEEE Transactions on Information

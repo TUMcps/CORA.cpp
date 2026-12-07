@@ -1,17 +1,21 @@
-// enclose - a zonotope that encloses two zonotopes, as CORA's zonotope.enclose
+// enclose - a zonotope that contains two zonotopes
 //
-// The generators in common (the first ones of the zonotope with fewer) give (G+G2)/2 and
-// (G-G2)/2, then come (c-c2)/2 and the extra generators of the other one.
+// The first generators, as many as the zonotope with fewer has, give (G + G2) / 2 and (G - G2) / 2;
+// then come (c - c2) / 2 and the extra generators of the other zonotope. The second form encloses Z
+// and its image M Z + Zplus.
 //
 // Syntax:
 //           Zres = Z.enclose(Z2);
 //           Zres = Z.enclose(M, Zplus);
 //
 // Inputs:
-//           Z2 - zonotope of the same dimension; the second form takes M * Z + Zplus for Z2
+//           Z - a zonotope of dimension n
+//           Z2 - a zonotope of dimension n
+//           M - a square matrix (n, n)
+//           Zplus - a zonotope of dimension n
 //
 // Outputs:
-//           Zres - encloses conv(Z, Z2), with center (c+c2)/2
+//           Zres - a zonotope that contains the convex hull, with center (c + c2) / 2
 //
 // See also: linear_combination, convex_hull
 
@@ -50,7 +54,7 @@ void aux_check_inputs(const Zonotope &self, const Zonotope &Z2, int64_t elem_ran
 
 /// Raises if the inputs of Zonotope::enclose are wrong.
 void aux_check_inputs(const Zonotope &self, const Tensor &M, const Zonotope &Zplus) {
-    // the second zonotope of CORA's three-argument form must lie in the space of the first
+    // the second zonotope of the form with a map must lie in the space of the first
     if (!(M.size(-2) == self.dim() && M.size(-1) == self.dim() && Zplus.dim() == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
                   "enclose: M must be square of the dimension " + std::to_string(self.dim()) +

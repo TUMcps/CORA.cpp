@@ -1,16 +1,19 @@
-// rand_point - random points of a zonotope, as CORA's zonotope.randPoint
+// rand_point - random points of a zonotope
 //
 // Syntax:
 //           P = Z.rand_point(N, rng);
-//           P = Z.rand_point(N, rng, "extreme");
+//           P = Z.rand_point(N, rng, type);
 //
 // Inputs:
-//           N - number of points
-//           rng - random numbers (a seed makes them repeatable)
-//           type - "standard": c + G b, b ~ U[-1, 1]^m;  "extreme": b in {-1, 1}^m
+//           Z - a zonotope with center c (..., n) and m generators G
+//           N - the number of points
+//           rng - the generator of the random numbers (a seed makes them repeatable)
+//           type - which points are drawn:
+//             "standard" (default)   c + G b with b ~ U[-1, 1]^m
+//             "extreme"              c + G b with b in {-1, 1}^m
 //
 // Outputs:
-//           P - points as rows (..., N, n)
+//           P - the points as rows (..., N, n)
 //
 // See also: Interval::rand_point, LinearSys::simulate_random
 //
@@ -84,7 +87,7 @@ Tensor Zonotope::rand_point_impl(int64_t N, Rng &rng) const {
 }
 
 Tensor Zonotope::rand_point_impl(int64_t N, Rng &rng, const std::string &type) const {
-    // 1. CORA's columns: center and generators, drawn in CORA's order
+    // 1. columns: center and generators, drawn in this order
     const Tensor c = c_.expand_dims(-1), G = G_.matrix_transpose();
     // 2. standard: c + G b with factors in [-1, 1], as rows (..., N, n)
     if (type == "standard") {

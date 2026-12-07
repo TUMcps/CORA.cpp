@@ -7,7 +7,9 @@
 // depend on how many threads filled them.
 //
 // Syntax:
-//           Rng rng(seed);   rng.uniform(out, n, lo, hi);   rng.normal(out, n, scale);
+//           Rng rng(seed);
+//           rng.uniform(out, n, lo, hi);
+//           rng.normal(out, n, scale);
 //           x = rng.uniform(n, lo, hi);   x = rng.uniform(lo, hi);   x = rng.normal(n, scale);
 //
 // See also: contSet/zonotope/generate_random.cpp

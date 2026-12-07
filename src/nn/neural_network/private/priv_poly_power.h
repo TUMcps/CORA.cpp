@@ -11,7 +11,8 @@
 // even (an unsound step: x = a^2 + b squared reaches 4, CORA's set only 3).
 //
 // Syntax:
-//           PrivNeuron y = priv_eval_poly(c, G, GI, coeffs);   E2 = priv_power_exponents(E, k);
+//           PrivNeuron y = priv_eval_poly(c, G, GI, coeffs);
+//           E2 = priv_power_exponents(E, k);
 //
 // Inputs:
 //           c, G (h), GI (q) - the neuron's row

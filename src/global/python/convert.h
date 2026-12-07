@@ -10,7 +10,9 @@
 // Only conversion lives here, no computation.
 //
 // Syntax:
-//           Tensor t = tensor_of(obj);   py::object o = values(t);   Set S = set_of(obj);
+//           Tensor t = tensor_of(obj);
+//           py::object o = values(t);
+//           Set S = set_of(obj);
 //           ReachProblem p = fill<ReachProblem>(kwargs);   auto alg =
 //           algorithm<alg::LinearReach>("standard", kwargs);
 //

@@ -1,28 +1,33 @@
 // is_intersecting - whether a zonotope and a zonotope, a box or points intersect
 //
-// "approx" can say true for disjoint sets. For points tol is the tolerance of contains (CORA's
-// call to contains_ has a missing argument and fails). Not a batch.
+// "approx" can say true for disjoint sets. A point meets Z if it lies in Z, as decided by an exact
+// contains with the tolerance tol, whatever the method. Not a batch.
 //
 // Syntax:
 //           res = Z.is_intersecting(S);
-//           res = Z.is_intersecting(S, "approx");
-//           res = Z.is_intersecting(S, "approx", tol);
+//           res = Z.is_intersecting(S, method);
+//           res = Z.is_intersecting(S, method, tol);
 //           res = Z.is_intersecting(I);
 //           res = Z.is_intersecting(I, method);
 //           res = Z.is_intersecting(I, method, tol);
-//           res = Z.is_intersecting(p);
-//           res = Z.is_intersecting(p, method);
-//           res = Z.is_intersecting(p, method, tol);
+//           mask = Z.is_intersecting(p);
+//           mask = Z.is_intersecting(p, method);
+//           mask = Z.is_intersecting(p, method, tol);
 //
 // Inputs:
-//           S - a zonotope, a box, or points (..., n), one per row, of the dimension of Z
-//           method - "exact" (default) decides by a linear program, "approx" tests the boxes only
-//           tol - S enlarged by tol in every coordinate; default: the repository tolerance
-//           I - a box (an interval)
-//           p - a tensor
+//           Z - a zonotope of dimension n, not a batch
+//           S - a zonotope of dimension n
+//           I - a box of dimension n
+//           p - points (..., n), one per row
+//           method - how the intersection is decided:
+//             "exact" (default)   a linear program
+//             "approx"            the boxes only
+//           tol - how far S is enlarged in every coordinate; default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
-//           res - true if the sets intersect; for points all of them must lie in Z
+//           res - whether the sets intersect
+//           mask - for points, one flag per point (...): whether it lies in Z
 //
 // See also: contains, intersect
 

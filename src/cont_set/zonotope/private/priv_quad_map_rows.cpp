@@ -4,7 +4,8 @@
 // order.
 //
 // Syntax:
-//           QuadRow row = priv_quad_map_single_row(M, N);   Shape s = priv_batch_shape(like, 1, 3);
+//           QuadRow row = priv_quad_map_single_row(M, N);
+//           Shape s = priv_batch_shape(like, 1, 3);
 //
 // Inputs:
 //           M - [c G]' Q [c G] (..., N+1, N+1) for N generators

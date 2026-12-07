@@ -1,17 +1,18 @@
-// zonotope - a zonotope that contains a capsule, as CORA's capsule.zonotope
+// zonotope - a zonotope that contains a capsule
 //
-// The segment is the zonotope of c and g; the ball adds its box, n generators of length r. CORA
-// encloses the ball tighter, with 5 n - 1 generators of the equal-area partition (docs/cora-
-// differences.md); a radius of 0 adds nothing.
+// The segment is the zonotope with center c and generator g; the ball adds its box, n axis
+// generators of length r (none for r = 0). The result is larger than the capsule; the capsule is
+// enclosed more tightly by a ball covered with 5 n - 1 generators (docs/cora-differences.md).
 //
 // Syntax:
 //           Z = C.zonotope();
 //
 // Inputs:
-//           -
+//           C - a capsule of dimension n
 //
 // Outputs:
-//           Z - the zonotope of c, g and r times the identity
+//           Z - the zonotope with center c and the generators g, r e_1, ..., r e_n (n + 1, n); only
+//             g (1, n) for r = 0
 //
 // See also: ellipsoid, interval
 

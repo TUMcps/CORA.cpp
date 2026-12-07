@@ -9,14 +9,10 @@
 // boundedness) in the object; here every property is computed when it is asked for.
 //
 // Syntax:
-//           Polytope P(A, b);   Polytope P(A, b, Ae, be);   Polytope P(V);   Polytope P(box);
-//
-// Operations:
-//           one file each in src/cont_set/polytope/, named as CORA's (rand_point, project,
-//           vertices and the other ContSet operations as the _impl forms); the constructors
-//           check their input (polytope.cpp); the rows and coordinates as CORALean's HPolytope
-//           (pad_left, stack_rows, ...). CORA's conPolyZono, polyZonotope, levelSet,
-//           spectraShadow and matPolytope wait for their classes.
+//           Polytope P(A, b);
+//           Polytope P(A, b, Ae, be);
+//           Polytope P(V);
+//           Polytope P(box);
 //
 // See also: cora/cont_set/cont_set.h, cora/cont_set/con_zonotope/con_zonotope.h
 

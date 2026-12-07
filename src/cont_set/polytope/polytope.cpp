@@ -6,7 +6,10 @@
 // they agree).
 //
 // Syntax:
-//           Polytope P(A, b);   Polytope P(A, b, Ae, be);   Polytope P(V);   Polytope P(I);
+//           Polytope P(A, b);
+//           Polytope P(A, b, Ae, be);
+//           Polytope P(V);
+//           Polytope P(I);
 //           Polytope F = Polytope::equalities(Ae, be);
 //
 // Inputs:

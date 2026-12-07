@@ -1,7 +1,7 @@
 // cart_prod - the Cartesian product of a zonotope with a zonotope, a box or a point
 //
-// The centers stack and the generators sit on the block diagonal; a point adds zero rows. As the
-// first operand the point p is (n1).
+// The centers stack and the generators sit on the block diagonal; a point adds zero entries to
+// every generator. As the first operand, the point p is (n1).
 //
 // Syntax:
 //           Zres = Z.cart_prod(Z2);
@@ -10,10 +10,13 @@
 //           Zres = Zonotope::cart_prod(p, Z);
 //
 // Inputs:
-//           Z2, I, p - a zonotope, a box or a point (n2), of any dimension
+//           Z - a zonotope of dimension n
+//           Z2 - a zonotope of dimension n2
+//           I - a box of dimension n2
+//           p - a point (n2); (n1) as the first operand
 //
 // Outputs:
-//           Zres - exact, of dimension n + n2 in the order of the operands
+//           Zres - the product, exact, of dimension n + n2 in the order of the operands
 //
 // See also: plus, ContSet cart_prod
 

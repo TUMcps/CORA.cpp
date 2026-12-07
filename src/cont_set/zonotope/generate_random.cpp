@@ -1,23 +1,27 @@
-// generate_random - a random zonotope, as CORA's zonotope.generateRandom
+// generate_random - a random zonotope
 //
-// "uniform" is U[0, 1], "exp" the exponential with rate 1, "gamma" shape 2 and scale 1.
+// The generators have uniformly random directions and lengths from the distribution.
 //
 // Syntax:
 //           Zonotope Z = Zonotope::generate_random(rng);
 //           Zonotope Z = Zonotope::generate_random(rng, dimension);
 //           Zonotope Z = Zonotope::generate_random(rng, dimension, center);
 //           Zonotope Z = Zonotope::generate_random(rng, dimension, center, nr_generators);
-//           Z = Zonotope::generate_random(rng, dimension, center, nr_generators, distribution);
+//           Zonotope Z = Zonotope::generate_random(rng, dimension, center, nr_generators,
+//             distribution);
 //
 // Inputs:
-//           rng - random numbers (seedable)
-//           dimension - default the dimension of center, else random in 1..10
-//           center - a vector, default 10 N(0, 1) per entry
-//           nr_generators - default 2 dimension
-//           distribution - of the generator lengths: "uniform" (default), "exp" or "gamma"
+//           rng - the generator of the random numbers
+//           dimension - the dimension n; default: that of center, else uniform in 1..10
+//           center - the center (n); default: 10 N(0, 1) per entry
+//           nr_generators - the number of generators; default: 2 dimension
+//           distribution - the distribution of the generator lengths:
+//             "uniform" (default)   U[0, 1]
+//             "exp"                 exponential with rate 1
+//             "gamma"               gamma with shape 2 and scale 1
 //
 // Outputs:
-//           Z - the center and generators of uniformly random direction
+//           Z - a zonotope of dimension n with nr_generators generators
 //
 // See also: Interval::generate_random
 
@@ -131,7 +135,7 @@ CORA_FROM_NUMBERS Zonotope Zonotope::generate_random(Rng &rng, std::optional<int
     if (!center) {
         rng.normal(c.data(), c.size(), 10.0);
     }
-    // 5. generators: drawn as CORA's columns (n, m), kept as rows, on the backend of the center
+    // 5. generators: drawn as columns (n, m), kept as rows, on the backend of the center
     const std::vector<double> G = aux_generators(n, m, distribution, rng);
     // 6. zonotope around the given center
     if (center) {

@@ -5,7 +5,8 @@
 //             "float" (native binary64, sound under hardware axioms), "nearest" (unsound)
 //
 // Syntax:
-//           lean::DTypeScope scope("ieee:binary32");   Json r = lean::call(request);
+//           lean::DTypeScope scope("ieee:binary32");
+//           Json r = lean::call(request);
 //
 // Process:
 //           the command in CORACPP_ORACLE (run by sh -c) speaks one JSON line per request and

@@ -1,15 +1,12 @@
 // empty_set - lean::EmptySet, the empty set of n dimensions, and its oracle operations
 //
 // Syntax:
-//           lean::EmptySet E(3);   bool b = E.contains(S);   lean::EmptySet F = E.lift(5, dims);
+//           lean::EmptySet E(3);
+//           bool b = E.contains(S);
+//           lean::EmptySet F = E.lift(5, dims);
 //
 // Values:
 //           the set is its dimension; it holds no scalar, so every answer is exact
-//
-// Operations:
-//           one method per `emptySet.*` op of the oracle, named as CORA.cpp names CORA's. The
-//           other operand of an op is a cora set: the oracle reads its dimension (plus, isequal)
-//           and whether it is empty, a center without columns (contains, isIntersecting)
 //
 // See also: lean/request.h, lean/interval.h
 

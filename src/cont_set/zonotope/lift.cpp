@@ -1,18 +1,18 @@
-// lift - a zonotope in a space of higher dimension, with its states at given positions
+// lift - a zonotope with its coordinates permuted
 //
-// dims has N positions, each used once: new dimensions would be unbounded, which no zonotope
-// represents. CORA's lift_ projects onto dims instead, which is the inverse permutation and the
-// same only where dims is its own inverse; CORA.cpp follows the meaning of lift.
+// Coordinate i of Z becomes coordinate dims[i] of the result: dims has N positions, each used once.
+// New dimensions cannot be added, since they would be unbounded, which no zonotope represents.
 //
 // Syntax:
 //           Zl = Z.lift(N, dims);
 //
 // Inputs:
-//           N - the dimension of the new space
-//           dims - the position (0-based) of each state of Z in it
+//           Z - a zonotope of dimension N
+//           N - the dimension of the new space, equal to the dimension of Z
+//           dims - the new position of each coordinate, 0-based, a permutation of 0..N-1
 //
 // Outputs:
-//           Zl - the zonotope whose state dims[i] is state i of Z, exact (a permutation)
+//           Zl - the zonotope whose coordinate dims[i] is coordinate i of Z, exact (a permutation)
 //
 // See also: project
 

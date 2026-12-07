@@ -1,10 +1,10 @@
-// vertices - the corners of a two-dimensional zonotope, as CORA's zonotope.vertices
+// vertices - the corners of a zonotope of dimension 2
 //
 // Syntax:
 //           V = Z.vertices();
 //
 // Inputs:
-//           -
+//           Z - a zonotope of dimension 2
 //
 // Outputs:
 //           V - one polygon per batch member, counter-clockwise, without repeated points
@@ -66,7 +66,7 @@ Outline aux_polygon(const double *c, const double *G, int64_t m) {
         }
     }
     g = merged;
-    // a corner as CORALean's cornerLo sums it: c + (s_0 g_0 + (... + (s_(h-1) g_(h-1) + 0)))
+    // a corner summed in this order: c + (s_0 g_0 + (... + (s_(h-1) g_(h-1) + 0)))
     const auto corner = [&](std::size_t stop, double before) {
         Point v = {0.0, 0.0};
         for (std::size_t j = g.size(); j-- > 0;) {

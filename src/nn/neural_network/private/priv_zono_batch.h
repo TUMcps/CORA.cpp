@@ -14,7 +14,8 @@
 // right on lean. One reverse pass gives the F-radius and margin gradients; CROWN reads the records.
 //
 // Syntax:
-//           ZonoNet net(nn, q0, dn, "bounds", "length");   auto in = net.input_zonotope(x, r);
+//           ZonoNet net(nn, q0, dn, "bounds", "length");
+//           auto in = net.input_zonotope(x, r);
 //           ZonoPropagation out = net.forward(in.c, in.dr, in.G, splits, nullptr, true);
 //
 // See also: verify.cpp, priv_verify_zonotack.cpp

@@ -1,15 +1,15 @@
-// stack - a batch of capsules as one capsule
+// stack - capsules of one dimension as one batch
 //
 // A member of the batch is empty where its capsule is.
 //
 // Syntax:
-//           C = Capsule::stack({C1, C2, ...});
+//           C = Capsule::stack({C1, C2});
 //
 // Inputs:
-//           Cs - capsules of one dimension and one batch shape
+//           Cs - the capsules, of one dimension n and one batch shape
 //
 // Outputs:
-//           C - one capsule whose leading batch dimension indexes Cs, in order
+//           C - the capsule whose first batch axis indexes Cs, in order
 //
 // See also: Interval::stack, Zonotope::stack
 

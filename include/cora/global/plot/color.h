@@ -1,7 +1,9 @@
 // color - CORA's colors, as MATLAB CORA's CORAcolor
 //
 // Syntax:
-//           Color c = cora_color("CORA:reachSet");   Color c = "CORA:red";   Color c(0.2, 0.4,
+//           Color c = cora_color("CORA:reachSet");
+//           Color c = "CORA:red";
+//           Color c(0.2, 0.4,
 //             0.8);
 //
 // See also: cora/global/plot/plot.h

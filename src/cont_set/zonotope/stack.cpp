@@ -1,15 +1,17 @@
-// stack - a batch of zonotopes as one zonotope
+// stack - zonotopes of one dimension as one batch
+//
+// The generator counts may differ.
 //
 // Syntax:
-//           Z = Zonotope::stack({Z1, Z2, ...});
+//           Z = Zonotope::stack({Z1, Z2});
 //
 // Inputs:
-//           Zs - zonotopes of one dimension and batch shape; the generator counts may differ
+//           Zs - the zonotopes, of one dimension n and one batch shape
 //
 // Outputs:
-//           Z - one zonotope whose leading batch dimension indexes Zs, in order
+//           Z - the zonotope whose first batch axis indexes Zs, in order
 //
-// See also: plus, contSet/interval/stack
+// See also: plus, Interval::stack
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026

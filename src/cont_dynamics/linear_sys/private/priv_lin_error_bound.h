@@ -8,7 +8,8 @@
 // 0-based here.
 //
 // Syntax:
-//           LinErrorBound errs(emax, t_final);   errs.next_bounds(time_step, t, k, kIter);
+//           LinErrorBound errs(emax, t_final);
+//           errs.next_bounds(time_step, t, k, kIter);
 //
 // Inputs:
 //           emax - error margin

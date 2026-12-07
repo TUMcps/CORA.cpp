@@ -1,7 +1,8 @@
 // eigen - the Eigen backend of Tensor: float64 or float32 tensors of any shape on the CPU
 //
 // Syntax:
-//           BackendScope scope("eigen");   Tensor t = from_eigen(m);
+//           BackendScope scope("eigen");
+//           Tensor t = from_eigen(m);
 //           Eigen::MatrixXd m = to_eigen(t);
 //
 // See also: tensor.h, host.h, torch.h

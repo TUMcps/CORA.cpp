@@ -1,7 +1,8 @@
 // polytope - the empty set as a polytope, as CORA's emptySet.polytope
 //
 // Syntax:
-//           Polytope P(E);   // CORA: P = polytope(E)
+//           Polytope P(E);
+//           // CORA: P = polytope(E)
 //
 // Inputs:
 //           E - the empty set of n dimensions

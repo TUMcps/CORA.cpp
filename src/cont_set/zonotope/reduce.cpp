@@ -1,6 +1,6 @@
-// reduce - fewer generators for a zonotope, as CORA's zonotope.reduce with method "girard"
+// reduce - fewer generators for a zonotope, by Girard's method
 //
-// The generators that cost the most to box stay, by Girard's metric ||g||_1 - ||g||_inf (zero on an
+// The generators that cost the most to box stay, by the metric ||g||_1 - ||g||_inf (zero on an
 // axis-aligned one); the others are replaced by the box that encloses them. The result contains the
 // zonotope and has at most order * n generators (n the dimension). A batch reduces member by
 // member.
@@ -10,10 +10,11 @@
 //           Zred = Z.reduce(order);
 //
 // Inputs:
-//           order - the largest number of generators per dimension, at least 1
+//           Z - a zonotope of dimension n
+//           order - the largest number of generators per dimension, at least 1; default 1
 //
 // Outputs:
-//           Zred - a zonotope that encloses Z; Z itself if it has few enough generators
+//           Zred - a zonotope that contains Z; Z itself if it has few enough generators
 //
 // See also: interval, plus
 //
@@ -60,7 +61,7 @@ void aux_check_inputs(const Zonotope &self, int order) {
         CORA_FAIL(Error::wrong_value,
                   "reduce: the zonotope order must be at least 1, got " + std::to_string(order));
     }
-    // a matrix zonotope as its stacked matrices (CORA's matZonotope.reduce), back column by column
+    // a matrix zonotope as its stacked matrices, back column by column
     const bool reduced = self.nr_generators() > order * self.dim();
     if (self.elem_rank() == 2 && reduced && self.center().ndim() != 2) {
         CORA_FAIL(Error::not_supported,
@@ -90,7 +91,7 @@ Zonotope Zonotope::reduce(int order) const {
     if (elem_rank_ == 1) {
         return {c_, priv_girard_generators(G_, order * n - n)};
     }
-    // 4. a matrix zonotope as its stacked matrices (CORA's matZonotope.reduce)
+    // 4. a matrix zonotope as its stacked matrices
     const Zonotope Z = stacked().reduce(order);
     // 5. sizes of the matrices
     const int64_t rows = c_.size(-2), cols = c_.size(-1), h = Z.nr_generators();

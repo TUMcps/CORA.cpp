@@ -4,7 +4,8 @@
 // the host, on one (unbatched) set.
 //
 // Syntax:
-//           priv_check_members(Zs);   bool empty = priv_bundle_is_empty(bundle);
+//           priv_check_members(Zs);
+//           bool empty = priv_bundle_is_empty(bundle);
 //
 // See also: zono_bundle.h
 

@@ -1,16 +1,17 @@
-// display - the text that describes a zonotope, as CORA's zonotope.display
+// display - the text that describes a zonotope
 //
 // Syntax:
 //           std::string text = Z.display();
 //           std::cout << Z;
 //
 // Inputs:
-//           Z - zonotope
+//           Z - a zonotope
 //
 // Outputs:
-//           text - its dimension, center and generators (a batch: only its shape)
+//           text - its dimension, center and generators; a vector zonotope shows them as columns, a
+//             matrix zonotope as matrices, and a batch only its shape
 //
-// See also: interval display, src/global/format.h
+// See also: Interval display, src/global/format.h
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
@@ -35,7 +36,7 @@ std::string Zonotope::display_impl() const {
     std::string text = "zonotope\n";
     // 2. dimension
     text += "- dimension: " + std::to_string(dim()) + "\n";
-    // 3. a vector zonotope shows CORA's columns, a matrix zonotope its matrices
+    // 3. a vector zonotope shows columns, a matrix zonotope its matrices
     const bool vector = elem_rank_ == 1;
     // 4. center
     text += "- center:\n" + format_matrix(vector ? c_.expand_dims(-1) : c_, "    ");

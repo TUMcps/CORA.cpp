@@ -1,7 +1,8 @@
-// cubic_map - an enclosure of a cubic map of zonotopes, as CORA's zonotope.cubMap
+// cubic_map - an enclosure of a cubic map of zonotopes
 //
-// Its generators are the monomials beta_k beta_j beta_c of the generator factors, which a
-// zonotope frees to [-1, 1]; (N+1)(N+2)(N+3)/6 - 1 of them for N generators.
+// The map is z_i = sum_k x_k (x' T[i][k] x). The generators of the result are the monomials
+// beta_k beta_j beta_c of the generator factors, which a zonotope frees to [-1, 1]:
+// (N + 1)(N + 2)(N + 3) / 6 - 1 of them for N generators.
 //
 // Syntax:
 //           Zres = Z.cubic_map(T);
@@ -10,12 +11,14 @@
 //           Zres = Z.cubic_map(Z2, Z3, T, ind);
 //
 // Inputs:
-//           T - cubic map: T[i][k] is an (n, n) matrix, output i is z_i = sum_k x_k (x' T[i][k] x)
-//           ind - for every output i the k that enter it (CORA's default: all columns of T)
-//           Z2, Z3 - the zonotopes of the second and third factor of (x1' T x2) x3
+//           Z - a zonotope of dimension n
+//           T - the cubic map: T[i][k] is an (n, n) matrix, a list of lists
+//           ind - for each output i the k that enter it; default: all columns of T
+//           Z2 - the zonotope of the second factor, of dimension n
+//           Z3 - the zonotope of the third factor, of dimension n
 //
 // Outputs:
-//           Zres - zonotope with one dimension per row of T that encloses the image
+//           Zres - a zonotope with one dimension per row of T that contains the image
 //
 // See also: linear_map, plus
 
@@ -73,7 +76,7 @@ std::vector<std::vector<int64_t>> aux_indices(const std::vector<std::vector<Tens
     return std::vector<std::vector<int64_t>>(T.size(), all);
 }
 
-/// The monomials (k, j, h) of z_k z_j z_h with k <= j <= h, in CORA's order.
+/// The monomials (k, j, h) of z_k z_j z_h with k <= j <= h, in lexicographic order.
 std::vector<int64_t> aux_ordered_triples(int64_t N) {
     std::vector<int64_t> flat;
     for (int64_t k = 0; k < N; ++k) {
@@ -120,7 +123,7 @@ Tensor aux_single_row(const Tensor &Zfull, const std::vector<Tensor> &Ti,
                       const std::vector<int64_t> &ind) {
     const int64_t N = Zfull.shape().back(), batch = Zfull.ndim() - 2;
     const Tensor Zt = Zfull.matrix_transpose();
-    // W[j] is CORA's listQuad{j}: sum_k Zfull(ind_k, j) * (the upper triangle of Q_k + Q_k')
+    // W[j] is sum_k Zfull(ind_k, j) * (the upper triangle of Q_k + Q_k')
     Tensor W = Zfull.zeros_like(aux_shape(Zfull, {N, N, N}));
     for (const int64_t k : ind) {
         const Tensor Q = Zt.matmul(Ti[k]).matmul(Zfull);

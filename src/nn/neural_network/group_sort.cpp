@@ -9,7 +9,8 @@
 //
 // Syntax:
 //           group_sort() - the functions, e.g.
-//           Tensor y = priv_group_sort(x, g);   Tensor gx = priv_group_sort_t(x, gy, g);
+//           Tensor y = priv_group_sort(x, g);
+//           Tensor gx = priv_group_sort_t(x, gy, g);
 //
 // Inputs:
 //           x - rows (..., n)

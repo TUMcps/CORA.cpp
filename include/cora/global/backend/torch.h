@@ -6,7 +6,8 @@
 // its option tf32 (spec ",tf32"), so an attack's float32 point holds in ONNX Runtime.
 //
 // Syntax:
-//           BackendScope scope("torch");   Tensor t = from_torch(x);
+//           BackendScope scope("torch");
+//           Tensor t = from_torch(x);
 //           torch::Tensor x = to_torch(t);
 //
 // See also: tensor.h, eigen.h

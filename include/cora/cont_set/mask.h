@@ -6,7 +6,9 @@
 // a batch is tested by all() or any().
 //
 // Syntax:
-//           Mask m = I.contains(p);   bool one = m;   bool every = m.all();
+//           Mask m = I.contains(p);
+//           bool one = m;
+//           bool every = m.all();
 //           Tensor flags = m.tensor();
 //
 // Outputs:

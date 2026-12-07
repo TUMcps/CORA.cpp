@@ -1,4 +1,6 @@
-// convex_hull - a zonotope that encloses the convex hull of a zonotope and another set
+// convex_hull - a zonotope that contains the convex hull of a zonotope and another set
+//
+// The result is the enclosure of the two zonotopes, which is coarser than the hull.
 //
 // Syntax:
 //           Zres = Z.convex_hull(Z2);
@@ -6,10 +8,13 @@
 //           Zres = Z.convex_hull(p);
 //
 // Inputs:
-//           Z2, I, p - a zonotope, a box or a point (n) of the dimension of Z
+//           Z - a zonotope of dimension n
+//           Z2 - a zonotope of dimension n
+//           I - a box of dimension n
+//           p - a point (n)
 //
 // Outputs:
-//           Zres - Z.enclose(zonotope(S)): an outer enclosure, coarser than the hull
+//           Zres - Z.enclose(zonotope of Z2, I or p)
 //
 // See also: enclose, linear_combination
 

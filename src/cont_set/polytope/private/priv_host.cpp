@@ -1,8 +1,10 @@
 // priv_host - the host form of a polytope and the small predicates the operations share
 //
 // Syntax:
-//           HostH H = priv_host_h(P.constraints());   Rows V = priv_polytope_vertices(P);
-//           bool full = priv_is_fullspace(P);   Polytope B = priv_polytope_of_interval(I);
+//           HostH H = priv_host_h(P.constraints());
+//           Rows V = priv_polytope_vertices(P);
+//           bool full = priv_is_fullspace(P);
+//           Polytope B = priv_polytope_of_interval(I);
 //
 // Inputs:
 //           P - a single polytope (the host form), any polytope (the predicates)

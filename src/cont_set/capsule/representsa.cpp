@@ -1,17 +1,32 @@
-// representsa - whether a capsule is a set of another class, as CORA's capsule.representsa_
+// representsa - whether a capsule is a set of another class
 //
-// Decides the types CORA answers without a conversion: a point or the origin up to tol, an
-// interval, a zonotope or a polytope when the radius or the generator vanishes, and so on. The
-// empty capsule follows representsa_emptyObject. Types that CORA refuses (conPolyZono, levelSet,
-// ...) are refused.
+// The answer follows from the shape of the capsule: no generator (a ball), no radius (a segment) or
+// dimension 1. The empty capsule is only an empty set. The types conPolyZono, levelSet,
+// polyZonotope and parallelotope are refused. A batch is refused.
 //
 // Syntax:
 //           res = C.representsa(type);
 //           res = C.representsa(type, tol);
 //
 // Inputs:
-//           type - CORA's name of the class ("origin", "point", "zonotope", ...)
-//           tol - relaxes the zero tests, default: the repository tolerance (docs/architecture.md)
+//           C - a capsule of dimension n, not a batch
+//           type - the class to compare with:
+//             "origin"         g = 0, r = 0 and c = 0
+//             "point"          g = 0 and r = 0
+//             "interval"       dimension 1, or r = 0 and g along one axis
+//             "ellipsoid"      dimension 1, g = 0 (a ball), or r = 0 (a segment)
+//             "conHyperplane"  dimension 1, or r = 0
+//             "conZonotope"    dimension 1, or r = 0
+//             "polytope"       dimension 1, or r = 0
+//             "zonoBundle"     dimension 1, or r = 0
+//             "zonotope"       dimension 1, or r = 0
+//             "hyperplane"     dimension 1
+//             "capsule"        always
+//             "convexSet"      always
+//             "conPolyZono", "levelSet", "polyZonotope", "parallelotope": refused
+//             "emptySet", "fullspace", "halfspace", "polygon", "probZonotope": never
+//           tol - how far the entries of g, r and c may be from 0; default: the repository
+//             tolerance (docs/architecture.md)
 //
 // Outputs:
 //           res - whether the capsule is such a set
@@ -44,8 +59,7 @@ namespace {
 /// Raises if the inputs of Capsule::representsa are wrong.
 void aux_check_inputs(const std::string &type, const Tol &tol_arg, const Tensor &cc) {
     if (!(priv_is_set_type(type))) {
-        CORA_FAIL(Error::wrong_value,
-                  "representsa: '" + type + "' is not a type of set that CORA knows");
+        CORA_FAIL(Error::wrong_value, "representsa: '" + type + "' is no class of sets");
     }
     check_tol(tol_arg, cc.dtype(), "representsa");
     if (!(cc.ndim() == 2)) {

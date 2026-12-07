@@ -10,7 +10,8 @@
 //
 // Syntax:
 //           ReplayBuffer buffer(capacity, obs_dim, act_dim, gens, options, seed);
-//           buffer.add(t);   Batch b = buffer.sample(64);
+//           buffer.add(t);
+//           Batch b = buffer.sample(64);
 //
 // Inputs:
 //           capacity - transitions kept, gens - rows of an action's generators (0: points),

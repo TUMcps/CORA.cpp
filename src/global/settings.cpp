@@ -1,7 +1,9 @@
 // settings - the process default of the input checks and the scopes that override it per thread
 //
 // Syntax:
-//           set_checks_enabled(false);   ChecksScope off(false);   checks_enabled();
+//           set_checks_enabled(false);
+//           ChecksScope off(false);
+//           checks_enabled();
 //
 // See also: cora/global/settings.h
 

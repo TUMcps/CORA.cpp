@@ -1,18 +1,20 @@
-// zonotope_norm - the norm of a point with the zonotope (centered at the origin) as unit ball
+// zonotope_norm - the norm of a point with the zonotope, centered at the origin, as unit ball
 //
-// A linear program; the center of Z is ignored. With a center other than the origin beta is not a
-// valid minimizer and a warning says so. Not a batch.
+// The norm is a linear program; the center of Z is ignored. With a center other than the origin
+// beta is not a valid minimizer and a warning says so. Not a batch.
 //
 // Syntax:
 //           s = Z.zonotope_norm(p);
 //           [s, beta] = Z.zonotope_norm_minimizer(p);
 //
 // Inputs:
+//           Z - a zonotope of dimension n, not a batch
 //           p - a point (n)
 //
 // Outputs:
-//           s - (): min s with G beta = p, |beta|_inf <= s; infinity if p is outside the span
-//           beta - the minimizer (m), an empty (0) if s is infinite
+//           s - the least s with G beta = p and |beta|_inf <= s, infinite if p is outside the span
+//             ()
+//           beta - the minimizer (m); empty (0) if s is infinite
 //
 // See also: contains, minnorm
 //

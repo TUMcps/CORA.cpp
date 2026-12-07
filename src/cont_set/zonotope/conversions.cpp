@@ -1,6 +1,41 @@
-// conversions - the constructors of Zonotope that only forward to another set class
+// conversions - the constructors of a zonotope from another set
 //
-// See also: zonotope
+// Each forwards to the member of the other set that computes the zonotope.
+//
+// Syntax:
+//           Zonotope Z(I);
+//           Zonotope Z(C);
+//           Zonotope Z(cZ);
+//           Zonotope Z(cZ, method);
+//           Zonotope Z(E);
+//           Zonotope Z(E, method);
+//           Zonotope Z(P);
+//           Zonotope Z(P, method);
+//           Zonotope Z(bundle);
+//           Zonotope Z(poly);
+//
+// Inputs:
+//           I - a box of dimension n
+//           C - a capsule of dimension n
+//           cZ - a constrained zonotope of dimension n
+//           E - an ellipsoid of dimension n
+//           P - a polytope of dimension n
+//           bundle - a zonotope bundle of dimension n
+//           poly - a polynomial zonotope of dimension n
+//           method - how the zonotope is found, by the set:
+//             "nullSpace" (default)   cZ: through the null space of the constraints
+//             "reduce"                cZ: with fewer generators, the constraints dropped
+//             "outer:box" (default)   E: the box around the ellipsoid
+//             "inner:box"             E: the box inside the ellipsoid
+//             "outer" (default)       P: a zonotope that contains the polytope
+//             "inner"                 P: Error::not_supported
+//             "exact"                 P: Error::not_supported
+//
+// Outputs:
+//           Z - the zonotope: exact for a box, otherwise a zonotope that contains the set or, for
+//             "inner:box", lies in it
+//
+// See also: zonotope, Interval::zonotope, Capsule::zonotope
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026

@@ -60,6 +60,16 @@ class ZonotopeConversions(unittest.TestCase):
         self.assertTrue(np.all(Q.contains(corners)))
         np.testing.assert_allclose(sorted(map(tuple, corners)), [(0, -1), (0, 5), (2, -1), (2, 5)])
 
+    def test_capsule_and_poly_zonotope(self):
+        # the capsule holds the zonotope; the polynomial zonotope has the identity exponents
+        Z = zonotope([1.0, -1.0], [[1.0, 0.0], [0.5, 2.0], [0.0, 3.0]])
+        self.assertTrue(Z.capsule().contains(Z))
+        pZ = Z.poly_zonotope()
+        np.testing.assert_array_equal(pZ.c, [1.0, -1.0])
+        np.testing.assert_array_equal(pZ.G, [[1.0, 0.0], [0.5, 2.0], [0.0, 3.0]])
+        np.testing.assert_array_equal(pZ.E, np.eye(3))
+        self.assertEqual(list(pZ.id), [1, 2, 3])
+
     def test_simplex_and_mat_zonotope(self):
         # the simplex has n + 1 facets and contains the zonotope
         rng = cora.Rng(97)

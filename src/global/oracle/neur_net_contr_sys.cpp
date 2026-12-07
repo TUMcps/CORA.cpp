@@ -4,7 +4,8 @@
 // external ones), the network as its layers; CORALean joins, steps and projects.
 //
 // Syntax:
-//           lean::NeurNetContrSys loop(plant, layers, 1, dt);   loop.reach(X0, U, t_final, alg);
+//           lean::NeurNetContrSys loop(plant, layers, 1, dt);
+//           loop.reach(X0, U, t_final, alg);
 //
 // Inputs:
 //           plant - the open-loop plant, layers - the network, controls - the inputs it drives

@@ -1,7 +1,8 @@
 // priv_join - boxes joined along a dimension: the work of cat and cart_prod
 //
 // Syntax:
-//           bool ok = priv_joinable(A, B, 1);   Interval J = priv_join({I1, I2}, 1);
+//           bool ok = priv_joinable(A, B, 1);
+//           Interval J = priv_join({I1, I2}, 1);
 //
 // Inputs:
 //           A, B - bounds

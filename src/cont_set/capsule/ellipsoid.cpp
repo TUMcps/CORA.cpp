@@ -1,19 +1,23 @@
-// ellipsoid - an ellipsoid of a capsule, as CORA's capsule.ellipsoid
+// ellipsoid - an ellipsoid that is the capsule, or contains it
 //
-// A capsule without a generator is the ball of the ellipsoid r^2 I around c; the empty capsule
-// gives the empty ellipsoid. With a generator the capsule is no ellipsoid: "exact" is
-// Error::no_exact_alg, and "outer" and "inner" need the SDP-based union of ellipsoids and are
-// Error::not_supported.
+// A capsule without a generator is a ball, the ellipsoid with the shape matrix r^2 I around c; the
+// empty capsule gives the empty ellipsoid. A capsule with a generator is no ellipsoid and the
+// others need a union of two ellipsoids, which is not supported. A batch is refused.
 //
 // Syntax:
 //           E = C.ellipsoid();
 //           E = C.ellipsoid(method);
 //
 // Inputs:
-//           method - "exact" (default), "outer" or "inner"
+//           C - a capsule of dimension n, not a batch
+//           method - which ellipsoid is returned for a capsule with a generator:
+//             "exact" (default)   Error::no_exact_alg, a capsule is no ellipsoid
+//             "outer"             Error::not_supported (an enclosing union of two ellipsoids)
+//             "inner"             Error::not_supported (an inscribed union of two ellipsoids)
+//             a ball gives the same ellipsoid for every value
 //
 // Outputs:
-//           E - the ellipsoid
+//           E - the ellipsoid {x | (x - c)' (r^2 I)^+ (x - c) <= 1} of a ball
 //
 // See also: zonotope, polytope
 
@@ -54,7 +58,7 @@ void aux_check_inputs(const std::string &method, const Capsule &self, const Tens
     if (self.is_empty()) {
         return;
     }
-    // CORA ignores the method for a capsule without generator, which is a ball
+    // a capsule without generator is a ball, an ellipsoid whatever the method
     const bool ball = priv_all(
         self.generator().expand_dims(-1).equal(self.generator().expand_dims(-1).zeros_like()));
     if (!ball) {

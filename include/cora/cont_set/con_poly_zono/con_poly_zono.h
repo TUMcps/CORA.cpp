@@ -8,12 +8,10 @@
 // bit for bit; no merge happens unless an operation says so (compact, reduce).
 //
 // Syntax:
-//           ConPolyZono cPZ(c, G, E, A, b, EC, GI, id);   ConPolyZono cPZ(poly, cons);
+//           ConPolyZono cPZ(c, G, E, A, b, EC, GI, id);
+//           ConPolyZono cPZ(poly, cons);
 //           ConPolyZono cPZ(Z);   ConPolyZono cPZ(poly);   ConPolyZono cPZ(cz);   ConPolyZono
 //           cPZ(I);
-//
-// Operations:
-//           one file each in src/cont_set/con_poly_zono/, named as CORA's @conPolyZono
 //
 // See also: poly_zonotope/poly_zonotope.h, poly_level_set/poly_level_set.h
 //

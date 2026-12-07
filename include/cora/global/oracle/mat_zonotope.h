@@ -1,16 +1,14 @@
 // mat_zonotope - lean::MatZonotope, a matrix zonotope of exact values plus an error box (CORALean)
 //
 // Syntax:
-//           lean::MatZonotope A(mZ);   A.matmul(B).plus(C).transpose();   A.gather();
+//           lean::MatZonotope A(mZ);
+//           A.matmul(B).plus(C).transpose();
+//           A.gather();
 //
 // Values:
 //           the matrices C + sum_i b_i G_i of exact values (a list of generator matrices) and an
 //           interval matrix E that the sound float operations add; together they enclose the real
 //           result
-//
-// Operations:
-//           one method per `matZonotope.*` op of the oracle, named as CORA.cpp names CORA's
-//           (mtimes is matmul, mpower is matrix_power, intervalMatrix is interval_matrix)
 //
 // Crossing:
 //           gather() returns the nominal part as a matrix cora::sets::Zonotope and the error as an

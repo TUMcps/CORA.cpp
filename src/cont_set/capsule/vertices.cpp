@@ -1,17 +1,17 @@
-// vertices - the outline of a two-dimensional capsule, as CORA's capsule.vertices_
+// vertices - the outline of a capsule of dimension 2
 //
-// A point (up to 1e-8) gives its single vertex. Else the outline is two half circles of 500 points
-// each around c + g and c - g, starting at the angle of g minus a quarter turn, and closed by its
-// first point. One polygon per nonempty batch member.
+// The outline is two half circles of 500 points each around c + g and c - g, from the angle of g
+// minus a quarter turn, closed by repeating its first point. A capsule with |g| and r below
+// numerics::kVerticesPoint is the single point c. One polygon per nonempty member of a batch.
 //
 // Syntax:
 //           V = C.vertices();
 //
 // Inputs:
-//           -
+//           C - a capsule of dimension 2
 //
 // Outputs:
-//           V - the polygons
+//           V - the polygons, one list of points per nonempty member
 //
 // See also: vertices_3d, Zonotope::vertices
 
@@ -40,7 +40,7 @@ namespace {
 /// The outline of one capsule, center c, generator g, radius r: two half circles around the ends of
 /// the axis joined by the closing point; a point if the capsule is one.
 Outline aux_outline(const Point &c, const Point &g, double r) {
-    constexpr int kPoints = 500; // per half circle, as CORA
+    constexpr int kPoints = 500; // per half circle
     const double length = std::hypot(g[0], g[1]);
     if (length <= numerics::kVerticesPoint && r <= numerics::kVerticesPoint) {
         return {c};

@@ -7,7 +7,8 @@
 // the class header.
 //
 // Syntax:
-//           LinearSysDT sys(A, dt);   LinearSysDT sys(A, B, c, C, D, k, E, F, dt);
+//           LinearSysDT sys(A, dt);
+//           LinearSysDT sys(A, B, c, C, D, k, E, F, dt);
 //
 // Inputs:
 //           A (n, n), B (n, m), c (n), C (p, n), D (p, m), k (p), E (n, r), F (p, s), time_step

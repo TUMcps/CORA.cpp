@@ -10,11 +10,8 @@
 // plot of its own.
 //
 // Syntax:
-//           PolyLevelSet P(A, b, R, p);   PolyLevelSet::none(like, p);
-//
-// Operations:
-//           lhs, level_set, contains, cart_prod, and_rows, pad_vars, reindex_vars, copies,
-//           compact, get_subset (poly_level_set.cpp)
+//           PolyLevelSet P(A, b, R, p);
+//           PolyLevelSet::none(like, p);
 //
 // See also: cora/cont_set/con_poly_zono/con_poly_zono.h, cora/cont_set/level_set/level_set.h
 

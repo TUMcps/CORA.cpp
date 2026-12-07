@@ -5,14 +5,9 @@
 // (Error::not_supported). A point p is the interval [p, p] wherever a set is an operand.
 //
 // Syntax:
-//           Fullspace F(n);   Fullspace F = Fullspace::inf(n);   Set R = M * F;
-//
-// Operations:
-//           inf, box, intersect, plus, convex_hull, contains, is_intersecting, isequal,
-//           is_bounded, is_full_dim, enclose_points, lift, project_high_dim, linear_map,
-//           complement, ball_radius, volume, representsa, generate_random, center, interval,
-//           support_function, rand_point, project, vertices, vertices_3d, display (one file
-//           each); the constructor checks its input (fullspace.cpp)
+//           Fullspace F(n);
+//           Fullspace F = Fullspace::inf(n);
+//           Set R = M * F;
 //
 // See also: cora/cont_set/cont_set.h, cora/cont_set/interval/interval.h
 

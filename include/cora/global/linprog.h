@@ -7,9 +7,6 @@
 //           LinProgResult r = linprog(lp);
 //           std::vector<LinProgResult> rs = linprog_costs(lp, {f1, f2});
 //
-// Operations:
-//           linprog, linprog_costs (linprog.cpp)
-//
 // See also: contDynamics/linear_sys/private/priv_verify_ra_zonotope.cpp
 
 // Authors:       Claude Sonnet 5.5

@@ -7,7 +7,8 @@
 // powers-of-two scales of MatExp.balanceScalesFloat. Bit for bit at nearest.
 //
 // Syntax:
-//           VerifyPowers P(A_rows, n);   auto F = priv_verify_correction_state(P, s, dt);
+//           VerifyPowers P(A_rows, n);
+//           auto F = priv_verify_correction_state(P, s, dt);
 //
 // Inputs:
 //           A - row-major (n, n) system matrix

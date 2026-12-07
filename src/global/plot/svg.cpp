@@ -1,7 +1,8 @@
 // svg - a figure, or a grid of figures, written as SVG
 //
 // Syntax:
-//           std::string text = figure().svg();   figure().save("figure.svg");
+//           std::string text = figure().svg();
+//           figure().save("figure.svg");
 //
 // Inputs:
 //           layers - the layers of the figure, stacked by their zorder

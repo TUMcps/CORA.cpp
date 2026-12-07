@@ -7,8 +7,10 @@
 // the pool once, and threads_for skips a region whose work cannot pay for one.
 //
 // Syntax:
-//           configure_threads();   int nt = threads_for(iterations, work);
-//           EigenThreads narrow(work);   set_num_threads(4);
+//           configure_threads();
+//           int nt = threads_for(iterations, work);
+//           EigenThreads narrow(work);
+//           set_num_threads(4);
 //
 // See also: threads.cpp
 

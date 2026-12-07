@@ -4,7 +4,9 @@
 // removal of a verified interval.
 //
 // Syntax:
-//           VerifyTime T({{0, 2}});   T.setdiff(0.5, 1);   bool hit = T.is_intersecting(0, 0.1);
+//           VerifyTime T({{0, 2}});
+//           T.setdiff(0.5, 1);
+//           bool hit = T.is_intersecting(0, 0.1);
 //
 // Inputs:
 //           bounds - the pairs, in order

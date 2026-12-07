@@ -9,7 +9,8 @@
 // confirm check (the objective of the attacks: priv_verify_attacks.cpp).
 //
 // Syntax:
-//           NnProblem problem(nn, property, options, confirm);   Tensor l = problem.loss(y, cases);
+//           NnProblem problem(nn, property, options, confirm);
+//           Tensor l = problem.loss(y, cases);
 //
 // See also: verify.cpp, priv_verify.h, priv_verify_attacks.cpp
 //

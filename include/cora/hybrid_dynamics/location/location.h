@@ -10,10 +10,6 @@
 //           Location loc("S1", invariant, {trans1}, LinParamSys(A, B, c));
 //           Location loc("S1", invariant, {trans1}, NonlinearSys(f, n));
 //
-// Operations:
-//           the constructor checks its input (location.cpp); reach and the guard intersections
-//           are private to the hybrid automaton (private/)
-//
 // See also: cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h, transition.h
 
 // Authors:       Claude Opus 5.5

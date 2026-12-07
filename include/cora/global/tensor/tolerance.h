@@ -5,8 +5,10 @@
 // default (set_default_tolerance), default_tol(dtype). No function has a number of its own.
 //
 // Syntax:
-//           double t = resolve_tol(tol, dtype);   ToleranceScope loose(1e-10);
-//           set_default_tolerance(1e-10);   set_default_tolerance(std::nullopt);
+//           double t = resolve_tol(tol, dtype);
+//           ToleranceScope loose(1e-10);
+//           set_default_tolerance(1e-10);
+//           set_default_tolerance(std::nullopt);
 //
 // Inputs:
 //           tol - an explicit tolerance or std::nullopt

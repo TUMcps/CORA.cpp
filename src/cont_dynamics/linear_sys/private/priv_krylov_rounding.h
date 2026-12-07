@@ -5,7 +5,8 @@
 // is compiled with -ffp-contract=off). Shared by the Krylov and the verify sources.
 //
 // Syntax:
-//           double a = lean_absolute(x);   double s = lean_sum(n, [&](int64_t i) { return f(i); });
+//           double a = lean_absolute(x);
+//           double s = lean_sum(n, [&](int64_t i) { return f(i); });
 //
 // See also: priv_krylov.h
 

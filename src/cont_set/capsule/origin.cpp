@@ -1,13 +1,13 @@
-// origin - the capsule that is the origin, as CORA's capsule.origin
+// origin - the capsule that is the origin
 //
 // Syntax:
-//           Capsule C = Capsule::origin(n);
+//           C = Capsule::origin(n);
 //
 // Inputs:
-//           n - dimension, an integer >= 1
+//           n - the dimension, an integer >= 1
 //
 // Outputs:
-//           C - center 0, generator 0 and radius 0 in R^n
+//           C - the capsule with center 0, generator 0 and radius 0 in R^n
 //
 // See also: empty
 

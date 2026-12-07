@@ -1,17 +1,18 @@
-// constraints_satisfied - a sufficient test that all of a zonotope satisfies C x < d, as constrSat
+// constraints_satisfied - a sufficient test that all of a zonotope satisfies C x < d
 //
-// The bound: the upper bound of every row of the box around C*Z is below d. For a batch, true if
-// it holds for every member.
+// The test bounds each row: the upper bound of the box around C Z must be below d. For a batch it
+// must hold for every member.
 //
 // Syntax:
 //           res = Z.constraints_satisfied(C, d);
 //
 // Inputs:
-//           C - matrix (k, n)
-//           d - offsets (..., k)
+//           Z - a zonotope of dimension n
+//           C - the constraint matrix (k, n)
+//           d - the offsets (..., k)
 //
 // Outputs:
-//           res - true if C x < d holds for every x in Z, by a bound; false says nothing
+//           res - true if C x < d holds for every x in Z; false says nothing
 //
 // See also: interval, linear_map
 

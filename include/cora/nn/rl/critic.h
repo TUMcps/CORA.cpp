@@ -7,7 +7,8 @@
 //
 // Syntax:
 //           Critic critic(nn, options, tensor_options);   q = critic.value(state, action);
-//           RlLoss l = critic.train(batch, target, noise);   critic.update_target(tau);
+//           RlLoss l = critic.train(batch, target, noise);
+//           critic.update_target(tau);
 //
 // Inputs:
 //           nn - a dense chain, options - CriticOptions, tensor_options - dtype and device

@@ -7,16 +7,9 @@
 // offset; empty if the constraints have no solution in the box.
 //
 // Syntax:
-//           ConZonotope cz(c, G, A, b);   ConZonotope cz(Z);   ConZonotope::empty(n);
-//
-// Operations:
-//           constructors (con_zonotope.cpp), empty, center, interval, is_bounded, is_full_dim,
-//           compact, cart_prod, intersect, con_intersect, enclose, convex_hull, cubic_map,
-//           intersect_strip, contains, approximate_bounds, display, origin, plus, linear_map,
-//           lift, reduce, quad_map, rescale, representsa, isequal, is_intersecting, split, unite,
-//           mink_diff, project, support_function, vertices, rand_point, zonotope,
-//           zono_bundle, polytope, generate_random, cut, interval_tight, interval_cert (one file
-//           each).
+//           ConZonotope cz(c, G, A, b);
+//           ConZonotope cz(Z);
+//           ConZonotope::empty(n);
 //
 // See also: cora/cont_set/cont_set.h, cora/cont_set/zonotope/zonotope.h
 //

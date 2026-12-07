@@ -1,16 +1,15 @@
-// center - the center of a capsule, as CORA's capsule.center
+// center - the center of a capsule
 //
-// For the empty capsule NaN, as for the empty box (CORA's has no entries, (n, 0)). A batch gives
-// the stored centers.
+// The empty capsule has the center NaN (n). A batch gives the stored centers.
 //
 // Syntax:
 //           c = C.center();
 //
 // Inputs:
-//           -
+//           C - a capsule of dimension n
 //
 // Outputs:
-//           c - the stored center c (..., n), the middle of the axis
+//           c - the center c, the middle of the segment (..., n)
 //
 // See also: Capsule::c, ContSet::center
 

@@ -5,17 +5,12 @@
 // it has no random points: shape (0, n) (CORA's have no columns, (n, 0)).
 //
 // Syntax:
-//           EmptySet E(n);   EmptySet E = EmptySet::empty(n);   EmptySet F = M * E;
+//           EmptySet E(n);
+//           EmptySet E = EmptySet::empty(n);
+//           EmptySet F = M * E;
 //
 // Operators:
 //           M * E (linear_map), s * E, as in CORA
-//
-// Operations:
-//           intersect, plus, convex_hull, contains, is_intersecting, isequal, is_bounded,
-//           is_full_dim, linear_map, lift, project_high_dim, complement, ball_radius, volume,
-//           representsa, generate_random, empty, center, support_function, interval, rand_point,
-//           project, vertices, vertices_3d, display (one file each); the constructor checks its
-//           input (empty_set.cpp)
 //
 // See also: cora/cont_set/cont_set.h, cora/cont_set/interval/interval.h
 

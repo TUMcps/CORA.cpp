@@ -1,14 +1,15 @@
 // rotate - the zonotope turned in the plane of two states
 //
-// The two rows are multiplied by [cos(angle) -sin(angle); sin(angle) cos(angle)]; the other
-// states are unchanged.
+// The two rows are multiplied by [cos(angle) -sin(angle); sin(angle) cos(angle)]; the other states
+// are unchanged.
 //
 // Syntax:
-//           Zonotope Zr = Z.rotate(dims, angle);
+//           Zr = Z.rotate(dims, angle);
 //
 // Inputs:
-//           dims - the two states (0-based, different) that span the plane
-//           angle - in radians
+//           Z - a zonotope of dimension n
+//           dims - the two states that span the plane, 0-based, different
+//           angle - the angle in radians
 //
 // Outputs:
 //           Zr - the zonotope with the center and every generator rotated on those two rows

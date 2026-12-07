@@ -12,10 +12,6 @@
 //           ReachSet R = sys.reach({.initial_set = X0, .t_final = 1},
 //           alg::Linearization{.time_step = 0.01});
 //
-// Operations:
-//           reach, init_reach and post (reach.cpp), linearize, simulate, simulate_random,
-//           identify (one file each); the constructor and the derivatives (nonlinear_sys.cpp)
-//
 // See also: cora/cont_dynamics/linear_sys/linear_sys.h, cora/global/expr.h
 
 // Authors:       Claude Opus 5.5

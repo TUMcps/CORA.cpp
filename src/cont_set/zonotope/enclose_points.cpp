@@ -1,21 +1,23 @@
 // enclose_points - a zonotope that contains a cloud of points
 //
-// "maiga" (Maiga et al. 2016) takes the best of 100 compressions of the cloud along its principal
-// direction, by the trace of G'G; "stursberg" the box around the cloud in the frame of the
-// principal axes of its covariance.
+// "maiga" takes the best of 100 compressions of the cloud along its principal direction, the one
+// with the least trace of G'G [2]; "stursberg" the box around the cloud in the frame of the
+// principal axes of its covariance [1]. Given a frame U, the same box in that frame.
 //
 // Syntax:
 //           Z = Zonotope::enclose_points(points);
-//           Z = Zonotope::enclose_points(points, "stursberg");
+//           Z = Zonotope::enclose_points(points, method);
 //           Z = Zonotope::enclose_points(points, U);
 //
 // Inputs:
 //           points - the points as rows (N, n)
-//           method - "maiga" (default) or "stursberg"
+//           method - how the zonotope is built:
+//             "maiga" (default)   the compression of the cloud of least trace [2]
+//             "stursberg"         the box in the frame of the principal axes [1]
 //           U - an orthogonal frame (n, n), which gives the "stursberg" zonotope for any U
 //
 // Outputs:
-//           Z - a zonotope with every point in it
+//           Z - a zonotope that contains every point
 //
 // See also: enclose, interval
 //
@@ -58,7 +60,7 @@ std::pair<Tensor, Tensor> aux_box_of_points(const Tensor &X) {
     return {box.center().expand_dims(-1), box.half_width().expand_dims(-1)};
 }
 
-/// CORA's aux_compress: the columns of X moved towards the origin along g by at most |g|.
+/// The columns of X moved towards the origin along g by at most |g|.
 Tensor aux_compress(const Tensor &X, const Tensor &g) {
     const Tensor length = g.vector_norm(Tensor::Norm::two, -2, true);
     // g vanishes where the cloud is a single point or u is orthogonal to r; nothing to compress
@@ -70,7 +72,7 @@ Tensor aux_compress(const Tensor &X, const Tensor &g) {
     return X - u.matmul(d);
 }
 
-/// CORA's aux_cloud2zonotope: n compressions of the cloud at the ratio, then its box.
+/// The zonotope of n compressions of the cloud at the ratio, then its box.
 Zonotope aux_cloud_to_zonotope(Tensor X, double ratio) {
     const int64_t n = X.shape()[0];
     Tensor c = X.zeros_like({n, 1});
@@ -103,7 +105,7 @@ void aux_check_inputs(const Tensor &points, const char *operation) {
                    shape_text(points.shape())));
 }
 
-/// The box around the points, CORA's columns (n, N), in the frame U, as a zonotope.
+/// The box around the points (columns (n, N)) in the frame U, as a zonotope.
 Zonotope aux_in_frame(const Tensor &points, const Tensor &U) {
     const int64_t N = points.shape()[1];
     // the box around the points in the frame U, as a zonotope
@@ -158,7 +160,7 @@ void aux_check_inputs(const Tensor &points, const Tensor &U) {
 /// Raises if the inputs of Zonotope::enclose_points are wrong.
 void aux_check_inputs(const Tensor &points, const std::string &method) {
     aux_check_inputs(points, "enclose_points");
-    // the two methods CORA has
+    // the two methods
     if (!(method == "maiga" || method == "stursberg")) {
         CORA_FAIL(Error::wrong_value,
                   "enclose_points: the method must be 'maiga' or 'stursberg', got '" + method +
@@ -189,7 +191,7 @@ Zonotope Zonotope::enclose_points(const Tensor &points, const std::string &metho
         aux_check_inputs(points, method);
     }
 
-    // 1. the algorithms run on CORA's columns (n, N)
+    // 1. the algorithms run on columns (n, N)
     const Tensor columns = points.matrix_transpose();
     // 2. stursberg: the box in the frame of the principal axes of the cloud
     if (method == "stursberg") {

@@ -4,10 +4,10 @@
 //           res = C.is_bounded();
 //
 // Inputs:
-//           -
+//           C - a capsule of dimension n
 //
 // Outputs:
-//           res - always true: a capsule is the ball of radius r around a segment
+//           res - always true: a capsule is a ball of radius r moved along a segment
 //
 // See also: is_full_dim, Zonotope::is_bounded
 

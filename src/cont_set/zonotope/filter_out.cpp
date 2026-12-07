@@ -1,16 +1,14 @@
-// filter_out - the zonotopes of a list that no other contains, as CORA's zonotope.filterOut
+// filter_out - the zonotopes of a list that no other contains
 //
-// CORA keeps a cell that has a remainder after the set differences with all the others, which
-// decides whether a union covers the cell. A union of polytopes is not decided here, only the easy
-// cover: a cell is dropped when another single cell contains it (so two equal cells drop each
-// other, as in CORA). The cells kept are a superset of CORA's. CORA lists the cells sorted by
-// volume; the indices are in order.
+// A cell is dropped when another single cell contains it, so two equal cells drop each other. A
+// union of several cells that covers a cell is not detected, so the cells kept are a superset of
+// those that no union covers. The indices come in order.
 //
 // Syntax:
 //           std::vector<int64_t> kept = Zonotope::filter_out(Zs);
 //
 // Inputs:
-//           Zs - a nonempty list of zonotopes of one dimension (no batch)
+//           Zs - a nonempty list of zonotopes of one dimension n, no batch
 //
 // Outputs:
 //           kept - the indices (0-based) of the cells that no other cell contains

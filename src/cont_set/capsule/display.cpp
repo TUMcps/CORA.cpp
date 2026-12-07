@@ -1,14 +1,15 @@
-// display - the text that describes a capsule, as CORA's capsule.display
+// display - the text that describes a capsule
 //
 // Syntax:
 //           std::string text = C.display();
 //           std::cout << C;
 //
 // Inputs:
-//           C - capsule
+//           C - a capsule of dimension n
 //
 // Outputs:
-//           text - its dimension, center, generator and radius (a batch: only the shapes)
+//           text - the dimension, the center, the generator and the radius; of a batch only the
+//             shapes
 //
 // See also: ConZonotope display, src/global/format.h
 

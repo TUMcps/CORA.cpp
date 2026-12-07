@@ -1,10 +1,9 @@
-// intersect_strip - a zonotope that encloses the intersection with strips |C x - y| <= phi
+// intersect_strip - a zonotope that contains the intersection with the strips |C x - y| <= phi
 //
-// It contains the intersection for every lambda. "normGen" weighs the generators against the
-// strip widths; "alamo-FRad" and "bravo" use the first strip only. CORA's "wang-FRad" gain, built
-// from G G' of the zonotope itself, is not the optimal gain of Wang et al. 2018 (every gain gives
-// an enclosure). "svd", "radius" (an optimizer) and "alamo-volume" (a search over the generator
-// subsets) are not supported.
+// The result contains the intersection for every gain lambda; the method chooses it. "normGen"
+// weighs the generators against the strip widths; "alamo-FRad" and "bravo" use the first strip
+// only. The gain of "wang-FRad" is built from G G' of the zonotope itself, so it is not the optimal
+// gain of [4], but every gain gives an enclosure.
 //
 // Syntax:
 //           Zres = Z.intersect_strip(C, phi, y);
@@ -13,13 +12,24 @@
 //           Zres = Z.intersect_strip(C, phi, y, aux);
 //
 // Inputs:
-//           C (k, n), phi (k), y (k) - the k strips
-//           method - the gain lambda: "normGen" (default), "alamo-FRad", "bravo" or "wang-FRad"
-//           lambda - a given gain, used as it is
+//           Z - a zonotope of dimension n
+//           C - the strip normals (k, n)
+//           phi - the strip half-widths (k)
+//           y - the strip offsets (k)
+//           method - how the gain lambda is chosen:
+//             "normGen" (default)   from the lengths of the generators and the strip widths [1]
+//             "alamo-FRad"          [3], first strip only
+//             "bravo"               [5], first strip only
+//             "wang-FRad"           [4], with the observer aux
+//             "svd"                 Error::not_supported
+//             "radius"              Error::not_supported
+//             "alamo-volume"        Error::not_supported
+//           lambda - a given gain (n, k), used as it is
 //           aux - the matrices E, F, A, C of an observer, for "wang-FRad"
 //
 // Outputs:
-//           Zres - center c + lambda (y - C c), generators [(I - lambda C) G, lambda diag(phi)]
+//           Zres - the zonotope with center c + lambda (y - C c) and generators
+//             [(I - lambda C) G, lambda diag(phi)]
 //
 // See also: intersect, enclose
 //
@@ -60,7 +70,7 @@ namespace cora::sets {
 namespace {
 // Gains -------------------------------------------------------------------------------------------
 
-/// The zonotope for the gain lambda (n, k): CORA's aux_zonotopeFromLambda.
+/// The zonotope for the gain lambda (n, k).
 Zonotope aux_from_lambda(const Zonotope &Z, const Tensor &phi, const Tensor &C, const Tensor &y,
                          const Tensor &lambda) {
     const Tensor &c = Z.center().expand_dims(-1);
@@ -150,7 +160,7 @@ Zonotope aux_bravo(const Zonotope &Z, const Tensor &C, const Tensor &phi, const 
 void aux_check_inputs(const Zonotope &self, const Tensor &C, const Tensor &phi, const Tensor &y,
                       const std::string &method) {
     priv_check_strip(self.dim(), C, phi, y, "intersect_strip");
-    // the methods CORA has, and which of them are supported
+    // the methods, and which of them are supported
     const bool known = method == "normGen" || method == "svd" || method == "radius" ||
                        method == "alamo-FRad" || method == "alamo-volume" ||
                        method == "wang-FRad" || method == "bravo";
@@ -217,7 +227,7 @@ Zonotope Zonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Ten
         }
         return aux_bravo(*this, C, phi.expand_dims(-1), y.expand_dims(-1));
     }
-    // 2. the gains run on CORA's columns (k, 1)
+    // 2. the gains run on columns (k, 1)
     const Tensor phi_c = phi.expand_dims(-1);
     // 3. zonotope: intersected with the strip by the gain of the method
     return aux_from_lambda(*this, phi_c, C, y.expand_dims(-1),

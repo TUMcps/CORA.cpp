@@ -6,11 +6,9 @@
 // that is not ported for level sets refuses them with Error::not_supported, naming itself.
 //
 // Syntax:
-//           Region r = polytope;   Region r = LevelSet(f, n, CompOp::eq);
+//           Region r = polytope;
+//           Region r = LevelSet(f, n, CompOp::eq);
 //           const Polytope &P = region_polytope(r, "potInt");
-//
-// Operations:
-//           region_dim, region_polytope, region_level_set
 //
 // See also: cora/hybrid_dynamics/location/location.h, transition.h
 

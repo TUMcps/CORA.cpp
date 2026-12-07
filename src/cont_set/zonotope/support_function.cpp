@@ -1,13 +1,14 @@
-// support_function - the support function of a zonotope, as CORA's zonotope.supportFunc
+// support_function - the support function of a zonotope
 //
 // Syntax:
 //           rho = Z.support_function(d);
 //
 // Inputs:
-//           d - direction (..., n)
+//           Z - a zonotope of dimension n
+//           d - the direction (..., n)
 //
 // Outputs:
-//           rho - max_{x in Z} d'x = d'c + sum_j |d'G_j|, shape (...)
+//           rho - the largest value of d'x over Z, d'c + sum_j |d'G_j| (...)
 //
 // See also: Interval::support_function, Specification::check
 
@@ -29,7 +30,7 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Zonotope::support_function_impl(const Tensor &d) const {
-    // 1. CORA's column of the direction
+    // 1. the direction as a column
     const Tensor column = d.expand_dims(-1);
     // 2. sum_j |g_j' d|
     const Tensor spread = G_.matmul(column).abs_sum_rows();

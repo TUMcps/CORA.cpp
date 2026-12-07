@@ -1,18 +1,20 @@
 // isequal - whether two capsules are the same set
 //
-// A different dimension gives false. CORA compares with a strict <, so a tolerance of 0 never
-// holds there. Of a batch: every member.
+// Two capsules are equal if their centers, generators and radii agree up to tol, or if both are
+// empty. A different dimension gives false. Of a batch, every member must be equal.
 //
 // Syntax:
 //           res = C.isequal(S);
 //           res = C.isequal(S, tol);
 //
 // Inputs:
-//           S - capsule
-//           tol - centers, generators and radii agree as within_tol; default: the repository one
+//           C - a capsule of dimension n
+//           S - a capsule
+//           tol - how far the entries may differ (as within_tol); default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
-//           res - true if both are empty, or neither is and they agree up to tol
+//           res - whether the capsules are equal
 //
 // See also: contains, Interval::isequal
 

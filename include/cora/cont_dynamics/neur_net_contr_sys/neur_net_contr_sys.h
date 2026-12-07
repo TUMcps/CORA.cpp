@@ -15,10 +15,6 @@
 //           NeurNetContrSys sys(plant, nn, dt);   ReachSet<PolyZonotope> R =
 //           sys.reach(PolyZonotope(X0), std::nullopt, 5.0, {.time_step = 0.1}, {}, spec);
 //
-// Operations:
-//           reach, simulate, simulate_random, verify (one file each); the constructor
-//           (neur_net_contr_sys.cpp)
-//
 // See also: nonlinear_sys.h, neural_network.h
 
 // Authors:       Claude Sonnet 5.5

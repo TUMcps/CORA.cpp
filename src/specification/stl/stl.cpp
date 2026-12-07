@@ -1,7 +1,8 @@
 // stl - the constructors of Stl
 //
 // Syntax:
-//           StlExpr e = x[0] + 2.0 * x[1];   Stl phi = (e < 5.0) & ~(x[0] >= 1.0);
+//           StlExpr e = x[0] + 2.0 * x[1];
+//           Stl phi = (e < 5.0) & ~(x[0] >= 1.0);
 //
 // See also: stl.h
 

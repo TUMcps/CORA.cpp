@@ -3,7 +3,8 @@
 // The function returns true if the set is found to be empty (H is then cleared).
 //
 // Syntax:
-//           priv_normalize_rows(H);   bool empty = priv_compact_all(H, tol, minimal);
+//           priv_normalize_rows(H);
+//           bool empty = priv_compact_all(H, tol, minimal);
 //
 // Inputs:
 //           H - a single polytope in halfspace form

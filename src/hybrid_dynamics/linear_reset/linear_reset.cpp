@@ -1,7 +1,8 @@
 // linear_reset - the constructor of a linear reset, as CORA's linearReset(A, B, c)
 //
 // Syntax:
-//           LinearReset reset(A);   LinearReset reset(A, B, c);
+//           LinearReset reset(A);
+//           LinearReset reset(A, B, c);
 //
 // Inputs:
 //           A - the state map (n+, n)

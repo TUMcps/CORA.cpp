@@ -1,18 +1,18 @@
-// volume - the volume of a capsule, as CORA's capsule.volume_
+// volume - the volume of a capsule
 //
-// The ball of radius r plus the cylinder over the (n-1)-ball of length 2 |g|; 0 for the empty
-// capsule.
+// The volume is that of a ball of radius r plus a cylinder of length 2 |g| over the (n-1)-ball of
+// radius r. The empty capsule has volume 0.
 //
 // Syntax:
 //           vol = C.volume();
 //
 // Inputs:
-//           -
+//           C - a capsule of dimension n
 //
 // Outputs:
-//           vol - the volume, (...)
+//           vol - the volume (...)
 //
-// See also: radius
+// See also: ball_radius
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026

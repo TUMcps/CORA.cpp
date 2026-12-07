@@ -8,14 +8,11 @@
 // count as not measured. Every array is a Tensor, so a suite lives on any backend and device.
 //
 // Syntax:
-//           Trajectory T(u, x, y, t);   Trajectory T(u, x, y, {}, dt, "name");
+//           Trajectory T(u, x, y, t);
+//           Trajectory T(u, x, y, {}, dt, "name");
 //           Trajectory S = Trajectory::concat({T1, T2});
-//           Trajectory R = Trajectory::from_points(x, {}, dt);   Tensor X = R.points_at(k);
-//
-// Operations:
-//           the constructor (trajectory.cpp), concat (concat.cpp), uniform_time_step
-//           (uniform_time_step.cpp), data_points (data_points.cpp), from_points
-//           (from_points.cpp), points_at and points (points_at.cpp)
+//           Trajectory R = Trajectory::from_points(x, {}, dt);
+//           Tensor X = R.points_at(k);
 //
 // See also: cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h
 

@@ -1,4 +1,4 @@
-// plus - the Minkowski sum, as CORA's zonotope.plus
+// plus - the Minkowski sum of a zonotope with a zonotope, a box or a point
 //
 // Syntax:
 //           Zres = Z.plus(Z2);
@@ -6,12 +6,13 @@
 //           Zres = Z.plus(v);
 //
 // Inputs:
-//           Z2 - zonotope of the same dimension
-//           I - a box (an interval)
-//           v - a tensor
+//           Z - a zonotope of dimension n
+//           Z2 - a zonotope of dimension n
+//           I - a box of dimension n
+//           v - a point (..., n)
 //
 // Outputs:
-//           Zres - Z + Z2: center c + c2, the generators of both
+//           Zres - the sum: center c + c2, the generators of both; a point shifts the center
 //
 // See also: linear_map, linear_combination
 //

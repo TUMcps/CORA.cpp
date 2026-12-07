@@ -14,7 +14,7 @@ Exit code:
 
 # Authors:       Claude Sonnet 5.5
 # Written:       06-November-2026
-# Last update:   01-December-2026
+# Last update:   07-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -292,6 +292,123 @@ class InputChecks(unittest.TestCase):
         self.fails(self.GOOD + "    if (checks.on()) { helper(); }\n", "stands in the call")
 
 
+class DocstringRules(unittest.TestCase):
+    """The docstring rules of scripts/ci/docstring_rules.py (#380, #433, #438, #454): what they accept and refuse."""
+
+    # a docstring of the capsule's contains, in the form the rules ask for
+    GOOD = ("// contains - whether a capsule contains points\n//\n// Syntax:\n"
+            "//           res = C.contains(p);\n//           res = C.contains(p, method);\n"
+            "//           res = C.contains(p, method, tol);\n//\n// Inputs:\n"
+            "//           p - points (..., N, n)\n//           method - how containment is decided:\n"
+            '//             "exact" (default)   decided exactly\n'
+            '//             "approx"            the same as "exact"\n'
+            "//           tol - how far a point may lie outside\n//\n// Outputs:\n"
+            "//           res - one flag per point (..., N)\n//\n// See also: is_intersecting\n"
+            '\n#include "cora/cont_set/capsule/capsule.h"\n')
+
+    PATH = "src/cont_set/capsule/contains.cpp"
+
+    def found(self, text, path=None):
+        return docstring_rules.file_issues(path or self.PATH, text.split("\n"))
+
+    def fails(self, text, message, path=None):
+        found = self.found(text, path)
+        self.assertTrue(any(message in issue for issue in found), found)
+
+    def test_a_docstring_in_the_form_passes(self):
+        self.assertEqual(self.found(self.GOOD), [])
+
+    # Syntax: one call per line, a long call breaks after a comma
+    def test_one_call_per_line(self):
+        self.fails(self.GOOD.replace("C.contains(p);\n//           res = C.contains(p, method);",
+                                     "C.contains(p);   res = C.contains(p, method);"), "one call per line")
+
+    def test_a_call_breaks_after_a_comma_only(self):
+        broken = self.GOOD.replace("C.contains(p, method, tol);", "C.contains(p,\n//               method, tol);")
+        self.assertEqual(self.found(broken), [])
+        self.fails(self.GOOD.replace("C.contains(p, method, tol);", "C.contains(p\n//               , method);"),
+                   "breaks after a comma")
+        self.fails(self.GOOD.replace("res = C.contains(p);", "res =\n//           C.contains(p);"),
+                   "never before or after an operator")
+
+    # Inputs and Outputs: one entry per line, the first included
+    def test_an_entry_is_one_name_and_its_text(self):
+        self.fails(self.GOOD.replace("p - points (..., N, n)", "p, q - points (..., N, n)"), "one `name - text` entry")
+        self.fails(self.GOOD.replace("p - points (..., N, n)", "p (..., N, n), tol"), "one `name - text` entry")
+        self.fails(self.GOOD.replace("tol - how far a point may lie outside",
+                                     "tol - how far a point may lie outside; q - another"), "two entries on one line")
+
+    def test_an_entry_is_not_only_a_type(self):
+        self.fails(self.GOOD.replace("tol - how far a point may lie outside", "tol - a double"), "only a type")
+
+    # a tensor states its shape
+    def test_a_tensor_input_and_output_state_their_shape(self):
+        self.fails(self.GOOD.replace("p - points (..., N, n)", "p - points"), "the tensor 'p' states its shape")
+        self.fails(self.GOOD.replace("res - one flag per point (..., N)", "res - one flag per point"),
+                   "output that is a tensor states its shape")
+
+    # a string lists its values
+    def test_a_string_lists_its_values(self):
+        self.fails(self.GOOD.replace('//             "exact" (default)   decided exactly\n'
+                                     '//             "approx"            the same as "exact"\n', ""),
+                   "lists its admissible values")
+        self.fails(self.GOOD.replace('"exact" (default)  ', '"exact"            '), "marked `(default)`")
+        self.fails(self.GOOD.replace('//             "approx"', '//               "approx"'), "two spaces deeper")
+        self.fails(self.GOOD.replace('"approx"            the', '"approx"   the'), "one column")
+
+    # the header and the constructor file say the same
+    def test_a_class_header_and_its_constructor_file_agree(self):
+        text = self.GOOD.replace("contains - whether a capsule contains points",
+                                 "capsule - the constructors\n//\n//           C = {x | |x - c|_2 <= r}")
+        found = self.found(text, "src/cont_set/capsule/capsule.cpp")
+        header = "differs from the one of include/cora/cont_set/capsule/capsule.h"
+        self.assertTrue(any(header in i for i in found), found)
+
+    def test_an_equation_stands_on_a_line_of_its_own(self):
+        found = self.found(self.GOOD.replace("contains - whether", "capsule - whether"),
+                           "src/cont_set/capsule/capsule.cpp")
+        self.assertTrue(any("defining equation" in i for i in found), found)
+
+    # no Operations section, no CORA in the description, no placeholder
+    def test_no_operations_section(self):
+        self.fails(self.GOOD.replace("// See also", "// Operations:\n//           contains\n//\n// See also"),
+                   "no 'Operations:' section")
+
+    def test_no_comparison_with_cora(self):
+        self.fails(self.GOOD.replace("whether a capsule", "whether, as CORA's contains, a capsule"), "in terms of CORA")
+        self.fails(self.GOOD.replace("whether a capsule", "whether (CORALean's x) a capsule"), "in terms of CORA")
+        pointer = self.GOOD.replace("whether a capsule", "whether, see docs/cora-differences.md, a capsule")
+        self.assertEqual(self.found(pointer), [])
+        # the oracle is about CORALean
+        self.assertEqual(self.found("// x - CORALean's x\n", "src/global/oracle/x.cpp"), [])
+
+    def test_a_doc_comment_does_not_compare_with_cora(self):
+        found = self.found(self.GOOD + "\n/// The radius (CORA's radius).\n", "include/cora/cont_set/capsule/x.h")
+        self.assertTrue(any("doc comment" in i for i in found), found)
+
+    def test_no_placeholder(self):
+        text = self.GOOD.replace("contains - whether a capsule contains points", "contains - the contains of Capsule")
+        self.fails(text, "placeholder")
+        self.fails(self.GOOD.replace("res - one flag per point (..., N)", "res - a std::pair<Tensor, Tensor>"),
+                   "only a type")
+
+    # the values of a string are the values of the code (the capsule's methods are those of check_predicate_method)
+    def test_the_documented_values_are_the_values_of_the_code(self):
+        self.assertEqual(docstring_rules.value_mismatches(self.PATH, self.GOOD.split("\n")), [])
+        typo = docstring_rules.value_mismatches(self.PATH, self.GOOD.replace('"approx" ', '"aprox"  ').split("\n"))
+        self.assertTrue(any("aprox" in issue for issue in typo), typo)
+        text = self.GOOD.replace('//             "approx"', "//   x")
+        gone = docstring_rules.value_mismatches(self.PATH, text.split("\n"))
+        self.assertTrue(any("lists ['exact']" in issue for issue in gone), gone)
+
+    # the list of the files that are not converted yet only holds files that exist and still break a rule
+    def test_the_list_holds_existing_files(self):
+        listed = sorted(docstring_rules.unconverted())
+        self.assertEqual(listed, sorted(set(listed)))
+        for path in listed:
+            self.assertTrue((ROOT / path).is_file(), f"{path} is listed but does not exist")
+
+
 def steps(k):
     """A body of k steps, each with its numbered comment."""
     return "".join(f"    // {i}. step {i}\n    a();\n" for i in range(1, k + 1))
@@ -467,6 +584,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 sys.path.insert(0, str(ROOT / "scripts" / "ci"))
 
+import docstring_rules  # noqa: E402
 import generate_syntax_forms  # noqa: E402
 import layout  # noqa: E402
 import main_steps  # noqa: E402

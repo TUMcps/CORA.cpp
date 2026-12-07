@@ -4,8 +4,10 @@
 //           R = Z.tensor_multiplication_zono(M_center, M_generators, list);
 //
 // Inputs:
-//           M_center, M_generators - the tensor zonotope, each (n, n, n, n)
-//           list - as in tensor_multiplication
+//           Z - a zonotope of dimension n, centered at the origin
+//           M_center - the center of the tensor zonotope (n, n, n, n)
+//           M_generators - the generators of the tensor zonotope, each (n, n, n, n)
+//           list - the lists perm, comb and map, as in tensor_multiplication
 //
 // Outputs:
 //           R - the Minkowski sum of tensor_multiplication for the center and for every generator

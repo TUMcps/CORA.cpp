@@ -1,18 +1,17 @@
-// simplex - a simplex that contains a zonotope, as CORA's zonotope.simplex
+// simplex - a simplex that contains a zonotope
 //
 // The regular simplex whose facet normals are the directions from the centroid away from its
-// vertices (a Gram-Schmidt basis orthogonal to (1, ..., 1), as CORA), pushed out to the support
-// function of the zonotope on every facet. CORA lists the facets as its convex hull finds them;
-// here facet i is opposite vertex i. Not a batch.
+// vertices (a Gram-Schmidt basis orthogonal to (1, ..., 1)), pushed out to the support function of
+// the zonotope on every facet. Facet i is opposite vertex i. Not a batch.
 //
 // Syntax:
-//           Polytope P = Z.simplex();
+//           P = Z.simplex();
 //
 // Inputs:
-//           -
+//           Z - a zonotope of dimension n, not a batch
 //
 // Outputs:
-//           P - {x | A x <= b} with n + 1 halfspaces: a simplex that contains Z
+//           P - the polytope {x | A x <= b} with n + 1 halfspaces: a simplex that contains Z
 //
 // See also: Zonotope::support_function
 
@@ -87,7 +86,7 @@ Polytope Zonotope::simplex() const {
     const std::vector<double> normals = aux_simplex_normals(n);
     // 3. the normals as a matrix
     const Tensor A = Tensor::like(c_.expand_dims(-1), normals, {n + 1, n});
-    // 4. polytope: the offsets on CORA's columns, then the polytope's vector (m)
+    // 4. polytope: the offsets on columns, then the polytope's vector (m)
     return {A,
             (A.matmul(c_.expand_dims(-1)) + A.matmul(G_.matrix_transpose()).abs_sum()).squeeze(-1)};
 }

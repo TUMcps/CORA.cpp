@@ -9,7 +9,8 @@
 // for bit at nearest on the lean backend.
 //
 // Syntax:
-//           VerifyKrylovStepper s(vectors, windows, ratio, dt);   auto b = s.next();
+//           VerifyKrylovStepper s(vectors, windows, ratio, dt);
+//           auto b = s.next();
 //
 // Inputs:
 //           vectors - c, G, u_c and G_U of the initial set and the input (state space)

@@ -8,16 +8,13 @@
 // Immutable: every operation returns a new interval.
 //
 // Syntax:
-//           Interval I(inf, sup);   Interval A = Interval::matrix(inf, sup);
+//           Interval I(inf, sup);
+//           Interval A = Interval::matrix(inf, sup);
 //           Interval A = Interval::from_center_delta(C, D);
 //
 // Operators:
 //           I + I2, I + v, I + s, I - I2, I - v, v - I, -I, +I, s * I, M * I, I * M, I * I2
 //           (matmul), I / s, I <= I2, I < I2, as in CORA
-//
-// Operations:
-//           one file each in src/cont_set/interval/, named as CORA's; the constructor checks its
-//           input (interval.cpp)
 //
 // See also: cora/cont_set/cont_set.h, cora/cont_set/zonotope/zonotope.h
 
@@ -49,6 +46,7 @@
 
 namespace cora::sets {
 
+class Capsule;
 class Zonotope;
 
 /// The box {x | inf <= x <= sup} of a lower and an upper bound, batched, or a box of matrices.
@@ -98,6 +96,10 @@ class Interval : public ContSet {
 
 
     // Conversions ---------------------------------------------------------------------------------
+
+    /// The capsule that holds the box: the segment runs along a widest edge through the center and
+    /// the ball covers the half-widths of the other edges. Not empty, not an interval matrix.
+    Capsule capsule() const;
 
     /// The zonotope with the center c and the generators diag(r), r the radius reaching both ends
     /// from c (CORA's zonotope); the generators of zero radius are dropped (those of zero radius

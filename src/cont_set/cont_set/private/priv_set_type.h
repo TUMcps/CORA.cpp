@@ -1,7 +1,8 @@
 // priv_set_type - the set types of CORA's representsa, and whether a type is in a list
 //
 // Syntax:
-//           bool known = priv_is_set_type(type);   bool in = priv_type_in(type, {"zonotope"});
+//           bool known = priv_is_set_type(type);
+//           bool in = priv_type_in(type, {"zonotope"});
 //
 // Inputs:
 //           type - a name as CORA's representsa takes ("origin", "zonotope", "fullspace", ...)

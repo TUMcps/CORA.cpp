@@ -1,15 +1,12 @@
 // interval_matrix - lean::IntervalMatrix, an interval matrix of exact values, and its oracle ops
 //
 // Syntax:
-//           lean::IntervalMatrix A(lean::Interval(inf, sup));   A.exact_square();
+//           lean::IntervalMatrix A(lean::Interval(inf, sup));
+//           A.exact_square();
 //
 // Values:
 //           the bounds are exact; an operation returns what the oracle proves to enclose the real
 //           result (outward rounded); a number or a matrix is a point of the dtype
-//
-// Operations:
-//           one method per `intervalMatrix.*` op of the oracle, named as CORA.cpp names CORA's
-//           (mtimes is matmul, mpower is matrix_power, infNorm is infinity_norm)
 //
 // Options:
 //           CORA's option names; `tol` is a plain number; `steps` tunes the square root of the

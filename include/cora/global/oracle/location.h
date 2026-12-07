@@ -11,9 +11,6 @@
 //           lean::ZonoBundle zB = lean::Location::guard_intersect_zono_girard(Bs, R0, R, n, g);
 //           lean::Zonotope Z = lean::Transition::jump(W, w, Rg);
 //
-// Operations:
-//           pot_int, guard_groups, calc_basis, check_flow, guard_intersect_zono_girard, jump
-//
 // Outputs:
 //           the oracle's answers, the sets as lean sets with their error boxes
 //

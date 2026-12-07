@@ -1,17 +1,26 @@
 // norm - an upper bound on the norm of the points of a zonotope
 //
-// "ub" is the norm of the box around the zonotope, so no point has a larger norm; "exact" needs a
-// mixed-integer solver and "ub_convex" a semidefinite one, neither is supported.
+// "ub" is the norm of the box around the zonotope, so no point has a larger norm.
 //
 // Syntax:
-//           val = Z.norm();   val = Z.norm(Tensor::Norm::one, "ub");
+//           val = Z.norm();
+//           val = Z.norm(type);
+//           val = Z.norm(type, method);
 //
 // Inputs:
-//           type - Tensor::Norm: one, two (default), inf or fro (ContSet::norm)
-//           method - "ub" (default)
+//           Z - a zonotope of dimension n
+//           type - which norm:
+//             Tensor::Norm::one
+//             Tensor::Norm::two (default)
+//             Tensor::Norm::inf
+//             Tensor::Norm::fro
+//           method - how the bound is computed:
+//             "ub" (default)   the norm of the box around the zonotope
+//             "exact"          Error::not_supported, it needs a mixed-integer solver
+//             "ub_convex"      Error::not_supported, it needs a semidefinite solver
 //
 // Outputs:
-//           val - the bound, (...)
+//           val - the bound (...)
 //
 // See also: interval, minnorm
 
@@ -71,7 +80,7 @@ Tensor Zonotope::norm_impl(Tensor::Norm type, const std::string &method) const {
         }
         return interval_impl().norm(type);
     }
-    // 3. the Frobenius norm of the box, as CORA's norm_ of the interval
+    // 3. the Frobenius norm of the box
     if (type == Tensor::Norm::fro) {
         return interval_impl().norm(type);
     }

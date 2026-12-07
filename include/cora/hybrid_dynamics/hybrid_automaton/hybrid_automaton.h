@@ -8,9 +8,6 @@
 //           HybridAutomaton HA("rendezvous", {loc1, loc2, loc3});
 //           HybridReachSet R = HA.reach(problem, alg::HybridStandard{...}, specs);
 //
-// Operations:
-//           reach (reach.cpp); the constructor checks its input (hybrid_automaton.cpp)
-//
 // See also: cora/hybrid_dynamics/location/location.h, cora/cont_dynamics/algorithms.h
 
 // Authors:       Claude Opus 5.5

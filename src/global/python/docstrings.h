@@ -111,7 +111,7 @@ inline constexpr const char *Agent_update =
 
 // Capsule
 inline constexpr const char *Capsule =
-    "The capsule {c + g s + r b | |s| <= 1, |b|_2 <= 1}: a segment thickened by a ball.";
+    "The capsule {c + t g + r b | |t| <= 1, |b|_2 <= 1}: a segment thickened by a ball.";
 
 // Capsule_Capsule_3
 inline constexpr const char *Capsule_Capsule_3 =
@@ -119,19 +119,17 @@ inline constexpr const char *Capsule_Capsule_3 =
 
 // Capsule_Capsule_5
 inline constexpr const char *Capsule_Capsule_5 =
-    "The capsule that holds a box (CORA's interval.capsule): the segment runs along a widest "
-    "edge through the center and the ball covers the half-widths of the other edges.";
+    "The capsule that holds a box: the segment runs along a widest edge through the center "
+    "and the ball covers the half-widths of the other edges.";
 
 // Capsule_Capsule_6
 inline constexpr const char *Capsule_Capsule_6 =
-    "The capsule that holds a zonotope (CORA's zonotope.capsule): the box of the zonotope in "
-    "the basis of the left singular vectors of [-G, G], as a capsule, rotated back. Not a "
-    "batch.";
+    "The capsule that holds a zonotope: the box of the zonotope in the basis of the left "
+    "singular vectors of [-G, G], as a capsule, rotated back. Not a batch.";
 
 // Capsule_ball_radius
 inline constexpr const char *Capsule_ball_radius =
-    "The radius of a ball around the center that holds the capsule (CORA's radius): |g| + r, "
-    "as (...).";
+    "The radius of a ball around the center that holds the capsule: |g| + r, (...).";
 
 // Capsule_c
 inline constexpr const char *Capsule_c =
@@ -144,33 +142,29 @@ inline constexpr const char *Capsule_contains_2 =
 
 // Capsule_convex_hull
 inline constexpr const char *Capsule_convex_hull =
-    "A capsule that encloses this one and S (CORA's convHull_ of two capsules): the axis runs "
-    "between the two centers, and the radius is the larger of |g| + r. The hull with an empty "
-    "capsule is the other one (CORA returns nothing there).";
+    "A capsule that contains this one and S: the axis runs between the two centers, and the "
+    "radius is the larger of |g| + r. The hull with an empty capsule is the other one.";
 
 // Capsule_ellipsoid
 inline constexpr const char *Capsule_ellipsoid =
-    "The ellipsoid of the capsule without a generator (CORA's ellipsoid, method \"exact\"); a "
+    "The ellipsoid of the capsule without a generator, the ball of radius r around c; a "
     "generator needs the union of two ellipsoids, Error::no_exact_alg (\"exact\") or "
     "Error::not_supported (\"outer\", \"inner\"). The empty capsule gives the empty ellipsoid.";
 
 // Capsule_empty
 inline constexpr const char *Capsule_empty =
-    "The empty capsule of n >= 0 dimensions (CORA's capsule.empty): flagged in empty_mask(), "
-    "with the center and generator 0 (n) and the radius 0 (CORA's has a center without "
-    "columns).";
+    "The empty capsule of n >= 0 dimensions: flagged in empty_mask(), with the center and "
+    "generator 0 (n) and the radius 0.";
 
 // Capsule_enclose_points
 inline constexpr const char *Capsule_enclose_points =
-    "A capsule that contains the points (..., N, n) (CORA's enclosePoints): the mean as "
-    "center, the generator to the farthest point, the largest distance from the segment as "
-    "radius.";
+    "A capsule that contains the points (..., N, n): the mean as center, the generator to the "
+    "farthest point, the largest distance from the segment as radius.";
 
 // Capsule_generate_random
 inline constexpr const char *Capsule_generate_random =
-    "A random capsule, as CORA's generateRandom: dimension (default that of center, else "
-    "1..10), center (default 5 N(0, 1)), radius (default U[0, 5]); the generator is U[0, "
-    "1]^n.";
+    "A random capsule: dimension (default that of center, else uniform in 1..10), center "
+    "(default 5 N(0, 1)), radius (default U[0, 5]); the generator is U[0, 1]^n.";
 
 // Capsule_generator
 inline constexpr const char *Capsule_generator = "The generator g (..., n) of the segment.";
@@ -191,25 +185,23 @@ inline constexpr const char *Capsule_isequal =
     "tol default: the repository tolerance.";
 
 // Capsule_isnan
-inline constexpr const char *Capsule_isnan =
-    "Always false: a capsule holds numbers (CORA's isnan).";
+inline constexpr const char *Capsule_isnan = "Always false: a capsule holds only numbers.";
 
 // Capsule_origin
-inline constexpr const char *Capsule_origin =
-    "The capsule that is the origin of R^n, n >= 1 (CORA's capsule.origin).";
+inline constexpr const char *Capsule_origin = "The capsule that is the origin of R^n, n >= 1.";
 
 // Capsule_plus
 inline constexpr const char *Capsule_plus =
-    "The Minkowski sum with a capsule (CORA's plus): the centers add, the longer generator "
-    "stays and the length of the shorter one joins the radius; with a vector the center "
-    "shifts; with a box or a zonotope the center shifts by that of its box and the radius "
-    "grows by the box's.";
+    "The Minkowski sum with a capsule, enclosed: the centers add, the longer generator stays "
+    "and the length of the shorter one joins the radius; with a vector the center shifts; "
+    "with a box or a zonotope the center shifts by that of its box and the radius grows by "
+    "the box's.";
 
 // Capsule_polytope
 inline constexpr const char *Capsule_polytope =
-    "The polytope of the capsule (CORA's polytope): exact for a segment or a point, in one "
-    "dimension, else method \"outer\" encloses it by the box in the basis of the generator "
-    "(\"exact\": Error::no_exact_alg, \"inner\": Error::not_supported).";
+    "The polytope of the capsule: exact for a segment or a point, in one dimension, else "
+    "method \"outer\" encloses it by the box in the basis of the generator (\"exact\": "
+    "Error::no_exact_alg, \"inner\": Error::not_supported).";
 
 // Capsule_r
 inline constexpr const char *Capsule_r = "The radius r (...) of the ball.";
@@ -222,8 +214,8 @@ inline constexpr const char *Capsule_rand_point =
 
 // Capsule_representsa
 inline constexpr const char *Capsule_representsa =
-    "Whether the capsule is a set of the class `type` (CORA's representsa_, the types it "
-    "answers without a conversion), up to tol. Not a batch.";
+    "Whether the capsule is a set of the class `type`, for the types it answers without a "
+    "conversion, up to tol. Not a batch.";
 
 // Capsule_volume
 inline constexpr const char *Capsule_volume =
@@ -232,8 +224,8 @@ inline constexpr const char *Capsule_volume =
 
 // Capsule_zonotope
 inline constexpr const char *Capsule_zonotope =
-    "A zonotope that contains the capsule (CORA's zonotope): the segment plus the box around "
-    "the ball, with n axis generators where CORA uses 5 n - 1 (docs/cora-differences.md).";
+    "A zonotope that contains the capsule: the segment plus the box around the ball, with n "
+    "axis generators (docs/cora-differences.md has the tighter enclosure by 5 n - 1).";
 
 // ConPolyZono
 inline constexpr const char *ConPolyZono =
@@ -1501,6 +1493,12 @@ inline constexpr const char *Interval_boundary_point =
     "The point (..., n) where the ray start + s dir, s >= 0, leaves the box; dir and start "
     "are (..., n), start defaults to the center. An unbounded ray ends at +-Inf in the "
     "coordinates of dir.";
+
+// Interval_capsule
+inline constexpr const char *Interval_capsule =
+    "The capsule that holds the box: the segment runs along a widest edge through the center "
+    "and the ball covers the half-widths of the other edges. Not empty, not an interval "
+    "matrix.";
 
 // Interval_cart_prod
 inline constexpr const char *Interval_cart_prod =
@@ -4123,7 +4121,7 @@ inline constexpr const char *Zonotope_Zonotope =
 
 // Zonotope_Zonotope_2
 inline constexpr const char *Zonotope_Zonotope_2 =
-    "The zonotope of another set class, as the member of that class (CORA's zonotope(S)).";
+    "The zonotope of another set class, as the member of that class.";
 
 // Zonotope_Zonotope_3
 inline constexpr const char *Zonotope_Zonotope_3 = "The zonotope that holds a capsule.";
@@ -4137,7 +4135,7 @@ inline constexpr const char *Zonotope_Zonotope_8 = "The zonotope that holds a po
 
 // Zonotope_abs
 inline constexpr const char *Zonotope_abs =
-    "|c| and |G| entrywise, as CORA computes it: not the image of the set under abs.";
+    "|c| and |G| entrywise, not the image of the set under abs.";
 
 // Zonotope_ball_radius
 inline constexpr const char *Zonotope_ball_radius =
@@ -4158,6 +4156,11 @@ inline constexpr const char *Zonotope_box =
     "The box around the zonotope as a zonotope: the same center, one axis generator per "
     "dimension with the radius of that dimension.";
 
+// Zonotope_capsule
+inline constexpr const char *Zonotope_capsule =
+    "The capsule that holds the zonotope: its box in the basis of the left singular vectors "
+    "of [-G, G], as a capsule, rotated back. Not a batch.";
+
 // Zonotope_cart_prod
 inline constexpr const char *Zonotope_cart_prod =
     "The Cartesian product with a zonotope, a box or a point (n2): centers stack, generators "
@@ -4170,8 +4173,7 @@ inline constexpr const char *Zonotope_center =
 // Zonotope_compact
 inline constexpr const char *Zonotope_compact =
     "Without the generators of norm <= tol (method \"zeros\", the default); \"all\" also merges "
-    "the parallel ones, \"aligned\" leaves the set as it is (as CORA). \"all\" is not for a "
-    "batch.";
+    "the parallel ones, \"aligned\" leaves the set as it is. \"all\" is not for a batch.";
 
 // Zonotope_constraints_satisfied
 inline constexpr const char *Zonotope_constraints_satisfied =
@@ -4207,7 +4209,8 @@ inline constexpr const char *Zonotope_cubic_map_2 =
 inline constexpr const char *Zonotope_dominant_directions =
     "n generators (as columns, (n, n)) that span a parallelotope of small volume around the "
     "zonotope: of the filter_length1 longest generators, the n-subsets of the filter_length2 "
-    "largest determinants, and of them the least volume (CORA: n + 5 and n + 3). Not a batch.";
+    "largest determinants (default n + 5 and n + 3), and of them the least volume. Not a "
+    "batch.";
 
 // Zonotope_elem_rank
 inline constexpr const char *Zonotope_elem_rank =
@@ -4220,13 +4223,13 @@ inline constexpr const char *Zonotope_elem_shape =
 
 // Zonotope_enclose
 inline constexpr const char *Zonotope_enclose =
-    "A zonotope that encloses both (CORA's enclose): the generators in common are combined as "
-    "in linear_combination, the others of the longer one are kept.";
+    "A zonotope that encloses both: the generators in common are combined as in "
+    "linear_combination, the others of the longer one are kept.";
 
 // Zonotope_enclose_2
 inline constexpr const char *Zonotope_enclose_2 =
-    "The same with the second zonotope M * Z + Zplus (CORA's enclose(Z, M, Zplus)), for a "
-    "square M (..., n, n): the enclosure of a set and its image under a map and a shift.";
+    "The same with the second zonotope M * Z + Zplus, for a square M (..., n, n): the "
+    "enclosure of a set and its image under a map and a shift.";
 
 // Zonotope_enclose_many
 inline constexpr const char *Zonotope_enclose_many =
@@ -4246,20 +4249,17 @@ inline constexpr const char *Zonotope_exact_plus =
 
 // Zonotope_filter_out
 inline constexpr const char *Zonotope_filter_out =
-    "The indices (0-based) of the zonotopes of a list that no other one contains (CORA's "
-    "filterOut keeps the cells that no union of the others covers; this is the easy cover).";
+    "The indices (0-based) of the zonotopes of a list that no other one contains.";
 
 // Zonotope_from_interval_matrix
 inline constexpr const char *Zonotope_from_interval_matrix =
     "The matrix zonotope of an interval matrix A (an Interval of matrix bounds): the center "
-    "matrix and one generator per entry, column by column (CORA's "
-    "intervalMatrix.matZonotope).";
+    "matrix and one generator per entry, column by column.";
 
 // Zonotope_generate_random
 inline constexpr const char *Zonotope_generate_random =
-    "A random zonotope, as CORA's generateRandom: dimension (default that of center, else "
-    "1..10), center, nr_generators (default 2 dimension), distribution of the lengths "
-    "(\"uniform\", \"exp\", \"gamma\").";
+    "A random zonotope: dimension (default that of center, else 1..10), center, nr_generators "
+    "(default 2 dimension), distribution of the lengths (\"uniform\", \"exp\", \"gamma\").";
 
 // Zonotope_generator_length
 inline constexpr const char *Zonotope_generator_length =
@@ -4272,15 +4272,14 @@ inline constexpr const char *Zonotope_generators =
 // Zonotope_hausdorff_distance_to_box
 inline constexpr const char *Zonotope_hausdorff_distance_to_box =
     "A bound on the Euclidean Hausdorff distance between the zonotope and its box, (...): "
-    "method \"exact\" (sampled directions, CORA's default for n <= 3), \"naive\" (the norm of the "
+    "method \"exact\" (sampled directions, the default for n <= 3), \"naive\" (the norm of the "
     "radius, the default above), \"wgreedy\" or \"wopt\". \"ell\" is not supported.";
 
 // Zonotope_intersect
 inline constexpr const char *Zonotope_intersect =
     "A zonotope that encloses the intersection with a zonotope. Two boxes intersect exactly "
     "(an error if they do not meet, as the empty set is not a class yet). Otherwise "
-    "\"averaging\" weights the generators of both; \"conZonotope\" (CORA's default) needs "
-    "ConZonotope.";
+    "\"averaging\" weights the generators of both; \"conZonotope\" needs ConZonotope.";
 
 // Zonotope_intersect_strip
 inline constexpr const char *Zonotope_intersect_strip =
@@ -4328,7 +4327,7 @@ inline constexpr const char *Zonotope_linear_map =
 
 // Zonotope_mat_zonotope
 inline constexpr const char *Zonotope_mat_zonotope =
-    "The same set as a matrix zonotope of n x 1 matrices (CORA's zonotope.matZonotope).";
+    "The same set as a matrix zonotope of n x 1 matrices.";
 
 // Zonotope_matrix
 inline constexpr const char *Zonotope_matrix =
@@ -4359,23 +4358,26 @@ inline constexpr const char *Zonotope_plus =
 inline constexpr const char *Zonotope_plus_2 =
     "The Minkowski sum with a box: its center adds, its radius becomes n axis generators.";
 
+// Zonotope_poly_zonotope
+inline constexpr const char *Zonotope_poly_zonotope =
+    "The zonotope as a polynomial zonotope: its generators are dependent, with the identity "
+    "as exponents and the factors 1, ..., h; no independent generators.";
+
 // Zonotope_polytope
 inline constexpr const char *Zonotope_polytope =
-    "The same set in halfspace form (CORA's polytope): the facets [C; -C] x <= [d; d'] of the "
-    "cross products of its generators, in CORALean's order and arithmetic. Not a batch.";
+    "The same set in halfspace form: the facets [C; -C] x <= [d; d'] of the cross products of "
+    "its generators, in a fixed order and arithmetic. Not a batch.";
 
 // Zonotope_project_high_dim
 inline constexpr const char *Zonotope_project_high_dim =
     "The zonotope in N dimensions whose state dims[i] is state i of this one and zero "
-    "elsewhere (CORA's projectHighDim_); dims lists positions 0..N-1, a repeated one keeps "
-    "the last.";
+    "elsewhere; dims lists positions 0..N-1, a repeated one keeps the last.";
 
 // Zonotope_quad_map
 inline constexpr const char *Zonotope_quad_map =
     "An enclosure of {(x' Q_i x)_i | x in Z}: Q[i] are the (n, n) matrices of the outputs. "
-    "Its center and generators are those of CORA's quadMap (squares, then the mixed terms); "
-    "with at most one nonzero Q a single box generator. (matZonotope entries of Q are not "
-    "supported.)";
+    "Its center and generators are the squares, then the mixed terms; with at most one "
+    "nonzero Q a single box generator. (matZonotope entries of Q are not supported.)";
 
 // Zonotope_quad_map_2
 inline constexpr const char *Zonotope_quad_map_2 =
@@ -4389,7 +4391,7 @@ inline constexpr const char *Zonotope_rand_point =
 // Zonotope_rank
 inline constexpr const char *Zonotope_rank =
     "The rank of the generators (singular values up to tol count as zero). Not a batch. tol "
-    "default: the repository tolerance (docs/architecture.md; CORA's own default is 0).";
+    "default: the repository tolerance (docs/architecture.md).";
 
 // Zonotope_reduce
 inline constexpr const char *Zonotope_reduce =
@@ -4398,23 +4400,24 @@ inline constexpr const char *Zonotope_reduce =
 
 // Zonotope_reduce_adaptive
 inline constexpr const char *Zonotope_reduce_adaptive =
-    "CORA's reduce(Z, 'adaptive', diag_percent): the generators of least Girard metric are "
-    "boxed while the box's distance stays within diag_percent of ||box(Z)|| (CORALean's "
-    "reduceAdaptive); the others stay in order, then n box generators. Not a batch.";
+    "The reduction by the adaptive method: the generators of least Girard metric are boxed "
+    "while the box's distance stays within diag_percent of ||box(Z)||; the others stay in "
+    "order, then n box generators. Not a batch.";
 
 // Zonotope_reduce_pca
 inline constexpr const char *Zonotope_reduce_pca =
-    "CORA's reduce(Z, 'pca', 1): with more nonzero generators than dimensions, the box of the "
-    "generators in their principal axes (the left singular vectors of G G'). Not a batch.";
+    "The reduction by the principal axes: with more nonzero generators than dimensions, the "
+    "box of the generators in their principal axes (the left singular vectors of G G'). Not a "
+    "batch.";
 
 // Zonotope_reduce_under_approx
 inline constexpr const char *Zonotope_reduce_under_approx =
-    "A zonotope inside this one with at most order * n generators (CORA's reduceUnderApprox), "
-    "method \"yang\", \"raghuraman\" or \"kochdumper\". Not a batch.";
+    "A zonotope inside this one with at most order * n generators, method \"yang\", "
+    "\"raghuraman\" or \"kochdumper\". Not a batch.";
 
 // Zonotope_representsa
 inline constexpr const char *Zonotope_representsa =
-    "Whether the zonotope is also a set of the CORA type (\"origin\", \"point\", \"interval\", "
+    "Whether the zonotope is also a set of the class (\"origin\", \"point\", \"interval\", "
     "\"capsule\", ...), judged after dropping the zero generators. Not a batch.";
 
 // Zonotope_rotate
@@ -4425,14 +4428,14 @@ inline constexpr const char *Zonotope_rotate =
 
 // Zonotope_simplex
 inline constexpr const char *Zonotope_simplex =
-    "A simplex (n + 1 halfspaces) that contains the zonotope (CORA's simplex). Not a batch.";
+    "A simplex (n + 1 halfspaces) that contains the zonotope. Not a batch.";
 
 // Zonotope_split
 inline constexpr const char *Zonotope_split =
     "The two halves of the box around the zonotope cut at the center of coordinate N "
-    "(0-based) (CORA's split(Z, N)), and the list for every coordinate (split(Z)). The pieces "
-    "enclose Z. CORA indexes the nonzero generators of the box, so a flat coordinate shifts "
-    "or breaks it.";
+    "(0-based), and the list for every coordinate (split(Z)). The pieces enclose Z. The "
+    "generators of the box are indexed by coordinate, so a flat coordinate does not shift the "
+    "index.";
 
 // Zonotope_split_2
 inline constexpr const char *Zonotope_split_2 =
@@ -4440,19 +4443,18 @@ inline constexpr const char *Zonotope_split_2 =
 
 // Zonotope_split_3
 inline constexpr const char *Zonotope_split_3 =
-    "The two halves along generator N (0-based) of the zonotope reduced to at most max_order "
-    "(CORA's split(Z, N, maxOrder)): centers c -+ g_N/2, that generator halved. They cover Z.";
+    "The two halves along generator N (0-based) of the zonotope reduced to at most max_order: "
+    "centers c -+ g_N/2, that generator halved. They cover Z.";
 
 // Zonotope_split_first_gen
 inline constexpr const char *Zonotope_split_first_gen =
-    "The two halves along the generator g_j of largest sum_k |g_j' g_k| (CORA's "
-    "splitFirstGen, which passes the index to a split by coordinate; CORA.cpp splits that "
-    "generator). No generator: the zonotope twice. Not a batch.";
+    "The two halves along the generator g_j of largest sum_k |g_j' g_k|. No generator: the "
+    "zonotope twice. Not a batch.";
 
 // Zonotope_split_longest_gen
 inline constexpr const char *Zonotope_split_longest_gen =
-    "The two halves along the longest generator, centers c + g/2 first (CORA's "
-    "splitLongestGen); no generator: the zonotope twice. Not a batch.";
+    "The two halves along the longest generator, centers c + g/2 first; no generator: the "
+    "zonotope twice. Not a batch.";
 
 // Zonotope_stack
 inline constexpr const char *Zonotope_stack =
@@ -4461,8 +4463,8 @@ inline constexpr const char *Zonotope_stack =
 
 // Zonotope_stacked
 inline constexpr const char *Zonotope_stacked =
-    "The vector zonotope of a matrix zonotope's matrices stacked column by column (CORA's "
-    "matZonotope.zonotope, MATLAB's vec): rows * cols dimensions.";
+    "The vector zonotope of a matrix zonotope's matrices stacked column by column: rows * "
+    "cols dimensions.";
 
 // Zonotope_tensor_multiplication
 inline constexpr const char *Zonotope_tensor_multiplication =
@@ -4484,8 +4486,8 @@ inline constexpr const char *Zonotope_underapproximate_2 =
 
 // Zonotope_unite
 inline constexpr const char *Zonotope_unite =
-    "A zonotope that contains the union with the sets Zs (CORA's or): method \"linprog\" "
-    "(default), \"iterative\" or \"parallelotope\". Not a batch.";
+    "A zonotope that contains the union with the sets Zs: method \"linprog\" (default), "
+    "\"iterative\" or \"parallelotope\". Not a batch.";
 
 // Zonotope_vertex_matrices
 inline constexpr const char *Zonotope_vertex_matrices =

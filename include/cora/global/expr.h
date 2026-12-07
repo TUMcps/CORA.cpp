@@ -7,13 +7,9 @@
 // points), or over a box (an interval enclosure of its range); both stay differentiable.
 //
 // Syntax:
-//           Expr x = Expr::var(0);   Expr f = sin(x) * x + 1;   f.diff(0).eval({0.5});
-//
-// Operations:
-//           + - * / (also with numbers), pow(e, n) for an integer or real n, sqrt, sin, cos,
-//           tan, exp; diff, eval, eval_tensor, enclose (of one expression or of a list, which
-//           shares the values of common subexpressions). Range is the interval of tensors
-//           (rounding is not directed).
+//           Expr x = Expr::var(0);
+//           Expr f = sin(x) * x + 1;
+//           f.diff(0).eval({0.5});
 //
 // See also: cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h
 

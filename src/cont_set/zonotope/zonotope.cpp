@@ -1,14 +1,39 @@
-// zonotope - the constructors of a zonotope, checked, as CORA's zonotope constructor
+// zonotope - the constructors of a zonotope, checked
+//
+//           Z = {c + G b | |b|_inf <= 1}
+//
+// The center c and the generators G, one per row: G b = sum_i b_i G_i. A matrix zonotope has
+// matrices for the center and the generators, and is a set of matrix-shaped points.
 //
 // Syntax:
-//           Zonotope Z(c, G);   Zonotope A = Zonotope::matrix(C, G);
+//           Zonotope Z(c, G);
+//           Zonotope A = Zonotope::matrix(M, G);
+//           Zonotope Z(I);
+//           Zonotope Z(C);
+//           Zonotope Z(cZ);
+//           Zonotope Z(E);
+//           Zonotope Z(P);
+//           Zonotope Z(bundle);
+//           Zonotope Z(poly);
+//           Zonotope Z = Zonotope::origin(n);
 //
 // Inputs:
-//           c - center (batch..., n); C (batch..., r, c) of matrices
-//           G - generators (batch..., h, n), one per row; (batch..., h, r, c), of the backend of c
+//           c - center (batch..., n)
+//           G - generators (batch..., h, n), one per row; of a matrix zonotope (batch..., h, r, c)
+//           M - center of a matrix zonotope (batch..., r, c)
+//           I - a box of dimension n
+//           C - a capsule of dimension n
+//           cZ - a constrained zonotope of dimension n; with a method: conversions.cpp
+//           E - an ellipsoid of dimension n; with a method: conversions.cpp
+//           P - a polytope of dimension n; with a method: conversions.cpp
+//           bundle - a zonotope bundle of dimension n
+//           poly - a polynomial zonotope of dimension n
+//           n - the dimension
 //
 // Outputs:
-//           Z - the zonotope {c + sum_i b_i G_i | |b|_inf <= 1}
+//           Z - the zonotope with center c and generators G; the zonotope of I; one that contains
+//             the other set; the zonotope {0}
+//           A - the matrix zonotope with center M and generators G
 //
 // See also: generate_random, Interval::Interval
 
@@ -30,6 +55,7 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Checks ------------------------------------------------------------------------------------------
 
 /// Whether G (batch..., h, elem...) fits the center c (batch..., elem...).
 bool aux_fits(const Shape &c, const Shape &G, int64_t elem_rank) {
@@ -49,9 +75,6 @@ bool aux_fits(const Shape &c, const Shape &G, int64_t elem_rank) {
     }
     return true;
 }
-
-
-// Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::Zonotope are wrong.
 void aux_check_inputs(const Tensor &c_, const Tensor &G_, int64_t elem_rank_) {

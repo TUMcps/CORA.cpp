@@ -1,11 +1,9 @@
 // polygon - lean::Polygon, a polygon of exact values, computed by CORALean
 //
 // Syntax:
-//           lean::Polygon pgon(cora_polygon);   lean::Polygon r = pgon.plus(other); r.nominal();
-//
-// Operations:
-//           one method per `polygon.*` op of the oracle, named as CORA.cpp names CORA's (`or` is
-//           unite, `linComb` linear_combination, `convHull` convex_hull, `mtimes` linear_map)
+//           lean::Polygon pgon(cora_polygon);
+//           lean::Polygon r = pgon.plus(other);
+//           r.nominal();
 //
 // Parts:
 //           the oracle's polygon is a list of lean vertex polytopes, each with its own error box
