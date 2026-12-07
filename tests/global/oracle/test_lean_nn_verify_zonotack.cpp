@@ -94,6 +94,7 @@ NnProperty aux_property(oracle::Random &rnd, int64_t n, int64_t m, int64_t cases
 double aux_least_row(oracle::Random &rnd, const NeuralNetwork &nn, const NnProperty &p) {
     const int64_t n = p.lo.shape()[1], m = p.A.shape()[2];
     std::vector<double> u;
+    u.reserve(std::size_t(4000 * n));
     for (int64_t i = 0; i < 4000 * n; ++i) u.push_back(rnd.uniform(0.0, 1.0));
     const Tensor lo = p.lo.slice(0, 0, 1), hi = p.hi.slice(0, 0, 1);
     const Tensor x = lo + (hi - lo).multiply(Tensor::like(lo, u, {4000, n}));
