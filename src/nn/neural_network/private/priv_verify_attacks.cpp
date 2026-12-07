@@ -9,7 +9,8 @@
 // toward its own polytope (a targeted attack per output class of a disjunction, as
 // alpha-beta-CROWN's per-OR restarts). "fgsm" is one sign step of the full radius from the center
 // (CORA's computeFGSMAttack). Every point of a step whose loss is at most 0 is a candidate for the
-// confirm check.
+// confirm check. The objective's gradient is the chain rule through the dense layers (CORA's
+// backprop of computePGDAttack).
 //
 // Syntax:
 //           auto attack = make_attack("pgd", options);   attack->run(problem, deadline, 3);
@@ -26,7 +27,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   23-November-2026
+// Last update:   03-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
@@ -37,7 +38,9 @@
 
 #include "cora/global/error.h"
 #include "cora/global/rng.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/nn/neural_network/neural_network.h"
+#include "nn/neural_network/private/priv_layers.h"
 #include "nn/neural_network/private/priv_verify.h"
 
 #include <exception>
@@ -337,6 +340,125 @@ class PgdAttack : public Attack {
 
 
 // ===========================================  MAIN  =========================================== //
+
+// The gradient of the objective -------------------------------------------------------------------
+
+Tensor NnProblem::objective_gradient(const Tensor &x, const Tensor &cases, Tensor *loss,
+                                     const Tensor *targets, double sign_window) const {
+    const NeuralNetwork &net = *net32_;
+    // the forward pass, keeping the inputs of the activations and the outputs (outs[k + 1])
+    const std::vector<NeuralNetwork::Layer> &layers = net.layers();
+    std::vector<Tensor> pre, outs{x};
+    Tensor h = x;
+    for (std::size_t k = 0; k < layers.size(); ++k) {
+        check_deadline(deadline);
+        // the map of the source's output, plus the residuals
+        Tensor z = layers[k].rows(outs[std::size_t(net.source(k) + 1)]);
+        for (const NeuralNetwork::Residual &r : layers[k].residuals) {
+            const Tensor &hr = outs[std::size_t(r.source + 1)];
+            z = z + (r.map ? r.map->rows(hr) : hr);
+        }
+        pre.push_back(z + layers[k].b);
+        const Activation a = net.activations()[k];
+        // the activation's value
+        h = a == Activation::relu         ? pre.back().maximum(0.0)
+            : a == Activation::sigmoid    ? pre.back().sigmoid()
+            : a == Activation::tanh       ? pre.back().tanh()
+            : a == Activation::square     ? pre.back().square()
+            : a == Activation::sign       ? pre.back().sign()
+            : a == Activation::floor      ? pre.back().floor()
+            : a == Activation::exp        ? pre.back().exp()
+            : a == Activation::reciprocal ? pre.back().ones_like().divide(pre.back().maximum(1.0))
+            : a == Activation::product || a == Activation::cube || a == Activation::inverse ||
+                    a == Activation::sin || a == Activation::cos
+                ? priv_apply(a, pre.back())
+                : pre.back();
+        outs.push_back(h);
+    }
+    // the margins of the rows of every polytope (or of the case's own, per_case_)
+    const int64_t S = x.shape()[0], P = A32_.shape()[0], K = A32_.shape()[1];
+    CaseMargins cm;
+    if (per_case_) cm = aux_case_margins(h, cases);
+    const Tensor margin = per_case_
+                              ? cm.margin
+                              : h.matmul(A32_.reshape({P * K, A32_.shape()[2]}).matrix_transpose())
+                                    .reshape({S, P, K})
+                                    .subtract(b32_);
+    // the objective of each polytope, and the best one of the case
+    const Tensor value = margin.maximum(0.0).sum(2) + margin.max(2) * 0.1;
+    const Tensor mine =
+        per_case_ ? cm.valid : cases.expand_dims(1).equal(poly_case32_.expand_dims(0));
+    if (loss)
+        *loss =
+            Tensor::where(mine, margin.max(2), value.full_like(value.shape(), kInfinity)).min(1);
+    // the polytope a sample aims at (targets, (S, 1)), else the best one of its case
+    const Tensor best =
+        targets
+            ? *targets
+            : Tensor::where(mine, value, value.full_like(value.shape(), kInfinity)).argmin(1, true);
+    const Tensor rows = margin.take_along_axis(best.expand_dims(-1), 1).squeeze(1);
+    // d/dy: the violated rows and a tenth of the worst row
+    const Tensor worst = rows.argmax(1, true);
+    const Tensor hot = worst.equal(rows.arange_like(K).reshape({1, K}));
+    const Tensor weight = rows.greater(rows.zeros_like()) + hot * 0.1;
+    Tensor chosen;
+    if (per_case_) {
+        // the slot's polytope
+        const std::vector<double> slot = best.squeeze(1).data();
+        std::vector<int64_t> ids(slot.size());
+        for (std::size_t s = 0; s < slot.size(); ++s)
+            ids[s] = cm.poly[s * std::size_t(max_polys_) + std::size_t(slot[s])];
+        chosen = A32_.take(ids, 0);
+    } else {
+        chosen = A32_.take(best.squeeze(1), 0);
+    }
+    // back through the layers, each output's gradient summed over the layers that read it
+    std::vector<Tensor> acc(layers.size() + 1);
+    acc.back() = weight.expand_dims(1).matmul(chosen).squeeze(1);
+    const auto add = [&](int64_t j, const Tensor &v) {
+        Tensor &t = acc[std::size_t(j + 1)];
+        t = t.defined() ? t + v : v;
+    };
+    for (std::size_t k = layers.size(); k-- > 0;) {
+        check_deadline(deadline);
+        Tensor g = std::move(acc[k + 1]);
+        // through the activation, then the maps' transposes to the outputs read
+        const Activation a = net.activations()[k];
+        const Tensor &z = pre[k];
+        if (a == Activation::relu) g = g.multiply(z.greater(z.zeros_like()));
+        if (a == Activation::sigmoid) g = g.multiply(z.sigmoid().multiply(1.0 - z.sigmoid()));
+        if (a == Activation::tanh) g = g.multiply(1.0 - z.tanh().square());
+        if (a == Activation::square) g = g.multiply(z + z);
+        // sign: straight-through on [-w, w]; a merged sign(sign(x) + 0.1) passes all
+        if (a == Activation::sign) {
+            const int64_t src = net.source(k);
+            const Tensor &in = outs[std::size_t(src + 1)];
+            const bool merged =
+                src >= 0 && net.activations()[std::size_t(src)] == Activation::sign &&
+                in.shape() == z.shape() &&
+                (z - in - layers[k].b).abs().max().data()[0] <= default_tol(z.dtype());
+            if (!merged) g = g.multiply(z.abs().less_equal(z.ones_like() * sign_window));
+        }
+        // floor: the straight-through estimator (1), as x - frac(x)
+        if (a == Activation::floor) g = g.multiply(z.ones_like());
+        if (a == Activation::exp) g = g.multiply(z.exp());
+        if (a == Activation::reciprocal) {
+            // -1 / x^2 above 1, else 0
+            const Tensor y = z.ones_like().divide(z.maximum(1.0));
+            g = g.multiply(
+                Tensor::where(z.greater(z.ones_like()), y.square().negative(), z.zeros_like()));
+        }
+        if (a == Activation::cube || a == Activation::inverse || a == Activation::sin ||
+            a == Activation::cos)
+            g = g.multiply(priv_derivative(a, z));
+        if (a == Activation::product) g = priv_slope_times_t(a, priv_derivative(a, z), g);
+        for (const NeuralNetwork::Residual &r : layers[k].residuals)
+            add(r.source, r.map ? r.map->rows_t(g) : g);
+        add(net.source(k), layers[k].rows_t(g));
+    }
+    return acc[0];
+}
+
 
 // The sign step -----------------------------------------------------------------------------------
 

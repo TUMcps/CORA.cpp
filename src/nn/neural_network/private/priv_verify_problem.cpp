@@ -5,46 +5,36 @@
 // <= hi; nearest where that is empty), so that a point of them passes the input check in float32
 // and in float64; the bounds take the float64 boxes that also hold the nearest float32 of each
 // bound, since the scoring compares a float32 input with the bound rounded to float32. The loss of
-// a point is negative inside the unsafe set; the attacks descend an objective whose gradient is
-// the chain rule through the dense layers (CORA's backprop of computePGDAttack).
+// a point is negative inside the unsafe set; a candidate with a loss at most zero goes through the
+// confirm check (the objective of the attacks: priv_verify_attacks.cpp).
 //
 // Syntax:
 //           NnProblem problem(nn, property, options, confirm);   Tensor l = problem.loss(y, cases);
 //
-// See also: verify.cpp, priv_verify.h
+// See also: verify.cpp, priv_verify.h, priv_verify_attacks.cpp
 //
 // References:
-//    [1] A. Kurakin, I. J. Goodfellow, S. Bengio. "Adversarial machine learning at scale", ICLR
-//        2017.
-//    [2] A. Madry, A. Makelov, L. Schmidt, D. Tsipras, A. Vladu. "Towards deep learning models
-//        resistant to adversarial attacks", ICLR 2018.
-//    [3] L. Koller, T. Ladner, M. Althoff. "Out of the shadows: exploring a latent space for
+//    [1] L. Koller, T. Ladner, M. Althoff. "Out of the shadows: exploring a latent space for
 //        neural network verification", ICLR 2026 (arXiv:2505.17854).
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   25-November-2026
+// Last update:   03-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
 // CORA: nn/@neuralNetwork/verify.m
-// CORA: nn/@neuralNetwork/computePGDAttack.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
-#include "cora/global/tensor/tolerance.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "nn/neural_network/private/priv_layers.h"
 #include "nn/neural_network/private/priv_verify.h"
 
 #include <algorithm>
-#include <atomic>
 #include <cmath>
 #include <limits>
 #include <map>
-#include <mutex>
-#include <new>
 #include <numeric>
 #include <string>
 
@@ -56,23 +46,6 @@ namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
 constexpr int64_t kBudget = int64_t{1} << 30; // 1 GiB per batch, unless the options say
-
-// The tests' out of memory ------------------------------------------------------------------------
-
-/// The armed sites (priv_inject_oom): per site the calls to skip and the calls that throw.
-std::map<std::string, std::pair<int64_t, int64_t>> &aux_oom_sites() {
-    static std::map<std::string, std::pair<int64_t, int64_t>> sites;
-    return sites;
-}
-std::mutex &aux_oom_mutex() {
-    static std::mutex mutex;
-    return mutex;
-}
-/// How many sites are armed: priv_oom_site's one load while none is.
-std::atomic<int64_t> &aux_oom_armed() {
-    static std::atomic<int64_t> armed(0);
-    return armed;
-}
 
 
 // The network and the boxes -----------------------------------------------------------------------
@@ -306,120 +279,6 @@ Tensor NnProblem::loss(const Tensor &y, const Tensor &cases) const {
     return Tensor::where(mine, worst, worst.full_like(worst.shape(), kInf)).min(1);
 }
 
-Tensor NnProblem::objective_gradient(const Tensor &x, const Tensor &cases, Tensor *loss,
-                                     const Tensor *targets, double sign_window) const {
-    const NeuralNetwork &net = *net32_;
-    // the forward pass, keeping the inputs of the activations and the outputs (outs[k + 1])
-    const std::vector<NeuralNetwork::Layer> &layers = net.layers();
-    std::vector<Tensor> pre, outs{x};
-    Tensor h = x;
-    for (std::size_t k = 0; k < layers.size(); ++k) {
-        check_deadline(deadline);
-        // the map of the source's output, plus the residuals
-        Tensor z = layers[k].rows(outs[std::size_t(net.source(k) + 1)]);
-        for (const NeuralNetwork::Residual &r : layers[k].residuals) {
-            const Tensor &hr = outs[std::size_t(r.source + 1)];
-            z = z + (r.map ? r.map->rows(hr) : hr);
-        }
-        pre.push_back(z + layers[k].b);
-        const Activation a = net.activations()[k];
-        // the activation's value
-        h = a == Activation::relu         ? pre.back().maximum(0.0)
-            : a == Activation::sigmoid    ? pre.back().sigmoid()
-            : a == Activation::tanh       ? pre.back().tanh()
-            : a == Activation::square     ? pre.back().square()
-            : a == Activation::sign       ? pre.back().sign()
-            : a == Activation::floor      ? pre.back().floor()
-            : a == Activation::exp        ? pre.back().exp()
-            : a == Activation::reciprocal ? pre.back().ones_like().divide(pre.back().maximum(1.0))
-            : a == Activation::product || a == Activation::cube || a == Activation::inverse ||
-                    a == Activation::sin || a == Activation::cos
-                ? priv_apply(a, pre.back())
-                : pre.back();
-        outs.push_back(h);
-    }
-    // the margins of the rows of every polytope (or of the case's own, per_case_)
-    const int64_t S = x.shape()[0], P = A32_.shape()[0], K = A32_.shape()[1];
-    CaseMargins cm;
-    if (per_case_) cm = aux_case_margins(h, cases);
-    const Tensor margin = per_case_
-                              ? cm.margin
-                              : h.matmul(A32_.reshape({P * K, A32_.shape()[2]}).matrix_transpose())
-                                    .reshape({S, P, K})
-                                    .subtract(b32_);
-    // the objective of each polytope, and the best one of the case
-    const Tensor value = margin.maximum(0.0).sum(2) + margin.max(2) * 0.1;
-    const Tensor mine =
-        per_case_ ? cm.valid : cases.expand_dims(1).equal(poly_case32_.expand_dims(0));
-    if (loss)
-        *loss = Tensor::where(mine, margin.max(2), value.full_like(value.shape(), kInf)).min(1);
-    // the polytope a sample aims at (targets, (S, 1)), else the best one of its case
-    const Tensor best =
-        targets ? *targets
-                : Tensor::where(mine, value, value.full_like(value.shape(), kInf)).argmin(1, true);
-    const Tensor rows = margin.take_along_axis(best.expand_dims(-1), 1).squeeze(1);
-    // d/dy: the violated rows and a tenth of the worst row
-    const Tensor worst = rows.argmax(1, true);
-    const Tensor hot = worst.equal(rows.arange_like(K).reshape({1, K}));
-    const Tensor weight = rows.greater(rows.zeros_like()) + hot * 0.1;
-    Tensor chosen;
-    if (per_case_) {
-        // the slot's polytope
-        const std::vector<double> slot = best.squeeze(1).data();
-        std::vector<int64_t> ids(slot.size());
-        for (std::size_t s = 0; s < slot.size(); ++s)
-            ids[s] = cm.poly[s * std::size_t(max_polys_) + std::size_t(slot[s])];
-        chosen = A32_.take(ids, 0);
-    } else {
-        chosen = A32_.take(best.squeeze(1), 0);
-    }
-    // back through the layers, each output's gradient summed over the layers that read it
-    std::vector<Tensor> acc(layers.size() + 1);
-    acc.back() = weight.expand_dims(1).matmul(chosen).squeeze(1);
-    const auto add = [&](int64_t j, const Tensor &v) {
-        Tensor &t = acc[std::size_t(j + 1)];
-        t = t.defined() ? t + v : v;
-    };
-    for (std::size_t k = layers.size(); k-- > 0;) {
-        check_deadline(deadline);
-        Tensor g = std::move(acc[k + 1]);
-        // through the activation, then the maps' transposes to the outputs read
-        const Activation a = net.activations()[k];
-        const Tensor &z = pre[k];
-        if (a == Activation::relu) g = g.multiply(z.greater(z.zeros_like()));
-        if (a == Activation::sigmoid) g = g.multiply(z.sigmoid().multiply(1.0 - z.sigmoid()));
-        if (a == Activation::tanh) g = g.multiply(1.0 - z.tanh().square());
-        if (a == Activation::square) g = g.multiply(z + z);
-        // sign: straight-through on [-w, w]; a merged sign(sign(x) + 0.1) passes all
-        if (a == Activation::sign) {
-            const int64_t src = net.source(k);
-            const Tensor &in = outs[std::size_t(src + 1)];
-            const bool merged =
-                src >= 0 && net.activations()[std::size_t(src)] == Activation::sign &&
-                in.shape() == z.shape() &&
-                (z - in - layers[k].b).abs().max().data()[0] <= default_tol(z.dtype());
-            if (!merged) g = g.multiply(z.abs().less_equal(z.ones_like() * sign_window));
-        }
-        // floor: the straight-through estimator (1), as x - frac(x)
-        if (a == Activation::floor) g = g.multiply(z.ones_like());
-        if (a == Activation::exp) g = g.multiply(z.exp());
-        if (a == Activation::reciprocal) {
-            // -1 / x^2 above 1, else 0
-            const Tensor y = z.ones_like().divide(z.maximum(1.0));
-            g = g.multiply(
-                Tensor::where(z.greater(z.ones_like()), y.square().negative(), z.zeros_like()));
-        }
-        if (a == Activation::cube || a == Activation::inverse || a == Activation::sin ||
-            a == Activation::cos)
-            g = g.multiply(priv_derivative(a, z));
-        if (a == Activation::product) g = priv_slope_times_t(a, priv_derivative(a, z), g);
-        for (const NeuralNetwork::Residual &r : layers[k].residuals)
-            add(r.source, r.map ? r.map->rows_t(g) : g);
-        add(net.source(k), layers[k].rows_t(g));
-    }
-    return acc[0];
-}
-
 std::optional<std::vector<double>> NnProblem::confirm(const Tensor &x) {
     ++confirm_calls;
     // the float32 point as float64 values
@@ -498,51 +357,6 @@ bool priv_check_points(NnProblem &problem, const Tensor &x, const Tensor &cases,
     return false;
 }
 
-
-// Out of memory -----------------------------------------------------------------------------------
-
-bool priv_is_oom(const std::exception &error) {
-    // std's, CORA's and torch's (by its message)
-    const auto *cora_error = dynamic_cast<const Error *>(&error);
-    if (cora_error && cora_error->id() == Error::out_of_memory) return true;
-    const std::string what = error.what();
-    return dynamic_cast<const std::bad_alloc *>(&error) != nullptr ||
-           what.find("out of memory") != std::string::npos ||
-           what.find("can't allocate memory") != std::string::npos ||
-           what.find("CORA:outOfMemory") != std::string::npos;
-}
-
-// The tests' out of memory ------------------------------------------------------------------------
-
-void priv_oom_site(const char *site) {
-    // nothing armed: one load
-    if (aux_oom_armed().load(std::memory_order_relaxed) == 0) return;
-    const std::lock_guard<std::mutex> lock(aux_oom_mutex());
-    auto it = aux_oom_sites().find(site);
-    if (it == aux_oom_sites().end()) return;
-    // the calls to skip first, then the ones that throw
-    auto &[skip, count] = it->second;
-    if (skip > 0) {
-        --skip;
-        return;
-    }
-    if (--count == 0) {
-        aux_oom_sites().erase(it);
-        aux_oom_armed().fetch_sub(1, std::memory_order_relaxed);
-    }
-    CORA_FAIL(Error::out_of_memory, std::string("out of memory (injected at ") + site + ")");
-}
-
-void priv_inject_oom(const std::string &site, int64_t skip, int64_t count) {
-    // the site's old arming replaced (count 0: only removed)
-    const std::lock_guard<std::mutex> lock(aux_oom_mutex());
-    auto &sites = aux_oom_sites();
-    const bool had = sites.erase(site) > 0;
-    if (had) aux_oom_armed().fetch_sub(1, std::memory_order_relaxed);
-    if (count <= 0) return;
-    sites[site] = {skip, count};
-    aux_oom_armed().fetch_add(1, std::memory_order_relaxed);
-}
 
 std::vector<int64_t> priv_rows_of(const std::vector<int64_t> &flat, int64_t cols) {
     std::vector<int64_t> rows;
