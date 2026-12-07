@@ -326,7 +326,7 @@ it, and `ctest` (`coverage`, the first test) fails when it is stale.
   of whose rows are `oracle`. Measure with `--sets DIR --build DIR [--only NAME]`; CI runs `--files`.
 - `scripts/paper/arch_table.py` writes `paper/generated/arch-comp-table.tex`, the paper's table of the ARCH-COMP26
   times: CORA.cpp's verdicts and times from the tables of `examples/benchmarks/README.md`, the other tools' times
-  from `examples/benchmarks/data/arch26_tool_times.csv` (with the report table of each), the system dimensions from
+  from `examples/data/benchmarks/arch26_tool_times.csv` (with the report table of each), the system dimensions from
   `arch26_dimensions.csv` (the states of each model, clocks and constant states not counted). Run it after a change of
   any of them; `--check` (in `checks` of ci.yml) fails on a stale file.
 - `scripts/paper/vnn_table.py` writes `paper/generated/vnn-comp-table.tex` and `vnn-comp-summary.tex`, the paper's

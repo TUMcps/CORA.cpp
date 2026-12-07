@@ -1,7 +1,7 @@
 // benchmark_neur_net_contr_reach_tora - TORA, remain
 //
 // TORA with the ReLU controller: the state stays in [-2, 2]^4 for 20 s. The network is
-// examples/benchmarks/data/networks/<name>.nn.json and .nn.bin that
+// examples/data/benchmarks/networks/<name>.nn.json and .nn.bin that
 // matlab/benchmarks/export_network_data.m writes from the script; the plant is written out as the
 // model file writes it. The line of the scripts, 'benchmark,instance,verdict,time', goes to stdout
 // (the time of verify, simulations included), the expected verdict and time of the ARCH-COMP 2026

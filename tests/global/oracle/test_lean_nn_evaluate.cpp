@@ -346,7 +346,7 @@ int main() {
     // the networks of the AINNCS instances on their initial sets
     oracle::run("neuralNetwork.evaluate", [&](oracle::Random &) {
         const std::string folder = (std::filesystem::path(__FILE__).parent_path() / "../../.." /
-                                    "examples/benchmarks/data")
+                                    "examples/data/benchmarks")
                                        .lexically_normal()
                                        .string();
         test::set_env("CORACPP_BENCHMARK_DATA", folder.c_str());
@@ -474,7 +474,7 @@ int main() {
     oracle::run("neuralNetwork.evaluate", [&](oracle::Random &) {
         // the folder of the instance data
         const std::string folder = (std::filesystem::path(__FILE__).parent_path() / "../../.." /
-                                    "examples/benchmarks/data")
+                                    "examples/data/benchmarks")
                                        .lexically_normal()
                                        .string();
         test::set_env("CORACPP_BENCHMARK_DATA", folder.c_str());

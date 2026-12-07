@@ -1,4 +1,4 @@
-"""rnd_data - writes the random benchmarks RND01-06 of ARCH-COMP26 AFF to examples/benchmarks/data
+"""rnd_data - writes the random benchmarks RND01-06 of ARCH-COMP26 AFF to examples/data/benchmarks
 
 The report's instances are "created on the server"; the ARCH-COMP repository (gitlab.com/goranf/
 ARCH-COMP) holds the five files that CORA's repeatability package of 2026 loads, in
@@ -51,7 +51,7 @@ def main(argv):
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
-DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "benchmarks", "data")
+DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "benchmarks")
 
 # the algorithm of the script of each instance; RND02 and RND04-06 differ from CORA's (README.md)
 VERIFY_ALG = {"RND01": "reachavoid:zonotope", "RND02": "reachavoid:krylovSuppFunc",

@@ -4,7 +4,7 @@
 // inside by a polytope
 // (|s| >= (sx + sy) / sqrt 2, the disk |v| <= R by the inscribed 32-gon, shrunk by 1e-9), verified
 // with the splitting rule widest (environment: the README). The network is
-// examples/benchmarks/data/networks/<name>.nn.json and .nn.bin that
+// examples/data/benchmarks/networks/<name>.nn.json and .nn.bin that
 // matlab/benchmarks/export_network_data.m writes from the script; the plant is written out as the
 // model file writes it. The line of the scripts, 'benchmark,instance,verdict,time', goes to stdout
 // (the time of verify, simulations included), the expected verdict and time of the ARCH-COMP 2026

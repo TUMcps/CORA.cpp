@@ -1,4 +1,4 @@
-"""test_benchmark_data - the ARCH-COMP AFF files of examples/benchmarks/data: format, consistency.
+"""test_benchmark_data - the ARCH-COMP AFF files of examples/data/benchmarks: format, consistency.
 """
 
 # Authors:       Claude Opus 5.5
@@ -68,7 +68,7 @@ class Instances(unittest.TestCase):
         found = sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(DATA, "*.json")))
         self.assertTrue(set(found) <= set(INSTANCES) | set(OTHER_FORMAT), found)
         if not found:
-            self.skipTest("examples/benchmarks/data is empty: run exportBenchmarkData.m")
+            self.skipTest("examples/data/benchmarks is empty: run exportBenchmarkData.m")
 
     def test_the_schema_and_the_dimensions_agree(self):
         for path in glob.glob(os.path.join(DATA, "*.json")):
@@ -130,7 +130,7 @@ class Heat3dModel(unittest.TestCase):
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
-DATA = os.path.join(ROOT, "examples", "benchmarks", "data")
+DATA = os.path.join(ROOT, "examples", "data", "benchmarks")
 
 INSTANCES = ["ISSC01_ISS02", "ISSC01_ISU02", "ISSF01_ISS01", "ISSF01_ISU01", "CBC01", "CBC02",
              "CBC03", "CBF01", "CBF02", "CBF03", "HEAT01", "HEAT02", "RAND01", "RAND02", "HEAT03",

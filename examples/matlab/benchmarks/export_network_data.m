@@ -3,7 +3,7 @@ function export_network_data(varargin)
 %
 % Each network is built as in its example script (examples/contDynamics/neurNetContrSys/
 % example_neuralNet_reach_*.m) and written as <name>.nn.json and <name>.nn.bin to
-% examples/benchmarks/data/networks: the layers (weights W, bias b, activation) as JSON, the numbers as
+% examples/data/benchmarks/networks: the layers (weights W, bias b, activation) as JSON, the numbers as
 % exact doubles in the binary file (little-endian, W row-major then b). A linear layer takes the
 % activation layer that follows it (identity if none); an elementwise affine layer is written as
 % the layer with W = diag(scale), so that the arithmetic stays that of CORA.
@@ -14,7 +14,7 @@ function export_network_data(varargin)
 %
 % Inputs:
 %    coraRoot - (optional) MATLAB CORA folder, default: environment variable CORA_ROOT
-%    folder - (optional) output folder, default: examples/benchmarks/data/networks
+%    folder - (optional) output folder, default: examples/data/benchmarks/networks
 %    only - (optional) cell array of the network names to write, default: all
 
 % Authors:       Claude Sonnet 5.5
@@ -26,7 +26,7 @@ function export_network_data(varargin)
 
 p = inputParser;
 addParameter(p, 'coraRoot', getenv('CORA_ROOT'));
-addParameter(p, 'folder', fullfile(fileparts(fileparts(mfilename('fullpath'))), '..', 'benchmarks', 'data', 'networks'));
+addParameter(p, 'folder', fullfile(fileparts(fileparts(mfilename('fullpath'))), '..', 'data', 'benchmarks', 'networks'));
 addParameter(p, 'only', {});
 parse(p, varargin{:});
 if ~isfolder(p.Results.coraRoot)

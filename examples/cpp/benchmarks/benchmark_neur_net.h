@@ -1,6 +1,6 @@
 // benchmark_neur_net - what the AINNCS benchmark programs share
 //
-// The network of a name (examples/benchmarks/data/networks/<name>.nn.json and .nn.bin, which
+// The network of a name (examples/data/benchmarks/networks/<name>.nn.json and .nn.bin, which
 // matlab/benchmarks/export_network_data.m writes from the example scripts), the boxes of a
 // specification and of an initial set as the sets the scripts build, the algorithm options of the
 // scripts, and the names of the verdicts.
@@ -38,7 +38,7 @@ namespace cora::bench {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
 
-/// The network <name>.nn.json / .nn.bin of examples/benchmarks/data/networks.
+/// The network <name>.nn.json / .nn.bin of examples/data/benchmarks/networks.
 inline NeuralNetwork load_network(const std::string &name) {
     // the folder of the data, and the numbers of the binary file
     const std::string folder = std::getenv("CORACPP_BENCHMARK_DATA")

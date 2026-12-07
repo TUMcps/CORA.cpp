@@ -1,4 +1,4 @@
-"""benchmark_data - loads and runs an ARCH-COMP AFF instance from examples/benchmarks/data
+"""benchmark_data - loads and runs an ARCH-COMP AFF instance from examples/data/benchmarks
 
 The instance files (<instance>.json and <instance>.bin) are written by
 benchmarks/matlab/exportBenchmarkData.m from the original CORA scripts; their format is described
@@ -40,7 +40,7 @@ def main(family):
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
 DATA = os.environ.get("CORACPP_BENCHMARK_DATA") or os.path.join(
-    os.path.dirname(os.path.abspath(__file__)), "..", "..", "benchmarks", "data")
+    os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "benchmarks")
 
 
 # Loading -----------------------------------------------------------------------------------

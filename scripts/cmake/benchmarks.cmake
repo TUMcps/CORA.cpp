@@ -21,7 +21,7 @@ foreach(source IN LISTS benchmark_sources)
   cora_executable(${name} "${source}" "benchmarks")
   target_include_directories(${name} PRIVATE "${CMAKE_SOURCE_DIR}/examples/cpp/benchmarks")
   target_compile_definitions(${name} PRIVATE
-    "CORACPP_BENCHMARK_DATA=\"${CMAKE_SOURCE_DIR}/examples/benchmarks/data\"")
+    "CORACPP_BENCHMARK_DATA=\"${CMAKE_SOURCE_DIR}/examples/data/benchmarks\"")
 endforeach()
 
 # the instances of each program, the first a smoke test of under a second (if the family has one)
