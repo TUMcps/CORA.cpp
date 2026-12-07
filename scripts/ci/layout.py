@@ -661,12 +661,13 @@ def has_code(lines, first, last, skip=()):
 
 
 def check_imports(path, lines, issues):
-    """Examples and docs write `from cora import <names>`; tests, scripts and the library write
-    `import cora`, so that eye, plot, Tensor and norm stay apart from numpy's, torch's and matplotlib's."""
+    """Examples and docs import the names of their modules (README.md, "Imports"); tests, scripts and
+    the library write `import cora`, so that `cora.plotting.plot` stays apart from matplotlib's `plot`."""
     top = [line for line in lines if not line.startswith((" ", "\t"))]
     if path.replace(os.sep, "/").startswith("examples/"):
         if any(re.match(r"import cora\b", line) for line in top):
-            issues.append("an example writes `from cora import <names>`, not `import cora`")
+            issues.append("an example writes `from cora import <names>` and `from cora.<module> import <names>`, "
+                          "not `import cora`")
     elif any(re.match(r"from cora import\b", line) for line in top):
         issues.append("tests, scripts and library code write `import cora`, not `from cora import`")
 
