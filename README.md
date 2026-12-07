@@ -12,6 +12,10 @@ C++:
 ```cpp
 #include "cora/cora.h"
 using namespace cora;
+using namespace cora::sets;
+using namespace cora::dynamics;
+using namespace cora::specification;
+using namespace cora::plotting;
 
 Tensor A({{-0.1, 1}, {-1, -0.1}});                                     // x' = A x
 Zonotope X0(Tensor({1, 0}), 0.1 * Tensor::eye(2));                     // center, generators
@@ -23,6 +27,27 @@ bool safe = spec.check(R.time_interval);
 plot(R, {0, 1});                                                       // dimensions to show
 figure().save("reach.svg");                                            // C++ writes SVG
 ```
+
+### C++ namespaces
+
+The C++ code is split into modules, one namespace each, and Python has the same modules
+(`cora.sets`, `cora.dynamics`, ...), so both languages read alike. A name lives in one module only.
+Write `sets::Zonotope` or `cora::sets::Zonotope`, or put `using namespace cora::sets;` in your `.cpp`
+file, as the example above does. Headers never contain `using namespace`.
+
+| C++ namespace | Python module | What it holds |
+|---|---|---|
+| `cora::sets` | `cora.sets` | the sets (`Zonotope`, `Interval`, `Polytope`, matrix sets, ...) and the functions on sets (`plus`, `contains`, `intersect`, `unite`, `convex_hull`, `register_binary`, ...) |
+| `cora::dynamics` | `cora.dynamics` | the systems, hybrid automata, `ReachProblem`, `ReachSet` and its variants, `Trajectory`, conformance and identification, the algorithms (`alg::Standard`, ...) and `register_algorithm` |
+| `cora::nn` | `cora.nn` | `NeuralNetwork`, its verification and its training |
+| `cora::nn::rl` | `cora.nn.rl` | agents, environments and the replay buffer |
+| `cora::tensor` | `cora.tensor` | `Expr` (the symbolic states) with `sin`, `exp`, `sqrt`, ... on it; `cora::tensor::Tensor` is `cora::Tensor` |
+| `cora::specification` | `cora.specification` | `Specification`, `Stl`, `StlExpr`, `StlInterval` |
+| `cora::plotting` | `cora.plotting` | `plot`, `figure`, `Figure`, `save_tikz`, the colors |
+| `cora` | `cora` | `Tensor` and its backends, the settings (backend, tolerance, checks, threads), `Rng` and the errors |
+
+The tensor functions and constructors stand on the class: `Tensor::eye(2)`, `Tensor::zeros({3})`,
+`Tensor::sin(t)`.
 
 Python:
 

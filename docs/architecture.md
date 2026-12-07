@@ -9,6 +9,13 @@ each operation under its CORA name, and C++ and Python readers see their own sty
 operation file says which CORA file it implements (`// CORA: <path>.m`) or why CORA has none
 (`// CORA.cpp only: ...`). `tests/global/test_coding_conventions.py` checks the style and the tag.
 
+**Modules.** The library is split into the modules `sets`, `dynamics`, `nn` (with `nn::rl`), `tensor`,
+`specification` and `plotting`, as C++ namespaces (`cora::sets`, ...) and as Python modules (`cora.sets`, ...),
+so that both languages read alike. A folder of `include/cora/` and `src/` gives the namespace of its files,
+every name has one home, and only `Tensor` is also in `cora::tensor`; the settings, `Rng`, the errors and
+the backends stay in `cora`. README.md has the table, CONTRIBUTING.md the rules for headers and `using`
+lines, and `scripts/ci/layout.py` checks them.
+
 **A checked boundary around an unchecked core.** Every public operation is a non-virtual entry
 point. It begins with `// check inputs`, `InputChecks checks;` and `if (checks.on()) aux_check_inputs(...);`, and
 then calls the unchecked implementation. For a set operation that is the protected virtual
@@ -64,7 +71,7 @@ convex_hull, cart_prod, contains and is_intersecting dispatch on the classes of 
   (except for cart_prod) and `tol`.
 - Pairs registered at run time (from Python: `cora.sets.register_binary("plus", MySet, Zonotope, fn)`)
   live in a map behind a mutex. The map is consulted only after the table misses.
-- `binary_pairs()` lists everything, and `cora::Set` is the type-erased value these operations
+- `binary_pairs()` lists everything, and `cora::sets::Set` is the type-erased value these operations
   return.
 - Files: `include/cora/cont_set/registry.h`, `include/cora/cont_set/set.h`,
   `src/cont_set/registry.cpp`.
@@ -205,7 +212,7 @@ factories.
   stacked column by column), `vertex_matrices` and `from_interval_matrix` are `Zonotope` methods.
 - The exponential family (`expm`, `expm_independent`, `expm_mixed`, `dependent_terms`,
   `exponential_remainder`, `powers` and CORA's other algorithms) is free functions of
-  `cora::mat_exp` on an `Interval`. Their matrix-zonotope overloads (`expm_one_param`,
+  `cora::dynamics::mat_exp` on an `Interval`. Their matrix-zonotope overloads (`expm_one_param`,
   `matrix_power` and the series) take a `Zonotope`.
 - Files: `include/cora/cont_set/interval/interval.h`, `include/cora/cont_set/zonotope/zonotope.h`,
   `include/cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h`, `src/cont_dynamics/linear_sys/mat_exp/`.

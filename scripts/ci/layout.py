@@ -1256,6 +1256,7 @@ def check_file(path, lines):
         check_imports(path, lines, issues)
     if lang == "cpp" and path.endswith(".h"):
         issues.extend(check_header_sections(path, lines))
+    issues += check_namespaces(path, lines)
     issues += syntax_forms.check_file(path, lines)
     return issues
 
@@ -1354,5 +1355,75 @@ SECTION = re.compile(r"^\s*(//|#) [A-Z][A-Za-z ]+ -{10,}$")
 MARKERS = {marker(n, lang) for n in ("BEGIN", "AUXILIARY", "MAIN", "END") for lang in ("cpp", "py")}
 
 INCLUDE_LIKE = re.compile(r"^\s*(#|using\b|extern\b|namespace\s+\w+\s*=)")
+
+# The namespaces (#435): a file's namespace is that of its folder; the sets are cora::sets, ...
+
+# a folder below include/cora/ and src/ -> its namespace after `cora::`, longest prefix first; the rest is cora
+MODULE_NAMESPACES = (("cont_set", "sets"), ("cont_dynamics", "dynamics"), ("hybrid_dynamics", "dynamics"),
+                     ("nn/rl", "nn::rl"), ("nn", "nn"), ("specification", "specification"),
+                     ("global/plot", "plotting"), ("global/expr", "tensor"))
+
+MODULE_NAMES = ("sets", "dynamics", "nn", "specification", "plotting", "tensor")
+
+# the one file of cora itself that opens cora::tensor: the using-declaration of cora::tensor::Tensor
+TENSOR_ALIAS_FILE = "include/cora/global/tensor/tensor.h"
+
+NAMESPACE_OPEN = re.compile(r"^namespace (cora[\w:]*) \{$")
+
+FORWARD_DECLARATION = re.compile(r"^\s*(?:class|struct) \w+;\s*(?://.*)?$|^\s*$|^\s*//")
+
+
+def module_namespace(path):
+    """The namespace of the files of a folder of include/cora/ or src/ ('cora::sets', ..., 'cora'), else None."""
+    for prefix in ("include/cora/", "src/"):
+        if path.startswith(prefix):
+            tail = path[len(prefix):]
+            for folder, name in MODULE_NAMESPACES:
+                if tail == folder or tail.startswith(folder + "/") or tail.startswith(folder + "."):
+                    return "cora::" + name
+            return "cora"
+    return None
+
+
+def check_namespaces(path, lines):
+    """A file opens the namespace of its folder (or one inside it), apart from blocks that only forward-declare
+    the classes of another module; `using namespace` stands in .cpp files only, between the includes and the
+    first namespace, AUXILIARY or MAIN (in src/; tests and examples put them beside `using namespace cora;`)."""
+    issues = []
+    code = [ln.split("//")[0] for ln in lines]
+    # a header holds no using-directive, a source holds them above its first namespace
+    if path.endswith(".h"):
+        for i, line in enumerate(code):
+            if re.match(r"\s*using namespace\b", line):
+                issues.append(f"line {i + 1}: `using namespace` in a header reaches every file that includes it; "
+                              "write the module, as sets::Zonotope")
+    elif path.endswith(".cpp") and path.startswith("src/"):
+        first = next((i for i, ln in enumerate(lines)
+                      if re.match(r"namespace\b", ln) or ln in (AUX_MARKER, MAIN_MARKER)), len(lines))
+        for i, line in enumerate(code):
+            if re.match(r"using namespace\b", line) and i > first:
+                issues.append(f"line {i + 1}: `using namespace` belongs below the includes, above the first "
+                              "namespace and the markers")
+    home = module_namespace(path)
+    if home is None:
+        return issues
+    # every namespace this file opens belongs to its folder
+    for i, line in enumerate(lines):
+        m = NAMESPACE_OPEN.match(line)
+        if not m:
+            continue
+        name = m.group(1)
+        inside = name == home or name.startswith(home + "::")
+        if home == "cora":
+            parts = name.split("::")
+            inside = name == "cora" or (len(parts) > 1 and parts[1] not in MODULE_NAMES)
+        if inside or (path == TENSOR_ALIAS_FILE and name == "cora::tensor"):
+            continue
+        # the forward declarations of another module stand in a block of their own
+        end = next((j for j in range(i + 1, len(lines)) if lines[j].startswith("} // namespace " + name)), None)
+        if end is not None and all(FORWARD_DECLARATION.match(ln) for ln in lines[i + 1:end]):
+            continue  # `namespace cora::sets { class Zonotope; }`: the forward declarations of another module
+        issues.append(f"line {i + 1}: namespace {name} in a file of {home}: a file opens the namespace of its folder")
+    return issues
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #

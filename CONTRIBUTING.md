@@ -22,7 +22,7 @@ docs/coverage/             the generated tables, the inventory, status.json, out
 docs/                      architecture.md (the decisions), naming.md (CORA -> C++ -> Python)
 ```
 
-The library is namespace `cora`; the competition entry keeps its own sets in `cora::comp`.
+The library is namespace `cora`, split into modules (next section); the competition entry keeps its own sets in `cora::comp`.
 
 ## File layout
 
@@ -109,6 +109,40 @@ review with the diff, `--commit` commits each stamp). Unit tests (`tests/`) are 
 toward the 5% goal without the unit tests, the unit tests on a line of their own, and per folder; the
 workflow `review-status` shows it on every pull request and on main. Each function of a `basic.cpp` and `operators.cpp` is its
 own item (its banner and author block, shown alone, stamped alone, counted alone).
+
+## Namespaces
+
+The folders of `include/cora/` and `src/` give the namespaces (#435); Python has the same modules. A file
+opens the namespace of its folder, and `scripts/ci/layout.py` checks it:
+
+| Folders | Namespace | Python module |
+|---|---|---|
+| `cont_set/` | `cora::sets` | `cora.sets` |
+| `cont_dynamics/`, `hybrid_dynamics/` | `cora::dynamics` (its algorithms in `cora::dynamics::alg`, `mat_exp` in `cora::dynamics::mat_exp`) | `cora.dynamics` |
+| `nn/` | `cora::nn` | `cora.nn` |
+| `nn/rl/` | `cora::nn::rl` | `cora.nn.rl` |
+| `specification/` | `cora::specification` | `cora.specification` |
+| `global/plot/` | `cora::plotting` | `cora.plotting` |
+| `global/expr/` | `cora::tensor` | `cora.tensor` |
+| the rest of `global/` | `cora` (Tensor, backends, settings, `Rng`, errors); `cora::lean`, `cora::python`, `cora::host` for the oracle, the bindings, the host backends | `cora` |
+
+- A name has one home. `cora::Tensor` is the only exception: it stays in `cora` and `cora::tensor::Tensor` is a
+  using-declaration of it (`include/cora/global/tensor/tensor.h`). Its factories (`Tensor::eye`, `zeros`,
+  `ones`, `randn`) stand on the class; there are no free functions of these names.
+- A header writes the module of every type of another module: `sets::Zonotope`, `dynamics::ReachSet`,
+  `cora::sets::Zonotope` outside the library. A header declares nothing of another module: where it needs
+  a forward declaration, it stands above the namespace, as `namespace cora::sets { class Zonotope; }`.
+  `using namespace` stands in `.cpp` files only, never in a header.
+- A `.cpp` file lists the modules it uses as `using namespace cora::<module>;` lines, below the includes and
+  above the first `namespace`, `AUXILIARY` or `MAIN` (tests and examples: after `using namespace cora;`),
+  in this order: `sets`, `dynamics`, `nn`, `nn::rl`, `tensor`, `specification`, `plotting`. Only the modules
+  the file uses get a line; the code of a module needs no line for its own.
+- A function of another module that no argument names (a factory, a function of numbers) is written with
+  its module, `plotting::hull_faces(...)`, or has the module's `using` line.
+- `cora::detail` holds the helpers of the library, `cora::sets::detail` those of the sets, and so on; write
+  `cora::detail::x` in a module that has a `detail` of its own.
+- Each Python name's module is the namespace of its C++ declaration; `tests/global/test_coding_conventions.py`
+  compares the two (`check_namespaces_match_python`).
 
 ## One purpose per file
 

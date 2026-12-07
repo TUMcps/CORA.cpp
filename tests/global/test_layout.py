@@ -32,6 +32,54 @@ class Accepts(unittest.TestCase):
         self.assertEqual(check(PY_MODULE, "plus.py"), [])
 
 
+class Namespaces(unittest.TestCase):
+    """The namespace of a file is that of its folder (#435); a header has no `using namespace`."""
+
+    def found(self, path, text):
+        return layout.check_namespaces(path, text.split("\n"))
+
+    # each folder gives its namespace
+    def test_a_file_opens_the_namespace_of_its_folder(self):
+        self.assertEqual(self.found("src/cont_set/zonotope/plus.cpp", "namespace cora::sets {\n}"), [])
+        self.assertEqual(self.found("src/cont_dynamics/linear_sys/reach.cpp", "namespace cora::dynamics {\n}"), [])
+        self.assertEqual(self.found("include/cora/nn/rl/agent/agent.h", "namespace cora::nn::rl {\n}"), [])
+        self.assertEqual(self.found("src/global/plot/plot.cpp", "namespace cora::plotting {\n}"), [])
+        self.assertEqual(self.found("src/global/oracle/zonotope.cpp", "namespace cora::lean {\n}"), [])
+
+    # cora alone is the namespace of the old tree
+    def test_the_old_namespace_fails_in_a_module(self):
+        found = self.found("src/cont_set/zonotope/plus.cpp", "namespace cora {\n}")
+        self.assertTrue(any("a file opens the namespace of its folder" in issue for issue in found), found)
+
+    def test_a_module_namespace_fails_in_the_global_folder(self):
+        found = self.found("src/global/settings.cpp", "namespace cora::sets {\n}")
+        self.assertTrue(any("namespace cora::sets in a file of cora" in issue for issue in found), found)
+
+    # a block of forward declarations is the one exception
+    def test_forward_declarations_of_another_module_may_stand_above(self):
+        text = ("namespace cora::dynamics {\nclass LinearSys;\n} // namespace cora::dynamics\n\n"
+                "namespace cora::sets {\n}")
+        self.assertEqual(self.found("include/cora/cont_set/zonotope/zonotope.h", text), [])
+        # anything but a forward declaration fails
+        text = text.replace("class LinearSys;", "void f();")
+        self.assertNotEqual(self.found("include/cora/cont_set/zonotope/zonotope.h", text), [])
+
+    # a header must not use a namespace
+    def test_a_header_has_no_using_namespace(self):
+        # the namespaces of a test helper are written out
+        found = self.found("tests/cont_set/testing.h", "using namespace cora;")
+        self.assertTrue(any("in a header" in issue for issue in found), found)
+
+    # a source lists its modules above the first namespace
+    def test_using_stands_above_the_first_namespace_of_a_source(self):
+        self.assertEqual(self.found("src/cont_set/zonotope/plus.cpp",
+                                    "using namespace cora::dynamics;\n\nnamespace cora::sets {\n}"), [])
+        # one below the namespace is too late
+        found = self.found("src/cont_set/zonotope/plus.cpp",
+                           "namespace cora::sets {\nusing namespace cora::dynamics;\n}")
+        self.assertTrue(any("below the includes" in issue for issue in found), found)
+
+
 class Docstring(unittest.TestCase):
     def fails(self, text, message, name="test_plus.cpp"):
         found = check(text, name)
@@ -261,7 +309,7 @@ class MainSteps(unittest.TestCase):
     @staticmethod
     def file(body, head="Zonotope Zonotope::plus(const Zonotope &Z) const {"):
         return (f"// plus - the sum\n\n{BEGIN}\n\nnamespace cora {{\n\n{AUX}\n\n{MAIN}\n\n{head}\n{body}}}\n\n"
-                f"}} // namespace cora\n\n{END}\n")
+                f"}} // namespace cora::sets\n\n{END}\n")
 
     def issues(self, body, head="Zonotope Zonotope::plus(const Zonotope &Z) const {"):
         # the issues of the function with the given body
@@ -888,10 +936,10 @@ FIELDS = ("// Authors:       Claude Opus 5.5\n// Written:       02-November-2026
           "// Reviewed:      ---\n")
 
 BASIC = (f"// basic - the small functions of a zonotope\n\n// CORA authors: Matthias Althoff\n"
-         f"// CORA: contSet/@zonotope/dim.m\n\n{BEGIN}\n\n#include \"x.h\"\n\nnamespace cora {{\n\n\n{MAIN}\n\n"
+         f"// CORA: contSet/@zonotope/dim.m\n\n{BEGIN}\n\n#include \"x.h\"\n\nnamespace cora::sets {{\n\n\n{MAIN}\n\n"
          f"{layout.banner('elem_shape')}\n{FIELDS}\n// the element dims\nShape Zonotope::elem_shape() const {{\n"
          f"    return c_.shape();\n}}\n\n\n{layout.banner('batch_shape')}\n{FIELDS}\n// the batch dims\n"
-         f"Shape Zonotope::batch_shape() const {{ return c_.shape(); }}\n\n}} // namespace cora\n\n{END}\n")
+         f"Shape Zonotope::batch_shape() const {{ return c_.shape(); }}\n\n}} // namespace cora::sets\n\n{END}\n")
 
 
 def check(text, name="test_plus.cpp"):
