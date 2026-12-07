@@ -353,7 +353,8 @@ class MainSteps(unittest.TestCase):
                 "    // 3. room for them\n    c();\n    // 4. room for them\n    d();\n    // 5. e\n    e();\n")
         fixed = main_steps.renumber(self.file(body).split("\n"))
         self.assertEqual([x.strip() for x in fixed if x.startswith("    ")],
-                         ["// 1. the entries", "a();", "// 2. room for them", "b();", "c();", "d();", "// 3. e", "e();"])
+                         ["// 1. the entries", "a();", "// 2. room for them", "b();", "c();", "d();",
+                          "// 3. e", "e();"])
         # a repeat above a loop stays, and so does one past the group
         loop = "    for (int i = 0; i < n; ++i) {\n        a();\n    }\n"
         kept = "    // 1. a\n    a();\n    // 2. a\n" + loop
@@ -369,7 +370,8 @@ class MainSteps(unittest.TestCase):
         self.assertEqual(self.nested("        // 3.a x\n        a();\n        // 3.b y\n        b();\n"), [])
         # a body with one idea takes none; one letter alone, the wrong number or letter fail
         self.assertEqual(self.nested("        a();\n        b();\n"), [])
-        for inner in ("        // 3.a x\n        a();\n", "        // 2.a x\n        a();\n        // 2.b y\n        b();\n",
+        for inner in ("        // 3.a x\n        a();\n",
+                      "        // 2.a x\n        a();\n        // 2.b y\n        b();\n",
                       "        // 3.a x\n        a();\n        // 3.c y\n        b();\n",
                       "        // 3. x\n        a();\n        // 3. y\n        b();\n"):
             self.assertTrue(any("loop or branch body" in i for i in self.nested(inner)), inner)
