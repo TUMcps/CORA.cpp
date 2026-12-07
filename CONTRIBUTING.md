@@ -16,7 +16,7 @@ src/                       the implementation, one operation per file, mirroring
   global/python/           bindings.cpp, convert.h and the cora/ package (no math)
 tests/  examples/          mirror src/; tests/install/consumer builds against the install tree
 scripts/competition/       the CORA-COMP entry (cora::comp, kept apart)
-scripts/ci/  benchmarks/micro/   the CI helpers (test selection, instruction counts) and the micro-benchmarks they run
+scripts/ci/  tests/performance/micro/   the CI helpers (test selection, instruction counts) and the micro-benchmarks they run
 scripts/coverage/          the coverage tables of CORA (inventory, CORALean import, the checker)
 coverage/                  the generated tables, the inventory, status.json, out-of-scope.md
 docs/                      architecture.md (the decisions), naming.md (CORA -> C++ -> Python)
@@ -548,7 +548,7 @@ Two tiers (`.github/workflows/`); the one check to require in the ruleset is `ci
   (labels `unit`, `oracle`, `backend-eigen`, `example`) and `linux-python` (`python`), one step per label on one build,
   with the CORALean oracle: on a pull request only the tests the change can affect, in the merge queue every test of
   the group on the `main` it lands on. `instructions` (pull requests only) fails when a micro-benchmark of
-  `benchmarks/micro` runs more than 3% more instructions than at the base commit. A documentation-only change skips
+  `tests/performance/micro` runs more than 3% more instructions than at the base commit. A documentation-only change skips
   the builds. A new push cancels the older run. `backend-torch` and `gradcheck` (job `torch-tests`) and the Python tests on libtorch (job
   `python-torch-tests`, preset `python-torch`) need a libtorch build of about an hour each. They run beside `ci-gate`
   (not in it) on every pull request that changes anything but documentation, `benchmarks/`, `coverage/`, `scripts/ci/`,

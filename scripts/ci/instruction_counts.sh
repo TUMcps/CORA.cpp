@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # instruction_counts - builds the library at a base commit and at HEAD, and compares the instruction
 #
-# counts of benchmarks/micro between them (scripts/ci/instruction_counts.py)
+# counts of tests/performance/micro between them (scripts/ci/instruction_counts.py)
 #
 # Syntax:
 #           scripts/ci/instruction_counts.sh <base commit> [threshold in percent]
@@ -36,7 +36,10 @@ build() {
         -DCORACPP_TORCH=OFF -DCORACPP_PYTHON=OFF "${LAUNCHER[@]}" >/dev/null
     cmake --build "$WORK/$name-lib" --target cora --parallel "$JOBS"
     cmake --install "$WORK/$name-lib" --prefix "$WORK/$name-prefix" >/dev/null
-    cmake -S "$source/benchmarks/micro" -B "$WORK/$name-micro" -DCMAKE_PREFIX_PATH="$WORK/$name-prefix" >/dev/null
+    # a base commit that predates the move of the micro-benchmarks has them in benchmarks/micro
+    local micro="$source/tests/performance/micro"
+    if [ ! -d "$micro" ]; then micro="$source/benchmarks/micro"; fi
+    cmake -S "$micro" -B "$WORK/$name-micro" -DCMAKE_PREFIX_PATH="$WORK/$name-prefix" >/dev/null
     cmake --build "$WORK/$name-micro" --parallel "$JOBS"
 }
 
@@ -46,7 +49,9 @@ git -C "$ROOT" worktree prune
 mkdir -p "$WORK"
 trap 'git -C "$ROOT" worktree remove --force "$WORK/base-source" 2>/dev/null || true' EXIT
 git -C "$ROOT" worktree add --detach "$WORK/base-source" "$BASE" >/dev/null
-if [ ! -f "$WORK/base-source/scripts/cmake/install.cmake" ] || [ ! -d "$WORK/base-source/benchmarks/micro" ]; then
+base_micro="$WORK/base-source/tests/performance/micro"
+if [ ! -d "$base_micro" ]; then base_micro="$WORK/base-source/benchmarks/micro"; fi
+if [ ! -f "$WORK/base-source/scripts/cmake/install.cmake" ] || [ ! -d "$base_micro" ]; then
     echo "instruction_counts: $BASE has no install tree or micro-benchmarks; nothing to compare with"
     exit 0
 fi

@@ -107,13 +107,14 @@ jobs:
         run: |
           affected=$(python3 scripts/ci/affected_tests.py "$BASE" "$HEAD")
           # the micro-benchmarks run when the library, the build or the benchmarks changed
-          if [ "$affected" = ALL ] || git diff --name-only "$BASE...$HEAD" | grep -qE '^(src|include|benchmarks)/'; then
+          if [ "$affected" = ALL ] || git diff --name-only "$BASE...$HEAD" | grep -qE '^(src|include|tests/performance)/'; then
             echo "perf=true" >> "$GITHUB_OUTPUT"
           else
             echo "perf=false" >> "$GITHUB_OUTPUT"
           fi
           # the libtorch and the Windows builds run when the library, the tests or the build changed
-          if [ "$affected" = ALL ] || git diff --name-only "$BASE...$HEAD" | grep -qE '^(src|include|tests|cmake)/|(^|/)CMakeLists\.txt$|\.cmake$|^CMakePresets\.json$'; then
+          # (tests/performance holds the micro-benchmarks, which are not tests)
+          if [ "$affected" = ALL ] || git diff --name-only "$BASE...$HEAD" | grep -v '^tests/performance/' | grep -qE '^(src|include|tests|cmake)/|(^|/)CMakeLists\.txt$|\.cmake$|^CMakePresets\.json$'; then
             echo "build=true" >> "$GITHUB_OUTPUT"
           else
             echo "build=false" >> "$GITHUB_OUTPUT"
