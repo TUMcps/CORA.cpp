@@ -2,17 +2,18 @@
 
 TikZ
 
-    fig = cora.subplots(2, 2, sharex=True)       # like plt.subplots, but one object
-    cora.plot(R, dims=(0, 1), ax=fig[0, 0])
+    fig = cora.plotting.subplots(2, 2, sharex=True)   # like plt.subplots, but one object
+    cora.plotting.plot(R, dims=(0, 1), ax=fig[0, 0])
     fig.save_tikz("reach.tikz")                    # one pgfplots groupplot; fig.tikz() is the text
     fig                                          # in Jupyter: the figure as SVG, from the C++ core
 
-`cora.subplots` returns a `Figure` that wraps the matplotlib figure (`fig.mpl`) and its axes
-(`fig[row, col]`, `fig[k]`, `fig.axes`, iteration). Everything is drawn through `cora.plot`, which
-records the layers the C++ core decided on in each axes; the TikZ and SVG text is written by the
-core from those, in the same way for every language. Titles, axis labels and limits set with
-matplotlib are taken over when the text is written. `cora.save_tikz(path)` does the same for the
-current matplotlib figure, however its axes were made.
+`cora.plotting.subplots` returns a `Figure` that wraps the matplotlib figure (`fig.mpl`) and its
+axes (`fig[row, col]`, `fig[k]`, `fig.axes`, iteration). Everything is drawn through
+`cora.plotting.plot`, which records the layers the C++ core decided on in each axes; the TikZ and
+SVG text is written by the core from those, in the same way for every language. Titles, axis labels
+and limits set with matplotlib are taken over when the text is written.
+`cora.plotting.save_tikz(path)` does the same for the current matplotlib figure, however its axes
+were made.
 """
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
@@ -22,7 +23,7 @@ current matplotlib figure, however its axes were made.
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
-from ._cora import FigureGrid as _CoreGrid
+from .._cora import FigureGrid as _CoreGrid
 from .plot import core_figure
 
 

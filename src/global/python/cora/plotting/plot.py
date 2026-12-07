@@ -2,23 +2,23 @@
 
 This is a thin wrapper: what is drawn, in which color and on top of what is decided by the C++
 library (cora/global/plot/plot.h), the same for every language. It puts everything into a C++ Figure
-and draws the layers it comes back with; the figure keeps them, so `cora.subplots` can write them
-as TikZ. `dims` picks the one to three dimensions to show; the options of the core are `label`,
-`color`, `face_color` and `edge_color` ("none" leaves a set open), `face_alpha`, `line_width`,
-`unify`, `filled`, `set`, `time_points`, `step`, `num_colors` and `cidx`; any other keyword
-(`alpha`, `zorder`, ...) goes to matplotlib. Colors are CORA identifiers ("CORA:red"), RGB
+and draws the layers it comes back with; the figure keeps them, so `cora.plotting.subplots` can
+write them as TikZ. `dims` picks the one to three dimensions to show; the options of the core are
+`label`, `color`, `face_color` and `edge_color` ("none" leaves a set open), `face_alpha`,
+`line_width`, `unify`, `filled`, `set`, `time_points`, `step`, `num_colors` and `cidx`; any other
+keyword (`alpha`, `zorder`, ...) goes to matplotlib. Colors are CORA identifiers ("CORA:red"), RGB
 triples or matplotlib colors. Sets must hold one set, not a batch. matplotlib is imported when
 something is drawn. Methods too: `Z.plot(dims)`, `R.plot(dims)`, `R.plot_over_time(dim)`.
 
 Syntax:
-          cora.plot(R)                a reachable set: the ReachSet of LinearSys/NonlinearSys.reach
-          cora.plot(Z)                a Zonotope or an Interval, filled, in the next CORA color
-          cora.plot(Z, dims=(0, 1, 2))   the faces of a 3-D set (axes of projection="3d")
-          cora.plot_over_time(R, dim)    a dimension of a ReachSet or a Trajectory over time
-          cora.plot(trajectory)       a Trajectory from simulate
-          cora.plot(points)           points from rand_point, (N, n)
-          cora.plot(spec)             a Specification: the region it forbids
-          cora.use_cora_colors("CORA:contDynamics")   sets as initial sets, reachable sets in blue
+          plot(R)                  a reachable set: the ReachSet of LinearSys/NonlinearSys.reach
+          plot(Z)                  a Zonotope or an Interval, filled, in the next CORA color
+          plot(Z, dims=(0, 1, 2))  the faces of a 3-D set (axes of projection="3d")
+          plot_over_time(R, dim)   a dimension of a ReachSet or a Trajectory over time
+          plot(trajectory)         a Trajectory from simulate
+          plot(points)             points from rand_point, (N, n)
+          plot(spec)               a Specification: the region it forbids
+          use_cora_colors("CORA:contDynamics")   sets as initial sets, reachable sets in blue
 """
 
 # Authors:       Claude Sonnet 5.5
@@ -28,7 +28,7 @@ Syntax:
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
-from ._cora import ContSet, Figure, ReachSet, Rng, Specification, Trajectory
+from .._cora import ContSet, Figure, ReachSet, Rng, Specification, Trajectory
 
 
 def core_figure(ax):
@@ -160,8 +160,10 @@ def _data(obj):
         array = None
     if array is not None and getattr(array, "ndim", 0) == 2:
         return array
-    raise TypeError(f"cora.plot does not know how to draw a {type(obj).__name__}; it draws a "
-                    "ReachSet, Zonotope, Interval, Trajectory, Specification or points (N, n)")
+    raise TypeError(
+        f"cora.plotting.plot does not know how to draw a {type(obj).__name__}; it draws a "
+        "ReachSet, Zonotope, Interval, Trajectory, Specification or points (N, n)"
+    )
 
 
 def _draw_polygons(ax, layer, style):

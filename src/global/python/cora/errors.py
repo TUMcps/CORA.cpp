@@ -5,7 +5,7 @@ Every error the library raises is a cora.CORAError; its class names CORA's ident
 exception that fits, so `except ValueError` catches a wrong value as it would in numpy.
 
     try:
-        Z + cora.Zonotope(np.zeros(3), np.eye(3))
+        Z + Zonotope(np.zeros(3), np.eye(3))
     except cora.errors.DimensionMismatch as e:
         print(e.identifier, e)
 
@@ -14,7 +14,7 @@ Warnings use the category cora.CORAWarning; silence them with the warnings modul
 
 # Authors:       Claude Opus 5.5
 # Written:       02-November-2026
-# Last update:   ---
+# Last update:   07-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -80,6 +80,8 @@ BY_NAME = {name: _make(name, identifier, base) for name, identifier, base in _ID
 
 globals().update({cls.__name__: cls for cls in BY_NAME.values()})
 
-__all__ = ["CORAError", "CORAWarning"] + [cls.__name__ for cls in BY_NAME.values()]
+# CORAError and CORAWarning are `cora.CORAError` and `cora.CORAWarning`: this module holds the
+# classes of the identifiers
+__all__ = [cls.__name__ for cls in BY_NAME.values()]
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #

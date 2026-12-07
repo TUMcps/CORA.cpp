@@ -1,27 +1,27 @@
 """onnx_intervals - sound interval bounds of an ONNX graph, node by node, in float64
 
-The graph of a cora.OnnxNetwork runs on intervals [lo, hi] of float64 tensors that enclose the
-values of the network in real arithmetic (its constants as given) for every input of a box. Each
-node's result is rounded outward: a data move, a selection or a monotone operation without
-arithmetic (Reshape, Slice, Gather, Concat, ScatterND, Where, Relu, Max, Min, Clip, MaxPool,
-nearest Resize) runs on the lower and on the upper ends and is exact; Add, Sub, Mul, Div and Sqrt
-are interval arithmetic, each end moved one float64 step outward (round to nearest errs by half a
-step at most); Conv, MatMul and Gemm of constant weights take the center c and radius r of the
-interval, W c + b with the error bound gamma_(K+2) (|W| |c| + |b|) of a sum of K products in any
-order (the rounding of that bound itself covered), plus |W| r (torch's float64 convolutions and
-products on the CPU are such sums). Integer values (shapes, indices, a
-Cast to an integer, an ArgMax, an Equal) must come out exact: a Cast to an integer is decided if
-both ends truncate to the same integer, an ArgMax if one entry's lower end is above every other
-entry's upper end (or at it, for an entry after it), an Equal if the two are the same point or
-disjoint; else the node raises Undecided. The intervals are tight on small boxes (a cell of
-cctsdb_yolo's patch position, every input fixed but the cast ones) and loose on wide ones.
+The graph of a cora.nn.onnx_network.OnnxNetwork runs on intervals [lo, hi] of float64 tensors that
+enclose the values of the network in real arithmetic (its constants as given) for every input of a
+box. Each node's result is rounded outward: a data move, a selection or a monotone operation without
+arithmetic (Reshape, Slice, Gather, Concat, ScatterND, Where, Relu, Max, Min, Clip, MaxPool, nearest
+Resize) runs on the lower and on the upper ends and is exact; Add, Sub, Mul, Div and Sqrt are
+interval arithmetic, each end moved one float64 step outward (round to nearest errs by half a step
+at most); Conv, MatMul and Gemm of constant weights take the center c and radius r of the interval,
+W c + b with the error bound gamma_(K+2) (|W| |c| + |b|) of a sum of K products in any order (the
+rounding of that bound itself covered), plus |W| r (torch's float64 convolutions and products on the
+CPU are such sums). Integer values (shapes, indices, a Cast to an integer, an ArgMax, an Equal) must
+come out exact: a Cast to an integer is decided if both ends truncate to the same integer, an ArgMax
+if one entry's lower end is above every other entry's upper end (or at it, for an entry after it),
+an Equal if the two are the same point or disjoint; else the node raises Undecided. The intervals
+are tight on small boxes (a cell of cctsdb_yolo's patch position, every input fixed but the cast
+ones) and loose on wide ones.
 
 Syntax:
           bounds = OnnxIntervals.load("net.onnx")  or OnnxIntervals(network), loaded in float64
           lo_y, hi_y = bounds(lo, hi)              flat input box -> flat output enclosure
           proven = excludes(lo_y, hi_y, polytopes) no output of the enclosure in A y <= b
 
-See also: cora.onnx_network, cora.onnx_attack, cora.nn_verify, docs/nn_verification.md
+See also: cora.nn.onnx_network, cora.nn.onnx_attack, cora.nn.verify, docs/nn_verification.md
 """
 
 # Authors:       Claude Opus 5.5

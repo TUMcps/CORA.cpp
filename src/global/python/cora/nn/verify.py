@@ -1,25 +1,25 @@
 """nn_verify - a VNN-COMP instance into the C++ verifier: the network, the property, the CE check
 
-The front end of cora.NeuralNetwork.verify (CORA's verify, in C++: docs/nn_verification.md). An
+The front end of cora.nn.NeuralNetwork.verify (CORA's verify, in C++: docs/nn_verification.md). An
 instance is an ONNX network and a VNN-LIB property, loaded once: the network lowered to the dense
-layers of a cora.NeuralNetwork (cora.onnx_network), the property's input boxes and unsafe
-polytopes stacked (cora.vnnlib), and the scoring's counterexample check, which C++ calls back for
+layers of a cora.nn.NeuralNetwork (cora.nn.onnx_network), the property's input boxes and unsafe
+polytopes stacked (cora.nn.vnnlib), and the scoring's counterexample check, which C++ calls back for
 every candidate (onnxruntime on the float32 point, then VNN-COMP's own check of the written
-counterexample, then its robust check, cora.counterexample.RobustWitness, which may repair it). A
+counterexample, then its robust check, cora.nn.counterexample.RobustWitness, which may repair it). A
 network that C++ cannot take is "unknown" at once, with the reason, and its property is not read.
-The options are cora.NnVerifyOptions; cora.vnncomp_options(category) gives the preset. A VNN-LIB
-2.0 property of several networks (the network field "[('f', 'a.onnx'), ('g', 'b.onnx')]") or of
-related inputs is verified on one joint network (cora.joint_network), its counterexample checked on
-the original networks and property; a 2.0 property that is no union of output polytopes
-(products, inputs compared with outputs) by the branch and bound of cora.nonlinear_property.
+The options are cora.nn.NnVerifyOptions; cora.nn.vnncomp_options(category) gives the preset. A
+VNN-LIB 2.0 property of several networks (the network field "[('f', 'a.onnx'), ('g', 'b.onnx')]") or
+of related inputs is verified on one joint network (cora.nn.joint_network), its counterexample
+checked on the original networks and property; a 2.0 property that is no union of output polytopes
+(products, inputs compared with outputs) by the branch and bound of cora.nn.nonlinear_property.
 
 Syntax:
           instance = load("net.onnx", "prop.vnnlib")
           instance = load("[('f', 'a.onnx'), ('g', 'b.onnx')]", "pair.vnnlib")
-          result = verify(instance, 60, cora.vnncomp_options("acasxu_2023"))   result.status
+          result = verify(instance, 60, cora.nn.vnncomp_options("acasxu_2023"))   result.status
 
-See also: cora.onnx_network, cora.vnnlib, cora.counterexample, cora.joint_network,
-          cora.nonlinear_property, docs/nn_verification.md
+See also: cora.nn.onnx_network, cora.nn.vnnlib, cora.nn.counterexample, cora.nn.joint_network,
+          cora.nn.nonlinear_property, docs/nn_verification.md
 """
 
 # Authors:       Claude Opus 5.5
@@ -55,7 +55,7 @@ class VerifyResult:
 
 @dataclass
 class Instance:
-    """An instance loaded once: the cora.NeuralNetwork (None, with why, if C++ cannot take the
+    """An instance loaded once: the cora.nn.NeuralNetwork (None, with why, if C++ cannot take the
     graph; then the property is not read), the property and its text, the ONNX file for the
     counterexample check, and the Tensor backend of the network."""
 
@@ -115,7 +115,7 @@ def load(onnx_path, vnnlib_path, backend="eigen", device="cpu"):
     def build(layers, activations):
         # the C++ network, or None and why it refuses a layer
         try:
-            return cora.NeuralNetwork([one(layer) for layer in layers], activations), ""
+            return cora.nn.NeuralNetwork([one(layer) for layer in layers], activations), ""
         except (ValueError, TypeError, RuntimeError, NotImplementedError) as error:
             return None, f"the C++ network refuses a layer: {error}"
 
@@ -186,7 +186,7 @@ def verify(instance, timeout, options=None):
         return VerifyResult("unknown", stats={"bounding": f"none ({instance.why})"})
     if instance.nonlinear is not None:
         return _verify_nonlinear(instance, timeout)
-    options = options or cora.NnVerifyOptions()
+    options = options or cora.nn.NnVerifyOptions()
     changes = {}
     parts = instance.parts
     if parts is None and instance.folded and options.fold_one_group:
@@ -506,7 +506,7 @@ def _gamma64(k):
 
 def _unbuilt(onnx_path, net, why, vnnlib_path):
     """The instance of a network that the C++ verifier cannot take (why): no network, the
-    property read for the attack on the ONNX model (cora.onnx_attack); one that does not parse as
+    property read for the attack on the ONNX model (cora.nn.onnx_attack); one that does not parse as
     boxes and output polytopes, or that relates inputs, leaves it unread (unknown at once)."""
     try:
         text = read_text(vnnlib_path)
@@ -519,7 +519,7 @@ def _unbuilt(onnx_path, net, why, vnnlib_path):
 
 
 def _verify_onnx(instance, timeout):
-    """The attack on the ONNX model (cora.onnx_attack) of an instance without a C++ network: sat
+    """The attack on the ONNX model (cora.nn.onnx_attack) of an instance without a C++ network: sat
     with a point that the scoring's check and the robust check take, else unknown."""
     from .onnx_attack import OnnxAttack
 
@@ -534,8 +534,8 @@ def _verify_onnx(instance, timeout):
         if value:
             stats[key] = round(value, 3) if isinstance(value, float) else value
     if x is None:
-        # a property of integer cells only (cora.onnx_attack.IntegerCells): unsat if the
-        # enclosures of the graph (cora.onnx_intervals) keep every cell out of the unsafe set
+        # a property of integer cells only (cora.nn.onnx_attack.IntegerCells): unsat if the
+        # enclosures of the graph (cora.nn.onnx_intervals) keep every cell out of the unsafe set
         status = _prove_cells(instance, start + timeout, stats)
         stats["attack_seconds"] = time.monotonic() - start
         return VerifyResult(status, stats=stats)
@@ -696,7 +696,7 @@ class _Joint:
 
 
 def _load_joint(field, text, backend, device):
-    """The instance of a property of several networks: the joint network (cora.joint_network) on
+    """The instance of a property of several networks: the joint network (cora.nn.joint_network) on
     the box of its new inputs, the unsafe polytopes those of the stacked outputs. One case (one
     input set) is supported; a network that does not lower is unknown, with the reason."""
     import cora
@@ -737,7 +737,7 @@ def _load_joint(field, text, backend, device):
         backend = choose_backend(layers, device, activations)
     convert = (lambda a: torch.from_numpy(a).to(device)) if backend == "torch" else (lambda a: a)
     try:
-        network = cora.NeuralNetwork([(convert(W), convert(b)) for W, b in layers], activations)
+        network = cora.nn.NeuralNetwork([(convert(W), convert(b)) for W, b in layers], activations)
     except (ValueError, TypeError, RuntimeError, NotImplementedError) as error:
         return Instance(str(field), None, f"the C++ network refuses a layer: {error}", None, "")
     # the verifier's property: the box of the new inputs, the polytopes of the stacked outputs
@@ -820,7 +820,7 @@ def _load_nonlinear(onnx_path, net, text, error):
         return Instance(str(onnx_path), None, why or "nonlinear property: dense layers only",
                         None, "")
     layers = [(W.numpy(), b.numpy()) for W, b in lowered[0]]
-    network = cora.NeuralNetwork(layers, lowered[1])
+    network = cora.nn.NeuralNetwork(layers, lowered[1])
     return Instance(str(onnx_path), network, "", None, text, "eigen",
                     nonlinear=(prop, (layers, list(lowered[1]))))
 

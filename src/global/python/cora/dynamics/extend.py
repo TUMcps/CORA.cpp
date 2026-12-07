@@ -2,13 +2,13 @@
 
 A prototype of a reachability algorithm registers itself for a system and an operation; the
 system then runs it for its name, after the problem checks of the built-in algorithms, and the
-result is a cora.ReachSet like theirs (so cora.plot draws it). It may use every public building
-block (sys.correction_matrix_state, sys.expm_remainder, Zonotope.linear_map, ...).
+result is a cora.dynamics.ReachSet like theirs (so cora.plotting.plot draws it). It may use every
+public building block (sys.correction_matrix_state, sys.expm_remainder, Zonotope.linear_map, ...).
 
-    @cora.register_algorithm(cora.LinearSys, "my_euler")
+    @cora.dynamics.register_algorithm(cora.dynamics.LinearSys, "my_euler")
     def my_euler(sys, problem, time_step=0.1):
         ...                          # problem.initial_set, problem.input_set, problem.t_final
-        return cora.ReachSet(time_interval=[...], time_point=[...])
+        return cora.dynamics.ReachSet(time_interval=[...], time_point=[...])
 
     R = sys.reach(initial_set=X0, t_final=1.0, alg="my_euler", time_step=0.05)
 

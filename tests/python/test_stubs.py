@@ -4,6 +4,7 @@
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       04-November-2026
 # Last update:   06-November-2026
+#                07-December-2026 (the modules)
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -15,6 +16,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
 
 import cora
@@ -36,13 +38,19 @@ class Stubs(unittest.TestCase):
     def test_every_public_name_has_a_definition(self):
         compiled = names_defined(os.path.join(PACKAGE, "_cora", "__init__.pyi"))
         written = set()
-        for name in os.listdir(PACKAGE):
-            if name.endswith(".py"):
-                written |= names_defined(os.path.join(PACKAGE, name))
-        for name in cora.__all__:
-            module = [os.path.join(PACKAGE, name + ".py"), os.path.join(PACKAGE, "_cora", name + ".pyi")]
-            self.assertTrue(name in compiled or name in written or any(map(os.path.exists, module)),
-                            f"cora.{name} has no class or function in the stubs or the package")
+        # every name written in a Python file of the package, whatever its folder
+        for folder, _, names in os.walk(PACKAGE):
+            for name in names:
+                if name.endswith(".py"):
+                    written |= names_defined(os.path.join(folder, name))
+        for module in ("cora", "cora.sets", "cora.dynamics", "cora.nn", "cora.nn.rl", "cora.tensor",
+                       "cora.specification", "cora.plotting"):
+            home = importlib.import_module(module)
+            for name in [n for n in home.__all__ if not isinstance(getattr(home, n), types.ModuleType)]:
+                where = os.path.join(PACKAGE, *module.split(".")[1:])
+                files = [os.path.join(where, name + ".py"), os.path.join(PACKAGE, "_cora", name + ".pyi")]
+                self.assertTrue(name in compiled or name in written or any(map(os.path.exists, files)),
+                                f"{module}.{name} has no class or function in the stubs or the package")
 
     # the stubs are valid Python
     def test_the_stubs_are_valid_python(self):
@@ -104,7 +112,7 @@ def mypy(folder, *files):
 
 # one file that must fail the check with exactly these messages: the stubs say what a call takes
 WRONG = """import cora
-Z = cora.Zonotope(cora.Tensor([0.0]), cora.Tensor([[1.0]]))
+Z = cora.sets.Zonotope(cora.Tensor([0.0]), cora.Tensor([[1.0]]))
 Z.reduce("two")
 Z.nonexistent()
 x: int = Z.center

@@ -26,7 +26,7 @@ Outputs:
           NotImplementedError from of: a fused product that may saturate but that the replay
           does not emulate (int8 activations, groups, per-column weight zero points)
 
-See also: cora.counterexample, cora.onnx_attack
+See also: cora.nn.counterexample, cora.nn.onnx_attack
 """
 
 # Authors:       Claude Opus 5.5

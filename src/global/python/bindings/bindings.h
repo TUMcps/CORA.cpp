@@ -197,7 +197,7 @@ inline std::string pop_alg(py::dict &kwargs, const std::string &fallback) {
 
 /// The algorithms registered from Python, {(system, operation, name): function}.
 inline py::dict registered_algorithms() {
-    return py::module_::import("cora.extend").attr("ALGORITHMS");
+    return py::module_::import("cora.dynamics.extend").attr("ALGORITHMS");
 }
 
 /// The names of the algorithms registered from Python for (system, operation).

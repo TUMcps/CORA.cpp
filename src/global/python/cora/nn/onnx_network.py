@@ -1,9 +1,9 @@
-"""onnx_network - an ONNX network as a batched torch function, and as a cora.NeuralNetwork
+"""onnx_network - an ONNX network as a batched torch function, and as a cora.nn.NeuralNetwork
 
 The graph of an ONNX file runs node by node on torch tensors with a leading batch axis, on any
 device and in any float dtype (float32 for the search, float64 for re-checks). Points are rows
 (B, n) of the flattened input (C order), outputs rows (B, m). A graph that is a chain of affine
-maps and element-wise activations lowers to a cora.NeuralNetwork: each affine part becomes one
+maps and element-wise activations lowers to a cora.nn.NeuralNetwork: each affine part becomes one
 dense linear layer, its matrix the image of the unit vectors with the additive constants dropped
 (so a plain Gemm keeps its weights bit for bit), its bias the image of zero. A graph with
 convolutions or two branches joined by an Add (a ResNet) lowers layer by layer, a branch as a
@@ -14,15 +14,15 @@ Syntax:
           y = net(x)                       x (B, n) -> y (B, m), batched, autograd on
           net64 = net.cast(torch.float64)  the same graph in another dtype or on another device
           net.adjust = {"out": f}          a node's output changed: f(values, output) (the AVX2
-                                           saturation of cora.quantized_replay's surrogate)
-          nn, why = net.to_neural_network()   a cora.NeuralNetwork, or None and the reason
+                                           saturation of cora.nn.quantized_replay's surrogate)
+          nn, why = net.to_neural_network()   a cora.nn.NeuralNetwork, or None and the reason
           (layers, acts), why = net.layers()   the same as layer specs and activation names
 
 Inputs:
           path - an .onnx or .onnx.gz file; a network of several inputs takes them joined, flat,
                  in the graph's order (net.inputs: their names and shapes)
 
-See also: cora.vnnlib, cora.nn_verify, docs/nn_verification.md
+See also: cora.nn.vnnlib, cora.nn.verify, docs/nn_verification.md
 """
 
 # Authors:       Claude Opus 5.5
@@ -249,17 +249,17 @@ class OnnxNetwork:
         return values[self.output_name]
 
     def to_neural_network(self, max_elements=2**27):
-        """(cora.NeuralNetwork in float64, None), or (None, why) for a graph that is no chain of
+        """(cora.nn.NeuralNetwork in float64, None), or (None, why) for a graph that is no chain of
         affine maps and relu/sigmoid/tanh; max_elements caps the unit-vector batches."""
         import cora
 
         lowered, why = self.layers(max_elements)
-        return (cora.NeuralNetwork(*lowered), None) if lowered else (None, why)
+        return (cora.nn.NeuralNetwork(*lowered), None) if lowered else (None, why)
 
     def layers(self, max_elements=2**27, drop_output_softmax=False):
         """(([layer], activation names), None) of the network in float64, or (None, why): a chain
         without a Conv or an AveragePool as dense layers; else one layer per linear node
-        (cora.NeuralNetwork's conv2d, gather and dense dicts, never a matrix of a convolution),
+        (cora.nn.NeuralNetwork's conv2d, gather and dense dicts, never a matrix of a convolution),
         with the graph keys of a residual connection. drop_output_softmax lowers a Softmax that
         makes the output as the identity (it keeps the order of the outputs: a property that only
         compares outputs holds for the logits iff for the probabilities); dropped_softmax tells."""
@@ -701,7 +701,7 @@ class OnnxNetwork:
 
     # NOLINTEND(naming)
 
-    # lowering to cora.NeuralNetwork ---------------------------------------------------------------
+    # lowering to cora.nn.NeuralNetwork ------------------------------------------------------------
     def _lower(self, max_elements):
         """The dense layers [(W, b)] and activation names of the chain, in float64 on the CPU."""
         net = self.cast(torch.float64, "cpu")
@@ -1422,7 +1422,7 @@ def _moves_data(op, on_data):
 
 
 def _conv(w, b, shape, attrs, out_shape):
-    """The conv2d dict of cora.NeuralNetwork: a kernel (out, in / groups, kh, kw) on the input
+    """The conv2d dict of cora.nn.NeuralNetwork: a kernel (out, in / groups, kh, kw) on the input
     (1, C, H[, W]) with ONNX's attributes; a Conv1D is a 2-D one of width 1."""
     k = len(shape) - 2
     pads = list(attrs.get("pads", [0] * (2 * k)))
@@ -1637,7 +1637,7 @@ def _masks(net, op, ins, attrs, values, masks, out):
 
 
 def _gather(index, inputs, bias, scale=None):
-    """The gather dict of cora.NeuralNetwork: output i is input index[i] (negative: 0), times
+    """The gather dict of cora.nn.NeuralNetwork: output i is input index[i] (negative: 0), times
     scale[i] if given."""
     out = {
         "gather": list(index),
