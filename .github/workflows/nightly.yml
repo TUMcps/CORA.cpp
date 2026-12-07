@@ -139,6 +139,8 @@ jobs:
     with:
       preset: core
       build_type: Debug
+      cxx_flags_debug: -O0  # no debug info: with -g the link ran out of disk space
+      free_disk: true
       ccache_key: -oracle-debug
       labels: oracle
       oracle: true

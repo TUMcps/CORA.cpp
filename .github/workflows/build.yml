@@ -29,6 +29,10 @@ on:
         description: CMAKE_CXX_FLAGS, for instance the sanitizers
         type: string
         default: ""
+      cxx_flags_debug:
+        description: CMAKE_CXX_FLAGS_DEBUG (the Debug build's own flags, which follow cxx_flags), empty for CMake's -g
+        type: string
+        default: ""
       ccache_key:
         description: suffix of the compiler cache key
         type: string
@@ -99,8 +103,9 @@ jobs:
           CMAKE_CXX_COMPILER_LAUNCHER: ${{ steps.ccache.outcome == 'success' && 'ccache' || '' }}
           BUILD_TYPE: ${{ inputs.build_type }}
           CXX_FLAGS: ${{ inputs.cxx_flags }}
+          CXX_FLAGS_DEBUG: ${{ inputs.cxx_flags_debug }}
           ORACLE: ${{ inputs.oracle && '-DCORACPP_ORACLE=DOWNLOAD' || '' }}
-        run: cmake --preset ${{ inputs.preset }} ${GENERATOR:+-G $GENERATOR} -DCORACPP_NATIVE=OFF ${BUILD_TYPE:+-DCMAKE_BUILD_TYPE=$BUILD_TYPE} "-DCMAKE_CXX_FLAGS=$CXX_FLAGS" $ORACLE
+        run: cmake --preset ${{ inputs.preset }} ${GENERATOR:+-G $GENERATOR} -DCORACPP_NATIVE=OFF ${BUILD_TYPE:+-DCMAKE_BUILD_TYPE=$BUILD_TYPE} "-DCMAKE_CXX_FLAGS=$CXX_FLAGS" ${CXX_FLAGS_DEBUG:+"-DCMAKE_CXX_FLAGS_DEBUG=$CXX_FLAGS_DEBUG"} $ORACLE
       - name: build
         id: build
         env:
