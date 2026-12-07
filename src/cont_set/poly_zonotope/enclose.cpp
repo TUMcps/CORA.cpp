@@ -112,6 +112,7 @@ PolyZonotope aux_enclose_other_factors(const PolyZonotope &A, const PolyZonotope
     const Tensor G1 = Tensor::concat({A.center().expand_dims(0), A.generators()}, -2),
                  G2 = Tensor::concat({B.center().expand_dims(0), B.generators()}, -2);
     const Tensor G = Tensor::concat({G1, G1, G2, G2 * -1.0}, -2) * 0.5;
+    // the exponents of the four copies of the generators
     Exponents E = aux_with_row(E1, 0, E1.size());
     for (const std::vector<int> &col : aux_with_row(E1, 1, E1.size())) {
         E.push_back(col);

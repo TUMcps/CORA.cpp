@@ -60,6 +60,7 @@ std::optional<Tensor> priv_inverse(const Tensor &A) {
             std::swap_ranges(M.begin() + j * n, M.begin() + (j + 1) * n, M.begin() + piv * n);
             std::swap_ranges(inv.begin() + j * n, inv.begin() + (j + 1) * n, inv.begin() + piv * n);
         }
+        // scale the pivot row to a unit pivot
         const double d = M[j * n + j];
         for (int64_t c = 0; c < n; ++c) {
             M[j * n + c] /= d;

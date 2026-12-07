@@ -334,6 +334,7 @@ NonlinearSys::lin_reach_poly_adaptive_pass(const std::optional<Zonotope> &U, con
                                            double time_step, const cora::Tensor &error_adm,
                                            const alg::PolynomializationAdaptive &alg,
                                            bool third_order_empty) const {
+    // the request: the system, the sets and the step
     std::vector<Operand> request = system();
     request.push_back({"R", R});
     if (U) {

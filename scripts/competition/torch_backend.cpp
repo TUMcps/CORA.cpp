@@ -93,6 +93,7 @@ class TorchRunner : public Runner {
             if (in_.kind != "upper") {
                 throw std::runtime_error("supportFunc type " + in_.kind);
             }
+            // one random unit direction per batch entry
             std::vector<int64_t> shape = batch;
             shape.push_back(in_.n);
             const torch::Tensor d = torch::randn(shape, opts_);

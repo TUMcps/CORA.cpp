@@ -474,6 +474,7 @@ PolyZonotope priv_poly_lin_comb(const PolyZonotope &Z1, const PolyZonotope &Z2) 
         }
         put((a.c[std::size_t(i)] - b.c[std::size_t(i)]) * 0.5);
     }
+    // the independent generators, averaged
     const int64_t q = a.q + b.q;
     Vec GI(std::size_t(n * q));
     for (int64_t i = 0; i < n; ++i) {

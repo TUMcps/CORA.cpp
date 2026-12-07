@@ -285,6 +285,7 @@ inline Set set_of(const py::handle &o) {
     if (py::isinstance<ConPolyZono>(o)) {
         return Set(py::cast<ConPolyZono>(o));
     }
+    // the remaining set classes
     if (py::isinstance<LevelSet>(o)) {
         return Set(py::cast<LevelSet>(o));
     }

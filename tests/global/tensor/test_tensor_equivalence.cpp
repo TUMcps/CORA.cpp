@@ -101,6 +101,7 @@ void aux_agree(const OpInfo &info, int64_t n, const Tensor &ref, const Tensor &g
     for (const double x : r) {
         largest = std::max(largest, std::fabs(x));
     }
+    // every entry within the bound of its agreement
     for (std::size_t i = 0; i < r.size(); ++i) {
         const double diff = std::fabs(r[i] - g[i]);
         double bound = 0;

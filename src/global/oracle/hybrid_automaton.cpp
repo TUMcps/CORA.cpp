@@ -111,6 +111,7 @@ std::vector<HybridBranch> HybridAutomaton::reach(const std::vector<HybridLocatio
         }
         list.push(w.json);
     }
+    // the names to enclose, as a list
     Json enclose = Json::array();
     for (const std::string &name : names) {
         enclose.push(Json(name));

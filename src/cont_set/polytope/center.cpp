@@ -111,6 +111,7 @@ std::optional<Row> aux_equalities_only(const HostH &H) {
             scale = std::max(scale, std::abs(x));
         }
     }
+    // eliminate column by column with partial pivoting
     std::vector<std::size_t> pivot_column;
     std::size_t done = 0;
     for (std::size_t c = 0; c < n && done < rows; ++c) {

@@ -34,6 +34,7 @@ Activation activation_of(const std::string &name) {
     if (name == "tanh") {
         return Activation::tanh;
     }
+    // the layers of VNN-COMP's networks
     if (name == "square") {
         return Activation::square;
     }

@@ -178,6 +178,7 @@ bool aux_run(const std::string &name) {
     if (failure) {
         std::rethrow_exception(failure);
     }
+    // the verdict: every split verified
     bool all_verified = true;
     for (std::size_t i = 0; i < boxes.size(); ++i) {
         std::cerr << "  split " << i + 1 << "/13: " << (verified[i] ? "verified" : "not verified")

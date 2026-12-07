@@ -79,6 +79,7 @@ inline cora::Tensor sample_points(const cora::ConZonotope &cz, cora::Rng &rng, i
         if (!inside) {
             continue;
         }
+        // the point for the factors
         std::vector<double> x(c);
         for (int64_t i = 0; i < n; ++i) {
             for (int64_t j = 0; j < m; ++j) {

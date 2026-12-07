@@ -68,6 +68,7 @@ void minnorm_is_the_inradius(const std::string &b) {
             least = std::min(least, reach);
         }
         check(least <= val * 1.5 + 1e-9, b + ": sampled directions come close to the inradius");
+        // how far the minimizer is from the center
         double distance = 0;
         for (int i = 0; i < n; ++i) {
             distance += std::pow(x.data()[i] - Z.center().data()[i], 2);

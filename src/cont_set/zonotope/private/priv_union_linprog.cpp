@@ -69,6 +69,7 @@ Zonotope priv_union_linprog(const Zonotope &iterative,
         }
         lp.bineq.push_back(-dv[i]);
     }
+    // scal >= 0
     for (int64_t j = 0; j < ng; ++j) {
         for (int64_t l = 0; l < n + ng; ++l) {
             lp.Aineq.push_back(l == n + j ? -1.0 : 0.0);

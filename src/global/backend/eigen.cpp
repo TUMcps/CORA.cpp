@@ -517,6 +517,7 @@ std::pair<Tensor::Ptr, Tensor::Ptr> girard_split(const HostTensor<T> &G, int64_t
     }
     auto kept = G.fresh(aux_matrix_shape(batch, keep, 1)),
          rest = G.fresh(aux_matrix_shape(batch, m - keep, 1));
+    // per matrix: the rows in the order of their scores
     std::vector<int64_t> order(m);
     T *score = aux_scratch<T>(m);
     for (int64_t z = 0; z < count; ++z) {

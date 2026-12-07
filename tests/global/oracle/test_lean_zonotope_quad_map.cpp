@@ -116,6 +116,7 @@ int main() {
                                                                             {3, 4, 1},
                                                                             {2, 2, 1}}) {
             const Zonotope Z = rnd.zonotope(n, m);
+            // k random n x n matrices
             std::vector<Tensor> Q;
             Q.reserve(std::size_t(k));
             for (int i = 0; i < k; ++i) {

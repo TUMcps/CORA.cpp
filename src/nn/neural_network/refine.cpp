@@ -171,6 +171,7 @@ std::vector<std::vector<int>> aux_refine_neurons(std::vector<std::vector<int>> o
     if (rows.empty()) {
         return out;
     }
+    // the layer of the largest heuristic, with the neurons above gamma times it
     const double largest = rows.front().heuristic;
     const std::size_t layer = rows.front().layer;
     for (const Candidate &c : rows) {

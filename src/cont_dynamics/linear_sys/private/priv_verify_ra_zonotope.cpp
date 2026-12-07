@@ -539,6 +539,7 @@ double aux_distance_poly_point(const Poly &P, const std::vector<double> &p) {
         lp.lb[i] = -kInf;
     }
     lp.ub.assign(lp.n, kInf);
+    // the rows of P bound x
     for (int i = 0; i < P.rows; ++i) {
         std::vector<double> row(lp.n, 0.0);
         for (int k = 0; k < n; ++k) {
@@ -569,6 +570,7 @@ void aux_ode45(const std::vector<double> &A, int n, const std::vector<double> &b
                std::vector<double> y, double t_final, std::vector<double> &times,
                std::vector<std::vector<double>> &states) {
     static const double c[7] = {0, 1.0 / 5, 3.0 / 10, 4.0 / 5, 8.0 / 9, 1, 1};
+    // the Dormand-Prince tableau
     static const double a[7][6] = {
         {0, 0, 0, 0, 0, 0},
         {1.0 / 5, 0, 0, 0, 0, 0},

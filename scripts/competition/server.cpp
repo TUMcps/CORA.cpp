@@ -88,6 +88,7 @@ int serve(const std::string &srv_dir) {
     }
     warm_up_backends();
 
+    // a listening socket on the loopback address
     const int listener = ::socket(AF_INET, SOCK_STREAM, 0);
     if (listener < 0) {
         throw std::runtime_error("could not open a socket");

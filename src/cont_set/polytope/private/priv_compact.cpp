@@ -467,6 +467,7 @@ bool priv_compact_aligned_equalities(HostH &H) {
             dot[i][j] = priv_dot(H.Ae[i], H.Ae[j]);
         }
     }
+    // the equalities that no earlier one is aligned with
     std::vector<bool> irredundant(count, true);
     for (std::size_t i = 0; i < count; ++i) {
         if (!irredundant[i]) {

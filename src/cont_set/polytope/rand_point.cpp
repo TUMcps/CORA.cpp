@@ -142,6 +142,7 @@ Rows aux_hit_and_run(const Host &host, int64_t N, Rng &rng) {
         if (upper < lower) {
             upper = lower = 0.0;
         }
+        // a uniform point on the chord
         double fraction = 0.0;
         rng.uniform(&fraction, 1, 0.0, 1.0);
         const double step = lower + fraction * (upper - lower);

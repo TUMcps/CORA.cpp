@@ -161,6 +161,7 @@ std::string aux_style(Writer &w, const Figure::Layer &l) {
             }
         }
     }
+    // the line width and the dash pattern
     if (std::abs(l.line_width - 1) > numerics::kPlotEqual) {
         o.push_back("line width=" + aux_fixed(0.4 * l.line_width, 3) + "pt");
     }

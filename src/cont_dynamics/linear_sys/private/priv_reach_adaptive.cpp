@@ -141,6 +141,7 @@ double aux_norm2(const Tensor &M) {
             if (off <= numerics::kJacobiOffDiagonal * (diag + numerics::kTiny)) {
                 break;
             }
+            // rotate away every off-diagonal entry once
             for (int64_t p = 0; p < d; ++p) {
                 for (int64_t q = p + 1; q < d; ++q) {
                     if (a[p * d + q] == 0) {
@@ -304,6 +305,7 @@ double aux_reduce(TaylorLinSys &taylor, double t, SetState &set, const Chosen &c
             }
             continue;
         }
+        // the generator without its largest entry
         std::vector<double> hat(n);
         for (int64_t i = 0; i < n; ++i) {
             hat[i] = std::abs(col[i]) - (i == max_idx ? max_abs : 0.0);
@@ -542,6 +544,7 @@ double aux_adjust_time_step(int k, double time_step, bool is_u, double max_time_
             best = static_cast<int>(i) + 1;
         }
     }
+    // no stored step fits: between the nearest smaller and larger ones
     if (best == 0) {
         idx = 0;
         bool all_ge = true, all_le = true;

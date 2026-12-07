@@ -142,6 +142,7 @@ void options_and_strategies() {
         if (field == "affine_polyak") {
             w.affine_bab_polyak = -1;
         }
+        // the remaining fields
         if (field == "product_steps") {
             w.crown_product_steps = -1;
         }

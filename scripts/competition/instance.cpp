@@ -139,6 +139,7 @@ struct Prepared : Runner {
             if (in.kind != "upper") {
                 throw std::runtime_error("supportFunc type " + in.kind);
             }
+            // one random unit direction per batch entry
             direction = Mat<double>(in.n, in.batch);
             rng.normal(direction.data(), static_cast<std::size_t>(direction.size()), 1.0);
             for (Index b = 0; b < in.batch; ++b) {

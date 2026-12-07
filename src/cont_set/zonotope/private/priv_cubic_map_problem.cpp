@@ -49,6 +49,7 @@ std::string priv_cubic_map_problem(const std::vector<std::vector<Tensor>> &T,
             }
         }
     }
+    // the index lists, when given
     if (ind.empty()) {
         return "";
     }

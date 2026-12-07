@@ -95,6 +95,7 @@ Eliminated aux_eliminate(const HostConZonotope &H, double eps) {
                 }
             }
         }
+        // no entry above the tolerance: nothing to pivot on
         if (best <= tol) {
             continue;
         }

@@ -68,6 +68,7 @@ Tensor aux_concat(It first, It last, int axis) {
         large.resize(count);
     }
     const Tensor::Impl **impls = count > kShort ? large.data() : small;
+    // the parts, which must agree in type and rank
     std::size_t i = 0;
     for (It it = first; it != last; ++it, ++i) {
         detail::check_pair(head, *it, "concat");

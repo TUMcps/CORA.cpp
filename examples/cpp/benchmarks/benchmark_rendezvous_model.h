@@ -76,6 +76,7 @@ inline Variant variant(const std::string &name) {
     if (name == "SRA07") {
         return {true, false, 150, std::nullopt, {{50, 120}, {120, 150}}, docking(50, 150), 40};
     }
+    // the models that approach, on top of the early windows
     Windows approach = early;
     if (name == "SRA08" || name == "SRU02") {
         const double t_u = name == "SRA08" ? 240 : 260;

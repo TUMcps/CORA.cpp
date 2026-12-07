@@ -51,6 +51,7 @@ make_optimizer(const std::vector<torch::Tensor> &parameters, const OptimizerOpti
 }
 
 void clip_grad_norm(const std::vector<torch::Tensor> &parameters, double max_norm) {
+    // the global norm of the gradients
     torch::NoGradGuard no_grad;
     std::vector<torch::Tensor> norms;
     for (const torch::Tensor &p : parameters) {

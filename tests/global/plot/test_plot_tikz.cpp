@@ -113,6 +113,7 @@ void standalone_documents() {
 }
 
 void thinning_and_numbers() {
+    // the four sides of a square, 100 points each
     Figure fig;
     Outline square;
     for (int i = 0; i < 100; ++i) {
