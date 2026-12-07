@@ -305,7 +305,7 @@ def kinds(overloads):
         base = re.sub(r"\s*=.*", "", text)
         base = re.sub(rf"\b{re.escape(name)}\b\s*$", "", base).strip()
         base = re.sub(r"\s+", " ", base)
-        if TENSOR_TYPE.match(base) or re.search(r"\b(?:Tensor|ndarray|NDArray)\b", base) and "[" not in base[:1]:
+        if TENSOR_TYPE.match(base) or re.search(r"\b(?:Tensor(?!::)|ndarray|NDArray)\b", base) and "[" not in base[:1]:
             out.setdefault(name, ("tensor", has_default))
         elif STRING_TYPE.match(base) or base == "str":
             out.setdefault(name, ("string", has_default))
