@@ -16,7 +16,8 @@ Options:
           --in - only paths containing FRAGMENT
           --kind - one kind of file
           --main - only the main types (a file of src/ or include/ named as its folder, as zonotope.cpp)
-          --tests - only the unit tests (the files under tests/), which are left out otherwise
+          --tests - only the unit tests (the files under tests/, the micro-benchmarks of tests/performance
+            included), which are left out otherwise
           --updated - only reviewed files whose `Last update:` is later than their last review, with the
             diff since the review day ([g]ood adds a review line below the old one)
           --commit - commits each stamp

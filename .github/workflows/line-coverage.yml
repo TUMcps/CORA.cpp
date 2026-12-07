@@ -3,7 +3,7 @@
 # The preset `coverage` (GCC --coverage, -O2) builds the test programs of the labels unit and oracle;
 # scripts/coverage/lines.py runs each label on its own, reads the counters with gcov and reports per
 # suite and combined. With `base` (pull requests) the lines that the change adds must be covered by at
-# least `min` percent; with `ratchet` (the nightly) the totals must not fall below coverage/lines.json.
+# least `min` percent; with `ratchet` (the nightly) the totals must not fall below docs/coverage/lines.json.
 # The benchmarks and the examples are not measured.
 
 name: line-coverage
@@ -21,7 +21,7 @@ on:
         type: string
         default: "90"
       ratchet:
-        description: compare the totals with coverage/lines.json
+        description: compare the totals with docs/coverage/lines.json
         type: boolean
         default: false
 

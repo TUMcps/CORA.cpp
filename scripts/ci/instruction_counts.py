@@ -11,7 +11,7 @@ Syntax:
           python scripts/ci/instruction_counts.py --base <micro> --head <micro> [--threshold 3]
 
 Inputs:
-          two builds of benchmarks/micro (the program `micro`), one per commit, built in the same job
+          two builds of tests/performance/micro (the program `micro`), one per commit, built in the same job
 
 Output:
           a table of base, head and the change in percent; exit code 1 if one grew by more than the

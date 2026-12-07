@@ -1,4 +1,4 @@
-// benchmark_data - loads and runs an ARCH-COMP AFF instance from examples/benchmarks/data
+// benchmark_data - loads and runs an ARCH-COMP AFF instance from examples/data/benchmarks
 //
 // The instance files (<instance>.json and <instance>.bin) are written by
 // benchmarks/matlab/exportBenchmarkData.m from the original CORA scripts; their format is
@@ -238,7 +238,7 @@ inline Specification read_spec(const Json &spec) {
     return Specification::unsafe_set(P);
 }
 
-/// The metadata <name>.json and its binary file from examples/benchmarks/data (or
+/// The metadata <name>.json and its binary file from examples/data/benchmarks (or
 /// $CORACPP_BENCHMARK_DATA).
 inline std::pair<Json, std::string> read_instance_files(const std::string &name) {
     const std::string folder = std::getenv("CORACPP_BENCHMARK_DATA")

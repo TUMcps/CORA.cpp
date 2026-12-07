@@ -11,7 +11,7 @@ Syntax:
 Reads:
           examples/benchmarks/README.md (CORA.cpp's verdicts and times, the main tables of the
           sections AFF, NLN and AINNCS results; never copied by hand) and
-          examples/benchmarks/data/arch26_tool_times.csv (the other tools' times, with the report
+          examples/data/benchmarks/arch26_tool_times.csv (the other tools' times, with the report
           table of each and why a time does not count) and arch26_dimensions.csv (the n)
 
 Writes:
@@ -80,9 +80,9 @@ REPO = Path(__file__).resolve().parents[2]
 
 README = "examples/benchmarks/README.md"
 
-TIMES = "examples/benchmarks/data/arch26_tool_times.csv"
+TIMES = "examples/data/benchmarks/arch26_tool_times.csv"
 
-DIMS = "examples/benchmarks/data/arch26_dimensions.csv"
+DIMS = "examples/data/benchmarks/arch26_dimensions.csv"
 
 OUTPUT = "paper/generated/arch-comp-table.tex"
 

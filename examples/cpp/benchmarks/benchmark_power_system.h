@@ -1,4 +1,4 @@
-// benchmark_power_system - the power systems of TSPS25 from examples/benchmarks/data/TSPS25.json
+// benchmark_power_system - the power systems of TSPS25 from examples/data/benchmarks/TSPS25.json
 //
 // The equations are those powerSystem2cora wrote for MATLAB CORA (<case>_dyn.m, <case>_con.m),
 // kept as text by examples/python/benchmarks/power_system_data.py. parse_equation turns one into an

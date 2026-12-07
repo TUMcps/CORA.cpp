@@ -168,7 +168,7 @@ for name, agent in agents.items():
     print(f"{name:<22} {mean_return(agent):10.2f} {verdict:>10} {history['train_time']:8.1f} s {seconds:10.1f} s")
 
 # the network of Wendl et al. that is shipped with the benchmark, as the reference
-data = pathlib.Path(__file__).resolve().parents[1] / "benchmarks" / "data" / "networks"
+data = pathlib.Path(__file__).resolve().parents[1] / "data" / "benchmarks" / "networks"
 meta = json.loads((data / "nav_set.nn.json").read_text())
 numbers = np.fromfile(data / "nav_set.nn.bin", dtype=np.float64)
 shipped = [(numbers[l["W"]:l["W"] + l["out"] * l["in"]].reshape(l["out"], l["in"]),

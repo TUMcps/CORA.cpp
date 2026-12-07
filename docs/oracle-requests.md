@@ -191,7 +191,7 @@ generators and the center as a generator (an enclosure, looser than CORA's `1 + 
 generators with the center kept). CORALean has CORA's structure only over the reals
 (`Zonotope.quadMapTri`, `QuadMapTriOuter`); a float `quadMapTri` with its enclosure theorem is the
 open work (more than a day), after which CORA.cpp's `quad_map` is tested bit for bit and the 13
-instances that use it (`coverage/benchmarks.md`) move to `oracle`. Until then `contSet/zonotope/quadMap`
+instances that use it (`docs/coverage/benchmarks.md`) move to `oracle`. Until then `contSet/zonotope/quadMap`
 stays `property`.
 
 `polytope.constraints` of a vertex polytope (CORALean's `VPolytope.hPolytope`, qhull in CORA) has no
@@ -458,7 +458,7 @@ shift `g / 2` of an all-even generator); CORA's `refine` (CORALean has `Schedule
 
 `nnLeakyReLULayer`, `nnSShapeLayer`, `nnSigmoidLayer`, `nnTanhLayer` and `computeApproxPoly` are
 `oracle` by `test_lean_nn_evaluate`, which runs the order-1 lines of `evaluate.cpp`, the path of every
-AINNCS instance (`coverage/benchmarks.json`: none executes `priv_activation_poly.cpp`). CORA's ReLU is
+AINNCS instance (`docs/coverage/benchmarks.json`: none executes `priv_activation_poly.cpp`). CORA's ReLU is
 `nnLeakyReLULayer` at alpha 0, whose `computeApproxPoly` is the ReLU's line (also checked against the
 oracle's `leakyRelu` at alpha 0); sigmoid and tanh are `nnSShapeLayer`'s (`getDerBounds` is the
 bracket's derivative bracket, `computeApproxPolyCustom` Singh's line); `computeApproxPoly` at order 1
@@ -914,7 +914,7 @@ CORALean's `Polygon` is a list of convex vertex pieces (`SetUnion (VPolytope (Ve
 sums, hull, box, support bound and predicates are served (`polygon.*`) and tested bit for bit. The
 rows below have CORALean float definitions that are outer sets, not CORA's polyshape results, so
 CORA.cpp computes them by exact clipping of the convex pieces and checks the defining properties.
-They are listed under "Not comparable with CORALean" in coverage/out-of-scope.md. A bit-exact test
+They are listed under "Not comparable with CORALean" in docs/coverage/out-of-scope.md. A bit-exact test
 needs a CORALean float definition of convex clipping (Sutherland-Hodgman with its crossing points).
 
 | op (proposed) | CORALean definition today | request fields | reply |

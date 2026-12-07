@@ -1,4 +1,4 @@
-"""power_system_data - writes TSPS25 (the IEEE 14 bus power system) to examples/benchmarks/data
+"""power_system_data - writes TSPS25 (the IEEE 14 bus power system) to examples/data/benchmarks
 
 MATLAB CORA converts the power system cases of models/powerSystems/*.mat into differential-algebraic
 equations with powerSystem2cora (symbolic toolbox) and writes them to models/powerSystemsConverted
@@ -17,7 +17,7 @@ Inputs:
           the folder of the <case>_dyn.m and <case>_con.m files, and that of the cases (optional)
 
 Outputs:
-          examples/benchmarks/data/TSPS25.json
+          examples/data/benchmarks/TSPS25.json
 
 See also: benchmark_nonlinear_das_reach_arch23_powersystem.cpp, heat3d_data.py
 """
@@ -55,7 +55,7 @@ def main():
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
-DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "benchmarks", "data")
+DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "benchmarks")
 
 CASES = ["IEEE14", "IEEE14_sub1", "IEEE14_sub2", "IEEE14_fault", "IEEE14_fault_sub1"]
 

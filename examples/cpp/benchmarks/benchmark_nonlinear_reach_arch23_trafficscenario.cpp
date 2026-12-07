@@ -1,7 +1,7 @@
 // benchmark_nonlinear_reach_arch23_trafficscenario - the traffic scenario (TRAF22) of ARCH 2023
 //
 // MATLAB CORA's benchmark_nonlinear_reach_ARCH23_trafficscenario.m on the controls of
-// BEL_Putte-4_2_T-1_controls.csv (copied to examples/benchmarks/data): a kinematic car (steering
+// BEL_Putte-4_2_T-1_controls.csv (copied to examples/data/benchmarks): a kinematic car (steering
 // angle, heading, velocity, x, y) tracks a reference car under the feedback u = u_ref + K (x -
 // x_ref + v), with disturbances w and measurement errors v as inputs. Each row of the file holds
 // u_ref and K of one segment of 0.1 s, reached by alg "lin" in 20 steps from the end of the

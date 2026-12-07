@@ -2,7 +2,7 @@
 //
 // Quadrotor: x3 in [0.94, 1.06] at t = 5 from x1..x6 in [-0.4, 0.4], with CORA's poly_method
 // regression of order 1 and the splitting of verify. The network is
-// examples/benchmarks/data/networks/<name>.nn.json and .nn.bin that
+// examples/data/benchmarks/networks/<name>.nn.json and .nn.bin that
 // matlab/benchmarks/export_network_data.m writes from the script; the plant is written out as the
 // model file writes it. The line of the scripts, 'benchmark,instance,verdict,time', goes to stdout
 // (the time of verify, simulations included), the expected verdict and time of the ARCH-COMP 2026

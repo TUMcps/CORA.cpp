@@ -1,6 +1,6 @@
 // benchmark_neur_net_contr_reach_tora_heterogeneous_sigmoid - TORA heterogeneous sigmoid
 //
-// TORA with the sigmoid controller. The network is examples/benchmarks/data/networks/<name>.nn.json
+// TORA with the sigmoid controller. The network is examples/data/benchmarks/networks/<name>.nn.json
 // and .nn.bin that matlab/benchmarks/export_network_data.m writes from the script; the plant is
 // written out as the model file writes it. The line of the scripts,
 // 'benchmark,instance,verdict,time', goes to stdout (the time of verify, simulations included), the

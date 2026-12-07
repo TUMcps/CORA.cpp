@@ -1,4 +1,4 @@
-"""heat3d_data - writes HEAT03 (heat3D, 20 x 20 x 20) to examples/benchmarks/data from the model
+"""heat3d_data - writes HEAT03 (heat3D, 20 x 20 x 20) to examples/data/benchmarks from the model
 
 MATLAB CORA loads the matrix A of heat3D from models/Cora/heat3D/heat<samples>.mat, a Git LFS file
 that is not in the repository here, and MATLAB is not available. The matrices are the finite
@@ -47,7 +47,7 @@ def main(argv):
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
-DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "benchmarks", "data")
+DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "benchmarks")
 
 
 def heat_matrix(samples):

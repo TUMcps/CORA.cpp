@@ -1,5 +1,5 @@
 function exportBenchmarkData(instances, varargin)
-% exportBenchmarkData - writes the ARCH-COMP AFF instances of MATLAB CORA to benchmarks/data
+% exportBenchmarkData - writes the ARCH-COMP AFF instances of MATLAB CORA to data/benchmarks
 %
 % Each original script (examples/ARCHcompetition/linear/benchmark_linear_verify*_ARCH23_*.m)
 % runs up to its verify call, on a copy in a temporary folder; the sys, params, options and spec
@@ -14,7 +14,7 @@ function exportBenchmarkData(instances, varargin)
 %    instances - (optional) cell array of instance names, default: all
 %    coraRoot - (optional) MATLAB CORA folder, default: environment variable CORA_ROOT
 %    expected - (optional) also run verify and store its result, iterations, nrSteps, timeStep
-%    folder - (optional) output folder, default: benchmarks/data
+%    folder - (optional) output folder, default: data/benchmarks
 
 % ------------------------------ BEGIN CODE -------------------------------
 
@@ -38,7 +38,7 @@ table = { ...
 p = inputParser;
 addParameter(p, 'coraRoot', getenv('CORA_ROOT'));
 addParameter(p, 'expected', true);
-addParameter(p, 'folder', fullfile(fileparts(fileparts(mfilename('fullpath'))), 'data'));
+addParameter(p, 'folder', fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), 'data', 'benchmarks'));
 parse(p, varargin{:});
 if nargin < 1 || isempty(instances)
     instances = table(:, 2)';

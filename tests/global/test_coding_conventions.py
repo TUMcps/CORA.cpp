@@ -1009,7 +1009,7 @@ def check_nolint(issues_by_file):
     NOLINTBEGIN, in Python after the comment sign); a bare NOLINT silences every check without a word."""
     marker = re.compile(r"\bNOLINT(?:NEXTLINE|BEGIN)?\b(?!\([^)]+\):\s*\S)")
     paths = [p for pattern in ("src/**/*.cpp", "src/**/*.h", "include/**/*.h", "tests/**/*.cpp",
-                               "tests/**/*.h", "examples/**/*.cpp", "benchmarks/**/*.cpp")
+                               "tests/**/*.h", "examples/**/*.cpp")
              for p in files(pattern)]
     paths += [p for folder in ("src", "tests", "scripts", "examples") for p in files(f"{folder}/**/*.py")]
     for path in paths:
@@ -1033,8 +1033,8 @@ def check_portable_types(issues_by_file):
 
 def check_layout_of_the_rest(issues_by_file):
     """The layout of every C++ and Python file outside src/ and include/ (checked with their
-    other rules): tests, examples, benchmarks, scripts."""
-    for folder in ("tests", "examples", "benchmarks", "scripts"):
+    other rules): tests (the micro-benchmarks of tests/performance included), examples, scripts."""
+    for folder in ("tests", "examples", "scripts"):
         for pattern in ("**/*.cpp", "**/*.h", "**/*.py"):
             for path in files(f"{folder}/{pattern}"):
                 found = layout.check_file(rel(path), read_lines(path))
@@ -1046,7 +1046,7 @@ def check_layout_of_other_files(issues_by_file):
     """The layout of the shell, CMake and .def files (layout.check_other_file): docstring, author
     block, the BEGIN CODE and END OF CODE markers, a comment per 20 lines of code."""
     # the files by pattern; a build directory is skipped
-    patterns = ("CMakeLists.txt", "*/CMakeLists.txt", "benchmarks/*/CMakeLists.txt", "tests/*/*/CMakeLists.txt",
+    patterns = ("CMakeLists.txt", "*/CMakeLists.txt", "tests/*/*/CMakeLists.txt",
                 "scripts/**/*.sh", "scripts/**/*.cmake", "include/**/*.def", "src/**/*.def")
     for path in sorted({p for pattern in patterns for p in files(pattern)}):
         if "/build" in rel(path) or rel(path).startswith("build"):

@@ -167,8 +167,8 @@ class BackingReport(unittest.TestCase):
         self.assertEqual(bench.missing_files(self.root, {"B": measured["B"], "C": measured["C"]}), [])
 
     def test_files_flag_fails_on_a_benchmarks_json_with_a_missing_file(self):
-        (self.root / "coverage").mkdir()
-        (self.root / "coverage" / "benchmarks.json").write_text(
+        (self.root / "docs" / "coverage").mkdir(parents=True)
+        (self.root / "docs" / "coverage" / "benchmarks.json").write_text(
             json.dumps({"instances": {"A": {"lines": {"src/gone.cpp": [3]}}}}), encoding="utf-8")
         script = ROOT / "scripts" / "coverage" / "benchmarks.py"
         # a copy of the script under the fake root: REPO is the root two levels above it

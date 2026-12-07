@@ -2,7 +2,7 @@
 //
 // Cart pole: x1, x3, x4 in [-0.001, 0.001] for t in [8, 10], from the script's initial set and from
 // the report's (0.4 times the radius of the script's). The network is
-// examples/benchmarks/data/networks/<name>.nn.json and .nn.bin that
+// examples/data/benchmarks/networks/<name>.nn.json and .nn.bin that
 // matlab/benchmarks/export_network_data.m writes from the script; the plant is written out as the
 // model file writes it. The line of the scripts, 'benchmark,instance,verdict,time', goes to stdout
 // (the time of verify, simulations included), the expected verdict and time of the ARCH-COMP 2026
