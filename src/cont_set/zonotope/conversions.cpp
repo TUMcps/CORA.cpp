@@ -24,16 +24,16 @@
 //           poly - a polynomial zonotope of dimension n
 //           method - how the zonotope is found, by the set:
 //             "nullSpace" (default)   cZ: through the null space of the constraints
-//             "reduce"                cZ: after a reduction of the constraints
+//             "reduce"                cZ: with fewer generators, the constraints dropped
 //             "outer:box" (default)   E: the box around the ellipsoid
 //             "inner:box"             E: the box inside the ellipsoid
 //             "outer" (default)       P: a zonotope that contains the polytope
-//             "inner"                 P: a zonotope inside the polytope
-//             "exact"                 P: the polytope is the zonotope
+//             "inner"                 P: Error::not_supported
+//             "exact"                 P: Error::not_supported
 //
 // Outputs:
 //           Z - the zonotope: exact for a box, otherwise a zonotope that contains the set or, for
-//             "inner", lies in it
+//             "inner:box", lies in it
 //
 // See also: zonotope, Interval::zonotope, Capsule::zonotope
 

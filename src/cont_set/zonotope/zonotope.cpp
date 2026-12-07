@@ -7,16 +7,33 @@
 //
 // Syntax:
 //           Zonotope Z(c, G);
-//           Zonotope A = Zonotope::matrix(C, G);
+//           Zonotope A = Zonotope::matrix(M, G);
+//           Zonotope Z(I);
+//           Zonotope Z(C);
+//           Zonotope Z(cZ);
+//           Zonotope Z(E);
+//           Zonotope Z(P);
+//           Zonotope Z(bundle);
+//           Zonotope Z(poly);
+//           Zonotope Z = Zonotope::origin(n);
 //
 // Inputs:
 //           c - center (batch..., n)
 //           G - generators (batch..., h, n), one per row; of a matrix zonotope (batch..., h, r, c)
-//           C - center of a matrix zonotope (batch..., r, c)
+//           M - center of a matrix zonotope (batch..., r, c)
+//           I - a box of dimension n
+//           C - a capsule of dimension n
+//           cZ - a constrained zonotope of dimension n; with a method: conversions.cpp
+//           E - an ellipsoid of dimension n; with a method: conversions.cpp
+//           P - a polytope of dimension n; with a method: conversions.cpp
+//           bundle - a zonotope bundle of dimension n
+//           poly - a polynomial zonotope of dimension n
+//           n - the dimension
 //
 // Outputs:
-//           Z - the zonotope with center c and generators G
-//           A - the matrix zonotope with center C and generators G
+//           Z - the zonotope with center c and generators G; the zonotope of I; one that contains
+//             the other set; the zonotope {0}
+//           A - the matrix zonotope with center M and generators G
 //
 // See also: generate_random, Interval::Interval
 

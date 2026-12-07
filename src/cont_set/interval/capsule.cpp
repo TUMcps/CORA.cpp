@@ -20,7 +20,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA authors: Matthias Althoff
+// CORA authors: Niklas Kochdumper
 // CORA: contSet/@interval/capsule.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

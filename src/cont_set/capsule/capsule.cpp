@@ -9,14 +9,22 @@
 //           Capsule C(c);
 //           Capsule C(c, g);
 //           Capsule C(c, g, r);
+//           Capsule C(I);
+//           Capsule C(Z);
+//           Capsule C = Capsule::empty(n);
+//           Capsule C = Capsule::origin(n);
 //
 // Inputs:
 //           c - center (batch..., n)
 //           g - generator (batch..., n); default 0
 //           r - radius (batch...), nonnegative, or one number for every member; default 0
+//           I - a box of dimension n, not empty
+//           Z - a zonotope of dimension n, not a batch
+//           n - the dimension
 //
 // Outputs:
-//           C - the capsule with center c, generator g and radius r
+//           C - the capsule with center c, generator g and radius r; the one that contains I or Z;
+//             the empty capsule; the capsule {0}
 //
 // See also: empty, origin, conversions
 

@@ -982,7 +982,6 @@ src/nn/neural_network/generator_reduction.cpp
 src/nn/neural_network/group_sort.cpp
 src/nn/neural_network/linear_layers.cpp
 src/nn/neural_network/nonlinear_layers.cpp
-src/nn/neural_network/nonlinear_sys_dt.cpp
 src/nn/neural_network/private/priv_activation_poly.cpp
 src/nn/neural_network/private/priv_activation_poly.h
 src/nn/neural_network/private/priv_layers.h

@@ -20,7 +20,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA authors: Matthias Althoff
+// CORA authors: Niklas Kochdumper
 // CORA: contSet/@zonotope/capsule.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //

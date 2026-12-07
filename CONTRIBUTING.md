@@ -76,8 +76,9 @@ checks it for all of them (rules in `scripts/ci/layout.py`, tests in `tests/glob
 
      - A set states its definition and a system its state and output equation on a line of its own below the
        first line (indented like the sections, an empty line above and below), in the class header and in
-       `<class>.cpp`, the same line. These two files also have the same `Syntax`, `Inputs` and `Outputs`: the
-       constructors and the factories of the class. An abstract class has no `Syntax`.
+       `<class>.cpp`, the same line. These two files also have the same `Syntax`, `Inputs` and `Outputs`: every way
+       to build the class, with its conversions from other sets and its factories (`empty`, `origin`, `matrix`). The
+       options of a conversion are in `conversions.cpp`. An abstract class has no `Syntax`.
      - The first line says what the file is or does. It is no `<name> - the <name> of <Class>`, and neither it nor
        a `///` comment describes the code as "CORA's ..." or "CORALean's ...": the provenance is in the
        `CORA:` tags (and `// CORALean: <path>` for a statement that rests on a proof or a definition there)

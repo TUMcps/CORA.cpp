@@ -21,7 +21,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA authors: Niklas Kochdumper
 // CORA: contSet/@zonotope/polyZonotope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
