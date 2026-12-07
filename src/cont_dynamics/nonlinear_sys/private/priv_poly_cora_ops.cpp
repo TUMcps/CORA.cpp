@@ -32,10 +32,17 @@
 
 #include "cont_dynamics/linear_sys/private/priv_float_scalars.h"
 #include "cont_dynamics/nonlinear_sys/private/priv.h"
+#include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "cont_dynamics/nonlinear_sys/private/priv_poly_adaptive.h"
 #include "cont_set/poly_zonotope/private/priv.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
+#include "cora/cont_set/zonotope/zonotope.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <utility>
+#include <vector>
 
 using namespace cora::sets;
 

@@ -21,7 +21,6 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "global/expr/private/priv_expr_maker.h"
 #include "global/expr/private/priv_node.h"

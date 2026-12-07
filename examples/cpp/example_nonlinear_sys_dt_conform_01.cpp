@@ -22,12 +22,19 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/conformance.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/expr.h"
 #include "cora/global/rng.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <chrono>
+#include <cstddef>
+#include <cstdint>
 #include <iostream>
 #include <string>
 #include <vector>

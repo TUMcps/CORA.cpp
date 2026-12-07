@@ -20,8 +20,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/cont_set.h"
 
+#include <cstdint>
 #include <string>
 
 namespace cora::sets {

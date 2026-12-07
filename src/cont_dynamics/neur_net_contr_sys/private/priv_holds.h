@@ -22,11 +22,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
+#include "cora/cont_set/zonotope/zonotope.h"
 
 #include "cora/global/tensor/tolerance.h"
 
 #include <cmath>
+#include <cstddef>
 
 namespace cora::dynamics {
 

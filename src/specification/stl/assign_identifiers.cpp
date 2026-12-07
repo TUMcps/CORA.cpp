@@ -22,7 +22,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/settings.h"
 #include "cora/specification/stl.h"
+
+#include <cstdint>
+#include <utility>
+#include <vector>
 
 namespace cora::specification {
 

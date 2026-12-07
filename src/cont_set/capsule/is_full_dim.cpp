@@ -28,6 +28,8 @@
 
 #include "cont_set/capsule/private/priv.h"
 #include "cora/cont_set/capsule/capsule.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 
 namespace cora::sets {
 

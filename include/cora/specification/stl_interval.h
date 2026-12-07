@@ -29,8 +29,9 @@
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/tensor/tolerance.h"
 
+#include <cstdint>
 #include <iosfwd>
-#include <limits>
+#include <optional>
 #include <string>
 
 namespace cora::specification {

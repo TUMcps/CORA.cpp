@@ -14,7 +14,9 @@
 
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/global/oracle/capsule.h"
+#include "cora/global/tensor/tensor.h"
 #include "oracle_testing.h"
+#include "testing.h"
 
 using namespace cora;
 using namespace cora::sets;

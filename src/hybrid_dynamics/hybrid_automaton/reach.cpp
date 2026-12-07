@@ -30,12 +30,24 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "global/format.h"
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_set/set.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h"
+#include "cora/specification/specification.h"
 #include "hybrid_dynamics/location/private/priv.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <deque>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
 
 using namespace cora::sets;
 using namespace cora::specification;

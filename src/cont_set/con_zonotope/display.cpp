@@ -29,6 +29,8 @@
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "global/format.h"
 
+#include <string>
+
 namespace cora::sets {
 
 

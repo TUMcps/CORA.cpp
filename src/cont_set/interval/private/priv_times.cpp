@@ -12,6 +12,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/private/priv_times.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <utility>
 
 namespace cora::sets {
 

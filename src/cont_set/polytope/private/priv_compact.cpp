@@ -35,11 +35,15 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/polytope/private/priv.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <numeric>
+#include <utility>
+#include <vector>
 
 namespace cora::sets {
 

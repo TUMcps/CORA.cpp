@@ -24,11 +24,14 @@
 
 #include "cora/cora.h"
 
+#include <cstdint>
 #include <functional>
 #include <iostream>
 #include <map>
 #include <numeric>
+#include <optional>
 #include <string>
+#include <vector>
 
 
 using namespace cora;

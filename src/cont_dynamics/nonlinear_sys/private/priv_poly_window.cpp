@@ -35,10 +35,20 @@
 
 #include "cont_dynamics/linear_sys/private/priv_closed_form_step.h"
 #include "cont_dynamics/linear_sys/private/priv_float_scalars.h"
+#include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "cont_dynamics/nonlinear_sys/private/priv_poly_adaptive.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <utility>
+#include <vector>
 
 using namespace cora::sets;
 

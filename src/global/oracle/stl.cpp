@@ -12,14 +12,20 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/stl.h"
+#include "cora/global/oracle/json.h"
+#include "cora/global/oracle/request.h"
+#include "cora/specification/stl.h"
+#include "cora/specification/stl_interval.h"
 
 #include "cora/global/error.h"
 #include "cora/global/oracle/tensor.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <string>
 #include <utility>
+#include <vector>
 
 using namespace cora::specification;
 

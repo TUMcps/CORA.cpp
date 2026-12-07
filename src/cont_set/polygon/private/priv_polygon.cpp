@@ -23,9 +23,12 @@
 
 #include "cont_set/polygon/private/priv.h"
 #include "cora/cont_set/polygon/polygon.h"
+#include "cora/cont_set/polytope/polytope.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <cmath>
 #include <utility>
+#include <vector>
 
 namespace cora::sets {
 

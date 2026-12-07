@@ -21,7 +21,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
-#include "testing.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <cstdlib>
+#include <vector>
 
 namespace test {
 

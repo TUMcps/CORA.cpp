@@ -25,7 +25,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_set/con_poly_zono/private/priv.h"
+#include "cora/cont_set/con_poly_zono/con_poly_zono.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+
 
 namespace cora::sets {
 

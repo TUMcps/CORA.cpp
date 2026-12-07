@@ -28,15 +28,16 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms.h"
-#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/cont_set/con_poly_zono/con_poly_zono.h"
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
+#include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "cora/cont_set/empty_set/empty_set.h"
 #include "cora/cont_set/fullspace/fullspace.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/level_set/level_set.h"
+#include "cora/cont_set/mask.h"
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/cont_set/polygon/polygon.h"
 #include "cora/cont_set/polytope/polytope.h"
@@ -44,14 +45,22 @@
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/backend/host.h"
-#include "cora/global/backend/lean.h"
+#include "cora/global/error.h"
 #include "cora/global/options.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <memory>
 #include <optional>
 #include <pybind11/numpy.h>
 #include <pybind11/stl.h>
+#include <string>
+#include <type_traits>
+#include <utility>
 #include <variant>
+#include <vector>
 #ifdef CORACPP_PYTHON_TORCH // NOLINT(backend): the bindings convert to torch tensors
 #include "cora/global/backend/torch.h"
 #include <torch/extension.h>

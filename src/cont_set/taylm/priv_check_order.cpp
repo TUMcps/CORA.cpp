@@ -22,8 +22,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/taylm/private/priv_check_order.h"
-#include "cora/cont_set/taylm/taylm.h"
-#include "global/format.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+
+#include <string>
 
 namespace cora::sets {
 

@@ -30,10 +30,12 @@
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/tensor/tensor.h"
 
+#include <cstdint>
 #include <optional>
 #include <utility>
-#include <vector>
 
 namespace cora::dynamics {
 // The System --------------------------------------------------------------------------------------

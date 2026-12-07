@@ -28,6 +28,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/within_tol.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 
 namespace cora {
 

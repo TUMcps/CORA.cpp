@@ -15,6 +15,7 @@
 #include "cora/specification/stl.h"
 
 #include <cmath>
+#include <cstddef>
 #include <vector>
 
 namespace stl_test {

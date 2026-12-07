@@ -25,9 +25,14 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/ellipsoid/private/priv.h"
+#include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
-#include "global/format.h"
+#include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
 #include "global/sphere.h"
+
+#include <cstddef>
+#include <vector>
 
 namespace cora::sets {
 

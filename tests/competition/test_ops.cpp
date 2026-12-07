@@ -14,7 +14,6 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
-#include "probes.h"
 #include "sets/lp.h"
 #include "sets/sets.h"
 
@@ -22,7 +21,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <iostream>
-#include <vector>
+#include <limits>
+#include <string>
 
 using namespace cora::comp;
 using cora::Rng;

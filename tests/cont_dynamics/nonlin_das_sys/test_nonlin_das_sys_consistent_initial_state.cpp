@@ -14,7 +14,16 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
+#include "cora/global/error.h"
+#include "cora/global/expr.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "testing.h"
+
+#include <cmath>
+#include <functional>
+#include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::dynamics;

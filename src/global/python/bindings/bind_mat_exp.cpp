@@ -11,7 +11,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/interval/interval.h"
+#include "cora/global/error.h"
 #include "global/python/bindings/bindings.h"
+
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <utility>
 
 using namespace cora;
 using namespace cora::python;

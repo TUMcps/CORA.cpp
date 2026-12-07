@@ -12,7 +12,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
+#include "cora/global/oracle/interval.h"
+#include "cora/global/oracle/interval_matrix.h"
 #include "oracle_testing.h"
+#include "testing.h"
+
+#include <utility>
 
 using namespace cora;
 using namespace cora::sets;

@@ -24,6 +24,8 @@
 
 #include "cora/cont_set/fullspace/fullspace.h"
 
+#include <string>
+
 namespace cora::sets {
 
 

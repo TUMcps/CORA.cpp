@@ -24,6 +24,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "nn/train/private/priv_train.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/train/options.h"
+#include "cora/nn/train/train.h"
 
 #include "cora/global/backend/torch.h"
 #include "cora/global/error.h"
@@ -31,7 +35,15 @@
 #include "cora/nn/train/module.h"
 #include "cora/nn/train/optimizer.h"
 #include "cora/nn/train/trainer.h"
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
 #include <mutex>
+#include <optional>
+#include <ostream>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace cora::nn {
 

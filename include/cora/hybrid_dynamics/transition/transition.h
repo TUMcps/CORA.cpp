@@ -22,9 +22,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
-#include "cora/cont_set/polytope/polytope.h"
 #include "cora/hybrid_dynamics/linear_reset/linear_reset.h"
 #include "cora/hybrid_dynamics/region.h"
+
+#include <cstdint>
 
 namespace cora::dynamics {
 

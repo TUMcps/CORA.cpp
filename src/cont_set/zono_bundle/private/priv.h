@@ -20,6 +20,11 @@
 
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <cstdint>
+#include <vector>
 
 namespace cora::sets {
 // Checks ------------------------------------------------------------------------------------------

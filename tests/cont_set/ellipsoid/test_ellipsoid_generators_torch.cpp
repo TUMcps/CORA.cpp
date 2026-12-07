@@ -10,7 +10,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cont_set/zonotope/zonotope_gradients.h"
+#include "cora/global/tensor/tensor.h"
 #include "ellipsoid_gradients.h"
+#include "testing.h"
 
 using namespace cora;
 using test::Inputs;

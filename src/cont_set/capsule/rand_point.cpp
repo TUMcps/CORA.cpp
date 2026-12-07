@@ -31,8 +31,15 @@
 
 #include "cont_set/capsule/private/priv.h"
 #include "cora/cont_set/capsule/capsule.h"
+#include "cora/global/error.h"
 #include "cora/global/rng.h"
-#include "global/format.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
 
 namespace cora::sets {
 

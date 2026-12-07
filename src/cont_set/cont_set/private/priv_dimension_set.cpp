@@ -20,8 +20,11 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/dimension_set.h"
+#include "cora/global/error.h"
 
+#include <cstdint>
 #include <string>
+#include <vector>
 
 namespace cora::sets::detail {
 

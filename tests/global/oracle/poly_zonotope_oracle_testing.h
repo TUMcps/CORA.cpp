@@ -21,9 +21,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
-#include "cora/global/oracle/poly_zonotope.h"
+#include "cora/global/tensor/tensor.h"
 #include "oracle_testing.h"
 
+#include <cstddef>
+#include <cstdint>
+#include <utility>
 #include <vector>
 
 namespace test::oracle {

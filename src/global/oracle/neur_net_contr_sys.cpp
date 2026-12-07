@@ -25,8 +25,20 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/neur_net_contr_sys.h"
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/global/expr.h"
+#include "cora/global/oracle/neural_network.h"
+#include "cora/global/oracle/request.h"
+#include "cora/global/oracle/tensor.h"
+#include "cora/global/oracle/zonotope.h"
 
+#include <cstdint>
+#include <optional>
 #include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
 
 using namespace cora::dynamics;
 using namespace cora::tensor;

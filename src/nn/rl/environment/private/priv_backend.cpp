@@ -13,6 +13,8 @@
 
 #include "nn/rl/environment/private/priv_backend.h"
 
+#include <string>
+
 namespace cora::nn::rl {
 
 

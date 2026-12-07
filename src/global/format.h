@@ -18,6 +18,7 @@
 #include "cora/global/tensor/tensor.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <cstdio>
 #include <fstream>
 #include <string>

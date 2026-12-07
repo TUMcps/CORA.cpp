@@ -21,8 +21,17 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/nn/rl/replay_buffer.h"
 #include "rl_testing.h"
+#include "testing.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <vector>
 
 using namespace cora;
 using namespace cora::nn;

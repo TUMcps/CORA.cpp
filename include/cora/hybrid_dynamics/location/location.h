@@ -27,9 +27,11 @@
 #include "cora/cont_dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
-#include "cora/cont_set/polytope/polytope.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/hybrid_dynamics/region.h"
 #include "cora/hybrid_dynamics/transition/transition.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <variant>

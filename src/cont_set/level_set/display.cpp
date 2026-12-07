@@ -27,6 +27,8 @@
 
 #include "cora/cont_set/level_set/level_set.h"
 
+#include <string>
+
 namespace cora::sets {
 
 

@@ -26,6 +26,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/private/priv.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <cstdint>
 
 namespace cora::sets {
 

@@ -32,12 +32,18 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_set/poly_zonotope/private/priv.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
 #include "cora/global/tensor/tolerance.h"
-#include "global/format.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <iterator>
 #include <optional>
+#include <string>
+#include <vector>
 
 namespace cora::sets {
 

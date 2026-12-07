@@ -21,15 +21,20 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "nn/neural_network/private/priv_activation_poly.h"
+#include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/nn/neural_network/neural_network.h"
 #include "nn/neural_network/private/priv_layers.h"
 
 #include "cora/global/tensor/tolerance.h"
-#include "global/format.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <limits>
 #include <optional>
+#include <utility>
+#include <vector>
 
 namespace cora::nn {
 

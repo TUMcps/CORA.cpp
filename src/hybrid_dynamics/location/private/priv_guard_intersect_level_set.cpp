@@ -30,7 +30,15 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/level_set/level_set.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
+#include "cora/cont_set/set.h"
+#include "cora/global/error.h"
 #include "hybrid_dynamics/location/private/priv.h"
+
+#include <optional>
+#include <vector>
 
 using namespace cora::sets;
 

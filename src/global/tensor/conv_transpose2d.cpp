@@ -29,22 +29,10 @@
 #include "global/tensor/private/priv_check_conv.h"
 #include "global/tensor/private/priv_conv_out.h"
 
-#include "cora/global/backend/eigen.h"
-#include "cora/global/backend/lean.h"
-#ifdef CORACPP_TORCH
-#include "cora/global/backend/torch.h"
-#endif
-
-#include "cora/global/tensor/tolerance.h"
-#include <algorithm>
-#include <atomic>
+#include <array>
 #include <cmath>
+#include <cstdint>
 #include <cstdlib>
-#include <limits>
-#include <map>
-#include <mutex>
-#include <numeric>
-#include <ostream>
 
 namespace cora {
 

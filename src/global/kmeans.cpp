@@ -36,13 +36,17 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "global/kmeans.h"
+#include "cora/global/tensor/tensor.h"
 
 #include "cora/global/error.h"
 #include "cora/global/rng.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <limits>
+#include <utility>
 #include <vector>
 
 namespace cora {

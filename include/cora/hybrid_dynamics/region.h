@@ -25,7 +25,10 @@
 
 #include "cora/cont_set/level_set/level_set.h"
 #include "cora/cont_set/polytope/polytope.h"
+#include "cora/global/error.h"
 
+#include <cstdint>
+#include <string>
 #include <variant>
 
 namespace cora::dynamics {

@@ -18,6 +18,11 @@
 #include "cora/global/oracle/location.h"
 #include "hybrid_dynamics/location/private/priv.h"
 #include "oracle_testing.h"
+#include "testing.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <vector>
 
 using namespace cora;
 using namespace cora::dynamics;

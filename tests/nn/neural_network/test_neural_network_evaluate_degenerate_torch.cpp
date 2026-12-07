@@ -16,9 +16,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/backend/torch.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "testing.h"
 
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
 #include <torch/torch.h>
 
 #include <cmath>

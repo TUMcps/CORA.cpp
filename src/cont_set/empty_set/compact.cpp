@@ -26,6 +26,10 @@
 
 #include "cora/cont_set/empty_set/empty_set.h"
 #include "cora/cont_set/set.h"
+#include "cora/global/tensor/tolerance.h"
+
+#include <optional>
+#include <string>
 
 namespace cora::sets {
 

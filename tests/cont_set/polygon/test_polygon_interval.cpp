@@ -10,9 +10,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/interval/interval.h"
+#include "cora/global/settings.h"
 #include "polygon_testing.h"
+#include "testing.h"
 
 #include <cmath>
+#include <string>
 
 using namespace cora;
 using namespace cora::sets;

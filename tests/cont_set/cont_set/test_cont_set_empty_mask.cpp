@@ -11,7 +11,12 @@
 
 #include "cora/cont_set/empty_mask.h"
 #include "cora/cont_set/interval/interval.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
 #include "testing.h"
+
+#include <cstdint>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

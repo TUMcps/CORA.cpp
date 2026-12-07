@@ -20,10 +20,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/polygon/polygon.h"
-#include "cora/cont_set/registry.h"
+#include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/rng.h"
+#include "cora/global/tensor/tensor.h"
 #include "testing.h"
 
+#include <cstddef>
+#include <cstdint>
 #include <vector>
 
 namespace test {

@@ -11,7 +11,16 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_set/cont_set.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "global/python/bindings/bindings.h"
+
+#include <optional>
+#include <utility>
+#include <vector>
 
 using namespace cora;
 using namespace cora::python;

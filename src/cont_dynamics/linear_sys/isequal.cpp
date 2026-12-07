@@ -31,7 +31,14 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
+
+#include <cstdint>
+#include <optional>
+#include <vector>
 
 namespace cora::dynamics {
 

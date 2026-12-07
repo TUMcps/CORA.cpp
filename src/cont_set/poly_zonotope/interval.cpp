@@ -24,8 +24,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_set/poly_zonotope/private/priv.h"
-#include "global/format.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
+
 
 namespace cora::sets {
 

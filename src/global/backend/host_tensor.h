@@ -21,12 +21,15 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/global/backend/host.h"
-#include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/threads.h"
 
+#include <array>
+#include <cstdint>
 #include <memory>
+#include <span>
+#include <utility>
+#include <vector>
 
 namespace cora::host {
 // Shapes ------------------------------------------------------------------------------------------

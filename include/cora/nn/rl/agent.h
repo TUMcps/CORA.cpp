@@ -50,11 +50,16 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/rl/actor.h"
 #include "cora/nn/rl/critic.h"
 #include "cora/nn/rl/environment.h"
+#include "cora/nn/rl/losses.h"
+#include "cora/nn/rl/options.h"
 #include "cora/nn/rl/replay_buffer.h"
 
+#include <cstddef>
+#include <cstdint>
 #include <memory>
 #include <ostream>
 #include <string>

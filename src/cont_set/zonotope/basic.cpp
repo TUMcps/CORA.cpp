@@ -7,7 +7,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
-#include "global/format.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <cstdint>
 
 namespace cora::sets {
 

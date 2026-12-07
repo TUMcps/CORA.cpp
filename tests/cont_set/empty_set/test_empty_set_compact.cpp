@@ -12,6 +12,7 @@
 
 #include "cora/cont_set/empty_set/empty_set.h"
 #include "cora/cont_set/set.h"
+#include "cora/global/settings.h"
 #include "testing.h"
 
 using namespace cora;

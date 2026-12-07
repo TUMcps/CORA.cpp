@@ -24,10 +24,11 @@
 #include "cora/global/settings.h"
 #include "cora/global/sparse_matrix.h"
 
-#include <algorithm>
-#include <numeric>
-#include <string>
+#include <cstddef>
+#include <cstdint>
 #include <tuple>
+#include <utility>
+#include <vector>
 
 namespace cora {
 

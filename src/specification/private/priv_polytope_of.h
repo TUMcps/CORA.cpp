@@ -23,6 +23,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/polytope/polytope.h"
+#include "cora/cont_set/set.h"
 
 namespace cora::specification {
 

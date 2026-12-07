@@ -28,6 +28,14 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/polytope/private/priv.h"
+#include "cora/cont_set/polytope/polytope.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tolerance.h"
+
+#include <cstdint>
+#include <string>
+#include <vector>
 
 namespace cora::sets {
 

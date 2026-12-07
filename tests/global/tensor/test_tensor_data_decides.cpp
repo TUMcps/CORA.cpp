@@ -10,10 +10,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "testing.h"
 
-#include <stdexcept>
+#include <exception>
+#include <string>
+#include <vector>
+
 
 using namespace cora;
 using test::check;

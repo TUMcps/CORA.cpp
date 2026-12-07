@@ -35,8 +35,15 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys_dt/private/priv_go.h"
+#include "cora/cont_dynamics/conformance.h"
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <cstdint>
+#include <optional>
+#include <string>
 
 namespace cora::dynamics {
 

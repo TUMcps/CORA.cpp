@@ -10,6 +10,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cont_set/zonotope/zonotope_gradients.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/global/tensor/tensor.h"
+#include "testing.h"
 #include "zono_bundle_gradients.h"
 
 using namespace cora;

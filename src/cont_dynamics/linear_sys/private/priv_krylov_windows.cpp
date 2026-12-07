@@ -50,10 +50,17 @@
 #include "cont_dynamics/linear_sys/private/priv_krylov_rounding.h"
 #include "cont_dynamics/linear_sys/private/priv_verify_exp_ball.h"
 #include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace cora::dynamics {
 

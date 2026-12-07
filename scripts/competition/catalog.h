@@ -12,6 +12,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include <cstddef>
 #include <string>
 
 namespace cora::comp {

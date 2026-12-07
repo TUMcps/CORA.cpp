@@ -11,7 +11,18 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
 #include "global/python/bindings/bindings.h"
+
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
 
 using namespace cora;
 using namespace cora::python;
@@ -114,6 +125,7 @@ void bind_linear_sys(py::module_ &m) {
                  // custom_backward: hand-written backward pass of the matrix exponential (torch)
                  const auto t = [&](const py::object &o, const char *what) {
 #ifdef CORACPP_PYTHON_TORCH
+#include "cora/global/backend/torch.h"
                      if (custom_backward)
                          return from_torch(py::cast<torch::Tensor>(o), true);
 #endif

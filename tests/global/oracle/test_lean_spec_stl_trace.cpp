@@ -14,13 +14,18 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/oracle/request.h"
 #include "cora/global/oracle/stl.h"
 #include "cora/global/oracle/tensor.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/specification/stl.h"
 #include "oracle_testing.h"
+#include "testing.h"
 
 #include <algorithm>
+#include <cstdint>
+#include <vector>
 
 using namespace cora;
 using namespace cora::specification;

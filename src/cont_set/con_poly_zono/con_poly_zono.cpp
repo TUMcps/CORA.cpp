@@ -41,13 +41,23 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/con_poly_zono/con_poly_zono.h"
 #include "cont_set/con_poly_zono/private/priv.h"
+#include "cora/cont_set/con_zonotope/con_zonotope.h"
+#include "cora/cont_set/cont_set.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/poly_level_set/poly_level_set.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
+#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
-#include "global/format.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <cmath>
-#include <sstream>
+#include <cstdint>
+#include <string>
 #include <utility>
+#include <vector>
 
 namespace cora::sets {
 

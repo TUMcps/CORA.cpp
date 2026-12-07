@@ -10,7 +10,15 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "con_zonotope_testing.h"
+#include "cora/cont_set/con_zonotope/con_zonotope.h"
+#include "cora/global/error.h"
+#include "cora/global/rng.h"
+#include "cora/global/settings.h"
+#include "testing.h"
+
+#include <optional>
+#include <string>
+
 
 using namespace cora;
 using namespace cora::sets;

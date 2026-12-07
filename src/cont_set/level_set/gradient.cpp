@@ -22,10 +22,14 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/level_set/level_set.h"
-#include "global/format.h"
+#include "cora/global/error.h"
+#include "cora/global/expr.h"
+#include "cora/global/settings.h"
 
-#include <algorithm>
-#include <unordered_set>
+#include <cstddef>
+#include <cstdint>
+#include <string>
+
 
 using namespace cora::tensor;
 

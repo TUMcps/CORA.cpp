@@ -7,8 +7,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "testing.h"
+
+#include <string>
 
 using namespace cora;
 using test::check;

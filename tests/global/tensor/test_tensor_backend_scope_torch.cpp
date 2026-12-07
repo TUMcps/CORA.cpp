@@ -12,6 +12,7 @@
 #include "testing.h"
 
 #include <cmath>
+#include <cstddef>
 #include <vector>
 
 using namespace cora;

@@ -50,8 +50,12 @@
 
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cont_set/cont_set/private/priv_set_type.h"
+#include "cora/cont_set/con_zonotope/con_zonotope.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
 #include "cora/global/tensor/tolerance.h"
 #include <optional>
+#include <string>
 
 namespace cora::sets {
 

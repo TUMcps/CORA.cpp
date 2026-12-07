@@ -22,10 +22,15 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_dynamics/nonlin_das_sys/private/priv_second.h"
 #include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
+#include "cora/global/expr.h"
+#include "cora/global/tensor/tensor.h"
 
-#include <mutex>
+#include <cstddef>
+#include <cstdint>
+#include <utility>
+#include <vector>
+
 
 using namespace cora::tensor;
 

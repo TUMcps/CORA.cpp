@@ -15,12 +15,21 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
+#include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/polytope/polytope.h"
+#include "cora/global/error.h"
 #include "cora/global/rng.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/specification/specification.h"
 #include "neur_net_contr_sys_fixture.h"
 #include "testing.h"
 
 #include <cmath>
+#include <cstddef>
+#include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

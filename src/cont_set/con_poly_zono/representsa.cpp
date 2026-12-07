@@ -22,13 +22,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_set/con_poly_zono/private/priv.h"
+#include "cora/cont_set/con_poly_zono/con_poly_zono.h"
 #include "cora/global/error.h"
-#include "global/format.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tolerance.h"
 
 #include <cmath>
-#include <sstream>
-#include <utility>
+#include <string>
+#include <vector>
 
 namespace cora::sets {
 

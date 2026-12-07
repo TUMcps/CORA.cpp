@@ -18,7 +18,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/train/loss.h"
+#include "cora/nn/train/options.h"
 #include "nn/train/private/priv_losses.h"
+
+#include <memory>
+#include <type_traits>
+#include <variant>
 
 namespace cora::nn {
 

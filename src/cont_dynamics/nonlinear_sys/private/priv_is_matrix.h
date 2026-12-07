@@ -11,7 +11,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <cstdint>
+
 
 namespace cora::dynamics {
 

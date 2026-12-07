@@ -28,6 +28,10 @@
 
 #include "cont_set/polygon/private/priv.h"
 #include "cora/cont_set/polygon/polygon.h"
+#include "cora/global/settings.h"
+
+#include <utility>
+#include <vector>
 
 namespace cora::sets {
 

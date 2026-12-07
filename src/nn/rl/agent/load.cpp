@@ -29,13 +29,23 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/settings.h"
+#include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/rl/agent.h"
+#include "cora/nn/rl/options.h"
+#include "cora/nn/train/module.h"
+#include "cora/nn/train/options.h"
 #include "nn/rl/agent/private/priv_format.h"
 
 #include "cora/global/backend/torch.h"
 #include "cora/global/error.h"
 
+#include <cstddef>
+#include <cstdint>
+#include <memory>
+#include <string>
 #include <torch/serialize.h>
+#include <vector>
 
 namespace cora::nn::rl {
 

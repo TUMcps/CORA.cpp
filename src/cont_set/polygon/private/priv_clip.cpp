@@ -22,9 +22,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/polygon/private/priv.h"
+#include "cora/cont_set/cont_set.h"
 
 #include <algorithm>
 #include <cstddef>
+#include <utility>
+#include <vector>
 
 namespace cora::sets {
 

@@ -30,14 +30,20 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/oracle/polytope.h"
-#include "cora/global/tensor/tolerance.h"
+#include "cora/global/tensor/tensor.h"
 #include "oracle_testing.h"
+#include "testing.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <numeric>
+#include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

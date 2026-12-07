@@ -15,9 +15,19 @@
 
 #include "cora/global/backend/torch.h"
 #include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/global/threads.h"
 
 #include <ATen/ScalarOps.h>
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <memory>
+#include <span>
+#include <string>
+#include <utility>
+#include <vector>
 
 #include <limits>
 #include <mutex>

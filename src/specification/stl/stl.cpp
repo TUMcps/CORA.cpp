@@ -32,10 +32,11 @@
 
 #include "specification/stl/private/priv_node.h"
 
-#include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
-#include <sstream>
+#include <memory>
+#include <string>
 #include <tuple>
 
 namespace cora::specification {

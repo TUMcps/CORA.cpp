@@ -35,12 +35,18 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/taylm/taylm.h"
 #include "cora/global/error.h"
+#include "cora/global/settings.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "global/format.h"
 #include "nn/neural_network/private/priv_activation_poly.h"
 
 #include <algorithm>
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
 
 using namespace cora::sets;
 

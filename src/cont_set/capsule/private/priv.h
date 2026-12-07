@@ -18,6 +18,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/capsule/capsule.h"
+#include "cora/global/tensor/tensor.h"
 
 namespace cora::sets {
 

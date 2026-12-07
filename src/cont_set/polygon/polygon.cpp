@@ -30,9 +30,17 @@
 
 #include "cora/cont_set/polygon/polygon.h"
 #include "cont_set/polygon/private/priv.h"
+#include "cora/cont_set/cont_set.h"
+#include "cora/cont_set/polytope/polytope.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <cmath>
+#include <cstddef>
+#include <string>
 #include <utility>
+#include <vector>
 
 namespace cora::sets {
 

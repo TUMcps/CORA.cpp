@@ -11,11 +11,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/global/rng.h"
 #include "global/rng/private/priv_mix.h"
 
-#include <algorithm>
 #include <cmath>
+#include <cstdint>
 
 namespace cora {
 

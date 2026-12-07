@@ -11,6 +11,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "capsule_gradients.h"
+#include "cont_set/zonotope/zonotope_gradients.h"
+#include "cora/cont_set/capsule/capsule.h"
+#include "cora/global/tensor/tensor.h"
+#include "testing.h"
 
 using namespace cora;
 using namespace cora::sets;

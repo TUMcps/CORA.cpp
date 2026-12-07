@@ -18,8 +18,16 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
+#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/linear_sys.h"
 #include "oracle_testing.h"
+#include "testing.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <cstdlib>
+#include <optional>
+#include <string>
 
 using namespace cora;
 using namespace cora::sets;

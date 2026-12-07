@@ -16,6 +16,9 @@
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/zonotope.h"
 #include "oracle_testing.h"
+#include "testing.h"
+
+#include <cstdint>
 
 using namespace cora;
 using namespace cora::sets;

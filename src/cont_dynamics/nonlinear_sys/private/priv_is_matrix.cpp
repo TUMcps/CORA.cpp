@@ -12,13 +12,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys/private/priv_is_matrix.h"
+#include "cora/global/tensor/tensor.h"
 
-#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
-#include "global/format.h"
+#include <cstdint>
 
-#include <algorithm>
-#include <array>
-#include <mutex>
 
 namespace cora::dynamics {
 

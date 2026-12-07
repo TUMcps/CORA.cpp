@@ -35,8 +35,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/rl/losses.h"
-#include "cora/nn/train/optimizer.h"
+#include "cora/nn/rl/options.h"
+#include "cora/nn/rl/replay_buffer.h"
+#include "cora/nn/train/module.h"
 
 #include <memory>
 

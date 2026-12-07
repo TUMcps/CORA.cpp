@@ -28,6 +28,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "global/python/bindings/bindings.h"
+#include "cora/global/error.h"
 
 using namespace cora;
 using namespace cora::python;

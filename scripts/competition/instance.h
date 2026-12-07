@@ -16,7 +16,6 @@
 #include <iosfwd>
 #include <string>
 
-#include "catalog.h"
 
 namespace cora::comp {
 

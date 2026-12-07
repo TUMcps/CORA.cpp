@@ -23,15 +23,20 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/backend/torch.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/train/options.h"
 #include "cora/nn/train/train.h"
 
 #include <chrono>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <iostream>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora;

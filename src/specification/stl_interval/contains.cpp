@@ -25,6 +25,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/specification/stl_interval.h"
 
 #include "cora/global/within_tol.h"

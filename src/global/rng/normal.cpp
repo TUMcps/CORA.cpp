@@ -25,13 +25,14 @@
 
 #include "cora/global/rng.h"
 #include "global/rng/private/priv_chunked.h"
-#include "global/rng/private/priv_grain.h"
+#include "global/rng/private/priv_grain.h" // IWYU pragma: keep
 #include "global/rng/private/priv_mix.h"
-#include "global/rng/private/priv_stream.h"
+#include "global/rng/private/priv_stream.h" // IWYU pragma: keep
 #include "global/rng/private/priv_xoshiro.h"
 
-#include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 
 namespace cora {
 

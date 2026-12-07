@@ -26,6 +26,8 @@
 #include "cora/cont_set/capsule/capsule.h"
 #include "global/format.h"
 
+#include <string>
+
 namespace cora::sets {
 
 

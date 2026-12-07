@@ -23,13 +23,16 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys/private/priv_is_matrix.h"
-#include "cont_dynamics/nonlinear_sys/private/priv_third_order.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "global/format.h"
 
-#include <algorithm>
-#include <array>
-#include <mutex>
+#include <cstdint>
+#include <optional>
+#include <string>
+
 
 namespace cora::dynamics {
 

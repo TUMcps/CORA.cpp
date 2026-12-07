@@ -11,6 +11,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/matrix_zonotope_testing.h"
+#include "testing.h"
+
+#include <string>
 
 using namespace cora;
 using test::check;

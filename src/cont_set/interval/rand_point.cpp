@@ -26,8 +26,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
+#include "cora/global/tensor/tensor.h"
 
 #include "cora/global/rng.h"
+
+#include <cstdint>
+#include <vector>
 
 namespace cora::sets {
 

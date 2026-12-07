@@ -28,6 +28,8 @@
 
 #include "cora/nn/rl/replay_buffer.h"
 
+#include <cstdint>
+
 namespace cora::nn::rl {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //

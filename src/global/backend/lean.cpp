@@ -18,9 +18,13 @@
 
 #include "cora/global/backend/lean.h"
 #include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
 #include "global/backend/host_tensor.h"
 
 #include <algorithm>
+#include <memory>
+#include <string>
+#include <vector>
 
 namespace cora {
 

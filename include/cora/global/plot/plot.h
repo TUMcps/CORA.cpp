@@ -29,14 +29,21 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/trajectory/trajectory.h"
+#include "cora/cont_set/cont_set.h"
+#include "cora/global/plot/color.h"
 #include "cora/global/plot/figure.h"
 #include "cora/global/rng.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/specification/specification.h"
 
+#include <cstddef>
+#include <cstdint>
 #include <initializer_list>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace cora::plotting {

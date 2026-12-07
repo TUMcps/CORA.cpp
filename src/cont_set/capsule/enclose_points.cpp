@@ -27,7 +27,14 @@
 
 #include "cont_set/capsule/private/priv.h"
 #include "cora/cont_set/capsule/capsule.h"
-#include "global/format.h"
+#include "cora/cont_set/empty_mask.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <cstdint>
+#include <string>
+#include <vector>
 
 namespace cora::sets {
 

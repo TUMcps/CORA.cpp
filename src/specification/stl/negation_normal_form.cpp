@@ -22,6 +22,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
 #include "cora/specification/stl.h"
 
 namespace cora::specification {

@@ -43,14 +43,27 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_dynamics/linear_sys/private/priv.h"
 #include "cont_dynamics/neur_net_contr_sys/private/priv_holds.h"
 #include "cont_dynamics/neur_net_contr_sys/private/priv_time_grid.h"
 #include "cont_dynamics/nonlinear_sys/private/priv.h"
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
-#include "global/format.h"
+#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tolerance.h"
+#include "cora/nn/neural_network/neural_network.h"
 
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <exception>
+#include <optional>
+#include <string>
+#include <vector>
 
 using namespace cora::sets;
 using namespace cora::nn;

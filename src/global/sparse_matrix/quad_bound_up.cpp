@@ -25,7 +25,8 @@
 #include "cora/global/sparse_matrix.h"
 
 #include <algorithm>
-#include <numeric>
+#include <cstddef>
+#include <cstdint>
 #include <string>
 
 namespace cora {

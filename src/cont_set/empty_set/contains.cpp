@@ -32,8 +32,15 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/empty_set/private/priv_is_empty_set.h"
+#include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/empty_set/empty_set.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tolerance.h"
 #include "global/format.h"
+
+#include <cstdint>
+#include <string>
 
 namespace cora::sets {
 

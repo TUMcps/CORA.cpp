@@ -12,10 +12,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlin_das_sys/private/priv_is_matrix.h"
+#include "cora/global/tensor/tensor.h"
 
-#include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
+#include <cstdint>
 
-#include <mutex>
 
 namespace cora::dynamics {
 

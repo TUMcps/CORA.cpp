@@ -10,13 +10,19 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/oracle/interval.h"
+#include "cora/global/oracle/json.h"
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/zonotope.h"
+#include "cora/global/tensor/tensor.h"
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <cmath>
+#include <cstdint>
 #include <cstdlib>
-#include <stdexcept>
+#include <string>
+#include <vector>
 
 using namespace cora;
 using test::throws;

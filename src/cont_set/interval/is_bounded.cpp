@@ -25,6 +25,9 @@
 
 #include "cont_set/interval/private/priv_present.h"
 #include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/mask.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 
 namespace cora::sets {
 

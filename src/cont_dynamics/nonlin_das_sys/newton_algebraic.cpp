@@ -23,10 +23,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_dynamics/nonlin_das_sys/private/priv_second.h"
 #include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
+#include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 
-#include <mutex>
+#include <string>
+
 
 namespace cora::dynamics {
 

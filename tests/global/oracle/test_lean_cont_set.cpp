@@ -41,6 +41,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/capsule/capsule.h"
+#include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/registry.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -48,6 +49,13 @@
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/zonotope.h"
 #include "oracle_testing.h"
+#include "testing.h"
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <utility>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

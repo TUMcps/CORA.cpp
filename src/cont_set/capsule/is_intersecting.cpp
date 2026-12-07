@@ -42,7 +42,11 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/capsule/private/priv.h"
-#include "global/format.h"
+#include "cora/cont_set/capsule/capsule.h"
+#include "cora/cont_set/mask.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 
 namespace cora::sets {
 

@@ -31,8 +31,15 @@
 #include "cont_set/cont_set/private/priv_noops.h"
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/set.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
 
+#include <cstddef>
+#include <cstdint>
 #include <numeric>
+#include <optional>
+#include <string>
+#include <vector>
 
 namespace cora::sets {
 

@@ -29,7 +29,9 @@
 
 #include "cora/nn/neural_network/neural_network.h"
 
+#include <string>
 #include <torch/torch.h>
+#include <vector>
 
 namespace cora::nn {
 

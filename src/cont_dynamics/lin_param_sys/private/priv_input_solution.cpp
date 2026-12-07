@@ -35,9 +35,16 @@
 
 #include "cont_dynamics/lin_param_sys/private/priv.h"
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_factorial.h"
+#include "cora/cont_dynamics/lin_param_sys/lin_param_sys.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <string>
 
 using namespace cora::sets;
 

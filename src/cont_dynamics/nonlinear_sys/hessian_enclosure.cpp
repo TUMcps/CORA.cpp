@@ -22,13 +22,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_dynamics/nonlinear_sys/private/priv_third_order.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
-#include "global/format.h"
+#include "cora/global/expr.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 
-#include <algorithm>
-#include <array>
-#include <mutex>
+#include <optional>
+#include <vector>
+
 
 using namespace cora::tensor;
 

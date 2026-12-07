@@ -58,10 +58,11 @@
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/mask.h"
 #include "cora/cont_set/set.h"
-#include "cora/global/within_tol.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 
 #include <array>
-#include <limits>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <utility>

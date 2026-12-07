@@ -7,7 +7,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/backend/torch.h"
+#include "cora/global/tensor/tensor.h"
+#include "testing.h"
 #include "zonotope_gradients.h"
+
+#include <cstdint>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

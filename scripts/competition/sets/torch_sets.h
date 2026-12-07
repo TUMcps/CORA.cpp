@@ -23,6 +23,7 @@
 #include "cora/global/rng.h"
 
 #include <torch/torch.h>
+#include <vector>
 
 #include <cstddef>
 #include <cstdint>

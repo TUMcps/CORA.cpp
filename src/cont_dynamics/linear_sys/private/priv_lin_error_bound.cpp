@@ -34,12 +34,16 @@
 
 #include "cont_dynamics/linear_sys/private/priv_lin_error_bound.h"
 #include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <initializer_list>
+#include <limits>
 #include <numeric>
-#include <stdexcept>
+#include <vector>
 
 namespace cora::dynamics {
 

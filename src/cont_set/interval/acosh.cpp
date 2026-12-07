@@ -26,6 +26,9 @@
 
 #include "cont_set/interval/private/priv_check_domain.h"
 #include "cora/cont_set/interval/interval.h"
+#include "cora/global/settings.h"
+
+#include <limits>
 
 namespace cora::sets {
 

@@ -56,7 +56,10 @@
 #include <algorithm>
 #include <cfloat>
 #include <cmath>
-#include <limits>
+#include <cstddef>
+#include <cstdint>
+#include <utility>
+#include <vector>
 
 namespace cora::dynamics {
 

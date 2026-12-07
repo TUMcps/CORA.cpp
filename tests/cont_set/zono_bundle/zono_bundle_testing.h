@@ -19,7 +19,14 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/rng.h"
+#include "cora/global/tensor/tensor.h"
 #include "testing.h"
+
+#include <cstddef>
+#include <utility>
+#include <vector>
 
 namespace test {
 

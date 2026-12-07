@@ -18,8 +18,17 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/taylm.h"
+#include "cora/cont_set/taylm/taylm.h"
+#include "cora/global/oracle/interval.h"
+#include "cora/global/oracle/json.h"
 #include "cora/global/oracle/oracle.h"
+#include "cora/global/oracle/request.h"
 #include "cora/global/oracle/tensor.h"
+
+#include <array>
+#include <cstdint>
+#include <utility>
+#include <vector>
 
 namespace cora::lean {
 

@@ -30,11 +30,18 @@
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_factorial.h"
 #include "cont_dynamics/linear_sys/private/priv_closed_form_step.h"
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "global/format.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <limits>
+#include <optional>
+#include <string>
 #include <vector>
 
 using namespace cora::sets;

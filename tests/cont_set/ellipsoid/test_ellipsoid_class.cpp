@@ -12,8 +12,19 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/cont_set.h"
+#include "cora/cont_set/ellipsoid/ellipsoid.h" // IWYU pragma: keep
+#include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/set.h"
 #include "cora/cont_set/zonotope/zonotope.h"
-#include "ellipsoid_testing.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
+#include "testing.h"
+
+#include <cmath>
+#include <string>
 
 using namespace cora;
 using namespace cora::sets;

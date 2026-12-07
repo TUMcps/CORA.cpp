@@ -10,7 +10,17 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "zono_bundle_testing.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/rng.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "testing.h"
+#include "zono_bundle_testing.h" // IWYU pragma: keep
+
+#include <optional>
+#include <string>
+
 
 using namespace cora;
 using namespace cora::sets;

@@ -13,20 +13,14 @@
 
 #include "global/expr/private/priv_trig.h"
 
-#include "cora/global/error.h"
 #include "cora/global/expr.h"
-#include "global/expr/private/priv_expr_maker.h"
 #include "global/expr/private/priv_has_peak.h"
 #include "global/expr/private/priv_mask.h"
-#include "global/expr/private/priv_node.h"
 #include "global/expr/private/priv_pi.h"
 
-#include <algorithm>
 #include <cmath>
-#include <stdexcept>
-#include <type_traits>
-#include <unordered_map>
-#include <utility>
+#include <cstddef>
+#include <vector>
 
 namespace cora::tensor {
 

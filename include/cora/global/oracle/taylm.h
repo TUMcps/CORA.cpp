@@ -22,6 +22,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/taylm/taylm.h"
+#include "cora/global/oracle/json.h"
 #include "cora/global/oracle/request.h"
 
 #include <array>

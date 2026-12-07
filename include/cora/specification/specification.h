@@ -30,10 +30,15 @@
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/set.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/specification/stl.h"
 
+#include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <optional>
+#include <utility>
 #include <vector>
 
 namespace cora::specification {

@@ -21,8 +21,20 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/linear_sys.h"
+#include "cora/global/oracle/oracle.h"
+#include "cora/global/oracle/zonotope.h"
+#include "cora/global/tensor/tensor.h"
 #include "oracle_testing.h"
+#include "testing.h"
+
+#include <cstddef>
+#include <cstdlib>
+#include <optional>
+#include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

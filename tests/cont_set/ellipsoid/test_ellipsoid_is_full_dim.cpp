@@ -11,7 +11,15 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/set.h"
+#include "cora/global/error.h"
+#include "cora/global/rng.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "ellipsoid_testing.h"
+#include "testing.h"
+
+#include <string>
 
 using namespace cora;
 using namespace cora::sets;

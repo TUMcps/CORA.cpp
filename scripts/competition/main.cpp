@@ -16,6 +16,7 @@
 #include "instance.h"
 #include "server.h"
 
+#include <exception>
 #include <iostream>
 #include <string>
 #include <vector>

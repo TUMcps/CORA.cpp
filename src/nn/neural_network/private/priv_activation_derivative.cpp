@@ -15,6 +15,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/nn/neural_network/neural_network.h"
 #include "nn/neural_network/private/priv_layers.h"
 
 namespace cora::nn {

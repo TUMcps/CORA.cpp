@@ -26,6 +26,7 @@
 #include "cora/cont_set/cont_set.h"
 
 #include <cmath>
+#include <cstddef>
 #include <numbers>
 #include <vector>
 

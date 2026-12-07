@@ -13,12 +13,20 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_dynamics/linear_sys/linear_sys_testing.h"
+#include "cont_dynamics/linear_sys/linear_sys_testing.h" // IWYU pragma: keep
 #include "cont_dynamics/linear_sys/matlab_reference_inputs.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "testing.h"
 
+#include <algorithm>
 #include <cmath>
+#include <cstdint>
+#include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

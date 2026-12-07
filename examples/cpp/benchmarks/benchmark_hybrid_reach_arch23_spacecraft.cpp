@@ -23,10 +23,27 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "benchmark_hybrid.h"
+#include "benchmark_run.h"
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/cont_set/cont_set.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/polytope/polytope.h"
+#include "cora/cont_set/registry.h"
+#include "cora/global/error.h"
+#include "cora/global/expr.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h"
+#include "cora/hybrid_dynamics/linear_reset/linear_reset.h"
+#include "cora/hybrid_dynamics/location/location.h"
+#include "cora/specification/specification.h"
 
+#include <array>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <optional>
+#include <vector>
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

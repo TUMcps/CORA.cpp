@@ -12,8 +12,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/rng.h"
 #include "cora/global/tensor/tensor.h"
 #include "testing.h"
+
+#include <cstdint>
+#include <string>
+#include <vector>
 
 using namespace cora;
 using test::check;

@@ -28,10 +28,23 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/backend/torch.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/rl/losses.h"
+#include "cora/nn/rl/options.h"
+#include "cora/nn/rl/replay_buffer.h"
+#include "cora/nn/train/module.h"
 #include "rl_testing.h"
+#include "testing.h"
 
+#include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::nn;

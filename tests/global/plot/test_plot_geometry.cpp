@@ -9,12 +9,18 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/plot/geometry.h"
 #include "cora/global/rng.h"
 #include "testing.h"
 
+#include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <optional>
+#include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

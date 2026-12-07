@@ -54,12 +54,18 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
-#include "cont_set/con_zonotope/private/priv.h"
 #include "cont_set/con_zonotope/private/priv_check_data.h"
-#include "cont_set/con_zonotope/private/priv_finite.h"
+#include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/polytope/polytope.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "global/blocks.h"
-#include "global/format.h"
+
+#include <optional>
+#include <string>
+#include <utility>
 
 namespace cora::sets {
 

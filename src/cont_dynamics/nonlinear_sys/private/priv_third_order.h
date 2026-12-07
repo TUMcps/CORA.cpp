@@ -12,6 +12,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/global/expr.h"
+
+#include <mutex>
+#include <vector>
 
 namespace cora::dynamics {
 

@@ -34,10 +34,20 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
+#include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <string>
 #include <variant>
+#include <vector>
 
 namespace cora::dynamics {
 

@@ -29,9 +29,24 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "benchmark_data.h"
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/linear_sys.h"
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/specification.h"
+#include "cora/global/oracle/zonotope.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <chrono>
+#include <cstddef>
+#include <cstdint>
+#include <cstdlib>
+#include <exception>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <vector>
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

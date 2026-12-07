@@ -28,6 +28,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
+#include "cora/global/settings.h"
 
 #include <numbers>
 

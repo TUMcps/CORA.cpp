@@ -11,7 +11,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/cont_set.h"
+#include "cora/cont_set/fullspace/fullspace.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/global/tensor/tolerance.h"
 #include "global/python/bindings/bindings.h"
+
+#include <cstdint>
+#include <string>
 
 using namespace cora;
 using namespace cora::python;

@@ -35,15 +35,18 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_krylov.h"
+#include "cora/global/sparse_matrix.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/threads.h"
 
 #include <Eigen/Dense>
 #include <Eigen/Sparse>
+#include <cstddef>
+#include <cstdint>
+#include <utility>
 
 #include <algorithm>
 #include <cmath>
-#include <limits>
 #include <vector>
 
 namespace cora::dynamics {

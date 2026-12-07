@@ -12,8 +12,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/nn/rl/environment.h"
-#include "nn/rl/rl_testing.h"
+#include "testing.h"
 
 using namespace cora;
 using namespace cora::dynamics;

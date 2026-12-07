@@ -27,9 +27,18 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
-#include "global/format.h"
+#include "cora/cont_dynamics/trajectory/trajectory.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
+#include "cora/global/rng.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <cmath>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <vector>
 
 using namespace cora::sets;
 

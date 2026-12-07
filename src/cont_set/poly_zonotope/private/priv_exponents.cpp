@@ -14,11 +14,16 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/poly_zonotope/private/priv.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <numeric>
 #include <random>
+#include <utility>
+#include <vector>
 
 namespace cora::sets {
 

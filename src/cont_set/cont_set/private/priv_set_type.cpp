@@ -14,7 +14,8 @@
 #include "cont_set/cont_set/private/priv_set_type.h"
 
 #include <algorithm>
-#include <iterator>
+#include <initializer_list>
+#include <string>
 
 namespace cora::sets {
 

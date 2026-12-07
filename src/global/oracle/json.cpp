@@ -15,7 +15,8 @@
 #include "cora/global/error.h"
 
 #include <cctype>
-#include <stdexcept>
+#include <cstddef>
+#include <string>
 
 namespace cora::lean {
 

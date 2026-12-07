@@ -11,7 +11,11 @@
 #include "cora/global/rng.h"
 #include "testing.h"
 
+#include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <string>
+#include <vector>
 
 using namespace cora;
 using test::check;

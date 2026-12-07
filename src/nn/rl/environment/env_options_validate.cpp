@@ -30,6 +30,10 @@
 
 #include "cora/global/error.h"
 
+#include <cstddef>
+#include <cstdint>
+#include <string>
+
 namespace cora::nn::rl {
 
 

@@ -25,7 +25,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/json.h"
-#include "cora/global/settings.h"
+
+#include <string>
 
 namespace cora::lean {
 

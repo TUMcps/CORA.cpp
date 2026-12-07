@@ -27,7 +27,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/lin_param_sys/private/priv.h"
-#include "global/format.h"
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/lin_param_sys/lin_param_sys.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+
+#include <string>
 
 namespace cora::dynamics {
 

@@ -28,9 +28,22 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/hybrid_dynamics/location/location.h"
+#include "cora/cont_dynamics/lin_param_sys/lin_param_sys.h"
+#include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/hybrid_dynamics/region.h"
+#include "cora/hybrid_dynamics/transition/transition.h"
 #include "global/format.h"
 
+#include <cstdint>
+#include <optional>
+#include <string>
 #include <type_traits>
+#include <utility>
+#include <vector>
 
 namespace cora::dynamics {
 

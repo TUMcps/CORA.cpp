@@ -10,7 +10,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "polygon_testing.h"
+
+#include "cora/cont_set/polygon/polygon.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "testing.h"
 
 #include <cmath>
 

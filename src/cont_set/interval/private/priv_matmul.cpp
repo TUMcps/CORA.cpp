@@ -14,6 +14,10 @@
 #include "cont_set/interval/private/priv_matmul.h"
 #include "cont_set/interval/private/priv_join.h"
 #include "cont_set/interval/private/priv_times.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <cstdint>
 
 namespace cora::sets {
 

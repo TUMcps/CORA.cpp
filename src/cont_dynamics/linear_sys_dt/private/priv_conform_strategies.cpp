@@ -31,6 +31,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
+#include "cora/cont_dynamics/algorithms.h"
 #include "cora/global/error.h"
 #include "cora/global/linprog.h"
 #include "cora/global/rng.h"
@@ -38,8 +39,12 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <limits>
+#include <optional>
 #include <set>
+#include <utility>
 #include <vector>
 
 namespace cora::dynamics {

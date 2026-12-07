@@ -29,7 +29,18 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/sparse_matrix.h"
+#include "cora/global/tensor/tensor.h"
 #include "global/format.h"
+
+#include <cstdint>
+#include <memory>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace cora::dynamics {
 

@@ -59,13 +59,25 @@
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cont_set/polytope/private/priv.h"
 #include "cont_set/zonotope/private/priv.h"
+#include "cora/cont_set/con_zonotope/con_zonotope.h"
+#include "cora/cont_set/cont_set.h"
+#include "cora/cont_set/polytope/polytope.h"
+#include "cora/cont_set/zono_bundle/zono_bundle.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
 #include "cora/global/linprog.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
 #include "global/format.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <limits>
+#include <string>
+#include <vector>
 
 namespace cora::sets {
 

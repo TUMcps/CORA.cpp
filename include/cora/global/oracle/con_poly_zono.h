@@ -28,11 +28,16 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/con_poly_zono/con_poly_zono.h"
+#include "cora/cont_set/con_zonotope/con_zonotope.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
+#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/interval.h"
+#include "cora/global/oracle/json.h"
 #include "cora/global/oracle/poly_zonotope.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
 
+#include <cstdint>
 #include <string>
 #include <utility>
 #include <vector>

@@ -37,9 +37,18 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_arx/private/priv.h"
+#include "cont_dynamics/linear_sys_dt/private/priv.h"
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/conformance.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_arx/nonlinear_arx.h"
+#include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
+#include "cora/global/settings.h"
 
+#include <cstdint>
+#include <optional>
+#include <string>
 #include <variant>
 #include <vector>
 

@@ -21,6 +21,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/cont_set/private/priv_rand_point.h"
+#include "cora/global/error.h"
+
+#include <cstdint>
+#include <string>
 
 namespace cora::sets {
 

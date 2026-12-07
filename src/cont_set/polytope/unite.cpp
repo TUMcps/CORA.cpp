@@ -28,7 +28,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/polytope/polytope.h"
+#include "cora/global/tensor/tensor.h"
 
 namespace cora::sets {
 

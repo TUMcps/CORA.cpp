@@ -30,9 +30,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
-#include "global/format.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <cstdlib>
+#include <utility>
 
 namespace cora::sets {
 

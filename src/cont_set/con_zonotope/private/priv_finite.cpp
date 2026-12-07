@@ -12,11 +12,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_zonotope/private/priv_finite.h"
+#include "cora/global/tensor/tensor.h"
 
-#include "cont_set/con_zonotope/private/priv.h"
-#include "cora/cont_set/con_zonotope/con_zonotope.h"
-#include "global/blocks.h"
-#include "global/format.h"
 
 namespace cora::sets {
 

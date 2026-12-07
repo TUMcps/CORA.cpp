@@ -15,7 +15,15 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
+#include "cora/global/error.h"
+#include "cora/global/rng.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "poly_zonotope_testing.h"
+#include "testing.h"
+
+#include <string>
 
 using namespace cora;
 using namespace cora::sets;

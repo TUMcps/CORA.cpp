@@ -28,6 +28,7 @@
 #include "global/tensor/derived.h"
 
 #include <Eigen/Core>
+#include <system_error>
 
 #include <algorithm>
 #include <atomic>

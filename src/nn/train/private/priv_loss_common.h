@@ -27,10 +27,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/global/backend/torch.h"
-#include "cora/nn/train/custom_backward.h"
+#include "cora/global/backend/torch.h" // IWYU pragma: keep
+#include "cora/global/tensor/tensor.h"
+#include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/train/custom_backward.h" // IWYU pragma: keep
 #include "cora/nn/train/loss.h"
+#include "cora/nn/train/options.h"
 
+#include <cstdint>
 #include <utility>
 
 namespace cora::nn {

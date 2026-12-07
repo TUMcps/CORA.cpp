@@ -27,6 +27,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/private/priv_join.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <cstdint>
+#include <utility>
+#include <vector>
 
 namespace cora::sets {
 

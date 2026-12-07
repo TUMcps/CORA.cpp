@@ -13,11 +13,17 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "nn/neural_network/private/priv_poly_power.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
+#include "cora/global/error.h"
 
 #include "cora/global/tensor/tolerance.h"
-#include "global/format.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <utility>
+#include <vector>
 
 using namespace cora::sets;
 

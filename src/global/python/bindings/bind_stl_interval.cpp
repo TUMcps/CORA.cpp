@@ -11,6 +11,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/interval/interval.h"
+#include "cora/global/tensor/tolerance.h"
 #include "global/python/bindings/bindings.h"
 
 using namespace cora;

@@ -24,7 +24,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/plot/tikz.h"
+#include "cora/cont_set/cont_set.h"
 #include "cora/global/error.h"
+#include "cora/global/plot/color.h"
 #include "cora/global/plot/figure.h"
 #include "cora/global/plot/geometry.h"
 #include "cora/global/tensor/tolerance.h"
@@ -36,6 +39,9 @@
 #include <cstdio>
 #include <map>
 #include <sstream>
+#include <string>
+#include <utility>
+#include <vector>
 
 using namespace cora::sets;
 

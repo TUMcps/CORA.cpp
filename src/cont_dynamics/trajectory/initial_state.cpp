@@ -23,12 +23,11 @@
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
-#include "cora/global/tensor/tolerance.h"
+#include "cora/global/tensor/tensor.h"
 
-#include <algorithm>
 #include <cmath>
-#include <numeric>
-#include <utility>
+#include <optional>
+#include <string>
 
 namespace cora::dynamics {
 

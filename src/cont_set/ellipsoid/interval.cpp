@@ -25,7 +25,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/interval/interval.h"
 #include "cont_set/ellipsoid/private/priv.h"
+#include "cora/cont_set/ellipsoid/ellipsoid.h"
+#include "cora/global/tensor/tensor.h"
 
 namespace cora::sets {
 

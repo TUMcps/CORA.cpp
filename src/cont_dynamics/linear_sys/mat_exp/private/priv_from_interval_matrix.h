@@ -22,7 +22,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+
 
 namespace cora::dynamics {
 

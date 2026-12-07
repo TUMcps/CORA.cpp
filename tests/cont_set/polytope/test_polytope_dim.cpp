@@ -10,7 +10,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "polytope_testing.h"
+#include "testing.h"
+
+#include <string>
 
 using namespace cora;
 using namespace cora::sets;

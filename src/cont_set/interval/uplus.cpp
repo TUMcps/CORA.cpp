@@ -23,6 +23,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/set.h"
+#include "cora/global/settings.h"
 
 namespace cora::sets {
 

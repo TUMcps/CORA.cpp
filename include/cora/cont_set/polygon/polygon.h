@@ -34,7 +34,11 @@
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/cont_set/set.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 
+#include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 

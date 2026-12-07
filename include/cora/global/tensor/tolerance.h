@@ -30,10 +30,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include <cstdint>
 #include <limits>
 #include <optional>
 
-#include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 
 namespace cora {

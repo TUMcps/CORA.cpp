@@ -22,9 +22,15 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/empty_mask.h"
 #include "cora/cont_set/polytope/polytope.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <algorithm>
+#include <cstdint>
+#include <string>
 
 namespace cora::sets {
 

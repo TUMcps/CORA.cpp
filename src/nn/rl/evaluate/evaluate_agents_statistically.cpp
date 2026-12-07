@@ -34,11 +34,18 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/settings.h"
+#include "cora/nn/rl/agent.h"
+#include "cora/nn/rl/environment.h"
 #include "cora/nn/rl/evaluate.h"
 
 #include "cora/global/error.h"
 
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
 
 namespace cora::nn::rl {
 

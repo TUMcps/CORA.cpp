@@ -9,7 +9,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cont_set/polytope/polytope_testing.h"
+#include "cont_set/zonotope/zonotope_gradients.h"
+#include "cora/cont_set/polytope/polytope.h"
+#include "cora/global/backend/torch.h"
+#include "cora/global/rng.h"
+#include "cora/global/tensor/tensor.h"
 #include "polytope_gradients.h"
+#include "testing.h"
 
 using namespace cora;
 using namespace cora::sets;

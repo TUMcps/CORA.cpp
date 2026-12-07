@@ -7,7 +7,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
-#include "global/format.h"
+
+#include <ostream>
 
 namespace cora::dynamics {
 

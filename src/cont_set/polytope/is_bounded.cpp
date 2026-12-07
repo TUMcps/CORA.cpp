@@ -27,6 +27,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/polytope/private/priv.h"
+#include "cora/cont_set/polytope/polytope.h"
 
 namespace cora::sets {
 

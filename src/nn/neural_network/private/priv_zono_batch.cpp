@@ -29,11 +29,20 @@
 
 #include "nn/neural_network/private/priv_zono_batch.h"
 #include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/neural_network/verify.h"
+#include "nn/neural_network/private/priv_layers.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <limits>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace cora::nn {
 

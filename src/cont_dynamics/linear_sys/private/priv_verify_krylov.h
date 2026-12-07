@@ -35,8 +35,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_krylov.h"
-#include "cont_dynamics/linear_sys/private/priv_verify_correction.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <utility>

@@ -30,13 +30,18 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/interval.h"
+#include "cora/global/oracle/json.h"
 #include "cora/global/oracle/poly_zonotope.h"
 #include "cora/global/oracle/taylm.h"
+#include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/nn/neural_network/neural_network.h"
 
 #include <array>
+#include <cstdint>
 #include <map>
 #include <optional>
 #include <string>

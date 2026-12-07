@@ -27,8 +27,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/tensor/tensor.h"
 #include "cora/specification/stl.h"
 
+#include <cstddef>
 #include <string>
 #include <vector>
 

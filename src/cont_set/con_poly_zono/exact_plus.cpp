@@ -25,8 +25,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_set/con_poly_zono/private/priv.h"
+#include "cora/cont_set/con_poly_zono/con_poly_zono.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/global/error.h"
+#include "cora/global/settings.h"
+
+#include <string>
+#include <utility>
 
 namespace cora::sets {
 

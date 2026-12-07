@@ -41,11 +41,20 @@
 #include "cont_dynamics/linear_arx/private/priv.h"
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 #include "cont_dynamics/nonlinear_sys_dt/private/priv_identify.h"
+#include "cora/cont_dynamics/algorithms.h"
 #include "cora/cont_dynamics/linear_arx/linear_arx.h"
+#include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
+#include "cora/global/expr.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <cmath>
+#include <cstdint>
+#include <optional>
+#include <string>
 #include <variant>
+#include <vector>
 
 using namespace cora::tensor;
 

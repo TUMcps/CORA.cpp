@@ -22,6 +22,11 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/empty_set/empty_set.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+
+#include <cstdint>
+#include <string>
 
 namespace cora::sets {
 

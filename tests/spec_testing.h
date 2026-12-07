@@ -19,7 +19,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/polytope/polytope.h"
-#include "testing.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <utility>
 #include <vector>

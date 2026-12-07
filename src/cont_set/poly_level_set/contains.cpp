@@ -22,14 +22,15 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_set/poly_zonotope/private/priv.h"
 #include "cora/cont_set/poly_level_set/poly_level_set.h"
 #include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "global/format.h"
 
 #include <cstdint>
 #include <string>
-#include <utility>
 
 namespace cora::sets {
 

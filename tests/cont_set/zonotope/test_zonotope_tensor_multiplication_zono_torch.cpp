@@ -7,8 +7,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/tensor/tensor.h"
 #include "tensor_lists.h"
+#include "testing.h"
 #include "zonotope_gradients.h"
+
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

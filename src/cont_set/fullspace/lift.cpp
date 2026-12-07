@@ -24,7 +24,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/dimension_set.h"
 #include "cora/cont_set/fullspace/fullspace.h"
+#include "cora/cont_set/set.h"
+#include "cora/global/settings.h"
+
+#include <cstdint>
+#include <vector>
 
 namespace cora::sets {
 

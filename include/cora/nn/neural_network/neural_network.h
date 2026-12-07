@@ -62,13 +62,18 @@
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/cont_set/taylm/taylm.h"
 #include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/nn/neural_network/verify.h"
 
 #include <array>
+#include <cstddef>
+#include <cstdint>
 #include <limits>
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace cora::nn {

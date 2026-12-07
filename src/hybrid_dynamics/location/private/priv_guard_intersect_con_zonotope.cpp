@@ -36,9 +36,18 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/algorithms.h"
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/set.h"
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/tensor/tensor.h"
 #include "hybrid_dynamics/location/private/priv.h"
+
+#include <optional>
+#include <utility>
+#include <vector>
 
 using namespace cora::sets;
 

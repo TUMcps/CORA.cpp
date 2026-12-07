@@ -30,6 +30,9 @@
 
 #include "cora/global/error.h"
 
+#include <string>
+#include <variant>
+
 namespace cora::nn::rl {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //

@@ -29,8 +29,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_zonotope/private/priv.h"
+#include "cora/cont_set/con_zonotope/con_zonotope.h"
+#include "cora/cont_set/cont_set.h"
 #include "cora/global/plot/geometry.h"
+#include "cora/global/tensor/tensor.h"
 #include <algorithm>
+#include <cstddef>
+#include <vector>
 
 namespace cora::sets {
 

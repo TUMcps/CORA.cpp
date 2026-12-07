@@ -29,10 +29,15 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/private/priv_embed.h"
+#include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
-#include "global/format.h"
+#include "cora/cont_set/set.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
 
+#include <cstdint>
 #include <limits>
+#include <vector>
 
 namespace cora::sets {
 

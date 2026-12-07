@@ -12,10 +12,17 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/location.h"
 #include "cora/global/oracle/zonotope.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/hybrid_dynamics/linear_reset/linear_reset.h"
 #include "oracle_testing.h"
+#include "testing.h"
+
+#include <cstdint>
+#include <optional>
+#include <utility>
 
 using namespace cora;
 using namespace cora::sets;

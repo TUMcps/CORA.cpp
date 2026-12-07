@@ -25,9 +25,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/nonlinear_arx/nonlinear_arx.h"
+#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
+#include "cora/global/settings.h"
 
 #include <cmath>
+#include <cstdint>
+#include <string>
 
 namespace cora::dynamics {
 

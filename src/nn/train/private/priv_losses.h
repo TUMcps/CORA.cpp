@@ -20,6 +20,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/train/loss.h"
+#include "cora/nn/train/options.h"
+
+#include <memory>
 
 namespace cora::nn {
 

@@ -24,6 +24,8 @@
 
 #include "cora/cont_set/empty_set/empty_set.h"
 
+#include <string>
+
 namespace cora::sets {
 
 

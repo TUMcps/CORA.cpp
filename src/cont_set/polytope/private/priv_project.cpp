@@ -32,7 +32,11 @@
 #include "cora/global/tensor/tolerance.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <cstdint>
 #include <numeric>
+#include <optional>
+#include <vector>
 
 namespace cora::sets {
 

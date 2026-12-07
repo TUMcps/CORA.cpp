@@ -30,8 +30,13 @@
 
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <cmath>
+#include <cstdint>
+#include <optional>
+#include <string>
 #include <utility>
 
 namespace cora::dynamics {

@@ -10,7 +10,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "poly_zonotope_testing.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "testing.h"
+
+#include <string>
+
 
 using namespace cora;
 using namespace cora::sets;

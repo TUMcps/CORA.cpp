@@ -29,6 +29,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/capsule/capsule.h"
+#include "cora/cont_set/cont_set.h"
+#include "cora/cont_set/set.h"
+#include "cora/global/settings.h"
+
+#include <cstdint>
+#include <vector>
 
 namespace cora::sets {
 

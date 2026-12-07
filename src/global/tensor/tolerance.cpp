@@ -17,10 +17,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tolerance.h"
+#include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <atomic>
 #include <cmath>
 #include <limits>
+#include <optional>
 #include <string>
 
 namespace cora {

@@ -32,15 +32,27 @@
 #include "nn/neural_network/private/priv_verify_zonotack.h"
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
+#include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/neural_network/verify.h"
 #include "global/tensor/device_memory.h"
+#include "nn/neural_network/private/priv_layers.h"
 #include "nn/neural_network/private/priv_verify.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <exception>
 #include <limits>
+#include <map>
+#include <memory>
+#include <string>
 #include <tuple>
+#include <utility>
+#include <vector>
 
 using namespace cora::sets;
 

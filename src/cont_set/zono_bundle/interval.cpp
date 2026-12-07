@@ -27,7 +27,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
+
+#include <cstddef>
 
 namespace cora::sets {
 

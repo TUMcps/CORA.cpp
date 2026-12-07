@@ -10,13 +10,15 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "capsule_testing.h"
+#include "capsule_testing.h" // IWYU pragma: keep
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "cora/cont_set/polytope/polytope.h"
-#include "cora/global/rng.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "testing.h"
 
 #include <cmath>
-#include <numbers>
+#include <string>
 
 using namespace cora;
 using namespace cora::sets;

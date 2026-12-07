@@ -35,10 +35,14 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/private/priv.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <algorithm>
 #include <cmath>
-#include <utility>
+#include <cstddef>
+#include <cstdint>
+#include <vector>
 
 namespace cora::sets {
 

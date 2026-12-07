@@ -28,6 +28,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/train/optimizer.h"
+#include "cora/nn/train/options.h"
+
+#include <memory>
+#include <vector>
 
 namespace cora::nn {
 

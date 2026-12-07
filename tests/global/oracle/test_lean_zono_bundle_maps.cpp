@@ -20,8 +20,14 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
+#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/zono_bundle.h"
+#include "cora/global/tensor/tensor.h"
 #include "oracle_testing.h"
+#include "testing.h"
+
+#include <cstdint>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

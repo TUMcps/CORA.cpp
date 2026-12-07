@@ -27,8 +27,11 @@
 #include "cont_dynamics/linear_arx/private/priv.h"
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 #include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <algorithm>
+#include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 

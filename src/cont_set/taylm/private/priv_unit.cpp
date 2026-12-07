@@ -14,7 +14,9 @@
 #include "cont_set/taylm/private/priv_unit.h"
 
 #include "cora/cont_set/taylm/taylm.h"
-#include "global/format.h"
+
+#include <cstddef>
+#include <cstdint>
 
 namespace cora::sets {
 

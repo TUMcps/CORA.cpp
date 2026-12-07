@@ -33,9 +33,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/cont_set.h"
 
-#include <limits>
+#include "cora/global/tensor/tensor.h"
+
 #include <vector>
 
 namespace cora::dynamics {

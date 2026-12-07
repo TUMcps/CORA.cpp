@@ -23,13 +23,20 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
+#include "cora/cont_set/set.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/options.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/hybrid_dynamics/location/location.h"
 #include "cora/specification/specification.h"
 
-#include <array>
+#include <cstdint>
 #include <optional>
 #include <string>
+#include <tuple>
 #include <vector>
 
 namespace cora::dynamics {

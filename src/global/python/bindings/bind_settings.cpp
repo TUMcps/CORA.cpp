@@ -11,7 +11,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "global/python/bindings/bindings.h"
+
+#include <optional>
+#include <string>
 
 using namespace cora;
 using namespace cora::python;

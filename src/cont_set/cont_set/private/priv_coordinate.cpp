@@ -22,6 +22,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/cont_set/private/priv_coordinate.h"
+#include "cora/global/error.h"
+
+#include <cstdint>
+#include <string>
 
 namespace cora::sets {
 

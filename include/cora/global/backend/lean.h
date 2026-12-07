@@ -18,6 +18,8 @@
 
 #include "cora/global/tensor/tensor.h"
 
+#include <memory>
+
 namespace cora {
 
 /// The lean backend, for `backend(spec)` and `BackendScope`.

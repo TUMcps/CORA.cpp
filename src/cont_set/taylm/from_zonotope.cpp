@@ -25,7 +25,16 @@
 #include "cont_set/taylm/private/priv_check_order.h"
 #include "cont_set/taylm/private/priv_unit.h"
 #include "cora/cont_set/taylm/taylm.h"
-#include "global/format.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <map>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace cora::sets {
 

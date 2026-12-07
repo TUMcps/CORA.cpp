@@ -21,11 +21,16 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
 #include "cora/specification/stl.h"
 
 #include "specification/stl/private/priv_node.h"
 
 #include <cmath>
+#include <cstdint>
+#include <memory>
+#include <string>
 
 namespace cora::specification {
 

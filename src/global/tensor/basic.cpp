@@ -12,22 +12,14 @@
 #include "global/tensor/private/priv_backend_name.h"
 #include "global/tensor/private/priv_text.h"
 
-#include "cora/global/backend/eigen.h"
-#include "cora/global/backend/lean.h"
 #ifdef CORACPP_TORCH
 #include "cora/global/backend/torch.h"
 #endif
 
-#include "cora/global/tensor/tolerance.h"
-#include <algorithm>
-#include <atomic>
 #include <cmath>
+#include <cstdint>
 #include <cstdlib>
-#include <limits>
-#include <map>
-#include <mutex>
-#include <numeric>
-#include <ostream>
+#include <string>
 
 namespace cora {
 

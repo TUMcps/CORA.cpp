@@ -27,9 +27,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/global/oracle/request.h"
+#include "cora/cont_set/polytope/polytope.h"
+#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/zono_bundle.h"
+#include "cora/global/oracle/zonotope.h"
+#include "cora/global/tensor/tensor.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>

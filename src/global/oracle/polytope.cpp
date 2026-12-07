@@ -12,9 +12,19 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/polytope.h"
+#include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/error.h"
+#include "cora/global/oracle/con_zonotope.h"
+#include "cora/global/oracle/interval.h"
+#include "cora/global/oracle/json.h"
+#include "cora/global/oracle/zonotope.h"
+#include "cora/global/tensor/tensor.h"
 
 #include "cora/global/oracle/request.h"
+
+#include <cstdint>
+#include <string>
+#include <vector>
 
 namespace cora::lean {
 

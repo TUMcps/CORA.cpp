@@ -23,26 +23,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "global/tensor/derived.h"
 
-#include "cora/global/backend/eigen.h"
-#include "cora/global/backend/lean.h"
-#ifdef CORACPP_TORCH
-#include "cora/global/backend/torch.h"
-#endif
-
-#include "cora/global/tensor/tolerance.h"
-#include <algorithm>
-#include <atomic>
 #include <cmath>
+#include <cstdint>
 #include <cstdlib>
-#include <limits>
-#include <map>
-#include <mutex>
-#include <numeric>
-#include <ostream>
+#include <utility>
 
 namespace cora {
 

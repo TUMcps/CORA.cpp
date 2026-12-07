@@ -21,6 +21,10 @@
 #include "cont_set/zonotope/zonotope_gradients.h"
 #include "cora/cont_set/capsule/capsule.h"
 
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
 namespace test {
 
 /// The center, generator and radius of a capsule, as the outputs of a function.

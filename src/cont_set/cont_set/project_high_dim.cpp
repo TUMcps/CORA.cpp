@@ -28,6 +28,13 @@
 
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/set.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <cstdint>
+#include <string>
+#include <vector>
 
 namespace cora::sets {
 

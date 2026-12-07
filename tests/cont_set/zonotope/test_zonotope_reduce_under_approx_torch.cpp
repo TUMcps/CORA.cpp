@@ -10,6 +10,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/tensor/tensor.h"
+#include "testing.h"
 #include "zonotope_gradients.h"
 
 using namespace cora;

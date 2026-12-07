@@ -13,16 +13,20 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "global/oracle/oracle_testing.h"
 #include "testing.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <limits>
 #include <map>
-#include <set>
+#include <string>
+#include <vector>
 
 using namespace cora;
 using test::check;

@@ -21,12 +21,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_poly_zono/private/priv.h"
-#include "cora/global/error.h"
-#include "global/format.h"
+#include "cora/cont_set/con_poly_zono/con_poly_zono.h"
+#include "cora/cont_set/poly_level_set/poly_level_set.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <cmath>
-#include <sstream>
-#include <utility>
+#include <cstdint>
 
 namespace cora::sets {
 

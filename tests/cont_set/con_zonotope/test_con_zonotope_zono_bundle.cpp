@@ -13,6 +13,13 @@
 
 #include "con_zonotope_testing.h"
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
+#include "cora/global/error.h"
+#include "cora/global/rng.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "testing.h"
+
+#include <string>
 
 using namespace cora;
 using namespace cora::sets;

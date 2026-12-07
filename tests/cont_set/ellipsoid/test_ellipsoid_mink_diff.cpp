@@ -10,14 +10,18 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/zonotope/zonotope.h"
-#include "cora/global/rng.h"
-#include "ellipsoid_testing.h"
+#include "cora/global/error.h"
+#include "cora/global/rng.h" // IWYU pragma: keep
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "ellipsoid_testing.h" // IWYU pragma: keep
+#include "testing.h"
 
 #include "cora/cont_set/fullspace/fullspace.h"
 #include <cmath>
-#include <limits>
-#include <numbers>
+#include <string>
 
 using namespace cora;
 using namespace cora::sets;

@@ -12,6 +12,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/private/priv_vec.h"
+#include "cora/cont_set/interval/interval.h"
+
+#include <cstdint>
+#include <vector>
 
 namespace cora::sets {
 

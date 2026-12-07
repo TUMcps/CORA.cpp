@@ -15,9 +15,14 @@
 
 #include "cora/global/threads.h"
 #include "lp.h"
+#include "mask.h"
 #include "sets.h"
 
 #include <Eigen/QR>
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <cstdlib>
 
 #include <limits>
 #include <vector>

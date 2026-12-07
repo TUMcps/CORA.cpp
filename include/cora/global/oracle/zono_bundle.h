@@ -27,8 +27,13 @@
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cora/global/oracle/con_zonotope.h"
 #include "cora/global/oracle/interval.h"
+#include "cora/global/oracle/json.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
+
+#include <cstdint>
+#include <string>
+#include <vector>
 
 namespace cora::lean {
 

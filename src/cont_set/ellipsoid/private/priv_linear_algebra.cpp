@@ -24,7 +24,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/ellipsoid/private/priv.h"
+#include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/global/within_tol.h"
+
+#include <array>
+#include <utility>
 
 namespace cora::sets {
 

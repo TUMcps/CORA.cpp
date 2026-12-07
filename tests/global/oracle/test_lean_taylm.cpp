@@ -26,8 +26,10 @@
 #include "cora/cont_set/taylm/taylm.h"
 #include "cora/global/oracle/taylm.h"
 #include "oracle_testing.h"
+#include "testing.h"
 
 #include <cmath>
+#include <cstddef>
 #include <string>
 #include <vector>
 

@@ -42,10 +42,14 @@
 
 #include "cont_dynamics/linear_sys/private/priv_krylov.h"
 #include "cont_dynamics/linear_sys/private/priv_krylov_rounding.h"
+#include "cora/global/sparse_matrix.h"
 
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <vector>
 
 namespace cora::dynamics {
 

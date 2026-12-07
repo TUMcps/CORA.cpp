@@ -11,10 +11,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/global/rng.h"
 
-#include <algorithm>
 #include <cmath>
+#include <cstdint>
 
 namespace cora {
 

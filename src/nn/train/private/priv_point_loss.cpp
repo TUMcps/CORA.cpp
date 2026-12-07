@@ -21,8 +21,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/tensor/tensor.h"
+#include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/train/loss.h"
+#include "cora/nn/train/options.h"
 #include "nn/train/private/priv_loss_common.h"
 #include "nn/train/private/priv_losses.h"
+
+#include <memory>
 
 namespace cora::nn {
 

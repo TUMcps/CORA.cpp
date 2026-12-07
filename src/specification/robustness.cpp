@@ -36,13 +36,22 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/polytope/polytope.h"
+#include "cora/global/error.h"
 #include "cora/global/linprog.h"
-#include "cora/global/within_tol.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/specification/specification.h"
 #include "specification/private/priv_polytope_of.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <limits>
+#include <optional>
+#include <vector>
 
 using namespace cora::sets;
 

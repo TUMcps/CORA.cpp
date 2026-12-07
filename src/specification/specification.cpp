@@ -25,8 +25,19 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/specification/specification.h"
+#include "cora/cont_set/cont_set.h"
+#include "cora/cont_set/set.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/specification/stl.h"
 
 #include <cmath>
+#include <cstdint>
+#include <functional>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
 
 using namespace cora::sets;
 

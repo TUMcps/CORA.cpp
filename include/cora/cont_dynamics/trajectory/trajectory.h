@@ -30,6 +30,7 @@
 
 #include "cora/global/tensor/tensor.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <utility>

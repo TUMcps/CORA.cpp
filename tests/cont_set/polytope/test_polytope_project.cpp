@@ -13,7 +13,15 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
+#include "cora/global/rng.h"
+#include "cora/global/settings.h"
 #include "polytope_testing.h"
+#include "testing.h"
+
+#include <cstddef>
+#include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

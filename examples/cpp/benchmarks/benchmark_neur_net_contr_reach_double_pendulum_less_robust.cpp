@@ -31,6 +31,9 @@
 #include "benchmark_run.h"
 #include "cora/cora.h"
 
+#include <optional>
+#include <vector>
+
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {

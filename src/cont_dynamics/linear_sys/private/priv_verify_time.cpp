@@ -33,11 +33,14 @@
 #include "cont_dynamics/linear_sys/private/priv_verify_time.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
+#include "global/exact_time.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
-#include <limits>
+#include <cstddef>
 #include <utility>
+#include <vector>
 
 namespace cora::dynamics {
 

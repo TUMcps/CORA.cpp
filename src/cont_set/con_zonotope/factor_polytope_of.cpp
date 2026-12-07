@@ -26,13 +26,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_set/con_zonotope/private/priv.h"
 #include "cont_set/con_zonotope/private/priv_check_data.h"
-#include "cont_set/con_zonotope/private/priv_finite.h"
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/cont_set/polytope/polytope.h"
-#include "global/blocks.h"
-#include "global/format.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <utility>
 
 namespace cora::sets {
 

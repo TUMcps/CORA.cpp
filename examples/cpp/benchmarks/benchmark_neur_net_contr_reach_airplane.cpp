@@ -27,8 +27,11 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "benchmark_neur_net.h"
-#include "benchmark_run.h"
 #include "cora/cora.h"
+
+#include <cstddef>
+#include <optional>
+#include <vector>
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

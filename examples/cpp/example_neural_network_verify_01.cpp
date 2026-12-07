@@ -20,11 +20,15 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/plot/figure.h"
 #include "cora/global/plot/plot.h"
 #include "cora/global/rng.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/nn/neural_network/neural_network.h"
 
 #include <iostream>
+#include <vector>
 
 
 using namespace cora;

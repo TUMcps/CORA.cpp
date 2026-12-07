@@ -21,8 +21,13 @@
 #include "global/tensor/derived.h"
 #include "testing.h"
 
+#include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <limits>
+#include <string>
+#include <vector>
 
 using namespace cora;
 using test::check;

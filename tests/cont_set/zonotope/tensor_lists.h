@@ -24,9 +24,11 @@
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/rng.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <algorithm>
 #include <array>
+#include <vector>
 
 namespace test {
 

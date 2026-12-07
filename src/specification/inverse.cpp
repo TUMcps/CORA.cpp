@@ -21,9 +21,17 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/registry.h"
+#include "cora/cont_set/polytope/polytope.h"
+#include "cora/cont_set/set.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
 #include "cora/specification/specification.h"
 #include "specification/private/priv_polytope_of.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <utility>
+#include <vector>
 
 using namespace cora::sets;
 

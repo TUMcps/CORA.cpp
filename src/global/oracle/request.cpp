@@ -13,11 +13,29 @@
 
 #include "cora/global/oracle/request.h"
 #include "cora/global/error.h"
+#include "cora/global/oracle/capsule.h"
+#include "cora/global/oracle/con_zonotope.h"
+#include "cora/global/oracle/ellipsoid.h"
+#include "cora/global/oracle/interval.h"
+#include "cora/global/oracle/json.h"
+#include "cora/global/oracle/mat_zonotope.h"
+#include "cora/global/oracle/poly_zonotope.h"
+#include "cora/global/oracle/polygon.h"
+#include "cora/global/oracle/polytope.h"
+#include "cora/global/oracle/tensor.h"
+#include "cora/global/oracle/zono_bundle.h"
+#include "cora/global/oracle/zonotope.h"
 
 #include "cora/global/oracle/empty_set.h"
 #include "cora/global/oracle/oracle.h"
 
+#include <cstdint>
+#include <initializer_list>
+#include <optional>
 #include <sstream>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace cora::lean {
 

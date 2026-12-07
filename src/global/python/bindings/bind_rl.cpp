@@ -26,7 +26,18 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
+#include "cora/nn/train/options.h"
 #include "global/python/bindings/bindings.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
 
 #ifdef CORACPP_PYTHON_TORCH // NOLINT(backend): reinforcement learning is written on torch tensors
 
@@ -34,6 +45,10 @@
 #include "cora/nn/rl/evaluate.h"
 #include "cora/nn/rl/losses.h"
 
+#include "cora/global/backend/torch.h"
+#include "cora/nn/rl/environment.h"
+#include "cora/nn/rl/options.h"
+#include "cora/nn/rl/replay_buffer.h"
 #include <set>
 #include <sstream>
 

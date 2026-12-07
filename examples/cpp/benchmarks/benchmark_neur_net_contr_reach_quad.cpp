@@ -31,6 +31,9 @@
 #include "benchmark_run.h"
 #include "cora/cora.h"
 #include <cstdlib>
+#include <optional>
+#include <utility>
+#include <vector>
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

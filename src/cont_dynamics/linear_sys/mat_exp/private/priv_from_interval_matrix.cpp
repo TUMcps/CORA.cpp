@@ -13,6 +13,10 @@
 
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_from_interval_matrix.h"
 #include "cont_set/zonotope/private/priv_stacking.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+
+#include <cstdint>
 
 using namespace cora::sets;
 

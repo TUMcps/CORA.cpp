@@ -19,11 +19,18 @@
 
 #include "con_poly_zono_testing.h"
 #include "cora/cont_set/con_poly_zono/con_poly_zono.h"
+#include "cora/cont_set/cont_set.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/global/rng.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "testing.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <utility>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

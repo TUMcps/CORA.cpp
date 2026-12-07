@@ -31,9 +31,14 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
-#include "cont_dynamics/linear_sys/private/priv.h"
+#include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
 
 #include <cmath>
+#include <cstdint>
+#include <optional>
+#include <string>
 
 namespace cora::dynamics {
 

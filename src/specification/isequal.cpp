@@ -25,8 +25,15 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/registry.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
 #include "cora/specification/specification.h"
+
+#include <cstddef>
+#include <string>
+#include <vector>
 
 namespace cora::specification {
 

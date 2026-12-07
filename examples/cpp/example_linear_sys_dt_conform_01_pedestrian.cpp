@@ -20,11 +20,17 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/conformance.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
+#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/rng.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <chrono>
+#include <cstdint>
 #include <iostream>
+#include <optional>
 #include <vector>
 
 

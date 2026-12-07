@@ -16,10 +16,15 @@
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/set.h"
 #include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
 #include "testing.h"
 #include "unregistered_set.h"
 
+#include <cstdint>
 #include <limits>
+#include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

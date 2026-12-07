@@ -11,8 +11,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/backend/torch.h"
+#include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "testing.h"
+
+#include <cstddef>
+#include <string>
+#include <vector>
 
 using namespace cora;
 using test::check;

@@ -23,9 +23,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/cont_set.h"
-#include "cora/cont_set/interval/interval.h"
-#include "cora/cont_set/set.h"
-#include "global/format.h"
+#include "cora/global/settings.h"
+
+#include <string>
 
 namespace cora::sets {
 

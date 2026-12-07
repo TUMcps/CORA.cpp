@@ -24,10 +24,26 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "benchmark_hybrid.h"
 #include "benchmark_power_system.h"
+#include "benchmark_run.h"
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <chrono>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <iomanip>
+#include <iostream>
+#include <optional>
+#include <string>
+#include <vector>
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

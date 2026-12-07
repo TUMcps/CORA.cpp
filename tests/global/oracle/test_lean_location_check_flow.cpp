@@ -14,9 +14,19 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/polytope/polytope.h"
+#include "cora/cont_set/set.h"
+#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/location.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/hybrid_dynamics/location/location.h"
 #include "hybrid_dynamics/location/private/priv.h"
 #include "oracle_testing.h"
+#include "testing.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

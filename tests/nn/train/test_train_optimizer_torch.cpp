@@ -21,7 +21,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/train/optimizer.h"
+#include "cora/nn/train/options.h"
+#include "testing.h"
 #include "train_testing.h"
+
+#include <cmath>
+#include <cstdlib>
+#include <string>
 
 using namespace cora;
 using namespace cora::nn;

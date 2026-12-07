@@ -16,6 +16,9 @@
 #include "cont_dynamics/linear_sys/private/priv_verify_time.h"
 #include "testing.h"
 
+#include <cstddef>
+#include <string>
+
 using namespace cora;
 using namespace cora::dynamics;
 using test::check;

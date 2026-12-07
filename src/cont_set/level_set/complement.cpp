@@ -25,7 +25,11 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/level_set/level_set.h"
-#include "global/format.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+
+#include <string>
+#include <vector>
 
 namespace cora::sets {
 

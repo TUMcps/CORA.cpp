@@ -21,9 +21,22 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/con_poly_zono.h"
+#include "cora/cont_set/con_poly_zono/con_poly_zono.h"
+#include "cora/cont_set/con_zonotope/con_zonotope.h"
+#include "cora/cont_set/poly_level_set/poly_level_set.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
+#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
+#include "cora/global/oracle/con_zonotope.h"
+#include "cora/global/oracle/json.h"
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/request.h"
+#include "cora/global/oracle/zonotope.h"
+
+#include <cstdint>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace cora::lean {
 

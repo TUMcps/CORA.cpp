@@ -13,7 +13,12 @@
 
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_expm_series.h"
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_factorial.h"
-#include "global/format.h"
+#include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
+#include "cora/cont_set/interval/interval.h"
+
+#include <cstdint>
+#include <utility>
+#include <vector>
 
 using namespace cora::sets;
 

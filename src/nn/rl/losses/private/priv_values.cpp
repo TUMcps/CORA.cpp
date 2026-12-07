@@ -14,6 +14,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "nn/rl/losses/private/priv_values.h"
+#include "cora/nn/neural_network/neural_network.h"
 
 #include "cora/global/backend/torch.h"
 

@@ -26,10 +26,15 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/tensor/tensor.h"
+#include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/rl/losses.h"
 
 #include "cora/global/backend/torch.h"
 #include "cora/global/error.h"
+
+#include <cstdint>
+#include <vector>
 
 namespace cora::nn::rl {
 

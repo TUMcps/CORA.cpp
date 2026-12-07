@@ -21,6 +21,9 @@
 #include "lp.h"
 
 #include <Eigen/Dense>
+#include <cstddef>
+#include <cstdint>
+#include <utility>
 
 #include <algorithm>
 #include <limits>

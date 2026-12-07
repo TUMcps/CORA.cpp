@@ -26,11 +26,22 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/backend/torch.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/nn/train/loss.h"
+#include "cora/nn/train/module.h"
+#include "cora/nn/train/optimizer.h"
+#include "cora/nn/train/options.h"
 #include "cora/nn/train/trainer.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
+#include <limits>
+#include <ostream>
+#include <set>
 
 namespace cora::nn {
 

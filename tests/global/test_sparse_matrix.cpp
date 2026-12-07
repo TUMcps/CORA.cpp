@@ -7,8 +7,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
 #include "cora/global/sparse_matrix.h"
 #include "testing.h"
+
+#include <vector>
 
 using namespace cora;
 using test::check;
