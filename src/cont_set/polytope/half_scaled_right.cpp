@@ -1,20 +1,20 @@
-// half_scaled_right - a set's rows at a convex-hull weight, as CORALean's halfScaledRight
+// half_scaled_right - the rows of a set at the weight of a convex hull, the set second
 //
-// For the convex hull of two sets with the weight w in [-1, 1]: the rows A y <= b (1 - w) / 2 as
-// [0_k, A, b/2] <= b/2 in the coordinates (x, y, w), x the k coordinates of the other set; at
-// w = -1 the set, at w = 1 its cone A y <= 0. Equalities stay equalities (CORALean's float
-// definition splits each in two inequalities). A polytope in vertex form is converted by
-// constraints first (not a batch). The empty-set flag is not kept (w = 1 holds y = 0).
+// For the convex hull of two sets with the weight w in [-1, 1] the rows A y <= b (1 - w) / 2 become
+// [0_k, A, b/2] <= b/2 in the coordinates (x, y, w), x the k coordinates of the other set. At w =
+// -1 this is the set, at w = 1 its cone A y <= 0. Equalities stay equalities. A polytope in vertex
+// form is converted to halfspaces first (not a batch). The empty-set flag is not kept: w = 1 holds
+// y = 0.
 //
 // Syntax:
 //           Pres = P.half_scaled_right(k);
 //
 // Inputs:
 //           P - polytope of dimension n
-//           k - the coordinates of the other set, k >= 0
+//           k - the number of coordinates of the other set, k >= 0
 //
 // Outputs:
-//           Pres - a polytope of dimension k + n + 1
+//           Pres - the polytope of dimension k + n + 1
 //
 // See also: half_scaled_left, ConZonotope::convex_hull
 
@@ -23,7 +23,8 @@
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: CORALean's HPolytope.halfScaledRight, the rows of conZonotope's convHull_
+// CORA.cpp only: the rows of the convex hull of constrained zonotopes
+// CORALean: ContSet/HPolytope/Float/Operations/HalfScaledRight.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

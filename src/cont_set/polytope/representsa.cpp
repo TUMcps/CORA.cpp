@@ -1,17 +1,33 @@
-// representsa - whether a polytope is also a set of another CORA type, as CORA's representsa_
+// representsa - whether a polytope is also a set of another type
 //
 // The set is tested, not converted: the converted set is not returned. A polytope without
-// constraints (R^n) or without vertices answers by CORA's table for an empty object. "zonotope"
-// and "parallelotope" are not decided by CORA (Error::not_supported), "levelSet" and "convexSet"
-// are always true. "interval" reads the rows with one nonzero entry as bounds, as CORA does. Not a
-// batch.
+// constraints (R^n) or without vertices answers by a table for an empty object (it is a "polytope",
+// a "hyperplane" and an "interval", no "origin", "point" or "parallelotope"). Not a batch.
 //
 // Syntax:
-//           bool res = P.representsa("point");
-//           bool res = P.representsa("fullspace", tol);
+//           res = P.representsa(type);
+//           res = P.representsa(type, tol);
 //
 // Inputs:
-//           type - a type of set, CORA's name ("origin", "point", "emptySet", "interval", ...)
+//           P - polytope of dimension n, not a batch
+//           type - the type to compare with:
+//             "polytope"       always
+//             "convexSet"      always
+//             "levelSet"       always
+//             "probZonotope"   never
+//             "origin"         the set is {0}
+//             "point"          the set is one point
+//             "emptySet"       the set has no point
+//             "fullspace"      the set is R^n
+//             "halfspace"      one halfspace
+//             "hyperplane"     one equality and no inequality
+//             "conHyperplane"  a hyperplane cut by inequalities
+//             "interval"       the rows with one nonzero entry are the bounds of a box
+//             "ellipsoid"      a bounded one-dimensional set, or a point
+//             "capsule"        a bounded one-dimensional set
+//             "zonotope"       Error::not_supported
+//             "parallelotope"  Error::not_supported
+//             any other type   whether the set is bounded
 //           tol - the tolerance of the tests; default: the repository tolerance
 //
 // Outputs:
@@ -52,15 +68,15 @@ constexpr double kInf = std::numeric_limits<double>::infinity();
 
 // The empty object --------------------------------------------------------------------------------
 
-/// Whether the polytope has no constraint and no vertex in the forms it holds (CORA's
-/// isemptyobject): R^n in halfspace form, or a set without vertices.
+/// Whether the polytope has no constraint and no vertex in the forms it holds: R^n in halfspace
+/// form, or a set without vertices.
 bool aux_empty_object(const Polytope &P) {
     const bool no_rows = !P.is_h_rep() || (P.b().numel() == 0 && P.be().numel() == 0);
     const bool no_vertices = !P.is_v_rep() || P.V().numel() == 0;
     return no_rows && no_vertices;
 }
 
-/// The answer for an empty object, by CORA's table (representsa_emptyObject).
+/// The answer for an empty object, by the table of the empty object.
 bool aux_empty_object_answer(const Polytope &P, const std::string &type) {
     if (type == "polytope" || type == "hyperplane" || type == "interval") {
         return true;
@@ -91,7 +107,7 @@ double aux_box_support(const Tensor &like, const Row &lb, const Row &ub, const R
 }
 
 /// Whether the rows with one nonzero entry bound the set to a box and the others add nothing
-/// (CORA's aux_isInterval): a bound of a row is its offset over the norm of the row.
+///: a bound of a row is its offset over the norm of the row.
 bool aux_is_interval(const Polytope &P, double tol) {
     const HostH H = priv_host_h(P.constraints());
     const std::size_t n = std::size_t(H.n);
@@ -136,8 +152,8 @@ bool aux_is_interval(const Polytope &P, double tol) {
     return true;
 }
 
-/// Whether the equalities and inequalities together hold a single hyperplane (CORA's
-/// aux_isConHyperplane): after normalization the equalities are one.
+/// Whether the equalities and inequalities together hold a single hyperplane: after normalization
+/// the equalities are one.
 bool aux_is_con_hyperplane(const Polytope &P, double tol) {
     HostH H = priv_host_h(P.constraints());
     if (H.Ae.size() == 1) {
@@ -151,7 +167,7 @@ bool aux_is_con_hyperplane(const Polytope &P, double tol) {
     return H.Ae.size() == 1;
 }
 
-/// Whether the set is one halfspace (CORA's aux_isHalfspace): all its rows are parallel.
+/// Whether the set is one halfspace: all its rows are parallel.
 bool aux_is_halfspace(const Polytope &P, double tol) {
     if (P.is_v_rep() && !P.is_h_rep()) {
         // in 1D a half-line has its infinite vertices of one sign
@@ -184,7 +200,7 @@ bool aux_is_halfspace(const Polytope &P, double tol) {
     return parallel;
 }
 
-/// Whether the set is a single point (CORA's 'point'): one vertex in 1D, else a set without
+/// Whether the set is a single point: one vertex in 1D, else a set without
 /// interior whose affine subspace has dimension zero. The empty set is no point.
 bool aux_is_point(const Polytope &P, Tol tol) {
     if (priv_polytope_is_empty(P)) {

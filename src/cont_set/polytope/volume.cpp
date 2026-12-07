@@ -1,15 +1,18 @@
-// volume - the volume of a polytope, as CORA's polytope.volume_
+// volume - the volume of a polytope
 //
-// Inf if the set is unbounded, 0 if it is empty or flat. Else the pyramids over its facets from the
-// mean of its vertices: volume = sum_i (distance_i / n) area_i, the area of a facet being the
-// volume of its vertices in the hyperplane, by the same rule one dimension lower (CORA uses
-// qhull's convhulln). Not a batch.
+// The volume is Inf if the set is unbounded and 0 if it is empty or flat. Else it is the sum of the
+// pyramids over the facets from the mean of the vertices,
+//
+//           volume = sum_i (distance_i / n) area_i
+//
+// where the area of a facet is the volume of its vertices in the hyperplane, by the same rule one
+// dimension lower. Not a batch.
 //
 // Syntax:
-//           double v = P.volume();
+//           v = P.volume();
 //
 // Inputs:
-//           -
+//           P - polytope of dimension n, not a batch
 //
 // Outputs:
 //           v - the n-dimensional volume

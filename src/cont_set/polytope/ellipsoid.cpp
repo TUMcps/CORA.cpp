@@ -1,16 +1,19 @@
-// ellipsoid - an ellipsoid that encloses a bounded polytope, as CORA's polytope.ellipsoid
+// ellipsoid - an ellipsoid that contains a bounded polytope
 //
-// "outer" (default) is the covariance ellipsoid of the vertices (Ellipsoid::enclose_points); the
-// empty set is the empty ellipsoid. The minimum-volume ellipsoid ("outer:min-vol") and the largest
-// inscribed one ("inner") are semidefinite programs, for which CORA.cpp has no solver
-// (Error::not_supported). Not a batch.
+// Method "outer" is the covariance ellipsoid of the vertices (Ellipsoid::enclose_points). The empty
+// set gives the empty ellipsoid. The minimum-volume ellipsoid and the largest inscribed one are
+// semidefinite programs, for which no solver is available: Error::not_supported. Not a batch.
 //
 // Syntax:
-//           Ellipsoid E = P.ellipsoid();
-//           Ellipsoid E = P.ellipsoid("outer");
+//           E = P.ellipsoid();
+//           E = P.ellipsoid(method);
 //
 // Inputs:
-//           method - "outer" (default), "outer:min-vol" or "inner"
+//           P - bounded polytope of dimension n, not a batch
+//           method - which ellipsoid is returned:
+//             "outer" (default)   the covariance ellipsoid of the vertices
+//             "outer:min-vol"     Error::not_supported
+//             "inner"             Error::not_supported
 //
 // Outputs:
 //           E - an ellipsoid that contains the set

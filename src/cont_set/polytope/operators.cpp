@@ -1,6 +1,14 @@
-// operators - the operators of Polytope
+// operators - the operators that shift a polytope
 //
-// See also: polytope
+// Syntax:
+//           Polytope Pres = P - v;
+//
+// Inputs:
+//           P - a polytope
+//           v - a vector (..., n)
+//
+// Outputs:
+//           Pres - the polytope shifted by -v, as minus
 
 // CORA.cpp only: the operators forward to the named operations
 
@@ -24,7 +32,7 @@ namespace cora::sets {
 // Last update:   25-November-2026
 // Reviewed:      ---
 
-/// Operators, as CORA writes them: M * P maps, P + S sums, P - v shifts.
+/// The polytope shifted by -v.
 Polytope operator-(const Polytope &P, const Tensor &v) { return P.minus(v); }
 
 

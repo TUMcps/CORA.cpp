@@ -1,23 +1,26 @@
-// generate_random - a random polytope, as CORA's polytope.generateRandom
+// generate_random - a random polytope
 //
-// The options (CORA's 'Dimension', 'NrConstraints', 'IsDegenerate', 'IsBounded') are checked for
-// consistency as CORA does, and the missing ones drawn: the dimension in 1..10 (or from the number
-// of rows), the number of rows 2n + (n/2..n), degenerate false, bounded true. A bounded set is the
-// simplex plus random unit rows; an unbounded one has a free coordinate (n > 2) or is a wedge or a
-// half-line; every set is rotated by a random orthogonal matrix, and a bounded one shifted by a
-// random point. A degenerate set has two opposite rows. A one-dimensional degenerate set is a
-// point (CORA's other rows may exclude it; here they are offset from it).
+// The options are checked for consistency and the missing ones drawn: the dimension in 1..10 (or
+// from the number of rows), the number of rows 2n + (n/2..n), degenerate false, bounded true. A
+// bounded set is the simplex plus random unit rows; an unbounded one has a free coordinate (n > 2)
+// or is a wedge or a half-line. Every set is rotated by a random orthogonal matrix, and a bounded
+// one is shifted by a random point. A degenerate set has two opposite rows. A one-dimensional
+// degenerate set is a point; the other rows are offset from it.
 //
 // Syntax:
 //           P = Polytope::generate_random(rng);
-//           P = Polytope::generate_random(rng, 3);
-//           P = Polytope::generate_random(rng, 3, 8);
-//           P = Polytope::generate_random(rng, 3, 8, is_degenerate);
-//           P = Polytope::generate_random(rng, 3, 8, is_degenerate, is_bounded);
+//           P = Polytope::generate_random(rng, dimension);
+//           P = Polytope::generate_random(rng, dimension, nr_constraints);
+//           P = Polytope::generate_random(rng, dimension, nr_constraints, is_degenerate);
+//           P = Polytope::generate_random(rng, dimension, nr_constraints, is_degenerate,
+//             is_bounded);
 //
 // Inputs:
-//           rng - the random numbers
-//           dimension, nr_constraints, is_degenerate, is_bounded - the options, each optional
+//           rng - the generator of the random numbers
+//           dimension - dimension n >= 1; default: from nr_constraints, else uniform in 1..10
+//           nr_constraints - number of rows; default: 2 n + a draw from n/2..n
+//           is_degenerate - whether the set lies in a lower-dimensional subspace; default false
+//           is_bounded - whether the set is bounded; default true
 //
 // Outputs:
 //           P - a polytope of halfspaces, without equalities
@@ -91,7 +94,7 @@ Row aux_unit(Rng &rng, int64_t n) {
 
 // The options -------------------------------------------------------------------------------------
 
-/// CORA's consistency checks of the options that are given.
+/// The consistency checks of the options that are given.
 void aux_check_consistency(const std::optional<int64_t> &n, const std::optional<int64_t> &rows,
                            const std::optional<bool> &degenerate,
                            const std::optional<bool> &bounded) {
@@ -126,8 +129,8 @@ int64_t aux_dimension(Rng &rng, const std::optional<int64_t> &rows,
     return priv_random_dimension(rng);
 }
 
-/// CORA's defaults of the options (aux_setDefaultValues), with its errors for a bounded set with
-/// too few rows (CORA also refuses is_bounded = false then, which is what few rows force).
+/// The defaults of the options, with an error for a bounded set with too few rows (is_bounded =
+/// false is refused then too, which is what few rows force).
 Options aux_options(Rng &rng, std::optional<int64_t> n, std::optional<int64_t> rows,
                     std::optional<bool> degenerate, std::optional<bool> bounded) {
     Options o;

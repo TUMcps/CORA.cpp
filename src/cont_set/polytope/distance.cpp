@@ -1,21 +1,21 @@
-// distance - the distance of a polytope to a polytope or points, as CORA's polytope.distance
+// distance - the distance of a polytope to a polytope or to points
 //
-// Inf if either set is empty, 0 if they meet (up to 1e-12). The distance of two polytopes is the
-// distance of the origin to P + (-S), a polytope, by the least-distance program of
-// hausdorff_distance (CORA solves a quadratic program in both sets' variables); of a point to the
-// set the same program. A hyperplane is no special case (CORA divides by the squared norm of its
-// normal, which is the distance only for a unit normal). Not a batch.
+// The distance is Inf if either set is empty and 0 if the sets meet (up to 1e-12). The distance of
+// two polytopes is the distance of the origin to P + (-S), a polytope, by the least-distance
+// program of hausdorff_distance; the distance of a point to the set is the same program. A
+// hyperplane is no special case (docs/cora-differences.md). Not a batch.
 //
 // Syntax:
 //           d = P.distance(S);
-//           Tensor d = P.distance(points);
+//           d = P.distance(points);
 //
 // Inputs:
-//           S - a polytope of the dimension of P
-//           points - (..., n), one per row
+//           P - polytope of dimension n, not a batch
+//           S - polytope of dimension n
+//           points - points (..., n), one per row
 //
 // Outputs:
-//           d - the distance, a number, or one per point (...)
+//           d - the distance, a number for S; one per point (...) for points
 //
 // See also: Polytope::hausdorff_distance, Polytope::is_intersecting
 

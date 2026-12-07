@@ -1,13 +1,15 @@
-// dim - the dimension of a polytope, as CORA's polytope.dim
+// dim - the dimension of a polytope
+//
+// The dimension is the number of columns of the rows A, or of the vertices V.
 //
 // Syntax:
-//           int64_t n = P.dim();
+//           n = P.dim();
 //
 // Inputs:
-//           -
+//           P - polytope
 //
 // Outputs:
-//           n - the columns of the rows A, or the rows of the vertices V
+//           n - the dimension of the space
 //
 // See also: ContSet::dim
 

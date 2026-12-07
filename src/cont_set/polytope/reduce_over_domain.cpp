@@ -1,17 +1,20 @@
-// reduce_over_domain - one halfspace for all rows over a box, as CORA's reduceOverDomain
+// reduce_over_domain - one halfspace for all rows over a box
 //
-// The rows are normalized to unit length; the interval A holds the least and the largest entry of
+// The rows are normalized to unit length. The interval A holds the least and the largest entry of
 // every column, the interval b the least and the largest offset. The halfspace has the center of A
-// as its normal and the offset b - (A - center)' dom: its supremum ("outer": a halfspace that
-// contains the set over dom) or its infimum ("inner": one that the set contains over dom).
+// as its normal and the offset b - (A - center)' dom: its supremum for "outer" (a halfspace that
+// contains the set over dom) or its infimum for "inner" (one that the set contains over dom).
 //
 // Syntax:
 //           Pres = P.reduce_over_domain(dom);
-//           Pres = P.reduce_over_domain(dom, "inner");
+//           Pres = P.reduce_over_domain(dom, type);
 //
 // Inputs:
-//           dom - a box (n, 1)
-//           type - "outer" (default) or "inner"
+//           P - polytope of dimension n in halfspace form
+//           dom - a box of dimension n
+//           type - which halfspace is returned:
+//             "outer" (default)   a halfspace that contains the set over dom
+//             "inner"             a halfspace that the set contains over dom
 //
 // Outputs:
 //           Pres - a polytope of one row

@@ -1,7 +1,6 @@
-// unite - an enclosure of the union of a polytope and a set, as CORA's polytope.or
+// unite - an enclosure of the union of a polytope and a set
 //
-// CORA computes it as the convex hull (convHull_), which is the smallest convex set around the
-// union; so does this.
+// The result is the convex hull of both, the smallest convex set around the union.
 //
 // Syntax:
 //           Pres = P.unite(S);
@@ -9,8 +8,10 @@
 //           Pres = P.unite(p);
 //
 // Inputs:
-//           S, I - a polytope or a box of the dimension of P
-//           p - a point (n)
+//           P - polytope of dimension n
+//           S - polytope of dimension n
+//           I - box of dimension n
+//           p - point (n)
 //
 // Outputs:
 //           Pres - the convex hull of both, as Polytope::convex_hull

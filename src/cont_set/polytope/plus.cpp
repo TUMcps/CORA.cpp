@@ -1,9 +1,9 @@
-// plus - the Minkowski sum of a polytope with a polytope, a box or a point, as CORA's polytope.plus
+// plus - the Minkowski sum of a polytope with a polytope, a box or a point
 //
-// Exact. R^n absorbs and the empty set annihilates (up to 1e-10, CORA's tolerance), the origin is
-// neutral. Two vertex sets sum to all pairs of vertices, the second varying slowest; the other
-// pairs of forms sum their halfspaces (the projection of the block product). A point shifts the
-// offsets b + A v and be + Ae v, and the vertices. Not a batch for halfspaces and for the checks.
+// The sum is exact. R^n absorbs, the empty set annihilates (up to 1e-10) and the origin is neutral.
+// Two vertex sets sum to all pairs of vertices, the second varying slowest; the other pairs of
+// forms sum their halfspaces (the projection of the block product). A point shifts the offsets b +
+// A v and be + Ae v, and the vertices. Not a batch for halfspaces and for the checks.
 //
 // Syntax:
 //           Pres = P.plus(S);
@@ -11,11 +11,13 @@
 //           Pres = P.plus(v);
 //
 // Inputs:
-//           S, I - a polytope or a box of the dimension of P
-//           v - a vector (..., n)
+//           P - polytope of dimension n
+//           S - polytope of dimension n
+//           I - box of dimension n
+//           v - vector (..., n)
 //
 // Outputs:
-//           Pres - P + S, in the form of the operands (halfspaces unless both have vertices)
+//           Pres - the sum, in the form of the operands (halfspaces unless both have vertices)
 //
 // Gradients:
 //           differentiable, except the sum of two halfspace sets (a host program, no gradient)
@@ -101,7 +103,7 @@ bool aux_is_single(const Polytope &P, const Polytope &S) {
     return (P.is_h_rep() ? P.A() : P.V()).ndim() == 2 && (S.is_h_rep() ? S.A() : S.V()).ndim() == 2;
 }
 
-/// The halfspaces (A, b, Ae, be) of P shifted by v: A v on CORA's columns, the order of CORALean's
+/// The halfspaces (A, b, Ae, be) of P shifted by v: A v on columns, a fixed order of the
 /// product.
 std::tuple<Tensor, Tensor, Tensor, Tensor> aux_shifted_halfspaces(const Polytope &P,
                                                                   const Tensor &v) {

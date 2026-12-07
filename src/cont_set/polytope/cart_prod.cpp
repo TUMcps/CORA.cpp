@@ -1,8 +1,9 @@
 // cart_prod - the Cartesian product of a polytope with a polytope, a box or a point
 //
-// One batch shape. The halfspaces sit on the block diagonal (a vertex polytope is converted by
-// constraints first), or all pairs of vertices if neither operand has halfspaces. A point is the
-// equalities I x = p. A batch needs the halfspaces (or the vertices of both) of one shape.
+// The product is exact. The halfspaces sit on the block diagonal (a vertex polytope is converted to
+// halfspaces first), or the result has all pairs of vertices if neither operand has halfspaces. A
+// point p is the equalities I x = p. Both operands have one batch shape; a batch needs the
+// halfspaces (or the vertices of both) of one shape.
 //
 // Syntax:
 //           Pres = P.cart_prod(P2);
@@ -11,11 +12,13 @@
 //           Pres = Polytope::cart_prod(p, P);
 //
 // Inputs:
-//           P2, I - a polytope or a box
-//           p - a point (..., n2) of any dimension, second operand (the static form: first)
+//           P - polytope of dimension n
+//           P2 - polytope of dimension n2
+//           I - box of dimension n2
+//           p - point (..., n2); as the first operand (n1), a single point
 //
 // Outputs:
-//           Pres - exact, of dimension n + n2, in the order of the operands
+//           Pres - the product of dimension n + n2, in the order of the operands
 //
 // See also: intersect, Zonotope::cart_prod
 

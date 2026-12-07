@@ -1,14 +1,14 @@
-// interval - the smallest box around a polytope, as CORA's polytope.interval
+// interval - the smallest box around a polytope
 //
-// The empty set gives the empty box. A vertex polytope takes the minimum and maximum of its
-// vertices (also for a batch), a halfspace polytope solves two linear programs per dimension (not
-// a batch).
+// A vertex polytope takes the least and the largest value of its vertices (also for a batch); a
+// halfspace polytope solves two linear programs per dimension (not a batch). The empty set gives
+// the empty box.
 //
 // Syntax:
-//           Interval I = P.interval();
+//           I = P.interval();
 //
 // Inputs:
-//           P - polytope
+//           P - polytope of dimension n
 //
 // Outputs:
 //           I - the least and the largest value of every coordinate, which may be infinite

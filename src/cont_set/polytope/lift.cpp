@@ -1,15 +1,16 @@
-// lift - a polytope in a larger space, as CORA's polytope.lift_
+// lift - a polytope in a larger space
 //
-// Coordinate j of the set is coordinate dims[j] of the N-dimensional space and the others are
+// Coordinate j of the set becomes coordinate dims[j] of the N-dimensional space and the others are
 // free: the columns of the rows move there, the other columns are zero. The vertices of a lifted
 // set would be unbounded, so only the halfspace form is returned, except for N = n, where the
-// vertices are permuted. CORA moves the vertices of N = n to V(dims, :), the inverse permutation of
-// its rows (docs/cora-differences.md); a repeated position is refused.
+// vertices are permuted by the inverse permutation of the MATLAB lift_ (docs/cora-differences.md).
+// A repeated position is Error::wrong_value.
 //
 // Syntax:
 //           Pres = P.lift(N, dims);
 //
 // Inputs:
+//           P - polytope of dimension n
 //           N - the dimension of the space, N >= n
 //           dims - the position of each coordinate (0-based, n distinct entries below N)
 //

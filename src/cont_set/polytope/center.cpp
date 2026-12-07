@@ -1,20 +1,23 @@
-// center - a point near the middle of a polytope, as CORA's polytope.center
+// center - a point near the middle of a polytope
 //
-// "chebyshev": the center of the largest ball in the set, from the halfspaces (a linear program;
-// for equalities alone their solution); "avg": the mean of the extreme vertices. R^n gives the
-// origin; the empty set NaN (CORA: no entries, (n, 0)); a set whose Chebyshev radius is
-// unbounded, or whose equalities leave a freedom, gives NaN. In 1D the middle of the two
+// Method "chebyshev" is the center of the largest ball in the set, from the halfspaces (a linear
+// program; for equalities alone their solution). Method "avg" is the mean of the extreme vertices.
+// R^n gives the origin. The empty set, a set whose Chebyshev radius is unbounded, and a set whose
+// equalities leave a freedom give NaN. In one dimension the result is the middle of the two
 // vertices. Not a batch, except for "avg" of the vertices of a single set.
 //
 // Syntax:
-//           Tensor c = P.center();
-//           Tensor c = P.center("avg");
+//           c = P.center();
+//           c = P.center(method);
 //
 // Inputs:
-//           P - polytope;  method - "chebyshev" (default) or "avg"
+//           P - polytope of dimension n
+//           method - how the center is chosen:
+//             "chebyshev" (default)   the center of the largest inscribed ball
+//             "avg"                   the mean of the extreme vertices
 //
 // Outputs:
-//           c - a point (n)
+//           c - the point (n)
 //
 // See also: interval, Polytope::contains
 
@@ -47,7 +50,7 @@ Tensor aux_column(const Polytope &P, const Row &values) {
     return priv_vector_tensor(P.is_h_rep() ? P.A() : P.V(), values);
 }
 
-/// The center of the empty set: NaN, as the empty box's (CORA's has no entries).
+/// The center of the empty set: NaN, as the empty box's.
 Tensor aux_none(const Polytope &P) { return aux_column(P, Row(std::size_t(P.dim()), kNaN)); }
 
 /// The center of a one-dimensional polytope from its vertices: the vertex, the middle of two, NaN

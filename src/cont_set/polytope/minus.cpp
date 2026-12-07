@@ -1,17 +1,20 @@
-// minus - the polytope shifted by a vector, as CORA's polytope.minus
+// minus - the polytope shifted by a vector
 //
-// CORA defines minus for a vector subtrahend only; the Minkowski difference is
-// mink_diff. The offsets become b - A v and be - Ae v, the vertices V - v.
+//                    P - v = {x - v | x in P}
+//
+// The offsets become b - A v and be - Ae v, the vertices V - v. Only a vector is subtracted; the
+// Minkowski difference of two sets is mink_diff.
 //
 // Syntax:
 //           Pres = P.minus(v);
 //           Pres = P - v;
 //
 // Inputs:
-//           v - a vector (..., n)
+//           P - polytope of dimension n
+//           v - vector (..., n)
 //
 // Outputs:
-//           Pres - {x - v | x in P}
+//           Pres - the shifted polytope
 //
 // See also: Polytope::plus, Polytope::mink_diff
 

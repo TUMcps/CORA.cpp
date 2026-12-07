@@ -1,23 +1,25 @@
-// linear_map - the image of a polytope under a matrix, as CORA's polytope.mtimes
+// linear_map - the image of a polytope under a matrix
 //
-// Exact. A zero matrix gives the origin, a vertex set its mapped vertices (also in a batch), the
-// whole space the whole space of the image if M has full row rank. For halfspaces: a scalar scales
-// (a negative one flips the rows), an invertible square M divides the rows (A / M). Else the
-// singular value decomposition M = U S V' splits the coordinates w = V'x: the ones with a singular
-// value are kept (the others projected out), and the image is U_r z with z = S_r w, which is the
-// rows (A V_r S_r^-1) U_r' together with the equalities U_perp' y = 0 if r < m. CORA's two branches
-// (wide and tall) need full rank; this covers any rank. Not a batch except for vertices and
-// invertible square matrices.
+//                    M * P = {M x | x in P}
+//
+// The image is exact. A zero matrix gives the origin, a vertex set its mapped vertices (also in a
+// batch), the whole space the whole space of the image if M has full row rank. For halfspaces a
+// scalar scales (a negative one flips the rows) and an invertible square M divides the rows (A /
+// M). Else the singular value decomposition M = U S V' splits the coordinates w = V'x: those with a
+// singular value are kept, the others projected out, and the image is U_r z with z = S_r w, the
+// rows (A V_r S_r^-1) U_r' together with the equalities U_perp' y = 0 if r < m. This covers any
+// rank. Not a batch except for vertices and invertible square matrices.
 //
 // Syntax:
 //           Pres = P.linear_map(M);
 //           Pres = M * P;
 //
 // Inputs:
-//           M - a matrix (..., m, n)
+//           P - polytope of dimension n
+//           M - matrix (..., m, n)
 //
 // Outputs:
-//           Pres - {M x | x in P}
+//           Pres - the image, of dimension m
 //
 // See also: Polytope::plus, Polytope::project
 
@@ -172,7 +174,7 @@ Polytope Polytope::linear_map(const Tensor &M) const {
     if (M.detach().abs().max().item() <= numerics::kPolytopeZeroMatrix) {
         return origin(M.shape()[M.ndim() - 2]);
     }
-    // 2. the vertices map on CORA's columns, the order of CORALean's product
+    // 2. the vertices map on columns, a fixed order of the product
     if (is_v_rep()) {
         return Polytope(M.matmul(V_.matrix_transpose()).matrix_transpose());
     }

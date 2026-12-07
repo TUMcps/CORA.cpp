@@ -1,17 +1,21 @@
-// is_full_dim - whether a polytope has a nonempty interior, as CORA's polytope.isFullDim
+// is_full_dim - whether a polytope has a nonempty interior
 //
-// A vertex polytope is full-dimensional if its centered vertices have rank n; a one-dimensional
-// halfspace set if it has two vertices (one at infinity counts); a halfspace set without equalities
-// if no pair of opposite rows is flat or empty and the largest slack of all rows is positive. The
-// subspace (a basis of the directions of the affine hull) of a halfspace set is found by one linear
-// program per axis and step, as CORA does. Not a batch.
+// A vertex polytope is full-dimensional if its centered vertices have rank n. A one-dimensional
+// halfspace set is if it has two vertices (one at infinity counts). A halfspace set without
+// equalities is if no pair of opposite rows is flat or empty and the largest slack of all rows is
+// positive. The subspace of a halfspace set (a basis of the directions of the affine hull) is found
+// by one linear program per axis and step. Not a batch.
 //
 // Syntax:
-//           bool res = P.is_full_dim();
-//           auto [res, X] = P.is_full_dim_subspace(tol);
+//           res = P.is_full_dim();
+//           res = P.is_full_dim(tol);
+//           [res, X] = P.is_full_dim_subspace();
+//           [res, X] = P.is_full_dim_subspace(tol);
 //
 // Inputs:
-//           tol - the rank tolerance and that of flat opposite rows (default: repository's)
+//           P - polytope of dimension n, not a batch
+//           tol - the rank tolerance and that of flat opposite rows; default: the repository
+//             tolerance
 //
 // Outputs:
 //           res - whether the interior is nonempty
@@ -56,7 +60,7 @@ Row aux_vertices_1d(const Polytope &P) {
     return priv_vertices_1d(priv_host_h(P.constraints()), empty);
 }
 
-/// Whether the rows have an anti-parallel pair that is flat or empty (CORA's test on the
+/// Whether the rows have an anti-parallel pair that is flat or empty (a test on the
 /// normalized rows): a x <= b and -a x <= c with -c >= b.
 bool aux_flat_pair(HostH H, double tol) {
     priv_normalize_rows(H);
@@ -74,7 +78,7 @@ bool aux_flat_pair(HostH H, double tol) {
 }
 
 /// Whether a halfspace set without equalities has an interior: the largest common slack t of
-/// A x + t <= b is positive (CORA's aux_isFullDim_nD_Hpoly_nosubspace).
+/// A x + t <= b is positive.
 bool aux_slack_positive(const HostH &H) {
     LinProg lp;
     lp.n = int(H.n + 1);
@@ -102,8 +106,8 @@ bool aux_slack_positive(const HostH &H) {
 // The subspace ------------------------------------------------------------------------------------
 
 /// The farthest the set reaches along +-e_i in the part orthogonal to the span X, and where: the
-/// halfspaces in the variables (x, lambda) with z = x + X lambda and X'x = 0 (CORA's
-/// aux_maxNormPerpendicularPolytope); none if every extent is zero.
+/// halfspaces in the variables (x, lambda) with z = x + X lambda and X'x = 0;
+/// none if every extent is zero.
 std::optional<Row> aux_perpendicular_extent(const HostH &H, const Rows &X) {
     const std::size_t n = std::size_t(H.n), k = X.size();
     HostH ext{H.n + int64_t(k), {}, H.b, {}, H.be};
@@ -150,7 +154,7 @@ std::optional<Row> aux_perpendicular_extent(const HostH &H, const Rows &X) {
     return maximizer;
 }
 
-/// The affine span of a nonempty set (CORA's aux_isFullDim_nD_H_subspace): shift to a point of
+/// The affine span of a nonempty set: shift to a point of
 /// the set, then add the direction of the farthest extent orthogonal to the span so far.
 Rows aux_halfspace_span(const Polytope &P) {
     HostH H = priv_host_h(P.constraints());
@@ -190,8 +194,8 @@ Rows aux_halfspace_span(const Polytope &P) {
 
 // The vertex form ---------------------------------------------------------------------------------
 
-/// The basis of the span of the centered vertices (CORA's priv_isFullDim_V): the left singular
-/// vectors of the nonzero singular values; the vertices as CORA's columns (n, p).
+/// The basis of the span of the centered vertices: the left singular
+/// vectors of the nonzero singular values; the vertices as columns (n, p).
 std::pair<bool, Tensor> aux_vertex_span(const Tensor &vertices, double tol) {
     const Tensor V = vertices.matrix_transpose();
     const int64_t n = V.shape()[0];

@@ -1,28 +1,32 @@
-// contains - whether a polytope contains points or a set, as CORA's polytope.contains
+// contains - whether a polytope contains points or a set
 //
-// "exact:venum" uses the vertices of P, "exact:polymax" the halfspaces; "approx" is "exact" for a
-// box or a zonotope and not supported for others; S is any set with a support function. A
-// halfspace polytope holds a point if every row is violated by at most tol (absolute), and a set
-// if the support function of the set along every row (an equality both ways) is at most the
-// offset up to tol (within_tol); a polytope with vertices counts as its points. A vertex polytope
-// holds a point if it is a vertex up to tol or a convex combination of the vertices (a linear
-// program); a set is tested on the halfspaces of P. R^n holds everything and holds only itself;
-// the empty set holds nothing but the empty set. In 1D a set is its two bounds. CORA's
-// certificate and scaling outputs are not returned. Not a batch.
+// A halfspace polytope holds a point if every row is violated by at most tol (absolute), and a set
+// if the support function of the set along every row (an equality both ways) is at most the offset
+// up to tol (within_tol). A polytope with vertices counts as its points: it holds a point if it is
+// a vertex up to tol or a convex combination of the vertices (a linear program), and a set is
+// tested on the halfspaces of P. R^n holds everything and is held only by itself; the empty set
+// holds nothing but the empty set. In one dimension a set is its two bounds. Only the verdict is
+// returned, no certificate and no scaling. Not a batch.
 //
 // Syntax:
 //           res = P.contains(p);
 //           res = P.contains(p, method);
 //           res = P.contains(p, method, tol);
 //           res = P.contains(S);
-//           res = P.contains(S, "exact");
-//           res = P.contains(S, "exact", tol);
+//           res = P.contains(S, method);
+//           res = P.contains(S, method, tol);
 //
 // Inputs:
+//           P - polytope of dimension n, not a batch
 //           p - points (..., n), one per row
-//           S - a set of the dimension of P: a box, a zonotope, a polytope, ...
-//           method - "exact" (default), "exact:venum" or "exact:polymax"
-//           tol - see the description; default: the repository tolerance
+//           S - a set of dimension n with a support function: a box, a zonotope, a polytope, ...
+//           method - how containment is decided:
+//             "exact" (default)   by the form of the polytope
+//             "exact:venum"       with the vertices of P
+//             "exact:polymax"     with the halfspaces of P
+//             "approx"            as "exact" for a box or a zonotope, else Error::not_supported
+//           tol - how far a point or a set may lie outside, absolute; default: the repository
+//             tolerance
 //
 // Outputs:
 //           res - true if all points (the whole set) are in P
@@ -66,7 +70,7 @@ void aux_check_method(const std::string &method) {
 bool aux_all(const Tensor &mask) { return mask.numel() == 0 || mask.min().item() == 1.0; }
 
 /// Whether the points (N, n), one per row, satisfy the halfspaces up to tol: the offsets of the
-/// rows are at most tol, those of the equalities at most tol in magnitude (A x on CORA's columns).
+/// rows are at most tol, those of the equalities at most tol in magnitude (A x on columns).
 bool aux_points_in_halfspaces(const Polytope::Constraints &C, const Tensor &points, double tol) {
     const Tensor p = points.matrix_transpose();
     if (C.b.numel() > 0 &&
@@ -98,7 +102,7 @@ bool aux_points_in_vertices(const Rows &vertices, int64_t n, const Tensor &p, do
     return true;
 }
 
-/// Whether the points (N, n) are in P by the routes of CORA's point cloud: the halfspaces if P has
+/// Whether the points (N, n) are in P by the routes of a point cloud: the halfspaces if P has
 /// them, else the vertices.
 bool aux_points_in_polytope(const Polytope &P, const Tensor &p, double tol) {
     if (P.is_h_rep()) {

@@ -1,13 +1,14 @@
-// empty - the empty polytope of n dimensions, as CORA's polytope.empty
+// empty - the empty polytope of n dimensions
 //
 // Syntax:
 //           Polytope P = Polytope::empty(n);
 //
 // Inputs:
-//           n - dimension, n >= 0 (default 0)
+//           n - dimension, n >= 0
 //
 // Outputs:
-//           P - flagged in the empty mask: the row 0 <= -1 (none for n = 0), no vertices (0, n)
+//           P - the empty polytope, flagged in the empty mask: the row 0 <= -1 (none for n = 0), no
+//             vertices (0, n)
 //
 // See also: inf, Polytope::Polytope
 

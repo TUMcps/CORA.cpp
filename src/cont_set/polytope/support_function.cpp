@@ -1,18 +1,21 @@
-// support_function - the support function of a polytope, as CORA's polytope.supportFunc_
+// support_function - the support function of a polytope
 //
-// A vertex polytope takes the largest dot product with its vertices (-Inf without vertices); a
-// halfspace polytope solves a linear program (-Inf if empty, Inf if unbounded in the direction).
-// R^n has Inf along every direction but zero, where the supremum of 0'x is 0 (CORA gives Inf). The
-// direction must be a single column for halfspaces.
+//                    rho = max_{x in P} d'x
+//
+// A vertex polytope takes the largest dot product with its vertices (-Inf without vertices). A
+// halfspace polytope solves a linear program (-Inf if empty, Inf if unbounded in the direction);
+// the direction must then be a single vector. R^n has Inf along every direction but zero, where the
+// supremum of 0'x is 0.
 //
 // Syntax:
 //           rho = P.support_function(d);
 //
 // Inputs:
+//           P - polytope of dimension n
 //           d - direction (..., n)
 //
 // Outputs:
-//           rho - max_{x in P} d'x, shape (...)
+//           rho - the maximum (...)
 //
 // See also: Polytope::interval, Polytope::contains
 
@@ -53,7 +56,7 @@ Tensor aux_vertices(const Tensor &V, const Tensor &d) {
     if (V.size(-2) == 0) {
         return d.full_like(shape, -kInf);
     }
-    // d' V' on CORA's columns, the order of CORALean's product
+    // d' V' on columns, a fixed order of the product
     return d.expand_dims(-2).matmul(V.matrix_transpose()).max(-1).squeeze(-1);
 }
 

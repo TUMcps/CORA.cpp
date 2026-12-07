@@ -1,43 +1,45 @@
-// is_intersecting - whether a polytope meets a set or points, as CORA's polytope.isIntersecting_
+// is_intersecting - whether a polytope meets a set or points
 //
-// "exact" decides by a linear program: two halfspace sets by the emptiness of their rows, a
-// halfspace and a vertex set by a convex combination, two vertex sets likewise; a constrained
+// Method "exact" decides by a linear program: two halfspace sets by the emptiness of their rows, a
+// halfspace set and a vertex set by a convex combination, two vertex sets likewise; a constrained
 // zonotope (a zonotope and a box are one) by the least violation of the rows over its points, which
-// meets if it is below 1e-6 (CORA's tolerance), a bundle by the sum of the slacks. "approx" (not
-// for two polytopes, which are always exact) says false if the set lies beyond a row; it can say
-// true for disjoint sets. R^n
-// meets every set that is not empty. A halfspace and a halfspace meet unless they face each other
-// (CORA's test reads two fields that do not exist). In one dimension the boxes decide. Not a batch.
+// meets if it is below 1e-6; a bundle by the sum of the slacks. Method "approx" says false if the
+// set lies beyond a row and can say true for disjoint sets; two polytopes are always decided
+// exactly. R^n meets every set that is not empty. A halfspace and a halfspace meet unless they face
+// each other. In one dimension the boxes decide. Not a batch.
 //
 // Syntax:
 //           res = P.is_intersecting(S);
-//           res = P.is_intersecting(S, "approx");
-//           res = P.is_intersecting(S, "approx", tol);
+//           res = P.is_intersecting(S, method);
+//           res = P.is_intersecting(S, method, tol);
 //           res = P.is_intersecting(I);
 //           res = P.is_intersecting(I, method);
 //           res = P.is_intersecting(I, method, tol);
 //           res = P.is_intersecting(Z);
 //           res = P.is_intersecting(Z, method);
 //           res = P.is_intersecting(Z, method, tol);
-//           res = P.is_intersecting(S_con_zonotope);
-//           res = P.is_intersecting(S_con_zonotope, method);
-//           res = P.is_intersecting(S_con_zonotope, method, tol);
-//           res = P.is_intersecting(S_zono_bundle);
-//           res = P.is_intersecting(S_zono_bundle, method);
-//           res = P.is_intersecting(S_zono_bundle, method, tol);
+//           res = P.is_intersecting(cz);
+//           res = P.is_intersecting(cz, method);
+//           res = P.is_intersecting(cz, method, tol);
+//           res = P.is_intersecting(bundle);
+//           res = P.is_intersecting(bundle, method);
+//           res = P.is_intersecting(bundle, method, tol);
 //           res = P.is_intersecting(p);
 //           res = P.is_intersecting(p, method);
 //           res = P.is_intersecting(p, method, tol);
 //
 // Inputs:
-//           S - a polytope, a box, a zonotope, a constrained zonotope, a bundle, or points (..., n)
-//           method - "exact" (default) or "approx"
+//           P - polytope of dimension n, not a batch
+//           S - polytope of dimension n
+//           I - box of dimension n
+//           Z - zonotope of dimension n
+//           cz - constrained zonotope of dimension n
+//           bundle - zonotope bundle of dimension n
+//           p - points (..., n), one per row
+//           method - how the sets are compared:
+//             "exact" (default)   a linear program
+//             "approx"            a test along the rows of P
 //           tol - for points and halfspaces, as for contains; default: the repository tolerance
-//           I - a box (an interval)
-//           Z - a zonotope
-//           S_con_zonotope - a ConZonotope
-//           S_zono_bundle - a ZonoBundle
-//           p - a tensor
 //
 // Outputs:
 //           res - whether the sets have a common point (all points must be in P for points)
@@ -87,7 +89,7 @@ void aux_add_row(std::vector<double> &flat, const Row &a, std::size_t offset, st
 }
 
 /// The least violation t of the rows over the points of the constrained zonotope: min t with
-/// H x - t <= d, He x = de, x = c + G xi, |xi| <= 1, A xi = b (CORA's aux_isIntersecting_P_cZ).
+/// H x - t <= d, He x = de, x = c + G xi, |xi| <= 1, A xi = b.
 bool aux_meets_con_zonotope(const HostH &H, const ConZonotope &cz) {
     const HostConZonotope Z = priv_host_con_zonotope(cz);
     const std::size_t n = std::size_t(Z.n), m = std::size_t(Z.m), width = 1 + n + m;
@@ -145,8 +147,7 @@ bool aux_meets_con_zonotope(const HostH &H, const ConZonotope &cz) {
 }
 
 /// Whether the polytope meets every zonotope of a bundle: x in P and in each one, with the slacks
-/// s >= 0 of the rows summing to zero (CORA's aux_isIntersecting_P_zB; here the equalities of P
-/// count too).
+/// s >= 0 of the rows summing to zero (the equalities of P count too).
 bool aux_meets_bundle(const HostH &H, const ZonoBundle &bundle) {
     const std::size_t n = std::size_t(H.n), p = H.A.size();
     std::size_t width = n + p;
@@ -205,8 +206,8 @@ bool aux_meets_bundle(const HostH &H, const ZonoBundle &bundle) {
            !(r.status == Status::optimal && r.fval > 0.0 && !within_tol(r.fval, 0.0));
 }
 
-/// Whether a point in the convex hull of the vertices V (n, p) satisfies the rows of H (CORA's
-/// aux_isIntersecting_Hpoly_Vpoly): the weights are nonnegative and sum to one.
+/// Whether a point in the convex hull of the vertices V (n, p) satisfies the rows of H: the
+/// weights are nonnegative and sum to one.
 bool aux_meets_vertices(const HostH &H, const Rows &V) {
     const std::size_t n = std::size_t(H.n), p = V.size();
     LinProg lp;

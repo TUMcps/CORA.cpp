@@ -1,26 +1,28 @@
 // hausdorff_distance - the Hausdorff distance of a polytope to a polytope, a box or points
 //
-// The largest distance of a vertex of one set to the other set, each a quadratic program (a
-// least-distance problem). Inf if a set is unbounded and the other is not or they differ, or if
-// exactly one is empty (the empty set to the empty set, and an unbounded P to no points, are 0
-// and Inf as in CORA). Two unbounded sets are at distance 0 if each holds the other (up to
-// 1e-10). Not a batch.
+// The distance is the largest distance of a vertex of one set to the other set, each a quadratic
+// program (a least-distance problem). It is Inf if a set is unbounded and the other is not or they
+// differ, or if exactly one is empty; the empty set to the empty set is 0, and an unbounded P to no
+// points is Inf. Two unbounded sets are at distance 0 if each holds the other (up to 1e-10). Not a
+// batch.
 //
 // Syntax:
-//           double d = P.hausdorff_distance(P2);
+//           d = P.hausdorff_distance(P2);
 //           d = P.hausdorff_distance(I);
 //           d = P.hausdorff_distance(points);
 //
 // Inputs:
-//           P2, I - a polytope or a box of the dimension of P
-//           points - (N, n), one per row
+//           P - polytope of dimension n, not a batch
+//           P2 - polytope of dimension n
+//           I - box of dimension n
+//           points - points (N, n), one per row
 //
 // Outputs:
 //           d - the Euclidean Hausdorff distance
 //
 // See also: Polytope::contains, Zonotope::hausdorff_distance_to_box
 //
-// References: none (CORA's one entry cannot be confirmed)
+// References: none (the one entry of the MATLAB file cannot be confirmed)
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026

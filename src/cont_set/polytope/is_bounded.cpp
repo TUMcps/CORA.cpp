@@ -1,15 +1,15 @@
-// is_bounded - whether a polytope is bounded, as CORA's polytope.isBounded
+// is_bounded - whether a polytope is bounded
 //
 // A vertex polytope is bounded unless it has an infinite vertex in one dimension. A halfspace set
-// is bounded if it is empty or its support function is finite along the axes and along the
-// diagonal -1 (the n + 1 directions of a simplex); a coordinate that no row restricts is free. Not
-// a batch for halfspaces.
+// is bounded if it is empty or its support function is finite along the axes and along the diagonal
+// -1 (the n + 1 directions of a simplex); a coordinate that no row restricts is free. Not a batch
+// for halfspaces.
 //
 // Syntax:
-//           bool res = P.is_bounded();
+//           res = P.is_bounded();
 //
 // Inputs:
-//           -
+//           P - polytope of dimension n
 //
 // Outputs:
 //           res - whether the set is bounded; the empty set is

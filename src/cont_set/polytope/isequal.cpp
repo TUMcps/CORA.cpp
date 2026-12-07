@@ -1,25 +1,26 @@
-// isequal - whether a polytope equals a polytope, points or another set, as CORA's polytope.isequal
+// isequal - whether a polytope equals a set or a point
 //
 // A different dimension is false. R^n equals only R^n. In one dimension the vertices decide. Two
 // vertex sets are equal if their extreme vertices agree up to order. Two full-dimensional sets are
 // equal if every non-redundant row of one is a row of the other (the rows normalized to unit
-// length); else (and for any other set) each set must contain the other. A column of points is
-// equal to a set that is that point. CORA's own tolerance is 1e-6; here the default is the
-// repository's. Not a batch.
+// length); otherwise, and for any other set, each set must contain the other. A point is equal to a
+// set that is that point. Not a batch.
 //
 // Syntax:
 //           res = P.isequal(S);
 //           res = P.isequal(S, tol);
-//           res = P.isequal(S_cont_set);
-//           res = P.isequal(S_cont_set, tol);
+//           res = P.isequal(C);
+//           res = P.isequal(C, tol);
 //           res = P.isequal(p);
 //           res = P.isequal(p, tol);
 //
 // Inputs:
-//           S - a polytope, or a box, zonotope, constrained zonotope, bundle, empty set, R^n
-//           p - a point (n)
+//           P - polytope of dimension n, not a batch
+//           S - polytope of dimension n
+//           C - any other set of dimension n: a box, a zonotope, a constrained zonotope, a bundle,
+//             the empty set, R^n
+//           p - point (n)
 //           tol - what counts as equal (as within_tol); default: the repository tolerance
-//           S_cont_set - a ContSet
 //
 // Outputs:
 //           res - whether both describe the same set
@@ -59,7 +60,7 @@ constexpr double kInf = std::numeric_limits<double>::infinity();
 // Comparisons of vertices -------------------------------------------------------------------------
 
 /// Whether the columns of M1 and M2 (n x k each) agree up to order: each column of M1 takes the
-/// first unused column of M2 that equals it up to tol (CORA's compareMatrices).
+/// first unused column of M2 that equals it up to tol.
 bool aux_same_columns(const Rows &M1, const Rows &M2, double tol) {
     if (M1.size() != M2.size()) {
         return false;
@@ -92,7 +93,7 @@ Row aux_bounds_1d(const Polytope &P) {
     return v;
 }
 
-/// Whether the one-dimensional vertex lists agree (CORA's aux_isequal_1D): infinite ends equal.
+/// Whether the one-dimensional vertex lists agree: infinite ends equal.
 bool aux_equal_1d(const Row &v1, const Row &v2, double tol) {
     const auto infinite = [](const Row &v) {
         return std::any_of(v.begin(), v.end(), [](double x) { return std::isinf(x); });
@@ -128,8 +129,8 @@ Rows aux_unit_rows(HostH H) {
     return rows;
 }
 
-/// Whether row j of the rows [a, b] is not implied by the others (CORA's
-/// aux_isNonredundantConstraint): the others reach beyond b_j along a_j.
+/// Whether row j of the rows [a, b] is not implied by the others:
+/// the others reach beyond b_j along a_j.
 bool aux_nonredundant(const Rows &rows, std::size_t j, double tol) {
     HostH others;
     others.n = int64_t(rows[j].size()) - 1;

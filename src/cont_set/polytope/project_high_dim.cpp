@@ -1,15 +1,16 @@
-// project_high_dim - a polytope embedded in a larger space, as CORA's polytope.projectHighDim
+// project_high_dim - a polytope embedded in a larger space
 //
 // Coordinate j of the set becomes coordinate dims[j] of the N-dimensional space and the others are
 // zero: the halfspaces are lifted and get the equalities x_k = 0 for the other coordinates, the
-// vertices are padded with zeros. CORA's version for N = n permutes the columns of the rows by
-// dims, the inverse of the placement it gives the vertices and the larger spaces; here both place
-// coordinate j at dims[j] (docs/cora-differences.md). A repeated position is refused.
+// vertices are padded with zeros. For N = n the MATLAB function permutes the columns of the rows by
+// the inverse of the placement it gives the vertices; both place coordinate j at dims[j] here
+// (docs/cora-differences.md). A repeated position is Error::wrong_value.
 //
 // Syntax:
 //           Pres = P.project_high_dim(N, dims);
 //
 // Inputs:
+//           P - polytope of dimension n
 //           N - the dimension of the space, N >= n
 //           dims - the position of each coordinate (0-based, n distinct entries below N)
 //

@@ -1,15 +1,15 @@
-// zono_bundle - the zonotope bundle of a bounded polytope, as CORA's polytope.zonoBundle
+// zono_bundle - the zonotope bundle of a bounded polytope
 //
 // For every row a of [A; Ae; -Ae] an orthonormal basis B with first vector a / |a| (Gram-Schmidt)
 // gives the box of the vertices in the coordinates B; B times that box is a zonotope with the strip
-// along a, and the intersection of all of them is the polytope. R^n and unbounded sets are
-// Error::special_error. Not a batch.
+// along a, and the intersection of all of them is the polytope. R^n, an unbounded set and the empty
+// set are Error::special_error. Not a batch.
 //
 // Syntax:
-//           ZonoBundle zB = P.zono_bundle();
+//           zB = P.zono_bundle();
 //
 // Inputs:
-//           -
+//           P - bounded polytope of dimension n, not a batch
 //
 // Outputs:
 //           zB - the bundle with one zonotope per row
@@ -35,7 +35,7 @@ namespace cora::sets {
 
 namespace {
 
-/// The zonotope B box(B' V) for the vertices V (n, p), CORA's columns, and the basis B (n, n).
+/// The zonotope B box(B' V) for the vertices V (n, p), columns, and the basis B (n, n).
 Zonotope aux_strip(const Tensor &V, const Tensor &B) {
     const Tensor coordinates = B.matrix_transpose().matmul(V);
     const Interval box(coordinates.min(-1), coordinates.max(-1));

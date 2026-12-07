@@ -1,18 +1,21 @@
-// enclose - a polytope that encloses a polytope and a second set, as CORA's polytope.enclose
+// enclose - a polytope that contains a polytope and a second set
 //
-// CORA's enclose calls convHull. The second form needs the image and the Minkowski sum of
-// polytopes, which are not ported yet: Error::not_supported.
+// The first form is the convex hull of the two polytopes, which is exact because the hull is
+// convex. The second form, for the second set M P + Pplus, needs the image and the Minkowski sum of
+// polytopes, which are not available: Error::not_supported.
 //
 // Syntax:
 //           Pres = P.enclose(P2);
 //           Pres = P.enclose(M, Pplus);
 //
 // Inputs:
-//           P2 - a polytope of the dimension of P
-//           M, Pplus - a matrix and a polytope for the second set M P + Pplus
+//           P - polytope of dimension n
+//           P2 - polytope of dimension n
+//           M - matrix of the map (n2, n)
+//           Pplus - polytope of dimension n2; the second set is M P + Pplus
 //
 // Outputs:
-//           Pres - the convex hull of P and P2, which is exact because the hull is convex
+//           Pres - the convex hull of P and P2
 //
 // See also: convex_hull, Zonotope::enclose
 

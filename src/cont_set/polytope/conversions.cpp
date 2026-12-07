@@ -1,19 +1,50 @@
-// conversions - the constructors of Polytope that only forward to another set class
+// conversions - the constructors of a polytope from another set
 //
-// See also: polytope
+// Each forwards to the member of the other set that computes the polytope, except that of a box,
+// which builds the rows of its bounds, and that of a polynomial zonotope, which is refused
+// (Error::not_supported): its support function along template directions needs a branch and bound.
+//
+// Syntax:
+//           Polytope P(I);
+//           Polytope P(Z);
+//           Polytope P(cz);
+//           Polytope P(bundle);
+//           Polytope P(C);
+//           Polytope P(C, method);
+//           Polytope P(poly);
+//
+// Inputs:
+//           I - a box of dimension n, not empty, not an interval matrix
+//           Z - a zonotope of dimension n
+//           cz - a constrained zonotope of dimension n
+//           bundle - a zonotope bundle of dimension n
+//           C - a capsule of dimension n
+//           poly - a polynomial zonotope of dimension n
+//           method - which polytope is returned for a capsule:
+//             "exact" (default)   exact for a segment, a point or dimension 1, else no_exact_alg
+//             "outer"             the box in the basis of the generator
+//             "inner"             Error::not_supported
+//
+// Outputs:
+//           P - the polytope of the set, exact except for a capsule with "outer"
+//
+// See also: polytope, Zonotope::polytope, ConZonotope::polytope, Capsule::polytope
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-// CORA.cpp only: the converting constructors only forward to the other set class
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@interval/polytope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/polytope/private/priv.h"
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -26,6 +57,13 @@ namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
+
+Polytope::Polytope(const Interval &I) : Polytope(priv_polytope_of_interval(I)) {}
+
+Polytope::Polytope(const PolyZonotope &)
+    : Polytope(detail::refuse_conversion<Polytope>(
+          "Polytope(PolyZonotope): CORA bounds the support function along template "
+          "directions by a branch and bound (contSet/@polyZonotope/polytope.m)")) {}
 
 Polytope::Polytope(const Zonotope &Z) : Polytope(Z.polytope()) {}
 

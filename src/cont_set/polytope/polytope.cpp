@@ -1,26 +1,50 @@
-// polytope - the constructors of a polytope, checked, as CORA's polytope
+// polytope - the constructors of a polytope, checked
 //
-// The halfspaces share one batch shape. A row of A with the offset +Inf is dropped (it holds
-// everywhere; not in a batch); an offset -Inf in b or +-Inf in be makes the set empty: flagged in
-// the empty mask, with no vertices. In 1D only the least and the greatest vertex are kept (one if
-// they agree).
+//           P = {x | A x <= b, Ae x = be}  or  P = conv(V)
+//
+// The polytope is held by its halfspaces or by its vertices. The halfspaces share one batch shape.
+// A row of A with the offset +Inf holds everywhere and is dropped (not in a batch); an offset -Inf
+// in b or +-Inf in be makes the set empty: it is flagged in the empty mask, with no vertices. In
+// one dimension only the least and the greatest vertex are kept (one if they agree).
 //
 // Syntax:
+//           Polytope P(V);
 //           Polytope P(A, b);
 //           Polytope P(A, b, Ae, be);
-//           Polytope P(V);
+//           Polytope P = Polytope::equalities(Ae, be);
 //           Polytope P(I);
-//           Polytope F = Polytope::equalities(Ae, be);
+//           Polytope P(E);
+//           Polytope P(F);
+//           Polytope P(Z);
+//           Polytope P(cz);
+//           Polytope P(bundle);
+//           Polytope P(C);
+//           Polytope P(poly);
+//           Polytope P = Polytope::empty(n);
+//           Polytope P = Polytope::inf(n);
+//           Polytope P = Polytope::origin(n);
 //
 // Inputs:
-//           A (..., m, n), b (..., m), Ae (..., k, n), be (..., k) - A x <= b, Ae x = be
-//           V (..., p, n) - the vertices, one per row, p = 0 for none, finite unless n = 1
-//           I - a box of the bounds (n)
+//           V - vertices (batch..., p, n), one per row, p = 0 for none; finite unless n = 1
+//           A - inequality matrix (batch..., m, n)
+//           b - inequality offset (batch..., m)
+//           Ae - equality matrix (batch..., k, n)
+//           be - equality offset (batch..., k)
+//           I - a box of dimension n
+//           E - the empty set of dimension n
+//           F - the whole space of dimension n
+//           Z - a zonotope of dimension n
+//           cz - a constrained zonotope of dimension n
+//           bundle - a zonotope bundle of dimension n
+//           C - a capsule of dimension n; with a method: conversions.cpp
+//           poly - a polynomial zonotope of dimension n
+//           n - the dimension
 //
 // Outputs:
-//           P - the polytope; no rows is R^n
+//           P - the polytope of the vertices V, or of the rows A x <= b and Ae x = be (no rows is
+//             R^n); the one of the other set; the empty set; R^n; the set {0}
 //
-// See also: empty, inf, constraints
+// See also: empty, inf, constraints, conversions
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
@@ -29,14 +53,11 @@
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger, Tobias Ladner, Niklas Kochdumper
 // CORA: contSet/@polytope/polytope.m
-// CORA: contSet/@interval/polytope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/polytope/polytope.h"
 #include "cont_set/polytope/private/priv.h"
-#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
-#include "cora/cont_set/zonotope/zonotope.h"
 #include "global/blocks.h"
 #include "global/format.h"
 
@@ -268,16 +289,6 @@ Polytope Polytope::equalities(Tensor Ae, Tensor be) {
 Polytope::Polytope(Parts parts)
     : ContSet(kClassId, std::move(parts.empty)), A_(std::move(parts.A)), b_(std::move(parts.b)),
       Ae_(std::move(parts.Ae)), be_(std::move(parts.be)), V_(std::move(parts.V)) {}
-
-
-// From the other sets -----------------------------------------------------------------------------
-
-Polytope::Polytope(const Interval &I) : Polytope(priv_polytope_of_interval(I)) {}
-
-Polytope::Polytope(const PolyZonotope &)
-    : Polytope(detail::refuse_conversion<Polytope>(
-          "Polytope(PolyZonotope): CORA bounds the support function along template "
-          "directions by a branch and bound (contSet/@polyZonotope/polytope.m)")) {}
 
 } // namespace cora::sets
 

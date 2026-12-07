@@ -1,14 +1,16 @@
-// stack_rows - the rows of two polytopes stacked, as CORALean's stackRows
+// stack_rows - the rows of two polytopes stacked
 //
-// The inequalities of P, then those of P2, and the equalities likewise: the intersection, with no
-// row dropped or merged (intersect returns P itself when P2 is R^n). A polytope in vertex form is
-// converted by constraints first (not a batch). Empty where either set is flagged empty.
+// The result has the inequalities of P, then those of P2, and the equalities likewise: the
+// intersection, with no row dropped or merged (intersect returns P itself when P2 is R^n). A
+// polytope in vertex form is converted to halfspaces first (not a batch). The result is empty where
+// either set is flagged empty.
 //
 // Syntax:
 //           Pres = P.stack_rows(P2);
 //
 // Inputs:
-//           P, P2 - polytopes of one dimension and batch shape
+//           P - polytope of dimension n
+//           P2 - polytope of dimension n, of the batch shape of P
 //
 // Outputs:
 //           Pres - the intersection of P and P2, in halfspace form
@@ -20,7 +22,8 @@
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: CORALean's HPolytope.stackRows, the factor rows of a constrained zonotope
+// CORA.cpp only: the factor rows of a constrained zonotope
+// CORALean: ContSet/HPolytope/Float/Operations/StackRows.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -1,16 +1,17 @@
-// box - the smallest box around a polytope, as a polytope, as CORA's polytope.box
+// box - the smallest box around a polytope, as a polytope
 //
-// A row with an infinite bound is left out; R^n for R^n, the empty set for the empty set. A
-// vertex polytope may be a batch, a halfspace polytope may not.
+// The result has the rows x <= sup and -x <= -inf of the bounds of the interval hull. A row with an
+// infinite bound is left out. R^n gives R^n and the empty set the empty set. A vertex polytope may
+// be a batch, a halfspace polytope may not.
 //
 // Syntax:
-//           Polytope B = P.box();
+//           B = P.box();
 //
 // Inputs:
-//           P - polytope
+//           P - polytope of dimension n
 //
 // Outputs:
-//           B - the polytope of the rows x <= sup and -x <= -inf of the bounds of interval
+//           B - the box as a polytope of dimension n
 //
 // See also: interval, Polytope::Polytope
 

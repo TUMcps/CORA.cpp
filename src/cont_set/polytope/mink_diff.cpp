@@ -1,19 +1,25 @@
-// mink_diff - the Minkowski difference of a polytope and a set, as CORA's minkDiff
+// mink_diff - the Minkowski difference of a polytope and a set
 //
-// {x | x + S in P}. "exact" (default) lowers the offset of every row by the support function of S
-// along it (the set is empty if that is Inf) and an equality's offset by the least value of S
-// along it, which must equal the largest. "exact:vertices" intersects the translates P - v of a
-// vertex v of S (a polytope) or, for a zonotope or a box, shifts by -center and intersects the
-// pairs P + g and P - g of its generators (CORA's code for these two reads undefined variables).
-// R^n stays R^n. A point v gives P - v. Not a batch.
+//                    P - S = {x | x + S in P}
+//
+// Method "exact" lowers the offset of every row by the support function of S along it (the set is
+// empty if that is Inf) and the offset of an equality by the least value of S along it, which must
+// equal the largest. Method "exact:vertices" intersects the translates P - v of a vertex v of S (a
+// polytope) or, for a zonotope or a box, shifts by -center and intersects the pairs P + g and P - g
+// of its generators. R^n stays R^n. A point p gives P - p. Not a batch.
 //
 // Syntax:
 //           Pres = P.mink_diff(S);
-//           Pres = P.mink_diff(S, "exact:vertices");
+//           Pres = P.mink_diff(S, method);
+//           Pres = P.mink_diff(p);
 //
 // Inputs:
-//           S - a set with a support function, or a point (n)
-//           method - "exact" (default) or "exact:vertices"
+//           P - polytope of dimension n, not a batch
+//           S - a set of dimension n with a support function
+//           p - point (n)
+//           method - how the difference is computed:
+//             "exact" (default)   by the support function of S
+//             "exact:vertices"    by translates of the vertices or generators of S
 //
 // Outputs:
 //           Pres - the difference, in halfspace form
@@ -49,7 +55,7 @@ namespace cora::sets {
 namespace {
 // By the support function -------------------------------------------------------------------------
 
-/// The difference by the support function of S along the rows (CORA's priv_minkDiff).
+/// The difference by the support function of S along the rows.
 Polytope aux_exact(const Polytope &P, const ContSet &S) {
     const Polytope::Constraints C = P.constraints();
     HostH H = priv_host_h(C);

@@ -1,25 +1,29 @@
-// compact - fewer rows or vertices for the same polytope, as CORA's polytope.compact
+// compact - fewer rows or vertices for the same polytope
 //
-// "all": a minimal halfspace form; "A" the inequalities only (pairs become equalities first);
-// "Ae" the equalities (aligned ones merged); "aligned" the aligned rows; "zeros" the rows 0 <= b
-// and 0 = b; "AtoAe" pairs a x <= c, -a x <= -c become the equality a x = c; "V" the vertices
-// that are not extreme (needs the vertex form). "Ae" and the equalities of "aligned" compare up
-// to machine precision, as CORA's (its tol is not used there). The halfspace methods return the
-// empty set or R^n if the rows say so; a polytope that also holds vertices keeps them. "V" keeps
-// the extreme vertices in their order (in 1D the least and the greatest, as two columns). Not a
-// batch.
+// The halfspace methods return the empty set or R^n if the rows say so. A polytope that also holds
+// vertices keeps them. "V" keeps the extreme vertices in their order (in one dimension the least
+// and the greatest, as two columns). "Ae" and the equalities of "aligned" compare up to machine
+// precision, tol is not used there. Not a batch.
 //
 // Syntax:
 //           Pres = P.compact();
-//           Pres = P.compact("all", tol);
-//           Pres = P.compact("V");
+//           Pres = P.compact(method);
+//           Pres = P.compact(method, tol);
 //
 // Inputs:
-//           method - "all" (default), "A", "Ae", "aligned", "zeros", "AtoAe" or "V"
+//           P - polytope of dimension n
+//           method - what is removed:
+//             "all" (default)   a minimal halfspace form, every row normalized to unit length
+//             "A"               the inequalities only (pairs become equalities first)
+//             "Ae"              the equalities (aligned ones merged)
+//             "aligned"         the aligned rows
+//             "zeros"           the rows 0 <= b and 0 = b
+//             "AtoAe"           pairs a x <= c, -a x <= -c become the equality a x = c
+//             "V"               the vertices that are not extreme (needs the vertex form)
 //           tol - what counts as zero and as aligned; default: the repository tolerance
 //
 // Outputs:
-//           Pres - the halfspace methods normalize every row to unit length
+//           Pres - the same set with fewer rows or vertices
 //
 // See also: Polytope::constraints, Zonotope::compact
 

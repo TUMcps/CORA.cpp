@@ -20,7 +20,8 @@
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: the scaling step of CORALean's HPolytope.rescaleCols
+// CORA.cpp only: the scaling step of rescale_cols
+// CORALean: ContSet/HPolytope/Float/Operations/RescaleCols.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

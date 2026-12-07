@@ -1,15 +1,16 @@
-// less_equal - whether a polytope is contained in a set, as CORA's polytope.le
+// less_equal - whether a polytope is contained in a set
 //
 // P <= S is S.contains(P). The polytope is tested by its vertices (an unbounded one is in no
 // bounded set, the empty set is in every set), so S is a polytope, a box, a zonotope, a constrained
-// zonotope, a bundle, the whole space or the empty set. CORA's default tolerance is eps.
+// zonotope, a bundle, the whole space or the empty set; any other set is Error::not_supported.
 //
 // Syntax:
-//           bool res = P.less_equal(S);
-//           bool res = P.less_equal(S, tol);
+//           res = P.less_equal(S);
+//           res = P.less_equal(S, tol);
 //
 // Inputs:
-//           S - the set that should contain P
+//           P - polytope of dimension n
+//           S - the set that should contain P, of dimension n
 //           tol - how far P may reach out of S; default: the repository tolerance
 //
 // Outputs:

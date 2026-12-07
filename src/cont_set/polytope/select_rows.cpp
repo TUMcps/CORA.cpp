@@ -1,15 +1,16 @@
-// select_rows - some rows of a polytope, as CORALean's restrict
+// select_rows - some rows of a polytope
 //
-// The inequality rows at `rows` and the equality rows at `eq_rows`, in the order given; the others
-// go. A polytope in vertex form is converted by constraints first (not a batch). The empty-set
-// flag stays if every row is kept (a dropped row may be what makes the set empty).
+// The result has the inequality rows at rows and the equality rows at eq_rows, in the order given;
+// the others go. A polytope in vertex form is converted to halfspaces first (not a batch). The
+// empty-set flag stays if every row is kept: a dropped row may be what makes the set empty.
 //
 // Syntax:
 //           Pres = P.select_rows(rows, eq_rows);
 //
 // Inputs:
 //           P - polytope with m inequalities and me equalities
-//           rows - positions in [0, m), eq_rows - positions in [0, me), 0-based
+//           rows - the inequality rows to keep, positions in [0, m), 0-based
+//           eq_rows - the equality rows to keep, positions in [0, me), 0-based
 //
 // Outputs:
 //           Pres - the polytope of the kept rows, which contains P
@@ -21,7 +22,8 @@
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: CORALean's HPolytope.restrict, the factor rows of a constrained zonotope
+// CORA.cpp only: the factor rows of a constrained zonotope
+// CORALean: ContSet/HPolytope/Float/Operations/Restrict.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

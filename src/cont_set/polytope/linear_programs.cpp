@@ -1,24 +1,31 @@
 // linear_programs - the linear programs over a polytope cut by a box, prepared for many costs
 //
-// The box stays the bounds lb <= x <= ub of every program, as CORA hands the unit box of a
-// constrained zonotope to CORAlinprog; the rows are the halfspaces of the polytope. Without
-// variables the programs read 0 <= b and 0 = be and are decided up to the simplex tolerance.
+// The box stays the bounds lb <= x <= ub of every program; the rows are the halfspaces of the
+// polytope. Without variables the programs read 0 <= b and 0 = be and are decided up to the simplex
+// tolerance. The programs of different costs share the first phase of the simplex method.
 //
 // Syntax:
-//           auto lp = P.linear_programs(lb, ub);
-//           bool empty = lp.is_empty();
-//           auto r = lp.range(f);
-//           auto best = lp.maximum(f);
-//           auto [lo, hi] = lp.bounds();
-//           auto x = lp.chebyshev_center();
+//           lp = P.linear_programs(lb, ub);
+//           empty = lp.is_empty();
+//           r = lp.range(f);
+//           best = lp.maximum(f);
+//           [lo, hi] = lp.bounds();
+//           x = lp.chebyshev_center();
 //
 // Inputs:
-//           P - a single polytope
-//           lb, ub - the box (n values each)
+//           P - a single polytope in halfspace form
+//           lb - lower bounds of the box (n values)
+//           ub - upper bounds of the box (n values)
 //           f - a cost (n values)
 //
 // Outputs:
-//           R - emptiness, the range or maximum of f'x, the coordinate ranges, or the center
+//           lp - the prepared programs
+//           empty - whether no point of the polytope lies in the box
+//           r - the least and the largest value of f'x, none if there is no point
+//           best - the largest value of f'x and a point that takes it, none if empty or unbounded
+//           lo - the least value of every coordinate
+//           hi - the largest value of every coordinate
+//           x - the center of the largest ball in the polytope and the box
 //
 // See also: ConZonotope, linprog
 
@@ -27,7 +34,7 @@
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: CORA's conZonotope calls CORAlinprog with its factor box inline
+// CORA.cpp only: the box of the factors of a constrained zonotope is part of the programs
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

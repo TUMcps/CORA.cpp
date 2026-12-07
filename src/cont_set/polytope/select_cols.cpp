@@ -1,9 +1,9 @@
-// select_cols - the polytope in some of its coordinates, as CORALean's selectCols
+// select_cols - the polytope in some of its coordinates
 //
 // Column cols[l] of every row becomes column l, the other columns go, the offsets stay. For cols
 // that hold each position once this is the section of the set at 0 in the other coordinates; a
-// position may also repeat (the coordinates are then tied). A polytope in vertex form is
-// converted by constraints first (not a batch). The empty-set flag is kept.
+// position may also repeat (the coordinates are then tied). A polytope in vertex form is converted
+// to halfspaces first (not a batch). The empty-set flag is kept.
 //
 // Syntax:
 //           Pres = P.select_cols(cols);
@@ -22,7 +22,8 @@
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: CORALean's HPolytope.selectCols, the factor rows of a constrained zonotope
+// CORA.cpp only: the factor rows of a constrained zonotope
+// CORALean: ContSet/HPolytope/Float/Operations/SelectCols.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
