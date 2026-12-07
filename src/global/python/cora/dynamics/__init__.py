@@ -3,9 +3,9 @@
 The continuous systems (`LinearSys`, `NonlinearSys`, their discrete-time and ARX forms, ...), the
 hybrid automata with their locations, transitions and resets, the neural network control system,
 the problems and results of reachability analysis (`ReachProblem`, `ReachSet` and its variants,
-`Trajectory`) and the data and results of conformance checking and identification. An algorithm
-written in Python is registered with `register_algorithm` and then run by the system by name.
-`mat_exp` is the matrix exponential of the linear systems.
+`Trajectory`, `VerifyResult`) and the data and results of conformance checking and identification.
+An algorithm written in Python is registered with `register_algorithm` and then run by the system
+by name. `mat_exp` is the matrix exponential of the linear systems.
 
     from cora import Tensor
     from cora.dynamics import LinearSys
@@ -41,7 +41,6 @@ from .._cora import (
     LinearSysDT,
     LinParamSys,
     Location,
-    NetworkSystemDT,
     NeurNetContrSys,
     NonlinDASys,
     NonlinearARX,
@@ -58,6 +57,7 @@ from .._cora import (
     Trajectory,
     TrajectoryError,
     Transition,
+    VerifyResult,
     mat_exp,
 )
 from .._home import adopt
@@ -82,7 +82,6 @@ __all__ = [
     "LinearSysDT",
     "Linearized",
     "Location",
-    "NetworkSystemDT",
     "NeurNetContrSys",
     "NonlinDASys",
     "NonlinearARX",
@@ -99,6 +98,7 @@ __all__ = [
     "Trajectory",
     "TrajectoryError",
     "Transition",
+    "VerifyResult",
     "mat_exp",
     "register_algorithm",
 ]

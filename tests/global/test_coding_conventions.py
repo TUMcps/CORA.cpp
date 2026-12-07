@@ -378,7 +378,7 @@ def python_all(path):
 
 
 def python_homes():
-    """{module: its `__all__`} of the public modules, and the issues found in them."""
+    """{module: its `__all__`} of the public modules, e.g. {"cora.sets": ["Zonotope", ...], ...}."""
     root = os.path.join(ROOT, "src", "global", "python", "cora")
     return {module: python_all(os.path.join(root, name)) for module, name in PY_MODULE_FILES.items()}
 
@@ -1112,76 +1112,11 @@ def check_portable_types(issues_by_file):
                     f"line {i + 1}: ssize_t is POSIX; use py::ssize_t or std::ptrdiff_t")
 
 
-# The namespaces of C++ declarations are the modules of the Python names (#435); the stand-in table of a flat package
-PY_MODULE_FALLBACK = {
-    "cora.sets": [
-        "Capsule", "ConPolyZono", "ConZonotope", "ContSet", "Ellipsoid", "EmptySet", "Fullspace",
-        "Interval", "LevelSet", "PolyLevelSet", "PolyZonotope", "Polygon", "Polytope", "Taylm",
-        "ZonoBundle", "Zonotope", "binary_pairs", "cart_prod", "contains", "convex_hull", "generate_random",
-        "intersect", "is_intersecting", "isequal", "plus", "register_binary", "unite"
-    ],
-    # the systems, hybrid automata, reachability problems and the result types (VerifyResult: where C++ declares it)
-    "cora.dynamics": [
-        "AffineSolution", "CanonicalForm", "ConformCheck", "ConformResult", "ConstantSolution",
-        "DataPoints", "Falsification", "HomogeneousSolution", "HybridAutomaton", "HybridReachSet",
-        "LinParamSys", "LinearARX", "LinearReset", "LinearSys", "LinearSysDT", "Linearized", "Location",
-        "NeurNetContrSys", "NonlinDASys", "NonlinearARX", "NonlinearStep", "NonlinearSys", "NonlinearSysDT",
-        "OneStep", "ReachProblem", "ReachSet", "ReachSetPolyZonotope", "ReachSetSet", "ReachState",
-        "ReachStep", "Trajectory", "TrajectoryError", "Transition", "mat_exp", "register_algorithm",
-        "VerifyResult"
-    ],
-    # the networks, their verification and training (NetworkSystemDT: where C++ declares it)
-    "cora.nn": [
-        "NeuralNetwork", "NnVerifyOptions", "OptimizerOptions", "cora_vnncomp_options", "verify_strategies",
-        "vnncomp_options", "Loss", "evaluate_interval_batch_custom", "evaluate_zonotope_batch_custom",
-        "make_loss", "NetworkSystemDT"
-    ],
-    "cora.nn.rl": [
-        "Agent", "CtrlEnvironment", "DdpgAgent", "Environment", "GymEnvironment", "ReplayBuffer",
-        "Td3Agent", "compare_agents", "td_target", "volume_loss"
-    ],
-    "cora.tensor": [
-        "Expr", "Tensor", "acos", "acosh", "asin", "asinh", "atan", "atanh", "cos", "cosh", "exp", "log",
-        "sin", "sinh", "sqrt", "tan", "tanh", "tensor_ops"
-    ],
-    "cora.specification": [
-        "Specification", "Stl", "StlExpr", "StlInterval"
-    ],
-    "cora.plotting": [
-        "Figure", "cora_color", "plot", "plot_over_time", "plot_rand_point", "save_tikz", "subplots",
-        "use_cora_colors"
-    ],
-}
-
 # Python names whose C++ home is `cora` itself: Tensor and its machinery (cora::tensor::Tensor is a using-declaration)
 CPP_HOME_CORA = {"Tensor", "tensor_ops", "default_tol"}
 
 # a name that a Python module re-exports as a submodule is no declaration
 PY_SUBMODULES = {"rl", "dynamics", "nn", "sets", "tensor", "specification", "plotting", "errors", "lean"}
-
-
-def python_homes():
-    """{module: its public names} of the Python package, e.g. {"cora.sets": ["Zonotope", ...], ...}.
-    The one place that reads the table: it takes the `__all__` of the modules once the package has them
-    (cora/sets.py, cora/dynamics/__init__.py, ...) and the fallback table above while it is still flat."""
-    root = os.path.join(ROOT, "src", "global", "python", "cora")
-    modules = {"cora.sets": "sets.py", "cora.dynamics": "dynamics/__init__.py", "cora.nn": "nn/__init__.py",
-               "cora.nn.rl": "nn/rl/__init__.py", "cora.tensor": "tensor.py",
-               "cora.specification": "specification.py", "cora.plotting": "plotting/__init__.py"}
-    if not all(os.path.exists(os.path.join(root, name)) for name in modules.values()):
-        return PY_MODULE_FALLBACK
-    homes = {}
-    for module, name in modules.items():
-        with open(os.path.join(root, name), encoding="utf-8") as f:
-            tree = ast.parse(f.read())
-        names = []
-        for node in ast.walk(tree):
-            targets = node.targets if isinstance(node, ast.Assign) else []
-            targets = [node.target] if isinstance(node, ast.AugAssign) else targets
-            if any(isinstance(t, ast.Name) and t.id == "__all__" for t in targets) and isinstance(node.value, ast.List):
-                names += [e.value for e in node.value.elts if isinstance(e, ast.Constant)]
-        homes[module] = names
-    return homes
 
 
 def cpp_homes(name):

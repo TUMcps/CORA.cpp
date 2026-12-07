@@ -271,7 +271,7 @@ changed, and the reasons are listed below.
 | `reachSet` | `ReachSet<S>` (`ReachSet<>` for zonotopes) | `cora.dynamics.ReachSet` |
 | `R.timeInterval.set` | `R.time_interval` | `R.time_interval` |
 | `R.timePoint.set` | `R.time_point` | `R.time_point` |
-| `[res, fals, savedata]` of verify | `VerifyResult{verified, falsification, ...}` | `cora.nn.VerifyResult` |
+| `[res, fals, savedata]` of verify | `VerifyResult{verified, falsification, ...}` | `cora.dynamics.VerifyResult` |
 | `savedata.tComp` | `computation_time` | `computation_time` |
 | `nrSteps` | `num_steps` | `num_steps` |
 | `specification(S, 'safeSet')` | `Specification::safe_set(S)` | `cora.specification.Specification.safe_set(S)` |

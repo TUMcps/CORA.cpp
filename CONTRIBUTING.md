@@ -76,7 +76,7 @@ checks it for all of them (rules in `scripts/ci/layout.py`, tests in `tests/glob
      Above `BEGIN CODE` stand the three header blocks. `scripts/ci/convert_python_layout.py`
      moves a file from the old order and checks that its AST is unchanged.
    - Imports in Python: examples import the names they use, each from its module (README.md,
-     "Imports"): `from cora import Tensor`, `from cora.sets import Zonotope`; never `import *`. Tests,
+     "Modules"): `from cora import Tensor`, `from cora.sets import Zonotope`; never `import *`. Tests,
      scripts and library code write `import cora` and use `cora.sets.Zonotope`, so that `plot` and
      `Tensor` stay apart from matplotlib's and torch's names.
 3. Section lines: a comment such as `// Parameters ---...` or `# Reachability ---...` (a name, a space and

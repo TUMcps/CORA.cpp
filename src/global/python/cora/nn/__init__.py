@@ -1,7 +1,7 @@
 """nn - neural networks: evaluation on sets, verification and training
 
 `NeuralNetwork` evaluates and trains on points, intervals and zonotopes; `NnVerifyOptions`,
-`VerifyResult`, `verify_strategies` and `vnncomp_options` run and describe its verification;
+`verify_strategies` and `vnncomp_options` run and describe its verification;
 `OptimizerOptions`, `Loss` and `make_loss` train it. The modules of this package read the files of
 VNN-COMP: `cora.nn.vnnlib` (properties), `cora.nn.onnx_network` (ONNX networks), `cora.nn.verify`
 (an instance into the verifier), `cora.nn.counterexample`, ... Reinforcement learning stands in
@@ -24,10 +24,10 @@ See also: cora.nn.rl, cora.sets, docs/nn_verification.md, docs/nn_training.md
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 from .._cora import (
+    NetworkSystemDT,
     NeuralNetwork,
     NnVerifyOptions,
     OptimizerOptions,
-    VerifyResult,
     cora_vnncomp_options,
     verify_strategies,
     vnncomp_options,
@@ -36,10 +36,10 @@ from .._home import adopt, torch_only
 
 
 __all__ = [
+    "NetworkSystemDT",
     "NeuralNetwork",
     "NnVerifyOptions",
     "OptimizerOptions",
-    "VerifyResult",
     "cora_vnncomp_options",
     "rl",
     "verify_strategies",

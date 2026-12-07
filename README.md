@@ -28,27 +28,6 @@ plot(R, {0, 1});                                                       // dimens
 figure().save("reach.svg");                                            // C++ writes SVG
 ```
 
-### C++ namespaces
-
-The C++ code is split into modules, one namespace each, and Python has the same modules
-(`cora.sets`, `cora.dynamics`, ...), so both languages read alike. A name lives in one module only.
-Write `sets::Zonotope` or `cora::sets::Zonotope`, or put `using namespace cora::sets;` in your `.cpp`
-file, as the example above does. Headers never contain `using namespace`.
-
-| C++ namespace | Python module | What it holds |
-|---|---|---|
-| `cora::sets` | `cora.sets` | the sets (`Zonotope`, `Interval`, `Polytope`, matrix sets, ...) and the functions on sets (`plus`, `contains`, `intersect`, `unite`, `convex_hull`, `register_binary`, ...) |
-| `cora::dynamics` | `cora.dynamics` | the systems, hybrid automata, `ReachProblem`, `ReachSet` and its variants, `Trajectory`, conformance and identification, the algorithms (`alg::Standard`, ...) and `register_algorithm` |
-| `cora::nn` | `cora.nn` | `NeuralNetwork`, its verification and its training |
-| `cora::nn::rl` | `cora.nn.rl` | agents, environments and the replay buffer |
-| `cora::tensor` | `cora.tensor` | `Expr` (the symbolic states) with `sin`, `exp`, `sqrt`, ... on it; `cora::tensor::Tensor` is `cora::Tensor` |
-| `cora::specification` | `cora.specification` | `Specification`, `Stl`, `StlExpr`, `StlInterval` |
-| `cora::plotting` | `cora.plotting` | `plot`, `figure`, `Figure`, `save_tikz`, the colors |
-| `cora` | `cora` | `Tensor` and its backends, the settings (backend, tolerance, checks, threads), `Rng` and the errors |
-
-The tensor functions and constructors stand on the class: `Tensor::eye(2)`, `Tensor::zeros({3})`,
-`Tensor::sin(t)`.
-
 Python:
 
 ```python
@@ -66,26 +45,28 @@ safe = spec.check(R.time_interval)
 plot(R)                                                                # dims default to (0, 1)
 ```
 
-### Imports
+### Modules
 
-Each Python name lives in exactly one module. Import it from there:
+The library is split into modules, with the same names in both languages: `cora::sets::Zonotope` in C++ is
+`cora.sets.Zonotope` in Python. Each name lives in exactly one module. In C++, write the module
+(`sets::Zonotope`) or put `using namespace cora::sets;` into your `.cpp` file, as the example above does.
+In Python, import the name from its module.
 
-| Module | What it holds |
-|---|---|
-| `cora.sets` | the sets (`Zonotope`, `Interval`, `Polytope`, ...) and the functions on sets (`plus`, `contains`, `intersect`, `unite`, `cart_prod`, `convex_hull`, `is_intersecting`, `isequal`, `generate_random`, `register_binary`) |
-| `cora.dynamics` | the systems (`LinearSys`, `NonlinearSys`, ...), hybrid automata (`HybridAutomaton`, `Location`, `Transition`, `LinearReset`), `ReachProblem`, `ReachSet` and its variants, `Trajectory`, conformance and identification, `register_algorithm`, `mat_exp` |
-| `cora.nn` | `NeuralNetwork`, verification (`NnVerifyOptions`, `VerifyResult`, `verify_strategies`, `vnncomp_options`; the helpers `vnnlib`, `onnx_network`, ...) and training (`OptimizerOptions`, `Loss`, `make_loss`) |
-| `cora.nn.rl` | agents, environments, `ReplayBuffer`, `GymEnvironment` |
-| `cora.tensor` | `Tensor`, the elementary functions (`sin`, `exp`, `sqrt`, ...), `Expr` (the symbolic state), `tensor_ops` |
-| `cora.specification` | `Specification`, `Stl`, `StlExpr`, `StlInterval` |
-| `cora.plotting` | `plot`, `plot_over_time`, `plot_rand_point`, `Figure`, `subplots`, `save_tikz`, `cora_color`, `use_cora_colors` |
-| `cora` | the settings (`backend`, `checks`, `tolerance`, `default_tol`, `strict_gradients`, `set_num_threads`, `has_torch`, ...), `Rng`, the errors (`cora.errors`, `CORAError`, `CORAWarning`) and `Tensor` |
+| C++ | Python | What it holds |
+|---|---|---|
+| `cora::sets` | `cora.sets` | the sets (`Zonotope`, `Interval`, `Polytope`, ...) and the functions on sets (`plus`, `contains`, `intersect`, `unite`, `cart_prod`, `convex_hull`, `is_intersecting`, `isequal`, `register_binary`, ...) |
+| `cora::dynamics` | `cora.dynamics` | the systems (`LinearSys`, `NonlinearSys`, ...), hybrid automata (`HybridAutomaton`, `Location`, `Transition`, `LinearReset`), `ReachProblem`, `ReachSet` and its variants, `Trajectory`, `VerifyResult`, conformance and identification, `register_algorithm`, `mat_exp`; in C++ also the algorithms (`alg::Standard`, ...) |
+| `cora::nn` | `cora.nn` | `NeuralNetwork`, its verification (`NnVerifyOptions`, `verify_strategies`, `vnncomp_options`; in Python also the helpers `vnnlib`, `onnx_network`, ...) and its training (`OptimizerOptions`, `Loss`, `make_loss`) |
+| `cora::nn::rl` | `cora.nn.rl` | agents, environments, `ReplayBuffer`; in Python also `GymEnvironment` |
+| `cora::tensor` | `cora.tensor` | `Tensor`, `Expr` (the symbolic state) and the elementary functions (`sin`, `exp`, `sqrt`, ...) |
+| `cora::specification` | `cora.specification` | `Specification`, `Stl`, `StlExpr`, `StlInterval` |
+| `cora::plotting` | `cora.plotting` | `plot`, `plot_over_time`, `Figure`, `save_tikz`, `cora_color`, ... |
+| `cora` | `cora` | the settings (backend, tolerance, checks, threads), `Rng`, the errors and `Tensor` |
 
-`import cora` imports all of them, so `cora.sets.Zonotope` works too. `Tensor` is the one name with two
-homes: `from cora import Tensor` and `from cora.tensor import Tensor` are the same class. The
-constructors stand on the class (`Tensor.eye(2)`, `Tensor.zeros(3)`, `Tensor.ones(2, 3)`,
-`Tensor.randn(3)`); there is no `eye` function. Names that need libtorch (`cora.nn.Loss`,
-`cora.nn.rl.Td3Agent`, ...) exist in a build with libtorch; without it, the module imports and reading
+`Tensor` is the one name with two homes: `cora::Tensor` and `cora::tensor::Tensor` are the same class, as are
+`cora.Tensor` and `cora.tensor.Tensor`. Its constructors stand on the class (`Tensor::eye(2)` in C++,
+`Tensor.eye(2)` in Python); there is no `eye` function. Names that need libtorch (`cora.nn.Loss`,
+`cora.nn.rl.Td3Agent`, ...) exist in a build with libtorch; without it, the Python module imports and reading
 such a name raises an error that says so.
 
 ## Install
