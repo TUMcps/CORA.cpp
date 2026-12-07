@@ -4,7 +4,7 @@
 counters, runs the label, and reads them with `gcov --json-format`, also for the objects that no test
 program of the suite links (their lines count as not executed). The benchmarks and the examples are not
 measured. `changed` asks that the lines a branch adds under src/ and include/ are covered (executable
-lines only, by either suite); `ratchet` compares the totals with docs/coverage/lines.json, which only rises.
+lines only, by either suite); `ratchet` compares the totals with docs/coverage/lines.json (CONTRIBUTING.md).
 
 Syntax:
           python scripts/coverage/lines.py run --build-dir <dir> --suite unit|oracle --out <file>
@@ -24,7 +24,7 @@ See also: scripts/coverage/benchmarks.py (files, not lines, per benchmark), CONT
 
 # Authors:       Claude Sonnet 5.5
 # Written:       16-November-2026
-# Last update:   ---
+# Last update:   07-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -153,11 +153,18 @@ def added_lines(base, root):
 
 
 def baseline_numbers(suites):
-    """What the ratchet keeps per suite and combined: the percentage and the thin files."""
+    """What the ratchet keeps of the unit tests and of both suites: the lines and the thin files, in percent.
+    Not of the oracle suite alone: its share falls with every feature that CORALean does not have, and
+    coverage.py checks per method what the oracle tests."""
     result = {}
     for name, files in {**suites, "combined": merge(suites.values())}.items():
+        if name == "oracle":
+            continue
         executed, executable, thin = totals(files)
-        result[name] = {"percent": round(percent(executed, executable), 2), "thin_files": thin}
+        # a share, not a count: the library grows
+        large = sum(1 for a, _ in files.values() if len(a) >= MIN_FILE_LINES)
+        result[name] = {"percent": round(percent(executed, executable), 2),
+                        "thin_percent": round(percent(thin, large) if large else 0.0, 2)}
     return result
 
 
@@ -217,13 +224,13 @@ def command_changed(args):
 
 
 def command_ratchet(args):
-    """Fails if a suite lost more than TOLERANCE points, or has more thin files, than the baseline."""
+    """Fails if a suite lost more than TOLERANCE points, or a larger share of thin files, than the baseline."""
     now = baseline_numbers(load(args.files))
     if args.update:
         old = json.loads(BASELINE.read_text(encoding="utf-8")) if BASELINE.exists() else {}
-        # the baseline never falls: it keeps the higher percentage and the fewer thin files
+        # the baseline never falls: it keeps the higher percentage and the smaller share of thin files
         new = {k: {"percent": max(v["percent"], old.get(k, {}).get("percent", 0)),
-                   "thin_files": min(v["thin_files"], old.get(k, {}).get("thin_files", v["thin_files"]))}
+                   "thin_percent": min(v["thin_percent"], old.get(k, {}).get("thin_percent", v["thin_percent"]))}
                for k, v in now.items()}
         BASELINE.write_text(json.dumps(new, indent=1, sort_keys=True) + "\n", encoding="utf-8")
         print(f"lines: wrote {BASELINE}")
@@ -239,9 +246,9 @@ def command_ratchet(args):
             continue
         if now[name]["percent"] < base["percent"] - TOLERANCE:
             bad.append(f"{name}: {now[name]['percent']}% lines, the baseline is {base['percent']}%")
-        if now[name]["thin_files"] > base["thin_files"]:
-            bad.append(f"{name}: {now[name]['thin_files']} files below {FILE_LIMIT:.0f}%, the baseline "
-                       f"has {base['thin_files']}")
+        if now[name]["thin_percent"] > base["thin_percent"] + TOLERANCE:
+            bad.append(f"{name}: {now[name]['thin_percent']}% of the files below {FILE_LIMIT:.0f}%, the "
+                       f"baseline is {base['thin_percent']}%")
     for line in bad:
         print("lines: " + line)
     return 1 if bad else 0

@@ -29,6 +29,8 @@ import ast
 import csv
 import json
 import os
+import pathlib
+import posixpath
 import subprocess
 import sys
 import time
@@ -117,8 +119,8 @@ def network_field(base, field):
     except (SyntaxError, ValueError):
         pairs = None
     if not isinstance(pairs, list):
-        return os.path.join(base, field.removeprefix("./"))
-    return repr([(name, os.path.join(base, path.removeprefix("./"))) for name, path in pairs])
+        return posixpath.join(base, field.removeprefix("./"))
+    return repr([(name, posixpath.join(base, path.removeprefix("./"))) for name, path in pairs])
 
 
 def run_one(args, k, row):
@@ -127,8 +129,9 @@ def run_one(args, k, row):
     timeout = float(timeout)
     if args.max_timeout:
         timeout = min(timeout, args.max_timeout)
-    base = os.path.join(args.dir, args.version)
-    onnx, prop = network_field(base, onnx), os.path.join(base, prop.removeprefix("./"))
+    # the paths of an instance are written with forward slashes on every platform
+    base = posixpath.join(pathlib.PurePath(args.dir).as_posix(), args.version)
+    onnx, prop = network_field(base, onnx), posixpath.join(base, prop.removeprefix("./"))
     category = os.path.basename(os.path.normpath(args.dir))
     result_file = os.path.join(args.results, f"{k:05d}.txt")
     env = dict(os.environ, OMP_NUM_THREADS=str(args.threads), CORACPP_NUM_THREADS=str(args.threads))

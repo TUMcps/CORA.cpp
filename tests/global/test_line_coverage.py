@@ -76,12 +76,18 @@ class Lines(unittest.TestCase):
     def test_the_ratchet_fails_below_the_baseline_and_only_rises(self):
         suites = {"unit": {"src/a.cpp": ([1, 2, 3, 4], [1, 2, 3])}}
         now = lines.baseline_numbers(suites)
-        self.assertEqual(now["unit"], {"percent": 75.0, "thin_files": 0})
+        self.assertEqual(now["unit"], {"percent": 75.0, "thin_percent": 0.0})
         self.assertEqual(now["combined"], now["unit"])
+        # thin files are a share of the files with enough lines; the oracle suite alone has no baseline
+        many = list(range(1, 11))
+        files = {"src/a.cpp": (many, many), "src/b.cpp": (many, many[:5]), "src/c.cpp": ([1], [])}
+        now = lines.baseline_numbers({"unit": files, "oracle": files})
+        self.assertEqual(sorted(now), ["combined", "unit"])
+        self.assertEqual(now["unit"]["thin_percent"], 50.0)
         # a baseline file, written by hand here, and compared with a run that is worse
         lines.BASELINE, saved = self.root / "lines.json", lines.BASELINE
         try:
-            lines.BASELINE.write_text(json.dumps({"unit": {"percent": 80.0, "thin_files": 0}}), encoding="utf-8")
+            lines.BASELINE.write_text(json.dumps({"unit": {"percent": 80.0, "thin_percent": 0.0}}), encoding="utf-8")
             data = self.root / "unit.json"
             data.write_text(json.dumps({"suite": "unit", "files": {"src/a.cpp": {
                 "executable": [1, 2, 3, 4], "executed": [1, 2, 3]}}}), encoding="utf-8")

@@ -12,6 +12,7 @@ import argparse
 import importlib.util
 import os
 import stat
+import sys
 import tempfile
 import unittest
 
@@ -58,11 +59,13 @@ class RunDevSetResultFile(unittest.TestCase):
                                   threads=1, tool=self.tool)
         return self.script.run_one(args, 0, ("net.onnx", "prop.vnnlib", "5"))
 
+    @unittest.skipIf(sys.platform == "win32", "the tool is a shell script, which Windows cannot run")
     def test_a_deleted_result_file_is_no_result(self):
         # alpha-beta-CROWN's run_instance.sh removes the file first; an exit 0 without a result
         write_tool(self.tool, 'rm -f "$5"; exit 0')
         self.assertIn("no_result_in_file", self.run_row())
 
+    @unittest.skipIf(sys.platform == "win32", "the tool is a shell script, which Windows cannot run")
     def test_a_written_result_is_read(self):
         write_tool(self.tool, 'echo unsat > "$5"; exit 0')
         self.assertIn("unsat", self.run_row())

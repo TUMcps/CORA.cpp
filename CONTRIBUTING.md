@@ -311,8 +311,10 @@ it, and `ctest` (`coverage`, the first test) fails when it is stale.
 - `scripts/coverage/lines.py` measures the line coverage of `src/` and `include/` by the labels `unit` and
   `oracle` (preset `coverage`, gcov; the benchmarks and examples are not measured). A pull request that
   changes the library must cover 90% of the executable lines it adds (the job `line-coverage` of
-  ci.yml); the nightly compares the totals per suite with `docs/coverage/lines.json`, which only rises
-  (`lines.py ratchet --update` after a night that improved them).
+  ci.yml); the nightly compares the totals of the unit tests and of both suites with
+  `docs/coverage/lines.json`: the percentage of lines only rises, the share of files below 70% only falls
+  (`lines.py ratchet --update` after a night that improved them). The oracle suite alone has no baseline,
+  since its share falls with every feature that CORALean does not have.
 - `scripts/coverage/benchmarks.py` records which rows each ARCH-COMP instance executes (gcov, preset
   `coverage`) and how many are `oracle`: `docs/coverage/benchmarks.md` and a table in `examples/benchmarks/README.md`.
   After a change of a status run `python scripts/coverage/benchmarks.py --render-only`; the nightly
