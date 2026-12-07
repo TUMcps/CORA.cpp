@@ -1,28 +1,28 @@
-// isequal - whether a constrained zonotope equals a set, as CORA's conZonotope.isequal
+// isequal - whether a constrained zonotope equals a set
 //
-// Two empty sets are equal and an empty and a nonempty one are not; two points are equal if they
-// agree; two sets are equal if the centers agree and the columns of [G; A] and of [A b] agree up
-// to their order, else if each contains the vertex candidates of the other (CORA compares the
-// vertices; the candidates are points of the set that include its vertices, so the answer is the
-// same and no vertex list is needed). A zonotope or a box equals a set without constraints that
-// is that zonotope. A different dimension is false. CORA's own tol is 1e-12. Not a batch.
+// Two empty sets are equal and an empty and a nonempty set are not. Two points are equal if they
+// agree. Two sets are equal if their centers agree and the columns of [G; A] and of [A b] agree up
+// to their order, else if each contains the vertex candidates of the other (points of the set that
+// include its vertices). A zonotope or a box equals a set without constraints that is that
+// zonotope. A different dimension is false. Not a batch.
 //
 // Syntax:
-//           bool res = cz.isequal(S);
-//           bool res = cz.isequal(S, tol);
-//           bool res = cz.isequal(Z);
-//           bool res = cz.isequal(Z, tol);
-//           bool res = cz.isequal(I);
-//           bool res = cz.isequal(I, tol);
+//           res = cz.isequal(S);
+//           res = cz.isequal(S, tol);
+//           res = cz.isequal(Z);
+//           res = cz.isequal(Z, tol);
+//           res = cz.isequal(I);
+//           res = cz.isequal(I, tol);
 //
 // Inputs:
-//           S - a constrained zonotope, a zonotope or a box
+//           cz - constrained zonotope
+//           S - constrained zonotope
+//           Z - zonotope
+//           I - box
 //           tol - what counts as equal (as within_tol); default: the repository tolerance
-//           Z - a zonotope
-//           I - a box (an interval)
 //
 // Outputs:
-//           res - true if both sets are equal: the same center, generators and constraints
+//           res - true if both sets are equal
 //
 // See also: contains, Zonotope::isequal
 
@@ -48,7 +48,7 @@ namespace {
 // Comparisons -------------------------------------------------------------------------------------
 
 /// Whether the columns of M1 and M2 (r x k each) agree up to order: each column of M1 takes the
-/// first unused column of M2 that equals it (CORA's compareMatrices).
+/// first unused column of M2 that equals it.
 bool aux_same_columns(const Tensor &M1, const Tensor &M2, double tol) {
     if (M1.shape() != M2.shape()) {
         return false;

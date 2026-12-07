@@ -1,7 +1,8 @@
 // cart_prod - the Cartesian product of a constrained zonotope with a set or a point
 //
-// The centers stack, the generators and the constraints sit on the block diagonal. As the first
-// operand the point p is (n1); one batch shape.
+// The product is exact: the centers stack, the generators and the constraints sit on the block
+// diagonal. Both operands have one batch shape. A point has no generators; as the first operand it
+// is given as the first argument of the static form.
 //
 // Syntax:
 //           cZres = cz.cart_prod(S);
@@ -11,13 +12,14 @@
 //           cZres = ConZonotope::cart_prod(p, cz);
 //
 // Inputs:
-//           S - a constrained zonotope, a zonotope, a box or a point (n2), of any dimension
-//           Z - a zonotope
-//           I - a box (an interval)
-//           p - a tensor
+//           cz - constrained zonotope of dimension n
+//           S - constrained zonotope of dimension n2
+//           Z - zonotope of dimension n2
+//           I - box of dimension n2
+//           p - point (batch..., n2), (batch..., n1) as the first operand
 //
 // Outputs:
-//           cZres - exact, of dimension n + n2, in the order of the operands
+//           cZres - the constrained zonotope of dimension n + n2 (n1 + n), in the order of the operands
 //
 // See also: intersect, Zonotope::cart_prod
 

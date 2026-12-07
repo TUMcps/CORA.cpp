@@ -1,17 +1,21 @@
-// quad_map - an enclosure of a quadratic map of constrained zonotopes, as CORA's quadMap
+// quad_map - an enclosure of the image of constrained zonotopes under a quadratic map
 //
-// x1 and x2 are the sets cz and cz2. A set with constraints is rescaled first ("iter"). For N
-// factors the single map has the N squares, the N linear terms and the N(N-1)/2 mixed terms as
-// generators; the constraints stay on the linear block and the other factors are free. The mixed
-// map has the factors of cz2, of cz and their (N+1)(N2+1) - N2 - N - 1 products, the constraints
-// of both on their own factors.
+//           z_i = x' Q[i] x   or   z_i = x1' Q[i] x2
+//
+// x, x1 are the points of cz and x2 those of cz2. A set with constraints is rescaled first
+// ("iter"). For N factors the map of one set has the N squares, the N linear terms and the N(N-1)/2
+// mixed terms as generators; the constraints stay on the linear block and the other factors are
+// free. The map of two sets has the factors of cz2, of cz and their (N+1)(N2+1) - N2 - N - 1
+// products, the constraints of both on their own factors.
 //
 // Syntax:
 //           cZres = cz.quad_map(Q);
 //           cZres = cz.quad_map(cz2, Q);
 //
 // Inputs:
-//           Q - the matrices of the outputs, Q[i] (n, n): output i is x' Q[i] x (or x1' Q[i] x2)
+//           cz - constrained zonotope of dimension n
+//           cz2 - constrained zonotope of dimension n2, the second operand
+//           Q - the matrices of the outputs: Q[i] is (n, n); for two sets (n, n2)
 //
 // Outputs:
 //           cZres - a constrained zonotope with one dimension per matrix that encloses the image
@@ -39,7 +43,7 @@ namespace cora::sets {
 namespace {
 // Steps -------------------------------------------------------------------------------------------
 
-/// The set rescaled to its factor ranges if it has constraints (CORA's rescale(cZ, 'iter')).
+/// The set rescaled to its factor ranges if it has constraints (rescale with "iter").
 ConZonotope aux_rescaled(const ConZonotope &cz) {
     return cz.A().numel() == 0 ? cz : cz.rescale("iter");
 }

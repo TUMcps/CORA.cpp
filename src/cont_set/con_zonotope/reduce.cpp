@@ -1,24 +1,25 @@
-// reduce - fewer generators for a constrained zonotope, as CORA's conZonotope.reduce
+// reduce - fewer generators for a constrained zonotope
 //
-// The other methods are Error::not_supported. The result is the set without zero rows and
-// generators, and if it has more than order n + p generators (n the dimension, p the
-// constraints), Girard's rule applied to the zonotope [G; A] the constraints lift it to: (order -
-// 1) n generators stay and the others become one box generator per row of [G; A], so the
-// constraint rows get new free factors. CORA states the budget as the order (order n + p) / (n +
-// p) of the lifted zonotope in floating point; here it is the integers, as CORALean's reduce. A
-// batch reduces member by member.
+// The result is the set without zero rows and generators. If it has more than order n + p
+// generators (n the dimension, p the number of constraints), Girard's rule is applied to the
+// zonotope [G; A] that the constraints lift it to: (order - 1) n generators stay and the others
+// become one box generator per row of [G; A], so the constraint rows get new free factors. A batch
+// reduces member by member.
 //
 // Syntax:
 //           cZred = cz.reduce();
 //           cZred = cz.reduce(order);
-//           cZred = cz.reduce(order, "girard");
+//           cZred = cz.reduce(order, method);
 //
 // Inputs:
-//           order - the generator budget per dimension, at least 1
-//           method - "girard", the one reduction of CORA that is ported
+//           cz - constrained zonotope of dimension n
+//           order - the generator budget per dimension, at least 1; default 1
+//           method - how generators are reduced:
+//             "girard" (default)   Girard's rule on the lifted zonotope
+//             any other known method of Zonotope::reduce   Error::not_supported
 //
 // Outputs:
-//           cZred - a constrained zonotope that encloses cz
+//           cZred - a constrained zonotope that contains cz
 //
 // See also: compact, Zonotope::reduce
 //

@@ -1,16 +1,18 @@
-// empty - the empty constrained zonotope of n dimensions, as CORA's conZonotope.empty
+// empty - the empty constrained zonotope of n dimensions
 //
-// CORA's empty set has a center without columns, which and_ and cartProd_ turn into a nonempty
-// set (docs/cora-differences.md)
+// The set has the center 0, no generators, and the constraint 0 = 1, which no factor satisfies, so
+// every operation on it stays an enclosure. The MATLAB implementation has a center without columns,
+// which the intersection and the Cartesian product turn into a nonempty set
+// (docs/cora-differences.md).
 //
 // Syntax:
 //           ConZonotope cz = ConZonotope::empty(n);
 //
 // Inputs:
-//           n - dimension, n >= 0 (default 0)
+//           n - dimension, n >= 0
 //
 // Outputs:
-//           cz - the origin without generators and the constraint 0 = 1, which no factor satisfies
+//           cz - the empty set of dimension n
 //
 // See also: ConZonotope::ConZonotope, EmptySet::empty
 

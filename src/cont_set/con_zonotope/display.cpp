@@ -1,16 +1,19 @@
-// display - the text that describes a constrained zonotope, as CORA's conZonotope.display
+// display - the text that describes a constrained zonotope
+//
+// The text has the dimension, the center, the generators, the constraint matrix and the constraint
+// offset. For a batch only the shapes are shown.
 //
 // Syntax:
-//           std::string text = cz.display();
+//           text = cz.display();
 //           std::cout << cz;
 //
 // Inputs:
 //           cz - constrained zonotope
 //
 // Outputs:
-//           text - its dimension, center, generators and constraints (a batch: only the shapes)
+//           text - the description
 //
-// See also: Zonotope display, src/global/format.h
+// See also: Zonotope::display, src/global/format.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026

@@ -1,16 +1,17 @@
-// interval - the interval hull of a constrained zonotope, as CORA's interval(cz)
+// interval - the interval hull of a constrained zonotope
 //
-// Without constraints the box of the zonotope, else the exact range of every coordinate by two
-// linear programs (the empty box for an empty set). Not a batch if there are constraints.
+// Without constraints it is the box of the zonotope. With constraints the range of every coordinate
+// is found by two linear programs (the empty box for an empty set). Not a batch if there are
+// constraints.
 //
 // Syntax:
-//           Interval I = cz.interval();
+//           I = cz.interval();
 //
 // Inputs:
-//           -
+//           cz - constrained zonotope of dimension n
 //
 // Outputs:
-//           I - the smallest box containing the set
+//           I - the smallest box that contains the set
 //
 // See also: center, Zonotope::interval
 

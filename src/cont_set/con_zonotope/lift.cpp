@@ -1,8 +1,8 @@
 // lift - a constrained zonotope in a space of higher dimension, with its states at given positions
 //
 // dims has N positions, each used once: new dimensions would be unbounded, which no constrained
-// zonotope represents. CORA's lift_ projects onto dims instead, which is the inverse permutation
-// and the same only where dims is its own inverse; CORA.cpp follows the meaning of lift.
+// zonotope represents. The MATLAB lift_ projects onto dims instead, which is the inverse
+// permutation and the same only where dims is its own inverse (docs/cora-differences.md).
 //
 // Syntax:
 //           cZl = cz.lift(N, dims);

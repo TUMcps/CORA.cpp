@@ -2,7 +2,7 @@
 //
 // Without constraints the zonotope's. With constraints the vertex candidates
 // (priv_vertex_candidates) are hulled: a polygon in the plane, the corners of the hull faces in
-// space. The empty set has none. CORA's template method is not ported. A set with constraints is
+// space. The empty set has none. A template method is not ported. A set with constraints is
 // not a batch.
 //
 // Syntax:

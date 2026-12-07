@@ -1,21 +1,24 @@
 // rescale - the same constrained zonotope with every factor scaled to the range it takes
 //
-// "exact" finds the range of each factor by two linear programs; "iter" does a Gauss-Jordan
-// elimination of [A b] with full pivoting (the generators follow the columns), then one pass of
-// interval arithmetic over the constraints. The result has center c + G m, generators G diag(r)
-// and constraints A diag(r) x = b - A m for the middle m and radius r of the ranges. A set
-// without constraints is Error::special_error and an empty one Error::empty_set, as in CORA.
-// CORA's cache of the ranges is not kept. Not a batch.
+// The result has the center c + G m, the generators G diag(r) and the constraints A diag(r) x = b -
+// A m for the middle m and the radius r of the ranges of the factors. Method "exact" finds the
+// range of each factor by two linear programs; "iter" eliminates [A b] by Gauss-Jordan with full
+// pivoting (the generators follow the columns) and then runs one pass of interval arithmetic over
+// the constraints. A set without constraints is Error::special_error and an empty one
+// Error::empty_set. Not a batch.
 //
 // Syntax:
 //           cZres = cz.rescale();
-//           cZres = cz.rescale("iter");
+//           cZres = cz.rescale(method);
 //
 // Inputs:
-//           method - "exact" (default) or "iter"
+//           cz - constrained zonotope with constraints
+//           method - how the ranges are found:
+//             "exact" (default)   two linear programs per factor
+//             "iter"              elimination and interval arithmetic
 //
 // Outputs:
-//           cZres - the same set with factors in [-1, 1] that take every value of it
+//           cZres - the same set whose factors in [-1, 1] take every value of the range
 //
 // See also: quad_map, compact
 //
@@ -57,7 +60,7 @@ struct Eliminated {
 };
 
 /// Gauss-Jordan elimination of [A b] with the pivot of the largest row-normalized entry of the
-/// remaining block (CORA's aux_rrefInfty); the columns are permuted with the pivots.
+/// remaining block; the columns are permuted with the pivots.
 Eliminated aux_eliminate(const HostConZonotope &H, double eps) {
     const int64_t p = H.p, m = H.m, w = m + 1;
     Eliminated e;
@@ -126,8 +129,8 @@ Eliminated aux_eliminate(const HostConZonotope &H, double eps) {
     return e;
 }
 
-/// The ranges of the factors by one pass of interval arithmetic over the constraints (CORA's
-/// priv_ksi_iterative): factor j of row i lies in (b_i - sum_{k != j} a_ik [lo_k, hi_k]) / a_ij.
+/// The ranges of the factors by one pass of interval arithmetic over the constraints:
+/// factor j of row i lies in (b_i - sum_{k != j} a_ik [lo_k, hi_k]) / a_ij.
 /// False if a range becomes empty.
 bool aux_iterate(const std::vector<double> &M, int64_t p, int64_t m, std::vector<double> &lo,
                  std::vector<double> &hi) {
@@ -259,7 +262,7 @@ ConZonotope ConZonotope::rescale(const std::string &method) const {
                           Tensor::like(c_, s.hi, {int64_t(s.lo.size())}));
     // 4. its middle
     const Tensor middle = ranges.center();
-    // 5. its radius reaches both ends, as in Interval::zonotope and CORALean
+    // 5. its radius reaches both ends, as in Interval::zonotope
     const Tensor radius = (ranges.sup() - middle).maximum(middle - ranges.inf());
     // 6. the factors x = middle + diag(radius) y in the generators and in the rows
     return {(c_.expand_dims(-1) + s.G.matmul(middle.expand_dims(-1))).squeeze(-1),

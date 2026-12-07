@@ -1,17 +1,18 @@
-// center - a point of the constrained zonotope near its middle, as CORA's conZonotope.center
+// center - a point of a constrained zonotope near its middle
 //
-// The Chebyshev center is taken over the factors {|x|_inf <= 1, A x = b} (in the null space of A
-// if the set is full-dimensional); an empty set gives NaN, as the empty box (CORA's has no
-// entries, (n, 0)). Not a batch if there are constraints.
+// Without constraints the center is c. With constraints it is c + G x, where x is the Chebyshev center
+// of the factor set {|x|_inf <= 1, A x = b}, taken in the null space of A if the set is full-dimensional.
+// An empty set gives NaN. Not a batch if there are constraints. A failed linear program is
+// Error::solver_issue.
 //
 // Syntax:
-//           Tensor c = cz.center();
+//           c = cz.center();
 //
 // Inputs:
-//           -
+//           cz - constrained zonotope of dimension n
 //
 // Outputs:
-//           c - (..., n): c without constraints, else c + G x with x the Chebyshev center
+//           c - the point (batch..., n)
 //
 // See also: interval, is_full_dim
 
@@ -92,7 +93,7 @@ Tensor ConZonotope::center_impl() const {
     if (priv_is_empty(H)) {
         return c_.full_like(c_.shape(), std::numeric_limits<double>::quiet_NaN());
     }
-    // 4. the products run on CORA's columns
+    // 4. the products run on columns
     return (is_full_dim() ? aux_center_full(*this) : aux_center_flat(*this, H)).squeeze(-1);
 }
 

@@ -1,14 +1,15 @@
-// convex_hull - the convex hull of a constrained zonotope and other sets, as CORA's convHull_
+// convex_hull - the convex hull of a constrained zonotope and other sets
 //
-// The hull has one more generator for the weight of the sets and one slack factor per bound. A
-// list of constrained zonotopes gives the hull of them all and this set (CORA's list form leaves
-// the first operand out, docs/cora-differences.md).
+// The hull is exact. It has one more generator for the weight of the two sets and one slack factor
+// per bound of the scaled factors. For a list of sets the weights of all sets add to one. A
+// zonotope, a box and a point are constrained zonotopes without constraints (a point has no
+// generators).
 //
 // Syntax:
 //           cZres = cz.convex_hull(S);
-//           cZres = cz.convex_hull(S, "exact:Kochdumper");
-//           cZres = cz.convex_hull({cz2, cz3});
-//           cZres = cz.convex_hull({cz2, cz3}, method);
+//           cZres = cz.convex_hull(S, method);
+//           cZres = cz.convex_hull(Z);
+//           cZres = cz.convex_hull(Z, method);
 //           cZres = cz.convex_hull(I);
 //           cZres = cz.convex_hull(I, method);
 //           cZres = cz.convex_hull(p);
@@ -16,14 +17,19 @@
 //           cZres = cz.convex_hull(others);
 //
 // Inputs:
-//           S - a constrained zonotope, a zonotope, a box or a point (n) of the same dimension
-//           method - "exact" and "exact:Raghuraman" (default) or "exact:Kochdumper"
-//           I - a box (an interval)
-//           p - a tensor
-//           others - a list of ConZonotopes
+//           cz - constrained zonotope of dimension n
+//           S - constrained zonotope of dimension n
+//           Z - zonotope of dimension n
+//           I - box of dimension n
+//           p - point (n)
+//           others - list of constrained zonotopes of dimension n; the hull of all of them and cz
+//           method - which construction builds the hull:
+//             "exact" (default)   the same as "exact:Raghuraman"
+//             "exact:Raghuraman"  one factor weights the sets, slack factors close the bounds
+//             "exact:Kochdumper"  three copies of the weight and the factors of each set
 //
 // Outputs:
-//           cZres - exact: the convex hull as a constrained zonotope
+//           cZres - the convex hull as a constrained zonotope
 //
 // See also: enclose, Zonotope::convex_hull
 
@@ -50,7 +56,7 @@ namespace cora::sets {
 namespace {
 // Hulls of two sets -------------------------------------------------------------------------------
 
-/// The center and the generators of a set as CORA's columns, (n, 1) and (n, m): the hulls stack
+/// The center and the generators of a set as columns, (n, 1) and (n, m): the hulls stack
 /// the factors of both sets along the columns.
 std::pair<Tensor, Tensor> aux_columns(const ConZonotope &cz) {
     return {cz.c().expand_dims(-1), cz.generators().matrix_transpose()};
@@ -88,7 +94,7 @@ ConZonotope aux_kochdumper(const ConZonotope &cz1, const ConZonotope &cz2) {
     const int64_t n = cz1.dim(), m1 = cz1.nr_generators(), m2 = cz2.nr_generators();
     const int64_t w = 3 * (m1 + m2);
     const Tensor G = Tensor::concat({G1, G2, (c1 - c2) * 0.5, zeros_block(G1, n, w)}, -1);
-    // the rows of both sets, the weight last (CORA's 0 = 0 of a set without rows goes below)
+    // the rows of both sets, the weight last
     const Polytope own = cz1.factor_polytope()
                              .half_scaled_left(m2)
                              .stack_rows(cz2.factor_polytope().half_scaled_right(m1))

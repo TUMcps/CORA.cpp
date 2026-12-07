@@ -1,10 +1,12 @@
-// cubic_map - an enclosure of a cubic map of constrained zonotopes, as CORA's conZonotope.cubMap
+// cubic_map - an enclosure of the image of constrained zonotopes under a cubic map
 //
-// (the monomials of the factors, each a new free factor, the linear ones first); the constraints
-// of every set stay on the factors of its own linear monomials. All of them are kept, which CORA
-// does not for a factor that the map does not depend on (the image could then miss points,
-// docs/cora-differences.md). CORA's first step, tightening the factors (rescale), is not ported
-// yet; it only makes the result smaller.
+//           z_i = sum_k x_k (x' T[i][k] x)
+//
+// The image of the factors is enclosed by a zonotope of the monomials of the factors, each a new
+// free factor, the linear ones first. The constraints of every set stay on the factors of its own
+// linear monomials. All constraints are kept, also those on a factor that the map does not depend
+// on, which is needed for an enclosure (docs/cora-differences.md). The factors are not rescaled
+// first, which would only make the result smaller. Not a batch if there are constraints.
 //
 // Syntax:
 //           cZres = cz.cubic_map(T);
@@ -13,12 +15,15 @@
 //           cZres = cz.cubic_map(cz2, cz3, T, ind);
 //
 // Inputs:
-//           T - cubic map: T[i][k] is an (n, n) matrix, output i is z_i = sum_k x_k (x' T[i][k] x)
-//           ind - for every output i the k that enter it (CORA's default: all columns of T)
-//           cz2, cz3 - the sets of the second and third factor of (x1' T x2) x3
+//           cz - constrained zonotope of dimension n; the set of the first factor x1
+//           T - the cubic map: T[i][k] is the (n, n) matrix k of output i
+//           ind - for every output i the indices k that enter it; default: all
+//           cz2 - the set of the second factor, (x1' T x2) x3
+//           cz3 - the set of the third factor
 //
 // Outputs:
-//           cZres - the generators of the zonotope map; the linear monomials come first
+//           cZres - the constrained zonotope that encloses the image; its linear monomials come
+//             first
 //
 // See also: Zonotope::cubic_map, quad_map
 

@@ -1,26 +1,30 @@
 // interval_cert - the box of a constrained zonotope from dual certificates, in floating point
 //
-// CORA's interval solves max / min e_i'(c + G x) over the rows and the unit box, two linear
-// programs per coordinate. Here the programs only propose: their dual solution (y for the rows
-// C x <= d, zu and zl for the two halves of A x = b) goes into weak duality, checked in the order
-// of CORALean's `ConZonotope.boundDotWeights`: weights clamped at 0, the residual of each factor's
-// column paid by the unit box, the sum of the right-hand sides weighted. The bound is outer for
-// every multiplier, so a poor or wrong solution loosens the box and never makes it unsound; all
-// zero is the box of the zonotope. The result is CORALean's `ConZonotope.intervalCertWith` at the
-// same multipliers, bit for bit.
+// The bound along e_i and -e_i of c + G x over the rows C x <= d, the equalities A x = b and the
+// unit box is a weak-duality bound at multipliers: y for the rows, zu and zl for the two halves of
+// A x = b. The weights are clamped at 0, the residual of each factor's column is paid by the unit
+// box, and the weighted right-hand sides are summed, all in a fixed order and rounded upward. The
+// bound is outer for every multiplier, so a poor or wrong multiplier loosens the box and never
+// makes it unsound; all zero is the box of the zonotope. The form without w takes the multipliers
+// from the dual solutions of the linear programs of every coordinate (the programs only propose),
+// and the box is empty if a program has no solution. Not a batch.
 //
 // Syntax:
 //           Interval I = cut.interval_cert();
 //           Interval I = cut.interval_cert(w);
 //           Interval I = cut.interval_cert_tight(passes);
 //           Interval J = cz.interval_cert();
+//           Interval J = cz.interval_cert(w);
 //
 // Inputs:
+//           cut - the set as a ConZonotope::Cut (single set)
+//           cz - constrained zonotope (single set)
 //           w - the multipliers of both ends of every coordinate (ConZonotope::Certificate)
-//           passes - the Fourier-Motzkin passes of the box that is intersected
+//           passes - number of Fourier-Motzkin passes of the box that is intersected with it
 //
 // Outputs:
 //           I - a box that holds the set; empty if a program has no solution
+//           J - the same box, for the set without rows from the cut
 //
 // See also: interval, interval_tight, cut
 
@@ -29,7 +33,9 @@
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: CORALean's float definition checks the dual solutions of CORA's programs
+// CORA.cpp only: the dual solutions of the linear programs of interval are checked by weak duality
+// CORALean: ContSet/ConZonotope/Float/Operations/BoundDotWeights.lean
+// CORALean: ContSet/Conversion/Float/Operations/ConZonotope_to_IntervalCert.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -66,7 +72,7 @@ Host aux_host_cut(const ConZonotope::Cut &K) {
     H.m = K.C.shape()[0];
     H.p = K.A.shape()[0];
     H.c = K.c.data();
-    H.G = priv_host_rows(K.G.matrix_transpose()); // CORA's columns (n, h), row-major
+    H.G = priv_host_rows(K.G.matrix_transpose()); // columns (n, h), row-major
     H.C = priv_host_rows(K.C);
     H.d = priv_host_rows(K.d);
     H.A = priv_host_rows(K.A);
@@ -77,8 +83,8 @@ Host aux_host_cut(const ConZonotope::Cut &K) {
 
 // The bound ---------------------------------------------------------------------------------------
 
-/// The dot product of two strided vectors, summed from the last term on (CORALean's `dotUp`
-/// and `dotDown`, which agree at nearest): a_0 b_0 + (a_1 b_1 + (... + 0)).
+/// The dot product of two strided vectors, summed from the last term on (the upward
+/// and the downward sum agree at nearest): a_0 b_0 + (a_1 b_1 + (... + 0)).
 double aux_dot(const double *a, std::ptrdiff_t sa, const double *b, std::ptrdiff_t sb, int64_t k) {
     double acc = 0.0;
     for (int64_t l = k; l-- > 0;) {
@@ -129,7 +135,7 @@ double aux_bound(const Host &H, const Vec &a, const ConZonotope::CertWeights &we
         beu[std::size_t(k)] = H.b[std::size_t(k)] + 0.0;
         bel[std::size_t(k)] = -H.b[std::size_t(k)] + 0.0;
     }
-    // the residuals summed from the last on (CORALean's `sumUp`)
+    // the residuals summed from the last on
     double sum = 0.0;
     for (std::size_t j = R.size(); j-- > 0;) {
         sum = R[j] + sum;
@@ -269,7 +275,7 @@ std::optional<ConZonotope::Certificate> aux_multipliers(const Host &H,
 }
 
 /// The intersection of two nonempty boxes: the larger lower end and the smaller upper end, the cert
-/// box first as in CORALean; empty if they miss each other.
+/// box first; empty if they miss each other.
 Interval aux_intersection(const Interval &cert, const Interval &tight, const Tensor &c) {
     Vec inf = cert.inf().data(), sup = cert.sup().data();
     const Vec tinf = tight.inf().data(), tsup = tight.sup().data();

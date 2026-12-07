@@ -1,10 +1,11 @@
-// intersect_strip - the intersection of a constrained zonotope with strips |C x - y| <= phi
+// intersect_strip - the intersection of a constrained zonotope with the strips |C x - y| <= phi
 //
-// The gain is chosen as in Zonotope::intersect_strip: "alamo-FRad" with one strip, "wang-FRad"
-// with the matrices E, F, A, C of an observer (aux). "bravo" (one strip) returns the zonotope
-// around the first strip without the constraints, as CORA. "svd" and "radius" (an optimizer) are
-// not supported; a given lambda is used as it is, with the generators G - lambda (C G) in
-// CORALean's order (ConZonotope.intersectStrip).
+// The zonotope around the strips is built with a gain L (n, k): center c + L (y - C c), generators
+// [G - L (C G), L diag(phi)]. The result adds the strip constraints C G x - phi x_new = y - C c on
+// the factors, so it is an enclosure for every gain and exact for the constraints of cz. A given L
+// is used as it is. For the string forms the gain is chosen as in Zonotope::intersect_strip.
+// "bravo" returns the zonotope around the first strip without the constraints. The form with a
+// StripObserver chooses the gain by "wang-FRad".
 //
 // Syntax:
 //           cZres = cz.intersect_strip(C, phi, y);
@@ -13,13 +14,21 @@
 //           cZres = cz.intersect_strip(C, phi, y, aux);
 //
 // Inputs:
-//           C (k, n), phi (k), y (k) - the k strips
-//           method - the gain: "normGen" (default), "alamo-FRad", "wang-FRad" or "bravo"
+//           cz - constrained zonotope of dimension n
+//           C - strip directions (k, n)
+//           phi - strip half-widths (k)
+//           y - strip centers (k)
+//           method - how the gain is chosen:
+//             "normGen" (default)   from the norms of the generators
+//             "alamo-FRad"          for one strip (k = 1), else Error::special_error
+//             "bravo"               for a single set, not a batch: Error::not_supported
+//             "wang-FRad"           needs the observer: Error::wrong_value, pass aux
+//             "svd", "radius"       Error::not_supported (they need an optimizer)
+//           lambda - the gain (n, k)
+//           aux - the matrices E, F, A, C of the observer (StripObserver)
 //
 // Outputs:
-//           cZres - exact for every lambda: center c + lambda (y - C c), generators
-//           [(I - lambda C) G, lambda diag(phi)], the constraints of cz and one equality per strip
-//           C G x - phi x_new = y - C c
+//           cZres - the constrained zonotope of the intersection with the strips
 //
 // See also: intersect, Zonotope::intersect_strip
 //
@@ -144,7 +153,7 @@ ConZonotope ConZonotope::intersect_strip(const Tensor &C, const Tensor &phi, con
 
     // 1. the zonotope around the strip
     const Zonotope Z = Zonotope(c_, G_).intersect_strip(C, phi, y, method);
-    // 2. CORA's 'bravo' returns the zonotope around the strip, without the constraints
+    // 2. 'bravo' returns the zonotope around the strip, without the constraints
     if (method == "bravo") {
         return ConZonotope(Z);
     }
@@ -160,7 +169,7 @@ ConZonotope ConZonotope::intersect_strip(const Tensor &C, const Tensor &phi, con
         aux_check_inputs(*this, C, phi, y, lambda);
     }
 
-    // 1. CORALean's order: c + L (y - C c), G - L (C G) and L diag(phi), not (I - L C) G
+    // 1. the fixed order of the formalized definition: c + L (y - C c), G - L (C G), L diag(phi)
     const Zonotope image = Zonotope(c_, G_).linear_map(C);
     // 2. shifted center
     const Tensor shifted =

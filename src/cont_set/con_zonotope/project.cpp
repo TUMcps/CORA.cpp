@@ -1,13 +1,17 @@
-// project - the projection of a constrained zonotope onto some dimensions, as CORA's project
+// project - the projection of a constrained zonotope onto some dimensions
+//
+// The projection is exact: the center and the generators keep the selected coordinates and the
+// constraints stay.
 //
 // Syntax:
 //           S = cz.project(dims);
 //
 // Inputs:
-//           dims - the dimensions to keep (0-based), in the order they appear; repeats allowed
+//           cz - constrained zonotope of dimension n
+//           dims - the dimensions to keep (0-based), in the order they appear; repeats are allowed
 //
 // Outputs:
-//           S - the constrained zonotope of the selected rows, the constraints unchanged: exact
+//           S - the constrained zonotope of the selected coordinates
 //
 // See also: lift, Zonotope::project_impl
 

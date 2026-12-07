@@ -1,6 +1,16 @@
-// operators - the operators of ConZonotope
+// operators - the operators that add a zonotope or a box to a constrained zonotope
 //
-// See also: con_zonotope
+// Syntax:
+//           ConZonotope Sres = Z + cz;
+//           ConZonotope Sres = I + cz;
+//
+// Inputs:
+//           Z - a zonotope
+//           I - a box
+//           cz - a constrained zonotope
+//
+// Outputs:
+//           Sres - the Minkowski sum, as plus
 
 // CORA.cpp only: the operators forward to the named operations
 
@@ -22,7 +32,7 @@ namespace cora::sets {
 // Last update:   25-November-2026
 // Reviewed:      ---
 
-/// Operators, as CORA writes them: M * cz maps, s * cz scales, cz + S sums, a point v translates.
+/// The sum of a zonotope and a constrained zonotope.
 ConZonotope operator+(const Zonotope &Z, const ConZonotope &cz) { return cz.plus(Z); }
 
 

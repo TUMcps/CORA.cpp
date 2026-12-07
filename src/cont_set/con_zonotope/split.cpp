@@ -1,19 +1,22 @@
-// split - a constrained zonotope cut into two that cover it, as CORA's conZonotope.split
+// split - a constrained zonotope cut into two that cover it
 //
-// The pieces are the intersections of the set with the two halves of its box cut at the middle
-// (inf + sup) / 2 of coordinate N, as CORALean's ConZonotope.splitWith; without N one pair per
-// coordinate. They cover the set and are exact up to the linear programs of the box. An empty set
-// is Error::empty_set. Not a batch.
+// The pieces are the intersections of the set with the two halves of its box cut at the middle (inf
+// + sup) / 2 of coordinate N. Without N the result has one pair per coordinate. The pieces cover
+// the set and are exact up to the linear programs of the box. An empty set is Error::empty_set. Not
+// a batch.
 //
 // Syntax:
 //           [cZ1, cZ2] = cz.split(N);
 //           pieces = cz.split();
 //
 // Inputs:
-//           N - a coordinate (0-based) of the box around the set
+//           cz - constrained zonotope of dimension n, not empty
+//           N - a coordinate of the box around the set, 0-based
 //
 // Outputs:
-//           pieces - the two pieces at the center of coordinate N (lower half first)
+//           cZ1 - the piece below the middle of coordinate N
+//           cZ2 - the piece above the middle of coordinate N
+//           pieces - the pair (cZ1, cZ2) of every coordinate
 //
 // See also: interval, intersect, Zonotope::split
 
@@ -48,7 +51,7 @@ void aux_check_inputs(const ConZonotope &cz) {
 }
 
 /// The set intersected with the two halves of the box I at the middle of coordinate d
-/// (Interval::split, CORALean's Interval.splitAt).
+/// (Interval::split).
 std::pair<ConZonotope, ConZonotope> aux_split_dim(const ConZonotope &cz, const Interval &I,
                                                   int64_t d) {
     const auto [lower, upper] = I.split(d);

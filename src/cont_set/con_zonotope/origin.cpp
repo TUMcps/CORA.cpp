@@ -1,4 +1,4 @@
-// origin - the constrained zonotope {0}, as CORA's conZonotope.origin
+// origin - the constrained zonotope {0}
 //
 // Syntax:
 //           ConZonotope cz = ConZonotope::origin(n);
@@ -7,7 +7,7 @@
 //           n - dimension, n >= 1
 //
 // Outputs:
-//           cz - the center 0 (n, 1), no generators and no constraints
+//           cz - the set {0} of dimension n: center 0 (n), no generators and no constraints
 //
 // See also: empty, Zonotope::origin
 

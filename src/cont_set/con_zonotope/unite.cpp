@@ -1,16 +1,15 @@
-// unite - a constrained zonotope that encloses the union of constrained zonotopes, as CORA's or
+// unite - a constrained zonotope that contains the union of constrained zonotopes
 //
 // The sets with constraints are rescaled and their zonotopes enclosed pairwise (the iterative
-// union); the generators of that enclosure, of unit length, are scaled and its center moved, by a
-// linear program, to the least that still cover every set along the facet normals of the
-// enclosure (the support function of each set is a linear program). "tedrake" fails in CORA (it
-// uses a variable it never sets) and is Error::not_supported, as is an order reduction (order).
-// Not a batch.
+// union). The generators of that enclosure, of unit length, are scaled and its center moved, by a
+// linear program, to the least that still cover every set along the facet normals of the enclosure
+// (the support function of each set is a linear program). The result has no constraints. Not a
+// batch.
 //
 // Syntax:
-//           cZu = cz.unite({S2, S3});
-//           cZu = cz.unite({S2, S3}, "linprog");
-//           cZu = cz.unite({S2, S3}, "linprog", order);
+//           cZu = cz.unite(others);
+//           cZu = cz.unite(others, method);
+//           cZu = cz.unite(others, method, order);
 //           cZu = cz.unite(S);
 //           cZu = cz.unite(S, method);
 //           cZu = cz.unite(S, method, order);
@@ -25,15 +24,19 @@
 //           cZu = cz.unite(p, method, order);
 //
 // Inputs:
-//           S - a constrained zonotope, a zonotope, a box, a point (n), or a list of them
-//           method - "linprog" (default)
-//           order - an integer; optional
-//           Z - a zonotope
-//           I - a box (an interval)
-//           p - a tensor
+//           cz - constrained zonotope of dimension n
+//           others - list of constrained zonotopes of dimension n
+//           S - constrained zonotope of dimension n
+//           Z - zonotope of dimension n
+//           I - box of dimension n
+//           p - point (n)
+//           method - how the union is enclosed:
+//             "linprog" (default)   the iterative union, rescaled by a linear program
+//             "tedrake"             Error::not_supported
+//           order - a reduction of the result; any value is Error::not_supported; default none
 //
 // Outputs:
-//           cZu - a set without constraints that contains the union
+//           cZu - a constrained zonotope without constraints that contains the union
 //
 // See also: rescale, Zonotope::unite
 //

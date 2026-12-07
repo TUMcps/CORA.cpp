@@ -1,19 +1,19 @@
-// zono_bundle - a constrained zonotope as a zonotope bundle, as CORA's conZonotope.zonoBundle
+// zono_bundle - a constrained zonotope as a zonotope bundle
 //
-// The factors are p + T y for a particular solution p and a basis T of the null space of A (as
-// zonotope). Each bound |x_i| <= 1 is a slab in y; the bundle holds one zonotope per factor, the
-// slab along the normalized row, with half-width sqrt(m) along the other directions of an
-// orthonormal basis (Gram-Schmidt as CORA's). The bundle is mapped by G T and shifted by c + G p.
-// Empty: ZonoBundle::empty. Not a batch.
+// The factors are p + T y for a particular solution p of A x = b and a basis T of the null space of
+// A. Each bound |x_i| <= 1 is a slab in y; the bundle holds one zonotope per factor, the slab along
+// the normalized row with half-width sqrt(m) along the other directions of an orthonormal basis
+// (Gram-Schmidt). The bundle is mapped by G T and shifted by c + G p. An empty set gives
+// ZonoBundle::empty. Not a batch.
 //
 // Syntax:
-//           ZonoBundle bundle = cz.zono_bundle();
+//           bundle = cz.zono_bundle();
 //
 // Inputs:
-//           -
+//           cz - constrained zonotope of dimension n, not a batch
 //
 // Outputs:
-//           bundle - the same set
+//           bundle - the same set as a bundle of zonotopes
 //
 // See also: zonotope, polytope, ZonoBundle::con_zonotope
 
