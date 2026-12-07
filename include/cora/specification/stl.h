@@ -13,10 +13,6 @@
 //           Stl phi = (x[0] < 5.0) & (x[0] - x[1] >= 0.0).finally(StlInterval(0, 2));
 //           Stl psi = phi.until(Stl(true), StlInterval(1, 3));
 //
-// Operations:
-//           the node builders are in stl.cpp (and_, or_, not_, implies, lt, le, gt, ge, plus,
-//           minus, times, isequal); the others are one file each in src/specification/stl/
-//
 // See also: specification/stl_interval.h
 //
 // References:

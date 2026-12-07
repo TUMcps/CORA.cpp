@@ -13,10 +13,6 @@
 //           PolyZonotope pZ(Z);
 //           PolyZonotope pZ(I);
 //
-// Operations:
-//           one file each in src/cont_set/poly_zonotope/, named as CORA's @polyZonotope; the
-//           constructor checks its input (poly_zonotope.cpp)
-//
 // See also: cora/cont_set/zonotope/zonotope.h, cora/cont_set/cont_set.h
 //
 // References:

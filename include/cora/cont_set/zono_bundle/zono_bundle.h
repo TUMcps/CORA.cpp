@@ -10,13 +10,6 @@
 //           ZonoBundle E = ZonoBundle::empty(n);
 //           ConZonotope cz = bundle.con_zonotope();
 //
-// Operations:
-//           constructor (zono_bundle.cpp), empty, con_zonotope, center, interval, is_bounded,
-//             is_full_dim, intersect, cart_prod, enclose, contains, is_intersecting, isequal, lift,
-//             enlarge (ContSet), display, origin, from, zonotope, polytope, linear_map, plus,
-//             quad_map, reduce, replace, representsa, split, unite, support_function, vertices,
-//             rand_point, project, generate_random (one file each)
-//
 // Not ported:
 //           conPolyZono (needs ConPolyZono), convHull_, volume_, encloseTight, shrink and
 //           reduceCombined (not yet: through Polytope's vertices and volume, and "methC")

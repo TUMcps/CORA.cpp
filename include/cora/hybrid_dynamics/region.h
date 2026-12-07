@@ -10,9 +10,6 @@
 //           Region r = LevelSet(f, n, CompOp::eq);
 //           const Polytope &P = region_polytope(r, "potInt");
 //
-// Operations:
-//           region_dim, region_polytope, region_level_set
-//
 // See also: cora/hybrid_dynamics/location/location.h, transition.h
 
 // Authors:       Claude Sonnet 5.5

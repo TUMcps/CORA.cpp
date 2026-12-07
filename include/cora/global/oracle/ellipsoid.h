@@ -5,10 +5,6 @@
 //           lean::Ellipsoid R = E.cart_prod(p);
 //           R.gather();
 //
-// Operations:
-//           one method per `ellipsoid.*` op of the oracle, named as CORA.cpp names CORA's
-//           (`cartProd` is cart_prod with a point, `isFullDim` is_full_dim, `isBigger` is_bigger)
-//
 // Parts:
 //           the oracle's set is {Q, q} and the error box E of the sound float operations; at
 //           dtype nearest the box is empty

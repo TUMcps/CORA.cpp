@@ -12,13 +12,6 @@
 // Operators:
 //           M * E (linear_map), s * E, as in CORA
 //
-// Operations:
-//           intersect, plus, convex_hull, contains, is_intersecting, isequal, is_bounded,
-//           is_full_dim, linear_map, lift, project_high_dim, complement, ball_radius, volume,
-//           representsa, generate_random, empty, center, support_function, interval, rand_point,
-//           project, vertices, vertices_3d, display (one file each); the constructor checks its
-//           input (empty_set.cpp)
-//
 // See also: cora/cont_set/cont_set.h, cora/cont_set/interval/interval.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

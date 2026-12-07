@@ -16,10 +16,6 @@
 //           auto [lo, hi] = f.bounds();
 //           Interval r = f.interval();
 //
-// Operations:
-//           plus, minus, uminus, times, power, interval, evaluate (one file each in
-//           src/cont_set/taylm/); the factories check their input (taylm.cpp)
-//
 // See also: cora/global/expr.h, cora/cont_set/interval/interval.h
 //
 // References:

@@ -3,10 +3,6 @@
 // Syntax:
 //           lean::PolyZonotope P(pZ);   P = P.plus(Z).linear_map(M).reduce(2);   P.gather();
 //
-// Operations:
-//           one method per `polyZonotope.*` op of the oracle, named as CORA.cpp names CORA's;
-//           the constructor of CORA is `construct`, which takes the columns as given
-//
 // Parts:
 //           the center c, the dependent generators G with the exponents (one column per
 //           generator, as cora::sets::Exponents), the independent generators GI, the identifiers

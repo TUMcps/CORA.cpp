@@ -5,10 +5,6 @@
 //           lean::ZonoBundle r = bundle.intersect(other);
 //           r.nominal();
 //
-// Operations:
-//           one method per `zonoBundle.*` op of the oracle, named as CORA.cpp names CORA's (`and`
-//             is intersect, `cartProd` cart_prod); the ops of CORA's methods that CORA.cpp ports
-//
 // Parts:
 //           the oracle's bundle is a list of lean zonotopes, each with its own error box (at
 //           dtype nearest they are empty); interval() is the box the oracle proves to enclose it

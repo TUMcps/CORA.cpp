@@ -16,10 +16,6 @@
 //           Zonotope Y = nn.evaluate(X);
 //           PolyZonotope XY = nn.evaluate_with_input(PolyZonotope(X));
 //
-// Operations:
-//           evaluate, evaluate_with_input, approx_errors (evaluate.cpp), refine (refine.cpp),
-//           sensitivity, verify, evaluate_zonotope_batch, backprop (one file each), layers
-//
 // See also: cora/cont_set/zonotope/zonotope.h, cora/cont_set/poly_zonotope/poly_zonotope.h
 //
 // References:

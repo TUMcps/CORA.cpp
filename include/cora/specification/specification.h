@@ -13,11 +13,6 @@
 //           Specification spec = Specification::safe_set(Polytope(A, b));
 //           spec.check(R);
 //
-// Operations:
-//           check (check.cpp); safe_set, unsafe_set, invariant, custom, with_time,
-//           with_locations (specification.cpp); add, is_empty, project, isequal, inverse,
-//           robustness, split_logic
-//
 // See also: cora/cont_set/registry.h, cora/cont_set/polytope/polytope.h
 
 // Authors:       Claude Sonnet 5.5

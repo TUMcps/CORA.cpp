@@ -14,11 +14,6 @@
 //           Trajectory R = Trajectory::from_points(x, {}, dt);
 //           Tensor X = R.points_at(k);
 //
-// Operations:
-//           the constructor (trajectory.cpp), concat (concat.cpp), uniform_time_step
-//           (uniform_time_step.cpp), data_points (data_points.cpp), from_points
-//           (from_points.cpp), points_at and points (points_at.cpp)
-//
 // See also: cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h
 
 // Authors:       Claude Opus 5.5

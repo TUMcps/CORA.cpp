@@ -3,12 +3,6 @@
 // Syntax:
 //           auto r = lean::Krylov::subspace(A, c, k0, step, tf, tol, eps);
 //
-// Operations:
-//           one function per op: arnoldi (Krylov.arnoldiFloat), error_bound (errorBoundFloat and
-//           orderOkFloat), subspace (subspaceFloat), windows (windowsFloat), lyapunov_certificate
-//           (lyapunovCertificateFloat) and restarted_bound (restartedErrorBoundFloat); p and q
-//           are Newton steps per norm and squarings of the exponential, ignored at dtype nearest
-//
 // Outputs:
 //           V (n, k + 1) and H (k + 1, k) as tensors of doubles, the scalars as doubles
 //

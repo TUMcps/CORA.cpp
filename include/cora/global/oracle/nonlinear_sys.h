@@ -5,13 +5,6 @@
 //           auto run = sys.reach_adaptive(R0, U, t_final, alg);
 //           double v = lean::NonlinearSys::varphi_total_adaptive(alg, varphi, lim, prev, curr);
 //
-// Operations:
-//           reach_adaptive, lin_reach (nonlinearSys.linReach), reach (nonlinearSys.reach) and one
-//           method per
-//           `nonlinearSys.*Adaptive` op of the oracle: lin_reach_adaptive,
-//           lin_reach_adaptive_pass, abstr_err_adaptive, orders_adaptive, and the three tuning
-//           formulas optimal_delta_t_adaptive, varphi_total_adaptive, varphi_est_adaptive
-//
 // Outputs:
 //           the oracle's float definitions at a dtype of the unguaranteed ops (nearest)
 //

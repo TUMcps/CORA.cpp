@@ -5,11 +5,6 @@
 //           lean::Capsule R = C.convex_hull(C2);
 //           R.gather();
 //
-// Operations:
-//           one method per `capsule.*` op of the oracle, named as CORA.cpp names CORA's
-//           (`mtimes` is linear_map, `convHull` convex_hull, `isIntersecting` is_intersecting);
-//           k is the number of Newton steps of the square roots, which CORA has no argument for
-//
 // Parts:
 //           the oracle's set is the capsule c, g, r plus the error box E of the sound float
 //           operations; at dtype nearest the box is empty (nominal())

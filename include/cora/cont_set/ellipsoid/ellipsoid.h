@@ -11,15 +11,6 @@
 //           Ellipsoid E(Q);
 //           Ellipsoid::empty(n);
 //
-// Operations:
-//           constructors (ellipsoid.cpp), empty, origin, center, interval, is_bounded,
-//           is_full_dim, generators, ellipsoid_norm, is_bigger, is_bad_dir, enclose_points,
-//           intersect_strip, intersect, cart_prod, contains, enclose, support_function,
-//           linear_map, plus, mink_diff, project, lift, reduce, norm, isequal, is_intersecting,
-//           semi_axes, ball_radius, volume, distance, rand_point, vertices, vertices_3d,
-//           zonotope, unite, convex_hull, from_interval, from_zonotope, generate_random, isnan,
-//           display (one file each). dim is ContSet's.
-//
 // See also: cora/cont_set/cont_set.h, cora/cont_set/zonotope/zonotope.h
 //
 // References:

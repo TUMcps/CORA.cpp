@@ -5,10 +5,6 @@
 //           lean::Polygon r = pgon.plus(other);
 //           r.nominal();
 //
-// Operations:
-//           one method per `polygon.*` op of the oracle, named as CORA.cpp names CORA's (`or` is
-//           unite, `linComb` linear_combination, `convHull` convex_hull, `mtimes` linear_map)
-//
 // Parts:
 //           the oracle's polygon is a list of lean vertex polytopes, each with its own error box
 //           (at dtype nearest they are empty)

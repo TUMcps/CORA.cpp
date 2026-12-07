@@ -10,9 +10,6 @@
 //           A.matvec(x, y);
 //           Tensor D = A.dense();
 //
-// Operations:
-//           matvec, matvec_down, quad_bound_up, transpose, dense (sparse_matrix.cpp)
-//
 // See also: LinearSys, benchmark_data.h
 
 // Authors:       Claude Opus 5.5

@@ -10,10 +10,6 @@
 //           interval matrix E that the sound float operations add; together they enclose the real
 //           result
 //
-// Operations:
-//           one method per `matZonotope.*` op of the oracle, named as CORA.cpp names CORA's
-//           (mtimes is matmul, mpower is matrix_power, intervalMatrix is interval_matrix)
-//
 // Crossing:
 //           gather() returns the nominal part as a matrix cora::sets::Zonotope and the error as an
 //           interval, exactly or throws

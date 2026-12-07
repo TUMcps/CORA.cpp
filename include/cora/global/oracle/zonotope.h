@@ -3,11 +3,6 @@
 // Syntax:
 //           lean::Zonotope Z(c, G);   Z = Z.linear_map(M).plus(Z2).reduce(1);   Z.gather();
 //
-// Operations:
-//           one method per `zonotope.*` op of the oracle, named as CORA.cpp names CORA's (`and`
-//           is intersect, `supportFunc` support_function), with CORA's option names, 0-based
-//           indices and `tol` accepted at 0 only; `p` and `k` tune the approximations
-//
 // Parts:
 //           nominal() the exact zonotope c + G[-1,1]^h, error() the box E that the sound float
 //           operations add; together they enclose the real result (enclosure())

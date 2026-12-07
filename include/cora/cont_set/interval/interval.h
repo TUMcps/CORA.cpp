@@ -16,10 +16,6 @@
 //           I + I2, I + v, I + s, I - I2, I - v, v - I, -I, +I, s * I, M * I, I * M, I * I2
 //           (matmul), I / s, I <= I2, I < I2, as in CORA
 //
-// Operations:
-//           one file each in src/cont_set/interval/, named as CORA's; the constructor checks its
-//           input (interval.cpp)
-//
 // See also: cora/cont_set/cont_set.h, cora/cont_set/zonotope/zonotope.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

@@ -5,11 +5,6 @@
 //           lean::Taylm R = T.times(T.plus(2.0), T.max_order());
 //           lean::Taylm C = lean::taylm_constant(0.5, 2, 3);
 //
-// Operations:
-//           one method per `taylm.*` op of the oracle, named as CORA.cpp names CORA's; times with
-//           a model takes the order the product is truncated at (CORA.cpp's is the first
-//           model's)
-//
 // Parts:
 //           the terms in the oracle's order (sorted by their exponents, as cora::sets::Taylm's
 //           map), the remainder and the error box that the sound float operations add; at dtype

@@ -17,10 +17,6 @@
 //           A * B and matmul(A, B) of a matrix zonotope A, s * Z, Z + Z2 and Z + I (plus),
 //           Z + v, Z - v, -Z
 //
-// Operations:
-//           one file each in src/cont_set/zonotope/, named as CORA's @zonotope; the constructor
-//           checks its input (zonotope.cpp)
-//
 // See also: cora/cont_set/cont_set.h, cora/cont_set/interval/interval.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

@@ -13,11 +13,6 @@
 //           Trajectory T = sys.simulate(x0, t_final, u);
 //           ConformResult r = sys.conform(suite, {.initial_set = R0, .input_set = U});
 //
-// Operations:
-//           the constructors (linear_sys_dt.cpp), simulate, reach, output_set, compute_go,
-//           identify, conform, isconform, linear_arx (one file each); the private algorithms of
-//           conform and identify in private/
-//
 // See also: cora/cont_dynamics/trajectory/trajectory.h,
 //           cora/cont_dynamics/linear_sys/linear_sys.h
 

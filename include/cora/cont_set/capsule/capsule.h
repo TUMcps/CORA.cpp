@@ -19,13 +19,6 @@
 // Operators:
 //           M * C (linear_map)
 //
-// Operations:
-//           constructors (capsule.cpp), empty, origin, stack, enclose_points, center, interval,
-//           is_bounded, is_full_dim (the ContSet entries), isequal, contains, is_intersecting,
-//           convex_hull, enclose, linear_map, lift, plus, ball_radius, volume, representsa,
-//           zonotope, ellipsoid, polytope, generate_random, isnan, support_function, rand_point,
-//           project, vertices, vertices_3d, reduce, display (one file each). dim is ContSet's.
-//
 // See also: cora/cont_set/cont_set.h, cora/cont_set/zonotope/zonotope.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

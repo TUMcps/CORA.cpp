@@ -11,11 +11,6 @@
 //           ReachSet<> R = sys.reach({.initial_set = X0, .input_set = U, .t_final = 1}, alg);
 //           ReachSet<> Y = sys.output_set(R, problem, alg);
 //
-// Operations:
-//           reach, post (reach.cpp), output_set (output_set.cpp), simulate (simulate.cpp),
-//           identify (identify.cpp); the constructors and the evaluation of f and g
-//           (nonlinear_sys_dt.cpp); the template functions of identify in private/
-//
 // See also: cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5

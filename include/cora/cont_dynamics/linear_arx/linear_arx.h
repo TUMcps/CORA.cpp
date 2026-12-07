@@ -11,10 +11,6 @@
 //           Trajectory T = sys.simulate(y0, t_final, u);
 //           LinearARX fit = LinearARX::identify(T, alg::Dmd{}, 2);
 //
-// Operations:
-//           the constructor (linear_arx.cpp), simulate, compute_go, reach, identify (one file
-//           each); LinearSysDT::linear_arx converts a state-space system
-//
 // See also: cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h,
 //           cora/cont_dynamics/nonlinear_arx/nonlinear_arx.h
 //

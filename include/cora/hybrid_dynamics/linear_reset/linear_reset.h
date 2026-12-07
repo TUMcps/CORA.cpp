@@ -9,9 +9,6 @@
 //           LinearReset reset(A, B, c);
 //           reset.evaluate(X, U);
 //
-// Operations:
-//           evaluate (evaluate.cpp); the constructor checks its input (linear_reset.cpp)
-//
 // See also: cora/hybrid_dynamics/transition/transition.h
 
 // Authors:       Claude Opus 5.5

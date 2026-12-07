@@ -5,11 +5,6 @@
 //           lean::ConZonotope r = cz.intersect(cz2);
 //           r.gather();
 //
-// Operations:
-//           one method per `conZonotope.*` op of the oracle, named as CORA.cpp names CORA's
-//           (`and`
-//           is intersect, `cartProd` cart_prod, `conIntersect` con_intersect, `cubMap` cub_map)
-//
 // Parts:
 //           the oracle's set is {c + G x + E | |x + E_x|_inf <= 1, Ae x = be + be_error} with
 //           the error boxes of the sound float operations; at dtype nearest they are empty

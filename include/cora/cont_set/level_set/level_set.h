@@ -13,11 +13,6 @@
 //           LevelSet ls(f, n, CompOp::eq);
 //           LevelSet ls({f1, f2}, n, {CompOp::le, CompOp::eq});
 //
-// Operations:
-//           contains, is_intersecting, tighten_domain, intersect, complement, lift_impl,
-//           split_equality (one file each in src/cont_set/level_set/, named as CORA's); the
-//           constructor checks its input (level_set.cpp)
-//
 // See also: cora/global/expr.h, cora/cont_set/cont_set.h, cora/cont_set/interval/interval.h
 
 // Authors:       Claude Sonnet 5.5
