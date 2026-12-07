@@ -55,7 +55,7 @@ class Checker(unittest.TestCase):
 
     def test_a_clean_tree_passes_and_the_oracle_row_is_oracle(self):
         self.assertEqual(self.check(), ([], []))
-        rows = json.loads((self.root / "coverage/status.json").read_text())["rows"]
+        rows = json.loads((self.root / "docs/coverage/status.json").read_text())["rows"]
         self.assertEqual(rows, {"contSet/zonotope/center": "todo", "contSet/zonotope/plus": "oracle"})
 
     def test_a_tag_naming_no_row_fails(self):
@@ -69,15 +69,15 @@ class Checker(unittest.TestCase):
         self.assert_fails("is no CORA file")
 
     def test_a_stale_table_fails(self):
-        table = self.root / "coverage/contSet/zonotope.md"
+        table = self.root / "docs/coverage/contSet/zonotope.md"
         table.write_text(table.read_text() + "\nedited by hand\n")
         self.assert_fails("generated files out of date")
 
     def test_no_generated_file_holds_totals(self):
-        for path in (self.root / "coverage").rglob("*"):
+        for path in (self.root / "docs" / "coverage").rglob("*"):
             if path.is_file() and path.name != "cora-inventory.json":
                 self.assertNotIn("**all**", path.read_text(), path)
-        self.assertNotIn("oracle_debt", (self.root / "coverage/status.json").read_text())
+        self.assertNotIn("oracle_debt", (self.root / "docs/coverage/status.json").read_text())
 
     def test_an_operation_without_a_tag_fails(self):
         write(self.root, "src/cont_set/zonotope/center.cpp", "// center - the center\n\nint y;\n")
@@ -111,7 +111,7 @@ class Checker(unittest.TestCase):
                               accept_debt=True)
         self.assertEqual(problems, [])
         self.assertEqual(self.check(), ([], []))
-        rows = json.loads((self.root / "coverage/status.json").read_text())["rows"]
+        rows = json.loads((self.root / "docs/coverage/status.json").read_text())["rows"]
         self.assertEqual(rows["contSet/zonotope/plus"], "ported")
 
     def test_a_row_becoming_oracle_debt_fails_unless_accepted(self):
@@ -144,13 +144,13 @@ class Checker(unittest.TestCase):
         self.assertEqual(cov.oracle_debt(status, LEAN["rows"]), ["contSet/zonotope/center"])
         self.assertEqual(cov.oracle_debt(status, LEAN["rows"], {"contSet/zonotope/center"}), [])
         section = cov.APART + "\n\n| Row | Reason |\n|---|---|\n| `contSet/zonotope/center` | no solver |\n"
-        write(self.root, "coverage/out-of-scope.md", "# Out of scope\n\n" + section)
+        write(self.root, "docs/coverage/out-of-scope.md", "# Out of scope\n\n" + section)
         self.assertFalse([p for p in self.check()[0] if "oracle debt" in p])
         text = cov.summary(INVENTORY["groups"], status, LEAN["rows"], {"contSet/zonotope/center"})
         self.assertIn("| **all** | 2 | 0 | 0 | 1 | 0 | 1 | 0 | 0 |", text)
 
     def test_the_summary_has_the_totals(self):
-        status = json.loads((self.root / "coverage/status.json").read_text())["rows"]
+        status = json.loads((self.root / "docs/coverage/status.json").read_text())["rows"]
         text = cov.summary(INVENTORY["groups"], status, LEAN["rows"])
         self.assertIn("| **all** | 2 | 1 | 0 | 0 | 0 | 1 | 0 | 0 |", text)
         # the totals row
@@ -190,17 +190,17 @@ class Checker(unittest.TestCase):
               ORACLE_TEST.replace("// ORACLE:", "// CORA:"))
         # the drop from oracle and the debt it leaves are accepted, as a pull request would
         cov.run(self.root, check=False, accept_drop=["contSet/zonotope/plus"], accept_debt=True)
-        rows = json.loads((self.root / "coverage/status.json").read_text())["rows"]
+        rows = json.loads((self.root / "docs/coverage/status.json").read_text())["rows"]
         self.assertEqual(rows["contSet/zonotope/plus"], "property")
 
     def test_an_implemented_row_is_not_out_of_scope(self):
-        write(self.root, "coverage/out-of-scope.md",
+        write(self.root, "docs/coverage/out-of-scope.md",
               "| Row | Reason |\n|---|---|\n| `contSet/zonotope/plus` | not needed |\n")
         self.assert_fails("`contSet/zonotope/plus` is implemented")
 
     # the ledger of out-of-scope rows
     def test_a_ledger_row_needs_a_reason_and_a_cora_row(self):
-        write(self.root, "coverage/out-of-scope.md",
+        write(self.root, "docs/coverage/out-of-scope.md",
               "| Row | Reason |\n|---|---|\n| `contSet/zonotope/center` | |\n| `contSet/zonotope/x` | r |\n")
         self.assert_fails("`contSet/zonotope/center` needs a reason")
         self.assert_fails("`contSet/zonotope/x` is no CORA row")
@@ -209,14 +209,14 @@ class Checker(unittest.TestCase):
     def test_a_row_not_comparable_with_CORALean_is_implemented_and_apart(self):
         ledger = "| Row | Reason |\n|---|---|\n| `contSet/zonotope/center` | gone |\n"
         section = cov.APART + "\n\n| Row | Reason |\n|---|---|\n| `contSet/zonotope/plus` | no solver |\n"
-        write(self.root, "coverage/out-of-scope.md", ledger + "\n" + section)
-        groups = json.loads((self.root / "coverage/cora-inventory.json").read_text())["groups"]
+        write(self.root, "docs/coverage/out-of-scope.md", ledger + "\n" + section)
+        groups = json.loads((self.root / "docs/coverage/cora-inventory.json").read_text())["groups"]
         self.assertEqual(cov.ledger_of(self.root, groups)[0], {"contSet/zonotope/center": "gone"})
         self.assertEqual(cov.ledger_of(self.root, groups, cov.APART)[0], {"contSet/zonotope/plus": "no solver"})
         problems, _ = cov.run(self.root, check=True)
         self.assertFalse([p for p in problems if "out-of-scope.md" in p], problems)
         # a row no source tags belongs in the ledger, not apart
-        write(self.root, "coverage/out-of-scope.md", section.replace("plus", "center"))
+        write(self.root, "docs/coverage/out-of-scope.md", section.replace("plus", "center"))
         self.assert_fails("`contSet/zonotope/center` is not implemented")
 
     def test_the_oracle_classes_do_not_hide_the_sets(self):
@@ -228,9 +228,9 @@ class Checker(unittest.TestCase):
         self.assertEqual(members["Zonotope"], {"box"})
 
     def test_a_missing_inventory_fails(self):
-        (self.root / "coverage/cora-inventory.json").unlink()
+        (self.root / "docs/coverage/cora-inventory.json").unlink()
         # a missing inventory
-        self.assert_fails("coverage/cora-inventory.json: missing")
+        self.assert_fails("docs/coverage/cora-inventory.json: missing")
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
@@ -263,9 +263,9 @@ def write(root, name, text):
 
 def make_tree(root, lean=True):
     """The fake tree of one tagged operation, with its tables generated."""
-    write(root, "coverage/cora-inventory.json", json.dumps(INVENTORY))
+    write(root, "docs/coverage/cora-inventory.json", json.dumps(INVENTORY))
     if lean:
-        write(root, "coverage/coralean-status.json", json.dumps(LEAN))
+        write(root, "docs/coverage/coralean-status.json", json.dumps(LEAN))
     write(root, "src/cont_set/zonotope/plus.cpp", SOURCE)
     write(root, "tests/cont_set/zonotope/test_zonotope_plus.cpp", CPP_TEST)
     write(root, "tests/python/test_zonotope.py", PY_TEST)

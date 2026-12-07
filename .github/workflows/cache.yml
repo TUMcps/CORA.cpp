@@ -17,7 +17,7 @@ name: cache
 on:
   push:
     branches: [main]
-    paths-ignore: ["docs/**", "**.md", "paper/**", "coverage/**"]
+    paths-ignore: ["docs/**", "**.md", "paper/**"]
   workflow_dispatch:
 
 # a newer merge makes an older warm-up useless

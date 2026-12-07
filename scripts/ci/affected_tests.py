@@ -75,10 +75,11 @@ ALL_PATTERNS = (r"^src/global/(tensor|backend)/", r"^include/cora/global/", r"(^
 
 # Changes no test of the core presets can see: documentation, the competition entry, other examples, the paper.
 NO_TEST_PATTERNS = (r"\.md$", r"^docs/", r"^LICENSE", r"^\.gitignore$", r"^scripts/competition/",
-                    r"^tests/competition/", r"^tests/performance/", r"^examples/(matlab|benchmarks|data)/", r"^paper/", r"^scripts/paper/")
+                    r"^tests/competition/", r"^tests/performance/", r"^examples/(matlab|benchmarks|data)/",
+                    r"^paper/", r"^scripts/paper/")
 
 # What the libtorch runs of CI cannot see; anything else, a new or unknown file included, runs them.
-NO_TORCH_PATTERNS = NO_TEST_PATTERNS + (r"^coverage/", r"^scripts/(ci|coverage)/",
+NO_TORCH_PATTERNS = NO_TEST_PATTERNS + (r"^scripts/(ci|coverage)/",
                                         r"^tests/global/test_[^/]+\.py$")
 
 CPP_SUFFIXES = (".cpp", ".h")

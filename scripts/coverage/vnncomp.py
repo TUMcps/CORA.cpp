@@ -3,7 +3,7 @@
 The coverage build of the Python package (GCC --coverage, -O0, the C++ on Eigen, the CPU) runs one
 instance per benchmark through scripts/vnncomp/run_instance.py, each on its own, and gcov says which
 library lines (src/, include/) it executed. The rows and their status follow benchmarks.py: the
-`// CORA:` tags of the files, the status of coverage/status.json. The instance of a benchmark is the
+`// CORA:` tags of the files, the status of docs/coverage/status.json. The instance of a benchmark is the
 first row of its instances.csv (VNN-LIB 1.0, else 2.0), its timeout at most --timeout seconds.
 
 Syntax:
@@ -15,7 +15,7 @@ Reads:
           package (its module, and the repository's .venv), the tags of the sources
 
 Writes:
-          coverage/vnncomp.json (per benchmark: the instance, its verdict and, per file, the lines it executed)
+          docs/coverage/vnncomp.json (per benchmark: the instance, its verdict and, per file, the lines it executed)
 
 Checks:
           --files: every measured file exists (pull request CI)
@@ -44,11 +44,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-OUT = REPO / "coverage" / "vnncomp.json"
-
 sys.path.insert(0, str(HERE))
 
 import benchmarks as bm  # noqa: E402
+
+
+OUT = REPO / bm.cov.FOLDER / "vnncomp.json"
 
 
 def main():
@@ -65,7 +66,7 @@ def main():
         gone = [f"  {name}: {f} no longer exists" for name, entry in committed.items()
                 for f in bm.files_of(entry) if not (REPO / f).exists()]
         if gone:
-            print("coverage/vnncomp.json lists files that a change deleted or renamed; measure again:\n"
+            print("docs/coverage/vnncomp.json lists files that a change deleted or renamed; measure again:\n"
                   + "\n".join(gone))
         return 1 if gone else 0
     if not (args.sets and args.build):

@@ -105,7 +105,7 @@ class SelectionTest(unittest.TestCase):
     def test_torch_runs_skip_what_they_cannot_see(self):
         for changed in (["README.md", "docs/architecture.md"], ["CONTRIBUTING.md"],
                         ["tests/performance/micro/b.cpp", "tests/performance/micro/CMakeLists.txt"],
-                        ["coverage/lines.json"], ["scripts/ci/check_format.py", "scripts/coverage/coverage.py"],
+                        ["docs/coverage/lines.json"], ["scripts/ci/check_format.py", "scripts/coverage/coverage.py"],
                         ["tests/global/test_layout.py"], ["tests/competition/t.cpp", "scripts/competition/run.py"],
                         ["examples/matlab/x.m"]):
             self.assertFalse(at.needs_torch(changed), changed)

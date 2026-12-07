@@ -18,7 +18,7 @@ tests/  examples/          mirror src/; tests/install/consumer builds against th
 scripts/competition/       the CORA-COMP entry (cora::comp, kept apart)
 scripts/ci/  tests/performance/micro/   the CI helpers (test selection, instruction counts) and the micro-benchmarks they run
 scripts/coverage/          the coverage tables of CORA (inventory, CORALean import, the checker)
-coverage/                  the generated tables, the inventory, status.json, out-of-scope.md
+docs/coverage/             the generated tables, the inventory, status.json, out-of-scope.md
 docs/                      architecture.md (the decisions), naming.md (CORA -> C++ -> Python)
 ```
 
@@ -289,7 +289,7 @@ property of the code, or a waiver in the file with its reason: `// NOLINT(rule):
 
 ## Coverage
 
-`coverage/` says per CORA method how far CORA.cpp is ([README](coverage/README.md), one table per CORA
+`docs/coverage/` says per CORA method how far CORA.cpp is ([README](docs/coverage/README.md), one table per CORA
 class). It is computed from the tags and never edited: `python scripts/coverage/coverage.py` rewrites
 it, and `ctest` (`coverage`, the first test) fails when it is stale.
 
@@ -299,10 +299,10 @@ it, and `ctest` (`coverage`, the first test) fails when it is stale.
 - Status, low to high: `todo`, `untested` (a source, but not both tests), `ported` (a C++ and a Python
   test), `property` (`// PROPERTY:` a test of a stated property on random inputs with fixed seeds),
   `oracle` (`// ORACLE:` a test against CORALean, in `tests/**/oracle/` or `test_lean*`), `out-of-scope`
-  (a row with its reason in `coverage/out-of-scope.md`).
-- Coverage only goes up: a row below its status in `coverage/status.json` fails the check
+  (a row with its reason in `docs/coverage/out-of-scope.md`).
+- Coverage only goes up: a row below its status in `docs/coverage/status.json` fails the check
   (`--accept-drop <row>` records a drop). No row may become oracle debt, `ported` or `property`
-  while CORALean has it (`coverage/coralean-status.json`), unless `--accept-debt`.
+  while CORALean has it (`docs/coverage/coralean-status.json`), unless `--accept-debt`.
 - No committed file holds totals, so PRs on different classes do not conflict; `coverage.py
   --summary` prints them, and CI shows them in the job summary.
 - `scripts/coverage/inventory.py` regenerates the rows from a CORA checkout (`~/CORA` or `CORA_DIR`);
@@ -311,16 +311,16 @@ it, and `ctest` (`coverage`, the first test) fails when it is stale.
 - `scripts/coverage/lines.py` measures the line coverage of `src/` and `include/` by the labels `unit` and
   `oracle` (preset `coverage`, gcov; the benchmarks and examples are not measured). A pull request that
   changes the library must cover 90% of the executable lines it adds (the job `line-coverage` of
-  ci.yml); the nightly compares the totals per suite with `coverage/lines.json`, which only rises
+  ci.yml); the nightly compares the totals per suite with `docs/coverage/lines.json`, which only rises
   (`lines.py ratchet --update` after a night that improved them).
 - `scripts/coverage/benchmarks.py` records which rows each ARCH-COMP instance executes (gcov, preset
-  `coverage`) and how many are `oracle`: `coverage/benchmarks.md` and a table in `examples/benchmarks/README.md`.
+  `coverage`) and how many are `oracle`: `docs/coverage/benchmarks.md` and a table in `examples/benchmarks/README.md`.
   After a change of a status run `python scripts/coverage/benchmarks.py --render-only`; the nightly
   runs `--check`, which renders the committed measurement (no build) and fails on a stale report or a
   measured file that is gone. `--check --remeasure` runs every instance again (hours; on demand).
 - `scripts/coverage/vnncomp.py` does the same for VNN-COMP: one instance per benchmark (the first of its
   `instances.csv`) runs through `scripts/vnncomp/run_instance.py` on a coverage build of the Python package
-  (`--coverage`, `-O0`, CPU), into `coverage/vnncomp.json`; `status_figure.py` shows it as the VNN-COMP row of
+  (`--coverage`, `-O0`, CPU), into `docs/coverage/vnncomp.json`; `status_figure.py` shows it as the VNN-COMP row of
   the paper's figure. Both json files store, per instance and file, the executed line numbers; panel (b) of
   the figure counts, per category, the union of these lines (a line once) and certifies those of a file all
   of whose rows are `oracle`. Measure with `--sets DIR --build DIR [--only NAME]`; CI runs `--files`.
@@ -544,14 +544,14 @@ scripts/with_env.sh python scripts/ci/check_quality.py tidy          # clang-tid
 
 Two tiers (`.github/workflows/`); the one check to require in the ruleset is `ci-gate`.
 - **Every push to a pull request, and the merge queue** (`ci.yml`, under 10 minutes): `checks` (whitespace, clang-format,
-  ruff, conventions, coverage when `scripts/coverage/coverage.py` exists, `benchmarks.py --files`: no file listed in `coverage/benchmarks.json` is gone, else measure the named instances again with `--only`; `arch_table.py --check`, `status_figure.py --check` and `vnn_table.py --check`: the paper's table and figures in `paper/generated/` are current), `tidy` (clang-tidy on the changed sources), then `linux-core`
+  ruff, conventions, coverage when `scripts/coverage/coverage.py` exists, `benchmarks.py --files`: no file listed in `docs/coverage/benchmarks.json` is gone, else measure the named instances again with `--only`; `arch_table.py --check`, `status_figure.py --check` and `vnn_table.py --check`: the paper's table and figures in `paper/generated/` are current), `tidy` (clang-tidy on the changed sources), then `linux-core`
   (labels `unit`, `oracle`, `backend-eigen`, `example`) and `linux-python` (`python`), one step per label on one build,
   with the CORALean oracle: on a pull request only the tests the change can affect, in the merge queue every test of
   the group on the `main` it lands on. `instructions` (pull requests only) fails when a micro-benchmark of
   `tests/performance/micro` runs more than 3% more instructions than at the base commit. A documentation-only change skips
   the builds. A new push cancels the older run. `backend-torch` and `gradcheck` (job `torch-tests`) and the Python tests on libtorch (job
   `python-torch-tests`, preset `python-torch`) need a libtorch build of about an hour each. They run beside `ci-gate`
-  (not in it) on every pull request that changes anything but documentation, `benchmarks/`, `coverage/`, `scripts/ci/`,
+  (not in it) on every pull request that changes anything but documentation, `tests/performance/`, `scripts/ci/`,
   `scripts/coverage/`, `tests/global/test_*.py`, the competition entry or the MATLAB examples (`python3 scripts/ci/affected_tests.py
   --torch origin/main HEAD` prints `true` or `false`; a new or unknown file runs them): a change of the library, of the
   Python layer or of a test helper can break them without any other job noticing (#196, #203). Look at both before you merge;

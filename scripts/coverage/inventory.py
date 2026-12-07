@@ -4,7 +4,7 @@ Syntax:
           python scripts/coverage/inventory.py [--cora <checkout>] [--check] [--against <file>]
 
 Writes:
-          coverage/cora-inventory.json: {"cora_commit": <hash>, "groups": {group: {class: [method]}}},
+          docs/coverage/cora-inventory.json: {"cora_commit": <hash>, "groups": {group: {class: [method]}}},
           the rules of cora_rows.py (the same as CORALean's references/coverage/cora-inventory.json).
 
 Checks:
@@ -33,6 +33,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import cora_rows  # noqa: E402
+import coverage  # noqa: E402  (FOLDER; coverage.py imports this module after defining it)
 
 
 def main():
@@ -74,7 +75,7 @@ def main():
 
 ROOT = Path(__file__).resolve().parents[2]
 
-INVENTORY = ROOT / "coverage" / "cora-inventory.json"
+INVENTORY = ROOT / coverage.FOLDER / "cora-inventory.json"
 
 
 def cora_checkout(given=None):

@@ -123,7 +123,7 @@ jobs:
       ccache_key: -oracle
       oracle: true
 
-  # Line coverage of the library by the unit and the oracle tests, per suite: the totals must not fall (coverage/lines.json).
+  # Line coverage of the library by the unit and the oracle tests, per suite: the totals must not fall (docs/coverage/lines.json).
   line-coverage:
     needs: changed
     if: needs.changed.outputs.run == 'true'
@@ -189,7 +189,7 @@ jobs:
             gh issue create --repo "$GITHUB_REPOSITORY" --label nightly --title "Nightly run failed ($(date -u +%F))" --body "$body"
           fi
 
-  # What the benchmarks run, and how much of it is bit-exact against CORALean (coverage/benchmarks.md):
+  # What the benchmarks run, and how much of it is bit-exact against CORALean (docs/coverage/benchmarks.md):
   # the committed measurement is rendered against the current statuses (seconds, no build); a stale
   # report fails the night. Refresh it with python scripts/coverage/benchmarks.py --render-only
   # after a change of a status, and --only <instance> when an instance runs other files.
@@ -205,5 +205,5 @@ jobs:
         with:
           name: backing-report
           path: |
-            coverage/benchmarks.json
-            coverage/benchmarks.md
+            docs/coverage/benchmarks.json
+            docs/coverage/benchmarks.md

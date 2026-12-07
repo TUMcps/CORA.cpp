@@ -30,6 +30,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import coverage
+
 
 def main():
     if len(sys.argv) != 2 or not (Path(sys.argv[1]) / "references" / "coverage").is_dir():
@@ -52,7 +54,7 @@ def main():
 
 ROOT = Path(__file__).resolve().parents[2]
 
-OUT = ROOT / "coverage" / "coralean-status.json"
+OUT = ROOT / coverage.FOLDER / "coralean-status.json"
 
 STATES = ("proved", "float", "bound", "out-of-scope")
 

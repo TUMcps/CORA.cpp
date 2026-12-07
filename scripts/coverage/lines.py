@@ -4,7 +4,7 @@
 counters, runs the label, and reads them with `gcov --json-format`, also for the objects that no test
 program of the suite links (their lines count as not executed). The benchmarks and the examples are not
 measured. `changed` asks that the lines a branch adds under src/ and include/ are covered (executable
-lines only, by either suite); `ratchet` compares the totals with coverage/lines.json, which only rises.
+lines only, by either suite); `ratchet` compares the totals with docs/coverage/lines.json, which only rises.
 
 Syntax:
           python scripts/coverage/lines.py run --build-dir <dir> --suite unit|oracle --out <file>
@@ -36,6 +36,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import coverage
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -63,7 +65,7 @@ def main():
 
 ROOT = Path(__file__).resolve().parents[2]
 
-BASELINE = ROOT / "coverage" / "lines.json"
+BASELINE = ROOT / coverage.FOLDER / "lines.json"
 
 TOLERANCE = 0.1  # percentage points that a run may lose against the baseline: the tests of threads
 
