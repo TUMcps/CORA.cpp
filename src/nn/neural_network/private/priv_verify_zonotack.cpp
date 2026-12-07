@@ -42,7 +42,9 @@
 #include <limits>
 #include <tuple>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -1352,6 +1354,6 @@ void priv_register_zonotack() {
                     [](const NnVerifyOptions &o) { return std::make_unique<ZonotackAttack>(o); });
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

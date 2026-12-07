@@ -31,7 +31,7 @@
 #include <cmath>
 #include <utility>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -72,6 +72,6 @@ LinearARX::LinearARX(Tensor A_bar, Tensor B_bar, double time_step)
     }
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

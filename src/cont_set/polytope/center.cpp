@@ -33,7 +33,7 @@
 #include <cmath>
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -215,6 +215,6 @@ Tensor Polytope::center(const std::string &method) const {
     return method == "avg" ? aux_center_avg(*this) : aux_center_chebyshev(*this);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

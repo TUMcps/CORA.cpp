@@ -39,7 +39,7 @@
 
 #include <limits>
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -112,6 +112,6 @@ Tensor priv_group_sort_t(const Tensor &x, const Tensor &grad, int64_t group) {
     return aux_rows(back, x.shape().back());
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

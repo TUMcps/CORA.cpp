@@ -45,10 +45,10 @@ class EmptySet {
     static EmptySet empty(int64_t n);
 
     /// The set operations of CORA's and_ and plus: the empty set, for a set S of the dimension.
-    EmptySet intersect(const cora::ContSet &S) const;
+    EmptySet intersect(const cora::sets::ContSet &S) const;
 
     /// The Minkowski sum of the empty set and another set.
-    EmptySet plus(const cora::ContSet &S) const;
+    EmptySet plus(const cora::sets::ContSet &S) const;
 
     /// The convex hull with a box or a zonotope: that set itself.
     Interval convex_hull(const Interval &I) const;
@@ -58,13 +58,13 @@ class EmptySet {
 
     /// Whether S is contained (true iff S is empty), whether S meets the set (never), and whether
     /// S is the empty set of the same dimension.
-    bool contains(const cora::ContSet &S, double tol = 0) const;
+    bool contains(const cora::sets::ContSet &S, double tol = 0) const;
 
     /// Whether the empty set intersects another set.
-    bool is_intersecting(const cora::ContSet &S, double tol = 0) const;
+    bool is_intersecting(const cora::sets::ContSet &S, double tol = 0) const;
 
     /// Whether the empty set equals another one.
-    bool isequal(const cora::ContSet &S, double tol = 0) const;
+    bool isequal(const cora::sets::ContSet &S, double tol = 0) const;
 
     /// The image under a matrix (m, n): the empty set of m dimensions; the support function:
     /// -Inf.

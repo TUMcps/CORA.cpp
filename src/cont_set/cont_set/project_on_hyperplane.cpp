@@ -30,7 +30,7 @@
 #include "cora/cont_set/set.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -90,6 +90,6 @@ Set ContSet::project_on_hyperplane(const Tensor &c, const Tensor &d) const {
     return linear_map_impl(A)->translate_impl(unit.multiply(offset).squeeze(-1));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -13,7 +13,7 @@
 
 #include "cora/specification/stl.h"
 
-namespace cora {
+namespace cora::specification {
 
 /// The node of an arithmetic expression: a variable, a number, or an operation on children.
 struct StlExpr::Node {
@@ -48,6 +48,6 @@ struct StlAccess {
     static std::shared_ptr<const Stl::Node> node(const Stl &phi) { return phi.node_; }
 };
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

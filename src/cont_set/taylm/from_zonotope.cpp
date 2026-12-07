@@ -27,7 +27,7 @@
 #include "cora/cont_set/taylm/taylm.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -88,6 +88,6 @@ std::vector<Taylm> Taylm::from_zonotope(const Zonotope &Z, int max_order) {
     return out;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

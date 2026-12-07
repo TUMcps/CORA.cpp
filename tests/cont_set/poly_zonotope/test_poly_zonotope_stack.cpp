@@ -17,6 +17,7 @@
 #include "poly_zonotope_testing.h"
 
 using namespace cora;
+using namespace cora::sets;
 using test::check;
 using test::close;
 using test::vec;

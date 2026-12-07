@@ -41,7 +41,7 @@
 #include <utility>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 // The vectors and the windows ---------------------------------------------------------------------
 
 /// The vectors of the initial set <c, G> and of the input <uc, GU> in the state space (columns),
@@ -122,6 +122,6 @@ struct VerifyKrylovTrace {
     bool verified = false;
 };
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

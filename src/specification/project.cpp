@@ -24,7 +24,7 @@
 
 #include "cora/specification/specification.h"
 
-namespace cora {
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -80,6 +80,6 @@ std::vector<Specification> project(const std::vector<Specification> &specs,
     return out;
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -32,7 +32,9 @@
 
 #include "cont_dynamics/linear_sys/private/priv_steps.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -145,6 +147,6 @@ Zonotope LinearSys::error_solution_adaptive(const Zonotope &Vdyn,
     return dynamic.plus(Vstat->linear_map(integral));
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

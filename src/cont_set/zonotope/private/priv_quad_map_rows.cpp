@@ -30,7 +30,7 @@
 
 #include "cont_set/zonotope/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -61,6 +61,6 @@ QuadRow priv_quad_map_single_row(const Tensor &M, int64_t N) {
     return {center, Tensor::concat({squares.matrix_transpose(), mixed}, -1)};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

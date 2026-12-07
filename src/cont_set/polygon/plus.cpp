@@ -32,7 +32,7 @@
 #include "cont_set/polygon/private/priv.h"
 #include "cora/cont_set/polygon/polygon.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -98,6 +98,6 @@ Set Polygon::translate_impl(const Tensor &v) const {
     return priv_polygon(aux_shifted(pieces_, v), like_);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

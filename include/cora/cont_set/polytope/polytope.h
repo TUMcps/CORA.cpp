@@ -49,7 +49,7 @@
 #include <utility>
 #include <vector>
 
-namespace cora {
+namespace cora::sets {
 
 class ConZonotope;
 class EmptySet;
@@ -564,7 +564,7 @@ class Polytope : public ContSet {
 // Operators, as CORA writes them: M * P maps, P + S sums, P - v shifts.
 Polytope operator-(const Polytope &P, const Tensor &v);
 
-} // namespace cora
+} // namespace cora::sets
 
 // after Polytope is complete: a constrained zonotope holds its factor polytope
 #include "cora/cont_set/con_zonotope/con_zonotope.h"

@@ -35,7 +35,7 @@
 #include <cmath>
 #include <functional>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
@@ -205,6 +205,6 @@ bool PolyZonotope::is_full_dim(Tol tol_arg) const {
 
 bool PolyZonotope::is_full_dim_impl(Tol tol) const { return is_full_dim(tol); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

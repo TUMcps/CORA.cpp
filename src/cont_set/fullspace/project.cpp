@@ -26,7 +26,7 @@
 
 #include "cora/cont_set/fullspace/fullspace.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -36,6 +36,6 @@ Set Fullspace::project_impl(const std::vector<int64_t> &dims) const {
     return Fullspace(static_cast<int64_t>(dims.size()));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

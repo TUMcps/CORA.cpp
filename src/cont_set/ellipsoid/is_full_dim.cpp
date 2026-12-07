@@ -27,7 +27,7 @@
 
 #include "cont_set/ellipsoid/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -64,6 +64,6 @@ bool Ellipsoid::is_full_dim(Tol tol) const {
 
 bool Ellipsoid::is_full_dim_impl(Tol tol) const { return is_full_dim(tol); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

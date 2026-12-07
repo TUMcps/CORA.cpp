@@ -9,7 +9,7 @@
 #include "cora/cont_set/taylm/taylm.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -63,6 +63,6 @@ Taylm operator*(const Taylm &a, const Taylm &b) { return a.times(b); }
 /// The Taylor model scaled by a number.
 Taylm operator*(double s, const Taylm &a) { return a.times(s); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

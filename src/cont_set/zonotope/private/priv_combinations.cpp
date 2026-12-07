@@ -28,7 +28,7 @@
 
 #include "cont_set/zonotope/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -85,6 +85,6 @@ Tensor priv_column_subsets(const Tensor &G, const Tensor &members) {
 
 Tensor priv_abs_det(const Tensor &P) { return P.qr().second.diagonal().prod(-2, true); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

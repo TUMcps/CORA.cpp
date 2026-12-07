@@ -29,7 +29,7 @@
 #include "cont_set/polytope/private/priv.h"
 #include "global/gram_schmidt.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -99,6 +99,6 @@ ZonoBundle Polytope::zono_bundle() const {
     return ZonoBundle(strips);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

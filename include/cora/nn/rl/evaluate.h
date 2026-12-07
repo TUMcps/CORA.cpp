@@ -46,12 +46,12 @@
 #include <string>
 #include <vector>
 
-namespace cora {
+namespace cora::nn::rl {
 
 /// The result of the benchmark of one agent.
 struct BenchmarkResult {
     /// The reachable set of the run.
-    ReachSet<> reach;
+    dynamics::ReachSet<> reach;
     /// The reward of the run.
     double reward = 0.0;
     /// The reward against the naive adversary.
@@ -126,6 +126,6 @@ Statistics evaluate_agents_statistically(const std::vector<std::vector<const Age
                                          const std::vector<double> &perturbation,
                                          EnvOptions::Initial initial = EnvOptions::Initial::inf);
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

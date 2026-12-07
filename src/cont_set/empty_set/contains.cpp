@@ -35,7 +35,7 @@
 #include "cora/cont_set/empty_set/empty_set.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -89,6 +89,6 @@ bool EmptySet::contains(const Tensor &p, Tol tol_arg) const {
     return p.numel() == 0;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -25,13 +25,13 @@
 
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
 
 bool PolyZonotope::is_bounded_impl() const { return true; }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

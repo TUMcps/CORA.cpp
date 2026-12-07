@@ -40,7 +40,7 @@ namespace cora::lean {
 class MatZonotope {
   public:
     /// An exact matrix zonotope (empty error box) in the current dtype, of a Zonotope::matrix.
-    explicit MatZonotope(const cora::Zonotope &A);
+    explicit MatZonotope(const cora::sets::Zonotope &A);
 
     /// The matrix zonotope of the center c, the generators G and the error box E.
     MatZonotope(Tensor c, std::vector<Tensor> G, Interval E);
@@ -102,7 +102,7 @@ class MatZonotope {
     Zonotope zonotope() const;
 
     /// The nominal part as a matrix cora::Zonotope and the error as a cora::Interval (exact).
-    std::pair<cora::Zonotope, cora::Interval> gather() const;
+    std::pair<cora::sets::Zonotope, cora::sets::Interval> gather() const;
 
     /// A zonotope as an n x 1 matrix zonotope (`zonotope.matZonotope`).
     static MatZonotope from_zonotope(const Zonotope &Z);

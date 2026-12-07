@@ -34,7 +34,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::nn::rl {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -73,6 +73,6 @@ torch::Tensor Agent::next_exploration(const torch::Tensor &previous) {
     return previous - 0.15 * previous * 0.01 + e.scale * std::sqrt(0.01) * w;
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

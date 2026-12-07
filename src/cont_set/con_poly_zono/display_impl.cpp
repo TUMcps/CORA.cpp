@@ -28,7 +28,7 @@
 #include <sstream>
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -45,6 +45,6 @@ std::string ConPolyZono::display_impl() const {
     return out.str();
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

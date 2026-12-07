@@ -32,7 +32,7 @@
 #include "cora/global/rng.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -123,6 +123,6 @@ Tensor Ellipsoid::rand_point_impl(int64_t N, Rng &rng, const std::string &type) 
     return aux_ball_points(q, G, N, rng, type);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

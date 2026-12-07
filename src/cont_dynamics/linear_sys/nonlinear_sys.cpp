@@ -27,7 +27,9 @@
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cont_dynamics/linear_sys/private/priv.h"
 
-namespace cora {
+using namespace cora::tensor;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -89,6 +91,6 @@ NonlinearSys LinearSys::nonlinear_sys() const {
     return NonlinearSys(f, dim());
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

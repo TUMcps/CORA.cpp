@@ -17,7 +17,7 @@
 #include "cora/global/error.h"
 #include "nn/neural_network/private/priv_layers.h"
 
-namespace cora {
+namespace cora::nn {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -108,6 +108,6 @@ PrivDerivative priv_activation_derivative(Activation activation, const Tensor &z
     return {value, derivative};
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -38,7 +38,9 @@
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "hybrid_dynamics/location/private/priv.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -81,6 +83,6 @@ std::optional<Set> priv_guard_intersect_nondet_guard(const std::vector<Set> &R,
     return priv_bundle(std::move(parts));
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

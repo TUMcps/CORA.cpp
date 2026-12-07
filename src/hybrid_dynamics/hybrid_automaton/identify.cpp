@@ -41,7 +41,7 @@
 
 #include "cora/global/error.h"
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -81,6 +81,6 @@ HybridAutomaton HybridAutomaton::identify(const Trajectory &trajectories,
     return priv_hybrid_automaton(data, clusters);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

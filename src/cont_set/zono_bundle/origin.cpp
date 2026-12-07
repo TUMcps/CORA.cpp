@@ -23,7 +23,7 @@
 
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -54,6 +54,6 @@ CORA_FROM_NUMBERS ZonoBundle ZonoBundle::origin(int64_t n) {
     return ZonoBundle({Zonotope::origin(n)});
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

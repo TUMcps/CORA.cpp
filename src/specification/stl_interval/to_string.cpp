@@ -27,7 +27,7 @@
 #include <ostream>
 #include <sstream>
 
-namespace cora {
+namespace cora::specification {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -48,6 +48,6 @@ std::string StlInterval::to_string() const {
     return os.str();
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

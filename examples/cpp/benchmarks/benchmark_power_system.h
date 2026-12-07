@@ -38,14 +38,14 @@ namespace cora::bench {
 class EquationParser {
   public:
     // the text and the symbolic variables its x(i), y(i) and u(i) stand for
-    EquationParser(const std::string &text, const std::vector<Expr> &x, const std::vector<Expr> &y,
-                   const std::vector<Expr> &u)
+    EquationParser(const std::string &text, const std::vector<tensor::Expr> &x,
+                   const std::vector<tensor::Expr> &y, const std::vector<tensor::Expr> &u)
         : s_(text), x_(x), y_(y), u_(u) {}
 
     // the whole text is one sum, nothing may follow it
-    Expr parse() {
+    tensor::Expr parse() {
         // the sum, then nothing but blanks
-        const Expr e = sum_();
+        const tensor::Expr e = sum_();
         skip_();
         if (i_ != s_.size()) {
             fail_("trailing characters");
@@ -56,7 +56,7 @@ class EquationParser {
   private:
     // the text, the variables and the position of the parser in the text
     const std::string &s_;
-    const std::vector<Expr> &x_, &y_, &u_;
+    const std::vector<tensor::Expr> &x_, &y_, &u_;
     std::size_t i_ = 0;
 
     // a syntax error names the offset
@@ -78,8 +78,8 @@ class EquationParser {
         return false;
     }
     // sum := product (('+' | '-') product)*
-    Expr sum_() {
-        Expr e = product_();
+    tensor::Expr sum_() {
+        tensor::Expr e = product_();
         for (;;) {
             if (take_('+')) {
                 e = e + product_();
@@ -91,8 +91,8 @@ class EquationParser {
         }
     }
     // product := unary (('*' | '/') unary)*
-    Expr product_() {
-        Expr e = unary_();
+    tensor::Expr product_() {
+        tensor::Expr e = unary_();
         for (;;) {
             if (take_('*')) {
                 e = e * unary_();
@@ -104,7 +104,7 @@ class EquationParser {
         }
     }
     // unary := ('-' | '+') unary | power
-    Expr unary_() {
+    tensor::Expr unary_() {
         if (take_('-')) {
             return -unary_();
         }
@@ -114,8 +114,8 @@ class EquationParser {
         return power_();
     }
     // power := atom ('^' exponent)*, left associative; the exponent is a number
-    Expr power_() {
-        Expr e = atom_();
+    tensor::Expr power_() {
+        tensor::Expr e = atom_();
         while (take_('^')) {
             skip_();
             const bool negative = take_('-');
@@ -136,20 +136,20 @@ class EquationParser {
         return v;
     }
     // atom := number | pi | name '(' argument ')' | '(' sum ')'
-    Expr atom_() {
+    tensor::Expr atom_() {
         skip_();
         if (i_ >= s_.size()) {
             fail_("unexpected end");
         }
         if (take_('(')) {
-            const Expr e = sum_();
+            const tensor::Expr e = sum_();
             if (!take_(')')) {
                 fail_("')' is expected");
             }
             return e;
         }
         if (std::isdigit(static_cast<unsigned char>(s_[i_])) || s_[i_] == '.') {
-            return Expr(number_());
+            return tensor::Expr(number_());
         }
         std::size_t j = i_;
         while (j < s_.size() && std::isalpha(static_cast<unsigned char>(s_[j]))) {
@@ -158,7 +158,7 @@ class EquationParser {
         const std::string name = s_.substr(i_, j - i_);
         i_ = j;
         if (name == "pi") {
-            return Expr(3.141592653589793);
+            return tensor::Expr(3.141592653589793);
         }
         if (!take_('(')) {
             fail_("'(' is expected after " + name);
@@ -169,13 +169,13 @@ class EquationParser {
             if (!take_(')')) {
                 fail_("')' is expected");
             }
-            const std::vector<Expr> &v = name == "x" ? x_ : name == "y" ? y_ : u_;
+            const std::vector<tensor::Expr> &v = name == "x" ? x_ : name == "y" ? y_ : u_;
             if (k < 1 || k > v.size()) {
                 fail_("the index " + std::to_string(k) + " of " + name);
             }
             return v[k - 1];
         }
-        const Expr arg = sum_();
+        const tensor::Expr arg = sum_();
         if (!take_(')')) {
             fail_("')' is expected");
         }
@@ -256,20 +256,21 @@ class PowerSystemData {
     }
 
     /// The differential-algebraic system of a case: f and g parsed from the equations.
-    NonlinDASys model(const std::string &name) const {
+    dynamics::NonlinDASys model(const std::string &name) const {
         // f and g are parsed once, at the construction
         const PowerSystemCase &c = at(name);
         const auto equations = [](const std::vector<std::string> &rows) {
-            return [&rows](const std::vector<Expr> &x, const std::vector<Expr> &y,
-                           const std::vector<Expr> &u) {
-                std::vector<Expr> out;
+            return [&rows](const std::vector<tensor::Expr> &x, const std::vector<tensor::Expr> &y,
+                           const std::vector<tensor::Expr> &u) {
+                std::vector<tensor::Expr> out;
                 for (const std::string &row : rows) {
                     out.push_back(EquationParser(row, x, y, u).parse());
                 }
                 return out;
             };
         };
-        return NonlinDASys(equations(c.dyn), equations(c.con), c.states, c.inputs, c.constraints);
+        return dynamics::NonlinDASys(equations(c.dyn), equations(c.con), c.states, c.inputs,
+                                     c.constraints);
     }
 
   private:
@@ -300,8 +301,9 @@ inline int find_bus(const std::vector<int> &all, int bus) {
 
 /// CORA's indexForSubsystems (statesPerBus = 3): the selection matrices of the subsystem `sub` of
 /// the system `full`, with the entries written as the function writes them.
-inline DaeSubsystem subsystem_index(const PowerSystemData &data, const PowerSystemCase &full,
-                                    const std::string &sub_name) {
+inline dynamics::DaeSubsystem subsystem_index(const PowerSystemData &data,
+                                              const PowerSystemCase &full,
+                                              const std::string &sub_name) {
     const PowerSystemCase &sub = data.at(sub_name);
     const int nGen = static_cast<int>(full.bus.generator.size());
     const int nBus = nGen + static_cast<int>(full.bus.load.size());

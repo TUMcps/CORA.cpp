@@ -35,7 +35,7 @@
 #include <exception>
 #include <map>
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -535,6 +535,6 @@ ZonoBounds priv_crown_bounds(const ZonoPropagation &out, const ZonoNet &net, con
     return bounds;
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

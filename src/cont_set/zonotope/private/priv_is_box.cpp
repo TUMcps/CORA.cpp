@@ -27,7 +27,7 @@
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/global/within_tol.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -43,6 +43,6 @@ bool priv_is_box(const Zonotope &Z, double tol) {
     return per_generator.numel() == 0 || per_generator.max().item() <= 1;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

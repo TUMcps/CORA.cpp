@@ -30,7 +30,7 @@
 #include <cstdio>
 #include <sstream>
 
-namespace cora {
+namespace cora::specification {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -69,6 +69,6 @@ bool Stl::isequal(const Stl &other) const {
     CORA_FAIL(Error::report_to_dev, "isequal: an unknown formula kind");
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

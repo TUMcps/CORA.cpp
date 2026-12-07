@@ -29,7 +29,7 @@
 #include "cora/cont_set/polygon/polygon.h"
 #include "cora/global/rng.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -98,6 +98,6 @@ Tensor Polygon::rand_point_impl(int64_t N, Rng &rng) const {
     return Tensor::like(like_, out, {N, 2});
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

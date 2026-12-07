@@ -30,7 +30,7 @@
 #include "cora/cont_set/capsule/capsule.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -75,6 +75,6 @@ Capsule Capsule::convex_hull(const Capsule &S) const {
             empty_.both(S.empty_)};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

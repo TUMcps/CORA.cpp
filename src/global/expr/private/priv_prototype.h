@@ -23,7 +23,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 /// The prototype of the constants: the first variable, or none.
 template <class T>
@@ -38,6 +38,6 @@ Tensor priv_prototype(const std::vector<T> &x) {
     }
 }
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

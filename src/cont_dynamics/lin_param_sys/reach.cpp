@@ -33,7 +33,9 @@
 
 #include <cmath>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -139,6 +141,6 @@ ReachSet<> LinParamSys::reach(const ReachProblem<> &problem, const alg::LinParam
     return out;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

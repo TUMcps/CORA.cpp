@@ -15,11 +15,11 @@
 
 #include <string>
 
-namespace cora {
+namespace cora::nn::rl {
 
 /// The name of the backend of tensors on the device ("torch:cpu", "torch:cuda:0").
 std::string priv_backend(const torch::Device &device);
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

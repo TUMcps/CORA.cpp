@@ -28,7 +28,7 @@
 #include "cora/cont_set/set.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -65,6 +65,6 @@ Set ContSet::enclose(const ContSet &S2) const {
 
 Set ContSet::enclose_impl(const ContSet &S2) const { priv_noops("enclose", *this, &S2); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

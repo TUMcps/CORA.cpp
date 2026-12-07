@@ -27,10 +27,10 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 Range priv_pow(const Range &a, int n);
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

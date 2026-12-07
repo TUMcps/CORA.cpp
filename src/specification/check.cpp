@@ -40,7 +40,10 @@
 
 #include <algorithm>
 
-namespace cora {
+using namespace cora::sets;
+using namespace cora::dynamics;
+
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -71,11 +74,11 @@ double aux_step_time(const ReachSet<S> &R, std::size_t j) {
 bool aux_check_set(const ContSet &S, const ContSet &R, SpecType type) {
     const BinaryOp op = type == SpecType::safe_set ? BinaryOp::contains : BinaryOp::is_intersecting;
     // not under the input checks: a nested entry does not check, and the operands must fit
-    detail::check_operands(op, S, R, std::nullopt, "check: ");
+    sets::detail::check_operands(op, S, R, std::nullopt, "check: ");
     if (type == SpecType::safe_set) {
-        return detail::contains_impl(S, R, std::nullopt);
+        return sets::detail::contains_impl(S, R, std::nullopt);
     }
-    const bool intersecting = detail::is_intersecting_impl(S, R, std::nullopt);
+    const bool intersecting = sets::detail::is_intersecting_impl(S, R, std::nullopt);
     return type == SpecType::invariant ? intersecting : !intersecting;
 }
 
@@ -285,6 +288,6 @@ template bool Specification::check(const ReachSet<Zonotope> &, Tol) const;
 template bool Specification::check(const ReachSet<PolyZonotope> &, Tol) const;
 template bool Specification::check(const ReachSet<Set> &, Tol) const;
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

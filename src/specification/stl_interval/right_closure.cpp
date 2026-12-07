@@ -25,7 +25,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::specification {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -42,6 +42,6 @@ StlInterval StlInterval::right_closure() const {
     return {lower_, upper_, lc_, true};
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

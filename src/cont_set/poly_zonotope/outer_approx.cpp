@@ -37,7 +37,7 @@
 #include <cmath>
 #include <numeric>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
@@ -253,6 +253,6 @@ PolyZonotope PolyZonotope::outer_approx(double tol, const std::vector<int64_t> &
             detail::Verbatim{}};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

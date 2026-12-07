@@ -37,11 +37,11 @@
 #include <optional>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 
 /// The model parameters in canonical form.
 struct AdaptiveParams {
-    Zonotope R0;             ///< initial set
+    sets::Zonotope R0;       ///< initial set
     Tensor GU;               ///< generators of the input set U (n, mU), centered; mU may be 0
     Tensor u_trans;          ///< constant input offset (n, 1)
     std::optional<Tensor> C; ///< output matrix (p, n); empty: y = x
@@ -63,7 +63,7 @@ struct AdaptiveSaveData {
 /// time[k]; a step where every specification is verified has no sets (error NaN), and time_point[0]
 /// is the output set of the initial set.
 struct AdaptiveResult {
-    std::vector<std::optional<Zonotope>> time_interval, time_point;
+    std::vector<std::optional<sets::Zonotope>> time_interval, time_point;
     std::vector<double> time_interval_error, time_point_error;
     std::vector<double> time;       ///< the time points 0, t_1, ..., t_K
     std::vector<double> time_step;  ///< the step sizes, t_{k+1} = t_k + time_step[k] (rounded)
@@ -78,6 +78,6 @@ AdaptiveResult priv_reach_adaptive(TaylorLinSys &taylor, const AdaptiveParams &p
                                    const std::vector<VerifyTime> &spec_times, double error,
                                    bool verify, AdaptiveSaveData &savedata);
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

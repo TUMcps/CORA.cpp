@@ -27,7 +27,7 @@
 
 #include <mutex>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -57,6 +57,6 @@ void NonlinDASys::validate_state(const char *op, const Tensor &x, const Tensor &
     }
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

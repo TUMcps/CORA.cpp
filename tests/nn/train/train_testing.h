@@ -35,22 +35,22 @@ inline std::vector<std::string> devices() {
 }
 
 /// A network of dense layers (in, hidden..., out) with seeded random weights, in float64.
-inline cora::NeuralNetwork network(const std::vector<int64_t> &sizes,
-                                   const std::vector<cora::Activation> &activations,
-                                   const std::string &device, uint64_t seed) {
+inline cora::nn::NeuralNetwork network(const std::vector<int64_t> &sizes,
+                                       const std::vector<cora::nn::Activation> &activations,
+                                       const std::string &device, uint64_t seed) {
     torch::manual_seed(seed);
     const auto options = torch::TensorOptions().dtype(torch::kDouble).device(torch::Device(device));
-    std::vector<cora::NeuralNetwork::Layer> layers;
+    std::vector<cora::nn::NeuralNetwork::Layer> layers;
     for (std::size_t k = 0; k + 1 < sizes.size(); ++k) {
         layers.push_back({cora::from_torch(torch::randn({sizes[k + 1], sizes[k]}, options) /
                                            std::sqrt(double(sizes[k]))),
                           cora::from_torch(0.1 * torch::randn({sizes[k + 1]}, options))});
     }
-    return cora::NeuralNetwork(layers, activations);
+    return cora::nn::NeuralNetwork(layers, activations);
 }
 
 /// The parameters of a network as leaves with gradients (W1, b1, W2, ...), and the network on them.
-inline std::vector<torch::Tensor> parameters(const cora::NeuralNetwork &nn) {
+inline std::vector<torch::Tensor> parameters(const cora::nn::NeuralNetwork &nn) {
     std::vector<torch::Tensor> params;
     for (const auto &layer : nn.layers()) {
         for (const cora::Tensor *p : {&layer.W, &layer.b}) {
@@ -60,13 +60,14 @@ inline std::vector<torch::Tensor> parameters(const cora::NeuralNetwork &nn) {
     return params;
 }
 
-inline cora::NeuralNetwork on(const cora::NeuralNetwork &nn, const std::vector<torch::Tensor> &p) {
-    std::vector<cora::NeuralNetwork::Layer> layers = nn.layers();
+inline cora::nn::NeuralNetwork on(const cora::nn::NeuralNetwork &nn,
+                                  const std::vector<torch::Tensor> &p) {
+    std::vector<cora::nn::NeuralNetwork::Layer> layers = nn.layers();
     for (std::size_t k = 0; k < layers.size(); ++k) {
         layers[k].W = cora::from_torch(p[2 * k]);
         layers[k].b = cora::from_torch(p[2 * k + 1]);
     }
-    return cora::NeuralNetwork(layers, nn.activations());
+    return cora::nn::NeuralNetwork(layers, nn.activations());
 }
 
 /// A two-class problem: N points of [0, 1]^2 labeled by a circle, with one-hot targets (N, 2).

@@ -8,7 +8,7 @@
 
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 
-namespace cora {
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -36,6 +36,6 @@ Tensor NonlinearSysDT::output(const Tensor &x, const std::optional<Tensor> &u) c
     return output_.dynamics(x, u);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

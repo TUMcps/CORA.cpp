@@ -26,13 +26,13 @@
 #include <string>
 #include <vector>
 
-namespace cora::detail {
+namespace cora::sets::detail {
 
 /// Raises Error::wrong_input_in_constructor if the dimension n of a set of class id is negative.
 inline void check_dimension(ClassId id, int64_t n) {
     if (!(n >= 0)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string(::cora::class_name(id)) +
+                  std::string(::cora::sets::class_name(id)) +
                       ": the dimension must be a nonnegative integer, got " + std::to_string(n));
     }
 }
@@ -59,6 +59,6 @@ class DimensionSet : public ContSet {
     int64_t n_;
 };
 
-} // namespace cora::detail
+} // namespace cora::sets::detail
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

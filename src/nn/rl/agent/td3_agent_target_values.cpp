@@ -34,7 +34,7 @@
 
 #include "cora/global/error.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -86,6 +86,6 @@ torch::Tensor Td3Agent::target_values(const Batch &batch) {
     return td_target(batch.reward, batch.terminated, q, options_.gamma);
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

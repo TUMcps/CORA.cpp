@@ -41,7 +41,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -385,6 +385,6 @@ Interval ConZonotope::interval_cert(const Certificate &w) const {
 
 Interval ConZonotope::interval_cert() const { return aux_cut(*this).interval_cert(); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

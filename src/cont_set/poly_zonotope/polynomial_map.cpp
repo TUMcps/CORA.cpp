@@ -35,7 +35,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
@@ -147,6 +147,6 @@ PolyZonotope PolyZonotope::polynomial_map(const Tensor &coeff, const Exponents &
     return result->plus(c);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

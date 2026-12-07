@@ -26,7 +26,7 @@
 #include "cont_set/ellipsoid/private/priv.h"
 #include "cora/global/within_tol.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -64,6 +64,6 @@ void priv_check_pair(const Ellipsoid &E1, const Ellipsoid &E2, const char *opera
     }
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

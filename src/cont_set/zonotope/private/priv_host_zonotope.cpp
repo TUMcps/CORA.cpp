@@ -24,7 +24,7 @@
 
 #include "cont_set/zonotope/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -35,6 +35,6 @@ HostZonotope priv_host_zonotope(const Zonotope &Z) {
             Z.generators().matrix_transpose().data()};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

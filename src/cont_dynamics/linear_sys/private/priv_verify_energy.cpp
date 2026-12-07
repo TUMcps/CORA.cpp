@@ -38,7 +38,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -513,6 +513,6 @@ std::optional<double> priv_verify_energy_growth(const std::vector<double> &a,
     return (std::sqrt(b / *shift) * mo) * std::sqrt(sum);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

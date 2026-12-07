@@ -26,7 +26,7 @@
 #include "cora/global/error.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -77,6 +77,6 @@ Capsule Capsule::stack(const std::vector<Capsule> &Cs) {
             EmptyMask::stack(masks, Cs[0].r_.shape())};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

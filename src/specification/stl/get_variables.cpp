@@ -23,7 +23,7 @@
 
 #include "cora/specification/stl.h"
 
-namespace cora {
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -71,6 +71,6 @@ std::vector<std::string> Stl::get_variables() const {
     return names;
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

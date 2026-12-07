@@ -46,7 +46,9 @@
 #include <limits>
 #include <vector>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -1005,6 +1007,6 @@ ConformSolved priv_conform_solve(const ConformData &d, const alg::ConformWhite &
     return out;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

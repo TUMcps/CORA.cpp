@@ -35,7 +35,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -85,6 +85,6 @@ Set ContSet::compact_impl(const std::optional<std::string> &, Tol) const {
     priv_noops("compact", *this);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

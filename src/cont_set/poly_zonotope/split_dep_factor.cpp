@@ -34,7 +34,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -190,6 +190,6 @@ std::pair<PolyZonotope, PolyZonotope> PolyZonotope::split_dep_factor(int64_t id)
     return {aux_assemble(*this, first), aux_assemble(*this, second)};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

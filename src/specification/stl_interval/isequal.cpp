@@ -27,7 +27,7 @@
 
 #include "cora/global/within_tol.h"
 
-namespace cora {
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -61,6 +61,6 @@ bool StlInterval::isequal(const StlInterval &other, Tol tol) const {
            lc_ == other.lc_ && rc_ == other.rc_;
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

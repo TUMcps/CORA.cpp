@@ -41,7 +41,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -200,6 +200,6 @@ bool PolyZonotope::isequal(const Interval &I, Tol tol_arg) const {
     return !I.is_empty() && aux_isequal(*this, PolyZonotope(I), tol);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

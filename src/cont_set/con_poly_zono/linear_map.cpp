@@ -27,7 +27,7 @@
 
 #include "cont_set/con_poly_zono/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -40,6 +40,6 @@ ConPolyZono ConPolyZono::linear_map(const Tensor &M) const {
     return {poly_.linear_map(M), cons_};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

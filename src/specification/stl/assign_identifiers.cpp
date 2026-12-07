@@ -24,7 +24,7 @@
 
 #include "cora/specification/stl.h"
 
-namespace cora {
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -79,6 +79,6 @@ std::pair<Stl, std::vector<Stl>> Stl::assign_identifiers() const {
     return {res, list};
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

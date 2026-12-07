@@ -32,7 +32,7 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -98,6 +98,6 @@ void ReplayBuffer::add(const ReplayTransition &t) {
     size_ = std::min(capacity_, size_ + N);
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -47,14 +47,16 @@
 #include <algorithm>
 #include <cmath>
 
-namespace cora {
+using namespace cora::tensor;
+
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
 // Intervals of numbers ----------------------------------------------------------------------------
 
-using Bounds = detail::ScalarInterval;
+using Bounds = cora::detail::ScalarInterval;
 
 /// CORA's aux_quadEval: x' Q x for x in the box d, with the cross terms summed first.
 Bounds aux_quad_eval(const std::vector<std::vector<Bounds>> &Q, const std::vector<Bounds> &d) {
@@ -62,9 +64,10 @@ Bounds aux_quad_eval(const std::vector<std::vector<Bounds>> &Q, const std::vecto
     for (std::size_t k = 0; k < d.size(); ++k) {
         Bounds cross;
         for (std::size_t l = k + 1; l < d.size(); ++l) {
-            cross = cross + detail::times(Q[k][l] + Q[l][k], d[l]);
+            cross = cross + cora::detail::times(Q[k][l] + Q[l][k], d[l]);
         }
-        res = res + (detail::times(Q[k][k], detail::square(d[k])) + detail::times(cross, d[k]));
+        res = res + (cora::detail::times(Q[k][k], cora::detail::square(d[k])) +
+                     cora::detail::times(cross, d[k]));
     }
     return res;
 }
@@ -209,8 +212,8 @@ Expansion aux_expansion(const LevelSet &ls, const Interval &I) {
         dev[i] = {lo[i] - X.m[i], hi[i] - X.m[i]};
     }
     for (std::size_t i = 0; i < n; ++i) {
-        X.rem = X.rem + detail::times(detail::times({1.0 / 6.0, 1.0 / 6.0}, dev[i]),
-                                      aux_quad_eval(X.D.third[i], dev));
+        X.rem = X.rem + cora::detail::times(cora::detail::times({1.0 / 6.0, 1.0 / 6.0}, dev[i]),
+                                            aux_quad_eval(X.D.third[i], dev));
     }
     // the error of the expansion: 2 rad(rem + 1/2 d' H d), too large for the box to gain
     std::vector<std::vector<Bounds>> H(n, std::vector<Bounds>(n));
@@ -221,7 +224,7 @@ Expansion aux_expansion(const LevelSet &ls, const Interval &I) {
     }
     // the quadratic form of the Hessian over the deviations
     const Bounds quad = aux_quad_eval(H, dev);
-    const Bounds total = X.rem + detail::times({0.5, 0.5}, quad);
+    const Bounds total = X.rem + cora::detail::times({0.5, 0.5}, quad);
     X.coarse = 2 * total.rad() > 2 * X.r[X.var];
     return X;
 }
@@ -348,6 +351,6 @@ std::optional<PolyZonotope> LevelSet::intersect(const PolyZonotope &S) const {
     return aux_solved_set(X, *box);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

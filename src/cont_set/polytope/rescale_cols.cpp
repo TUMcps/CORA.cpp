@@ -30,7 +30,7 @@
 #include "cont_set/polytope/private/priv.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -77,6 +77,6 @@ Polytope Polytope::rescale_cols(const Tensor &mid, const Tensor &rad) const {
                           aux_offsets(C.Ae, C.be, mid), Tensor(), empty_});
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

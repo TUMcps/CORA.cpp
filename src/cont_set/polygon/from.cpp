@@ -27,7 +27,7 @@
 #include "cont_set/polygon/private/priv.h"
 #include "cora/cont_set/polygon/polygon.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -84,6 +84,6 @@ Polygon Polygon::from(const ContSet &S) {
     return priv_polygon_of(pieces, like);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

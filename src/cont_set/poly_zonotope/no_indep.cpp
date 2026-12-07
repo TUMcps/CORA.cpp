@@ -25,7 +25,7 @@
 
 #include "cont_set/poly_zonotope/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -38,6 +38,6 @@ PolyZonotope PolyZonotope::no_indep() const {
     return {c_, G_, GI_.zeros_like({0, dim()}), E_, id_, detail::Verbatim{}};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

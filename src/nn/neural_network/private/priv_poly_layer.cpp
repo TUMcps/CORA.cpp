@@ -22,7 +22,9 @@
 #include <numeric>
 #include <ranges>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -424,6 +426,6 @@ void priv_layer_poly(PrivRows &r, Activation activation, const std::vector<int> 
     aux_store(r, h);
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

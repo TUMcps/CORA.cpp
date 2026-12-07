@@ -28,7 +28,7 @@
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/set.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -77,6 +77,6 @@ std::vector<Set> ContSet::decompose(const std::vector<std::array<int64_t, 2>> &b
     return parts;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

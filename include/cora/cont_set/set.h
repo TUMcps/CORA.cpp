@@ -29,7 +29,7 @@
 #include <type_traits>
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 /// A set whose class is known only at run time: an immutable value that holds any set class.
 class Set {
@@ -71,7 +71,7 @@ class Set {
     const S &as() const {
         if (!is<S>()) {
             CORA_FAIL(Error::wrong_value, "the set is a " + class_name() + ", not a " +
-                                              cora::class_name(S::kClassId) +
+                                              cora::sets::class_name(S::kClassId) +
                                               "; ask with is<...>() first");
         }
         return static_cast<const S &>(*set_);
@@ -132,6 +132,6 @@ S operator*(const S &s, double f) {
     return f * s;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -33,7 +33,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -77,6 +77,6 @@ bool Ellipsoid::isequal(const Ellipsoid &S, Tol tol_arg) const {
            within_tol(q_, S.q_, tol).min().item() != 0.0;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -48,17 +48,16 @@ struct Flow {
     /// The offset c of the flow, if it has one.
     std::optional<cora::Tensor> c;
     /// The input set U of the flow, if it has one.
-    std::optional<cora::Zonotope> U;
+    std::optional<cora::sets::Zonotope> U;
 };
 
 /// A location of a hybrid automaton: its flow, invariant and transitions.
 struct Location {
     /// The (transition, set) pairs, 0-based, whose guard may meet the set; the transitions into
     /// final_loc are skipped (`location.potInt`).
-    static std::vector<std::vector<int64_t>> pot_int(const std::vector<cora::Polytope> &guards,
-                                                     const std::vector<int64_t> &targets,
-                                                     int64_t final_loc,
-                                                     const std::vector<cora::Zonotope> &R);
+    static std::vector<std::vector<int64_t>>
+    pot_int(const std::vector<cora::sets::Polytope> &guards, const std::vector<int64_t> &targets,
+            int64_t final_loc, const std::vector<cora::sets::Zonotope> &R);
 
     /// The crossings of the hits, `[transition, sets...]` each, in CORA's order: the hits of each
     /// guard, split at the gaps of the set indices (`location.guardGroups`).
@@ -69,44 +68,46 @@ struct Location {
     /// definition. "pca" takes the sets R of the crossing and, for a hyperplane guard, its normal.
     static std::vector<cora::Tensor>
     calc_basis(int64_t n, const std::vector<std::string> &enclose,
-               const std::vector<cora::Zonotope> &R = {},
+               const std::vector<cora::sets::Zonotope> &R = {},
                const std::optional<cora::Tensor> &normal = std::nullopt);
 
     /// The indices of the sets that are not certified to have no outward flow through the
     /// hyperplane normal'x = d (`location.checkFlow`).
     static std::vector<int64_t> check_flow(const Flow &flow, const cora::Tensor &normal, double d,
-                                           const std::vector<cora::Zonotope> &R);
+                                           const std::vector<cora::sets::Zonotope> &R);
 
     /// The bundle with one box per basis of the cut of R0 and R by the hyperplane normal'x = gamma
     /// (`location.guardIntersect_zonoGirard`).
     static ZonoBundle guard_intersect_zono_girard(const std::vector<cora::Tensor> &Bs,
-                                                  const cora::Zonotope &R0,
-                                                  const std::vector<cora::Zonotope> &R,
+                                                  const cora::sets::Zonotope &R0,
+                                                  const std::vector<cora::sets::Zonotope> &R,
                                                   const cora::Tensor &normal, double gamma);
 
     /// The bundle with one box per basis of the parallelotope of the sets cut by the polytope
     /// guard, each cut boxed by the method box ("fm" with fm_passes passes, "cert", or "both";
     /// `location.guardIntersect_nondetGuard`).
     static ZonoBundle guard_intersect_nondet_guard(const std::vector<cora::Tensor> &Bs,
-                                                   const cora::Zonotope &R0,
-                                                   const std::vector<cora::Zonotope> &R,
-                                                   const cora::Polytope &guard, int64_t fm_passes,
+                                                   const cora::sets::Zonotope &R0,
+                                                   const std::vector<cora::sets::Zonotope> &R,
+                                                   const cora::sets::Polytope &guard,
+                                                   int64_t fm_passes,
                                                    const std::string &box = "fm");
 
     /// The same for the sets reduced to guard_order and cut one by one
     /// (`location.guardIntersect_conZonotope`).
     static ZonoBundle guard_intersect_con_zonotope(const std::vector<cora::Tensor> &Bs,
-                                                   const cora::Zonotope &R0,
-                                                   const std::vector<cora::Zonotope> &R,
-                                                   const cora::Polytope &guard, int64_t guard_order,
-                                                   int64_t fm_passes,
+                                                   const cora::sets::Zonotope &R0,
+                                                   const std::vector<cora::sets::Zonotope> &R,
+                                                   const cora::sets::Polytope &guard,
+                                                   int64_t guard_order, int64_t fm_passes,
                                                    const std::string &box = "fm");
 };
 
 /// A transition between two locations: guard, reset and target.
 struct Transition {
     /// W Rg + w (`transition.jump`).
-    static Zonotope jump(const cora::Tensor &W, const cora::Tensor &w, const cora::Zonotope &Rg);
+    static Zonotope jump(const cora::Tensor &W, const cora::Tensor &w,
+                         const cora::sets::Zonotope &Rg);
 };
 
 } // namespace cora::lean

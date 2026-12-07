@@ -43,7 +43,7 @@
 #include "global/blocks.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -189,6 +189,6 @@ ConZonotope ConZonotope::intersect_strip(const Tensor &C, const Tensor &phi, con
     return aux_with_strips(*this, Zonotope(c_, G_).intersect_strip(C, phi, y, aux), C, phi, y);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

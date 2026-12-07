@@ -47,7 +47,7 @@
 #include <cmath>
 #include <numeric>
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -393,6 +393,6 @@ NeuralNetwork::max_pool2d_layer(const std::array<int64_t, 2> &pool,
     return block;
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

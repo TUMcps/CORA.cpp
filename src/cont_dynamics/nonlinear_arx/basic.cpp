@@ -11,7 +11,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -27,6 +27,6 @@ Tensor NonlinearARX::next_output(const Tensor &window, const std::optional<Tenso
     return f_.dynamics(window, m_ > 0 ? inputs : std::nullopt);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

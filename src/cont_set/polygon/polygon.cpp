@@ -33,7 +33,7 @@
 #include <cmath>
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -190,6 +190,6 @@ Polygon::Polygon(const Tensor &V) : ContSet(kClassId) {
     }
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

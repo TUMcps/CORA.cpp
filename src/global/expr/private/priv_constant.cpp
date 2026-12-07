@@ -25,7 +25,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -39,6 +39,6 @@ CORA_FROM_NUMBERS Tensor priv_constant(const Tensor &like, double value) {
     return like.full_like(like.shape(), value);
 }
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

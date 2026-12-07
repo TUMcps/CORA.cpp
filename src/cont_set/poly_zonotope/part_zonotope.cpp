@@ -35,7 +35,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -181,6 +181,6 @@ PolyZonotope PolyZonotope::part_zonotope(const std::vector<int64_t> &ids) const 
             detail::Verbatim{}};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

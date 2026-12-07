@@ -30,7 +30,7 @@
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -54,6 +54,6 @@ Set Ellipsoid::lift_impl(int64_t N, const std::vector<int64_t> &proj) const {
     return lift(N, proj);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

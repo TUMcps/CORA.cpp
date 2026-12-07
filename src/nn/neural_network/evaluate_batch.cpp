@@ -41,7 +41,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -81,6 +81,6 @@ ZonotopeBatch NeuralNetwork::evaluate_zonotope_batch(const Tensor &c, const Tens
     return {out.c, out.G, out.dr};
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

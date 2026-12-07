@@ -17,7 +17,7 @@
 
 #include "cora/global/backend/torch.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -27,6 +27,6 @@ torch::Tensor priv_values(const NeuralNetwork &net, const torch::Tensor &x) {
     return to_torch(net.evaluate(from_torch(x)));
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

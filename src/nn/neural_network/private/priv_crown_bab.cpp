@@ -39,7 +39,7 @@
 #include <utility>
 #include <vector>
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -775,6 +775,6 @@ ZonoBounds priv_bounds_to(const ZonoBounds &bounds, DType dtype) {
     return copy;
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

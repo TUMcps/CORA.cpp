@@ -46,7 +46,7 @@
 #include <algorithm>
 #include <optional>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -317,6 +317,6 @@ bool Polytope::contains(const ContSet &S, const std::string &method, Tol tol_arg
     return aux_contains_by_form(*this, S, method, tol);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

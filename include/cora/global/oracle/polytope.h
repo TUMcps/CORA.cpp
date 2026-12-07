@@ -43,7 +43,7 @@ class Polytope {
   public:
     /// An exact polytope (empty error boxes) in the current dtype: its halfspaces if it has them,
     /// else its vertices.
-    Polytope(const cora::Polytope &P);
+    Polytope(const cora::sets::Polytope &P);
 
     /// The element type of the values.
     const std::string &dtype() const noexcept { return dtype_; }
@@ -55,10 +55,10 @@ class Polytope {
     bool exact() const;
 
     /// The nominal part as the oracle returns it; throws if a value is not a double.
-    cora::Polytope nominal() const;
+    cora::sets::Polytope nominal() const;
 
     /// nominal() when every error box is empty, else it throws.
-    cora::Polytope gather() const;
+    cora::sets::Polytope gather() const;
 
 
     // Halfspace form ---------------------------------------------------------------------------

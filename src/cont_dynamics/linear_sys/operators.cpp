@@ -9,7 +9,7 @@
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -23,6 +23,6 @@ namespace cora {
 /// Prints the matrices of the linear system.
 std::ostream &operator<<(std::ostream &out, const LinearSys &sys) { return out << sys.display(); }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

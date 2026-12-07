@@ -39,7 +39,9 @@
 #include "cora/global/backend/torch.h"
 #include "cora/global/error.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::nn::rl {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -169,6 +171,6 @@ BenchmarkResult benchmark(const Agent &agent, CtrlEnvironment &env, double pertu
     return out;
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -37,7 +37,7 @@
 #include "cont_set/taylm/private/priv_check_order.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -100,6 +100,6 @@ Taylm Taylm::from_range(double lo, double hi, int64_t vars, int max_order) {
     return t;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -36,7 +36,7 @@
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cora/global/error.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -136,6 +136,6 @@ std::pair<Tensor, Tensor> priv_fourier_motzkin(const Tensor &A, const Tensor &b,
     return {bl, bu};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

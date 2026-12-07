@@ -26,7 +26,7 @@
 #include <algorithm>
 #include <cstddef>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -157,6 +157,6 @@ double priv_area(const Piece &loop) {
     return twice / 2;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

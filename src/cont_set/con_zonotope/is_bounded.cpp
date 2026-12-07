@@ -23,7 +23,7 @@
 
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -38,6 +38,6 @@ bool ConZonotope::is_bounded() const {
 
 bool ConZonotope::is_bounded_impl() const { return is_bounded(); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

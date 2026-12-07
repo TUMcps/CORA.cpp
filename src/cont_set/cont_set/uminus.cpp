@@ -26,7 +26,7 @@
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/set.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -44,6 +44,6 @@ Set ContSet::uminus() const {
 
 Set ContSet::uminus_impl() const { return linear_map_impl(-center_impl().eye_like(dim_impl())); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

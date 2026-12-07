@@ -25,7 +25,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::specification {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -42,6 +42,6 @@ StlEndpoint StlInterval::supremum() const {
     return {upper_, rc_};
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

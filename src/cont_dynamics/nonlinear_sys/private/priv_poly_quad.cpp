@@ -38,7 +38,9 @@
 #include <algorithm>
 #include <cmath>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -199,7 +201,7 @@ PolyZonotope priv_poly_quad_map(const PolyZonotope &Z, const std::vector<Tensor>
             like.zeros_like({0, m}),
             std::move(E),
             A.ids(),
-            detail::Verbatim{}};
+            sets::detail::Verbatim{}};
 }
 
 // The second-order error --------------------------------------------------------------------------
@@ -253,6 +255,6 @@ SecondOrder priv_second_order_error(const Zonotope &Zdelta, const Zonotope &Zdif
     return {aux_matrix(Zdelta.center(), gens), s};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

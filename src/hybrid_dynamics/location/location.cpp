@@ -32,7 +32,7 @@
 
 #include <type_traits>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -132,6 +132,6 @@ Location::Location(std::string name, Region invariant, std::vector<Transition> t
     aux_validate(*this);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

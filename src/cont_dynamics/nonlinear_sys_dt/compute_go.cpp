@@ -38,7 +38,7 @@
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "cora/global/error.h"
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -87,6 +87,6 @@ GOModel NonlinearSysDT::compute_go(int64_t steps, const Tensor &x0,
     return priv_go_linearized(*this, x0, u_k, steps, 0, 0);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

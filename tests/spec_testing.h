@@ -27,18 +27,18 @@
 namespace test {
 
 /// The halfspace {x | a'x <= b} of the column a (n, 1) as a polytope.
-inline cora::Polytope halfspace(const cora::Tensor &a, double b) {
-    return cora::Polytope(a.matrix_transpose(), a.full_like({1}, b));
+inline cora::sets::Polytope halfspace(const cora::Tensor &a, double b) {
+    return cora::sets::Polytope(a.matrix_transpose(), a.full_like({1}, b));
 }
 
 /// The intersection of halfspaces (a, b), one row each.
-inline cora::Polytope polytope(const std::vector<std::pair<cora::Tensor, double>> &rows) {
+inline cora::sets::Polytope polytope(const std::vector<std::pair<cora::Tensor, double>> &rows) {
     std::vector<cora::Tensor> A, b;
     for (const auto &[a, offset] : rows) {
         A.push_back(a.matrix_transpose());
         b.push_back(a.full_like({1}, offset));
     }
-    return cora::Polytope(cora::Tensor::concat(A, -2), cora::Tensor::concat(b, -1));
+    return cora::sets::Polytope(cora::Tensor::concat(A, -2), cora::Tensor::concat(b, -1));
 }
 
 } // namespace test

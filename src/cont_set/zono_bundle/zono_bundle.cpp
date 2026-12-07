@@ -31,7 +31,7 @@
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cont_set/zono_bundle/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -45,6 +45,6 @@ ZonoBundle::ZonoBundle(std::vector<Zonotope> zonotopes)
     }
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

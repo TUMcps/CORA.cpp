@@ -13,7 +13,9 @@
 
 #include "cont_dynamics/linear_sys/private/priv_block.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -117,6 +119,6 @@ std::vector<Zonotope> priv_block_origin(const Tensor &like, const Blocks &blocks
     return out;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

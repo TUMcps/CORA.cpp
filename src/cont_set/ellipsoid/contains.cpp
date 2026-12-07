@@ -61,7 +61,7 @@
 #include <cmath>
 #include <numeric>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -331,6 +331,6 @@ bool Ellipsoid::contains(const Ellipsoid &S, const std::string &method, Tol tol_
         "contains: an ellipsoid in an ellipsoid is decided by an SDP, which is not available");
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

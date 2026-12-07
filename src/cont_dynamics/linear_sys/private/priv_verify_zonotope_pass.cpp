@@ -46,7 +46,7 @@
 #include <numeric>
 #include <utility>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -827,6 +827,6 @@ bool VerifyZonotopePass::witness(const VerifySpecSet &S, double t, const Vec &b,
     return true;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

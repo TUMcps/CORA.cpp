@@ -46,7 +46,7 @@
 #include "cora/global/within_tol.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -247,6 +247,6 @@ Ellipsoid::Ellipsoid(const PolyZonotope &)
           "Ellipsoid(PolyZonotope): CORA bounds the radius by a global optimization of the "
           "support function (contSet/@polyZonotope/ellipsoid.m)")) {}
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

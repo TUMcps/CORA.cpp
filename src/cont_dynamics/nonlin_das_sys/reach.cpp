@@ -34,7 +34,9 @@
 #include "cont_dynamics/linear_sys/private/priv.h"
 #include "cont_dynamics/nonlin_das_sys/private/priv.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -300,6 +302,6 @@ ReachSet<> NonlinDASys::reach(const ReachProblem<> &problem, const alg::DaeReach
     return R;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

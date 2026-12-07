@@ -34,7 +34,7 @@
 #include <functional>
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -193,6 +193,6 @@ Polytope Polytope::convex_hull(const Tensor &p) const {
     return aux_hull(*this, S);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -37,7 +37,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
@@ -101,6 +101,6 @@ Tensor Expr::eval_matrix(const std::vector<Expr> &exprs, std::size_t first, int6
     return Tensor::concat(row_tensors, -2);
 }
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

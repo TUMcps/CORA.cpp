@@ -29,7 +29,7 @@
 #include "global/format.h"
 #include "global/select.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -41,6 +41,6 @@ Set Capsule::project_impl(const std::vector<int64_t> &dims) const {
     return Capsule(Unchecked{}, P.matmul(cc()), P.matmul(gc()), rc(), empty_);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

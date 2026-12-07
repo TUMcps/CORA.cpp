@@ -33,7 +33,7 @@
 
 #include "cora/global/error.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -78,6 +78,6 @@ torch::Tensor Agent::explore(const torch::Tensor &observation, const torch::Tens
     return actor_->bounded() ? a.clamp(-1.0, 1.0) : a;
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

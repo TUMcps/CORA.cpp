@@ -20,7 +20,7 @@
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 
-namespace cora {
+namespace cora::sets {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Why the list is no bundle, if it is none: it is empty, or the zonotopes differ in dimension or
@@ -48,6 +48,6 @@ bool priv_bundle_is_empty(const ZonoBundle &bundle);
 /// lies in everything.
 bool priv_con_zonotope_in_zonotope(const ConZonotope &A, const Zonotope &B, double tol);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

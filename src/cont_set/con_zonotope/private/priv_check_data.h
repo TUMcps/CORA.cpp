@@ -13,11 +13,11 @@
 
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 
-namespace cora {
+namespace cora::sets {
 
 /// Why the data are no constrained zonotope, if they are none.
 void priv_check_data(const Tensor &c, const Tensor &G, const Tensor &A, const Tensor &b);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

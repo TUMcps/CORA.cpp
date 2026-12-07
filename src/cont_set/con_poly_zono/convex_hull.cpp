@@ -31,7 +31,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -110,6 +110,6 @@ ConPolyZono ConPolyZono::convex_hull(const ConPolyZono &S) const {
                     aux_exponents(X.exponents(), p, a), X.cons_.copies(a).cart_prod(row));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

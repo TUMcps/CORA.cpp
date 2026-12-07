@@ -26,7 +26,7 @@
 #include <utility>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 // The scalars -------------------------------------------------------------------------------------
 
 // Every rounded operation of CORALean's float layer is the machine's at nearest, in its order.
@@ -85,7 +85,7 @@ inline double priv_float_corr_coeff_low_tight(int i) {
 
 /// The largest row sum of the magnitudes of the entries, each sum nested to the right, floored at
 /// 0 (CORALean's normUpperBound).
-inline double priv_float_norm_upper_bound(const Interval &M) {
+inline double priv_float_norm_upper_bound(const sets::Interval &M) {
     const std::vector<double> lo = M.inf().data(), hi = M.sup().data();
     const std::size_t n = std::size_t(M.inf().size(-1)), rows = lo.size() / n;
     double nrm = 0;
@@ -100,14 +100,14 @@ inline double priv_float_norm_upper_bound(const Interval &M) {
 }
 
 /// The box scaled by a number within [lo, hi], the hull of the corner products.
-inline Interval priv_float_smul(const Interval &M, double lo, double hi) {
+inline sets::Interval priv_float_smul(const sets::Interval &M, double lo, double hi) {
     const Tensor a = Tensor::like(M.inf(), {lo}, {1, 1}), b = Tensor::like(M.inf(), {hi}, {1, 1});
-    return M.times(Interval::matrix(a, b));
+    return M.times(sets::Interval::matrix(a, b));
 }
 
 /// The interval matrix of the shape of `like` with every entry [-w, w].
-inline Interval priv_float_symmetric(const Tensor &like, double w) {
-    return Interval::matrix(like.zeros_like() - w, like.zeros_like() + w);
+inline sets::Interval priv_float_symmetric(const Tensor &like, double w) {
+    return sets::Interval::matrix(like.zeros_like() - w, like.zeros_like() + w);
 }
 
 
@@ -220,7 +220,7 @@ inline double priv_float_halved(double dt, int s) {
 /// The hull of the segments between matching points of Z1 and Z2 (CORALean's linComb): the paired
 /// generators (G1 + G2) / 2, then (G1 - G2) / 2, the surplus of either copied as it is, and the
 /// generator (c1 - c2) / 2. Equal counts of generators give linear_combination.
-inline Zonotope priv_lin_comb(const Zonotope &Z1, const Zonotope &Z2) {
+inline sets::Zonotope priv_lin_comb(const sets::Zonotope &Z1, const sets::Zonotope &Z2) {
     const Tensor &G1 = Z1.generators(), &G2 = Z2.generators();
     const int64_t m1 = G1.size(-2), m2 = G2.size(-2), common = std::min(m1, m2);
     const Tensor a = G1.slice(-2, 0, common), b = G2.slice(-2, 0, common);
@@ -236,6 +236,6 @@ inline Zonotope priv_lin_comb(const Zonotope &Z1, const Zonotope &Z2) {
     return {(Z1.center() + Z2.center()) / 2.0, Tensor::concat(parts, -2)};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

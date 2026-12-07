@@ -20,7 +20,9 @@
 #include <algorithm>
 #include <cmath>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -214,6 +216,6 @@ std::optional<FloatStep> priv_float_one_step(const Tensor &A, const Tensor &xs, 
     return stepper.step(xs, V, R, zonotope_order);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

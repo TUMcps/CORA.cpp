@@ -24,19 +24,19 @@
 #include <optional>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 // The reach of a location -------------------------------------------------------------------------
 
 /// A jump out of a location: the set after the reset, the target, and the time of the jump.
 struct GuardJump {
-    Set set;
+    sets::Set set;
     int64_t target;
     TimeRange time;
 };
 
 /// What the reach of one location returns (CORA's Rtemp, Rjump and res).
 struct LocationResult {
-    ReachSet<Set> R;
+    ReachSet<sets::Set> R;
     std::vector<GuardJump> jumps;
     bool verified = true;
 };
@@ -50,32 +50,32 @@ struct GuardHits {
 
 /// The input set in the state space, B U + c (U none: c alone), which the flow then adds as the
 /// input of the canonical system x' = A x + u; for a nonlinear flow the input set of f itself.
-Zonotope priv_state_input(const Location &loc, const std::optional<Zonotope> &U);
+sets::Zonotope priv_state_input(const Location &loc, const std::optional<sets::Zonotope> &U);
 
 /// The flow at the point x (n) with the input at the center of U_state (priv_state_input):
 /// A x + center of B U + c, or f(x, u).
 /// A LinParamSys flow fails with Error::not_supported, naming `what`.
-Tensor priv_flow_at(const Location &loc, const Tensor &x, const Zonotope &U_state,
+Tensor priv_flow_at(const Location &loc, const Tensor &x, const sets::Zonotope &U_state,
                     const char *what);
 
 /// The reach of one location from R0 at the times t_start up to t_final with the input set U (of
 /// the flow's B), the specifications `specs` that hold there, and no jumps into final_locations.
-LocationResult priv_location_reach(const Location &loc, int64_t index, const Set &R0,
+LocationResult priv_location_reach(const Location &loc, int64_t index, const sets::Set &R0,
                                    const TimeRange &t_start, double t_final,
-                                   const std::optional<Zonotope> &U, double time_step,
+                                   const std::optional<sets::Zonotope> &U, double time_step,
                                    const alg::HybridStandard &alg,
-                                   const std::vector<Specification> &specs,
+                                   const std::vector<specification::Specification> &specs,
                                    const std::vector<int64_t> &final_locations);
 
 
 // The guards --------------------------------------------------------------------------------------
 
 /// Whether a set (zonotope, bundle or polynomial zonotope) meets a polytope, CORA's 'approx'.
-bool priv_meets(const Polytope &P, const Set &S);
+bool priv_meets(const sets::Polytope &P, const sets::Set &S);
 
 /// The same for an invariant or a guard that is a polytope or a level set (CORA's isIntersecting_
 /// with 'approx' and 1e-8): the level set evaluates its constraints over the box of the set.
-bool priv_meets(const Region &R, const Set &S);
+bool priv_meets(const Region &R, const sets::Set &S);
 
 /// Whether the region is certainly empty (CORA's representsa(inv, 'emptySet')): a polytope by its
 /// constraints, a level set by the range of one constraint over the whole space.
@@ -86,11 +86,11 @@ bool priv_region_contains(const Region &R, const Tensor &c);
 
 /// Whether the set may meet the polytope of C: no row lies strictly beyond it (CORALean's test,
 /// `IsDisjoint` of a halfspace polytope and a zonotope; an equality is its two rows).
-bool priv_may_meet(const Polytope::Constraints &C, const Set &S);
+bool priv_may_meet(const sets::Polytope::Constraints &C, const sets::Set &S);
 
 /// The guards that the sets of R meet (CORA's potInt), with CORA's switch to the time-point set
 /// when a time-triggered hyperplane is hit exactly between two steps.
-GuardHits priv_pot_int(const Location &loc, const ReachSet<Set> &R,
+GuardHits priv_pot_int(const Location &loc, const ReachSet<sets::Set> &R,
                        const std::vector<int64_t> &final_locations, bool time_point_swap = true);
 
 /// One crossing of a guard: the transition and the indices of its sets, without gaps.
@@ -107,92 +107,96 @@ std::vector<GuardGroup> priv_guard_groups(const GuardHits &hits);
 /// that meet the same guard: the transition, the first and the last set index, the set.
 struct GuardIntersection {
     int64_t transition, first, last;
-    Set set;
+    sets::Set set;
 };
-std::vector<GuardIntersection> priv_guard_intersect(const Location &loc, const GuardHits &hits,
-                                                    const ReachSet<Set> &R, const Zonotope &U_state,
-                                                    const alg::GuardIntersect &method,
-                                                    bool check_flow = true, bool dense = false,
-                                                    bool certified = true);
+std::vector<GuardIntersection>
+priv_guard_intersect(const Location &loc, const GuardHits &hits, const ReachSet<sets::Set> &R,
+                     const sets::Zonotope &U_state, const alg::GuardIntersect &method,
+                     bool check_flow = true, bool dense = false, bool certified = true);
 
 /// The orthogonal bases of the enclosure (CORA's calcBasis), one per method of `enclose`.
-std::vector<Tensor> priv_calc_basis(const Location &loc, const std::vector<Set> &R,
-                                    const Polytope &guard, const std::vector<alg::Enclose> &enclose,
-                                    const Zonotope &U_state);
+std::vector<Tensor> priv_calc_basis(const Location &loc, const std::vector<sets::Set> &R,
+                                    const sets::Polytope &guard,
+                                    const std::vector<alg::Enclose> &enclose,
+                                    const sets::Zonotope &U_state);
 
 /// The sets whose flow may point into the hyperplane guard (CORA's checkFlow).
 /// With `certified`, a linear flow follows CORALean: the normal is oriented by an invariant row
 /// (none: no set is dropped) and a set is dropped only where the flow is certified inward.
-std::vector<Set> priv_check_flow(const Location &loc, const Polytope &guard,
-                                 const std::vector<Set> &R, const Zonotope &U_state,
-                                 bool certified = true);
+std::vector<sets::Set> priv_check_flow(const Location &loc, const sets::Polytope &guard,
+                                       const std::vector<sets::Set> &R,
+                                       const sets::Zonotope &U_state, bool certified = true);
 
 /// CORA's checkFlow for a level set guard: the sets whose flow along the outward gradient may be
 /// positive, by the flow at the center, else by Taylor models over the PCA box of the set.
 /// The orientation of the guard is decided by the center of the first set (aux_getOutside).
-std::vector<Set> priv_check_flow(const Location &loc, const LevelSet &guard,
-                                 const std::vector<Set> &R, const Zonotope &U_state);
+std::vector<sets::Set> priv_check_flow(const Location &loc, const sets::LevelSet &guard,
+                                       const std::vector<sets::Set> &R,
+                                       const sets::Zonotope &U_state);
 
 /// The same for the hyperplane a'x = d with the outward normal a (the caller's choice); `strict`
 /// drops a linear flow's set only at a flow certified below 0, else at at most 0.
-std::vector<Set> priv_check_flow_outward(const Location &loc, const Tensor &a, double d,
-                                         const std::vector<Set> &R, const Zonotope &U_state,
-                                         bool strict = false);
+std::vector<sets::Set> priv_check_flow_outward(const Location &loc, const Tensor &a, double d,
+                                               const std::vector<sets::Set> &R,
+                                               const sets::Zonotope &U_state, bool strict = false);
 
 /// The enclosures of the guard intersection of the sets R per basis (CORA's
 /// guardIntersect_zonoGirard, _nondetGuard and _conZonotope); none if it is empty.
-std::optional<Set> priv_guard_intersect_zono_girard(const std::vector<Set> &R,
-                                                    const Polytope &guard,
-                                                    const std::vector<Tensor> &B,
-                                                    bool dense = false);
-std::optional<Set> priv_guard_intersect_nondet_guard(const std::vector<Set> &R,
-                                                     const Polytope &guard,
-                                                     const std::vector<Tensor> &B, alg::CutBox box,
-                                                     int fm_passes, bool dense = false);
-std::optional<Set> priv_guard_intersect_con_zonotope(const std::vector<Set> &R,
-                                                     const Polytope &guard,
-                                                     const std::vector<Tensor> &B, int guard_order,
-                                                     alg::CutBox box, int fm_passes,
-                                                     bool dense = false);
+std::optional<sets::Set> priv_guard_intersect_zono_girard(const std::vector<sets::Set> &R,
+                                                          const sets::Polytope &guard,
+                                                          const std::vector<Tensor> &B,
+                                                          bool dense = false);
+std::optional<sets::Set> priv_guard_intersect_nondet_guard(const std::vector<sets::Set> &R,
+                                                           const sets::Polytope &guard,
+                                                           const std::vector<Tensor> &B,
+                                                           alg::CutBox box, int fm_passes,
+                                                           bool dense = false);
+std::optional<sets::Set> priv_guard_intersect_con_zonotope(const std::vector<sets::Set> &R,
+                                                           const sets::Polytope &guard,
+                                                           const std::vector<Tensor> &B,
+                                                           int guard_order, alg::CutBox box,
+                                                           int fm_passes, bool dense = false);
 
 /// The enclosure of a level set guard crossing (CORA's guardIntersect_levelSet); none if empty.
-std::optional<Set> priv_guard_intersect_level_set(const std::vector<Set> &R, const LevelSet &guard);
+std::optional<sets::Set> priv_guard_intersect_level_set(const std::vector<sets::Set> &R,
+                                                        const sets::LevelSet &guard);
 
 /// The box of a cut of a set by a polytope guard by the method (see alg::CutBox); empty if the
 /// cut has no point.
-Interval priv_box_cut(const ConZonotope::Cut &cut, alg::CutBox box, int fm_passes);
+sets::Interval priv_box_cut(const sets::ConZonotope::Cut &cut, alg::CutBox box, int fm_passes);
 
 /// A box as the vectors of its lower and its upper ends.
 using Box = std::pair<std::vector<double>, std::vector<double>>;
 
 /// The zonotope of a box, or of [lo, hi] (the vectors like `like`); dense keeps a generator per
 /// axis, a flat axis too, as CORALean's Interval.zonotope (CORA's drops the axes without a radius).
-Zonotope priv_box_zonotope(const Interval &box, bool dense);
-Zonotope priv_box_zonotope(const std::vector<double> &lo, const std::vector<double> &hi,
-                           const Tensor &like, bool dense);
+sets::Zonotope priv_box_zonotope(const sets::Interval &box, bool dense);
+sets::Zonotope priv_box_zonotope(const std::vector<double> &lo, const std::vector<double> &hi,
+                                 const Tensor &like, bool dense);
 
 /// The box [-r, r] of (I - B B') x over the states x of the sets R (CORALean's
 /// Location.orthDefectFloat), for a basis that is orthogonal only up to rounding; none where
 /// B B' = I exactly.
-std::optional<Zonotope> priv_defect(const Tensor &basis, const std::vector<Set> &R, bool dense);
+std::optional<sets::Zonotope> priv_defect(const Tensor &basis, const std::vector<sets::Set> &R,
+                                          bool dense);
 
 /// The zonotopes of a set: itself, or those of a bundle.
-std::vector<Zonotope> priv_zonotopes(const Set &S);
+std::vector<sets::Zonotope> priv_zonotopes(const sets::Set &S);
 
 /// One zonotope as itself, several as their bundle.
-Set priv_bundle(std::vector<Zonotope> parts);
+sets::Set priv_bundle(std::vector<sets::Zonotope> parts);
 
 /// The orthonormal basis (n, n) that CORA's gramSchmidt makes of the column a and the axes: the
 /// first column is a / |a| (global gram_schmidt as a matrix like a).
 Tensor priv_basis_of(const Tensor &a);
 
 /// The unit normal and offset of a hyperplane guard (its first equality).
-std::pair<Tensor, double> priv_hyperplane(const Polytope &guard);
+std::pair<Tensor, double> priv_hyperplane(const sets::Polytope &guard);
 
 /// The matrix A of a LinearSys flow; a LinParamSys has none to evaluate (CORA's getfcn needs the
 /// sampleMatrix of a simulation), nor a NonlinearSys, so `what` fails with Error::not_supported.
 const Tensor &priv_flow_matrix(const Location &loc, const char *what);
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

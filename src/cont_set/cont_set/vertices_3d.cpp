@@ -26,7 +26,7 @@
 #include "cora/cont_set/set.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -62,6 +62,6 @@ std::vector<std::vector<Point3>> ContSet::vertices_3d() const {
     return vertices_3d_impl();
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

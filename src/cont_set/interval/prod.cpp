@@ -30,7 +30,7 @@
 
 #include <tuple>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -76,6 +76,6 @@ Interval Interval::prod(std::optional<int> dim) const {
                       : from_matrix(lo.matrix_transpose(), hi.matrix_transpose());
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

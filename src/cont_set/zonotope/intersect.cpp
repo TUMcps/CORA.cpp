@@ -43,7 +43,7 @@
 
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -146,6 +146,6 @@ Zonotope Zonotope::intersect(const Interval &I, const std::string &method) const
     return aux_intersect(*this, I.zonotope(), method);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

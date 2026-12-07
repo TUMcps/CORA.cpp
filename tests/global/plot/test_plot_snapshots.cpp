@@ -15,6 +15,10 @@
 #include "spec_testing.h"
 
 using namespace cora;
+using namespace cora::sets;
+using namespace cora::dynamics;
+using namespace cora::specification;
+using namespace cora::plotting;
 using test::check_snapshot;
 using test::dump_layers;
 

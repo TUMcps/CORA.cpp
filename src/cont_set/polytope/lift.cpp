@@ -32,7 +32,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -73,6 +73,6 @@ Polytope Polytope::lift(int64_t N, const std::vector<int64_t> &dims) const {
 
 Set Polytope::lift_impl(int64_t N, const std::vector<int64_t> &proj) const { return lift(N, proj); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

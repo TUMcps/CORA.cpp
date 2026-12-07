@@ -41,7 +41,7 @@
 
 #include "cora/global/error.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -125,6 +125,6 @@ RlLoss actor_loss(const NeuralNetwork &actor, const NeuralNetwork &critic,
                       : aux_action_set_loss(actor, critic, state, noise, *set_actor);
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

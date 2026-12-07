@@ -30,7 +30,7 @@
 #include <sstream>
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -81,6 +81,6 @@ bool ConPolyZono::representsa(const std::string &type, Tol tol_arg) const {
                                         "zonotope (\"point\", \"emptySet\")");
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

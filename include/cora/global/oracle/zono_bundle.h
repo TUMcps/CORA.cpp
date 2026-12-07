@@ -39,7 +39,7 @@ namespace cora::lean {
 class ZonoBundle {
   public:
     /// An exact bundle (empty error boxes) in the current dtype.
-    ZonoBundle(const cora::ZonoBundle &bundle);
+    ZonoBundle(const cora::sets::ZonoBundle &bundle);
 
     /// The bundle of the zonotopes.
     explicit ZonoBundle(std::vector<Zonotope> zonotopes);
@@ -48,7 +48,7 @@ class ZonoBundle {
     const std::vector<Zonotope> &zonotopes() const noexcept { return Z_; }
 
     /// The nominal part of every member as a cora::ZonoBundle; throws if a value is not a double.
-    cora::ZonoBundle nominal() const;
+    cora::sets::ZonoBundle nominal() const;
 
 
     // Operations ---------------------------------------------------------------------------------

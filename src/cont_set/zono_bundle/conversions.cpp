@@ -16,7 +16,7 @@
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -25,6 +25,6 @@ ZonoBundle::ZonoBundle(const ConZonotope &cz) : ZonoBundle(cz.zono_bundle()) {}
 
 ZonoBundle::ZonoBundle(const Polytope &P) : ZonoBundle(P.zono_bundle()) {}
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

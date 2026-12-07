@@ -43,7 +43,7 @@
 #include "global/format.h"
 #include "nn/neural_network/private/priv_layers.h"
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -278,6 +278,6 @@ std::vector<NnBounds> NeuralNetwork::propagate_bounds(std::vector<NnBounds> boun
     return aux_propagate(layers_, activations_, std::move(bounds), first);
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

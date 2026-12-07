@@ -39,7 +39,7 @@
 #include "global/blocks.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -189,6 +189,6 @@ Ellipsoid Ellipsoid::cart_prod(const Tensor &p, const Ellipsoid &E, const std::s
     return aux_with_point(E, point, true);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

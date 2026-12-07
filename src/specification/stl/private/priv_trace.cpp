@@ -19,7 +19,7 @@
 #include <algorithm>
 #include <map>
 
-namespace cora {
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -142,6 +142,6 @@ double priv_eval(const StlExpr &e, const std::vector<std::string> &names, const 
     return a * b;
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

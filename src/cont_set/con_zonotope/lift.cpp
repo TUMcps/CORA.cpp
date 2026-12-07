@@ -29,7 +29,7 @@
 
 #include "cont_set/con_zonotope/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -50,6 +50,6 @@ Set ConZonotope::lift_impl(int64_t N, const std::vector<int64_t> &proj) const {
     return lift(N, proj);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -14,7 +14,7 @@
 #include <sstream>
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -32,6 +32,6 @@ Tensor ConPolyZono::rand_point_impl(int64_t, Rng &) const {
               "polynomial constraints (CORA's randPoint_ is not ported)");
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

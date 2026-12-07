@@ -28,7 +28,7 @@
 #include "cont_set/ellipsoid/private/priv.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -51,6 +51,6 @@ Tensor Ellipsoid::ball_radius() const {
     return values.slice(axis, dim() - 1, dim()).maximum(0.0).sqrt().reshape(batch);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -13,7 +13,7 @@
 
 #include "cont_set/interval/private/priv_embed.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -38,6 +38,6 @@ Interval priv_embed(const Interval &I, int64_t N, const std::vector<int64_t> &di
     return Interval::matrix(low.take(source, axis), high.take(source, axis));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

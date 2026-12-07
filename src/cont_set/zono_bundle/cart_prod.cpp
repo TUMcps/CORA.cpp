@@ -34,7 +34,7 @@
 #include "cont_set/zono_bundle/private/priv.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -149,6 +149,6 @@ ZonoBundle ZonoBundle::cart_prod(const Tensor &p, const ZonoBundle &bundle) {
     return aux_map(bundle, [&](const Zonotope &A) { return Zonotope::cart_prod(p, A); });
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

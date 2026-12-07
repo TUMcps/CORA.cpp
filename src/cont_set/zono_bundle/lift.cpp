@@ -27,7 +27,7 @@
 
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -68,6 +68,6 @@ Set ZonoBundle::lift_impl(int64_t N, const std::vector<int64_t> &proj) const {
     return lift(N, proj);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

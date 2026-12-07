@@ -13,10 +13,10 @@
 
 #include "cora/cont_set/taylm/taylm.h"
 
-namespace cora {
+namespace cora::sets {
 
 void priv_check_order(int max_order, const char *operation);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

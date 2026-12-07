@@ -24,7 +24,7 @@
 
 #include "cora/specification/stl.h"
 
-namespace cora {
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -107,6 +107,6 @@ std::string Stl::to_string() const {
     CORA_FAIL(Error::report_to_dev, "to_string: unknown formula kind");
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

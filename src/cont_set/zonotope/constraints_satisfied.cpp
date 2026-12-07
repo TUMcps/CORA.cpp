@@ -28,7 +28,7 @@
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -69,6 +69,6 @@ bool Zonotope::constraints_satisfied(const Tensor &C, const Tensor &d) const {
     return below.min().item() != 0;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

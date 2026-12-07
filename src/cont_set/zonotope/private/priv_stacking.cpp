@@ -13,7 +13,7 @@
 
 #include "cont_set/zonotope/private/priv_stacking.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -55,6 +55,6 @@ Tensor priv_no_generators(const Tensor &C) {
     return C.zeros_like(priv_replace_tail(C, 2, {0, C.size(-2), C.size(-1)}));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

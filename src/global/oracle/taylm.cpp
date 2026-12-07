@@ -49,7 +49,7 @@ Wire aux_wire(const Taylm &T) { return {T.to_json(), dtype()}; }
 
 // The model ----------------------------------------------------------------------------------
 
-Taylm::Taylm(const cora::Taylm &T)
+Taylm::Taylm(const cora::sets::Taylm &T)
     : vars_(T.num_vars()), max_order_(T.max_order()),
       terms_(T.coefficients().begin(), T.coefficients().end()), rem_(T.remainder()) {}
 
@@ -79,7 +79,7 @@ Taylm Taylm::from_model(const Reply &T) {
     out.vars_ = T.get<int64_t>("vars");
     out.max_order_ = int(T.get<int64_t>("maxOrder"));
     for (const Reply &term : T.list("terms")) {
-        cora::Taylm::Monomial m;
+        cora::sets::Taylm::Monomial m;
         for (const int64_t e : term.get<std::vector<int64_t>>("e")) {
             m.push_back(int(e));
         }

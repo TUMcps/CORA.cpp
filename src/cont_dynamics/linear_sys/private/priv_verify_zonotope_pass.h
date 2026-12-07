@@ -47,7 +47,7 @@
 #include <optional>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 
 // The system, the specifications and the grid -----------------------------------------------------
 
@@ -164,6 +164,6 @@ struct VerifyZonotopeTrace {
     LyapunovWeight weight;
 };
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

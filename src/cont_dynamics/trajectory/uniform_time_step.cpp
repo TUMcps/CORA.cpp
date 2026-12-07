@@ -36,7 +36,7 @@
 #include <cmath>
 #include <limits>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -147,6 +147,6 @@ Trajectory Trajectory::uniform_time_step(std::optional<double> time_step) const 
     return Trajectory(u, x, y, q, dt, name_);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

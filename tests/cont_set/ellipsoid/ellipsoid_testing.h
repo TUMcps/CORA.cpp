@@ -36,7 +36,7 @@ inline cora::Tensor normal_matrix(cora::Rng &rng, int64_t rows, int64_t cols, do
 }
 
 /// A random ellipsoid of n dimensions: rank r (default n, then Q is positive definite).
-inline cora::Ellipsoid random_ellipsoid(cora::Rng &rng, int64_t n, int64_t rank = -1) {
+inline cora::sets::Ellipsoid random_ellipsoid(cora::Rng &rng, int64_t n, int64_t rank = -1) {
     const int64_t r = rank < 0 ? n : rank;
     const cora::Tensor A = normal_matrix(rng, n, r);
     cora::Tensor Q = A.matmul(A.matrix_transpose());
@@ -65,7 +65,7 @@ inline cora::Tensor select_rows(const cora::Tensor &P, const std::vector<bool> &
 /// N points (N, n) of the ellipsoid, one per row: q + u r G for random unit directions u and r in
 /// [0, 1], or r = 1 (the boundary) if `boundary`. G keeps the generators longer than 1e-6 (the
 /// root of a zero singular value is rounding noise, which would lead off a degenerate ellipsoid).
-inline cora::Tensor ellipsoid_points(const cora::Ellipsoid &E, cora::Rng &rng, int64_t N,
+inline cora::Tensor ellipsoid_points(const cora::sets::Ellipsoid &E, cora::Rng &rng, int64_t N,
                                      bool boundary = false) {
     cora::Tensor G = E.generators();
     std::vector<bool> long_enough;
@@ -84,12 +84,12 @@ inline cora::Tensor ellipsoid_points(const cora::Ellipsoid &E, cora::Rng &rng, i
 }
 
 /// The ellipsoid norms of the rows of P around the center of E, on the host.
-inline std::vector<double> norms_of(const cora::Ellipsoid &E, const cora::Tensor &P) {
+inline std::vector<double> norms_of(const cora::sets::Ellipsoid &E, const cora::Tensor &P) {
     return E.ellipsoid_norm(P - E.q()).data();
 }
 
 /// Whether every row of P is in E up to the slack in its norm.
-inline bool all_inside(const cora::Ellipsoid &E, const cora::Tensor &P, double slack = 1e-9) {
+inline bool all_inside(const cora::sets::Ellipsoid &E, const cora::Tensor &P, double slack = 1e-9) {
     for (const double x : norms_of(E, P)) {
         if (!(x <= 1.0 + slack)) {
             return false;

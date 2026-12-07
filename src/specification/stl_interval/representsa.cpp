@@ -29,7 +29,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -81,6 +81,6 @@ bool StlInterval::representsa(const std::string &type, Tol tol) const {
     return !std::isinf(upper_) && within_tol((upper_ - lower_) / 2, 0.0, tl);
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

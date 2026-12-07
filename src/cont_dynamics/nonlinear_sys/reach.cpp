@@ -45,7 +45,9 @@
 #include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "cont_dynamics/nonlinear_sys/private/priv_poly_adaptive.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
@@ -401,6 +403,6 @@ ReachSet<PolyZonotope> NonlinearSys::reach(const ReachProblem<PolyZonotope> &pro
     return priv_reach_poly_adaptive(*this, problem, alg);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

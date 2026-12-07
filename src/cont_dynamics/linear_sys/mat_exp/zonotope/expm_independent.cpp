@@ -36,7 +36,9 @@
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 #include "global/format.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -61,6 +63,6 @@ Zonotope mat_exp::expm_independent(const Zonotope &A, int64_t max_order) {
     return sum + priv_from_interval_matrix(remainder);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

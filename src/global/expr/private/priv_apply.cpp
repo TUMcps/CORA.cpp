@@ -33,7 +33,9 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::tensor {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -151,6 +153,6 @@ Range priv_apply(const Expr::Node &n, const Range &a, const Range &b) {
     CORA_FAIL(Error::report_to_dev, "cora: an expression node of an unknown operation");
 }
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

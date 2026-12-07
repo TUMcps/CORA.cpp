@@ -33,7 +33,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -65,6 +65,6 @@ std::vector<std::optional<Range>> Expr::enclose_nonzero(const std::vector<Expr> 
     return out;
 }
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -28,7 +28,7 @@
 
 #include "cont_set/interval/private/priv_join.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -74,6 +74,6 @@ Interval priv_join(const std::vector<Interval> &Is, int dim) {
     return Interval::matrix(std::move(lo), std::move(hi));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

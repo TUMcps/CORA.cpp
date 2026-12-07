@@ -39,7 +39,7 @@
 #include "cont_set/capsule/private/priv.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -95,6 +95,6 @@ bool Capsule::is_intersecting(const Capsule &S, Tol tol_arg) const {
     return priv_all(present.multiply(meet));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

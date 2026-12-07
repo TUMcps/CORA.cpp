@@ -40,7 +40,7 @@
 #include <cmath>
 #include <limits>
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -158,6 +158,6 @@ std::unique_ptr<Loss> priv_set_loss(const SetOptions &options) {
     return std::make_unique<SetLoss>(options);
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

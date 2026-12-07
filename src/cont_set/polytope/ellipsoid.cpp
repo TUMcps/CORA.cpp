@@ -29,7 +29,7 @@
 
 #include "cont_set/polytope/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -75,6 +75,6 @@ Ellipsoid Polytope::ellipsoid(const std::string &method) const {
         priv_points_tensor(like, dim(), priv_polytope_vertices(*this)));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

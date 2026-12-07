@@ -19,7 +19,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -66,6 +66,6 @@ StlInterval::StlInterval(double lb, double ub, bool lc, bool rc) {
     empty_ = false;
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

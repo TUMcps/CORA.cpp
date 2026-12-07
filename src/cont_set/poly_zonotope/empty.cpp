@@ -27,7 +27,7 @@
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -60,6 +60,6 @@ CORA_FROM_NUMBERS PolyZonotope PolyZonotope::empty(int64_t n) {
         "center); use EmptySet");
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

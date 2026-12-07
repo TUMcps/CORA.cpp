@@ -38,7 +38,9 @@
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 #include "global/format.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -160,6 +162,6 @@ void mat_exp::check_continued_input(const std::string &name, const Interval &A, 
     }
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

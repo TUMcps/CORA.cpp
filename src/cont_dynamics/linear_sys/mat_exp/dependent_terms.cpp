@@ -34,7 +34,9 @@
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 #include "global/format.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -115,6 +117,6 @@ std::pair<Interval, Interval> mat_exp::dependent_terms(const Interval &A, double
             Interval::matrix(identity + w_lo, identity + w_hi).interval_matrix()};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -46,14 +46,14 @@
 #include <utility>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 // The problem and the results ---------------------------------------------------------------------
 
 /// A specification that holds on a time window (CORA's specification(S, type, time)); without a
 /// time it holds on the whole horizon, with t0 = t1 at one instant.
 struct TimedSpecification {
     /// The specification that the closed loop is checked against.
-    Specification spec;
+    specification::Specification spec;
     /// The time range of the specification, or the whole horizon.
     std::optional<std::pair<double, double>> time = std::nullopt;
 };
@@ -66,7 +66,7 @@ struct ClosedLoopOptions {
     /// The options of the plant's reachability algorithm.
     alg::Linearization plant;
     /// The options of the neural network's reachability algorithm.
-    NnOptions nn;
+    nn::NnOptions nn;
 };
 
 /// The verdict of verify (CORA's res): a violating simulation that the reach from its start
@@ -124,7 +124,7 @@ class NeurNetContrSys {
     // Data ----------------------------------------------------------------------------------------
 
     NonlinearSys plant_;       ///< the plant x' = f(x, u)
-    NeuralNetwork nn_;         ///< the network that gives the first inputs of the plant
+    nn::NeuralNetwork nn_;     ///< the network that gives the first inputs of the plant
     double dt_;                ///< the control period: the network output is held over it
     NonlinearSys closed_loop_; ///< the plant extended by the held network outputs as states with
                                ///< zero derivative
@@ -133,7 +133,7 @@ class NeurNetContrSys {
     // Construction --------------------------------------------------------------------------------
 
     /// The plant, its first nn.output_dim() inputs controlled by the network, sampled every dt.
-    NeurNetContrSys(NonlinearSys plant, NeuralNetwork nn, double dt);
+    NeurNetContrSys(NonlinearSys plant, nn::NeuralNetwork nn, double dt);
 
 
     // Basic ---------------------------------------------------------------------------------------
@@ -154,7 +154,7 @@ class NeurNetContrSys {
     const NonlinearSys &plant() const { return plant_; }
 
     /// The neural network controller.
-    const NeuralNetwork &network() const { return nn_; }
+    const nn::NeuralNetwork &network() const { return nn_; }
     /// The extended system (x, u_nn) with the external inputs (CORA's obj.sys).
     const NonlinearSys &closed_loop() const { return closed_loop_; }
 
@@ -168,36 +168,38 @@ class NeurNetContrSys {
 
     /// simulate from `points` random points of X0, the first fraction_vertices of them corners,
     /// each with a constant random external input of U (CORA's simulateRandom, type standard).
-    Trajectory simulate_random(const Zonotope &X0, const std::optional<Zonotope> &U, double t_final,
-                               double time_step, int64_t points, double fraction_vertices,
-                               Rng &rng) const;
+    Trajectory simulate_random(const sets::Zonotope &X0, const std::optional<sets::Zonotope> &U,
+                               double t_final, double time_step, int64_t points,
+                               double fraction_vertices, Rng &rng) const;
 
 
     // Reachability --------------------------------------------------------------------------------
 
     /// The reachable sets from X0 with the external input set U (none: no external input) up to
     /// t_final, on zonotopes or on polynomial zonotopes.
-    ReachSet<Zonotope> reach(const Zonotope &X0, const std::optional<Zonotope> &U, double t_final,
-                             const ClosedLoopOptions &options,
-                             const std::optional<TimedSpecification> &spec = std::nullopt) const;
+    ReachSet<sets::Zonotope>
+    reach(const sets::Zonotope &X0, const std::optional<sets::Zonotope> &U, double t_final,
+          const ClosedLoopOptions &options,
+          const std::optional<TimedSpecification> &spec = std::nullopt) const;
 
     /// The reachable sets of the closed loop from a polynomial zonotope of initial states.
-    ReachSet<PolyZonotope>
-    reach(const PolyZonotope &X0, const std::optional<Zonotope> &U, double t_final,
+    ReachSet<sets::PolyZonotope>
+    reach(const sets::PolyZonotope &X0, const std::optional<sets::Zonotope> &U, double t_final,
           const ClosedLoopOptions &options,
           const std::optional<TimedSpecification> &spec = std::nullopt) const;
 
     /// The same with several specifications, each on its own window; the run stops at the first
     /// step that violates one.
-    ReachSet<Zonotope> reach(const Zonotope &X0, const std::optional<Zonotope> &U, double t_final,
-                             const ClosedLoopOptions &options,
-                             const TimedSpecifications &specs) const;
+    ReachSet<sets::Zonotope> reach(const sets::Zonotope &X0, const std::optional<sets::Zonotope> &U,
+                                   double t_final, const ClosedLoopOptions &options,
+                                   const TimedSpecifications &specs) const;
 
     /// The reachable sets of the closed loop from a polynomial zonotope, with several
     /// specifications.
-    ReachSet<PolyZonotope> reach(const PolyZonotope &X0, const std::optional<Zonotope> &U,
-                                 double t_final, const ClosedLoopOptions &options,
-                                 const TimedSpecifications &specs) const;
+    ReachSet<sets::PolyZonotope> reach(const sets::PolyZonotope &X0,
+                                       const std::optional<sets::Zonotope> &U, double t_final,
+                                       const ClosedLoopOptions &options,
+                                       const TimedSpecifications &specs) const;
 
 
     // Verification --------------------------------------------------------------------------------
@@ -205,36 +207,38 @@ class NeurNetContrSys {
     /// CORA's verify: random simulations, a violating one is reached from its start (FALSIFIED if
     /// that reach does not verify), else the whole set is reached with the specifications, and
     /// split as `split` says if that does not verify (VERIFIED if every piece does).
-    ClosedLoopVerdict verify(const PolyZonotope &X0, const std::optional<Zonotope> &U,
+    ClosedLoopVerdict verify(const sets::PolyZonotope &X0, const std::optional<sets::Zonotope> &U,
                              double t_final, const ClosedLoopOptions &options,
                              const TimedSpecifications &specs, int64_t points, Rng &rng,
                              const VerifySplit &split = {}) const;
 
     /// Verifies a specification of the closed loop from a zonotope of initial states.
-    ClosedLoopVerdict verify(const Zonotope &X0, const std::optional<Zonotope> &U, double t_final,
-                             const ClosedLoopOptions &options, const TimedSpecifications &specs,
-                             int64_t points, Rng &rng, const VerifySplit &split = {}) const;
+    ClosedLoopVerdict verify(const sets::Zonotope &X0, const std::optional<sets::Zonotope> &U,
+                             double t_final, const ClosedLoopOptions &options,
+                             const TimedSpecifications &specs, int64_t points, Rng &rng,
+                             const VerifySplit &split = {}) const;
 
     /// Verifies a specification of the closed loop from a polynomial zonotope of initial states.
-    ClosedLoopVerdict verify(const PolyZonotope &X0, const std::optional<Zonotope> &U,
+    ClosedLoopVerdict verify(const sets::PolyZonotope &X0, const std::optional<sets::Zonotope> &U,
                              double t_final, const ClosedLoopOptions &options,
                              const TimedSpecification &spec, int64_t points, Rng &rng,
                              const VerifySplit &split = {}) const;
 
     /// Verifies a specification of the closed loop, with its own options.
-    ClosedLoopVerdict verify(const Zonotope &X0, const std::optional<Zonotope> &U, double t_final,
-                             const ClosedLoopOptions &options, const TimedSpecification &spec,
-                             int64_t points, Rng &rng, const VerifySplit &split = {}) const;
+    ClosedLoopVerdict verify(const sets::Zonotope &X0, const std::optional<sets::Zonotope> &U,
+                             double t_final, const ClosedLoopOptions &options,
+                             const TimedSpecification &spec, int64_t points, Rng &rng,
+                             const VerifySplit &split = {}) const;
 
     /// The pieces of the split of X0 (CORA's aux_VerifyRecursively, the first `levels` levels
     /// without reaching): the 2^levels boxes that cover X0, each cut at the dimension that
     /// split_dimension picks for it. Exposed for the coverage test.
-    std::vector<Interval> split_pieces(const Interval &box, int levels) const;
+    std::vector<sets::Interval> split_pieces(const sets::Interval &box, int levels) const;
     /// The dimension verify cuts a box at: the largest radius times mean(abs(sensitivity), 1) at
     /// the center, the first on ties.
-    int64_t split_dimension(const Interval &box) const;
+    int64_t split_dimension(const sets::Interval &box) const;
 };
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

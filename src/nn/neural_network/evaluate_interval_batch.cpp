@@ -37,7 +37,7 @@
 #include "global/format.h"
 #include "nn/neural_network/private/priv_layers.h"
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -86,6 +86,6 @@ std::pair<Tensor, Tensor> NeuralNetwork::evaluate_interval_batch(const Tensor &l
     return {lo, hi};
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

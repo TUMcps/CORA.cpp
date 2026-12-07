@@ -15,7 +15,7 @@
 
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -50,6 +50,6 @@ Zonotope priv_box_zonotope(const Interval &I) {
 
 Tensor priv_plus_zero(const Tensor &x) { return x + 0.0; }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

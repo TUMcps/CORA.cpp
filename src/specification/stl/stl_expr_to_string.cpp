@@ -30,7 +30,7 @@
 #include <cstdio>
 #include <sstream>
 
-namespace cora {
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -88,6 +88,6 @@ std::string StlExpr::to_string() const {
     CORA_FAIL(Error::report_to_dev, "to_string: an unknown expression kind");
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -25,12 +25,12 @@
 #include <cstdint>
 #include <vector>
 
-namespace cora {
+namespace cora::sets {
 
 bool priv_broadcastable(const std::vector<int64_t> &a, const std::vector<int64_t> &b);
 
 bool priv_fits_elements(const Tensor &x, const Interval &I);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -30,22 +30,23 @@
 namespace cora::lean {
 
 /// The wire form of an expression, a formula and an interval.
-Json stl_json(const StlExpr &e);
+Json stl_json(const specification::StlExpr &e);
 
 /// The wire form of an STL formula.
-Json stl_json(const Stl &phi);
+Json stl_json(const specification::Stl &phi);
 
 /// The wire form of an STL interval.
-Json stl_json(const StlInterval &I);
+Json stl_json(const specification::StlInterval &I);
 
 /// The number of variables the oracle is told: one past the largest index, at least 1.
-int64_t stl_variables(const Stl &phi);
+int64_t stl_variables(const specification::Stl &phi);
 
 /// `op` (stl.<name>) of the formula phi with `n` and further operands; the reply.
-Reply ask_stl(const char *op, const Stl &phi, std::vector<Operand> more = {});
+Reply ask_stl(const char *op, const specification::Stl &phi, std::vector<Operand> more = {});
 
 /// `op` (stlInterval.<name>) of the interval I with further operands; the reply.
-Reply ask_stl_interval(const char *op, const StlInterval &I, std::vector<Operand> more = {});
+Reply ask_stl_interval(const char *op, const specification::StlInterval &I,
+                       std::vector<Operand> more = {});
 
 } // namespace cora::lean
 

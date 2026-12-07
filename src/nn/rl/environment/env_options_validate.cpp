@@ -30,7 +30,7 @@
 
 #include "cora/global/error.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -56,6 +56,6 @@ void EnvOptions::validate(int64_t n) const {
     }
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

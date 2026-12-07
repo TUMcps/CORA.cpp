@@ -29,7 +29,7 @@
 #include <cstdio>
 #include <sstream>
 
-namespace cora {
+namespace cora::specification {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -60,6 +60,6 @@ std::vector<std::string> StlExpr::variable_names() const {
     return names;
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -35,7 +35,7 @@
 
 #include <tuple>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -112,6 +112,6 @@ Set Polytope::project_high_dim_impl(int64_t N, const std::vector<int64_t> &proj)
     return project_high_dim(N, proj);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

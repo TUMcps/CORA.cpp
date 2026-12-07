@@ -23,7 +23,7 @@
 
 #include "cora/specification/stl_interval.h"
 
-namespace cora {
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -53,6 +53,6 @@ StlInterval StlInterval::to_left() const {
     return {0, lower_, true, !lc_};
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

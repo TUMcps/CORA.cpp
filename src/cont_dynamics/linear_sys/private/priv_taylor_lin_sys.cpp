@@ -34,7 +34,9 @@
 #include <cmath>
 #include <limits>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -199,6 +201,6 @@ std::optional<Interval> TaylorLinSys::G(double dt) {
     return entry(dt).G;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -26,7 +26,7 @@
 
 #include "cont_set/con_zonotope/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
@@ -65,6 +65,6 @@ Interval ConZonotope::interval_impl() const {
     return aux_box(c_, H);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

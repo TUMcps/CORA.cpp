@@ -32,7 +32,7 @@
 #include "cont_set/con_poly_zono/private/priv.h"
 #include "cora/global/error.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -112,6 +112,6 @@ ConPolyZono ConPolyZono::compact(const std::optional<std::string> &method, Tol t
             C.reindex_vars(kept)};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

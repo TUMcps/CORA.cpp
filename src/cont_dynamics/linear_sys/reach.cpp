@@ -51,7 +51,9 @@
 #include "cont_dynamics/linear_sys/private/priv.h"
 #include "cont_dynamics/linear_sys/private/priv_krylov.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -193,6 +195,6 @@ ReachSet<> LinearSys::reach(const ReachProblem<> &problem, const alg::Krylov &al
     return aux_reach_krylov(*this, problem, alg, on_time_interval);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

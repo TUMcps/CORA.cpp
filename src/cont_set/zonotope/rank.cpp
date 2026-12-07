@@ -26,7 +26,7 @@
 
 #include "cora/cont_set/zonotope/zonotope.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -61,6 +61,6 @@ int64_t Zonotope::rank(Tol tol_arg) const {
     return nr_generators() == 0 ? 0 : G_.matrix_rank(tol);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

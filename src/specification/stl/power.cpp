@@ -27,7 +27,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -65,6 +65,6 @@ StlExpr StlExpr::power(double k) const {
     return StlExpr(std::shared_ptr<const StlExpr::Node>(node));
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

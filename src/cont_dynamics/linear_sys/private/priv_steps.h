@@ -33,10 +33,10 @@
 #include "cont_dynamics/linear_sys/private/priv_block.h"
 #include "cont_dynamics/linear_sys/private/priv_taylor_lin_sys.h"
 
-namespace cora {
+namespace cora::dynamics {
 
 /// A list of zonotopes, one per block.
-using BlockSets = std::vector<Zonotope>;
+using BlockSets = std::vector<sets::Zonotope>;
 
 struct BlockHomogeneous {
     BlockSets time_point, state_curvature;
@@ -63,7 +63,7 @@ struct StepAlgorithm {
 StepAlgorithm priv_step_algorithm(const char *op, const alg::LinearReach &alg);
 
 /// dt E, the remainder of the series of e^{A dt} that enters the input solutions.
-Interval priv_remainder(const LinearSys &sys, double time_step, int taylor_terms);
+sets::Interval priv_remainder(const LinearSys &sys, double time_step, int taylor_terms);
 
 /// The series sum_{eta=0}^{order} A^eta dt^(eta+1) / (eta+1)! as one matrix.
 Tensor priv_series(const LinearSys &sys, TaylorLinSys &taylor, double time_step, int taylor_terms);
@@ -78,19 +78,19 @@ BlockSets priv_homogeneous_interval(const BlockSets &Xb, const BlockSets &Htp,
 
 /// The solution at the end of the step of the input u(t) in U with the terms of A kept apart.
 BlockSets priv_particular_time_varying(const LinearSys &sys, TaylorLinSys &taylor,
-                                       const Blocks &blocks, const Zonotope &U, double time_step,
-                                       int taylor_terms);
+                                       const Blocks &blocks, const sets::Zonotope &U,
+                                       double time_step, int taylor_terms);
 
 /// The solution of the constant input in U (a point for one input) and its curvature.
 BlockConstant priv_particular_constant(const LinearSys &sys, TaylorLinSys &taylor,
-                                       const Blocks &blocks, const Zonotope &U, double time_step,
-                                       int taylor_terms);
+                                       const Blocks &blocks, const sets::Zonotope &U,
+                                       double time_step, int taylor_terms);
 
 /// One step from X with the input set U and the constant input u.
 BlockStep priv_one_step(const LinearSys &sys, TaylorLinSys &taylor, const Blocks &blocks,
-                        const Zonotope &X, const Zonotope &U, const Zonotope &u, double time_step,
-                        int taylor_terms);
+                        const sets::Zonotope &X, const sets::Zonotope &U, const sets::Zonotope &u,
+                        double time_step, int taylor_terms);
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

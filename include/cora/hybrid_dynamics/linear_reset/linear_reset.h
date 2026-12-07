@@ -29,7 +29,7 @@
 
 #include <optional>
 
-namespace cora {
+namespace cora::dynamics {
 
 /// The reset x+ = A x + B u + c of a transition.
 class LinearReset {
@@ -73,12 +73,13 @@ class LinearReset {
 
     /// The image A X + B U + c of a zonotope or a zonotope bundle X; U (a zonotope of the input)
     /// enters only with B.
-    Set evaluate(const ContSet &X, const std::optional<Zonotope> &U = std::nullopt) const;
+    sets::Set evaluate(const sets::ContSet &X,
+                       const std::optional<sets::Zonotope> &U = std::nullopt) const;
 
     /// The images A x + B u + c of the points x (..., n), with the inputs u (..., m) or one (m).
     Tensor evaluate(const Tensor &x, const std::optional<Tensor> &u = std::nullopt) const;
 };
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

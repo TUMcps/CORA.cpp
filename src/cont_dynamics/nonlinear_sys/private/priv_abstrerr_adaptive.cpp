@@ -40,7 +40,10 @@
 #include <algorithm>
 #include <cmath>
 
-namespace cora {
+using namespace cora::sets;
+using namespace cora::tensor;
+
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -278,6 +281,6 @@ Zonotope priv_abstr_err_adaptive(const NonlinearSys &sys, int kappa, const Tenso
     return (second + rest).reduce_adaptive(10 * red_factor);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

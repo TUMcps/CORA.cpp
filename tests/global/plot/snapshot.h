@@ -31,25 +31,25 @@ inline std::string snapshot_path(const std::string &source, const std::string &n
 }
 
 /// The layers of the figure as text: one line per layer, then one per polygon or face.
-inline std::string dump_layers(const cora::Figure &fig) {
+inline std::string dump_layers(const cora::plotting::Figure &fig) {
     std::ostringstream out;
     out.precision(9);
     out << "dimension " << fig.dimension << "\n";
-    for (const cora::Figure::Layer &l : fig.layers()) {
+    for (const cora::plotting::Figure::Layer &l : fig.layers()) {
         static const char *kinds[] = {"polygons", "polyline", "points", "region", "surface"};
         out << kinds[static_cast<int>(l.kind)] << " edge " << l.edge.hex() << " face "
             << l.face.hex() << " filled " << l.filled << " alpha " << l.face_alpha << " width "
             << l.line_width << " zorder " << l.zorder << " label '" << l.label << "'\n";
-        for (const cora::Outline &p : l.polygons) {
+        for (const cora::sets::Outline &p : l.polygons) {
             out << "  polygon";
-            for (const cora::Point &v : p) {
+            for (const cora::sets::Point &v : p) {
                 out << " " << v[0] << " " << v[1];
             }
             out << "\n";
         }
-        for (const std::vector<cora::Point3> &f : l.faces) {
+        for (const std::vector<cora::sets::Point3> &f : l.faces) {
             out << "  face";
-            for (const cora::Point3 &v : f) {
+            for (const cora::sets::Point3 &v : f) {
                 out << " " << v[0] << " " << v[1] << " " << v[2];
             }
             out << "\n";

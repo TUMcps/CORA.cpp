@@ -26,10 +26,10 @@
 namespace test {
 
 /// The shape matrix and center of an ellipsoid, as the outputs of a function.
-inline Inputs parts(const cora::Ellipsoid &E) { return {E.Q(), E.q()}; }
+inline Inputs parts(const cora::sets::Ellipsoid &E) { return {E.Q(), E.q()}; }
 
 /// The ellipsoid of the factor L (n, n) and the center q (n) from `first` on.
-inline cora::Ellipsoid ellipsoid_of(const Inputs &x, std::size_t first = 0) {
+inline cora::sets::Ellipsoid ellipsoid_of(const Inputs &x, std::size_t first = 0) {
     const cora::Tensor &L = x[first];
     const cora::Tensor LL = L.matmul(L.matrix_transpose());
     const cora::Tensor Q = (LL + LL.matrix_transpose()) * 0.5 + L.eye_like(L.shape()[0]) * 0.5;

@@ -37,7 +37,7 @@
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -105,6 +105,6 @@ Zonotope Ellipsoid::zonotope(const std::string &method,
     return Zonotope(q_, generators.matrix_transpose());
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

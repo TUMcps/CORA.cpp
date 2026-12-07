@@ -47,10 +47,13 @@
 #include <vector>
 
 namespace cora {
+class Rng;
+} // namespace cora
+
+namespace cora::sets {
 
 class Ellipsoid;
 class Polytope;
-class Rng;
 
 /// The capsule {c + g s + r b | |s| <= 1, |b|_2 <= 1}: a segment thickened by a ball.
 class Capsule : public ContSet {
@@ -308,6 +311,6 @@ class Capsule : public ContSet {
 
 /// C + S sums, and a point v translates, as CORA's plus; C - v translates by -v.
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -19,6 +19,7 @@
 #include <chrono>
 
 using namespace cora;
+using namespace cora::sets;
 using test::check;
 using test::vec;
 

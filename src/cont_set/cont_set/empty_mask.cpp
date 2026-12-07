@@ -28,7 +28,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -216,6 +216,6 @@ EmptyMask EmptyMask::stack(const std::vector<EmptyMask> &masks, const Shape &bat
     return {stacked, std::move(flags)};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

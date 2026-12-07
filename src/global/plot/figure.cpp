@@ -30,7 +30,9 @@
 #include <cmath>
 #include <utility>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::plotting {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -335,6 +337,6 @@ Figure &FigureGrid::at(int row, int col) {
     return const_cast<Figure &>(static_cast<const FigureGrid &>(*this).at(row, col));
 }
 
-} // namespace cora
+} // namespace cora::plotting
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

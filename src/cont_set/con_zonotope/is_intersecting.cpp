@@ -46,7 +46,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -183,6 +183,6 @@ bool ConZonotope::is_intersecting(const Tensor &p, const std::string &method, To
     return contains(p, "exact", tol);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

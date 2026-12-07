@@ -23,7 +23,9 @@
 
 #include <mutex>
 
-namespace cora {
+using namespace cora::tensor;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -99,6 +101,6 @@ NonlinDASys::NonlinDASys(const DaeDynamics &f, const DaeDynamics &g, int64_t n, 
     jacobian_ = aux_jacobian(f_, g_, n + p + m);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

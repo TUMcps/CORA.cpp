@@ -28,7 +28,7 @@
 #include <sstream>
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -38,6 +38,6 @@ Zonotope ConPolyZono::zonotope() const {
     return {c(), Tensor::concat({generators(), independent_generators()}, 0)};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

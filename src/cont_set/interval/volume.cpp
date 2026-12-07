@@ -29,7 +29,7 @@
 #include "cont_set/interval/private/priv_vec.h"
 #include "cora/cont_set/interval/interval.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -54,6 +54,6 @@ Tensor Interval::volume() const {
     return Tensor::where(degenerate, product.zeros_like(), product);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

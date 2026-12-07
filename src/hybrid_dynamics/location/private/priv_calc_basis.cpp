@@ -44,7 +44,9 @@
 #include <cmath>
 #include <numeric>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -278,6 +280,6 @@ std::vector<Tensor> priv_calc_basis(const Location &loc, const std::vector<Set> 
     return B;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

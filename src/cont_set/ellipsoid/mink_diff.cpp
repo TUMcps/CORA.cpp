@@ -38,7 +38,7 @@
 #include "cora/global/within_tol.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -139,6 +139,6 @@ Set Ellipsoid::mink_diff_impl(const ContSet &S2, const std::optional<std::string
     return mink_diff(E2);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

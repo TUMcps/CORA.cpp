@@ -26,7 +26,9 @@
 
 #include <cmath>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -182,6 +184,6 @@ const Set &Specification::set() const {
     return *set_;
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

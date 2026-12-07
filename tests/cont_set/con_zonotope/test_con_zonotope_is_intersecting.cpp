@@ -14,6 +14,7 @@
 #include "cora/cont_set/registry.h"
 
 using namespace cora;
+using namespace cora::sets;
 using test::check;
 using test::vec;
 
@@ -41,7 +42,8 @@ void is_intersecting_known(const std::string &b) {
     check(seg.is_intersecting(vec({0.5, 0.5})) && !seg.is_intersecting(vec({1.0, 1.0})),
           b + ": a point");
     check(!seg.is_intersecting(ConZonotope::empty(2)), b + ": the empty set");
-    check(Set(seg)->dim() == 2 && cora::is_intersecting(seg, meets), b + ": through the registry");
+    check(Set(seg)->dim() == 2 && cora::sets::is_intersecting(seg, meets),
+          b + ": through the registry");
 }
 
 } // namespace

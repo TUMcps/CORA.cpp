@@ -29,7 +29,9 @@
 #include <string>
 #include <utility>
 
-namespace cora {
+using namespace cora::tensor;
+
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -79,6 +81,6 @@ LevelSet PolyLevelSet::level_set() const {
     return {rows, p_, std::vector<CompOp>(std::size_t(m), CompOp::eq)};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

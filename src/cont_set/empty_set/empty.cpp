@@ -23,7 +23,7 @@
 
 #include "cora/cont_set/empty_set/empty_set.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -54,6 +54,6 @@ EmptySet EmptySet::empty(int64_t n) {
     return EmptySet(n);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

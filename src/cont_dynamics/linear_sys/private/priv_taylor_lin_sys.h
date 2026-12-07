@@ -29,7 +29,7 @@
 #include <optional>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 
 class TaylorLinSys {
   public:
@@ -57,17 +57,17 @@ class TaylorLinSys {
 
     /// The correction matrix of the state (Taylor sum to floating-point precision) as an
     /// interval matrix; empty if the sum has not converged after 75 terms.
-    std::optional<Interval> F(double dt);
+    std::optional<sets::Interval> F(double dt);
 
     /// The same for the input.
-    std::optional<Interval> G(double dt);
+    std::optional<sets::Interval> G(double dt);
 
   private:
     struct PerStep {
         double dt;
         std::vector<double> dtoverfac;
         std::optional<Tensor> e_adt;
-        std::optional<Interval> F, G;
+        std::optional<sets::Interval> F, G;
     };
 
     /// The cache entry for dt, created if needed; or null when only reading.
@@ -81,6 +81,6 @@ class TaylorLinSys {
     std::vector<PerStep> steps_;
 };
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

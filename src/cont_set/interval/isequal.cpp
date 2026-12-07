@@ -33,7 +33,7 @@
 #include "cora/global/within_tol.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -103,6 +103,6 @@ Mask Interval::isequal(const Tensor &p, Tol tol) const {
     return isequal(Interval(p, p, elem_rank_, {}), tol);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

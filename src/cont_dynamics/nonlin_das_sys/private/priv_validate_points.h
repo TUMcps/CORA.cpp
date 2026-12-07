@@ -13,12 +13,12 @@
 
 #include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
 
-namespace cora {
+namespace cora::dynamics {
 
 /// The checks of the points of an evaluation: the columns x, y and the inputs u.
 void priv_validate_points(const char *op, const Tensor &x, const Tensor &y, const Tensor &u,
                           int64_t n, int64_t p, int64_t m, int64_t columns);
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

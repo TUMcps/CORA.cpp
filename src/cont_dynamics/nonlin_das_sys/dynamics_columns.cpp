@@ -29,7 +29,9 @@
 
 #include <mutex>
 
-namespace cora {
+using namespace cora::tensor;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -58,6 +60,6 @@ Tensor NonlinDASys::dynamics_columns(const Tensor &x, const Tensor &y, const Ten
     return Tensor::concat(Expr::eval_tensor(f_, variables(x, y, u)), -1).matrix_transpose();
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -40,7 +40,7 @@
 #include <cmath>
 #include <numeric>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -719,6 +719,6 @@ bool priv_compact_all(HostH &H, double tol, bool &minimal) {
     return empty;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

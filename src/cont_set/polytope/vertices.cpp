@@ -31,7 +31,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -101,6 +101,6 @@ std::vector<std::vector<Point3>> Polytope::vertices_3d_impl() const {
     return {solid};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

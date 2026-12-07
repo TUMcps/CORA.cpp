@@ -37,7 +37,7 @@
 #include "cora/nn/neural_network/neural_network.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -96,6 +96,6 @@ ZonotopeBatch NeuralNetwork::reduce_generators(const ZonotopeBatch &Z, int64_t m
     return {Z.c, Tensor::concat({sorted.slice(1, 0, keep), diagonal}, 1), Z.dr};
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

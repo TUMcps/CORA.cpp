@@ -29,7 +29,7 @@
 #include "cont_set/cont_set/private/priv_noops.h"
 #include "cont_set/ellipsoid/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -99,6 +99,6 @@ Set Ellipsoid::enclose_impl(const ContSet &S2) const {
     aux_no_sdp_solver();
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

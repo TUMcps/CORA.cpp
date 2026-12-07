@@ -37,7 +37,10 @@
 #include <cmath>
 #include <deque>
 
-namespace cora {
+using namespace cora::sets;
+using namespace cora::specification;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -218,6 +221,6 @@ HybridReachSet HybridAutomaton::reach(const HybridReachProblem &problem,
     return out;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

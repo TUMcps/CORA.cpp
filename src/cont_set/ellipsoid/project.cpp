@@ -29,7 +29,7 @@
 #include "global/format.h"
 #include "global/select.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -45,6 +45,6 @@ Set Ellipsoid::project_impl(const std::vector<int64_t> &dims) const {
     return Ellipsoid(P.matmul(q_.expand_dims(-1)).squeeze(-1), priv_congruence(P, Q_), tol_);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

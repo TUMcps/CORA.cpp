@@ -39,7 +39,10 @@
 
 #include <cmath>
 
-namespace cora {
+using namespace cora::sets;
+using namespace cora::tensor;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -243,6 +246,6 @@ AbstractionError priv_abstrerr_lin(const NonlinearSys &sys, const Zonotope &R,
     return {aux_col(aux_abs_max(box.inf(), box.sup())), V};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

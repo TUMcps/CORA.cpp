@@ -65,7 +65,7 @@
 #include <cmath>
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -541,6 +541,6 @@ bool Polytope::is_intersecting(const Tensor &p, const std::string &method, Tol t
     return contains(p, method, tol);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -26,18 +26,18 @@ namespace test {
 
 /// CORA's intervalMatrix(I) of an Interval I (the set itself), (C) a point matrix and (C, D) the
 /// matrices C +- |D|.
-inline cora::Interval interval_matrix(const cora::Interval &I) { return I; }
-inline cora::Interval interval_matrix(const cora::Tensor &C) {
-    return cora::Interval::matrix(C, C);
+inline cora::sets::Interval interval_matrix(const cora::sets::Interval &I) { return I; }
+inline cora::sets::Interval interval_matrix(const cora::Tensor &C) {
+    return cora::sets::Interval::matrix(C, C);
 }
-inline cora::Interval interval_matrix(const cora::Tensor &C, const cora::Tensor &D) {
-    return cora::Interval::from_center_delta(C, D);
+inline cora::sets::Interval interval_matrix(const cora::Tensor &C, const cora::Tensor &D) {
+    return cora::sets::Interval::from_center_delta(C, D);
 }
 
 /// A = [[[1, 2], [-1, 1]], [[0, 3], [2, 2]]]: inf [[1, -1], [0, 2]], sup [[2, 1], [3, 2]].
-inline cora::Interval example() {
-    return cora::Interval::matrix(cora::Tensor::from_data({1, -1, 0, 2}, {2, 2}),
-                                  cora::Tensor::from_data({2, 1, 3, 2}, {2, 2}));
+inline cora::sets::Interval example() {
+    return cora::sets::Interval::matrix(cora::Tensor::from_data({1, -1, 0, 2}, {2, 2}),
+                                        cora::Tensor::from_data({2, 1, 3, 2}, {2, 2}));
 }
 
 /// The matrix of rows x cols numbers, row by row.
@@ -46,7 +46,7 @@ inline cora::Tensor matrix(const std::vector<double> &values, int64_t rows, int6
 }
 
 /// A random n x n matrix set: a center from N(0, 1/2) and half-widths from U[0, spread].
-inline cora::Interval random_matrix(cora::Rng &rng, int64_t n, double spread) {
+inline cora::sets::Interval random_matrix(cora::Rng &rng, int64_t n, double spread) {
     std::vector<double> c(n * n), d(n * n);
     rng.normal(c.data(), c.size(), 0.5);
     rng.uniform(d.data(), d.size(), 0.0, spread);
@@ -54,7 +54,7 @@ inline cora::Interval random_matrix(cora::Rng &rng, int64_t n, double spread) {
 }
 
 /// A random matrix of the set: every entry uniform between its bounds.
-inline cora::Tensor member(const cora::Interval &A, cora::Rng &rng) {
+inline cora::Tensor member(const cora::sets::Interval &A, cora::Rng &rng) {
     const int64_t rows = A.inf().size(-2), cols = A.inf().size(-1);
     std::vector<double> u(rows * cols);
     rng.uniform(u.data(), u.size(), 0.0, 1.0);

@@ -26,11 +26,11 @@
 
 #include "cora/cont_set/cont_set.h"
 
-namespace cora {
+namespace cora::sets {
 
 [[noreturn]] void priv_noops(const char *operation, const ContSet &S,
                              const ContSet *other = nullptr);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -25,7 +25,9 @@
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -83,6 +85,6 @@ void LinearSys::validate(const ReachProblem<> &problem) const {
     }
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

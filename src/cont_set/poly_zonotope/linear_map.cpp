@@ -30,7 +30,7 @@
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -96,6 +96,6 @@ PolyZonotope PolyZonotope::linear_map(const Interval &M) const {
 
 Set PolyZonotope::linear_map_impl(const Tensor &M) const { return linear_map(M); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

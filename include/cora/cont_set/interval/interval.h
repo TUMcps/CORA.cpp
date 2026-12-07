@@ -47,7 +47,7 @@
 #include <utility>
 #include <vector>
 
-namespace cora {
+namespace cora::sets {
 
 class Zonotope;
 
@@ -647,6 +647,6 @@ Interval operator*(const Interval &I, const Tensor &M);
 /// The product of two boxes.
 Interval operator*(const Interval &I, const Interval &I2);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

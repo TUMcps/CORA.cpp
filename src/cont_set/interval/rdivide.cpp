@@ -38,7 +38,7 @@
 
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -205,6 +205,6 @@ Interval Interval::rdivide(const Interval &denominator) const {
     return with(lo, hi);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -29,7 +29,7 @@
 #include "cora/global/error.h"
 #include "nn/train/private/priv_train.h"
 
-namespace cora {
+namespace cora::nn {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -50,6 +50,6 @@ TrainResult train(const NeuralNetwork &nn, const Tensor &x, const Tensor &t, con
 
 bool can_train() { return priv_can_train(); }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

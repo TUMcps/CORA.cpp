@@ -38,7 +38,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -83,6 +83,6 @@ ConformCheck LinearARX::isconform(const Trajectory &test_suite, const ReachProbl
     return c;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

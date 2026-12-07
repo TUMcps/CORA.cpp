@@ -23,7 +23,7 @@
 
 #include "cora/cont_set/interval/interval.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -36,6 +36,6 @@ Interval Interval::asinh() const {
     return with(inf_.asinh(), sup_.asinh());
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

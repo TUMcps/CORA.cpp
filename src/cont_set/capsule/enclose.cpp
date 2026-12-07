@@ -29,7 +29,7 @@
 #include "cont_set/cont_set/private/priv_noops.h"
 #include "cora/cont_set/capsule/capsule.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -94,6 +94,6 @@ Set Capsule::enclose_impl(const ContSet &S2) const {
     return enclose(static_cast<const Capsule &>(S2));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

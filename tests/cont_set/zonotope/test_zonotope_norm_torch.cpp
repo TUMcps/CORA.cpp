@@ -12,6 +12,7 @@
 #include "zonotope_gradients.h"
 
 using namespace cora;
+using namespace cora::sets;
 using test::Inputs;
 
 

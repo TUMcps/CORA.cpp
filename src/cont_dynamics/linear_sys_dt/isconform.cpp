@@ -45,7 +45,9 @@
 #include <cmath>
 #include <vector>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -125,6 +127,6 @@ ConformCheck LinearSysDT::isconform(const Trajectory &test_suite, const ReachPro
     return c;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

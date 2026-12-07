@@ -14,6 +14,7 @@
 #include "cont_set/zonotope/matrix_zonotope_testing.h"
 
 using namespace cora;
+using namespace cora::sets;
 using test::check;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //

@@ -32,7 +32,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -140,6 +140,6 @@ std::vector<Interval> Interval::partition(int64_t splits) const {
     return pieces;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -38,7 +38,7 @@
 #include <numeric>
 #include <string>
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -400,6 +400,6 @@ std::vector<int64_t> priv_rows_of(const std::vector<int64_t> &flat, int64_t cols
     return rows;
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

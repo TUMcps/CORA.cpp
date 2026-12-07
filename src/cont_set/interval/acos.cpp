@@ -25,7 +25,7 @@
 #include "cont_set/interval/private/priv_check_domain.h"
 #include "cora/cont_set/interval/interval.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -41,6 +41,6 @@ Interval Interval::acos() const {
     return with(sup_.acos(), inf_.acos());
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

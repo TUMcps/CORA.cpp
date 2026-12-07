@@ -34,7 +34,7 @@
 #include "cora/global/backend/torch.h"
 #include "cora/nn/train/custom_backward.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -61,6 +61,6 @@ SetValue evaluate_set(const NeuralNetwork &net, const torch::Tensor &c, const to
     return {to_torch(Y.c), to_torch(Y.G)};
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

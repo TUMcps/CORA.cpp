@@ -50,7 +50,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -79,6 +79,6 @@ std::vector<Range> Expr::enclose(const std::vector<Expr> &exprs, const std::vect
     return out;
 }
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

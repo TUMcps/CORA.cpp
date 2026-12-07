@@ -30,7 +30,7 @@
 
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -52,6 +52,6 @@ Tensor Ellipsoid::norm_impl(Tensor::Norm type, const std::string &) const {
     return Q_.eigh().first.max(static_cast<int>(Q_.ndim()) - 2).squeeze(-1).sqrt();
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

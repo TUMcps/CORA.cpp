@@ -38,7 +38,7 @@
 #include <numeric>
 #include <optional>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -188,6 +188,6 @@ Polytope Polytope::linear_map(const Tensor &M) const {
 
 Set Polytope::linear_map_impl(const Tensor &M) const { return linear_map(M); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

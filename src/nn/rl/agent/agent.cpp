@@ -39,7 +39,7 @@
 #include "cora/global/backend/torch.h"
 #include "cora/global/error.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -108,6 +108,6 @@ Td3Agent::Td3Agent(const NeuralNetwork &actor, const NeuralNetwork &critic1,
     td3_.validate();
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

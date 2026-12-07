@@ -28,7 +28,7 @@
 
 #include <mutex>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -67,6 +67,6 @@ Tensor NonlinDASys::newton_algebraic(const Tensor &x, const Tensor &y, const Ten
                                         std::to_string(kMaxNewton) + " steps");
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

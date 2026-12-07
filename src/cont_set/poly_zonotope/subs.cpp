@@ -36,7 +36,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -231,6 +231,6 @@ PolyZonotope PolyZonotope::subs(const PolyZonotope &inner,
     return aux_merge_and_fold(*this, terms, f.id);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

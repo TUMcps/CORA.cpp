@@ -16,7 +16,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -28,6 +28,6 @@ int64_t priv_random_dimension(Rng &rng, int64_t maximum) {
         maximum, 1 + static_cast<int64_t>(std::floor(static_cast<double>(maximum) * u)));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

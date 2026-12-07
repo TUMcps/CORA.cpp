@@ -23,6 +23,7 @@
 #include <algorithm>
 
 using namespace cora;
+using namespace cora::specification;
 namespace oracle = test::oracle;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //

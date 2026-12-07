@@ -32,7 +32,9 @@
 
 #include "cont_dynamics/linear_sys/private/priv_steps.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -71,6 +73,6 @@ ConstantSolution LinearSys::particular_solution_constant(const Zonotope &U, doub
     return {P.time_point[0], P.input_curvature[0], P.time_interval[0]};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

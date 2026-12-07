@@ -27,7 +27,7 @@
 
 #include "cont_set/polytope/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -52,6 +52,6 @@ Interval Polytope::interval_impl() const {
     return {priv_vector_tensor(A_, bounds->first), priv_vector_tensor(A_, bounds->second)};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

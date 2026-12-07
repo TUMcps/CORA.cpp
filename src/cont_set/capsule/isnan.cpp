@@ -27,7 +27,7 @@
 #include "cora/cont_set/capsule/capsule.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -40,6 +40,6 @@ bool Capsule::isnan() const {
     return false;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

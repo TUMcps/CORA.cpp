@@ -47,7 +47,7 @@
 #include <limits>
 #include <optional>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -337,12 +337,12 @@ bool Polytope::isequal(const ContSet &S, Tol tol_arg) const {
     }
     // 5. a set of lower precedence decides itself
     if (precedence(S.class_id()) < precedence(class_id())) {
-        return cora::isequal(S, *this, tol);
+        return cora::sets::isequal(S, *this, tol);
     }
     // 6. else by containment both ways
     return contains(S, "exact", tol) && less_equal(S, tol);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

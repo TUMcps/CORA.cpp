@@ -24,7 +24,7 @@
 #include "cora/global/error.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -72,6 +72,6 @@ Interval Interval::stack(const std::vector<Interval> &Is) {
             EmptyMask::stack(masks, Is[0].batch_shape())};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

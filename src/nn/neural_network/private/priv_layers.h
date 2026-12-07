@@ -38,7 +38,7 @@
 #include <utility>
 #include <vector>
 
-namespace cora {
+namespace cora::nn {
 
 /// The line of an activation over a range: y in slope x + offset +- radius.
 struct PrivLine {
@@ -63,7 +63,7 @@ struct PrivRows {
     Tensor c, G, GI, even;
     int64_t new_factors = 0;
     bool track = false;
-    Exponents E;
+    sets::Exponents E;
     std::vector<int64_t> ids, gi_src;
     int64_t last_id = 0;
 };
@@ -170,12 +170,12 @@ void priv_check_finite(const Tensor &l, const Tensor &u);
 bool priv_is_out_of_range(const std::exception &error);
 
 /// The mask (1, h) of the generators whose exponents are all even.
-Tensor priv_even_mask(const Tensor &like, const Exponents &E);
+Tensor priv_even_mask(const Tensor &like, const sets::Exponents &E);
 
 /// The layer of order k on tracked rows: reduction, the polynomial of every neuron, the errors.
 void priv_layer_poly(PrivRows &r, Activation activation, const std::vector<int> &orders,
                      bool errors_in_gi, const NnOptions &options, std::vector<double> *errors);
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -29,7 +29,7 @@
 #include "cont_dynamics/linear_sys/private/priv.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -170,6 +170,6 @@ Trajectory LinearSys::simulate(const SimulationProblem &problem,
     return Trajectory::from_points(points, {}, std::get<alg::Exact>(alg).time_step);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

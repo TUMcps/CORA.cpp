@@ -25,7 +25,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace cora {
+namespace cora::sets {
 
 /// The identity exponents of h generators on h factors.
 Exponents priv_identity_exponents(int64_t h);
@@ -46,6 +46,6 @@ Zonotope priv_box_zonotope(const Interval &I);
 /// as -0 is compared as +0.
 Tensor priv_plus_zero(const Tensor &x);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

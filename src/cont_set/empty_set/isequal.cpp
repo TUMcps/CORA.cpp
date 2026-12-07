@@ -28,7 +28,7 @@
 #include "cont_set/empty_set/private/priv_is_empty_set.h"
 #include "cora/cont_set/empty_set/empty_set.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -59,6 +59,6 @@ bool EmptySet::isequal(const ContSet &S, Tol tol_arg) const {
     return S.dim() == n_ && priv_is_empty_set(S);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

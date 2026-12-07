@@ -30,7 +30,9 @@
 
 #include <vector>
 
-namespace cora {
+using namespace cora::tensor;
+
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -54,6 +56,6 @@ NonlinearSysDT NonlinearARX::nonlinear_sys_dt() const {
     return NonlinearSysDT(step, dim(), (p_ + 1) * m_, time_step_);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

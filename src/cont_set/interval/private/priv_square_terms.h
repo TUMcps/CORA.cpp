@@ -25,12 +25,12 @@
 
 #include "cora/cont_set/interval/interval.h"
 
-namespace cora {
+namespace cora::sets {
 
 std::pair<Tensor, Tensor> priv_dependent_sums(const Interval &A);
 
 std::pair<Tensor, Tensor> priv_diagonal_pair_sums(const Interval &A);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

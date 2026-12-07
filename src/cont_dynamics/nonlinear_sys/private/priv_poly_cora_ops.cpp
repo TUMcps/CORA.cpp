@@ -37,7 +37,9 @@
 
 #include <algorithm>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -88,7 +90,7 @@ PolyZonotope aux_pick(const PolyZonotope &Z, const std::vector<int64_t> &dep,
             rows(Z.independent_generators(), ind),
             std::move(E),
             Z.ids(),
-            detail::Verbatim{}};
+            sets::detail::Verbatim{}};
 }
 
 } // namespace
@@ -101,7 +103,7 @@ PolyZonotope aux_pick(const PolyZonotope &Z, const std::vector<int64_t> &dep,
 PolyZonotope priv_poly_construct(const PolyZonotope &Z) {
     MergedColumns m = priv_merge_columns(Z.generators(), Z.exponents());
     return {Z.center(),     std::move(m.G), Z.independent_generators(),
-            std::move(m.E), Z.ids(),        detail::Verbatim{}};
+            std::move(m.E), Z.ids(),        sets::detail::Verbatim{}};
 }
 
 PolyZonotope priv_poly_enclose_shared(const PolyZonotope &A, const PolyZonotope &B) {
@@ -135,8 +137,8 @@ PolyZonotope priv_poly_enclose_shared(const PolyZonotope &A, const PolyZonotope 
         GI = Tensor::concat(
             {GI.slice(-2, 0, q), GI.slice(-2, 2 * q, 2 * q + 1), GI.slice(-2, q, 2 * q)}, -2);
     }
-    return priv_poly_construct(
-        {(A.center() + B.center()) * 0.5, G, GI, std::move(E), std::move(id), detail::Verbatim{}});
+    return priv_poly_construct({(A.center() + B.center()) * 0.5, G, GI, std::move(E), std::move(id),
+                                sets::detail::Verbatim{}});
 }
 
 
@@ -175,9 +177,9 @@ PolyZonotope priv_poly_reduce_cora(const PolyZonotope &Z, int order) {
     std::vector<int64_t> id = out.ids();
     priv_drop_unused_ids(E, id);
     return {out.center(), out.generators(), out.independent_generators(),
-            std::move(E), std::move(id),    detail::Verbatim{}};
+            std::move(E), std::move(id),    sets::detail::Verbatim{}};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -42,7 +42,7 @@
 
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -145,6 +145,6 @@ bool Interval::representsa(const std::string &type, Tol tol_arg) const {
     return aux_by_type(*this, type, tol);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

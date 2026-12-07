@@ -13,7 +13,7 @@
 
 #include "nn/rl/agent/private/priv_randn.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -25,6 +25,6 @@ torch::Tensor priv_randn(c10::IntArrayRef shape, torch::Generator &generator,
         .to(options);
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

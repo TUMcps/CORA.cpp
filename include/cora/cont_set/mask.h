@@ -31,7 +31,7 @@
 #include <string>
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 /// What a predicate answers for a batch of sets: one flag per member.
 class Mask {
@@ -66,6 +66,6 @@ class Mask {
     Tensor flags_;
 };
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

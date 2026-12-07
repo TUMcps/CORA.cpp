@@ -35,7 +35,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -86,6 +86,6 @@ LinearSysDT LinearSys::linear_sys_dt(double time_step) const {
                        std::nullopt, std::nullopt, std::nullopt, time_step);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

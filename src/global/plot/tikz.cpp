@@ -36,7 +36,9 @@
 #include <map>
 #include <sstream>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::plotting {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -603,6 +605,6 @@ void FigureGrid::save_tikz(const std::string &path, const TikzOptions &options) 
     aux_save(path, "FigureGrid::save_tikz", text, tables);
 }
 
-} // namespace cora
+} // namespace cora::plotting
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

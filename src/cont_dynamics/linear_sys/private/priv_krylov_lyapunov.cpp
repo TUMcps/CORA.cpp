@@ -45,7 +45,7 @@
 #include <chrono>
 #include <cmath>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -245,6 +245,6 @@ double RestartedBound::carry_min(double g, double bound) {
     return g <= bound ? g : (bound < g ? bound : g + bound);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -16,6 +16,7 @@
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 
 using namespace cora;
+using namespace cora::dynamics;
 using namespace test::steps;
 using test::check;
 

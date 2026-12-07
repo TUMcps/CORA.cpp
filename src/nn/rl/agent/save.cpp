@@ -38,7 +38,7 @@
 
 #include <torch/serialize.h>
 
-namespace cora {
+namespace cora::nn::rl {
 
 using torch::serialize::OutputArchive;
 
@@ -223,6 +223,6 @@ void Agent::save(const std::string &path, bool with_buffer) const {
     archive.save_to(path);
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

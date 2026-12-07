@@ -36,7 +36,9 @@
 #include <algorithm>
 #include <unordered_set>
 
-namespace cora {
+using namespace cora::tensor;
+
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -122,6 +124,6 @@ LevelSet LevelSet::empty(int64_t n) { return {Expr(1.0), n, CompOp::le}; }
 
 LevelSet LevelSet::inf(int64_t n) { return {Expr(-1.0), n, CompOp::le}; }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

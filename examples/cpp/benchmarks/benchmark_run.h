@@ -55,34 +55,34 @@ inline bool env_flag(const char *name) {
 
 /// The linear step of the nonlinear algorithms: CORACPP_LINEAR_STEP = closed_form (default), cora
 /// or coralean.
-inline cora::alg::LinearStep linear_step() {
+inline cora::dynamics::alg::LinearStep linear_step() {
     const char *value = std::getenv("CORACPP_LINEAR_STEP");
     const std::string name = value ? value : "closed_form";
     if (name == "cora") {
-        return cora::alg::LinearStep::cora;
+        return cora::dynamics::alg::LinearStep::cora;
     }
     if (name == "coralean") {
-        return cora::alg::LinearStep::coralean;
+        return cora::dynamics::alg::LinearStep::coralean;
     }
     if (name != "closed_form") {
         throw std::runtime_error("CORACPP_LINEAR_STEP must be cora, closed_form or coralean");
     }
-    return cora::alg::LinearStep::closed_form;
+    return cora::dynamics::alg::LinearStep::closed_form;
 }
 
 /// The error of a lin step: CORACPP_ERROR_BOUND = loop (default, CORA's, as CORALean's
 /// linReachLoopFloat) or region (CORALean's linReachFloat, which needs smaller time steps where its
 /// check fails).
-inline cora::alg::ErrorBound error_bound() {
+inline cora::dynamics::alg::ErrorBound error_bound() {
     const char *value = std::getenv("CORACPP_ERROR_BOUND");
     const std::string name = value ? value : "loop";
     if (name == "region") {
-        return cora::alg::ErrorBound::region;
+        return cora::dynamics::alg::ErrorBound::region;
     }
     if (name != "loop") {
         throw std::runtime_error("CORACPP_ERROR_BOUND must be loop or region");
     }
-    return cora::alg::ErrorBound::loop;
+    return cora::dynamics::alg::ErrorBound::loop;
 }
 
 /// Thrown by require_memory_gb: the instance is skipped, not failed.

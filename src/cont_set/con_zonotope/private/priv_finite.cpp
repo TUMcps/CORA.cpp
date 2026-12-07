@@ -18,7 +18,7 @@
 #include "global/blocks.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -31,6 +31,6 @@ bool priv_finite(const Tensor &t) {
     return t.detach().isfinite().sum().item() == double(t.numel());
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

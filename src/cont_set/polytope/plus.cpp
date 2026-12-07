@@ -38,7 +38,7 @@
 
 #include <tuple>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -192,6 +192,6 @@ Polytope Polytope::plus(const Tensor &v) const {
 Set Polytope::translate_impl(const Tensor &v) const { return plus(v); }
 
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

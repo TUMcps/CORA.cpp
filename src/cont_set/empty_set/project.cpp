@@ -23,7 +23,7 @@
 
 #include "cora/cont_set/empty_set/empty_set.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -33,6 +33,6 @@ Set EmptySet::project_impl(const std::vector<int64_t> &dims) const {
     return EmptySet(static_cast<int64_t>(dims.size()));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

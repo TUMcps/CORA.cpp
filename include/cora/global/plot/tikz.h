@@ -17,7 +17,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include <string>
 
-namespace cora {
+namespace cora::plotting {
 
 /// How a figure is written as pgfplots code. The text is the same for every call: numbers have a
 /// fixed number of decimals, layers keep their order, and nothing depends on the machine.
@@ -46,6 +46,6 @@ struct TikzOptions {
     std::string width = "", height = "";
 };
 
-} // namespace cora
+} // namespace cora::plotting
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

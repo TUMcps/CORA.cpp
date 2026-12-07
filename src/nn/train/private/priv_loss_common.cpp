@@ -27,7 +27,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::nn {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -149,6 +149,6 @@ Tensor TorchLoss::at_points(const NeuralNetwork &net, const Tensor &x, const Ten
     return from_torch(priv_objective(objective_, to_torch(t), priv_outputs(net, to_torch(x))));
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

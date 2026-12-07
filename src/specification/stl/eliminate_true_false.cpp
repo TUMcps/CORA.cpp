@@ -24,7 +24,7 @@
 #include "cora/global/error.h"
 #include "cora/specification/stl.h"
 
-namespace cora {
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -149,6 +149,6 @@ Stl Stl::eliminate_true_false() const {
     return aux_eliminate(*this);
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

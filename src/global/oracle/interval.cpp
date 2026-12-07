@@ -59,7 +59,7 @@ Interval::Interval(Tensor inf, Tensor sup) : inf_(std::move(inf)), sup_(std::mov
 }
 
 // CORA's empty box has bounds without columns (n, 0); CORA.cpp's flags its members in the mask
-Interval::Interval(const cora::Interval &I)
+Interval::Interval(const cora::sets::Interval &I)
     : Interval(I.is_empty() && I.elem_rank() == 1
                    ? from(I.inf().zeros_like({I.dim(), 0}), I.inf().zeros_like({I.dim(), 0}))
                    : from(I.inf(), I.sup())) {}
@@ -72,17 +72,17 @@ std::pair<cora::Tensor, cora::Tensor> Interval::gather() const {
     return {inf_.gather(), sup_.gather()};
 }
 
-cora::Interval Interval::gather_box() const {
+cora::sets::Interval Interval::gather_box() const {
     const auto [inf, sup] = gather();
     if (inf.size(-1) == 0) {
-        return cora::Interval::empty(inf.size(-2)); // CORA's empty (n, 0)
+        return cora::sets::Interval::empty(inf.size(-2)); // CORA's empty (n, 0)
     }
     return {inf.squeeze(-1), sup.squeeze(-1)};
 }
 
-cora::Interval Interval::gather_matrix() const {
+cora::sets::Interval Interval::gather_matrix() const {
     const auto [inf, sup] = gather();
-    return cora::Interval::matrix(inf, sup);
+    return cora::sets::Interval::matrix(inf, sup);
 }
 
 Json Interval::to_json() const {

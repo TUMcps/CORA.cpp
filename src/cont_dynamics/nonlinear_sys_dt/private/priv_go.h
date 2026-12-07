@@ -23,7 +23,7 @@
 
 #include <optional>
 
-namespace cora {
+namespace cora::dynamics {
 
 /// The GO model of K time points along the run from x0 (n) under the inputs u (K, m + r + s) =
 /// [u; w; v] (r: w of n components added to the next state, s: v of p added to the output; 0:
@@ -31,6 +31,6 @@ namespace cora {
 GOModel priv_go_linearized(const NonlinearSysDT &sys, const Tensor &x0,
                            const std::optional<Tensor> &u, int64_t K, int64_t r, int64_t s);
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

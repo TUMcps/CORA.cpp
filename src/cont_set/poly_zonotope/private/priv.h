@@ -23,7 +23,7 @@
 
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 
-namespace cora {
+namespace cora::sets {
 
 /// The generators and exponents after the merge of equal columns.
 struct MergedColumns {
@@ -122,6 +122,6 @@ struct ExpandedColumns {
 ExpandedColumns priv_get_subset_expand(const Tensor &G, const Exponents &E, std::size_t k,
                                        double cen, double rad);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -42,9 +42,12 @@
 #include <vector>
 
 namespace cora {
+class Rng;
+} // namespace cora
+
+namespace cora::sets {
 
 class Fullspace;
-class Rng;
 
 /// The empty set of n dimensions.
 class EmptySet : public detail::DimensionSet {
@@ -172,6 +175,6 @@ class EmptySet : public detail::DimensionSet {
 // Operators, as CORA writes them: a matrix or a number times the empty set.
 EmptySet operator*(double s, const EmptySet &E);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

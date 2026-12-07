@@ -27,7 +27,7 @@
 #include "cora/cont_set/polytope/polytope.h"
 #include "cont_set/zono_bundle/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -58,6 +58,6 @@ Polytope ZonoBundle::polytope() const {
     return P;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -31,7 +31,7 @@
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -41,6 +41,6 @@ Tensor priv_range_factor(const Ellipsoid &E) {
     return priv_generator_columns(E.Q()).slice(1, 0, rank);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

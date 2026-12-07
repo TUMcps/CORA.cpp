@@ -27,7 +27,7 @@
 #include <utility>
 #include <vector>
 
-namespace cora {
+namespace cora::sets {
 
 /// Which members of a batch of sets are the empty set.
 class EmptyMask {
@@ -79,6 +79,6 @@ class EmptyMask {
     std::vector<uint8_t> flags_; // one per member (mixed only)
 };
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

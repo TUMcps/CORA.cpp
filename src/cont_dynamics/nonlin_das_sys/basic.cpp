@@ -12,7 +12,7 @@
 
 #include <mutex>
 
-namespace cora {
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -30,6 +30,6 @@ Tensor NonlinDASys::dynamics(const Tensor &x, const Tensor &y, const Tensor &u) 
     });
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -26,11 +26,11 @@
 
 #include <cstdint>
 
-namespace cora {
+namespace cora::sets {
 
 /// A dimension uniform in 1..maximum (CORA's randi(maximum)).
 int64_t priv_random_dimension(Rng &rng, int64_t maximum = 10);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

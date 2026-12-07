@@ -26,11 +26,11 @@
 
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 std::pair<Tensor, Tensor> priv_times(const Tensor &a_inf, const Tensor &a_sup, const Tensor &b_inf,
                                      const Tensor &b_sup);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

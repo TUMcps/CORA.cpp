@@ -43,7 +43,7 @@ namespace {
 bool aux_negative_zero(double x) { return x == 0.0 && std::signbit(x); }
 
 /// CORA.cpp's model against the oracle's: the terms in order, the remainder, no error box.
-void aux_check(const std::string &what, const cora::Taylm &mine, const lean::Taylm &theirs) {
+void aux_check(const std::string &what, const cora::sets::Taylm &mine, const lean::Taylm &theirs) {
     const auto &terms = theirs.terms();
     test::check(mine.coefficients().size() == terms.size(), what + ": the number of terms");
     std::size_t i = 0;
@@ -66,20 +66,24 @@ void aux_check(const std::string &what, const cora::Taylm &mine, const lean::Tay
 
 /// The operands: the coordinates of a box and of a zonotope, and products of them, which
 /// truncate at the order and leave a remainder.
-std::vector<cora::Taylm> aux_models(oracle::Random &rnd, int max_order) {
-    std::vector<cora::Taylm> out;
-    const std::vector<cora::Taylm> x = cora::Taylm::from_interval(rnd.box(3), max_order);
+std::vector<cora::sets::Taylm> aux_models(oracle::Random &rnd, int max_order) {
+    std::vector<cora::sets::Taylm> out;
+    const std::vector<cora::sets::Taylm> x =
+        cora::sets::Taylm::from_interval(rnd.box(3), max_order);
     out.insert(out.end(), x.begin(), x.end());
     out.push_back(x[0].times(x[1]).plus(x[2]));
     out.push_back(x[0].plus(x[1]).power(max_order + 1));
     out.push_back(x[2].times(x[2]).times(x[0].minus(x[1])).power(2));
-    const std::vector<cora::Taylm> z = cora::Taylm::from_zonotope(rnd.zonotope(2, 3), max_order);
+    const std::vector<cora::sets::Taylm> z =
+        cora::sets::Taylm::from_zonotope(rnd.zonotope(2, 3), max_order);
     out.push_back(z[0].times(z[1]).power(2));
     return out;
 }
 
 /// The operands with a nonzero remainder at both ends: their negation has no -0.
-bool aux_signed(const cora::Taylm &T) { return T.remainder()[0] != 0 && T.remainder()[1] != 0; }
+bool aux_signed(const cora::sets::Taylm &T) {
+    return T.remainder()[0] != 0 && T.remainder()[1] != 0;
+}
 
 } // namespace
 
@@ -93,21 +97,21 @@ int main() {
 
     // the sums: equal monomials merged in the map, the remainders added
     oracle::run("taylm.plus", [](oracle::Random &rnd) {
-        const std::vector<cora::Taylm> T = aux_models(rnd, 3);
+        const std::vector<cora::sets::Taylm> T = aux_models(rnd, 3);
         for (std::size_t a = 0; a < T.size(); ++a) {
             for (std::size_t b = a % 2; b < T.size(); b += 2) {
                 aux_check("plus", T[a].plus(T[b]), lean::Taylm(T[a]).plus(lean::Taylm(T[b])));
             }
         }
         const double s = rnd.scalar();
-        for (const cora::Taylm &t : T) {
+        for (const cora::sets::Taylm &t : T) {
             aux_check("plus s", t.plus(s), lean::Taylm(t).plus(s));
         }
     });
 
     // the differences: the second negated, then the sum
     oracle::run("taylm.minus", [](oracle::Random &rnd) {
-        const std::vector<cora::Taylm> T = aux_models(rnd, 3);
+        const std::vector<cora::sets::Taylm> T = aux_models(rnd, 3);
         for (std::size_t a = 0; a < T.size(); ++a) {
             for (std::size_t b = 0; b < T.size(); ++b) {
                 if (a != b && aux_signed(T[b])) {
@@ -117,13 +121,13 @@ int main() {
             }
         }
         const double s = rnd.scalar();
-        for (const cora::Taylm &t : T) {
+        for (const cora::sets::Taylm &t : T) {
             aux_check("minus s", t.minus(s), lean::Taylm(t).minus(s));
         }
     });
 
     oracle::run("taylm.uminus", [](oracle::Random &rnd) {
-        for (const cora::Taylm &t : aux_models(rnd, 3)) {
+        for (const cora::sets::Taylm &t : aux_models(rnd, 3)) {
             if (aux_signed(t)) {
                 aux_check("uminus", t.uminus(), lean::Taylm(t).uminus());
             }
@@ -131,7 +135,7 @@ int main() {
     });
 
     oracle::run("taylm.uplus", [](oracle::Random &rnd) {
-        for (const cora::Taylm &t : aux_models(rnd, 3)) {
+        for (const cora::sets::Taylm &t : aux_models(rnd, 3)) {
             aux_check("uplus", t.uplus(), lean::Taylm(t).uplus());
         }
     });
@@ -139,14 +143,14 @@ int main() {
     // the products at the first model's order, which CORA.cpp truncates at, and with a number
     oracle::run("taylm.times", [](oracle::Random &rnd) {
         for (const int order : {2, 3, 6}) {
-            const std::vector<cora::Taylm> T = aux_models(rnd, order);
+            const std::vector<cora::sets::Taylm> T = aux_models(rnd, order);
             for (std::size_t a = 0; a < T.size(); ++a) {
                 for (std::size_t b = 0; b < T.size(); ++b) {
                     aux_check("times", T[a].times(T[b]),
                               lean::Taylm(T[a]).times(lean::Taylm(T[b]), T[a].max_order()));
                 }
             }
-            for (const cora::Taylm &t : T) {
+            for (const cora::sets::Taylm &t : T) {
                 const double s = rnd.scalar();
                 if (s > 0 || aux_signed(t)) {
                     aux_check("times s", t.times(s), lean::Taylm(t).times(s));
@@ -158,8 +162,8 @@ int main() {
     // the powers by binary exponentiation, the zeroth one included
     oracle::run("taylm.power", [](oracle::Random &rnd) {
         for (const int order : {2, 6}) {
-            const std::vector<cora::Taylm> T = aux_models(rnd, order);
-            for (const cora::Taylm &t : T) {
+            const std::vector<cora::sets::Taylm> T = aux_models(rnd, order);
+            for (const cora::sets::Taylm &t : T) {
                 for (const int k : {0, 1, 2, 3, 5, 8}) {
                     aux_check("power " + std::to_string(k), t.power(k), lean::Taylm(t).power(k));
                 }
@@ -169,7 +173,7 @@ int main() {
 
     // the range by the monomial bounds, CORA's method "int"
     oracle::run("taylm.interval", [](oracle::Random &rnd) {
-        for (const cora::Taylm &t : aux_models(rnd, 3)) {
+        for (const cora::sets::Taylm &t : aux_models(rnd, 3)) {
             const auto mine = t.bounds();
             const auto theirs = lean::Taylm(t).bounds();
             oracle::check("interval inf", mine[0], theirs[0]);

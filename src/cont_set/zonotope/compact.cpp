@@ -33,7 +33,7 @@
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/within_tol.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -168,6 +168,6 @@ Set Zonotope::compact_impl(const std::optional<std::string> &method, Tol tol) co
     return compact(method, tol);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

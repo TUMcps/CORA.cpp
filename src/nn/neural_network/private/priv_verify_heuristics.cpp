@@ -33,7 +33,7 @@
 #include <limits>
 #include <mutex>
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -274,6 +274,6 @@ Tensor priv_compute_heuristic(const std::string &name, const HeuristicInputs &in
     return score;
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

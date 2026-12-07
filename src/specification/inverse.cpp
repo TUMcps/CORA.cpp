@@ -25,7 +25,9 @@
 #include "cora/specification/specification.h"
 #include "specification/private/priv_polytope_of.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -144,6 +146,6 @@ std::vector<Specification> inverse(const std::vector<Specification> &specs) {
     return aux_unsafe_specifications(unsafe);
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

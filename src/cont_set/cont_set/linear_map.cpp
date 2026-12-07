@@ -27,7 +27,7 @@
 #include "cora/cont_set/set.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -64,6 +64,6 @@ Set ContSet::linear_map(const Tensor &M) const {
 
 Set ContSet::linear_map_impl(const Tensor &) const { priv_noops("linear_map", *this); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

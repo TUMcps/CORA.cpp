@@ -51,7 +51,9 @@
 #include <tuple>
 #include <utility>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -518,6 +520,6 @@ ReducedNetwork NeuralNetwork::compute_reduced_network(const Zonotope &X,
     return aux_reduced_network(c, rate, before, S);
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

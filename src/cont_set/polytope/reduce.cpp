@@ -30,7 +30,7 @@
 
 #include "cont_set/polytope/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -105,6 +105,6 @@ Polytope Polytope::reduce(int order, const std::string &method, Rng *rng_arg) co
 
 Set Polytope::reduce_impl(int order) const { return reduce(order, "rand"); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

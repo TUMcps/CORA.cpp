@@ -20,7 +20,7 @@
 #include <array>
 #include <mutex>
 
-namespace cora {
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -31,6 +31,6 @@ bool priv_is_matrix(const Tensor &x, int64_t n, int64_t columns) {
            (columns < 0 || x.shape()[1] == columns);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

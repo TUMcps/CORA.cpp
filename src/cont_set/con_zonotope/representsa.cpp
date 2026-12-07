@@ -38,7 +38,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include <optional>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -124,6 +124,6 @@ bool ConZonotope::representsa(const std::string &type, Tol tol_arg) const {
     return aux_by_shape(*this, type, tol);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

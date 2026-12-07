@@ -31,7 +31,7 @@
 #include "cont_set/polytope/private/priv.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -83,6 +83,6 @@ Polytope Polytope::reduce_over_domain(const Interval &dom, const std::string &ty
     return {reduced.expand_dims(0), type == "outer" ? offset.sup() : offset.inf()};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

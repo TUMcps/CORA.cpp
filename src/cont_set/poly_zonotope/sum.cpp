@@ -33,7 +33,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -122,6 +122,6 @@ PolyZonotope PolyZonotope::sum(const std::vector<PolyZonotope> &list) const {
     return {aux_center_sum(c_, list), G, GI, std::move(E), std::move(id)};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

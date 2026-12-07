@@ -36,7 +36,10 @@
 #include "cora/global/backend/torch.h"
 #include "cora/global/error.h"
 
-namespace cora {
+using namespace cora::dynamics;
+using namespace cora::tensor;
+
+namespace cora::nn::rl {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -76,6 +79,6 @@ CtrlEnvironment::CtrlEnvironment(const NonlinearSys &plant, RewardFn reward, Col
     options_.validate(plant.dim());
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -24,7 +24,7 @@
 
 #include "cora/specification/specification.h"
 
-namespace cora {
+namespace cora::specification {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -44,6 +44,6 @@ split_logic(const std::vector<Specification> &specs) {
     return {non_logic, logic};
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

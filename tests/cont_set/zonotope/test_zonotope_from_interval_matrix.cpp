@@ -14,6 +14,7 @@
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 
 using namespace cora;
+using namespace cora::sets;
 using test::check;
 using test::close;
 

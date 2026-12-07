@@ -27,7 +27,7 @@
 namespace test {
 
 /// A bounded polytope of n dimensions in halfspace form with m random rows and the box |x| <= 3.
-inline cora::Polytope random_polytope(cora::Rng &rng, int n, int m) {
+inline cora::sets::Polytope random_polytope(cora::Rng &rng, int n, int m) {
     std::vector<double> A(static_cast<std::size_t>(m * n)), b(static_cast<std::size_t>(m));
     rng.normal(A.data(), A.size(), 1.0);
     rng.uniform(b.data(), b.size(), 0.5, 2.0);
@@ -44,28 +44,28 @@ inline cora::Polytope random_polytope(cora::Rng &rng, int n, int m) {
 }
 
 /// The vertices of a bounded polytope (p, n), one per row, from either form.
-inline cora::Tensor vertices_of(const cora::Polytope &P) {
+inline cora::Tensor vertices_of(const cora::sets::Polytope &P) {
     const cora::Tensor &like = P.is_h_rep() ? P.A() : P.V();
-    return cora::priv_points_tensor(like, P.dim(), cora::priv_polytope_vertices(P));
+    return cora::sets::priv_points_tensor(like, P.dim(), cora::sets::priv_polytope_vertices(P));
 }
 
 /// A bounded polytope as the hull of its vertices.
-inline cora::Polytope as_vertices(const cora::Polytope &P) {
-    return cora::Polytope(vertices_of(P));
+inline cora::sets::Polytope as_vertices(const cora::sets::Polytope &P) {
+    return cora::sets::Polytope(vertices_of(P));
 }
 
 /// The unit square [0, 1]^2 by its halfspaces, and by its vertices.
-inline cora::Polytope square_h() {
+inline cora::sets::Polytope square_h() {
     return {cora::Tensor({{1.0, 0.0}, {0.0, 1.0}, {-1.0, 0.0}, {0.0, -1.0}}),
             cora::Tensor::from_data({1.0, 1.0, 0.0, 0.0}, {4})};
 }
 
-inline cora::Polytope square_v() {
-    return cora::Polytope(cora::Tensor({{0.0, 0.0}, {1.0, 0.0}, {1.0, 1.0}, {0.0, 1.0}}));
+inline cora::sets::Polytope square_v() {
+    return cora::sets::Polytope(cora::Tensor({{0.0, 0.0}, {1.0, 0.0}, {1.0, 1.0}, {0.0, 1.0}}));
 }
 
 /// The triangle x >= 0, y >= 0, x + y <= 2 by its halfspaces.
-inline cora::Polytope triangle_h() {
+inline cora::sets::Polytope triangle_h() {
     return {cora::Tensor({{-1.0, 0.0}, {0.0, -1.0}, {1.0, 1.0}}),
             cora::Tensor::from_data({0.0, 0.0, 2.0}, {3})};
 }
@@ -92,8 +92,8 @@ inline cora::Tensor sphere_points(cora::Rng &rng, int n, int k, double radius = 
 
 /// N points (N, n), one per row, of a bounded halfspace polytope with inequalities only: uniform
 /// in its box, kept if they satisfy the rows.
-inline cora::Tensor sample_points(const cora::Polytope &P, cora::Rng &rng, int N) {
-    const cora::Interval box = P.interval();
+inline cora::Tensor sample_points(const cora::sets::Polytope &P, cora::Rng &rng, int N) {
+    const cora::sets::Interval box = P.interval();
     const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
     const std::vector<double> A = P.A().data(), b = P.b().data();
     const int64_t n = P.dim(), m = P.A().shape()[0];
@@ -120,8 +120,8 @@ inline cora::Tensor sample_points(const cora::Polytope &P, cora::Rng &rng, int N
 }
 
 /// Whether the points (N, n) all satisfy the halfspaces up to slack.
-inline bool inside_halfspaces(const cora::Tensor &points, const cora::Polytope::Constraints &C,
-                              double slack = 1e-8) {
+inline bool inside_halfspaces(const cora::Tensor &points,
+                              const cora::sets::Polytope::Constraints &C, double slack = 1e-8) {
     const cora::Tensor columns = points.matrix_transpose();
     const cora::Tensor ineq = C.A.matmul(columns) - C.b.expand_dims(-1);
     if (ineq.numel() > 0 && ineq.max().item() > slack) {

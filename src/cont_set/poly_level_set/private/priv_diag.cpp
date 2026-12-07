@@ -22,7 +22,7 @@
 #include <string>
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -34,6 +34,6 @@ Tensor priv_diag(const Tensor &A1, const Tensor &A2) {
     return Tensor::concat({top, Tensor::concat({A1.zeros_like({m2, q1}), A2}, 1)}, 0);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

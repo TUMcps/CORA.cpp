@@ -28,7 +28,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::dynamics {
 
 /// Whether the window of the specification meets [t0, t1].
 inline bool priv_in_window(const TimedSpecification &spec, double t0, double t1) {
@@ -37,7 +37,8 @@ inline bool priv_in_window(const TimedSpecification &spec, double t0, double t1)
 }
 
 /// Whether the set over [t0, t1] satisfies the specification (true where it does not apply).
-inline bool priv_holds(const TimedSpecification &spec, const Zonotope &S, double t0, double t1) {
+inline bool priv_holds(const TimedSpecification &spec, const sets::Zonotope &S, double t0,
+                       double t1) {
     return !priv_in_window(spec, t0, t1) || spec.spec.check(S);
 }
 
@@ -82,6 +83,6 @@ bool priv_holds_reach(const TimedSpecifications &specs, const ReachSet<S> &R, En
     return true;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

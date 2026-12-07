@@ -34,7 +34,7 @@
 
 #include <cstring>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -218,6 +218,6 @@ Interval ConZonotope::interval_tight(int passes) const {
         .interval_tight(passes);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

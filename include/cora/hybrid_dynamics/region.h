@@ -30,10 +30,10 @@
 
 #include <variant>
 
-namespace cora {
+namespace cora::dynamics {
 
 /// The set that an invariant or a guard is: a polytope or a level set.
-using Region = std::variant<Polytope, LevelSet>;
+using Region = std::variant<sets::Polytope, sets::LevelSet>;
 
 /// The dimension of the region.
 inline int64_t region_dim(const Region &r) {
@@ -41,8 +41,8 @@ inline int64_t region_dim(const Region &r) {
 }
 
 /// The polytope of a region; a level set is refused with Error::not_supported naming `what`.
-inline const Polytope &region_polytope(const Region &r, const char *what) {
-    if (const auto *P = std::get_if<Polytope>(&r)) {
+inline const sets::Polytope &region_polytope(const Region &r, const char *what) {
+    if (const auto *P = std::get_if<sets::Polytope>(&r)) {
         return *P;
     }
     CORA_FAIL(Error::not_supported,
@@ -50,8 +50,10 @@ inline const Polytope &region_polytope(const Region &r, const char *what) {
 }
 
 /// The level set of a region, or null for a polytope.
-inline const LevelSet *region_level_set(const Region &r) { return std::get_if<LevelSet>(&r); }
+inline const sets::LevelSet *region_level_set(const Region &r) {
+    return std::get_if<sets::LevelSet>(&r);
+}
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

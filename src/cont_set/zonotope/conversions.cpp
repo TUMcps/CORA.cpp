@@ -20,7 +20,7 @@
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -40,6 +40,6 @@ Zonotope::Zonotope(const ZonoBundle &bundle) : Zonotope(bundle.zonotope()) {}
 
 Zonotope::Zonotope(const PolyZonotope &poly) : Zonotope(poly.zonotope()) {}
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -43,7 +43,7 @@
 #include "global/blocks.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -119,6 +119,6 @@ ConZonotope ConZonotope::from_matrix(const Tensor &Z, const std::optional<Tensor
     return {c, G.matrix_transpose()};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

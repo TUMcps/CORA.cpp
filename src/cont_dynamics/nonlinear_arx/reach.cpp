@@ -36,7 +36,10 @@
 
 #include <vector>
 
-namespace cora {
+using namespace cora::sets;
+using namespace cora::tensor;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -165,6 +168,6 @@ ReachSet<> NonlinearARX::reach(const ReachProblem<> &problem,
     return aux_outputs(sys, R, problem, alg, K, p, q, m);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

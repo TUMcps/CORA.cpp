@@ -46,7 +46,7 @@
 
 #include <functional>
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -231,6 +231,6 @@ PrivLine priv_monotone_line(Activation activation, const Tensor &l, const Tensor
     return {m, (hi + lo) * 0.5, (hi - lo) * 0.5};
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

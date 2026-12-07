@@ -42,7 +42,7 @@
 #include <string>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 // Declarations ------------------------------------------------------------------------------------
 
 class LinearARX;
@@ -148,7 +148,8 @@ class LinearSysDT {
     ReachSet<> output_set(const ReachSet<> &R, const ReachProblem<> &problem) const;
 
     /// The outputs C R + D (U + u) + k + F V of the states R at step `step` (CORA's outputSet).
-    Zonotope output_set(const Zonotope &R, const ReachProblem<> &problem, int64_t step = 0) const;
+    sets::Zonotope output_set(const sets::Zonotope &R, const ReachProblem<> &problem,
+                              int64_t step = 0) const;
 
     /// The reachable states at the multiples of the sampling time (CORA's reach, linAlg
     /// "standard"): time_point, from problem.initial_set under u_nom + U and W; the outputs,
@@ -180,6 +181,6 @@ class LinearSysDT {
                            Tol tol = std::nullopt) const;
 };
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

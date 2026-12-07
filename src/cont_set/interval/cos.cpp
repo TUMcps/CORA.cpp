@@ -30,7 +30,7 @@
 
 #include "cora/cont_set/interval/interval.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -58,6 +58,6 @@ Interval Interval::cos() const {
     return with(aux_max_cos(inf_ - kPi, sup_ - kPi).negative(), aux_max_cos(inf_, sup_));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

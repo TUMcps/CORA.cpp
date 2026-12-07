@@ -28,7 +28,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -69,6 +69,6 @@ std::string priv_cubic_map_problem(const std::vector<std::vector<Tensor>> &T,
     return "";
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

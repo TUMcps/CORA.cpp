@@ -26,12 +26,12 @@
 #include <initializer_list>
 #include <string>
 
-namespace cora {
+namespace cora::sets {
 
 bool priv_is_set_type(const std::string &type);
 
 bool priv_type_in(const std::string &type, std::initializer_list<const char *> types);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -30,7 +30,11 @@
 
 #include <stdexcept>
 
-namespace cora {
+using namespace cora::sets;
+using namespace cora::dynamics;
+using namespace cora::specification;
+
+namespace cora::plotting {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -573,6 +577,6 @@ template void plot_over_time(Figure &, const ReachSet<PolyZonotope> &, int64_t,
                              const PlotOptions &);
 template void plot_over_time(Figure &, const ReachSet<Set> &, int64_t, const PlotOptions &);
 
-} // namespace cora
+} // namespace cora::plotting
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

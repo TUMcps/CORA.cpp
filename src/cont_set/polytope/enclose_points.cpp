@@ -30,7 +30,7 @@
 #include "cont_set/polytope/private/priv.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -70,6 +70,6 @@ Polytope Polytope::enclose_points(const Tensor &points) {
     return Polytope(points.take(priv_extreme_points(cloud), -2));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

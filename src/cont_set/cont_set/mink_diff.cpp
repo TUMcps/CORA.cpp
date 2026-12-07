@@ -29,7 +29,7 @@
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/set.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -69,6 +69,6 @@ Set ContSet::mink_diff_impl(const ContSet &, const std::optional<std::string> &)
     priv_noops("mink_diff", *this);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

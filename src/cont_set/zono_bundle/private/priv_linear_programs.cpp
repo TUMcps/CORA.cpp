@@ -28,7 +28,7 @@
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/within_tol.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -56,6 +56,6 @@ bool priv_con_zonotope_in_zonotope(const ConZonotope &A, const Zonotope &B, doub
     return true;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

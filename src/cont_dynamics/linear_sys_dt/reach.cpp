@@ -36,7 +36,9 @@
 
 #include <variant>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -151,6 +153,6 @@ ReachSet<> LinearSysDT::reach(const ReachProblem<> &problem,
     return R;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

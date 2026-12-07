@@ -55,7 +55,7 @@
 #include <cmath>
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -250,6 +250,6 @@ Zonotope Zonotope::reduce_under_approx(const std::string &method, double order) 
     return aux_kochdumper(Z, order);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

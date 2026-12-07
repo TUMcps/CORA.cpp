@@ -27,7 +27,7 @@
 #include <cmath>
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -36,6 +36,6 @@ Polygon priv_polygon(std::vector<Polytope> pieces, const Tensor &like) {
     return Polygon(Polygon::Unchecked{}, std::move(pieces), like);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

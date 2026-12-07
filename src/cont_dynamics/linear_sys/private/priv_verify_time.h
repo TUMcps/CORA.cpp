@@ -27,7 +27,7 @@
 #include <array>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 
 class VerifyTime {
   public:
@@ -74,6 +74,6 @@ using ExactIntervals = std::vector<std::array<ExactTime, 2>>;
 /// exact, and nothing dropped.
 void priv_verify_setdiff_exact(ExactIntervals &U, const ExactTime &t0, const ExactTime &t1);
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -32,9 +32,9 @@
 namespace cora {
 
 /// The first `count` points of the Fibonacci lattice on the unit sphere.
-inline std::vector<Point3> unit_sphere_points(int count) {
+inline std::vector<sets::Point3> unit_sphere_points(int count) {
     const double golden = std::numbers::pi * (3.0 - std::sqrt(5.0));
-    std::vector<Point3> points;
+    std::vector<sets::Point3> points;
     points.reserve(static_cast<std::size_t>(count));
     for (int i = 0; i < count; ++i) {
         // z runs from near 1 to near -1 in equal steps, which gives equal areas

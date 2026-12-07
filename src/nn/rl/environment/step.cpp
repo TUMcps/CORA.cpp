@@ -36,7 +36,9 @@
 
 #include <cmath>
 
-namespace cora {
+using namespace cora::dynamics;
+
+namespace cora::nn::rl {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -136,6 +138,6 @@ StepResult CtrlEnvironment::step(const torch::Tensor &action) {
     return out;
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

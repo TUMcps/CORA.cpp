@@ -36,7 +36,7 @@ Capsule aux_set(const char *op, std::initializer_list<Operand> operands) {
 // Construction and crossing ------------------------------------------------------------------
 
 // the wire form of an exact capsule is {c, g, r}, r the text of a number
-Capsule::Capsule(const cora::Capsule &C)
+Capsule::Capsule(const cora::sets::Capsule &C)
     : dtype_(Tensor(C.c().expand_dims(-1)).dtype()), json_(Json::object()) {
     // CORA's columns (n, 1) of the stored vectors
     json_.set("c", Tensor(C.c().expand_dims(-1)).to_json())
@@ -55,17 +55,17 @@ bool Capsule::exact() const {
 }
 
 // the oracle's empty capsule has the radius -1, which cora::Capsule flags in its mask
-cora::Capsule Capsule::nominal() const {
+cora::sets::Capsule Capsule::nominal() const {
     // CORA's columns (n, 1) as the vectors (n)
     const cora::Tensor c = Tensor::from_json(dtype_, json_.at("c")).gather().squeeze(-1);
     const double r = Tensor::decode(json_.at("r").text);
     if (r < 0) {
-        return cora::Capsule::empty(c.shape()[0]);
+        return cora::sets::Capsule::empty(c.shape()[0]);
     }
     return {c, Tensor::from_json(dtype_, json_.at("g")).gather().squeeze(-1), r};
 }
 
-cora::Capsule Capsule::gather() const {
+cora::sets::Capsule Capsule::gather() const {
     if (!exact()) {
         CORA_FAIL(Error::wrong_value, "lean: the oracle's capsule has a nonempty error box");
     }

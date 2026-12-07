@@ -29,7 +29,7 @@
 #include <cstdio>
 #include <sstream>
 
-namespace cora {
+namespace cora::specification {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -51,6 +51,6 @@ StlExpr StlExpr::plus(const StlExpr &other) const {
     return StlExpr(std::shared_ptr<const Node>(node));
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

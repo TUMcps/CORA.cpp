@@ -33,7 +33,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -109,6 +109,6 @@ PolyZonotope::jacobian(const std::optional<std::vector<int64_t>> &ids) const {
     return aux_derivatives(*this, chosen);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

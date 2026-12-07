@@ -13,14 +13,14 @@
 
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 
-namespace cora {
+namespace cora::dynamics {
 
 /// The third derivatives (i, j, k, l), derived by the first call that needs them.
 struct NonlinearSys::ThirdOrder {
     std::once_flag once;
-    std::vector<Expr> T;
+    std::vector<tensor::Expr> T;
 };
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -38,7 +38,7 @@
 #include "cora/nn/neural_network/neural_network.h"
 #include "nn/neural_network/private/priv_layers.h"
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -193,6 +193,6 @@ Tensor NetworkSystemDT::output_jacobian_u(const Tensor &x, const Tensor &u) cons
     return Tensor::concat(blocks, 1);
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -32,7 +32,7 @@
 #include "cora/global/rng.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -123,6 +123,6 @@ Tensor Capsule::rand_point_impl(int64_t N, Rng &rng, const std::string &type) co
     CORA_FAIL(Error::no_specific_alg, "rand_point: unknown type '" + type + "'");
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

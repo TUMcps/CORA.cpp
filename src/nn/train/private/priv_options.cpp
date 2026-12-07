@@ -35,7 +35,7 @@
 #include <cstdio>
 #include <type_traits>
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -320,6 +320,6 @@ void TrainOptions::validate() const {
     }
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

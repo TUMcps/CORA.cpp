@@ -30,7 +30,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -79,6 +79,6 @@ std::pair<PolyZonotope, PolyZonotope> PolyZonotope::split_longest_gen() const {
     return split_dep_factor(id_[row]);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

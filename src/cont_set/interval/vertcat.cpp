@@ -28,7 +28,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -63,6 +63,6 @@ Interval Interval::vertcat(const std::vector<Interval> &Is) {
     return priv_join(Is, 1);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

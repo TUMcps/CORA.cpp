@@ -36,7 +36,7 @@
 #include <stdexcept>
 #include <vector>
 
-namespace cora {
+namespace cora::plotting {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -174,6 +174,6 @@ Color cora_color(const std::string &identifier, int num_colors, int cidx, double
     return aux_variant(c, variant, alpha);
 }
 
-} // namespace cora
+} // namespace cora::plotting
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

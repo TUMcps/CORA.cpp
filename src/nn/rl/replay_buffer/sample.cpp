@@ -31,7 +31,7 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -61,6 +61,6 @@ Batch ReplayBuffer::sample(int64_t batch) {
     return b;
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -245,12 +245,12 @@ class LinearSys {
     /// The reachable sets from X0 over [0, t_final] by the algorithm "standard" in steps of
     /// alg.time_step (t_final / time_step must be an integer); the Taylor series has
     /// alg.taylor_terms terms, zonotopes are reduced to alg.zonotope_order.
-    ReachSet reach(const Zonotope &X0, double t_final, const alg::Standard &alg) const;
+    ReachSet reach(const Zonotope &X0, double t_final, const dynamics::alg::Standard &alg) const;
 
     /// As above for x' = A x + B u with u in U (a zonotope of the input space), by
     /// `linearSys.reach` (the system needs B): every trajectory under every signal in U.
     ReachSet reach(const Zonotope &X0, const Zonotope &U, double t_final,
-                   const alg::Standard &alg) const;
+                   const dynamics::alg::Standard &alg) const;
 
     /// The input set B (U - c) and the constant input B (c + u_vec) (u_vec (m, 1)), as
     /// canonical_form.
@@ -260,7 +260,7 @@ class LinearSys {
     bool is_canonical_form() const;
 
     /// The output set C R of a set of the state space (`linearSys.outputSet` with no input).
-    Zonotope output_set(const cora::Zonotope &R) const;
+    Zonotope output_set(const cora::sets::Zonotope &R) const;
 
 
     // Solutions and steps -------------------------------------------------------------------------

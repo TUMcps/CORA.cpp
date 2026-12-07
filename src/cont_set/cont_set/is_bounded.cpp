@@ -24,7 +24,7 @@
 #include "cont_set/cont_set/private/priv_noops.h"
 #include "cora/cont_set/cont_set.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -42,6 +42,6 @@ bool ContSet::is_bounded() const {
 
 bool ContSet::is_bounded_impl() const { priv_noops("is_bounded", *this); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

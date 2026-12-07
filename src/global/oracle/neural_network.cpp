@@ -24,6 +24,8 @@
 #include <optional>
 #include <utility>
 
+using namespace cora::nn;
+
 namespace cora::lean {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
@@ -946,7 +948,7 @@ std::vector<int64_t> explain(const NeuralNetwork &nn, const cora::Tensor &x, int
 }
 
 // the reduced layers, their intervals, the merged neurons, the rates and the set
-NnReduced compute_reduced_network(const NeuralNetwork &nn, const cora::Zonotope &Z,
+NnReduced compute_reduced_network(const NeuralNetwork &nn, const cora::sets::Zonotope &Z,
                                   const std::vector<double> &bucket_tol,
                                   const std::vector<double> &rate, int64_t min_searches) {
     std::string dtype;

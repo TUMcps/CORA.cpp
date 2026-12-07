@@ -27,7 +27,7 @@
 #include "cora/cont_set/level_set/level_set.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -59,6 +59,6 @@ LevelSet LevelSet::complement() const {
     return {-eq_.front(), dim(), ops_.front() == CompOp::le ? CompOp::lt : CompOp::le};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

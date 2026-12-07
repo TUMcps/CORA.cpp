@@ -27,7 +27,7 @@
 #include "nn/train/private/priv_loss_common.h"
 #include "nn/train/private/priv_losses.h"
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -69,6 +69,6 @@ std::unique_ptr<Loss> priv_sabr_loss(const SabrOptions &options) {
     return std::make_unique<SabrLoss>(options);
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

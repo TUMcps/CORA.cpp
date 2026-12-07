@@ -35,7 +35,7 @@
 #include "global/blocks.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -166,6 +166,6 @@ ConZonotope ConZonotope::enclose(const Tensor &M, const Tensor &t) const {
     return aux_enclosure(*this, image);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

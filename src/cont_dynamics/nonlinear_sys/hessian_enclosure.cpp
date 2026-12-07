@@ -30,7 +30,9 @@
 #include <array>
 #include <mutex>
 
-namespace cora {
+using namespace cora::tensor;
+
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -48,6 +50,6 @@ NonlinearSys::hessian_enclosure(const Range &x, const std::optional<Range> &u) c
     return Expr::enclose_nonzero(hessian_, variables(x, u));
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -15,7 +15,7 @@
 #include <cstdio>
 #include <sstream>
 
-namespace cora {
+namespace cora::specification {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -276,6 +276,6 @@ bool Stl::temporal() const { return node_->temporal; }
 /// The identifier of an atomic sub-formula (0 for none).
 int64_t Stl::id() const { return node_->id; }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

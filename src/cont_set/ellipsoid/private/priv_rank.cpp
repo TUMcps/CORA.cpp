@@ -24,7 +24,7 @@
 
 #include "cont_set/ellipsoid/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -36,6 +36,6 @@ Tensor priv_rank(const Tensor &Q, double tol) {
     return counted.sum(-2, true);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

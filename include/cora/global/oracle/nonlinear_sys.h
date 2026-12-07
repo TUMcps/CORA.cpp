@@ -164,17 +164,17 @@ struct PolyAdaptiveRun {
     /// The time reached.
     double t;
     /// The box at the end of the last step.
-    cora::Interval time_point;
+    cora::sets::Interval time_point;
     /// The boxes over the steps.
-    std::vector<cora::Interval> time_interval;
+    std::vector<cora::sets::Interval> time_interval;
 };
 
 /// One pass of poly-adaptive: the boxes of its sets and what the tuning reads of them.
 struct PolyAdaptivePassResult {
     /// The box over the step.
-    cora::Interval time_interval;
+    cora::sets::Interval time_interval;
     /// The box at the end of the step.
-    cora::Interval time_point;
+    cora::sets::Interval time_point;
     /// The matrix A of the linearization.
     cora::Tensor A;
     /// The linearization point xs.
@@ -194,25 +194,26 @@ struct PolyAdaptivePassResult {
 class NonlinearSys {
   public:
     /// The system of sys's expressions.
-    explicit NonlinearSys(const cora::NonlinearSys &sys);
+    explicit NonlinearSys(const cora::dynamics::NonlinearSys &sys);
 
     /// CORA's lin-adaptive from R0 with the input set U (none: no input) to t_final, or the first
     /// max_steps steps of it (0: all; they do not depend on max_steps); t is the exact sum of the
     /// steps, rounded to nearest.
     AdaptiveRun reach_adaptive(const Zonotope &R0, const std::optional<Zonotope> &U, double t_final,
-                               const alg::LinearizationAdaptive &alg, int max_steps = 0) const;
+                               const dynamics::alg::LinearizationAdaptive &alg,
+                               int max_steps = 0) const;
 
     /// One step of lin-adaptive to t_final from the set R in the state st
     /// (nonlinearSys.linReachAdaptive).
     AdaptiveStepResult lin_reach_adaptive(const std::optional<Zonotope> &U, const Zonotope &R,
                                           const AdaptiveStepState &st, double t_final,
-                                          const alg::LinearizationAdaptive &alg) const;
+                                          const dynamics::alg::LinearizationAdaptive &alg) const;
 
     /// One step of alg lin from R with the input set U (none: no input) and the options alg; the
     /// loop (alg.error_bound) starts from abstrerr (none: zero) and with_abstrerr asks for its
     /// error.
     std::optional<LinReachResult> lin_reach(const std::optional<Zonotope> &U, const Zonotope &R,
-                                            const alg::Linearization &alg,
+                                            const dynamics::alg::Linearization &alg,
                                             const std::optional<cora::Tensor> &abstrerr = {},
                                             bool with_abstrerr = false) const;
 
@@ -221,32 +222,33 @@ class NonlinearSys {
     /// post leaves (reduced to alg.zonotope_order). None if the step or the loop fails.
     std::optional<PolyLinReachResult>
     lin_reach_poly(const std::optional<Zonotope> &U, const PolyZonotope &R,
-                   const alg::Linearization &alg, const std::optional<cora::Tensor> &abstrerr = {},
-                   bool reduce = false) const;
+                   const dynamics::alg::Linearization &alg,
+                   const std::optional<cora::Tensor> &abstrerr = {}, bool reduce = false) const;
 
     /// The windows of alg lin from X0 with the input set U to t_final (nonlinearSys.reach), one per
     /// step of alg.linear_step; none if a step fails.
     std::optional<std::vector<Zonotope>> reach(const Zonotope &X0, const std::optional<Zonotope> &U,
-                                               double t_final, const alg::Linearization &alg) const;
+                                               double t_final,
+                                               const dynamics::alg::Linearization &alg) const;
 
     /// One pass at time_step from R with the tensor order 2 or 3 and the admissible error.
     std::optional<AdaptivePassResult>
     lin_reach_adaptive_pass(const std::optional<Zonotope> &U, const Zonotope &R, double time_step,
                             int tensor_order, const cora::Tensor &error_adm,
-                            const alg::LinearizationAdaptive &alg) const;
+                            const dynamics::alg::LinearizationAdaptive &alg) const;
 
     /// CORA's poly-adaptive from the zonotope R0 (as a polynomial zonotope with E = I) to t_final,
     /// at most max_steps steps.
     PolyAdaptiveRun reach_poly_adaptive(const Zonotope &R0, const std::optional<Zonotope> &U,
                                         double t_final, int max_steps,
-                                        const alg::PolynomializationAdaptive &alg,
+                                        const dynamics::alg::PolynomializationAdaptive &alg,
                                         bool third_order_empty = false) const;
 
     /// One pass of poly-adaptive at time_step from the zonotope R (as a polynomial zonotope).
     std::optional<PolyAdaptivePassResult>
     lin_reach_poly_adaptive_pass(const std::optional<Zonotope> &U, const Zonotope &R,
                                  double time_step, const cora::Tensor &error_adm,
-                                 const alg::PolynomializationAdaptive &alg,
+                                 const dynamics::alg::PolynomializationAdaptive &alg,
                                  bool third_order_empty = false) const;
 
     /// VerrorDyn for Rmax around the linearization point xs.
@@ -260,16 +262,16 @@ class NonlinearSys {
                     const std::vector<bool> &zero_width, const std::vector<bool> &g_zero) const;
 
     /// The tuning formulas, which need no dynamics.
-    static double optimal_delta_t_adaptive(const alg::LinearizationAdaptive &alg, double red_factor,
-                                           double r_radius, double rerr1, double deltat,
-                                           double varphimin, double zeta_p);
+    static double optimal_delta_t_adaptive(const dynamics::alg::LinearizationAdaptive &alg,
+                                           double red_factor, double r_radius, double rerr1,
+                                           double deltat, double varphimin, double zeta_p);
 
     /// The total factor varphi of the adaptive linearization.
-    static double varphi_total_adaptive(const alg::LinearizationAdaptive &alg, double varphi,
-                                        double varphi_lim, double prev, double curr);
+    static double varphi_total_adaptive(const dynamics::alg::LinearizationAdaptive &alg,
+                                        double varphi, double varphi_lim, double prev, double curr);
 
     /// The estimated factor varphi of the adaptive linearization.
-    static double varphi_est_adaptive(const alg::LinearizationAdaptive &alg,
+    static double varphi_est_adaptive(const dynamics::alg::LinearizationAdaptive &alg,
                                       const cora::Tensor &abstrerr_h, const cora::Tensor &abstrerr,
                                       double horizon, double deltat, const std::vector<bool> &mask,
                                       int minorder);

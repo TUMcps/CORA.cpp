@@ -31,7 +31,7 @@
 #include "cora/global/backend/torch.h"
 #include "cora/global/error.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -63,6 +63,6 @@ NeuralNetwork cast_network(const NeuralNetwork &nn, const torch::TensorOptions &
     return NeuralNetwork(layers, nn.activations());
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

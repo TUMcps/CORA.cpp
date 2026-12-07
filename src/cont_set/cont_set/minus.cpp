@@ -28,7 +28,7 @@
 #include "cora/cont_set/set.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -89,6 +89,6 @@ Set ContSet::minus(const Tensor &p, const ContSet &S) {
 
 Set ContSet::translate_impl(const Tensor &) const { priv_noops("minus", *this); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -26,7 +26,7 @@
 
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -80,6 +80,6 @@ Trajectory NonlinearSys::simulate_random(const RandomSimulationProblem &problem,
     return simulate({.initial_state = x0, .input = u, .t_final = problem.t_final}, alg);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

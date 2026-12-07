@@ -20,6 +20,7 @@
 #include "oracle_testing.h"
 
 using namespace cora;
+using namespace cora::sets;
 using test::oracle::check;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //

@@ -23,6 +23,7 @@
 #include <string>
 
 using namespace cora;
+using namespace cora::sets;
 
 
 // ===========================================  MAIN  =========================================== //

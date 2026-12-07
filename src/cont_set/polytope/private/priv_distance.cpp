@@ -33,7 +33,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -231,6 +231,6 @@ double priv_distance_to_polytope(const HostH &H, const Row &x) {
     return std::sqrt(norm);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

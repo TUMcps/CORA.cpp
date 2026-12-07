@@ -26,7 +26,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -111,6 +111,6 @@ Zonotope Zonotope::stack(const std::vector<Zonotope> &Zs) {
     return matrix(Tensor::stack(cs), Tensor::stack(Gs));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

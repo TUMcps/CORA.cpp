@@ -26,7 +26,7 @@
 
 #include "cora/cont_set/polygon/polygon.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -57,6 +57,6 @@ Polygon Polygon::empty(int64_t n) {
     return Polygon(std::vector<Polytope>{});
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

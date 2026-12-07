@@ -23,7 +23,7 @@
 
 #include "cora/cont_set/interval/interval.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -56,6 +56,6 @@ CORA_FROM_NUMBERS Interval Interval::empty(int64_t n) {
     return {zero, zero, 1, EmptyMask::all_members()};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

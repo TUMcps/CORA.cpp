@@ -36,7 +36,9 @@
 #include "cont_dynamics/linear_sys/private/priv_taylor_lin_sys.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -208,6 +210,6 @@ TrajectoryError LinearSys::trajectory_error(const std::vector<Tensor> &f, const 
     return aux_tilde(series, E, n);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

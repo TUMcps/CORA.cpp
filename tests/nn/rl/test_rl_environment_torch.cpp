@@ -26,6 +26,11 @@
 #include "rl_testing.h"
 
 using namespace cora;
+using namespace cora::sets;
+using namespace cora::dynamics;
+using namespace cora::nn;
+using namespace cora::nn::rl;
+using namespace cora::tensor;
 using test::check;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //

@@ -26,7 +26,7 @@
 
 #include "cont_set/ellipsoid/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -42,6 +42,6 @@ Interval Ellipsoid::interval_impl() const {
     return {q_ - radius, radius + q_};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

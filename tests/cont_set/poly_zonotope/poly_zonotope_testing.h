@@ -36,22 +36,22 @@ inline cora::Tensor normal(cora::Rng &rng, int64_t rows, int64_t cols) {
 
 /// A random polynomial zonotope of n dimensions with 4 dependent and 2 independent generators on 2
 /// factors.
-inline cora::PolyZonotope random_poly(cora::Rng &rng, int64_t n) {
-    const cora::Exponents E = {{1, 0}, {0, 1}, {2, 1}, {1, 2}};
+inline cora::sets::PolyZonotope random_poly(cora::Rng &rng, int64_t n) {
+    const cora::sets::Exponents E = {{1, 0}, {0, 1}, {2, 1}, {1, 2}};
     // the draws of CORA's columns, as rows
     const cora::Tensor c = normal(rng, n, 1), G = normal(rng, n, 4), GI = normal(rng, n, 2);
     return {c.squeeze(-1), G.matrix_transpose(), GI.matrix_transpose(), E, {1, 2}};
 }
 
 /// A fixed random polynomial zonotope of 2 dimensions (the seed 1).
-inline cora::PolyZonotope sample_poly() {
+inline cora::sets::PolyZonotope sample_poly() {
     cora::Rng rng(1);
     return random_poly(rng, 2);
 }
 
 /// The point of P at the dependent factors alpha (value by identifier, 0 for those not given) and
 /// the independent factors beta (one per independent generator, 0 for those not given).
-inline std::vector<double> point(const cora::PolyZonotope &P,
+inline std::vector<double> point(const cora::sets::PolyZonotope &P,
                                  const std::map<int64_t, double> &alpha,
                                  const std::vector<double> &beta) {
     const int64_t n = P.dim(), h = P.num_dependent();
@@ -77,12 +77,12 @@ inline std::vector<double> point(const cora::PolyZonotope &P,
 }
 
 /// Whether every row of the points lies in the zonotope up to a small tolerance.
-inline bool inside(const cora::Zonotope &Z, const cora::Tensor &points) {
+inline bool inside(const cora::sets::Zonotope &Z, const cora::Tensor &points) {
     return Z.contains(points, "exact", 1e-8).all();
 }
 
 /// The points of a set: N random ones, one per row (N, n).
-inline cora::Tensor sample(const cora::ContSet &S, cora::Rng &rng, int64_t N) {
+inline cora::Tensor sample(const cora::sets::ContSet &S, cora::Rng &rng, int64_t N) {
     return S.rand_point(N, rng);
 }
 

@@ -36,7 +36,7 @@
 
 #include "cora/global/rng.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -99,6 +99,6 @@ Tensor Zonotope::rand_point_impl(int64_t N, Rng &rng, const std::string &type) c
               "rand_point: unknown type '" + type + "'; use \"standard\" or \"extreme\"");
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

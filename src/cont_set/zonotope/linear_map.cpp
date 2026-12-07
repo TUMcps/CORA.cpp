@@ -32,7 +32,7 @@
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -130,6 +130,6 @@ Zonotope Zonotope::linear_map(const Interval &I) const {
 
 Set Zonotope::linear_map_impl(const Tensor &M) const { return linear_map(M); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

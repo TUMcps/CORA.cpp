@@ -33,7 +33,7 @@
 #include <cmath>
 #include <utility>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -129,6 +129,6 @@ LinearSysDT::LinearSysDT(Tensor A, std::optional<Tensor> B, std::optional<Tensor
     }
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

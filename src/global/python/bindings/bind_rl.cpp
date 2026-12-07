@@ -37,6 +37,13 @@
 #include <set>
 #include <sstream>
 
+using namespace cora;
+using namespace cora::python;
+using namespace cora::sets;
+using namespace cora::dynamics;
+using namespace cora::nn;
+using namespace cora::nn::rl;
+
 // NOLINTBEGIN(backend,clones): torch arrays cross here; the keyword readers repeat
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //

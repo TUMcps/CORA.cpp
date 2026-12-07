@@ -37,7 +37,7 @@
 #include <limits>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 
 class LinErrorBound {
   public:
@@ -113,6 +113,6 @@ class LinErrorBound {
                      bool is_u) const;
 };
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

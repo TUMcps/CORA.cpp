@@ -31,7 +31,7 @@
 #include <limits>
 #include <optional>
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -627,6 +627,6 @@ PrivApprox priv_approx_poly(Activation a, double l, double u, int order, PolyMet
     return {coeffs, radius};
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

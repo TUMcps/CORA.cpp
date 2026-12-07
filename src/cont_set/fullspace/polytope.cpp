@@ -24,13 +24,13 @@
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/cont_set/fullspace/fullspace.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
 
 Polytope::Polytope(const Fullspace &F) : Polytope(Polytope::inf(F.dim())) {}
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

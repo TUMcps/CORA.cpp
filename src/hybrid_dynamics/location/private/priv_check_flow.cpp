@@ -48,7 +48,10 @@
 #include <algorithm>
 #include <cmath>
 
-namespace cora {
+using namespace cora::sets;
+using namespace cora::tensor;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -307,6 +310,6 @@ std::vector<Set> priv_check_flow(const Location &loc, const Polytope &guard,
     return priv_check_flow_outward(loc, a, d, R, U_state, false);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

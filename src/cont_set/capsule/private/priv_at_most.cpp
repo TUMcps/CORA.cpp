@@ -27,7 +27,7 @@
 #include "cont_set/capsule/private/priv.h"
 #include "cora/global/within_tol.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -36,6 +36,6 @@ Tensor priv_at_most(const Tensor &a, const Tensor &b, double tol) {
     return a.less_equal(b).maximum(within_tol(a, b, tol));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

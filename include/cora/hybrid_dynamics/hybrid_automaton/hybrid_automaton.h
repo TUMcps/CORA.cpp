@@ -35,21 +35,21 @@
 #include <string>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 // Reachability ------------------------------------------------------------------------------------
 
 /// What reach of a hybrid automaton is asked (CORA's params).
 struct HybridReachProblem {
-    std::optional<Zonotope> initial_set = std::nullopt; ///< the initial set (CORA's R0)
+    std::optional<sets::Zonotope> initial_set = std::nullopt; ///< the initial set (CORA's R0)
     /// Instead of initial_set: R0 as a polynomial zonotope, with the algorithm
     /// alg::HybridStandard::polynomialization (the nonlinear flows run alg "poly").
-    std::optional<PolyZonotope> initial_poly_set = std::nullopt;
+    std::optional<sets::PolyZonotope> initial_poly_set = std::nullopt;
     int64_t start_location = 0; ///< the location of the initial set, 0-based (CORA's startLoc)
     double t_start = 0;         ///< the start time (CORA's tStart)
     double t_final = 0;         ///< the time horizon, after t_start (CORA's tFinal)
     /// The input sets of the flows: none (no input), one for every location, or one per location
     /// (CORA's U and U{i}), each a zonotope of the input space of its flow's B.
-    std::vector<Zonotope> input_set = {};
+    std::vector<sets::Zonotope> input_set = {};
     /// Locations where the analysis stops: jumps into them are not followed (CORA's finalLoc).
     std::vector<int64_t> final_locations = {};
 
@@ -68,7 +68,7 @@ struct HybridReachProblem {
 /// A specification that holds in some locations (CORA's specification with a location).
 struct HybridSpecification {
     /// The specification that the reachable sets are checked against.
-    Specification spec;
+    specification::Specification spec;
     std::vector<int64_t> locations = {}; ///< where it is active, 0-based; empty: everywhere
 };
 
@@ -76,7 +76,7 @@ struct HybridSpecification {
 /// whether every specification held; reach stops at the first violation.
 struct HybridReachSet {
     /// The visits of the locations, each with its location and the branch that started it.
-    std::vector<ReachSet<Set>> branches;
+    std::vector<ReachSet<sets::Set>> branches;
     /// Whether the specification holds on every branch.
     bool verified = true;
 };
@@ -161,6 +161,6 @@ class HybridAutomaton {
                                     const alg::HybridIdentify &alg = {});
 };
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

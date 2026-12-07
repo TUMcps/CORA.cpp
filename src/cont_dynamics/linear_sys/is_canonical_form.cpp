@@ -26,7 +26,7 @@
 
 #include "cont_dynamics/linear_sys/private/priv.h"
 
-namespace cora {
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -43,6 +43,6 @@ bool LinearSys::is_canonical_form() const {
     return !C_ || (priv_is_identity(*C_) && C_->shape()[0] == dim());
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

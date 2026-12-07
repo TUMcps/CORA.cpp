@@ -13,11 +13,11 @@
 
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 
-namespace cora {
+namespace cora::dynamics {
 
 /// Whether x is a matrix (n, ...) whose number of columns is `columns` (any if negative).
 bool priv_is_matrix(const Tensor &x, int64_t n, int64_t columns);
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

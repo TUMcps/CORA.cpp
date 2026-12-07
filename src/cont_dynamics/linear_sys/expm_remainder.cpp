@@ -33,7 +33,9 @@
 #include "cont_dynamics/linear_sys/private/priv_closed_form_step.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -89,6 +91,6 @@ Interval LinearSys::expm_remainder(double time_step, int taylor_terms) const {
     return Interval::matrix(W * -1.0, W);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

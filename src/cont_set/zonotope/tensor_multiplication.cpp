@@ -28,7 +28,7 @@
 
 #include "cont_set/zonotope/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -44,6 +44,6 @@ Zonotope Zonotope::tensor_multiplication(const Tensor &M, const TensorLists &lis
     return priv_tensor_multiplication(*this, M, list);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

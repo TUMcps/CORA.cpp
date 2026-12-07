@@ -29,7 +29,7 @@
 #include "global/format.h"
 #include "global/sphere.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -62,6 +62,6 @@ std::vector<std::vector<Point3>> Capsule::vertices_3d_impl() const {
     return out;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

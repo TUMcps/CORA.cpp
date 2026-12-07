@@ -40,7 +40,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -147,6 +147,6 @@ Tensor Zonotope::volume(const std::string &method, int order) const {
     return Tensor::where(deficient, zero, value * std::ldexp(1.0, int(n))).squeeze(-1).squeeze(-1);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

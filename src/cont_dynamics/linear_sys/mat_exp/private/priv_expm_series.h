@@ -34,39 +34,39 @@
 
 #include <string>
 
-namespace cora {
+namespace cora::dynamics {
 
-mat_exp::ExpmResult priv_expm_series(const Interval &A, const Interval &start, int64_t first_order,
-                                     const Interval &first_power, int64_t loop_from,
-                                     int64_t max_order);
+mat_exp::ExpmResult priv_expm_series(const sets::Interval &A, const sets::Interval &start,
+                                     int64_t first_order, const sets::Interval &first_power,
+                                     int64_t loop_from, int64_t max_order);
 
-mat_exp::ExpmResult priv_expm_continued(const Interval &A, int64_t max_order, int64_t initial_order,
-                                        const Interval &initial_power);
+mat_exp::ExpmResult priv_expm_continued(const sets::Interval &A, int64_t max_order,
+                                        int64_t initial_order, const sets::Interval &initial_power);
 
 /// [A]^k for k >= 1 by k - 1 interval matrix products from the left (1 x 1 included).
-Interval priv_power(const Interval &A, int64_t exponent);
+sets::Interval priv_power(const sets::Interval &A, int64_t exponent);
 
 namespace mat_exp {
 /// The checks of the two series entries of CORA's expm algorithms (style 4 only if allow_expm);
 /// defined beside expm_taylor_horner_scaling, since private code never checks.
-void check_series_input(const Interval &A, int64_t max_order, int64_t style,
+void check_series_input(const sets::Interval &A, int64_t max_order, int64_t style,
                         int64_t scaling_exponent, bool allow_expm);
 /// The checks of a series from the start: a square matrix and a nonnegative order.
-void check_square_order(const std::string &name, const Interval &A, int64_t max_order);
+void check_square_order(const std::string &name, const sets::Interval &A, int64_t max_order);
 /// The checks of a series continued from a computed power: square, one size, nonnegative orders.
-void check_continued_input(const std::string &name, const Interval &A, int64_t max_order,
-                           int64_t initial_order, const Interval &initial_power);
+void check_continued_input(const std::string &name, const sets::Interval &A, int64_t max_order,
+                           int64_t initial_order, const sets::Interval &initial_power);
 } // namespace mat_exp
 
 /// [a] + [b], the sum of two interval matrices.
-inline Interval priv_sum(const Interval &a, const Interval &b) { return a + b; }
+inline sets::Interval priv_sum(const sets::Interval &a, const sets::Interval &b) { return a + b; }
 
 /// The identity matrix [I, I] of the shape of the square A.
-inline Interval priv_identity(const Interval &A) {
+inline sets::Interval priv_identity(const sets::Interval &A) {
     const Tensor I = A.inf().eye_like(A.inf().size(-1)) + A.inf().zeros_like();
-    return Interval::matrix(I, I);
+    return sets::Interval::matrix(I, I);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

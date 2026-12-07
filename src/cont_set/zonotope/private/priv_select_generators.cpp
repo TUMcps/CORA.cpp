@@ -27,7 +27,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -50,6 +50,6 @@ Tensor priv_select_generators(const Tensor &G, const std::vector<int64_t> &colum
 }
 
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

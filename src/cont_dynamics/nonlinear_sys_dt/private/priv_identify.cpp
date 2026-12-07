@@ -51,7 +51,9 @@
 #include <string>
 #include <variant>
 
-namespace cora {
+using namespace cora::tensor;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -709,6 +711,6 @@ InputDynamics priv_identify(const alg::NonlinearIdentify &alg, const IdentifyBas
     return phi.dynamics(theta);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

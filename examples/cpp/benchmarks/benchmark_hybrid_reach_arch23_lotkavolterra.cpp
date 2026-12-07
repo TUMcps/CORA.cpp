@@ -38,6 +38,9 @@
 namespace {
 
 using namespace cora;
+using namespace cora::sets;
+using namespace cora::dynamics;
+using namespace cora::tensor;
 using cora::bench::column;
 using cora::bench::vec;
 

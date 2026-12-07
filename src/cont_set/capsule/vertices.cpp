@@ -31,7 +31,7 @@
 #include <cmath>
 #include <numbers>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -84,6 +84,6 @@ std::vector<Outline> Capsule::vertices_impl() const {
     return out;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

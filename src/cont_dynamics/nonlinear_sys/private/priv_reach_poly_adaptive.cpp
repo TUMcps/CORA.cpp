@@ -35,7 +35,10 @@
 
 #include <algorithm>
 
-namespace cora {
+using namespace cora::sets;
+using namespace cora::tensor;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -90,6 +93,6 @@ ReachSet<PolyZonotope> priv_reach_poly_adaptive(const NonlinearSys &sys,
     return R;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

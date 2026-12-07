@@ -37,7 +37,7 @@
 #include <cmath>
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -269,6 +269,6 @@ Tensor Polytope::rand_point(int64_t N, Rng &rng, const std::string &type) const 
     return aux_matrix(like, dim(), aux_samples(host, type, bounded, N, rng));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -36,7 +36,7 @@
 
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -94,6 +94,6 @@ double priv_containment_sadraddini_tedrake(const HostZonotope &inner, const Host
                                                       : std::numeric_limits<double>::infinity();
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

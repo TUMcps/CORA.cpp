@@ -24,13 +24,13 @@
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/cont_set/empty_set/empty_set.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
 
 Polytope::Polytope(const EmptySet &E) : Polytope(Polytope::empty(E.dim())) {}
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

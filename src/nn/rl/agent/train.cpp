@@ -44,7 +44,7 @@
 #include <cmath>
 #include <cstdio>
 
-namespace cora {
+namespace cora::nn::rl {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -248,6 +248,6 @@ RlHistory Agent::train(Environment &env, const RlTrainOptions &options, std::ost
     return history;
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

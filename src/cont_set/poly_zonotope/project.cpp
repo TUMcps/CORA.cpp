@@ -27,7 +27,7 @@
 #include "global/format.h"
 #include "global/select.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -41,6 +41,6 @@ Set PolyZonotope::project_impl(const std::vector<int64_t> &dims) const {
     return PolyZonotope(c, G, GI_.matmul(P.matrix_transpose()), E_, id_);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

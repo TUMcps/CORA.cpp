@@ -59,7 +59,7 @@
 #include <string>
 #include <vector>
 
-namespace cora {
+namespace cora::nn::rl {
 // The records -------------------------------------------------------------------------------------
 
 /// CORA's learnHistory: per episode the mean losses of its updates (center and size of the actor
@@ -224,6 +224,6 @@ class Td3Agent : public Agent {
     Td3Options td3_;
 };
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

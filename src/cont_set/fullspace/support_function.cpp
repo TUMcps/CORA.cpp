@@ -28,7 +28,7 @@
 
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -44,6 +44,6 @@ Tensor Fullspace::support_function_impl(const Tensor &d) const {
                          largest.full_like(largest.shape(), kInf));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

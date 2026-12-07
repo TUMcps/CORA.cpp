@@ -33,7 +33,7 @@
 #include "cora/global/within_tol.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -88,6 +88,6 @@ Ellipsoid Capsule::ellipsoid(const std::string &method) const {
     return {c_, rc().square().multiply(c_.eye_like(dim()))};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

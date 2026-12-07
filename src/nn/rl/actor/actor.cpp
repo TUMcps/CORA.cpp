@@ -30,7 +30,7 @@
 
 #include "cora/nn/rl/actor.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -45,6 +45,6 @@ Actor::Actor(const NeuralNetwork &nn, const ActorOptions &options,
     target_->to(tensor_options.device());
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -27,7 +27,7 @@
 #include "cora/cont_set/empty_set/empty_set.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -86,6 +86,6 @@ Set EmptySet::linear_map_impl(const Tensor &M) const { return linear_map(M); }
 /// A translation leaves the empty set empty.
 Set EmptySet::translate_impl(const Tensor &) const { return *this; }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

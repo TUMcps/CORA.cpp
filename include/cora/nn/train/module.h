@@ -31,7 +31,7 @@
 
 #include <torch/torch.h>
 
-namespace cora {
+namespace cora::nn {
 
 /// A network as a torch module: parameters, devices, dtypes and state_dict.
 class NeuralNetworkModuleImpl : public torch::nn::Module {
@@ -53,6 +53,6 @@ class NeuralNetworkModuleImpl : public torch::nn::Module {
 /// The module of a network, as a torch module holder.
 TORCH_MODULE(NeuralNetworkModule);
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

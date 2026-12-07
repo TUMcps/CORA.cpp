@@ -34,7 +34,9 @@
 #include "cont_dynamics/linear_sys/private/priv.h"
 #include "cont_dynamics/linear_sys/private/priv_closed_form_step.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -94,6 +96,6 @@ Interval LinearSys::correction_matrix_input(double time_step, int taylor_terms) 
     return Interval::matrix(Gneg + E.inf() * time_step, Gpos + E.sup() * time_step);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

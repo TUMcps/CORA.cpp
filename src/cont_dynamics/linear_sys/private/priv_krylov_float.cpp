@@ -57,7 +57,7 @@
 #include <cmath>
 #include <limits>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -212,6 +212,6 @@ bool priv_krylov_order_ok(const ArnoldiFloat &s, double mu_A, int64_t k, double 
     return KrylovBoundFn(s, mu_A, k).ok(t, tol, q);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

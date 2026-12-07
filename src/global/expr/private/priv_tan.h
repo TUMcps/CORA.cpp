@@ -26,11 +26,11 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 /// tan is increasing between its poles pi/2 + k pi; a range that holds a pole has no enclosure.
 Range priv_tan(const Range &a);
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

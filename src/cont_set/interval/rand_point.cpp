@@ -26,7 +26,7 @@
 
 #include "cora/global/rng.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -57,6 +57,6 @@ Tensor Interval::rand_point_impl(int64_t N, Rng &rng) const {
     return (lo + (sup_matrix() - lo).diag().matmul(aux_fractions(lo, N, rng))).matrix_transpose();
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

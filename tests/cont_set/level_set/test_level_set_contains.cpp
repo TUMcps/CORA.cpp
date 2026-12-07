@@ -13,6 +13,7 @@
 #include "level_set_testing.h"
 
 using namespace cora;
+using namespace cora::sets;
 using test::check;
 
 

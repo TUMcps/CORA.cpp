@@ -27,7 +27,7 @@
 #include "cont_set/polytope/private/priv.h"
 #include "global/blocks.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -54,6 +54,6 @@ Polytope Polytope::box() const {
     return Polytope(Tensor::concat({eye, -eye}, -2), Tensor::concat({I.sup(), -I.inf()}, -1));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

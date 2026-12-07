@@ -31,7 +31,9 @@
 
 #include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -63,6 +65,6 @@ ReachSet<> priv_reach_adaptive(const NonlinearSys &sys, const ReachProblem<> &pr
     return R;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

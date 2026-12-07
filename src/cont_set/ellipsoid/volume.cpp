@@ -32,7 +32,7 @@
 #include <cmath>
 #include <numbers>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -57,6 +57,6 @@ Tensor Ellipsoid::volume() const {
     return (det.sqrt() * unit).reshape(batch);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

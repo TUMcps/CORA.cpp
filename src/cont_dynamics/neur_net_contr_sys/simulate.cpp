@@ -32,7 +32,9 @@
 #include "cora/cont_dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
 #include "global/format.h"
 
-namespace cora {
+using namespace cora::nn;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -132,6 +134,6 @@ Trajectory NeurNetContrSys::simulate(const Tensor &x0, const std::optional<Tenso
     return Trajectory::from_points(points, std::move(times));
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

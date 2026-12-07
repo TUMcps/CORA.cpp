@@ -28,7 +28,7 @@
 #include "cora/cont_set/interval/interval.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -64,6 +64,6 @@ Interval Interval::linear_map(const Tensor &M) const {
 
 Set Interval::linear_map_impl(const Tensor &M) const { return linear_map(M); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

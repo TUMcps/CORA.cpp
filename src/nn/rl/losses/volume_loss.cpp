@@ -31,7 +31,7 @@
 
 #include "cora/global/error.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -68,6 +68,6 @@ torch::Tensor volume_loss(const torch::Tensor &G) {
     return (torch::log(2.0 * safe) * positive.to(r.scalar_type())).sum() / double(G.size(0));
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

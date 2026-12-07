@@ -29,7 +29,7 @@
 #include <optional>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 // Problems and Results ----------------------------------------------------------------------------
 
 /// The GO model (CORA's p_GO) of K time points: A (K, n, n), B (K, K, n, m), C (K, p, n) and
@@ -80,6 +80,6 @@ struct ConformCheck {
     Tensor inside;
 };
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

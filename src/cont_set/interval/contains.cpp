@@ -33,7 +33,7 @@
 #include "cora/global/within_tol.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -109,6 +109,6 @@ Mask Interval::contains(const Tensor &p, const std::string &method, Tol tol) con
     return contains(p, resolve_tol(tol, inf_.dtype()));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

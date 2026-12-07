@@ -30,7 +30,7 @@
 
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -80,6 +80,6 @@ ConformData priv_arx_conform_data(const LinearARX &sys, const ConformSuite &s) {
     return priv_conform_data(s, G.C.expand_dims(0), D, *G.y, true);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -75,7 +75,7 @@
 #include <string>
 #include <vector>
 
-namespace cora {
+namespace cora::nn {
 // The activations ---------------------------------------------------------------------------------
 
 /// A layer's function: square, sign, reciprocal 1 / max(x, 1), product [a o b; 0] (verify only),
@@ -617,29 +617,32 @@ class NeuralNetwork {
 
     /// A zonotope that contains the outputs of every point of X (which may be a batch). Only the
     /// poly_method of the options is used.
-    Zonotope evaluate(const Zonotope &X, const NnOptions &options = {}) const;
+    sets::Zonotope evaluate(const sets::Zonotope &X, const NnOptions &options = {}) const;
 
     /// A polynomial zonotope that contains the outputs of every point of X: the output rows of
     /// evaluate_with_input.
-    PolyZonotope evaluate(const PolyZonotope &X, const NnOptions &options = {}) const;
+    sets::PolyZonotope evaluate(const sets::PolyZonotope &X, const NnOptions &options = {}) const;
 
     /// The set of the pairs (x, N(x)) for x in X, a zonotope of dimension in + out: the generators
     /// of X stay the first ones, so the output depends on the same factors (CORA's aux_appendU2X).
     /// The generator of an exact neuron is not added.
-    Zonotope evaluate_with_input(const Zonotope &X, const NnOptions &options = {}) const;
+    sets::Zonotope evaluate_with_input(const sets::Zonotope &X,
+                                       const NnOptions &options = {}) const;
 
     /// The same for a polynomial zonotope: the factors and the exponents of X stay, the outputs
     /// are exact linear images in them, and the errors of the activations are added by options.
-    PolyZonotope evaluate_with_input(const PolyZonotope &X, const NnOptions &options = {}) const;
+    sets::PolyZonotope evaluate_with_input(const sets::PolyZonotope &X,
+                                           const NnOptions &options = {}) const;
 
     /// The outputs on Taylor models, one per input (CORA's evaluateTaylm): per neuron the
     /// polynomial of poly_method and orders over its bounds, the error as the remainder. A chain.
-    std::vector<Taylm> evaluate_taylm(const std::vector<Taylm> &x,
-                                      const NnOptions &options = {}) const;
+    std::vector<sets::Taylm> evaluate_taylm(const std::vector<sets::Taylm> &x,
+                                            const NnOptions &options = {}) const;
 
     /// A constrained zonotope that contains the outputs of every point of X (CORA's
     /// evaluateConZonotope): a chain of identity and ReLU layers, an unstable ReLU a new factor.
-    ConZonotope evaluate_con_zonotope(const ConZonotope &X, const NnOptions &options = {}) const;
+    sets::ConZonotope evaluate_con_zonotope(const sets::ConZonotope &X,
+                                            const NnOptions &options = {}) const;
 
     /// A batch of zonotopes through the network, an activation by its line (CORA's
     /// evaluateZonotopeBatch): the sets (B, n) and (B, q, n), a graph or a chain, any layer.
@@ -700,7 +703,7 @@ class NeuralNetwork {
     /// CORA's computeReducedNetwork of the normal form: neurons whose output range lies within a
     /// bucket's tolerance are merged away, their range added to the next layer as an interval;
     /// the set X through the reduced network is in the result (a chain of ReLU, sigmoid, tanh).
-    ReducedNetwork compute_reduced_network(const Zonotope &X,
+    ReducedNetwork compute_reduced_network(const sets::Zonotope &X,
                                            const ReduceOptions &options = {}) const;
 
     /// CORA's computeFGSMAttack: the points x (B, in) moved by epsilon along the sign of the
@@ -740,7 +743,7 @@ class NeuralNetwork {
     /// The approximation errors of the activations when X goes through the network: per layer,
     /// the radius of each neuron (CORA's refine_heu after evaluate; empty for a layer that is not
     /// refinable).
-    std::vector<std::vector<double>> approx_errors(const PolyZonotope &X,
+    std::vector<std::vector<double>> approx_errors(const sets::PolyZonotope &X,
                                                    const NnOptions &options = {}) const;
 
     /// The orders after one step of refine: orders as NnOptions::orders, heuristic the values per
@@ -781,7 +784,7 @@ struct ReducedNetwork {
     /// The rate of the reduction of the generators.
     std::vector<double> reduction_rate;
     /// The output set.
-    Zonotope output;
+    sets::Zonotope output;
 };
 
 
@@ -821,6 +824,6 @@ class NetworkSystemDT {
     int64_t num_inputs_ = 0;
 };
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

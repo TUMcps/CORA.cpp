@@ -33,6 +33,9 @@
 namespace {
 
 using namespace cora;
+using namespace cora::sets;
+using namespace cora::dynamics;
+using namespace cora::tensor;
 using cora::bench::vec;
 
 /// One case: beta, gamma of the model and the tuning of the algorithm (zeta_z: the share of the

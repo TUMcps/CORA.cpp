@@ -17,7 +17,7 @@
 #include "specification/stl/private/priv_temporal.h"
 #include "specification/stl/private/priv_node.h"
 
-namespace cora {
+namespace cora::specification {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -33,6 +33,6 @@ Stl priv_temporal(StlKind kind, const Stl &l, const Stl *r, const StlInterval &w
     return StlAccess::wrap(node);
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

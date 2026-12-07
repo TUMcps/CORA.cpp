@@ -57,7 +57,10 @@
 #include <limits>
 #include <optional>
 
-namespace cora {
+using namespace cora::sets;
+using namespace cora::specification;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -338,6 +341,6 @@ VerifyResult priv_verify_ra_krylov(const LinearSys &sys, const Zonotope &R0, con
     return res;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

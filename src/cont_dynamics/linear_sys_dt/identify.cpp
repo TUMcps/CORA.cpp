@@ -39,7 +39,7 @@
 #include <cmath>
 #include <variant>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -115,6 +115,6 @@ LinearSysDT LinearSysDT::identify(const Trajectory &trajectories, const alg::Lin
                        std::nullopt, std::nullopt, std::nullopt, std::nullopt, T.time_step());
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

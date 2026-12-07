@@ -54,7 +54,7 @@ class Interval {
     Interval(Tensor inf, Tensor sup);
 
     /// The exact box of a cora::Interval (values in the current dtype).
-    Interval(const cora::Interval &I);
+    Interval(const cora::sets::Interval &I);
 
     /// The lower bound.
     const Tensor &inf() const noexcept { return inf_; }
@@ -69,10 +69,10 @@ class Interval {
     std::pair<cora::Tensor, cora::Tensor> gather() const;
     /// The box (the bounds a column (n, 1) here) as a cora::Interval of vector bounds (n), and an
     /// interval matrix as a cora::Interval::matrix (#163).
-    cora::Interval gather_box() const;
+    cora::sets::Interval gather_box() const;
 
     /// The box as an interval matrix of CORA.cpp.
-    cora::Interval gather_matrix() const;
+    cora::sets::Interval gather_matrix() const;
 
     /// The interval as JSON, the wire format of the oracle.
     Json to_json() const;

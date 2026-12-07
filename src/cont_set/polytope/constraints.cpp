@@ -31,7 +31,7 @@
 #include "cont_set/polytope/private/priv.h"
 #include "global/blocks.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -59,6 +59,6 @@ Polytope::Constraints Polytope::constraints() const {
     return priv_tensors_h(V_, priv_constraints_of_points(V_, priv_host_points(V_), n));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -29,7 +29,7 @@
 
 #include "cont_set/poly_zonotope/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -107,6 +107,6 @@ PolyZonotope PolyZonotope::compact_gens() const {
             id_, detail::Verbatim{}};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

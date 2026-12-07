@@ -27,7 +27,7 @@
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
@@ -100,6 +100,6 @@ Zonotope PolyZonotope::zonotope() const {
     return Zonotope(center, Tensor::concat({priv_rows(G_, kinds.keep), G_even, GI_}, -2));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

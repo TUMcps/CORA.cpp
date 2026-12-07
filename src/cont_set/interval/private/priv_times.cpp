@@ -13,7 +13,7 @@
 
 #include "cont_set/interval/private/priv_times.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -37,6 +37,6 @@ std::pair<Tensor, Tensor> priv_times(const Tensor &a_inf, const Tensor &a_sup, c
     return {c1.minimum(c2).minimum(c3.minimum(c4)), c1.maximum(c2).maximum(c3.maximum(c4))};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

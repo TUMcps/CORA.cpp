@@ -18,6 +18,9 @@
 #include <stdexcept>
 #include <string>
 
+using namespace cora::dynamics;
+using namespace cora::tensor;
+
 namespace cora::lean {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
@@ -65,12 +68,12 @@ std::vector<Operand> aux_poly_options(const alg::PolynomializationAdaptive &alg,
 }
 
 // the box of a polynomial zonotope of a reply: row sums of both blocks, shifted by the error box
-cora::Interval aux_poly_box(const Reply &set) {
+cora::sets::Interval aux_poly_box(const Reply &set) {
     const cora::Tensor c = set.get<Tensor>("c").gather(), G = set.get<Tensor>("G").gather();
     const cora::Tensor GI = set.get<Tensor>("GI").gather();
     const auto [inf, sup] = set.get<lean::Interval>("E").gather();
     const cora::Tensor radius = G.abs().sum(-1, true) + GI.abs().sum(-1, true);
-    return cora::Interval(((c - radius) + inf).squeeze(-1), ((c + radius) + sup).squeeze(-1));
+    return cora::sets::Interval(((c - radius) + inf).squeeze(-1), ((c + radius) + sup).squeeze(-1));
 }
 
 // the linear step of the oracle's linearStep option; CORA's own is left to the oracle's default
@@ -99,7 +102,8 @@ void aux_error_bound(std::vector<Operand> &request, const alg::Linearization &al
 
 // Construction ------------------------------------------------------------------------------------
 
-NonlinearSys::NonlinearSys(const cora::NonlinearSys &sys) : n_(sys.dim()), m_(sys.input_dim()) {
+NonlinearSys::NonlinearSys(const cora::dynamics::NonlinearSys &sys)
+    : n_(sys.dim()), m_(sys.input_dim()) {
     f_ = Json::array();
     for (const Expr &e : sys.expressions()) {
         f_.push(Json::parse(e.to_json(int(n_), [](double x) { return Tensor::encode(x); })));

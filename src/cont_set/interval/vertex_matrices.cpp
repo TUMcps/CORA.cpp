@@ -27,7 +27,7 @@
 #include "global/vertex_matrices.h"
 #include "cont_set/interval/private/priv_vec.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -82,6 +82,6 @@ std::vector<Tensor> Interval::vertex_matrices() const {
     return cora::vertex_matrices(aux_corners(priv_vec(*this), n), rows, cols);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

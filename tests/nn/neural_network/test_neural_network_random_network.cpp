@@ -31,6 +31,7 @@
 #include <cmath>
 
 using namespace cora;
+using namespace cora::nn;
 using test::check;
 using Layer = NeuralNetwork::Layer;
 

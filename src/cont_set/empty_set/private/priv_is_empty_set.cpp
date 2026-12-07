@@ -17,7 +17,7 @@
 #include <cmath>
 #include <vector>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -36,6 +36,6 @@ bool priv_is_empty_set(const ContSet &S) {
     return std::all_of(c.begin(), c.end(), [](double x) { return std::isnan(x); });
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

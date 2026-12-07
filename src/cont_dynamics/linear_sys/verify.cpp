@@ -42,7 +42,10 @@
 #include <algorithm>
 #include <cmath>
 
-namespace cora {
+using namespace cora::sets;
+using namespace cora::specification;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -171,6 +174,6 @@ VerifyResult LinearSys::verify(const ReachProblem<> &problem,
     return priv_verify_ra_zonotope(*this, R0, U, problem.t_final, specs);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

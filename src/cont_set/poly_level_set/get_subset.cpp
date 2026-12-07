@@ -31,7 +31,7 @@
 #include <string>
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -64,6 +64,6 @@ PolyLevelSet PolyLevelSet::get_subset(int64_t k, double cen, double rad) const {
     return {x.G.matrix_transpose(), b_, std::move(x.E), p_};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

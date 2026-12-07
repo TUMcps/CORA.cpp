@@ -26,7 +26,7 @@
 #include "global/expr/private/priv_expr_maker.h"
 #include "global/expr/private/priv_node.h"
 
-namespace cora {
+namespace cora::tensor {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -52,6 +52,6 @@ Expr times(const Expr &a, const Expr &b) {
     return ExprMaker::make(ExprOp::mul, a, b);
 }
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

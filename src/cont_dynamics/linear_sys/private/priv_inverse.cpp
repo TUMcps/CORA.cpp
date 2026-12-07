@@ -29,7 +29,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace cora {
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -89,6 +89,6 @@ std::optional<Tensor> priv_inverse(const Tensor &A) {
     return X - X.matmul((A - A0).matmul(X));
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

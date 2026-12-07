@@ -29,7 +29,7 @@
 #include <string>
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -73,6 +73,6 @@ PolyLevelSet PolyLevelSet::reindex_vars(const std::vector<int64_t> &f) const {
     return {A_, b_, std::move(R), int64_t(f.size())};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

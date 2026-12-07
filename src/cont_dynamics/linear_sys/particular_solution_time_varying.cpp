@@ -35,7 +35,9 @@
 
 #include "cont_dynamics/linear_sys/private/priv_steps.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -55,6 +57,6 @@ Zonotope LinearSys::particular_solution_time_varying(const Zonotope &U, double t
                                         taylor_terms)[0];
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

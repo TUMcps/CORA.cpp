@@ -30,7 +30,7 @@
 #include <cstdio>
 #include <sstream>
 
-namespace cora {
+namespace cora::specification {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -51,6 +51,6 @@ StlCmp stl_cmp_negate(StlCmp op) {
     CORA_FAIL(Error::report_to_dev, "stl_cmp_negate: an unknown comparison");
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

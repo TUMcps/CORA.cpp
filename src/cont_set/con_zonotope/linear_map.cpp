@@ -27,7 +27,7 @@
 #include "cont_set/con_zonotope/private/priv.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -68,6 +68,6 @@ Set ConZonotope::linear_map_impl(const Tensor &M) const {
 // -cz is (-1) * cz in CORA's uminus: no matrix is needed
 Set ConZonotope::uminus_impl() const { return ConZonotope(c_ * -1.0, G_ * -1.0, F_); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

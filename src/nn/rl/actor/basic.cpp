@@ -8,7 +8,7 @@
 
 #include "cora/nn/rl/actor.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -22,6 +22,6 @@ namespace cora {
 /// The target follows the network: tau network + (1 - tau) target.
 void Actor::update_target(double tau) { soft_update(target_, module_, tau); }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

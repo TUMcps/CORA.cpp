@@ -22,6 +22,8 @@
 #include "testing.h"
 
 using namespace cora;
+using namespace cora::sets;
+using namespace cora::specification;
 using test::check;
 using test::vec;
 

@@ -19,58 +19,58 @@
 
 namespace stl_test {
 
-using cora::Stl;
-using cora::StlCmp;
-using cora::StlExpr;
-using cora::StlExprKind;
-using cora::StlKind;
+using cora::specification::Stl;
+using cora::specification::StlCmp;
+using cora::specification::StlExpr;
+using cora::specification::StlExprKind;
+using cora::specification::StlKind;
 
 /// The value of an expression at the state s (the variable of index i reads s[i]).
-inline double eval(const StlExpr &e, const std::vector<double> &s) {
+inline double eval(const cora::specification::StlExpr &e, const std::vector<double> &s) {
     switch (e.kind()) {
-    case StlExprKind::variable:
+    case cora::specification::StlExprKind::variable:
         return s[static_cast<std::size_t>(e.index())];
-    case StlExprKind::number:
+    case cora::specification::StlExprKind::number:
         return e.value();
-    case StlExprKind::add:
+    case cora::specification::StlExprKind::add:
         return eval(e.left(), s) + eval(e.right(), s);
-    case StlExprKind::sub:
+    case cora::specification::StlExprKind::sub:
         return eval(e.left(), s) - eval(e.right(), s);
-    case StlExprKind::mul:
+    case cora::specification::StlExprKind::mul:
         return eval(e.left(), s) * eval(e.right(), s);
-    case StlExprKind::pow:
+    case cora::specification::StlExprKind::pow:
         return std::pow(eval(e.left(), s), static_cast<double>(e.exponent()));
     }
     return 0;
 }
 
 /// Whether a formula without temporal operators holds at the state s.
-inline bool holds(const Stl &phi, const std::vector<double> &s) {
+inline bool holds(const cora::specification::Stl &phi, const std::vector<double> &s) {
     // the logic by its truth tables, a comparison by the values of its sides
     switch (phi.kind()) {
     // the constants and the connectives
-    case StlKind::true_:
+    case cora::specification::StlKind::true_:
         return true;
-    case StlKind::false_:
+    case cora::specification::StlKind::false_:
         return false;
     // the connectives by their truth tables
-    case StlKind::not_:
+    case cora::specification::StlKind::not_:
         return !holds(phi.lhs(), s);
-    case StlKind::and_:
+    case cora::specification::StlKind::and_:
         return holds(phi.lhs(), s) && holds(phi.rhs(), s);
-    case StlKind::or_:
+    case cora::specification::StlKind::or_:
         return holds(phi.lhs(), s) || holds(phi.rhs(), s);
     // a comparison by the values of its two sides
-    case StlKind::comparison: {
+    case cora::specification::StlKind::comparison: {
         const double a = eval(phi.expr_lhs(), s), b = eval(phi.expr_rhs(), s);
         switch (phi.cmp()) {
-        case StlCmp::lt:
+        case cora::specification::StlCmp::lt:
             return a < b;
-        case StlCmp::le:
+        case cora::specification::StlCmp::le:
             return a <= b;
-        case StlCmp::gt:
+        case cora::specification::StlCmp::gt:
             return a > b;
-        case StlCmp::ge:
+        case cora::specification::StlCmp::ge:
             return a >= b;
         }
         return false;
@@ -82,8 +82,8 @@ inline bool holds(const Stl &phi, const std::vector<double> &s) {
 
 /// A random formula of the given depth over x1, x2 with true, false, comparisons, &, | and ~; the
 /// comparisons are against the integers -1, 0, 1, so that states on a grid hit the boundaries.
-inline Stl random_formula(cora::Rng &rng, int depth) {
-    const auto x = StlExpr::variables("x", 2);
+inline cora::specification::Stl random_formula(cora::Rng &rng, int depth) {
+    const auto x = cora::specification::StlExpr::variables("x", 2);
     // three uniforms decide the shape, the comparison and the constant
     double u[3];
     rng.uniform(u, 3, 0.0, 1.0);
@@ -101,15 +101,15 @@ inline Stl random_formula(cora::Rng &rng, int depth) {
         case 4:
             return x[0] - x[1] < c;
         default:
-            return u[2] < 0.5 ? Stl(true) : Stl(false);
+            return u[2] < 0.5 ? cora::specification::Stl(true) : cora::specification::Stl(false);
         }
     }
     // an inner node: ~a, a & b or a | b
-    const Stl a = random_formula(rng, depth - 1);
+    const cora::specification::Stl a = random_formula(rng, depth - 1);
     if (u[1] < 0.3) {
         return ~a;
     }
-    const Stl b = random_formula(rng, depth - 1);
+    const cora::specification::Stl b = random_formula(rng, depth - 1);
     return u[1] < 0.65 ? (a & b) : (a | b);
 }
 
@@ -125,7 +125,7 @@ inline std::vector<std::vector<double>> states() {
 }
 
 /// Whether two formulas without temporal operators hold at the same states.
-inline bool equivalent(const Stl &a, const Stl &b) {
+inline bool equivalent(const cora::specification::Stl &a, const cora::specification::Stl &b) {
     for (const auto &s : states()) {
         if (holds(a, s) != holds(b, s)) {
             return false;

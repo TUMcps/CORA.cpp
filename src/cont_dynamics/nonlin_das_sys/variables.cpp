@@ -27,7 +27,9 @@
 
 #include <mutex>
 
-namespace cora {
+using namespace cora::tensor;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -82,6 +84,6 @@ std::vector<Range> NonlinDASys::variables(const Range &x, const Range &y, const 
     return out;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

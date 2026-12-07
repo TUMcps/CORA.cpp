@@ -13,6 +13,7 @@
 #include "oracle_testing.h"
 
 using namespace cora;
+using namespace cora::sets;
 
 
 // ===========================================  MAIN  =========================================== //

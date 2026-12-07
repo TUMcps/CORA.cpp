@@ -14,6 +14,7 @@
 #include "cont_set/interval/interval_matrix_testing.h"
 
 using namespace cora;
+using namespace cora::sets;
 using test::check;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //

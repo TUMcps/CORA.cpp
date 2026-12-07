@@ -31,7 +31,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -127,6 +127,6 @@ PolyZonotope PolyZonotope::replace_id(const std::vector<int64_t> &old_ids,
     return {c_, G_, GI_, std::move(E), std::move(distinct.id), detail::Verbatim{}};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

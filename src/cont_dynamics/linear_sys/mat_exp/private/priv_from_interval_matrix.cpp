@@ -14,7 +14,9 @@
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_from_interval_matrix.h"
 #include "cont_set/zonotope/private/priv_stacking.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -28,6 +30,6 @@ Zonotope priv_from_interval_matrix(const Interval &I) {
     return Zonotope::matrix(I.center(), transposed.matrix_transpose());
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

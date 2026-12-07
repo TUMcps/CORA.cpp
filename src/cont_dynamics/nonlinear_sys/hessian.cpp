@@ -30,7 +30,9 @@
 #include <array>
 #include <mutex>
 
-namespace cora {
+using namespace cora::tensor;
+
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -62,6 +64,6 @@ std::vector<Tensor> NonlinearSys::hessian(const Tensor &x, const std::optional<T
     return out;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

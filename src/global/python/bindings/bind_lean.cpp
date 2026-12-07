@@ -13,6 +13,11 @@
 
 #include "global/python/bindings/bindings.h"
 
+using namespace cora;
+using namespace cora::python;
+using namespace cora::sets;
+using namespace cora::dynamics;
+
 // NOLINTBEGIN(backend,clones): numpy and torch arrays are converted to Tensor; .def rows repeat
 
 
@@ -76,7 +81,8 @@ void bind_lean(py::module_ &top) {
 
     py::class_<LI>(m, "Interval", "A box of lean values and the oracle's operations on it")
         .def(py::init<LT, LT>(), "inf"_a, "sup"_a)
-        .def(py::init<const cora::Interval &>(), "I"_a, "The exact box of a cora.sets.Interval")
+        .def(py::init<const cora::sets::Interval &>(), "I"_a,
+             "The exact box of a cora.sets.Interval")
         .def_static(
             "from_arrays",
             [](const py::object &inf, const py::object &sup) {
@@ -418,7 +424,7 @@ void bind_lean(py::module_ &top) {
 
     py::class_<lean::Fullspace>(m, "Fullspace", docs::lean_Fullspace)
         .def(py::init<int64_t>(), "n"_a)
-        .def(py::init<const cora::Fullspace &>(), "F"_a, docs::lean_Fullspace_Fullspace)
+        .def(py::init<const cora::sets::Fullspace &>(), "F"_a, docs::lean_Fullspace_Fullspace)
         .def_property_readonly("dim", &lean::Fullspace::dim, docs::lean_Fullspace_dim)
         .def_static("inf", &lean::Fullspace::inf, "n"_a, docs::lean_Fullspace_inf)
         .def("box", &lean::Fullspace::box, docs::lean_Fullspace_box)

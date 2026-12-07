@@ -32,7 +32,7 @@
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cora/global/rng.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -118,6 +118,6 @@ CORA_FROM_NUMBERS ZonoBundle ZonoBundle::generate_random(Rng &rng, std::optional
     return ZonoBundle(std::move(members));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

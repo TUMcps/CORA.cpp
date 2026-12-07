@@ -39,7 +39,7 @@
 
 #include <memory>
 
-namespace cora {
+namespace cora::nn::rl {
 
 /// The value network of an agent: its parameters, its target, its optimizer and its training step.
 class Critic {
@@ -90,6 +90,6 @@ class Critic {
     std::unique_ptr<torch::optim::Optimizer> optimizer_;
 };
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

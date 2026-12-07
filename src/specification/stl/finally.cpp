@@ -25,7 +25,7 @@
 
 #include "specification/stl/private/priv_temporal.h"
 
-namespace cora {
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -55,6 +55,6 @@ Stl Stl::finally(const StlInterval &time) const {
     return priv_temporal(StlKind::finally, *this, nullptr, time);
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

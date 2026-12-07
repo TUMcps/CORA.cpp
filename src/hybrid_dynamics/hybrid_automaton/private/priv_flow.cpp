@@ -29,7 +29,9 @@
 #include <string>
 #include <vector>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -93,6 +95,6 @@ bool priv_region_contains(const Region &R, const Tensor &x, double tol, const ch
     return check(C.A, C.b, false) && check(C.Ae, C.be, true);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

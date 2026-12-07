@@ -47,7 +47,7 @@
 #include <map>
 #include <vector>
 
-namespace cora {
+namespace cora::sets {
 // Taylor models -----------------------------------------------------------------------------------
 
 /// A Taylor model: a polynomial in variables on a box, plus a remainder interval.
@@ -108,7 +108,7 @@ class Taylm {
 
     /// The value of the expression f on the models x (one per variable of f): an enclosure of
     /// its range over the variables' box, where the dependency stays as far as f is polynomial.
-    static Taylm evaluate(const Expr &f, const std::vector<Taylm> &x);
+    static Taylm evaluate(const tensor::Expr &f, const std::vector<Taylm> &x);
 
     /// The models x_i = mid + rad a_i of the coordinates of the box (finite bounds, one variable
     /// per coordinate), CORA's taylm(interval).
@@ -176,6 +176,6 @@ Taylm operator*(const Taylm &a, const Taylm &b);
 /// The Taylor model scaled by a number.
 Taylm operator*(double s, const Taylm &a);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

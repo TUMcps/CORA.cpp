@@ -24,6 +24,7 @@
 #include <vector>
 
 using namespace cora;
+using namespace cora::sets;
 using test::oracle::check;
 using test::oracle::Random;
 

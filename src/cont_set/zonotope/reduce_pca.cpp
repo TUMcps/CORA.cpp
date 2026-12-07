@@ -43,7 +43,7 @@
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -100,6 +100,6 @@ Zonotope Zonotope::reduce_pca() const {
     return {c_, box.diag().matmul(U.matrix_transpose())};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -35,7 +35,7 @@
 #include "cora/cont_set/polytope/polytope.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -116,6 +116,6 @@ bool PolyZonotope::is_intersecting(const Polytope &P, Tol tol_arg) const {
     return aux_equalities_hold(Z, P, tol);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

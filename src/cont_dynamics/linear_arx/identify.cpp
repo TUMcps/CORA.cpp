@@ -47,7 +47,9 @@
 #include <cmath>
 #include <variant>
 
-namespace cora {
+using namespace cora::tensor;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -130,6 +132,6 @@ LinearARX LinearARX::identify(const Trajectory &trajectories, const alg::LinearI
     return LinearARX(A.flip(0), B.flip(0), T.time_step());
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

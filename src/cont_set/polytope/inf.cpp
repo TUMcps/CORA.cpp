@@ -26,7 +26,7 @@
 
 #include "cora/cont_set/polytope/polytope.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -58,6 +58,6 @@ CORA_FROM_NUMBERS Polytope Polytope::inf(int64_t n) {
                           Tensor::zeros({0}), Tensor()});
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

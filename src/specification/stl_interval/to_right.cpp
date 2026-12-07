@@ -25,7 +25,7 @@
 
 #include <limits>
 
-namespace cora {
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -55,6 +55,6 @@ StlInterval StlInterval::to_right() const {
     return {upper_, std::numeric_limits<double>::infinity(), !rc_, false};
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

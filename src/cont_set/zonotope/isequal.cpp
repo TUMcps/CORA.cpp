@@ -37,7 +37,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -159,6 +159,6 @@ bool Zonotope::isequal(const Tensor &p, Tol tol_arg) const {
     return p.shape()[0] == dim() && aux_isequal(*this, priv_zonotope_of_point(p), tol);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

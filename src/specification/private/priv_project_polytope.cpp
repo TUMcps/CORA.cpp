@@ -21,7 +21,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace cora {
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -219,6 +219,6 @@ bool priv_project_polytope(const std::vector<double> &A, const std::vector<doubl
     return true;
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

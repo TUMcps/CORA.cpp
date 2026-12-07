@@ -31,7 +31,7 @@
 #include "cont_set/zono_bundle/private/priv.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -78,6 +78,6 @@ ZonoBundle ZonoBundle::linear_map(const Tensor &M) const {
 
 Set ZonoBundle::linear_map_impl(const Tensor &M) const { return aux_mapped(Z_, M); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

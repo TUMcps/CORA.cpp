@@ -40,7 +40,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -174,6 +174,6 @@ Tensor Zonotope::hausdorff_distance_to_box(const std::optional<std::string> &cho
     CORA_FAIL(Error::report_to_dev, "hausdorff_distance_to_box: a method without a branch");
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

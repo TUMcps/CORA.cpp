@@ -59,7 +59,7 @@
 #include <utility>
 #include <vector>
 
-namespace cora {
+namespace cora::specification {
 
 class Stl;
 struct StlAccess;
@@ -431,6 +431,6 @@ std::ostream &operator<<(std::ostream &os, const StlExpr &e);
 /// Prints a formula.
 std::ostream &operator<<(std::ostream &os, const Stl &phi);
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

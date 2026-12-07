@@ -39,7 +39,7 @@
 #include <algorithm>
 #include <optional>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -181,6 +181,6 @@ bool PolyZonotope::representsa(const std::string &type, Tol tol_arg) const {
     return false;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

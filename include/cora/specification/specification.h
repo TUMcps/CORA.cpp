@@ -39,7 +39,7 @@
 #include <optional>
 #include <vector>
 
-namespace cora {
+namespace cora::specification {
 
 /// The kind of specification.
 enum class SpecType {
@@ -64,17 +64,17 @@ class Specification {
     // Construction --------------------------------------------------------------------------------
 
     /// The reachable sets must lie in the set S (CORA's specification(S, 'safeSet')).
-    static Specification safe_set(const Set &S);
+    static Specification safe_set(const sets::Set &S);
 
     /// The reachable sets must not touch the set S (CORA's specification(S, 'unsafeSet')).
-    static Specification unsafe_set(const Set &S);
+    static Specification unsafe_set(const sets::Set &S);
 
     /// The reachable sets must intersect the set S (CORA's specification(S, 'invariant')).
-    static Specification invariant(const Set &S);
+    static Specification invariant(const sets::Set &S);
 
     /// A predicate on the set (CORA's specification(func, 'custom')): it holds where `holds`
     /// returns true. It has no set.
-    static Specification custom(std::function<bool(const ContSet &)> holds);
+    static Specification custom(std::function<bool(const sets::ContSet &)> holds);
 
     /// A temporal logic formula that the traces must satisfy (CORA's specification(eq, 'logic')).
     /// It has no set and no check on sets; the formula's own operations decide it.
@@ -105,14 +105,14 @@ class Specification {
     // Checking ------------------------------------------------------------------------------------
 
     /// The set of a safe or unsafe specification; Error::wrong_value for a custom one.
-    const Set &set() const;
+    const sets::Set &set() const;
 
     /// Whether the set R satisfies the specification.
-    bool check(const ContSet &R) const;
+    bool check(const sets::ContSet &R) const;
 
     /// Whether the set R, which exists over the times `time`, satisfies the specification: one
     /// that is active in another window is satisfied. A timed specification needs the time.
-    bool check(const ContSet &R, const TimeSpan &time) const;
+    bool check(const sets::ContSet &R, const TimeSpan &time) const;
 
     /// Whether the points (N, n), one per row, satisfy it; `times` (empty, one, or N) are their
     /// times, which a timed specification needs. A custom one is Error::not_supported.
@@ -122,7 +122,7 @@ class Specification {
     /// time_interval set (the time_point sets where the window is one instant), against the window;
     /// no step in the window violates it. Tolerance of the time comparisons: tol.
     template <class S>
-    bool check(const ReachSet<S> &R, Tol tol = std::nullopt) const;
+    bool check(const dynamics::ReachSet<S> &R, Tol tol = std::nullopt) const;
 
     /// Whether every set of a sequence (such as ReachSet::time_interval) does.
     template <class S>
@@ -149,19 +149,19 @@ class Specification {
     bool isequal(const Specification &other, Tol tol = std::nullopt) const;
 
   private:
-    Specification(SpecType type, std::optional<Set> set,
-                  std::function<bool(const ContSet &)> custom = nullptr)
+    Specification(SpecType type, std::optional<sets::Set> set,
+                  std::function<bool(const sets::ContSet &)> custom = nullptr)
         : type_(type), set_(std::move(set)), custom_(std::move(custom)) {}
     Specification(SpecType type, Stl formula) : type_(type), formula_(std::move(formula)) {}
 
     /// check(R) on a set over `time` (none: untimed), as the contSet branch of CORA's check.
-    bool check_in(const ContSet &R, const std::optional<TimeSpan> &time, double tol) const;
+    bool check_in(const sets::ContSet &R, const std::optional<TimeSpan> &time, double tol) const;
 
     SpecType type_;
-    std::optional<Set> set_;
+    std::optional<sets::Set> set_;
     std::optional<TimeSpan> time_;
     std::vector<int64_t> locations_;
-    std::function<bool(const ContSet &)> custom_;
+    std::function<bool(const sets::ContSet &)> custom_;
     std::optional<Stl> formula_;
 };
 
@@ -210,6 +210,6 @@ Tensor robustness(const std::vector<Specification> &specs, const Tensor &points)
 double robustness(const std::vector<Specification> &specs, const Tensor &points,
                   const std::vector<double> &times);
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -27,7 +27,7 @@
 
 #include "cont_set/zonotope/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -39,6 +39,6 @@ Tensor priv_girard_generators(const Tensor &G, int64_t keep) {
     return keep == 0 ? box : Tensor::concat({G.take_along_axis(kept, -2), box}, -2);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

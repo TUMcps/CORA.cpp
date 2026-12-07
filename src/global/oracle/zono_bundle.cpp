@@ -26,9 +26,9 @@ ZonoBundle aux_set(const char *op, std::initializer_list<Operand> operands) {
     return ask(op, operands).get<ZonoBundle>("zB");
 }
 
-std::vector<Zonotope> aux_members(const cora::ZonoBundle &bundle) {
+std::vector<Zonotope> aux_members(const cora::sets::ZonoBundle &bundle) {
     std::vector<Zonotope> members;
-    for (const cora::Zonotope &Z : bundle.zonotopes()) {
+    for (const cora::sets::Zonotope &Z : bundle.zonotopes()) {
         members.emplace_back(Z);
     }
     return members;
@@ -41,17 +41,17 @@ std::vector<Zonotope> aux_members(const cora::ZonoBundle &bundle) {
 
 // Construction and crossing ------------------------------------------------------------------
 
-ZonoBundle::ZonoBundle(const cora::ZonoBundle &bundle) : Z_(aux_members(bundle)) {}
+ZonoBundle::ZonoBundle(const cora::sets::ZonoBundle &bundle) : Z_(aux_members(bundle)) {}
 
 ZonoBundle::ZonoBundle(std::vector<Zonotope> zonotopes) : Z_(std::move(zonotopes)) {}
 
-cora::ZonoBundle ZonoBundle::nominal() const {
-    std::vector<cora::Zonotope> members;
+cora::sets::ZonoBundle ZonoBundle::nominal() const {
+    std::vector<cora::sets::Zonotope> members;
     members.reserve(Z_.size());
     for (const Zonotope &Z : Z_) {
         members.push_back(Z.gather().first);
     }
-    return cora::ZonoBundle(std::move(members));
+    return cora::sets::ZonoBundle(std::move(members));
 }
 
 // the wire form is {"Zs": [zonotope, ...]}

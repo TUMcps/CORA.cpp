@@ -47,7 +47,7 @@
 #include "cora/global/error.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -101,6 +101,6 @@ Zonotope Zonotope::reduce(int order) const {
 
 Set Zonotope::reduce_impl(int order) const { return reduce(order); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

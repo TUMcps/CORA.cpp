@@ -28,7 +28,7 @@
 #include "cont_set/polygon/private/priv.h"
 #include "cora/cont_set/polygon/polygon.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -67,6 +67,6 @@ Interval Polygon::interval_impl() const {
     return Interval(Tensor::like(like_, lo, {2}), Tensor::like(like_, hi, {2}));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

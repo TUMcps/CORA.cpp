@@ -21,7 +21,7 @@
 
 #include "cora/nn/train/train.h"
 
-namespace cora {
+namespace cora::nn {
 
 /// train() of validated options: libtorch's (priv_train.cpp) or CORA:notSupported (without it).
 TrainResult priv_train(const NeuralNetwork &nn, const Tensor &x, const Tensor &t,
@@ -31,6 +31,6 @@ TrainResult priv_train(const NeuralNetwork &nn, const Tensor &x, const Tensor &t
 /// Whether this build has libtorch.
 bool priv_can_train();
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

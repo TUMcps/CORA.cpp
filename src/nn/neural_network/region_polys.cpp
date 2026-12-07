@@ -51,7 +51,7 @@
 #include <cmath>
 #include <limits>
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -211,6 +211,6 @@ NeuralNetwork::find_region_polys(Activation activation, double tol, int order, d
     return regions;
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

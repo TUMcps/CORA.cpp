@@ -15,6 +15,7 @@
 #include "con_poly_zono_testing.h"
 
 using namespace cora;
+using namespace cora::sets;
 using namespace test::cpz;
 using test::check;
 

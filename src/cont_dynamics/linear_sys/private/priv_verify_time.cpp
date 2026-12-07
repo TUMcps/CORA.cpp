@@ -37,7 +37,7 @@
 #include <limits>
 #include <utility>
 
-namespace cora {
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -166,6 +166,6 @@ void priv_verify_setdiff_exact(ExactIntervals &U, const ExactTime &t0, const Exa
     U = std::move(kept);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

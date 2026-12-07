@@ -31,7 +31,7 @@
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -104,6 +104,6 @@ ZonoBundle ZonoBundle::unite(const Interval &I) const {
     return con_zonotope().unite(I).zono_bundle();
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

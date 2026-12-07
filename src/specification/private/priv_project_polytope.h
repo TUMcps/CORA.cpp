@@ -29,11 +29,11 @@
 #include <cstddef>
 #include <vector>
 
-namespace cora {
+namespace cora::specification {
 
 bool priv_project_polytope(const std::vector<double> &A, const std::vector<double> &b,
                            std::size_t n, const std::vector<double> &p, std::vector<double> &q);
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

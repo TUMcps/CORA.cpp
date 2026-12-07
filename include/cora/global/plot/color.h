@@ -17,7 +17,7 @@
 
 #include <string>
 
-namespace cora {
+namespace cora::plotting {
 
 /// An RGB color, each component in [0, 1]. A CORA identifier converts to it implicitly, so
 /// options read `{.color = "CORA:red"}`.
@@ -50,6 +50,6 @@ struct Color {
 Color cora_color(const std::string &identifier, int num_colors = 1, int cidx = 1,
                  double alpha = 0.2);
 
-} // namespace cora
+} // namespace cora::plotting
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

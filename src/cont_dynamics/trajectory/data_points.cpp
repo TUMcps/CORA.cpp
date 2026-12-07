@@ -34,7 +34,7 @@
 
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -118,6 +118,6 @@ DataPoints Trajectory::data_points(bool derivatives) const {
     return P;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

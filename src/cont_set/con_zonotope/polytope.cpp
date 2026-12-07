@@ -33,7 +33,7 @@
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cont_set/zonotope/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -70,6 +70,6 @@ Polytope ConZonotope::polytope() const {
     return {C.slice(-1, 0, dim()), d.squeeze(-1)};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

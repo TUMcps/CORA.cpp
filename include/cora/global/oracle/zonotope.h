@@ -43,7 +43,7 @@ class Zonotope {
     Zonotope(const cora::Tensor &c, const cora::Tensor &G);
 
     /// The zonotope of a zonotope of CORA.cpp.
-    Zonotope(const cora::Zonotope &Z);
+    Zonotope(const cora::sets::Zonotope &Z);
 
     /// The zonotope of a center c, generators G and an error box E.
     Zonotope(Tensor c, Tensor G, Interval E);
@@ -306,7 +306,7 @@ class Zonotope {
     Interval interval() const;
 
     /// The nominal part as a cora::Zonotope and the error as a cora::Interval (double, exact).
-    std::pair<cora::Zonotope, cora::Interval> gather() const;
+    std::pair<cora::sets::Zonotope, cora::sets::Interval> gather() const;
 
     /// The zonotope as JSON, the wire format of the oracle.
     Json to_json() const;

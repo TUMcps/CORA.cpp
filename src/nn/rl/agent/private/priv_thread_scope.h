@@ -13,7 +13,7 @@
 
 #include <ATen/Parallel.h>
 
-namespace cora {
+namespace cora::nn::rl {
 
 /// The intra-op threads of the CPU while an update or a loop runs: the tensors are small, so the
 /// thread pool costs more than it gains (0 leaves torch's own setting).
@@ -32,6 +32,6 @@ class ThreadScope {
     int before_;
 };
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

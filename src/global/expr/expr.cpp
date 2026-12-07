@@ -28,7 +28,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
@@ -89,6 +89,6 @@ Expr Expr::function(ExprOp op, const Expr &a) {
     CORA_FAIL(Error::wrong_value, "Expr::function: the operation is not a function of one operand");
 }
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

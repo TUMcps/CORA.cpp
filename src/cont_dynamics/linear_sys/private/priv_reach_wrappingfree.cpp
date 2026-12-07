@@ -39,7 +39,9 @@
 
 #include "cont_dynamics/linear_sys/private/priv.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -90,6 +92,6 @@ ReachSet<> priv_reach_wrappingfree(const Zonotope &X0, const Tensor &e_adt, cons
     return R;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

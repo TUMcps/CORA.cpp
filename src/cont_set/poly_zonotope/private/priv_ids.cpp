@@ -22,7 +22,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -37,6 +37,6 @@ std::vector<int64_t> priv_ids(int64_t p) {
     return id;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

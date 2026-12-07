@@ -30,7 +30,9 @@
 #include <array>
 #include <mutex>
 
-namespace cora {
+using namespace cora::tensor;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -84,6 +86,6 @@ NonlinearSys::third_order_enclosure(const Range &x, const std::optional<Range> &
     return Expr::enclose_nonzero(third_->T, variables(x, u));
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

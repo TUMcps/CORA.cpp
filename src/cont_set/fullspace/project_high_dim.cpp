@@ -28,7 +28,7 @@
 
 #include "cora/cont_set/fullspace/fullspace.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -61,6 +61,6 @@ Fullspace Fullspace::project_high_dim(int64_t N, const std::vector<int64_t> &pro
     return *this;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

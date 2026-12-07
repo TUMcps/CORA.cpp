@@ -13,7 +13,7 @@
 
 #include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
 
-namespace cora {
+namespace cora::dynamics {
 
 /// f or g at rows (N, ...) or vectors, through the function `on_columns` of CORA's columns.
 template <class OnColumns>
@@ -28,6 +28,6 @@ Tensor priv_on_columns(const Tensor &x, const Tensor &y, const Tensor &u,
     return vector ? out.squeeze(-1) : out.matrix_transpose();
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -28,7 +28,7 @@
 
 #include <mutex>
 
-namespace cora {
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -40,6 +40,6 @@ Tensor NonlinDASys::constraints(const Tensor &x, const Tensor &y, const Tensor &
     });
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -34,7 +34,7 @@
 #include <string>
 #include <vector>
 
-namespace cora {
+namespace cora::tensor {
 // Ranges ------------------------------------------------------------------------------------------
 
 /// The interval [lo, hi] of every element of two tensors of one shape.
@@ -290,6 +290,6 @@ Expr acosh(const Expr &a);
 /// The inverse hyperbolic tangent of an expression.
 Expr atanh(const Expr &a);
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

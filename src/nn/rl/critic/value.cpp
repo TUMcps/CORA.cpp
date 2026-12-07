@@ -29,7 +29,7 @@
 
 #include "cora/global/backend/torch.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -41,6 +41,6 @@ torch::Tensor Critic::value(const torch::Tensor &state, const torch::Tensor &act
     return to_torch(network().evaluate(from_torch(torch::cat({state, action}, 1))));
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

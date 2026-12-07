@@ -31,7 +31,7 @@
 
 #include "cont_set/polytope/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -101,6 +101,6 @@ Zonotope Polytope::zonotope(const std::string &method) const {
                     (R.multiply(radius.matrix_transpose())).matrix_transpose());
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

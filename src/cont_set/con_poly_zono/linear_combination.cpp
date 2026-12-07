@@ -28,7 +28,7 @@
 #include "cont_set/con_poly_zono/private/priv.h"
 #include "cora/global/error.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -59,6 +59,6 @@ ConPolyZono ConPolyZono::linear_combination(const ConPolyZono &S) const {
     return {poly_.linear_combination(S.poly_), cons_.cart_prod(S.cons_).pad_vars(1)};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

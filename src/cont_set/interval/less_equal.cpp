@@ -27,7 +27,7 @@
 #include "cora/cont_set/interval/interval.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -64,6 +64,6 @@ bool Interval::less_equal(const Interval &I2) const {
            I2.inf().less_equal(inf_).minimum(sup_.less_equal(I2.sup())).min().item() != 0;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

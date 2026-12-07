@@ -25,7 +25,7 @@
 
 #include "cont_set/zono_bundle/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -67,6 +67,6 @@ CORA_FROM_NUMBERS ZonoBundle ZonoBundle::empty(int64_t n) {
          Zonotope(Tensor::from_data(axis, {n, 1}).squeeze(-1), no_generators.matrix_transpose())});
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

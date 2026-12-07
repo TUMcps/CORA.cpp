@@ -38,11 +38,11 @@ namespace cora::lean {
 class ConZonotope {
   public:
     /// An exact constrained zonotope (empty error boxes) in the current dtype.
-    ConZonotope(const cora::ConZonotope &cz);
+    ConZonotope(const cora::sets::ConZonotope &cz);
 
     /// An exact set from a cut: the rows C x <= d of the cut are the inequalities of the oracle's
     /// polytope on the factors, the equalities A x = b its equalities.
-    ConZonotope(const cora::ConZonotope::Cut &cut);
+    ConZonotope(const cora::sets::ConZonotope::Cut &cut);
 
     /// The dtype of the values.
     const std::string &dtype() const noexcept { return dtype_; }
@@ -52,13 +52,13 @@ class ConZonotope {
 
     /// The nominal part c, G and the equalities (Ae, be) as the oracle returns them; throws if a
     /// value is not a double. The inequality rows and the error boxes are not looked at.
-    cora::ConZonotope nominal() const;
+    cora::sets::ConZonotope nominal() const;
 
     /// The inequality rows A x <= b of the oracle's set, as a pair (A, b): none for an input.
     std::pair<cora::Tensor, cora::Tensor> inequalities() const;
 
     /// nominal() when there are no inequality rows and every error box is empty, else it throws.
-    cora::ConZonotope gather() const;
+    cora::sets::ConZonotope gather() const;
 
     /// Whether every error box is empty and there are no inequality rows.
     bool exact() const;
@@ -76,11 +76,11 @@ class ConZonotope {
         /// The box around the set.
         Interval I;
         /// The certificate weights of the box.
-        cora::ConZonotope::Certificate weights;
+        cora::sets::ConZonotope::Certificate weights;
     };
 
     /// The box at the multipliers w, bit for bit; the multipliers are the ones sent.
-    Cert interval_cert(const cora::ConZonotope::Certificate &w) const;
+    Cert interval_cert(const cora::sets::ConZonotope::Certificate &w) const;
 
     /// The box at the multipliers of the oracle's own exact simplex, which it returns.
     Cert interval_cert() const;

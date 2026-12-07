@@ -33,7 +33,9 @@
 #include "cont_dynamics/linear_sys/private/priv_steps.h"
 #include "global/format.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -87,6 +89,6 @@ OneStep LinearSys::one_step(const Zonotope &X, const Zonotope &U, const Tensor &
             s.input_curvature[0]};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

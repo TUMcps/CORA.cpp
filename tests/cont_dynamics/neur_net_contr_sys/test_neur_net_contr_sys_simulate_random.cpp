@@ -18,6 +18,7 @@
 #include "testing.h"
 
 using namespace cora;
+using namespace cora::dynamics;
 using namespace fixture;
 using test::check;
 

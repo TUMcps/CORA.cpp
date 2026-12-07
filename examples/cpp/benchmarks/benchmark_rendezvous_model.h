@@ -32,7 +32,6 @@
 
 namespace cora::bench::rendezvous {
 
-using namespace cora;
 
 /// The time windows [lower, upper] of the abort guards.
 using Windows = std::vector<std::array<double, 2>>;
@@ -93,15 +92,15 @@ inline Variant variant(const std::string &name) {
 }
 
 /// The guard t in [lower, upper] (CORA's interval with the other states within dist = 1e5).
-inline Interval window(const std::array<double, 2> &w) {
+inline sets::Interval window(const std::array<double, 2> &w) {
     const double dist = 1e5;
     return {vec({-dist, -dist, -dist, -dist, w[0]}), vec({dist, dist, dist, dist, w[1]})};
 }
 
 /// The aborts of a mode into the passive one (location 2), all with the identity reset.
-inline std::vector<Transition> aborts(const Variant &v, const Windows &windows,
-                                      const LinearReset &id) {
-    std::vector<Transition> out;
+inline std::vector<dynamics::Transition> aborts(const Variant &v, const Windows &windows,
+                                                const dynamics::LinearReset &id) {
+    std::vector<dynamics::Transition> out;
     if (v.abort_at) {
         out.emplace_back(hyperplane({0, 0, 0, 0, -1}, -*v.abort_at), id, 2);
     }
@@ -122,7 +121,7 @@ inline Tensor flow(const std::vector<double> &a3, const std::vector<double> &a4)
     return matrix(5, 5, e);
 }
 
-inline HybridAutomaton automaton(const std::string &name, const Variant &v) {
+inline dynamics::HybridAutomaton automaton(const std::string &name, const Variant &v) {
     // the dynamics of the three modes, with t' = 1 as the constant input c
     const Tensor A1 = flow({-0.05759976588, 0.0002009598965, -2.89995084, 0.008772008945},
                            {-0.0001740313574, -0.06651239849, -0.008753511055, -2.903002693});
@@ -130,9 +129,9 @@ inline HybridAutomaton automaton(const std::string &name, const Variant &v) {
                            {-0.0002624860807, -0.5759999402, -0.008762760682, -19.2299766});
     const Tensor A3 = flow({5.758947211E-05, 0, 0, 0.00876276}, {0, 0, -0.00876276, 0});
     const Tensor B = column({0, 0, 0, 0, 0}), c = vec({0, 0, 0, 0, 1});
-    const LinearReset id(Tensor::eye(5), std::nullopt, Tensor::zeros({5}));
+    const dynamics::LinearReset id(Tensor::eye(5), std::nullopt, Tensor::zeros({5}));
     // the line of sight x >= -100 ends the approach
-    const Polytope docking_guard = hyperplane({-1, 0, 0, 0, 0}, 100);
+    const sets::Polytope docking_guard = hyperplane({-1, 0, 0, 0, 0}, 100);
     // the docking region: |x|, |y| <= 100 and |x +- y| <= 141.1
     const std::vector<double> region = {0, -1, 0, 0, 0, -1, -1, 0, 0,  0, -1, 0, 0, 0,
                                         0, -1, 1, 0, 0, 0,  0,  1, 0,  0, 0,  1, 1, 0,
@@ -140,54 +139,58 @@ inline HybridAutomaton automaton(const std::string &name, const Variant &v) {
     const std::vector<double> region_b = {100, 141.1, 100, 141.1, 100, 141.1, 100, 141.1};
     // SRNA01: no clock, no aborts
     if (!v.timed) {
-        Location approach("S1", Polytope(matrix(1, 5, {1, 0, 0, 0, 0}), vec({-100})),
-                          {Transition(docking_guard, id, 1)}, LinearSys(A1, B), c);
-        Location docking("S2", Polytope(matrix(8, 5, region), vec(region_b)), {}, LinearSys(A2, B),
-                         c);
-        return HybridAutomaton("rendezvous_" + name, {approach, docking});
+        dynamics::Location approach(
+            "S1", sets::Polytope(matrix(1, 5, {1, 0, 0, 0, 0}), vec({-100})),
+            {dynamics::Transition(docking_guard, id, 1)}, dynamics::LinearSys(A1, B), c);
+        dynamics::Location docking("S2", sets::Polytope(matrix(8, 5, region), vec(region_b)), {},
+                                   dynamics::LinearSys(A2, B), c);
+        return dynamics::HybridAutomaton("rendezvous_" + name, {approach, docking});
     }
     // approach: t <= t_u and x <= -100, in the order of the model file
-    const Polytope inv1 =
-        v.x_first ? Polytope(matrix(2, 5, {1, 0, 0, 0, 0, 0, 0, 0, 0, 1}), vec({-100, v.t_u}))
-                  : Polytope(matrix(2, 5, {0, 0, 0, 0, 1, 1, 0, 0, 0, 0}), vec({v.t_u, -100}));
-    std::vector<Transition> from_approach{Transition(docking_guard, id, 1)};
-    for (Transition &t : aborts(v, v.approach_aborts, id)) {
+    const sets::Polytope inv1 =
+        v.x_first
+            ? sets::Polytope(matrix(2, 5, {1, 0, 0, 0, 0, 0, 0, 0, 0, 1}), vec({-100, v.t_u}))
+            : sets::Polytope(matrix(2, 5, {0, 0, 0, 0, 1, 1, 0, 0, 0, 0}), vec({v.t_u, -100}));
+    std::vector<dynamics::Transition> from_approach{dynamics::Transition(docking_guard, id, 1)};
+    for (dynamics::Transition &t : aborts(v, v.approach_aborts, id)) {
         from_approach.push_back(t);
     }
     std::vector<double> rows2 = {0, 0, 0, 0, 1};
     rows2.insert(rows2.end(), region.begin(), region.end());
     std::vector<double> b2 = {v.t_u};
     b2.insert(b2.end(), region_b.begin(), region_b.end());
-    Location approach("S1", inv1, from_approach, LinearSys(A1, B), c);
-    Location docking("S2", Polytope(matrix(9, 5, rows2), vec(b2)), aborts(v, v.docking_aborts, id),
-                     LinearSys(A2, B), c);
-    Location passive("S3", Polytope(matrix(1, 5, {0, 0, 0, 0, -1}), vec({v.passive_b})), {},
-                     LinearSys(A3, B), c);
-    return HybridAutomaton("rendezvous_" + name, {approach, docking, passive});
+    dynamics::Location approach("S1", inv1, from_approach, dynamics::LinearSys(A1, B), c);
+    dynamics::Location docking("S2", sets::Polytope(matrix(9, 5, rows2), vec(b2)),
+                               aborts(v, v.docking_aborts, id), dynamics::LinearSys(A2, B), c);
+    dynamics::Location passive("S3",
+                               sets::Polytope(matrix(1, 5, {0, 0, 0, 0, -1}), vec({v.passive_b})),
+                               {}, dynamics::LinearSys(A3, B), c);
+    return dynamics::HybridAutomaton("rendezvous_" + name, {approach, docking, passive});
 }
 
 /// The problem and the options of the scripts for the instance `name`.
-inline std::pair<HybridReachProblem, alg::HybridStandard> options(const std::string &name) {
+inline std::pair<dynamics::HybridReachProblem, dynamics::alg::HybridStandard>
+options(const std::string &name) {
     const Variant v = variant(name);
-    HybridReachProblem problem;
-    problem.initial_set =
-        Zonotope(vec({-900, -400, 0, 0, 0}), matrix(5, 5, {25, 0, 0, 0, 0, 0, 25, 0, 0, 0, 0, 0, 0,
-                                                           0,  0, 0, 0, 0, 0, 0,  0, 0, 0, 0, 0}));
+    dynamics::HybridReachProblem problem;
+    problem.initial_set = sets::Zonotope(vec({-900, -400, 0, 0, 0}),
+                                         matrix(5, 5, {25, 0, 0, 0, 0, 0, 25, 0, 0, 0, 0, 0, 0,
+                                                       0,  0, 0, 0, 0, 0, 0,  0, 0, 0, 0, 0}));
     problem.t_final = 300;
-    alg::HybridStandard a;
+    dynamics::alg::HybridStandard a;
     a.time_step = v.timed ? std::vector<double>{2e-1, 2e-2, 2e-1} : std::vector<double>{2e-1, 2e-2};
     a.zonotope_order = 10;
     a.taylor_terms = 3;
     // the guard intersection of each script
-    using alg::Enclose;
+    using dynamics::alg::Enclose;
     if (name == "SRA01" || name == "SRNA01" || name == "SRU01") {
-        a.guard_intersect = alg::ZonoGirard{{Enclose::box}};
+        a.guard_intersect = dynamics::alg::ZonoGirard{{Enclose::box}};
     } else if (name == "SRA04") {
-        a.guard_intersect = alg::ZonoGirard{{Enclose::pca}};
+        a.guard_intersect = dynamics::alg::ZonoGirard{{Enclose::pca}};
     } else if (name == "SRA07" || name == "SRA08" || name == "SRU02") {
-        a.guard_intersect = alg::NondetGuard{{Enclose::pca, Enclose::box}};
+        a.guard_intersect = dynamics::alg::NondetGuard{{Enclose::pca, Enclose::box}};
     } else {
-        a.guard_intersect = alg::NondetGuard{{Enclose::pca}};
+        a.guard_intersect = dynamics::alg::NondetGuard{{Enclose::pca}};
     }
     return {problem, a};
 }

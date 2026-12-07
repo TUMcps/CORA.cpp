@@ -51,7 +51,7 @@
 #include "global/blocks.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -228,6 +228,6 @@ bool ConZonotope::contains(const Interval &I, const std::string &method, Tol tol
     return aux_contains_points(*this, Z.compact().corners().matrix_transpose(), tol);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

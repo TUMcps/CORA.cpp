@@ -39,7 +39,7 @@
 #include <algorithm>
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -176,6 +176,6 @@ Tensor Zonotope::dominant_directions(std::optional<int> length1, std::optional<i
     return G.take(chosen, -1);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

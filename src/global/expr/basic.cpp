@@ -33,7 +33,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -75,6 +75,6 @@ Tensor Expr::eval_tensor(const std::vector<Tensor> &x) const {
     return Evaluator<Tensor>{x, like}(*this);
 }
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

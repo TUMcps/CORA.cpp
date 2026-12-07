@@ -42,7 +42,9 @@
 #include <cmath>
 #include <limits>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -465,6 +467,6 @@ double Stl::robustness(const Tensor &x, const std::vector<double> &t) const {
     return aux_logic(phi, r, tr.t, 0)[0];
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

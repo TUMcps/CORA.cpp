@@ -51,7 +51,10 @@
 
 #include <cmath>
 
-namespace cora {
+using namespace cora::sets;
+using namespace cora::nn;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -293,6 +296,6 @@ ReachSet<PolyZonotope> NeurNetContrSys::reach(const PolyZonotope &X0,
     return aux_reach<PolyZonotope, PolyNonlinearStep>(*this, X0, U, t_final, options, specs);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

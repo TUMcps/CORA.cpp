@@ -48,7 +48,7 @@
 #include <utility>
 #include <vector>
 
-namespace cora {
+namespace cora::sets {
 
 class Polytope;
 
@@ -620,6 +620,6 @@ Zonotope operator+(const Interval &I, const Zonotope &Z);
 /// -Z as CORA's uminus: centre and generators negated, like ContSet::uminus.
 Zonotope operator-(const Zonotope &Z);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -27,7 +27,7 @@
 
 #include "cora/cont_set/registry.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -37,6 +37,6 @@ bool isequal(const ContSet &S1, const ContSet &S2, Tol tol) {
     return detail::dispatch(BinaryOp::isequal, S1, S2, tol);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -26,7 +26,7 @@
 
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -58,6 +58,6 @@ CORA_FROM_NUMBERS ConZonotope ConZonotope::empty(int64_t n) {
             Polytope::equalities(Tensor::ones({1, 0}), Tensor::ones({1}))};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

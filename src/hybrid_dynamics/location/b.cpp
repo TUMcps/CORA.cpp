@@ -25,7 +25,7 @@
 
 #include <type_traits>
 
-namespace cora {
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -45,6 +45,6 @@ const std::optional<Tensor> &Location::B() const {
         flow_);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

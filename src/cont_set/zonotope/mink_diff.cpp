@@ -50,7 +50,7 @@
 #include <limits>
 #include <optional>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -379,6 +379,6 @@ Set Zonotope::mink_diff_impl(const ContSet &S2, const std::optional<std::string>
     CORA_FAIL(Error::noops, "mink_diff is not implemented for Zonotope and " + S2.class_name());
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

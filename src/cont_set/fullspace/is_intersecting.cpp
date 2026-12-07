@@ -32,7 +32,7 @@
 
 #include "cont_set/fullspace/private/priv_represents_empty.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -69,6 +69,6 @@ bool Fullspace::is_intersecting(const ContSet &S, Tol tol) const {
     return !priv_represents_empty(S);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

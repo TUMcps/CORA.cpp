@@ -43,7 +43,7 @@
 #include <cmath>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -239,6 +239,6 @@ LinearARX LinearSysDT::linear_arx(const std::string &method) const {
     return aux_deadbeat(A_, X, CA, CAB, p, time_step_);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

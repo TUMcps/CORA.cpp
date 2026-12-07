@@ -25,7 +25,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -36,6 +36,6 @@ Tensor priv_mask(const Tensor &like, const std::vector<double> &flags) {
     return Tensor::like(like, flags, like.shape());
 }
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

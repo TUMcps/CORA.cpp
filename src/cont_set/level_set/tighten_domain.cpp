@@ -59,7 +59,9 @@
 #include <limits>
 #include <unordered_map>
 
-namespace cora {
+using namespace cora::tensor;
+
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -69,10 +71,12 @@ namespace {
 constexpr double kInf = std::numeric_limits<double>::infinity();
 constexpr double kPi = 3.14159265358979323846;
 
-using Iv = detail::ScalarInterval;
+using Iv = cora::detail::ScalarInterval;
 
 /// a / b for a divisor that excludes 0, a corner 0 * Inf taken as 0.
-Iv aux_div(const Iv &a, const Iv &b) { return detail::times_zero_inf(a, {1.0 / b.hi, 1.0 / b.lo}); }
+Iv aux_div(const Iv &a, const Iv &b) {
+    return cora::detail::times_zero_inf(a, {1.0 / b.hi, 1.0 / b.lo});
+}
 
 /// The signed n-th root of x for odd n.
 double aux_root(double x, int n) {
@@ -88,7 +92,7 @@ const Iv kPiIv = {M_PI, std::nextafter(M_PI, kInf)};
 /// R shifted by m periods of 2 pi, widened against rounding.
 Iv aux_shift(const Iv &R, double m) {
     const Iv period = {2 * kPiIv.lo, 2 * kPiIv.hi};
-    return detail::widen(R + detail::times_zero_inf({m, m}, period));
+    return cora::detail::widen(R + cora::detail::times_zero_inf({m, m}, period));
 }
 
 /// The upper bound below b that a branch R + 2 pi k allows (CORALean's step_periodicFloat_upper).
@@ -159,7 +163,7 @@ class Contractor {
     /// Cuts the subtree to the values in `target`; false if it has none.
     bool backward(const Expr &e, const Iv &target) {
         // only the values the subtree takes over the box can reach the target
-        const Iv t = detail::meet(target, forward(e));
+        const Iv t = cora::detail::meet(target, forward(e));
         if (t.empty()) {
             return false;
         }
@@ -168,7 +172,7 @@ class Contractor {
         switch (v.op) {
         case ExprOp::var: {
             Iv &x = cut_[std::size_t(v.index)];
-            x = detail::meet(x, t);
+            x = cora::detail::meet(x, t);
             return !x.empty();
         }
         case ExprOp::add:
@@ -183,16 +187,16 @@ class Contractor {
                    backward(v.b, forward(v.a).has_zero() ? Iv::whole() : aux_div(t, forward(v.a)));
         case ExprOp::div:
             // a = t * b; the divisor is left as it is
-            return backward(v.a, detail::times_zero_inf(t, forward(v.b)));
+            return backward(v.a, cora::detail::times_zero_inf(t, forward(v.b)));
         case ExprOp::pow:
             return backward_power(v, t);
         case ExprOp::rpow:
             return v.value == 0.5 ? backward_sqrt(v, t) : true;
         case ExprOp::exp:
-            return t.hi > 0 &&
-                   backward(v.a, detail::widen({std::log(std::max(t.lo, 0.0)), std::log(t.hi)}));
+            return t.hi > 0 && backward(v.a, cora::detail::widen(
+                                                 {std::log(std::max(t.lo, 0.0)), std::log(t.hi)}));
         case ExprOp::log:
-            return backward(v.a, detail::widen({std::exp(t.lo), std::exp(t.hi)}));
+            return backward(v.a, cora::detail::widen({std::exp(t.lo), std::exp(t.hi)}));
         // the value must lie in the range of the function; the operand is its inverse there
         case ExprOp::asin:
             return backward_branch(v, t, {-kPi / 2, kPi / 2}, [](double y) { return std::sin(y); });
@@ -216,12 +220,12 @@ class Contractor {
             return backward_branch(v, t, {-kInf, kInf}, [](double y) { return std::tanh(y); });
         // cosh: the two mirrored branches of acosh
         case ExprOp::cosh: {
-            const Iv nonneg = detail::meet(t, {1.0, kInf});
+            const Iv nonneg = cora::detail::meet(t, {1.0, kInf});
             if (nonneg.empty()) {
                 return false;
             }
-            return backward_mirror(v,
-                                   detail::widen({std::acosh(nonneg.lo), std::acosh(nonneg.hi)}));
+            return backward_mirror(
+                v, cora::detail::widen({std::acosh(nonneg.lo), std::acosh(nonneg.hi)}));
         }
         case ExprOp::sin:
         case ExprOp::cos:
@@ -238,19 +242,19 @@ class Contractor {
     /// the image (the poles of tan, the asymptotes of tanh) the operand is unbounded there.
     template <class Inverse>
     bool backward_branch(const ExprView &v, const Iv &t, const Iv &image, Inverse inverse) {
-        const Iv cut = detail::meet(t, image);
+        const Iv cut = cora::detail::meet(t, image);
         if (cut.empty()) {
             return false;
         }
         const double a = inverse(cut.lo), b = inverse(cut.hi);
         // an inverse that falls (acos -> cos) swaps the ends
-        return backward(v.a, detail::widen({std::min(a, b), std::max(a, b)}));
+        return backward(v.a, cora::detail::widen({std::min(a, b), std::max(a, b)}));
     }
 
     /// The operand lies in r or in its mirror -r; the hull of what its range allows.
     bool backward_mirror(const ExprView &v, const Iv &r) {
         const Iv a = forward(v.a);
-        const Iv pos = detail::meet(a, r), neg = detail::meet(a, -r);
+        const Iv pos = cora::detail::meet(a, r), neg = cora::detail::meet(a, -r);
         if (pos.empty() && neg.empty()) {
             return false;
         }
@@ -268,20 +272,20 @@ class Contractor {
         Iv r1, r2;
         if (v.op == ExprOp::tan) {
             // atan(t) and atan(t) + pi
-            r1 = detail::widen({std::atan(t.lo), std::atan(t.hi)});
-            r2 = detail::widen(r1 + kPiIv);
+            r1 = cora::detail::widen({std::atan(t.lo), std::atan(t.hi)});
+            r2 = cora::detail::widen(r1 + kPiIv);
         } else {
-            const Iv cut = detail::meet(t, {-1.0, 1.0});
+            const Iv cut = cora::detail::meet(t, {-1.0, 1.0});
             if (cut.empty()) {
                 return false;
             }
             if (v.op == ExprOp::sin) {
                 // asin(t) and pi - asin(t)
-                r1 = detail::widen({std::asin(cut.lo), std::asin(cut.hi)});
-                r2 = detail::widen(kPiIv - r1);
+                r1 = cora::detail::widen({std::asin(cut.lo), std::asin(cut.hi)});
+                r2 = cora::detail::widen(kPiIv - r1);
             } else {
                 // acos(t) and -acos(t)
-                r1 = detail::widen({std::acos(cut.hi), std::acos(cut.lo)});
+                r1 = cora::detail::widen({std::acos(cut.hi), std::acos(cut.lo)});
                 r2 = -r1;
             }
         }
@@ -295,25 +299,26 @@ class Contractor {
             return true;
         }
         if (v.index % 2 == 1) {
-            return backward(v.a, detail::widen({aux_root(t.lo, v.index), aux_root(t.hi, v.index)}));
+            return backward(
+                v.a, cora::detail::widen({aux_root(t.lo, v.index), aux_root(t.hi, v.index)}));
         }
-        const Iv nonneg = detail::meet(t, {0.0, kInf});
+        const Iv nonneg = cora::detail::meet(t, {0.0, kInf});
         if (nonneg.empty()) {
             return false;
         }
-        const Iv r =
-            detail::widen({std::pow(nonneg.lo, 1.0 / v.index), std::pow(nonneg.hi, 1.0 / v.index)});
+        const Iv r = cora::detail::widen(
+            {std::pow(nonneg.lo, 1.0 / v.index), std::pow(nonneg.hi, 1.0 / v.index)});
         // the operand is in [r.lo, r.hi] or in its mirror; take the hull of what the range allows
         return backward_mirror(v, r);
     }
 
     /// sqrt(a) = t: a in [t.lo^2, t.hi^2] for t >= 0.
     bool backward_sqrt(const ExprView &v, const Iv &t) {
-        const Iv nonneg = detail::meet(t, {0.0, kInf});
+        const Iv nonneg = cora::detail::meet(t, {0.0, kInf});
         if (nonneg.empty()) {
             return false;
         }
-        return backward(v.a, detail::widen({nonneg.lo * nonneg.lo, nonneg.hi * nonneg.hi}));
+        return backward(v.a, cora::detail::widen({nonneg.lo * nonneg.lo, nonneg.hi * nonneg.hi}));
     }
 
     Expr f_;
@@ -414,6 +419,6 @@ std::optional<Interval> LevelSet::tighten_domain(const Interval &I, const std::s
     return aux_interval_of(*cut, I.inf());
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

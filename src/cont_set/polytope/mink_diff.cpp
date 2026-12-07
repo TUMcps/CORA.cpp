@@ -42,7 +42,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -144,6 +144,6 @@ Set Polytope::mink_diff_impl(const ContSet &S2,
     return method == "exact" ? aux_exact(*this, S2) : aux_by_vertices(*this, S2);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

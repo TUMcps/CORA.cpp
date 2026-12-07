@@ -25,7 +25,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 /// The value of an expression at the tensors or over the ranges x; `like` gives the constants
 /// their shape. A product or quotient with a constant is a scaling, which saves the constant. A
@@ -91,6 +91,6 @@ struct Evaluator {
     }
 };
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

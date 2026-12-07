@@ -37,7 +37,7 @@
 #include <sstream>
 #include <tuple>
 
-namespace cora {
+namespace cora::specification {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -101,6 +101,6 @@ Stl Stl::compare(StlCmp op, const StlExpr &e1, const StlExpr &e2) {
     return Stl(std::shared_ptr<const Node>(node));
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

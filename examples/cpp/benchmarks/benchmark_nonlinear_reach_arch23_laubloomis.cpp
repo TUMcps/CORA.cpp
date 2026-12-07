@@ -34,6 +34,9 @@
 namespace {
 
 using namespace cora;
+using namespace cora::sets;
+using namespace cora::dynamics;
+using namespace cora::tensor;
 using cora::bench::vec;
 
 /// laubLoomis.m: the right-hand side as the model file writes it; the input u is not used.

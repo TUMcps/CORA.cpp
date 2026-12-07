@@ -22,7 +22,7 @@
 
 #include "cont_set/zonotope/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -35,6 +35,6 @@ Zonotope priv_zonotope_of_point(const Tensor &p) {
     return {p, p.zeros_like(shape)};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

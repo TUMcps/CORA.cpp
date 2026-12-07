@@ -38,7 +38,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -206,6 +206,6 @@ std::optional<VerifyExpBall> priv_verify_exp_ball(const Tensor &A, const std::ve
     return VerifyExpBall{Tensor::like(A, S, {n, n}), r};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

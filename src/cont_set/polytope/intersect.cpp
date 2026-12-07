@@ -32,7 +32,7 @@
 #include "cont_set/polytope/private/priv.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -134,6 +134,6 @@ Polytope Polytope::intersect(const Tensor &p, Tol tol_arg) const {
     return empty(dim());
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

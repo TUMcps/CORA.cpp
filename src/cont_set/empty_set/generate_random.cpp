@@ -29,7 +29,7 @@
 
 #include "cont_set/cont_set/private/priv_random_dimension.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -60,6 +60,6 @@ EmptySet EmptySet::generate_random(Rng &rng, std::optional<int64_t> dimension) {
     return EmptySet(dimension ? *dimension : priv_random_dimension(rng));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

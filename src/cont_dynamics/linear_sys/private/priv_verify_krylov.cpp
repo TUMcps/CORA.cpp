@@ -36,7 +36,7 @@
 #include <cmath>
 #include <utility>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -276,6 +276,6 @@ std::optional<std::vector<double>> priv_verify_krylov_bounds(const VerifyKrylovV
     return out;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

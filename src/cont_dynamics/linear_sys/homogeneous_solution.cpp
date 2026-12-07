@@ -28,7 +28,9 @@
 
 #include "cont_dynamics/linear_sys/private/priv_steps.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -54,6 +56,6 @@ HomogeneousSolution LinearSys::homogeneous_solution(const Zonotope &X, double ti
     return {H.time_point[0], Hti[0], H.state_curvature[0]};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

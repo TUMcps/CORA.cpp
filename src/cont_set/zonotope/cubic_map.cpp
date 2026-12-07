@@ -36,7 +36,7 @@
 #include <algorithm>
 #include <array>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -250,6 +250,6 @@ Zonotope Zonotope::cubic_map(const Zonotope &Z2, const Zonotope &Z3,
     });
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -33,7 +33,7 @@
 
 #include "cont_set/cont_set/private/priv_set_type.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -73,6 +73,6 @@ bool Fullspace::representsa(const std::string &type, Tol tol) const {
     return priv_type_in(type, {"interval", "convexSet", "fullspace"});
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

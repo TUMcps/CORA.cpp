@@ -39,7 +39,7 @@
 
 #include <vector>
 
-namespace cora {
+namespace cora::nn {
 
 /// The centre and the generators of a neuron after its polynomial.
 struct PrivNeuron {
@@ -52,7 +52,7 @@ PrivNeuron priv_eval_poly(double c, const std::vector<double> &G, const std::vec
                           const std::vector<double> &coeffs);
 
 /// The exponents of the dependent generators after the powers up to order: [E, E^2, ..., E^order].
-Exponents priv_power_exponents(const Exponents &E, int order);
+sets::Exponents priv_power_exponents(const sets::Exponents &E, int order);
 
 /// The number of dependent generators after the powers of h up to order.
 int64_t priv_power_dep_size(int64_t h, int order);
@@ -60,6 +60,6 @@ int64_t priv_power_dep_size(int64_t h, int order);
 /// The number of independent generators after the powers of (h dependent, q independent).
 int64_t priv_power_ind_size(int64_t h, int64_t q, int order);
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

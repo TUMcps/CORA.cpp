@@ -42,7 +42,7 @@
 #include <optional>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 // The products with the matrix --------------------------------------------------------------------
 
 /// What Krylov.lyapunovCertificateFloat accepts of a weight P of A: with `ok`, |e^{tA}| is at most
@@ -289,7 +289,7 @@ class KrylovWindows {
 /// by C, H, the input curvature C V G e_1 and the bound of the error of the subspace.
 struct KrylovConstantInput {
     Tensor proj, H;
-    Zonotope correction;
+    sets::Zonotope correction;
     double bound = 0;
 };
 KrylovConstantInput priv_krylov_constant_input(const HostMatVec &A, const std::vector<double> &u,
@@ -298,16 +298,17 @@ KrylovConstantInput priv_krylov_constant_input(const HostMatVec &A, const std::v
 
 /// The input solution of the first step of V = B U (CORA's priv_inputSolution_Krylov): the Taylor
 /// terms of each generator in its subspace plus the box of their remainders and subspace errors.
-Zonotope priv_krylov_input_solution(const HostMatVec &A, const Zonotope &V, const alg::Krylov &alg,
-                                    double t_final);
+sets::Zonotope priv_krylov_input_solution(const HostMatVec &A, const sets::Zonotope &V,
+                                          const alg::Krylov &alg, double t_final);
 
 /// The sets of reach with alg::Krylov from R0 with the input set (none: no input); with
 /// on_time_interval, the time-interval sets go to it and none are stored.
 ReachSet<>
-priv_reach_krylov(const LinearSys &sys, const Zonotope &R0,
-                  const std::optional<Zonotope> &input_set, const alg::Krylov &alg, double t_final,
-                  const std::function<void(const Zonotope &)> &on_time_interval = nullptr);
+priv_reach_krylov(const LinearSys &sys, const sets::Zonotope &R0,
+                  const std::optional<sets::Zonotope> &input_set, const alg::Krylov &alg,
+                  double t_final,
+                  const std::function<void(const sets::Zonotope &)> &on_time_interval = nullptr);
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

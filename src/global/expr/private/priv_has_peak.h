@@ -25,11 +25,11 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 /// Whether the interval [lo, hi] contains a point of the form offset + 2 pi k.
 bool priv_has_peak(double lo, double hi, double offset);
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

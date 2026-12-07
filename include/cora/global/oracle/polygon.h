@@ -39,7 +39,7 @@ namespace cora::lean {
 class Polygon {
   public:
     /// An exact polygon (empty error boxes) in the current dtype, piece by piece.
-    Polygon(const cora::Polygon &pgon);
+    Polygon(const cora::sets::Polygon &pgon);
 
     /// The polygon of its convex pieces.
     Polygon(std::string dtype, std::vector<Polytope> pieces);
@@ -51,7 +51,7 @@ class Polygon {
     const std::vector<Polytope> &pieces() const noexcept { return pieces_; }
 
     /// The pieces as a cora::Polygon; throws if an error box is not empty or a value no double.
-    cora::Polygon nominal() const;
+    cora::sets::Polygon nominal() const;
 
 
     // Operations ---------------------------------------------------------------------------------

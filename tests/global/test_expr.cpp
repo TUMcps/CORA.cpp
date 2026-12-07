@@ -15,6 +15,7 @@
 #include <string>
 
 using namespace cora;
+using namespace cora::tensor;
 using test::check;
 using test::close;
 

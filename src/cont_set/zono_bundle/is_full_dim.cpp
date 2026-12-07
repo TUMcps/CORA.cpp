@@ -27,7 +27,7 @@
 
 #include "cont_set/zono_bundle/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -72,6 +72,6 @@ bool ZonoBundle::is_full_dim_impl(Tol tol) const {
     return is_full_dim(tol);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

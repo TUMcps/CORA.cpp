@@ -35,7 +35,7 @@
 #include "cont_set/cont_set/private/priv_random_dimension.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -91,6 +91,6 @@ CORA_FROM_NUMBERS Capsule Capsule::generate_random(Rng &rng, std::optional<int64
     return {c, g, r};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

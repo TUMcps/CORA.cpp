@@ -8,7 +8,7 @@
 
 #include "cora/nn/rl/critic.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -22,6 +22,6 @@ namespace cora {
 /// Moves the target network towards the critic by the factor tau.
 void Critic::update_target(double tau) { soft_update(target_, module_, tau); }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

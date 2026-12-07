@@ -23,12 +23,12 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 /// The mask of `like`'s shape with 1 where the flag is set: a decision made on the host values,
 /// applied as a product so that the values stay on the tensor.
 Tensor priv_mask(const Tensor &like, const std::vector<double> &flags);
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

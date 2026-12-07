@@ -33,7 +33,7 @@
 #include "cora/global/tensor/tolerance.h"
 #include "global/blocks.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -146,6 +146,6 @@ Zonotope ConZonotope::zonotope(const std::string &method) const {
     return Zonotope(reduced.c(), reduced.generators());
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

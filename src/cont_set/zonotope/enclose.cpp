@@ -29,7 +29,7 @@
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -113,6 +113,6 @@ Set Zonotope::enclose_impl(const ContSet &S2) const {
     return enclose(static_cast<const Zonotope &>(S2));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

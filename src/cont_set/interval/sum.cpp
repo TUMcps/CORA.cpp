@@ -26,7 +26,7 @@
 
 #include "cora/cont_set/interval/interval.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -63,6 +63,6 @@ Interval Interval::sum(std::optional<int> dim) const {
     return from_matrix(inf_matrix().sum(axis, true), sup_matrix().sum(axis, true));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

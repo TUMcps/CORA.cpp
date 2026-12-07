@@ -39,10 +39,10 @@ namespace cora::lean {
 class Taylm {
   public:
     /// One term: the exponents of the monomial and the coefficient.
-    using Term = std::pair<cora::Taylm::Monomial, double>;
+    using Term = std::pair<cora::sets::Taylm::Monomial, double>;
 
     /// The model of a cora::Taylm, its terms in the order of its map, no error box.
-    explicit Taylm(const cora::Taylm &T);
+    explicit Taylm(const cora::sets::Taylm &T);
 
     /// The number of variables.
     int64_t num_vars() const noexcept { return vars_; }

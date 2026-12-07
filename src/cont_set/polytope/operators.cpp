@@ -13,7 +13,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -28,6 +28,6 @@ namespace cora {
 Polytope operator-(const Polytope &P, const Tensor &v) { return P.minus(v); }
 
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

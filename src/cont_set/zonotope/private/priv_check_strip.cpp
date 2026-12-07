@@ -38,7 +38,7 @@
 #include "cont_set/zonotope/private/priv.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -89,6 +89,6 @@ void priv_check_observer(int64_t n, const Zonotope::StripObserver &aux, const ch
                   (std::string("the observer needs A (n, n), E (n, .), C (p, n) and F (p, .)")));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

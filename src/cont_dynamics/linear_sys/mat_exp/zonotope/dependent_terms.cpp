@@ -32,7 +32,9 @@
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 #include "global/format.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -113,6 +115,6 @@ std::pair<Zonotope, Zonotope> mat_exp::dependent_terms(const Zonotope &A, double
     return {Zonotope::matrix(sq_center, sq_generators), Zonotope::matrix(H_center, H_generators)};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -34,7 +34,7 @@
 
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -79,6 +79,6 @@ Tensor priv_ellipsoid_norm(const Ellipsoid &E, const Tensor &p) {
                       res.full_like(res.shape(), std::numeric_limits<double>::infinity()), res);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

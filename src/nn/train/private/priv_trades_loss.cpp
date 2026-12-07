@@ -28,7 +28,7 @@
 #include "nn/train/private/priv_loss_common.h"
 #include "nn/train/private/priv_losses.h"
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -71,6 +71,6 @@ std::unique_ptr<Loss> priv_trades_loss(const TradesOptions &options) {
     return std::make_unique<TradesLoss>(options);
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

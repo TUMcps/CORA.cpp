@@ -36,7 +36,7 @@
 #include <limits>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -244,6 +244,6 @@ Trajectory HybridAutomaton::simulate(const HybridSimulationProblem &problem) con
         .with_locations(Tensor::like(X0, runs.locations, {M, K + 1}));
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

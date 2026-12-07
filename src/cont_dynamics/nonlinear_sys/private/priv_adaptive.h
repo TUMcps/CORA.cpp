@@ -42,7 +42,7 @@
 #include <optional>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 // The state ---------------------------------------------------------------------------------------
 
 using Vec = std::vector<double>;
@@ -52,14 +52,14 @@ using Vec = std::vector<double>;
 /// (-1 for Inf).
 struct AdaptiveState {
     /// The state before the first step (linReachAdaptiveInit): at t0 from R0 in n dimensions.
-    AdaptiveState(const Zonotope &R0, int64_t n, double t0)
+    AdaptiveState(const sets::Zonotope &R0, int64_t n, double t0)
         : t(ExactTime(t0)), R(R0), Rti(R0), err_adm_horizon(std::size_t(n), 0.0),
           err_adm_deltatopt(std::size_t(n), 0.0), orders(std::size_t(n), -1),
           zero_width(std::size_t(n), 0) {}
 
     int i = 1;
     ExactTime t; ///< exact, as CORALean's rational time
-    Zonotope R, Rti;
+    sets::Zonotope R, Rti;
     double time_step = 0, finitehorizon = 0, varphi = 0;
     Vec err_adm_horizon, err_adm_deltatopt;
     int tensor_order = 2;
@@ -73,7 +73,7 @@ struct AdaptiveState {
 /// The radius (the row sums of |G|) of the solution of x' = A x + v, v in V, from 0 over dt at the
 /// order eta: CORALean's errorSolutionAdaptiveFloat, which the tuning reads
 /// (priv_error_radius_float.cpp).
-Vec priv_error_radius_float(const Tensor &A, double dt, int eta, const Zonotope &V);
+Vec priv_error_radius_float(const Tensor &A, double dt, int eta, const sets::Zonotope &V);
 
 /// Whether the main loop takes another step (CORALean's reachAdaptiveFloat, exactly): more than
 /// kHorizonEnd of the time is left, and it is at most 10^9 times the last ten steps (CORA's
@@ -90,10 +90,10 @@ inline bool priv_adaptive_continues(const Vec &steps, const ExactTime &t, double
 
 /// One linearization at a fixed step size: the sets with the error and what the tuning reads of it.
 struct AdaptivePass {
-    Zonotope Rti, Rtp;
+    sets::Zonotope Rti, Rtp;
     Tensor A;
     Vec xs;
-    Zonotope Rmax;
+    sets::Zonotope Rmax;
     Vec true_error, abstrerr;
     std::vector<char> gzero;
 };
@@ -109,18 +109,18 @@ struct Box {
 Tensor priv_column(const Tensor &like, const Vec &v);
 
 /// The box of a zonotope, c -/+ the sum of the absolute generators (CORALean's Zonotope.interval).
-Box priv_zonotope_box(const Zonotope &Z);
+Box priv_zonotope_box(const sets::Zonotope &Z);
 
 /// The zonotope of a box: its center, and one diagonal generator per coordinate
 /// (Interval.zonotope).
-Zonotope priv_box_zonotope(const Tensor &like, const Box &b);
+sets::Zonotope priv_box_zonotope(const Tensor &like, const Box &b);
 
 /// f over the box x and u (none: no inputs).
 Box priv_enclosure(const NonlinearSys &sys, const Tensor &like, const Box &x,
                    const std::optional<Box> &u);
 
 /// The sum of the absolute generators per coordinate (the radius of the box of Z).
-Vec priv_row_sums(const Zonotope &Z);
+Vec priv_row_sums(const sets::Zonotope &Z);
 
 /// The largest magnitude of each coordinate of the box (CORALean's Interval.normMag).
 Vec priv_norm_mag(const Box &b);
@@ -153,10 +153,10 @@ struct AdaptiveLinearization {
     Vec xs;
     Tensor xs_t;
     Jacobians J;
-    Zonotope Vbase;
+    sets::Zonotope Vbase;
 };
 AdaptiveLinearization priv_linearize_adaptive(const NonlinearSys &sys,
-                                              const std::optional<Zonotope> &U,
+                                              const std::optional<sets::Zonotope> &U,
                                               const Tensor &center, double dt);
 
 /// The error loop of a pass: from the admissible error, the true error of the guess (computed by
@@ -180,7 +180,7 @@ struct OrdersState {
 
 /// The update of the orders after a pass (aux_getPowers), at the very first step or when the
 /// dimensions of zero width (row sums of the generators of the set at most kZeroWidth) change.
-void priv_update_orders(const NonlinearSys &sys, const std::optional<Zonotope> &U,
+void priv_update_orders(const NonlinearSys &sys, const std::optional<sets::Zonotope> &U,
                         const Tensor &like, const Vec &row_sums, bool veryfirststep,
                         const Tensor &A, const Vec &xs, const std::vector<char> &gzero, int shift,
                         OrdersState &st);
@@ -215,27 +215,28 @@ double priv_optimal_delta_t(double mu, double red_factor, double r_radius, doubl
 /// when the third-order tensor is empty (sigma + 1), else 0.
 std::vector<int> priv_adaptive_orders(const Tensor &A, const std::vector<char> &zero_width,
                                       const std::vector<char> &gzero,
-                                      const std::vector<std::optional<Range>> &H, int64_t n,
+                                      const std::vector<std::optional<tensor::Range>> &H, int64_t n,
                                       int64_t m, int fuel, int shift = 0);
 
 
 // The steps ---------------------------------------------------------------------------------------
 
 /// VerrorDyn (CORA's priv_abstractionError_adaptive) for Rmax, absolute, at tensor order 2 or 3.
-Zonotope priv_abstr_err_adaptive(const NonlinearSys &sys, int kappa, const Tensor &A,
-                                 const Tensor &B, const Vec &xs, const Zonotope &Rmax,
-                                 const std::optional<Zonotope> &U, double red_factor);
+sets::Zonotope priv_abstr_err_adaptive(const NonlinearSys &sys, int kappa, const Tensor &A,
+                                       const Tensor &B, const Vec &xs, const sets::Zonotope &Rmax,
+                                       const std::optional<sets::Zonotope> &U, double red_factor);
 
 /// One linearization at time_step from R: the error loop from error_adm, then the sets; none where
 /// the loop or the linear step fails.
 std::optional<AdaptivePass> priv_lin_reach_adaptive_pass(const NonlinearSys &sys, int kappa,
-                                                         const std::optional<Zonotope> &U,
+                                                         const std::optional<sets::Zonotope> &U,
                                                          const alg::LinearizationAdaptive &alg,
-                                                         double time_step, const Zonotope &R,
+                                                         double time_step, const sets::Zonotope &R,
                                                          const Vec &error_adm);
 
 /// One step of CORA's linReach_adaptive from st: the state after it, its sets unreduced.
-AdaptiveState priv_lin_reach_adaptive(const NonlinearSys &sys, const std::optional<Zonotope> &U,
+AdaptiveState priv_lin_reach_adaptive(const NonlinearSys &sys,
+                                      const std::optional<sets::Zonotope> &U,
                                       const alg::LinearizationAdaptive &alg, double t_final,
                                       const AdaptiveState &st);
 
@@ -243,6 +244,6 @@ AdaptiveState priv_lin_reach_adaptive(const NonlinearSys &sys, const std::option
 ReachSet<> priv_reach_adaptive(const NonlinearSys &sys, const ReachProblem<> &problem,
                                const alg::LinearizationAdaptive &alg);
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

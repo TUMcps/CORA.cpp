@@ -27,13 +27,16 @@
 
 #include <stdexcept>
 
+using namespace cora::dynamics;
+using namespace cora::tensor;
+
 namespace cora::lean {
 
 
 // ===========================================  MAIN  =========================================== //
 
-NeurNetContrSys::NeurNetContrSys(const cora::NonlinearSys &plant, std::vector<NnLayer> layers,
-                                 int64_t controls, double dt)
+NeurNetContrSys::NeurNetContrSys(const cora::dynamics::NonlinearSys &plant,
+                                 std::vector<NnLayer> layers, int64_t controls, double dt)
     : n_(plant.dim()), m_(controls), external_(plant.input_dim() - controls), dt_(dt),
       layers_(std::move(layers)) {
     f_ = Json::array();

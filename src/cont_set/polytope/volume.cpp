@@ -34,7 +34,7 @@
 #include <cmath>
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -129,6 +129,6 @@ double Polytope::volume() const {
     return aux_hull_volume(is_h_rep() ? A_ : V_, vertices, n);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

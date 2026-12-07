@@ -8,7 +8,7 @@
 
 #include "cora/nn/rl/agent.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -45,6 +45,6 @@ bool Agent::ready() const { return buffer_->size() >= options_.batch_size; }
 /// Whether this step updates the actor: every policy_delay-th update of the critics.
 bool Td3Agent::update_actor() const { return updates_ % td3_.policy_delay == 0; }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

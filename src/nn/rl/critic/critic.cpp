@@ -30,7 +30,7 @@
 
 #include "cora/nn/rl/critic.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -45,6 +45,6 @@ Critic::Critic(const NeuralNetwork &nn, const CriticOptions &options,
     target_->to(tensor_options.device());
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

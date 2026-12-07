@@ -22,7 +22,7 @@
 
 #include <cstdint>
 
-namespace cora {
+namespace cora::dynamics {
 
 inline double priv_factorial(int64_t n) {
     double f = 1.0;
@@ -32,6 +32,6 @@ inline double priv_factorial(int64_t n) {
     return f;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

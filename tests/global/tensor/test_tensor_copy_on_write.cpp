@@ -41,6 +41,8 @@ void operator delete(void *p) noexcept { std::free(p); }
 void operator delete(void *p, std::size_t) noexcept { std::free(p); }
 
 using namespace cora;
+using namespace cora::sets;
+using namespace cora::dynamics;
 using test::check;
 
 namespace {

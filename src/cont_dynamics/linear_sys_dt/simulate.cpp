@@ -37,7 +37,7 @@
 
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -186,6 +186,6 @@ Trajectory LinearSysDT::simulate(const Tensor &x0, double t_final, const std::op
     return aux_run(matrices, x0, signals, steps, time_step_);
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

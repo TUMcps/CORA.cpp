@@ -32,7 +32,7 @@
 
 #include "cora/global/error.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -57,6 +57,6 @@ void Agent::observe(const torch::Tensor &state, const torch::Tensor &action,
     buffer_->add(t);
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

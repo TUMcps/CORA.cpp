@@ -43,7 +43,7 @@
 
 #include <optional>
 
-namespace cora {
+namespace cora::dynamics {
 
 /// The sets over the step and at its end, and the error the next step starts from.
 template <class Set>
@@ -54,15 +54,16 @@ struct LinLoopStep {
 
 template <class Set, class MakeStep, class ToZonotope>
 LinLoopStep<Set> priv_lin_loop(const NonlinearSys &sys, const Tensor &like, const Tensor &error,
-                               const std::optional<Zonotope> &U, const alg::Linearization &alg,
-                               const MakeStep &make_step, const ToZonotope &to_zonotope) {
+                               const std::optional<sets::Zonotope> &U,
+                               const alg::Linearization &alg, const MakeStep &make_step,
+                               const ToZonotope &to_zonotope) {
     constexpr double enlarge = 1.1; // 2476979795053773 * 2^-51
     constexpr int fuel = 10000;
     const int64_t n = sys.dim(), m = sys.input_dim();
     // without an input set the input is the origin
-    const std::optional<Zonotope> Uz =
-        m > 0 ? std::optional<Zonotope>(U ? *U
-                                          : Zonotope(like.zeros_like({m}), like.zeros_like({0, m})))
+    const std::optional<sets::Zonotope> Uz =
+        m > 0 ? std::optional<sets::Zonotope>(
+                    U ? *U : sets::Zonotope(like.zeros_like({m}), like.zeros_like({0, m})))
               : std::nullopt;
     // x*, A, B and f(x*, u*) + B (U - u*), and U joined with the expansion point
     const AdaptiveLinearization L = priv_linearize_adaptive(sys, Uz, like, alg.time_step);
@@ -79,10 +80,11 @@ LinLoopStep<Set> priv_lin_loop(const NonlinearSys &sys, const Tensor &like, cons
             applied.hi[i] = enlarge * abstrerr[i];
             applied.lo[i] = -applied.hi[i];
         }
-        const Zonotope Rmax = to_zonotope(step(L.Vbase + priv_box_zonotope(like, applied)).first);
+        const sets::Zonotope Rmax =
+            to_zonotope(step(L.Vbase + priv_box_zonotope(like, applied)).first);
         // the Hessian remainder over Rmax joined with x*, its magnitude
         const Box Xh = priv_hull(priv_zonotope_box(Rmax), L.xs);
-        const Zonotope Verror = priv_box_zonotope(
+        const sets::Zonotope Verror = priv_box_zonotope(
             like, priv_hessian_remainder(priv_hessian(sys, like, Xh, Uh), {}, Xh, Uh, L.xs, us, n));
         const Vec true_error = priv_norm_mag(priv_zonotope_box(Verror));
         priv_check_exploded(priv_column(like, true_error));
@@ -100,6 +102,6 @@ LinLoopStep<Set> priv_lin_loop(const NonlinearSys &sys, const Tensor &like, cons
     CORA_FAIL(Error::not_converged, "cora: the error loop of the step did not converge");
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

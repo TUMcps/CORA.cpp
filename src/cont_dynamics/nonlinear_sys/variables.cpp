@@ -31,7 +31,9 @@
 #include <array>
 #include <mutex>
 
-namespace cora {
+using namespace cora::tensor;
+
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -74,6 +76,6 @@ std::vector<Range> NonlinearSys::variables(const Range &x, const std::optional<R
     return out;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

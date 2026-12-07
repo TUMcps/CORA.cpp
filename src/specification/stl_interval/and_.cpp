@@ -25,7 +25,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::specification {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -54,6 +54,6 @@ StlInterval StlInterval::and_(const StlInterval &other) const {
     return {lb, ub, lc, rc};
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

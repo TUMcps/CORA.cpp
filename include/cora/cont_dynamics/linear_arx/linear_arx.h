@@ -38,7 +38,7 @@
 
 #include <optional>
 
-namespace cora {
+namespace cora::dynamics {
 
 /// The linear ARX model y(k) = sum_i A_i y(k-i) + sum_i B_i u(k-i).
 class LinearARX {
@@ -122,6 +122,6 @@ class LinearARX {
                            Tol tol = std::nullopt) const;
 };
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

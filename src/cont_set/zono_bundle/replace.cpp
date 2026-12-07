@@ -25,7 +25,7 @@
 #include "cont_set/zono_bundle/private/priv.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -62,6 +62,6 @@ ZonoBundle ZonoBundle::replace(int64_t index, const Zonotope &Z) const {
     return ZonoBundle(std::move(members));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

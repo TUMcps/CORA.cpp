@@ -26,7 +26,7 @@
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/set.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -47,6 +47,6 @@ Set ContSet::uplus_impl() const {
     return translate_impl(center_impl().full_like({dim_impl()}, -0.0));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

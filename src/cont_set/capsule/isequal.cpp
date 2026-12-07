@@ -30,7 +30,7 @@
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/global/within_tol.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -77,6 +77,6 @@ bool Capsule::isequal(const Capsule &S, Tol tol_arg) const {
     return priv_all(both_empty.maximum(both_set));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -23,25 +23,26 @@
 
 #include <optional>
 
-namespace cora {
+namespace cora::dynamics {
 
 /// The set of the inputs of a system: U, or the zero input if none is given; none without inputs.
-std::optional<Zonotope> priv_input_set(const NonlinearSysDT &sys, const Tensor &like,
-                                       const std::optional<Zonotope> &U);
+std::optional<sets::Zonotope> priv_input_set(const NonlinearSysDT &sys, const Tensor &like,
+                                             const std::optional<sets::Zonotope> &U);
 
 /// One step from R (CORA's linReach): linearized at the center of R and of U, plus the error of
 /// the tensor order, reduced to zonotope_order; the set and the error.
-std::pair<Zonotope, Zonotope> priv_lin_reach(const NonlinearSysDT &sys, const Zonotope &R,
-                                             const std::optional<Zonotope> &U,
-                                             const alg::DiscreteLinearization &alg);
+std::pair<sets::Zonotope, sets::Zonotope> priv_lin_reach(const NonlinearSysDT &sys,
+                                                         const sets::Zonotope &R,
+                                                         const std::optional<sets::Zonotope> &U,
+                                                         const alg::DiscreteLinearization &alg);
 
 /// The linearization error of the step map over Rdelta (relative to the center of R) and the
 /// centered input set U0 (CORA's priv_linError_mixed_noInt, tensor order 2, and
 /// priv_linError_thirdOrder, tensor order 3), reduced to zonotope_order; p_x, p_u the point.
-Zonotope priv_lin_error(const NonlinearSys &f, const Zonotope &Rdelta,
-                        const std::optional<Zonotope> &U0, const Tensor &p_x, const Tensor &p_u,
-                        const alg::DiscreteLinearization &alg);
+sets::Zonotope priv_lin_error(const NonlinearSys &f, const sets::Zonotope &Rdelta,
+                              const std::optional<sets::Zonotope> &U0, const Tensor &p_x,
+                              const Tensor &p_u, const alg::DiscreteLinearization &alg);
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

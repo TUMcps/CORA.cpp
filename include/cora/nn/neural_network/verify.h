@@ -45,7 +45,7 @@
 #include <string>
 #include <vector>
 
-namespace cora {
+namespace cora::nn {
 
 class NeuralNetwork;
 
@@ -532,6 +532,6 @@ void check_deadline(double deadline);
 /// Whether the error is check_deadline's.
 bool is_deadline(const std::exception &error);
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

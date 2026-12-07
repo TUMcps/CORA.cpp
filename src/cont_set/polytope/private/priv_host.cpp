@@ -29,7 +29,7 @@
 #include <cmath>
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -288,6 +288,6 @@ Polytope priv_polytope_of_interval(const Interval &I) {
     return {Tensor::concat({eye, negative}, -2), Tensor::concat({I.sup(), -I.inf()}, -1)};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

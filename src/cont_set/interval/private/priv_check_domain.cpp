@@ -24,7 +24,7 @@
 
 #include "cont_set/interval/private/priv_check_domain.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -54,6 +54,6 @@ void priv_check_domain(const std::string &name, const Interval &I, double low, d
                                         ", " + std::to_string(high) + "] (validDomain)");
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

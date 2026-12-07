@@ -34,7 +34,7 @@
 #include <string>
 #include <vector>
 
-namespace cora {
+namespace cora::plotting {
 // Options -----------------------------------------------------------------------------------------
 
 /// The dimensions to plot (0-based): `{0, 1}`, `{2}`, or a vector. Unlike a plain vector it is not
@@ -127,18 +127,18 @@ void use_cora_colors(const std::string &scheme);
 
 /// The set S projected onto the dimensions `dims` (0-based), into the figure `fig`: one dimension
 /// is a bar on the x axis, two a polygon, three the faces of a polytope.
-void plot(Figure &fig, const ContSet &S, const PlotDims &dims = {0, 1},
+void plot(Figure &fig, const sets::ContSet &S, const PlotDims &dims = {0, 1},
           const PlotOptions &options = {});
 
 /// The time-interval sets of R (two dimensions, one region; three, their faces).
 template <class S>
-void plot(Figure &fig, const ReachSet<S> &R, const PlotDims &dims = {0, 1},
+void plot(Figure &fig, const dynamics::ReachSet<S> &R, const PlotDims &dims = {0, 1},
           const PlotOptions &options = {});
 
 /// The dimension `dim` of R over time: each set is a box from its time interval and its range,
 /// the time-point sets are vertical lines. Needs R.time_step.
 template <class S>
-void plot_over_time(Figure &fig, const ReachSet<S> &R, int64_t dim = 0,
+void plot_over_time(Figure &fig, const dynamics::ReachSet<S> &R, int64_t dim = 0,
                     const PlotOptions &options = {});
 
 /// The dimension `dim` of trajectories as `LinearSys::simulate` returns them over time, with
@@ -147,12 +147,12 @@ void plot_over_time(Figure &fig, const std::vector<Tensor> &x, int64_t dim, doub
                     const PlotOptions &options = {});
 
 /// N random points of S on the two dimensions `dims`, as dots (CORA's plotRandPoint).
-void plot_rand_point(Figure &fig, const ContSet &S, const PlotDims &dims, int64_t N, Rng &rng,
+void plot_rand_point(Figure &fig, const sets::ContSet &S, const PlotDims &dims, int64_t N, Rng &rng,
                      const PlotOptions &options = {});
 
 /// The region a specification forbids, shaded up to the limits of the figure: the outside of
 /// each halfspace of a safe set, the halfspace of an unsafe set.
-void plot(Figure &fig, const Specification &spec, const PlotDims &dims = {0, 1},
+void plot(Figure &fig, const specification::Specification &spec, const PlotDims &dims = {0, 1},
           const PlotOptions &options = {});
 
 /// Trajectories as `LinearSys::simulate` returns them, x[k] the points (N, n) at time k: a line
@@ -165,7 +165,7 @@ void plot(Figure &fig, const Tensor &points, const PlotDims &dims = {0, 1},
           const PlotOptions &options = {});
 
 /// The trajectories of simulate into a figure, as the points per time point.
-inline void plot(Figure &fig, const Trajectory &T, const PlotDims &dims = {0, 1},
+inline void plot(Figure &fig, const dynamics::Trajectory &T, const PlotDims &dims = {0, 1},
                  const PlotOptions &options = {}) {
     plot(fig, T.points(), dims, options);
 }
@@ -176,18 +176,19 @@ inline void plot(Figure &fig, const Trajectory &T, const PlotDims &dims = {0, 1}
 // Each plot on the first two dimensions: plot(fig, S, {.label = "S"}), as CORA's plot(S).
 
 /// Plots a set into a figure, in the first two dimensions.
-inline void plot(Figure &fig, const ContSet &S, const PlotOptions &options) {
+inline void plot(Figure &fig, const sets::ContSet &S, const PlotOptions &options) {
     plot(fig, S, {0, 1}, options);
 }
 
 /// Plots a reachable set into a figure, in the first two dimensions.
 template <class S>
-inline void plot(Figure &fig, const ReachSet<S> &R, const PlotOptions &options) {
+inline void plot(Figure &fig, const dynamics::ReachSet<S> &R, const PlotOptions &options) {
     plot(fig, R, {0, 1}, options);
 }
 
 /// Plots a specification into a figure.
-inline void plot(Figure &fig, const Specification &spec, const PlotOptions &options) {
+inline void plot(Figure &fig, const specification::Specification &spec,
+                 const PlotOptions &options) {
     plot(fig, spec, {0, 1}, options);
 }
 
@@ -207,19 +208,20 @@ inline void plot(Figure &fig, const Tensor &points, const PlotOptions &options) 
 // The same into the current figure().
 
 /// Plots a set into the current figure, in the dimensions dims.
-inline void plot(const ContSet &S, const PlotDims &dims = {0, 1}, const PlotOptions &options = {}) {
+inline void plot(const sets::ContSet &S, const PlotDims &dims = {0, 1},
+                 const PlotOptions &options = {}) {
     plot(figure(), S, dims, options);
 }
 
 /// Plots a reachable set into the current figure, in the dimensions dims.
 template <class S>
-inline void plot(const ReachSet<S> &R, const PlotDims &dims = {0, 1},
+inline void plot(const dynamics::ReachSet<S> &R, const PlotDims &dims = {0, 1},
                  const PlotOptions &options = {}) {
     plot(figure(), R, dims, options);
 }
 
 /// Plots a specification into the current figure, in the dimensions dims.
-inline void plot(const Specification &spec, const PlotDims &dims = {0, 1},
+inline void plot(const specification::Specification &spec, const PlotDims &dims = {0, 1},
                  const PlotOptions &options = {}) {
     plot(figure(), spec, dims, options);
 }
@@ -239,16 +241,16 @@ inline void plot(const Tensor &points, const PlotDims &dims = {0, 1},
 // The same without dimensions: the sets, the reachable sets and the trajectories.
 
 /// Plots a set into the current figure, with options.
-inline void plot(const ContSet &S, const PlotOptions &options) { plot(figure(), S, options); }
+inline void plot(const sets::ContSet &S, const PlotOptions &options) { plot(figure(), S, options); }
 
 /// Plots a reachable set into the current figure, with options.
 template <class S>
-inline void plot(const ReachSet<S> &R, const PlotOptions &options) {
+inline void plot(const dynamics::ReachSet<S> &R, const PlotOptions &options) {
     plot(figure(), R, options);
 }
 
 /// Plots a specification into the current figure, with options.
-inline void plot(const Specification &spec, const PlotOptions &options) {
+inline void plot(const specification::Specification &spec, const PlotOptions &options) {
     plot(figure(), spec, options);
 }
 
@@ -263,13 +265,13 @@ inline void plot(const Tensor &points, const PlotOptions &options) {
 }
 
 /// Plots the trajectories of simulate into the current figure, in the dimensions dims.
-inline void plot(const Trajectory &T, const PlotDims &dims = {0, 1},
+inline void plot(const dynamics::Trajectory &T, const PlotDims &dims = {0, 1},
                  const PlotOptions &options = {}) {
     plot(figure(), T, dims, options);
 }
 
 /// Plots the trajectories of simulate into the current figure, with options.
-inline void plot(const Trajectory &T, const PlotOptions &options) {
+inline void plot(const dynamics::Trajectory &T, const PlotOptions &options) {
     plot(figure(), T, {0, 1}, options);
 }
 
@@ -277,16 +279,17 @@ inline void plot(const Trajectory &T, const PlotOptions &options) {
 
 /// The dimension dim of a reachable set over time, into the current figure.
 template <class S>
-inline void plot_over_time(const ReachSet<S> &R, int64_t dim = 0, const PlotOptions &options = {}) {
+inline void plot_over_time(const dynamics::ReachSet<S> &R, int64_t dim = 0,
+                           const PlotOptions &options = {}) {
     plot_over_time(figure(), R, dim, options);
 }
 
 /// Plots N random points of a set into a figure, in the dimensions dims.
-inline void plot_rand_point(const ContSet &S, const PlotDims &dims, int64_t N, Rng &rng,
+inline void plot_rand_point(const sets::ContSet &S, const PlotDims &dims, int64_t N, Rng &rng,
                             const PlotOptions &options = {}) {
     plot_rand_point(figure(), S, dims, N, rng, options);
 }
 
-} // namespace cora
+} // namespace cora::plotting
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

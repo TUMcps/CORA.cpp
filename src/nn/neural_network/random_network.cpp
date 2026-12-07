@@ -50,7 +50,7 @@
 #include <array>
 #include <cmath>
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -238,6 +238,6 @@ NeuralNetwork NeuralNetwork::to(DType dtype, const std::string &device) const {
     return NeuralNetwork(std::move(layers), activations_);
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

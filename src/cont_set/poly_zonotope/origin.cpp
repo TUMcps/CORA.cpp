@@ -23,7 +23,7 @@
 
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -54,6 +54,6 @@ CORA_FROM_NUMBERS PolyZonotope PolyZonotope::origin(int64_t n) {
     return PolyZonotope(Zonotope::origin(n));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

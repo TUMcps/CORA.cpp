@@ -27,7 +27,9 @@
 
 #include "cora/hybrid_dynamics/transition/transition.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -66,6 +68,6 @@ Transition::Transition(Region guard, LinearReset reset, int64_t target)
 Transition::Transition(const Interval &guard, LinearReset reset, int64_t target)
     : Transition(Polytope(guard), std::move(reset), target) {}
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

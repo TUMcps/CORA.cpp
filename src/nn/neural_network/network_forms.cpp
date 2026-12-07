@@ -42,7 +42,7 @@
 #include <algorithm>
 #include <numeric>
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -224,6 +224,6 @@ NeuralNetwork NeuralNetwork::normal_form() const {
     return NeuralNetwork(layers, activations);
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

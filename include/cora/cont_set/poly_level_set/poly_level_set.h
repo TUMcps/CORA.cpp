@@ -35,7 +35,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace cora {
+namespace cora::sets {
 
 /// The polynomial equalities A x^R = b on factors, as CORALean's PolyLevelSet.
 class PolyLevelSet {
@@ -117,6 +117,6 @@ class PolyLevelSet {
     PolyLevelSet reindex_vars(const std::vector<int64_t> &f) const;
 };
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -29,7 +29,7 @@
 
 #include "cont_set/polytope/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -63,6 +63,6 @@ Polytope Polytope::half_scaled_right(int64_t k) const {
     return Polytope(Parts{H.A, H.b, H.Ae, H.be, Tensor(), EmptyMask()});
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -28,7 +28,7 @@
 #include "cora/cont_set/polytope/polytope.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
@@ -79,6 +79,6 @@ std::string Polytope::display_impl() const {
     return text;
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

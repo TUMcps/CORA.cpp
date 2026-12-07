@@ -36,7 +36,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -147,6 +147,6 @@ bool Zonotope::representsa(const std::string &type, Tol tol_arg) const {
     return aux_decided_by_generators(Z, type, tol);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

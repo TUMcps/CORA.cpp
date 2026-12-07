@@ -53,9 +53,12 @@
 #include <vector>
 
 namespace cora {
+class Rng;
+} // namespace cora
+
+namespace cora::sets {
 
 class Interval;
-class Rng;
 class Set;
 
 /// A point of the plane, and an outline: a closed loop of points in counter-clockwise order (what
@@ -135,7 +138,7 @@ class ContSet {
 
     /// The name of the class: "Zonotope", ..., or the name a custom class gives itself.
     std::string class_name() const {
-        return id_ == ClassId::custom ? custom_class_name() : cora::class_name(id_);
+        return id_ == ClassId::custom ? custom_class_name() : cora::sets::class_name(id_);
     }
 
     /// The dimension n.
@@ -358,6 +361,6 @@ LiftPlan lift_plan(int64_t n, int64_t N, const std::vector<int64_t> &dims);
 
 } // namespace detail
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

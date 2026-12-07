@@ -30,7 +30,7 @@
 
 #include "cont_set/con_poly_zono/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -47,6 +47,6 @@ Tensor ConPolyZono::support_function_impl(const Tensor &d) const {
     return zonotope().support_function(d);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

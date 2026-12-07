@@ -49,11 +49,11 @@
 #include <utility>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 
 /// The sets of a closed-form step: at its end and over it.
 struct ClosedFormStep {
-    Zonotope time_point, time_interval;
+    sets::Zonotope time_point, time_interval;
 };
 
 /// The first order from taylor_terms (within 4096) with ||dt |A|||, bounded as CORALean's
@@ -71,9 +71,9 @@ priv_exp_squaring(const std::vector<double> &a, std::size_t n, double r, int hal
 
 /// The entrywise remainder and corrections of CORALean's float definition at the admissible order.
 struct EntrywiseCorrections {
-    int order;     ///< eta_e: the first order from taylor_terms that admits the enclosure
-    Tensor W;      ///< |e^{|A| dt} - series| bound, entry by entry
-    Interval F, G; ///< the state and the constant-input correction, widened by W and dt W
+    int order;           ///< eta_e: the first order from taylor_terms that admits the enclosure
+    Tensor W;            ///< |e^{|A| dt} - series| bound, entry by entry
+    sets::Interval F, G; ///< the state and the constant-input correction, widened by W and dt W
 };
 
 /// MatExp.expRemainderEntrywise, intervalCorrectionMatrixEntrywise and
@@ -105,20 +105,20 @@ class ClosedFormStepper {
     ClosedFormStepper(ClosedFormStepper &&) noexcept;
     bool admissible() const;
     /// One step from X under the input set U and the constant input u (n, 1).
-    ClosedFormStep step(const Zonotope &X, const Zonotope &U, const Tensor &u) const;
+    ClosedFormStep step(const sets::Zonotope &X, const sets::Zonotope &U, const Tensor &u) const;
 
     /// The matrices of the step, [e^{A dt}], [F] and [G], and the solution of the input set V
     /// (CORALean's inputSolutionEntrywiseFloat): what a step from a polynomial zonotope is made of.
-    const Interval &e_adt() const;
-    const Interval &F() const;
-    const Interval &G() const;
-    Zonotope input_solution(const Zonotope &V) const;
+    const sets::Interval &e_adt() const;
+    const sets::Interval &F() const;
+    const sets::Interval &G() const;
+    sets::Zonotope input_solution(const sets::Zonotope &V) const;
 
   private:
     struct Matrices;
     std::unique_ptr<Matrices> m_;
 };
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

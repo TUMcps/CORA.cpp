@@ -28,7 +28,7 @@
 
 #include "cora/global/tensor/tensor.h"
 
-namespace cora {
+namespace cora::sets {
 
 /// The shape of t with its last k axes replaced by `tail`.
 Shape priv_replace_tail(const Tensor &t, int k, std::initializer_list<int64_t> tail);
@@ -41,6 +41,6 @@ Tensor priv_join(const Tensor &A, const Tensor &B);
 
 Tensor priv_no_generators(const Tensor &C);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

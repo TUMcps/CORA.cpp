@@ -48,7 +48,10 @@
 #include <cmath>
 #include <memory>
 
-namespace cora {
+using namespace cora::sets;
+using namespace cora::specification;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -394,6 +397,6 @@ LocationResult priv_location_reach(const Location &loc, int64_t index, const Set
     return out;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -27,7 +27,7 @@
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -97,6 +97,6 @@ Zonotope Zonotope::from_interval_matrix(const Interval &A) {
     return matrix(C, Tensor::like(r, ones, {h, n, m}).multiply(aux_with_generator_axis(r)));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

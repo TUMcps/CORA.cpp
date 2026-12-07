@@ -13,7 +13,7 @@
 
 #include "cont_set/interval/private/priv_vec.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -30,6 +30,6 @@ Interval priv_vec(const Interval &I) {
     return {I.inf().matrix_transpose().reshape(shape), I.sup().matrix_transpose().reshape(shape)};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

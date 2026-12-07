@@ -29,7 +29,7 @@
 #include <cstdio>
 #include <sstream>
 
-namespace cora {
+namespace cora::specification {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -43,6 +43,6 @@ void stl_sort_names(std::vector<std::string> &names) {
     names.erase(std::unique(names.begin(), names.end()), names.end());
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

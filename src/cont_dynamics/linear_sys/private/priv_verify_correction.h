@@ -34,7 +34,7 @@
 #include <optional>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 
 /// The powers A^i / i! of CORALean's MatExp.verifyPowerFloat, row-major (n, n), kept as they
 /// are asked for: each entry of X A a sum over the inner index from the last down, then / i.
@@ -91,6 +91,6 @@ priv_verify_input_solution(VerifyPowers &P, const std::vector<double> &s, double
                            const std::vector<double> &u0, const std::vector<double> &M, int64_t k,
                            bool tight = false);
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

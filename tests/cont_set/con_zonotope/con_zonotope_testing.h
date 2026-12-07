@@ -26,7 +26,7 @@
 namespace test {
 
 /// A random constrained zonotope of n dimensions, m generators and p <= m constraints [I B].
-inline cora::ConZonotope random_con_zonotope(cora::Rng &rng, int n, int m, int p) {
+inline cora::sets::ConZonotope random_con_zonotope(cora::Rng &rng, int n, int m, int p) {
     std::vector<double> c(n), G(std::size_t(n) * m), B(std::size_t(p) * (m - p)), xi(m);
     rng.normal(c.data(), c.size(), 1.0);
     rng.normal(G.data(), G.size(), 1.0);
@@ -51,7 +51,7 @@ inline cora::ConZonotope random_con_zonotope(cora::Rng &rng, int n, int m, int p
 
 /// The hexagon {(a, b) | |a| <= 1, |b| <= 1, |a + b| <= 1} as x = G xi with xi_1 + xi_2 + xi_3 = 0
 /// (a = -xi_2, b = -xi_1): the vertices are (1, 0), (1, -1), (0, -1), (-1, 0), (-1, 1), (0, 1).
-inline cora::ConZonotope hexagon() {
+inline cora::sets::ConZonotope hexagon() {
     return {cora::Tensor::from_data({0.0, 0.0}, {2}),
             cora::Tensor::from_data({1.0, 0.0, 0.0, 1.0, 1.0, 1.0}, {3, 2}),
             cora::Tensor::from_data({1.0, 1.0, 1.0}, {1, 3}), cora::Tensor::from_data({0.0}, {1})};
@@ -59,7 +59,7 @@ inline cora::ConZonotope hexagon() {
 
 /// N points of the set as CORA's columns (n, N), the sets take their transpose (N, n) (#163); the
 /// free factors uniform in the box, the others from [I B] x = b, by rejection.
-inline cora::Tensor sample_points(const cora::ConZonotope &cz, cora::Rng &rng, int N) {
+inline cora::Tensor sample_points(const cora::sets::ConZonotope &cz, cora::Rng &rng, int N) {
     const int64_t n = cz.dim(), m = cz.nr_generators(), p = cz.A().shape()[0];
     const std::vector<double> c = cz.c().data(), G = cz.generators().matrix_transpose().data(),
                               A = cz.A().data(), b = cz.b().data();
@@ -99,7 +99,7 @@ inline cora::Tensor sample_points(const cora::ConZonotope &cz, cora::Rng &rng, i
 }
 
 /// Whether the column points of P are inside the box [inf, sup] up to slack.
-inline bool inside_box(const cora::Tensor &P, const cora::Interval &I, double slack = 1e-9) {
+inline bool inside_box(const cora::Tensor &P, const cora::sets::Interval &I, double slack = 1e-9) {
     const std::vector<double> x = P.data(), lo = I.inf().data(), hi = I.sup().data();
     const int64_t n = P.shape()[0], N = P.shape()[1];
     for (int64_t i = 0; i < n; ++i) {

@@ -12,7 +12,7 @@
 #include <cmath>
 #include <utility>
 
-namespace cora {
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -61,6 +61,6 @@ int64_t LinearSysDT::disturbance_dim() const { return E_ ? E_->shape()[1] : 0; }
 /// The number s of noise inputs (0 without F).
 int64_t LinearSysDT::noise_dim() const { return F_ ? F_->shape()[1] : 0; }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

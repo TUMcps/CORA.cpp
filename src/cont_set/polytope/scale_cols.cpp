@@ -27,7 +27,7 @@
 #include "cont_set/polytope/private/priv.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -64,6 +64,6 @@ Polytope Polytope::scale_cols(const Tensor &d) const {
     return Polytope(Parts{C.A.multiply(row), C.b, C.Ae.multiply(row), C.be, Tensor(), empty_});
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

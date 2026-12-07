@@ -32,6 +32,8 @@
 #include <stdexcept>
 
 using namespace cora;
+using namespace cora::sets;
+using namespace cora::nn;
 
 namespace oracle = test::oracle;
 

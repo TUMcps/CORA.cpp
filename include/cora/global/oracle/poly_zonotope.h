@@ -43,24 +43,24 @@ class PolyZonotope {
     // Construction --------------------------------------------------------------------------------
 
     /// The exact set (empty error box) of a cora::PolyZonotope, in the current dtype.
-    PolyZonotope(const cora::PolyZonotope &P);
+    PolyZonotope(const cora::sets::PolyZonotope &P);
 
     /// The polynomial zonotope of a center, generators, independent generators, an error box and
     /// exponents.
-    PolyZonotope(Tensor c, Tensor G, Tensor GI, Interval E, cora::Exponents Exp,
+    PolyZonotope(Tensor c, Tensor G, Tensor GI, Interval E, cora::sets::Exponents Exp,
                  std::vector<int64_t> id);
 
     /// CORA's constructor on the columns as given: equal exponent columns added, zero generators
     /// dropped, in the order of CORA's hash.
     static PolyZonotope construct(const cora::Tensor &c, const cora::Tensor &G,
-                                  const cora::Tensor &GI, const cora::Exponents &Exp,
+                                  const cora::Tensor &GI, const cora::sets::Exponents &Exp,
                                   const std::vector<int64_t> &id);
 
     /// The polynomial zonotope of a zonotope or a box (identity exponents, then the constructor).
-    static PolyZonotope from_zonotope(const cora::Zonotope &Z);
+    static PolyZonotope from_zonotope(const cora::sets::Zonotope &Z);
 
     /// The polynomial zonotope of a box.
-    static PolyZonotope from_interval(const cora::Interval &I);
+    static PolyZonotope from_interval(const cora::sets::Interval &I);
 
     /// The center of the polynomial zonotope.
     const Tensor &center() const noexcept { return c_; }
@@ -75,7 +75,7 @@ class PolyZonotope {
     const Interval &error() const noexcept { return E_; }
 
     /// The exponent matrix.
-    const cora::Exponents &exponents() const noexcept { return Exp_; }
+    const cora::sets::Exponents &exponents() const noexcept { return Exp_; }
 
     /// The identifiers of the factors.
     const std::vector<int64_t> &ids() const noexcept { return id_; }
@@ -87,10 +87,10 @@ class PolyZonotope {
     PolyZonotope plus(const PolyZonotope &Q) const;
 
     /// The Minkowski sum of the polynomial zonotope and another set.
-    PolyZonotope plus(const cora::Zonotope &Z) const;
+    PolyZonotope plus(const cora::sets::Zonotope &Z) const;
 
     /// The Minkowski sum of the polynomial zonotope and another set.
-    PolyZonotope plus(const cora::Interval &I) const;
+    PolyZonotope plus(const cora::sets::Interval &I) const;
 
     /// The Minkowski sum of the polynomial zonotope and another set.
     PolyZonotope plus(const cora::Tensor &v) const;
@@ -110,10 +110,10 @@ class PolyZonotope {
     PolyZonotope exact_plus(const PolyZonotope &Q) const;
 
     /// The Cartesian product of the polynomial zonotope and another one.
-    PolyZonotope cart_prod(const cora::Zonotope &Z) const;
+    PolyZonotope cart_prod(const cora::sets::Zonotope &Z) const;
     /// CORA's isIntersecting_(P, S, 'approx') with a polytope: false (certain) if a row of S is
     /// violated by the box of its image of zonotope(P), the equalities within tol.
-    bool is_intersecting(const cora::Polytope &S, double tol) const;
+    bool is_intersecting(const cora::sets::Polytope &S, double tol) const;
     /// CORA's splitDepFactor(P, id) and splitLongestGen(P): the halves [0, 1] and [-1, 0].
     std::pair<PolyZonotope, PolyZonotope> split_dep_factor(int64_t id) const;
 
@@ -226,7 +226,7 @@ class PolyZonotope {
 
     /// The exact part as a cora::PolyZonotope, every column kept as it is; throws if the error
     /// box is not empty.
-    cora::PolyZonotope gather() const;
+    cora::sets::PolyZonotope gather() const;
 
     /// The polynomial zonotope as JSON, the wire format of the oracle.
     Json to_json() const;
@@ -237,7 +237,7 @@ class PolyZonotope {
   private:
     Tensor c_, G_, GI_;
     Interval E_;
-    cora::Exponents Exp_;
+    cora::sets::Exponents Exp_;
     std::vector<int64_t> id_;
 };
 

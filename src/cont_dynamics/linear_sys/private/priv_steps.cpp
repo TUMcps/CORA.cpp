@@ -13,7 +13,9 @@
 
 #include "cont_dynamics/linear_sys/private/priv_steps.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -151,6 +153,6 @@ BlockStep priv_one_step(const LinearSys &sys, TaylorLinSys &taylor, const Blocks
             std::move(Pu.input_curvature)};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

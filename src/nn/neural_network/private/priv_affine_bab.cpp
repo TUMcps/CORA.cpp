@@ -39,7 +39,7 @@
 #include <utility>
 #include <vector>
 
-namespace cora {
+namespace cora::nn {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -614,6 +614,6 @@ int priv_affine_bab(const AffineTable &t, const ZonoPropagation &out, const Zono
     return res;
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

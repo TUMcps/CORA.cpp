@@ -29,7 +29,7 @@
 
 #include "cora/nn/train/optimizer.h"
 
-namespace cora {
+namespace cora::nn {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -105,6 +105,6 @@ double current_lr(const torch::optim::Optimizer &optimizer) {
     return 0.0;
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

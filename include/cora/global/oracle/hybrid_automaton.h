@@ -40,7 +40,7 @@ namespace cora::lean {
 /// A transition: the hyperplane guard, the reset x -> W x + w and the target location.
 struct HybridTransition {
     /// The guard of the transition.
-    cora::Polytope guard;
+    cora::sets::Polytope guard;
     /// The matrix W of the reset.
     cora::Tensor W;
     /// The offset w of the reset.
@@ -54,7 +54,7 @@ struct HybridLocation {
     /// The flow of the location.
     Flow flow;
     /// The invariant of the location.
-    cora::Polytope invariant;
+    cora::sets::Polytope invariant;
     /// The transitions that leave the location.
     std::vector<HybridTransition> transitions;
     /// The time step of the location.
@@ -69,7 +69,7 @@ struct HybridBranch {
     /// The index of the visit that this one follows.
     std::optional<int64_t> parent;
     /// The sets over the steps of the visit.
-    std::vector<cora::Zonotope> time_interval;
+    std::vector<cora::sets::Zonotope> time_interval;
     /// The start time of the visit and its end.
     std::array<double, 2> t_start;
 };
@@ -80,17 +80,17 @@ struct HybridAutomaton {
     /// transitions into final_loc (default: none) are not scanned. check_flow maps onto the
     /// op's field `checkFlow` (sent only when true; the oracle of !927 has none).
     static std::vector<HybridBranch>
-    reach(const std::vector<HybridLocation> &locations, int64_t start_loc, const cora::Zonotope &R0,
-          double t_start, double t_final, int64_t taylor_terms, int64_t zonotope_order,
-          std::optional<int64_t> final_loc = std::nullopt, bool check_flow = false,
-          const std::vector<std::string> &enclose = {"box"});
+    reach(const std::vector<HybridLocation> &locations, int64_t start_loc,
+          const cora::sets::Zonotope &R0, double t_start, double t_final, int64_t taylor_terms,
+          int64_t zonotope_order, std::optional<int64_t> final_loc = std::nullopt,
+          bool check_flow = false, const std::vector<std::string> &enclose = {"box"});
 
     /// The same for a CORA.cpp automaton of linear flows with polytope invariants and guards, the
     /// problem and the algorithm "standard" (zonoGirard with the basis box or pca); the
     /// specifications play no part. Fails for what the op does not serve.
-    static std::vector<HybridBranch> reach(const cora::HybridAutomaton &HA,
-                                           const cora::HybridReachProblem &problem,
-                                           const cora::alg::HybridStandard &alg);
+    static std::vector<HybridBranch> reach(const cora::dynamics::HybridAutomaton &HA,
+                                           const cora::dynamics::HybridReachProblem &problem,
+                                           const cora::dynamics::alg::HybridStandard &alg);
 };
 
 } // namespace cora::lean

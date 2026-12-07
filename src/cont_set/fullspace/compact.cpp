@@ -27,13 +27,13 @@
 #include "cora/cont_set/fullspace/fullspace.h"
 #include "cora/cont_set/set.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
 
 Set Fullspace::compact_impl(const std::optional<std::string> &, Tol) const { return *this; }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

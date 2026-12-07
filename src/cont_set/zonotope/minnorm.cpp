@@ -34,7 +34,7 @@
 
 #include <limits>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -84,6 +84,6 @@ std::pair<Tensor, Tensor> Zonotope::minnorm() const {
     return {value, (C.take(nearest, 0).matrix_transpose().multiply(b) + c).squeeze(-1)};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

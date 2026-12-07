@@ -26,7 +26,7 @@
 #include "cont_set/interval/private/priv_present.h"
 #include "cora/cont_set/interval/interval.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -47,6 +47,6 @@ Mask Interval::is_bounded() const {
 
 bool Interval::is_bounded_impl() const { return is_bounded().all(); }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

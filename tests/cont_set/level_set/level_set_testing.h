@@ -23,13 +23,13 @@
 namespace test {
 
 /// The expression (x - cx)^2 + (y - cy)^2 - r^2 of the states 0 and 1.
-inline cora::Expr circle(double cx, double cy, double r) {
-    const cora::Expr x = cora::Expr::var(0), y = cora::Expr::var(1);
-    return cora::pow(x - cx, 2) + cora::pow(y - cy, 2) - r * r;
+inline cora::tensor::Expr circle(double cx, double cy, double r) {
+    const cora::tensor::Expr x = cora::tensor::Expr::var(0), y = cora::tensor::Expr::var(1);
+    return cora::tensor::pow(x - cx, 2) + cora::tensor::pow(y - cy, 2) - r * r;
 }
 
 /// The box [lo, hi] of host numbers.
-inline cora::Interval box(const std::vector<double> &lo, const std::vector<double> &hi) {
+inline cora::sets::Interval box(const std::vector<double> &lo, const std::vector<double> &hi) {
     return {vec(lo), vec(hi)};
 }
 

@@ -16,6 +16,7 @@
 #include "testing.h"
 
 using namespace cora;
+using namespace cora::dynamics;
 using test::throws;
 
 

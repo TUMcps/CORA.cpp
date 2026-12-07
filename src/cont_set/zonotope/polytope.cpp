@@ -34,7 +34,7 @@
 #include "cora/cont_set/polytope/polytope.h"
 #include "cont_set/zonotope/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -67,6 +67,6 @@ Polytope Zonotope::polytope() const {
     return {C, d.squeeze(-1)};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

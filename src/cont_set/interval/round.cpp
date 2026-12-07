@@ -31,7 +31,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -76,6 +76,6 @@ Interval Interval::round(int64_t digits, const std::string &type) const {
     return with((inf_ * scale).round() / scale, (sup_ * scale).round() / scale);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

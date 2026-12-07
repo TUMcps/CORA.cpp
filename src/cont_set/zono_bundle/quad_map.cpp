@@ -26,7 +26,7 @@
 #include "cont_set/zono_bundle/private/priv.h"
 #include "cont_set/zonotope/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -65,6 +65,6 @@ ZonoBundle ZonoBundle::quad_map(const std::vector<Tensor> &Q) const {
     return ZonoBundle(std::move(mapped));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

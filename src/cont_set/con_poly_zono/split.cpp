@@ -30,7 +30,7 @@
 #include "cont_set/con_poly_zono/private/priv.h"
 #include "cora/global/error.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -79,6 +79,6 @@ std::pair<ConPolyZono, ConPolyZono> ConPolyZono::split(int64_t d,
     return {intersect(ConPolyZono(I1)), intersect(ConPolyZono(I2))};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

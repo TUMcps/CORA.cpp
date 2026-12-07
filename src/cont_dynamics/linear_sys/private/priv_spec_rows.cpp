@@ -30,7 +30,10 @@
 #include "cora/cont_set/polytope/polytope.h"
 #include "global/format.h"
 
-namespace cora {
+using namespace cora::sets;
+using namespace cora::specification;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -81,6 +84,6 @@ std::vector<SpecRow> priv_spec_rows(const Specification &spec) {
     return rows;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

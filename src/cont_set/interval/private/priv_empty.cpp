@@ -13,7 +13,7 @@
 
 #include "cont_set/interval/private/priv_empty.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -24,6 +24,6 @@ Interval priv_empty(const Interval &like) {
     return {zero, zero, like.elem_rank_, EmptyMask::all_members()};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

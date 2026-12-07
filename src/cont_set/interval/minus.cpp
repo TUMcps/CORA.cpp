@@ -33,7 +33,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -115,6 +115,6 @@ Interval Interval::minus(const Tensor &v, const Interval &I) {
     return I.with(v - I.sup(), v - I.inf());
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

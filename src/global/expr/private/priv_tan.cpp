@@ -28,7 +28,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace cora {
+namespace cora::tensor {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -46,6 +46,6 @@ Range priv_tan(const Range &a) {
     return {a.lo.tan(), a.hi.tan()};
 }
 
-} // namespace cora
+} // namespace cora::tensor
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

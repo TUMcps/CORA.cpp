@@ -34,7 +34,9 @@
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 #include "global/format.h"
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -83,6 +85,6 @@ mat_exp::expm_independent_mixed(const Interval &A, int64_t intermediate_order, i
     return {first, rest.enclosure, std::move(pow), rest.powers, rest.remainder};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

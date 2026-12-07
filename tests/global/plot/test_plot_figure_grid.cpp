@@ -18,6 +18,8 @@
 #include <sstream>
 
 using namespace cora;
+using namespace cora::sets;
+using namespace cora::plotting;
 using test::check;
 using test::close;
 

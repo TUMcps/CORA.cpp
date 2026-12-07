@@ -28,7 +28,7 @@
 
 #include "cont_set/zono_bundle/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -81,6 +81,6 @@ bool ZonoBundle::isequal(const ZonoBundle &S, Tol tol_arg) const {
            (contains(S, "exact", tol) && S.contains(*this, "exact", tol));
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

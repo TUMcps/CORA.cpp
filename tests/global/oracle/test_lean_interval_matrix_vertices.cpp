@@ -20,6 +20,7 @@
 #include <cstring>
 
 using namespace cora;
+using namespace cora::sets;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

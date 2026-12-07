@@ -41,7 +41,7 @@
 #include <optional>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 
 /// e^{A dt} within the balanced radius r of D.
 struct VerifyExpBall {
@@ -62,6 +62,6 @@ double priv_verify_log_norm_up(const std::vector<double> &a, const std::vector<d
 std::optional<VerifyExpBall> priv_verify_exp_ball(const Tensor &A, const std::vector<double> &s,
                                                   double dt);
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

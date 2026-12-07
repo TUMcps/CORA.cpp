@@ -23,7 +23,7 @@
 
 #include "cora/specification/specification.h"
 
-namespace cora {
+namespace cora::specification {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -41,6 +41,6 @@ std::vector<Specification> add(const std::vector<Specification> &specs1,
     return all;
 }
 
-} // namespace cora
+} // namespace cora::specification
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

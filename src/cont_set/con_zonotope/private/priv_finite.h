@@ -13,11 +13,11 @@
 
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 
-namespace cora {
+namespace cora::sets {
 
 /// Whether every entry of t is finite.
 bool priv_finite(const Tensor &t);
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

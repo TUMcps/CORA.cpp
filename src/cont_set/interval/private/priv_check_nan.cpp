@@ -15,7 +15,7 @@
 
 #include "cora/global/error.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -28,6 +28,6 @@ void priv_check_nan(const std::string &name, const Tensor &lo, const Tensor &hi,
     CORA_FAIL(Error::out_of_domain, name + ": a bound is NaN (validDomain " + domain + ")");
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

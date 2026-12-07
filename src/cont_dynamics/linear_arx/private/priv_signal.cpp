@@ -32,7 +32,7 @@
 #include <string>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -99,6 +99,6 @@ ArxPoints priv_arx_points(const Tensor &y, const std::optional<Tensor> &u, int64
             Tensor::concat(next, 0)};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

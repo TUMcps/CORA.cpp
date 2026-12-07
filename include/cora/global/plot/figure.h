@@ -31,7 +31,7 @@
 #include <string>
 #include <vector>
 
-namespace cora {
+namespace cora::plotting {
 // One Axes ----------------------------------------------------------------------------------------
 
 /// One pair of axes: the layers that plot() has drawn, written as SVG or TikZ or handed on.
@@ -57,9 +57,9 @@ class Figure {
         /// What the layer draws.
         Kind kind;
         /// The polygons of Polygons; of Polyline and Points one, the points.
-        std::vector<Outline> polygons;
+        std::vector<sets::Outline> polygons;
         /// The faces of a polytope, for Surface.
-        std::vector<std::vector<Point3>> faces;
+        std::vector<std::vector<sets::Point3>> faces;
         /// The color of the edge.
         Color edge;
         /// The color of the face.
@@ -82,7 +82,7 @@ class Figure {
         double b = 0;
 
         /// The point a of the halfspace.
-        Point a = {0, 0};
+        sets::Point a = {0, 0};
         /// The label in the legend.
         std::string label = "";
         /// The order in which the layers are drawn.
@@ -116,23 +116,23 @@ class Figure {
 
     /// Polygons: with `face` set they are filled. With `unify` they are replaced by their union
     /// (union_polygons), so that overlaps neither darken nor show inner edges.
-    Layer &add_polygons(std::vector<Outline> polygons, Color edge, std::optional<Color> face,
+    Layer &add_polygons(std::vector<sets::Outline> polygons, Color edge, std::optional<Color> face,
                         double line_width, const std::string &label, bool unify = true);
 
     /// A line through the points.
-    Layer &add_polyline(std::vector<Point> points, Color color, double line_width,
+    Layer &add_polyline(std::vector<sets::Point> points, Color color, double line_width,
                         const std::string &label);
 
     /// Dots at the points.
-    Layer &add_points(std::vector<Point> points, Color color, double radius,
+    Layer &add_points(std::vector<sets::Point> points, Color color, double radius,
                       const std::string &label);
 
     /// The faces of a polytope in space, filled if `face` is set.
-    Layer &add_surface(std::vector<std::vector<Point3>> faces, Color edge,
+    Layer &add_surface(std::vector<std::vector<sets::Point3>> faces, Color edge,
                        std::optional<Color> face, double line_width, const std::string &label);
 
     /// The region {x | sign * (a'x - b) >= 0}, shaded up to the limits of the figure.
-    Layer &add_region(Point a, double b, double sign, Color edge, Color face,
+    Layer &add_region(sets::Point a, double b, double sign, Color edge, Color face,
                       const std::string &label);
 
     /// The `k`-th color of CORA's order, k = 1, 2, ...: each call gives the next one, so
@@ -141,7 +141,8 @@ class Figure {
 
     /// The part of the polygon where sign * (a'x - b) >= 0, cut edge by edge: how a region
     /// is limited to the axes.
-    static Outline clip_region(const Outline &polygon, Point a, double b, double sign);
+    static sets::Outline clip_region(const sets::Outline &polygon, sets::Point a, double b,
+                                     double sign);
 
     /// The layers, in the order they were added; take_layers hands them on and empties the figure
     /// of them (its texts and its color counter stay).
@@ -173,7 +174,7 @@ class Figure {
 
     /// A point of space in the picture plane of the view (azimuth, elevation), and its depth:
     /// the larger, the closer to the viewer.
-    Point view(const Point3 &p, double *depth = nullptr) const;
+    sets::Point view(const sets::Point3 &p, double *depth = nullptr) const;
 
     /// Removes everything.
     void clear();
@@ -246,6 +247,6 @@ class FigureGrid {
 /// The current figure, which plot() draws into.
 Figure &figure();
 
-} // namespace cora
+} // namespace cora::plotting
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

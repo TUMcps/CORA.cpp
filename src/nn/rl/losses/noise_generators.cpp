@@ -33,7 +33,7 @@
 #include "cora/global/backend/torch.h"
 #include "cora/global/error.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -72,6 +72,6 @@ torch::Tensor noise_generators(const Noise &noise, int64_t n, int64_t batch,
     return rows.unsqueeze(0).expand({batch, rows.size(0), rows.size(1)}).contiguous();
 }
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

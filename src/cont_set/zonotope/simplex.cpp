@@ -31,7 +31,7 @@
 #include "global/gram_schmidt.h"
 #include <cmath>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -92,6 +92,6 @@ Polytope Zonotope::simplex() const {
             (A.matmul(c_.expand_dims(-1)) + A.matmul(G_.matrix_transpose()).abs_sum()).squeeze(-1)};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

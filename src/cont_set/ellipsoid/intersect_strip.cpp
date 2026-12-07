@@ -50,7 +50,7 @@
 
 #include <cmath>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -237,6 +237,6 @@ Ellipsoid::StripResult Ellipsoid::intersect_strip(const Tensor &C, const StripMe
     return aux_liu(*this, C, sys, y, sigma_sq_prev);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

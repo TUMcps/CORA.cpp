@@ -41,7 +41,7 @@
 #include <string>
 #include <vector>
 
-namespace cora {
+namespace cora::sets {
 // The Table ---------------------------------------------------------------------------------------
 
 /// The binary operations of the table.
@@ -198,6 +198,6 @@ bool contains_impl(const ContSet &S1, const ContSet &S2, Tol tol);
 bool is_intersecting_impl(const ContSet &S1, const ContSet &S2, Tol tol);
 
 } // namespace detail
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

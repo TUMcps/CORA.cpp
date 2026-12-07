@@ -48,27 +48,27 @@ inline Tensor vec(const std::vector<double> &entries) {
 }
 
 /// CORA's polytope([], [], a, b): the hyperplane a'x = b.
-inline Polytope hyperplane(const std::vector<double> &a, double b) {
+inline sets::Polytope hyperplane(const std::vector<double> &a, double b) {
     const auto n = int64_t(a.size());
-    return Polytope(Tensor::zeros({0, n}), Tensor::zeros({0}), matrix(1, n, a), vec({b}));
+    return sets::Polytope(Tensor::zeros({0, n}), Tensor::zeros({0}), matrix(1, n, a), vec({b}));
 }
 
 /// An instance: the automaton and its problem, the specifications, a check of the sets after
 /// reach (the scripts that verify afterwards), and the verdict of MATLAB CORA.
 struct HybridInstance {
     std::string benchmark, label;
-    HybridAutomaton HA;
-    HybridReachProblem problem;
-    alg::HybridStandard alg;
-    std::vector<HybridSpecification> specs = {};
-    std::function<bool(const HybridReachSet &)> check = nullptr;
+    dynamics::HybridAutomaton HA;
+    dynamics::HybridReachProblem problem;
+    dynamics::alg::HybridStandard alg;
+    std::vector<dynamics::HybridSpecification> specs = {};
+    std::function<bool(const dynamics::HybridReachSet &)> check = nullptr;
     bool expected = true;
 };
 
 /// Every time-interval set of every branch (CORA's query(R, 'reachSet')).
-inline std::vector<Set> all_sets(const HybridReachSet &R) {
-    std::vector<Set> sets;
-    for (const ReachSet<Set> &b : R.branches) {
+inline std::vector<sets::Set> all_sets(const dynamics::HybridReachSet &R) {
+    std::vector<sets::Set> sets;
+    for (const dynamics::ReachSet<sets::Set> &b : R.branches) {
         sets.insert(sets.end(), b.time_interval.begin(), b.time_interval.end());
     }
     return sets;
@@ -78,20 +78,20 @@ inline std::vector<Set> all_sets(const HybridReachSet &R) {
 /// wall clock of reach and of the check.
 inline bool run_hybrid(const HybridInstance &inst) {
     const auto start = std::chrono::steady_clock::now();
-    const HybridReachSet R = inst.HA.reach(inst.problem, inst.alg, inst.specs);
+    const dynamics::HybridReachSet R = inst.HA.reach(inst.problem, inst.alg, inst.specs);
     // the script's own check of the sets, after reach
     const bool verified = R.verified && (!inst.check || inst.check(R));
     const std::chrono::duration<double> wall = std::chrono::steady_clock::now() - start;
     print_line(inst.benchmark, inst.label, verified, wall.count());
     std::size_t sets = 0;
-    for (const ReachSet<Set> &b : R.branches) {
+    for (const dynamics::ReachSet<sets::Set> &b : R.branches) {
         sets += b.time_interval.size();
     }
     std::cerr << "  " << R.branches.size() << " branches, " << sets
               << " time-interval sets  (MATLAB CORA: " << inst.expected << ")" << '\n';
     // with CORACPP_BENCHMARK_VERBOSE, each branch: its location, parent, sets and times
     if (cora::bench::env_flag("CORACPP_BENCHMARK_VERBOSE")) {
-        for (const ReachSet<Set> &b : R.branches) {
+        for (const dynamics::ReachSet<sets::Set> &b : R.branches) {
             std::cerr << "    location " << b.location << " (parent " << b.parent
                       << "): " << b.time_interval.size() << " sets from "
                       << b.time_point_times.front()[0] << " to " << b.time_point_times.back()[1]
@@ -100,7 +100,7 @@ inline bool run_hybrid(const HybridInstance &inst) {
     }
     // and the box of the last set, to compare with MATLAB
     if (cora::bench::env_flag("CORACPP_BENCHMARK_VERBOSE") && !R.branches.empty()) {
-        const Interval I = R.branches.back().time_point.back()->interval();
+        const sets::Interval I = R.branches.back().time_point.back()->interval();
         std::cerr << "    last set: center";
         for (double x : I.center().data()) {
             std::cerr << " " << x;

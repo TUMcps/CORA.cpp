@@ -21,7 +21,10 @@
 #include "cora/cont_dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
 #include "global/format.h"
 
-namespace cora {
+using namespace cora::nn;
+using namespace cora::tensor;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -76,6 +79,6 @@ NeurNetContrSys::NeurNetContrSys(NonlinearSys plant, NeuralNetwork nn, double dt
     : plant_(std::move(plant)), nn_(std::move(nn)), dt_(dt),
       closed_loop_(aux_closed_loop(plant_, nn_, dt_)) {}
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

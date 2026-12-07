@@ -20,7 +20,7 @@
 #include "cora/nn/train/loss.h"
 #include "nn/train/private/priv_losses.h"
 
-namespace cora {
+namespace cora::nn {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -47,6 +47,6 @@ std::unique_ptr<Loss> make_loss(const MethodOptions &options) {
         options);
 }
 
-} // namespace cora
+} // namespace cora::nn
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

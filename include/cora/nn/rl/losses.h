@@ -47,7 +47,7 @@
 #include "cora/nn/rl/replay_buffer.h"
 #include "cora/nn/train/module.h"
 
-namespace cora {
+namespace cora::nn::rl {
 
 /// The scalars of a loss with their graph: the total, the loss of the center, the size term.
 struct RlLoss {
@@ -113,6 +113,6 @@ torch::Tensor attack_observation(const AttackActor &attack, const Noise &noise,
                                  const torch::Tensor &observation, const NeuralNetwork &actor,
                                  const NeuralNetwork &critic, torch::Generator &generator);
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -38,7 +38,7 @@
 #include "cora/cont_set/taylm/taylm.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -63,6 +63,6 @@ CORA_FROM_NUMBERS Interval Taylm::interval() const {
     return {Tensor::from_data({b[0]}, {1}), Tensor::from_data({b[1]}, {1})};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

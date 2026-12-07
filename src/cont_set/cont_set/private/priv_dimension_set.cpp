@@ -23,7 +23,7 @@
 
 #include <string>
 
-namespace cora::detail {
+namespace cora::sets::detail {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -48,6 +48,6 @@ void check_lift(int64_t n, int64_t N, const std::vector<int64_t> &dims, const ch
     }
 }
 
-} // namespace cora::detail
+} // namespace cora::sets::detail
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

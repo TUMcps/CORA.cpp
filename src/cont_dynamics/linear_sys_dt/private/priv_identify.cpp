@@ -49,7 +49,7 @@
 #include <cmath>
 #include <vector>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -218,6 +218,6 @@ Tensor priv_levenberg_marquardt(const Tensor &theta0, int max_iterations,
     return theta;
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -168,10 +168,10 @@ class JsonParser {
 /// An instance: the system, what verify is given, and what MATLAB CORA returned.
 struct Instance {
     std::string benchmark, label;
-    alg::LinearVerify alg;
-    std::unique_ptr<LinearSys> sys;
-    std::unique_ptr<ReachProblem<>> params;
-    std::vector<Specification> specs;
+    dynamics::alg::LinearVerify alg;
+    std::unique_ptr<dynamics::LinearSys> sys;
+    std::unique_ptr<dynamics::ReachProblem<>> params;
+    std::vector<specification::Specification> specs;
     Json expected;
 };
 
@@ -223,15 +223,15 @@ inline SparseMatrix read_sparse(const Json &entry, const std::string &bin) {
 
 /// A zonotope from MATLAB's center (n, 1) and generator columns (n, m), the one place the exported
 /// columns become rows (#163); no generators become one zero one.
-inline Zonotope read_zonotope(const Json &matrices, const std::string &bin, const std::string &c,
-                              const std::string &G) {
+inline sets::Zonotope read_zonotope(const Json &matrices, const std::string &bin,
+                                    const std::string &c, const std::string &G) {
     const int64_t n = matrices[c]["shape"][0].integer(), m = matrices[G]["shape"][1].integer();
     const Tensor center = Tensor::from_data(read_matrix(matrices[c], bin), {n});
     if (m == 0) {
-        return Zonotope(center, Tensor::zeros({1, n}));
+        return sets::Zonotope(center, Tensor::zeros({1, n}));
     }
-    return Zonotope(center,
-                    Tensor::from_data(read_matrix(matrices[G], bin), {n, m}).matrix_transpose());
+    return sets::Zonotope(
+        center, Tensor::from_data(read_matrix(matrices[G], bin), {n, m}).matrix_transpose());
 }
 
 inline Tensor read_tensor(const Json &matrices, const std::string &bin, const std::string &name) {
@@ -245,7 +245,7 @@ inline Tensor read_tensor(const Json &matrices, const std::string &bin, const st
 
 /// One specification: a polytope {y | A y <= b} that a safe set holds the reachable sets in, and
 /// an unsafe set keeps them out of.
-inline Specification read_spec(const Json &spec) {
+inline specification::Specification read_spec(const Json &spec) {
     std::vector<double> rows;
     const int64_t m = static_cast<int64_t>(spec["A"].array.size());
     int64_t n = 0;
@@ -257,15 +257,15 @@ inline Specification read_spec(const Json &spec) {
         }
         offsets.push_back(spec["b"][k].number);
     }
-    const Polytope P(Tensor::from_data(rows, {m, n}), Tensor::from_data(offsets, {m}));
+    const sets::Polytope P(Tensor::from_data(rows, {m, n}), Tensor::from_data(offsets, {m}));
     if (spec["type"].string == "safeSet") {
-        return Specification::safe_set(P);
+        return specification::Specification::safe_set(P);
     }
     if (spec["type"].string != "unsafeSet") {
         throw std::runtime_error("benchmark data: unknown specification type " +
                                  spec["type"].string);
     }
-    return Specification::unsafe_set(P);
+    return specification::Specification::unsafe_set(P);
 }
 
 /// The metadata <name>.json and its binary file from examples/data/benchmarks (or
@@ -290,21 +290,21 @@ inline Instance load_instance(const std::string &name) {
     inst.label = meta["label"].string;
     const std::string verify_alg = meta["verifyAlg"].string;
     if (verify_alg == "reachavoid:supportFunc") {
-        inst.alg = alg::ReachAvoidSupportFunction{};
+        inst.alg = dynamics::alg::ReachAvoidSupportFunction{};
     } else if (verify_alg == "reachavoid:zonotope") {
-        inst.alg = alg::ReachAvoidZonotope{};
+        inst.alg = dynamics::alg::ReachAvoidZonotope{};
     }
     // the Krylov support function algorithm of the scripts of RAND04-06 of the ARCH26 package
     else if (verify_alg == "reachavoid:krylovSuppFunc") {
-        inst.alg = alg::ReachAvoidKrylov{};
+        inst.alg = dynamics::alg::ReachAvoidKrylov{};
     } else {
         throw std::runtime_error("benchmark data: unknown verifyAlg " + verify_alg);
     }
-    inst.sys = std::make_unique<LinearSys>(read_tensor(mat, bin, "A"), read_tensor(mat, bin, "B"),
-                                           read_tensor(mat, bin, "C"));
-    inst.params = std::make_unique<ReachProblem<>>(
-        ReachProblem<>{read_zonotope(mat, bin, "R0c", "R0G"), read_zonotope(mat, bin, "Uc", "UG"),
-                       meta["tFinal"].number});
+    inst.sys = std::make_unique<dynamics::LinearSys>(
+        read_tensor(mat, bin, "A"), read_tensor(mat, bin, "B"), read_tensor(mat, bin, "C"));
+    inst.params = std::make_unique<dynamics::ReachProblem<>>(
+        dynamics::ReachProblem<>{read_zonotope(mat, bin, "R0c", "R0G"),
+                                 read_zonotope(mat, bin, "Uc", "UG"), meta["tFinal"].number});
     for (const Json &spec : meta["specs"].array) {
         inst.specs.push_back(read_spec(spec));
     }
@@ -322,10 +322,10 @@ inline bool run_instance(const std::string &name) {
     const Instance inst = load_instance(name);
     // what will run, before it does
     std::cerr << name << ": " << inst.params->initial_set->dim() << " states, " << inst.specs.size()
-              << " specifications, " << alg::name_of(inst.alg) << " algorithm, t_final "
+              << " specifications, " << dynamics::alg::name_of(inst.alg) << " algorithm, t_final "
               << inst.params->t_final << '\n';
     const auto start = std::chrono::steady_clock::now();
-    const VerifyResult res = inst.sys->verify(*inst.params, inst.specs, inst.alg);
+    const dynamics::VerifyResult res = inst.sys->verify(*inst.params, inst.specs, inst.alg);
     const std::chrono::duration<double> wall = std::chrono::steady_clock::now() - start;
 
     print_line(inst.benchmark, inst.label, res.verified,

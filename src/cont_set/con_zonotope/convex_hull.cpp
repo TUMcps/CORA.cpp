@@ -43,7 +43,7 @@
 
 #include <utility>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -277,6 +277,6 @@ ConZonotope ConZonotope::convex_hull(const std::vector<ConZonotope> &others) con
     return aux_many(sets);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

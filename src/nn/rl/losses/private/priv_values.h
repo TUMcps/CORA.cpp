@@ -17,11 +17,11 @@
 
 #include <torch/torch.h>
 
-namespace cora {
+namespace cora::nn::rl {
 
 /// The values of a network at the rows x, with the graph.
 torch::Tensor priv_values(const NeuralNetwork &net, const torch::Tensor &x);
 
-} // namespace cora
+} // namespace cora::nn::rl
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

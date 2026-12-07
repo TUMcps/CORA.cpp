@@ -47,7 +47,9 @@
 #include <algorithm>
 #include <cmath>
 
-namespace cora {
+using namespace cora::sets;
+
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -187,6 +189,6 @@ std::optional<Set> priv_guard_intersect_zono_girard(const std::vector<Set> &R,
     return priv_bundle(std::move(parts));
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

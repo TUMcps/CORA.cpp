@@ -39,7 +39,7 @@
 
 #include <algorithm>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -180,6 +180,6 @@ Set Polytope::compact_impl(const std::optional<std::string> &method, Tol tol) co
     return compact(method, tol);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

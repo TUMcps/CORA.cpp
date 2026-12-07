@@ -29,7 +29,9 @@
 #include <array>
 #include <mutex>
 
-namespace cora {
+using namespace cora::tensor;
+
+namespace cora::dynamics {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -43,6 +45,6 @@ Jacobians NonlinearSys::jacobian_columns(const Tensor &x, const std::optional<Te
             Tensor()};
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

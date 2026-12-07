@@ -35,7 +35,7 @@
 #include "global/blocks.h"
 #include "global/format.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -150,6 +150,6 @@ ConZonotope::Cut ConZonotope::Cut::linear_map(const Tensor &M) const {
     return {c2, G2, A, b, C, d};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -32,7 +32,7 @@
 #include <cmath>
 #include <numbers>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -80,6 +80,6 @@ std::vector<Outline> Ellipsoid::vertices_impl() const {
     return aux_outlines(qs, Gs);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

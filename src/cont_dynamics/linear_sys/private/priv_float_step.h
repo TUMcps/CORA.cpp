@@ -43,10 +43,10 @@
 #include <optional>
 #include <utility>
 
-namespace cora {
+namespace cora::dynamics {
 
 /// The window and the set at the end of a step.
-using FloatStep = std::pair<Zonotope, Zonotope>;
+using FloatStep = std::pair<sets::Zonotope, sets::Zonotope>;
 
 /// The first Taylor order from max(taylor_terms, 2) with ||time_step A|| <= (order + 2) / 2, the
 /// norm bounded as CORALean's normUpperBound; none within 4096 orders.
@@ -62,7 +62,7 @@ class FloatStepper {
     FloatStepper(FloatStepper &&) noexcept;
     bool admissible() const;
     /// One step of the linearization at xs from R under the input set V (see the header).
-    FloatStep step(const Tensor &xs, const Zonotope &V, const Zonotope &R,
+    FloatStep step(const Tensor &xs, const sets::Zonotope &V, const sets::Zonotope &R,
                    int zonotope_order) const;
 
     /// CORALean's LinearSys.reachFloatInput, one step at a time: the windows and the sets at the
@@ -70,23 +70,23 @@ class FloatStepper {
     class Run {
       public:
         /// The window of the next step; time_point() is then the set at its end.
-        Zonotope next();
+        sets::Zonotope next();
 
         /// The set at the start of the next step (X0 before the first).
-        const Zonotope &time_point() const noexcept { return tp_; }
+        const sets::Zonotope &time_point() const noexcept { return tp_; }
 
       private:
         friend class FloatStepper;
-        Run(const FloatStepper *stepper, Zonotope Pu, Zonotope Htp, Zonotope Hti, Zonotope PU,
-            Zonotope X0, int zonotope_order);
+        Run(const FloatStepper *stepper, sets::Zonotope Pu, sets::Zonotope Htp, sets::Zonotope Hti,
+            sets::Zonotope PU, sets::Zonotope X0, int zonotope_order);
         const FloatStepper *stepper_;
-        Zonotope Pu_, Htp_, Hti_, PU_, PUnext_, tp_;
+        sets::Zonotope Pu_, Htp_, Hti_, PU_, PUnext_, tp_;
         int zonotope_order_;
     };
 
     /// The run from X0 under the input set V of the state space (B U + c), reduced to the order;
     /// this stepper outlives it.
-    Run run(const Zonotope &V, const Zonotope &X0, int zonotope_order) const;
+    Run run(const sets::Zonotope &V, const sets::Zonotope &X0, int zonotope_order) const;
 
   private:
     struct Matrices;
@@ -94,10 +94,11 @@ class FloatStepper {
 };
 
 /// One step of the linearization at xs from R under the input set V (see the header).
-std::optional<FloatStep> priv_float_one_step(const Tensor &A, const Tensor &xs, const Zonotope &V,
-                                             const Zonotope &R, double time_step, int taylor_terms,
+std::optional<FloatStep> priv_float_one_step(const Tensor &A, const Tensor &xs,
+                                             const sets::Zonotope &V, const sets::Zonotope &R,
+                                             double time_step, int taylor_terms,
                                              int zonotope_order);
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

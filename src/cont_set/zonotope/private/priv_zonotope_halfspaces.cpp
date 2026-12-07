@@ -35,7 +35,7 @@
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/global/tensor/tolerance.h"
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -100,6 +100,6 @@ std::pair<Tensor, Tensor> priv_zonotope_halfspaces(const Zonotope &Z_in) {
             Tensor::concat({ds, shift, shift.negative()}, 0)};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

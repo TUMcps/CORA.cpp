@@ -47,6 +47,7 @@
 #include <cmath>
 
 using namespace cora;
+using namespace cora::sets;
 namespace oracle = test::oracle;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //

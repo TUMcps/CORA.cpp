@@ -26,7 +26,7 @@
 
 #include "cont_set/capsule/private/priv.h"
 
-namespace cora {
+namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
@@ -42,6 +42,6 @@ Tensor priv_axis_parameter(const Tensor &g, const Tensor &d) {
     return foot.maximum(-1.0).minimum(1.0);
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

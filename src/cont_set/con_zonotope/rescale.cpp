@@ -43,7 +43,7 @@
 #include <limits>
 #include <tuple>
 
-namespace cora {
+namespace cora::sets {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -267,6 +267,6 @@ ConZonotope ConZonotope::rescale(const std::string &method) const {
             s.F.rescale_cols(middle, radius)};
 }
 
-} // namespace cora
+} // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

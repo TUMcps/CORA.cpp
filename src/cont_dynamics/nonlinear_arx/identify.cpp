@@ -46,7 +46,7 @@
 #include <cmath>
 #include <variant>
 
-namespace cora {
+namespace cora::dynamics {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -95,6 +95,6 @@ NonlinearARX NonlinearARX::identify(const Trajectory &trajectories,
     return NonlinearARX(f, q, m, p, T.time_step());
 }
 
-} // namespace cora
+} // namespace cora::dynamics
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //
