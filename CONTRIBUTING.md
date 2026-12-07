@@ -94,7 +94,8 @@ checks it for all of them (rules in `scripts/ci/layout.py`, tests in `tests/glob
    harder to review than the same code in paragraphs. Never more than two empty lines in a row
    (clang-format's limit).
 5. Comments: one line each, saying why (a longer explanation goes into the header); at least one
-   comment per 20 lines of code; a `///` doc comment of a function is at most 3 lines.
+   comment per 20 lines of code (a line of closing brackets only is no code); a `///` doc comment of a
+   function is at most 3 lines.
 6. Names: classes PascalCase; functions, arguments, variables and files snake_case (docs/naming.md).
 
 **Reviews.** `Reviewed:` records human reviews only: `---`, or one line per review
@@ -145,8 +146,15 @@ As in CORA's `@class` folders, a file of a class (every folder of `src/`, `src/g
   holds a real sub-algorithm, never a few trivial lines moved out to pass the count. Every statement
   after the input checks is a step (`return` too) with a numbered comment above it, `// 1. center:
   given or randomly drawn` (`// 2.a`, `// 2.b` for the parts of one statement such as `if`/`else`); the
-  comment gives the intuition, the formulas and constants stand in the file's description.
-  `python3 scripts/ci/main_steps.py --fix PATH` renumbers the steps. `// NOLINT(length): <reason>`
+  comment gives the intuition, the formulas and constants stand in the file's description. One comment
+  covers the trivial statements right below it, up to the next numbered comment or empty line, at most 3
+  and no loop or branch among them (`// 1. the coordinates, with room for all of them`, then the
+  declaration and two `reserve` calls); every statement still counts toward the 10. A loop or branch
+  body takes no comments when it has one idea; with several real steps they are numbered with the
+  number of the enclosing step and the letters `a`, `b`, ... in the body (`// 3.a`, `// 3.b` inside the
+  loop of step 3), each body starting again at `a`; a body with many steps becomes an `aux_<what>`
+  helper. `python3 scripts/ci/main_steps.py --fix PATH` renumbers the steps, including those in bodies,
+  and drops a numbered comment that repeats the one above it for statements that comment covers. `// NOLINT(length): <reason>`
   waives the limit for a function that is clearer in one piece. Every main function meets the
   rules; `main_steps.py` lists the largest by size.
 - Not covered, each for its reason (`CLASS_EXEMPT` in the convention check, the one list): the backends
@@ -543,7 +551,8 @@ scripts/with_env.sh python scripts/ci/check_quality.py tidy          # clang-tid
 - **Warnings are errors.** The presets set `CORACPP_WERROR=ON` (`-Werror`, MSVC `/W4 /WX`); fix the warning, or opt out
   of a local build with `-DCORACPP_WERROR=OFF`. GCC builds also use `-Wshadow=local`, which finds a local that hides
   another one (MSVC's C4456, an error under `/WX`): rename the inner variable.
-- **clang-format** checks the layout of every C++ file; `format --fix` rewrites it. Never format by hand.
+- **clang-format** checks the layout of every C++ file; `format --fix` rewrites it. Never format by hand. Every loop and
+  branch body stands on its own lines in braces (`AllowShortLoopsOnASingleLine: false`, `InsertBraces: true`).
 - **clang-tidy** checks bugprone-*, performance-* and a few modernize-*/readability-* (`.clang-tidy` says what is left out
   and why). A header is checked through one source that includes it. `tidy --fix` applies the repairs it has; a
   suppression is `// NOLINT(check): reason` on the line, never bare (the conventions test fails on a bare one).
