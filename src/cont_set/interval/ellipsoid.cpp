@@ -1,8 +1,11 @@
 // ellipsoid - an ellipsoid that contains a box
 //
-// The center is the center of the box. Radii below 5e-3 are widened to it, unless they are 0. With
-// k the number of nonzero radii r the shape matrix is Q = k diag(r^2), the ellipsoid through the
-// corners of the box.
+// The center is the center of the box, and the shape matrix of the radii r is
+//
+//           Q = n diag(r^2)
+//
+// the ellipsoid through the corners of the box. Radii below 5e-3 are widened to it, unless they are
+// 0: a box that is a point gives Q = 0.
 //
 // Syntax:
 //           E = I.ellipsoid();
@@ -15,7 +18,7 @@
 //             "inner"             Error::not_supported (a semidefinite program)
 //
 // Outputs:
-//           E - the ellipsoid with the center of I and the shape matrix k diag(r^2)
+//           E - the ellipsoid with the center of I and the shape matrix Q (n, n)
 //
 // See also: zonotope, Ellipsoid::Ellipsoid
 
