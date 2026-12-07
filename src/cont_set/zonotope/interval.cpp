@@ -1,15 +1,15 @@
-// interval - the interval hull of a zonotope, as CORA's interval(Z)
+// interval - the interval hull of a zonotope
 //
 // Syntax:
 //           Interval I = Z.interval();
 //
 // Inputs:
-//           -
+//           Z - a zonotope with center c (batch..., n) and generators G (batch..., h, n)
 //
 // Outputs:
-//           I - the smallest box containing Z: center c, radius sum_j |G_j|
+//           I - the smallest box that contains Z, with center c and radius sum_j |G_j|
 //
-// See also: Interval
+// See also: box, Interval
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026

@@ -1,7 +1,7 @@
-// volume - the volume of a zonotope, exactly or by an upper bound
+// volume - the volume of a zonotope, exactly or by a bound
 //
-// "exact": 2^n times the sum of |det G_S| over the n-subsets S of the generators, taken in
-// blocks; "alamo": 2^n sqrt(det(G G')), a lower bound; "reduce" is an order reduction by 'pca'.
+// "exact" is 2^n times the sum of |det G_S| over the n-subsets S of the generators, taken in
+// blocks. "alamo" is 2^n sqrt(det(G G')), a lower bound.
 //
 // Syntax:
 //           v = Z.volume();
@@ -9,11 +9,16 @@
 //           v = Z.volume("reduce", order);
 //
 // Inputs:
-//           method - "exact" (default) or "alamo"; "reduce" is not supported
+//           Z - a zonotope of dimension n
+//           method - how the volume is computed:
+//             "exact" (default)   the sum over the subsets of generators
+//             "alamo"             a lower bound
+//             "reduce"            Error::not_supported: the volume after an order reduction by the
+//               method pca
 //           order - the order of "reduce"
 //
 // Outputs:
-//           v - (...); 0 if the generators do not span the space (rank below n)
+//           v - the volume (...); 0 if the generators do not span the space (rank below n)
 //
 // See also: is_full_dim, interval
 //
@@ -57,7 +62,7 @@ Tensor aux_rank_deficient(const Tensor &G) {
 }
 
 /// The sum of |det G_S| over the n-subsets S of the columns of G (..., n, m), as (..., 1, 1), a
-/// block of subsets at a time (CORA's batch of 1e7).
+/// block of subsets at a time.
 Tensor aux_sum_of_determinants(const Tensor &G) {
     const int64_t n = G.shape()[G.ndim() - 2], m = G.shape().back(), batch = G.ndim() - 2;
     const int64_t members = std::max<int64_t>(1, G.numel() / std::max<int64_t>(1, n * m));
@@ -86,7 +91,7 @@ Tensor aux_gram_volume(const Tensor &G, const Tensor &skip) {
     return safe.cholesky().diagonal().prod(-2, true);
 }
 
-/// The zero volume of each member (...), as CORA's (..., 1, 1): for a zonotope of too few
+/// The zero volume of each member (...): for a zonotope of too few
 /// generators.
 Tensor aux_zero_volumes(const Tensor &c) {
     Shape shape = c.expand_dims(-1).shape();
@@ -126,13 +131,13 @@ Tensor Zonotope::volume(const std::string &method, int order) const {
         aux_check_inputs(method, order);
     }
 
-    // 1. a matrix zonotope as the zonotope of its stacked matrices (CORA's matZonotope.volume)
+    // 1. a matrix zonotope as the zonotope of its stacked matrices
     if (elem_rank_ == 2) {
         return stacked().volume(method, order);
     }
     // 2. dimension, and number of generators
     const int64_t n = dim(), m = nr_generators();
-    // 3. the volume of each member (...), computed as CORA's (..., 1, 1)
+    // 3. the volume of each member (...), computed as (..., 1, 1)
     const Tensor zero = aux_zero_volumes(c_);
     // 4. fewer generators than dimensions: no volume
     if (m < n) {

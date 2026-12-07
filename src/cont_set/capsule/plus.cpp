@@ -1,9 +1,9 @@
-// plus - the Minkowski sum of a capsule with a set or a vector, as CORA's capsule.plus
+// plus - the Minkowski sum of a capsule with a capsule, a point, a box or a zonotope
 //
 // The sum of two capsules is enclosed: the centers add, the longer generator stays (ours on a tie)
-// and the length of the shorter one joins the radius. A vector shifts the center; a box or a
-// zonotope shifts it by the center of its box and widens the radius by the box's. An empty operand
-// gives the empty capsule.
+// and the length of the shorter one joins the radius. A point shifts the center. A box or a
+// zonotope shifts it by the center of its box and widens the radius by the Euclidean norm of the
+// box's half-widths. An empty operand gives the empty capsule.
 //
 // Syntax:
 //           Cres = C.plus(S);
@@ -12,13 +12,14 @@
 //           Cres = C.plus(Z);
 //
 // Inputs:
-//           S - capsule of the dimension of C
-//           v - point (..., n)
-//           I - box
-//           Z - zonotope
+//           C - a capsule of dimension n
+//           S - a capsule of dimension n
+//           v - a point (..., n)
+//           I - a box of dimension n
+//           Z - a zonotope of dimension n
 //
 // Outputs:
-//           Cres - a capsule that contains C + S
+//           Cres - a capsule that contains the sum
 //
 // See also: convex_hull, Zonotope::plus
 

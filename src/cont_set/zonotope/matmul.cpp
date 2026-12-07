@@ -1,20 +1,21 @@
-// matmul - the product of a matrix zonotope with a matrix zonotope or a zonotope, as CORA's mtimes
+// matmul - the product of a matrix zonotope with a matrix zonotope or a zonotope
 //
-// The inner dimensions agree and the batches are equal. P has the center C_A C_B and the
-// generators G_A(i) C_B, C_A G_B(j) and G_A(i) G_B(j) (j the fastest index), in CORALean's order;
-// CORA lists them in the order Z_A(i) Z_B(j), i fastest, for Z_A = [C_A, G_A], Z_B = [C_B, G_B]:
-// the same set. Z2 has the generators [C_A G, G_i c, G_i g_j (i fastest)]. A 1 x 1 matrix
-// zonotope as a scalar factor is refused (Error::not_supported). Matrices and numbers are
-// linear_map, matmul_right and the scalar product.
+// The inner dimensions agree and the batches are equal. The product P has the center C_A C_B and
+// the generators G_A(i) C_B, C_A G_B(j) and G_A(i) G_B(j) (j the fastest index); listed in another
+// order they give the same set. The product with a zonotope has the generators C_A G, G_i c and
+// G_i g_j (i the fastest index). A 1 x 1 matrix zonotope as a scalar factor is refused
+// (Error::not_supported). Matrices and numbers are linear_map, matmul_right and the scalar product.
 //
 // Syntax:
 //           Zonotope P = A.matmul(B);
 //           Zonotope Z2 = A.matmul(Z);
-//           P = A * B;
+//           Zonotope P = A * B;
 //
 // Inputs:
-//           B - matrix zonotope (Zonotope::matrix)
-//           Z - vector zonotope of as many dimensions as A has columns
+//           A - a matrix zonotope with center C_A (batch..., r, k) and generators G_A (batch..., h,
+//             r, k)
+//           B - a matrix zonotope with k rows
+//           Z - a zonotope of dimension k
 //
 // Outputs:
 //           P - the enclosure of {M_A M_B}
@@ -87,7 +88,7 @@ void aux_check_inputs(const Zonotope &self, const Zonotope &B) {
                   std::string("matmul: a matrix zonotope times a matrix or a vector zonotope"));
     }
 
-    // the inner dimensions, CORA's scalar expansion of a 1 x 1 factor, and the batches
+    // the inner dimensions, the scalar expansion of a 1 x 1 factor, and the batches
     const Tensor &c = self.center();
     const int64_t inner = B.elem_rank() == 2 ? B.center().size(-2) : B.center().size(-1);
     if (!(c.size(-1) == inner || aux_scalar(self) || (B.elem_rank() == 2 && aux_scalar(B)))) {

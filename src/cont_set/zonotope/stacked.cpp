@@ -1,4 +1,4 @@
-// stacked - a matrix zonotope as a zonotope of stacked matrices, as CORA's matZonotope.zonotope
+// stacked - a matrix zonotope as a zonotope of stacked matrices
 //
 // Its points are the stacked matrices of A.
 //
@@ -6,10 +6,10 @@
 //           Zonotope Z = A.stacked();
 //
 // Inputs:
-//           -
+//           A - a matrix zonotope with center (batch..., rows, cols)
 //
 // Outputs:
-//           Z - the zonotope of rows * cols dimensions: the center and generators of A, stacked
+//           Z - the zonotope of rows * cols dimensions: the center and the generators of A, stacked
 //
 // See also: contains, representsa, Zonotope::matrix
 

@@ -4,10 +4,10 @@
 //           len = Z.generator_length();
 //
 // Inputs:
-//           -
+//           Z - a zonotope with generators G (..., h, n)
 //
 // Outputs:
-//           len - a row (..., 1, m): the 2-norm of each column of the generators
+//           len - the 2-norm of each generator, as a row (..., 1, h)
 //
 // See also: compact, reduce
 

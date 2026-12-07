@@ -1,16 +1,17 @@
 // split_longest_gen - the two halves along the longest generator
 //
-// The first of equal generators g_j; the centers are c + g_j/2 and c - g_j/2 in CORA's order, g_j
-// halved in both. Without generators both are Z. Not a batch.
+// The generator g_j is the first of the generators of largest length; the centers are c + g_j/2 and
+// c - g_j/2, g_j halved in both. Without generators both are Z. Not a batch.
 //
 // Syntax:
 //           [Z1, Z2] = Z.split_longest_gen();
 //
 // Inputs:
-//           -
+//           Z - a zonotope of dimension n, not a batch
 //
 // Outputs:
-//           Z1, Z2 - the halves along the generator of largest squared length; they cover Z
+//           Z1 - the half with center c + g_j / 2
+//           Z2 - the half with center c - g_j / 2
 //
 // See also: split, split_first_gen
 

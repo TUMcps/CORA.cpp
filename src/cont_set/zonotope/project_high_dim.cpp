@@ -3,14 +3,16 @@
 // A repeated entry of dims keeps the last state.
 //
 // Syntax:
-//           Zonotope R = Z.project_high_dim(N, dims);
+//           R = Z.project_high_dim(N, dims);
 //
 // Inputs:
-//           N - dimension of the space, N >= dim
-//           dims - the position (0-based) in it of each state of Z, in the order of Z
+//           Z - a zonotope of dimension n
+//           N - the dimension of the new space, N >= n
+//           dims - the position in the new space of each state of Z, 0-based, in the order of Z
 //
 // Outputs:
-//           R - the zonotope whose state dims[i] is state i of Z and whose other states are 0
+//           R - the zonotope of dimension N whose state dims[i] is state i of Z and whose other
+//             states are 0
 //
 // See also: lift, project
 

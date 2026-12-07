@@ -7,11 +7,11 @@
 //           [val, x] = Z.minnorm();
 //
 // Inputs:
-//           -
+//           Z - a zonotope of dimension n, not a batch
 //
 // Outputs:
-//           val - the radius () of the largest ball about the center in the zonotope
-//           x - the point (n) of the nearest facet closest to the center
+//           val - the radius of the largest ball about the center that lies in the zonotope ()
+//           x - the point on the nearest facet that is closest to the center (n)
 //
 // See also: norm, contains
 //
@@ -62,7 +62,7 @@ std::pair<Tensor, Tensor> Zonotope::minnorm() const {
         aux_check_inputs(c_);
     }
 
-    // 1. CORA's polytope(Z - c), on CORA's columns: no zero generators
+    // 1. the polytope of Z - c, on columns: no zero generators
     const Zonotope compacted = compact();
     // 2. generators and center as columns
     const Tensor G = compacted.generators().matrix_transpose(), c = c_.expand_dims(-1);

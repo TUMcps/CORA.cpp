@@ -1,6 +1,29 @@
-// operators - the operators of Zonotope
+// operators - the operators that combine a zonotope with a number, a matrix or a box
 //
-// See also: zonotope
+// Syntax:
+//           Zonotope P = A * B;
+//           Zonotope R = A * M;
+//           Zonotope S = Z * s;
+//           Zonotope S = s * Z;
+//           Zonotope Zres = I + Z;
+//           Zonotope N = -Z;
+//
+// Inputs:
+//           A - a matrix zonotope
+//           B - a matrix zonotope
+//           M - a matrix (..., k, c)
+//           Z - a zonotope
+//           s - the factor
+//           I - a box
+//
+// Outputs:
+//           P - the product, as matmul
+//           R - the product with a matrix, as matmul_right
+//           S - the zonotope with center and generators scaled by s
+//           Zres - the sum, as plus
+//           N - the zonotope with center and generators negated
+//
+// See also: zonotope, matmul, plus
 
 // CORA.cpp only: the operators forward to the named operations
 
@@ -70,7 +93,7 @@ Zonotope operator*(double s, const Zonotope &Z) { return {Z.c_ * s, Z.G_ * s, Z.
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-/// -Z as CORA's uminus: centre and generators negated, like ContSet::uminus.
+/// -Z: centre and generators negated, like ContSet::uminus.
 Zonotope operator-(const Zonotope &Z) { return {Z.c_ * -1.0, Z.G_ * -1.0, Z.elem_rank_}; }
 
 } // namespace cora::sets

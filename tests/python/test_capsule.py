@@ -62,6 +62,15 @@ class Constructor(unittest.TestCase):
         with cora.checks(False):
             self.assertEqual(capsule([1, 2], [3, 4], 0.5).r, 0.5)
 
+    def test_capsule_of_a_box(self):
+        # the segment runs along the widest edge, the ball covers the other half-width
+        I = cora.sets.Interval(np.array([-1.0, 0.0]), np.array([3.0, 1.0]))
+        C = I.capsule()
+        np.testing.assert_array_equal(C.c, [1.0, 0.5])
+        np.testing.assert_array_equal(C.generator, [2.0, 0.0])
+        self.assertEqual(C.r, 0.5)
+        self.assertTrue(cora.sets.Capsule(I).isequal(C))
+
 
 class EmptyAndOrigin(unittest.TestCase):
     def test_empty(self):

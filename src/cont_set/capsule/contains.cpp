@@ -1,11 +1,9 @@
 // contains - whether a capsule contains points, a capsule, a zonotope or a box
 //
-// tol is a distance to the axis, absolute or relative to r (as within_tol). A capsule is inside
-// if the two balls at the ends of its axis are: their centers are within r - S.r of the axis. A
-// zonotope or a box is inside exactly if its corners are (at most 12 generators). The empty
-// capsule contains only the empty set, and every capsule the empty one. The points answer a mask,
-// one flag per point; of a batch of sets, every member.
-// CORA's second and third outputs (the certificate and the scaling) are not returned.
+// A point is inside if its distance to the segment c - g to c + g is at most r. A capsule is inside
+// if both ends of its segment, each with its radius, are. A zonotope or a box is inside exactly if
+// its corners are. The empty capsule contains only the empty set, and every capsule contains the
+// empty one. Of a batch of capsules, every member must contain.
 //
 // Syntax:
 //           mask = C.contains(p);
@@ -26,13 +24,20 @@
 //           res = C.contains(I, method, tol);
 //
 // Inputs:
+//           C - a capsule of dimension n
 //           p - points (..., N, n), or one point (n)
-//           S, Z, I - a capsule, a zonotope or a box of the dimension of C
-//           tol - how far a point may lie outside; default: the repository tolerance
-//           method - a string
+//           S - a capsule of dimension n
+//           Z - a zonotope of dimension n, at most 12 generators after compact
+//           I - a box of dimension n
+//           method - how containment is decided:
+//             "exact" (default)   decided exactly
+//             "approx"            the same as "exact": the capsule has one algorithm
+//           tol - how far a point may lie outside, absolute or relative to r; default: the
+//             repository tolerance (docs/architecture.md)
 //
 // Outputs:
-//           mask - per point, whether it is within r of the axis
+//           mask - one flag per point (..., N), or one flag (...) for a point (n)
+//           res - whether S, Z or I lies inside
 //
 // See also: is_intersecting, Zonotope::contains
 
@@ -135,7 +140,7 @@ Mask Capsule::contains(const Tensor &p, Tol tol_arg) const {
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, cc().dtype());
-    // 2. a flag per point: one point, or N points (..., N, n) per member, as CORA's columns
+    // 2. a flag per point: one point, or N points (..., N, n) per member, as columns
     const Tensor flags =
         aux_points_inside(*this, p.ndim() == 1 ? p.expand_dims(-1) : p.matrix_transpose(), tol)
             .squeeze(-2);

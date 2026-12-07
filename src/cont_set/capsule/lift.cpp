@@ -1,23 +1,21 @@
-// lift - a capsule with its coordinates permuted, as CORA's capsule.lift_
+// lift - a capsule with its coordinates permuted
 //
-// New dimensions would be unbounded, which no capsule represents.
-//
-// Center and generator permuted, the radius kept. CORA's lift_ projects onto dims, which is the
-// inverse permutation and the same only where dims is its own inverse; CORA.cpp follows the
-// meaning of lift. The plan fails checks on or off: the generic checks do not see the
-// permutation.
+// Coordinate i of C becomes coordinate dims[i] of the result: center and generator are permuted,
+// the radius stays. Dimensions cannot be added, since a new dimension would be unbounded. A
+// dims that is no permutation raises with the checks on or off.
 //
 // Syntax:
 //           Cl = C.lift(N, dims);
 //
 // Inputs:
-//           N - the dimension of the new space, N = dim()
-//           dims - the position (0-based) of each coordinate of C, a permutation of 0..N-1
+//           C - a capsule of dimension N
+//           N - the dimension of the new space, equal to the dimension of C
+//           dims - the new position of each coordinate, 0-based, a permutation of 0..N-1
 //
 // Outputs:
-//           Cl - the capsule whose coordinate dims[i] is coordinate i of C
+//           Cl - the capsule with the coordinates permuted
 //
-// See also: Zonotope::lift
+// See also: project, Zonotope::lift
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026

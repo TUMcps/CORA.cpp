@@ -1,20 +1,19 @@
-// enclose_points - a capsule that contains a cloud of points, as CORA's capsule.enclosePoints
+// enclose_points - a capsule that contains points
 //
-// Radius the largest distance of a point from the segment c - g to c + g. No points give the
-// empty capsule, one point a capsule that is that point. CORA's radius is the largest length of
-// the projection onto the axis, which is |g|, far more; for n = 1 its generator is max(points) -
-// c, which misses the minimum (docs/cora-differences.md)
+// The center is the mean of the points, the generator points to the first of the points farthest
+// from the mean, and the radius is the largest distance of a point from the segment. No points give
+// the empty capsule.
 //
 // Syntax:
-//           Capsule C = Capsule::enclose_points(rows);
+//           C = Capsule::enclose_points(rows);
 //
 // Inputs:
 //           rows - the points as rows (..., N, n)
 //
 // Outputs:
-//           C - center the mean c, generator g from c to the farthest point (the first of them)
+//           C - a capsule that contains every point (...)
 //
-// See also: Interval::enclose_points, Zonotope::enclose_points
+// See also: convex_hull, Zonotope::enclose_points
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
@@ -82,7 +81,7 @@ Capsule Capsule::enclose_points(const Tensor &rows) {
         aux_check_inputs(rows);
     }
 
-    // 1. points as CORA's columns (..., n, N)
+    // 1. points as columns (..., n, N)
     const Tensor points = rows.matrix_transpose();
     // 2. number of points
     const int64_t N = points.size(-1);

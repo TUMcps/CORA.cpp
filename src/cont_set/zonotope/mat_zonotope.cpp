@@ -1,15 +1,15 @@
-// mat_zonotope - a zonotope as a matrix zonotope of column matrices, as CORA's zonotope.matZonotope
+// mat_zonotope - a zonotope as a matrix zonotope of column matrices
 //
-// The center is the (n, 1) matrix, each generator the (n, 1) matrix of a column of G.
+// The center is the (n, 1) matrix of c, each generator the (n, 1) matrix of a generator of Z.
 //
 // Syntax:
 //           Zonotope M = Z.mat_zonotope();
 //
 // Inputs:
-//           -
+//           Z - a zonotope of dimension n
 //
 // Outputs:
-//           M - the same set of n x 1 matrices
+//           M - the same set as a matrix zonotope of n x 1 matrices
 //
 // See also: stacked, Zonotope::matrix
 

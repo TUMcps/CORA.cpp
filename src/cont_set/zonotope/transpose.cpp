@@ -1,10 +1,10 @@
-// transpose - the transpose of a matrix zonotope, as CORA's matZonotope.transpose
+// transpose - the transpose of a matrix zonotope
 //
 // Syntax:
 //           Zonotope T = A.transpose();
 //
 // Inputs:
-//           -
+//           A - a matrix zonotope with center (batch..., rows, cols)
 //
 // Outputs:
 //           T - the center and every generator transposed: the set of the transposed matrices

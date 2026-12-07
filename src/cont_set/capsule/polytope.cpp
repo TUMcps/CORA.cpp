@@ -1,16 +1,21 @@
-// polytope - a polytope of a capsule, as CORA's capsule.polytope
+// polytope - a polytope that is the capsule, or contains it
 //
-// Exact for the empty capsule, one dimension, a point and a segment; else "outer" is the box around
-// the capsule in an orthonormal basis whose first vector is the generator's direction. The basis
-// is CORA's Gram-Schmidt, the identity for g = 0 where CORA divides by 0 (cora-differences.md). The
-// offsets are the support values a'c + |a'g| + r |a|, as CORALean's boundDotUp.
+// A point, a segment, a capsule in one dimension and the empty capsule are polytopes. Otherwise
+// "outer" is the box around the capsule in an orthonormal basis whose first vector is the direction
+// of the generator (the identity for g = 0). Its offsets are the support values a'c + |a'g| +
+// r |a|. A batch is refused.
 //
 // Syntax:
 //           P = C.polytope();
 //           P = C.polytope(method);
 //
 // Inputs:
-//           method - "exact" (default), "outer" or "inner"
+//           C - a capsule of dimension n, not a batch
+//           method - which polytope is returned for a capsule that is none:
+//             "exact" (default)   Error::no_exact_alg, a capsule with radius is no polytope
+//             "outer"             the box around the capsule in the basis of its segment
+//             "inner"             Error::not_supported
+//             a point, a segment and dimension 1 give the same polytope for every value
 //
 // Outputs:
 //           P - the polytope
@@ -42,7 +47,7 @@ namespace cora::sets {
 namespace {
 // Steps -------------------------------------------------------------------------------------------
 
-/// CORA's gramSchmidt of [g, the unit vectors but the one of the largest |g_i|]: orthonormal
+/// The Gram-Schmidt basis of [g, the unit vectors but the one of the largest |g_i|]: orthonormal
 /// columns, the first along g; the identity for g = 0.
 Tensor aux_basis(const Tensor &g, const Tensor &eye) {
     const std::vector<double> gs = g.abs().data();
@@ -58,7 +63,7 @@ Tensor aux_basis(const Tensor &g, const Tensor &eye) {
     }
     std::vector<Tensor> basis;
     for (const Tensor &b : columns) {
-        // v = b - sum_l (q_l'b) q_l, the sum nested to the right as CORALean's sumUp
+        // v = b - sum_l (q_l'b) q_l, the sum nested to the right
         Tensor v = b;
         if (!basis.empty()) {
             const Tensor Q = Tensor::concat(basis, -1);
@@ -89,7 +94,7 @@ Polytope aux_segment_polytope(const Capsule &C, const Tensor &B) {
     const Tensor Bt = B.matrix_transpose();
     const Tensor A1 = Bt.slice(0, 0, 1), Ae = Bt.slice(0, 1, C.dim());
     const Tensor length = priv_norm(C.generator().expand_dims(-1)).reshape({1, 1});
-    // the offsets on CORA's columns, then the polytope's vectors
+    // the offsets on columns, then the polytope's vectors
     return {Tensor::concat({A1, A1.negative()}, 0),
             (Tensor::concat({length, length}, 0) +
              Tensor::concat({A1, A1.negative()}, 0).matmul(C.c().expand_dims(-1)))
@@ -98,9 +103,9 @@ Polytope aux_segment_polytope(const Capsule &C, const Tensor &B) {
 }
 
 /// The outer polytope of a capsule, B the orthonormal basis along g: the faces of the box of B,
-/// each at its support value a'c + |a'g| + r |a|, in this order as CORALean's boundDotUp.
+/// each at its support value a'c + |a'g| + r |a|, computed in this order.
 Polytope aux_outer_polytope(const Capsule &C, const Tensor &B) {
-    // the negated rows as 0 - B', so that a zero stays +0 as CORALean prints it
+    // the negated rows as 0 - B', so that a zero stays +0
     const Tensor Bt = B.matrix_transpose(), A = Tensor::concat({Bt, Bt.zeros_like() - Bt}, 0);
     const Tensor length = priv_norm(A.matrix_transpose()).reshape({2 * C.dim(), 1});
     return {A, (A.matmul(C.c().expand_dims(-1)) + A.matmul(C.generator().expand_dims(-1)).abs() +

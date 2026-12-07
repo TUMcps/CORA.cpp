@@ -1,16 +1,16 @@
-// ball_radius - a bound on the distance of the zonotope from its center
+// ball_radius - a bound on the distance of the points of a zonotope from its center
 //
-// r is the smaller of the sum of the lengths of the generators and the 2-norm of the radius of
-// the box around Z.
+// The bound is the smaller of the sum of the lengths of the generators and the 2-norm of the
+// half-widths of the box around the zonotope.
 //
 // Syntax:
 //           r = Z.ball_radius();
 //
 // Inputs:
-//           -
+//           Z - a zonotope of dimension n
 //
 // Outputs:
-//           r - (...): every point lies within r of the center
+//           r - the bound (batch...): every point of Z lies within r of the center
 //
 // See also: generator_length, interval, norm
 

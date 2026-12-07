@@ -1,18 +1,23 @@
 // hausdorff_distance_to_box - a bound on the Hausdorff distance between a zonotope and its box
 //
-// "exact": the largest gap of the support functions of the box and of Z over about 10000
-// directions on a sphere grid; "naive" (the default above): the norm of the radius of the box;
-// "wgreedy" and "wopt": bounds from the generators; "ell" is not supported.
+// "exact" is the largest gap between the support functions of the box and of Z over about 10000
+// directions of a sphere grid, the other values are bounds [1, 2, 3].
 //
 // Syntax:
 //           dH = Z.hausdorff_distance_to_box();
-//           dH = Z.hausdorff_distance_to_box("wopt");
+//           dH = Z.hausdorff_distance_to_box(method);
 //
 // Inputs:
-//           method - "exact" (CORA's default for dim <= 3), "naive", "wgreedy" or "wopt"
+//           Z - a zonotope of dimension n
+//           method - how the distance is bounded:
+//             "exact"     the support-function gap (the default for dimension <= 3)
+//             "naive"     the 2-norm of the radius of the box (the default above)
+//             "wgreedy"   a bound from the generators
+//             "wopt"      a bound from the generators
+//             "ell"       Error::not_supported
 //
 // Outputs:
-//           dH - the number, (...); 2-norm for "naive", "wgreedy" and "wopt"
+//           dH - the distance (...); the 2-norm for "naive", "wgreedy" and "wopt"
 //
 // See also: interval, box
 //
@@ -52,7 +57,7 @@ constexpr double kPi = 3.14159265358979323846;
 
 // Directions --------------------------------------------------------------------------------------
 
-/// The directions of CORA's randEqdistDirections(n, sections) as columns (n, sections^(n-1)):
+/// The equidistant directions on the sphere as columns (n, sections^(n-1)):
 /// the first axis rotated in the planes (i, i+1) by multiples of pi / (sections + 1).
 std::vector<double> aux_directions(int64_t n, int64_t sections) {
     std::vector<std::vector<double>> dirs{std::vector<double>(n, 0.0)};
@@ -79,7 +84,7 @@ std::vector<double> aux_directions(int64_t n, int64_t sections) {
     return flat;
 }
 
-/// The largest | |l' Gbox|_1 - |l' G|_1 | over the grid of directions l (CORA's aux_dH2box_exact).
+/// The largest | |l' Gbox|_1 - |l' G|_1 | over the grid of directions l.
 Tensor aux_exact(const Tensor &G) {
     const int64_t n = G.shape()[G.ndim() - 2];
     if (n == 1) {
@@ -99,8 +104,7 @@ Tensor aux_exact(const Tensor &G) {
 
 // Bounds from the generators ----------------------------------------------------------------------
 
-/// 2 |sum_k |g_k| without the largest entry of each generator|_2
-/// (CORA's aux_dH2box_wgreedy).
+/// 2 |sum_k |g_k| without the largest entry of each generator|_2.
 Tensor aux_wgreedy(const Tensor &G) {
     const int64_t n = G.shape()[G.ndim() - 2];
     const Tensor magnitude = G.abs();
@@ -110,7 +114,7 @@ Tensor aux_wgreedy(const Tensor &G) {
     return truncated.sum(-1, true).vector_norm(Tensor::Norm::two, -2, true) * 2.0;
 }
 
-/// 2 sqrt(sum_i (sum_k |G_ik| (1 - G_ik^2 / |g_k|^2))^2) (CORA's aux_dH2box_wopt).
+/// 2 sqrt(sum_i (sum_k |G_ik| (1 - G_ik^2 / |g_k|^2))^2).
 Tensor aux_wopt(const Tensor &G) {
     const Tensor lsquared = G.vector_norm(Tensor::Norm::two, -2, true).square();
     const Tensor zero = lsquared.detach().equal(lsquared.zeros_like());

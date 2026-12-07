@@ -1,8 +1,7 @@
 // enclose_many - a box, oriented along a direction, around many zonotopes
 //
 // The first axis of the frame is the direction, the other axes are standard axes (the one most
-// aligned with the direction is left out). CORA reduces each Z with reduce(Z, 'parallelpiped'), a
-// method that does not exist and makes CORA fail; CORA.cpp reduces to order 1 (Girard).
+// aligned with the direction is left out). Each zonotope is reduced to order 1 first (Girard).
 //
 // Syntax:
 //           [Zenclose, rot_inv] = Zonotope::enclose_many(Zs, direction);
@@ -12,7 +11,8 @@
 //           direction - a nonzero vector (n)
 //
 // Outputs:
-//           Zenclose - the smallest box in the frame of the direction containing every Z
+//           Zenclose - the smallest box in the frame of the direction that contains every zonotope,
+//             as a zonotope
 //           rot_inv - the inverse of that frame (n, n)
 //
 // See also: enclose, reduce

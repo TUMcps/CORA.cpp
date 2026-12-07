@@ -1,18 +1,20 @@
-// boundary_point - where a ray from a point of a zonotope leaves it, as CORA's boundaryPoint
+// boundary_point - where a ray from a point of a zonotope leaves it
 //
-// t comes from the zonotope norm of dir for the center, from a linear program for another start,
-// and directly for n = 1.
+// The ray starts at `start` and runs in direction dir. In dimension 1 the zonotope is the segment c
+// +- sum |G|. From the center the step is 1 over the zonotope norm of dir, from another start it is
+// the optimum of a linear program. Not for a batch.
 //
 // Syntax:
 //           x = Z.boundary_point(dir);
 //           x = Z.boundary_point(dir, start);
 //
 // Inputs:
-//           dir - direction, a nonzero vector (n)
-//           start - a point (n) of Z the ray starts at (default: the center)
+//           Z - a zonotope of dimension n, not a batch
+//           dir - the direction, nonzero (n)
+//           start - the point of Z the ray starts at (n); default: the center
 //
 // Outputs:
-//           x - start + t dir for the largest t that stays in Z; not for a batch
+//           x - start + t dir for the largest t that stays in Z (n)
 //
 // See also: contains, support_function
 

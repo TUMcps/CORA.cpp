@@ -1,18 +1,20 @@
 // exact_plus - the Minkowski sum with the coefficients of the first generators shared
 //
-// The other generators of both follow; the points c + G b + c2 + G2 b with the same b on those r
-// generators.
+// The first r generators of both zonotopes add pairwise, the other generators of both follow: the
+// points c + G b + c2 + G2 b with the same b on those r generators. The result is a subset of the
+// sum.
 //
 // Syntax:
 //           Zres = Z.exact_plus(Z2);
 //           Zres = Z.exact_plus(Z2, k);
 //
 // Inputs:
-//           Z2 - zonotope of the same dimension
-//           k - at most this many generator pairs are added (default: all that both have)
+//           Z - a zonotope of dimension n with m generators
+//           Z2 - a zonotope of dimension n with m2 generators
+//           k - at most this many generator pairs are added; default: all that both have
 //
 // Outputs:
-//           Zres - a subset of the plus: centers add, r = min(m, m2, k) generators pairwise
+//           Zres - the zonotope with center c + c2 and r = min(m, m2, k) generators added pairwise
 //
 // See also: plus, enclose
 

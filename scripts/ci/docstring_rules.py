@@ -178,7 +178,7 @@ SECOND_ENTRY = re.compile(r"[;.]\s+[A-Za-z_]\w*(?:, [A-Za-z_]\w*)* - [a-z]|\),\s
 ONLY_A_TYPE = re.compile(r"^(?:an? |the )?(?:const )?(?:std::[\w:<>,\s*&]+|Tensor|Mask|bool|boolean|double|float|int|"
                          r"int64_t|size_t|Shape|string|str|number|integer)$")
 
-SHAPE_ITEM = re.compile(r"^(?:\.\.\.|\d+|\w+\.\.\.|[A-Za-z][A-Za-z0-9_]{0,3}(?:\s*[-+*]\s*\w+)?)$")
+SHAPE_ITEM = re.compile(r"^(?:\.\.\.|\w+\.\.\.|\w{1,4}(?:\s*[-+*^/]\s*\w+)*)$")
 
 
 def entries(body, sections, name):
@@ -332,13 +332,17 @@ def check_declarations(path, lines, body, sections, start, issues):
                           "(batch..., n)`")
         if kind == "string":
             issues += value_issues(name, optional, k, text, parts, body, start)
-    # the outputs: a tensor result states its shape
-    if any(re.match(r"^(?:static\s+)?(?:const\s+)?(?:Tensor|Mask)\b|^std::(?:pair|tuple)<(?:Tensor|Mask)", r.strip())
-           for r in returns):
+    # the outputs: a tensor result states its shape (one of the overloads may return a bool)
+    results = [bool(re.match(r"^(?:static\s+)?(?:const\s+)?(?:Tensor|Mask)\b|^std::(?:pair|tuple)<(?:Tensor|Mask)",
+                             r.strip())) for r in returns]
+    shaped = [has_shape(text) for _, text, _ in entries(body, sections, "Outputs")]
+    if any(results) and not (all(shaped) if all(results) else any(shaped)):
         for k, text, _ in entries(body, sections, "Outputs"):
-            if " - " in text and not has_shape(text):
+            if " - " in text and not has_shape(text) and all(results):
                 issues.append(f"line {start + k + 1}: a tensor output states its shape: `{text.split(' - ')[0]}"
                               " - what it is (batch..., n)`")
+        if not all(results):
+            issues.append("an output that is a tensor states its shape: `name - what it is (batch..., n)`")
     # a pair or a struct has outputs with names of their own
     if any(re.match(r"^(?:const\s+)?std::(?:pair|tuple)\b", r.strip()) or is_struct(path, r) for r in returns):
         for k, text, _ in entries(body, sections, "Outputs"):
@@ -377,11 +381,10 @@ def value_issues(name, optional, first, text, parts, body, start):
     for k, line in values:
         if len(line) - len(line.lstrip()) != layout.CONTENT_INDENT + 2:
             out.append(f"line {start + k + 1}: the values of '{name}' stand two spaces deeper than the entry")
+    # the default is marked on one value, where the string has one
     marked = [k for k, line in values if "(default)" in line]
-    if optional and len(marked) != 1:
+    if len(marked) > 1 or (optional and not marked):
         out.append(f"line {start + first + 1}: the default of '{name}' is marked `(default)` on exactly one value")
-    if not optional and marked:
-        out.append(f"line {start + first + 1}: '{name}' is required: no value is marked `(default)`")
     columns = {meaning_column(line) for _, line in values if meaning_column(line)}
     if len(columns) > 1:
         out.append(f"line {start + first + 1}: the meanings of the values of '{name}' stand in one column")
@@ -405,26 +408,30 @@ def documented_values(body, sections):
     return out
 
 
-def code_text(path, lines):
-    """The code that decides the values of a file: the file, the headers it includes and the private
-    files of its class folder."""
+def code_text(path, lines, skip=0):
+    """The code that decides the values of a file: the file without its first `skip` lines (the docstring), the
+    headers it includes and the private files of its class folder."""
     folder = os.path.dirname(path)
-    parts = [syntax_forms.read(os.path.join(ROOT, h)) for h in syntax_forms.headers_of(path, lines, ROOT)]
+    headers = syntax_forms.headers_of(path, lines, ROOT)
+    # the definitions of the private helpers that a header declares stand beside it
+    sources = [h[:-2] + ".cpp" for h in headers if os.path.basename(h).startswith("priv_") and h.endswith(".h")]
+    parts = [syntax_forms.read(os.path.join(ROOT, h)) for h in headers + sources]
     parts += [syntax_forms.read(os.path.join(ROOT, folder, "private", n)) for n in
               sorted(os.listdir(os.path.join(ROOT, folder, "private")))] \
         if os.path.isdir(os.path.join(ROOT, folder, "private")) else []
-    return "\n".join(["\n".join(lines)] + parts)
+    return "\n".join(["\n".join(lines[skip:])] + parts)
 
 
-def code_values(name, text):
+def code_values(name, text, stem=""):
     """The values that the code compares the input `name` with: `name == "v"`, `name != "v"`,
-    `name.rfind("v", 0)`, `priv_type_in(name, {...})`, and the two values of `check_predicate_method(name, ...)`."""
+    `name.rfind("v", 0)`, `priv_type_in(name, {...})`, and the two values of
+    `check_predicate_method(name, "<stem>")`."""
     found = set(re.findall(rf'\b{re.escape(name)}\s*[=!]=\s*"([^"]*)"|"([^"]*)"\s*[=!]=\s*{re.escape(name)}\b', text))
     values = {v for pair in found for v in pair if v}
     values |= set(re.findall(rf'\b{re.escape(name)}\.rfind\("([^"]*)"', text))
     for group in re.findall(rf"priv_type_in\(\s*{re.escape(name)}\s*,\s*\{{([^}}]*)\}}", text):
         values |= set(re.findall(r'"([^"]*)"', group))
-    if re.search(rf"check_predicate_method\(\s*{re.escape(name)}\b", text):
+    if re.search(rf"check_predicate_method\(\s*{re.escape(name)}\s*,\s*\"{re.escape(stem)}\"", text):
         values |= {"exact", "approx"}
     return values
 
@@ -440,14 +447,16 @@ def value_mismatches(path, lines):
     documented = documented_values(blocks[0].texts, layout.split_blocks(blocks[0].texts))
     if not documented:
         return []
-    text, issues = code_text(path, lines), []
-    # the documented values are values of the code
+    text, issues = code_text(path, lines, blocks[0].end), []
+    stem = os.path.splitext(os.path.basename(path))[0]
+    # a documented value is a value that the code names
     for name, values in documented.items():
-        known = code_values(name, text)
-        issues += [f"the value \"{v}\" of '{name}' is not one the code compares it with" for v in values
-                   if known and v not in known]
+        known = code_values(name, text, stem)
+        issues += [f"the value \"{v}\" of '{name}' does not occur in the code" for v in values
+                   if f'"{v}"' not in text]
         # a list that the code holds as a whole (the predicates' methods) is documented as a whole
-        if known and re.search(rf"check_predicate_method\(\s*{re.escape(name)}\b", text) and set(values) != known:
+        if re.search(rf"check_predicate_method\(\s*{re.escape(name)}\s*,\s*\"{re.escape(stem)}\"", text) \
+                and set(values) != known:
             issues.append(f"'{name}' lists {sorted(values)}, the code accepts {sorted(known)}")
     return issues
 

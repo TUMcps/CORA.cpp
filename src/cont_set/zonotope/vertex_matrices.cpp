@@ -1,18 +1,17 @@
-// vertex_matrices - the vertices of a matrix zonotope as matrices, as CORA's matZonotope.vertices
+// vertex_matrices - the vertices of a matrix zonotope as matrices
 //
 // The corner matrices C +- G_1 +- ... +- G_h, without repetition and in ascending lexicographic
-// order of the stacked matrices (CORA's unique). CORA returns the extreme points of the polytope;
-// the corners are the same polytope's generating points, and all of them when the generators are in
-// general position. At most 20 generators.
+// order of the stacked matrices. They are the generating points of the polytope of the extreme
+// points, and all of them when the generators are in general position. At most 20 generators.
 //
 // Syntax:
-//           std::vector<Tensor> V = A.vertex_matrices();
+//           V = A.vertex_matrices();
 //
 // Inputs:
-//           -
+//           A - a matrix zonotope with center (rows, cols)
 //
 // Outputs:
-//           V - per batch member the matrices (K, rows, cols) at the corners
+//           V - for each batch member the matrices at the corners (K, rows, cols)
 //
 // See also: Interval::vertex_matrices, stacked
 
@@ -51,7 +50,7 @@ Tensor aux_corner_signs(const Tensor &like, int64_t h) {
 }
 
 /// The sum of the signed generators Gt (h, rows * cols) of every corner, added from the last to the
-/// first (as CORALean): (2^h, rows * cols).
+/// first: (2^h, rows * cols).
 Tensor aux_signed_sums(const Tensor &S, const Tensor &Gt, int64_t entries) {
     const int64_t K = S.shape()[0], h = S.shape()[1];
     const std::vector<double> zeros(static_cast<std::size_t>(K * entries));
@@ -100,7 +99,7 @@ std::vector<Tensor> Zonotope::vertex_matrices() const {
     const Tensor Gt = priv_stack_generators(G_).matrix_transpose();
     // 4. the signed generators of every corner, added from the last to the first
     const Tensor sum = aux_signed_sums(S, Gt, rows * cols);
-    // 5. the center added (as CORALean)
+    // 5. the center added
     const Tensor corners = priv_stack_columns(c_).matrix_transpose() + sum;
     // 6. matrices
     return cora::vertex_matrices(corners, rows, cols);

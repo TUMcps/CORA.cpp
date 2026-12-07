@@ -4,7 +4,7 @@
 //           res = Z.is_bounded();
 //
 // Inputs:
-//           -
+//           Z - a zonotope
 //
 // Outputs:
 //           res - always true: a zonotope is the image of a cube

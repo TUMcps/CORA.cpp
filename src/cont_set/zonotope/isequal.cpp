@@ -1,7 +1,7 @@
 // isequal - whether a zonotope equals a zonotope, a box or a point, up to a tolerance
 //
 // The centers agree as within_tol, and so do the generators after compact "all" (up to order and
-// sign).
+// sign). A different dimension gives false. Not a batch.
 //
 // Syntax:
 //           res = Z.isequal(S);
@@ -12,13 +12,15 @@
 //           res = Z.isequal(p, tol);
 //
 // Inputs:
-//           S - a zonotope, a box or a point (n)
-//           tol - the tolerance of the comparison; default: the repository tolerance
-//           I - a box (an interval)
-//           p - a tensor
+//           Z - a zonotope of dimension n, not a batch
+//           S - a zonotope
+//           I - a box
+//           p - a point (n)
+//           tol - how far the entries may differ; default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
-//           res - true if the two sets are the same; a different dimension gives false. Not a batch
+//           res - whether the two sets are the same
 //
 // See also: compact, contains
 
@@ -44,7 +46,7 @@ namespace cora::sets {
 namespace {
 
 /// Whether the columns of A and B (n x m each, row-major) agree up to order and sign: each column
-/// of A takes the first unused column of B that equals it or its negative (CORA's compareMatrices).
+/// of A takes the first unused column of B that equals it or its negative.
 bool aux_same_columns(const std::vector<double> &A, const std::vector<double> &B, int64_t n,
                       int64_t m, double tol) {
     std::vector<bool> used(m, false);

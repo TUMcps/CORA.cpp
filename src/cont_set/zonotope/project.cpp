@@ -1,13 +1,17 @@
-// project - the projection of a zonotope onto some dimensions, as CORA's zonotope.project
+// project - the projection of a zonotope onto some dimensions
+//
+// The projection of a zonotope is the zonotope of the selected rows of the center and the
+// generators, so the result is exact.
 //
 // Syntax:
 //           Zp = Z.project(dims);
 //
 // Inputs:
-//           dims - the dimensions to keep (0-based), in the order they should appear
+//           Z - a zonotope of dimension n
+//           dims - the dimensions to keep, 0-based, in the order in which they appear
 //
 // Outputs:
-//           Zp - the zonotope {P x : x in Z}, exact: the selected rows of c and G
+//           Zp - the zonotope {P x | x in Z} of dimension len(dims)
 //
 // See also: vertices, Interval::project
 

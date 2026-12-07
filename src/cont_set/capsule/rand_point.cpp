@@ -1,19 +1,21 @@
-// rand_point - random points of a capsule, as CORA's capsule.randPoint_
-//
-// "standard": a point of the axis plus a point of the ball (not uniform in volume). "extreme": the
-// boundary point in a random direction d, c + g sign(d'g) + r d / |d|.
+// rand_point - random points of a capsule
 //
 // Syntax:
 //           p = C.rand_point(N, rng);
 //           p = C.rand_point(N, rng, type);
 //
 // Inputs:
+//           C - a capsule of dimension n, not empty
 //           N - the number of points
 //           rng - the generator of the random numbers
-//           type - "standard" (default) or "extreme"
+//           type - which points are drawn:
+//             "standard" (default)   a point of the segment plus a point of the ball (not uniform
+//               in volume)
+//             "extreme"              the boundary point in a random direction d: c + g sign(d'g) +
+//               r d / |d|
 //
 // Outputs:
-//           p - the points as rows (..., N, n)
+//           p - the points (..., N, n)
 //
 // See also: Zonotope::rand_point
 

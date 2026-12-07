@@ -1,13 +1,14 @@
-// center - the center of a zonotope, as CORA's zonotope.center
+// center - the center of a zonotope
 //
 // Syntax:
 //           c = Z.center();
 //
 // Inputs:
-//           -
+//           Z - a zonotope
 //
 // Outputs:
-//           c - the point (..., n) the zonotope is built around (a matrix zonotope: (..., r, c))
+//           c - the point the zonotope is built around (batch..., n); a matrix zonotope has
+//             (batch..., r, c)
 //
 // See also: generators, ContSet::center
 

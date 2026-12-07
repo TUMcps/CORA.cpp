@@ -1,15 +1,22 @@
-// zonotope - the constructors of a zonotope, checked, as CORA's zonotope constructor
+// zonotope - the constructors of a zonotope, checked
+//
+//           Z = {c + G b | |b|_inf <= 1}
+//
+// The center c and the generators G, one per row: G b = sum_i b_i G_i. A matrix zonotope has
+// matrices for the center and the generators, and is a set of matrix-shaped points.
 //
 // Syntax:
 //           Zonotope Z(c, G);
 //           Zonotope A = Zonotope::matrix(C, G);
 //
 // Inputs:
-//           c - center (batch..., n); C (batch..., r, c) of matrices
-//           G - generators (batch..., h, n), one per row; (batch..., h, r, c), of the backend of c
+//           c - center (batch..., n)
+//           G - generators (batch..., h, n), one per row; of a matrix zonotope (batch..., h, r, c)
+//           C - center of a matrix zonotope (batch..., r, c)
 //
 // Outputs:
-//           Z - the zonotope {c + sum_i b_i G_i | |b|_inf <= 1}
+//           Z - the zonotope with center c and generators G
+//           A - the matrix zonotope with center C and generators G
 //
 // See also: generate_random, Interval::Interval
 
@@ -31,6 +38,7 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Checks ------------------------------------------------------------------------------------------
 
 /// Whether G (batch..., h, elem...) fits the center c (batch..., elem...).
 bool aux_fits(const Shape &c, const Shape &G, int64_t elem_rank) {
@@ -50,9 +58,6 @@ bool aux_fits(const Shape &c, const Shape &G, int64_t elem_rank) {
     }
     return true;
 }
-
-
-// Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::Zonotope are wrong.
 void aux_check_inputs(const Tensor &c_, const Tensor &G_, int64_t elem_rank_) {

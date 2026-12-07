@@ -1,13 +1,13 @@
 // rank - the rank of the generators of a zonotope
 //
-// CORA's own default is 0.
-//
 // Syntax:
 //           r = Z.rank();
 //           r = Z.rank(tol);
 //
 // Inputs:
+//           Z - a zonotope of dimension n
 //           tol - singular values up to tol count as zero; default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
 //           r - the number of singular values of the generators above tol; 0 without generators

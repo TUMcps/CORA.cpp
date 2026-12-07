@@ -1,15 +1,15 @@
-// ball_radius - the radius of the ball around the center that holds a capsule (CORA's radius)
+// ball_radius - the radius of the smallest ball around the center that holds a capsule
 //
-// The generator's length plus the radius; 0 for the empty capsule (CORA's is empty).
+// The ball reaches the far end of the segment, |g|_2, and the radius r beyond it.
 //
 // Syntax:
 //           r = C.ball_radius();
 //
 // Inputs:
-//           -
+//           C - a capsule of dimension n
 //
 // Outputs:
-//           r - |g|_2 + r, (...)
+//           r - the radius |g|_2 + r (...)
 //
 // See also: volume, Interval::ball_radius
 

@@ -1,8 +1,9 @@
 // is_intersecting - whether a capsule meets points or a capsule
 //
-// The distance is exact (a closed form for two segments); CORA's quadratic program has a Hessian
-// a quarter of the right one, which pushes the minimizer to the box and misses intersections
-// (docs/cora-differences.md). An empty capsule meets nothing. Of a batch: every member.
+// Two capsules meet if the least distance of their segments is at most the sum of the radii, up to
+// tol. The distance is exact, in closed form for two segments (docs/cora-differences.md). A point
+// meets the capsule if it lies inside. The empty capsule meets nothing. Of a batch, every member
+// must meet.
 //
 // Syntax:
 //           mask = C.is_intersecting(p);
@@ -15,14 +16,18 @@
 //           res = C.is_intersecting(S, method, tol);
 //
 // Inputs:
-//           S - capsule of the dimension of C
+//           C - a capsule of dimension n
 //           p - points (..., N, n), or one point (n)
+//           S - a capsule of dimension n
+//           method - how the intersection is decided:
+//             "exact" (default)   decided exactly
+//             "approx"            the same as "exact": the capsule has one algorithm
 //           tol - slack on the sum of the radii; default: the repository tolerance
-//           method - a string
+//             (docs/architecture.md)
 //
 // Outputs:
-//           res - true if the axes' distance is at most r + S.r
-//           mask - for points, which of them are in C
+//           mask - one flag per point (..., N), or one flag (...) for a point (n)
+//           res - whether the capsules meet
 //
 // See also: contains
 
@@ -72,7 +77,7 @@ Mask Capsule::is_intersecting(const Tensor &p, Tol tol_arg) const {
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, cc().dtype());
-    // 2. the points of the numeric case are CORA's call of contains
+    // 2. a point meets the capsule if it lies inside
     return contains(p, tol);
 }
 

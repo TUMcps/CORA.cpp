@@ -1,15 +1,17 @@
-// linear_map - the linear map M * Z, as CORA's zonotope.mtimes
+// linear_map - the linear map of a zonotope by a matrix or an interval matrix
 //
 // Syntax:
 //           Zres = Z.linear_map(M);
 //           Zres = Z.linear_map(I);
 //
 // Inputs:
-//           M - matrix (..., n, n)
-//           I - interval matrix: an Interval with (..., n, n) bounds
+//           Z - a zonotope of dimension n
+//           M - the matrix (..., m, n)
+//           I - an interval matrix: an Interval with bounds (..., m, n)
 //
 // Outputs:
-//           Zres - M * Z exactly; for an interval matrix, a zonotope enclosing [I] * Z
+//           Zres - M Z, exactly; for an interval matrix a zonotope that contains {A x | A in I, x
+//             in Z}
 //
 // See also: plus, linear_combination, Interval::linear_map
 //

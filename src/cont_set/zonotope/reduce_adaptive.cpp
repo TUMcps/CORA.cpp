@@ -1,21 +1,22 @@
-// reduce_adaptive - CORA's zonotope.reduce with method "adaptive", as CORALean's reduceAdaptive
+// reduce_adaptive - fewer generators, as many as the allowed distance to the box leaves
 //
 // The generators are ranked by Girard's metric ||g||_1 - ||g||_inf (zero on an axis-aligned one,
 // ties in index order). Those with metric 0 are boxed, then as many more as keep twice the norm of
 // the box of the cumulated entries (each generator without its largest entry) within twice
-// diag_percent times the norm of the box of Z. The others stay in their order; the result has
-// them, then one diagonal generator per dimension for the box. Sums add from the last term to the
-// first, as CORALean's sumUp. The cumulated box only grows, so the ranking is produced
-// (lazy_rank.h) only as far as the bound stays within the allowed distance.
+// diag_percent times the norm of the box of Z. The others stay in their order; the result has them,
+// then one diagonal generator per dimension for the box. Sums add from the last term to the first.
+// The cumulated box only grows, so the ranking is produced (lazy_rank.h) only as far as the bound
+// stays within the allowed distance.
 //
 // Syntax:
 //           Zred = Z.reduce_adaptive(diag_percent);
 //
 // Inputs:
-//           diag_percent - the share of the box's norm the Hausdorff distance may reach
+//           Z - a zonotope of dimension n
+//           diag_percent - the share of the norm of the box that the Hausdorff distance may reach
 //
 // Outputs:
-//           Zred - a zonotope that encloses Z
+//           Zred - a zonotope that contains Z
 //
 // See also: reduce
 //

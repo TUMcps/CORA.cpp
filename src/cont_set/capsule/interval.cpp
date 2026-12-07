@@ -1,15 +1,16 @@
-// interval - the interval hull of a capsule, as CORA's capsule.interval
+// interval - the smallest box that contains a capsule
 //
-// The empty box for the empty capsule. A batch with an empty member is refused.
+// The box is c +- (|g| + r) elementwise. The empty capsule gives the empty box; a batch with an
+// empty member is refused.
 //
 // Syntax:
 //           Interval I = C.interval();
 //
 // Inputs:
-//           -
+//           C - a capsule of dimension n
 //
 // Outputs:
-//           I - the box c +- (|g| + r): the smallest one containing the capsule
+//           I - the box [c - (|g| + r), c + (|g| + r)] (..., n)
 //
 // See also: center, Zonotope::interval
 
@@ -40,7 +41,7 @@ Interval Capsule::interval_impl() const {
         }
         return Interval::empty(dim());
     }
-    // 2. CORA reads the range of each coordinate from the support function: c_i +- (|g_i| + r)
+    // 2. the range of each coordinate: c_i +- (|g_i| + r)
     const Tensor reach = gc().abs().add(rc());
     // 3. box
     return {cc().subtract(reach).squeeze(-1), cc().add(reach).squeeze(-1)};

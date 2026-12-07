@@ -1,20 +1,41 @@
-// representsa - whether a zonotope is also a set of another type, as CORA's zonotope.representsa_
+// representsa - whether a zonotope is also a set of another class
 //
-// The norm of a zero generator is up to the machine epsilon. The converted set (CORA's second
-// output) is not returned: use the conversions. "conHyperplane" and "ellipsoid" are refused
-// (Error::not_supported), as CORA does, and so is "polygon", for which CORA's switch has no case.
-// Not a batch.
+// The zonotope is judged without its zero generators, whose norm is up to the machine epsilon. The
+// converted set is not returned: use the conversions. A matrix zonotope is judged as the zonotope
+// of its stacked matrices. Not a batch.
 //
 // Syntax:
-//           bool res = Z.representsa(type);
-//           bool res = Z.representsa(type, tol);
+//           res = Z.representsa(type);
+//           res = Z.representsa(type, tol);
 //
 // Inputs:
-//           type - CORA's name of a set type ("origin", "point", "interval", "zonotope", ...)
-//           tol - what counts as zero; default: the repository tolerance
+//           Z - a zonotope of dimension n, not a batch
+//           type - the class to compare with:
+//             "origin"         no generators and center 0, or a box of norm <= tol
+//             "point"          no generators, or radius of norm <= tol
+//             "interval"       every generator lies on one axis
+//             "capsule"        dimension 1, or at most one generator
+//             "parallelotope"  dimension 1, or n generators and full-dimensional
+//             "conPolyZono"    always
+//             "conZonotope"    always
+//             "convexSet"      always
+//             "levelSet"       always
+//             "polyZonotope"   always
+//             "polytope"       always
+//             "zonoBundle"     always
+//             "zonotope"       always
+//             "emptySet"       never
+//             "fullspace"      never
+//             "halfspace"      never
+//             "hyperplane"     never
+//             "probZonotope"   never
+//             "conHyperplane"  Error::not_supported
+//             "ellipsoid"      Error::not_supported
+//             "polygon"        Error::not_supported
+//           tol - what counts as zero; default: the repository tolerance (docs/architecture.md)
 //
 // Outputs:
-//           res - whether the set is exactly such a set, judged without its zero generators
+//           res - whether the zonotope is exactly such a set
 //
 // See also: is_full_dim, rank, compact
 
@@ -42,7 +63,7 @@ namespace cora::sets {
 
 namespace {
 
-/// The types of CORA's representsa.
+/// The classes that representsa knows.
 const char *const kTypes[] = {
     "capsule",    "conPolyZono", "conHyperplane", "conZonotope", "ellipsoid",    "halfspace",
     "interval",   "levelSet",    "polygon",       "polytope",    "polyZonotope", "probZonotope",
@@ -55,12 +76,11 @@ bool aux_all(const Tensor &mask) { return mask.numel() == 0 || mask.min().item()
 
 // Checks ------------------------------------------------------------------------------------------
 
-/// Raises if the type is unknown to CORA, the tolerance is negative, the set is a batch, or the
+/// Raises if the type is unknown, the tolerance is negative, the set is a batch, or the
 /// comparison with the type is not supported.
 void aux_check_inputs(const std::string &type, const Tol &tol, const Tensor &c, int64_t elem_rank) {
     if (!(std::find(std::begin(kTypes), std::end(kTypes), type) != std::end(kTypes))) {
-        CORA_FAIL(Error::wrong_value,
-                  "representsa: '" + type + "' is not a type of set that CORA knows");
+        CORA_FAIL(Error::wrong_value, "representsa: '" + type + "' is no class of sets");
     }
     check_tol(tol, c.dtype(), "representsa");
     if (elem_rank == 2) {
@@ -133,11 +153,11 @@ bool Zonotope::representsa(const std::string &type, Tol tol_arg) const {
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
-    // 2. a matrix zonotope as the zonotope of its stacked matrices (CORA's matZonotope.representsa)
+    // 2. a matrix zonotope as the zonotope of its stacked matrices
     if (elem_rank_ == 2) {
         return stacked().representsa(type, tol);
     }
-    // 3. CORA judges the zonotope without its zero generators
+    // 3. the zonotope is judged without its zero generators
     const Zonotope Z = compact("zeros", machine_eps(c_.dtype()));
     // 4. the special types first: the origin and a point
     if (type == "origin" || type == "point") {

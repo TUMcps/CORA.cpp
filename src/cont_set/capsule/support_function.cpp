@@ -1,15 +1,16 @@
-// support_function - the support function of a capsule, as CORA's capsule.supportFunc_
+// support_function - the support function of a capsule
 //
-// The largest value of d'x over the capsule: d'c + |d'g| + r |d|. The empty capsule has -Inf.
+// The largest value of d'x over the capsule is d'c + |d'g| + r |d|. The empty capsule has -Inf.
 //
 // Syntax:
 //           val = C.support_function(d);
 //
 // Inputs:
-//           d - direction (..., n)
+//           C - a capsule of dimension n
+//           d - the direction (..., n)
 //
 // Outputs:
-//           val - the maximum, (...)
+//           val - the largest value of d'x (...)
 //
 // See also: interval
 
@@ -37,7 +38,7 @@ namespace cora::sets {
 Tensor Capsule::support_function_impl(const Tensor &d) const {
     // 1. direction as a column, and as a row
     const Tensor column = d.expand_dims(-1), dt = column.matrix_transpose();
-    // 2. the points of the axis and of the ball add, in the order of CORA, on CORA's columns
+    // 2. the points of the axis and of the ball add, in this order, on columns
     const Tensor val =
         dt.matmul(cc()).add(dt.matmul(gc()).abs()).add(rc().multiply(priv_norm(column)));
     // 3. the empty capsule has the support -infinity

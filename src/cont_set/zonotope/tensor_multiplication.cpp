@@ -1,18 +1,19 @@
 // tensor_multiplication - the image of a zonotope under a third-order tensor, as a zonotope
 //
-// perm are the ordered triples of generators, comb (its row count is the number of generators of
-// the result) and map the column each triple adds to. CORA fails for a center other than the
-// origin. The second-order form is not supported: it fails in CORA for every input.
+// The list holds the ordered triples of generators (perm), the unordered ones (comb, whose row
+// count is the number of generators of the result) and the column that each triple adds to (map).
+// The zonotope must be centered at the origin. The second-order form is not supported.
 //
 // Syntax:
 //           R = Z.tensor_multiplication(M, list);
 //
 // Inputs:
-//           M - tensor (n, n, n, n): output i is sum_jkl M[i, j, k, l] x_j x_k x_l
-//           list - CORA's options.list: perm, comb and map
+//           Z - a zonotope of dimension n, centered at the origin
+//           M - the tensor (n, n, n, n): output i is sum_jkl M[i, j, k, l] x_j x_k x_l
+//           list - the lists perm, comb and map
 //
 // Outputs:
-//           R - zonotope (0, H) that encloses the image of Z, which must be centered at the origin
+//           R - a zonotope with center 0 that contains the image of Z
 //
 // See also: tensor_multiplication_zono, cubic_map
 

@@ -32,7 +32,6 @@
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
 // CORA: contSet/@polyZonotope/polyZonotope.m
-// CORA: contSet/@zonotope/polyZonotope.m
 // CORA: contSet/@interval/polyZonotope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -53,15 +52,6 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-/// The exponent matrix I of h generators over h factors.
-Exponents aux_identity(int64_t h) {
-    Exponents E(std::size_t(h), std::vector<int>(std::size_t(h), 0));
-    for (int64_t j = 0; j < h; ++j) {
-        E[std::size_t(j)][std::size_t(j)] = 1;
-    }
-    return E;
-}
 
 /// The indices of the rows of G that are not zero: a zero generator adds nothing.
 std::vector<int64_t> aux_nonzero_indices(const Tensor &G) {
@@ -187,10 +177,7 @@ PolyZonotope::PolyZonotope(Tensor c, Tensor G, Tensor GI, Exponents E, std::vect
 
 // From the other sets -----------------------------------------------------------------------------
 
-// the zonotope: its generators are dependent with the identity exponents
-PolyZonotope::PolyZonotope(const Zonotope &Z)
-    : PolyZonotope(Z.center(), Z.generators(), Z.center().zeros_like({0, Z.dim()}),
-                   aux_identity(Z.nr_generators()), priv_ids(Z.nr_generators())) {}
+PolyZonotope::PolyZonotope(const Zonotope &Z) : PolyZonotope(Z.poly_zonotope()) {}
 
 PolyZonotope::PolyZonotope(const ConZonotope &)
     : PolyZonotope(detail::refuse_conversion<PolyZonotope>(

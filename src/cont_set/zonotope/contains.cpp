@@ -1,30 +1,43 @@
-// contains - whether a zonotope contains a point, a zonotope or a box, as CORA's contains_
+// contains - whether a zonotope contains points, a zonotope or a box
 //
-// Exact: a linear program per point; for a set, the vertex search ("exact:venum") or the support
-// of S along each facet normal of Z ("exact:polymax"); "exact" picks polymax below dimension 4, as
-// CORA does. "approx" is the sufficient test of Sadraddini and Tedrake; "approx:stDual", "sampling"
-// and "opt" are not supported. A zonotope that is not full-dimensional is enlarged by tol. Not for
-// a batch.
+// Exact containment solves a linear program per point; for a set it searches the vertices
+// ("exact:venum") or compares support values along the facet normals of Z ("exact:polymax"), and
+// "exact" picks polymax below dimension 4. "approx" is a sufficient test [1]. A zonotope that is
+// not full-dimensional is enlarged by tol. Not for a batch.
 //
 // Syntax:
 //           mask = Z.contains(p);
 //           mask = Z.contains(p, method);
 //           mask = Z.contains(p, method, tol);
 //           res = Z.contains(S);
-//           res = Z.contains(S, "approx");
-//           res = Z.contains(S, "approx", tol);
+//           res = Z.contains(S, method);
+//           res = Z.contains(S, method, tol);
 //           res = Z.contains(I);
 //           res = Z.contains(I, method);
 //           res = Z.contains(I, method, tol);
 //
 // Inputs:
-//           p, S, I - points (..., n), one per row, a zonotope or a box of the dimension of Z
-//           method - "exact" (default), "exact:venum", "exact:polymax", "approx" or "approx:st"
-//           tol - relaxes the points' norm and the flatness of Z; default: the repository tolerance
+//           Z - a zonotope of dimension n, not a batch
+//           p - points (..., n), one per row
+//           S - a zonotope of dimension n
+//           I - a box of dimension n
+//           method - how containment is decided:
+//             "exact" (default)    exact
+//             "exact:venum"        exact, by the vertices of S
+//             "exact:polymax"      exact, by the support values of S along the facets of Z
+//             "approx"             sufficient: true only when certain [1]
+//             "approx:st"          sufficient, for sets [1]
+//             "approx:stDual"      Error::not_supported
+//             "sampling"           Error::not_supported
+//             "sampling:primal"    Error::not_supported
+//             "sampling:dual"      Error::not_supported
+//             "opt"                Error::not_supported
+//           tol - how far a point may lie outside, and how flat Z may be; default: the repository
+//             tolerance (docs/architecture.md)
 //
 // Outputs:
-//           mask - one flag per point, of the shape of p without its last axis (0-d for one point)
-//           res - for a zonotope or a box, true if S is in Z; "approx" says true only when certain
+//           mask - one flag per point (...), of the shape of p without its last axis
+//           res - whether S or I lies in Z
 //
 // See also: boundary_point, Interval::contains
 //
@@ -66,8 +79,8 @@ namespace cora::sets {
 namespace {
 // Points ------------------------------------------------------------------------------------------
 
-/// Whether each of the points (n x N, column by column on the host) is in the zonotope: the norm
-/// of p - c is at most 1 (CORA's priv_zonotopeContainment_pointContainment, 'exact:venum').
+/// Whether each of the points (n x N, column by column on the host) is in the zonotope: the norm of
+/// p - c is at most 1.
 std::vector<double> aux_contains_points(const HostZonotope &Z, const std::vector<double> &p,
                                         int64_t N, double tol) {
     std::vector<double> flags(N, 1.0);
@@ -84,7 +97,7 @@ std::vector<double> aux_contains_points(const HostZonotope &Z, const std::vector
     return flags;
 }
 
-/// The zonotope as CORA's contains_ prepares it: without zero generators, and enlarged by tol if
+/// The zonotope as the containment tests need it: without zero generators, and enlarged by tol if
 /// it is not full-dimensional.
 Zonotope aux_prepared(const Zonotope &Z, double tol) {
     const Zonotope compacted = Z.compact();
@@ -129,11 +142,11 @@ std::vector<double> aux_contains_matrix(const Zonotope &Z, const Tensor &p, doub
 
 // Sets --------------------------------------------------------------------------------------------
 
-/// Whether the support of S along each halfspace C x <= d of Z is at most d (CORA's contains_ of
-/// polytope(Z) by 'exact:polymax'): one matrix product, fast for many generators in low dimension.
+/// Whether the support of S along each halfspace C x <= d of Z is at most d: one matrix product,
+/// fast for many generators in low dimension.
 bool aux_contains_polymax(const Zonotope &Z, const Zonotope &S, double tol) {
     const auto [C, d] = priv_zonotope_halfspaces(Z);
-    // layout: the product with CORA's columns
+    // layout: the product with columns
     const Tensor support = C.matmul(S.center().expand_dims(-1)) +
                            C.matmul(S.generators().matrix_transpose()).abs_sum();
     const std::vector<double> b = d.data(), b_ = support.data();
@@ -161,7 +174,7 @@ bool aux_contains_zonotope(const Zonotope &Z, const Zonotope &S, const std::stri
         return box.contains(around.inf(), tol).all() && box.contains(around.sup(), tol).all();
     }
     const Zonotope outer = aux_prepared(Z, tol);
-    // "exact" is the vertex search from dimension 4 on, as CORA's aux_exactParser decides
+    // "exact" is the vertex search from dimension 4 on
     const bool polymax = method == "exact:polymax" || (method == "exact" && Z.dim() < 4);
     if (polymax) {
         return aux_contains_polymax(outer, inner, tol);
@@ -200,8 +213,8 @@ void aux_check_inputs(bool batch, const std::string &method, bool points, const 
 // Matrices ----------------------------------------------------------------------------------------
 
 /// Whether the matrices M (rows, cols) or (p, rows, cols) are in the matrix zonotope Z: their
-/// stacked columns in the stacked zonotope (CORA's matZonotope.contains), type "exact" or "approx".
-/// One flag per matrix, a 0-d mask for one matrix.
+/// stacked columns in the stacked zonotope, type "exact" or "approx". One flag per matrix, a 0-d
+/// mask for one matrix.
 Mask aux_contains_matrices(const Zonotope &Z, const Tensor &M, const std::string &type,
                            double tol) {
     // the points are the stacked matrices, one per row
@@ -279,7 +292,7 @@ Mask Zonotope::contains(const Tensor &p, const std::string &method, Tol tol_arg)
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
-    // 2. matrices in a matrix zonotope: one set, matrices of its shape, CORA's types
+    // 2. matrices in a matrix zonotope: one set, matrices of its shape
     if (elem_rank_ == 2) {
         return aux_contains_matrices(*this, p, method, tol);
     }
@@ -287,7 +300,7 @@ Mask Zonotope::contains(const Tensor &p, const std::string &method, Tol tol_arg)
     Shape batch = p.shape();
     // 4. the point rows without their entries
     batch.pop_back();
-    // 5. flags: the points tested as CORA's columns (n, N)
+    // 5. flags: the points tested as columns (n, N)
     const std::vector<double> flags =
         aux_contains_matrix(*this, p.reshape({p.numel() / dim(), dim()}).matrix_transpose(), tol);
     // 6. mask

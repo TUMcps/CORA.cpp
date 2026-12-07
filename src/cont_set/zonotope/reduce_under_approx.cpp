@@ -1,23 +1,36 @@
 // reduce_under_approx - a zonotope inside a zonotope with fewer generators
 //
 // "yang": the closest pair of generators becomes their sum or difference, whichever is longer in
-// the coordinates of the others, until at most order * n are left; "raghuraman": each of the
-// shortest generators is added with a sign to the big one it is most aligned with; "kochdumper":
-// the shortest generators with their signs aligned to the first coordinate become one generator.
-// "sadraddini", "scale", "boxLP", "boxCone", "boxWetzlinger", "nlp", "cluster" (and the old names
-// "linProg", "wetzlinger") are Error::not_supported. Z without its zero generators if it has few
-// enough. CORA divides by zero in "raghuraman" for a small generator orthogonal to all big ones
-// (NaN); CORA.cpp drops that generator.
+// the coordinates of the others, until at most order * n are left. "raghuraman": each of the
+// shortest generators is added with a sign to the big one it is most aligned with; a small
+// generator orthogonal to all big ones is dropped. "kochdumper": the shortest generators with their
+// signs aligned to the first coordinate become one generator. Z without its zero generators is the
+// result if it has few enough.
 //
 // Syntax:
-//           Zred = Z.reduce_under_approx("yang", order);
+//           Zred = Z.reduce_under_approx(method, order);
 //
 // Inputs:
-//           method - "yang", "raghuraman" or "kochdumper" (old name "sum")
-//           order - generators per dimension, at least 1/n
+//           Z - a zonotope of dimension n, not a batch
+//           method - how generators are combined:
+//             "yang"          the closest pair becomes its sum or difference
+//             "raghuraman"    each short generator joins the big one it is most aligned with
+//             "kochdumper"    the shortest generators become one
+//             "sum"           the old name of "kochdumper"
+//             "sadraddini"    Error::not_supported
+//             "scale"         Error::not_supported
+//             "boxLP"         Error::not_supported
+//             "boxCone"       Error::not_supported
+//             "boxWetzlinger" Error::not_supported
+//             "nlp"           Error::not_supported
+//             "cluster"       Error::not_supported
+//             "linProg"       Error::not_supported
+//             "wetzlinger"    Error::not_supported
+//           order - generators per dimension, at least 1 / n
 //
 // Outputs:
-//           Zred - the same center, at most order * n generators, contained in Z; not a batch
+//           Zred - the zonotope with the same center and at most order * n generators, contained in
+//             Z
 //
 // See also: reduce, compact
 //
@@ -62,8 +75,8 @@ namespace cora::sets {
 namespace {
 // Choosing generators -----------------------------------------------------------------------------
 
-/// The generators by decreasing squared length (equal ones keep their order): the first N, and
-/// the rest (CORA's aux_selectSmallestGenerators with type 'length').
+/// The generators by decreasing squared length (equal ones keep their order): the first N, and the
+/// rest.
 std::pair<Tensor, Tensor> aux_by_length(const Tensor &G, int64_t N) {
     const Tensor sorted = G.take(G.detach().square().sum(-2).argsort(0, true), -1);
     const int64_t m = G.shape().back();
@@ -103,9 +116,9 @@ Tensor aux_closeness(const Tensor &G) {
                          distance.full_like({m, m}, std::numeric_limits<double>::infinity()));
 }
 
-/// Yang and Ozay's reduction (CORA's aux_reduceUnderApproxYang): the generators of the closest
-/// pair are replaced by their sum or their difference, whichever is longer in the dual basis of
-/// the others, until at most order * n are left.
+/// Yang and Ozay's reduction: the generators of the closest pair are replaced by their sum or their
+/// difference, whichever is longer in the dual basis of the others, until at most order * n are
+/// left.
 Tensor aux_yang(Tensor G, double order) {
     const int64_t n = G.shape()[0];
     while (double(G.shape().back()) > order * double(n)) {
@@ -135,9 +148,9 @@ Tensor aux_yang(Tensor G, double order) {
     return G;
 }
 
-/// The sign pattern of Raghuraman and Koeln (CORA's aux_reduceUnderApproxRaghuraman): row r
-/// has the sign of the product of the r-th small generator with the big one it is most aligned
-/// with, below the identity of the big ones; zero where the small one is orthogonal to all.
+/// The sign pattern of Raghuraman and Koeln: row r has the sign of the product of the r-th small
+/// generator with the big one it is most aligned with, below the identity of the big ones; zero
+/// where the small one is orthogonal to all.
 Tensor aux_raghuraman_pattern(const Tensor &big, const Tensor &small) {
     const int64_t kept = big.shape().back();
     const Tensor products = small.matrix_transpose().matmul(big); // (rest, kept)
@@ -149,7 +162,7 @@ Tensor aux_raghuraman_pattern(const Tensor &big, const Tensor &small) {
 
 // The methods -------------------------------------------------------------------------------------
 
-/// The names of CORA's methods that this port does not have.
+/// The names of the methods that are not supported.
 bool aux_unsupported(const std::string &method) {
     for (const char *name : {"sadraddini", "scale", "boxLP", "boxCone", "boxWetzlinger", "nlp",
                              "cluster", "linProg", "wetzlinger"}) {
@@ -231,7 +244,7 @@ Zonotope Zonotope::reduce_under_approx(const std::string &method, double order) 
         aux_check_inputs(method, order, c_);
     }
 
-    // 1. CORA reduces only when order * n generators would be fewer than there are
+    // 1. only reduce when order * n generators would be fewer than there are
     const Zonotope Z = compact("zeros", machine_eps(c_.dtype()));
     // 2. few generators: nothing to reduce
     if (!(double(Z.dim()) * order < double(Z.nr_generators()))) {

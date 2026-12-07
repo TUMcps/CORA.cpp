@@ -345,7 +345,7 @@ class DocstringRules(unittest.TestCase):
     def test_a_tensor_input_and_output_state_their_shape(self):
         self.fails(self.GOOD.replace("p - points (..., N, n)", "p - points"), "the tensor 'p' states its shape")
         self.fails(self.GOOD.replace("res - one flag per point (..., N)", "res - one flag per point"),
-                   "a tensor output states its shape")
+                   "output that is a tensor states its shape")
 
     # a string lists its values
     def test_a_string_lists_its_values(self):

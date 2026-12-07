@@ -46,6 +46,7 @@
 
 namespace cora::sets {
 
+class Capsule;
 class Zonotope;
 
 /// The box {x | inf <= x <= sup} of a lower and an upper bound, batched, or a box of matrices.
@@ -95,6 +96,10 @@ class Interval : public ContSet {
 
 
     // Conversions ---------------------------------------------------------------------------------
+
+    /// The capsule that holds the box: the segment runs along a widest edge through the center and
+    /// the ball covers the half-widths of the other edges. Not empty, not an interval matrix.
+    Capsule capsule() const;
 
     /// The zonotope with the center c and the generators diag(r), r the radius reaching both ends
     /// from c (CORA's zonotope); the generators of zero radius are dropped (those of zero radius

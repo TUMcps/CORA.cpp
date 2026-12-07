@@ -1,23 +1,26 @@
-// intersect - a zonotope that encloses the intersection of two zonotopes, as CORA's zonotope.and
+// intersect - a zonotope that contains the intersection of two zonotopes
 //
 // Two boxes (zonotopes with at most one nonzero entry per generator, up to eps) are intersected
-// exactly whatever the method. "averaging" weights centers and generators w_i G_i / sum(w) with
-// w_i ~ 1 / trace(G_i G_i'); "conZonotope" needs ConZonotope and raises not_supported for other
-// pairs.
+// exactly whatever the method. "averaging" weights centers and generators by w_i / sum(w) with
+// w_i ~ 1 / trace(G_i G_i') [1]. "conZonotope" needs a ConZonotope
+// and raises not_supported for the other pairs.
 //
 // Syntax:
 //           Zres = Z.intersect(Z2);
-//           Zres = Z.intersect(Z2, "averaging");
+//           Zres = Z.intersect(Z2, method);
 //           Zres = Z.intersect(I);
 //           Zres = Z.intersect(I, method);
 //
 // Inputs:
-//           Z2 - zonotope of the same dimension
-//           method - "conZonotope" (CORA's default) or "averaging"
-//           I - a box (an interval)
+//           Z - a zonotope of dimension n
+//           Z2 - a zonotope of dimension n
+//           I - a box of dimension n
+//           method - how the intersection is enclosed:
+//             "conZonotope" (default)   through a constrained zonotope
+//             "averaging"               the weighted average of the zonotopes [1]
 //
 // Outputs:
-//           Zres - the intersection (two boxes), the averaging zonotope, or the ConZonotope result
+//           Zres - the zonotope that contains Z and Z2 (or I) intersected
 //
 // See also: enclose, interval
 //
@@ -49,7 +52,7 @@ namespace cora::sets {
 
 namespace {
 
-/// The intersection of two boxes given as zonotopes (CORA's interval and_), as a zonotope.
+/// The intersection of two boxes given as zonotopes, as a zonotope.
 Zonotope aux_intersect_boxes(const Zonotope &Z1, const Zonotope &Z2) {
     const Interval I1 = Z1.interval(), I2 = Z2.interval();
     const Tensor lower = I1.inf().maximum(I2.inf()), upper = I1.sup().minimum(I2.sup());
@@ -60,8 +63,7 @@ Zonotope aux_intersect_boxes(const Zonotope &Z1, const Zonotope &Z2) {
     return Interval(lower.minimum(upper), lower.maximum(upper)).zonotope();
 }
 
-/// The weighted average of the zonotopes (CORA's priv_andAveraging, 'normGen' in closed form):
-/// weights proportional to 1 / trace(G G'), summing to 1.
+/// The weighted average of the zonotopes: weights proportional to 1 / trace(G G'), summing to 1.
 Zonotope aux_average(const Zonotope &Z1, const Zonotope &Z2) {
     const auto trace = [](const Zonotope &Z) {
         return Z.generators().matrix_transpose().matmul(Z.generators()).trace();

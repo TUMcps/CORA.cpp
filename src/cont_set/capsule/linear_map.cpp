@@ -1,18 +1,19 @@
-// linear_map - the image of a capsule under a matrix, as CORA's capsule.mtimes
+// linear_map - the image of a capsule under a matrix
 //
-// The Frobenius norm bounds the operator norm, so the image is enclosed. CORA scales the radius
-// by max(eig(M M')), the square of the operator norm, which is too small for a map that shrinks
-// (docs/cora-differences.md). The empty capsule stays empty.
+// Center and generator are mapped. The radius is scaled by the Frobenius norm of M, which bounds
+// its operator norm, so the capsule of the image contains it (docs/cora-differences.md). The empty
+// capsule stays empty.
 //
 // Syntax:
 //           Cres = C.linear_map(M);
 //           Cres = M * C;
 //
 // Inputs:
+//           C - a capsule of dimension n
 //           M - matrix (..., m, n)
 //
 // Outputs:
-//           Cres - the capsule of M c, M g and the radius r |M|_F
+//           Cres - the capsule with center M c, generator M g and radius r |M|_F, of dimension m
 //
 // See also: lift, Zonotope::linear_map
 

@@ -1,13 +1,14 @@
-// box - the box around a zonotope, as a zonotope, as CORA's zonotope.box
+// box - the box around a zonotope, as a zonotope
 //
 // Syntax:
 //           Zres = Z.box();
 //
 // Inputs:
-//           -
+//           Z - a zonotope of dimension n, with center c (batch..., n)
 //
 // Outputs:
-//           Zres - the center of Z with the n axis generators diag(sum_j |G_ij|): the interval hull
+//           Zres - the zonotope with center c and the n axis generators diag(sum_j |G_ij|), the
+//             interval hull of Z (batch..., n, n)
 //
 // See also: interval, abs
 

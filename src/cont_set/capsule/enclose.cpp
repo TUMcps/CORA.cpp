@@ -1,20 +1,22 @@
-// enclose - a capsule that encloses a capsule and a second one, as CORA's capsule.enclose
+// enclose - a capsule that contains a capsule and a second one
 //
-// CORA computes the hull of C and M * Cplus and never adds Cplus, so it misses the documented M *
-// C + Cplus (CORALean's enclose_cora_counterexample); the sum waits for capsule plus.
+// For one capsule this is the convex hull. The form with a map and a second capsule, an enclosure
+// of C and M * C + Cplus, is not supported yet: it needs the sum of capsules to be exact.
 //
 // Syntax:
 //           Cres = C.enclose(S);
 //           Cres = C.enclose(M, Cplus);
 //
 // Inputs:
-//           S - capsule of the dimension of C
-//           M, Cplus - a matrix and a capsule for the second form
+//           C - a capsule of dimension n
+//           S - a capsule of dimension n
+//           M - matrix (..., n, k), the map of Cplus into the space of C
+//           Cplus - a capsule of dimension k
 //
 // Outputs:
-//           Cres - the convex hull of C and S; the second form is refused
+//           Cres - the capsule of convex_hull(S); the second form raises Error::not_supported
 //
-// See also: convex_hull
+// See also: convex_hull, plus
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
@@ -80,9 +82,8 @@ Capsule Capsule::enclose(const Tensor &M, const Capsule &Cplus) const {
 
     // 1. not supported
     CORA_FAIL(Error::not_supported,
-              "enclose(M, Cplus) is not supported: CORA returns the hull of C and M * Cplus, which "
-              "does not enclose the documented M * C + Cplus, and the sum of capsules is not "
-              "ported yet");
+              "enclose(M, Cplus) is not supported: the hull of C and M * Cplus would not enclose "
+              "M * C + Cplus, and the sum of capsules is only enclosed");
 }
 
 Set Capsule::enclose_impl(const ContSet &S2) const {

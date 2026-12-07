@@ -1,16 +1,15 @@
-// polytope - the halfspace form of a zonotope, as CORA's zonotope.polytope
+// polytope - the halfspace form of a zonotope
 //
 // The facets of the zonotope: the normals of the cross products of its generators with both signs
-// and the support values as offsets, in CORALean's arithmetic and order
-// (priv_zonotope_facet_normals); a zonotope without generators is its box, a degenerate one the
-// facets of its projection onto the span of the generators and two halfspaces per flat direction
-// (priv_zonotope_halfspaces). Not a batch.
+// and the support values as offsets, in a fixed order and arithmetic. A zonotope without generators
+// is its box; a degenerate one gives the facets of its projection onto the span of the generators
+// and two halfspaces per flat direction. Not a batch.
 //
 // Syntax:
 //           Polytope P = Z.polytope();
 //
 // Inputs:
-//           -
+//           Z - a zonotope of dimension n, not a batch
 //
 // Outputs:
 //           P - the same set as {x | C x <= d}, C = [C0; -C0]

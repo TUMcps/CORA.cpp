@@ -1,6 +1,6 @@
 // is_full_dim - whether a zonotope has a nonempty interior, and the subspace it spans
 //
-// The basis are the leading left singular vectors of the generators.
+// The subspace is spanned by the leading left singular vectors of the generators.
 //
 // Syntax:
 //           res = Z.is_full_dim();
@@ -8,11 +8,13 @@
 //           [res, subspace] = Z.is_full_dim_subspace(tol);
 //
 // Inputs:
+//           Z - a zonotope of dimension n
 //           tol - singular values up to tol count as zero; default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
 //           res - true if the generators span the space
-//           subspace - the identity if so, else an orthonormal basis (n, r) of their span
+//           subspace - the identity if so, else an orthonormal basis of their span (n, r)
 //
 // See also: is_bounded, compact
 
@@ -93,7 +95,7 @@ std::pair<bool, Tensor> Zonotope::is_full_dim_subspace(Tol tol_arg) const {
     if (rank == n) {
         return {true, G_.eye_like(n)};
     }
-    // 6. the basis (n, r): the left singular vectors of CORA's columns
+    // 6. the basis (n, r): the left singular vectors of the generators as columns
     return {false, G_.matrix_transpose().svd()[0].slice(-1, 0, rank)};
 }
 

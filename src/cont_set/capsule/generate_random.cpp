@@ -1,8 +1,8 @@
-// generate_random - a random capsule, as CORA's capsule.generateRandom
+// generate_random - a random capsule
 //
-// The dimension is given, else the length of the center, else uniform in 1..10; the center is
-// 5 N(0, 1)^n and the radius U[0, 5] unless given; the generator is U[0, 1]^n. They are drawn in
-// this order, as in CORA.
+// The center is 5 N(0, 1)^n, the radius uniform in [0, 5], the generator uniform in [0, 1]^n, drawn
+// in this order. The dimension is the given one, else the length of the center, else uniform in
+// 1..10.
 //
 // Syntax:
 //           C = Capsule::generate_random(rng);
@@ -12,10 +12,12 @@
 //
 // Inputs:
 //           rng - the generator of the random numbers
-//           n, center, radius - optional, as CORA's name-value pairs Dimension, Center, Radius
+//           n - the dimension, optional
+//           center - the center, optional (n)
+//           radius - the radius, optional, nonnegative
 //
 // Outputs:
-//           C - the capsule
+//           C - a capsule of dimension n
 //
 // See also: Zonotope::generate_random
 

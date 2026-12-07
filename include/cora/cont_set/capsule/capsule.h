@@ -1,20 +1,25 @@
-// capsule - the class of capsules, as CORA's capsule
+// capsule - the class of capsules
 //
-// A capsule is the set of points within the radius r of the segment c - g to c + g: C = {x |
-// min_{t in [-1, 1]} |x - (c + t g)|_2 <= r}. Stored batch first as Zonotope (#163): the center c
-// and the generator g are (..., n), the radius r is (...) and nonnegative; r = 0 is a segment,
-// g = 0 a ball. Points and directions are (..., n), N points (..., N, n), as for every set.
-// Immutable: every operation returns a new set. The empty members are flagged in empty_mask(), as
-// for every set; empty(n) is such a set.
+//           C = {c + t g + r b | |t| <= 1, |b|_2 <= 1}
+//
+// A segment from c - g to c + g, thickened by a ball of radius r. Batch first: the center c and
+// the generator g are (batch..., n), the radius r is (batch...) and nonnegative; r = 0 is a
+// segment, g = 0 a ball. Points and directions are (..., n), N points (..., N, n), as for every
+// set. Immutable: every operation returns a new set. The empty members are flagged in
+// empty_mask(); empty(n) is such a set.
 //
 // Syntax:
-//           Capsule C(c, g, r);
 //           Capsule C(c);
-//           Capsule C(I);
-//           Capsule C(Z);
-//           Capsule::empty(n);
-//           Capsule::origin(n);
-//           Capsule::stack({C1, C2});
+//           Capsule C(c, g);
+//           Capsule C(c, g, r);
+//
+// Inputs:
+//           c - center (batch..., n)
+//           g - generator (batch..., n); default 0
+//           r - radius (batch...), nonnegative, or one number for every member; default 0
+//
+// Outputs:
+//           C - the capsule with center c, generator g and radius r
 //
 // Operators:
 //           M * C (linear_map)
@@ -53,7 +58,7 @@ namespace cora::sets {
 class Ellipsoid;
 class Polytope;
 
-/// The capsule {c + g s + r b | |s| <= 1, |b|_2 <= 1}: a segment thickened by a ball.
+/// The capsule {c + t g + r b | |t| <= 1, |b|_2 <= 1}: a segment thickened by a ball.
 class Capsule : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
@@ -82,14 +87,6 @@ class Capsule : public ContSet {
     /// The capsule of the center c, the generator g and one radius r.
     Capsule(const Tensor &c, const Tensor &g, double r);
 
-    /// The capsule that holds a box (CORA's interval.capsule): the segment runs along a widest
-    /// edge through the center and the ball covers the half-widths of the other edges.
-    explicit Capsule(const Interval &I);
-
-    /// The capsule that holds a zonotope (CORA's zonotope.capsule): the box of the zonotope in the
-    /// basis of the left singular vectors of [-G, G], as a capsule, rotated back. Not a batch.
-    explicit Capsule(const Zonotope &Z);
-
 
     // Basic ---------------------------------------------------------------------------------------
 
@@ -106,25 +103,32 @@ class Capsule : public ContSet {
 
     // Conversions ---------------------------------------------------------------------------------
 
-    /// The ellipsoid of the capsule without a generator (CORA's ellipsoid, method "exact"); a
-    /// generator needs the union of two ellipsoids, Error::no_exact_alg ("exact") or
-    /// Error::not_supported ("outer", "inner"). The empty capsule gives the empty ellipsoid.
+    /// The capsule that holds a box: the segment runs along a widest edge through the center and
+    /// the ball covers the half-widths of the other edges.
+    explicit Capsule(const Interval &I);
+
+    /// The capsule that holds a zonotope: the box of the zonotope in the basis of the left singular
+    /// vectors of [-G, G], as a capsule, rotated back. Not a batch.
+    explicit Capsule(const Zonotope &Z);
+
+    /// The ellipsoid of the capsule without a generator, the ball of radius r around c; a generator
+    /// needs the union of two ellipsoids, Error::no_exact_alg ("exact") or Error::not_supported
+    /// ("outer", "inner"). The empty capsule gives the empty ellipsoid.
     Ellipsoid ellipsoid(const std::string &method = "exact") const;
 
-    /// The polytope of the capsule (CORA's polytope): exact for a segment or a point, in one
-    /// dimension, else method "outer" encloses it by the box in the basis of the generator
-    /// ("exact": Error::no_exact_alg, "inner": Error::not_supported).
+    /// The polytope of the capsule: exact for a segment or a point, in one dimension, else method
+    /// "outer" encloses it by the box in the basis of the generator ("exact":
+    /// Error::no_exact_alg, "inner": Error::not_supported).
     Polytope polytope(const std::string &method = "exact") const;
 
-    /// A zonotope that contains the capsule (CORA's zonotope): the segment plus the box around the
-    /// ball, with n axis generators where CORA uses 5 n - 1 (docs/cora-differences.md).
+    /// A zonotope that contains the capsule: the segment plus the box around the ball, with n axis
+    /// generators (docs/cora-differences.md has the tighter enclosure by 5 n - 1).
     Zonotope zonotope() const;
 
 
     // Operations ----------------------------------------------------------------------------------
 
-    /// The radius of a ball around the center that holds the capsule (CORA's radius): |g| + r, as
-    /// (...).
+    /// The radius of a ball around the center that holds the capsule: |g| + r, (...).
     Tensor ball_radius() const;
 
     /// Whether the capsule contains the points p (..., N, n), a capsule, a zonotope or a box, up
@@ -165,33 +169,31 @@ class Capsule : public ContSet {
         return contains(I, tol);
     }
 
-    /// A capsule that encloses this one and S (CORA's convHull_ of two capsules): the axis runs
-    /// between the two centers, and the radius is the larger of |g| + r. The hull with an empty
-    /// capsule is the other one (CORA returns nothing there).
+    /// A capsule that contains this one and S: the axis runs between the two centers, and the
+    /// radius is the larger of |g| + r. The hull with an empty capsule is the other one.
     Capsule convex_hull(const Capsule &S) const;
 
-    /// The empty capsule of n >= 0 dimensions (CORA's capsule.empty): flagged in empty_mask(), with
-    /// the center and generator 0 (n) and the radius 0 (CORA's has a center without columns).
+    /// The empty capsule of n >= 0 dimensions: flagged in empty_mask(), with the center and
+    /// generator 0 (n) and the radius 0.
     static Capsule empty(int64_t n);
 
     /// Whether the capsule is empty (flagged in empty_mask()); for a batch, whether every member
     /// is.
     bool is_empty() const;
 
-    /// CORA's enclose: for one capsule the convex hull. CORA's three-argument form returns the
-    /// hull of C and M * Cplus and never adds Cplus, so it does not enclose M * C + Cplus as
-    /// documented; with (M, Cplus) it is Error::not_supported until plus is ported.
+    /// A capsule that contains this one and S: the convex hull.
     Capsule enclose(const Capsule &S) const;
 
-    /// The capsule that encloses this one and its image M * C + Cplus.
+    /// The capsule that encloses this one and its image M * C + Cplus. Not supported yet:
+    /// Error::not_supported.
     Capsule enclose(const Tensor &M, const Capsule &Cplus) const;
 
-    /// A capsule that contains the points (..., N, n) (CORA's enclosePoints): the mean as center,
-    /// the generator to the farthest point, the largest distance from the segment as radius.
+    /// A capsule that contains the points (..., N, n): the mean as center, the generator to the
+    /// farthest point, the largest distance from the segment as radius.
     static Capsule enclose_points(const Tensor &rows);
 
-    /// A random capsule, as CORA's generateRandom: dimension (default that of center, else 1..10),
-    /// center (default 5 N(0, 1)), radius (default U[0, 5]); the generator is U[0, 1]^n.
+    /// A random capsule: dimension (default that of center, else uniform in 1..10), center
+    /// (default 5 N(0, 1)), radius (default U[0, 5]); the generator is U[0, 1]^n.
     static Capsule generate_random(Rng &rng, std::optional<int64_t> dimension = std::nullopt,
                                    const std::optional<Tensor> &center = std::nullopt,
                                    std::optional<double> radius = std::nullopt);
@@ -221,22 +223,22 @@ class Capsule : public ContSet {
     /// tol default: the repository tolerance.
     bool isequal(const Capsule &S, Tol tol = std::nullopt) const;
 
-    /// Always false: a capsule holds numbers (CORA's isnan).
+    /// Always false: a capsule holds only numbers.
     bool isnan() const;
 
     /// The capsule with its coordinates permuted: coordinate i of this one becomes coordinate
-    /// dims[i] (CORA's lift_), N = dim() and dims a permutation (a capsule is bounded, so new
-    /// dimensions cannot be added).
+    /// dims[i], N = dim() and dims a permutation (a capsule is bounded, so new dimensions cannot
+    /// be added).
     Capsule lift(int64_t N, const std::vector<int64_t> &dims) const;
 
-    /// M * C for a matrix M (..., m, n) (CORA's mtimes): center and generator map by M, the
-    /// radius scales by the Frobenius norm of M, an upper bound of its operator norm.
+    /// M * C for a matrix M (..., m, n): center and generator map by M, the radius scales by the
+    /// Frobenius norm of M, an upper bound of its operator norm.
     Capsule linear_map(const Tensor &M) const;
 
-    /// The capsule that is the origin of R^n, n >= 1 (CORA's capsule.origin).
+    /// The capsule that is the origin of R^n, n >= 1.
     static Capsule origin(int64_t n);
 
-    /// The Minkowski sum with a capsule (CORA's plus): the centers add, the longer generator stays
+    /// The Minkowski sum with a capsule, enclosed: the centers add, the longer generator stays
     /// and the length of the shorter one joins the radius; with a vector the center shifts; with a
     /// box or a zonotope the center shifts by that of its box and the radius grows by the box's.
     Capsule plus(const Capsule &S) const;
@@ -256,8 +258,8 @@ class Capsule : public ContSet {
     /// axis plus a point of the ball; "extreme" the point of the boundary in a random direction.
     Tensor rand_point(int64_t N, Rng &rng, const std::string &type) const;
 
-    /// Whether the capsule is a set of the class `type` (CORA's representsa_, the types it
-    /// answers without a conversion), up to tol. Not a batch.
+    /// Whether the capsule is a set of the class `type`, for the types it answers without a
+    /// conversion, up to tol. Not a batch.
     bool representsa(const std::string &type, Tol tol = std::nullopt) const;
 
     /// The capsules of one shape as one batch along a new first axis, each member empty where its
@@ -295,11 +297,11 @@ class Capsule : public ContSet {
     /// The parts as they are, without the checks of the constructor.
     struct Unchecked {};
 
-    /// The capsule of CORA's columns c and g (..., n, 1) and radius r (..., 1, 1), stored as the
+    /// The capsule of the columns c and g (..., n, 1) and radius r (..., 1, 1), stored as the
     /// vectors (..., n) and the radius (...), with the empty members `empty`.
     Capsule(Unchecked, const Tensor &c, const Tensor &g, const Tensor &r, EmptyMask empty = {});
 
-    /// The center and the generator as CORA's columns (..., n, 1) and the radius as (..., 1, 1),
+    /// The center and the generator as columns (..., n, 1) and the radius as (..., 1, 1),
     /// on which the algorithms run.
     Tensor cc() const { return c_.expand_dims(-1); }
     Tensor gc() const { return g_.expand_dims(-1); }
@@ -307,7 +309,7 @@ class Capsule : public ContSet {
     Tensor rand_point_impl(int64_t N, Rng &rng, const std::string &type) const;
 };
 
-/// C + S sums, and a point v translates, as CORA's plus; C - v translates by -v.
+// C + S sums, and a point v translates; C - v translates by -v.
 
 } // namespace cora::sets
 

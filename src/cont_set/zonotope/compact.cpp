@@ -1,20 +1,23 @@
-// compact - fewer generators for the same set, as CORA's zonotope.compact
+// compact - fewer generators for the same set
 //
-// "zeros" drops the generators of norm <= tol, "all" also merges those that are parallel or
-// antiparallel up to tol, "aligned" leaves Z as it is (CORA's compact_ has no branch for it). A
-// batch drops what every member drops.
+// A batch drops what every member drops.
 //
 // Syntax:
 //           Zres = Z.compact();
-//           Zres = Z.compact("all");
-//           Zres = Z.compact("all", tol);
+//           Zres = Z.compact(method);
+//           Zres = Z.compact(method, tol);
 //
 // Inputs:
-//           method - "zeros" (default), "all" or "aligned"
-//           tol - relaxes "is zero" and "is parallel"; default: the repository tolerance
+//           Z - a zonotope of dimension n
+//           method - which generators go:
+//             "zeros" (default)   the generators of norm <= tol
+//             "all"               also the parallel and antiparallel ones, merged (not for a batch)
+//             "aligned"           none, Z stays as it is
+//           tol - how small a generator is to be zero and how close two are to be parallel;
+//             default: the repository tolerance (docs/architecture.md)
 //
 // Outputs:
-//           Zres - the zonotope without the generators that method drops
+//           Zres - the zonotope without the generators that method drops (batch..., h', n)
 //
 // See also: reduce, box
 
@@ -40,7 +43,7 @@ namespace cora::sets {
 namespace {
 // Zero generators ---------------------------------------------------------------------------------
 
-/// The generators of norm > tol (and not all zero), CORA's nonzeroFilter; of a batch, those that
+/// The generators of norm > tol (and not all zero); of a batch, those that
 /// some member keeps.
 Tensor aux_nonzero_filter(const Tensor &G, double tol) {
     const Tensor values = G.detach(); // the choice carries no gradient
@@ -69,9 +72,9 @@ Zonotope aux_compact_zeros(const Zonotope &Z, double tol) {
 
 // Parallel generators -----------------------------------------------------------------------------
 
-/// Merges the generators that are parallel to a longer one (CORA's aux_deleteAligned): the
-/// columns by ascending length, each kept one absorbs those parallel to it (those antiparallel
-/// with a minus), by tensor operations; G is CORA's (n, m).
+/// Merges the generators that are parallel to a longer one: the columns by ascending length, each
+/// kept one absorbs those parallel to it (those antiparallel with a minus), by tensor operations; G
+/// is (n, m).
 Tensor aux_delete_aligned(const Tensor &G_rows, double tol) {
     const Tensor G0 = aux_nonzero_filter(G_rows, tol).matrix_transpose();
     if (G0.shape()[0] == 1) {
@@ -153,7 +156,7 @@ Zonotope Zonotope::compact(const std::optional<std::string> &method_arg, Tol tol
     if (method == "zeros") {
         return aux_compact_zeros(*this, tol);
     }
-    // 5. all: merge parallel generators, on CORA's columns
+    // 5. all: merge parallel generators, on columns
     return {c_, aux_delete_aligned(G_, tol).matrix_transpose()};
 }
 
