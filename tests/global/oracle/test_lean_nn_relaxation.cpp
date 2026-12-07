@@ -88,18 +88,20 @@ std::pair<Tensor, Tensor> aux_exp_boxes(oracle::Random &rnd, int64_t n) {
 }
 
 /// Boxes for the monotone lines: softplus anywhere up to 40, root at x >= 0 and inv_sqrt_root at
-/// x > 0 from 1e-6 to 1e4; widths from 1e-9 to 100 times the scale, plus points and edge boxes.
+/// x > 0 from 1e-6 to 1e4; widths from 1e-9 (1e-8 off lean, where an ulp of torch's sqrt moves the
+/// line fitted to a narrower box beyond tol) to 100 times the scale, plus points and edge boxes.
 std::pair<Tensor, Tensor> aux_monotone_boxes(oracle::Random &rnd, int64_t n, Activation a) {
+    const double narrowest = oracle::pass() == "lean" ? -9.0 : -8.0;
     std::vector<double> l, u;
     for (int64_t i = 0; i < n; ++i) {
         if (a == Activation::softplus) {
             const double x = rnd.uniform(-40.0, 30.0);
             l.push_back(x);
-            u.push_back(std::min(x + std::pow(10.0, rnd.uniform(-9.0, 1.5)), 40.0));
+            u.push_back(std::min(x + std::pow(10.0, rnd.uniform(narrowest, 1.5)), 40.0));
         } else {
             const double x = std::pow(10.0, rnd.uniform(-6.0, 4.0));
             l.push_back(x);
-            u.push_back(x + x * std::pow(10.0, rnd.uniform(-9.0, 2.0)));
+            u.push_back(x + x * std::pow(10.0, rnd.uniform(narrowest, 2.0)));
         }
     }
     // a point, then the boxes at the edges of each domain
@@ -111,7 +113,7 @@ std::pair<Tensor, Tensor> aux_monotone_boxes(oracle::Random &rnd, int64_t n, Act
         u.insert(u.end(), {4.0, 0.0, 3.0, 1e-300});
     } else {
         l.insert(l.end(), {4.0, 1e-6, 0.5});
-        u.insert(u.end(), {4.0, 1.000000001e-6, 1e4});
+        u.insert(u.end(), {4.0, 1e-6 * (1.0 + std::pow(10.0, narrowest)), 1e4});
     }
     const auto m = int64_t(l.size());
     return {Tensor::from_data(l, {m, 1}), Tensor::from_data(u, {m, 1})};
