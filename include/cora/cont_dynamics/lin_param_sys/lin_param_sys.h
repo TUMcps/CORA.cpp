@@ -1,16 +1,39 @@
-// lin_param_sys - the linear system x' = A x + B u + c, A in a matrix set, as CORA's linParamSys
+// lin_param_sys - the class of linear systems with a matrix from a set
 //
-// A is a matrix zonotope (n, n): every matrix in it is a possible system matrix, constant over
-// time ("constParam", ParamType::constant) or changing arbitrarily ("varParam",
-// ParamType::varying). B (n, m) and c (n) are optional matrices of numbers. reach runs CORA's
-// initReach and post step by step; the mappings of one step size are computed once.
+//           x' = A x + B u + c,   A in the matrix zonotope A
+//
+// A is a matrix zonotope (n, n): every matrix in it is a possible system matrix, constant over time
+// (ParamType::constant) or changing arbitrarily (ParamType::varying). B (n, m) and c (n) are
+// optional matrices of numbers. reach runs init_reach and post step by step; the mappings of one
+// step size are computed once.
 //
 // Syntax:
+//           LinParamSys sys(A);
 //           LinParamSys sys(A, B);
-//           LinParamSys sys(A, B, c, ParamType::varying);
-//           ReachSet R = sys.reach({.initial_set = X0, .t_final = 2}, alg::LinParamStandard{});
+//           LinParamSys sys(A, B, c);
+//           LinParamSys sys(A, B, c, type);
 //
-// See also: cora/cont_dynamics/linear_sys/linear_sys.h, zonotope.h (Zonotope::matrix)
+// Inputs:
+//           A - the matrix zonotope of the possible system matrices, a square set (n, n)
+//           B - the input matrix (n, m); default: none
+//           c - the constant offset (n); default: 0
+//           type - how the system matrix changes over time:
+//             ParamType::constant (default)   one fixed matrix of A for all times, the dependency
+//               of the
+//               powers is kept
+//             ParamType::varying              a matrix of A that may change at every instant, the
+//               powers
+//               are independent
+//
+// Outputs:
+//           sys - the system x' = A x + B u + c with A in the matrix zonotope
+//
+// Errors:
+//           Error::wrong_input_in_constructor - A is not one square matrix zonotope (n, n), B has
+//             not
+//             the n rows of A, or c is not a vector (n)
+//
+// See also: cora/cont_dynamics/linear_sys/linear_sys.h, cora/cont_set/zonotope/zonotope.h
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
@@ -35,8 +58,8 @@
 
 namespace cora::dynamics {
 
-/// Whether the matrix of a LinParamSys is one of the set for all time (CORA's 'constParam') or
-/// may change at every instant ('varParam').
+/// Whether the matrix of a LinParamSys is one matrix of the set for all time or may change at
+/// every instant.
 enum class ParamType {
     /// The parameters are constant over time.
     constant,
@@ -44,18 +67,18 @@ enum class ParamType {
     varying,
 };
 
-/// What one step size makes of the system and its input (CORA keeps these in the system object:
-/// mappingMatrixSet.zono and .int, F, Rinput, Rtrans and inputCorr).
+/// What one step size makes of the system and its input: the series of e^{A dt} in two parts,
+/// the curvature, the input solution, the constant part and the curvature of the constant input.
 struct LinParamMappings {
     sets::Zonotope mapping; ///< the series to its matrix-zonotope order, with the rest's center
     sets::Interval mapping_rest;     ///< the rest of the series around its center
     sets::Interval correction;       ///< F: the curvature between two time points
-    sets::Zonotope input;            ///< Rinput: the input solution of one step
-    sets::Zonotope translation;      ///< Rtrans: the part of the constant input
-    sets::Zonotope input_correction; ///< inputCorr: the curvature of the constant input
+    sets::Zonotope input;            ///< the input solution of one step
+    sets::Zonotope translation;      ///< the part of the constant input
+    sets::Zonotope input_correction; ///< the curvature of the constant input
 };
 
-/// One step of reach (CORA's Rfirst/Rnext): the set over the step, the set at its end if it is
+/// One step of reach: the set over the step, the set at its end if it is
 /// computed, and the mappings of the step size.
 struct LinParamStep {
     /// The solution over the step.
@@ -109,11 +132,11 @@ class LinParamSys {
     // Reachability --------------------------------------------------------------------------------
 
     /// The first step from R_init for the inputs in U plus the constant u_trans (m); U should
-    /// hold the origin, as reach makes it (CORA's initReach).
+    /// hold the origin, as reach makes it.
     LinParamStep init_reach(const sets::Zonotope &R_init, const sets::Zonotope &U,
                             const Tensor &u_trans, const alg::LinParamReach &alg) const;
 
-    /// The step after R, with its mappings (CORA's post).
+    /// The step after R, with its mappings.
     LinParamStep post(const LinParamStep &R, const alg::LinParamReach &alg) const;
 
     /// The reachable sets from problem.initial_set over the steps of t_final / time_step, for

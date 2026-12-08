@@ -1,21 +1,34 @@
-// init_reach - the first step of reach of a linear parametric system, as CORA's initReach
+// init_reach - the first step of reach of a linear parametric system
 //
-// The mappings of the step size are computed (priv_mapping_matrix, priv_tie,
-// priv_input_solution) and kept in the step for post. The set over the step encloses R_init and
-// M1 R_init + M2 R_init + Rtrans, with the curvature F R_init and the input; the set at the end
-// is the image plus the input.
+//           R_tp = (M1 + M2) R0 + RV
+//           R_ti = enclose(R0, (M1 + M2) R0 + Rt) + F R0 + Cu - Rt + RV
+//
+// M1 + M2 is the series of e^{A dt} (M1 the matrix zonotope part with the center of the rest, M2
+// the rest around its center), RV the input solution, Rt the part of the constant input and Cu its
+// curvature; both sets are reduced to zonotope_order. The mappings (priv_mapping_matrix, priv_tie,
+// priv_input_solution) are computed once and kept in the step for post.
 //
 // Syntax:
 //           LinParamStep R = sys.init_reach(R_init, U, u_trans, alg);
 //
 // Inputs:
-//           R_init - the initial set (n)
-//           U - the input set (m) without its center (reach removes it)
+//           sys - a linear parametric system
+//           R_init - the initial set, a zonotope of dimension n
+//           U - the input set without its center (reach removes it), a zonotope of dimension m
 //           u_trans - the constant input (m)
-//           alg - alg::LinParamStandard
+//           alg - alg::LinParamStandard with time_step, taylor_terms, zonotope_order,
+//             intermediate_terms and comp_time_point
 //
 // Outputs:
-//           R - the sets of the first step and the mappings
+//           R.time_interval - the set over the first step
+//           R.time_point - the set at the end of the step, if comp_time_point
+//           R.mappings - the mappings of the step size, for post
+//
+// Errors:
+//           Error::dimension_mismatch - R_init is not one zonotope of dimension n, or U or u_trans
+//             do not
+//             have the m columns of B
+//           Error::wrong_value - an invalid option
 //
 // See also: post, reach
 

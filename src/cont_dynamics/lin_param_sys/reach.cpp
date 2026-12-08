@@ -1,19 +1,32 @@
-// reach - the reachable sets of a linear parametric system, as CORA's reach of a linParamSys
+// reach - the reachable sets of x' = A x + B u + c with A in a matrix zonotope, for every u(t) in U
 //
-// As CORA's validateOptions, the input set loses its center, which becomes the constant input
-// u_trans (no input set: the origin). The steps cover [0, t_final] as MATLAB's 0:dt:t_final:
-// init_reach gives the first, post every further one. CORA's check of a set explosion is not
-// ported.
+// The center of the input set becomes the constant input u_trans and the set loses it; without an
+// input set both are the origin. init_reach computes the first step and post every further one; the
+// steps cover [0, t_final] in floor(t_final / time_step) steps (up to the step-count tolerance).
+// Sets that explode are not detected.
 //
 // Syntax:
-//           ReachSet<> R = sys.reach(problem, alg::LinParamStandard{.time_step = 0.01});
+//           ReachSet<> R = sys.reach(problem, alg);
 //
 // Inputs:
-//           problem - initial_set (n), input_set (m, needs B; optional), t_final > 0
-//           alg - alg::LinParamStandard
+//           sys - a linear parametric system
+//           problem - the reach problem:
+//             initial_set - the set X0, a zonotope of dimension n (required)
+//             input_set - the set U of u(t), a zonotope of dimension m (needs B), or none
+//             t_final - the time horizon, finite and at least one time_step
+//           alg - alg::LinParamStandard with time_step (required), taylor_terms, zonotope_order,
+//             intermediate_terms and comp_time_point
 //
 // Outputs:
-//           R - time_interval[k] over [k dt, (k+1) dt], time_point[k] at k dt (or none)
+//           R.time_interval - the set of each step over [k dt, (k+1) dt]
+//           R.time_point - with comp_time_point, X0 and the set at the end of each step; else empty
+//           R.time_step - the step size dt
+//
+// Errors:
+//           Error::wrong_value - no initial set, t_final not finite or below one time_step, or an
+//             invalid option
+//           Error::dimension_mismatch - the input set needs B and its m columns
+//           Error::not_supported - a field of the problem that this system does not use
 //
 // See also: init_reach, post, LinearSys::reach
 
@@ -52,8 +65,8 @@ namespace cora::dynamics {
 namespace {
 // Steps -------------------------------------------------------------------------------------------
 
-/// The input set without its center, which is the constant input u_trans (CORA's uTrans); the
-/// zero set if there is no input set.
+/// The input set without its center, which is the constant input u_trans; the zero set if
+/// there is no input set.
 std::pair<Zonotope, Tensor> aux_input_split(const Zonotope &R0,
                                             const std::optional<Zonotope> &input, int64_t m) {
     Zonotope U = Zonotope(R0.center().zeros_like({m}), R0.center().zeros_like({0, m}));
