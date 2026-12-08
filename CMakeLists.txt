@@ -138,7 +138,7 @@ if(NOT MSVC)
                               "${CMAKE_SOURCE_DIR}/src/hybrid_dynamics/location/private/priv_guard_intersect_zono_girard.cpp"
                               PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
   # the tests of polygon pieces round every product as CORALean's Polygon float definitions
-  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/cont_set/polygon/private/priv_lean.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
+  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/cont_set/polygon/private/priv_host_pieces.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
   # the facet normals of a zonotope (determinants and lengths) are CORALean's roundings too
   set_source_files_properties("${CMAKE_SOURCE_DIR}/src/cont_set/zonotope/private/priv_zonotope_facet_normals.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
   # the host loops of the constrained polynomial zonotope round as CORALean's ConPolyZono

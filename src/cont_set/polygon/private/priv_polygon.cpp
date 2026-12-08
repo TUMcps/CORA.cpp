@@ -1,14 +1,14 @@
-// priv_polygon - the priv_polygon of Polygon
+// priv_polygon - the polygon of already checked pieces
 //
 // Syntax:
 //           res = priv_polygon(pieces, like);
 //
 // Inputs:
-//           pieces - a std::vector<Polytope>
-//           like - a Tensor
+//           pieces - the convex pieces, taken as given
+//           like - a tensor (0, 2) that the dtype and device of the new tensors are taken from
 //
 // Outputs:
-//           res - a Polygon
+//           res - the polygon of the pieces
 //
 // See also: polygon
 
@@ -36,6 +36,7 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 Polygon priv_polygon(std::vector<Polytope> pieces, const Tensor &like) {
+    // 1. the polygon of the pieces, unchecked
     return Polygon(Polygon::Unchecked{}, std::move(pieces), like);
 }
 

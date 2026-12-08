@@ -68,10 +68,6 @@ src/cont_dynamics/nonlinear_sys/private/priv_tune_adaptive.cpp
 src/cont_dynamics/nonlinear_sys_dt/private/priv_go.cpp
 src/cont_dynamics/nonlinear_sys_dt/private/priv_identify.cpp
 src/cont_dynamics/nonlinear_sys_dt/private/priv_lin_reach.cpp
-src/cont_set/polygon/private/priv_clip.cpp
-src/cont_set/polygon/private/priv_lean.cpp
-src/cont_set/polygon/private/priv_polygon.cpp
-src/cont_set/polygon/private/priv_split.cpp
 src/cont_set/polytope/private/priv_compact.cpp
 src/cont_set/polytope/private/priv_distance.cpp
 src/cont_set/polytope/private/priv_host.cpp

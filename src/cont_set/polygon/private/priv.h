@@ -1,16 +1,15 @@
-// priv - the private functions of polygon: the pieces on the host, CORALean's tests, clipping
+// priv - the private helpers of polygon: the pieces on the host, the rounded tests, clipping
 //
 // Not for callers of the class. A piece on the host is its vertex list in stored order. The
-// CORALean part rounds as CORALean's float definitions at nearest (sums nested to the right and
-// ended by + 0, maximum and minimum as CORALean's, no fused multiply-add); the clipping part is
-// CORA.cpp's exact geometry of convex pieces, counter-clockwise.
+// tests round as the oracle does, at nearest (sums nested to the right and ended by + 0, no fused
+// multiply-add); the clipping part is exact geometry of convex pieces, counter-clockwise.
 //
 // Syntax:
 //           Piece v = priv_host(P);
 //           bool b = priv_piece_holds(v, x);
 //           Piece c = priv_clip(v, a, b);
 //
-// See also: polygon.h, priv_lean.cpp, priv_clip.cpp, priv_split.cpp
+// See also: polygon.h, priv_host_pieces.cpp, priv_clip.cpp, priv_split.cpp
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
@@ -45,29 +44,31 @@ Polytope priv_piece(const Piece &v, const Tensor &like);
 Polygon priv_polygon(std::vector<Polytope> pieces, const Tensor &like);
 Polygon priv_polygon_of(const std::vector<Piece> &pieces, const Tensor &like);
 
-// CORALean's float definitions at nearest -----------------------------------------------------
 
-/// CORALean's maximum and minimum (a NaN stays).
+// The float definitions at nearest -----------------------------------------------------
+
+/// The larger and the smaller of two floats (a NaN stays).
 double priv_maximum(double a, double b);
 double priv_minimum(double a, double b);
 
-/// (q - p) x (r - p) as CORALean's orientBounds: six products summed to the right, then + 0.
+/// (q - p) x (r - p): six products summed to the right, then + 0.
 double priv_orient(Point p, Point q, Point r);
 
-/// Whether no two of the points agree (CORALean's distinctPoints): a triangle with a repeated
+/// Whether no two of the points agree: a triangle with a repeated
 /// corner rounds its zero orientation at nearest and is skipped.
 bool priv_distinct(Point a, Point b, Point c);
 
-/// Whether a vertex triangle of the piece holds x (CORALean's pieceHolds), and whether every
-/// vertex of p lies in q that way (pieceSubset).
+/// Whether a vertex triangle of the piece holds x, and whether every vertex of p lies in q that
+/// way.
 bool priv_piece_holds(const Piece &p, Point x);
 bool priv_piece_subset(const Piece &p, const Piece &q);
 
-/// The upper bound of a . x over the piece (VPolytope.boundDot): the largest a0 x0 + (a1 x1 + 0)
+/// The upper bound of a . x over the piece: the largest a0 x0 + (a1 x1 + 0)
 /// from the last vertex, + 0 for the empty error box.
 double priv_bound_dot(const Piece &p, Point a);
 
-// Exact geometry of convex pieces (CORA.cpp only) ---------------------------------------------
+
+// Exact geometry of convex pieces ---------------------------------------------
 
 /// The extreme vertices of the piece, counter-clockwise from the lowest-leftmost (monotone chain).
 Piece priv_hull(const Piece &p);
