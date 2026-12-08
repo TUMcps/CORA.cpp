@@ -1,20 +1,26 @@
-// compact - a set without redundancy, as CORA's contSet.compact and compact_
+// compact - a set without redundant data, in the class of the set
 //
-// A box, the empty set and the whole space are returned as they are, Error::noops for a class
-// without compact_.
+// A zonotope drops zero or aligned generators (default: the zero ones), a polytope redundant rows
+// or vertices, a constrained polynomial zonotope merges monomials of equal exponents and drops
+// unused factors; a box, the empty set and the whole space are returned as they are, without
+// reading the arguments. A class whose compact has methods (a zonotope, a polytope, a constrained
+// polynomial zonotope) gets method and tol checked here (Error::wrong_value for an unknown method
+// or a negative tol). Error::noops for a class without compact_impl: the polynomial and the
+// constrained zonotope have their own PolyZonotope::compact and ConZonotope::compact.
 //
 // Syntax:
 //           R = S.compact();
-//           R = S.compact("all");
-//           R = S.compact("all", tol);
+//           R = S.compact(method);
+//           R = S.compact(method, tol);
 //
 // Inputs:
 //           S - a set
-//           method - a variant of the class (default: the class's own; see its compact)
-//           tol - nonnegative, default: the repository tolerance
+//           method - which redundancy is removed; a variant of the class (default: the class's own,
+//             see its compact)
+//           tol - what counts as zero or parallel, nonnegative; default: the repository tolerance
 //
 // Outputs:
-//           R - the set with the redundant parts removed, in the class of S
+//           R - the same set without redundant parts, in the class of S
 //
 // See also: Zonotope::compact, reduce
 

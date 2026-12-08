@@ -1,15 +1,22 @@
-// eigh - the eigh of Tensor
+// eigh - the eigenvalues and eigenvectors of symmetric matrices
+//
+// A = V diag(w) V^T, the eigenvalues w ascending. Only the lower triangle of A is read. The sign of
+// every eigenvector is fixed: its entry of largest magnitude is positive (a tie takes the first),
+// so the result agrees across backends up to the rounding of a matrix norm (ops.def). Eigen's
+// solver is used on eigen and lean, libtorch's on torch. A tensor of fewer than two axes raises
+// Error::dimension_mismatch, and eigen and lean raise it for a matrix that is not square too.
 //
 // Syntax:
-//           res = T.eigh();
+//           [w, V] = A.eigh();
 //
 // Inputs:
-//           -
+//           A - symmetric matrices (..., n, n)
 //
 // Outputs:
-//           res - a std::pair<Tensor, Tensor>
+//           w - the eigenvalues, ascending (..., n, 1)
+//           V - the eigenvectors as columns (..., n, n)
 //
-// See also: tensor
+// See also: svd, qr
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

@@ -1,6 +1,12 @@
-// basic - the small functions of Stl: accessors and shape queries
+// basic - the accessors and the small constructors of expressions and formulas
 //
-// See also: stl
+// Each function has its own block below. StlExpr: kind, value, name, index, exponent, left and
+// right, and the comparisons lt, le, gt and ge. Stl: not_, or_, implies, with_id, kind, lhs, rhs,
+// expr_lhs, expr_rhs, cmp, to, temporal and id. An accessor reads the node without checking its
+// kind, so it is meaningful only for a kind that has the part (value of a number, name of a
+// variable, rhs of a binary operator).
+//
+// See also: stl.h
 
 // CORA.cpp only: the small members of the class
 
@@ -27,7 +33,7 @@ namespace cora::specification {
 // Last update:   ---
 // Reviewed:      ---
 
-// The accessors of an expression node.
+/// The kind of the expression.
 StlExprKind StlExpr::kind() const { return node_->kind; }
 
 
@@ -47,7 +53,7 @@ double StlExpr::value() const { return node_->value; }
 // Last update:   ---
 // Reviewed:      ---
 
-/// The name of a variable, e.g. "x2", and its 0-based index.
+/// The name of a variable, e.g. "x2".
 const std::string &StlExpr::name() const { return node_->name; }
 
 
@@ -97,9 +103,8 @@ StlExpr StlExpr::right() const { return StlExpr(node_->r); }
 // Last update:   ---
 // Reviewed:      ---
 
-/// Comparisons: the formula `this op other` ---------------------------------------------------- A
-/// number on the right stays there; one on the left swaps sides (dual comparison); two expressions
-/// become `this - other op 0`.
+/// The formula `this < other`: a number on the right stays there, one on the left swaps the sides
+/// (dual comparison), two expressions become `this - other < 0`.
 Stl StlExpr::lt(const StlExpr &other) const { return Stl::compare(StlCmp::lt, *this, other); }
 
 
@@ -139,7 +144,7 @@ Stl StlExpr::ge(const StlExpr &other) const { return Stl::compare(StlCmp::ge, *t
 // Last update:   ---
 // Reviewed:      ---
 
-// The logic nodes remember whether a temporal operator occurs below them.
+/// The negation ~this; the node remembers whether a temporal operator occurs below it.
 Stl Stl::not_() const {
     auto node = StlAccess::make(StlKind::not_);
     node->l = node_;
@@ -170,7 +175,7 @@ Stl Stl::or_(const Stl &other) const {
 // Last update:   ---
 // Reviewed:      ---
 
-// The implication is ~this | other, as CORA builds it.
+/// The implication of other: ~this | other, which has no node of its own.
 Stl Stl::implies(const Stl &other) const { return not_().or_(other); }
 
 
@@ -180,7 +185,7 @@ Stl Stl::implies(const Stl &other) const { return not_().or_(other); }
 // Last update:   ---
 // Reviewed:      ---
 
-/// The same formula carrying the identifier id (CORA's id of an atomic sub-formula).
+/// The same formula carrying the identifier id of an atomic sub-formula.
 Stl Stl::with_id(int64_t id) const {
     auto node = std::make_shared<Node>(*node_);
     node->id = id;
@@ -194,7 +199,7 @@ Stl Stl::with_id(int64_t id) const {
 // Last update:   ---
 // Reviewed:      ---
 
-/// Inspection ----------------------------------------------------------------------------------
+/// The kind of the formula.
 StlKind Stl::kind() const { return node_->kind; }
 
 
@@ -204,7 +209,7 @@ StlKind Stl::kind() const { return node_->kind; }
 // Last update:   ---
 // Reviewed:      ---
 
-/// The operand of ~, finally, globally, next; the left operand of and, or, until, release.
+/// The operand of ~, finally, globally and next; the left operand of and, or, until, release.
 Stl Stl::lhs() const { return Stl(node_->l); }
 
 
@@ -224,7 +229,7 @@ Stl Stl::rhs() const { return Stl(node_->r); }
 // Last update:   ---
 // Reviewed:      ---
 
-/// The sides and the comparison of a comparison node.
+/// The left expression of a comparison.
 StlExpr Stl::expr_lhs() const { return node_->e1; }
 
 

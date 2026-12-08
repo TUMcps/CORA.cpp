@@ -1,15 +1,23 @@
-// isequal - the isequal of Stl
+// isequal - whether two formulas have the same structure
+//
+// The kinds agree and the parts agree: comparisons by their operator and sides (StlExpr::isequal),
+// the operands of & and | in either order, the windows of the temporal operators by the values of
+// their bounds (the openness of the ends and the identifiers are not compared), and the operands as
+// formulas.
 //
 // Syntax:
-//           res = S.isequal(other);
+//           res = phi.isequal(psi);
+//           res = (phi == psi);
+//           res = (phi != psi);
 //
 // Inputs:
-//           other - a Stl
+//           phi - a formula
+//           psi - a formula
 //
 // Outputs:
-//           res - a bool
+//           res - whether the two formulas are equal
 //
-// See also: stl
+// See also: stl.h
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
@@ -31,7 +39,7 @@ namespace cora::specification {
 
 // ===========================================  MAIN  =========================================== //
 
-// Same structure; and and or commute, the windows compare by their bounds (CORA's isequal).
+// Same structure; and and or commute, the windows compare by their bounds.
 bool Stl::isequal(const Stl &other) const {
     // 1. different kinds differ
     if (kind() != other.kind()) {

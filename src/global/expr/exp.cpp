@@ -1,15 +1,19 @@
-// exp - the exp of Expr
+// exp - the exponential of an expression
+//
+// A node of the expression tree; nothing is computed yet. Evaluated on tensors it is the
+// elementwise exponential. Over a range it is [exp(lo), exp(hi)], increasing. Its derivative, as
+// diff forms it, is exp(a) times the derivative of a.
 //
 // Syntax:
-//           res = exp(a);
+//           b = exp(a);
 //
 // Inputs:
-//           a - an Expr
+//           a - an expression, the argument
 //
 // Outputs:
-//           res - an Expr
+//           b - the expression exp(a)
 //
-// See also: expr
+// See also: log, pow
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026

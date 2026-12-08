@@ -1,16 +1,19 @@
-// enclose_nonzero - the enclose_nonzero of Expr
+// enclose_nonzero - the ranges of the expressions that are not the constant 0
+//
+// As enclose of a list, but an expression that is the constant 0 (typical for the entries of a
+// derivative) is skipped, and the others are enclosed in one pass that shares subexpressions.
 //
 // Syntax:
-//           res = Expr::enclose_nonzero(exprs, x);
+//           R = Expr::enclose_nonzero(fs, x);
 //
 // Inputs:
-//           exprs - a std::vector<Expr>
-//           x - a std::vector<Range>
+//           fs - a list of expressions
+//           x - the box, one range per variable (...); all of one shape
 //
 // Outputs:
-//           res - a std::vector<std::optional<Range>>
+//           R - one entry per expression of fs: its range (...), or none for the constant 0
 //
-// See also: expr
+// See also: enclose, eval_matrix
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026

@@ -1,15 +1,25 @@
-// representsa - whether a time interval is a set of the given type
+// representsa - whether a time interval is a set of a given type
+//
+// A time interval of two closed ends represents a point if its radius is within tol of 0 and the
+// origin if both bounds are within tol of 0; one with an open end or the empty interval is neither.
+// Every interval is a "stlInterval", and only the empty one is an "emptySet". Error::not_supported
+// for another type, Error::wrong_value for a negative tol.
 //
 // Syntax:
-//           bool is = I.representsa("point");
-//           bool is = I.representsa("point", tol);
+//           is = I.representsa(type);
+//           is = I.representsa(type, tol);
 //
 // Inputs:
-//           type - the set type
-//           tol - the tolerance
+//           I - a time interval
+//           type - the set type to test for:
+//             "emptySet"      the empty interval
+//             "stlInterval"   every interval
+//             "point"         a closed interval of radius within tol of 0
+//             "origin"        a closed interval with both bounds within tol of 0
+//           tol - what counts as zero, nonnegative; default: the repository tolerance
 //
 // Outputs:
-//           is - whether it represents that type
+//           is - whether I represents that type
 //
 // See also: stl_interval.h
 

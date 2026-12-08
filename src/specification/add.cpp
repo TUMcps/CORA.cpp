@@ -1,13 +1,16 @@
-// add - the specifications of two lists in one, as CORA's add
+// add - the specifications of two lists in one list
+//
+// The list is the first list followed by the second; nothing is merged or removed.
 //
 // Syntax:
 //           all = add(specs1, specs2);
 //
 // Inputs:
-//           specs1, specs2 - lists of specifications
+//           specs1 - a list of specifications
+//           specs2 - a list of specifications
 //
 // Outputs:
-//           all - the specifications of both, in order
+//           all - the specifications of specs1, then those of specs2
 //
 // See also: is_empty, inverse
 

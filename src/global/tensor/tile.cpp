@@ -1,15 +1,21 @@
-// tile - the tile of Tensor
+// tile - copies of a tensor side by side along each axis
+//
+// The tensor is repeated reps[d] times along axis d, as MATLAB's repmat: each size n_d becomes
+// reps[d] n_d. It is reshaped to (1, n0, 1, n1, ...), broadcast to (reps0, n0, reps1, n1, ...) and
+// reshaped back, which needs 2 ndim axes at most the 8 of a Shape, else Error::not_supported; one
+// repetition per axis is required, else Error::wrong_value. The backends agree exactly.
 //
 // Syntax:
-//           res = T.tile(reps);
+//           R = T.tile(reps);
 //
 // Inputs:
-//           reps - a std::vector<int64_t>
+//           T - a tensor (n0, n1, ...) of any shape, with at most 4 axes
+//           reps - the number of copies along each axis, one per axis of T
 //
 // Outputs:
-//           res - a Tensor
+//           R - the tiled tensor (r0*n0, r1*n1, ...), r_d the repetitions of axis d
 //
-// See also: tensor
+// See also: broadcast_to, concat
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

@@ -1,15 +1,17 @@
-// host_dense - the host_dense of SparseMatrix
+// host_dense - the entries of a sparse matrix as dense host numbers
+//
+// Row-major, the entries that are not stored are 0.
 //
 // Syntax:
-//           res = S.host_dense();
+//           data = A.host_dense();
 //
 // Inputs:
-//           -
+//           A - a sparse matrix (rows, cols)
 //
 // Outputs:
-//           res - a std::vector<double>
+//           data - the entries, row-major (rows * cols numbers)
 //
-// See also: sparse_matrix
+// See also: dense, dense_like
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026

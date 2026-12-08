@@ -1,15 +1,18 @@
-// stl_sort_names - the stl_sort_names of Stl
+// stl_sort_names - names sorted shortest first, then alphabetically, each once
+//
+// The names are sorted by length, names of one length alphabetically, and a name that occurs more
+// than once is kept once. The vector is changed in place.
 //
 // Syntax:
 //           stl_sort_names(names);
 //
 // Inputs:
-//           names - a std::vector<std::string>
+//           names - the names of variables, sorted in place
 //
 // Outputs:
-//           -
+//           names - the same vector, sorted, without duplicates
 //
-// See also: stl
+// See also: stl.h
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026

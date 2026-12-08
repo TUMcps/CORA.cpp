@@ -1,14 +1,17 @@
-// to_string - the text of a time interval, as CORA's display
+// to_string - the text of a time interval
+//
+// The bounds in brackets, a square bracket for a closed end and a round one for an open end, as
+// "[0, 2)"; the empty interval is "{}". The operator << of a stream writes the same text.
 //
 // Syntax:
 //           text = I.to_string();
 //           std::cout << I;
 //
 // Inputs:
-//           (none)
+//           I - a time interval
 //
 // Outputs:
-//           text - the interval as "[lb, ub)"
+//           text - the interval as text
 //
 // See also: stl_interval.h
 

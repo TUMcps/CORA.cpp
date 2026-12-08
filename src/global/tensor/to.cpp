@@ -1,17 +1,29 @@
-// to - the to of Tensor
+// to - the same tensor on another device or in another dtype
+//
+// With a device name, moves the entries to the CPU ("cpu"; the empty string too) or to a CUDA
+// device ("gpu" or "cuda" for device 0, "cuda:<index>"); an unknown name raises Error::wrong_value.
+// A tensor already there is returned as it is. The eigen and lean backends run on the CPU only and
+// raise Error::wrong_value for a CUDA device, so a CUDA device needs the torch backend. With a
+// dtype, converts the entries to it (the same dtype returns the tensor as it is).
 //
 // Syntax:
-//           res = T.to(device);
-//           res = T.to(dtype);
+//           R = T.to(device);
+//           R = T.to(dtype);
 //
 // Inputs:
-//           device - a std::string
-//           dtype - a DType
+//           T - a tensor of any shape
+//           device - the target device:
+//             "cpu", ""        the CPU
+//             "gpu", "cuda"    CUDA device 0
+//             "cuda:<index>"   the CUDA device of that index, for example "cuda:1"
+//           dtype - the number type of the result, DType::float64 or DType::float32; the lean
+//             backend has float64 only and raises Error::not_supported for float32
 //
 // Outputs:
-//           res - a Tensor
+//           R - the tensor on the device or in the dtype (...), the shape of T, with its gradient
+//             history
 //
-// See also: tensor
+// See also: backend, tensor
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026

@@ -1,14 +1,29 @@
 // sparse_matrix - a sparse matrix of doubles on the host (compressed rows), for A x products
 //
-// The state matrix of a large system (a discretized partial differential equation, as heat3d)
-// has a few entries per row; the Krylov subspace of LinearSys::reach needs only its products with
-// vectors. Built from coordinates (MATLAB's sparse(i, j, v), 0-based; repeated entries are
-// summed), or from a dense matrix.
+//           A(r, c) = the sum of v[k] over the entries k with i[k] = r and j[k] = c
+//
+// The state matrix of a large system (a discretized partial differential equation, as heat3d) has a
+// few entries per row; the Krylov subspace of LinearSys::reach needs only its products with
+// vectors. The coordinates are sorted by row, then column; repeated coordinates are summed in their
+// given order, as MATLAB's sparse does, but a sum of zero stays stored. From a dense matrix, the
+// entries that are not 0 are kept. A size below 0, coordinates and values of different lengths or a
+// coordinate outside the size raises Error::wrong_input_in_constructor; a dense matrix with other
+// than two axes raises Error::dimension_mismatch.
 //
 // Syntax:
 //           SparseMatrix A(rows, cols, i, j, v);
-//           A.matvec(x, y);
-//           Tensor D = A.dense();
+//           SparseMatrix A = SparseMatrix::from_dense(M);
+//
+// Inputs:
+//           rows - the number of rows, nonnegative
+//           cols - the number of columns, nonnegative
+//           i - the row of each entry, 0-based, at least 0 and below rows
+//           j - the column of each entry, 0-based, at least 0 and below cols; as many as i
+//           v - the value of each entry; as many as i
+//           M - the dense matrix (rows, cols), a single one (no batch), read on the host
+//
+// Outputs:
+//           A - the sparse matrix
 //
 // See also: LinearSys, benchmark_data.h
 
@@ -50,12 +65,12 @@ class SparseMatrix {
     /// y = M x for host vectors x (cols) and y (rows); y must not overlap x.
     void matvec(const double *x, double *y) const;
 
-    /// y = M x with every product rounded and each row summed from its last entry, as CORALean's
-    /// `dotUp` at `nearest`: the order of the float Arnoldi iteration (no fused multiply-add).
+    /// y = M x with every product rounded and each row summed from its last entry, nested to the
+    /// right from 0 (no fused multiply-add): the order of the float Arnoldi iteration.
     void matvec_down(const double *x, double *y) const;
 
-    /// CORALean's `Krylov.quadBoundUp` of the square matrix: the largest Gershgorin bound
-    /// `M_ii + (sum_{j != i} |M_ij| + |M_ji|) / 2` of the quadratic form, in CORALean's order.
+    /// The largest Gershgorin bound M_ii + (sum_{j != i} |M_ij| + |M_ji|) / 2 of the quadratic form
+    /// of the square matrix, summed from the last column and maximized from the last row.
     double quad_bound_up() const;
 
     /// The compressed rows: row r holds the entries row_start()[r] .. row_start()[r + 1] - 1 of
@@ -71,11 +86,11 @@ class SparseMatrix {
     /// The transpose M'.
     SparseMatrix transpose() const;
 
-    /// [M u; 0 0] for the square M and the column u (rows entries): CORA's integrator matrix.
+    /// [M u; 0 0] for the square M and the column u (rows entries): the state and a constant input
+    /// as one state.
     SparseMatrix augment_column(const std::vector<double> &u) const;
 
-    /// The dense matrix (rows, cols) like `like` (its backend, device and dtype), else float64 on
-    /// the default backend.
+    /// The dense matrix (rows, cols), float64 on the current backend and its default device.
     Tensor dense() const;
 
     /// The dense matrix, with the type and device of the given tensor.

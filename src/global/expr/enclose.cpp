@@ -1,18 +1,27 @@
-// enclose - the enclose of Expr
+// enclose - a range that contains every value of an expression over a box
+//
+// Evaluates the expression on ranges (lo, hi) with interval arithmetic, one range per variable, all
+// of one shape: a sum adds the bounds, a difference subtracts crosswise, a product takes the least
+// and the greatest of the four products of the ends, a quotient multiplies by [1 / hi, 1 / lo] of
+// the divisor, a power uses the monotony of the powers (an even one is 0 where the range holds 0),
+// and the functions are as their files say. The bounds are computed with the tensor operations, so
+// they are not rounded outward. A divisor range that holds 0 raises Error::out_of_domain, and a
+// variable that x does not give Error::wrong_value. A subexpression that several expressions share
+// is evaluated once. The enclosure is exact if every variable occurs once.
 //
 // Syntax:
-//           res = e.enclose(x);
-//           res = Expr::enclose(exprs, x);
+//           R = f.enclose(x);
+//           R = Expr::enclose(fs, x);
 //
 // Inputs:
-//           e - the expression
-//           x - a std::vector<Range>
-//           exprs - a list of Expr
+//           f - an expression
+//           fs - a list of expressions
+//           x - the box, one range per variable (...); all of one shape
 //
 // Outputs:
-//           res - a Range
+//           R - the range of f (...), the shape of the ranges in x; one range per expression of fs
 //
-// See also: expr
+// See also: eval_tensor, enclose_nonzero, diff
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026

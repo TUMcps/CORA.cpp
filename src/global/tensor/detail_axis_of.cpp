@@ -1,17 +1,17 @@
-// detail_axis_of - the axis_of of detail
+// detail_axis_of - the axis of a tensor, a negative one counted from the end
 //
 // Syntax:
-//           res = T.detail_axis_of(axis, rank, op);
+//           a = detail::axis_of(axis, rank, op);
 //
 // Inputs:
-//           axis - a int
-//           rank - a int64_t
-//           op - a char
+//           axis - the axis, -rank to rank - 1
+//           rank - the number of axes of the tensor
+//           op - the name of the operation that is named in the error
 //
 // Outputs:
-//           res - a int
+//           a - the axis, 0 to rank - 1; an axis outside raises Error::wrong_value
 //
-// See also: tensor
+// See also: check_pair, tensor
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026

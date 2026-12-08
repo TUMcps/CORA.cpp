@@ -1,15 +1,19 @@
-// sqrt - the sqrt of Expr
+// sqrt - the square root of an expression
+//
+// The power a^(1/2): a node that evaluates the square root on tensors and, over a range, takes the
+// square roots of the bounds, which needs a >= 0, else Error::out_of_domain. The derivative is
+// 1/2 a^(-1/2) times the derivative of a.
 //
 // Syntax:
-//           res = sqrt(a);
+//           b = sqrt(a);
 //
 // Inputs:
-//           a - an Expr
+//           a - an expression, nonnegative where it is enclosed
 //
 // Outputs:
-//           res - an Expr
+//           b - the expression sqrt(a)
 //
-// See also: expr
+// See also: pow, square
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026

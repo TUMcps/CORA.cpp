@@ -1,16 +1,21 @@
-// matvec - the matvec of SparseMatrix
+// matvec - the product of a sparse matrix and a vector
+//
+// y = A x, row by row: the products of the row's stored entries with x, added in the order of the
+// columns from left to right, starting at 0. The output must not overlap the input; there is no
+// check of the lengths.
 //
 // Syntax:
-//           S.matvec(x, y);
+//           A.matvec(x, y);
 //
 // Inputs:
-//           x - a double
-//           y - a double
+//           A - a sparse matrix (rows, cols)
+//           x - the vector, cols numbers on the host
+//           y - the output, rows numbers on the host, overwritten
 //
 // Outputs:
-//           -
+//           y - the product A x, rows numbers
 //
-// See also: sparse_matrix
+// See also: matvec_down, sparse_matrix
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026

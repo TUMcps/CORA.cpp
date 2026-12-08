@@ -2,12 +2,29 @@
 //
 // The result of an operation whose class depends on its input (a conversion, a projection, a
 // binary operation between two classes) is a Set: an immutable value that holds any set class
-// and offers what ContSet offers. is<T>() asks for the class, as<T>() gives it.
+// and offers what ContSet offers through ->. is<T>() asks for the class, as<T>() gives it
+// (Error::wrong_value for another class). A set class converts to a Set implicitly.
 //
 // Syntax:
-//           Set S = Z.project({0, 1});   if (S.is<Zonotope>()) S.as<Zonotope>().generators();
+//           Set S(Z);
+//           Set S(shared);
+//           Set S = Z.project({0, 1});
+//           bool zonotope = S.is<Zonotope>();
+//           const Zonotope &held = S.as<Zonotope>();
 //           Set T = S + Set(I);
 //           Interval B = S->interval();
+//
+// Inputs:
+//           Z - a set of any class, copied into the Set
+//           shared - a set that is owned elsewhere, held by a std::shared_ptr that the Set shares
+//           I - a set of any class
+//
+// Outputs:
+//           S - the set, of the class of Z
+//           zonotope - whether the held set is a Zonotope
+//           held - the held set as its class
+//           T - the sum of S and I
+//           B - the interval hull of S
 //
 // See also: cont_set/cont_set.h, cont_set/registry.h
 
@@ -99,14 +116,14 @@ auto operator+(const S &s, const T &t) {
     return s.plus(t);
 }
 
-/// The set s translated by the point v from the left, as CORA's plus.
+/// The sum v + s: the set s translated by the point v.
 template <class S>
     requires(SetClass<S> && requires(const S &s, const Tensor &v) { s.plus(v); })
 auto operator+(const Tensor &v, const S &s) {
     return s.plus(v);
 }
 
-/// The set s translated by -v, as CORA's minus with a point.
+/// The set s shifted by the point v: s translated by -v.
 template <class S>
     requires(SetClass<S> && requires(const S &s, const Tensor &v) { s.plus(v); })
 auto operator-(const S &s, const Tensor &v) {

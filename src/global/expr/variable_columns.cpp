@@ -1,15 +1,18 @@
-// variable_columns - the variable_columns of Expr
+// variable_columns - the rows of a matrix of points as the columns eval_tensor takes
+//
+// Row i of X holds variable i at N points; the result has one tensor (N, 1) per row, in the order
+// of the rows. The input must be one matrix (n, N), not a batch.
 //
 // Syntax:
-//           res = variable_columns(X);
+//           x = variable_columns(X);
 //
 // Inputs:
-//           X - a Tensor
+//           X - the points, one row per variable (n, N)
 //
 // Outputs:
-//           res - a std::vector<Tensor>
+//           x - n tensors (N, 1), the i-th the variable i at the N points
 //
-// See also: expr
+// See also: eval_tensor
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026

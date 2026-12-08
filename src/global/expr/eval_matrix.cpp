@@ -1,20 +1,25 @@
-// eval_matrix - the eval_matrix of Expr
+// eval_matrix - the matrix of the values of expressions at a point
+//
+// The expressions from index first on, rows * cols of them, are the entries of the matrix row by
+// row. An entry that is the constant 0 stays 0 without an evaluation; the others are evaluated in
+// one pass (eval_tensor), so a shared subexpression is evaluated once. The point must give (1, 1)
+// tensors, so that the entries join to the matrix. An empty matrix is zeros of its shape.
 //
 // Syntax:
-//           res = Expr::eval_matrix(exprs, first, rows, cols, x, like);
+//           M = Expr::eval_matrix(fs, first, rows, cols, x, like);
 //
 // Inputs:
-//           exprs - a std::vector<Expr>
-//           first - a std::size_t
-//           rows - a int64_t
-//           cols - a int64_t
-//           x - a std::vector<Tensor>
-//           like - a Tensor
+//           fs - a list of expressions, at least first + rows * cols of them
+//           first - the index of the expression of the entry (0, 0)
+//           rows - the number of rows
+//           cols - the number of columns
+//           x - the point, one tensor (1, 1) per variable
+//           like - a tensor (...) that gives backend, device and dtype of the zeros
 //
 // Outputs:
-//           res - a Tensor
+//           M - the values (rows, cols)
 //
-// See also: expr
+// See also: eval_tensor, enclose_nonzero
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026

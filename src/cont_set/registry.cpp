@@ -1,21 +1,39 @@
 // registry - the table of the binary operations between set classes, and its dispatch
 //
-// One entry per (operation, class, class): a captureless function that casts the operands to
-// their classes and calls the class's own operation. The table is built at compile time; a
-// lookup is two array indexes. A commutative entry is registered once, the class of lower CORA
-// precedence on the left (checked at compile time), and found for either order of operands.
+// One entry per (operation, class, class): a captureless function that casts the operands to their
+// classes and calls the class's own operation. The table is built at compile time; a lookup is two
+// array indexes. A commutative entry is registered once, the class of lower precedence on the left
+// (checked at compile time), and found for either order of operands. A pair that is not in the
+// table is looked up among those registered at run time by class name, else Error::noops. dispatch
+// checks the dimensions (Error::dimension_mismatch, except for cart_prod) and tol
+// (Error::wrong_value) first.
 //
 // Syntax:
 //           Set S = detail::lookup(BinaryOp::plus, S1, S2);
-//           binary_pairs();
+//           bool b = detail::lookup(BinaryOp::contains, S1, S2, tol);
+//           Set S = detail::dispatch(BinaryOp::plus, S1, S2);
+//           bool b = detail::dispatch(BinaryOp::contains, S1, S2, tol);
+//           std::vector<BinaryPair> pairs = binary_pairs();
+//           BinaryOp op = binary_op(name);
+//           const char *label = binary_op_name(op);
 //           register_binary(BinaryOp::plus, "Ball", "Zonotope", f);
 //
 // Inputs:
-//           op - the operation
-//           S1, S2 - the operands (checked by check_operands in the entry)
+//           op - the operation: plus, intersect, unite, convex_hull, cart_prod, contains,
+//             is_intersecting or isequal
+//           S1 - the left operand
+//           S2 - the right operand, of the dimension of S1 except for cart_prod
+//           tol - how far apart the sets may be, nonnegative; default: the repository tolerance
+//           name - the name of an operation, as in Python and in the messages
+//           f - the function of a pair registered at run time, from the two operands (and tol) to a
+//             Set or a bool
 //
 // Outputs:
-//           S - the result of the entry for (class of S1, class of S2)
+//           S - the result of the entry for the classes of S1 and S2
+//           b - the answer of the predicate for the classes of S1 and S2
+//           pairs - every implemented pair: the built-in ones, then those registered at run time
+//           op - the operation of the name; Error::wrong_value for an unknown name
+//           label - the name of the operation
 //
 // See also: cora/cont_set/registry.h, plus, contains
 
@@ -457,7 +475,7 @@ constexpr Table aux_build() {
         t, [](const PolyZonotope &A, const Interval &I) { return A.plus(I); });
     aux_add_set<BinaryOp::cart_prod, PolyZonotope, Zonotope>(
         t, [](const PolyZonotope &A, const Zonotope &Z) { return A.cart_prod(Z); });
-    // CORA's isIntersecting_ with type approx answers the test against a polytope
+    // the approx test against a polytope is the only test of a polynomial zonotope
     aux_add_predicate<BinaryOp::is_intersecting, PolyZonotope, Polytope>(
         t, [](const PolyZonotope &A, const Polytope &P, Tol tol) {
             return A.is_intersecting(P, tol);

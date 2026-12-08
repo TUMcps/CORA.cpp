@@ -1,18 +1,24 @@
-// derived_conv_transpose2d - the conv_transpose2d of derived
+// derived_conv_transpose2d - the portable transposed convolution: the kernel's transpose, scattered
+//
+// The default of Tensor::conv_transpose2d for eigen and lean (libtorch has its own). The transposed
+// kernel matrix (C kh kw, O) times the rows gives the entry of every patch; each input pixel then
+// sums the entries of the patches that read it, in the order of conv_lists. The shapes are checked
+// by Tensor::conv_transpose2d.
 //
 // Syntax:
-//           res = T.derived_conv_transpose2d(y, kernel, size, spec);
+//           X = derived::conv_transpose2d(Y, kernel, size, spec);
 //
 // Inputs:
-//           y - a Tensor
-//           kernel - a Tensor
-//           size - a std::array<int64_t, 2>
-//           spec - a Tensor::ConvSpec
+//           Y - the rows of the convolution's outputs (N, O, Ho, Wo)
+//           kernel - the convolution kernel (O, C / groups, kh, kw)
+//           size - the height and the width (H, W) of the convolution's input
+//           spec - the strides and the dilations as (height, width), the padding as (top, left,
+//             bottom, right) and the groups
 //
 // Outputs:
-//           res - a Tensor
+//           X - the images (N, C, H, W), C = kernel channels times groups
 //
-// See also: tensor
+// See also: conv_transpose2d, derived_conv_lists, derived_conv2d
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

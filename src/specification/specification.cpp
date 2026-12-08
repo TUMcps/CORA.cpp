@@ -1,16 +1,38 @@
-// specification - the constructors of a specification, as CORA's specification(set, type)
+// specification - the constructors and accessors of a specification, checked
+//
+// A specification is a set with a kind (safe, unsafe or invariant), a predicate (custom) or a
+// formula (logic), and optionally a time window and locations. The constructors check nothing about
+// the set; the window and the locations are checked (Error::wrong_input_in_constructor: t0 and t1
+// finite with t0 <= t1, locations nonnegative, a custom predicate given). set() of a custom or
+// logic specification and formula() of another type are Error::wrong_value.
 //
 // Syntax:
-//           Specification::safe_set(S);
-//           Specification::unsafe_set(S);
-//           spec.with_time(t0, t1);
+//           Specification spec = Specification::safe_set(S);
+//           Specification spec = Specification::unsafe_set(S);
+//           Specification spec = Specification::invariant(S);
+//           Specification spec = Specification::custom(holds);
+//           Specification spec = Specification::logic(formula);
+//           Specification timed = spec.with_time(t0, t1);
+//           Specification placed = spec.with_locations(locations);
+//           const Set &S = spec.set();
+//           const Stl &formula = spec.formula();
 //
 // Inputs:
-//           S - the set: to lie in (safe), to avoid (unsafe), or to meet (invariant)
-//           holds - a predicate on the set, true where the specification holds
+//           S - the set of the specification: the reachable sets must lie in it, avoid it or meet
+//             it
+//           holds - a predicate on a set, true where the specification holds
+//           formula - a formula of signal temporal logic
+//           spec - a specification
+//           t0 - start of the window, finite
+//           t1 - end of the window, finite, t0 <= t1
+//           locations - the locations (0-based) in which the specification is active
 //
 // Outputs:
 //           spec - the specification
+//           timed - the same specification, active in [t0, t1]
+//           placed - the same specification, active in the locations
+//           S - the set of a safe, unsafe or invariant specification
+//           formula - the formula of a logic specification
 //
 // See also: check, with_time, with_locations
 

@@ -1,18 +1,24 @@
-// sort - the sort of Tensor
+// sort - the entries of a tensor in order along an axis
+//
+// Each line along the axis ascending, or descending. The sort is stable, so equal entries keep
+// their order. libtorch calls its stable sort; eigen and lean take the entries in the order of
+// argsort, which keeps the gradient of the values. The backends agree exactly.
 //
 // Syntax:
-//           res = T.sort();
-//           res = T.sort(axis);
-//           res = T.sort(axis, descending);
+//           S = T.sort();
+//           S = T.sort(axis);
+//           S = T.sort(axis, descending);
 //
 // Inputs:
-//           axis - a int
-//           descending - a bool
+//           T - a tensor (..., n, ...) of any shape
+//           axis - the axis, negative counts from the end; default -1; outside the axes raises
+//             Error::wrong_value
+//           descending - whether the largest entry comes first; default false
 //
 // Outputs:
-//           res - a Tensor
+//           S - the sorted tensor (..., n, ...), the shape of T
 //
-// See also: tensor
+// See also: argsort, topk, derived_sort
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026

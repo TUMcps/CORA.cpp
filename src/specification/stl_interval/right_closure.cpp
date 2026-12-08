@@ -1,13 +1,16 @@
 // right_closure - the time interval with its upper end closed
 //
+// The lower end stays as it is. The empty interval and an unbounded interval, whose upper end is
+// open, are returned as they are.
+//
 // Syntax:
 //           K = I.right_closure();
 //
 // Inputs:
-//           (none)
+//           I - a time interval
 //
 // Outputs:
-//           K - the interval, upper end closed
+//           K - the interval with a closed upper end
 //
 // See also: stl_interval.h
 

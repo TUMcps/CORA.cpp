@@ -1,19 +1,25 @@
-// slice - the slice of Tensor
+// slice - a range of a tensor along an axis, with a step
+//
+// Keeps the entries start, start + step, ... below stop along the axis: x[..., start:stop:step,
+// ...]. A stop beyond the size is clamped to it, and a start beyond the size gives an empty slice.
+// A negative start or a step below 1 raises Error::wrong_value, as does a nonexistent axis. The
+// backends agree exactly.
 //
 // Syntax:
-//           res = T.slice(axis, start, stop);
-//           res = T.slice(axis, start, stop, step);
+//           S = T.slice(axis, start, stop);
+//           S = T.slice(axis, start, stop, step);
 //
 // Inputs:
-//           axis - a int
-//           start - a int64_t
-//           stop - a int64_t
-//           step - a int64_t
+//           T - a tensor (..., n, ...) of any shape
+//           axis - the axis, negative counts from the end
+//           start - the first position kept, at least 0
+//           stop - the end of the range, exclusive
+//           step - the distance between the kept positions, at least 1; default 1
 //
 // Outputs:
-//           res - a Tensor
+//           S - the slice (..., ceil((stop - start) / step), ...), T with that size along the axis
 //
-// See also: tensor
+// See also: take, flip, tile
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026

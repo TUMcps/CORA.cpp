@@ -1,15 +1,24 @@
-// quad_bound_up - the quad_bound_up of SparseMatrix
+// quad_bound_up - a bound of the quadratic form of a square sparse matrix
+//
+// The largest over the rows i of the Gershgorin bound
+//
+//           M_ii + (sum over j != i of |M_ij| + |M_ji|) / 2
+//
+// so that x' M x <= bound |x|^2 for all x, up to the rounding. The row's entries and those of its
+// transpose are merged by column; the sum runs from the last column to the first, the maximum from
+// the last row to the first, each nested to the right as in the oracle. Rounding is to nearest. The
+// empty matrix has bound 0. A matrix that is not square raises Error::dimension_mismatch.
 //
 // Syntax:
-//           res = S.quad_bound_up();
+//           b = A.quad_bound_up();
 //
 // Inputs:
-//           -
+//           A - a square sparse matrix (n, n)
 //
 // Outputs:
-//           res - a double
+//           b - the bound, a number
 //
-// See also: sparse_matrix
+// See also: matvec_down, transpose
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
@@ -17,6 +26,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: a member of SparseMatrix, split from sparse_matrix.cpp
+// CORALean: ContDynamics/LinearSys/Krylov/Operations/QuadBoundUp.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -35,7 +45,7 @@ namespace cora {
 
 namespace {
 
-/// CORALean's `absolute`: `maximum a (-a)`, so that |0| is -0.
+/// The larger of a and -a, so that |0| is -0.
 double aux_absolute(double a) { return a <= -a ? -a : a; }
 
 

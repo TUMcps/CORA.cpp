@@ -1,11 +1,14 @@
-// empty - the empty interval, as CORA's stlInterval.empty(n)
+// empty - the empty time interval
+//
+// Time intervals are one-dimensional, so n is checked to be 1 and the result is the empty interval,
+// which contains no time.
 //
 // Syntax:
 //           I = StlInterval::empty();
 //           I = StlInterval::empty(n);
 //
 // Inputs:
-//           n - the dimension, 1
+//           n - the dimension, which is 1 (Error::wrong_value otherwise); default: 1
 //
 // Outputs:
 //           I - the empty interval

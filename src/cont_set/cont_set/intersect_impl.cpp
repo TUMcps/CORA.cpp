@@ -1,13 +1,17 @@
-// intersect_impl - the intersection of two sets with no check, as CORA's contSet.and_
+// intersect_impl - the intersection of two sets by the table of classes, without a check
+//
+// Looks up the pair of classes in the table and calls its function; the dimensions are not checked
+// (intersect does that). Error::noops for a pair that is not in the table.
 //
 // Syntax:
 //           S = detail::intersect_impl(S1, S2);
 //
 // Inputs:
-//           S1, S2 - sets of one dimension (not checked)
+//           S1 - a set of dimension n, not checked
+//           S2 - a set of dimension n, not checked
 //
 // Outputs:
-//           S - what the table has for the classes, as intersect; Error::noops without a pair
+//           S - what the function of the pair returns, as intersect
 //
 // See also: intersect, registry
 

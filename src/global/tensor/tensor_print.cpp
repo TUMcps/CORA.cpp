@@ -1,16 +1,20 @@
-// tensor_print - the text of a Tensor: its shape, then its values row by row
+// tensor_print - the text of a tensor: its shape, then its values row by row
+//
+// The first line is "Tensor(shape (n0, n1, ...))". Then every entry follows in row-major order as a
+// double (the default format of the stream), a new line with two spaces of indent starting at each
+// row of the last axis; the text ends with a new line. A scalar (no axes) is one row.
 //
 // Syntax:
 //           tensor_print(out, t);
 //
 // Inputs:
-//           out - the stream
-//           t - a Tensor
+//           out - the output stream
+//           t - a tensor (..., n, m) of any shape, on any backend; the values are read to the host
 //
 // Outputs:
-//           out - the stream
+//           out - the stream, after the text of t
 //
-// See also: tensor, operators
+// See also: operators
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026

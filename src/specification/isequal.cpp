@@ -1,14 +1,28 @@
-// isequal - whether specifications are equal, as CORA's isequal
+// isequal - whether two specifications, or two lists of them, are equal
+//
+// Two specifications are equal if they have the same type, both or neither a time window, the same
+// window up to tol, the same locations and equal sets (cora::sets::isequal with tol). Two logic
+// specifications are equal if their formulas are, and their windows and locations are the same
+// (without tol). A custom predicate cannot be compared (Error::not_supported). Two lists are equal
+// if they have the same length and every specification of the first has its own equal one in the
+// second, in any order.
 //
 // Syntax:
+//           res = spec1.isequal(spec2);
 //           res = spec1.isequal(spec2, tol);
+//           res = isequal(specs1, specs2);
 //           res = isequal(specs1, specs2, tol);
 //
 // Inputs:
-//           tol - tolerance of the times and the sets
+//           spec1 - a specification
+//           spec2 - a specification
+//           specs1 - a list of specifications
+//           specs2 - a list of specifications
+//           tol - tolerance of the times and the sets, nonnegative; default: the repository
+//             tolerance
 //
 // Outputs:
-//           res - whether they are equal (a list: up to the order)
+//           res - whether they are equal
 //
 // See also: project
 

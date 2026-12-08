@@ -1,17 +1,21 @@
-// derived_sort - the sort of derived
+// derived_sort - the portable sort: the entries in the order of a stable argsort
+//
+// The default of Tensor::sort, used by eigen and lean (libtorch calls its stable sort). The order
+// is found on the detached values, so the sorted values keep their gradients; equal entries keep
+// their order.
 //
 // Syntax:
-//           res = T.derived_sort(x, axis, descending);
+//           S = derived::sort(x, axis, descending);
 //
 // Inputs:
-//           x - a Tensor
-//           axis - a int
-//           descending - a bool
+//           x - a tensor (..., n, ...) of any shape
+//           axis - the axis, already checked
+//           descending - whether the largest entry comes first
 //
 // Outputs:
-//           res - a Tensor
+//           S - the sorted values (..., n, ...), the shape of x
 //
-// See also: tensor
+// See also: sort, argsort, derived_topk
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

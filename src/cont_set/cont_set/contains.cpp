@@ -1,15 +1,25 @@
-// contains - whether a set contains another one, as CORA's contSet.contains
+// contains - whether the first of two sets contains the second
+//
+// The table of binary_pairs() holds the pairs: a zonotope, a polytope, a constrained zonotope, a
+// bundle, a capsule and an ellipsoid each contain sets of a few classes, the empty set contains
+// only an empty one and the whole space contains every set (see the contains of the class). A pair
+// that is not in the table raises Error::noops, a negative tol Error::wrong_value and sets of
+// different dimension Error::dimension_mismatch. For a batch, every member must contain.
+//
+//           res = (S2 is a subset of S1 enlarged by tol)
 //
 // Syntax:
 //           res = contains(S1, S2);
 //           res = contains(S1, S2, tol);
 //
 // Inputs:
-//           S1, S2 - sets of one dimension
-//           tol - how far outside S2 may lie; default: the repository tolerance
+//           S1 - the containing set, of dimension n
+//           S2 - the set that may lie inside, of dimension n
+//           tol - how far S2 may lie outside S1, as the class of the pair relaxes it; default: the
+//             repository tolerance
 //
 // Outputs:
-//           res - true if S2 is a subset of S1 + tol * B_inf (B_inf the unit box)
+//           res - true if S2 lies inside S1 up to tol
 //
 // See also: registry, is_intersecting, Interval::contains
 

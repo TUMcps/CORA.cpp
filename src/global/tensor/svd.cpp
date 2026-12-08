@@ -1,15 +1,23 @@
-// svd - the svd of Tensor
+// svd - the reduced singular value decomposition of matrices
+//
+// A = U diag(s) V^T, k = min(n, m), with orthonormal columns of U and V and the singular values s
+// descending. The sign of every column is fixed: the entry of largest magnitude of the column of U
+// is positive (a tie takes the first), and the column of V follows, so the factors agree across
+// backends up to the rounding of a matrix norm (ops.def). eigen and lean use Eigen's one-sided
+// Jacobi SVD, torch libtorch's. A tensor of fewer than two axes raises Error::dimension_mismatch.
 //
 // Syntax:
-//           res = T.svd();
+//           [U, s, V] = A.svd();
 //
 // Inputs:
-//           -
+//           A - matrices (..., n, m)
 //
 // Outputs:
-//           res - a std::array<Tensor, 3>
+//           U - the left singular vectors as columns (..., n, k)
+//           s - the singular values, descending (..., k, 1)
+//           V - the right singular vectors as columns (..., m, k)
 //
-// See also: tensor
+// See also: pinv, matrix_rank, qr, eigh
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

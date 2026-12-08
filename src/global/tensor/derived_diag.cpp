@@ -1,15 +1,19 @@
-// derived_diag - the diag of derived
+// derived_diag - the portable diagonal matrix of a column
+//
+// The default of Tensor::diag (libtorch uses diag_embed, eigen and lean their own loop): entry (i,
+// j) of each matrix is the column's entry i where i = j, else 0, found by comparing the row index
+// with the column index. The shape is checked by Tensor::diag.
 //
 // Syntax:
-//           res = T.derived_diag(v);
+//           D = derived::diag(v);
 //
 // Inputs:
-//           v - a Tensor
+//           v - columns (..., n, 1)
 //
 // Outputs:
-//           res - a Tensor
+//           D - the diagonal matrices (..., n, n)
 //
-// See also: tensor
+// See also: diag, diagonal
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

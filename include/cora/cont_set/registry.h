@@ -1,19 +1,34 @@
 // registry - the binary operations between set classes: one table of (class, class) -> function
 //
-// plus, intersect (CORA's and), unite (or), convex_hull, cart_prod, contains, is_intersecting and
-// isequal between two sets of any classes go through one table indexed by the two
-// class ids: an O(1) lookup, no string compare and no dynamic_cast. A commutative operation is
-// stored once, the class of lower CORA precedence first, and its operands are swapped to match;
-// a pair that is not in the table raises Error::noops naming both classes. binary_pairs() lists
-// the table, for the documentation of which pairs work. Classes defined outside the library
-// (Python subclasses) register their pairs at run time by class name; those are looked up only
-// when the table has no entry.
+// plus, intersect, unite, convex_hull, cart_prod, contains, is_intersecting and isequal between
+// two sets of any classes go through one table indexed by the two class ids: an O(1) lookup, no
+// string compare and no dynamic_cast. A commutative operation is stored once, the class of lower
+// precedence first, and its operands are swapped to match; a pair that is not in the table
+// raises Error::noops naming both classes. binary_pairs() lists the table, for the documentation
+// of which pairs work. Classes defined outside the library (Python subclasses) register their pairs
+// at run time by class name; those are looked up only when the table has no entry.
 //
 // Syntax:
 //           Set S = plus(Z, I);
 //           Set S = Set(Z) + Set(I);
 //           bool b = contains(S1, S2, tol);
-//           bool same = (Set(Z) == Set(I));   for (const BinaryPair &p : binary_pairs()) ...
+//           bool same = (Set(Z) == Set(I));
+//           std::vector<BinaryPair> pairs = binary_pairs();
+//           register_binary(BinaryOp::plus, "Ball", "Zonotope", f);
+//
+// Inputs:
+//           Z - a zonotope
+//           I - a box
+//           S1 - a set
+//           S2 - a set of the dimension of S1
+//           tol - how far apart the sets may be, the repository tolerance if not given
+//           f - the function of the pair: a Set or a bool of the two operands (and tol)
+//
+// Outputs:
+//           S - the result of the entry for the classes of the operands
+//           b - whether S1 contains S2
+//           same - whether the two sets are equal
+//           pairs - the operation and the two class names of every implemented pair
 //
 // See also: cont_set/set.h, cont_set/cont_set.h
 
@@ -110,10 +125,10 @@ void register_binary(BinaryOp op, const std::string &left, const std::string &ri
 /// The Minkowski sum S1 + S2, in the class of the operand of lower precedence.
 Set plus(const ContSet &S1, const ContSet &S2);
 
-/// The intersection of S1 and S2 (CORA's and).
+/// The intersection of S1 and S2.
 Set intersect(const ContSet &S1, const ContSet &S2);
 
-/// A set that encloses the union of S1 and S2 (CORA's or).
+/// A set that encloses the union of S1 and S2.
 Set unite(const ContSet &S1, const ContSet &S2);
 
 /// A set that encloses the convex hull of S1 and S2.
@@ -133,7 +148,7 @@ bool is_intersecting(const ContSet &S1, const ContSet &S2, Tol tol = std::nullop
 /// the bounds of an interval, the center and generators of a zonotope).
 bool isequal(const ContSet &S1, const ContSet &S2, Tol tol = std::nullopt);
 
-/// CORA's eq and ne: isequal and its negation.
+/// Whether two sets are equal: isequal, with the check of the dimensions (the operator ==).
 bool eq(const ContSet &S1, const ContSet &S2, Tol tol = std::nullopt);
 
 /// Whether two sets differ, within the tolerance.
@@ -184,8 +199,8 @@ Set dispatch(BinaryOp op, const ContSet &S1, const ContSet &S2);
 /// The result of the predicate of op for two sets: the table, else the fallbacks.
 bool dispatch(BinaryOp op, const ContSet &S1, const ContSet &S2, Tol tol);
 
-/// CORA's and_, contains_ and isIntersecting_: the table's function for the classes of the
-/// operands, with no check.
+/// The intersection of S1 and S2 by the table's function for the classes of the operands, with no
+/// check of the dimensions.
 Set intersect_impl(const ContSet &S1, const ContSet &S2);
 
 /// Whether the first set contains the second, by the table of classes.

@@ -1,15 +1,21 @@
-// support_function - the support of a set in a direction, checked, as CORA's supportFunc
+// support_function - the largest value of a linear function over a set
 //
-// The class's support_function_impl is CORA's supportFunc_.
+// The class computes it from its data: a closed formula for a zonotope, a capsule, an ellipsoid and
+// a box, a linear program for a polytope or a constrained zonotope with constraints, an upper bound
+// for a polynomial zonotope. The empty set has -Inf along every direction; the whole space has Inf
+// along every direction but zero. Error::dimension_mismatch if d is not a vector of dimension n.
+//
+//           rho(d) = max_{x in S} d'x
 //
 // Syntax:
-//           val = S.support_function(d);
+//           rho = S.support_function(d);
 //
 // Inputs:
-//           d - direction (..., n) of the dimension n of S
+//           S - a set of dimension n
+//           d - the direction (..., n)
 //
 // Outputs:
-//           val - max_{x in S} d'x, (...)
+//           rho - the support function value (...)
 //
 // See also: interval, Zonotope::support_function_impl
 

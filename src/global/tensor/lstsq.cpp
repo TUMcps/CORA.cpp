@@ -1,15 +1,20 @@
-// lstsq - the lstsq of Tensor
+// lstsq - the least-squares solution of A X = B
+//
+// With the reduced decomposition A = Q R, solves R X = Q^T B, which minimizes ||A X - B|| for A of
+// full column rank (n >= m; for n < m, R is not square and solve raises Error::dimension_mismatch).
+// The sums are those of qr, solve and matmul.
 //
 // Syntax:
-//           res = T.lstsq(B);
+//           X = A.lstsq(B);
 //
 // Inputs:
-//           B - a Tensor
+//           A - matrices (..., n, m) of full column rank
+//           B - right-hand sides (..., n, k)
 //
 // Outputs:
-//           res - a Tensor
+//           X - the solutions (..., m, k)
 //
-// See also: tensor
+// See also: qr, solve, pinv
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

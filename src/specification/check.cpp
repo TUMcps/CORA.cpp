@@ -1,26 +1,36 @@
-// check - whether a set satisfies a specification, as CORA's specification.check
+// check - whether a set, a sequence of sets, a reach set or points satisfy a specification
 //
-// A safe set S holds for R iff S.contains(R); an unsafe set S holds iff !S.is_intersecting(R); an
-// invariant S holds iff S.is_intersecting(R).
-// Both are the set classes' own operations through the binary registry (cora::sets::contains,
-// cora::sets::is_intersecting), so the exactness is theirs: a Polytope decides a zonotope, a box, a
-// constrained zonotope or a bundle exactly by support functions or a linear program. A pair of
-// classes without an operation is Error::noops. A custom specification asks its predicate, once
-// for the whole set. A batch of sets is not supported.
+// A safe set S holds for R if S contains R; an unsafe set S if S and R do not intersect; an
+// invariant S if they intersect. Both are the set classes' own operations through the binary
+// registry, so the exactness is theirs; a pair of classes without an operation is Error::noops. A
+// custom specification asks its predicate, once for the whole set; a logic one is
+// Error::not_supported (it is checked on traces). A timed specification holds for a set that exists
+// outside its window, and needs the time of R (Error::special_error). A reach set is checked step
+// by step, in the window only if there is one; a window outside the horizon is a violation. The
+// points form converts the set to a polytope (Error::noops for a class that has no conversion).
 //
 // Syntax:
 //           ok = spec.check(R);
 //           ok = spec.check(R, {t0, t1});
 //           ok = spec.check(reach_set);
+//           ok = spec.check(reach_set, tol);
+//           ok = spec.check_points(points);
 //           ok = spec.check_points(points, times);
 //
 // Inputs:
-//           R - any set, over the times t0..t1 (needed by a timed specification)
-//           points - (N, n) points, with times: none, one, or one per point
-//           reach_set - a ReachSet
+//           spec - a specification, with a set for check_points
+//           R - a set of the dimension of the set of the specification, not a batch
+//           t0 - start of the time R exists over
+//           t1 - end of the time R exists over, t0 <= t1
+//           reach_set - a ReachSet of sets; its time_interval sets if it has any, else its
+//             time_point sets
+//           tol - tolerance of the time comparisons, nonnegative; default: the repository tolerance
+//           points - the points (N, n), one per row
+//           times - the time of each point: none, one for all, or one per point (N); a timed
+//             specification needs them
 //
 // Outputs:
-//           ok - whether R (every set of the sequence) satisfies the specification
+//           ok - whether R, every step of the reach set, or every point satisfies the specification
 //
 // See also: Specification::first_violation, Polytope::contains, Polytope::is_intersecting
 
@@ -73,7 +83,7 @@ bool aux_contains(const TimeSpan &window, double t, double tol) {
     return window.first - tol <= t && t <= window.second + tol;
 }
 
-/// The time of step j of a reach set (CORA's reachSet stores it with every set).
+/// The time of step j of a reach set: stored with the step, else j times the time step.
 template <class S>
 double aux_step_time(const ReachSet<S> &R, std::size_t j) {
     return R.time.empty() ? static_cast<double>(j) * R.time_step : R.time[j];
@@ -114,8 +124,8 @@ bool aux_all_hold(const std::vector<S> &sets, const F &ok) {
 }
 
 /// Whether the sets of the steps that meet the window satisfy the specification, each against the
-/// set that stands for it; a window outside the horizon is a violation (CORA: find(R, 'time') is
-/// empty), and the window of one instant takes the time point on the border of the step.
+/// set that stands for it; a window outside the horizon is a violation, and the window of one
+/// instant takes the time point on the border of the step.
 template <class S, class F>
 bool aux_window_holds(const ReachSet<S> &R, const std::vector<S> &sets, const TimeSpan &window,
                       double tol, const F &ok) {

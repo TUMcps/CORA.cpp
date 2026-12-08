@@ -1,17 +1,64 @@
-// stl - signal temporal logic formulas and their arithmetic, as CORA's stl
+// stl - signal temporal logic formulas and their arithmetic
 //
-// A formula of signal temporal logic over the state x of a trace: true, false, a comparison of two
-// arithmetic expressions, ~, &, |, until, release, finally, globally and next, with closed time
-// windows (CORA's `implies` builds ~a | b and has no node of its own). Both classes are immutable
-// values that share their sub-formulas. The syntax and every operation follow CORALean's float
-// definitions of STL.Expr and STL.Tree (Specification/STL/), with the numbers and times doubles at
-// nearest rounding; CORA's single stl class is split into StlExpr (the arithmetic, never a
-// formula) and Stl (the formula), so an operation on the wrong kind cannot be written.
+//           phi = e1 op e2 | ~phi | phi & phi | phi | phi | X[a] phi | O[I] phi | phi O[I] phi
+//
+// A formula of signal temporal logic over the state x of a trace: true, false, the comparison of
+// two arithmetic expressions (sums, differences, products and integer powers of variables and
+// numbers) and the operators ~, &, |, next X, finally F, globally G (O[I] phi) and until U, release
+// R (phi O[I] phi), with time windows I (the openness of their ends is ignored). implies builds ~a
+// | b and has no node of its own. Both classes are immutable values that share their sub-formulas.
+// StlExpr is the arithmetic and never a formula, Stl the formula, so an operation on the wrong kind
+// cannot be written.
 //
 // Syntax:
-//           auto x = StlExpr::variables("x", 2);   (x1, x2: StlExpr)
-//           Stl phi = (x[0] < 5.0) & (x[0] - x[1] >= 0.0).finally(StlInterval(0, 2));
-//           Stl psi = phi.until(Stl(true), StlInterval(1, 3));
+//           StlExpr e(c);
+//           StlExpr e = StlExpr::variable(name, index);
+//           std::vector<StlExpr> x = StlExpr::variables(name, n);
+//           StlExpr e = a + b;
+//           StlExpr e = a - b;
+//           StlExpr e = a * b;
+//           StlExpr e = a.power(k);
+//           Stl phi(value);
+//           Stl phi = Stl::compare(op, a, b);
+//           Stl phi = a < b;
+//           Stl phi = a <= b;
+//           Stl phi = a > b;
+//           Stl phi = a >= b;
+//           Stl phi = ~psi;
+//           Stl phi = psi & chi;
+//           Stl phi = psi | chi;
+//           Stl phi = psi.implies(chi);
+//           Stl phi = psi.next(delay);
+//           Stl phi = psi.finally(time);
+//           Stl phi = psi.globally(time);
+//           Stl phi = psi.until(chi, time);
+//           Stl phi = psi.release(chi, time);
+//
+// Inputs:
+//           c - a number, the value of the expression
+//           name - the name of a variable, or the stem of n variables name1, ..., namen; not empty
+//           index - the 0-based index of the state component the variable stands for
+//           n - the number of variables, at least 1 (otherwise Error::wrong_input_in_constructor)
+//           a - an expression
+//           b - an expression
+//           k - the exponent of a power, an integer (otherwise Error::not_supported)
+//           value - true or false, the formula that always or never holds
+//           op - the comparison:
+//             StlCmp::lt   <
+//             StlCmp::le   <=
+//             StlCmp::gt   >
+//             StlCmp::ge   >=
+//           psi - a formula
+//           chi - a formula
+//           delay - the time to wait, non-negative, not NaN (otherwise
+//             Error::wrong_input_in_constructor)
+//           time - the time window of the operator, not empty (otherwise Error::wrong_value)
+//
+// Outputs:
+//           e - the expression
+//           x - the n variables, the i-th of index i - 1
+//           phi - the formula; a comparison with a number on the right keeps its sides, one with a
+//             number on the left swaps them (dual comparison), two expressions become a - b op 0
 //
 // See also: specification/stl_interval.h
 //
@@ -40,6 +87,7 @@
 // CORA: specification/@stl/isequal.m
 // CORA: specification/@stl/modelCheckTrace.m
 // CORA: specification/@stl/robustness.m
+// CORALean: Specification/STL/STL.lean
 
 #pragma once
 
@@ -60,7 +108,7 @@ namespace cora::specification {
 class Stl;
 struct StlAccess;
 
-/// A comparison of a predicate: <, <=, >, >= (CORALean's STL.Cmp).
+/// A comparison of a predicate: <, <=, >, >=.
 enum class StlCmp {
     /// The comparison <.
     lt,
@@ -78,11 +126,11 @@ StlCmp stl_cmp_dual(StlCmp op);
 /// The comparison that holds exactly where op does not.
 StlCmp stl_cmp_negate(StlCmp op);
 
-/// The names ordered as CORA's getVariables does: shortest first, then alphabetically, each once.
+/// The names ordered shortest first, then alphabetically, each once.
 void stl_sort_names(std::vector<std::string> &names);
 
-/// Whether the formula is turned into normal form from an already negation-normal formula
-/// (CORA's `nnf` flag of conjunctiveNormalForm and disjunctiveNormalForm).
+/// Whether a normal form starts from the formula as it is or from one that is in negation normal
+/// form already (the flag of conjunctive_normal_form and disjunctive_normal_form).
 enum class StlNnf {
     /// Compute the negation normal form.
     compute,
@@ -107,17 +155,17 @@ enum class StlExprKind {
 };
 
 /// An arithmetic expression over the state: a variable x(i), a number, and sums, differences,
-/// products and integer powers of them (CORALean's STL.Expr). A number converts to an expression.
+/// products and integer powers of them. A number converts to an expression.
 class StlExpr {
   public:
-    /// The number c (CORA: a numeric operand).
+    /// The number c.
     StlExpr(double c = 0.0);
 
-    /// The variable of that name and 0-based index (CORA names the i-th of stl('x', n) x<i+1>).
+    /// The variable of that name and 0-based index.
     static StlExpr variable(const std::string &name, int64_t index);
 
-    /// The n variables name1, ..., namen (CORA's stl(name, n)); Error::wrong_input_in_constructor
-    /// for an empty name or n < 1.
+    /// The n variables name1, ..., namen; Error::wrong_input_in_constructor for an empty name or
+    /// n < 1.
     static std::vector<StlExpr> variables(const std::string &name, int64_t n);
 
 
@@ -148,7 +196,7 @@ class StlExpr {
     std::vector<std::string> variable_names() const;
 
     /// Whether the expression is built from variables and numbers by sums, differences and
-    /// products with a number (the predicate is then linear, CORA's isLinearPredicate).
+    /// products with a number (a predicate of such expressions is linear).
     bool is_linear() const;
 
 
@@ -184,7 +232,7 @@ class StlExpr {
     /// Same structure; sums and products compare up to the order of their operands.
     bool isequal(const StlExpr &other) const;
 
-    /// "x1 + 2*x2", CORA's display of the expression.
+    /// The text of the expression, e.g. "x1 + 2*x2".
     std::string to_string() const;
 
   private:
@@ -221,9 +269,8 @@ enum class StlKind {
     next
 };
 
-/// The times of the atomic formulas of an identified formula (CORA's getTimes): entry id - 1 holds
-/// the times formula number id is looked at, as points or as time intervals; both lists have the
-/// same length.
+/// The times of the atomic formulas of an identified formula: entry id - 1 holds the times that
+/// formula number id is looked at, as points or as time intervals; both lists have the same length.
 struct StlTimes {
     /// The time intervals of the formula.
     std::vector<std::vector<StlInterval>> time_int;
@@ -231,16 +278,16 @@ struct StlTimes {
     std::vector<std::vector<double>> time_point;
 };
 
-/// A formula of signal temporal logic (CORALean's STL.Tree).
+/// A formula of signal temporal logic.
 class Stl {
   public:
-    /// The formula true or false (CORA's stl(true), stl(false)).
+    /// The formula true or false.
     explicit Stl(bool value);
 
 
     // Construction --------------------------------------------------------------------------------
 
-    /// The comparison `e1 op e2` with the sides arranged as lt, le, gt, ge do (CORA's lt.m).
+    /// The comparison `e1 op e2` with the sides arranged as lt, le, gt, ge do.
     static Stl compare(StlCmp op, const StlExpr &e1, const StlExpr &e2);
 
     /// ~this, this & other, this | other, ~this | other.
@@ -260,7 +307,7 @@ class Stl {
     Stl next(double a) const;
 
     /// F[time] this, G[time] this, this U[time] other, this R[time] other; the window must not be
-    /// empty (Error::wrong_value), its ends' openness is ignored as CORALean does.
+    /// empty (Error::wrong_value), the openness of its ends is ignored.
     Stl finally(const StlInterval &time) const;
 
     /// The formula that holds globally over a time interval.
@@ -272,7 +319,7 @@ class Stl {
     /// The formula that releases another formula, over a time interval.
     Stl release(const Stl &other, const StlInterval &time) const;
 
-    /// The same formula carrying the identifier id (CORA's id of an atomic sub-formula).
+    /// The same formula carrying the identifier id of an atomic sub-formula.
     Stl with_id(int64_t id) const;
 
 
@@ -314,8 +361,8 @@ class Stl {
 
     // Operations ----------------------------------------------------------------------------------
 
-    /// Same structure; and, or and comparisons' operands compare as isequal of CORA, window bounds
-    /// by value (identifiers are ignored).
+    /// Same structure; the operands of and and or compare in either order, window bounds by value
+    /// (identifiers are ignored).
     bool isequal(const Stl &other) const;
 
     /// The names of the variables in the formula, shortest name first, then alphabetically.
@@ -367,12 +414,12 @@ class Stl {
     /// Error::not_supported.
     bool model_check_trace(const Tensor &x, const std::vector<double> &t) const;
 
-    /// The robustness of the trace (CORA's robustness on x, t): positive if it satisfies the
+    /// The robustness of the trace x at the times t: positive if it satisfies the
     /// formula, negative if not, the distance of the predicates' states to the boundary
     /// at best; a trace not uniformly sampled is interpolated linearly.
     double robustness(const Tensor &x, const std::vector<double> &t) const;
 
-    /// CORA's display: "(x1 < 5 & F[0, 2](x2 >= 0))".
+    /// The text of the formula, e.g. "((x1 < 5) & F[0, 2](x2 >= 0))".
     std::string to_string() const;
 
     /// Whether two formulas are equal.

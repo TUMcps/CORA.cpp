@@ -1,15 +1,18 @@
-// diagonal - the diagonal of Tensor
+// diagonal - the diagonal of matrices, as a column
+//
+// Entry i of the column is entry (i, i) of the matrix, for i below min(n, m); the batch axes stay.
+// A tensor of fewer than two axes raises Error::dimension_mismatch.
 //
 // Syntax:
-//           res = T.diagonal();
+//           d = A.diagonal();
 //
 // Inputs:
-//           -
+//           A - matrices (..., n, m)
 //
 // Outputs:
-//           res - a Tensor
+//           d - the diagonals (..., min(n, m), 1)
 //
-// See also: tensor
+// See also: diag, tril, triu
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

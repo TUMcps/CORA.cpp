@@ -1,15 +1,21 @@
-// expm - the expm of Tensor
+// expm - the default of the backend's matrix exponential
+//
+// Tensor::expm calls the backend: eigen uses Eigen's matrix exponential, libtorch matrix_exp (with
+// a hand-written backward pass for the backend option ",custom_backward"), and lean raises
+// Error::special_error, since CORALean's exponential is an interval Taylor series that no point
+// function reproduces. A backend that does not override it gets this default, derived::expm: the
+// scaling and squaring of Higham's method with a Pade approximant of degree 13.
 //
 // Syntax:
-//           res = T.expm();
+//           E = A.expm();
 //
 // Inputs:
-//           -
+//           A - square matrices (..., n, n)
 //
 // Outputs:
-//           res - a Tensor::Ptr
+//           E - the matrix exponentials e^A (..., n, n)
 //
-// See also: tensor
+// See also: derived_expm, matmul, solve
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

@@ -1,13 +1,19 @@
 // desugar - the formula over until and the logic only
 //
+// The temporal operators are written with until: release as ~(~phi U ~psi), finally as true U phi,
+// globally as ~(true U ~phi) and next X[a] as true U[a, a] phi, each with the window of the
+// operator. The comparisons, true, false, ~, & and | are kept.
+//
+//           phi R psi = ~(~phi U ~psi),   F phi = true U phi,   G phi = ~(true U ~phi)
+//
 // Syntax:
 //           res = phi.desugar();
 //
 // Inputs:
-//           none
+//           phi - a formula
 //
 // Outputs:
-//           res - until, &, |, ~ and the comparisons: release, finally, globally and next rewritten
+//           res - the formula with until, &, |, ~, comparisons and constants only
 //
 // See also: stl.h
 

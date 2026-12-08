@@ -1,15 +1,22 @@
-// matmul - the matmul of Tensor
+// matmul - the matrix product of two tensors
+//
+// The last two axes are the matrices, (..., n, k) times (..., k, m); the batch axes broadcast as in
+// NumPy. A tensor of fewer than two axes or different inner sizes raises Error::dimension_mismatch.
+// The operands must share backend, device and dtype. The sums differ in rounding: lean nests them
+// to the right from zero as the CORALean oracle does, eigen uses Eigen's product kernel, torch
+// libtorch's; they agree up to the rounding of a sum (ops.def).
 //
 // Syntax:
-//           res = T.matmul(o);
+//           R = T.matmul(o);
 //
 // Inputs:
-//           o - a Tensor
+//           T - matrices (..., n, k)
+//           o - matrices (..., k, m); its batch broadcasts with that of T
 //
 // Outputs:
-//           res - a Tensor
+//           R - the products (..., n, m)
 //
-// See also: tensor
+// See also: solve, kron, tensor
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026

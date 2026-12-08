@@ -1,14 +1,19 @@
 // negation_normal_form - the formula with negations only at the comparisons
 //
+// ~ is pushed to the leaves by the duals: & and | swap, finally and globally swap, until and
+// release swap, next stays, true and false swap, and a negated comparison becomes the comparison
+// that fails (< to >=, <= to >, > to <=, >= to <), with its sides unchanged.
+//
+//           ~(phi U psi) = ~phi R ~psi,   ~F phi = G ~phi
+//
 // Syntax:
 //           res = phi.negation_normal_form();
 //
 // Inputs:
-//           none
+//           phi - a formula
 //
 // Outputs:
-//           res - the formula where ~ is pushed to the leaves; a negated comparison is the
-//             comparison that fails
+//           res - the formula without ~
 //
 // See also: stl.h
 
@@ -33,7 +38,7 @@ namespace cora::specification {
 namespace {
 
 /// aux_recursive(obj, neg): the formula, negated if neg, in negation normal form. A negated
-/// comparison becomes the one that fails (CORA swaps the sides and keeps the strictness).
+/// comparison becomes the one that fails (docs/cora-differences.md).
 Stl aux_push(const Stl &phi, bool neg) {
     const auto both = [&](StlKind k, const Stl &a, const Stl &b) {
         return k == StlKind::and_ ? a.and_(b) : a.or_(b);

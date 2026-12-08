@@ -1,16 +1,21 @@
-// tril - the tril of Tensor
+// tril - the lower triangle of matrices
+//
+// Keeps the entries (i, j) with j - i <= k and sets the others to 0: k = 0 is the main diagonal and
+// below, a positive k adds upper diagonals. The batch axes stay. A tensor of fewer than two axes
+// raises Error::wrong_value (its axis -2 does not exist).
 //
 // Syntax:
-//           res = T.tril();
-//           res = T.tril(k);
+//           L = A.tril();
+//           L = A.tril(k);
 //
 // Inputs:
-//           k - a int64_t
+//           A - matrices (..., n, m)
+//           k - the diagonal: 0 the main one, positive above, negative below; default 0
 //
 // Outputs:
-//           res - a Tensor
+//           L - the lower triangles (..., n, m)
 //
-// See also: tensor
+// See also: triu, diagonal
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

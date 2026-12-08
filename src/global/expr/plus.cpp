@@ -1,16 +1,19 @@
-// plus - the sum of two Expr, with constants folded
+// plus - the sum of two expressions, with constants folded
+//
+// 0 + b is b, a + 0 is a, two constants add to a constant; otherwise a node of the tree. The
+// operator a + b calls it.
 //
 // Syntax:
-//           c = plus(a, b);
+//           s = plus(a, b);
 //
 // Inputs:
-//           a - an Expr
-//           b - an Expr
+//           a - an expression
+//           b - an expression
 //
 // Outputs:
-//           c - an Expr
+//           s - the expression a + b
 //
-// See also: expr, operators
+// See also: times, rdivide, operators
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026

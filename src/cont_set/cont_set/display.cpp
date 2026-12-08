@@ -1,14 +1,18 @@
-// display - the text that describes a set, as CORA's contSet.display
+// display - the text that describes a set
+//
+// Each class writes its name, its dimension and its data: a zonotope its center and generators, a
+// box its bounds per coordinate, an interval matrix both bound matrices. The operator << of a
+// stream prints this text.
 //
 // Syntax:
 //           text = S.display();
 //           std::cout << S;
 //
 // Inputs:
-//           S - set
+//           S - a set
 //
 // Outputs:
-//           text - its class, dimension and parameters (a batch: only their shape)
+//           text - the class, the dimension and the data of the set
 //
 // See also: Zonotope::display_impl, Interval::display_impl
 

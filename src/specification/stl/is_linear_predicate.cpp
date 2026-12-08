@@ -1,15 +1,18 @@
 // is_linear_predicate - whether a formula is a conjunction of linear comparisons
 //
+// A comparison of two linear expressions is one; & of two linear predicates is one; nothing else
+// is.
+//
 // Syntax:
-//           bool b = phi.is_linear_predicate();
+//           b = phi.is_linear_predicate();
 //
 // Inputs:
-//           none
+//           phi - a formula
 //
 // Outputs:
-//           b - whether it is built from comparisons of linear expressions and & only
+//           b - whether phi is built from comparisons of linear expressions and & only
 //
-// See also: stl.h
+// See also: stl.h, is_predicate
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026

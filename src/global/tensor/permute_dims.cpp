@@ -1,15 +1,21 @@
-// permute_dims - the permute_dims of Tensor
+// permute_dims - a tensor with its axes in another order
+//
+// Axis i of the result is axis axes[i] of T: the shape is permuted, and entry (i0, i1, ...) of the
+// result is that of T at the indices put back in their places. Every axis is named exactly once;
+// negative axes count from the end. A missing, repeated or nonexistent axis raises
+// Error::wrong_value. The backends agree exactly.
 //
 // Syntax:
-//           res = T.permute_dims(axes);
+//           P = T.permute_dims(axes);
 //
 // Inputs:
-//           axes - a std::vector<int>
+//           T - a tensor (n0, n1, ...) of any shape
+//           axes - the axes of T in the order of the result, as many as T has
 //
 // Outputs:
-//           res - a Tensor
+//           P - the permuted tensor (...): axis i of P is axis axes[i] of T
 //
-// See also: tensor
+// See also: matrix_transpose, reshape
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026

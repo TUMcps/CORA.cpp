@@ -1,15 +1,21 @@
-// qr - the qr of Tensor
+// qr - the reduced QR decomposition of matrices
+//
+// A = Q R with orthonormal columns of Q and R upper triangular, k = min(n, m). The signs are fixed:
+// every column of Q is flipped with its row of R where the diagonal entry of R is negative, so
+// diag(R) is nonnegative and the factors agree across backends up to the rounding of a matrix norm
+// (ops.def). A tensor of fewer than two axes raises Error::dimension_mismatch.
 //
 // Syntax:
-//           res = T.qr();
+//           [Q, R] = A.qr();
 //
 // Inputs:
-//           -
+//           A - matrices (..., n, m)
 //
 // Outputs:
-//           res - a std::pair<Tensor, Tensor>
+//           Q - the orthonormal factors (..., n, k)
+//           R - the triangular factors (..., k, m)
 //
-// See also: tensor
+// See also: lstsq, svd, solve
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

@@ -1,18 +1,28 @@
-// conv_transpose2d - the conv_transpose2d of Tensor
+// conv_transpose2d - the transpose of conv2d, the adjoint of the convolution
+//
+// Maps rows of a convolution's outputs back to its input: it is the matrix transpose of the linear
+// map that conv2d applies to an input of H x W pixels, so each input pixel sums the kernel entries
+// of all output pixels that read it. The rows must be a convolution's outputs for that input size:
+// the Ho and Wo that conv2d would give, else Error::dimension_mismatch (also for the shapes and
+// spec values that conv2d rejects). The operands must share backend, device and dtype. libtorch
+// calls its own transposed convolution; eigen and lean scatter the patches and sum them.
 //
 // Syntax:
-//           res = T.conv_transpose2d(kernel, size_);
-//           res = T.conv_transpose2d(kernel, size_, spec);
+//           X = Y.conv_transpose2d(kernel, size);
+//           X = Y.conv_transpose2d(kernel, size, spec);
 //
 // Inputs:
-//           kernel - a Tensor
-//           size_ - a std::array<int64_t, 2>
-//           spec - a ConvSpec
+//           Y - the rows of the convolution's outputs (N, O, Ho, Wo)
+//           kernel - the convolution kernel (O, C / groups, kh, kw)
+//           size - the height and the width (H, W) of the convolution's input
+//           spec - the strides and the dilations as (height, width), the padding as (top, left,
+//             bottom, right) and the groups; default: strides and dilations 1, no padding, one
+//             group
 //
 // Outputs:
-//           res - a Tensor
+//           X - the images (N, C, H, W), C = kernel channels times groups
 //
-// See also: tensor
+// See also: conv2d, matmul
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026

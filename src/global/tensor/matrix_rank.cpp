@@ -1,16 +1,23 @@
-// matrix_rank - the matrix_rank of Tensor
+// matrix_rank - the rank of a matrix: the singular values above a bound
+//
+// The number of singular values (by svd) that exceed the bound: tol if given, else max(n, m) eps
+// times the largest singular value, eps the machine epsilon of the dtype. The zero matrix has rank
+// 0. A tensor that needs gradients is detached first, with a warning once per process
+// (Error::not_supported under GradientsScope). A tensor that is not one matrix of two axes raises
+// Error::wrong_value.
 //
 // Syntax:
-//           res = T.matrix_rank();
-//           res = T.matrix_rank(tol);
+//           r = A.matrix_rank();
+//           r = A.matrix_rank(tol);
 //
 // Inputs:
-//           tol - a double
+//           A - one matrix (n, m)
+//           tol - the bound on the singular values, absolute; a negative value takes the default
 //
 // Outputs:
-//           res - a int64_t
+//           r - the rank, an integer from 0 to min(n, m)
 //
-// See also: tensor
+// See also: svd, pinv
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

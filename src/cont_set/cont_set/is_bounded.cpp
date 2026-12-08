@@ -1,13 +1,18 @@
-// is_bounded - whether a set is bounded, as CORA's contSet.isBounded
+// is_bounded - whether a set is bounded
+//
+// A zonotope, a capsule, an ellipsoid, a constrained zonotope, a bundle, a polynomial zonotope, a
+// polygon and the empty set are always bounded; a box is unless a bound is infinite; a polytope is
+// if its support function is finite along enough directions; the whole space is bounded only in
+// R^0. Error::noops for a class without it. For a batch, every member must be bounded.
 //
 // Syntax:
 //           res = S.is_bounded();
 //
 // Inputs:
-//           S - set
+//           S - a set
 //
 // Outputs:
-//           res - true if the set lies in a ball; for a batch, if every member does
+//           res - true if the set lies in a ball
 //
 // See also: is_full_dim, Interval::is_bounded, Zonotope::is_bounded
 

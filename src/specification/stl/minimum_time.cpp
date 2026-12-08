@@ -1,13 +1,19 @@
 // minimum_time - the earliest time a formula looks at
 //
+// next adds its delay, finally and globally their window start (without looking inside), ~ passes
+// the time on, & and | take the smaller operand, and until, release and a comparison are at the
+// time reached (the start of the window of an until is not added).
+//
+//           t = min over the paths of the sum of the delays and the window starts
+//
 // Syntax:
 //           t = phi.minimum_time();
 //
 // Inputs:
-//           none
+//           phi - a formula
 //
 // Outputs:
-//           t - the sum of the window starts along the shallowest path
+//           t - the earliest time
 //
 // See also: stl.h
 
@@ -35,7 +41,7 @@ namespace {
 /// aux_recursive(obj, time): the earliest time below the node, the time already passed being time.
 double aux_earliest(const Stl &phi, double time) {
     const StlKind k = phi.kind();
-    // the operators that move the time on, in the order of CORA's branches
+    // the operators that move the time on
     if (k == StlKind::next) {
         return aux_earliest(phi.lhs(), phi.from() + time);
     }

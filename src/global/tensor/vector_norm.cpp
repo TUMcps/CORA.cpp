@@ -1,18 +1,24 @@
-// vector_norm - the vector_norm of Tensor
+// vector_norm - the norm of vectors along an axis, the default of a backend
+//
+// The 1-norm, the 2-norm or the infinity norm of each line along the axis (Norm::fro is the
+// 2-norm). The default is derived::vector_norm; libtorch overrides it with linalg_vector_norm. The
+// sums round as the backend's sum does (ops.def: within the rounding of a sum, factor 2).
 //
 // Syntax:
-//           res = T.vector_norm(ord, axis);
-//           res = T.vector_norm(ord, axis, keepdims);
+//           n = T.vector_norm(ord, axis);
+//           n = T.vector_norm(ord, axis, keepdims);
 //
 // Inputs:
-//           ord - a Norm
-//           axis - a int
-//           keepdims - a bool
+//           T - a tensor (..., n, ...) of any shape
+//           ord - the norm: Tensor::Norm::one, two, inf or fro
+//           axis - the axis, negative counts from the end; outside the axes raises
+//             Error::wrong_value
+//           keepdims - whether the axis stays with size 1; default false
 //
 // Outputs:
-//           res - a Tensor
+//           n - the norms (...), the shape of T without the axis (size 1 there if keepdims)
 //
-// See also: tensor
+// See also: matrix_norm, derived_vector_norm
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026

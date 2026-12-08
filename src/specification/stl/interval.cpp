@@ -1,15 +1,18 @@
-// interval - the interval of Stl
+// interval - the time window of a formula
+//
+// The window of a finally, globally, until or release; the point [a, a] of a next. The window of
+// any other formula is the empty interval.
 //
 // Syntax:
-//           res = S.interval();
+//           I = phi.interval();
 //
 // Inputs:
-//           -
+//           phi - a formula
 //
 // Outputs:
-//           res - a StlInterval
+//           I - the window (StlInterval)
 //
-// See also: stl
+// See also: stl.h
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026

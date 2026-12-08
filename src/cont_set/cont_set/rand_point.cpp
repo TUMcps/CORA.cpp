@@ -1,16 +1,23 @@
-// rand_point - random points of a set, checked, as CORA's contSet.randPoint
+// rand_point - random points of a set
+//
+// The class draws the points with the generator: a box uniformly per coordinate, a zonotope and a
+// polynomial zonotope by random factors, a polytope and a constrained zonotope by random convex
+// weights of their vertices, an ellipsoid as the image of a point of a ball, a polygon uniformly by
+// area, the whole space from the standard normal distribution; the empty set gives no point. The
+// class also decides what a batch does. Error::wrong_value for a negative N.
 //
 // Syntax:
-//           x = S.rand_point(N, rng);
+//           P = S.rand_point(N, rng);
 //
 // Inputs:
-//           N - number of points, nonnegative
-//           rng - the random numbers
+//           S - a set of dimension n
+//           N - the number of points, nonnegative
+//           rng - the random number generator; its seed makes the points repeatable
 //
 // Outputs:
-//           x - N points of S as columns (..., n, N)
+//           P - the points as rows (..., N, n)
 //
-// See also: Zonotope::rand_point, Interval::rand_point_impl
+// See also: Zonotope::rand_point, Interval::rand_point
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026

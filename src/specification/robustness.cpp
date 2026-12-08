@@ -1,12 +1,13 @@
-// robustness - how robustly points satisfy a specification, as CORA's robustness
+// robustness - the signed distance of points to the boundary of a specification
 //
-// The signed distance of a point to the boundary of the specification's set: positive where the
-// point satisfies a safe set or invariant (the distance to the nearest facet hyperplane, rows
-// normalized) or violates nothing, negative where it does not (the distance to the set: to the one
-// violated hyperplane, to the vertex of n violated hyperplanes, else the 1-norm distance by a
-// linear program); an unsafe set reverses the signs. Equalities of the set are two inequalities
-// (CORA ignores them: a point off the set of a lower dimension gets 0). A custom specification is
-// Error::not_supported. Values of a trajectory count only inside the window of the specification.
+// The set of the specification is converted to a polytope. A point inside a safe set or an
+// invariant has the distance to the nearest facet hyperplane (rows normalized), positive. A point
+// outside has minus its distance to the set: to the one violated hyperplane, to the vertex of n
+// violated hyperplanes, else the 1-norm distance by a linear program. An unsafe set reverses the
+// signs. Equalities count as two inequalities. For a trajectory only the points inside the window
+// count; if none is, the trajectory is interpolated at the center of the window. A custom or logic
+// specification is Error::not_supported, a timed one without one time per point
+// Error::special_error. For a list, the least value.
 //
 // Syntax:
 //           values = robustness(spec, points);
@@ -15,14 +16,14 @@
 //           val = robustness(specs, points, times);
 //
 // Inputs:
-//           spec - a specification (or a list: the least value)
-//           points - (N, n), one point per row
-//           times - one time per point
-//           specs - a list of Specification
+//           spec - a specification with a set
+//           specs - a list of specifications with sets
+//           points - the points (N, n), one per row
+//           times - the time of each point, one per point
 //
 // Outputs:
-//           values - one value per point
-//           val - the least value over the points in the window
+//           values - the robustness of each point (N), the least over the list for a list
+//           val - the least robustness over the points in the window, Inf if there is none
 //
 // See also: Specification::check_points
 
@@ -160,7 +161,7 @@ double aux_distance_one_norm(const Halfspaces &H, const std::vector<double> &p) 
     return r.fval;
 }
 
-/// The distance of the point p outside {x | C x <= d} (CORA's aux_distancePolyPoint).
+/// The distance of the point p outside {x | C x <= d}.
 double aux_distance(const Halfspaces &H, const std::vector<double> &p) {
     const std::size_t n = static_cast<std::size_t>(H.n), m = H.d.size();
     std::vector<std::size_t> violated;

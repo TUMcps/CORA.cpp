@@ -1,13 +1,16 @@
-// supremum - the upper bound of the interval and whether it belongs to it
+// supremum - the upper bound of a time interval and whether it belongs to it
+//
+// The pair of the upper bound and whether the upper end is closed (never for an infinite bound).
+// The empty interval gives (NaN, true).
 //
 // Syntax:
-//           StlEndpoint e = I.supremum();
+//           e = I.supremum();
 //
 // Inputs:
-//           (none)
+//           I - a time interval
 //
 // Outputs:
-//           e - the bound and whether it is attained
+//           e - the upper bound and whether it is attained (StlEndpoint)
 //
 // See also: stl_interval.h
 

@@ -1,12 +1,26 @@
 // ops - the table of Tensor operations (ops.def) and the gradient policy
 //
-// A not_differentiable operation given a tensor that needs gradients computes on the detached
-// tensor and warns once per operation ("CORA:notDifferentiable"); under GradientsScope it is an
-// error instead. A mask (a comparison, isnan, isinf, isfinite) is piecewise: it carries no gradient
-// and never comes here.
+// The table lists every operation with its kind (core, derived or fused), whether it has a gradient
+// and how closely the backends agree on it. A not_differentiable operation given a tensor that
+// needs gradients computes on the detached tensor and warns once per operation and process
+// ("CORA:notDifferentiable"); under GradientsScope it raises Error::not_supported instead. A mask
+// (a comparison, isnan, isinf, isfinite) is piecewise: it carries no gradient and never comes here.
 //
 // Syntax:
-//           for (const OpInfo &op : tensor_ops()) ...;   GradientsScope strict;
+//           rows = tensor_ops();
+//           row = op_info(op);
+//           GradientsScope scope();
+//           GradientsScope scope(strict);
+//
+// Inputs:
+//           op - the operation, one of TensorOp
+//           strict - whether a not_differentiable operation on a tensor that needs gradients raises
+//             instead of warning; default true; the mode holds on this thread until the scope ends
+//
+// Outputs:
+//           rows - the rows of ops.def, in the order of TensorOp
+//           row - the row of the operation: name, kind, gradient, agreement, its factor k and
+//             summary
 //
 // See also: ops.def, tensor.h, docs/tensor.md
 

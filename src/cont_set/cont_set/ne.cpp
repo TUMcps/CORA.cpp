@@ -1,4 +1,7 @@
-// ne - whether two sets differ, as CORA's contSet.ne
+// ne - whether two sets differ, for the operator !=
+//
+// It negates eq: the same table lookup, the same checks of the dimensions and of tol, and
+// Error::noops for a pair of classes that has no isequal.
 //
 // Syntax:
 //           res = ne(S1, S2);
@@ -6,11 +9,13 @@
 //           res = (S1 != S2);
 //
 // Inputs:
-//           S1, S2 - sets of one dimension
-//           tol - as isequal; default: the repository tolerance
+//           S1 - a set of dimension n
+//           S2 - a set of dimension n
+//           tol - how far apart the parts of the sets may be, as isequal; default: the repository
+//             tolerance
 //
 // Outputs:
-//           res - not isequal(S1, S2, tol)
+//           res - true if the sets are not equal, not isequal(S1, S2, tol)
 //
 // See also: isequal, eq
 

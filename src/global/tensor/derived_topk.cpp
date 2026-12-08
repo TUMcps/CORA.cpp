@@ -1,18 +1,23 @@
-// derived_topk - the topk of derived
+// derived_topk - the portable k largest or smallest entries: the first k of a stable argsort
+//
+// The default of Tensor::topk, used by every built-in backend. The k indices come first in the
+// sorting order (descending for the largest), so equal entries are taken in index order; the values
+// are taken at them, keeping their gradients. k is checked by Tensor::topk.
 //
 // Syntax:
-//           res = T.derived_topk(x, k, axis, largest);
+//           [values, indices] = derived::topk(x, k, axis, largest);
 //
 // Inputs:
-//           x - a Tensor
-//           k - a int64_t
-//           axis - a int
-//           largest - a bool
+//           x - a tensor (..., n, ...) of any shape
+//           k - the number of entries, 0 to n
+//           axis - the axis, already checked
+//           largest - whether the largest entries are taken, else the smallest
 //
 // Outputs:
-//           res - a std::pair<Tensor, Tensor>
+//           values - the k entries (..., k, ...), in sorted order
+//           indices - their positions along the axis (..., k, ...), in the dtype of x
 //
-// See also: tensor
+// See also: topk, derived_sort
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

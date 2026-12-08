@@ -1,13 +1,20 @@
-// interval - the interval hull of a set, as CORA's contSet.interval
+// interval - the interval hull of a set
+//
+// The class gives the smallest axis-aligned box that contains its set where it can (a zonotope, a
+// capsule, an ellipsoid, a polytope, a constrained zonotope by linear programs); a bundle gives the
+// intersection of the boxes of its members and a polynomial zonotope the box of its enclosing
+// zonotope, which are enclosures only. The box of the empty set is the empty box.
+//
+//           I = [min_x x_i, max_x x_i] over x in S, per coordinate i
 //
 // Syntax:
 //           I = S.interval();
 //
 // Inputs:
-//           S - set
+//           S - a set of dimension n
 //
 // Outputs:
-//           I - the smallest axis-aligned box that contains S
+//           I - a box of dimension n that contains S
 //
 // See also: support_function, Zonotope::interval_impl
 

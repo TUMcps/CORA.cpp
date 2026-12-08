@@ -1,4 +1,9 @@
-// eq - whether two sets are equal, as CORA's contSet.eq
+// eq - whether two sets are equal, for the operator ==
+//
+// It is isequal looked up in the table of binary_pairs() for the classes of the operands, with the
+// check of the dimensions and of tol. A pair that is not in the table raises Error::noops, so S1 ==
+// S2 raises for a pair whose classes have no isequal. What tol relaxes is the class's: the bounds
+// of a box, the center and generators of a zonotope.
 //
 // Syntax:
 //           res = eq(S1, S2);
@@ -6,8 +11,10 @@
 //           res = (S1 == S2);
 //
 // Inputs:
-//           S1, S2 - sets of one dimension
-//           tol - as isequal; default: the repository tolerance
+//           S1 - a set of dimension n
+//           S2 - a set of dimension n
+//           tol - how far apart the parts of the sets may be, as isequal; default: the repository
+//             tolerance
 //
 // Outputs:
 //           res - isequal(S1, S2, tol)

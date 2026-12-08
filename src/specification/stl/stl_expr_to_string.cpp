@@ -1,15 +1,21 @@
-// stl_expr_to_string - the to_string of StlExpr
+// stl_expr_to_string - the text of an expression
+//
+// Variables by name, numbers as MATLAB's num2str writes them (integers plainly, else at least five
+// significant digits), sums and differences as "a + b" and "a - b", products as "a*b" and powers as
+// "a^k", the base bracketed if it is a sum, difference or product. The operands of a sum,
+// difference and product are not bracketed.
 //
 // Syntax:
-//           res = S.stl_expr_to_string();
+//           text = e.to_string();
+//           std::cout << e;
 //
 // Inputs:
-//           -
+//           e - an expression
 //
 // Outputs:
-//           res - a std::string
+//           text - the expression as text, e.g. "x1 + 2*x2"
 //
-// See also: stl
+// See also: stl.h, to_string
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026

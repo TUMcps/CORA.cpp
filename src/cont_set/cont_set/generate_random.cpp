@@ -1,19 +1,23 @@
-// generate_random - a random set of an admissible class, as CORA's contSet.generateRandom
+// generate_random - a random set of one of the admissible classes
 //
-// One of the admissible classes is drawn uniformly.
+// One of the admissible classes is drawn uniformly, then a random set of it of the given dimension.
+// Only "interval" and "zonotope" are implemented (another name is Error::not_supported).
+// Error::wrong_value for no class or a dimension below 1.
 //
 // Syntax:
 //           Set S = ContSet::generate_random(rng);
-//           Set S = ContSet::generate_random(rng, 3);
-//           Set S = ContSet::generate_random(rng, 3, {"interval"});
+//           Set S = ContSet::generate_random(rng, n);
+//           Set S = ContSet::generate_random(rng, n, admissible);
 //
 // Inputs:
-//           rng - random numbers (seedable)
-//           dimension - default uniform in 1..10
-//           admissible - CORA names of the classes to draw from ("interval", "zonotope")
+//           rng - the random number generator; its seed makes the set repeatable
+//           n - the dimension of the set (default: uniform in 1..10)
+//           admissible - the classes to draw from:
+//             "interval"   a box, Interval::generate_random
+//             "zonotope"   Zonotope::generate_random
 //
 // Outputs:
-//           S - Interval::generate_random(rng, dimension) or the Zonotope one
+//           S - the random set
 //
 // See also: Interval::generate_random, Zonotope::generate_random
 

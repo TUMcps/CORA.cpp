@@ -94,7 +94,7 @@ enum class ExprOp {
     neg,
     /// A power with a constant exponent.
     pow,
-    /// A power with a constant base.
+    /// A power with a real constant exponent.
     rpow,
     /// The sine.
     sin,
@@ -242,7 +242,8 @@ Expr operator-(const Expr &a);
 
 /// a^n for an integer n.
 Expr pow(const Expr &a, int n);
-/// a^p for a real p (an integer p is the power above); a must be positive where it is evaluated.
+/// a^p for a real p (an integer p is the power above); a must be positive (nonnegative for p > 0)
+/// where it is enclosed.
 Expr pow(const Expr &a, double p);
 /// The square root, a^(1/2).
 Expr sqrt(const Expr &a);

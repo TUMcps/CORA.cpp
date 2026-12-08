@@ -1,14 +1,24 @@
-// unite - the union of two sets, enclosed, as CORA's contSet.or
+// unite - a set that contains the union of two sets
+//
+// The function of the pair of classes decides, found in the table of binary_pairs(); a pair that is
+// not in it raises Error::noops, sets of different dimension Error::dimension_mismatch. A box gives
+// the smallest box around both, a zonotope an enclosing zonotope, a polytope the convex hull, a
+// constrained zonotope an enclosing constrained zonotope without constraints and a bundle the
+// enclosure through its constrained zonotope; a polygon is exact (the pieces of both). Two proper
+// ellipsoids need a solver (Error::not_supported).
+//
+//           S contains S1 u S2
 //
 // Syntax:
 //           S = unite(S1, S2);
 //           S = Set(S1) | Set(S2);
 //
 // Inputs:
-//           S1, S2 - sets of one dimension
+//           S1 - a set of dimension n
+//           S2 - a set of dimension n
 //
 // Outputs:
-//           S - a set that contains S1 ∪ S2
+//           S - the union or an enclosure of it, in the class the pair returns
 //
 // See also: registry, intersect, convex_hull
 

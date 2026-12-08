@@ -1,13 +1,16 @@
-// infimum - the lower bound of the interval and whether it belongs to it
+// infimum - the lower bound of a time interval and whether it belongs to it
+//
+// The pair of the lower bound and whether the lower end is closed. The empty interval gives (NaN,
+// true).
 //
 // Syntax:
-//           StlEndpoint e = I.infimum();
+//           e = I.infimum();
 //
 // Inputs:
-//           (none)
+//           I - a time interval
 //
 // Outputs:
-//           e - the bound and whether it is attained
+//           e - the lower bound and whether it is attained (StlEndpoint)
 //
 // See also: stl_interval.h
 

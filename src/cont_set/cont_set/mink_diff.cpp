@@ -1,17 +1,24 @@
-// mink_diff - the Minkowski difference of two sets, as CORA's contSet.minkDiff
+// mink_diff - the Minkowski difference of two sets
 //
-// Interval takes "inner" and "exact"; Zonotope "approx", "inner", "outer", ...
+// The class of the first set decides which methods it offers (a box "inner" and "exact", a zonotope
+// "approx", "inner", "outer" and "exact", a polytope and a constrained zonotope "exact" and inner
+// variants) and which sets it takes as S2 (an ellipsoid only a vector or an ellipsoid). A method
+// the class does not have is its error. Error::noops for a class without mink_diff_impl,
+// Error::dimension_mismatch for sets of different dimension.
+//
+//           R = S - S2 = {x | x + S2 in S}
 //
 // Syntax:
 //           R = S.mink_diff(S2);
 //           R = S.mink_diff(S2, method);
 //
 // Inputs:
-//           S, S2 - sets of one dimension
-//           method - the algorithm of the class of S; default: the class's own
+//           S - a set of dimension n
+//           S2 - the set to subtract, of dimension n
+//           method - the algorithm of the class of S; default: the class's own, see its mink_diff
 //
 // Outputs:
-//           R - {x | x + S2 in S}, or an inner or outer approximation as the class defines
+//           R - the difference, or an inner or outer approximation as the method says
 //
 // See also: minus, Interval::mink_diff, Zonotope::mink_diff
 

@@ -1,15 +1,19 @@
-// flip - the flip of Tensor
+// flip - a tensor reversed along an axis
+//
+// Entry i of each line along the axis becomes entry n - 1 - i. The result has the shape of T.
 //
 // Syntax:
-//           res = T.flip(axis);
+//           F = T.flip(axis);
 //
 // Inputs:
-//           axis - a int
+//           T - a tensor (..., n, ...) of any shape
+//           axis - the axis, negative counts from the end; outside the axes raises
+//             Error::wrong_value
 //
 // Outputs:
-//           res - a Tensor
+//           F - the reversed tensor (..., n, ...), the shape of T
 //
-// See also: tensor
+// See also: tile, take
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

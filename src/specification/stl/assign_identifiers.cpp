@@ -1,14 +1,18 @@
 // assign_identifiers - the formula with its non-temporal parts numbered
 //
+// The formula is walked left to right; every maximal sub-formula without a temporal operator gets
+// an identifier 1, 2, ... (with_id) and is added to the list. The operators around them (~, &, |,
+// next, finally, globally, until, release) are rebuilt on the numbered parts.
+//
 // Syntax:
-//           [res, list] = phi.assign_identifiers();
+//           auto [numbered, parts] = phi.assign_identifiers();
 //
 // Inputs:
-//           none
+//           phi - a formula
 //
 // Outputs:
-//           res - the formula, each maximal non-temporal sub-formula carrying its id 1, 2, ...
-//           list - those sub-formulas in the order of the ids
+//           numbered - the formula, each maximal non-temporal sub-formula carrying its id 1, 2, ...
+//           parts - those sub-formulas, numbered, in the order of the ids
 //
 // See also: stl.h
 

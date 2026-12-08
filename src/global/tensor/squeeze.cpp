@@ -1,15 +1,19 @@
-// squeeze - the squeeze of Tensor
+// squeeze - a tensor without an axis of size 1
+//
+// The axis is removed and the other axes keep their order, so the entries stay. An axis of another
+// size or a nonexistent axis raises Error::wrong_value.
 //
 // Syntax:
-//           res = T.squeeze(axis);
+//           S = T.squeeze(axis);
 //
 // Inputs:
-//           axis - a int
+//           T - a tensor (..., 1, ...) with the size 1 along the axis
+//           axis - the axis, negative counts from the end
 //
 // Outputs:
-//           res - a Tensor
+//           S - the squeezed tensor (...), the shape of T without that axis
 //
-// See also: tensor
+// See also: expand_dims, reshape
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

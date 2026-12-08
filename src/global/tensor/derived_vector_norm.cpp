@@ -1,18 +1,22 @@
-// derived_vector_norm - the vector_norm of derived
+// derived_vector_norm - the portable norm of vectors along an axis: 1, 2 or infinity
+//
+// The default of Tensor::vector_norm, used by eigen and lean (libtorch calls linalg_vector_norm).
+// Norm::one is the sum of the absolute values, Norm::inf the largest absolute value, Norm::two and
+// Norm::fro the square root of the sum of the squares.
 //
 // Syntax:
-//           res = T.derived_vector_norm(x, ord, axis, keepdims);
+//           n = derived::vector_norm(x, ord, axis, keepdims);
 //
 // Inputs:
-//           x - a Tensor
-//           ord - a Tensor::Norm
-//           axis - a int
-//           keepdims - a bool
+//           x - a tensor (..., n, ...) of any shape
+//           ord - the norm: Tensor::Norm::one, two, inf or fro
+//           axis - the axis, already checked
+//           keepdims - whether the axis stays with size 1
 //
 // Outputs:
-//           res - a Tensor
+//           n - the norms, the shape of x without the axis (size 1 there if keepdims)
 //
-// See also: tensor
+// See also: vector_norm, derived_matrix_norm
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

@@ -1,14 +1,22 @@
-// linear_map - the image of a set under a matrix, as CORA's contSet.mtimes with a matrix
+// linear_map - the image of a set under a matrix
+//
+// The class maps its data: the image is exact for a zonotope, an ellipsoid, a polytope, a
+// constrained zonotope and a polygon, the smallest box of the image for a box, and an enclosure for
+// a capsule (the radius grows by the Frobenius norm of M) and for a bundle (member by member). The
+// result has m dimensions. Error::dimension_mismatch if M has fewer than two axes or its last axis
+// is not n;  Error::noops for a class without linear_map_impl.
+//
+//           R = M S = {M x | x in S}
 //
 // Syntax:
 //           R = S.linear_map(M);
 //
 // Inputs:
-//           S - set of dimension n
-//           M - matrix (..., m, n)
+//           S - a set of dimension n
+//           M - the matrix (..., m, n)
 //
 // Outputs:
-//           R - M S, a set of dimension m in the class of S (a box: the hull of the image)
+//           R - the image of dimension m, in the class of S
 //
 // See also: Interval::linear_map, Zonotope::linear_map
 

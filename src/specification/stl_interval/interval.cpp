@@ -1,13 +1,16 @@
-// interval - the closed Interval of the bounds of the interval
+// interval - the closed interval of the bounds of a time interval
+//
+// The ends are ignored: the result is the one-dimensional box [lower, upper], also for an interval
+// with open ends. The empty time interval gives the empty box.
 //
 // Syntax:
-//           Interval J = I.interval();
+//           J = I.interval();
 //
 // Inputs:
-//           (none)
+//           I - a time interval
 //
 // Outputs:
-//           J - the closed one-dimensional Interval
+//           J - the closed one-dimensional Interval [lower, upper]
 //
 // See also: stl_interval.h
 

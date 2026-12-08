@@ -1,17 +1,12 @@
-// cont_set - the abstract set, as CORA's contSet
+// cont_set - the abstract set: what every set class offers
 //
 // Every set class derives from it; code that needs only what it offers (a specification, a
 // plot, a simulation) takes any set. An operation has a public, non-virtual entry point here
 // that checks its input once (InputChecks, an aux_check_inputs helper) and calls the class's
-// protected
-// `<operation>_impl`, which checks nothing: CORA's supportFunc and supportFunc_. Sets are
-// immutable values: an operation returns a new set. They run on every Tensor backend and
-// batch wherever the backend does; a point is (..., n), N points are (..., N, n) (#163).
-//
-// Syntax:
-//           Tensor v = S.support_function(d);
-//           Interval I = S.interval();
-//           Set P = S.project(d);
+// protected `<operation>_impl`, which checks nothing: support_function and
+// support_function_impl. Sets are immutable values: an operation returns a new set. They run on
+// every Tensor backend and batch wherever the backend does; a point is (..., n), N points are
+// (..., N, n) (#163). A class that does not implement an operation raises Error::noops.
 //
 // See also: cont_set/set.h, cont_set/registry.h, cont_set/zonotope/zonotope.h
 
@@ -67,14 +62,14 @@ using Point3 = std::array<double, 3>;
 
 // Classes -----------------------------------------------------------------------------------------
 
-/// The set classes of CORA, in CORA's order of precedence (the lowest first); the binary
-/// registry is indexed by them. Not every class is implemented yet.
+/// The set classes, in the order of precedence (the lowest first); the binary registry is indexed
+/// by them. Not every class is implemented yet.
 enum class ClassId : unsigned char {
     /// The empty set.
     empty_set,
     /// The whole space.
     fullspace,
-    /// A polygon (CORA's polygon).
+    /// A polygon.
     polygon,
     /// A level set.
     level_set,
@@ -112,7 +107,8 @@ constexpr const char *class_name(ClassId id) noexcept {
     return names[static_cast<int>(id)];
 }
 
-/// CORA's precedence of the class: of two operands, the lower one implements the operation.
+/// The precedence of the class: of two operands, the one of lower precedence implements the
+/// operation.
 constexpr int precedence(ClassId id) noexcept {
     constexpr int values[] = {0, 10, 15, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 1000};
     return values[static_cast<int>(id)];
@@ -121,7 +117,7 @@ constexpr int precedence(ClassId id) noexcept {
 
 // The Abstract Set --------------------------------------------------------------------------------
 
-/// The abstract set: what every set class offers, in the style of CORA's contSet.
+/// The abstract set: what every set class offers.
 class ContSet {
   public:
     /// Deletes a set through a pointer to the abstract class.
@@ -163,7 +159,7 @@ class ContSet {
     /// The vertices of a three-dimensional set, one list per batch member, in no particular order.
     std::vector<std::vector<Point3>> vertices_3d() const;
 
-    /// A description of the set as text, as CORA displays it: what `std::cout << S` prints.
+    /// A description of the set as text: what `std::cout << S` prints.
     std::string display() const;
 
 
@@ -177,10 +173,10 @@ class ContSet {
     bool is_full_dim(Tol tol = std::nullopt) const;
 
     /// A set of at most `order` times the dimension generators that encloses the set (Girard's
-    /// method, CORA's default); order >= 1.
+    /// method); order >= 1.
     Set reduce(int order = 1) const;
 
-    /// The image under the matrix M (..., m, n) (CORA's mtimes(M, S)), in the class of the set.
+    /// The image M S under the matrix M (..., m, n), in the class of the set.
     Set linear_map(const Tensor &M) const;
 
     /// The set scaled about its center by factor, a number or a vector (..., n): the center
@@ -190,41 +186,41 @@ class ContSet {
     /// The set scaled about its center by one number for every coordinate.
     Set enlarge(double factor) const;
 
-    /// The set shifted by -p for a point p (..., n), and for the static form -S + p (CORA's
-    /// minus with a vector); the Minkowski difference is mink_diff.
+    /// The set shifted by -p for a point p (..., n), and for the static form -S + p; the Minkowski
+    /// difference is mink_diff.
     Set minus(const Tensor &p) const;
 
-    /// The set -S + p for a point p, as CORA's minus(p, S).
+    /// The set -S + p for a point p.
     static Set minus(const Tensor &p, const ContSet &S);
 
-    /// -S, in the class of S (CORA's uminus: -1 * S).
+    /// -S = -1 * S, in the class of S.
     Set uminus() const;
 
-    /// S itself (CORA's uplus).
+    /// S itself.
     Set uplus() const;
 
-    /// The set scaled coordinate by coordinate, diag(factor) * S (CORA's times, S .* factor):
+    /// The set scaled coordinate by coordinate, diag(factor) * S:
     /// factor is a number or a vector (..., n).
     Set times(const Tensor &factor) const;
 
     /// The set scaled coordinate by coordinate by one number.
     Set times(double factor) const;
 
-    /// The set without redundancy (CORA's compact): method names a variant of the class, tol
+    /// The set without redundancy: method names a variant of the class, tol
     /// relaxes "is zero" and "is parallel". Error::noops for a class without it.
     Set compact(const std::optional<std::string> &method = std::nullopt,
                 Tol tol = std::nullopt) const;
 
-    /// The Minkowski difference {x | x + S2 in this set} (CORA's minkDiff); type picks the
+    /// The Minkowski difference {x | x + S2 in this set}; the method picks the
     /// algorithm of the class (default: the class's own), Error::noops for a pair without one.
     Set mink_diff(const ContSet &S2, const std::optional<std::string> &method = std::nullopt) const;
 
     /// The projections onto the blocks of coordinates [first, last] (0-based, both inclusive),
-    /// one set per block, as CORA's decompose.
+    /// one set per block.
     std::vector<Set> decompose(const std::vector<std::array<int64_t, 2>> &blocks) const;
 
     /// The set in N dimensions with coordinate proj[j] (0-based) the j-th coordinate of this set
-    /// and 0 elsewhere (CORA's projectHighDim_: I(:, proj) * S).
+    /// and 0 elsewhere: I(:, proj) * S.
     Set project_high_dim(int64_t N, const std::vector<int64_t> &proj) const;
 
     /// The orthogonal projection onto the hyperplane {x | c'x = d} for a normal c (..., n) of
@@ -232,20 +228,20 @@ class ContSet {
     Set project_on_hyperplane(const Tensor &c, const Tensor &d) const;
 
     /// The set in N >= n dimensions with its coordinate j at position proj[j] (0-based, default
-    /// 0..n-1): CORA's lift. A class defines what the other coordinates are: unbounded for a
+    /// 0..n-1). A class defines what the other coordinates are: unbounded for a
     /// box, absent for a zonotope, which therefore needs N = n and a permutation.
     Set lift(int64_t N, const std::optional<std::vector<int64_t>> &proj = std::nullopt) const;
 
-    /// An upper bound (...) of the norm of the points (CORA's norm): type one, two, inf or
+    /// An upper bound (...) of the norm of the points: type one, two, inf or
     /// fro; method "ub" (default), "exact" or "ub_convex", of which a class offers what its norm_
     /// has. The empty set has norm -Inf.
     Tensor norm(Tensor::Norm type = Tensor::Norm::two, const std::string &method = "ub") const;
 
-    /// A set that encloses this one and S2 (CORA's enclose): the class of this set, which takes
+    /// A set that encloses this one and S2: the class of this set, which takes
     /// the operand it can (a box and a box, a zonotope and a zonotope); Error::noops otherwise.
     Set enclose(const ContSet &S2) const;
 
-    /// A random set of one of the admissible classes (CORA names: "interval", "zonotope"), of
+    /// A random set of one of the admissible classes ("interval", "zonotope"), of
     /// dimension n (default: uniform in 1..10), drawn with rng.
     static Set generate_random(Rng &rng, std::optional<int64_t> dimension = std::nullopt,
                                const std::vector<std::string> &admissible = {"interval",
@@ -262,7 +258,7 @@ class ContSet {
     /// The name of a class defined outside the library (ClassId::custom).
     virtual std::string custom_class_name() const { return "ContSet"; }
 
-    // The unchecked implementations (CORA's supportFunc_, ...): the inputs are valid.
+    // The unchecked implementations: the inputs are valid.
     virtual int64_t dim_impl() const = 0;
     virtual Tensor center_impl() const = 0;
     virtual Tensor support_function_impl(const Tensor &d) const = 0;
@@ -273,36 +269,34 @@ class ContSet {
     virtual std::vector<std::vector<Point3>> vertices_3d_impl() const = 0;
     virtual std::string display_impl() const = 0;
 
-    // The unchecked forms that a class may implement; CORA's contSet raises noops for the rest.
+    // The unchecked forms that a class may implement; the others raise Error::noops.
     virtual bool is_bounded_impl() const;
     virtual bool is_full_dim_impl(Tol tol) const;
     virtual Set reduce_impl(int order) const;
     virtual Set linear_map_impl(const Tensor &M) const;
     /// The set translated by v (..., n): the plus of a set and a vector.
     virtual Set translate_impl(const Tensor &v) const;
-    /// CORA's uminus: -1 * S, which a class with its own negation overrides.
+    /// -1 * S, which a class with its own negation overrides.
     virtual Set uminus_impl() const;
-    /// CORA's uplus: S translated by -0, which leaves every number as it is.
+    /// S translated by -0, which leaves every number as it is.
     virtual Set uplus_impl() const;
-    /// CORA's times: diag(factor) * S for factor (..., n), which a class with its own
-
-    /// product overrides.
+    /// diag(factor) * S for factor (..., n), which a class with its own product overrides.
     virtual Set times_impl(const Tensor &factor) const;
     /// The methods of the class's compact, which the entry checks together with tol; none: the
-    /// class returns itself whatever the arguments (CORA returns before reading them).
+    /// class returns itself whatever the arguments (they are not read).
     virtual std::optional<std::vector<std::string>> compact_methods_impl() const;
-    /// CORA's compact_ of the class, with the method and tolerance as given by the caller.
+    /// The compact of the class, with the method and tolerance as given by the caller.
     virtual Set compact_impl(const std::optional<std::string> &method, Tol tol) const;
-    /// CORA's enlarge: the generic formula, which a class with a cheaper one overrides.
+    /// The generic enlarge formula, which a class with a cheaper one overrides.
     virtual Set enlarge_impl(const Tensor &factor) const;
     virtual Set mink_diff_impl(const ContSet &S2, const std::optional<std::string> &method) const;
-    /// CORA's projectHighDim_: I(:, proj) * S, which a class with a cheaper one overrides.
+    /// I(:, proj) * S, which a class with a cheaper one overrides.
     virtual Set project_high_dim_impl(int64_t N, const std::vector<int64_t> &proj) const;
-    /// CORA's lift_ (proj has one valid position per coordinate); noops for a class without it.
+    /// The lift (proj has one valid position per coordinate); noops for a class without it.
     virtual Set lift_impl(int64_t N, const std::vector<int64_t> &proj) const;
-    /// CORA's norm_ (type and method are valid); noops for a class without it.
+    /// The norm (type and method are valid); noops for a class without it.
     virtual Tensor norm_impl(Tensor::Norm type, const std::string &method) const;
-    /// CORA's enclose of two sets; noops for a class that cannot take the class of S2.
+    /// The enclosure of two sets; noops for a class that cannot take the class of S2.
     virtual Set enclose_impl(const ContSet &S2) const;
 
     /// The empty members (see empty_mask), set by the class's constructor.
@@ -312,7 +306,7 @@ class ContSet {
     ClassId id_;
 };
 
-/// Prints the description of the set, as CORA displays it.
+/// Prints the description of the set.
 inline std::ostream &operator<<(std::ostream &out, const ContSet &S) { return out << S.display(); }
 
 namespace detail {
@@ -330,7 +324,7 @@ template <class T>
     CORA_FAIL(Error::not_supported, message);
 }
 
-/// Refuses a method of contains or is_intersecting other than CORA's "exact" and "approx" (a
+/// Refuses a method of contains or is_intersecting other than "exact" and "approx" (a
 /// class with one algorithm answers both alike); `operation` names the predicate.
 inline void check_predicate_method(const std::string &method, const char *operation) {
     if (method != "exact" && method != "approx") {

@@ -1,15 +1,21 @@
-// unary - the unary of Tensor
+// unary - an elementwise function of a tensor, on an rvalue
+//
+// The overload for a tensor that is about to be discarded: for a function that is not a test
+// (negative to atanh), if nobody else holds the memory and the backend can, the result is written
+// into it; otherwise the const overload makes a new tensor. The tests (isnan, isinf, isfinite)
+// always make a new tensor: 1 where they hold, else 0, without gradient.
 //
 // Syntax:
-//           res = T.unary(op);
+//           R = std::move(T).unary(op);
 //
 // Inputs:
-//           op - an Unary
+//           T - a tensor of any shape
+//           op - the function, one of Tensor::Unary
 //
 // Outputs:
-//           res - a Tensor
+//           R - the values (...), the shape of T
 //
-// See also: tensor
+// See also: binary, scalar_op
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026

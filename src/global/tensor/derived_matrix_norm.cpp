@@ -1,16 +1,21 @@
-// derived_matrix_norm - the matrix_norm of derived
+// derived_matrix_norm - the portable norm of matrices: 1, 2, infinity or Frobenius
+//
+// The default of Tensor::matrix_norm, used by eigen and lean (libtorch calls linalg_matrix_norm).
+// Norm::one is the largest column sum of the absolute values, Norm::inf the largest row sum,
+// Norm::fro the square root of the sum of the squares, Norm::two the largest singular value (by
+// svd). A tensor of fewer than two axes raises Error::dimension_mismatch.
 //
 // Syntax:
-//           res = T.derived_matrix_norm(A, ord);
+//           n = derived::matrix_norm(A, ord);
 //
 // Inputs:
-//           A - a Tensor
-//           ord - a Tensor::Norm
+//           A - matrices (..., n, m)
+//           ord - the norm: Tensor::Norm::one, two, inf or fro
 //
 // Outputs:
-//           res - a Tensor
+//           n - the norms (..., 1, 1)
 //
-// See also: tensor
+// See also: matrix_norm, derived_vector_norm
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

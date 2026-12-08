@@ -1,13 +1,19 @@
-// to_left - the times from 0 up to the start of the interval
+// to_left - the times from 0 up to the start of a time interval
+//
+// The result ends where I begins and leaves out that bound if I includes it: [0, lb) for I = [lb,
+// ub]; the bound is part of the result if I excludes it. It is empty where nothing lies before I.
+// Error::empty_set for the empty interval.
+//
+//           K = {t >= 0 | t < s for every s in I}
 //
 // Syntax:
 //           K = I.to_left();
 //
 // Inputs:
-//           (none)
+//           I - a time interval
 //
 // Outputs:
-//           K - the times before the interval
+//           K - the times before I
 //
 // See also: stl_interval.h
 

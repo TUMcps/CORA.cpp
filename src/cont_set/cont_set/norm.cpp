@@ -1,7 +1,11 @@
-// norm - an upper bound on the norm of the points of a set, as CORA's contSet.norm
+// norm - the largest norm of the points of a set, or an upper bound of it
 //
-// Which types and modes a class offers is its own (a box ignores the method). Error::noops for a
-// class without it.
+// Which types and methods a class offers is its own: a zonotope bounds by the norm of its box, an
+// ellipsoid only the 2-norm around the origin, a box the exact norm of its farthest points,
+// whatever the method. The empty set has the norm -Inf. Error::wrong_value for an unknown method,
+// Error::noops for a class without norm_impl.
+//
+//           val >= max_{x in S} ||x||
 //
 // Syntax:
 //           val = S.norm();
@@ -9,11 +13,15 @@
 //           val = S.norm(type, method);
 //
 // Inputs:
-//           S - set
-//           type - one, two (default), inf or fro; method - "ub" (default), "exact" or "ub_convex"
+//           S - a set
+//           type - which norm: one, two (default), inf or fro (Tensor::Norm)
+//           method - how the bound is computed:
+//             "ub"          (default) an upper bound
+//             "exact"       the exact value, where the class has it
+//             "ub_convex"   an upper bound by a convex program, where the class has it
 //
 // Outputs:
-//           val - the bound, (...); -Inf for the empty set
+//           val - the norm or its bound (...), -Inf for the empty set
 //
 // See also: Interval::norm, Zonotope::norm
 

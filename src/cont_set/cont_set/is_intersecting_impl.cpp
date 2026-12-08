@@ -1,16 +1,18 @@
-// is_intersecting_impl - whether two sets intersect, unchecked, as CORA's isIntersecting_
+// is_intersecting_impl - whether two sets meet, by the table of classes, without a check
 //
-// Error::noops without a pair.
+// Looks up the pair of classes in the table and calls its function; the dimensions and tol are not
+// checked (is_intersecting does that). Error::noops for a pair that is not in the table.
 //
 // Syntax:
 //           res = detail::is_intersecting_impl(S1, S2, tol);
 //
 // Inputs:
-//           S1, S2 - sets of one dimension
-//           tol - as is_intersecting (not checked)
+//           S1 - a set of dimension n, not checked
+//           S2 - a set of dimension n, not checked
+//           tol - as in is_intersecting, not checked
 //
 // Outputs:
-//           res - what the table has for the classes, as is_intersecting
+//           res - what the function of the pair answers, as is_intersecting
 //
 // See also: is_intersecting, registry
 

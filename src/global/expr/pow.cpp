@@ -1,18 +1,25 @@
-// pow - the pow of Expr
+// pow - the power of an expression: an integer or a real power
+//
+// An integer exponent n (also a real one that is integral with |p| < 1e9) gives a^n: a^0 is the
+// constant 1 and a^1 is a, otherwise a node that holds n. Its range knows the sign of the base: an
+// even power of a range that holds 0 starts at 0, and a negative power needs a range without 0
+// (Error::out_of_domain). Any other real exponent p gives the constant if a is a constant, else a
+// node that evaluates a^p on tensors (the square root for p = 1/2) and over a range needs a > 0, or
+// a >= 0 for p > 0, else Error::out_of_domain.
 //
 // Syntax:
-//           res = pow(a, n);
-//           res = pow(a, p);
+//           b = pow(a, n);
+//           b = pow(a, p);
 //
 // Inputs:
-//           a - an Expr
-//           n - a int
-//           p - a number
+//           a - an expression, the base
+//           n - the exponent, an integer
+//           p - the exponent, a real number
 //
 // Outputs:
-//           res - an Expr
+//           b - the expression a^n or a^p
 //
-// See also: expr
+// See also: sqrt, square, exp
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026

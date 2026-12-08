@@ -1,19 +1,29 @@
-// derived_conv_lists - the conv_lists of derived
+// derived_conv_lists - the index lists of a convolution of H x W pixels with a kh x kw kernel
+//
+// For every kernel offset and output pixel, the input pixel it reads (or the padding), and for
+// every input pixel the entries of the patches that read it. Both are in the row-major numbering of
+// the pixels (row * W + column); the padding and an unused entry take the index one past the last.
+// The lists are those of conv2d and conv_transpose2d; an output without a pixel gives empty lists.
 //
 // Syntax:
-//           res = T.derived_conv_lists(H, W, kh, kw, spec);
+//           lists = derived::conv_lists(H, W, kh, kw, spec);
 //
 // Inputs:
-//           H - a int64_t
-//           W - a int64_t
-//           kh - a int64_t
-//           kw - a int64_t
-//           spec - a Tensor::ConvSpec
+//           H - the height of the input, in pixels
+//           W - the width of the input, in pixels
+//           kh - the height of the kernel
+//           kw - the width of the kernel
+//           spec - the strides and the dilations as (height, width), the padding as (top, left,
+//             bottom, right) and the groups
 //
 // Outputs:
-//           res - a derived::ConvLists
+//           lists - the struct ConvLists with Ho - the height of the output Wo - the width of the
+//             output patch - per offset (row-major in kh, kw), then per output pixel, the input
+//             pixel or H W col2im - per input pixel, `fold` patch entries (offset * Ho Wo + output
+//             pixel), padded with Ho Wo kh kw fold - the largest number of patch entries of one
+//             input pixel, at least 1
 //
-// See also: tensor
+// See also: derived_conv2d, derived_conv_transpose2d
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

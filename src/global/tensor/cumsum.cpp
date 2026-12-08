@@ -1,15 +1,21 @@
-// cumsum - the cumsum of Tensor
+// cumsum - the running sum of a tensor along an axis
+//
+// Entry i of each line along the axis is the sum of its entries 0 to i. The result has the shape of
+// T. On the lean backend the sums nest to the right as in the CORALean oracle; eigen and libtorch
+// agree with it up to the rounding of a sum (ops.def).
 //
 // Syntax:
-//           res = T.cumsum(axis);
+//           S = T.cumsum(axis);
 //
 // Inputs:
-//           axis - a int
+//           T - a tensor (..., n, ...) of any shape
+//           axis - the axis, negative counts from the end; outside the axes raises
+//             Error::wrong_value
 //
 // Outputs:
-//           res - a Tensor
+//           S - the running sums (..., n, ...), the shape of T
 //
-// See also: tensor
+// See also: sum, tensor
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
