@@ -125,7 +125,7 @@ void aux_increment(std::size_t &start, std::size_t &middle, std::size_t &end, st
 }
 
 /// The rows of two normalized halfspaces: parallel ones keep the smaller offset, anti-parallel
-/// ones that miss each other are empty (CORA's aux_twoHalfspaces); true if empty.
+/// ones that miss each other are empty; true if empty.
 bool aux_two_halfspaces(HostH &H) {
     const double dot = priv_dot(H.A[0], H.A[1]);
     if (aux_same(dot, 1.0)) {
@@ -199,12 +199,23 @@ void aux_remove_parallel(HostH &H, std::vector<double> &angles) {
 
 // nD ----------------------------------------------------------------------------------------------
 
+/// The products of all pairs of the rows: dot[i][j] = rows[i] . rows[j].
+Rows aux_gram(const Rows &rows) {
+    Rows dot(rows.size(), Row(rows.size()));
+    for (std::size_t i = 0; i < rows.size(); ++i) {
+        for (std::size_t j = 0; j < rows.size(); ++j) {
+            dot[i][j] = priv_dot(rows[i], rows[j]);
+        }
+    }
+    return dot;
+}
+
 /// The rows that are aligned with the row i (same normal up to eps), by the products `dot`.
-std::vector<bool> aux_aligned(const HostH &H, const Rows &dot, std::size_t i) {
-    std::vector<bool> aligned(H.A.size(), true);
-    for (std::size_t j = 0; j < H.A.size(); ++j) {
-        for (std::size_t k = 0; k < H.A[i].size(); ++k) {
-            if (!aux_zero(H.A[i][k] - dot[j][i] * H.A[i][k])) {
+std::vector<bool> aux_aligned(const Rows &rows, const Rows &dot, std::size_t i) {
+    std::vector<bool> aligned(rows.size(), true);
+    for (std::size_t j = 0; j < rows.size(); ++j) {
+        for (std::size_t k = 0; k < rows[i].size(); ++k) {
+            if (!aux_zero(rows[i][k] - dot[j][i] * rows[i][k])) {
                 aligned[j] = false;
             }
         }
@@ -212,19 +223,14 @@ std::vector<bool> aux_aligned(const HostH &H, const Rows &dot, std::size_t i) {
     return aligned;
 }
 
-/// CORA's aux_irredundantIneq: drops the aligned rows with the larger offsets and marks the rows
-/// orthogonal to all others as irredundant; returns the marks of the rows that are left.
+/// Drops the aligned rows with the larger offsets and marks the rows orthogonal to all others as
+/// irredundant; returns the marks of the rows that are left.
 std::vector<bool> aux_irredundant(HostH &H) {
     const std::size_t count = H.A.size();
-    Rows dot(count, Row(count));
-    for (std::size_t i = 0; i < count; ++i) {
-        for (std::size_t j = 0; j < count; ++j) {
-            dot[i][j] = priv_dot(H.A[i], H.A[j]);
-        }
-    }
+    const Rows dot = aux_gram(H.A);
     std::vector<bool> irredundant(count, false), redundant(count, false);
     for (std::size_t i = 0; i < count; ++i) {
-        const std::vector<bool> aligned = aux_aligned(H, dot, i);
+        const std::vector<bool> aligned = aux_aligned(H.A, dot, i);
         if (std::count(aligned.begin(), aligned.end(), true) > 1) {
             double smallest = HUGE_VAL;
             for (std::size_t j = 0; j < count; ++j) {
@@ -258,184 +264,123 @@ std::vector<bool> aux_irredundant(HostH &H) {
     return aux_select(irredundant, keep);
 }
 
-} // namespace
-
-
-// ===========================================  MAIN  =========================================== //
-
-// Normalization -----------------------------------------------------------------------------------
-
-void priv_normalize_offsets(HostH &H) {
-    // an inequality's offset becomes +1 or -1, an equality's 1; zero stays
-    for (std::size_t i = 0; i < H.A.size(); ++i) {
-        if (H.b[i] == 0.0) {
-            continue;
-        }
-        const double scale = std::abs(H.b[i]);
-        for (double &a : H.A[i]) {
-            a /= scale;
-        }
-        H.b[i] = H.b[i] > 0.0 ? 1.0 : -1.0;
-    }
-    // and each equality's offset 1
-    for (std::size_t i = 0; i < H.Ae.size(); ++i) {
-        if (H.be[i] == 0.0) {
-            continue;
-        }
-        for (double &a : H.Ae[i]) {
-            a /= H.be[i];
-        }
-        H.be[i] = 1.0;
+/// Divides the row by the divisor.
+void aux_divide(Row &row, double divisor) {
+    for (double &a : row) {
+        a /= divisor;
     }
 }
 
-void priv_normalize_rows(HostH &H) {
-    // every row of nonzero length gets length 1, its offset scaled alike
-    for (std::size_t i = 0; i < H.A.size(); ++i) {
-        const double norm = priv_norm(H.A[i]);
-        if (aux_zero(norm)) {
-            continue;
-        }
-        for (double &a : H.A[i]) {
-            a /= norm;
-        }
-        H.b[i] /= norm;
+/// The row with every sign changed.
+Row aux_negated(const Row &row) {
+    Row out = row;
+    for (double &a : out) {
+        a = -a;
     }
-    // the equalities too
-    for (std::size_t i = 0; i < H.Ae.size(); ++i) {
-        const double norm = priv_norm(H.Ae[i]);
-        if (aux_zero(norm)) {
-            continue;
-        }
-        for (double &a : H.Ae[i]) {
-            a /= norm;
-        }
-        H.be[i] /= norm;
-    }
+    return out;
 }
 
-std::pair<Rows, Row> priv_equality_to_inequality(const HostH &H) {
-    Rows A = H.A;
-    Row b = H.b;
-    for (std::size_t i = 0; i < H.Ae.size(); ++i) {
-        A.push_back(H.Ae[i]);
-        b.push_back(H.be[i]);
-    }
-    for (std::size_t i = 0; i < H.Ae.size(); ++i) {
-        Row negated = H.Ae[i];
-        for (double &a : negated) {
-            a = -a;
-        }
-        A.push_back(negated);
-        b.push_back(-H.be[i]);
-    }
-    // each equality enters twice, as a x <= b and as -a x <= -b
-    return {A, b};
+/// Whether the row is zero up to eps in every entry.
+bool aux_zero_row(const Row &a) {
+    return std::all_of(a.begin(), a.end(), [](double x) { return aux_zero(x); });
 }
 
-// Rows that say nothing, rows that repeat ---------------------------------------------------------
-
-bool priv_compact_zeros(HostH &H, double tol) {
-    const auto is_zero_row = [](const Row &a) {
-        return std::all_of(a.begin(), a.end(), [](double x) { return aux_zero(x); });
-    };
-    std::vector<bool> keep(H.A.size(), true), keep_eq(H.Ae.size(), true);
-    bool any_zero = false, any_zero_eq = false;
+/// Whether a zero row has no solution: 0 <= b with b < 0, or 0 = be with be != 0.
+bool aux_zero_row_infeasible(const HostH &H, double tol) {
     for (std::size_t i = 0; i < H.A.size(); ++i) {
-        if (is_zero_row(H.A[i])) {
-            keep[i] = false;
-            any_zero = true;
-            // 0 <= b with b < 0 has no solution
-            if (H.b[i] < 0.0 && !within_tol(H.b[i], 0.0, tol)) {
-                aux_clear(H);
-                return true;
-            }
+        if (aux_zero_row(H.A[i]) && H.b[i] < 0.0 && !within_tol(H.b[i], 0.0, tol)) {
+            return true;
         }
     }
     for (std::size_t i = 0; i < H.Ae.size(); ++i) {
-        if (is_zero_row(H.Ae[i])) {
-            keep_eq[i] = false;
-            any_zero_eq = true;
-            // 0 = be with be != 0 has no solution
-            if (!within_tol(H.be[i], 0.0, tol)) {
-                aux_clear(H);
-                return true;
-            }
+        if (aux_zero_row(H.Ae[i]) && !within_tol(H.be[i], 0.0, tol)) {
+            return true;
         }
-    }
-    if (any_zero) {
-        H.A = aux_select(H.A, keep);
-        H.b = aux_select(H.b, keep);
-    }
-    if (any_zero_eq) {
-        H.Ae = aux_select(H.Ae, keep_eq);
-        H.be = aux_select(H.be, keep_eq);
     }
     return false;
 }
 
-void priv_compact_to_equality(HostH &H, double tol) {
-    const std::size_t count = H.A.size();
-    std::vector<bool> moved(count, false);
-    // the rows with their offsets, a x <= c as (a, c)
-    Rows joined(count);
-    for (std::size_t i = 0; i < count; ++i) {
-        joined[i] = H.A[i];
-        joined[i].push_back(H.b[i]);
-    }
-    // a row with a partner of opposite sign becomes an equality, the partner goes
-    for (std::size_t i = 0; i < count; ++i) {
-        if (moved[i]) {
-            continue;
-        }
-        bool any_inverted = false;
-        for (std::size_t j = 0; j < count; ++j) {
-            bool inverted = true;
-            for (std::size_t k = 0; k < joined[i].size(); ++k) {
-                if (!within_tol(joined[j][k] + joined[i][k], 0.0, tol)) {
-                    inverted = false;
-                }
-            }
-            if (inverted) {
-                moved[j] = true;
-                any_inverted = true;
-            }
-        }
-        if (any_inverted) {
-            moved[i] = true;
-            H.Ae.push_back(H.A[i]);
-            H.be.push_back(H.b[i]);
+/// Removes the zero rows (and their offsets).
+void aux_remove_zero_rows(Rows &A, Row &b) {
+    std::vector<bool> keep(A.size(), true);
+    bool any_zero = false;
+    for (std::size_t i = 0; i < A.size(); ++i) {
+        if (aux_zero_row(A[i])) {
+            keep[i] = false;
+            any_zero = true;
         }
     }
-    // the rows that became equalities are no inequalities any more
-    std::vector<bool> keep(count);
-    for (std::size_t i = 0; i < count; ++i) {
+    if (any_zero) {
+        A = aux_select(A, keep);
+        b = aux_select(b, keep);
+    }
+}
+
+/// The rows with their offsets appended: a x <= c as (a, c).
+Rows aux_join_offsets(const Rows &A, const Row &b) {
+    Rows joined(A.size());
+    for (std::size_t i = 0; i < A.size(); ++i) {
+        joined[i] = A[i];
+        joined[i].push_back(b[i]);
+    }
+    return joined;
+}
+
+/// Marks the rows whose (a, c) is the negative of row i, up to tol; whether there is one.
+bool aux_mark_partners(const Rows &joined, std::vector<bool> &moved, std::size_t i, double tol) {
+    bool any_inverted = false;
+    for (std::size_t j = 0; j < joined.size(); ++j) {
+        bool inverted = true;
+        for (std::size_t k = 0; k < joined[i].size(); ++k) {
+            if (!within_tol(joined[j][k] + joined[i][k], 0.0, tol)) {
+                inverted = false;
+            }
+        }
+        if (inverted) {
+            moved[j] = true;
+            any_inverted = true;
+        }
+    }
+    return any_inverted;
+}
+
+/// Removes the rows marked in `moved` from the inequalities.
+void aux_remove_moved(HostH &H, const std::vector<bool> &moved) {
+    std::vector<bool> keep(moved.size());
+    for (std::size_t i = 0; i < moved.size(); ++i) {
         keep[i] = !moved[i];
     }
     H.A = aux_select(H.A, keep);
     H.b = aux_select(H.b, keep);
 }
 
+/// The rows sorted as MATLAB's sortrows does: ascending by the first column, then the second, and
+/// so on; ties keep their order. The offsets go along.
+struct SortedRows {
+    Rows A;
+    Row b;
+};
 
-// Rows that repeat --------------------------------------------------------------------------------
-
-void priv_compact_aligned_inequalities(HostH &H, double tol) {
+SortedRows aux_sort_rows(const HostH &H) {
     const std::size_t count = H.A.size();
-    // sortrows: ascending by the first column, then the second, and so on; ties keep their order
     std::vector<std::size_t> order(count);
     std::iota(order.begin(), order.end(), std::size_t{0});
     std::stable_sort(order.begin(), order.end(),
                      [&](std::size_t a, std::size_t b) { return H.A[a] < H.A[b]; });
-    // the rows in that order, with their offsets
-    Rows A(count);
-    Row b(count);
+    SortedRows out{Rows(count), Row(count)};
     for (std::size_t i = 0; i < count; ++i) {
-        A[i] = H.A[order[i]];
-        b[i] = H.b[order[i]];
+        out.A[i] = H.A[order[i]];
+        out.b[i] = H.b[order[i]];
     }
-    // runs of equal rows give one row with the smallest offset
-    Rows out;
-    Row out_b;
+    return out;
+}
+
+/// Runs of equal rows (up to tol) give one row with the smallest offset of the run.
+SortedRows aux_merge_runs(const SortedRows &in, double tol) {
+    const Rows &A = in.A;
+    const Row &b = in.b;
+    const std::size_t count = A.size();
+    SortedRows out;
     std::size_t counter = 0;
     while (counter + 1 < count) {
         if (aux_equal_rows(A[counter], A[counter + 1], tol)) {
@@ -446,142 +391,133 @@ void priv_compact_aligned_inequalities(HostH &H, double tol) {
                 smallest = std::min(smallest, b[counter]);
                 ++counter;
             }
-            out.push_back(a);
-            out_b.push_back(smallest);
+            out.A.push_back(a);
+            out.b.push_back(smallest);
         } else {
             // a row of its own
-            out.push_back(A[counter]);
-            out_b.push_back(b[counter]);
+            out.A.push_back(A[counter]);
+            out.b.push_back(b[counter]);
             ++counter;
         }
     }
     // the last row, if the loop stopped in front of it
     if (count > 0 && counter == count - 1) {
-        out.push_back(A.back());
-        out_b.push_back(b.back());
+        out.A.push_back(A.back());
+        out.b.push_back(b.back());
     }
-    H.A = out;
-    H.b = out_b;
+    return out;
 }
 
-bool priv_compact_aligned_equalities(HostH &H) {
-    const std::size_t count = H.Ae.size();
-    Rows dot(count, Row(count));
-    for (std::size_t i = 0; i < count; ++i) {
-        for (std::size_t j = 0; j < count; ++j) {
-            dot[i][j] = priv_dot(H.Ae[i], H.Ae[j]);
+/// Merges the equalities aligned with equality i (it is irredundant): they must agree in the
+/// offset, else no point satisfies both (true); the others become redundant.
+bool aux_merge_aligned(const HostH &H, const Rows &dot, std::size_t i,
+                       std::vector<bool> &irredundant) {
+    const std::vector<bool> aligned = aux_aligned(H.Ae, dot, i);
+    if (std::count(aligned.begin(), aligned.end(), true) <= 1) {
+        return false;
+    }
+    for (std::size_t j = 0; j < H.Ae.size(); ++j) {
+        if (aligned[j] && !aux_same(H.be[j], H.be[i])) {
+            return true;
         }
     }
-    // the equalities that no earlier one is aligned with
-    std::vector<bool> irredundant(count, true);
-    for (std::size_t i = 0; i < count; ++i) {
-        if (!irredundant[i]) {
-            continue;
+    for (std::size_t j = 0; j < H.Ae.size(); ++j) {
+        if (aligned[j]) {
+            irredundant[j] = false;
         }
-        std::vector<bool> aligned(count, true);
-        for (std::size_t j = 0; j < count; ++j) {
-            for (std::size_t k = 0; k < H.Ae[i].size(); ++k) {
-                if (!aux_zero(H.Ae[i][k] - dot[j][i] * H.Ae[i][k])) {
-                    aligned[j] = false;
-                }
-            }
-        }
-        if (std::count(aligned.begin(), aligned.end(), true) <= 1) {
-            continue;
-        }
-        // aligned equalities must agree in the offset, else no point satisfies both
-        for (std::size_t j = 0; j < count; ++j) {
-            if (aligned[j] && !aux_same(H.be[j], H.be[i])) {
-                aux_clear(H);
-                return true;
-            }
-        }
-        for (std::size_t j = 0; j < count; ++j) {
-            if (aligned[j]) {
-                irredundant[j] = false;
-            }
-        }
-        irredundant[i] = true;
     }
-    H.Ae = aux_select(H.Ae, irredundant);
-    H.be = aux_select(H.be, irredundant);
+    irredundant[i] = true;
     return false;
 }
 
 
 // One dimension -----------------------------------------------------------------------------------
 
-bool priv_compact_1d(HostH &H, double tol) {
-    if (!H.Ae.empty()) {
-        // equalities become a x = 1 or a x = 0
-        priv_normalize_offsets(H);
-        if (H.Ae.size() > 1) {
-            std::vector<double> ones, zeros;
-            bool near_one = false, near_zero = false;
-            for (std::size_t i = 0; i < H.Ae.size(); ++i) {
-                near_one = near_one || within_tol(H.be[i], 1.0, tol);
-                near_zero = near_zero || within_tol(H.be[i], 0.0, tol);
-                if (aux_same(H.be[i], 1.0)) {
-                    ones.push_back(H.Ae[i][0]);
-                }
-                if (aux_same(H.be[i], 0.0)) {
-                    zeros.push_back(H.Ae[i][0]);
-                }
-            }
-            // x = 0 and x = c cannot both hold
-            const auto disagree = [&](const std::vector<double> &a) {
-                return a.size() > 1 && !std::all_of(a.begin(), a.end(), [&](double x) {
-                           return within_tol(x, a[0], tol);
-                       });
-            };
-            if ((near_one && near_zero) || disagree(ones) || disagree(zeros)) {
-                aux_clear(H);
-                return true;
-            }
-            // all equalities are the first: keep it as x = be / a (CORA keeps x = be)
-            const double a = H.Ae[0][0], offset = H.be[0] / a;
-            H.Ae = {{1.0}};
-            H.be = {offset};
-        }
-    }
-    if (H.A.empty()) {
+/// Reduces the equalities of a one-dimensional set: normalized to a x = 1 or a x = 0, they must
+/// all be the same equation; then only the first stays, as x = be / a. True if they disagree.
+bool aux_reduce_equalities_1d(HostH &H, double tol) {
+    priv_normalize_offsets(H);
+    if (H.Ae.size() <= 1) {
         return false;
     }
-    // the unit rows x <= b and -x <= b with the smallest offsets
-    Rows equalities = H.Ae;
-    Row offsets = H.be;
-    HostH normalized = H;
-    priv_normalize_rows(normalized);
-    // be_ = be / |Ae| of CORA's normalization of the equalities too
-    for (std::size_t i = 0; i < equalities.size(); ++i) {
-        offsets[i] = H.be[i] / std::abs(equalities[i][0]);
-    }
-    bool has_upper = false, has_lower = false;
-    double upper = HUGE_VAL, lower = HUGE_VAL;
-    for (std::size_t i = 0; i < normalized.A.size(); ++i) {
-        if (normalized.A[i][0] > 0.0) {
-            has_upper = true;
-            upper = std::min(upper, normalized.b[i]);
-        } else {
-            has_lower = true;
-            lower = std::min(lower, normalized.b[i]);
+    std::vector<double> ones, zeros;
+    bool near_one = false, near_zero = false;
+    for (std::size_t i = 0; i < H.Ae.size(); ++i) {
+        near_one = near_one || within_tol(H.be[i], 1.0, tol);
+        near_zero = near_zero || within_tol(H.be[i], 0.0, tol);
+        if (aux_same(H.be[i], 1.0)) {
+            ones.push_back(H.Ae[i][0]);
+        }
+        if (aux_same(H.be[i], 0.0)) {
+            zeros.push_back(H.Ae[i][0]);
         }
     }
-    if (has_upper != has_lower) {
-        H.A = {{has_upper ? 1.0 : -1.0}};
-        H.b = {has_upper ? upper : lower};
+    // x = 0 and x = c cannot both hold
+    const auto disagree = [&](const std::vector<double> &a) {
+        return a.size() > 1 &&
+               !std::all_of(a.begin(), a.end(), [&](double x) { return within_tol(x, a[0], tol); });
+    };
+    if ((near_one && near_zero) || disagree(ones) || disagree(zeros)) {
+        return true;
+    }
+    // all equalities are the first: keep it as x = be / a
+    const double a = H.Ae[0][0], offset = H.be[0] / a;
+    H.Ae = {{1.0}};
+    H.be = {offset};
+    return false;
+}
+
+/// The offsets be / |a| of the equalities, as the normalization of the equalities gives them.
+Row aux_equality_offsets(const HostH &H) {
+    Row offsets = H.be;
+    for (std::size_t i = 0; i < H.Ae.size(); ++i) {
+        offsets[i] = H.be[i] / std::abs(H.Ae[i][0]);
+    }
+    return offsets;
+}
+
+/// The rows x <= upper and -x <= lower of the unit rows with the smallest offsets, if there are
+/// any.
+struct UnitBounds {
+    bool has_upper = false, has_lower = false;
+    double upper = HUGE_VAL, lower = HUGE_VAL;
+};
+
+UnitBounds aux_unit_bounds(const HostH &H) {
+    HostH normalized = H;
+    priv_normalize_rows(normalized);
+    UnitBounds out;
+    for (std::size_t i = 0; i < normalized.A.size(); ++i) {
+        if (normalized.A[i][0] > 0.0) {
+            out.has_upper = true;
+            out.upper = std::min(out.upper, normalized.b[i]);
+        } else {
+            out.has_lower = true;
+            out.lower = std::min(out.lower, normalized.b[i]);
+        }
+    }
+    return out;
+}
+
+/// Sets the rows to the bounds and checks the equality against them; true if the set is empty (H is
+/// then cleared).
+bool aux_apply_bounds_1d(HostH &H, const UnitBounds &bounds, const Row &offsets) {
+    // only one side is bounded: that row alone
+    if (bounds.has_upper != bounds.has_lower) {
+        H.A = {{bounds.has_upper ? 1.0 : -1.0}};
+        H.b = {bounds.has_upper ? bounds.upper : bounds.lower};
         return false;
     }
     // x <= upper and -x <= lower: x >= -lower
-    if (upper < -lower) {
+    if (bounds.upper < -bounds.lower) {
         aux_clear(H);
         return true;
     }
     H.A = {{1.0}, {-1.0}};
-    H.b = {upper, lower};
+    H.b = {bounds.upper, bounds.lower};
     if (!H.Ae.empty()) {
         for (const double value : offsets) {
-            if (value > upper || value < -lower) {
+            if (value > bounds.upper || value < -bounds.lower) {
                 aux_clear(H);
                 return true;
             }
@@ -594,29 +530,25 @@ bool priv_compact_1d(HostH &H, double tol) {
 }
 
 
-// Two dimensions ----------------------------------------------------------------------------------
+// Two dimensions (continued) ----------------------------------------------------------------------
 
-bool priv_compact_2d(HostH &H) {
-    if (!H.Ae.empty() && priv_compact_aligned_equalities(H)) {
+/// Two or fewer rows are left: one row is minimal, two are checked by aux_two_halfspaces; true if
+/// the set is empty (H is then cleared).
+bool aux_compact_few_2d(HostH &H) {
+    if (H.A.size() == 1) {
+        return false;
+    }
+    const bool empty = aux_two_halfspaces(H);
+    if (empty) {
         aux_clear(H);
-        return true;
     }
-    if (H.A.empty()) {
-        return false;
-    }
-    std::vector<double> angles = aux_sort_by_angle(H);
-    aux_remove_parallel(H, angles);
-    std::size_t count = H.A.size();
-    if (count == 1) {
-        return false;
-    }
-    if (count == 2) {
-        const bool empty = aux_two_halfspaces(H);
-        if (empty) {
-            aux_clear(H);
-        }
-        return empty;
-    }
+    return empty;
+}
+
+/// Drops the rows that the two rows around them make redundant, walking around the polygon:
+/// the rows are ordered by angle (degrees in `angles`), at least three.
+void aux_remove_redundant_2d(HostH &H, const std::vector<double> &angles) {
+    const std::size_t count = H.A.size();
     // the rows turned by 90 degrees counter-clockwise
     Rows turned(count);
     for (std::size_t i = 0; i < count; ++i) {
@@ -655,25 +587,27 @@ bool priv_compact_2d(HostH &H) {
     }
     H.A = aux_select(H.A, kept);
     H.b = aux_select(H.b, kept);
-    return false;
+}
+
+/// The rows by angle (degrees, returned) without the parallel ones.
+std::vector<double> aux_by_angle(HostH &H) {
+    std::vector<double> angles = aux_sort_by_angle(H);
+    aux_remove_parallel(H, angles);
+    return angles;
 }
 
 
-// Several dimensions ------------------------------------------------------------------------------
+// Several dimensions (continued) ------------------------------------------------------------------
 
-bool priv_compact_nd(HostH &H, double tol) {
-    if (H.b.empty()) {
-        return false;
-    }
-    std::vector<bool> irredundant = aux_irredundant(H);
-    if (std::all_of(irredundant.begin(), irredundant.end(), [](bool x) { return x; })) {
-        return false;
-    }
-    if (priv_is_empty(H)) {
-        aux_clear(H);
-        return true;
-    }
-    // a row is redundant if the set without it stays below its offset along it
+/// Whether every flag is set.
+bool aux_all(const std::vector<bool> &flags) {
+    return std::all_of(flags.begin(), flags.end(), [](bool x) { return x; });
+}
+
+/// Drops the redundant rows of a nonempty set: a row is redundant if the set without it stays
+/// below its offset along it; `irredundant` marks the rows that are not checked. True if a program
+/// is infeasible (the set is empty, H is then cleared).
+bool aux_drop_redundant(HostH &H, std::vector<bool> &irredundant, double tol) {
     const std::size_t count = H.A.size();
     std::vector<bool> keep(count, true);
     for (std::size_t i = 0; i < count; ++i) {
@@ -706,20 +640,222 @@ bool priv_compact_nd(HostH &H, double tol) {
     return false;
 }
 
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+// Normalization -----------------------------------------------------------------------------------
+
+void priv_normalize_offsets(HostH &H) {
+    // 1. an inequality's offset becomes +1 or -1 (zero stays), its row scaled alike
+    for (std::size_t i = 0; i < H.A.size(); ++i) {
+        if (H.b[i] != 0.0) {
+            const double scale = std::abs(H.b[i]);
+            aux_divide(H.A[i], scale);
+            H.b[i] = H.b[i] > 0.0 ? 1.0 : -1.0;
+        }
+    }
+    // 2. an equality's offset becomes 1 (zero stays), its row scaled alike
+    for (std::size_t i = 0; i < H.Ae.size(); ++i) {
+        if (H.be[i] != 0.0) {
+            aux_divide(H.Ae[i], H.be[i]);
+            H.be[i] = 1.0;
+        }
+    }
+}
+
+void priv_normalize_rows(HostH &H) {
+    // 1. every inequality row of nonzero length gets length 1, its offset scaled alike
+    for (std::size_t i = 0; i < H.A.size(); ++i) {
+        const double norm = priv_norm(H.A[i]);
+        if (!aux_zero(norm)) {
+            aux_divide(H.A[i], norm);
+            H.b[i] /= norm;
+        }
+    }
+    // 2. the equalities too
+    for (std::size_t i = 0; i < H.Ae.size(); ++i) {
+        const double norm = priv_norm(H.Ae[i]);
+        if (!aux_zero(norm)) {
+            aux_divide(H.Ae[i], norm);
+            H.be[i] /= norm;
+        }
+    }
+}
+
+std::pair<Rows, Row> priv_equality_to_inequality(const HostH &H) {
+    // 1. the inequalities
+    Rows A = H.A;
+    Row b = H.b;
+    // 2. each equality as a x <= b
+    for (std::size_t i = 0; i < H.Ae.size(); ++i) {
+        A.push_back(H.Ae[i]);
+        b.push_back(H.be[i]);
+    }
+    // 3. and as -a x <= -b
+    for (std::size_t i = 0; i < H.Ae.size(); ++i) {
+        A.push_back(aux_negated(H.Ae[i]));
+        b.push_back(-H.be[i]);
+    }
+    // 4. the rows and offsets
+    return {A, b};
+}
+
+// Rows that say nothing, rows that repeat ---------------------------------------------------------
+
+bool priv_compact_zeros(HostH &H, double tol) {
+    // 1. 0 <= b with b < 0, or 0 = be with be != 0, has no solution: the set is empty
+    if (aux_zero_row_infeasible(H, tol)) {
+        aux_clear(H);
+        return true;
+    }
+    // 2. the inequalities 0 <= b go
+    aux_remove_zero_rows(H.A, H.b);
+    // 3. the equalities 0 = 0 go
+    aux_remove_zero_rows(H.Ae, H.be);
+    // 4. the set is not empty
+    return false;
+}
+
+void priv_compact_to_equality(HostH &H, double tol) {
+    // 1. the rows with their offsets, a x <= c as (a, c)
+    const Rows joined = aux_join_offsets(H.A, H.b);
+    // 2. which rows became equalities or are the partner of one
+    std::vector<bool> moved(H.A.size(), false);
+    // 3. a row with a partner of opposite sign becomes an equality, the partner goes
+    for (std::size_t i = 0; i < moved.size(); ++i) {
+        if (!moved[i] && aux_mark_partners(joined, moved, i, tol)) {
+            moved[i] = true;
+            H.Ae.push_back(H.A[i]);
+            H.be.push_back(H.b[i]);
+        }
+    }
+    // 4. the rows that became equalities are no inequalities any more
+    aux_remove_moved(H, moved);
+}
+
+
+// Rows that repeat --------------------------------------------------------------------------------
+
+void priv_compact_aligned_inequalities(HostH &H, double tol) {
+    // 1. the rows sorted: ascending by the first column, then the second, and so on
+    const SortedRows sorted = aux_sort_rows(H);
+    // 2. runs of equal rows give one row with the smallest offset
+    SortedRows merged = aux_merge_runs(sorted, tol);
+    // 3. the rows and offsets that are left
+    H.A = std::move(merged.A);
+    H.b = std::move(merged.b);
+}
+
+bool priv_compact_aligned_equalities(HostH &H) {
+    // 1. the products of all pairs of equalities
+    const Rows dot = aux_gram(H.Ae);
+    // 2. the equalities that no earlier one is aligned with
+    std::vector<bool> irredundant(H.Ae.size(), true);
+    // 3. aligned equalities must agree in the offset, else no point satisfies both
+    for (std::size_t i = 0; i < H.Ae.size(); ++i) {
+        if (irredundant[i] && aux_merge_aligned(H, dot, i, irredundant)) {
+            aux_clear(H);
+            return true;
+        }
+    }
+    // 4. the irredundant equalities with their offsets
+    H.Ae = aux_select(H.Ae, irredundant);
+    H.be = aux_select(H.be, irredundant);
+    // 5. the set is not empty
+    return false;
+}
+
+
+// One dimension -----------------------------------------------------------------------------------
+
+bool priv_compact_1d(HostH &H, double tol) {
+    // 1. equalities become a x = 1 or a x = 0, and must all be one equation, else the set is empty
+    if (!H.Ae.empty() && aux_reduce_equalities_1d(H, tol)) {
+        aux_clear(H);
+        return true;
+    }
+    // 2. without inequalities nothing more is to be done
+    if (H.A.empty()) {
+        return false;
+    }
+    // 3. the offsets of the equalities as the normalization gives them
+    const Row offsets = aux_equality_offsets(H);
+    // 4. the unit rows x <= b and -x <= b with the smallest offsets
+    const UnitBounds bounds = aux_unit_bounds(H);
+    // 5. the rows of the bounds, checked against the equality; empty if they contradict each other
+    return aux_apply_bounds_1d(H, bounds, offsets);
+}
+
+
+// Two dimensions ----------------------------------------------------------------------------------
+
+bool priv_compact_2d(HostH &H) {
+    // 1. aligned equalities must agree, else the set is empty
+    if (!H.Ae.empty() && priv_compact_aligned_equalities(H)) {
+        aux_clear(H);
+        return true;
+    }
+    // 2. without inequalities nothing more is to be done
+    if (H.A.empty()) {
+        return false;
+    }
+    // 3. the rows ordered by angle (degrees), the parallel ones removed
+    const std::vector<double> angles = aux_by_angle(H);
+    // 4. one or two rows are checked on their own
+    if (H.A.size() <= 2) {
+        return aux_compact_few_2d(H);
+    }
+    // 5. the rows that the rows around them make redundant go
+    aux_remove_redundant_2d(H, angles);
+    // 6. the set is not empty
+    return false;
+}
+
+
+// Several dimensions ------------------------------------------------------------------------------
+
+bool priv_compact_nd(HostH &H, double tol) {
+    // 1. without rows nothing is to be done
+    if (H.b.empty()) {
+        return false;
+    }
+    // 2. rows orthogonal to all others are irredundant; aligned rows with larger offsets go
+    std::vector<bool> irredundant = aux_irredundant(H);
+    // 3. all rows irredundant: done
+    if (aux_all(irredundant)) {
+        return false;
+    }
+    // 4. an empty set has no rows
+    if (priv_is_empty(H)) {
+        aux_clear(H);
+        return true;
+    }
+    // 5. a row is redundant if the set without it stays below its offset along it
+    return aux_drop_redundant(H, irredundant, tol);
+}
+
 bool priv_compact_all(HostH &H, double tol, bool &minimal) {
+    // 1. not minimal until the rows are compacted
     minimal = false;
+    // 2. rows 0 <= b go, a row 0 <= b with b < 0 means empty
     if (priv_compact_zeros(H, tol)) {
         return true;
     }
-    // equalities can only be redundant if they are aligned
+    // 3. inequalities that are the negative of each other become equalities
     priv_compact_to_equality(H, tol);
+    // 4. equalities can only be redundant if they are aligned
     if (priv_compact_aligned_equalities(H)) {
         return true;
     }
+    // 5. aligned inequalities give one row
     priv_compact_aligned_inequalities(H, tol);
+    // 6. the rest depends on the dimension
     const bool empty = H.n == 1   ? priv_compact_1d(H, tol)
                        : H.n == 2 ? priv_compact_2d(H)
                                   : priv_compact_nd(H, tol);
+    // 7. now the rows are minimal
     minimal = true;
     return empty;
 }

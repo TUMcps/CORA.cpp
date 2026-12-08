@@ -170,58 +170,64 @@ Row aux_nnls(const Columns &E, const Row &f) {
     return u;
 }
 
-} // namespace
-
-
-// ===========================================  MAIN  =========================================== //
-
-// The distance ------------------------------------------------------------------------------------
-
-double priv_distance_to_polytope(const HostH &H, const Row &x) {
-    // G z >= h for the shift z = y - x: -A z >= A x - b, and Ae z = be - Ae x both ways
+/// The rows G z >= h of the shift z = y - x: -A z >= A x - b, and Ae z = be - Ae x both ways.
+struct ShiftRows {
     Rows G;
     Row h;
+};
+
+ShiftRows aux_shift_rows(const HostH &H, const Row &x) {
+    ShiftRows out;
+    // an inequality A z' <= b at the point x + z is -A z >= A x - b
     for (std::size_t i = 0; i < H.A.size(); ++i) {
         Row g = H.A[i];
         for (double &a : g) {
             a = -a;
         }
-        G.push_back(g);
-        h.push_back(priv_dot(H.A[i], x) - H.b[i]);
+        out.G.push_back(g);
+        out.h.push_back(priv_dot(H.A[i], x) - H.b[i]);
     }
+    // an equality both ways: Ae z >= be - Ae x and -Ae z >= -(be - Ae x)
     for (std::size_t i = 0; i < H.Ae.size(); ++i) {
         const double gap = H.be[i] - priv_dot(H.Ae[i], x);
         Row g = H.Ae[i], negated = H.Ae[i];
         for (double &a : negated) {
             a = -a;
         }
-        G.push_back(g);
-        h.push_back(gap);
-        G.push_back(negated);
-        h.push_back(-gap);
+        out.G.push_back(g);
+        out.h.push_back(gap);
+        out.G.push_back(negated);
+        out.h.push_back(-gap);
     }
-    if (G.empty()) {
-        return 0.0;
-    }
-    const std::size_t n = x.size(), m = G.size();
-    // E = [G'; h'], f = (0, ..., 0, 1)
+    return out;
+}
+
+/// The columns of E = [G'; h'] for the nonnegative least squares: one column (g_j, h_j) per row.
+Columns aux_system(const ShiftRows &rows, std::size_t n) {
+    const std::size_t m = rows.G.size();
     Columns E(m, Row(n + 1));
     for (std::size_t j = 0; j < m; ++j) {
         for (std::size_t i = 0; i < n; ++i) {
-            E[j][i] = G[j][i];
+            E[j][i] = rows.G[j][i];
         }
-        E[j][n] = h[j];
+        E[j][n] = rows.h[j];
     }
-    Row f(n + 1, 0.0);
-    f[n] = 1.0;
-    const Row u = aux_nnls(E, f);
+    return E;
+}
+
+/// The residual r = f - E u.
+Row aux_residual(const Columns &E, const Row &f, const Row &u) {
     Row r = f;
-    for (std::size_t j = 0; j < m; ++j) {
-        for (std::size_t t = 0; t <= n; ++t) {
+    for (std::size_t j = 0; j < E.size(); ++j) {
+        for (std::size_t t = 0; t < f.size(); ++t) {
             r[t] -= E[j][t] * u[j];
         }
     }
-    // r = f - E u; the shift is z = -(E u - f)[0..n) / (E u - f)[n] = -r[0..n) / r[n]
+    return r;
+}
+
+/// The length of the shift z = -r[0..n) / r[n] (r = f - E u); Error::solver_issue if r[n] is zero.
+double aux_shift_norm(const Row &r, std::size_t n) {
     const double last = -r[n];
     if (std::abs(last) <= numerics::kPolytopeRank) {
         CORA_FAIL(Error::solver_issue, "Polytope: the least-distance program found no solution");
@@ -232,6 +238,32 @@ double priv_distance_to_polytope(const HostH &H, const Row &x) {
         norm += z * z;
     }
     return std::sqrt(norm);
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+// The distance ------------------------------------------------------------------------------------
+
+double priv_distance_to_polytope(const HostH &H, const Row &x) {
+    // 1. the rows G z >= h of the shift z = y - x
+    const ShiftRows rows = aux_shift_rows(H, x);
+    // 2. no rows: every point is in the set
+    if (rows.G.empty()) {
+        return 0.0;
+    }
+    // 3. the system E = [G'; h'] and f = (0, ..., 0, 1)
+    const Columns E = aux_system(rows, x.size());
+    Row f(x.size() + 1, 0.0);
+    f[x.size()] = 1.0;
+    // 4. the nonnegative least squares u: min |E u - f| over u >= 0
+    const Row u = aux_nnls(E, f);
+    // 5. the residual r = f - E u
+    const Row r = aux_residual(E, f, u);
+    // 6. the norm of the shift z = -r[0..n) / r[n]
+    return aux_shift_norm(r, x.size());
 }
 
 } // namespace cora::sets

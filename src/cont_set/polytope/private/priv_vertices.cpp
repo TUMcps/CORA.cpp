@@ -183,7 +183,7 @@ bool aux_listed(const Rows &vertices, const Row &x) {
 
 // Halfspaces of points ----------------------------------------------------------------------------
 
-/// The halfspaces of a one-dimensional hull (CORA's aux_1D): the points may be infinite.
+/// The halfspaces of a one-dimensional hull: the points may be infinite.
 HostH aux_constraints_1d(const Rows &points) {
     // the least and the greatest vertex
     HostH H;
@@ -214,8 +214,8 @@ HostH aux_constraints_1d(const Rows &points) {
     return H;
 }
 
-/// The halfspaces of a hull in the plane that is a point or a segment (CORA's
-/// aux_2D_degenerate): a box around a point, or the segment's line and its two caps.
+/// The halfspaces of a hull in the plane that is a point or a segment: a box around a point, or the
+/// segment's line and its two caps.
 HostH aux_constraints_2d_degenerate(const Rows &points) {
     // all points the same: four rows around it
     HostH H;
@@ -331,73 +331,49 @@ std::vector<std::pair<Row, double>> aux_facets(const Rows &y, std::size_t r) {
     return facets;
 }
 
-} // namespace
-
-
-// ===========================================  MAIN  =========================================== //
-
-// One dimension -----------------------------------------------------------------------------------
-
-// Vertices of one dimension -----------------------------------------------------------------------
-
-Row priv_vertices_1d(const HostH &H, bool &empty) {
-    HostH M = H;
-    empty = priv_compact_1d(M, numerics::kPolytopeAligned);
-    if (empty) {
-        return {};
-    }
-    priv_normalize_rows(M);
+/// The vertices of a normalized one-dimensional set with inequality rows: the lower bound, then the
+/// upper bound if it differs, or infinity.
+Row aux_interval_vertices(const HostH &M) {
     const double tol = numerics::kPolytopeAligned;
     Row v;
-    if (!M.A.empty()) {
-        // bounded from below by -x <= b, else unbounded
-        double lower = -kInf;
-        for (std::size_t i = 0; i < M.A.size(); ++i) {
-            if (within_tol(M.A[i][0], -1.0, tol)) {
-                lower = -M.b[i];
+    // bounded from below by -x <= b, else unbounded
+    double lower = -kInf;
+    for (std::size_t i = 0; i < M.A.size(); ++i) {
+        if (within_tol(M.A[i][0], -1.0, tol)) {
+            lower = -M.b[i];
+        }
+    }
+    v.push_back(lower);
+    bool bounded_above = false;
+    for (std::size_t i = 0; i < M.A.size(); ++i) {
+        if (within_tol(M.A[i][0], 1.0, tol)) {
+            bounded_above = true;
+            if (!within_tol(lower, M.b[i], machine_eps())) {
+                v.push_back(M.b[i]);
             }
         }
-        v.push_back(lower);
-        bool bounded_above = false;
-        for (std::size_t i = 0; i < M.A.size(); ++i) {
-            if (within_tol(M.A[i][0], 1.0, tol)) {
-                bounded_above = true;
-                if (!within_tol(lower, M.b[i], machine_eps())) {
-                    v.push_back(M.b[i]);
-                }
-            }
-        }
-        if (!bounded_above) {
-            v.push_back(kInf);
-        }
-    } else if (!M.Ae.empty()) {
-        v.push_back(M.be[0] / M.Ae[0][0]);
-    } else {
-        CORA_FAIL(Error::special_error, "Error in vertex computation of 1D polytope.");
+    }
+    if (!bounded_above) {
+        v.push_back(kInf);
     }
     return v;
 }
 
-
-// Several dimensions ------------------------------------------------------------------------------
-
-Rows priv_vertices(const HostH &H) {
-    if (priv_is_empty(H)) {
-        return {};
-    }
-    if (!priv_is_bounded(H)) {
-        CORA_FAIL(Error::not_supported, "Vertex enumeration requires a bounded polytope.");
-    }
-    // few rows: the minimal representation
+/// The normalized rows of H with the redundant ones removed; none if the set is empty.
+std::optional<HostH> aux_compacted(const HostH &H) {
     HostH M = H;
     priv_normalize_rows(M);
     bool minimal = false;
     if (priv_compact_all(M, numerics::kPolytopeAligned, minimal)) {
-        return {};
+        return std::nullopt;
     }
-    const std::vector<std::size_t> independent = aux_independent_rows(M.Ae);
-    const int64_t k = H.n - int64_t(independent.size());
-    const int64_t count = int64_t(M.A.size());
+    return M;
+}
+
+/// The number k of inequality rows that a vertex takes besides the equalities (n minus their
+/// number); Error::not_supported if no subset of k of the rows exists or there are too many.
+int64_t aux_subset_size(int64_t n, std::size_t independent, int64_t count) {
+    const int64_t k = n - int64_t(independent);
     if (k < 0 || k > count) {
         CORA_FAIL(Error::not_supported, "Polytope: no vertex enumeration for this polytope");
     }
@@ -405,6 +381,13 @@ Rows priv_vertices(const HostH &H) {
         CORA_FAIL(Error::not_supported,
                   "Polytope: too many rows for the vertex enumeration by combinations");
     }
+    return k;
+}
+
+/// The vertices of M: the solution of the independent equalities with each subset of k of the
+/// inequality rows as a square system, if it satisfies all rows; each vertex once.
+Rows aux_enumerate(const HostH &M, const std::vector<std::size_t> &independent, int64_t k) {
+    const int64_t count = int64_t(M.A.size());
     Rows vertices;
     Combinations subsets(count, k);
     // k = 0 is one empty subset: the equalities alone
@@ -438,108 +421,207 @@ Rows priv_vertices(const HostH &H) {
 }
 
 
-// Halfspaces of points ----------------------------------------------------------------------------
+// Hulls of points ---------------------------------------------------------------------------------
 
-HostH priv_constraints_of_points(const Tensor &like, const Rows &points, int64_t n) {
+/// The halfspaces of the single point: the equalities x = point.
+HostH aux_point_constraints(const Row &point, int64_t n) {
     HostH H;
     H.n = n;
-    // a single vertex: {x | I x = v}
-    if (points.size() == 1) {
-        for (int64_t i = 0; i < n; ++i) {
-            Row e(std::size_t(n), 0.0);
-            e[std::size_t(i)] = 1.0;
-            H.Ae.push_back(e);
-            H.be.push_back(points[0][std::size_t(i)]);
-        }
-        return H;
+    for (int64_t i = 0; i < n; ++i) {
+        Row e(std::size_t(n), 0.0);
+        e[std::size_t(i)] = 1.0;
+        H.Ae.push_back(e);
+        H.be.push_back(point[std::size_t(i)]);
     }
-    if (n == 1) {
-        return aux_constraints_1d(points);
-    }
+    return H;
+}
+
+/// Whether a hull in the plane is a segment: fewer than three vertices, or a rank-one matrix of
+/// them.
+bool aux_rank_one_2d(const Tensor &like, const Rows &points) {
     const int64_t count = int64_t(points.size());
-    if (n == 2) {
-        // fewer than three vertices, or a rank-one matrix of them: a segment
-        std::vector<double> flat(std::size_t(2 * count));
-        for (int64_t k = 0; k < count; ++k) {
-            flat[std::size_t(k)] = points[std::size_t(k)][0];
-            flat[std::size_t(count + k)] = points[std::size_t(k)][1];
-        }
-        if (count <= 2 || Tensor::like(like, flat, {2, count}).matrix_rank() < 2) {
-            return aux_constraints_2d_degenerate(points);
-        }
+    std::vector<double> flat(std::size_t(2 * count));
+    for (int64_t k = 0; k < count; ++k) {
+        flat[std::size_t(k)] = points[std::size_t(k)][0];
+        flat[std::size_t(count + k)] = points[std::size_t(k)][1];
     }
-    // the affine hull: center, then the singular vectors of the centered points
-    Row c(std::size_t(n), 0.0);
+    return count <= 2 || Tensor::like(like, flat, {2, count}).matrix_rank() < 2;
+}
+
+/// The affine hull of points: the center c, the singular vectors U (n x columns, row-major) of the
+/// centered points, and the number r of singular values above the threshold.
+struct Hull {
+    Row c;
+    std::vector<double> U;
+    int64_t columns = 0, r = 0;
+};
+
+Hull aux_affine_hull(const Tensor &like, const Rows &points, int64_t n) {
+    const int64_t count = int64_t(points.size());
+    Hull out;
+    // the center: the mean of the points
+    out.c = Row(std::size_t(n), 0.0);
     for (const Row &p : points) {
         for (int64_t i = 0; i < n; ++i) {
-            c[std::size_t(i)] += p[std::size_t(i)];
+            out.c[std::size_t(i)] += p[std::size_t(i)];
         }
     }
-    for (double &x : c) {
+    for (double &x : out.c) {
         x /= double(count);
     }
+    // the centered points as the columns of an (n, width) matrix, padded with zero columns
     const int64_t width = std::max(count, n);
     std::vector<double> centered(std::size_t(n * width), 0.0);
     for (int64_t k = 0; k < count; ++k) {
         for (int64_t i = 0; i < n; ++i) {
             centered[std::size_t(i * width + k)] =
-                points[std::size_t(k)][std::size_t(i)] - c[std::size_t(i)];
+                points[std::size_t(k)][std::size_t(i)] - out.c[std::size_t(i)];
         }
     }
+    // the singular vectors span the hull, as many as the singular values above the threshold
     const auto svd = Tensor::like(like, centered, {n, width}).svd();
-    const std::vector<double> U = svd[0].data(), S = svd[1].data();
-    const int64_t columns = svd[0].shape()[1];
-    int64_t r = 0;
+    out.U = svd[0].data();
+    const std::vector<double> S = svd[1].data();
+    out.columns = svd[0].shape()[1];
     for (const double s : S) {
         if (std::abs(s) > numerics::kPolytopeSingular) {
-            ++r;
+            ++out.r;
         }
     }
-    if (r == 0) {
-        // all vertices coincide
-        for (int64_t i = 0; i < n; ++i) {
-            Row e(std::size_t(n), 0.0);
-            e[std::size_t(i)] = 1.0;
-            H.Ae.push_back(e);
-            H.be.push_back(c[std::size_t(i)]);
-        }
-        return H;
-    }
-    // the points in the coordinates of the hull (the singular vectors of the first r values)
-    Rows y(static_cast<std::size_t>(count), Row(static_cast<std::size_t>(r)));
+    return out;
+}
+
+/// Entry (i, j) of the basis of the hull: the unit vector if the hull is the whole space.
+double aux_basis(const Hull &hull, int64_t n, int64_t i, int64_t j) {
+    return hull.r == n ? (i == j ? 1.0 : 0.0) : hull.U[std::size_t(i * hull.columns + j)];
+}
+
+/// The points in the coordinates of the hull (the singular vectors of the first r values).
+Rows aux_hull_coordinates(const Rows &points, const Hull &hull, int64_t n) {
+    const int64_t count = int64_t(points.size());
+    Rows y(static_cast<std::size_t>(count), Row(static_cast<std::size_t>(hull.r)));
     for (int64_t k = 0; k < count; ++k) {
-        for (int64_t j = 0; j < r; ++j) {
+        for (int64_t j = 0; j < hull.r; ++j) {
             double sum = 0.0;
             for (int64_t i = 0; i < n; ++i) {
-                sum += (r == n ? (i == j ? 1.0 : 0.0) : U[std::size_t(i * columns + j)]) *
-                       (points[std::size_t(k)][std::size_t(i)] - c[std::size_t(i)]);
+                sum += aux_basis(hull, n, i, j) *
+                       (points[std::size_t(k)][std::size_t(i)] - hull.c[std::size_t(i)]);
             }
             y[std::size_t(k)][std::size_t(j)] = sum;
         }
     }
-    for (const auto &[a, d] : aux_facets(y, std::size_t(r))) {
+    return y;
+}
+
+/// The halfspaces of the hull of the points in general position within their affine hull: the
+/// facets back in the ambient space, and the directions the points do not span as equalities.
+HostH aux_hull_constraints(const Rows &points, const Hull &hull, int64_t n) {
+    const Rows y = aux_hull_coordinates(points, hull, n);
+    HostH H;
+    H.n = n;
+    for (const auto &[a, d] : aux_facets(y, std::size_t(hull.r))) {
         // back to the ambient space: U [a; 0], and the offset of the center
         Row row(std::size_t(n), 0.0);
         for (int64_t i = 0; i < n; ++i) {
-            for (int64_t j = 0; j < r; ++j) {
-                row[std::size_t(i)] +=
-                    (r == n ? (i == j ? 1.0 : 0.0) : U[std::size_t(i * columns + j)]) *
-                    a[std::size_t(j)];
+            for (int64_t j = 0; j < hull.r; ++j) {
+                row[std::size_t(i)] += aux_basis(hull, n, i, j) * a[std::size_t(j)];
             }
         }
         H.A.push_back(row);
-        H.b.push_back(d + priv_dot(row, c));
+        H.b.push_back(d + priv_dot(row, hull.c));
     }
     // the directions the points do not span are equalities
-    for (int64_t j = r; j < n; ++j) {
+    for (int64_t j = hull.r; j < n; ++j) {
         Row e(static_cast<std::size_t>(n));
         for (int64_t i = 0; i < n; ++i) {
-            e[std::size_t(i)] = U[std::size_t(i * columns + j)];
+            e[std::size_t(i)] = hull.U[std::size_t(i * hull.columns + j)];
         }
         H.Ae.push_back(e);
-        H.be.push_back(priv_dot(e, c));
+        H.be.push_back(priv_dot(e, hull.c));
     }
     return H;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+// Vertices ----------------------------------------------------------------------------------------
+
+Row priv_vertices_1d(const HostH &H, bool &empty) {
+    // 1. the rows, which the compaction reduces
+    HostH M = H;
+    // 2. the compaction finds the empty set
+    empty = priv_compact_1d(M, numerics::kPolytopeAligned);
+    // 3. an empty set has no vertices
+    if (empty) {
+        return {};
+    }
+    // 4. the rows normalized to unit length
+    priv_normalize_rows(M);
+    // 5. inequality rows: the lower bound, then the upper bound or infinity
+    if (!M.A.empty()) {
+        return aux_interval_vertices(M);
+    }
+    // 6. an equality alone: its solution
+    if (!M.Ae.empty()) {
+        return {M.be[0] / M.Ae[0][0]};
+    }
+    // 7. no rows: the set is not valid
+    CORA_FAIL(Error::special_error, "Error in vertex computation of 1D polytope.");
+}
+
+
+// Several dimensions ------------------------------------------------------------------------------
+
+Rows priv_vertices(const HostH &H) {
+    // 1. an empty set has no vertices
+    if (priv_is_empty(H)) {
+        return {};
+    }
+    // 2. an unbounded set has none to list
+    if (!priv_is_bounded(H)) {
+        CORA_FAIL(Error::not_supported, "Vertex enumeration requires a bounded polytope.");
+    }
+    // 3. few rows: the minimal representation, which finds the empty set too
+    const std::optional<HostH> M = aux_compacted(H);
+    // 4. an empty set has no vertices
+    if (!M) {
+        return {};
+    }
+    // 5. the equalities that are linearly independent
+    const std::vector<std::size_t> independent = aux_independent_rows(M->Ae);
+    // 6. a vertex takes k further rows, tried by combinations
+    const int64_t k = aux_subset_size(H.n, independent.size(), int64_t(M->A.size()));
+    // 7. the solution with each subset of k rows is a vertex if it satisfies all rows
+    return aux_enumerate(*M, independent, k);
+}
+
+
+// Halfspaces of points ----------------------------------------------------------------------------
+
+HostH priv_constraints_of_points(const Tensor &like, const Rows &points, int64_t n) {
+    // 1. a single vertex: {x | I x = v}
+    if (points.size() == 1) {
+        return aux_point_constraints(points[0], n);
+    }
+    // 2. in one dimension the least and the greatest vertex
+    if (n == 1) {
+        return aux_constraints_1d(points);
+    }
+    // 3. in the plane fewer than three vertices, or a rank-one matrix of them: a segment
+    if (n == 2 && aux_rank_one_2d(like, points)) {
+        return aux_constraints_2d_degenerate(points);
+    }
+    // 4. the affine hull: center, then the singular vectors of the centered points
+    const Hull hull = aux_affine_hull(like, points, n);
+    // 5. all vertices coincide
+    if (hull.r == 0) {
+        return aux_point_constraints(hull.c, n);
+    }
+    // 6. the facets of the hull, back in the ambient space, and the equalities
+    return aux_hull_constraints(points, hull, n);
 }
 
 } // namespace cora::sets
