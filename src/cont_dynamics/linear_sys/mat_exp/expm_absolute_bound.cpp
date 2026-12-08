@@ -1,25 +1,33 @@
-// expm_absolute_bound - CORA's absolute bound of the mapping mimicking exp (expmAbsoluteBound)
+// expm_absolute_bound - the bound of the absolute value of the exponential of an interval matrix
 //
-// A is square, with the spectral radii of |C| t / 2 and (|C| + S) t / 2 below 1 (C the center, S
-// the radius), which the checks verify: then the eigenvalue 1 of CORA's block matrix is the n-fold
-// one of its last block. G is the block matrix [|C| t / 2, 0, 0; S t / 2, (|C| + S) t / 2, 0; 0, I,
-// I]. CORA forms the spectral projector for the eigenvalue 1 from the eigenvectors of G and G';
-// here the same limit comes from the block structure by two solves (no eigendecomposition).
-// The check B x < x, x = (I - B)^-1 1 > 0 (Collatz-Wielandt) is sound at nearest, u the unit
-// roundoff: B_up = fl(B (1 + 16 u)) is above the true (|C| + S) t / 2 (5 roundings of at most
-// 5.1 u), and fl(B_up x) (1 + 4 n u) >= B_up x because a sum of n nonnegative products loses at
-// most gamma_n; a NaN fails every comparison.
+//           B >= |exp(M t)|   entrywise, for every M in [A]
+//
+// With the center C and the radius S of A, B1 = |C| t / 2, B2 = (|C| + S) t / 2 and C21 = S t / 2:
+//
+//           B = (I - B2)^-1 (C21 (I - B1)^-1 |C| t + S t)
+//
+// which is the last block row of the limit of G^k [|C| t; S t; 0] for the block matrix G = [B1, 0,
+// 0; C21, B2, 0; 0, I, I]. The bound needs the spectral radius of B2 below 1, which the function
+// certifies before it solves: B x < x for x = (I - B2')^-1 1 > 0 (Collatz-Wielandt), with B2' =
+// fl(B2 (1 + 16 u)) above the true B2 for the unit roundoff u, so the check holds in rounding to
+// nearest.
 //
 // Syntax:
 //           Tensor B = mat_exp::expm_absolute_bound(A, t);
 //
 // Inputs:
-//           t >= 0 - the time
+//           A - an interval matrix (..., n, n)
+//           t - the time, nonnegative
 //
 // Outputs:
-//           B - (..., n, n): the last block row of lim G^k times [|C| t; S t; 0]
+//           B - the bound (..., n, n)
 //
-// See also: expm_norm_infinity, abs
+// Errors:
+//           Error::dimension_mismatch - A is not square
+//           Error::wrong_value - t is negative, or the spectral radius of (|C| + S) t / 2 is not
+//             below 1
+//
+// See also: expm_norm_infinity
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
@@ -51,6 +59,7 @@ namespace cora::dynamics {
 namespace {
 
 /// True if the spectral radius of the nonnegative B (n x n, every member of a batch) is below 1.
+// Collatz-Wielandt check B x < x for B enlarged by 16 u (see the docstring).
 bool aux_spectral_radius_below_one(const Tensor &B, const Tensor &I) {
     const double u = machine_eps() / 2;
     const int64_t n = B.shape()[B.ndim() - 1];

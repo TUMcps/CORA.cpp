@@ -1,17 +1,35 @@
-// post - the next step of the algorithm "standard" or "wrapping_free", as CORA's post
+// post - the next step of the algorithms "standard" and "wrapping_free" after init_reach or post
 //
-// Maps the homogeneous sets of the state by e^{A dt} and adds the constant input; the input
-// solutions accumulate in par (summed and reduced, or as a box for the wrapping-free algorithm).
+//           Rhom' = e^{A dt} Rhom + trans,   par' = par + e^{A dt} aux
+//
+// The homogeneous sets over the step and at its end are mapped by e^{A dt} and shifted by the
+// constant part, the auxiliary set of the input solution is mapped by e^{A dt} and added to the sum
+// of the input solutions so far (par). alg::Standard reduces the three sets to zonotope_order;
+// alg::WrappingFree propagates only the center of the constant part and keeps par as a box. The
+// reachable sets of the step are the homogeneous sets plus par. A single system. The time step and
+// the Taylor order are those of the call of init_reach.
 //
 // Syntax:
-//           ReachStep next = sys.post(step.state, alg::Standard{.time_step = 0.1});
+//           ReachStep next = sys.post(state, alg);
 //
 // Inputs:
+//           sys - a linear system, A a single matrix (n, n)
 //           state - the state of init_reach or of the previous post
-//           alg - the algorithm and options of init_reach
+//           alg - the algorithm:
+//             alg::Standard      time_step, taylor_terms and zonotope_order of its options
+//             alg::WrappingFree  time_step and taylor_terms (zonotope_order 50); par is kept as a
+//               box
+//             (alg::FromStart and alg::Decomposition raise Error::not_supported)
 //
 // Outputs:
-//           next - time_interval and time_point of the step, and the state for the next
+//           next.time_interval - the reachable set over the step
+//           next.time_point - the reachable set at the end of the step
+//           next.state - the state for the next call
+//
+// Errors:
+//           Error::dimension_mismatch - the state is not of dimension n
+//           Error::wrong_value - an invalid option
+//           Error::not_supported - a batch of matrices A, or an algorithm other than the two above
 //
 // See also: init_reach, reach
 //
@@ -51,7 +69,7 @@ namespace cora::dynamics {
 
 namespace {
 
-/// The box of the sum of the boxes of a, b and c, shifted by -shift: CORA's interval arithmetic.
+/// The box of the sum of the boxes of a, b and c, shifted by -shift.
 Zonotope aux_box_sum(const Zonotope &a, const Zonotope &b, const Zonotope &c, const Tensor &shift) {
     return (a.interval() + b.interval() + c.interval() - shift).zonotope();
 }

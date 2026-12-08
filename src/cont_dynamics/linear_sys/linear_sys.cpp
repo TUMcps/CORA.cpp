@@ -1,4 +1,6 @@
-// linear_sys - the constructors of a linear system, checked, as CORA's linearSys constructor
+// linear_sys - the constructors of a linear system
+//
+//           x' = A x + B u,   y = C x
 //
 // A sparse A is kept as it is; A() forms its dense matrix (like B) once, on first use, and the
 // copies of the system share it.
@@ -7,14 +9,21 @@
 //           LinearSys sys(A);
 //           LinearSys sys(A, B);
 //           LinearSys sys(A, B, C);
+//           LinearSys sys(A_sparse, B);
+//           LinearSys sys(A_sparse, B, C);
 //
 // Inputs:
-//           A - (..., n, n), or a SparseMatrix (n, n) with B
-//           B - (n, m)
-//           C - (p, n), optional
+//           A - state matrix (..., n, n); a batch of matrices is a batch of systems
+//           A_sparse - state matrix as a SparseMatrix (n, n), which needs B
+//           B - input matrix (n, m), a single matrix; default: none, x' = A x
+//           C - output matrix (p, n), a single matrix; default: none, y = x
 //
 // Outputs:
-//           sys - the system x' = A x + B u, y = C x
+//           sys - the system x' = A x + B u, y = C x (without B: x' = A x; without C: y = x)
+//
+// Errors:
+//           Error::wrong_input_in_constructor - A is not square, B has not the n rows of A, or C
+//             has not its n columns
 //
 // See also: reach, simulate, verify
 

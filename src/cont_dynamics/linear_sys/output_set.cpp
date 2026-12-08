@@ -1,15 +1,22 @@
-// output_set - the output sets y = C x of reachable sets, as CORA's outputSet
+// output_set - the output sets y = C x of reachable sets of the states
+//
+// Every time-interval and time-point set is mapped by the output matrix C; the step size is kept.
+// Without C the outputs are the states and the sets are returned as they are.
 //
 // Syntax:
 //           ReachSet<> Y = sys.output_set(R);
 //
 // Inputs:
-//           R - reachable sets in the state space
+//           sys - a linear system
+//           R - the reachable sets of the states, zonotopes of dimension n
 //
 // Outputs:
-//           Y - the same sets mapped by C (R itself if the system has no C)
+//           Y - the sets C X for every set X of R (R itself without C), zonotopes of dimension p
 //
-// See also: reach, priv_outputSet_canonicalForm in CORA
+// Errors:
+//           Error::dimension_mismatch - a set of R is not of dimension n
+//
+// See also: reach
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026

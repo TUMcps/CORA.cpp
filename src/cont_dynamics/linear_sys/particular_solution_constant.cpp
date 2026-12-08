@@ -1,20 +1,32 @@
-// particular_solution_constant - what a constant input adds over one step
+// particular_solution_constant - the set that a constant input u in U adds over one step
 //
-// For a constant u in U the set at the end of the step is A^-1 (e^{A dt} - I) U if A is
-// invertible, else the series sum A^i dt^(i+1)/(i+1)! U of order taylor_terms plus its remainder.
-// The curvature G U and the enclosure of the step conv(0, Ptp) + G U come with it. The origin
-// stays the origin. Not a batch of systems: invertibility is decided for one matrix.
+//           A^-1 (e^{A dt} - I) U     (A invertible)
+//
+// If A is invertible, the set at the end of the step is this product. Otherwise it is
+// sum_{i=0}^{taylor_terms} A^i dt^(i+1)/(i+1)! U plus the box [-W, W] dt U of the remainder (see
+// expm_remainder). The curvature enlargement is G U (see correction_matrix_input), and the set over
+// the step is the hull of the origin and the set at the end, plus G U. If U is the origin, all
+// three are the origin. A single system: invertibility is decided for one matrix.
 //
 // Syntax:
 //           ConstantSolution P = sys.particular_solution_constant(U, time_step, taylor_terms);
 //
 // Inputs:
-//           U - input set in the state space (zonotope; a point for one input vector)
-//           time_step - step size, positive
-//           taylor_terms - order of the series, at least 1 (CORA's Inf is not offered)
+//           sys - a linear system, A a single matrix (n, n)
+//           U - the input set in the state space, a zonotope of dimension n (a point for one input
+//             vector)
+//           time_step - the step size dt, positive
+//           taylor_terms - the order of the series, at least 1
 //
 // Outputs:
-//           P - time_point (Ptp), input_curvature (C_input), time_interval (Pti)
+//           P.time_point - the set at the end of the step
+//           P.input_curvature - the curvature enlargement G U
+//           P.time_interval - the set over the step
+//
+// Errors:
+//           Error::dimension_mismatch - U is not of dimension n
+//           Error::wrong_value - time_step <= 0 or taylor_terms < 1
+//           Error::not_supported - A is a batch of matrices
 //
 // See also: particular_solution_time_varying, affine_solution, correction_matrix_input
 //

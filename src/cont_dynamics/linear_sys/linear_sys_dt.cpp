@@ -1,20 +1,27 @@
-// linear_sys_dt - a linear system sampled with a time step, as CORA's linearSys.linearSysDT
+// linear_sys_dt - the linear system sampled with a time step, the input held over each step
 //
-// With the input held over each step, x(k+1) = e^{A dt} x(k) + T B u(k), T the integral of e^{A s}
-// over the step. Both come from one exponential, e^{[A B; 0 0] dt} = [e^{A dt} T B; 0 I] (Van
-// Loan), where CORA sums the series of T term by term up to a thousand terms; the exponential is
-// exact to rounding and passes gradients. C is kept; the system has no offsets or disturbances.
+//           x(k+1) = e^{A dt} x(k) + (integral_0^dt e^{A s} ds) B u(k),   y(k) = C x(k)
+//
+// The two matrices come from one matrix exponential, e^{[A B; 0 0] dt} = [e^{A dt} T B; 0 I], T the
+// integral above (Van Loan). C is kept; the discrete-time system has no offsets, disturbances or
+// noise. Without B only e^{A dt} is formed. A single system, not a batch of matrices A.
 //
 // Syntax:
-//           sysDT = sys.linear_sys_dt(0.1);
+//           LinearSysDT sys_dt = sys.linear_sys_dt(time_step);
 //
 // Inputs:
-//           sys - a single linear system, time_step - the sampling time
+//           sys - a linear system, A a single matrix (n, n)
+//           time_step - the sampling time dt, positive and finite
 //
 // Outputs:
-//           sysDT - the discrete-time system
+//           sys_dt - the discrete-time system with A_d = e^{A dt} (n, n), B_d = T B (n, m) and the
+//             same C, sampled with time_step
 //
-// See also: LinearSysDT, identify
+// Errors:
+//           Error::not_supported - A is a batch of matrices
+//           Error::wrong_value - time_step is not positive and finite
+//
+// See also: LinearSysDT::LinearSysDT, identify
 //
 // References:
 //    [1] B. Schuermann, M. Althoff. "Guaranteeing constraints of disturbed nonlinear systems using

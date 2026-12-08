@@ -1,17 +1,24 @@
-// matrix_power - the power of a square matrix zonotope, as CORA's matZonotope.mpower
+// matrix_power - the power of a square matrix zonotope, every product a matrix zonotope product
 //
-// Every product is matmul: an enclosure of the k-th power of every matrix of A.
+//           A^k = ((A A) A) ... with k factors,   A^1 = A,   A^0 = I
+//
+// The result encloses the k-th power of every matrix of A; each product is Zonotope::matmul.
 //
 // Syntax:
 //           Zonotope P = mat_exp::matrix_power(A, k);
 //
 // Inputs:
-//           k - the exponent, a nonnegative integer;  A is square
+//           A - a matrix zonotope with center (batch..., n, n), a square set
+//           k - the exponent, a nonnegative integer
 //
 // Outputs:
-//           P - the identity for k = 0, A for k = 1, else ((A A) A) ... with k factors
+//           P - the power as a matrix zonotope
 //
-// See also: matmul, powers
+// Errors:
+//           Error::dimension_mismatch - A is not square
+//           Error::wrong_value - k is negative
+//
+// See also: powers, Zonotope::matmul
 
 // Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026

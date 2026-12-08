@@ -1,26 +1,60 @@
-// reach - the reachable sets of x' = A x (+ B u), as CORA's linearSys.reach
+// reach - the reachable sets of x' = A x + B u from a set, for every input u(t) in U
 //
-// input_set is a zonotope of u(t) in R^m; none means no input. alg::Standard has the options
-// time_step, taylor_terms and zonotope_order; alg::WrappingFree time_step and taylor_terms;
-// alg::FromStart those of Standard; alg::Decomposition those and the partition of the state.
-// alg::Krylov (CORA's linAlg 'krylov') returns the output sets C x, as CORA's reach does, since
-// it never forms a set of the state; a sparse A is used through its products only.
-// time_point[k] is the set at k*time_step.
+// The time horizon t_final is covered by K = ceil(t_final / time_step) steps. Every u(t) in the
+// input set U is a time-varying input; none means no input. The sets over the steps are zonotopes
+// (the algorithms differ in how the error of the sets accumulates); alg::Krylov never forms a set
+// of the state space and returns the output sets y = C x instead (the states without C), through
+// the products of A only, so A may be sparse. With a callback every time-interval set of the Krylov
+// algorithm is handed on and nothing is stored (the result has no sets).
 //
 // Syntax:
-//           R = sys.reach(problem, alg);
-//           R = sys.reach({.initial_set = X0, .t_final = 2}, alg::Standard{.time_step = 0.1});
-//           R = sys.reach(problem, alg, on_time_interval);
+//           ReachSet<> R = sys.reach(problem, alg);
+//           ReachSet<> R = sys.reach(problem, alg::Krylov{...});
+//           ReachSet<> R = sys.reach(problem, alg::Krylov{...}, on_time_interval);
 //
 // Inputs:
-//           problem - initial_set (zonotope), input_set (zonotope of u(t), needs B), t_final
-//           alg - alg::Standard, alg::WrappingFree, alg::FromStart, alg::Decomposition, alg::Krylov
-//           on_time_interval - a callback
+//           sys - a linear system
+//           problem - the reach problem:
+//             initial_set - the set X0, a zonotope of dimension n (required)
+//             input_set - the set U of u(t), a zonotope of dimension m (needs B), or none
+//             t_final - the time horizon, positive and finite
+//           alg - the algorithm:
+//             alg::Standard       sets over the steps by the homogeneous and the input solution,
+//               reduced
+//               to zonotope_order after each step with an input set (time_step, taylor_terms,
+//                 zonotope_order)
+//             alg::WrappingFree   the input solutions are accumulated as a box (time_step,
+//               taylor_terms)
+//             alg::FromStart      each step maps the solution of the first step forward by e^{A k
+//               dt}, so
+//               the error does not accumulate (time_step, taylor_terms, zonotope_order)
+//             alg::Decomposition  FromStart on the blocks of a partition of the state, computed
+//               block by
+//               block (the options of FromStart and the partition, whose last block ends at state n
+//                 - 1)
+//             alg::Krylov         the output sets from Krylov subspaces of the vectors of X0 and U
+//               (time_step,
+//               taylor_terms, zonotope_order, krylov_error, krylov_step)
+//           on_time_interval - called with the time-interval set of each step of alg::Krylov, which
+//             then
+//             keeps no set
 //
 // Outputs:
-//           R - time_interval[k] encloses the states over [k*time_step, (k+1)*time_step]
+//           R - the reachable sets:
+//             R.time_interval - K sets, the k-th encloses the states over [k dt, (k+1) dt]
+//             R.time_point - K + 1 sets, the k-th encloses the states at k dt
+//             R.time_step - the step size dt
 //
-// See also: output_set, simulate, correction_matrix_state, private/priv_reach_standard
+// Errors:
+//           Error::wrong_value - no initial set, t_final not positive and finite, an input set
+//             without B,
+//             an invalid option, or a partition that does not end at the last state
+//           Error::dimension_mismatch - a set of the problem has the wrong dimension
+//           Error::not_supported - a field of the problem that a linear system does not use, an
+//             input set
+//             with a batch of systems or sets, or alg::Krylov with a batch
+//
+// See also: output_set, simulate, correction_matrix_state
 //
 // References:
 //    [1] A. Girard. "Reachability of uncertain linear systems using zonotopes", HSCC 2005, LNCS

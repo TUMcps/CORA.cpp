@@ -1,22 +1,35 @@
-// expm_taylor_horner_scaling - the matrix exponential by Taylor, Horner or scaling and squaring
+// expm_taylor_horner_scaling - the exponential of an interval matrix by Taylor, Horner or scaling
 //
-// A is square. Each product is the interval matrix product; for style 2 the result is raised to
-// the power 2^p. f = (a^(N+1) / (N+1)!) / (1 - a / (N + 2)) with a = norm(A, Inf); nothing
-// (CORA's []) where a >= N + 2 (for scaling: where a >= (N + 2) 2^p), for a batch where it holds
-// for any member. CORA's box for a point matrix is the point f, which excludes exp(A); here it is
-// [-f, f] always (docs/cora-differences.md). Another style: refused.
+// The result is the series to order N plus the remainder box [-f, f], f = (a^(N+1) / (N+1)!) / (1 -
+// a / (N+2)) with a = ||A||_inf. The series needs a < N + 2 (for style 2: a < (N + 2) 2^p); where
+// it does not hold, for a batch of matrices for any member, there is no result. For style 2
+// Horner's scheme runs on [A] / 2^p and the result is raised to the power 2^p by repeated interval
+// matrix products. The box is [-f, f] also for a point matrix (docs/cora-differences.md). Every
+// product is the interval matrix product.
 //
 // Syntax:
 //           std::optional<Interval> E = mat_exp::expm_taylor_horner_scaling(A, N, style);
-//           E = mat_exp::expm_taylor_horner_scaling(A, N, 2, scaling_exponent);
+//           std::optional<Interval> E = mat_exp::expm_taylor_horner_scaling(A, N, style,
+//             scaling_exponent);
 //
 // Inputs:
-//           N - the order of the series (>= 1 for the Horner styles)
-//           style - 0 the Taylor series, 1 Horner's scheme, 2 Horner on [A] / 2^p
-//           scaling_exponent - p >= 0, default 1, for style 2
+//           A - an interval matrix (..., n, n)
+//           N - the order of the series, at least 1 for the styles 1 and 2
+//           style - the algorithm, an integer:
+//             0   the Taylor series, the sum of [A]^i / i!, each power from the previous by one
+//               product
+//             1   Horner's scheme, I + A/N (I + A/(N-1) (... (I + A))), from the inside out
+//             2   Horner's scheme on [A] / 2^p, raised to the power 2^p
+//           scaling_exponent - the exponent p of style 2, between 0 and 20; default: 1
 //
 // Outputs:
-//           E - the series to order N plus the box [-f, f]; nothing where a >= N + 2
+//           E - the enclosure of exp(M) for every matrix M of A, or nothing where the series does
+//             not converge
+//
+// Errors:
+//           Error::dimension_mismatch - A is not square
+//           Error::wrong_value - a style other than 0, 1 and 2, an order that is too small, or p
+//             outside 0..20
 //
 // See also: expm_different_algorithms, expm, expm_independent
 
@@ -59,7 +72,7 @@ namespace {
 /// Whether the series of order N converges for the norm bound a (CORA: a < N + 2) in every member.
 bool aux_converges(const Tensor &a, int64_t N) { return a.max().item() < double(N + 2); }
 
-/// The Taylor remainder box [-f, f] (CORA's priv_intervalMatrixRemainder) for the norm bound a.
+/// The Taylor remainder box [-f, f] for the norm bound a.
 Interval aux_remainder(const Interval &A, const Tensor &a, int64_t N) {
     Tensor factor = a.ones_like();
     for (int64_t i = 1; i <= N + 1; ++i) {
@@ -79,7 +92,7 @@ Interval aux_taylor(const Interval &A, const Tensor &a, int64_t N) {
     Interval taylor = Interval::matrix(zeros, zeros), pow = Interval::matrix(eye, eye);
     for (int64_t i = 1; i <= N; ++i) {
         taylor = taylor.plus(pow);
-        // the first product has the matrix of numbers I on the left, as CORA's
+        // the first product has the matrix of numbers I on the left
         pow = (i == 1 ? A.linear_map(eye) : pow.matmul(A)) * (1.0 / double(i));
     }
     return taylor.plus(pow).plus(aux_remainder(A, a, N));
@@ -125,7 +138,7 @@ void aux_check_inputs(const Interval &A, int64_t style, bool allow_expm, int64_t
         CORA_FAIL(Error::dimension_mismatch,
                   "expm: the matrix must be square, got the shape " + shape_text(A.inf().shape()));
     }
-    // the styles of CORA's switch: 4 only where expm is one of them
+    // the styles 0, 1, 2; 4 only where expm is one of them
     if (!(style == 0 || style == 1 || style == 2 || (allow_expm && style == 4))) {
         CORA_FAIL(Error::wrong_value,
                   "expm: the style must be 0 (Taylor), 1 (Horner), 2 (scaling)" +

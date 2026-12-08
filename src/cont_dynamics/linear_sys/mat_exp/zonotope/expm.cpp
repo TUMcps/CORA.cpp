@@ -1,25 +1,36 @@
-// expm - the matrix exponential of a matrix zonotope, as CORA's matZonotope.expm
+// expm - the enclosure of the matrix exponential of a matrix zonotope
 //
-// CORA's expm calls expmInd.
+// The enclosure is expm_independent: the powers are independent products, the dependency between
+// the factors is not kept.
 //
 // Syntax:
-//           Zonotope E = mat_exp::expm(A);
-//           Zonotope E = mat_exp::expm(A, max_order);
-//           Zonotope E = mat_exp::expm(A, r, max_order);
-//           Zonotope E = mat_exp::expm(A, r, max_order, initial_order, initial_power);
-//           Zonotope E = mat_exp::expm(A_zonotope);
-//           Zonotope E = mat_exp::expm(A_zonotope, max_order);
+//           mat_exp::ExpmResult R = mat_exp::expm(A);
+//           mat_exp::ExpmResult R = mat_exp::expm(A, max_order);
+//           mat_exp::ExpmResult R = mat_exp::expm(A, r, max_order);
+//           mat_exp::ExpmResult R = mat_exp::expm(A, r, max_order, initial_order, initial_power);
+//           Zonotope E = mat_exp::expm(Z);
+//           Zonotope E = mat_exp::expm(Z, max_order);
 //
 // Inputs:
-//           max_order - the order of the series (default 10);  A is square
-//           A - a box (an interval)
-//           r - a number
-//           initial_order - an integer
-//           initial_power - a box (an interval)
-//           A_zonotope - a zonotope
+//           A - an interval matrix (..., n, n)
+//           Z - a matrix zonotope with center (batch..., n, n), a square set
+//           max_order - the order of the series, nonnegative; default: 10
+//           r - the step of an interval matrix, nonzero; default: 1
+//           initial_order - the order of initial_power, nonnegative
+//           initial_power - the power [A]^initial_order, an interval matrix (..., n, n)
 //
 // Outputs:
-//           E - an enclosure of exp(M) for every matrix M of A: expm_independent
+//           R - the result for an interval matrix:
+//             R.enclosure - the enclosure of exp(M) for every matrix M of A
+//             R.powers - the powers [A]^i that were multiplied, R.powers[k] of order R.first_order
+//               + k
+//             R.first_order - the order of the first stored power
+//             R.remainder - the remainder box
+//           E - the enclosure of exp(M) for every matrix M of Z, a matrix zonotope
+//
+// Errors:
+//           Error::dimension_mismatch - A is not square
+//           Error::wrong_value - max_order is negative
 //
 // See also: expm_independent, expm_mixed
 

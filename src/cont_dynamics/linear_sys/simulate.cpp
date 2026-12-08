@@ -1,18 +1,34 @@
-// simulate - trajectories of x' = A x (+ B u), as CORA's linearSys.simulate
+// simulate - the exact trajectories of x' = A x + B u from points, for a constant input
 //
-// input is a constant input per trajectory, rows (..., N, m), or one vector (m) for all. With u the
-// states of x' = A x + B u come from e^{M k time_step} [x0; u] with M = [A B; 0 0].
+//           x(t) = e^{A t} x0 + (integral_0^t e^{A s} ds) B u
+//
+// The states at the times k dt, k = 0..K with K = ceil(t_final / time_step), are computed in exact
+// arithmetic of the matrix exponential: e^{A dt} maps one time point to the next; with a constant
+// input u the input is a state that stays constant, and e^{M dt} with M = [A B; 0 0] maps [x; u].
+// One trajectory is returned per start point (leading dimensions flattened, row-major).
 //
 // Syntax:
-//           x = sys.simulate(problem, alg);
-//           x = sys.simulate({.initial_state = x0, .t_final = 2}, alg::Exact{.time_step = 0.1});
+//           Trajectory T = sys.simulate(problem, alg);
 //
 // Inputs:
-//           problem - initial_state (..., N, n), input (needs B), t_final
-//           alg - alg::Exact (time_step)
+//           sys - a linear system (A may be a batch of matrices that broadcasts with the start
+//             points)
+//           problem - the simulation problem:
+//             initial_state - the start points (..., N, n), required
+//             input - a constant input per trajectory (N, m), or one input (m) for all (needs B);
+//               default: none
+//             t_final - the time horizon, positive and finite
+//           alg - alg::Exact with its time_step, the sampling step, positive
 //
 // Outputs:
-//           x - x[k] holds the N points (..., N, n) at time k*time_step: e^{A k time_step} x0
+//           T - the trajectories, one per start point, with the states at the times k dt, k = 0..K
+//
+// Errors:
+//           Error::not_supported - input_signal or with_output of the problem is set
+//           Error::dimension_mismatch - initial_state is not (..., N, n), or input is not (N, m) or
+//             (m)
+//           Error::wrong_value - t_final not positive and finite, an input without B, or an invalid
+//             option
 //
 // See also: simulate_random, reach
 

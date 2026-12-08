@@ -1,22 +1,40 @@
-// one_step - one step of reach from a set, as CORA's oneStep
+// one_step - the reachable sets at the end of one step and over it, with both inputs
 //
-// The reachable sets at the end of the step and over it, from X with the time-varying input
-// set U and the constant input u: the homogeneous solution shifted by the constant input, plus
-// the time-varying input solution and the two curvatures. A building block of every reach
-// algorithm.
+//           Rtp = e^{A dt} X + Pu + PU
+//           Rti = enclose(X, e^{A dt} X + Pu) + F X + PU + G u
+//
+// The homogeneous solution of X is shifted by the solution Pu of the constant input u and added to
+// the solution PU of the time-varying input set U (see homogeneous_solution,
+// particular_solution_constant, particular_solution_time_varying). F X and G u are the curvature
+// enlargements of the state and of the input. The state space is one block; a single system.
 //
 // Syntax:
 //           OneStep s = sys.one_step(X, U, u, time_step, taylor_terms);
 //
 // Inputs:
-//           X - initial set of the step (zonotope of the dimension of A)
-//           U - input set in the state space, centered (zonotope; the origin for none)
-//           u - constant input in the state space (n)
-//           time_step - step size, positive
-//           taylor_terms - order of the series, at least 1
+//           sys - a linear system, A a single matrix (n, n)
+//           X - the set at the start of the step, a zonotope of dimension n
+//           U - the time-varying input set in the state space, centered, a zonotope of dimension n
+//             (the origin for none)
+//           u - the constant input in the state space (n)
+//           time_step - the step size dt, positive
+//           taylor_terms - the order of the Taylor series, at least 1
 //
 // Outputs:
-//           s - time_point (Rtp), time_interval (Rti) and the parts they are made of
+//           s.time_point - the reachable set at the end of the step
+//           s.time_interval - the reachable set over the step
+//           s.homogeneous_time_point - the homogeneous solution with the constant input at the end
+//             of the step
+//           s.homogeneous_time_interval - the same over the step
+//           s.time_varying - the solution PU of the time-varying input
+//           s.constant - the solution Pu of the constant input at the end of the step
+//           s.state_curvature - the curvature enlargement F X of the state
+//           s.input_curvature - the curvature enlargement G u of the input
+//
+// Errors:
+//           Error::dimension_mismatch - X, U or u is not of dimension n
+//           Error::wrong_value - time_step <= 0 or taylor_terms < 1
+//           Error::not_supported - A is a batch of matrices
 //
 // See also: homogeneous_solution, particular_solution_time_varying, particular_solution_constant
 

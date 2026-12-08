@@ -1,20 +1,34 @@
-// affine_solution - the solution of x' = A x + u over one step, as CORA's affineSolution
+// affine_solution - the solution of x' = A x + u over one step from a set, for a constant input u
 //
-// The set at the end of the step is e^{A dt} X plus the solution of the constant input u; the set
-// over the step encloses X and that set, with the curvatures of the state and of the input.
+//           X(t) = e^{A t} X0 + (integral_0^t e^{A s} ds) u
+//
+// The set at the end of the step is e^{A dt} X plus the solution of the constant input u (taken as
+// a point of the state space, see particular_solution_constant). The set over the step is the
+// enclosure of X and the set at the end, enlarged by the curvature of the state and of the input. A
+// single system, not a batch of matrices A.
 //
 // Syntax:
 //           AffineSolution S = sys.affine_solution(X, u, time_step, taylor_terms);
 //
 // Inputs:
-//           X - initial set of the step (zonotope of the dimension of A)
-//           u - constant input in the state space (n)
-//           time_step - step size, positive
-//           taylor_terms - order of the series, at least 1
+//           sys - a linear system, A a single matrix (n, n)
+//           X - the set at the start of the step, a zonotope of dimension n
+//           u - the constant input in the state space (n)
+//           time_step - the step size dt, positive
+//           taylor_terms - the order of the Taylor series of the curvature matrices, at least 1
 //
 // Outputs:
-//           S - time_point (Htp), constant (Pu), time_interval (Hti), state_curvature,
-//             input_curvature
+//           S - the solution of the step:
+//             S.time_point - the set at the end of the step
+//             S.constant - the solution of the constant input at the end of the step
+//             S.time_interval - the set over the step
+//             S.state_curvature - the curvature enlargement of the state
+//             S.input_curvature - the curvature enlargement of the input
+//
+// Errors:
+//           Error::dimension_mismatch - X or u is not of dimension n
+//           Error::wrong_value - time_step <= 0 or taylor_terms < 1
+//           Error::not_supported - A is a batch of matrices
 //
 // See also: homogeneous_solution, particular_solution_constant, one_step
 

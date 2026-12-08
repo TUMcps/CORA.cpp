@@ -1,23 +1,31 @@
-// dependent_terms - the square and the second-order Taylor terms of an interval matrix, as CORA's
+// dependent_terms - the square and the second-order Taylor terms of an interval matrix
 //
-// Entry (i, j) of H is A(i, j) (r + r^2 / 2 (A(i, i) + A(j, j))) + r^2 / 2 times the terms that
-// occur once, and on the diagonal the exact range of a r + a^2 r^2 / 2 (its minimum -1/2 where
-// -1/r is in A(i, i)). Both are rebuilt from center and radius, as CORA does (CORA adds the
-// identity to the center before: the same up to rounding).
+//           sq = r^2 [A]^2,   H = I + [A] r + [A]^2 r^2 / 2
+//
+// [A]^2 is the exact square of the interval matrix (each entry occurs in its products as it is, not
+// as an independent interval). Entry (i, j) of H is A(i, j) (r + r^2 / 2 (A(i, i) + A(j, j))) plus
+// r^2 / 2 times the terms that occur once; on the diagonal it is the exact range of a r + a^2 r^2 /
+// 2 (its minimum is -1/2 where the vertex -1/r may lie in A(i, i)). Both results are rebuilt from
+// center and radius.
 //
 // Syntax:
 //           auto [sq, H] = mat_exp::dependent_terms(A, r);
-//           auto [sq, H] = mat_exp::dependent_terms(A_zonotope, r);
+//           auto [sq, H] = mat_exp::dependent_terms(Z, r);
 //
 // Inputs:
-//           r - the step;  A is square
-//           A_zonotope - a zonotope
+//           A - an interval matrix (..., n, n)
+//           Z - a matrix zonotope with center (batch..., n, n), a square set
+//           r - the step
 //
 // Outputs:
-//           sq - r^2 [A]^2, the exact square scaled by r^2
-//           H - I + [A] r + [A]^2 r^2 / 2, the loop's H
+//           sq - r^2 M^2 for every matrix M of A or Z: an interval matrix (..., n, n), or a matrix
+//             zonotope
+//           H - I + M r + M^2 r^2 / 2: an interval matrix (..., n, n), or a matrix zonotope
 //
-// See also: exact_square, expm
+// Errors:
+//           Error::dimension_mismatch - A is not square
+//
+// See also: expm, expm_mixed, Zonotope overload in zonotope/dependent_terms.cpp
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
