@@ -1,4 +1,6 @@
-// is_empty - whether a list of specifications is empty, as CORA's isempty
+// is_empty - whether a list of specifications holds none
+//
+// A specification always has a set, a predicate or a formula, so only a list of length 0 is empty.
 //
 // Syntax:
 //           res = is_empty(specs);
@@ -7,7 +9,7 @@
 //           specs - a list of specifications
 //
 // Outputs:
-//           res - whether the list holds none
+//           res - true if the list has no specification
 //
 // See also: add
 

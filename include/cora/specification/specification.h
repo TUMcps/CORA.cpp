@@ -1,17 +1,63 @@
-// specification - a specification on reachable sets, as CORA's specification(set, type)
+// specification - a requirement on reachable sets: a set, a predicate or a formula
 //
-// A safe set S must contain the reachable sets (S.contains(R)); an unsafe set S must not touch
-// them (!S.is_intersecting(R)); an invariant must intersect them. S is a set of any class,
-// typically a Polytope {x | A x <= b}; the check asks the set's own operations
-// (cora::sets::contains and cora::sets::is_intersecting), so a pair of classes without one is
-// Error::noops. A custom specification is a predicate on the set; a logic one holds a formula of
-// signal temporal logic (Stl). It may be active in a time window and in some locations (0-based); a
-// list of specifications (a std::vector) holds when each one does. A batch of sets is not
-// supported.
+// A safe set S must contain the reachable sets (S contains R); an unsafe set S must not touch them
+// (S and R do not intersect); an invariant must intersect them. S is a set of any class, typically
+// a Polytope {x | A x <= b}; the check asks the set's own operations (cora::sets::contains and
+// cora::sets::is_intersecting), so a pair of classes without one is Error::noops. A custom
+// specification is a predicate on the set; a logic one holds a formula of signal temporal logic
+// (Stl) and is checked on traces. It may be active in a time window and in some locations
+// (0-based); outside its window it holds. A list of specifications (a std::vector) holds when each
+// one does. A batch of sets is not supported.
 //
 // Syntax:
-//           Specification spec = Specification::safe_set(Polytope(A, b));
-//           spec.check(R);
+//           Specification spec = Specification::safe_set(S);
+//           Specification spec = Specification::unsafe_set(S);
+//           Specification spec = Specification::invariant(S);
+//           Specification spec = Specification::custom(holds);
+//           Specification spec = Specification::logic(formula);
+//           Specification timed = spec.with_time(t0, t1);
+//           Specification placed = spec.with_locations(locations);
+//           bool ok = spec.check(R);
+//           bool ok = spec.check(R, {t0, t1});
+//           bool ok = spec.check(reach_set);
+//           bool ok = spec.check(reach_set, tol);
+//           bool ok = spec.check(sets);
+//           int k = spec.first_violation(sets);
+//           bool ok = spec.check_points(points);
+//           bool ok = spec.check_points(points, times);
+//           Specification part = spec.project(dims);
+//           bool same = spec.isequal(other);
+//           bool same = spec.isequal(other, tol);
+//
+// Inputs:
+//           S - the set of the specification, of any class
+//           holds - a predicate on a set, true where the specification holds
+//           formula - a formula of signal temporal logic (Stl)
+//           t0 - start of a time window, finite
+//           t1 - end of the window, finite, t0 <= t1
+//           locations - the locations (0-based, nonnegative) of a hybrid automaton in which it is
+//             active
+//           spec - a specification
+//           R - the set to check, of the dimension of the set of the specification; with {t0, t1}
+//             the times it exists over
+//           reach_set - a ReachSet: its time_interval sets, else its time_point sets, each against
+//             the window
+//           sets - a sequence of sets, such as ReachSet::time_interval
+//           tol - tolerance of the time comparisons, nonnegative; default: the repository tolerance
+//           points - the points (N, n), one per row
+//           times - the time of each point: none, one for all, or one per point (N)
+//           dims - the dimensions to keep, 0-based
+//           other - a second specification
+//
+// Outputs:
+//           spec - the specification
+//           timed - the specification active in [t0, t1]
+//           placed - the specification active in the locations
+//           ok - whether the sets (every set of the sequence, every point) satisfy the
+//             specification
+//           k - the index of the first set of the sequence that violates it, or -1
+//           part - the specification on the projected set
+//           same - whether the two have the same type, window, locations and set up to tol
 //
 // See also: cora/cont_set/registry.h, cora/cont_set/polytope/polytope.h
 
@@ -65,21 +111,20 @@ class Specification {
   public:
     // Construction --------------------------------------------------------------------------------
 
-    /// The reachable sets must lie in the set S (CORA's specification(S, 'safeSet')).
+    /// The reachable sets must lie in the set S.
     static Specification safe_set(const sets::Set &S);
 
-    /// The reachable sets must not touch the set S (CORA's specification(S, 'unsafeSet')).
+    /// The reachable sets must not touch the set S.
     static Specification unsafe_set(const sets::Set &S);
 
-    /// The reachable sets must intersect the set S (CORA's specification(S, 'invariant')).
+    /// The reachable sets must intersect the set S.
     static Specification invariant(const sets::Set &S);
 
-    /// A predicate on the set (CORA's specification(func, 'custom')): it holds where `holds`
-    /// returns true. It has no set.
+    /// A predicate on the set: it holds where `holds` returns true. It has no set.
     static Specification custom(std::function<bool(const sets::ContSet &)> holds);
 
-    /// A temporal logic formula that the traces must satisfy (CORA's specification(eq, 'logic')).
-    /// It has no set and no check on sets; the formula's own operations decide it.
+    /// A temporal logic formula that the traces must satisfy. It has no set and no check on sets;
+    /// the formula's own operations decide it.
     static Specification logic(const Stl &formula);
 
 
@@ -91,7 +136,7 @@ class Specification {
     /// The formula of a logic specification; Error::wrong_value for another type.
     const Stl &formula() const;
 
-    /// The same specification, active in [t0, t1] (CORA's specification(S, type, time)).
+    /// The same specification, active in [t0, t1].
     Specification with_time(double t0, double t1) const;
 
     /// The same specification, active in these locations of a hybrid automaton (0-based).
@@ -120,9 +165,9 @@ class Specification {
     /// times, which a timed specification needs. A custom one is Error::not_supported.
     bool check_points(const Tensor &points, const std::vector<double> &times = {}) const;
 
-    /// Whether the reachable sets satisfy it, as CORA's check on a reachSet: each step's
-    /// time_interval set (the time_point sets where the window is one instant), against the window;
-    /// no step in the window violates it. Tolerance of the time comparisons: tol.
+    /// Whether the reachable sets satisfy it: each step's time_interval set (the time_point sets
+    /// where the window is one instant), against the window; no step in the window violates it.
+    /// Tolerance of the time comparisons: tol.
     template <class S>
     bool check(const dynamics::ReachSet<S> &R, Tol tol = std::nullopt) const;
 
@@ -146,8 +191,8 @@ class Specification {
     /// The projection of the set onto the dimensions `dims` (0-based); custom: not_supported.
     Specification project(const std::vector<int64_t> &dims) const;
 
-    /// Same type, window, locations and set up to tol (CORA's isequal on one specification); a
-    /// custom predicate cannot be compared (Error::not_supported).
+    /// Same type, window, locations and set up to tol; a custom predicate cannot be compared
+    /// (Error::not_supported).
     bool isequal(const Specification &other, Tol tol = std::nullopt) const;
 
   private:
@@ -156,7 +201,7 @@ class Specification {
         : type_(type), set_(std::move(set)), custom_(std::move(custom)) {}
     Specification(SpecType type, Stl formula) : type_(type), formula_(std::move(formula)) {}
 
-    /// check(R) on a set over `time` (none: untimed), as the contSet branch of CORA's check.
+    /// check(R) on a set over `time` (none: untimed).
     bool check_in(const sets::ContSet &R, const std::optional<TimeSpan> &time, double tol) const;
 
     SpecType type_;
@@ -170,34 +215,34 @@ class Specification {
 
 // Lists of specifications -------------------------------------------------------------------------
 
-/// The specifications of both lists in one (CORA's add).
+/// The specifications of both lists in one.
 std::vector<Specification> add(const std::vector<Specification> &specs1,
                                const std::vector<Specification> &specs2);
 
-/// Whether the list holds no specification (CORA's isempty: a specification always has a set).
+/// Whether the list holds no specification.
 bool is_empty(const std::vector<Specification> &specs);
 
-/// Whether both lists hold the same specifications in any order (CORA's isequal).
+/// Whether both lists hold the same specifications in any order.
 bool isequal(const std::vector<Specification> &specs1, const std::vector<Specification> &specs2,
              Tol tol = std::nullopt);
 
-/// The specifications of a list apart: those that are no temporal logic, and those that are (CORA's
-/// splitLogic), each in the order of the list.
+/// The specifications of a list apart: those that are no temporal logic, and those that are, each
+/// in the order of the list.
 std::pair<std::vector<Specification>, std::vector<Specification>>
 split_logic(const std::vector<Specification> &specs);
 
-/// The specifications with the sets projected onto `dims` (CORA's project).
+/// The specifications with the sets projected onto `dims`.
 std::vector<Specification> project(const std::vector<Specification> &specs,
                                    const std::vector<int64_t> &dims);
 
-/// The inverse of untimed specifications of one type (CORA's inverse): safe sets become the
-/// unsafe set of their intersection; one unsafe set becomes a safe set; several unsafe sets
+/// The inverse of untimed specifications of one type: safe sets become the unsafe set of their
+/// intersection; one unsafe set becomes a safe set; several unsafe sets
 /// become the unsafe sets that cover the complement of their union.
 std::vector<Specification> inverse(const std::vector<Specification> &specs);
 
-/// The robustness of each point (N, n), one per row, of an untimed specification (CORA's
-/// robustness): the distance inside (positive) or outside (negative) a safe set or invariant,
-/// reversed for an unsafe set. A timed specification needs the times: the next overload.
+/// The robustness of each point (N, n), one per row, of an untimed specification: the distance
+/// inside (positive) or outside (negative) a safe set or invariant, reversed for an unsafe set. A
+/// timed specification needs the times: the next overload.
 Tensor robustness(const Specification &spec, const Tensor &points);
 
 /// The robustness of a trajectory: the least over the points in the specification's window (Inf

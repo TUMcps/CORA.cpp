@@ -1,4 +1,11 @@
-// inverse - the inverse of specifications, as CORA's inverse
+// inverse - the specifications that hold exactly where the given ones do not
+//
+// The specifications are untimed and all safe sets or all unsafe sets (Error::not_supported for a
+// timed or mixed list, another type or no specification). Safe sets hold on their intersection,
+// whose specification is one unsafe set. One unsafe set gives its set as a safe set. Several unsafe
+// sets give the unsafe sets that cover the complement of their union: the intersections of one
+// complement halfspace of each set, without the empty ones. The sets are converted to polytopes
+// (Error::noops for a class without a conversion).
 //
 // Syntax:
 //           specs2 = inverse(specs);
@@ -7,7 +14,8 @@
 //           specs - untimed safe sets, or untimed unsafe sets (not both)
 //
 // Outputs:
-//           specs2 - the inverted specifications
+//           specs2 - one unsafe set for safe sets; a safe set for one unsafe set; unsafe sets for
+//             several
 //
 // See also: add
 
@@ -41,8 +49,7 @@ namespace cora::specification {
 
 namespace {
 
-/// The complements of the halfspaces of the set, whose union is the complement of the set
-/// (CORA's aux_getUnsafeSets).
+/// The complements of the halfspaces of the set, whose union is the complement of the set.
 std::vector<Polytope> aux_unsafe_sets(const Set &S) {
     const Polytope::Constraints C = priv_polytope_of(S).constraints();
     const int64_t n = C.A.shape()[1];
@@ -56,7 +63,7 @@ std::vector<Polytope> aux_unsafe_sets(const Set &S) {
     return out;
 }
 
-/// The unsafe sets that cover the complement of the union of the sets (CORA's safeSet2unsafeSet):
+/// The unsafe sets that cover the complement of the union of the sets:
 /// the intersections of one complement halfspace of each, without the empty ones.
 std::vector<Polytope> aux_safe_to_unsafe(const std::vector<Set> &sets) {
     std::vector<Polytope> F = aux_unsafe_sets(sets[0]);

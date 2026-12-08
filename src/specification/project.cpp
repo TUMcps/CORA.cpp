@@ -1,14 +1,21 @@
-// project - the specification on some dimensions, as CORA's project
+// project - the specification on some dimensions
+//
+// The set of the specification is projected onto the dimensions (the project of its class); the
+// type, the window and the locations stay. A custom or logic specification has no set to project
+// (Error::not_supported). A list is projected specification by specification.
 //
 // Syntax:
 //           spec2 = spec.project(dims);
 //           specs2 = project(specs, dims);
 //
 // Inputs:
-//           dims - the dimensions to keep, 0-based
+//           spec - a specification with a set
+//           specs - a list of specifications with sets
+//           dims - the dimensions to keep, 0-based, each in 0..n-1
 //
 // Outputs:
-//           spec2 - the specification with the projected set; time and locations stay
+//           spec2 - the specification with the projected set
+//           specs2 - the projected specifications, in order
 //
 // See also: isequal
 
