@@ -24,6 +24,7 @@
 #include <cstdint>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <set>
 #include <string>
 #include <thread>
@@ -38,10 +39,10 @@ using test::raises;
 namespace {
 
 /// The entry of a name in the list, none if it is not there.
-const BackendInfo *aux_find(const std::vector<BackendInfo> &list, const std::string &name) {
+std::optional<BackendInfo> aux_find(const std::vector<BackendInfo> &list, const std::string &name) {
     const auto it = std::find_if(list.begin(), list.end(),
                                  [&](const BackendInfo &b) { return b.name == name; });
-    return it == list.end() ? nullptr : &*it;
+    return it == list.end() ? std::nullopt : std::optional<BackendInfo>(*it);
 }
 
 /// The message of the error that a call raises, empty if it raises none.
@@ -58,7 +59,7 @@ std::string aux_message(F f) {
 void the_built_in_backends_are_registered() {
     // eigen and lean, with their ids, names and descriptions
     const std::vector<BackendInfo> list = backends();
-    const BackendInfo *eigen = aux_find(list, "eigen"), *lean = aux_find(list, "lean");
+    const auto eigen = aux_find(list, "eigen"), lean = aux_find(list, "lean");
     // eigen and lean are listed, built in, with their ids
     check(eigen && eigen->id == backend_id::eigen && eigen->built_in,
           "eigen is registered, built in");
@@ -68,13 +69,13 @@ void the_built_in_backends_are_registered() {
     check(!eigen || !eigen->description.empty(), "eigen says what it is");
     // torch where libtorch is built in; id 2 stays reserved where it is not
 #ifdef CORACPP_TORCH
-    const BackendInfo *torch = aux_find(list, "torch");
+    const auto torch = aux_find(list, "torch");
     check(torch && torch->id == backend_id::torch && torch->built_in, "torch is registered");
     check(torch && torch->options.size() == 2, "torch lists custom_backward and tf32");
     check(std::string(backend_name_of(backend_id::torch)) == "torch", "the name of torch's id");
 #else
     // no torch here: its id and name stay reserved
-    check(aux_find(list, "torch") == nullptr, "no torch without libtorch");
+    check(!aux_find(list, "torch"), "no torch without libtorch");
     check(std::string(backend_name_of(backend_id::torch)).find("torch") == 0,
           "id 2 still reads as torch's");
     check(raises([] { test::register_toy_backend("torch"); }, Error::wrong_value),
@@ -84,7 +85,7 @@ void the_built_in_backends_are_registered() {
 #endif
     // an id nobody has, and the ids after the built-in ones
     check(std::string(backend_name_of(250)) == "unregistered backend", "an id nobody registered");
-    check(aux_find(list, "toy") == nullptr || aux_find(list, "toy")->id > backend_id::torch,
+    check(!aux_find(list, "toy") || aux_find(list, "toy")->id > backend_id::torch,
           "other backends come after the built-in ids");
 }
 
@@ -92,7 +93,7 @@ void a_registered_backend_runs_like_a_built_in_one() {
     // registered, listed, and found by name
     const uint8_t id = test::register_toy_backend("toy");
     check(id > backend_id::torch, "a registered backend never takes a built-in id, torch's too");
-    const BackendInfo *info = aux_find(backends(), "toy");
+    const auto info = aux_find(backends(), "toy");
     check(info && info->id == id && !info->built_in, "the list shows the toy backend");
     check(info && info->devices.size() == 2, "the list shows its devices");
     check(&backend("toy") == &backend("toy"), "the same spec gives the same backend object");
@@ -165,7 +166,7 @@ void replacing_gives_a_new_id() {
           "later specs get the new backend");
     check(kept->id() == first, "the old backend object lives on for those who hold it");
     // the list and the names after replacing
-    const BackendInfo *info = aux_find(backends(), "swap");
+    const auto info = aux_find(backends(), "swap");
     check(info && info->id == second, "the list shows the new registration only");
     check(std::string(backend_name_of(first)) == "swap (replaced)", "the old id reads replaced");
     check(test::close(before + before, {2.0, 4.0}), "tensors of the old backend keep working");
@@ -303,7 +304,7 @@ void threads_may_register_and_look_up() {
     }
     check(all.size() == kThreads * kEach, "every registration got its own id");
     check(winners == 1 && refused == kThreads - 1, "a contested name is registered once");
-    check(aux_find(backends(), "thread_3_19") != nullptr, "all of them are listed");
+    check(aux_find(backends(), "thread_3_19").has_value(), "all of them are listed");
 }
 
 } // namespace
