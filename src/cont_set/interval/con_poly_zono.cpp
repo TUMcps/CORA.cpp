@@ -30,7 +30,11 @@
 #include "cora/cont_set/con_poly_zono/con_poly_zono.h"
 #include "cont_set/con_poly_zono/private/priv.h"
 #include "cora/cont_set/interval/interval.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
 #include "global/format.h"
+
+#include <string>
 
 namespace cora::sets {
 

@@ -34,8 +34,12 @@
 
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/cont_set/interval/interval.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
 #include "global/blocks.h"
 #include "global/format.h"
+
+#include <cstdint>
 
 namespace cora::sets {
 

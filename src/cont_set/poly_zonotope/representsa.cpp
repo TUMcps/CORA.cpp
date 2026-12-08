@@ -173,7 +173,7 @@ void aux_check_comparison(const std::string &type) {
 void aux_check_inputs(const std::string &type, const Tol &tol, const Tensor &c) {
     if (!(std::find(std::begin(kTypes), std::end(kTypes), type) != std::end(kTypes))) {
         CORA_FAIL(Error::wrong_value,
-                  "representsa: '" + type + "' is not a type of set that is known");
+                  "representsa: '" + type + "' is not a type of set that CORA knows");
     }
     check_tol(tol, c.dtype(), "representsa");
     if (!(c.ndim() == 1)) {
