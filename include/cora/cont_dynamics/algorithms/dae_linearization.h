@@ -40,10 +40,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/checks.h"
+#include "cora/cont_dynamics/algorithms/common_options.h"
 #include "cora/global/error.h"
 #include "cora/global/options.h"
-#include "cora/global/settings.h"
 
 #include <string>
 #include <tuple>
@@ -65,44 +64,32 @@ struct DaeLinearization {
     /// The name of the algorithm, "dae_linearization".
     static constexpr const char *name = "dae_linearization";
 
+    /// The name of the struct in the messages that refuse its options.
+    static constexpr const char *type = "DaeLinearization";
+
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
-        return std::make_tuple(field("time_step", &DaeLinearization::time_step),
-                               field("taylor_terms", &DaeLinearization::taylor_terms),
-                               field("zonotope_order", &DaeLinearization::zonotope_order),
-                               field("tensor_order", &DaeLinearization::tensor_order),
-                               field("error_order", &DaeLinearization::error_order),
-                               field("max_error_x", &DaeLinearization::max_error_x),
-                               field("max_error_y", &DaeLinearization::max_error_y));
+        return std::make_tuple(
+            field("time_step", &DaeLinearization::time_step, options::time_step),
+            field("taylor_terms", &DaeLinearization::taylor_terms, options::taylor_terms),
+            field("zonotope_order", &DaeLinearization::zonotope_order, options::zonotope_order),
+            field("tensor_order", &DaeLinearization::tensor_order),
+            field("error_order", &DaeLinearization::error_order,
+                  options::error_order.but({.min = 1})),
+            field("max_error_x", &DaeLinearization::max_error_x),
+            field("max_error_y", &DaeLinearization::max_error_y));
     }
 
-    /// Refuses invalid values of the options.
-    void validate() const;
+    /// Refuses the values of the options that no option checks by itself: the rules across options.
+    void validate() const {
+        if (!(tensor_order == 2)) {
+            CORA_FAIL(Error::not_supported,
+                      std::string(type) +
+                          ": only tensor_order 2 is ported (the Hessian over the "
+                          "reachable set); order 3 is CORA's priv_linError_thirdOrder");
+        }
+    }
 };
-
-/// Raises if a constant of DaeLinearization is out of its range.
-inline void check_dae_linearization(const DaeLinearization &o) {
-    if (!(o.tensor_order == 2)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("DaeLinearization: only tensor_order 2 is ported (the Hessian over "
-                              "the reachable set); order 3 is CORA's priv_linError_thirdOrder"));
-    }
-}
-
-/// Refuses invalid values of the options.
-inline void DaeLinearization::validate() const {
-    // the step, the orders and the tensor order
-    validate_time_step(time_step, "DaeLinearization");
-    validate_order(taylor_terms, 1, "taylor_terms", "DaeLinearization");
-    validate_order(zonotope_order, 1, "zonotope_order", "DaeLinearization");
-    validate_order(error_order, 1, "error_order", "DaeLinearization");
-
-    // check inputs
-    Validation checks;
-    if (checks.on()) {
-        check_dae_linearization(*this);
-    }
-}
 
 } // namespace cora::dynamics::alg
 

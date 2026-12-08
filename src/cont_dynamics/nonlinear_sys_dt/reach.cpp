@@ -109,7 +109,7 @@ void aux_check_inputs(const NonlinearSysDT &self, const Zonotope &R, const char 
 void aux_check_inputs(const NonlinearSysDT &self, const Zonotope &R,
                       const std::optional<Zonotope> &U, const alg::DiscreteLinearization &alg) {
     self.validate_sets("post", R, U);
-    alg.validate();
+    validate_options(alg);
 }
 
 /// Raises if the inputs of NonlinearSysDT::reach are wrong.
@@ -122,7 +122,7 @@ void aux_check_inputs(const NonlinearSysDT &self, const ReachProblem<> &problem,
     }
     // the sets against the system and the options, then the horizon
     self.validate_sets("reach", *problem.initial_set, problem.input_set);
-    alg.validate();
+    validate_options(alg);
     if (!(problem.t_final > 0 && problem.t_final < 1e300)) {
         CORA_FAIL(Error::wrong_value, "reach: t_final must be positive and finite, got " +
                                           std::to_string(problem.t_final));

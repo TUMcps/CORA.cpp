@@ -29,7 +29,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/checks.h"
+#include "cora/cont_dynamics/algorithms/common_options.h"
 #include "cora/cont_dynamics/algorithms/cut_box.h"
 #include "cora/cont_dynamics/algorithms/enclose.h"
 #include "cora/global/options.h"
@@ -48,17 +48,14 @@ struct NondetGuard {
     /// The name of the algorithm, "nondet_guard".
     static constexpr const char *name = "nondet_guard";
 
+    /// The name of the struct in the messages that refuse its options.
+    static constexpr const char *type = "NondetGuard";
+
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
-        return std::make_tuple(field("enclose", &NondetGuard::enclose),
+        return std::make_tuple(field("enclose", &NondetGuard::enclose, options::enclose),
                                field("box", &NondetGuard::box),
-                               field("fm_passes", &NondetGuard::fm_passes));
-    }
-
-    /// Refuses invalid values of the options.
-    void validate() const {
-        validate_enclose(enclose, "NondetGuard");
-        validate_order(fm_passes, 0, "fm_passes", "NondetGuard");
+                               field("fm_passes", &NondetGuard::fm_passes, options::fm_passes));
     }
 };
 

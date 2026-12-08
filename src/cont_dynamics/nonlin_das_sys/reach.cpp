@@ -230,7 +230,7 @@ void aux_check_inputs(const NonlinDASys &self, const ReachProblem<> &problem,
                       const DaeDecomposition *decomposition, const alg::DaeReach &alg,
                       const DaeStep &step, int64_t n, int64_t p) {
     aux_validate_problem(self, problem, decomposition);
-    std::visit([](const auto &a) { a.validate(); }, alg);
+    validate_options(alg);
     if (!(step.error_x.defined() && step.error_x.shape() == std::vector<int64_t>({n, 1}) &&
           step.error_y.defined() && step.error_y.shape() == std::vector<int64_t>({p, 1}))) {
         CORA_FAIL(Error::dimension_mismatch, "post: the errors of the step must be columns (" +
@@ -243,7 +243,7 @@ void aux_check_inputs(const NonlinDASys &self, const ReachProblem<> &problem,
 void aux_check_inputs(const NonlinDASys &sys, const ReachProblem<> &problem,
                       const DaeDecomposition *decomposition, const alg::DaeReach &alg) {
     aux_validate_problem(sys, problem, decomposition);
-    std::visit([](const auto &a) { a.validate(); }, alg);
+    validate_options(alg);
 }
 /// The reach set with the start set and the step size, before any step.
 ReachSet<> aux_start(const Zonotope &initial_set, double time_step) {

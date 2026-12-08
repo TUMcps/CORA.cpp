@@ -174,7 +174,7 @@ ReachSet<> aux_reach_krylov(const LinearSys &sys, const ReachProblem<> &problem,
 void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem,
                       const alg::LinearReach &alg) {
     self.validate(problem);
-    std::visit([](const auto &a) { a.validate(); }, alg);
+    validate_options(alg);
     if (const auto *a = std::get_if<alg::Decomposition>(&alg)) {
         if (!(a->partition.back()[1] == self.dim() - 1)) {
             CORA_FAIL(Error::wrong_value, "reach: the partition must end at the last state " +
@@ -188,7 +188,7 @@ void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem,
 void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem, const alg::Krylov &alg,
                       const std::shared_ptr<const SparseMatrix> &A_sparse, const Tensor &A) {
     self.validate(problem);
-    alg.validate();
+    validate_options(alg);
     if (!(problem.initial_set->center().ndim() == 1 && (A_sparse || A.ndim() == 2))) {
         CORA_FAIL(Error::not_supported,
                   std::string("reach: alg::Krylov takes a single system and initial set"));

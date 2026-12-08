@@ -43,12 +43,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/checks.h"
-#include "cora/global/error.h"
+#include "cora/cont_dynamics/algorithms/common_options.h"
 #include "cora/global/options.h"
-#include "cora/global/settings.h"
 
-#include <string>
 #include <tuple>
 #include <vector>
 
@@ -69,51 +66,26 @@ struct PolynomializationAdaptive {
     // the name and the fields, for the algorithm tables of Python and the checks
     static constexpr const char *name = "polynomialization_adaptive";
 
+    /// The name of the struct in the messages that refuse its options.
+    static constexpr const char *type = "PolynomializationAdaptive";
+
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(
-            field("zeta_z", &PolynomializationAdaptive::zeta_z),
-            field("decr_factor", &PolynomializationAdaptive::decr_factor),
-            field("zeta_phi", &PolynomializationAdaptive::zeta_phi),
-            field("d_h_used", &PolynomializationAdaptive::d_h_used),
-            field("taylor_terms", &PolynomializationAdaptive::taylor_terms),
-            field("max_dep_gen_order", &PolynomializationAdaptive::max_dep_gen_order),
-            field("max_poly_zono_ratio", &PolynomializationAdaptive::max_poly_zono_ratio),
-            field("fuel", &PolynomializationAdaptive::fuel));
+            field("zeta_z", &PolynomializationAdaptive::zeta_z, options::open_range(0.0, 1.0)),
+            field("decr_factor", &PolynomializationAdaptive::decr_factor,
+                  options::open_range(0.0, 1.0)),
+            field("zeta_phi", &PolynomializationAdaptive::zeta_phi, options::entries<double>(3)),
+            field("d_h_used", &PolynomializationAdaptive::d_h_used,
+                  options::range(0.0, 1.0).but({.min_open = true})),
+            field("taylor_terms", &PolynomializationAdaptive::taylor_terms, options::taylor_terms),
+            field("max_dep_gen_order", &PolynomializationAdaptive::max_dep_gen_order,
+                  options::at_least(1)),
+            field("max_poly_zono_ratio", &PolynomializationAdaptive::max_poly_zono_ratio,
+                  options::positive<double>()),
+            field("fuel", &PolynomializationAdaptive::fuel, options::fuel));
     }
-    /// Refuses invalid values of the options.
-    void validate() const;
 };
-
-/// Raises if a constant of PolynomializationAdaptive is out of its range.
-inline void check_polynomialization_adaptive(const PolynomializationAdaptive &o) {
-    if (!(o.zeta_z > 0 && o.zeta_z < 1 && o.decr_factor > 0 && o.decr_factor < 1 &&
-          o.d_h_used > 0 && o.d_h_used <= 1 && o.max_poly_zono_ratio > 0)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("PolynomializationAdaptive: zeta_z, decr_factor and "
-                              "d_h_used must lie in (0, 1], max_poly_zono_ratio above 0"));
-    }
-    if (!(o.zeta_phi.size() == 3)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("PolynomializationAdaptive: zeta_phi needs three entries"));
-    }
-    if (!(o.fuel >= 1)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("PolynomializationAdaptive: fuel must be at least 1"));
-    }
-}
-
-/// Refuses invalid values of the options.
-inline void PolynomializationAdaptive::validate() const {
-    // check inputs
-    Validation checks;
-    if (checks.on()) {
-        check_polynomialization_adaptive(*this);
-    }
-
-    validate_order(taylor_terms, 1, "taylor_terms", "PolynomializationAdaptive");
-    validate_order(max_dep_gen_order, 1, "max_dep_gen_order", "PolynomializationAdaptive");
-}
 
 } // namespace cora::dynamics::alg
 

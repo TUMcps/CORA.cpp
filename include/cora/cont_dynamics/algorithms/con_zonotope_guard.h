@@ -29,7 +29,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/checks.h"
+#include "cora/cont_dynamics/algorithms/common_options.h"
 #include "cora/cont_dynamics/algorithms/cut_box.h"
 #include "cora/cont_dynamics/algorithms/enclose.h"
 #include "cora/global/options.h"
@@ -49,19 +49,16 @@ struct ConZonotopeGuard {
     /// The name of the algorithm, "con_zonotope".
     static constexpr const char *name = "con_zonotope";
 
+    /// The name of the struct in the messages that refuse its options.
+    static constexpr const char *type = "ConZonotopeGuard";
+
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
-        return std::make_tuple(field("enclose", &ConZonotopeGuard::enclose),
-                               field("guard_order", &ConZonotopeGuard::guard_order),
-                               field("box", &ConZonotopeGuard::box),
-                               field("fm_passes", &ConZonotopeGuard::fm_passes));
-    }
-
-    /// Refuses invalid values of the options.
-    void validate() const {
-        validate_enclose(enclose, "ConZonotopeGuard");
-        validate_order(guard_order, 1, "guard_order", "ConZonotopeGuard");
-        validate_order(fm_passes, 0, "fm_passes", "ConZonotopeGuard");
+        return std::make_tuple(
+            field("enclose", &ConZonotopeGuard::enclose, options::enclose),
+            field("guard_order", &ConZonotopeGuard::guard_order, options::at_least(1)),
+            field("box", &ConZonotopeGuard::box),
+            field("fm_passes", &ConZonotopeGuard::fm_passes, options::fm_passes));
     }
 };
 

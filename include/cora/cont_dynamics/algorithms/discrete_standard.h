@@ -29,7 +29,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/checks.h"
+#include "cora/cont_dynamics/algorithms/common_options.h"
 #include "cora/global/options.h"
 
 #include <tuple>
@@ -43,14 +43,13 @@ struct DiscreteStandard {
     /// The name of the algorithm, "standard".
     static constexpr const char *name = "standard";
 
+    /// The name of the struct in the messages that refuse its options.
+    static constexpr const char *type = "DiscreteStandard";
+
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
-        return std::make_tuple(field("zonotope_order", &DiscreteStandard::zonotope_order));
-    }
-
-    /// Refuses invalid values of the options.
-    void validate() const {
-        validate_order(zonotope_order, 1, "zonotope_order", "DiscreteStandard");
+        return std::make_tuple(
+            field("zonotope_order", &DiscreteStandard::zonotope_order, options::zonotope_order));
     }
 };
 

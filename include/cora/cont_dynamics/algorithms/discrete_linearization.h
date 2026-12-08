@@ -36,12 +36,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/checks.h"
-#include "cora/global/error.h"
+#include "cora/cont_dynamics/algorithms/common_options.h"
 #include "cora/global/options.h"
-#include "cora/global/settings.h"
 
-#include <string>
 #include <tuple>
 
 namespace cora::dynamics::alg {
@@ -58,45 +55,22 @@ struct DiscreteLinearization {
     /// The name of the algorithm, "linearization".
     static constexpr const char *name = "linearization";
 
+    /// The name of the struct in the messages that refuse its options.
+    static constexpr const char *type = "DiscreteLinearization";
+
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(
-            field("zonotope_order", &DiscreteLinearization::zonotope_order),
-            field("tensor_order", &DiscreteLinearization::tensor_order),
-            field("error_order", &DiscreteLinearization::error_order),
-            field("tensor_order_output", &DiscreteLinearization::tensor_order_output),
+            field("zonotope_order", &DiscreteLinearization::zonotope_order,
+                  options::zonotope_order),
+            field("tensor_order", &DiscreteLinearization::tensor_order, options::tensor_order),
+            field("error_order", &DiscreteLinearization::error_order,
+                  options::error_order.but({.min = 1})),
+            field("tensor_order_output", &DiscreteLinearization::tensor_order_output,
+                  options::tensor_order),
             field("compute_output_set", &DiscreteLinearization::compute_output_set));
     }
-
-    /// Refuses invalid values of the options.
-    void validate() const;
 };
-
-/// Raises if a constant of DiscreteLinearization is out of its range.
-inline void check_discrete_linearization(const DiscreteLinearization &o) {
-    if (!(o.tensor_order == 2 || o.tensor_order == 3)) {
-        CORA_FAIL(Error::wrong_value, "DiscreteLinearization: tensor_order must be 2 or 3, got " +
-                                          std::to_string(o.tensor_order));
-    }
-    if (!(o.tensor_order_output == 2 || o.tensor_order_output == 3)) {
-        CORA_FAIL(Error::wrong_value,
-                  "DiscreteLinearization: tensor_order_output must be 2 or 3, got " +
-                      std::to_string(o.tensor_order_output));
-    }
-}
-
-/// Refuses invalid values of the options.
-inline void DiscreteLinearization::validate() const {
-    // check inputs
-    Validation checks;
-    if (checks.on()) {
-        check_discrete_linearization(*this);
-    }
-
-    // the orders of the sets, then the two tensor orders
-    validate_order(zonotope_order, 1, "zonotope_order", "DiscreteLinearization");
-    validate_order(error_order, 1, "error_order", "DiscreteLinearization");
-}
 
 } // namespace cora::dynamics::alg
 

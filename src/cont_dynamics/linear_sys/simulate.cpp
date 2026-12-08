@@ -133,7 +133,7 @@ void aux_check_inputs(const LinearSys &self, const SimulationProblem &problem,
         CORA_FAIL(Error::wrong_value, "simulate: t_final must be positive and finite, got " +
                                           std::to_string(problem.t_final));
     }
-    std::visit([](const auto &a) { a.validate(); }, alg);
+    validate_options(alg);
     // a constant input: B, and one row per trajectory or one vector for all
     if (!problem.input) {
         return;

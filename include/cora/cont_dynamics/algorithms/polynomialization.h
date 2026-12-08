@@ -42,9 +42,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms/checks.h"
+#include "cora/cont_dynamics/algorithms/common_options.h"
 #include "cora/global/error.h"
 #include "cora/global/options.h"
-#include "cora/global/settings.h"
 
 #include <string>
 #include <tuple>
@@ -64,43 +64,33 @@ struct Polynomialization {
     // the name and the fields, for the algorithm tables of Python and the checks
     static constexpr const char *name = "polynomialization";
 
+    /// The name of the struct in the messages that refuse its options.
+    static constexpr const char *type = "Polynomialization";
+
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         // every field by its name
-        return std::make_tuple(field("time_step", &Polynomialization::time_step),
-                               field("taylor_terms", &Polynomialization::taylor_terms),
-                               field("zonotope_order", &Polynomialization::zonotope_order),
-                               field("tensor_order", &Polynomialization::tensor_order),
-                               field("error_order", &Polynomialization::error_order),
-                               field("intermediate_order", &Polynomialization::intermediate_order));
+        return std::make_tuple(
+            field("time_step", &Polynomialization::time_step, options::time_step),
+            field("taylor_terms", &Polynomialization::taylor_terms, options::taylor_terms),
+            field("zonotope_order", &Polynomialization::zonotope_order, options::zonotope_order),
+            field("tensor_order", &Polynomialization::tensor_order, options::tensor_order),
+            field("error_order", &Polynomialization::error_order, options::error_order),
+            field("intermediate_order", &Polynomialization::intermediate_order,
+                  options::intermediate_order));
     }
 
-    /// Refuses invalid values of the options.
-    void validate() const;
+    /// Refuses the values of the options that no option checks by itself: the rules across options.
+    void validate() const {
+        check_tensor_orders(type, tensor_order, error_order, intermediate_order);
+        if (!(tensor_order == 3)) {
+            CORA_FAIL(Error::not_supported,
+                      std::string(type) +
+                          ": only tensor_order 3 is ported (the Hessian as a set); "
+                          "order 2 has no static error and CORA's poly needs order > 2");
+        }
+    }
 };
-
-/// Raises if a constant of Polynomialization is out of its range.
-inline void check_polynomialization(const Polynomialization &o) {
-    if (!(o.tensor_order == 3)) {
-        CORA_FAIL(Error::not_supported,
-                  std::string("Polynomialization: only tensor_order 3 is ported (the Hessian as a "
-                              "set); order 2 has no static error and CORA's poly needs order > 2"));
-    }
-}
-
-/// Refuses invalid values of the options.
-inline void Polynomialization::validate() const {
-    validate_time_step(time_step, "Polynomialization");
-    validate_order(taylor_terms, 1, "taylor_terms", "Polynomialization");
-    validate_order(zonotope_order, 1, "zonotope_order", "Polynomialization");
-    validate_tensor_orders(tensor_order, error_order, intermediate_order, "Polynomialization");
-
-    // check inputs
-    Validation checks;
-    if (checks.on()) {
-        check_polynomialization(*this);
-    }
-}
 
 } // namespace cora::dynamics::alg
 

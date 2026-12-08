@@ -107,7 +107,7 @@ bool aux_normal_ok(const SpecRow &h, int64_t p) {
 /// Raises if the inputs of LinearSys::verify are wrong.
 void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem,
                       const std::vector<Specification> &specs, const alg::LinearVerify &alg) {
-    std::visit([](const auto &a) { a.validate(); }, alg);
+    validate_options(alg);
     // one system, one initial set and one input set of the right dimensions
     if (!(self.A().shape().size() == 2)) {
         CORA_FAIL(Error::not_supported, std::string("verify: takes a single system, not a batch"));

@@ -211,7 +211,7 @@ NonlinearSysDT::output_set(const Zonotope &R, const std::optional<Zonotope> &U,
     InputChecks checks;
     if (checks.on()) {
         validate_sets("output_set", R, U);
-        alg.validate();
+        validate_options(alg);
     }
 
     // 1. the expansion point, and the output equation and its Jacobians there

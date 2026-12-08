@@ -108,7 +108,7 @@ void aux_append_step(ReachSet<> &out, const LinParamStep &R) {
 void aux_check_inputs(const LinParamSys &self, const ReachProblem<> &problem,
                       const alg::LinParamReach &alg, const std::optional<Tensor> &B) {
     const auto &a = std::get<alg::LinParamStandard>(alg);
-    a.validate();
+    validate_options(a);
     // the fields the system uses
     reject_unused("reach", problem, Uses::nothing);
     // an initial set, a positive horizon of at least one step, an input set of B's columns

@@ -35,13 +35,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/checks.h"
-#include "cora/global/error.h"
+#include "cora/cont_dynamics/algorithms/common_options.h"
 #include "cora/global/options.h"
-#include "cora/global/settings.h"
 #include "cora/global/tensor/tolerance.h"
 
-#include <string>
 #include <tuple>
 
 namespace cora::dynamics::alg {
@@ -58,40 +55,19 @@ struct Krylov {
     /// The name of the algorithm, "krylov".
     static constexpr const char *name = "krylov";
 
+    /// The name of the struct in the messages that refuse its options.
+    static constexpr const char *type = "Krylov";
+
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
-        return std::make_tuple(field("time_step", &Krylov::time_step),
-                               field("taylor_terms", &Krylov::taylor_terms),
-                               field("zonotope_order", &Krylov::zonotope_order),
-                               field("krylov_error", &Krylov::krylov_error),
-                               field("krylov_step", &Krylov::krylov_step));
+        return std::make_tuple(
+            field("time_step", &Krylov::time_step, options::time_step),
+            field("taylor_terms", &Krylov::taylor_terms, options::taylor_terms),
+            field("zonotope_order", &Krylov::zonotope_order, options::zonotope_order),
+            field("krylov_error", &Krylov::krylov_error, options::krylov_error),
+            field("krylov_step", &Krylov::krylov_step, options::krylov_step));
     }
-
-    /// Refuses invalid values of the options.
-    void validate() const;
 };
-
-/// Raises if a constant of Krylov is out of its range.
-inline void check_krylov(const Krylov &o) {
-    if (!(o.krylov_error >= 0 && o.krylov_error < 1e300)) {
-        CORA_FAIL(Error::wrong_value, "Krylov: krylov_error must be nonnegative and finite, got " +
-                                          std::to_string(o.krylov_error));
-    }
-}
-
-/// Refuses invalid values of the options.
-inline void Krylov::validate() const {
-    validate_time_step(time_step, "Krylov");
-    validate_order(taylor_terms, 1, "taylor_terms", "Krylov");
-    validate_order(zonotope_order, 1, "zonotope_order", "Krylov");
-    validate_order(krylov_step, 1, "krylov_step", "Krylov");
-
-    // check inputs
-    Validation checks;
-    if (checks.on()) {
-        check_krylov(*this);
-    }
-}
 
 } // namespace cora::dynamics::alg
 

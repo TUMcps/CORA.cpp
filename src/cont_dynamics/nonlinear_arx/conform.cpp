@@ -103,7 +103,7 @@ ConformModels aux_go_models(const NonlinearARX &self, const ConformSuite &s) {
 
 /// Raises if the inputs of NonlinearARX::conform are wrong.
 void aux_check_inputs(const ReachProblem<> &problem, const alg::Conform &alg) {
-    std::visit([](const auto &a) { a.validate(); }, alg);
+    validate_options(alg);
     if (!(problem.t_final >= 0)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("conform: t_final must be >= 0 (0: the whole suite)"));

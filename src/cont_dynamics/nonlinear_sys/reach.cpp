@@ -203,13 +203,13 @@ void aux_check_error(const std::optional<Tensor> &error, int64_t n, const char *
 void aux_check_inputs(const NonlinearSys &self, const Zonotope &R0,
                       const std::optional<Zonotope> &U, const alg::NonlinearReach &alg) {
     self.validate_sets("init_reach", R0, U);
-    std::visit([](const auto &a) { a.validate(); }, alg);
+    validate_options(alg);
 }
 /// Raises if the inputs of NonlinearSys::post are wrong.
 void aux_check_inputs(const NonlinearSys &self, const NonlinearStep &step,
                       const std::optional<Zonotope> &U, const alg::NonlinearReach &alg) {
     self.validate_sets("post", step.time_point, U);
-    std::visit([](const auto &a) { a.validate(); }, alg);
+    validate_options(alg);
     aux_check_error(step.error, self.dim(), "post");
 }
 /// Raises if the inputs of NonlinearSys::reach are wrong.
@@ -217,7 +217,7 @@ void aux_check_inputs(const NonlinearSys &self, const ReachProblem<> &problem,
                       const alg::NonlinearReach &alg) {
     aux_check_problem(problem);
     self.validate_sets("reach", *problem.initial_set, problem.input_set);
-    std::visit([](const auto &a) { a.validate(); }, alg);
+    validate_options(alg);
 }
 /// Raises if the inputs of NonlinearSys::reach on polynomial zonotopes are wrong.
 void aux_check_inputs(const NonlinearSys &self, const ReachProblem<PolyZonotope> &problem) {
@@ -228,7 +228,7 @@ void aux_check_inputs(const NonlinearSys &self, const ReachProblem<PolyZonotope>
 void aux_check_inputs(const NonlinearSys &self, const ReachProblem<PolyZonotope> &problem,
                       const alg::PolynomializationAdaptive &alg) {
     aux_check_inputs(self, problem);
-    alg.validate();
+    validate_options(alg);
 }
 } // namespace
 
@@ -343,7 +343,7 @@ void NonlinearSys::validate_poly_step(const char *op, const PolyZonotope &R,
     Validation checks;
     if (checks.on()) {
         validate_poly_sets(op, R, U);
-        alg.validate();
+        validate_options(alg);
         aux_check_error(error, n_, op);
     }
 }

@@ -186,7 +186,7 @@ std::vector<Specification> aux_specs_of(const std::vector<HybridSpecification> &
 void aux_check_inputs(const HybridAutomaton &HA, const HybridReachProblem &p,
                       const alg::HybridReach &alg, const std::vector<HybridSpecification> &specs) {
     const auto &a = std::get<alg::HybridStandard>(alg);
-    a.validate();
+    validate_options(a);
     aux_validate(HA, p, a, specs);
 }
 

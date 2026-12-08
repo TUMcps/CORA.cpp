@@ -73,7 +73,7 @@ namespace {
 /// Raises if the inputs of NonlinearSys::identify are wrong.
 void aux_check_inputs(const Trajectory &trajectories, const alg::NonlinearIdentify &alg,
                       const IdentifyBasis &basis) {
-    std::visit([](const auto &a) { a.validate(); }, alg);
+    validate_options(alg);
     basis.validate();
     if (!(trajectories.x() && trajectories.num_steps() >= 2 && !trajectories.t().empty())) {
         CORA_FAIL(Error::wrong_value,

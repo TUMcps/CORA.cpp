@@ -37,11 +37,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/global/error.h"
+#include "cora/cont_dynamics/algorithms/common_options.h"
 #include "cora/global/options.h"
-#include "cora/global/settings.h"
 
-#include <string>
 #include <tuple>
 
 namespace cora::dynamics::alg {
@@ -59,42 +57,21 @@ struct HybridIdentify {
     /// The name of the algorithm, "clustering".
     static constexpr const char *name = "clustering";
 
+    /// The name of the struct in the messages that refuse its options.
+    static constexpr const char *type = "HybridIdentify";
+
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
-        return std::make_tuple(field("max_locations", &HybridIdentify::max_locations),
-                               field("threshold", &HybridIdentify::threshold),
-                               field("jump_factor", &HybridIdentify::jump_factor),
-                               field("window", &HybridIdentify::window),
-                               field("replicates", &HybridIdentify::replicates),
-                               field("seed", &HybridIdentify::seed));
+        return std::make_tuple(
+            field("max_locations", &HybridIdentify::max_locations, options::at_least(1)),
+            field("threshold", &HybridIdentify::threshold, options::range(0.0, 1.0)),
+            field("jump_factor", &HybridIdentify::jump_factor,
+                  options::at_least(1.0).but({.min_open = true})),
+            field("window", &HybridIdentify::window, options::at_least(0)),
+            field("replicates", &HybridIdentify::replicates, options::at_least(1)),
+            field("seed", &HybridIdentify::seed));
     }
-
-    /// Refuses invalid values of the options.
-    void validate() const;
 };
-
-/// Raises if a constant of HybridIdentify is out of its range.
-inline void check_hybrid_identify(const HybridIdentify &o) {
-    // the counts, then the threshold and the factor of the jumps
-    if (!(o.max_locations >= 1 && o.replicates >= 1 && o.window >= 0)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("HybridIdentify: max_locations and replicates must be >= 1, "
-                              "window >= 0"));
-    }
-    if (!(o.threshold >= 0 && o.threshold <= 1 && o.jump_factor > 1)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("HybridIdentify: need 0 <= threshold <= 1 and jump_factor > 1"));
-    }
-}
-
-/// Refuses invalid values of the options.
-inline void HybridIdentify::validate() const {
-    // check inputs
-    Validation checks;
-    if (checks.on()) {
-        check_hybrid_identify(*this);
-    }
-}
 
 } // namespace cora::dynamics::alg
 

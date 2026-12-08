@@ -41,13 +41,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/checks.h"
+#include "cora/cont_dynamics/algorithms/common_options.h"
 #include "cora/cont_dynamics/algorithms/linear_step.h"
-#include "cora/global/error.h"
 #include "cora/global/options.h"
-#include "cora/global/settings.h"
 
-#include <string>
 #include <tuple>
 #include <vector>
 
@@ -68,50 +65,24 @@ struct LinearizationAdaptive {
     // the name and the fields, for the algorithm tables of Python and the checks
     static constexpr const char *name = "linearization_adaptive";
 
+    /// The name of the struct in the messages that refuse its options.
+    static constexpr const char *type = "LinearizationAdaptive";
+
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
-        return std::make_tuple(field("zeta_z", &LinearizationAdaptive::zeta_z),
-                               field("decr_factor", &LinearizationAdaptive::decr_factor),
-                               field("zeta_phi", &LinearizationAdaptive::zeta_phi),
-                               field("zeta_k", &LinearizationAdaptive::zeta_k),
-                               field("taylor_terms", &LinearizationAdaptive::taylor_terms),
-                               field("zonotope_order", &LinearizationAdaptive::zonotope_order),
-                               field("fuel", &LinearizationAdaptive::fuel),
-                               field("linear_step", &LinearizationAdaptive::linear_step));
+        return std::make_tuple(
+            field("zeta_z", &LinearizationAdaptive::zeta_z, options::open_range(0.0, 1.0)),
+            field("decr_factor", &LinearizationAdaptive::decr_factor,
+                  options::open_range(0.0, 1.0)),
+            field("zeta_phi", &LinearizationAdaptive::zeta_phi, options::entries<double>(3)),
+            field("zeta_k", &LinearizationAdaptive::zeta_k, options::open_range(0.0, 1.0)),
+            field("taylor_terms", &LinearizationAdaptive::taylor_terms, options::taylor_terms),
+            field("zonotope_order", &LinearizationAdaptive::zonotope_order,
+                  options::zonotope_order),
+            field("fuel", &LinearizationAdaptive::fuel, options::fuel),
+            field("linear_step", &LinearizationAdaptive::linear_step));
     }
-    /// Refuses invalid values of the options.
-    void validate() const;
 };
-
-/// Raises if a constant of LinearizationAdaptive is out of its range.
-inline void check_linearization_adaptive(const LinearizationAdaptive &o) {
-    if (!(o.zeta_z > 0 && o.zeta_z < 1 && o.zeta_k > 0 && o.zeta_k < 1 && o.decr_factor > 0 &&
-          o.decr_factor < 1)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("LinearizationAdaptive: zeta_z, zeta_k and decr_factor "
-                              "must lie in (0, 1)"));
-    }
-    if (!(o.zeta_phi.size() == 3)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("LinearizationAdaptive: zeta_phi needs three entries"));
-    }
-    if (!(o.fuel >= 1)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("LinearizationAdaptive: fuel must be at least 1"));
-    }
-}
-
-/// Refuses invalid values of the options.
-inline void LinearizationAdaptive::validate() const {
-    // check inputs
-    Validation checks;
-    if (checks.on()) {
-        check_linearization_adaptive(*this);
-    }
-
-    validate_order(taylor_terms, 1, "taylor_terms", "LinearizationAdaptive");
-    validate_order(zonotope_order, 1, "zonotope_order", "LinearizationAdaptive");
-}
 
 } // namespace cora::dynamics::alg
 

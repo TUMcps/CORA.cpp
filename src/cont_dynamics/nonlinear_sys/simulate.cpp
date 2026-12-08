@@ -129,7 +129,7 @@ void aux_check_inputs(const SimulationProblem &problem, int64_t n, int64_t m,
         CORA_FAIL(Error::wrong_value, "simulate: t_final must be positive and finite, got " +
                                           std::to_string(problem.t_final));
     }
-    std::visit([](const auto &a) { a.validate(); }, alg);
+    validate_options(alg);
 }
 
 } // namespace

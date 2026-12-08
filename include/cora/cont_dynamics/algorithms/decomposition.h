@@ -35,11 +35,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/checks.h"
+#include "cora/cont_dynamics/algorithms/common_options.h"
+#include "cora/global/error.h"
 #include "cora/global/options.h"
 
 #include <array>
 #include <cstdint>
+#include <string>
 #include <tuple>
 #include <vector>
 
@@ -56,20 +58,35 @@ struct Decomposition {
     /// The name of the algorithm, "decomposition".
     static constexpr const char *name = "decomposition";
 
+    /// The name of the struct in the messages that refuse its options.
+    static constexpr const char *type = "Decomposition";
+
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
-        return std::make_tuple(field("time_step", &Decomposition::time_step),
-                               field("taylor_terms", &Decomposition::taylor_terms),
-                               field("zonotope_order", &Decomposition::zonotope_order),
-                               field("partition", &Decomposition::partition));
+        return std::make_tuple(
+            field("time_step", &Decomposition::time_step, options::time_step),
+            field("taylor_terms", &Decomposition::taylor_terms, options::taylor_terms),
+            field("zonotope_order", &Decomposition::zonotope_order, options::zonotope_order),
+            field("partition", &Decomposition::partition));
     }
 
-    /// Refuses invalid values of the options.
+    /// Refuses the values of the options that no option checks by itself: the rules across options.
     void validate() const {
-        validate_time_step(time_step, "Decomposition");
-        validate_order(taylor_terms, 1, "taylor_terms", "Decomposition");
-        validate_order(zonotope_order, 1, "zonotope_order", "Decomposition");
-        validate_partition(partition, "Decomposition");
+        if (!(!partition.empty())) {
+            CORA_FAIL(Error::wrong_value,
+                      std::string(type) +
+                          ": partition must list the blocks of the state, e.g. {{0, 1}, {2, 2}}");
+        }
+        int64_t next = 0;
+        for (const std::array<int64_t, 2> &block : partition) {
+            if (!(block[0] == next && block[1] >= block[0])) {
+                CORA_FAIL(Error::wrong_value,
+                          std::string(type) +
+                              ": the blocks of partition must follow each other from 0 "
+                              "without a gap, each [first, last] with first <= last");
+            }
+            next = block[1] + 1;
+        }
     }
 };
 

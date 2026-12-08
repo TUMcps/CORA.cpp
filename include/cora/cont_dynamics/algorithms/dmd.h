@@ -37,11 +37,11 @@ struct Dmd {
     /// The name of the algorithm, "dmd".
     static constexpr const char *name = "dmd";
 
+    /// The name of the struct in the messages that refuse its options.
+    static constexpr const char *type = "Dmd";
+
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() { return std::make_tuple(); }
-
-    /// Refuses invalid values of the options.
-    void validate() const {}
 };
 
 } // namespace cora::dynamics::alg

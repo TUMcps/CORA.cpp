@@ -35,7 +35,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/checks.h"
+#include "cora/cont_dynamics/algorithms/common_options.h"
 #include "cora/global/options.h"
 
 #include <tuple>
@@ -50,18 +50,15 @@ struct Standard {
     /// The name of the algorithm, "standard".
     static constexpr const char *name = "standard";
 
+    /// The name of the struct in the messages that refuse its options.
+    static constexpr const char *type = "Standard";
+
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
-        return std::make_tuple(field("time_step", &Standard::time_step),
-                               field("taylor_terms", &Standard::taylor_terms),
-                               field("zonotope_order", &Standard::zonotope_order));
-    }
-
-    /// Refuses invalid values of the options.
-    void validate() const {
-        validate_time_step(time_step, "Standard");
-        validate_order(taylor_terms, 1, "taylor_terms", "Standard");
-        validate_order(zonotope_order, 1, "zonotope_order", "Standard");
+        return std::make_tuple(
+            field("time_step", &Standard::time_step, options::time_step),
+            field("taylor_terms", &Standard::taylor_terms, options::taylor_terms),
+            field("zonotope_order", &Standard::zonotope_order, options::zonotope_order));
     }
 };
 

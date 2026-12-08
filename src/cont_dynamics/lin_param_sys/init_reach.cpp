@@ -67,7 +67,7 @@ namespace {
 void aux_check_inputs(const LinParamSys &self, const Zonotope &R_init,
                       const std::optional<Tensor> &B, const Zonotope &U, const Tensor &u_trans,
                       const alg::LinParamReach &alg) {
-    std::get<alg::LinParamStandard>(alg).validate();
+    validate_options(std::get<alg::LinParamStandard>(alg));
     // the initial set in the state space, the inputs of the columns of B
     if (!(R_init.center().expand_dims(-1).shape() == std::vector<int64_t>({self.dim(), 1}) &&
           R_init.generators().ndim() == 2)) {

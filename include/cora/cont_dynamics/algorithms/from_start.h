@@ -30,7 +30,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/checks.h"
+#include "cora/cont_dynamics/algorithms/common_options.h"
 #include "cora/global/options.h"
 
 #include <tuple>
@@ -46,18 +46,15 @@ struct FromStart {
     /// The name of the algorithm, "from_start".
     static constexpr const char *name = "from_start";
 
+    /// The name of the struct in the messages that refuse its options.
+    static constexpr const char *type = "FromStart";
+
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
-        return std::make_tuple(field("time_step", &FromStart::time_step),
-                               field("taylor_terms", &FromStart::taylor_terms),
-                               field("zonotope_order", &FromStart::zonotope_order));
-    }
-
-    /// Refuses invalid values of the options.
-    void validate() const {
-        validate_time_step(time_step, "FromStart");
-        validate_order(taylor_terms, 1, "taylor_terms", "FromStart");
-        validate_order(zonotope_order, 1, "zonotope_order", "FromStart");
+        return std::make_tuple(
+            field("time_step", &FromStart::time_step, options::time_step),
+            field("taylor_terms", &FromStart::taylor_terms, options::taylor_terms),
+            field("zonotope_order", &FromStart::zonotope_order, options::zonotope_order));
     }
 };
 

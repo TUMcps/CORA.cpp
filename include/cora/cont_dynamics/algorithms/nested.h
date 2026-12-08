@@ -27,7 +27,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/checks.h"
+#include "cora/cont_dynamics/algorithms/common_options.h"
 #include "cora/global/options.h"
 
 #include <tuple>
@@ -42,13 +42,14 @@ struct Nested {
     /// The name of the algorithm, "nested".
     static constexpr const char *name = "nested";
 
+    /// The name of the struct in the messages that refuse its options.
+    static constexpr const char *type = "Nested";
+
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
-        return std::make_tuple(field("max_iterations", &Nested::max_iterations));
+        return std::make_tuple(
+            field("max_iterations", &Nested::max_iterations, options::max_iterations));
     }
-
-    /// Refuses invalid values of the options.
-    void validate() const { validate_order(max_iterations, 1, "max_iterations", "Nested"); }
 };
 
 } // namespace cora::dynamics::alg

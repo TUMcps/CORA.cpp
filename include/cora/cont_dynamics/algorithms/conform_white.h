@@ -54,12 +54,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/algorithms/common_options.h"
 #include "cora/global/error.h"
 #include "cora/global/options.h"
-#include "cora/global/settings.h"
 #include "cora/global/tensor/tolerance.h"
 
-#include <algorithm>
 #include <limits>
 #include <string>
 #include <tuple>
@@ -93,83 +92,45 @@ struct ConformWhite {
     /// The name of the algorithm, "white".
     static constexpr const char *name = "white";
 
+    /// The name of the struct in the messages that refuse its options.
+    static constexpr const char *type = "ConformWhite";
+
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(
-            field("constraints", &ConformWhite::constraints), field("cost", &ConformWhite::cost),
-            field("task", &ConformWhite::task), field("robustness", &ConformWhite::robustness),
-            field("a_min", &ConformWhite::a_min), field("a_max", &ConformWhite::a_max),
-            field("cp_lim", &ConformWhite::cp_lim), field("weights", &ConformWhite::weights),
-            field("P", &ConformWhite::P), field("num_rotations", &ConformWhite::num_rotations),
-            field("seed", &ConformWhite::seed), field("num_outliers", &ConformWhite::num_outliers),
-            field("outlier_method", &ConformWhite::outlier_method),
-            field("recursive", &ConformWhite::recursive),
-            field("batch_size", &ConformWhite::batch_size),
-            field("forgetting", &ConformWhite::forgetting),
-            field("forgetting_cost", &ConformWhite::forgetting_cost),
-            field("num_points", &ConformWhite::num_points),
-            field("num_clusters", &ConformWhite::num_clusters));
+            field("constraints", &ConformWhite::constraints, options::one_of("gen|half|auto")),
+            field("cost", &ConformWhite::cost, options::one_of("interval|frob")),
+            field("task", &ConformWhite::task, options::one_of("reg|class")),
+            field("robustness", &ConformWhite::robustness, options::at_least(0.0)),
+            field("a_min", &ConformWhite::a_min, options::at_least(0.0)),
+            field("a_max", &ConformWhite::a_max),
+            field("cp_lim", &ConformWhite::cp_lim, options::at_least(0.0)),
+            // the weights, the recursion and the counts
+            field("weights", &ConformWhite::weights, options::at_least(0.0)),
+            field("P", &ConformWhite::P),
+            field("num_rotations", &ConformWhite::num_rotations, options::at_least(0)),
+            field("seed", &ConformWhite::seed),
+            field("num_outliers", &ConformWhite::num_outliers, options::at_least(0)),
+            field("outlier_method", &ConformWhite::outlier_method,
+                  options::one_of("rmse|search|greedy")),
+            field("recursive", &ConformWhite::recursive, options::one_of("|alpha|unsico")),
+            field("batch_size", &ConformWhite::batch_size, options::at_least(1)),
+            field("forgetting", &ConformWhite::forgetting,
+                  options::at_least(0.0).but({.min_open = true})),
+            field("forgetting_cost", &ConformWhite::forgetting_cost, options::at_least(0.0)),
+            field("num_points", &ConformWhite::num_points, options::at_least(1)),
+            field("num_clusters", &ConformWhite::num_clusters, options::at_least(1)));
     }
 
-    /// Refuses invalid values of the options.
-    void validate() const;
+    /// Refuses the values of the options that no option checks by itself: the rules across options.
+    void validate() const {
+        if (!(a_max >= a_min)) {
+            CORA_FAIL(Error::wrong_value,
+                      std::string(type) + ": a_max must be at least a_min, got a_min = " +
+                          std::to_string(a_min) + " and a_max = " + std::to_string(a_max));
+        }
+    }
 };
-
-/// Raises if a value is none of the names (`what` names the option).
-inline void check_one_of(const std::string &value, const std::vector<std::string> &names,
-                         const char *what) {
-    if (!(std::find(names.begin(), names.end(), value) != names.end())) {
-        std::string list;
-        for (const std::string &n : names) {
-            list += " '" + n + "'";
-        }
-        CORA_FAIL(Error::wrong_value, std::string("ConformWhite: ") + what + " must be one of" +
-                                          list + ", got '" + value + "'");
-    }
-}
-
-/// Raises if a name, a bound, a weight, a count or a factor of ConformWhite is out of its range.
-inline void check_conform_white(const ConformWhite &o) {
-    // the names: the constraints, the cost, the task, the outliers and the recursion
-    check_one_of(o.constraints, {"gen", "half", "auto"}, "constraints");
-    check_one_of(o.cost, {"interval", "frob"}, "cost");
-    check_one_of(o.task, {"reg", "class"}, "task");
-    check_one_of(o.outlier_method, {"rmse", "search", "greedy"}, "outlier_method");
-    check_one_of(o.recursive, {"", "alpha", "unsico"}, "recursive");
-
-    // the bounds of the factors and the centers, the weights
-    if (!(o.a_min >= 0 && o.a_max >= o.a_min && o.cp_lim >= 0 && o.robustness >= 0)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("ConformWhite: need 0 <= a_min <= a_max, cp_lim >= 0 "
-                              "and robustness >= 0"));
-    }
-    for (const double w : o.weights) {
-        if (!(w >= 0)) {
-            CORA_FAIL(Error::wrong_value, std::string("ConformWhite: the weights must be >= 0"));
-        }
-    }
-
-    // the counts and the factors of the recursion
-    if (!(o.num_rotations >= 0 && o.num_outliers >= 0 && o.batch_size >= 1 && o.num_points >= 1 &&
-          o.num_clusters >= 1)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("ConformWhite: num_rotations and num_outliers must be "
-                              ">= 0, batch_size, num_points and num_clusters >= 1"));
-    }
-    if (!(o.forgetting > 0 && o.forgetting_cost >= 0)) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("ConformWhite: need forgetting > 0 and forgetting_cost >= 0"));
-    }
-}
-
-/// Refuses invalid values of the options.
-inline void ConformWhite::validate() const {
-    // check inputs
-    Validation checks;
-    if (checks.on()) {
-        check_conform_white(*this);
-    }
-}
 
 } // namespace cora::dynamics::alg
 

@@ -75,7 +75,7 @@ Zonotope aux_block(const Zonotope &Z, int64_t a, int64_t b) {
 /// Raises if the inputs of NonlinearARX::reach are wrong.
 void aux_check_inputs(const ReachProblem<> &problem, int64_t n, int64_t m, int64_t p,
                       double time_step, const alg::DiscreteLinearization &alg) {
-    alg.validate();
+    validate_options(alg);
     // the fields the system uses, and the initial window
     reject_unused("reach", problem, Uses::input);
     if (!(problem.initial_set && problem.initial_set->dim() == n)) {

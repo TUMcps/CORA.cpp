@@ -189,7 +189,7 @@ void aux_validate(const NeurNetContrSys &sys, const S &X0, const std::optional<Z
         aux_check_inputs(sys, X0, U, t_final);
     }
 
-    options.plant.validate();
+    validate_options(options.plant);
 }
 
 /// One control period: the network over X together with its input, then the steps of the period

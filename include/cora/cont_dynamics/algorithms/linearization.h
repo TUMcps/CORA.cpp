@@ -44,6 +44,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms/checks.h"
+#include "cora/cont_dynamics/algorithms/common_options.h"
 #include "cora/cont_dynamics/algorithms/error_bound.h"
 #include "cora/cont_dynamics/algorithms/linear_step.h"
 #include "cora/global/options.h"
@@ -67,24 +68,26 @@ struct Linearization {
     /// The name of the algorithm, "linearization".
     static constexpr const char *name = "linearization";
 
+    /// The name of the struct in the messages that refuse its options.
+    static constexpr const char *type = "Linearization";
+
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
-        return std::make_tuple(field("time_step", &Linearization::time_step),
-                               field("taylor_terms", &Linearization::taylor_terms),
-                               field("zonotope_order", &Linearization::zonotope_order),
-                               field("tensor_order", &Linearization::tensor_order),
-                               field("error_order", &Linearization::error_order),
-                               field("intermediate_order", &Linearization::intermediate_order),
-                               field("linear_step", &Linearization::linear_step),
-                               field("error_bound", &Linearization::error_bound));
+        return std::make_tuple(
+            field("time_step", &Linearization::time_step, options::time_step),
+            field("taylor_terms", &Linearization::taylor_terms, options::taylor_terms),
+            field("zonotope_order", &Linearization::zonotope_order, options::zonotope_order),
+            field("tensor_order", &Linearization::tensor_order, options::tensor_order),
+            field("error_order", &Linearization::error_order, options::error_order),
+            field("intermediate_order", &Linearization::intermediate_order,
+                  options::intermediate_order),
+            field("linear_step", &Linearization::linear_step),
+            field("error_bound", &Linearization::error_bound));
     }
 
-    /// Refuses invalid values of the options.
+    /// Refuses the values of the options that no option checks by itself: the rules across options.
     void validate() const {
-        validate_time_step(time_step, "Linearization");
-        validate_order(taylor_terms, 1, "taylor_terms", "Linearization");
-        validate_order(zonotope_order, 1, "zonotope_order", "Linearization");
-        validate_tensor_orders(tensor_order, error_order, intermediate_order, "Linearization");
+        check_tensor_orders(type, tensor_order, error_order, intermediate_order);
     }
 };
 

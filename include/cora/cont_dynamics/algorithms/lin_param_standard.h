@@ -33,7 +33,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/checks.h"
+#include "cora/cont_dynamics/algorithms/common_options.h"
+#include "cora/global/error.h"
 #include "cora/global/options.h"
 
 #include <tuple>
@@ -51,22 +52,24 @@ struct LinParamStandard {
     /// The name of the algorithm, "standard".
     static constexpr const char *name = "standard";
 
+    /// The name of the struct in the messages that refuse its options.
+    static constexpr const char *type = "LinParamStandard";
+
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
-        return std::make_tuple(field("time_step", &LinParamStandard::time_step),
-                               field("taylor_terms", &LinParamStandard::taylor_terms),
-                               field("zonotope_order", &LinParamStandard::zonotope_order),
-                               field("intermediate_terms", &LinParamStandard::intermediate_terms),
-                               field("comp_time_point", &LinParamStandard::comp_time_point));
+        return std::make_tuple(
+            field("time_step", &LinParamStandard::time_step, options::time_step),
+            field("taylor_terms", &LinParamStandard::taylor_terms, options::taylor_terms),
+            field("zonotope_order", &LinParamStandard::zonotope_order, options::zonotope_order),
+            field("intermediate_terms", &LinParamStandard::intermediate_terms,
+                  options::intermediate_terms),
+            field("comp_time_point", &LinParamStandard::comp_time_point));
     }
 
-    /// Refuses invalid values of the options.
+    /// Refuses the values of the options that no option checks by itself: the rules across options.
     void validate() const {
-        validate_time_step(time_step, "LinParamStandard");
-        validate_order(zonotope_order, 1, "zonotope_order", "LinParamStandard");
-        validate_order(intermediate_terms, 2, "intermediate_terms", "LinParamStandard");
-        validate_order(taylor_terms, intermediate_terms, "taylor_terms (>= intermediate_terms)",
-                       "LinParamStandard");
+        cora::options::check_value(type, "taylor_terms (>= intermediate_terms)",
+                                   cora::options::at_least(intermediate_terms), taylor_terms);
     }
 };
 

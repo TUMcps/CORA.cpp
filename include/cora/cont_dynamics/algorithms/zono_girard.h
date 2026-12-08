@@ -28,7 +28,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/checks.h"
+#include "cora/cont_dynamics/algorithms/common_options.h"
 #include "cora/cont_dynamics/algorithms/enclose.h"
 #include "cora/global/options.h"
 
@@ -44,13 +44,13 @@ struct ZonoGirard {
     /// The name of the algorithm, "zono_girard".
     static constexpr const char *name = "zono_girard";
 
+    /// The name of the struct in the messages that refuse its options.
+    static constexpr const char *type = "ZonoGirard";
+
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
-        return std::make_tuple(field("enclose", &ZonoGirard::enclose));
+        return std::make_tuple(field("enclose", &ZonoGirard::enclose, options::enclose));
     }
-
-    /// Refuses invalid values of the options.
-    void validate() const { validate_enclose(enclose, "ZonoGirard"); }
 };
 
 } // namespace cora::dynamics::alg

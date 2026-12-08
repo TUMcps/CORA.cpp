@@ -25,7 +25,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/checks.h"
+#include "cora/cont_dynamics/algorithms/common_options.h"
 #include "cora/global/options.h"
 
 #include <tuple>
@@ -38,13 +38,13 @@ struct Exact {
     /// The name of the algorithm, "exact".
     static constexpr const char *name = "exact";
 
+    /// The name of the struct in the messages that refuse its options.
+    static constexpr const char *type = "Exact";
+
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
-        return std::make_tuple(field("time_step", &Exact::time_step));
+        return std::make_tuple(field("time_step", &Exact::time_step, options::time_step));
     }
-
-    /// Refuses invalid values of the options.
-    void validate() const { validate_time_step(time_step, "Exact"); }
 };
 
 } // namespace cora::dynamics::alg

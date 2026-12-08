@@ -35,13 +35,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/checks.h"
-#include "cora/global/error.h"
+#include "cora/cont_dynamics/algorithms/common_options.h"
 #include "cora/global/options.h"
-#include "cora/global/settings.h"
 #include "cora/global/tensor/tolerance.h"
 
-#include <string>
 #include <tuple>
 
 namespace cora::dynamics::alg {
@@ -58,46 +55,24 @@ struct ReachAvoidKrylov {
     /// The name of the algorithm, "reach_avoid_krylov".
     static constexpr const char *name = "reach_avoid_krylov";
 
+    /// The name of the struct in the messages that refuse its options.
+    static constexpr const char *type = "ReachAvoidKrylov";
+
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         // the options of the Python keywords
-        return std::make_tuple(field("time_step", &ReachAvoidKrylov::time_step),
-                               field("min_time_step", &ReachAvoidKrylov::min_time_step),
-                               field("taylor_terms", &ReachAvoidKrylov::taylor_terms),
-                               field("krylov_error", &ReachAvoidKrylov::krylov_error),
-                               field("krylov_step", &ReachAvoidKrylov::krylov_step));
+        return std::make_tuple(
+            field("time_step", &ReachAvoidKrylov::time_step,
+                  options::time_step.but({.doc = "the first step size; 0 is t_final / 1000",
+                                          .min = 0,
+                                          .min_open = false})),
+            field("min_time_step", &ReachAvoidKrylov::min_time_step,
+                  options::time_step.but({.doc = "the step below which the algorithm gives up"})),
+            field("taylor_terms", &ReachAvoidKrylov::taylor_terms, options::taylor_terms),
+            field("krylov_error", &ReachAvoidKrylov::krylov_error, options::krylov_error),
+            field("krylov_step", &ReachAvoidKrylov::krylov_step, options::krylov_step));
     }
-
-    /// Refuses invalid values of the options.
-    void validate() const;
 };
-
-/// Raises if a constant of ReachAvoidKrylov is out of its range.
-inline void check_reach_avoid_krylov(const ReachAvoidKrylov &o) {
-    if (!(o.time_step >= 0 && o.time_step < 1e300)) {
-        CORA_FAIL(Error::wrong_value, "ReachAvoidKrylov: time_step must be nonnegative, got " +
-                                          std::to_string(o.time_step));
-    }
-    if (!(o.krylov_error >= 0 && o.krylov_error < 1e300)) {
-        CORA_FAIL(Error::wrong_value,
-                  "ReachAvoidKrylov: krylov_error must be nonnegative and finite, got " +
-                      std::to_string(o.krylov_error));
-    }
-}
-
-/// Refuses invalid values of the options.
-inline void ReachAvoidKrylov::validate() const {
-    // check inputs
-    Validation checks;
-    if (checks.on()) {
-        check_reach_avoid_krylov(*this);
-    }
-
-    // the step, the orders and the error
-    validate_time_step(min_time_step, "ReachAvoidKrylov");
-    validate_order(taylor_terms, 1, "taylor_terms", "ReachAvoidKrylov");
-    validate_order(krylov_step, 1, "krylov_step", "ReachAvoidKrylov");
-}
 
 } // namespace cora::dynamics::alg
 

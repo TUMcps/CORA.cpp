@@ -49,7 +49,7 @@ namespace {
 /// Raises if the inputs of LinParamSys::post are wrong.
 void aux_check_inputs(const LinParamSys &self, const LinParamStep &R,
                       const alg::LinParamReach &alg) {
-    std::get<alg::LinParamStandard>(alg).validate();
+    validate_options(std::get<alg::LinParamStandard>(alg));
     // the step must be one of (&self) system
     if (!(R.time_interval.dim() == self.dim() &&
           R.mappings.mapping.center().size(-2) == self.dim())) {

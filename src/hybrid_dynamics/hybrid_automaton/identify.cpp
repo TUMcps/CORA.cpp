@@ -59,7 +59,7 @@ namespace {
 
 /// Raises if the inputs of HybridAutomaton::identify are wrong.
 void aux_check_inputs(const Trajectory &trajectories, const alg::HybridIdentify &alg) {
-    alg.validate();
+    validate_options(alg);
     if (!(trajectories.x().has_value())) {
         CORA_FAIL(Error::wrong_value, std::string("identify: the trajectories need the states x"));
     }

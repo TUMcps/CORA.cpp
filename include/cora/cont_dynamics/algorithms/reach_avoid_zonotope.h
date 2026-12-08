@@ -34,11 +34,11 @@ struct ReachAvoidZonotope {
     /// The name of the algorithm, "reach_avoid_zonotope".
     static constexpr const char *name = "reach_avoid_zonotope";
 
+    /// The name of the struct in the messages that refuse its options.
+    static constexpr const char *type = "ReachAvoidZonotope";
+
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() { return std::tuple<>(); }
-
-    /// Refuses invalid values of the options.
-    void validate() const {}
 };
 
 } // namespace cora::dynamics::alg

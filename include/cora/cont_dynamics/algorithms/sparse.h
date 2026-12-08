@@ -33,13 +33,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/checks.h"
-#include "cora/global/error.h"
+#include "cora/cont_dynamics/algorithms/common_options.h"
 #include "cora/global/options.h"
-#include "cora/global/settings.h"
 
-#include <limits>
-#include <string>
 #include <tuple>
 
 namespace cora::dynamics::alg {
@@ -53,33 +49,16 @@ struct Sparse {
     /// The name of the algorithm, "sparse".
     static constexpr const char *name = "sparse";
 
+    /// The name of the struct in the messages that refuse its options.
+    static constexpr const char *type = "Sparse";
+
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
-        return std::make_tuple(field("threshold", &Sparse::threshold),
-                               field("iterations", &Sparse::iterations));
+        return std::make_tuple(
+            field("threshold", &Sparse::threshold, options::nonnegative<double>()),
+            field("iterations", &Sparse::iterations, options::at_least(1)));
     }
-
-    /// Refuses invalid values of the options.
-    void validate() const;
 };
-
-/// Raises if a constant of Sparse is out of its range.
-inline void check_sparse(const Sparse &o) {
-    if (!(o.threshold >= 0 && o.threshold < std::numeric_limits<double>::infinity())) {
-        CORA_FAIL(Error::wrong_value, std::string("Sparse: the threshold must be >= 0 and finite"));
-    }
-}
-
-/// Refuses invalid values of the options.
-inline void Sparse::validate() const {
-    // check inputs
-    Validation checks;
-    if (checks.on()) {
-        check_sparse(*this);
-    }
-
-    validate_order(iterations, 1, "iterations", "Sparse");
-}
 
 } // namespace cora::dynamics::alg
 

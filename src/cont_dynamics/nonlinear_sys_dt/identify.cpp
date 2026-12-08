@@ -70,7 +70,7 @@ namespace {
 /// Raises if the inputs of NonlinearSysDT::identify are wrong.
 void aux_check_inputs(const std::optional<double> &time_step, const Trajectory &trajectories,
                       const alg::NonlinearIdentify &alg, const IdentifyBasis &basis) {
-    std::visit([](const auto &a) { a.validate(); }, alg);
+    validate_options(alg);
     basis.validate();
     if (!(!time_step || (*time_step > 0 && std::isfinite(*time_step)))) {
         CORA_FAIL(Error::wrong_value, std::string("identify: time_step must be positive"));

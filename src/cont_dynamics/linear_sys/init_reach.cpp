@@ -147,7 +147,7 @@ void aux_check_inputs(const LinearSys &self, const Zonotope &R_init,
                       const std::optional<Tensor> &B, const alg::LinearReach &alg) {
     // the algorithm first, then its options and the arguments against the system
     const StepAlgorithm o = priv_step_algorithm("init_reach", alg);
-    std::visit([](const auto &a) { a.validate(); }, alg);
+    validate_options(alg);
     self.validate_step("init_reach", R_init, o.time_step, o.taylor_terms);
     if (!(!(U || u_trans) || B.has_value())) {
         CORA_FAIL(Error::wrong_value,

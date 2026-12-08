@@ -112,7 +112,7 @@ Zonotope aux_next_set(const LinearSysDT &self, const Zonotope &X0, const ReachPr
 void aux_check_inputs(const LinearSysDT &self, const ReachProblem<> &problem,
                       const std::optional<Tensor> &B, const std::optional<Tensor> &E,
                       const alg::LinearDiscreteReach &alg) {
-    std::visit([](const auto &a) { a.validate(); }, alg);
+    validate_options(alg);
     // the fields the system uses, then the sets of the states, the inputs and the disturbance
     reject_unused("reach", problem, Uses::disturbance_set | Uses::noise_set | Uses::input);
     if (!(problem.initial_set && problem.initial_set->dim() == self.dim())) {

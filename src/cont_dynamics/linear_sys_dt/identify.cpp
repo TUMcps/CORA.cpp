@@ -94,7 +94,7 @@ Tensor aux_fit_matrix(const Trajectory &T, const DataPoints &points,
 /// Raises if the inputs of LinearSysDT::identify are wrong.
 void aux_check_inputs(const Trajectory &trajectories, const std::optional<double> &time_step,
                       const alg::LinearIdentify &alg) {
-    std::visit([](const auto &a) { a.validate(); }, alg);
+    validate_options(alg);
     if (!(trajectories.x() && trajectories.num_steps() >= 2)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("identify: needs states at two or more time points"));

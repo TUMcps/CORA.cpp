@@ -100,7 +100,7 @@ Tensor aux_coefficients(const PrivData &data, const std::vector<Tensor> &rows, i
 /// Raises if the inputs of LinearARX::identify are wrong.
 void aux_check_inputs(int64_t order, const std::optional<double> &time_step,
                       const Trajectory &trajectories, const alg::LinearIdentify &alg) {
-    std::visit([](const auto &a) { a.validate(); }, alg);
+    validate_options(alg);
     if (!(order >= 1)) {
         CORA_FAIL(Error::wrong_value, std::string("identify: the order p must be >= 1"));
     }

@@ -51,15 +51,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms/checks.h"
+#include "cora/cont_dynamics/algorithms/common_options.h"
 #include "cora/cont_dynamics/algorithms/error_bound.h"
 #include "cora/cont_dynamics/algorithms/guard_intersect.h"
 #include "cora/cont_dynamics/algorithms/linear_step.h"
 #include "cora/cont_dynamics/algorithms/zono_girard.h"
-#include "cora/global/error.h"
 #include "cora/global/options.h"
-#include "cora/global/settings.h"
 
-#include <string>
 #include <tuple>
 #include <variant>
 #include <vector>
@@ -93,57 +91,39 @@ struct HybridStandard {
     // the fields as Python sees them, and their checks
     static constexpr const char *name = "standard";
 
+    /// The name of the struct in the messages that refuse its options.
+    static constexpr const char *type = "HybridStandard";
+
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         // one entry per member, in the order of the struct
-        return std::make_tuple(field("time_step", &HybridStandard::time_step),
-                               field("taylor_terms", &HybridStandard::taylor_terms),
-                               field("zonotope_order", &HybridStandard::zonotope_order),
-                               field("intermediate_terms", &HybridStandard::intermediate_terms),
-                               field("tensor_order", &HybridStandard::tensor_order),
-                               field("error_order", &HybridStandard::error_order),
-                               field("intermediate_order", &HybridStandard::intermediate_order),
-                               field("polynomialization", &HybridStandard::polynomialization),
-                               field("guard_intersect", &HybridStandard::guard_intersect),
-                               field("linear_step", &HybridStandard::linear_step),
-                               // the filter of the jumps
-                               field("check_flow", &HybridStandard::check_flow),
-                               field("time_point_swap", &HybridStandard::time_point_swap),
-                               field("check_flow_certified", &HybridStandard::check_flow_certified),
-                               field("error_bound", &HybridStandard::error_bound));
+        return std::make_tuple(
+            field("time_step", &HybridStandard::time_step,
+                  options::time_step.but({.min_size = 1, .example = "{0.01}"})),
+            field("taylor_terms", &HybridStandard::taylor_terms, options::taylor_terms),
+            field("zonotope_order", &HybridStandard::zonotope_order, options::zonotope_order),
+            field("intermediate_terms", &HybridStandard::intermediate_terms,
+                  options::intermediate_terms),
+            field("tensor_order", &HybridStandard::tensor_order, options::tensor_order),
+            field("error_order", &HybridStandard::error_order, options::error_order),
+            field("intermediate_order", &HybridStandard::intermediate_order,
+                  options::intermediate_order),
+            field("polynomialization", &HybridStandard::polynomialization),
+            field("guard_intersect", &HybridStandard::guard_intersect),
+            field("linear_step", &HybridStandard::linear_step),
+            // the filter of the jumps
+            field("check_flow", &HybridStandard::check_flow),
+            field("time_point_swap", &HybridStandard::time_point_swap),
+            field("check_flow_certified", &HybridStandard::check_flow_certified),
+            field("error_bound", &HybridStandard::error_bound));
     }
 
-    /// Refuses invalid values of the options.
-    void validate() const;
+    /// Refuses the values of the options that no option checks by itself: the rules across options.
+    void validate() const {
+        check_tensor_orders(type, tensor_order, error_order, intermediate_order);
+        std::visit([](const auto &g) { validate_options(g); }, guard_intersect);
+    }
 };
-
-/// Raises if a constant of HybridStandard is out of its range.
-inline void check_hybrid_standard(const HybridStandard &o) {
-    if (!(!o.time_step.empty())) {
-        CORA_FAIL(Error::wrong_value,
-                  std::string("HybridStandard: time_step must give one step size, or one per "
-                              "location, e.g. {.time_step = {0.01}}"));
-    }
-}
-
-/// Refuses invalid values of the options.
-inline void HybridStandard::validate() const {
-    // check inputs
-    Validation checks;
-    if (checks.on()) {
-        check_hybrid_standard(*this);
-    }
-
-    // every step size and order, then the guard method
-    for (double dt : time_step) {
-        validate_time_step(dt, "HybridStandard");
-    }
-    validate_order(taylor_terms, 1, "taylor_terms", "HybridStandard");
-    validate_order(zonotope_order, 1, "zonotope_order", "HybridStandard");
-    validate_order(intermediate_terms, 2, "intermediate_terms", "HybridStandard");
-    validate_tensor_orders(tensor_order, error_order, intermediate_order, "HybridStandard");
-    std::visit([](const auto &g) { g.validate(); }, guard_intersect);
-}
 
 } // namespace cora::dynamics::alg
 

@@ -119,7 +119,7 @@ void aux_check_inputs(const NonlinDASys &self, const Tensor &x0, const Tensor &y
         CORA_FAIL(Error::wrong_value,
                   "simulate: t_final must be positive and finite, got " + std::to_string(t_final));
     }
-    std::visit([](const auto &a) { a.validate(); }, alg);
+    validate_options(alg);
 }
 
 } // namespace

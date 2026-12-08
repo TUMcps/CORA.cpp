@@ -176,7 +176,7 @@ ReachSet LinearSys::reach(const Zonotope &X0, double t_final, const alg::Standar
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        alg.validate();
+        validate_options(alg);
     }
 
     const double time_step = alg.time_step;
@@ -202,7 +202,7 @@ ReachSet LinearSys::reach(const Zonotope &X0, const Zonotope &U, double t_final,
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        alg.validate();
+        validate_options(alg);
     }
 
     if (checks.on()) {
