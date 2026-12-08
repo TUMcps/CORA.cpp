@@ -37,8 +37,11 @@ void only_the_empty_set_is_contained(const std::string &b) {
     check(E.contains(Interval::empty(2)), b + ": the empty interval");
     check(!E.contains(Interval(test::vec({0.0, 0.0}), test::vec({0.0, 0.0}))),
           b + ": a point is not contained");
-    check(E.contains(Tensor::zeros({0, 2})), b + ": no points");
+    check(E.contains(Tensor::zeros({0, 2})).tensor().numel() == 0, b + ": no points, no flags");
     check(!E.contains(test::vec({0.0, 0.0})), b + ": a point");
+    const Mask flags = E.contains(Tensor::zeros({3, 2}));
+    check(flags.tensor().ndim() == 1 && flags.tensor().numel() == 3 && !flags.any(),
+          b + ": no point is in, a flag each");
     // random nonempty sets are never contained, also through the registry
     Rng rng(14);
     for (int trial = 0; trial < 10; ++trial) {

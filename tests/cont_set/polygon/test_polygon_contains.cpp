@@ -53,10 +53,14 @@ void classified() {
 
 int main() {
     classified();
-    check(test::l_shape().contains(Tensor({{0.5, 1.5}, {1.5, 0.5}})) &&
+    check(test::l_shape().contains(Tensor({{0.5, 1.5}, {1.5, 0.5}})).all() &&
               !test::l_shape().contains(vec({1.5, 1.5})) &&
               test::unit_square().contains(vec({1.0, 1.0})),
           "contains: inside, outside, a corner");
+    check(
+        test::close(test::l_shape().contains(Tensor({{0.5, 1.5}, {1.5, 1.5}, {1.5, 0.5}})).tensor(),
+                    {1.0, 0.0, 1.0}),
+        "contains: a flag per point");
     check(test::raises([] { test::l_shape().contains(vec({1.0, 0.0, 0.0})); },
                        Error::dimension_mismatch),
           "contains: points of three entries are refused");

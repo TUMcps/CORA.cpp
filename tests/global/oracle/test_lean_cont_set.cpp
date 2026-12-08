@@ -341,10 +341,15 @@ int main() {
             const Interval I = rnd.box(n);
             const Tensor inside = I.center(), outside = rnd.vector(n).squeeze(-1) * 3.0;
             const Tensor &corner = I.inf();
+            std::vector<bool> theirs;
             for (const Tensor &p : {inside, corner, outside}) {
                 oracle::check(I.contains(p, 0.0),
                               lean::Interval(I).contains(lean::Interval(Interval(p, p)), 0.0));
+                theirs.push_back(
+                    lean::Interval(I).contains(lean::Interval(Interval(p, p)), 0.0).value);
             }
+            // the same points together: a flag each, as the oracle answers for each alone
+            oracle::check(I.contains(Tensor::stack({inside, corner, outside}, 0), 0.0), theirs);
         }
     });
 

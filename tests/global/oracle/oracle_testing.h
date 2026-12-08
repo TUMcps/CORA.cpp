@@ -557,6 +557,17 @@ inline bool agree(const std::string &what, const cora::sets::Mask &a,
     return agree(what, static_cast<bool>(a), b.value);
 }
 
+/// A predicate on points answers a mask (N), a flag per point, which is the oracle's bool for each
+/// point asked alone.
+inline bool agree(const std::string &what, const cora::sets::Mask &a, const std::vector<bool> &b) {
+    const std::vector<double> flags = a.tensor().data();
+    bool ok = flags.size() == b.size();
+    for (std::size_t k = 0; ok && k < b.size(); ++k) {
+        ok = agree(what + " [" + std::to_string(k) + "]", flags[k] != 0.0, b[k]);
+    }
+    return ok;
+}
+
 inline bool agree(const std::string &what, const std::vector<int64_t> &a,
                   const std::vector<int64_t> &b) {
     if (a != b) {

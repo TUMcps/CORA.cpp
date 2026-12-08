@@ -51,12 +51,25 @@ void points(const std::string &b) {
         check(!P.contains(vec({1.5, 0.5})), b + ": outside");
         check(!P.contains(vec({-0.1, 0.5})), b + ": outside, left");
     }
+    // the tolerance
     check(H.contains(vec({1.0 + 1e-15, 0.5})), b + ": within the default tolerance");
     check(!H.contains(vec({1.0 + 1e-6, 0.5})), b + ": beyond the default tolerance");
     check(H.contains(vec({1.0 + 1e-6, 0.5}), "exact", 1e-5), b + ": a given tolerance");
+    // a cloud of three points: inside, outside, a vertex
     const Tensor many = Tensor({{0.5, 0.5}, {2.0, 0.5}, {0.0, 1.0}});
-    check(H.contains(many) == false && H.contains(many.take({0, 2}, -2)),
-          b + ": a cloud: all or nothing");
+    check(test::close(H.contains(many).tensor(), {1.0, 0.0, 1.0}),
+          b + ": a cloud: a flag per point");
+    check(!H.contains(many).all() && H.contains(many.take({0, 2}, -2)).all(),
+          b + ": a cloud: all or not");
+    check(test::close(V.contains(many).tensor(), {1.0, 0.0, 1.0}),
+          b + ": a cloud of the vertex form: a flag per point");
+    check(test::close(
+              Polytope(Tensor({{1.0}, {4.0}})).contains(Tensor({{0.0}, {2.0}, {5.0}})).tensor(),
+              {0.0, 1.0, 0.0}),
+          b + ": a cloud in 1D vertices: a flag per point");
+    check(test::close(Polytope::empty(2).contains(many).tensor(), {0.0, 0.0, 0.0}) &&
+              test::close(Polytope::inf(2).contains(many).tensor(), {1.0, 1.0, 1.0}),
+          b + ": the empty set and R^n: a flag per point");
     for (const char *method : {"exact:venum", "exact:polymax", "approx"}) {
         check(H.contains(vec({0.5, 0.5}), method) && !H.contains(vec({2.0, 0.5}), method),
               b + ": " + method);
@@ -155,7 +168,7 @@ void properties(const std::string &b) {
     Rng rng(4);
     for (const int n : {2, 3}) {
         const Polytope Q = test::random_polytope(rng, n, 2 * n);
-        check(Q.contains(test::sample_points(Q, rng, 30)),
+        check(Q.contains(test::sample_points(Q, rng, 30)).all(),
               b + ": samples, " + std::to_string(n) + "D");
         check(!Q.contains(Q.interval().sup() + 0.5),
               b + ": beyond the box, " + std::to_string(n) + "D");

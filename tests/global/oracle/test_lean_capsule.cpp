@@ -91,10 +91,16 @@ int main() {
     oracle::run("capsule.contains", [](oracle::Random &rnd) {
         const Capsule C = rnd.capsule(3);
         // points at 0.5 r (inside unless beyond an end) and at 1.5 r from the axis
-        for (const double offset : {0.5, 1.5}) {
+        std::vector<Tensor> points;
+        std::vector<bool> theirs;
+        for (const double offset : {0.5, 1.5, 0.5, 1.5}) {
             const Tensor p = aux_point(rnd, C, offset);
             oracle::check(C.contains(p), lean::Capsule(C).contains(p));
+            points.push_back(p);
+            theirs.push_back(lean::Capsule(C).contains(p).value);
         }
+        // the same points together: a flag each, as the oracle answers for each alone
+        oracle::check(C.contains(Tensor::stack(points, 0)), theirs);
     });
     oracle::run("capsule.convHull", [](oracle::Random &rnd) {
         const Capsule a = rnd.capsule(3), b = rnd.capsule(3);

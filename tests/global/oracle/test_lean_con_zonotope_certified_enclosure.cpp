@@ -24,7 +24,9 @@
 #include "oracle_testing.h"
 #include "testing.h"
 
+#include <cstddef>
 #include <utility>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;
@@ -54,11 +56,23 @@ int main() {
                              Z.center().expand_dims(-1) +
                              Z.generators().matrix_transpose().matmul(rnd.vector(m).sign()) * 3.0;
             // a point the oracle proves inside is inside
+            std::vector<Tensor> points;
+            std::vector<bool> theirs_proved_all;
             for (const Tensor &p : {Z.center().expand_dims(-1), near, inside, outside}) {
                 const bool theirs_proved = theirs.contains(p);
                 proved += theirs_proved;
                 test::check(!theirs_proved || cz.contains(p.squeeze(-1)),
                             "conZonotope.contains: a proved point is inside");
+                points.push_back(p.squeeze(-1));
+                theirs_proved_all.push_back(theirs_proved);
+            }
+            // the same points together: a flag each, and every point the oracle proves is in
+            const std::vector<double> flags = cz.contains(Tensor::stack(points, 0)).tensor().data();
+            for (std::size_t k = 0; k < points.size(); ++k) {
+                test::check(!theirs_proved_all[k] || flags[k] != 0.0,
+                            "conZonotope.contains: a proved point is inside, among several");
+                test::check((flags[k] != 0.0) == static_cast<bool>(cz.contains(points[k])),
+                            "conZonotope.contains: a flag each, as for the point alone");
             }
         }
         test::check(proved > 0, "conZonotope.contains: the oracle proves some points");

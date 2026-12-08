@@ -40,8 +40,13 @@ void contains_known(const std::string &b) {
           b + ": points of the segment");
     check(!segment.contains(vec({0.5, 0.6})) && !segment.contains(vec({1.5, -0.5})),
           b + ": a point off the line, a point on the line beyond the box");
-    check(segment.contains(Tensor({{0.5, 0.5}, {1.0, 0.0}})), b + ": several points: all in");
-    check(!segment.contains(Tensor({{0.5, 0.5}, {1.0, 1.0}})), b + ": several points: one out");
+    check(segment.contains(Tensor({{0.5, 0.5}, {1.0, 0.0}})).all(), b + ": several points: all in");
+    check(!segment.contains(Tensor({{0.5, 0.5}, {1.0, 1.0}})).all(),
+          b + ": several points: one out");
+    check(test::close(segment.contains(Tensor({{0.5, 0.5}, {1.0, 1.0}, {1.0, 0.0}})).tensor(),
+                      {1.0, 0.0, 1.0}),
+          b + ": several points: a flag each");
+    // a tolerance, then zonotopes and boxes in the segment
     check(segment.contains(vec({0.5, 0.5 + 1e-9}), "exact", 1e-6),
           b + ": a tolerance admits a point off the line");
     check(segment.contains(Zonotope(vec({0.5, 0.5}), Tensor({{0.25, -0.25}}))),
@@ -68,7 +73,8 @@ void contains_known(const std::string &b) {
           b + ": a point holds the points within tol");
     // nothing is in the empty set but no point
     const ConZonotope none = ConZonotope::empty(2);
-    check(!none.contains(vec({0.0, 0.0})) && none.contains(Tensor::zeros({0, 2})), b + ": empty");
+    check(!none.contains(vec({0.0, 0.0})) && none.contains(Tensor::zeros({0, 2})).all(),
+          b + ": empty");
     const Set via_set(segment);
     check(contains(via_set, Set(Interval(vec({0.5, 0.5}), vec({0.5, 0.5})))),
           b + ": through the registry");
@@ -80,7 +86,7 @@ void contains_property(const std::string &b) {
     cora::Rng rng(32);
     for (int k = 0; k < 4; ++k) {
         const ConZonotope A = test::random_con_zonotope(rng, 3, 5, 2);
-        check(A.contains(test::sample_points(A, rng, 40).matrix_transpose(), "exact", 1e-7),
+        check(A.contains(test::sample_points(A, rng, 40).matrix_transpose(), "exact", 1e-7).all(),
               b + ": the sampled points");
         check(!A.contains(A.interval().sup() + Tensor::ones({3})), b + ": beyond the box");
         // a small box around the center, and its corners, are in a full-dimensional set
