@@ -1,55 +1,18 @@
 # CORA++
 
+[![TUMcps - CORA++](https://img.shields.io/static/v1?label=TUMcps&message=CORA%2B%2B&color=4596FF&logo=github)](https://github.com/TUMcps/CORA.cpp)
+[![CI](https://img.shields.io/github/actions/workflow/status/TUMcps/CORA.cpp/ci.yml?event=merge_group&label=CI)](https://github.com/TUMcps/CORA.cpp/actions/workflows/ci.yml?query=event%3Amerge_group)
+
 CORA++ is a re-implementation of [CORA](https://cora.in.tum.de), the toolbox for continuous reachability analysis, in C++ and Python.
-Runs on CPU and GPU, computes automatic gradients, and supports batch-wise evaluation.
+It runs on CPU and GPU, computes automatic gradients, and supports batch-wise evaluation.
 
 Paper reference: `CORA++: A Tool for Fast and Learnable Reachability Analysis. Tobias Ladner, Matthias Althoff. TBD. 2026.`
 
-Code Examples:
-
-C++:
-
-```cpp
-#include "cora/cora.h"
-using namespace cora;
-using namespace cora::sets;
-using namespace cora::dynamics;
-using namespace cora::specification;
-using namespace cora::plotting;
-
-Tensor A({{-0.1, 1}, {-1, -0.1}});                                     // x' = A x
-Zonotope X0(Tensor({1, 0}), 0.1 * Tensor::eye(2));                     // center, generators
-ReachSet R = LinearSys(A).reach({.initial_set = X0, .t_final = 5.0},   // the problem
-                                alg::Standard{.time_step = 0.1});      // the algorithm
-Specification spec = Specification::unsafe_set(                        // stay out of x1 <= -0.75
-    Polytope(Tensor({{1, 0}}), Tensor({{-0.75}})));
-bool safe = spec.check(R.time_interval);
-plot(R, {0, 1});                                                       // dimensions to show
-figure().save("reach.svg");                                            // C++ writes SVG
-```
-
-Python:
-
-```python
-from cora import Tensor
-from cora.dynamics import LinearSys
-from cora.plotting import plot
-from cora.sets import Polytope, Zonotope
-from cora.specification import Specification
-
-A = Tensor([[-0.1, 1], [-1, -0.1]])                                    # x' = A x
-X0 = Zonotope(Tensor([1, 0]), 0.1 * Tensor.eye(2))                     # center, generators
-R = LinearSys(A).reach(X0, t_final=5.0, alg="standard", time_step=0.1)
-spec = Specification.unsafe_set(Polytope(Tensor([[1, 0]]), Tensor([-0.75])))  # stay out of x1 <= -0.75
-safe = spec.check(R.time_interval)
-plot(R)                                                                # dims default to (0, 1)
-```
-
-### Modules
+## Modules
 
 The library is split into modules, with the same names in both languages: `cora::sets::Zonotope` in C++ is
 `cora.sets.Zonotope` in Python. Each name lives in exactly one module. In C++, write the module
-(`sets::Zonotope`) or put `using namespace cora::sets;` into your `.cpp` file, as the example above does.
+(`sets::Zonotope`) or put `using namespace cora::sets;` into your `.cpp` file.
 In Python, import the name from its module.
 
 | C++ | Python | What it holds |
@@ -123,11 +86,11 @@ Examples can be found in `./examples`.
 
 ## Connection to CORALean
 
-[CORALean](https://github.com/TUMcps/CORALean) is a Lean 4 formalization of CORA, whitch proves CORA down to the floating-point level.
-We use CORALean here in CORA++ as an oracle to write unit tests against CORALean,
-as the reachable set computed by both versions are identical to the last precision.
+[CORALean](https://github.com/TUMcps/CORALean) is a Lean 4 formalization of CORA, which proves CORA down to the floating-point level.
+We use CORALean in CORA++ as an oracle for the unit tests,
+as the reachable sets computed by both versions are identical to the last bit.
 As the implementation is proven sound in CORALean,
-We view this equivalence as a certificate on the correct implementation of the algorithms in CORA++.
+we view this equivalence as a certificate of the correct implementation of the algorithms in CORA++.
 
 ![CORA.cpp and CORALean](docs/coralean.svg)
 
