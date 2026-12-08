@@ -1,11 +1,31 @@
-// nonlin_das_sys - the constructors of NonlinDASys
+// nonlin_das_sys - the constructors of the nonlinear differential-algebraic system
+//
+//           x' = f(x, y, u),   0 = g(x, y, u)
 //
 // The constructor calls f and g on symbolic states, algebraic variables and inputs, z = (x, y, u),
 // and differentiates the result once; the second derivatives are derived on their first use,
 // because a decomposition evaluates them on its subsystems only. The evaluators run those
 // expressions on tensors, or over boxes, all entries of a derivative in one pass.
+// Error::wrong_input_in_constructor is raised for n < 1, m < 0, p < 1, and when f or g returns
+// another number of components than n or p.
 //
-// See also: cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h, reach.cpp
+// Syntax:
+//           NonlinDASys sys(f, g, n, m, p);
+//
+// Inputs:
+//           f - the dynamics of the states, written on symbolic states x[0..n-1], algebraic
+//             variables y[0..p-1] and inputs u[0..m-1], returning one expression per state
+//           g - the constraints, written on the same variables, returning one expression per
+//             algebraic variable
+//           n - the number of states
+//           m - the number of inputs
+//           p - the number of algebraic variables, and of constraints
+//
+// Outputs:
+//           sys - the differential-algebraic system x' = f(x, y, u), 0 = g(x, y, u) with n states,
+//             m inputs and p algebraic variables
+//
+// See also: nonlin_das_sys.h, reach.cpp
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026

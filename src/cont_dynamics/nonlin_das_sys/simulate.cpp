@@ -1,18 +1,29 @@
-// simulate - a trajectory of the differential-algebraic system by the classical Runge-Kutta method
+// simulate - a trajectory of a differential-algebraic system by the classical Runge-Kutta method
 //
 // The system has index 1, so y follows from x by g(x, y, u) = 0. At every stage of the method y is
-// solved by Newton's method from the value of the stage before, and the stage's slope is f there.
-// CORA calls ode15s on the mass-matrix form; this is the fixed-step method of NonlinearSys.
+// solved by Newton's method from the value of the stage before, and the stage's slope is f there;
+// every sampling interval of time_step is cut into steps of at most max_step. The start y is made
+// consistent with x0 from the guess.
+//
+// Error::dimension_mismatch is raised if x0, y_guess or u has another shape; Error::wrong_value if
+// t_final is not positive and finite or an option is out of range (with input checks on);
+// Error::not_converged if Newton's method does not converge in 100 steps.
 //
 // Syntax:
-//           Trajectory T = sys.simulate(x0, y_guess, u, t_final, alg);
+//           traj = sys.simulate(x0, y_guess, u, t_final, alg);
 //
 // Inputs:
-//           x0 - the start state (n), y_guess - a guess of y at it (p), u - the constant input
-//           (m), t_final - the horizon, alg - alg::RungeKutta4: the sampling and integration steps
+//           sys - a differential-algebraic system with n states, m inputs and p algebraic variables
+//           x0 - the start state (n)
+//           y_guess - a guess of the algebraic variables at the start (p)
+//           u - the constant input (m)
+//           t_final - the horizon, positive and finite
+//           alg - alg::RungeKutta4: time_step is the sampling step, required; max_step the largest
+//             integration step, default 1e-3
 //
 // Outputs:
-//           T - x (K+1, n) and y (K+1, p) at the sample times k * time_step
+//           traj - the trajectory with the states x (n) and the algebraic variables y (p) at the
+//             sample times k dt, k = 0..K, K the number of steps that cover t_final
 //
 // See also: NonlinearSys::simulate, consistent_initial_state
 

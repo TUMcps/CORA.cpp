@@ -1,23 +1,52 @@
-// reach - the reachable sets of a differential-algebraic system, as CORA's reach and initReach
+// reach - an outer approximation of the reachable set of a differential-algebraic system
 //
-// The first step makes the algebraic variables consistent with the center of the initial set and
-// linearizes from there with the error 0; every later step starts from the set at the end of the
-// one before, its error bounds and the algebraic variables over it, and reduces both new sets to
-// zonotope_order (post). The constant input of step k is row k of u_trans.
+// The sets enclose the states of x' = f(x, y, u), 0 = g(x, y, u) for x(t_start) in X0, with the
+// inputs u around the nominal input of each step, up to t_final. The first step (init_reach) makes
+// the algebraic variables consistent with the center of the initial set and linearizes from there
+// with the error 0; every later step (post) starts from the set at the end of the one before, its
+// error bounds and the algebraic variables over it, and reduces both new sets to zonotope_order.
+// The constant input of step k is row k of the nominal input.
+//
+// Error::wrong_value is raised if the problem has no initial_set or y0_guess, the horizon is not 0
+// <= t_start < t_final < inf, an option is out of range, or a decomposition leaves a state or
+// constraint without a subsystem; Error::not_supported if the initial set is no single zonotope of
+// dimension n or the problem sets a field the system does not use; Error::dimension_mismatch if
+// y0_guess, input_set, input, the errors of the step or a subsystem's selection matrices have the
+// wrong shape (with input checks on).
 //
 // Syntax:
-//           ReachSet<> R = sys.reach(problem, alg::DaeLinearization{.time_step = 0.005});
-//           DaeStep s = sys.init_reach(problem, alg);   s = sys.post(s, problem, u_trans, alg);
+//           R = sys.reach(problem, alg);
+//           R = sys.reach(problem, alg, decomposition);
+//           s = sys.init_reach(problem, alg);
+//           s = sys.init_reach(problem, alg, decomposition);
+//           s = sys.post(step, problem, u_trans, alg);
+//           s = sys.post(step, problem, u_trans, alg, decomposition);
 //
 // Inputs:
-//           problem - initial_set, input_set, input (the constant inputs), y0_guess, t_start,
-//           t_final alg - alg::DaeLinearization (time_step, taylor_terms, zonotope_order,
-//           error_order, ...) decomposition - a pointer to the subsystems, or none
+//           sys - a differential-algebraic system with n states, m inputs and p algebraic variables
+//           problem - the reach problem: initial_set is one zonotope of dimension n; y0_guess is
+//             the guess of the algebraic variables (p); input_set is one zonotope of dimension m,
+//             none for no uncertainty; input is the nominal input, one (m) or one row per step (K,
+//             m); t_start >= 0 and t_final are the time horizon; the other fields are not used
+//           alg - alg::DaeLinearization: reads time_step, taylor_terms, zonotope_order,
+//             tensor_order (2 only), error_order, max_error_x and max_error_y
+//           decomposition - the subsystems that the remainder is evaluated on, or none for the
+//             whole system
+//           step - the step before: the sets and the errors of the states and algebraic variables
+//           u_trans - the nominal input of the step (m)
 //
 // Outputs:
-//           R - time_interval[k] encloses the states over [t_start + k dt, t_start + (k+1) dt]
+//           R - time_interval[k] encloses the states over [t_start + k dt, t_start + (k+1) dt],
+//             time_point[k] those at the step times, algebraic[k] the algebraic variables over the
+//             step
+//           s - the step: the sets over the step and at its end, the algebraic variables, and the
+//             errors
 //
 // See also: linearize, simulate, NonlinearSys::reach
+//
+// References:
+//    [1] M. Althoff, B. H. Krogh. "Reachability analysis of nonlinear differential-algebraic
+//        systems", IEEE Transactions on Automatic Control 59(2), 2014, pp. 371-383.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
@@ -260,7 +289,7 @@ DaeStep NonlinDASys::init_reach(const ReachProblem<> &problem, const alg::DaeRea
                               y0.zeros_like(), problem.input_set, u_trans, decomposition, options);
 }
 
-// CORA's post reduces the sets that initReach returns, and keeps the errors.
+// post reduces the sets that init_reach returns, and keeps the errors.
 DaeStep NonlinDASys::post(const DaeStep &step, const ReachProblem<> &problem, const Tensor &u_trans,
                           const alg::DaeReach &alg, const DaeDecomposition *decomposition) const {
     // check inputs

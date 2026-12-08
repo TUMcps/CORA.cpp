@@ -1,17 +1,22 @@
-// dynamics_columns - the dynamics_columns of NonlinDASys
+// dynamics_columns - the dynamics f of a differential-algebraic system at points given as columns
+//
+// Every variable of f is a row of N numbers and f is evaluated elementwise.
+//
+// Error::dimension_mismatch is raised if a point has another shape (with input checks on).
 //
 // Syntax:
-//           res = N.dynamics_columns(x, y, u);
+//           f = sys.dynamics_columns(x, y, u);
 //
 // Inputs:
-//           x - a Tensor
-//           y - a Tensor
-//           u - a Tensor
+//           sys - a differential-algebraic system with n states, m inputs and p algebraic variables
+//           x - the states, N points as columns (n, N)
+//           y - the algebraic variables, N columns (p, N)
+//           u - the inputs, N columns (m, N) or one column (m, 1) for all points
 //
 // Outputs:
-//           res - a Tensor
+//           f - f(x, y, u), N columns (n, N)
 //
-// See also: nonlin_das_sys
+// See also: constraints_columns, dynamics
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026

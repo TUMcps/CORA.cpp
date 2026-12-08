@@ -1,22 +1,37 @@
-// linearize - the affine system of a step with y eliminated, as CORA's priv_linearize
+// linearize - the affine system of a step of a differential-algebraic system with y eliminated
 //
 // f and g are expanded at the point (x*, y*, u*): x* is the state half a step along the flow, y*
 // the algebraic variables consistent with it (Newton from the guess), u* the center of the input
 // set plus the constant input. Solving the linearized g for y puts the algebraic part into the
-// state equation: x' = f0 + A_lin (x - x*) + B_lin (u - u*) with A_lin = A - C F^-1 D,
-// B_lin = B - C F^-1 E and f0 = f - C F^-1 g [Althoff, Krogh, TAC 2014, Eqs. 13-15].
+// state equation: x' = f0 + A_lin (x - x*) + B_lin (u - u*) with A_lin = A - C F^-1 D, B_lin = B -
+// C F^-1 E and f0 = f - C F^-1 g, where A, B, C are the Jacobians of f and D, E, F those of g over
+// x, u, y [Althoff, Krogh, TAC 2014, Eqs. 13-15].
+//
+// Error::wrong_value is raised if time_step is not positive and finite; Error::not_supported if U
+// is given for a system without inputs (with input checks on).
 //
 // Syntax:
-//           DaeLinearized lin = sys.linearize(x0, y0, U, u_trans, time_step);
+//           lin = sys.linearize(x0, y0, U, u_trans, time_step);
 //
 // Inputs:
-//           x0, y0 - the center of the set and a guess of y there, U - the input set (optional),
-//           u_trans - the constant input (m), time_step - the step size
+//           sys - a differential-algebraic system with n states, m inputs and p algebraic variables
+//           x0 - the center of the set at the start of the step (n)
+//           y0 - a guess of the algebraic variables there (p)
+//           U - the set of the inputs, one zonotope of dimension m; none: the input is u_trans
+//           u_trans - the constant input (m)
+//           time_step - the step size, positive and finite
 //
 // Outputs:
-//           lin - the expansion point, the blocks that the error needs, the affine system
+//           lin - the affine system (the expansion point x_star (n) and input u_star (m), f0, the
+//             linear system with matrix A_lin, the input set B_lin (U - center) and the constant
+//             input), with the algebraic variables y_star (p), g at the point g_star (p), D (p, n),
+//             E (p, m), the pseudo-inverse F_inv (p, p) of F, and C F_inv (n, p)
 //
 // See also: consistent_initial_state, reach
+//
+// References:
+//    [1] M. Althoff, B. H. Krogh. "Reachability analysis of nonlinear differential-algebraic
+//        systems", IEEE Transactions on Automatic Control 59(2), 2014, pp. 371-383.
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026

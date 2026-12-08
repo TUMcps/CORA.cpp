@@ -1,19 +1,23 @@
-// consistent_initial_state - the y with g(x0, y, u0) = 0, as CORA's consistentInitialState
+// consistent_initial_state - the algebraic variables y with g(x0, y, u0) = 0
 //
 // Newton's method on g in y from the guess y0: delta_y solves F delta_y = -g with F = dg/dy at the
-// current y, and delta_y is added also when it is the last one (its 2-norm below 1e-10), as CORA's
-// loop does. The helper of CORA's priv_linearize is the same loop that stops before adding that
-// step (newton_algebraic with add_last false). CORA's loops have no bound; these stop after 100
-// steps with not_converged.
+// current y, and delta_y is added also when it is the last one, the first with a 2-norm below
+// 1e-10. The helper of linearize is the same loop that stops before adding that step
+// (newton_algebraic with add_last false). The loop stops after 100 steps with Error::not_converged.
+//
+// Error::dimension_mismatch is raised if x0 or y0 has another shape (with input checks on).
 //
 // Syntax:
-//           Tensor y = sys.consistent_initial_state(x0, y0, u0);
+//           y = sys.consistent_initial_state(x0, y0, u0);
 //
 // Inputs:
-//           x0 - the state (n, 1), y0 - the guess of y (p, 1), u0 - the input (m, 1)
+//           sys - a differential-algebraic system with n states, m inputs and p algebraic variables
+//           x0 - the state (n)
+//           y0 - the guess of the algebraic variables (p)
+//           u0 - the input (m)
 //
 // Outputs:
-//           y - the algebraic variables after the last Newton step (p, 1)
+//           y - the algebraic variables after the last Newton step (p)
 //
 // See also: steady_state, linearize
 
@@ -44,7 +48,7 @@ Tensor NonlinDASys::consistent_initial_state(const Tensor &x0, const Tensor &y0,
         validate_state("consistent_initial_state", x0, y0);
     }
 
-    // 1. Newton's method runs on CORA's columns
+    // 1. Newton's method runs on columns
     return newton_algebraic(x0.expand_dims(-1), y0.expand_dims(-1), u0.expand_dims(-1), true)
         .squeeze(-1);
 }

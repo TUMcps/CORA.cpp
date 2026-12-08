@@ -1,17 +1,23 @@
-// constraints - the constraints of NonlinDASys
+// constraints - the constraints g of a differential-algebraic system at points
+//
+// Evaluates g(x, y, u) at one point or at N points. The rows of the points are the columns of
+// constraints_columns, so the result is exact up to a transposition.
+//
+// Error::dimension_mismatch is raised if a point has another shape (with input checks on).
 //
 // Syntax:
-//           res = N.constraints(x, y, u);
+//           g = sys.constraints(x, y, u);
 //
 // Inputs:
-//           x - a Tensor
-//           y - a Tensor
-//           u - a Tensor
+//           sys - a differential-algebraic system with n states, m inputs and p algebraic variables
+//           x - the states, N points (N, n) or one point (n)
+//           y - the algebraic variables, N points (N, p) or one point (p)
+//           u - the inputs, N rows (N, m) or one input (m) for all points
 //
 // Outputs:
-//           res - a Tensor
+//           g - g(x, y, u), (N, p) for N points or (p) for one point
 //
-// See also: nonlin_das_sys
+// See also: constraints_columns, dynamics
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026

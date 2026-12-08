@@ -1,18 +1,24 @@
-// newton_algebraic - the newton_algebraic of NonlinDASys
+// newton_algebraic - Newton's method for the algebraic variables at columns, unchecked
+//
+// Newton's method on g in y from y: delta_y solves F delta_y = -g with F = dg/dy at the current y.
+// The loop ends at the first delta_y with a 2-norm below 1e-10, which is added only if add_last is
+// set (consistent_initial_state does, linearize does not). After 100 steps without convergence it
+// raises Error::not_converged.
 //
 // Syntax:
-//           res = N.newton_algebraic(x, y, u, add_last);
+//           y = sys.newton_algebraic(x, y, u, add_last);
 //
 // Inputs:
-//           x - a Tensor
-//           y - a Tensor
-//           u - a Tensor
-//           add_last - a bool
+//           sys - a differential-algebraic system with n states, m inputs and p algebraic variables
+//           x - the states as columns (n, N)
+//           y - the guess of the algebraic variables, N columns (p, N)
+//           u - the inputs, N columns (m, N) or one column (m, 1)
+//           add_last - whether the last, converged step is added
 //
 // Outputs:
-//           res - a Tensor
+//           y - the algebraic variables with g(x, y, u) = 0, N columns (p, N)
 //
-// See also: nonlin_das_sys
+// See also: consistent_initial_state, linearize
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
@@ -37,8 +43,7 @@ namespace cora::dynamics {
 
 namespace {
 
-/// The most Newton steps: CORA's loops are unbounded, and a Newton method that has not converged
-/// by then does not.
+/// The most Newton steps: a Newton method that has not converged by then does not.
 constexpr int kMaxNewton = 100;
 
 } // namespace
