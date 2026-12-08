@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   30-November-2026
+// Last update:   09-December-2026
 // Reviewed:      08-December-2026 (Tobias Ladner)
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -370,6 +370,8 @@ inline dynamics::ReachProblem<> reach_problem(const std::optional<sets::Zonotope
 void bind_rng(py::module_ &m);
 void bind_errors(py::module_ &m);
 void bind_settings(py::module_ &m);
+void bind_backend(py::module_ &m);
+void bind_tensor_ops(py::module_ &m);
 void bind_cont_set(py::module_ &m);
 void bind_interval(py::module_ &m);
 void bind_empty_set(py::module_ &m);

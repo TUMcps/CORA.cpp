@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   30-November-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -57,6 +57,8 @@ PYBIND11_MODULE(_cora, m) {
 
     bind_errors(m);
     bind_settings(m);
+    bind_backend(m);
+    bind_tensor_ops(m);
     configure_threads(); // the pools, before torch or numpy start any work
     bind_cont_set(m);
     bind_interval(m);
