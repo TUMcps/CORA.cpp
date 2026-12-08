@@ -1,13 +1,13 @@
-// is_bounded - whether the whole space is bounded, as CORA's fullspace.isBounded
+// is_bounded - whether the whole space is bounded
 //
 // Syntax:
-//           bool b = F.is_bounded();
+//           b = F.is_bounded();
 //
 // Inputs:
-//           -
+//           F - the whole space of dimension n
 //
 // Outputs:
-//           b - true only in R^0
+//           b - true only for n = 0
 //
 // See also: Interval::is_bounded
 

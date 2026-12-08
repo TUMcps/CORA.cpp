@@ -1,14 +1,17 @@
-// rand_point - random points of the empty set, as CORA's emptySet.randPoint_
+// rand_point - random points of the empty set
+//
+// The set has no point to draw: the result has no row.
 //
 // Syntax:
-//           P = E.rand_point(N, rng);
+//           p = E.rand_point(N, rng);
 //
 // Inputs:
-//           N - number of points (ignored)
-//           rng - random numbers (not used)
+//           E - the empty set of dimension n
+//           N - the number of points; ignored
+//           rng - the generator of the random numbers; not used
 //
 // Outputs:
-//           P - no point, (0, n): the set has no point to draw
+//           p - no point, (0, n)
 //
 // See also: center, Interval::rand_point
 

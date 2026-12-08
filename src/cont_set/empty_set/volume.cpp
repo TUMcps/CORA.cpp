@@ -1,15 +1,15 @@
-// volume - the volume of the empty set, as CORA's emptySet.volume_
+// volume - the volume of the empty set
 //
 // Syntax:
-//           double v = E.volume();
+//           v = E.volume();
 //
 // Inputs:
-//           -
+//           E - the empty set
 //
 // Outputs:
 //           v - 0, the Lebesgue measure of the empty set
 //
-// See also: radius, Fullspace::volume
+// See also: ball_radius, Fullspace::volume
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026

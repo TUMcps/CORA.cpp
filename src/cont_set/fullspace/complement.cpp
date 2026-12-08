@@ -1,13 +1,16 @@
-// complement - the complement of the whole space, as CORA's fullspace.not
+// complement - the complement of the whole space
+//
+// The complement of R^n is the empty set of the same dimension. The function is called complement
+// because `not` is a keyword of C++.
 //
 // Syntax:
-//           EmptySet E = F.complement();
+//           E = F.complement();
 //
 // Inputs:
-//           -
+//           F - the whole space of dimension n
 //
 // Outputs:
-//           E - the empty set of the dimension of F. CORA calls it `not`, a keyword of C++
+//           E - the empty set of dimension n
 //
 // See also: EmptySet::complement
 

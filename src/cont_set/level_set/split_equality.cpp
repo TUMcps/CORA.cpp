@@ -1,16 +1,17 @@
-// split_equality - the equality and the inequality part, as CORA's levelSet.splitEquality
+// split_equality - the equality part and the inequality part of a level set
 //
-// The first level set holds the '==' constraints, the second the others, each in its order.
-// A part without constraints is none (CORA: []).
+// The first level set holds the '==' constraints, the second the others, each in its order. A part
+// without constraints is none.
 //
 // Syntax:
-//           auto [eq, ineq] = ls.split_equality();
+//           [eq, ineq] = L.split_equality();
 //
 // Inputs:
-//           -
+//           L - a level set
 //
 // Outputs:
-//           eq, ineq - the two parts
+//           eq - the level set of the '==' constraints; none if there is none
+//           ineq - the level set of the '<=' and '<' constraints; none if there is none
 //
 // See also: complement
 

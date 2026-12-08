@@ -1,13 +1,17 @@
-// convex_hull - the convex hull of the empty set and a set, as CORA's emptySet.convHull_
+// convex_hull - the convex hull of the empty set and a set
+//
+// The empty set adds no point, so the hull is the other set. Raises Error::dimension_mismatch if
+// the dimensions differ.
 //
 // Syntax:
-//           Set R = E.convex_hull(S);
+//           R = E.convex_hull(S);
 //
 // Inputs:
-//           S - a set of the dimension of E
+//           E - the empty set of dimension n
+//           S - a set of dimension n
 //
 // Outputs:
-//           R - S itself: the empty set adds no point
+//           R - the set S
 //
 // See also: intersect, Interval::convex_hull
 

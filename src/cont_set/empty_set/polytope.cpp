@@ -1,16 +1,15 @@
-// polytope - the empty set as a polytope, as CORA's emptySet.polytope
+// polytope - the empty set as a polytope
 //
 // Syntax:
-//           Polytope P(E);
-//           // CORA: P = polytope(E)
+//           P = E.polytope();
 //
 // Inputs:
-//           E - the empty set of n dimensions
+//           E - the empty set of dimension n
 //
 // Outputs:
-//           P - Polytope::empty(n)
+//           P - the empty polytope of dimension n, Polytope::empty(n)
 //
-// See also: Polytope::empty
+// See also: Polytope::empty, Polytope::Polytope
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
@@ -24,13 +23,20 @@
 
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/cont_set/empty_set/empty_set.h"
+#include "cora/global/settings.h"
 
 namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
 
-Polytope::Polytope(const EmptySet &E) : Polytope(Polytope::empty(E.dim())) {}
+Polytope EmptySet::polytope() const {
+    // check inputs
+    InputChecks checks;
+
+    // 1. the polytope of the same dimension
+    return Polytope::empty(n_);
+}
 
 } // namespace cora::sets
 

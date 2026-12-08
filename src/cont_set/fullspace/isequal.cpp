@@ -1,18 +1,21 @@
-// isequal - whether a set is the whole space, as CORA's fullspace.isequal
+// isequal - whether a set is the whole space
 //
-// False for any other set, a point or another dimension. An empty interval is not the whole space
-// (CORA says it is).
+// A set is equal if it is a Fullspace of the same dimension, or an Interval of that dimension with
+// all bounds infinite. Any other set, a point and another dimension give false; an empty interval
+// is not the whole space. The tolerance is checked and changes nothing.
 //
 // Syntax:
-//           bool b = F.isequal(S);
-//           bool b = F.isequal(S, tol);
+//           b = F.isequal(S);
+//           b = F.isequal(S, tol);
 //
 // Inputs:
-//           S - a set (a point p: the interval [p, p])
-//           tol - checked and otherwise unused; default: the repository tolerance
+//           F - the whole space of dimension n
+//           S - a set; a point p is the interval [p, p]
+//           tol - nonnegative; checked, changes nothing; default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
-//           b - true for a Fullspace or an Interval of that dimension with all bounds infinite
+//           b - whether S is R^n
 //
 // See also: Interval::isequal
 

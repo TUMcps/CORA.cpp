@@ -1,20 +1,50 @@
-// taylm - the class of Taylor models, as CORA's taylm (minimal: what range bounding needs)
+// taylm - the class of Taylor models
 //
-// A scalar T = p(a) + [rl, ru] over the variables a_1..a_k in [-1, 1], where p is a polynomial
-// of degree at most max_order (CORA: 6) and the interval absorbs the rest. A box [lo, hi] is
-// the model mid + rad a_i, a zonotope c + G a (one variable per generator). The sums, products
-// and integer powers of models are enclosures; the range of a model is CORA's method "int":
-// every monomial is bounded by [0, 1] (even exponents) or [-1, 1] and the bounds add up. An
-// expression is evaluated on models with Taylm::evaluate: sums, products and integer powers stay
-// polynomial, every other operation is replaced by the interval of its operand's range (sound,
-// but the dependency on the variables is lost there). Not ported: the optimisation methods bnb,
-// bernstein and linQuad, sin/cos/exp/log expansions, plot, subsref and the matrix functions.
+//           T = {sum_m c_m a^m + r | a_i in [-1, 1], r in [rl, ru]}
+//
+// A scalar model is a polynomial sum_m c_m a^m, a^m = prod_i a_i^m_i, of degree at most max_order
+// in variables a_i that range over [-1, 1], plus a remainder interval [rl, ru] that holds the rest.
+// The sum, the product and the integer power of models are enclosures. The range of a model bounds
+// every monomial by [0, 1] (even exponents) or [-1, 1] and adds the bounds. An expression is
+// evaluated on models with Taylm::evaluate: sums, products and integer powers stay polynomial,
+// every other operation is replaced by the interval of its operand's range (sound, but the
+// dependency on the variables is lost there). The bounds of branch and bound, Bernstein polynomials
+// and linear-quadratic forms, the expansions of sin, cos, exp and log, and the matrix functions are
+// not available (docs/cora-differences.md).
 //
 // Syntax:
-//           auto x = Taylm::from_interval(I);
-//           Taylm f = Taylm::evaluate(expr, x);
-//           auto [lo, hi] = f.bounds();
-//           Interval r = f.interval();
+//           Taylm T = Taylm::constant(c, vars);
+//           Taylm T = Taylm::constant(c, vars, max_order);
+//           Taylm T = Taylm::from_range(lo, hi, vars);
+//           Taylm T = Taylm::from_range(lo, hi, vars, max_order);
+//           x = Taylm::from_interval(I);
+//           x = Taylm::from_interval(I, max_order);
+//           x = Taylm::from_zonotope(Z);
+//           x = Taylm::from_zonotope(Z, max_order);
+//           x = Taylm::from_zonotope_and_box(Z, U);
+//           x = Taylm::from_zonotope_and_box(Z, U, max_order);
+//
+// Inputs:
+//           c - the constant value
+//           lo - the lower end of the range of from_range
+//           hi - the upper end of the range of from_range, not below lo (Error::wrong_value)
+//           vars - the number of variables a_1, ..., a_vars, nonnegative (Error::wrong_value)
+//           I - a bounded box of dimension n, not empty and not a batch (Error::wrong_value)
+//           Z - a zonotope of dimension n with p generators, not a batch (Error::wrong_value)
+//           U - a bounded box of dimension m, as I
+//           max_order - the highest degree of the polynomial part, at least 1 (Error::wrong_value);
+//             default 6
+//
+// Outputs:
+//           T - the model of the constant c, or the model of the range [lo, hi]: the midpoint as
+//             the constant and the half-width as the remainder, without dependency on the variables
+//           x - one model per coordinate: the center and the radius times a variable for a box
+//             (one variable per coordinate), the center and the generators times their variables
+//             for a zonotope (one variable per generator); with U, the models of Z followed by
+//             those of U over the p + m variables
+//
+// Operators:
+//           A + B, A - B, -A, A * B and s * A
 //
 // See also: cora/global/expr.h, cora/cont_set/interval/interval.h
 //
@@ -61,11 +91,11 @@ class Taylm {
     int64_t vars_;                     ///< the number of variables a_1..a_k
     int max_order_;                    ///< the highest degree of the polynomial
     std::map<Monomial, double> terms_; ///< the coefficient of every monomial
-    double rem_lo_ = 0;                ///< the lower bound of the remainder interval
-    double rem_hi_ = 0;                ///< the upper bound of the remainder interval
+    double rem_lo_ = 0.0;              ///< the lower bound of the remainder interval
+    double rem_hi_ = 0.0;              ///< the upper bound of the remainder interval
 
   public:
-    /// CORA's default for the degree of the polynomial part.
+    /// The default degree of the polynomial part.
     static constexpr int kDefaultMaxOrder = 6;
 
 
@@ -86,20 +116,23 @@ class Taylm {
 
     /// The largest order of a term.
     int max_order() const noexcept { return max_order_; }
+
     /// The polynomial part: the coefficient of every monomial that has one.
     const std::map<Monomial, double> &coefficients() const noexcept { return terms_; }
+
     /// The remainder [lo, hi] that the polynomial part leaves.
     std::array<double, 2> remainder() const noexcept { return {rem_lo_, rem_hi_}; }
 
-    /// The model itself (CORA's uplus).
+    /// The model itself.
     Taylm uplus() const { return *this; }
 
 
     // Conversions ---------------------------------------------------------------------------------
 
-    /// The bounds of the model over its variables (CORA's interval with method "int").
+    /// The bounds of the model over its variables: the remainder plus the bounds of the monomials.
     std::array<double, 2> bounds() const;
-    /// The same as a box of one dimension.
+
+    /// The same bounds as a box of one dimension.
     Interval interval() const;
 
 
@@ -110,11 +143,11 @@ class Taylm {
     static Taylm evaluate(const tensor::Expr &f, const std::vector<Taylm> &x);
 
     /// The models x_i = mid + rad a_i of the coordinates of the box (finite bounds, one variable
-    /// per coordinate), CORA's taylm(interval).
+    /// per coordinate).
     static std::vector<Taylm> from_interval(const Interval &I, int max_order = kDefaultMaxOrder);
 
     /// The models c_i + G(i, :) a of the coordinates of the zonotope (one variable per
-    /// generator), CORA's taylm(zonotope).
+    /// generator).
     static std::vector<Taylm> from_zonotope(const Zonotope &Z, int max_order = kDefaultMaxOrder);
 
     /// The models of the coordinates of Z followed by those of the box U (one variable per
@@ -123,10 +156,10 @@ class Taylm {
     static std::vector<Taylm> from_zonotope_and_box(const Zonotope &Z, const Interval &U,
                                                     int max_order = kDefaultMaxOrder);
 
-    /// The sum and the difference with a model of the same variables, and with a number.
+    /// The sum with a model of the same variables.
     Taylm plus(const Taylm &S) const;
 
-    /// The model plus a number.
+    /// The sum with a number.
     Taylm plus(double s) const;
 
     /// The difference of two models.
@@ -134,14 +167,15 @@ class Taylm {
 
     /// The model minus a number.
     Taylm minus(double s) const;
-    /// The negated model (CORA's uminus) and the model itself (CORA's uplus).
+
+    /// The negated model.
     Taylm uminus() const;
 
-    /// The n-th power for an integer n >= 0 (CORA's power/mpower), by repeated products.
+    /// The n-th power for an integer n >= 0, by repeated products.
     Taylm power(int n) const;
 
-    /// The product with a model of the same variables, and with a number: the terms above
-    /// max_order and the remainders go to the remainder.
+    /// The product with a model of the same variables: the terms above max_order and the
+    /// remainders go to the remainder.
     Taylm times(const Taylm &S) const;
 
     /// The model scaled by a number.
@@ -151,8 +185,10 @@ class Taylm {
     // Private -------------------------------------------------------------------------------------
 
     Taylm(int64_t vars, int max_order) : vars_(vars), max_order_(max_order) {}
+
     /// The model over `before + vars_ + after` variables, its own ones in the middle.
     Taylm embedded(int64_t before, int64_t after) const;
+
     /// The range of the polynomial part alone, by the monomial bounds.
     std::array<double, 2> polynomial_bounds() const;
 };

@@ -1,17 +1,16 @@
-// center - the centroid of a polygon, as CORA's center
+// center - the centroid of a polygon
 //
-// The centroid of the region: the area-weighted centroids of the disjoint parts (CORA's
-// centroid of the polyshape). Without area, the mean of the vertices; NaN for no vertex.
-// CORALean has no float centroid.
+// The area-weighted centroid of the disjoint parts of the region. A region without area has the
+// mean of its vertices as center, and one without vertex has NaN.
 //
 // Syntax:
-//           Tensor c = pgon.center();
+//           c = pgon.center();
 //
 // Inputs:
-//           -
+//           pgon - a polygon
 //
 // Outputs:
-//           c - the centroid (2)
+//           c - the centroid, center (2)
 //
 // See also: volume, interval
 

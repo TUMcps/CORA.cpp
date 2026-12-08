@@ -1,22 +1,30 @@
-// lhs - the lhs of PolyLevelSet
+// lhs - the polynomial of the rows as a polynomial zonotope
+//
+//           A mu_R(x) - b
+//
+// The polynomial zonotope has m dimensions, the center -b, one dependent generator for each
+// monomial (a column of A) with the exponents R, and no independent generator; nothing is merged.
+// Raises Error::wrong_value unless ids has one distinct identifier per factor.
 //
 // Syntax:
-//           res = P.lhs(ids);
+//           Z = S.lhs(ids);
 //
 // Inputs:
-//           ids - a std::vector<int64_t>
+//           S - a constraint system on p factors, m rows and q monomials
+//           ids - the identifiers of the p factors, distinct
 //
 // Outputs:
-//           res - a PolyZonotope
+//           Z - the polynomial zonotope of dimension m with q dependent generators
 //
-// See also: poly_level_set
+// See also: compact, level_set
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: a member of PolyLevelSet, split from poly_level_set.cpp
+// CORA.cpp only: an operation on the constraints of conPolyZono (CORA's fields A, b and EC)
+// CORALean: ContSet/PolyLevelSet/Float/Operations/Lhs.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

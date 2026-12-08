@@ -1,48 +1,57 @@
-// con_poly_zono - the constructors of the constrained polynomial zonotope
+// con_poly_zono - the constructors of a constrained polynomial zonotope, checked
 //
-// The set composes a PolyZonotope (c, G, E, GI, id) and a PolyLevelSet (A, b, EC), stored as given
-// (CORA's constructor keeps its arguments too). The conversions follow CORALean: a zonotope keeps
-// its generators as dependent ones on identity exponents, a constrained zonotope its rows A x = b
-// on the identity monomials, a box goes through its zonotope (CORALean's Interval.zonotope, one
-// generator per side). Also: origin, empty, zonotope, isequal, representsa, display.
+//           cPZ = {c + sum_j a^E_j g_j + sum_k b_k gi_k | a_i, b_k in [-1, 1], A mu(a) = b}
+//
+// The set is a polynomial zonotope of c, G, E, GI and id and polynomial constraints A mu(a) = b on
+// its dependent factors, stored as given. A constraint must be on the number of factors of the
+// polynomial zonotope. The sets of other classes are converted by conversions.cpp.
 //
 // Syntax:
 //           ConPolyZono cPZ(c, G, E, A, b, EC, GI, id);
+//           ConPolyZono cPZ(poly, cons);
 //           ConPolyZono cPZ(Z);
+//           ConPolyZono cPZ(poly);
+//           ConPolyZono cPZ(cz);
+//           ConPolyZono cPZ(I);
+//           ConPolyZono cPZ = ConPolyZono::empty(n);
+//           ConPolyZono cPZ = ConPolyZono::origin(n);
 //
 // Inputs:
-//           c - (n)
-//           G - (h, n)
-//           E, EC - exponents
-//           A - (m, q)
-//           b - (m)
-//           GI - (r, n)
-//           id - (p)
+//           c - center (n)
+//           G - dependent generators (h, n), one per row
+//           E - exponents (h, p) of the dependent generators over the p factors
+//           A - coefficients of the constraint monomials (m, q), one row per equation
+//           b - right-hand sides of the constraints (m)
+//           EC - exponents (q, p) of the q constraint monomials
+//           GI - independent generators (r, n), one per row
+//           id - identifiers of the p factors (p)
+//           poly - a polynomial zonotope of dimension n
+//           cons - the polynomial constraints on the p factors of poly
+//             (Error::wrong_input_in_constructor if their number differs)
+//           Z - a zonotope of dimension n, not a batch
+//           cz - a constrained zonotope of dimension n, not a batch
+//           I - a box of dimension n, not empty and not an interval matrix
+//           n - the dimension
 //
 // Outputs:
-//           cPZ - the constrained polynomial zonotope
+//           cPZ - the constrained polynomial zonotope of the data, kept as given; the one of Z, cz
+//             or I, whose generators are dependent on the identity exponents; the one of poly
+//             without constraint; the empty set (the constraint 0 = 1); the set {0}
 //
-// See also: con_poly_zono.h
+// See also: empty, origin, conversions
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   02-December-2026
 // Reviewed:      04-December-2026 (Tobias Ladner)
 
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger, Tobias Ladner
+// CORA authors: Niklas Kochdumper, Tobias Ladner
 // CORA: contSet/@conPolyZono/conPolyZono.m
-// CORA: contSet/@conPolyZono/origin.m
-// CORA: contSet/@conPolyZono/empty.m
-// CORA: contSet/@conPolyZono/isequal.m
-// CORA: contSet/@conPolyZono/representsa_.m
-// CORA: contSet/@conPolyZono/zonotope.m
 // CORA: contSet/@conPolyZono/polyZonotope.m
-// CORA: contSet/@conPolyZono/display.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/con_poly_zono/con_poly_zono.h"
-#include "cont_set/con_poly_zono/private/priv.h"
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
@@ -64,25 +73,6 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-/// Raises if the inputs of aux_single are wrong.
-void aux_check_inputs(const Tensor &center, const char *what) {
-    if (!(center.ndim() == 1)) {
-        CORA_FAIL(Error::dimension_mismatch,
-                  std::string(what) + ": a ConPolyZono is a single set, not a batch");
-    }
-}
-
-/// A single set of the class `what` (its center (n)): a batch is refused.
-void aux_single(const Tensor &center, const char *what) {
-    // check inputs
-    InputChecks checks;
-    if (checks.on()) {
-        aux_check_inputs(center, what);
-    }
-}
-
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConPolyZono::ConPolyZono are wrong.
@@ -113,31 +103,6 @@ ConPolyZono::ConPolyZono(PolyZonotope poly, PolyLevelSet cons)
         aux_check_inputs(cons_, poly_);
     }
 }
-
-// a zonotope: its generators dependent, the identity exponents, no constraint
-ConPolyZono::ConPolyZono(const Zonotope &Z)
-    : ConPolyZono(priv_set(Z.center(), Z.generators(), Z.center().zeros_like({0, Z.dim()}),
-                           priv_identity_exponents(Z.nr_generators()),
-                           PolyLevelSet::none(Z.center(), Z.nr_generators()))) {
-    // 1. a single set, not a batch
-    aux_single(Z.center(), "Zonotope");
-}
-
-ConPolyZono::ConPolyZono(const PolyZonotope &poly)
-    : ConPolyZono(poly, PolyLevelSet::none(poly.center(), poly.num_factors())) {}
-
-// a constrained zonotope: the rows A x = b on the identity monomials (b + 0, as CORALean's be - 0)
-ConPolyZono::ConPolyZono(const ConZonotope &cz)
-    : ConPolyZono(priv_set(cz.c(), cz.generators(), cz.c().zeros_like({0, cz.dim()}),
-                           priv_identity_exponents(cz.generators().shape()[0]),
-                           PolyLevelSet(cz.A(), priv_plus_zero(cz.b()),
-                                        priv_identity_exponents(cz.generators().shape()[0]),
-                                        cz.generators().shape()[0]))) {
-    // 1. a single set, not a batch
-    aux_single(cz.c(), "ConZonotope");
-}
-
-ConPolyZono::ConPolyZono(const Interval &I) : ConPolyZono(priv_box_zonotope(I)) {}
 
 } // namespace cora::sets
 

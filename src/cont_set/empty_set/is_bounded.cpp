@@ -1,10 +1,10 @@
-// is_bounded - whether the empty set is bounded, as CORA's emptySet.isBounded
+// is_bounded - whether the empty set is bounded
 //
 // Syntax:
-//           bool b = E.is_bounded();
+//           b = E.is_bounded();
 //
 // Inputs:
-//           -
+//           E - the empty set
 //
 // Outputs:
 //           b - true

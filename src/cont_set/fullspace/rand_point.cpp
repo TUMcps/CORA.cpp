@@ -1,16 +1,18 @@
-// rand_point - random points of the whole space, as CORA's fullspace.randPoint_
+// rand_point - random points of the whole space
 //
-// R^0 is Error::not_supported, as in CORA.
+// The points are drawn from the standard normal distribution, one coordinate after the other. R^0
+// has no points (Error::not_supported).
 //
 // Syntax:
-//           P = F.rand_point(N, rng);
+//           p = F.rand_point(N, rng);
 //
 // Inputs:
-//           N - number of points
-//           rng - random numbers
+//           F - the whole space of dimension n >= 1
+//           N - the number of points
+//           rng - the generator of the random numbers
 //
 // Outputs:
-//           P - N standard normal points as rows (N, n), drawn as CORA's columns (n, N)
+//           p - the points (N, n)
 //
 // See also: center, Interval::rand_point
 

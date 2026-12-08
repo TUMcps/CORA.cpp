@@ -31,10 +31,10 @@
     major x grid style={draw=black!15, line width=0.4pt}]
 \addplot[draw=none, forget plot] coordinates {(0,0) (0,5)};
 \begin{scope}\clip([yshift=-5.5pt]axis cs:0,0) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:894,0) -- ([yshift=5.5pt]axis cs:894,0) [sharp corners] -- ([yshift=5.5pt]axis cs:0,0) -- cycle;
-\fill[CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,0) rectangle ([yshift=5.5pt]axis cs:394,0);
-\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:394,0) rectangle ([yshift=5.5pt]axis cs:495,0);
-\fill[CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:495,0) rectangle ([yshift=5.5pt]axis cs:588,0);
-\fill[white] ([yshift=-5.5pt]axis cs:588,0) rectangle ([yshift=5.5pt]axis cs:894,0);
+\fill[CORAcolorReachSet] ([yshift=-5.5pt]axis cs:0,0) rectangle ([yshift=5.5pt]axis cs:397,0);
+\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:397,0) rectangle ([yshift=5.5pt]axis cs:498,0);
+\fill[CORAcolorReachSet2] ([yshift=-5.5pt]axis cs:498,0) rectangle ([yshift=5.5pt]axis cs:591,0);
+\fill[white] ([yshift=-5.5pt]axis cs:591,0) rectangle ([yshift=5.5pt]axis cs:894,0);
 \end{scope}
 \draw[black, line width=0.2pt] ([yshift=-5.5pt]axis cs:0,0) [rounded corners=1.5pt] -- ([yshift=-5.5pt]axis cs:894,0) -- ([yshift=5.5pt]axis cs:894,0) [sharp corners] -- ([yshift=5.5pt]axis cs:0,0) -- cycle;
 \node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:894,0) {44\%};
@@ -79,8 +79,8 @@
 \end{axis}
 \begin{axis}[at={(groups.south west)}, anchor=south west, height=3.0cm, width=0.50\linewidth-2.55cm, xmax=1200, hide axis, clip=false]
 \addplot[draw=none] coordinates {(0,0) (0,5)};
-\node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:197,0) {394};
-\node[font=\ttfamily\scriptsize, text=black, inner sep=0pt] at (axis cs:741,0) {306};
+\node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:198.5,0) {397};
+\node[font=\ttfamily\scriptsize, text=black, inner sep=0pt] at (axis cs:742.5,0) {303};
 \node[font=\ttfamily\scriptsize, text=black, inner sep=0pt] at (axis cs:144.521,5) {158};
 \end{axis}
 

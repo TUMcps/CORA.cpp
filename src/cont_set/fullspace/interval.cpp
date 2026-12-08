@@ -1,13 +1,15 @@
-// interval - the interval hull of the whole space, as CORA's fullspace.interval
+// interval - the interval hull of the whole space
+//
+// The box (-Inf, Inf)^n. Raises Error::out_of_domain in R^0, which has no box.
 //
 // Syntax:
-//           Interval I = F.interval();
+//           I = F.interval();
 //
 // Inputs:
-//           -
+//           F - the whole space of dimension n >= 1
 //
 // Outputs:
-//           I - (-Inf, Inf)^n; Error::out_of_domain in R^0, as CORA
+//           I - the box (-Inf, Inf)^n
 //
 // See also: Interval::unbounded, box
 

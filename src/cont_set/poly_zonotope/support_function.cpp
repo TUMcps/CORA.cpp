@@ -1,13 +1,15 @@
 // support_function - an upper bound of the support function of a polynomial zonotope
 //
-// The value for the box method of CORA's supportFunc_ with type upper: d'c plus the sum of the
-// absolute values of d' times the generators of the enclosing zonotope.
+// The support function of the enclosing zonotope in the direction d: the product d'c plus the sum
+// of the absolute values of d' times the generators. It is an upper bound of the support function
+// of the set.
 //
 // Syntax:
 //           v = pZ.support_function(d);
 //
 // Inputs:
-//           d - direction (n)
+//           pZ - a polynomial zonotope of dimension n
+//           d - the direction (n)
 //
 // Outputs:
 //           v - the bound, a number ()

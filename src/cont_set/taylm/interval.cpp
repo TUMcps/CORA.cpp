@@ -1,19 +1,20 @@
-// interval - the range of a Taylor model, as CORA's taylm.interval with method "int"
+// interval - the range of a Taylor model
 //
 // The remainder plus, monomial by monomial, the coefficient times the bound of the monomial over
 // [-1, 1]^k: [0, 1] for even exponents, [-1, 1] otherwise. The bounds do not cancel between
-// monomials, so a - a^2 is bounded by [-2, 1], as CORA does.
+// monomials, so a - a^2 is bounded by [-2, 1].
 //
 // Syntax:
 //           [lo, hi] = T.bounds();
 //           I = T.interval();
 //
 // Inputs:
-//           -
+//           T - a Taylor model
 //
 // Outputs:
-//           lo, hi - the bounds
-//           I - the box (1, 1)
+//           lo - the lower bound of the range
+//           hi - the upper bound of the range
+//           I - the box [lo, hi], of dimension 1
 //
 // See also: evaluate
 //

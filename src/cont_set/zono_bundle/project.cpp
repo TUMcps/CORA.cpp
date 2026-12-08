@@ -1,12 +1,13 @@
-// project - the projection of a zonotope bundle onto some dimensions, as CORA's zonoBundle.project
+// project - the projection of a zonotope bundle onto some coordinates
 //
 // Every member is projected on its own: an enclosure of the projection of the intersection.
 //
 // Syntax:
-//           Set R = bundle.project(dims);
+//           R = bundle.project(dims);
 //
 // Inputs:
-//           dims - the dimensions to keep (0-based), in the order they should appear
+//           bundle - a zonotope bundle of dimension n
+//           dims - the coordinates to keep, 0-based, in the order they should appear
 //
 // Outputs:
 //           R - the bundle of the projected members

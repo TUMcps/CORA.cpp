@@ -1,20 +1,23 @@
-// jacobian - the derivatives of a polynomial zonotope along its factors, as CORA's jacobian
+// jacobian - the derivatives of a polynomial zonotope along its factors
 //
-// For every chosen factor k a polynomial zonotope of the derivative of the dependent part: the
-// generator of every column is E[k, i] times the original, added up one copy after the other from
-// the right (CORALean's rounding), the exponent of k lowered by one (a column of exponent 0 stays
-// as a zero generator); the center is 0 and the independent generators are dropped. CORA moves
-// the constants to the center and drops the zero columns (same point).
+// The dependent part is a sum of generators g_i times the monomial x^E_i. Its derivative along the
+// factor k has the generator E[i][k] g_i for the generator i, with the exponent of k lowered by
+// one; a generator that does not use the factor becomes a zero generator of the same exponents, and
+// a multiple is the generator added E[i][k] times, one copy after the other. The derivative has the
+// center 0, no independent generators, and the identifiers of the set; the generators are kept as
+// they are, none is merged or dropped.
 //
 // Syntax:
 //           D = pZ.jacobian();
 //           D = pZ.jacobian(ids);
 //
 // Inputs:
-//           ids - the identifiers of the factors (default: all, in the order of the set)
+//           pZ - a polynomial zonotope of dimension n
+//           ids - the identifiers of the factors to differentiate by; Error::wrong_value if the set
+//             lacks one; default: all, in the order of the set
 //
 // Outputs:
-//           D - one polynomial zonotope per factor, over the identifiers of the set
+//           D - one polynomial zonotope per factor, a list in the order of ids
 //
 // See also: get_subset, split_dep_factor
 

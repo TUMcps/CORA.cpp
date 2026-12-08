@@ -1,11 +1,13 @@
-// lift - the empty set placed into a higher-dimensional space, as CORA's emptySet.lift_
+// lift - the empty set in a space of more dimensions
 //
 // Syntax:
-//           EmptySet R = E.lift(N, dims);
+//           R = E.lift(N, dims);
 //
 // Inputs:
-//           N - dimension of the space, N >= dim
-//           dims - the N-dimensional coordinates (0-based) of the dim coordinates of E
+//           E - the empty set of dimension n
+//           N - the dimension of the space, N >= n
+//           dims - the coordinates (0-based) of the n dimensions of E in the larger space, n
+//             entries
 //
 // Outputs:
 //           R - the empty set of N dimensions

@@ -1,21 +1,24 @@
-// reduce - a polynomial zonotope with fewer generators that holds it, as CORA's reduce
+// reduce - a polynomial zonotope with fewer generators that contains the set
 //
-// If the generators (dependent and independent) number more than order * n, the order * n - n
-// longest stay (an even dependent generator counts half its length). The others are enclosed by
-// the zonotope of pZ.zonotope() of them, reduced to order 1 (n box generators) and added to the
-// center and the independent generators. The factors that no generator uses any more go.
+// If the dependent and independent generators together number more than order * n, the order * n -
+// n longest stay, where a dependent generator whose exponents are all even counts at half its
+// length. The others are enclosed by a zonotope that is reduced to order 1 (n box generators); its
+// center joins the center and its generators the independent generators. The factors that no
+// generator uses any more go. The reduction does not take the method "adaptive"
+// (docs/cora-differences.md).
 //
 // Syntax:
 //           S = pZ.reduce();
 //           S = pZ.reduce(order);
 //
 // Inputs:
-//           order - the zonotope order, at least 1
+//           pZ - a polynomial zonotope of dimension n
+//           order - the zonotope order, at least 1 (Error::wrong_value otherwise); default 1
 //
 // Outputs:
-//           S - a polynomial zonotope with at most order * n generators
+//           S - a polynomial zonotope that contains the set, with at most order * n generators
 //
-// See also: zonotope
+// See also: outer_approx, zonotope
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
@@ -70,7 +73,7 @@ struct Split {
     std::vector<int64_t> boxed_dep, boxed_ind, kept_dep, kept_ind;
 };
 
-/// The order * n - n longest generators stay (a stable sort, as MATLAB's), the others are boxed.
+/// The order * n - n longest generators stay (a stable sort), the others are boxed.
 Split aux_split(const std::vector<double> &len, int64_t h, int64_t q, std::size_t keep) {
     const auto m = int64_t(len.size());
     std::vector<int64_t> by_length(static_cast<std::size_t>(m));

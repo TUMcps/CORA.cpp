@@ -1,17 +1,20 @@
-// is_full_dim - whether a polynomial zonotope has a nonempty interior, as CORALean's isFullDim
+// is_full_dim - whether a polynomial zonotope has a nonempty interior, shown by a certificate
 //
-// CORA tests rank([G GI]) = n, which is necessary and not sufficient: (a, a^2) has rank 2 and no
-// interior. CORALean certifies instead: the independent generators GI must have a right inverse H
-// (candidate GI' (GI GI')^-1, Gauss-Jordan without pivoting) that Zonotope.ballCert accepts, a box
-// of positive radius inside the set. Only true is a proof; a set that is full dimensional through
-// its dependent generators alone is false (docs/cora-differences.md).
+// The rank of [G GI] being n is necessary and not sufficient: (a, a^2) has rank 2 and no interior.
+// So the independent generators GI (n x q after the transpose) must have a right inverse H, the
+// candidate GI' (GI GI')^-1 by Gauss-Jordan elimination without pivoting, for which a ball
+// certificate holds: a box of positive radius lies inside the zonotope of GI. Only true is a proof.
+// A set that is full dimensional through its dependent generators alone gives false
+// (docs/cora-differences.md). Dimension 0 gives true, a set without independent generators false.
 //
 // Syntax:
 //           res = pZ.is_full_dim();
 //           res = pZ.is_full_dim(tol);
 //
 // Inputs:
-//           tol - checked and unused (the certificate has none); default: the repository tolerance
+//           pZ - a polynomial zonotope of dimension n
+//           tol - checked and unused (the certificate has no tolerance); default: the repository
+//             tolerance (docs/architecture.md)
 //
 // Outputs:
 //           res - true if the certificate holds
@@ -51,7 +54,7 @@ using Matrix = std::vector<std::vector<double>>;
 
 // The inverse ------------------------------------------------------------------------------------
 
-/// CORALean's basisInverse: Gauss-Jordan elimination of P (n x n) without pivoting.
+/// The inverse of A (n x n) by Gauss-Jordan elimination without pivoting.
 Matrix aux_basis_inverse(Matrix A) {
     const std::size_t n = A.size();
     Matrix B(n, std::vector<double>(n, 0.0));
@@ -93,7 +96,7 @@ double aux_dot(std::size_t m, const std::function<double(std::size_t)> &a,
 
 // The steps ---------------------------------------------------------------------------------------
 
-/// Entry (i, l) of G = GI' (n x q) of CORALean, from the generators stored as rows.
+/// Entry (i, l) of G = GI' (n x q), from the generators stored as rows.
 double aux_entry(const std::vector<double> &gi, std::size_t n, std::size_t i, std::size_t l) {
     return gi[l * n + i];
 }
@@ -203,7 +206,7 @@ bool PolyZonotope::is_full_dim(Tol tol_arg) const {
     // 5. radius
     const Radius R = aux_radius(H, n);
 
-    // 6. the certificate of CORALean's ballCert
+    // 6. the ball certificate
     return aux_ball_cert(gi, n, q, H, R);
 }
 

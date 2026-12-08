@@ -1,21 +1,23 @@
-// lift - the set with its coordinates permuted or selected, as CORA's lift_ and project
+// lift - a constrained polynomial zonotope with its coordinates permuted or selected
 //
-// lift places state i at position dims[i] of N = n dimensions (CORA's lift_ of a permutation,
-// CORALean's reindex); project keeps the coordinates dims (CORALean's project). The factors and
-// the constraint stay.
+// lift puts coordinate i at position dims[i]: dims is a permutation of the n coordinates and N = n,
+// since new dimensions would be unbounded. project keeps the coordinates dims, in this order. The
+// factors and the constraint stay.
 //
 // Syntax:
 //           S = cPZ.lift(N, dims);
 //           S = cPZ.project(dims);
 //
 // Inputs:
-//           N - the dimension (n)
-//           dims - the positions, 0-based
+//           cPZ - a constrained polynomial zonotope of dimension n
+//           N - the dimension of the new space, equal to n (Error::not_supported otherwise)
+//           dims - for lift the new position of each coordinate, a permutation of 0..n-1 (0-based);
+//             for project the coordinates to keep, 0-based
 //
 // Outputs:
 //           S - the set in the new coordinates
 //
-// See also: con_poly_zono.h
+// See also: linear_map
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026

@@ -1,17 +1,19 @@
-// rand_point - random points of a polygon, as CORA's randPoint_
+// rand_point - random points of a polygon
 //
-// Uniform in the region: a triangle of the disjoint parts' fans drawn by area, then a point
-// uniform in it (the reflected unit square). CORA samples the polyshape's triangulation alike.
+// The points are uniform in the region: a triangle of the fans of the disjoint parts is drawn by
+// area, then a point uniform in it (the unit square folded into the triangle). Raises
+// Error::empty_set for a polygon without area.
 //
 // Syntax:
-//           Tensor X = pgon.rand_point(N, rng);
+//           X = pgon.rand_point(N, rng);
 //
 // Inputs:
+//           pgon - a polygon with an area
 //           N - the number of points
-//           rng - the generator
+//           rng - the generator of the random numbers
 //
 // Outputs:
-//           X - the points as rows (N, 2)
+//           X - the points (N, 2)
 //
 // See also: contains, triangulation
 

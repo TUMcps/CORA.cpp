@@ -1,14 +1,14 @@
-// display - the text that describes the empty set, as CORA's emptySet.display
+// display - the text that describes the empty set
 //
 // Syntax:
-//           std::string text = E.display();
+//           text = E.display();
 //           std::cout << E;
 //
 // Inputs:
-//           -
+//           E - the empty set of dimension n
 //
 // Outputs:
-//           text - its class and dimension, "n-dimensional empty set"
+//           text - the class name and the dimension, "emptySet\n  n-dimensional empty set\n"
 //
 // See also: Interval::display
 

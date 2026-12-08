@@ -1,18 +1,41 @@
-// taylm - the constructors of Taylm
+// taylm - the constructors of a Taylor model, checked
 //
-// A box gives one variable per coordinate (mid + rad a), a zonotope one variable per generator.
-// The models of one call share the variables, so that x - x is 0 and not an interval.
+//           T = {sum_m c_m a^m + r | a_i in [-1, 1], r in [rl, ru]}
+//
+// The constant and the range models have no dependency on the variables; the models of a box or a
+// zonotope make the variables of their coordinates, which the models of one call share, so that
+// x - x is 0 and not an interval. The remainder is zero unless a range gives one.
 //
 // Syntax:
-//           c = Taylm::constant(value, vars, max_order);
+//           Taylm T = Taylm::constant(c, vars);
+//           Taylm T = Taylm::constant(c, vars, max_order);
+//           Taylm T = Taylm::from_range(lo, hi, vars);
+//           Taylm T = Taylm::from_range(lo, hi, vars, max_order);
+//           x = Taylm::from_interval(I);
+//           x = Taylm::from_interval(I, max_order);
+//           x = Taylm::from_zonotope(Z);
+//           x = Taylm::from_zonotope(Z, max_order);
+//           x = Taylm::from_zonotope_and_box(Z, U);
+//           x = Taylm::from_zonotope_and_box(Z, U, max_order);
 //
 // Inputs:
-//           I - a bounded box (n, 1)
-//           Z - a zonotope
-//           max_order - the degree of the polynomial
+//           c - the constant value
+//           lo - the lower end of the range of from_range
+//           hi - the upper end of the range of from_range, not below lo (Error::wrong_value)
+//           vars - the number of variables a_1, ..., a_vars, nonnegative (Error::wrong_value)
+//           I - a bounded box of dimension n, not empty and not a batch (Error::wrong_value)
+//           Z - a zonotope of dimension n with p generators, not a batch (Error::wrong_value)
+//           U - a bounded box of dimension m, as I
+//           max_order - the highest degree of the polynomial part, at least 1 (Error::wrong_value);
+//             default 6
 //
 // Outputs:
-//           x - one model per coordinate
+//           T - the model of the constant c, or the model of the range [lo, hi]: the midpoint as
+//             the constant and the half-width as the remainder, without dependency on the variables
+//           x - one model per coordinate: the center and the radius times a variable for a box
+//             (one variable per coordinate), the center and the generators times their variables
+//             for a zonotope (one variable per generator); with U, the models of Z followed by
+//             those of U over the p + m variables
 //
 // See also: evaluate, interval
 //

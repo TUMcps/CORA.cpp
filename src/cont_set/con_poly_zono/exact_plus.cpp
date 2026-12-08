@@ -1,19 +1,22 @@
-// exact_plus - the sum over the same factors, as CORA's exactPlus
+// exact_plus - the sum of two constrained polynomial zonotopes over the same factors
 //
-// Both sets have the same identifiers and the same constraint: the centers add and the generators
-// join on the shared factors (CORALean's exactPlus, the constraint of the first set). CORA aligns
-// the identifiers first and refuses other constraints; here both are refused if they differ.
+// Both sets have the same identifiers and the same constraint. The centers add and the generators
+// join on the shared factors, so the dependency between the summands stays; the constraint is the
+// one of the first set. A second set with other identifiers or another constraint is refused.
 //
 // Syntax:
 //           S = cPZ.exact_plus(cPZ2);
 //
 // Inputs:
-//           cPZ2 - a set of the same dimension, identifiers and constraint
+//           cPZ - a constrained polynomial zonotope of dimension n
+//           cPZ2 - a constrained polynomial zonotope of dimension n with the same identifiers and
+//             the same constraint (Error::dimension_mismatch for another dimension,
+//             Error::wrong_value for other identifiers or another constraint)
 //
 // Outputs:
 //           S - the sum
 //
-// See also: con_poly_zono.h
+// See also: plus
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026

@@ -1,4 +1,4 @@
-// test_empty_set_polytope - Polytope(EmptySet): the empty set as a polytope
+// test_empty_set_polytope - EmptySet::polytope: the empty set as a polytope
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
@@ -31,6 +31,8 @@ namespace {
 void conversions(const std::string &b) {
     for (const int64_t n : {int64_t{0}, int64_t{1}, int64_t{3}}) {
         const Polytope P{EmptySet(n)};
+        check(EmptySet(n).polytope().dim() == n && EmptySet(n).polytope().is_h_rep(),
+              b + ": the member gives the constructor's polytope");
         check(P.dim() == n && P.is_h_rep(), b + ": the dimension " + std::to_string(n));
         check(n == 0 || P.representsa("emptySet"), b + ": empty, dimension " + std::to_string(n));
     }

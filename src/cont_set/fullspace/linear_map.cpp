@@ -1,20 +1,26 @@
-// linear_map - the image of the whole space under a matrix, as CORA's fullspace.mtimes
+// linear_map - the image of the whole space under a matrix or a number
 //
-// A matrix with a zero row gives the box with the zero rows of M at 0 and the other coordinates
-// unbounded, else the whole space of dimension m. This is an enclosure, and exact only for M of
-// full row rank, as CORA. Error::not_supported in R^0; an Interval factor (CORA: an
-// intervalMatrix) is Error::noops.
+// A number (a 1 x 1 matrix) gives the whole space, or the origin {0} for 0. A matrix M (m, n) with
+// a row of zeros gives the box that holds 0 at the zero rows and is unbounded elsewhere; one
+// without gives the whole space of m dimensions. This is the image if M has full row rank, else an
+// enclosure. Raises Error::dimension_mismatch if M is not a matrix with n columns,
+// Error::not_supported in R^0 and Error::noops for an interval matrix.
 //
 // Syntax:
-//           Set R = F.linear_map(M);
-//           Set R = F.linear_map(arg);
+//           R = F.linear_map(M);
+//           R = F.linear_map(I);
+//           R = M * F;
+//           R = s * F;
+//           R = F * s;
 //
 // Inputs:
-//           M - a matrix (m, n), or a 1 x 1 matrix (a scalar, whatever n)
-//           arg - a box (an interval)
+//           F - the whole space of dimension n
+//           M - a matrix (m, n), or a 1 x 1 matrix
+//           I - an interval matrix; always refused
+//           s - the factor, a number
 //
 // Outputs:
-//           R - for a scalar the origin {0} (an Interval) if 0, else F; for a matrix a box or F
+//           R - the whole space, or a box, or the origin
 //
 // See also: Interval::linear_map
 

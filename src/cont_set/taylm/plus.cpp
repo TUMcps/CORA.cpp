@@ -1,18 +1,23 @@
-// plus - the sum and the difference of Taylor models, as CORA's taylm.plus and minus
+// plus - the sum, the difference and the negation of Taylor models
 //
 // The polynomial parts and the remainders add; a number joins the constant term. The models must
-// have the same variables. uminus negates both parts (the remainder swaps its bounds).
+// range over the same variables (Error::dimension_mismatch). The difference is the sum with the
+// negation. The negation changes the sign of every coefficient and swaps the ends of the remainder.
 //
 // Syntax:
 //           T = A.plus(B);
+//           T = A.plus(s);
+//           T = A.minus(B);
 //           T = A.minus(s);
 //           T = A.uminus();
 //
 // Inputs:
-//           B - a model of the variables of A, or a number s
+//           A - a Taylor model
+//           B - a Taylor model over the same variables as A
+//           s - the number that is added or subtracted
 //
 // Outputs:
-//           T - the model
+//           T - the sum, the difference or the negation, a model over the variables of A
 //
 // See also: times, interval
 //

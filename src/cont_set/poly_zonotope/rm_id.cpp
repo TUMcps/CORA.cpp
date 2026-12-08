@@ -1,14 +1,14 @@
-// rm_id - a polynomial zonotope without factors, as CORA's rmId
+// rm_id - a polynomial zonotope without some of its factors
 //
 // The rows of the factors leave the exponent matrix, so the factors are fixed to 1 in every
-// generator; generators that then have equal exponents are added. CORA ignores an identifier
-// that the set lacks, here it is refused.
+// generator; the generators that then have equal exponents are added.
 //
 // Syntax:
 //           S = pZ.rm_id(ids);
 //
 // Inputs:
-//           ids - the identifiers to remove (of the set)
+//           pZ - a polynomial zonotope of dimension n
+//           ids - the identifiers to remove (Error::wrong_value if the set lacks one)
 //
 // Outputs:
 //           S - the set over the remaining identifiers

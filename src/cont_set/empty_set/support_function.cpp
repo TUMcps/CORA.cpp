@@ -1,13 +1,16 @@
-// support_function - the support function of the empty set, as CORA's emptySet.supportFunc_
+// support_function - the support function of the empty set
+//
+// The supremum of d'x over no point is -Inf for every direction.
 //
 // Syntax:
 //           rho = E.support_function(d);
 //
 // Inputs:
-//           d - direction (..., n)
+//           E - the empty set of dimension n
+//           d - directions (..., n)
 //
 // Outputs:
-//           rho - -Inf, the supremum over no point, shape (...) (CORA's type 'upper')
+//           rho - -Inf for each direction, (...)
 //
 // See also: Interval::support_function
 

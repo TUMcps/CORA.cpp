@@ -1,17 +1,18 @@
-// lift - a level set in more dimensions, as CORA's levelSet.lift_
+// lift - a level set in a space of more dimensions
 //
 // State j of the set becomes state dims[j] of the N states; the other states do not occur in the
 // constraints, so they are free. The expressions are rebuilt with the renamed variables.
 //
 // Syntax:
-//           Set L = ls.lift(N, dims);
+//           R = L.lift(N, dims);
 //
 // Inputs:
-//           N - the new dimension
-//           dims - the new position of each state (0-based)
+//           L - a level set of dimension n
+//           N - the dimension of the space, N >= n
+//           dims - the coordinates (0-based) of the n states of L in the larger space, n entries
 //
 // Outputs:
-//           L - the level set of N states
+//           R - the level set of N states
 //
 // See also: complement
 

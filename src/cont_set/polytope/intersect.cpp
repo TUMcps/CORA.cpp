@@ -121,11 +121,11 @@ Polytope Polytope::intersect(const Interval &I) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, priv_polytope_of_interval(I));
+        aux_check_inputs(*this, I.polytope());
     }
 
     // 1. a box is the polytope of its bounds
-    const Polytope S = priv_polytope_of_interval(I);
+    const Polytope S = I.polytope();
     // 2. the intersection
     return aux_intersect(*this, S);
 }

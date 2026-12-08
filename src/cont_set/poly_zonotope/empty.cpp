@@ -1,16 +1,16 @@
-// empty - the empty polynomial zonotope, as CORA's polyZonotope.empty
+// empty - the empty polynomial zonotope, refused
 //
-// CORA's empty set has a center without columns. A polynomial zonotope has no empty member here
-// (CORALean: its wrapper OptEmpty holds the empty set), so the call is refused.
+// A polynomial zonotope has no empty member: its center always has n entries. The call raises
+// Error::not_supported; the empty set of dimension n is the class EmptySet.
 //
 // Syntax:
 //           S = PolyZonotope::empty(n);
 //
 // Inputs:
-//           n - dimension, n >= 0 (default 0 in CORA)
+//           n - the dimension, n >= 0 (Error::wrong_value otherwise)
 //
 // Outputs:
-//           S - Error::not_supported
+//           S - never returned: Error::not_supported
 //
 // See also: origin
 
@@ -63,8 +63,8 @@ CORA_FROM_NUMBERS PolyZonotope PolyZonotope::empty(int64_t n) {
 
     // 1. not supported
     return detail::refuse_conversion<PolyZonotope>(
-        "PolyZonotope::empty: a polynomial zonotope has no empty member (CORA's zeros(n, 0) "
-        "center); use EmptySet");
+        "PolyZonotope::empty: a polynomial zonotope has no empty member (its center has n "
+        "entries); use EmptySet");
 }
 
 } // namespace cora::sets

@@ -1,20 +1,28 @@
-// quad_map - the image of a polynomial zonotope under z_i = x' Q_i x, as CORA's quadMap
+// quad_map - the image of a polynomial zonotope under a quadratic map
 //
-// With [c, G] the generators of the dependent part and their exponents, the products of every
-// two of them are generators of the result with the sums of the exponents, exact; the constant
-// one goes to the center. The independent part IR is enclosed by the quadratic maps of the
-// zonotopes R = (0, GI) and D = zonotope of the dependent part: map(R) + map(D, R) + map(R, D).
+// The map is
+//
+//           z_i = x' Q_i x
+//
+// For the dependent part, with the center and the generators [c, G] as N rows, every product of two
+// rows j <= k is a generator of the image: M_i(j, j) for j = k and M_i(j, k) + M_i(k, j) otherwise,
+// for M_i = [c, G] Q_i [c, G]'. Its exponents are the sums of the two exponents; this part is
+// exact, and the generator of exponent 0 goes to the center. The independent part is enclosed by
+// the quadratic maps of the zonotopes R = (0, GI) and D of the dependent part: map(R) + map(D, R) +
+// map(R, D). A set without dependent generators is mapped as the zonotope (c, GI).
 //
 // Syntax:
 //           S = pZ.quad_map(Q);
 //
 // Inputs:
-//           Q - the n_out matrices Q_i (n, n)
+//           pZ - a polynomial zonotope of dimension n
+//           Q - the matrices Q_i (n, n) of the outputs, a list of at least one (Error::wrong_value
+//             if empty, Error::dimension_mismatch for another shape)
 //
 // Outputs:
-//           S - the image, of the dimension n_out
+//           S - the image, of dimension equal to the number of matrices
 //
-// See also: zonotope
+// See also: cubic_map, polynomial_map, zonotope
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026

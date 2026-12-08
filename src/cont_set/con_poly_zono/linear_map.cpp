@@ -1,19 +1,19 @@
-// linear_map - the image M * cPZ of a constrained polynomial zonotope, as CORA's mtimes
+// linear_map - the image of a constrained polynomial zonotope under a matrix
 //
-// The polynomial part is mapped (PolyZonotope::linear_map: the center and both generator blocks,
-// in CORALean's order); the constraint is on the factors and stays.
+// The polynomial part is mapped (PolyZonotope::linear_map: the center and both generator blocks);
+// the constraint is on the factors and stays. The image is exact.
 //
 // Syntax:
 //           S = cPZ.linear_map(M);
-//           S = M * cPZ;
 //
 // Inputs:
-//           M - (k, n) matrix
+//           cPZ - a constrained polynomial zonotope of dimension n
+//           M - a matrix (k, n)
 //
 // Outputs:
-//           S - the image, k dimensions
+//           S - the image, of dimension k
 //
-// See also: con_poly_zono.h
+// See also: plus
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026

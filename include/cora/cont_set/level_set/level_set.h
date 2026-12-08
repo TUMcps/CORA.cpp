@@ -1,17 +1,29 @@
-// level_set - the class of level sets {x | f_i(x) ~_i 0}, as CORA's levelSet
+// level_set - the class of level sets defined by expressions of the state
 //
-// The constraints are expressions of the state (Expr) with one comparison each: f_i(x) <= 0,
-// f_i(x) < 0 or f_i(x) == 0, all of which must hold. CORA keeps them as symbolic equations and
-// their function handles; the partial derivatives are formed once, for the contractors and the
-// guard methods. An operation that needs the range of f over a box evaluates the expression over
-// it (Expr::enclose), so a range is an enclosure and not exact. The set has no interval,
-// center, support function, vertices or random points (CORA raises noops for them as well).
-// Not ported: CORA's solved forms (`solved`), plot, enclosePoints, generateRandom, isequal,
-// compact_, and the methods split, taylor and linear of tightenDomain (docs/cora-differences.md).
+//           L = { x in R^n | f_i(x) ~_i 0, i = 1..m },  ~_i in {<=, <, ==}
+//
+// The functions f_i are expressions of the state (Expr), each with one comparison; all constraints
+// must hold. The partial derivatives are formed once, for the contractors and the guard methods. An
+// operation that needs the range of f_i over a box evaluates the expression over it, so the range
+// is an enclosure. The set has no interval, center, support function, vertices or random points
+// (Error::noops). What is not available is listed in docs/cora-differences.md.
 //
 // Syntax:
-//           LevelSet ls(f, n, CompOp::eq);
-//           LevelSet ls({f1, f2}, n, {CompOp::le, CompOp::eq});
+//           LevelSet L(eq, n, ops);
+//           LevelSet L(f, n, op);
+//           LevelSet L = LevelSet::empty(n);
+//           LevelSet L = LevelSet::inf(n);
+//
+// Inputs:
+//           eq - the functions f_i, one expression of the states 0..n-1 each, at least one
+//           f - the function f, one expression of the states 0..n-1
+//           n - the number of states
+//           ops - the comparison of each f_i: CompOp::le (<=), CompOp::lt (<), CompOp::eq (==)
+//           op - the comparison of f
+//
+// Outputs:
+//           L - the level set; the empty one (the constraint 1 <= 0); the whole space (the
+//             constraint -1 <= 0)
 //
 // See also: cora/global/expr.h, cora/cont_set/cont_set.h, cora/cont_set/interval/interval.h
 
@@ -45,7 +57,7 @@
 
 namespace cora::sets {
 
-/// The comparison of a constraint with 0: CORA's '<=', '<' and '=='.
+/// The comparison of a constraint with 0: '<=', '<' or '=='.
 enum class CompOp {
     /// The comparison f(x) <= 0.
     le,
@@ -77,11 +89,10 @@ class LevelSet : public detail::DimensionSet {
     /// One constraint f(x) op 0.
     LevelSet(const tensor::Expr &eq, int64_t n, CompOp op);
 
-    /// The empty set (the constraint 1 <= 0) and the whole space (0 x - 1 <= 0) of n dimensions,
-    /// as CORA's levelSet.empty and levelSet.Inf.
+    /// The empty set of n dimensions: the constraint 1 <= 0.
     static LevelSet empty(int64_t n);
 
-    /// The level set of all of R^n.
+    /// The whole space R^n: the constraint -1 <= 0.
     static LevelSet inf(int64_t n);
 
 
@@ -99,11 +110,11 @@ class LevelSet : public detail::DimensionSet {
 
     // Operations ----------------------------------------------------------------------------------
 
-    /// The complement of a single constraint with '<' or '<=': -f <= 0 or -f < 0 (CORA's not).
+    /// The complement of a single constraint with '<' or '<=': -f < 0 or -f <= 0.
     LevelSet complement() const;
 
-    /// Whether all points (..., n) satisfy every constraint: f_i < tol for '<' and '<=' (up to
-    /// within_tol), |f_i| <= tol for '=='. tol default: the repository tolerance.
+    /// Whether all points (..., n) together satisfy every constraint: f_i < tol for '<' and '<='
+    /// (up to within_tol), |f_i| <= tol for '=='. One flag for all points.
     bool contains(const Tensor &points, Tol tol = std::nullopt) const;
 
     /// Whether the level set contains the points, by the method.
@@ -122,22 +133,22 @@ class LevelSet : public detail::DimensionSet {
         return contains(I, tol);
     }
 
-    /// The constraints at the points x (..., n), one per row: the values (..., m) (CORA's funHan).
+    /// The constraints at the points x (..., n), one per row: the values (..., m) .
     Tensor fun_han(const Tensor &x) const;
 
     /// A box (m) that holds the values of the constraints over the box I (n).
     Interval fun_han(const Interval &I) const;
 
-    /// The derivative of constraint i with respect to state j (CORA's der.grad).
+    /// The derivative of constraint i with respect to state j.
     const tensor::Expr &gradient(int64_t i, int64_t j) const;
 
-    /// A polynomial zonotope that holds the intersection with S (CORA's and_, "approx"; Kochdumper
-    /// et al., HSCC 2020): f == 0 expanded to second order and solved for one state; the box if
-    /// that is no tighter, none if empty. One '==' constraint only (see intersect.cpp).
+    /// A polynomial zonotope that holds the intersection with S (Kochdumper et al., HSCC 2020):
+    /// f == 0 expanded to second order and solved for one state; the box if that is no tighter,
+    /// none if empty. One '==' constraint only (see intersect.cpp).
     std::optional<PolyZonotope> intersect(const PolyZonotope &S) const;
 
-    /// Whether the set may meet S (CORA's isIntersecting_ with type "approx"): the interval
-    /// evaluation of f over the box of S. False is certain, true says nothing.
+    /// Whether the set may meet S: the interval evaluation of f over the box of S. False is
+    /// certain, true says nothing.
     bool is_intersecting(const ContSet &S, Tol tol = std::nullopt) const;
 
     /// Whether the level set intersects the set S, by the method.
@@ -147,13 +158,13 @@ class LevelSet : public detail::DimensionSet {
         return is_intersecting(S, tol);
     }
 
-    /// The set split into its equality constraints and the others (CORA's splitEquality); None
-    /// for a part without constraints.
+    /// The set split into its equality constraints and the others; None for a part without
+    /// constraints.
     std::pair<std::optional<LevelSet>, std::optional<LevelSet>> split_equality() const;
 
-    /// The box I contracted to the points that can satisfy every constraint f_i = 0 (CORA's
-    /// tightenDomain, "forwardBackward"): all constraints must be '=='. None if the contraction
-    /// shows that no point of I satisfies them.
+    /// The box I contracted to the points that can satisfy every constraint f_i = 0 (type
+    /// "forwardBackward"): all constraints must be '=='. None if the contraction shows that no
+    /// point of I satisfies them.
     std::optional<Interval> tighten_domain(const Interval &I,
                                            const std::string &type = "forwardBackward") const;
 

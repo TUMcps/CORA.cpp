@@ -1,20 +1,21 @@
-// split_longest_gen - the halves along the longest factor, as CORA's splitLongestGen
+// split_longest_gen - the two halves of a constrained polynomial zonotope along its longest factor
 //
-// Each factor is measured by the summed squared lengths of the generators that use it (all-even
-// columns halved; the columns of a factor that appears alone and linearly left out unless all are
-// such, CORALean's longestFactor); the first factor of the largest measure is split. A set
-// without factors is returned twice.
+// Each factor is measured by the sum of the squared lengths of the generators that use it, an
+// all-even generator at half its length. A generator that is a factor alone to the power 1, the
+// only one to use that factor, does not count unless every generator is such. The first factor of
+// the largest measure is split (split_dep_factor). A set without factors is returned twice.
 //
 // Syntax:
 //           [S1, S2] = cPZ.split_longest_gen();
 //
 // Inputs:
-//           -
+//           cPZ - a constrained polynomial zonotope of dimension n
 //
 // Outputs:
-//           S1, S2 - the halves
+//           S1 - the half where the factor lies in [-1, 0]
+//           S2 - the half where the factor lies in [0, 1]
 //
-// See also: con_poly_zono.h
+// See also: split_dep_factor, split
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026

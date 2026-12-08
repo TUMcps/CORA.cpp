@@ -1,21 +1,23 @@
-// resolve - a polynomial zonotope with factors set to values, as CORA's resolve
+// resolve - a polynomial zonotope with factors set to values
 //
-// The factors ids take the values x, one factor after the other in ascending identifier order, as
-// CORALean's resolve (get_subset at [x, x] per factor): every dependent generator is scaled by the
-// power of the value, the factors leave, the generators that no longer depend on a factor join the
-// center, and equal exponents merge. CORA returns a vector for a set without generators, here it
-// is a PolyZonotope with none.
+// The factors ids take the values x, one factor after the other in ascending order of the
+// identifier, by get_subset: every dependent generator is scaled by the power of the value, the
+// factors leave, the generators that no longer depend on a factor join the center, and equal
+// exponents merge. A set that is left without generators is a point, returned as a polynomial
+// zonotope.
 //
 // Syntax:
 //           S = pZ.resolve(x);
 //           S = pZ.resolve(x, ids);
 //
 // Inputs:
-//           x - a value per identifier (n entries)
-//           ids - identifiers of the set (default: all of them, in order)
+//           pZ - a polynomial zonotope of dimension n
+//           x - the value of each factor in ids (k), in the order of ids
+//           ids - distinct identifiers of the set, as many as entries of x (Error::wrong_value
+//             otherwise); default: all of them, in the order of the set
 //
 // Outputs:
-//           S - the set over the other factors (the identifiers that stay keep their order)
+//           S - the set over the other factors, which keep their order
 //
 // See also: get_subset, subs
 

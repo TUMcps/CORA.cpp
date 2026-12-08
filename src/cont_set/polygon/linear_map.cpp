@@ -1,15 +1,17 @@
-// linear_map - the image of a polygon under a matrix, as CORA's mtimes
+// linear_map - the image of a polygon under a matrix
 //
-// Every piece mapped by M (2, 2) (CORALean's Polygon.mtimes): each vertex row by
-// Polytope::linear_map. A matrix of another number of rows leaves the plane: the pieces as
-// polytopes would be the image, which a polygon cannot hold, so it is refused. times (diag(v)
-// pgon) is ContSet's, through this map: CORALean's Polygon.times.
+//           M pgon = { M x | x in pgon }
+//
+// Every piece is mapped by M (2, 2), each vertex row by Polytope::linear_map. A matrix with another
+// number of rows leaves the plane, which a polygon cannot hold: it raises
+// Error::dimension_mismatch. ContSet::times with a vector v maps by diag(v) through this function.
 //
 // Syntax:
-//           Set R = pgon.linear_map(M);
-//           Set R = M * pgon;
+//           R = pgon.linear_map(M);
+//           R = M * pgon;
 //
 // Inputs:
+//           pgon - a polygon
 //           M - the matrix (2, 2)
 //
 // Outputs:
@@ -25,6 +27,7 @@
 // CORA authors: Niklas Kochdumper
 // CORA: contSet/@polygon/mtimes.m
 // CORA: contSet/@polygon/times.m
+// CORALean: ContSet/Polygon/Float/Operations/Times.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

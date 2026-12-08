@@ -1,6 +1,32 @@
-// conversions - the constructors of PolyZonotope that only forward to another set class
+// conversions - the constructors of a polynomial zonotope from another set
 //
-// See also: poly_zonotope
+// The zonotope and the box forward to the member that computes the polynomial zonotope,
+// Z.poly_zonotope() and I.zonotope(). The other sets are refused (Error::not_supported): their
+// conversion needs the vertices of the set or a Taylor model.
+//
+// Syntax:
+//           PolyZonotope pZ(Z);
+//           PolyZonotope pZ(I);
+//           PolyZonotope pZ(cz);
+//           PolyZonotope pZ(C);
+//           PolyZonotope pZ(ell);
+//           PolyZonotope pZ(P);
+//           PolyZonotope pZ(bundle);
+//
+// Inputs:
+//           Z - a zonotope of dimension n, not a batch
+//           I - a box of dimension n, not empty and not an interval matrix
+//           cz - a constrained zonotope of dimension n: Error::not_supported
+//           C - a capsule of dimension n: Error::not_supported
+//           ell - an ellipsoid of dimension n: Error::not_supported
+//           P - a polytope of dimension n: Error::not_supported
+//           bundle - a zonotope bundle of dimension n: Error::not_supported
+//
+// Outputs:
+//           pZ - the polynomial zonotope of Z or I, with dependent generators only: E = I and the
+//             identifiers 1, 2, ...
+//
+// See also: poly_zonotope, Zonotope::poly_zonotope, Interval::zonotope
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
@@ -11,16 +37,51 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/capsule/capsule.h"
+#include "cora/cont_set/con_zonotope/con_zonotope.h"
+#include "cora/cont_set/cont_set.h"
+#include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
-
+#include "cora/cont_set/polytope/polytope.h"
+#include "cora/cont_set/zono_bundle/zono_bundle.h"
+#include "cora/cont_set/zonotope/zonotope.h"
 
 namespace cora::sets {
 
 
 // ===========================================  MAIN  =========================================== //
 
+// the zonotope and the box forward to the members that compute the set
+PolyZonotope::PolyZonotope(const Zonotope &Z) : PolyZonotope(Z.poly_zonotope()) {}
+
 PolyZonotope::PolyZonotope(const Interval &I) : PolyZonotope(I.zonotope()) {}
+
+// the other sets are refused: their conversion needs the vertices or a Taylor model
+PolyZonotope::PolyZonotope(const ConZonotope &)
+    : PolyZonotope(detail::refuse_conversion<PolyZonotope>(
+          "PolyZonotope(ConZonotope): the conversion goes through the vertices of the polytope "
+          "(contSet/@conZonotope/polyZonotope.m)")) {}
+
+PolyZonotope::PolyZonotope(const Capsule &)
+    : PolyZonotope(detail::refuse_conversion<PolyZonotope>(
+          "PolyZonotope(Capsule): the conversion parametrizes the capsule by "
+          "Taylor models (contSet/@capsule/polyZonotope.m)")) {}
+
+PolyZonotope::PolyZonotope(const Ellipsoid &)
+    : PolyZonotope(detail::refuse_conversion<PolyZonotope>(
+          "PolyZonotope(Ellipsoid): the conversion parametrizes the ellipsoid by Taylor models "
+          "(contSet/@ellipsoid/polyZonotope.m)")) {}
+
+PolyZonotope::PolyZonotope(const Polytope &)
+    : PolyZonotope(detail::refuse_conversion<PolyZonotope>(
+          "PolyZonotope(Polytope): the conversion goes through the "
+          "vertices (contSet/@polytope/polyZonotope.m)")) {}
+
+PolyZonotope::PolyZonotope(const ZonoBundle &)
+    : PolyZonotope(detail::refuse_conversion<PolyZonotope>(
+          "PolyZonotope(ZonoBundle): the conversion goes through the vertices of the polytope "
+          "(contSet/@zonoBundle/polyZonotope.m)")) {}
 
 } // namespace cora::sets
 

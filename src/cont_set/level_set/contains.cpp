@@ -1,31 +1,35 @@
-// contains - whether a level set contains points or a box, as CORA's levelSet.contains_
+// contains - whether a level set contains points or a box
 //
-// Points: every constraint must hold, f < tol and f <= tol up to within_tol for '<' and '<=', and
-// |f| <= tol for '==' (CORA compares with tol, not with 0). A box: the constraints are evaluated
-// over it (interval arithmetic), so true is certain and false says nothing. A '<=' row needs
-// sup f below 0 up to within_tol, a '<' row sup f < 0, an '==' row inf f and sup f both within
-// tol of 0. CORA tests an '==' row of a multi-constraint set like a '<' row (sup f < 0), which
-// accepts a box where f is nonzero, and throws noops for a single '==' set; here an '==' row is
-// decided as stated (docs/cora-differences.md). The empty box is contained in every level set.
+// Points: every point must satisfy every constraint, the value v of f_i being compared with tol:
+// '<' needs v < tol, '<=' needs v < tol or v within the repository tolerance of tol, '==' needs |v|
+// < tol or |v| within that tolerance of tol. A box: f_i is evaluated over it, so true is certain
+// and false says nothing; '<' needs the upper bound below 0, '<=' needs it below 0 up to tol, '=='
+// needs both bounds within tol of 0 (docs/cora-differences.md). The empty box is contained. Of
+// several points, one flag is returned for all of them together. Raises Error::dimension_mismatch
+// if the last dimension of the points is not n, or if the box is not a single box of dimension n.
 //
 // Syntax:
-//           res = ls.contains(points);
-//           res = ls.contains(points, tol);
-//           res = ls.contains(points, method);
-//           res = ls.contains(points, method, tol);
-//           res = ls.contains(I);
-//           res = ls.contains(I, tol);
-//           res = ls.contains(I, method);
-//           res = ls.contains(I, method, tol);
+//           b = L.contains(points);
+//           b = L.contains(points, tol);
+//           b = L.contains(points, method);
+//           b = L.contains(points, method, tol);
+//           b = L.contains(I);
+//           b = L.contains(I, tol);
+//           b = L.contains(I, method);
+//           b = L.contains(I, method, tol);
 //
 // Inputs:
-//           points - states as rows (..., n)
-//           I - a box (n)
-//           tol - the tolerance
-//           method - a string
+//           L - a level set of dimension n
+//           points - points (..., n)
+//           I - a single box of dimension n
+//           method - how containment is decided:
+//             "exact" (default)   decided exactly
+//             "approx"            the same as "exact": the level set has one algorithm
+//           tol - the tolerance of the comparisons, as above; default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
-//           res - true if all points (the box) satisfy every constraint
+//           b - whether all points, or the box, satisfy every constraint
 //
 // See also: is_intersecting, fun_han
 

@@ -1,19 +1,25 @@
-// polynomial_map - the image of a polynomial zonotope under a polynomial, as CORA's polyMap
+// polynomial_map - the image of a polynomial zonotope under a polynomial map
 //
-// The map z_i = sum_t coeff[i, t] prod_j x_j^E[j, t]. A term of exponent 0 goes to the constant.
-// For the other terms the coordinates are multiplied one after the other (CORA's order: the factors
-// by coordinate, lowest first) with CORALean's mul, over the set with its independent generators
-// made dependent (absorbRounding), so every product is exact over the shared factors; the terms are
-// then added by exact_plus. CORA multiplies pairs of coordinates by quad_map and keeps the
-// independent part independent, which encloses it (docs/cora-differences.md). CORALean's evalPoly
-// is the case of one variable per coordinate (Horner's rule) and rounds as mul does.
+// The map is
+//
+//           z_i = sum_t coeff[i, t] prod_j x_j^E[t][j]
+//
+// The independent generators become dependent first, each on a factor of its own, so that every
+// product is exact over the shared factors. A term of exponent 0 goes to the center. For the other
+// terms the coordinates are multiplied one after the other, each as often as its exponent says,
+// lowest coordinate first; the products are scaled by the coefficients and added by exact_plus. The
+// image is a subset of what CORA gives, which multiplies pairs of coordinates by quad_map and keeps
+// the independent part independent (docs/cora-differences.md).
 //
 // Syntax:
 //           S = pZ.polynomial_map(coeff, E);
 //
 // Inputs:
-//           coeff - the coefficients (m, T), one column per term
-//           E - the exponents of the terms: E[t] has one exponent per coordinate of the set
+//           pZ - a polynomial zonotope of dimension n
+//           coeff - the coefficients (m, T), one column per term; Error::wrong_value if the number
+//             of columns is not the number of terms
+//           E - the exponents of the terms: E[t] has one nonnegative exponent per coordinate (n)
+//             (Error::wrong_value otherwise)
 //
 // Outputs:
 //           S - the image, of dimension m

@@ -1,16 +1,27 @@
-// empty_set - the class of the empty set of n dimensions, as CORA's emptySet
+// empty_set - the class of the empty set of n dimensions
 //
-// A set without points: its only data is the dimension n. Immutable: every operation returns a
-// new set. It has no batch (it holds no tensor); its center is NaN (n), as the empty box's, and
-// it has no random points: shape (0, n) (CORA's have no columns, (n, 0)).
+//           E = {} in R^n
+//
+// A set without points: its only data is the dimension n. Immutable: every operation returns a new
+// set. It has no batch (it holds no tensor). Its center is NaN (n), as the empty box's, and it has
+// no random points: the shape is (0, n).
 //
 // Syntax:
 //           EmptySet E(n);
 //           EmptySet E = EmptySet::empty(n);
-//           EmptySet F = M * E;
+//           EmptySet E = EmptySet::generate_random(rng);
+//           EmptySet E = EmptySet::generate_random(rng, n);
+//
+// Inputs:
+//           n - the dimension, an integer >= 0
+//           rng - the generator of the random numbers
+//
+// Outputs:
+//           E - the empty set of n dimensions; a random one has the dimension n, or a random
+//             integer in 1..10 if n is not given
 //
 // Operators:
-//           M * E (linear_map), s * E, as in CORA
+//           M * E (linear_map), s * E
 //
 // See also: cora/cont_set/cont_set.h, cora/cont_set/interval/interval.h
 
@@ -45,6 +56,7 @@ class Rng;
 namespace cora::sets {
 
 class Fullspace;
+class Polytope;
 
 /// The empty set of n dimensions.
 class EmptySet : public detail::DimensionSet {
@@ -59,17 +71,21 @@ class EmptySet : public detail::DimensionSet {
     explicit EmptySet(int64_t n);
 
 
+    // Conversions ---------------------------------------------------------------------------------
+
+    /// The empty polytope of the dimension of the set.
+    Polytope polytope() const;
+
+
     // Operations ----------------------------------------------------------------------------------
 
-    /// The radius of the smallest ball around the set: 0, the supremum over no point (CORA's
-    /// radius).
+    /// The radius of the smallest ball around the set: 0, the supremum over no point.
     double ball_radius() const;
 
-    /// The complement (CORA's not; `not` is a C++ keyword): the whole space of the dimension.
+    /// The complement: the whole space of the dimension.
     Fullspace complement() const;
 
-    /// Whether the set contains S: true exactly if S is empty, up to tol as CORA passes it on.
-    /// Points p (..., N, n) are contained if there are none (N = 0).
+    /// Whether the set contains S: true exactly if S is empty; tol is checked and relaxes nothing.
     bool contains(const ContSet &S, Tol tol = std::nullopt) const;
 
     /// Whether the empty set contains the set S: only the empty set is contained.
@@ -78,32 +94,32 @@ class EmptySet : public detail::DimensionSet {
         return contains(S, tol);
     }
 
-    /// Whether the empty set contains each point p: never.
+    /// Whether the empty set contains the points p (..., N, n): true exactly if there are none (N =
+    /// 0), one flag for all of them.
     bool contains(const Tensor &p, Tol tol = std::nullopt) const;
 
-    /// Whether the empty set contains each point p, by the method: never.
+    /// As above, with a method that is checked and changes nothing.
     bool contains(const Tensor &p, const std::string &method, Tol tol = std::nullopt) const {
         detail::check_predicate_method(method, "contains");
         return contains(p, tol);
     }
 
-    /// The convex hull with S (CORA's convHull_): S itself.
+    /// The convex hull with S: S itself.
     Set convex_hull(const Set &S) const;
 
-    /// The empty set of n dimensions (CORA's emptySet.empty); n = 0 by default.
+    /// The empty set of n >= 0 dimensions.
     static EmptySet empty(int64_t n);
 
-    /// The empty set of dimension n, drawn as CORA's generateRandom does: given, or a random
-    /// integer in 1..10 (CORA's randi(10)) taken from rng.
+    /// The empty set of dimension n, given or a random integer in 1..10 taken from rng.
     static EmptySet generate_random(Rng &rng, std::optional<int64_t> dimension = std::nullopt);
 
-    /// The intersection with any set of the dimension (CORA's and_): the empty set.
+    /// The intersection with any set of the dimension: the empty set.
     EmptySet intersect(const ContSet &S) const;
 
     /// Whether the set is bounded: always.
     bool is_bounded() const;
 
-    /// Whether S meets the set (CORA's isIntersecting_): never.
+    /// Whether S meets the set: never.
     bool is_intersecting(const ContSet &S, Tol tol = std::nullopt) const;
 
     /// Whether the empty set intersects the set S, by the method: never.
@@ -113,16 +129,14 @@ class EmptySet : public detail::DimensionSet {
         return is_intersecting(S, tol);
     }
 
-    /// Whether S is the empty set of this dimension; tol is CORA's argument (default: the
-    /// repository tolerance) and relaxes nothing here.
+    /// Whether S is the empty set of this dimension; tol is checked and relaxes nothing.
     bool isequal(const ContSet &S, Tol tol = std::nullopt) const;
 
-    /// The empty set in N dimensions (CORA's lift_); dims are the coordinates of this set's
-    /// dimensions in the larger space, 0-based.
+    /// The empty set in N dimensions; dims are the coordinates of this set's dimensions in the
+    /// larger space, 0-based.
     EmptySet lift(int64_t N, const std::vector<int64_t> &dims) const;
 
-    /// M * E for a matrix M (..., k, n), a number or an interval matrix: the empty set of k
-    /// dimensions (CORA's mtimes).
+    /// M * E for a matrix M (..., k, n): the empty set of k dimensions.
     EmptySet linear_map(const Tensor &M) const;
 
     /// The image under an interval matrix: the empty set.
@@ -137,14 +151,14 @@ class EmptySet : public detail::DimensionSet {
     /// The empty set shifted by a point: the empty set.
     EmptySet plus(const Tensor &v) const;
 
-    /// The empty set in N dimensions (CORA's projectHighDim_), with the checks of lift.
+    /// The empty set in N dimensions, with the checks of lift.
     EmptySet project_high_dim(int64_t N, const std::vector<int64_t> &proj) const;
 
-    /// Whether the set is also a set of CORA's type (CORA's representsa_): false for "origin",
-    /// "point", "halfspace", "hyperplane", ..., true for the others; tol is checked.
+    /// Whether the set is also a set of the class type: false for "origin", "point", "halfspace",
+    /// "hyperplane", ..., true for the others; tol is checked.
     bool representsa(const std::string &type, Tol tol = std::nullopt) const;
 
-    /// The volume: 0 (CORA's volume_).
+    /// The volume: 0.
     double volume() const;
 
   protected:
@@ -169,7 +183,7 @@ class EmptySet : public detail::DimensionSet {
 
 // Operators ---------------------------------------------------------------------------------------
 
-// Operators, as CORA writes them: a matrix or a number times the empty set.
+// The empty set scaled by a number.
 EmptySet operator*(double s, const EmptySet &E);
 
 } // namespace cora::sets

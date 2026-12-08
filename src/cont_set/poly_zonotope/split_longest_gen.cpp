@@ -1,17 +1,19 @@
 // split_longest_gen - the halves of a polynomial zonotope along the factor of its longest generator
 //
-// The longest dependent generator is the one of the largest sum of squares (the first on a tie);
-// its factor is the one of its largest exponent (the first on a tie). The set is then split along
-// that factor (split_dep_factor).
+// The longest dependent generator is the one with the largest sum of squares of its entries; the
+// factor is the one of its largest exponent. Ties go to the first. The set is split along that
+// factor (split_dep_factor).
 //
 // Syntax:
-//           [S1, S2] = S.split_longest_gen();
+//           [S1, S2] = pZ.split_longest_gen();
 //
 // Inputs:
-//           -
+//           pZ - a polynomial zonotope of dimension n with at least one dependent generator
+//             (Error::wrong_value otherwise)
 //
 // Outputs:
-//           S1, S2 - the halves, which cover the set
+//           S1 - the half where the factor lies in [0, 1]
+//           S2 - the half where the factor lies in [-1, 0]
 //
 // See also: split_dep_factor
 

@@ -1,17 +1,17 @@
-// vertices - the vertices of a polynomial zonotope: CORA has none
+// vertices - the vertices of a polynomial zonotope, which are not available
 //
-// CORA's polyZonotope has no vertices_ (its polygon method plots an outline); the sets that
-// plot over-approximate through zonotope().
+// A polynomial zonotope has no vertices here; zonotope() gives an enclosure that can be plotted.
+// Both calls raise Error::not_supported.
 //
 // Syntax:
 //           V = pZ.vertices();
 //           V = pZ.vertices_3d();
 //
 // Inputs:
-//           -
+//           pZ - a polynomial zonotope of dimension n
 //
 // Outputs:
-//           an Error::not_supported
+//           V - never returned: Error::not_supported
 //
 // See also: zonotope
 

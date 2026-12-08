@@ -1,16 +1,17 @@
-// linear_map - the image of a zonotope bundle under a matrix, as CORA's zonoBundle.mtimes
+// linear_map - the image of a zonotope bundle under a matrix
 //
-// Every member is mapped on its own: an enclosure of the image of the intersection (Althoff and
-// Krogh, CDC 2011, Prop. 1), exact when the matrix is injective. A scalar factor is ContSet::times.
+// Every member is mapped on its own: an enclosure of the image of the intersection, exact when the
+// matrix is injective.
 //
 // Syntax:
-//           ZonoBundle R = bundle.linear_map(M);
+//           R = bundle.linear_map(M);
 //
 // Inputs:
-//           M - a matrix (..., k, n)
+//           bundle - a zonotope bundle of dimension n
+//           M - a matrix (..., k, n); Error::dimension_mismatch if it has not n columns
 //
 // Outputs:
-//           R - the bundle of the images of the members
+//           R - the bundle of the images of the members, of dimension k
 //
 // See also: Zonotope::linear_map, plus
 //

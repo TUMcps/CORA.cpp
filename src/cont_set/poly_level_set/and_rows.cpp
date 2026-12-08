@@ -1,22 +1,29 @@
-// and_rows - the and_rows of PolyLevelSet
+// and_rows - the rows of two constraint systems on the same factors, stacked
+//
+// The rows of P stand below those of the first system. Both systems read the same p factors and
+// their monomials are kept side by side: the coefficient matrix is block diagonal, so a row of one
+// system has no coefficient on the monomials of the other. The number of factors of P must be p
+// (Error::wrong_input_in_constructor otherwise).
 //
 // Syntax:
-//           res = P.and_rows(P);
+//           R = S.and_rows(P);
 //
 // Inputs:
-//           P - a PolyLevelSet
+//           S - a constraint system on p factors, m rows and q monomials
+//           P - a constraint system on the same p factors, m2 rows and q2 monomials
 //
 // Outputs:
-//           res - a PolyLevelSet
+//           R - the system with m + m2 rows and q + q2 monomials on p factors
 //
-// See also: poly_level_set
+// See also: cart_prod, poly_level_set
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: a member of PolyLevelSet, split from poly_level_set.cpp
+// CORA.cpp only: an operation on the constraints of conPolyZono (CORA's fields A, b and EC)
+// CORALean: ContSet/PolyLevelSet/Float/Operations/And.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

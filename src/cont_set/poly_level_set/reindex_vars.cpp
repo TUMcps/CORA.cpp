@@ -1,22 +1,28 @@
-// reindex_vars - the reindex_vars of PolyLevelSet
+// reindex_vars - the constraint system with the factors renamed or selected
+//
+// Factor k of the result reads factor f[k] of the system: the exponent of every monomial in factor
+// k is its old exponent in factor f[k]. A factor that f does not name is dropped from the monomials
+// whatever its exponent. Raises Error::wrong_value if an entry of f is not a factor.
 //
 // Syntax:
-//           res = P.reindex_vars(f);
+//           R = S.reindex_vars(f);
 //
 // Inputs:
-//           f - a std::vector<int64_t>
+//           S - a constraint system on p factors
+//           f - the old factor that each new factor reads, 0-based, entries in [0, p)
 //
 // Outputs:
-//           res - a PolyLevelSet
+//           R - the same rows on f.size() factors
 //
-// See also: poly_level_set
+// See also: pad_vars
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: a member of PolyLevelSet, split from poly_level_set.cpp
+// CORA.cpp only: an operation on the constraints of conPolyZono (CORA's fields A, b and EC)
+// CORALean: ContSet/PolyLevelSet/Float/Operations/ReindexVars.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

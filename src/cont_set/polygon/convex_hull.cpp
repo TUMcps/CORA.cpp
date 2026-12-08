@@ -1,14 +1,14 @@
-// convex_hull - the convex hull of a polygon, as CORA's convHull_ and polytope
+// convex_hull - the convex hull of a polygon
 //
-// The vertex polytope of the vertices of every piece, in their order (CORALean's
-// Polygon.convHull, the pieces' vertex lists joined); no piece gives the empty polytope.
+// The vertex polytope of the vertices of every piece, in their order; a polygon without piece gives
+// the empty polytope. The hull is a conservative result: it is a superset of the polygon.
 //
 // Syntax:
-//           Polytope P = pgon.convex_hull();
-//           Polytope P = pgon.polytope();
+//           P = pgon.convex_hull();
+//           P = pgon.polytope();
 //
 // Inputs:
-//           -
+//           pgon - a polygon
 //
 // Outputs:
 //           P - the convex hull, a vertex polytope (k, 2)
@@ -23,6 +23,7 @@
 // CORA authors: Niklas Kochdumper, Tobias Ladner
 // CORA: contSet/@polygon/convHull_.m
 // CORA: contSet/@polygon/polytope.m
+// CORALean: ContSet/Polygon/Float/Operations/ConvHullOfList.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

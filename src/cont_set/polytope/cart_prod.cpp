@@ -33,7 +33,6 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_set/polytope/private/priv.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/error.h"
@@ -150,11 +149,11 @@ Polytope Polytope::cart_prod(const Interval &I) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, priv_polytope_of_interval(I));
+        aux_check_inputs(*this, I.polytope());
     }
 
     // 1. a box is the polytope of its bounds
-    const Polytope P2 = priv_polytope_of_interval(I);
+    const Polytope P2 = I.polytope();
     // 2. the product
     return aux_product(*this, P2);
 }

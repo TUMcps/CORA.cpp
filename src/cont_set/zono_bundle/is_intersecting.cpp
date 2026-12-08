@@ -1,12 +1,14 @@
 // is_intersecting - whether a zonotope bundle and a set or points intersect
 //
-// "exact" asks whether the bundle of both is empty (a linear program on its constrained
-// zonotope); "approx" tests the boxes around the sets, so it can say true for disjoint sets.
+// "exact" asks whether the bundle of both is empty, which is a linear program on its constrained
+// zonotope; "approx" tests the boxes around the two sets, so it can say true for disjoint sets.
+// Points are tested by contains, whatever the method: all of them must lie in the bundle. The empty
+// box meets nothing. Not a batch.
 //
 // Syntax:
 //           res = bundle.is_intersecting(S);
-//           res = bundle.is_intersecting(S, "approx");
-//           res = bundle.is_intersecting(S, "approx", tol);
+//           res = bundle.is_intersecting(S, method);
+//           res = bundle.is_intersecting(S, method, tol);
 //           res = bundle.is_intersecting(Z);
 //           res = bundle.is_intersecting(Z, method);
 //           res = bundle.is_intersecting(Z, method, tol);
@@ -18,15 +20,19 @@
 //           res = bundle.is_intersecting(p, method, tol);
 //
 // Inputs:
-//           S - a bundle, a zonotope, a box, or points (..., n) of the dimension of bundle
-//           method - "exact" (default) or "approx"
-//           tol - points: the tolerance of contains; "approx": enlarges the box of S
-//           Z - a zonotope
-//           I - a box (an interval)
-//           p - a tensor
+//           bundle - a zonotope bundle of dimension n, not a batch
+//           S - a zonotope bundle of dimension n
+//           Z - a zonotope of dimension n
+//           I - a box of dimension n
+//           p - points (..., n), one per row
+//           method - how the intersection is decided:
+//             "exact" (default)   a linear program
+//             "approx"            the boxes only; for points as "exact"
+//           tol - for points the tolerance of contains, for "approx" how far the box of the set is
+//             enlarged; default: the repository tolerance (docs/architecture.md)
 //
 // Outputs:
-//           res - true if the sets intersect (all points must lie in the bundle); not for a batch
+//           res - whether the sets intersect, or whether all points lie in the bundle
 //
 // See also: contains, intersect, Interval::is_intersecting
 

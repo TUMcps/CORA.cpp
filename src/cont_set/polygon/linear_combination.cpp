@@ -1,16 +1,18 @@
-// linear_combination - the linear combination of two polygons, as CORA's linComb
+// linear_combination - the linear combination of two polygons
 //
-// For every pair of pieces, one of each in this order, the hull of both: their vertex lists
-// joined (CORALean's Polygon.linComb, VPolytope.linComb).
+//           { a x + (1 - a) y | x in pgon, y in S, a in [0, 1] }
+//
+// For every pair of pieces, one of each, the convex hull of both: the vertex lists joined.
 //
 // Syntax:
-//           Polygon L = pgon.linear_combination(S);
+//           L = pgon.linear_combination(S);
 //
 // Inputs:
+//           pgon - a polygon
 //           S - a polygon
 //
 // Outputs:
-//           L - the pieces' pairwise hulls
+//           L - the polygon of the pairwise hulls
 //
 // See also: convex_hull, unite
 

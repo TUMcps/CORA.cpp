@@ -1,22 +1,28 @@
-// copies - the copies of PolyLevelSet
+// copies - several copies of a constraint system, each on its own factors
+//
+// The result is the cart_prod of a copies of the system: copy j has its rows, its monomials and the
+// j-th block of p factors. Zero copies give the system without rows on no factor. Raises
+// Error::wrong_value if a is negative.
 //
 // Syntax:
-//           res = P.copies(a);
+//           R = S.copies(a);
 //
 // Inputs:
-//           a - a int64_t
+//           S - a constraint system on p factors, m rows and q monomials
+//           a - the number of copies, an integer >= 0
 //
 // Outputs:
-//           res - a PolyLevelSet
+//           R - the system with a m rows and a q monomials on a p factors
 //
-// See also: poly_level_set
+// See also: cart_prod
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: a member of PolyLevelSet, split from poly_level_set.cpp
+// CORA.cpp only: an operation on the constraints of conPolyZono (CORA's fields A, b and EC)
+// CORALean: ContSet/PolyLevelSet/Float/Operations/Copies.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

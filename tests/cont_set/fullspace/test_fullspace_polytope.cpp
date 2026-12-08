@@ -1,4 +1,4 @@
-// test_fullspace_polytope - Polytope(Fullspace): the whole space as a polytope
+// test_fullspace_polytope - Fullspace::polytope: the whole space as a polytope
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
@@ -31,6 +31,8 @@ namespace {
 void conversions(const std::string &b) {
     for (const int64_t n : {int64_t{1}, int64_t{3}}) {
         const Polytope P{Fullspace(n)};
+        check(Fullspace(n).polytope().dim() == n && Fullspace(n).polytope().A().shape()[0] == 0,
+              b + ": the member gives the constructor's polytope");
         check(P.dim() == n && P.A().shape()[0] == 0 && P.representsa("fullspace"),
               b + ": R^" + std::to_string(n));
     }

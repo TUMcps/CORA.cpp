@@ -173,7 +173,7 @@ double Polytope::hausdorff_distance(const Interval &I) const {
     }
 
     // 1. as a polytope
-    return hausdorff_distance(priv_polytope_of_interval(I));
+    return hausdorff_distance(I.polytope());
 }
 
 } // namespace cora::sets

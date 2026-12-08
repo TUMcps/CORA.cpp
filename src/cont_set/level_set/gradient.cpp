@@ -1,16 +1,22 @@
-// gradient - the gradient of LevelSet
+// gradient - the partial derivative of a constraint
+//
+//           d f_i / d x_j
+//
+// The derivatives are formed when the level set is built. Raises Error::wrong_value if i or j is
+// out of range.
 //
 // Syntax:
-//           res = L.gradient(i, j);
+//           g = L.gradient(i, j);
 //
 // Inputs:
-//           i - a int64_t
-//           j - a int64_t
+//           L - a level set of dimension n with m constraints
+//           i - the constraint, 0-based, 0 <= i < m
+//           j - the state, 0-based, 0 <= j < n
 //
 // Outputs:
-//           res - an Expr
+//           g - the expression of d f_i / d x_j
 //
-// See also: level_set
+// See also: fun_han, tighten_domain
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026

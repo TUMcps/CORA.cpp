@@ -1,27 +1,33 @@
-// cubic_map - the image of a polynomial zonotope under a cubic map, as CORA's cubMap
+// cubic_map - the image of a polynomial zonotope under a cubic map
 //
-// As CORALean's cubMap: the independent generators become dependent first (each on a factor of its
-// own, with one zero column per coordinate for the error box). Then every ordered triple (a, b, c)
-// of the columns of [c, G] is a generator of the image, the first column the slowest index, with
-// the sum of the three exponent columns: its entry i is sum_k a_k (b' T[i][k] c), the quadratic
-// form summed first, every sum nested to the right (the last term first). The center is 0, a
-// constant generator stays one. CORA instead keeps the independent part independent and encloses
-// its cubic terms, and only for the symmetrized triples (docs/cora-differences.md).
+// The map is
 //
-// The map is z_i = sum_k x_k (x' T[i][k] x).
+//           z_i = sum_k x_k (x' T[i][k] x)
+//
+// The independent generators become dependent first, each on a factor of its own, and one zero
+// generator per coordinate is added (the error box of the rounding). Then every ordered triple (a,
+// b, c) of the N generators of [c, G], the center first, is a generator of the image, the first the
+// slowest index, with the sum of the three exponent vectors: its entry i is sum_k a_k (b' T[i][k]
+// c). The center of the image is 0 and the image has N^3 generators and no independent generators.
+// The result is exact in the factors; the way CORA keeps the independent part independent and
+// encloses its cubic terms differs (docs/cora-differences.md).
 //
 // Syntax:
 //           S = pZ.cubic_map(T);
 //           S = pZ.cubic_map(T, ind);
 //
 // Inputs:
-//           T - T[i][k] is the (n, n) matrix of output i and column k
-//           ind - for every output i the k that enter it (default: all of them)
+//           pZ - a polynomial zonotope of dimension n
+//           T - one list per output i of n matrices T[i][k] (n, n), at least one output; otherwise
+//             Error::wrong_value or Error::dimension_mismatch
+//           ind - for every output i the indices k that enter it, in 0, ..., n - 1
+//             (Error::wrong_value outside); one list per output, or empty for all k (default)
 //
 // Outputs:
-//           S - the image, of the dimension of the rows of T, without independent generators
+//           S - the image of dimension equal to the number of outputs, without independent
+//             generators
 //
-// See also: quad_map, zonotope cubic_map
+// See also: quad_map, linear_map
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
@@ -55,7 +61,7 @@ namespace cora::sets {
 namespace {
 
 /// The generators of output i: row a, column (b, c) of Zext T[i][k] summed over k, flattened; every
-/// sum nests to the right as CORALean's cubContractDown.
+/// sum nests to the right (the last term first).
 Tensor aux_output(const Tensor &Zext, const std::vector<Tensor> &Ti,
                   const std::vector<int64_t> &ind) {
     const int64_t N = Zext.shape()[0], n = Zext.shape()[1];

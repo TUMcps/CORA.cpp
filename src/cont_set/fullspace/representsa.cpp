@@ -1,20 +1,29 @@
-// representsa - whether the whole space is also a set of another type, as fullspace.representsa_
+// representsa - whether the whole space is also a set of another class
 //
-// "levelSet" (not supported by CORA either) and "polygon" (CORA's switch has no case) are
-// Error::not_supported. In R^0 CORA's emptyObject rule answers first: false for "origin", "point"
-// and "parallelotope", true for the others. The converted set (CORA's second output) is not
-// returned: use the conversions.
+// The whole space is an interval (with infinite bounds), a convex set and a whole space. R^0 is a
+// member of every class but "origin", "point" and "parallelotope". Raises Error::wrong_value for an
+// unknown type and Error::not_supported for "levelSet" and "polygon" (n >= 1). The set converted to
+// the type is not returned: use the conversions.
 //
 // Syntax:
-//           bool res = F.representsa(type);
-//           bool res = F.representsa(type, tol);
+//           b = F.representsa(type);
+//           b = F.representsa(type, tol);
 //
 // Inputs:
-//           type - CORA's name of a set type ("origin", "point", "emptySet", "capsule", ...)
-//           tol - checked and relaxes nothing; default: the repository tolerance
+//           F - the whole space of dimension n
+//           type - the class to compare with, one of:
+//             "interval", "convexSet", "fullspace"                    true
+//             "capsule", "conPolyZono", "conHyperplane",              false (n >= 1)
+//             "conZonotope", "ellipsoid", "halfspace",                false (n >= 1)
+//             "hyperplane", "origin", "parallelotope",                false (n >= 1)
+//             "point", "polytope", "polyZonotope",                    false (n >= 1)
+//             "probZonotope", "zonoBundle", "zonotope", "emptySet"    false (n >= 1)
+//             "levelSet", "polygon"                                   Error::not_supported (n >= 1)
+//           tol - nonnegative; checked, changes nothing; default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
-//           res - true for "interval", "convexSet" and "fullspace", false for every other type
+//           b - whether the whole space is such a set
 //
 // See also: EmptySet::representsa, Interval::representsa
 

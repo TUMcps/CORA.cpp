@@ -1,21 +1,23 @@
-// split - the two halves of a zonotope bundle cut at a coordinate, as CORA's zonoBundle.split
+// split - the two halves of a zonotope bundle cut at a coordinate
 //
-// The box around the bundle is cut at the middle of the coordinate; each half of the box is
-// intersected with the bundle (a member more). CORA's directional forms (a halfspace, a direction
-// with "bundle") are not ported. Not a batch.
+// The box around the bundle is cut at the middle of the coordinate, and each half of the box is
+// intersected with the bundle, which adds a member. Without a coordinate every coordinate is cut.
+// Directional cuts by a halfspace are not available. Not a batch.
 //
 // Syntax:
-//           auto [left, right] = bundle.split(N);
-//           auto pieces = bundle.split();
+//           [left, right] = bundle.split(N);
+//           pieces = bundle.split();
 //
 // Inputs:
-//           N - the coordinate (0-based)
+//           bundle - a zonotope bundle of dimension n, not a batch and not empty (Error::empty_set)
+//           N - the coordinate to cut, 0-based, in 0..n-1
 //
 // Outputs:
-//           left, right - the pieces, which cover the bundle; split() has the pair of every
-//             coordinate
+//           left - the part below the middle of the box along N
+//           right - the part above the middle of the box along N
+//           pieces - the pair (left, right) of every coordinate, a list of n pairs
 //
-// See also: ZonoBundle::intersect, ConZonotope::split
+// See also: intersect, ConZonotope::split
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
@@ -57,8 +59,8 @@ void aux_check_inputs(const ZonoBundle &bundle) {
     }
 }
 
-/// The pieces of the box I cut at the middle of coordinate d (CORA's aux_splitOneDim): the lower
-/// half has the middle as its upper end there, the upper half as its lower end.
+/// The pieces of the box I cut at the middle of coordinate d: the lower half has the middle as its
+/// upper end there, the upper half as its lower end.
 std::pair<ZonoBundle, ZonoBundle> aux_split_dim(const ZonoBundle &bundle, const Interval &I,
                                                 int64_t d) {
     const Tensor &lower = I.inf(), &upper = I.sup();

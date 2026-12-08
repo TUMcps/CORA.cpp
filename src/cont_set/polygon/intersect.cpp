@@ -1,14 +1,15 @@
-// intersect - the intersection of two polygons, as CORA's and_
+// intersect - the intersection of two polygons
 //
-// Every pair of pieces clipped (the hull of one by the edge halfplanes of the hull of the
-// other, Sutherland-Hodgman); a part without area is dropped, as polyshape drops it. Exact up
-// to the rounding of the crossing points. CORALean intersects the pieces' boxes instead.
+// Every piece of the polygon is clipped to every piece of S: the hull of one is cut by the edge
+// halfplanes of the hull of the other (Sutherland-Hodgman). A part without area is dropped. The
+// result is exact up to the rounding of the crossing points.
 //
 // Syntax:
-//           Polygon R = pgon.intersect(S);
-//           Set R = pgon & S;
+//           R = pgon.intersect(S);
+//           R = pgon & S;
 //
 // Inputs:
+//           pgon - a polygon
 //           S - a polygon
 //
 // Outputs:

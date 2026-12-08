@@ -1,18 +1,18 @@
-// zonotope - a zonotope that contains a zonotope bundle, as CORA's zonoBundle.zonotope
+// zonotope - a zonotope that contains a zonotope bundle
 //
-// The member of least volume; the volume is the product over the rows of the sum of |G| along the
-// row, the volume of the box around the member. The first such member wins a tie.
+// The member of least volume, the volume being the product over the rows of the sum of |G| along
+// the row (the volume of the box around the member). The first such member wins a tie.
 //
 // Syntax:
-//           Zonotope Z = bundle.zonotope();
+//           Z = bundle.zonotope();
 //
 // Inputs:
-//           -
+//           bundle - a zonotope bundle of dimension n, not a batch
 //
 // Outputs:
 //           Z - a member of the bundle, so a superset of the intersection
 //
-// See also: ZonoBundle::interval
+// See also: interval
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026

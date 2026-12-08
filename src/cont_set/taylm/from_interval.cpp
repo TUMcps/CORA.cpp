@@ -1,17 +1,22 @@
-// from_interval - the from_interval of Taylm
+// from_interval - the Taylor models of the coordinates of a box
+//
+// Coordinate i is the model mid_i + rad_i a_i of its center and its radius: one variable per
+// coordinate. A zero center or radius adds no term.
 //
 // Syntax:
-//           res = Taylm::from_interval(I);
-//           res = Taylm::from_interval(I, max_order);
+//           x = Taylm::from_interval(I);
+//           x = Taylm::from_interval(I, max_order);
 //
 // Inputs:
-//           I - an Interval
-//           max_order - a int
+//           I - a bounded box of dimension n, not empty and not a batch (Error::wrong_value
+//             otherwise)
+//           max_order - the highest degree of the polynomial part, at least 1 (Error::wrong_value
+//             otherwise); default 6
 //
 // Outputs:
-//           res - a std::vector<Taylm>
+//           x - the n models over the n variables, a list
 //
-// See also: taylm
+// See also: from_zonotope, evaluate
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026

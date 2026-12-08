@@ -1,14 +1,16 @@
-// con_zonotope - the constrained zonotope of a zonotope bundle, as CORA's zonoBundle.conZonotope
+// con_zonotope - the constrained zonotope of a zonotope bundle
+//
+// The first member is intersected exactly with the others in order (ConZonotope::intersect). The
+// result is the same set as the bundle.
 //
 // Syntax:
-//           ConZonotope cz = bundle.con_zonotope();
+//           cz = bundle.con_zonotope();
 //
 // Inputs:
-//           -
+//           bundle - a zonotope bundle of dimension n
 //
 // Outputs:
-//           cz - the first member intersected exactly with the others in order
-//             (ConZonotope::intersect)
+//           cz - the constrained zonotope of the intersection of the members
 //
 // See also: ConZonotope::intersect, interval
 

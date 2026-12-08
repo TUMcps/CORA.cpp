@@ -1,17 +1,21 @@
-// norm - the norm of the empty set, as CORA's contSet.norm returns it
+// norm - the norm of the empty set
 //
-// CORA has no emptySet.norm_; its norm catches the failure and returns -Inf for the empty set.
+// The supremum of the norms over no point is -Inf, whatever the norm.
 //
 // Syntax:
-//           Tensor v = static_cast<const ContSet &>(E).norm();
+//           v = E.norm();
+//           v = E.norm(type);
+//           v = E.norm(type, method);
 //
 // Inputs:
-//           type, method - as ContSet::norm; neither changes the value
+//           E - the empty set
+//           type - the norm, a Tensor::Norm; does not change the value
+//           method - any string; does not change the value
 //
 // Outputs:
-//           v - -Inf, a number (): the supremum of the norms over no point
+//           v - -Inf, a number ()
 //
-// See also: radius, Interval::norm
+// See also: ball_radius, Interval::norm
 
 // Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026

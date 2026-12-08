@@ -1,14 +1,14 @@
-// display - the text that describes the whole space, as CORA's fullspace.display
+// display - the text that describes the whole space
 //
 // Syntax:
-//           std::string text = F.display();
+//           text = F.display();
 //           std::cout << F;
 //
 // Inputs:
-//           -
+//           F - the whole space of dimension n
 //
 // Outputs:
-//           text - its class and dimension, "fullspace" and "- dimension: n"
+//           text - the class name and the dimension, "fullspace\n- dimension: n\n"
 //
 // See also: EmptySet::display, Interval::display
 

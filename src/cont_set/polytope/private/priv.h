@@ -206,9 +206,6 @@ Tensor priv_place(const Tensor &M, int64_t N, const std::vector<int64_t> &dims, 
 /// [0_k, A, b/2] <= b/2 (right), the equalities likewise (half_scaled_left, half_scaled_right).
 Polytope::Constraints priv_half_scaled(const Polytope::Constraints &C, int64_t k, bool left);
 
-/// The polytope of a box (n) (CORA's interval/polytope.m for the interval's rows).
-Polytope priv_polytope_of_interval(const Interval &I);
-
 } // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

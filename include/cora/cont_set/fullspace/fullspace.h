@@ -1,13 +1,29 @@
-// fullspace - the class of the whole space R^n, as CORA's fullspace
+// fullspace - the class of the whole space R^n
+//
+//           F = R^n
 //
 // A set that holds only its dimension n. Immutable: every operation returns a new set. n = 0 is
-// allowed, as in CORA, which refuses the operations that need a point of R^0
-// (Error::not_supported). A point p is the interval [p, p] wherever a set is an operand.
+// allowed; the operations that need a point of R^0 raise Error::not_supported. A point p is the
+// interval [p, p] wherever a set is an operand.
 //
 // Syntax:
 //           Fullspace F(n);
 //           Fullspace F = Fullspace::inf(n);
-//           Set R = M * F;
+//           Fullspace F = Fullspace::enclose_points(points);
+//           Fullspace F = Fullspace::generate_random(rng);
+//           Fullspace F = Fullspace::generate_random(rng, n);
+//
+// Inputs:
+//           n - the dimension, an integer >= 0
+//           points - points (..., N, n)
+//           rng - the generator of the random numbers
+//
+// Outputs:
+//           F - the whole space of n dimensions; the one of the dimension of the points; a random
+//             one has the dimension n, or a random integer in 1..10 if n is not given
+//
+// Operators:
+//           M * F (linear_map), s * F, F * s
 //
 // See also: cora/cont_set/cont_set.h, cora/cont_set/interval/interval.h
 
@@ -42,6 +58,7 @@ class Rng;
 namespace cora::sets {
 
 class EmptySet;
+class Polytope;
 
 /// The whole space R^n.
 class Fullspace : public detail::DimensionSet {
@@ -56,15 +73,21 @@ class Fullspace : public detail::DimensionSet {
     explicit Fullspace(int64_t n);
 
 
+    // Conversions ---------------------------------------------------------------------------------
+
+    /// The polytope without constraints of the dimension of the set: the whole space.
+    Polytope polytope() const;
+
+
     // Operations ----------------------------------------------------------------------------------
 
-    /// The radius of the smallest ball around the set: Inf, NaN in R^0 (CORA's radius).
+    /// The radius of the smallest ball around the set: Inf, NaN in R^0.
     double ball_radius() const;
 
-    /// The smallest box around the set (CORA's box): the set itself.
+    /// The smallest box around the set: the set itself.
     Fullspace box() const;
 
-    /// The complement (CORA's not; `not` is a C++ keyword): the empty set of the dimension.
+    /// The complement: the empty set of the dimension.
     EmptySet complement() const;
 
     /// Whether the set contains S: always. tol relaxes nothing, but is checked; default: the
@@ -80,17 +103,17 @@ class Fullspace : public detail::DimensionSet {
     /// The convex hull with S: the whole space.
     Fullspace convex_hull(const ContSet &S) const;
 
-    /// The whole space of the dimension of the points (..., N, n) (CORA's enclosePoints).
+    /// The whole space of the dimension of the points (..., N, n) .
     static Fullspace enclose_points(const Tensor &points);
 
-    /// The whole space of dimension n, or of a random dimension in 1..10 (CORA's randi(10)) from
-    /// rng if dimension is not given (CORA's generateRandom).
+    /// The whole space of dimension n, or of a random dimension in 1..10 from rng if dimension is
+    /// not given.
     static Fullspace generate_random(Rng &rng, std::optional<int64_t> dimension = std::nullopt);
 
-    /// The whole space of n dimensions (CORA's fullspace.Inf).
+    /// The whole space of n dimensions.
     static Fullspace inf(int64_t n);
 
-    /// The intersection with S (CORA's and_): S.
+    /// The intersection with S: S.
     Set intersect(const Set &S) const;
 
     /// Whether the set is bounded: only in R^0.
@@ -112,12 +135,12 @@ class Fullspace : public detail::DimensionSet {
     /// as contains.
     bool isequal(const ContSet &S, Tol tol = std::nullopt) const;
 
-    /// The set in N >= n dimensions, the new ones unbounded (CORA's lift_): the whole space of N
-    /// dimensions. dims (0-based, one position per dimension) is checked and otherwise unused.
+    /// The set in N >= n dimensions, the new ones unbounded: the whole space of N dimensions. dims
+    /// (0-based, one position per dimension) is checked and otherwise unused.
     Fullspace lift(int64_t N, const std::vector<int64_t> &dims) const;
 
-    /// The image under a matrix M (CORA's mtimes): the whole space of dimension m, or an interval
-    /// with the zero rows of M at 0. An enclosure when M has not full row rank.
+    /// The image under a matrix M: the whole space of dimension m, or an interval with the zero
+    /// rows of M at 0. An enclosure when M has not full row rank.
     Set linear_map(const Tensor &M) const;
 
     /// The image of the whole space under an interval matrix.
@@ -127,16 +150,16 @@ class Fullspace : public detail::DimensionSet {
     /// (an EmptySet or an empty interval). Error::not_supported in R^0, unless S is an EmptySet.
     Set plus(const ContSet &S) const;
 
-    /// The set in N dimensions with the new ones at 0 (CORA's projectHighDim_), the whole space
-    /// again: so only N = n, as CORA, which refuses every other N with Error::not_defined ("cannot
-    /// bound new dimensions at 0"). proj is checked as the dims of lift.
+    /// The set in N dimensions with the new ones at 0, the whole space again: so only N = n; every
+    /// other N is Error::not_defined (the new dimensions cannot be bounded at 0). proj is checked
+    /// as the dims of lift.
     Fullspace project_high_dim(int64_t N, const std::vector<int64_t> &proj) const;
 
-    /// Whether the set is also a set of CORA's type (CORA's representsa_): true for "interval",
-    /// "convexSet" and "fullspace", false for the others; tol is checked.
+    /// Whether the set is also a set of the class type: true for "interval", "convexSet" and
+    /// "fullspace", false for the others; tol is checked.
     bool representsa(const std::string &type, Tol tol = std::nullopt) const;
 
-    /// The volume: Inf, NaN in R^0 (CORA's volume_).
+    /// The volume: Inf, NaN in R^0.
     double volume() const;
 
   protected:

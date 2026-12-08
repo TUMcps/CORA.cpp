@@ -1,10 +1,10 @@
-// vertices_3d - the vertices of the empty set in space, as CORA's emptySet.vertices_
+// vertices_3d - the vertices of the empty set in space
 //
 // Syntax:
 //           V = E.vertices_3d();
 //
 // Inputs:
-//           -
+//           E - the empty set
 //
 // Outputs:
 //           V - no list of points: the set has no vertex

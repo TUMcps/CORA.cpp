@@ -1,16 +1,19 @@
-// lift - the whole space in a space of higher dimension, as CORA's fullspace.lift_
+// lift - the whole space in a space of more dimensions
 //
-// CORA does not check dims, CORA.cpp as Interval::lift.
+// The new dimensions are unbounded, as the old ones: the result is R^N. The positions dims are
+// checked (Interval::lift does the same) and not used otherwise.
 //
 // Syntax:
-//           Fullspace R = F.lift(N, dims);
+//           R = F.lift(N, dims);
 //
 // Inputs:
-//           N - the dimension of the new space, N >= n
-//           dims - the position (0-based) of each dimension of F in it
+//           F - the whole space of dimension n
+//           N - the dimension of the space, N >= n
+//           dims - the coordinates (0-based) of the n dimensions of F in the larger space, n
+//             entries
 //
 // Outputs:
-//           R - R^N: the new dimensions are unbounded, as the old ones already are
+//           R - the whole space of N dimensions
 //
 // See also: Interval::lift
 

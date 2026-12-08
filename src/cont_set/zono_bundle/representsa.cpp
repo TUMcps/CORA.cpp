@@ -1,19 +1,40 @@
 // representsa - whether a zonotope bundle is also a set of another type
 //
-// "origin" and "emptySet" are decided on the constrained zonotope (a linear program); "interval":
-// every member is a box, or the dimension is one (CORA tests the first member in every round);
-// "conZonotope", "polytope", "polyZonotope", "zonoBundle", "convexSet", "conPolyZono", "levelSet":
-// true; "halfspace", "hyperplane", "probZonotope", "fullspace": false. "point", "zonotope",
-// "capsule", "ellipsoid", "conHyperplane", "parallelotope" and "polygon" are Error::not_supported,
-// as in CORA. The converted set is not returned. Not a batch.
+// "origin" and "emptySet" are decided on the constrained zonotope by a linear program. "interval"
+// is true if every member is a box, if the bundle is empty or if the dimension is 1. The types that
+// every bundle is give true, the types that none is give false, and the types that cannot be judged
+// are refused. The converted set is not returned. Not a batch.
 //
 // Syntax:
-//           bool res = bundle.representsa(type);
-//           bool res = bundle.representsa(type, tol);
+//           res = bundle.representsa(type);
+//           res = bundle.representsa(type, tol);
 //
 // Inputs:
-//           type - CORA's name of a set type
-//           tol - what counts as zero; default: the repository tolerance
+//           bundle - a zonotope bundle of dimension n, not a batch
+//           type - the class to compare with:
+//             "origin"         decided by a linear program
+//             "emptySet"       decided by a linear program
+//             "interval"       every member is a box, or the bundle is empty, or n = 1
+//             "conZonotope"    always
+//             "conPolyZono"    always
+//             "convexSet"      always
+//             "levelSet"       always
+//             "polyZonotope"   always
+//             "polytope"       always
+//             "zonoBundle"     always
+//             "fullspace"      never
+//             "halfspace"      never
+//             "hyperplane"     never
+//             "probZonotope"   never
+//             "capsule"        Error::not_supported
+//             "conHyperplane"  Error::not_supported
+//             "ellipsoid"      Error::not_supported
+//             "parallelotope"  Error::not_supported
+//             "point"          Error::not_supported
+//             "polygon"        Error::not_supported
+//             "zonotope"       Error::not_supported
+//             any other string is Error::wrong_value
+//           tol - what counts as zero; default: the repository tolerance (docs/architecture.md)
 //
 // Outputs:
 //           res - whether the set is exactly such a set

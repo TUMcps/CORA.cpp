@@ -1,24 +1,32 @@
-// representsa - the representsa of ConPolyZono
+// representsa - whether a constrained polynomial zonotope is also a set of another type
+//
+// Only two types are decided: a point, and the empty set. Every other type is not supported.
 //
 // Syntax:
-//           res = C.representsa(type);
-//           res = C.representsa(type, tol_arg);
+//           res = cPZ.representsa(type);
+//           res = cPZ.representsa(type, tol);
 //
 // Inputs:
-//           type - a std::string
-//           tol_arg - a Tol
+//           cPZ - a constrained polynomial zonotope of dimension n
+//           type - the class to compare with:
+//             "point"     no generator in either block
+//             "emptySet"  the constraint has no monomial and some right-hand side of b is not 0
+//                         up to tol (so a row reads 0 = b)
+//             any other string is Error::not_supported
+//           tol - what counts as zero; default: the repository tolerance (docs/architecture.md)
 //
 // Outputs:
-//           res - a bool
+//           res - whether the set is exactly such a set
 //
-// See also: con_poly_zono
+// See also: empty, origin
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: a member of ConPolyZono, split from con_poly_zono.cpp
+// CORA authors: Mark Wetzlinger, Niklas Kochdumper
+// CORA: contSet/@conPolyZono/representsa_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

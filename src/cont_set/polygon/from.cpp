@@ -1,16 +1,17 @@
-// from - a two-dimensional set as a polygon, as CORA's polygon(S)
+// from - a set of the plane as a polygon
 //
-// The outline of the set (ContSet::vertices, counter-clockwise), cut into convex pieces if
-// it is not convex; a polygon is itself.
+// The outline of the set (ContSet::vertices, counter-clockwise), cut into convex pieces if it is
+// not convex; a polygon is returned as it is. Raises Error::dimension_mismatch if the set is not
+// two-dimensional and Error::not_supported for a batch.
 //
 // Syntax:
-//           Polygon pgon = Polygon::from(Z);
+//           pgon = Polygon::from(S);
 //
 // Inputs:
-//           S - a set of two dimensions, bounded, not a batch
+//           S - a set of dimension 2, bounded, not a batch
 //
 // Outputs:
-//           pgon - the polygon of its outline
+//           pgon - the polygon of the outline of S
 //
 // See also: polygon, vertices
 

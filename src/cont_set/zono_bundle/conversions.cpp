@@ -1,6 +1,19 @@
-// conversions - the constructors of ZonoBundle that only forward to another set class
+// conversions - the constructors of a zonotope bundle from another set
 //
-// See also: zono_bundle
+// Each forwards to the member of the other set that computes the bundle.
+//
+// Syntax:
+//           ZonoBundle bundle(cz);
+//           ZonoBundle bundle(P);
+//
+// Inputs:
+//           cz - a constrained zonotope of dimension n
+//           P - a bounded polytope of dimension n
+//
+// Outputs:
+//           bundle - the zonotope bundle of the set, the same set
+//
+// See also: zono_bundle, ConZonotope::zono_bundle, Polytope::zono_bundle
 
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026

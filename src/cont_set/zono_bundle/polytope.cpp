@@ -1,13 +1,12 @@
-// polytope - the halfspace form of a zonotope bundle, as CORA's zonoBundle.polytope
+// polytope - the halfspace form of a zonotope bundle
 //
-// The intersection of the polytopes of the members, each the facets of the zonotope (CORA's
-// polytope(Z)); the constraints of the members are stacked. Not a batch.
+// The intersection of the polytopes of the members, each the facets of its zonotope. Not a batch.
 //
 // Syntax:
-//           Polytope P = bundle.polytope();
+//           P = bundle.polytope();
 //
 // Inputs:
-//           -
+//           bundle - a zonotope bundle of dimension n, not a batch
 //
 // Outputs:
 //           P - the same set as {x | A x <= b}

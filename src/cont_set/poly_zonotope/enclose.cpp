@@ -1,21 +1,28 @@
-// enclose - a polynomial zonotope that contains the hull of two, as CORA's enclose
+// enclose - a polynomial zonotope that contains the segments between the points of two sets
 //
-// With the same factors and exponents the hull is exact in the factors: the generators
-// (G + G2)/2 and (G - G2)/2 and (c - c2)/2 on a new factor t in [-1, 1] give the points between the
-// two sets at t. Otherwise the identifiers are merged and every generator [c, G] of each set is
-// taken on t = 0 and t = 1, the constants joining the center. The independent generators are
-// those of the enclosing zonotope.
+// The result is the set of the points
+//
+//           (1 + t)/2 x + (1 - t)/2 y,   t in [-1, 1]
+//
+// for x in pZ and y in S. If both sets have the same factors and exponents, x and y take the same
+// factor values: the generators (G + G2)/2 and (G - G2)/2 and the vector (c - c2)/2 stand on the
+// new factor t. Otherwise the identifiers are merged, each generator of [c, G] of pZ is taken at
+// t^0 and t^1, those of S at t^0 and -t^1, and the constants join the center. The independent
+// generators are those of the enclosure of the two independent parts as zonotopes. The new factor
+// has an identifier above those of both sets.
 //
 // Syntax:
-//           S = pZ.enclose(pZ2);
+//           E = pZ.enclose(S);
 //
 // Inputs:
-//           pZ2 - a polynomial zonotope of the same dimension
+//           pZ - a polynomial zonotope of dimension n
+//           S - a polynomial zonotope of dimension n
 //
 // Outputs:
-//           S - encloses the segments between the points of both
+//           E - the polynomial zonotope that contains the segments; Error::dimension_mismatch if
+//             the dimensions differ
 //
-// See also: zonotope
+// See also: convex_hull, linear_combination
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
@@ -47,14 +54,14 @@ namespace cora::sets {
 
 namespace {
 
-/// The independent generators of the enclosure of the independent parts (CORA: zonotope enclose).
+/// The independent generators of the enclosure of the independent parts, as two zonotopes.
 Tensor aux_independent(const PolyZonotope &A, const PolyZonotope &B) {
     const Tensor zero = A.center().zeros_like();
     const Zonotope Z1(zero, A.independent_generators()), Z2(zero, B.independent_generators());
     return Z1.enclose(Z2).generators();
 }
 
-/// The set with the independent generators as CORA's zonotope enclose gives them, the zero column
+/// The set with the independent generators of the zonotope enclosure, the zero column
 /// of the center difference included (the constructor drops it).
 PolyZonotope aux_keep_independent(const PolyZonotope &body, const Tensor &GI) {
     return {body.center(), body.generators(), GI, body.exponents(), body.ids(), detail::Verbatim{}};

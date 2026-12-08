@@ -1,19 +1,33 @@
-// polygon - the class of polygons, possibly non-convex regions of the plane, as CORA's polygon
+// polygon - the class of polygons, possibly non-convex regions of the plane
 //
-// A list of convex pieces, each a Polytope in vertex form (p, 2), denoting their union, as
-// CORALean's Polygon; a boundary (CORA's polyshape) is split into convex pieces. The maps, sums and
-// predicates are CORALean's, bit for bit at nearest; the Boolean operations, the area and the
-// centroid clip the pieces exactly. Immutable, not a batch; holes are not supported yet.
+//           G = P_1 u ... u P_k,  P_i convex polygons in R^2
+//
+// A list of convex pieces, each a Polytope in vertex form (p, 2), whose union is the region. A
+// boundary is cut into convex pieces. The maps, sums and predicates act on the pieces and are
+// conservative where noted (convexity, equality); the Boolean operations, the area and the centroid
+// clip the pieces exactly up to rounding. Immutable and not a batch. Holes are not available (a
+// region inside another is refused), nor compact, removeCollinearPoints, minkDiff, quadMap,
+// hausdorffDist, enclosePoints, expandBoundaries and generateRandom.
 //
 // Syntax:
+//           Polygon pgon(pieces);
 //           Polygon pgon(V);
-//           Polygon pgon({P1, P2});
-//           Polygon pgon = Polygon::from(Z);
+//           Polygon pgon = Polygon::from(S);
+//           Polygon pgon = Polygon::empty();
+//           Polygon pgon = Polygon::empty(n);
 //
-// Not ported:
-//           holes (not supported yet: a region inside another is refused), compact,
-//           removeCollinearPoints, minkDiff, quadMap, hausdorffDist, enclosePoints,
-//           expandBoundaries, generateRandom
+// Inputs:
+//           pieces - convex polytopes of two dimensions, bounded, none a batch; a halfspace
+//             polytope is kept by its vertices; none: the empty polygon
+//           V - the boundary (p, 2), one vertex per row, in either orientation; NaN rows separate
+//             regions; a convex boundary is one piece, a simple non-convex one is cut into convex
+//             pieces (ear clipping, merged greedily)
+//           S - a set of dimension 2, bounded, not a batch
+//           n - the dimension, 2
+//
+// Outputs:
+//           pgon - the union of the pieces; the region inside the boundary; the region of the
+//             outline of S, cut into convex pieces if S is not convex; the empty polygon (no piece)
 //
 // See also: cora/cont_set/polytope/polytope.h, cora/cont_set/cont_set.h
 
@@ -59,13 +73,13 @@ class Polygon : public ContSet {
 
     // Construction --------------------------------------------------------------------------------
 
-    /// The union of convex pieces of the plane (CORALean's Polygon.ofPieces): polytopes of two
-    /// dimensions, each bounded; a halfspace polytope is kept by its vertices. None: the empty set.
+    /// The union of convex pieces of the plane: polytopes of two dimensions, each bounded; a
+    /// halfspace polytope is kept by its vertices. None: the empty set.
     explicit Polygon(const std::vector<Polytope> &pieces);
 
-    /// The region inside the boundary V (p, 2), one vertex per row, in either orientation (CORA's
-    /// polygon(V)); NaN rows separate regions. A convex boundary is one piece, a simple
-    /// non-convex one is cut into convex pieces (ear clipping, merged greedily).
+    /// The region inside the boundary V (p, 2), one vertex per row, in either orientation; NaN rows
+    /// separate regions. A convex boundary is one piece, a simple non-convex one is cut into convex
+    /// pieces (ear clipping, merged greedily).
     explicit Polygon(const Tensor &V);
 
 
@@ -83,40 +97,39 @@ class Polygon : public ContSet {
 
     // Operations ----------------------------------------------------------------------------------
 
-    /// Whether the polygon holds all the points (..., 2): some vertex triangle of a piece holds
-    /// each (CORALean's containsPoint). tol: as CORA's, only 0 is modelled (default: unset).
+    /// Whether the polygon holds all the points (..., 2), one flag for all of them: some vertex
+    /// triangle of a piece holds each. Only tol = 0 is available (default: unset).
     bool contains(const Tensor &p, Tol tol = std::nullopt) const;
 
-    /// The convex hull of the pieces (CORA's convHull_ and polytope(pgon)): the vertex polytope of
-    /// the vertices of every piece, in their order.
+    /// The convex hull of the pieces: the vertex polytope of the vertices of every piece, in their
+    /// order.
     Polytope convex_hull() const;
 
     /// The polygon as a polytope, if it is convex.
     Polytope polytope() const;
 
-    /// The empty polygon (CORA's polygon.empty(2)): no piece; n must be 2.
+    /// The empty polygon: no piece; n must be 2.
     static Polygon empty(int64_t n = 2);
 
-    /// A two-dimensional set as a polygon (CORA's polygon(S)): its outline, cut into convex
-    /// pieces if it is not convex.
+    /// A two-dimensional set as a polygon: its outline, cut into convex pieces if it is not convex.
     static Polygon from(const ContSet &S);
 
-    /// The intersection (CORA's and_): every pair of pieces clipped, exactly up to rounding.
+    /// The intersection: every pair of pieces clipped, exactly up to rounding.
     Polygon intersect(const Polygon &S) const;
 
-    /// Whether the polygon is convex: no piece, or one piece holds all (CORALean's isConvex);
-    /// true means convex, false may still be convex.
+    /// Whether the polygon is convex: no piece, or one piece holds all; true means convex, false
+    /// may still be convex.
     bool is_convex() const;
 
     /// Whether the polygons meet: false only if every pair of pieces is separated strictly along
-    /// the normal of a vertex difference (CORALean's isDisjoint).
+    /// the normal of a vertex difference.
     bool is_intersecting(const Polygon &S, Tol tol = std::nullopt) const;
 
-    /// Whether every piece of each polygon lies in a piece of the other (CORALean's
-    /// isequalPieces): true means the same region; false may still be the same region.
+    /// Whether every piece of each polygon lies in a piece of the other: true means the same
+    /// region; false may still be the same region.
     bool isequal(const Polygon &S, Tol tol = std::nullopt) const;
 
-    /// The convex hulls of every pair of pieces, one of each (CORA's linComb).
+    /// The convex hulls of every pair of pieces, one of each.
     Polygon linear_combination(const Polygon &S) const;
 
     /// The Minkowski sum with a polygon (every pair of pieces, all vertex sums) or a point (2).
@@ -125,23 +138,24 @@ class Polygon : public ContSet {
     /// The polygon shifted by the point p.
     Polygon plus(const Tensor &p) const;
 
-    /// Whether the polygon is also a set of the CORA type: "emptySet" (no piece has a vertex).
+    /// Whether the polygon is also a set of the class type: "emptySet" (no piece has a vertex) or
+    /// "polygon".
     bool representsa(const std::string &type, Tol tol = std::nullopt) const;
 
-    /// The difference (CORA's subtract and mldivide): every piece cut by the pieces of S.
+    /// The difference: every piece cut by the pieces of S.
     Polygon set_difference(const Polygon &S) const;
 
-    /// The pieces themselves (CORA's splitIntoConvexSets), each convex.
+    /// The pieces themselves, each convex.
     std::vector<Polytope> split_into_convex_sets() const;
 
-    /// Triangles that cover the polygon without overlap (CORA's triangulation): the fan of the
-    /// hull of every piece, after the pieces are made disjoint.
+    /// Triangles that cover the polygon without overlap: the fan of the hull of every piece, after
+    /// the pieces are made disjoint.
     std::vector<Polytope> triangulation() const;
 
-    /// The union (CORA's or): the pieces of both.
+    /// The union: the pieces of both.
     Polygon unite(const Polygon &S) const;
 
-    /// The area of the region (CORA's volume_): the pieces made disjoint by clipping, summed.
+    /// The area of the region: the pieces made disjoint by clipping, summed.
     double volume() const;
 
   protected:

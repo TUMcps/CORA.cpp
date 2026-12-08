@@ -1,25 +1,50 @@
-// poly_zonotope - the constructors of a polynomial zonotope, checked, as CORA's polyZonotope
+// poly_zonotope - the constructors of a polynomial zonotope, checked
 //
-// The constructor checks the shapes, merges the dependent generators with equal exponents and
-// drops the generators that are zero (CORA's removeRedundantExponents and the zero columns). A
-// zonotope or a box gives dependent generators with E = I.
+//           pZ = {c + sum_j (prod_i a_i^E[j][i]) g_j + sum_k b_k gi_k | a_i, b_k in [-1, 1]}
+//
+// The constructor checks the shapes, adds the dependent generators of equal exponents and drops the
+// generators that are zero (also the zero independent ones). The constructor with the tag
+// detail::Normalized takes exponents that are distinct already and drops the zero generators only;
+// the one with detail::Verbatim keeps every generator as given. A zonotope or a box gives dependent
+// generators with E = I. The sets of other classes are refused: conversions.cpp.
 //
 // Syntax:
 //           PolyZonotope pZ(c, G, GI, E, id);
+//           PolyZonotope pZ(c, G, GI, E, id, detail::Normalized{});
+//           PolyZonotope pZ(c, G, GI, E, id, detail::Verbatim{});
 //           PolyZonotope pZ(Z);
 //           PolyZonotope pZ(I);
+//           PolyZonotope pZ(cz);
+//           PolyZonotope pZ(C);
+//           PolyZonotope pZ(ell);
+//           PolyZonotope pZ(P);
+//           PolyZonotope pZ(bundle);
+//           PolyZonotope pZ = PolyZonotope::empty(n);
+//           PolyZonotope pZ = PolyZonotope::origin(n);
 //
 // Inputs:
 //           c - center (n)
-//           G - dependent generators (n, h)
-//           GI - independent generators (n, q)
-//           E - the exponents of the h generators over p factors
-//           id - the p identifiers
+//           G - dependent generators (h, n), one per row
+//           GI - independent generators (q, n), one per row
+//           E - exponents (h, p): E[j][i] is the exponent of the factor i in the generator j,
+//             nonnegative integers
+//           id - identifiers of the p factors (p), integers
+//           Z - a zonotope of dimension n, not a batch
+//           I - a box of dimension n, not empty
+//           cz - a constrained zonotope: Error::not_supported
+//           C - a capsule: Error::not_supported
+//           ell - an ellipsoid: Error::not_supported
+//           P - a polytope: Error::not_supported
+//           bundle - a zonotope bundle: Error::not_supported
+//           n - the dimension
 //
 // Outputs:
-//           pZ - the polynomial zonotope
+//           pZ - the polynomial zonotope with center c, dependent generators G, independent
+//             generators GI, exponents E and identifiers id; the one of Z or I, whose generators
+//             are dependent with E = I and the identifiers 1, 2, ...; the set {0} (origin); empty
+//             raises Error::not_supported
 //
-// See also: zonotope, exact_plus
+// See also: empty, origin, conversions, Zonotope::poly_zonotope
 //
 // References:
 //    [1] N. Kochdumper, M. Althoff. "Sparse polynomial zonotopes: a novel set representation for
@@ -38,12 +63,9 @@
 
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cont_set/poly_zonotope/private/priv.h"
-#include "cora/cont_set/capsule/capsule.h"
-#include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "cora/cont_set/polytope/polytope.h"
-#include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
@@ -183,37 +205,6 @@ PolyZonotope::PolyZonotope(Tensor c, Tensor G, Tensor GI, Exponents E, std::vect
                            detail::Verbatim)
     : ContSet(kClassId), c_(std::move(c)), G_(std::move(G)), GI_(std::move(GI)), E_(std::move(E)),
       id_(std::move(id)) {}
-
-
-// From the other sets -----------------------------------------------------------------------------
-
-PolyZonotope::PolyZonotope(const Zonotope &Z) : PolyZonotope(Z.poly_zonotope()) {}
-
-PolyZonotope::PolyZonotope(const ConZonotope &)
-    : PolyZonotope(detail::refuse_conversion<PolyZonotope>(
-          "PolyZonotope(ConZonotope): CORA converts through the vertices of the polytope "
-          "(contSet/@conZonotope/polyZonotope.m)")) {}
-
-PolyZonotope::PolyZonotope(const Capsule &)
-    : PolyZonotope(detail::refuse_conversion<PolyZonotope>(
-          // the next step of the same case
-          "PolyZonotope(Capsule): CORA parametrizes the capsule by "
-          "Taylor models (contSet/@capsule/polyZonotope.m)")) {}
-
-PolyZonotope::PolyZonotope(const Ellipsoid &)
-    : PolyZonotope(detail::refuse_conversion<PolyZonotope>(
-          "PolyZonotope(Ellipsoid): CORA parametrizes the ellipsoid by Taylor models "
-          "(contSet/@ellipsoid/polyZonotope.m)")) {}
-
-PolyZonotope::PolyZonotope(const Polytope &)
-    : PolyZonotope(detail::refuse_conversion<PolyZonotope>(
-          "PolyZonotope(Polytope): CORA converts through the "
-          "vertices (contSet/@polytope/polyZonotope.m)")) {}
-
-PolyZonotope::PolyZonotope(const ZonoBundle &)
-    : PolyZonotope(detail::refuse_conversion<PolyZonotope>(
-          "PolyZonotope(ZonoBundle): CORA converts through the vertices of the polytope "
-          "(contSet/@zonoBundle/polyZonotope.m)")) {}
 
 } // namespace cora::sets
 

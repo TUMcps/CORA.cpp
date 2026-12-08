@@ -1,16 +1,20 @@
-// embedded - the embedded of Taylm
+// embedded - a Taylor model over more variables
+//
+// The model with room for some variables before and after its own: every monomial gets exponent 0
+// for the new variables, the polynomial and the remainder stay.
 //
 // Syntax:
-//           res = T.embedded(before, after);
+//           W = T.embedded(before, after);
 //
 // Inputs:
-//           before - a int64_t
-//           after - a int64_t
+//           T - a Taylor model over k variables
+//           before - the number of new variables in front of the variables of T
+//           after - the number of new variables behind them
 //
 // Outputs:
-//           res - a Taylm
+//           W - the same model over before + k + after variables
 //
-// See also: taylm
+// See also: from_zonotope_and_box
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026

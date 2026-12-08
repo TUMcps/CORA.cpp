@@ -1,21 +1,23 @@
-// linear_map - the image under a matrix or an interval matrix, as CORA's mtimes
+// linear_map - the image of a polynomial zonotope under a matrix or an interval matrix
 //
-// A matrix maps the center and the generators and keeps the factors. An interval matrix
-// [M] = Mc + [-R, R] maps the center and the generators by Mc and adds the independent generators
-// diag(R s) with s = |center| + radius of the box of the set, as CORA's intervalMatrix mtimes
-// (Mc is CORA's 0.5 (sup + inf), not Interval::center: it keeps an infinite entry).
+// A matrix M maps the center and the generators and keeps the factors: the image is exact. An
+// interval matrix [M] = Mc + [-R, R] maps the center and the generators by Mc, the center of its
+// bounds (an infinite bound stays infinite), and adds the independent generators diag(R s), where s
+// is |center| + radius of the box of the set per coordinate: the image is an enclosure.
 //
 // Syntax:
 //           S = pZ.linear_map(M);
 //           S = pZ.linear_map(Mint);
 //
 // Inputs:
-//           M - a matrix (k, n), or an interval matrix with (k, n) bounds
+//           pZ - a polynomial zonotope of dimension n
+//           M - a matrix (k, n); Error::dimension_mismatch if it has not n columns
+//           Mint - an interval matrix with bounds (k, n); Error::dimension_mismatch otherwise
 //
 // Outputs:
-//           S - the image (exact for a matrix, an enclosure for an interval matrix)
+//           S - the image, of dimension k: exact for M, an enclosure for Mint
 //
-// See also: enclose
+// See also: plus, enclose
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026

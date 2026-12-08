@@ -1,17 +1,17 @@
-// from - a zonotope or a box as a zonotope bundle, as CORA's zonoBundle(Z) conversions
+// from - a zonotope or a box as a zonotope bundle
 //
-// A bundle of one member; a member of CORA.cpp is a zonotope, so a box goes through its zonotope.
+// A bundle of one member. A member is a zonotope, so a box goes through its zonotope.
 //
 // Syntax:
-//           ZonoBundle bundle = ZonoBundle::from(Z);
-//           ZonoBundle bundle = ZonoBundle::from(I);
+//           bundle = ZonoBundle::from(Z);
+//           bundle = ZonoBundle::from(I);
 //
 // Inputs:
-//           Z - a zonotope
-//           I - a box (nonempty)
+//           Z - a zonotope of dimension n
+//           I - a box of dimension n, not empty (Error::not_supported otherwise)
 //
 // Outputs:
-//           bundle - the same set
+//           bundle - the same set, one member
 //
 // See also: ZonoBundle::ZonoBundle, Interval::zonotope
 

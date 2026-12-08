@@ -1,20 +1,29 @@
-// representsa - whether the empty set is also a set of another type, as emptySet.representsa_
+// representsa - whether the empty set is also a set of another class
 //
-// False for "origin", "point", "halfspace", "hyperplane", "parallelotope", "probZonotope" and
-// "fullspace". "levelSet" (not supported by CORA either) and "polygon" (CORA's switch has no
-// case) are Error::not_supported. The converted set (CORA's second output) is not returned: use
-// the conversions.
+// The empty set is a member of every class that has an empty set, and no member of the classes that
+// need a point: the answer depends on the type only. Raises Error::wrong_value for an unknown type
+// and Error::not_supported for "levelSet" and "polygon". The set converted to the type is not
+// returned: use the conversions.
 //
 // Syntax:
-//           bool res = E.representsa(type);
-//           bool res = E.representsa(type, tol);
+//           b = E.representsa(type);
+//           b = E.representsa(type, tol);
 //
 // Inputs:
-//           type - CORA's name of a set type ("origin", "point", "emptySet", "capsule", ...)
-//           tol - checked and relaxes nothing; default: the repository tolerance
+//           E - the empty set
+//           type - the class to compare with:
+//             "capsule", "conPolyZono", "conHyperplane",    true
+//             "conZonotope", "ellipsoid", "interval", "polytope",true
+//             "polyZonotope", "zonoBundle", "zonotope",     true
+//             "emptySet", "convexSet",                      true
+//             "origin", "point", "halfspace", "hyperplane", false
+//             "parallelotope", "probZonotope", "fullspace", false
+//             "levelSet", "polygon",                        Error::not_supported
+//           tol - nonnegative; checked, changes nothing; default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
-//           res - true for every type that has an empty member, and for "convexSet"
+//           b - whether the empty set is such a set
 //
 // See also: Fullspace::representsa, Interval::representsa
 

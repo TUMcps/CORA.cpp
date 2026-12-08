@@ -1,17 +1,21 @@
-// exact_plus - the sum of two polynomial zonotopes that share their factors, as CORA's exactPlus
+// exact_plus - the sum of two polynomial zonotopes that share their factors
 //
-// Equal identifiers are the same factor in both sets, so the dependency between the summands
-// stays: the sum of x and -x is {0} if both are the same polynomial zonotope. The exponent
-// matrices are extended to the union of the identifiers and the generators join.
+// Equal identifiers are the same factor in both sets, so the dependency between the summands stays:
+// a set and its negative with the same identifiers sum to {0}. The exponents of both sets are
+// extended to the union of the identifiers and the generators join. The result is a subset of the
+// Minkowski sum.
 //
 // Syntax:
-//           S = pZ.exact_plus(pZ2);
+//           S = pZ.exact_plus(S2);
 //
 // Inputs:
-//           pZ2 - a polynomial zonotope of the same dimension
+//           pZ - a polynomial zonotope of dimension n
+//           S2 - a polynomial zonotope of dimension n
 //
 // Outputs:
-//           S - the sum, a subset of plus
+//           S - the sum, a subset of plus: the generators of both sets over the union of the
+//             identifiers, equal exponents added by the constructor; Error::dimension_mismatch if
+//             the dimensions differ
 //
 // See also: plus
 

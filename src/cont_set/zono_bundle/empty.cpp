@@ -1,12 +1,13 @@
-// empty - the empty zonotope bundle of n dimensions, as CORA's zonoBundle.empty
+// empty - the empty zonotope bundle of n dimensions
 //
-// CORA's is one zonotope whose center has no column, which a zonotope of CORA.cpp cannot be.
+// A bundle has no member without a center of n entries, so the empty set is two members that share
+// no point: the zonotope {0} and the zonotope {e_1}, without generators.
 //
 // Syntax:
-//           ZonoBundle bundle = ZonoBundle::empty(n);
+//           bundle = ZonoBundle::empty(n);
 //
 // Inputs:
-//           n - dimension, n >= 1
+//           n - the dimension, n >= 1 (Error::wrong_value otherwise)
 //
 // Outputs:
 //           bundle - the two zonotopes {0} and {e_1}, which have no point in common

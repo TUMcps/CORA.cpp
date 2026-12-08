@@ -1,17 +1,17 @@
-// volume - the volume of the whole space, as CORA's fullspace.volume_
+// volume - the volume of the whole space
 //
-// NaN in R^0, as CORA (CORALean has Inf there and claims nothing).
+// The Lebesgue measure of R^n is Inf; in R^0 the result is NaN.
 //
 // Syntax:
-//           double v = F.volume();
+//           v = F.volume();
 //
 // Inputs:
-//           -
+//           F - the whole space of dimension n
 //
 // Outputs:
-//           v - Inf, the Lebesgue measure of R^n
+//           v - Inf, or NaN for n = 0
 //
-// See also: radius, EmptySet::volume
+// See also: ball_radius, EmptySet::volume
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026

@@ -33,12 +33,16 @@
 // ORACLE: contSet/@conPolyZono/polyZonotope.m
 // ORACLE: contSet/@conPolyZono/isequal.m
 // ORACLE: contSet/@conPolyZono/representsa_.m
+// ORACLE: contSet/@zonotope/conPolyZono.m
+// ORACLE: contSet/@conZonotope/conPolyZono.m
+// ORACLE: contSet/@interval/conPolyZono.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_poly_zono_oracle_testing.h"
 #include "cora/cont_set/con_poly_zono/con_poly_zono.h"
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
+#include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/con_poly_zono.h"
@@ -80,6 +84,9 @@ int main() {
         oracle::check("polyZonotope", ConPolyZono(P), lean::ConPolyZono::from_poly_zonotope(P));
         const ConZonotope cz = rnd.con_zonotope(3, 5, 2);
         oracle::check("conZonotope", ConPolyZono(cz), lean::ConPolyZono::from_con_zonotope(cz));
+        const cora::sets::Interval box = rnd.box(3);
+        oracle::check("interval", ConPolyZono(box),
+                      lean::ConPolyZono::from_zonotope(box.zonotope()));
         oracle::check("origin", ConPolyZono::origin(3), lean::ConPolyZono::origin(3));
         oracle::check("empty", ConPolyZono::empty(3), lean::ConPolyZono::empty(3));
     });

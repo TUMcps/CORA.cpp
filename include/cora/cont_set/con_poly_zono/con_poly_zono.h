@@ -1,17 +1,44 @@
-// con_poly_zono - the class of constrained polynomial zonotopes, as CORA's conPolyZono
+// con_poly_zono - the class of constrained polynomial zonotopes
 //
-// The set is { poly(a, b) | a in [-1, 1]^p, b in [-1, 1]^q, A mu(a) = b }: a polynomial zonotope
-// poly (center c, dependent generators G with exponents E over the factors id, independent
-// generators GI) and polynomial constraints on its dependent factors, a PolyLevelSet (CORA's A, b,
-// EC), as CORALean's ConPolyZono composes them. Stored as one set (no batch); the operations follow
-// CORALean's float definitions in its order of operations, so the lean backend matches the oracle
-// bit for bit; no merge happens unless an operation says so (compact, reduce).
+//           cPZ = {c + sum_j a^E_j g_j + sum_k b_k gi_k | a_i, b_k in [-1, 1], A mu(a) = b}
+//
+// The dependent generators g_j carry the monomials a^E_j = prod_i a_i^E[j][i] of the factors a_i,
+// the independent ones gi_k the factors b_k. The constraint holds the equations A mu(a) = b on the
+// monomials mu_t(a) = prod_i a_i^EC[t][i] of the dependent factors. The set is stored as the
+// polynomial zonotope of c, G, E, GI and id, and the polynomial constraints A, b, EC. It is a
+// single set (no batch). An operation merges nothing unless it says so (compact, reduce).
 //
 // Syntax:
 //           ConPolyZono cPZ(c, G, E, A, b, EC, GI, id);
 //           ConPolyZono cPZ(poly, cons);
-//           ConPolyZono cPZ(Z);   ConPolyZono cPZ(poly);   ConPolyZono cPZ(cz);   ConPolyZono
-//           cPZ(I);
+//           ConPolyZono cPZ(Z);
+//           ConPolyZono cPZ(poly);
+//           ConPolyZono cPZ(cz);
+//           ConPolyZono cPZ(I);
+//           ConPolyZono cPZ = ConPolyZono::empty(n);
+//           ConPolyZono cPZ = ConPolyZono::origin(n);
+//
+// Inputs:
+//           c - center (n)
+//           G - dependent generators (h, n), one per row
+//           E - exponents (h, p) of the dependent generators over the p factors
+//           A - coefficients of the constraint monomials (m, q), one row per equation
+//           b - right-hand sides of the constraints (m)
+//           EC - exponents (q, p) of the q constraint monomials
+//           GI - independent generators (r, n), one per row
+//           id - identifiers of the p factors (p)
+//           poly - a polynomial zonotope of dimension n
+//           cons - the polynomial constraints on the p factors of poly
+//             (Error::wrong_input_in_constructor if their number differs)
+//           Z - a zonotope of dimension n, not a batch
+//           cz - a constrained zonotope of dimension n, not a batch
+//           I - a box of dimension n, not empty and not an interval matrix
+//           n - the dimension
+//
+// Outputs:
+//           cPZ - the constrained polynomial zonotope of the data, kept as given; the one of Z, cz
+//             or I, whose generators are dependent on the identity exponents; the one of poly
+//             without constraint; the empty set (the constraint 0 = 1); the set {0}
 //
 // See also: poly_zonotope/poly_zonotope.h, poly_level_set/poly_level_set.h
 //
@@ -75,39 +102,25 @@ class ConPolyZono : public ContSet {
     /// The polynomial zonotope poly constrained by cons (on the dependent factors of poly).
     ConPolyZono(PolyZonotope poly, PolyLevelSet cons);
 
-    /// A zonotope (its generators dependent, identity exponents), a polynomial zonotope (no
-    /// constraint), a constrained zonotope (its rows A x = b on the identity monomials) and a box
-    /// (through its zonotope, a generator per side), as CORA's conPolyZono(S).
-    explicit ConPolyZono(const Zonotope &Z);
-
-    /// The constrained polynomial zonotope of a polynomial zonotope, without constraints.
-    explicit ConPolyZono(const PolyZonotope &poly);
-
-    /// The constrained polynomial zonotope of a constrained zonotope.
-    explicit ConPolyZono(const ConZonotope &cz);
-
-    /// The constrained polynomial zonotope of a box.
-    explicit ConPolyZono(const Interval &I);
-
 
     // Basic ---------------------------------------------------------------------------------------
 
-    /// The parts: the polynomial zonotope and the constraint.
+    /// The polynomial zonotope part of the set.
     const PolyZonotope &poly_part() const noexcept { return poly_; }
 
     /// The polynomial equality constraints of the set.
     const PolyLevelSet &constraints() const noexcept { return cons_; }
 
-    /// CORA's fields c, G, E, GI, id, A, b and EC.
+    /// The center c (n).
     const Tensor &c() const noexcept { return poly_.center(); }
 
-    /// The dependent generators G, one per column or row of the polynomial zonotope.
+    /// The dependent generators G (h, n), one per row.
     const Tensor &generators() const noexcept { return poly_.generators(); }
 
     /// The exponent matrix E of the dependent generators.
     const Exponents &exponents() const noexcept { return poly_.exponents(); }
 
-    /// The independent generators GI.
+    /// The independent generators GI (q, n), one per row.
     const Tensor &independent_generators() const noexcept { return poly_.independent_generators(); }
 
     /// The identifiers of the factors.
@@ -122,76 +135,88 @@ class ConPolyZono : public ContSet {
     /// The exponent matrix R of the constraint monomials.
     const Exponents &constraint_exponents() const noexcept { return cons_.exponents(); }
 
-    /// The set without its constraint (CORALean's polyZonotope, a superset).
+    /// The set without its constraint, a superset.
     PolyZonotope poly_zonotope() const { return poly_; }
 
 
     // Conversions ---------------------------------------------------------------------------------
 
+    /// The set of a zonotope: its generators dependent on the identity exponents, no constraint.
+    explicit ConPolyZono(const Zonotope &Z);
+
+    /// The set of a polynomial zonotope, without a constraint.
+    explicit ConPolyZono(const PolyZonotope &poly);
+
+    /// The set of a constrained zonotope: its rows A x = b on the identity monomials.
+    explicit ConPolyZono(const ConZonotope &cz);
+
+    /// The set of a box: its zonotope with a generator per side, no constraint.
+    explicit ConPolyZono(const Interval &I);
+
     /// A zonotope that holds the set: the dependent and the independent generators side by side,
-    /// the constraint dropped (CORALean's zonotope).
+    /// the constraint dropped.
     Zonotope zonotope() const;
 
 
     // Operations ----------------------------------------------------------------------------------
 
-    /// The Cartesian product, each set on its own factors (CORA's cartProd).
+    /// The Cartesian product, each set on its own factors.
     ConPolyZono cart_prod(const ConPolyZono &S) const;
 
     /// The generators of equal exponents merged, then the monomials, then the factors no block
-    /// reads dropped (CORA's compact_ "all", CORALean's order); tol is checked and unused.
+    /// reads dropped; tol is checked and unused.
     ConPolyZono compact(const std::optional<std::string> &method = std::nullopt,
                         Tol tol = std::nullopt) const;
 
-    /// The convex hull (CORA's convHull_): n + 1 weighted copies of the linear combination, the
+    /// A set that holds the convex hull: n + 1 weighted copies of the linear combination, the
     /// weights summing to one; the independent generators are made dependent first.
     ConPolyZono convex_hull(const ConPolyZono &S) const;
 
-    /// The empty set of dimension n, as a constrained polynomial zonotope.
+    /// The empty set of dimension n: the constraint 0 = 1.
     static ConPolyZono empty(int64_t n);
 
-    /// The sum over the same factors (CORA's exactPlus): both sets have the identifiers of this one
-    /// and the same constraint; the generators join.
+    /// The sum over the same factors: both sets have the identifiers of this one and the same
+    /// constraint; the generators join.
     ConPolyZono exact_plus(const ConPolyZono &S) const;
 
     /// The set at the factor id restricted to val, a sub-box of [-1, 1]: the factor becomes
-    /// center + radius * a in the generators and in the rows (CORA's getSubset).
+    /// center + radius * a in the generators and in the rows.
     ConPolyZono get_subset(int64_t id, const Interval &val) const;
 
-    /// The intersection (CORA's and_): the independent generators become dependent, and the rows
-    /// G1 a1 - G2 a2 = c2 - c1 pin the two points together (CORALean's intersection).
+    /// The intersection: the independent generators become dependent, and the rows
+    /// G1 a1 - G2 a2 = c2 - c1 pin the two points together.
     ConPolyZono intersect(const ConPolyZono &S) const;
 
-    /// The independent generators as dependent ones on new factors (CORALean's dependent).
+    /// The independent generators as dependent ones on new factors.
     ConPolyZono dependent() const;
 
-    /// Whether the stored data agree within tol, field by field (CORA's isequal at tol 0).
+    /// Whether the stored data agree within tol, field by field.
     bool isequal(const ConPolyZono &S, Tol tol = std::nullopt) const;
 
-    /// The set in N dimensions with state i at position dims[i] (CORA's lift_, a permutation).
+    /// The set in N dimensions with state i at position dims[i]: a permutation.
     ConPolyZono lift(int64_t N, const std::vector<int64_t> &dims) const;
 
-    /// The points (1 - t)/2 x + (1 + t)/2 y, x in this set, y in S (CORA's linComb).
+    /// The points (1 + t)/2 x + (1 - t)/2 y, x in this set, y in S, t in [-1, 1].
     ConPolyZono linear_combination(const ConPolyZono &S) const;
 
     /// M * cPZ for a matrix M (k, n): exact, the constraint stays.
     ConPolyZono linear_map(const Tensor &M) const;
 
-    /// The set {0} and the empty set (the row 0 = 1) of n dimensions.
+    /// The set {0} of n dimensions.
     static ConPolyZono origin(int64_t n);
 
     /// The Minkowski sum: with a constrained polynomial zonotope its factors and constraint join
-    /// on blocks; a zonotope or a point (n) joins the independent part (CORA's plus).
+    /// on blocks.
     ConPolyZono plus(const ConPolyZono &S) const;
 
-    /// The sum with a zonotope, as a constrained polynomial zonotope.
+    /// The sum with a zonotope, which joins the independent part.
     ConPolyZono plus(const Zonotope &Z) const;
 
     /// The set shifted by the point v.
     ConPolyZono plus(const Tensor &v) const;
 
-    /// At most order * n generators (CORA's reduce "girard"): compact, then the generators of the
-    /// two blocks ranked by ||g||_1 - ||g||_inf; the (order - 1) n first stay, the rest is a box.
+    /// At most order * n generators: compact, then the generators of the two blocks ranked by
+    /// ||g||_1 - ||g||_inf; the (order - 1) n first stay, the rest is a box.
     ConPolyZono reduce(int order = 1) const;
 
     /// Whether the set is a point (type "point": no generator in either block) or empty (type
@@ -199,21 +224,21 @@ class ConPolyZono : public ContSet {
     bool representsa(const std::string &type, Tol tol = std::nullopt) const;
 
     /// The halves of the box I (default: interval()) along coordinate dim, each intersected with
-    /// the set (CORA's split at one dimension).
+    /// the set.
     std::pair<ConPolyZono, ConPolyZono>
     split(int64_t dim, const std::optional<Interval> &I = std::nullopt) const;
 
-    /// The halves a in [-1, 0] and [0, 1] of the factor id (CORA's splitDepFactor).
+    /// The halves a in [-1, 0] and [0, 1] of the factor id.
     std::pair<ConPolyZono, ConPolyZono> split_dep_factor(int64_t id) const;
 
-    /// The halves along the factor of the largest summed squared length (CORA's splitLongestGen);
-    /// a set without factors twice.
+    /// The halves along the factor of the largest summed squared length; a set without factors
+    /// twice.
     std::pair<ConPolyZono, ConPolyZono> split_longest_gen() const;
 
   protected:
     // Implementation of ContSet -------------------------------------------------------------------
 
-    // The ContSet interface, as CORA's methods of the same names
+    // The ContSet interface
     int64_t dim_impl() const override { return c().shape()[0]; }
     Tensor center_impl() const override { return c(); }
     Set reduce_impl(int order) const override { return reduce(order); }

@@ -71,7 +71,9 @@
 namespace cora::sets {
 
 class Capsule;
+class ConPolyZono;
 class Ellipsoid;
+class Polytope;
 class Zonotope;
 
 /// The box {x | inf <= x <= sup} of a lower and an upper bound, batched, or a box of matrices.
@@ -126,10 +128,18 @@ class Interval : public ContSet {
     /// the ball covers the half-widths of the other edges. Not empty, not an interval matrix.
     Capsule capsule() const;
 
+    /// The box as a constrained polynomial zonotope: the zonotope of the box with one generator per
+    /// side, each on a factor of its own, no constraint. Not empty, not an interval matrix.
+    ConPolyZono con_poly_zono() const;
+
     /// The ellipsoid that holds the box: the center of the box and Q = k diag(r^2) for the radii r,
     /// widened to 5e-3 unless they are 0, and the number k of nonzero radii. Method "inner" and a
     /// box with a flat edge need an SDP: Error::not_supported.
     Ellipsoid ellipsoid(const std::string &method = "outer") const;
+
+    /// The polytope of the halfspaces x <= sup and -x <= -inf, without the rows of an infinite
+    /// offset; the empty box gives the empty polytope. An interval matrix is Error::wrong_value.
+    Polytope polytope() const;
 
     /// The zonotope with the center c and the generators diag(r), r the radius reaching both ends
     /// from c; the generators of zero radius are dropped (those of zero radius in every member of

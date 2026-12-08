@@ -1,22 +1,26 @@
-// zonotope - the zonotope of ConPolyZono
+// zonotope - a zonotope that contains a constrained polynomial zonotope
+//
+// The center and the generators of both blocks, side by side: the exponents and the constraint
+// are dropped, so the zonotope contains the set.
 //
 // Syntax:
-//           res = C.zonotope();
+//           Z = cPZ.zonotope();
 //
 // Inputs:
-//           -
+//           cPZ - a constrained polynomial zonotope of dimension n
 //
 // Outputs:
-//           res - a Zonotope
+//           Z - the zonotope with the center c and the generators [G; GI] (h + q, n)
 //
-// See also: con_poly_zono
+// See also: interval
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   02-December-2026
 // Reviewed:      04-December-2026 (Tobias Ladner)
 
-// CORA.cpp only: a member of ConPolyZono, split from con_poly_zono.cpp
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conPolyZono/zonotope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

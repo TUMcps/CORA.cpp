@@ -94,6 +94,7 @@ void bind_empty_set(py::module_ &m) {
                 return E.linear_map(tensor_of(M, "the matrix"));
             },
             py::arg("M"), docs::EmptySet_linear_map)
+        .def("polytope", &EmptySet::polytope, docs::EmptySet_polytope)
         .def("project_high_dim", &EmptySet::project_high_dim, py::arg("N"), py::arg("proj"),
              docs::EmptySet_project_high_dim)
         .def_static("generate_random", &EmptySet::generate_random, py::arg("rng"),

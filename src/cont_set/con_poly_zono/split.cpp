@@ -1,21 +1,23 @@
-// split - the halves of a constrained polynomial zonotope along a coordinate, as CORA's split
+// split - the two halves of a constrained polynomial zonotope along a coordinate
 //
-// The box I (default: interval()) is cut at the middle of side dim, (inf + sup) / 2 as CORALean's
-// splitAt; each half is a zonotope of one generator per side (CORALean's Interval.zonotope),
-// made a constrained polynomial zonotope and intersected with the set (CORALean's splitWith).
+// The box I (default: the box of the set) is cut at the middle of its side dim. Each half is the
+// zonotope of the part of the box, one generator per side, made a constrained polynomial zonotope
+// and intersected with the set.
 //
 // Syntax:
 //           [S1, S2] = cPZ.split(dim);
 //           [S1, S2] = cPZ.split(dim, I);
 //
 // Inputs:
-//           dim - the coordinate (0-based)
-//           I - a box that holds the set
+//           cPZ - a constrained polynomial zonotope of dimension n
+//           dim - the coordinate to cut, 0-based, in 0..n-1 (Error::wrong_value otherwise)
+//           I - a box of dimension n that contains the set; default: the box of the set
 //
 // Outputs:
-//           S1, S2 - the lower and the upper half
+//           S1 - the lower half
+//           S2 - the upper half
 //
-// See also: con_poly_zono.h
+// See also: split_dep_factor, split_longest_gen
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026

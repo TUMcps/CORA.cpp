@@ -1,21 +1,26 @@
-// compact - a polynomial zonotope without zero generators and unused factors, as CORA's compact_
+// compact - a polynomial zonotope in canonical form: no constant generator, no unused factor
 //
-// The constructor already merges equal exponents and drops zero generators; compact also removes
-// the factors that no generator uses (CORA's methods "states" and "exponentMatrix"), and moves
-// the generators of exponent 0 to the center.
+// The generators whose exponents are all 0 are constants and move to the center. The factors that
+// no generator uses leave the exponents and the identifiers. The constructor of the result merges
+// the generators of equal exponents and drops those that are zero. The set does not change.
 //
 // Syntax:
 //           S = pZ.compact();
-//           S = pZ.compact("all");
-//           S = pZ.compact("all", tol);
+//           S = pZ.compact(method);
+//           S = pZ.compact(method, tol);
 //
 // Inputs:
-//           -
+//           pZ - a polynomial zonotope of dimension n
+//           method - which generators go:
+//             "all" (default)   the constants, the zero generators, the unused factors and the
+//                               merged equal exponents; any other string is Error::no_specific_alg
+//           tol - checked and unused; default: the repository tolerance (docs/architecture.md)
 //
 // Outputs:
-//           S - the same set in canonical form
+//           S - the same set, center (n), dependent generators (h', n), independent generators (q',
+//             n)
 //
-// See also: reduce
+// See also: compact_gens, reduce
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026

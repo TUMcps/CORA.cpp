@@ -1,14 +1,15 @@
-// replace - a zonotope bundle with one member replaced, as CORA's zonoBundle.replace
+// replace - a zonotope bundle with one member replaced
 //
 // Syntax:
-//           ZonoBundle R = bundle.replace(index, Z);
+//           R = bundle.replace(index, Z);
 //
 // Inputs:
-//           index - the member to replace (0-based)
-//           Z - the new member, of the dimension and batch shape of the bundle
+//           bundle - a zonotope bundle of dimension n
+//           index - the member to replace, 0-based, in 0..k-1 (Error::wrong_value otherwise)
+//           Z - the new member, of dimension n and the batch shape of the bundle
 //
 // Outputs:
-//           R - the bundle with member `index` replaced by Z
+//           R - the bundle with the member index replaced by Z
 //
 // See also: ZonoBundle::ZonoBundle
 

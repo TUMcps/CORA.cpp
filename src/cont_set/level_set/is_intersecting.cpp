@@ -1,25 +1,28 @@
-// is_intersecting - whether a level set may meet a set, as CORA's levelSet.isIntersecting_
+// is_intersecting - whether a level set may meet a set
 //
-// The type is "approx": the set is replaced by its box and the constraints are evaluated over
-// it. A '<=' row needs inf f below 0 up to within_tol, a '<' row inf f < 0, an '==' row
-// inf f <= 0 <= sup f (each up to within_tol); every row must pass. False is certain, true says
-// nothing. CORA tests an '==' row of a multi-constraint set like a '<' row (inf f < 0), which
-// misses a box that touches the level set at inf f = 0; here an '==' row is decided as stated
-// (docs/cora-differences.md).
+// The set is replaced by its box and the constraints are evaluated over it; every constraint must
+// pass. '<' needs the lower bound of f below 0, '<=' needs it below 0 up to tol, '==' needs the
+// lower bound below 0 and the upper bound above 0, each up to tol (docs/cora-differences.md). False
+// is certain, true says nothing (the box can be larger than the set). An empty set meets nothing.
+// Raises Error::dimension_mismatch if the dimensions differ.
 //
 // Syntax:
-//           res = ls.is_intersecting(S);
-//           res = ls.is_intersecting(S, tol);
-//           res = ls.is_intersecting(S, method);
-//           res = ls.is_intersecting(S, method, tol);
+//           b = L.is_intersecting(S);
+//           b = L.is_intersecting(S, tol);
+//           b = L.is_intersecting(S, method);
+//           b = L.is_intersecting(S, method, tol);
 //
 // Inputs:
-//           S - a set of the dimension of ls
-//           tol - the tolerance
-//           method - a string
+//           L - a level set of dimension n
+//           S - a set of dimension n
+//           method - how the test is decided:
+//             "exact" (default)   by the box of S
+//             "approx"            the same as "exact": the level set has one algorithm
+//           tol - the tolerance of the comparisons with 0; default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
-//           res - false if the set and the level set are disjoint
+//           b - false if the box of S and the level set are disjoint by this test
 //
 // See also: contains, fun_han
 //

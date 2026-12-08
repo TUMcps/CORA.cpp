@@ -1,13 +1,17 @@
-// intersect - the intersection of the empty set with a set, as CORA's emptySet.and_
+// intersect - the intersection of the empty set with a set
+//
+// Nothing lies in the empty set, so nothing lies in the intersection. Raises
+// Error::dimension_mismatch if the dimensions differ.
 //
 // Syntax:
-//           EmptySet R = E.intersect(S);
+//           R = E.intersect(S);
 //
 // Inputs:
-//           S - a set of the dimension of E
+//           E - the empty set of dimension n
+//           S - a set of dimension n
 //
 // Outputs:
-//           R - the empty set
+//           R - the empty set of dimension n
 //
 // See also: plus, is_intersecting
 

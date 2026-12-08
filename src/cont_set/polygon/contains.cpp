@@ -1,16 +1,19 @@
-// contains - whether a polygon holds points, as CORA's contains_
+// contains - whether a polygon holds points
 //
-// Each point lies in a vertex triangle of some piece (CORALean's Polygon.containsPoint: a left
-// turn a, b, c and the point on the inner side of each edge, at every ordered triple).
-// A boundary point counts. CORA's tol and the containment of sets are not ported.
+// A point is held if some vertex triangle of a piece holds it: a left turn a, b, c and the point on
+// the inner side of each edge, at every ordered triple of vertices. A point on the boundary counts.
+// Of several points, one flag is returned for all of them together. Only tol = 0 is available
+// (Error::not_supported otherwise); the containment of sets is not. Raises
+// Error::dimension_mismatch if the last dimension of the points is not 2.
 //
 // Syntax:
-//           bool b = pgon.contains(p);
-//           bool b = pgon.contains(p, tol);
+//           b = pgon.contains(p);
+//           b = pgon.contains(p, tol);
 //
 // Inputs:
+//           pgon - a polygon
 //           p - points (..., 2)
-//           tol - only 0 (default: unset)
+//           tol - only 0 is available; default: unset
 //
 // Outputs:
 //           b - whether all points lie in the polygon
@@ -24,6 +27,7 @@
 
 // CORA authors: Niklas Kochdumper
 // CORA: contSet/@polygon/contains_.m
+// CORALean: ContSet/Polygon/Float/Operations/ContainsPoint.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

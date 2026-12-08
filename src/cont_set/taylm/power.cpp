@@ -1,16 +1,17 @@
-// power - the integer power of a Taylor model, as CORA's taylm.power and mpower
+// power - the integer power of a Taylor model
 //
-// x^n by repeated products (squaring), so the dependency of the factors stays: (a - a)^2 is
-// exactly 0 up to the remainder. n = 0 gives 1.
+// The power x^n is built by repeated products (squaring), so the dependency of the factors stays:
+// (a - a)^2 is 0 up to the remainder. n = 0 gives the constant 1.
 //
 // Syntax:
 //           T = A.power(n);
 //
 // Inputs:
-//           n - an integer exponent, n >= 0
+//           A - a Taylor model
+//           n - the exponent, an integer, n >= 0 (Error::wrong_value otherwise)
 //
 // Outputs:
-//           T - the model
+//           T - the model of A^n, over the variables of A
 //
 // See also: times
 

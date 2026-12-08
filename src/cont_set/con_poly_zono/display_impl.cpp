@@ -1,22 +1,26 @@
-// display_impl - the display_impl of ConPolyZono
+// display_impl - the text that shows a constrained polynomial zonotope
+//
+// One line with the dimension and the numbers of dependent generators, factors, independent
+// generators, constraints and monomials.
 //
 // Syntax:
-//           res = C.display_impl();
+//           text = cPZ.display_impl();
 //
 // Inputs:
-//           -
+//           cPZ - a constrained polynomial zonotope of dimension n
 //
 // Outputs:
-//           res - a std::string
+//           text - the line "constrained polynomial zonotope of dimension n: ..."
 //
-// See also: con_poly_zono
+// See also: zonotope
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: a member of ConPolyZono, split from con_poly_zono.cpp
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conPolyZono/display.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

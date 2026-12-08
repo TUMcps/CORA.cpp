@@ -1,13 +1,13 @@
-// interval - the interval hull of the empty set, as CORA's emptySet.interval
+// interval - the interval hull of the empty set
 //
 // Syntax:
-//           Interval I = E.interval();
+//           I = E.interval();
 //
 // Inputs:
-//           -
+//           E - the empty set of dimension n
 //
 // Outputs:
-//           I - the empty interval of the dimension of the set
+//           I - the empty box of dimension n
 //
 // See also: Interval::empty
 

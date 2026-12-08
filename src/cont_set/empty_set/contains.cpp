@@ -1,23 +1,32 @@
-// contains - whether the empty set contains a set, as CORA's emptySet.contains_
+// contains - whether the empty set contains a set or points
+//
+// The empty set contains a set exactly if that set is empty, and it contains points exactly if
+// there are none (N = 0). The tolerance is checked and changes nothing. Of the points, one flag is
+// returned for all of them together. Raises Error::dimension_mismatch if the dimension of S, or the
+// last dimension of p, is not n.
 //
 // Syntax:
-//           bool b = E.contains(S);
-//           bool b = E.contains(S, tol);
-//           bool b = E.contains(S, method);
-//           bool b = E.contains(S, method, tol);
-//           bool b = E.contains(p);
-//           bool b = E.contains(p, tol);
-//           bool b = E.contains(p, method);
-//           bool b = E.contains(p, method, tol);
+//           b = E.contains(S);
+//           b = E.contains(S, tol);
+//           b = E.contains(S, method);
+//           b = E.contains(S, method, tol);
+//           b = E.contains(p);
+//           b = E.contains(p, tol);
+//           b = E.contains(p, method);
+//           b = E.contains(p, method, tol);
 //
 // Inputs:
-//           S - a set of the dimension of E
-//           p - points (..., n), one per row
-//           tol - nonnegative; CORA passes it on to the emptiness test; default: the repository one
-//           method - a string
+//           E - the empty set of dimension n
+//           S - a set of dimension n
+//           p - points (..., N, n)
+//           method - how containment is decided:
+//             "exact" (default)   decided exactly
+//             "approx"            the same as "exact": the empty set has one algorithm
+//           tol - nonnegative; checked, changes nothing; default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
-//           b - true if S is empty, and for points if there are none (no columns)
+//           b - whether S is empty; whether p has no points
 //
 // See also: isequal, Interval::contains
 

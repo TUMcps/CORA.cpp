@@ -1,15 +1,17 @@
-// project - the projection of a polynomial zonotope onto some dimensions
+// project - the projection of a polynomial zonotope onto some coordinates
 //
-// Exact: the rows of c, G and GI are picked, the factors stay.
+// The rows of the center and of both generator matrices are picked, so the projection is exact and
+// the factors stay.
 //
 // Syntax:
 //           S = pZ.project(dims);
 //
 // Inputs:
-//           dims - the 0-based dimensions to keep, in this order
+//           pZ - a polynomial zonotope of dimension n
+//           dims - the coordinates to keep, 0-based, in this order
 //
 // Outputs:
-//           S - the projection
+//           S - the projection, of dimension equal to the number of dims
 //
 // See also: linear_map
 

@@ -1,13 +1,15 @@
-// ball_radius - the radius of the smallest ball around the empty set, as CORA's emptySet.radius
+// ball_radius - the radius of the smallest ball around the empty set
+//
+// The set has no point, so the supremum of the norms is taken over nothing and the radius is 0.
 //
 // Syntax:
-//           double r = E.ball_radius();
+//           r = E.ball_radius();
 //
 // Inputs:
-//           -
+//           E - the empty set
 //
 // Outputs:
-//           r - 0, the supremum of the norms over no point
+//           r - 0
 //
 // See also: volume, Interval::ball_radius
 

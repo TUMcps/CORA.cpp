@@ -1,21 +1,25 @@
 // plus - the Minkowski sum of a polynomial zonotope with a zonotope, a box, a point or another set
 //
-// A zonotope, a box or a point joins the independent part. A polynomial zonotope adds its
-// dependent generators on new factors (the block diagonal of the exponents): its factors are not
-// those of this set; exact_plus shares equal identifiers.
+// A zonotope, a box or a point joins the independent part (a point moves the center). A polynomial
+// zonotope adds its dependent generators on new factors: its identifiers are shifted above those of
+// this set, so the exponents are block diagonal and the factors of the two sets are independent.
+// exact_plus shares equal identifiers instead.
 //
 // Syntax:
 //           S = pZ.plus(Z);
-//           S = pZ.plus(pZ2);
+//           S = pZ.plus(I);
 //           S = pZ.plus(v);
-//           S = pZ.plus(S);
+//           S = pZ.plus(S2);
 //
 // Inputs:
-//           Z, I, v, pZ2 - a zonotope, a box, a point (n) or a polynomial zonotope
-//           S - a PolyZonotope
+//           pZ - a polynomial zonotope of dimension n
+//           Z - a zonotope of dimension n, not a batch
+//           I - a box of dimension n
+//           v - a point (n)
+//           S2 - a polynomial zonotope of dimension n
 //
 // Outputs:
-//           S - the sum
+//           S - the sum; Error::dimension_mismatch if the dimensions differ
 //
 // See also: exact_plus
 

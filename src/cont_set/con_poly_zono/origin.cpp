@@ -1,22 +1,25 @@
-// origin - the origin of ConPolyZono
+// origin - the constrained polynomial zonotope {0}
+//
+// Center 0, no generators, no factors and no constraint.
 //
 // Syntax:
-//           res = ConPolyZono::origin(n);
+//           cPZ = ConPolyZono::origin(n);
 //
 // Inputs:
-//           n - a int64_t
+//           n - the dimension
 //
 // Outputs:
-//           res - a CORA_FROM_NUMBERS ConPolyZono
+//           cPZ - the set {0} of dimension n
 //
-// See also: con_poly_zono
+// See also: empty
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: a member of ConPolyZono, split from con_poly_zono.cpp
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@conPolyZono/origin.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

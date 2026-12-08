@@ -1,24 +1,31 @@
-// contains - the contains of PolyLevelSet
+// contains - whether points lie in the box and satisfy every row
+//
+// A point x lies in the set if its entries are in [-1, 1] up to tol and every row holds, |A mu_R(x)
+// - b| <= tol (the test of the level set of the rows). Of several points, one flag is returned for
+// all of them together. A system without rows contains every point of the box. Raises
+// Error::dimension_mismatch if the last dimension of x is not p.
 //
 // Syntax:
-//           res = P.contains(x);
-//           res = P.contains(x, tol);
+//           b = S.contains(x);
+//           b = S.contains(x, tol);
 //
 // Inputs:
-//           x - a Tensor
-//           tol - a Tol
+//           S - a constraint system on p factors
+//           x - points (..., p)
+//           tol - the tolerance of the box and of the rows; default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
-//           res - a bool
+//           b - whether all points are in the set
 //
-// See also: poly_level_set
+// See also: level_set, ConPolyZono::contains
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: a member of PolyLevelSet, split from poly_level_set.cpp
+// CORA.cpp only: an operation on the constraints of conPolyZono (CORA's fields A, b and EC)
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

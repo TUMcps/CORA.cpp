@@ -1,21 +1,22 @@
-// lift - a polynomial zonotope in a space of higher dimension, with its states at given positions
+// lift - a polynomial zonotope with its coordinates permuted
 //
-// dims has N positions, each used once: new dimensions would be unbounded, which no polynomial
-// zonotope represents. The factors and exponents stay; the center and every generator are
-// permuted (CORALean's reindex, exact). CORA's lift_ projects onto dims instead, the inverse
-// permutation, as for the zonotope (docs/cora-differences.md).
+// Coordinate i of the set becomes coordinate dims[i] of the result: dims has N positions, each used
+// once. New dimensions cannot be added, since they would be unbounded, which no polynomial zonotope
+// represents. The factors and exponents stay; the center and every generator are permuted, exactly.
+// This lifts as Zonotope::lift does (docs/cora-differences.md).
 //
 // Syntax:
 //           S = pZ.lift(N, dims);
 //
 // Inputs:
-//           N - the dimension of the new space
-//           dims - the position (0-based) of each state of pZ in it
+//           pZ - a polynomial zonotope of dimension N
+//           N - the dimension of the new space, equal to the dimension of pZ
+//           dims - the new position of each coordinate, 0-based, a permutation of 0..N-1
 //
 // Outputs:
-//           S - the set whose state dims[i] is state i of pZ
+//           S - the set whose coordinate dims[i] is coordinate i of pZ
 //
-// See also: project, zonotope lift
+// See also: project, Zonotope::lift
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026

@@ -35,6 +35,9 @@
 # CORA: contSet/@conPolyZono/representsa_.m
 # CORA: contSet/@conPolyZono/display.m
 # CORA: contSet/@conPolyZono/vertices_.m
+# CORA: contSet/@zonotope/conPolyZono.m
+# CORA: contSet/@conZonotope/conPolyZono.m
+# CORA: contSet/@interval/conPolyZono.m
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
@@ -63,6 +66,33 @@ class Bindings(unittest.TestCase):
         self.assertTrue(cora.sets.ConPolyZono.empty(2).representsa("emptySet"))
         self.assertTrue(cora.sets.ConPolyZono.origin(2).representsa("point"))
         self.assertIn("constrained", S.display())
+
+    # the conversions of a zonotope, a constrained zonotope and a box: the members and the constructor
+    def test_members_of_the_other_sets(self):
+        # a zonotope: the identity exponents, no constraint
+        Z = cora.sets.Zonotope(np.array([1.0, 2.0]), np.array([[1.0, 0.0], [0.5, 2.0]]))
+        S = Z.con_poly_zono()
+        np.testing.assert_array_equal(S.c, [1.0, 2.0])
+        np.testing.assert_array_equal(S.G, [[1.0, 0.0], [0.5, 2.0]])
+        np.testing.assert_array_equal(S.E, np.eye(2))
+        self.assertEqual(list(S.id), [1, 2])
+        self.assertEqual(S.A.shape[0], 0)
+        self.assertTrue(cora.sets.ConPolyZono(Z).isequal(S))
+        # a constrained zonotope: its row on the identity monomials
+        cz = cora.sets.ConZonotope(np.zeros(2), np.eye(2), np.array([[1.0, -1.0]]), np.array([0.5]))
+        C = cz.con_poly_zono()
+        np.testing.assert_array_equal(C.A, [[1.0, -1.0]])
+        np.testing.assert_array_equal(C.b, [0.5])
+        np.testing.assert_array_equal(C.EC, np.eye(2))
+        self.assertTrue(cora.sets.ConPolyZono(cz).isequal(C))
+        # a box: a generator per side, also one of radius 0
+        I = cora.sets.Interval(np.array([0.0, 1.0]), np.array([2.0, 1.0]))
+        B = I.con_poly_zono()
+        np.testing.assert_array_equal(B.c, [1.0, 1.0])
+        np.testing.assert_array_equal(B.G, [[1.0, 0.0], [0.0, 0.0]])
+        self.assertTrue(cora.sets.ConPolyZono(I).isequal(B))
+        with self.assertRaises(cora.errors.NotSupported):
+            cora.sets.Interval.empty(2).con_poly_zono()
 
     # the operations: each returns a set of the class
     def test_operations(self):

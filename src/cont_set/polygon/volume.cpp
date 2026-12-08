@@ -1,13 +1,13 @@
-// volume - the area of a polygon, as CORA's volume_
+// volume - the area of a polygon
 //
-// The pieces are made disjoint (every piece minus the earlier ones, by clipping) and their
-// areas summed (shoelace). CORALean bounds the area by the box's, so this is CORA.cpp's.
+// The pieces are made disjoint (each piece minus the earlier ones, by clipping) and the areas of
+// the parts are summed (shoelace formula).
 //
 // Syntax:
-//           double A = pgon.volume();
+//           A = pgon.volume();
 //
 // Inputs:
-//           -
+//           pgon - a polygon
 //
 // Outputs:
 //           A - the area of the region

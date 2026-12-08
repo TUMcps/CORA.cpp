@@ -1,22 +1,23 @@
-// intersect - the intersection of constrained polynomial zonotopes, as CORA's and_
+// intersect - the intersection of two constrained polynomial zonotopes
 //
-// Both sets are made dependent (their independent generators on new factors, CORALean's
-// dependent). The result is the first set on the factors of both, its generators padded by +0
-// rows, with the rows of both constraints and the n agreement rows G1' a1 - G2' a2 = c2 - c1 that
-// pin the two points together (CORALean's intersectionDep; -G2 as 0 - G2, so a zero stays +0).
+// Both sets are made dependent first: their independent generators become dependent generators on
+// new factors (dependent). The result is the first set on the factors of both, its generators
+// padded by +0 rows, with the rows of both constraints and n agreement rows G1' a1 - G2' a2 = c2 -
+// c1 that pin the two points together.
 //
 // Syntax:
 //           S = cPZ.intersect(cPZ2);
 //           T = cPZ.dependent();
 //
 // Inputs:
-//           cPZ2 - a constrained polynomial zonotope of the same dimension
+//           cPZ - a constrained polynomial zonotope of dimension n
+//           cPZ2 - a constrained polynomial zonotope of dimension n
 //
 // Outputs:
-//           S - the intersection
-//           T - the set without independent generators
+//           S - the intersection (Error::dimension_mismatch if the dimensions differ)
+//           T - the set with its independent generators made dependent: no independent generators
 //
-// See also: con_poly_zono.h
+// See also: plus, exact_plus
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026

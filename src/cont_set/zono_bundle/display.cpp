@@ -1,16 +1,18 @@
-// display - the text that describes a zonotope bundle, as CORA's zonoBundle.display
+// display - the text that shows a zonotope bundle
+//
+// The text names the set, gives the dimension and the number of members, and shows every member
+// indented as Zonotope::display shows it.
 //
 // Syntax:
-//           std::string text = bundle.display();
-//           std::cout << bundle;
+//           text = bundle.display();
 //
 // Inputs:
-//           -
+//           bundle - a zonotope bundle of dimension n
 //
 // Outputs:
-//           text - the dimension, the number of members and every member as Zonotope::display
+//           text - the lines "zonotope bundle", "- dimension", "- zonotopes" and each member
 //
-// See also: Zonotope::display, src/global/format.h
+// See also: Zonotope::display
 
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026

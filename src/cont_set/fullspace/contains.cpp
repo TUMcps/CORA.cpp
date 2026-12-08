@@ -1,18 +1,26 @@
-// contains - whether the whole space contains a set, as CORA's fullspace.contains_
+// contains - whether the whole space contains a set
+//
+// Every set of the dimension n lies in R^n; a point p is the interval [p, p]. The tolerance is
+// checked and changes nothing. Raises Error::dimension_mismatch if the dimensions differ and
+// Error::not_supported in R^0.
 //
 // Syntax:
-//           bool b = F.contains(S);
-//           bool b = F.contains(S, tol);
-//           bool b = F.contains(S, method);
-//           bool b = F.contains(S, method, tol);
+//           b = F.contains(S);
+//           b = F.contains(S, tol);
+//           b = F.contains(S, method);
+//           b = F.contains(S, method, tol);
 //
 // Inputs:
-//           S - a set of the dimension of F (points p: the interval [p, p])
-//           tol - checked and otherwise unused; default: the repository tolerance
-//           method - a string
+//           F - the whole space of dimension n
+//           S - a set of dimension n
+//           method - how containment is decided:
+//             "exact" (default)   decided exactly
+//             "approx"            the same as "exact": the whole space has one algorithm
+//           tol - nonnegative; checked, changes nothing; default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
-//           b - true; Error::not_supported in R^0, as CORA
+//           b - true
 //
 // See also: Interval::contains
 

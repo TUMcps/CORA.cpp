@@ -1,16 +1,15 @@
-// center - the center of the whole space, as CORA's fullspace.center
+// center - the center of the whole space
 //
-// CORA returns NaN in R^0, as MATLAB has no vector of length 0 there; CORA.cpp returns the empty
-// vector (0), as CORALean does.
+// The center is the origin. R^0 gives the vector without entries.
 //
 // Syntax:
-//           Tensor c = F.center();
+//           c = F.center();
 //
 // Inputs:
-//           -
+//           F - the whole space of dimension n
 //
 // Outputs:
-//           c - the origin (n)
+//           c - the origin, center (n)
 //
 // See also: interval
 

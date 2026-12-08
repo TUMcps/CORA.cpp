@@ -80,6 +80,7 @@ namespace cora::sets {
 class Polytope;
 
 class Capsule;
+class ConPolyZono;
 class ConZonotope;
 class Ellipsoid;
 class ZonoBundle;
@@ -185,6 +186,10 @@ class Zonotope : public ContSet {
     /// The capsule that holds the zonotope: its box in the basis of the left singular vectors of
     /// [-G, G], as a capsule, rotated back. Not a batch.
     Capsule capsule() const;
+
+    /// The zonotope as a constrained polynomial zonotope: its generators are dependent, with the
+    /// identity as exponents and the factors 1, ..., h; no independent generators, no constraint.
+    ConPolyZono con_poly_zono() const;
 
     /// The ellipsoid through the corners of a zonotope of n independent generators G: the center of
     /// the zonotope and Q = n G' G for the outer methods, G' G for the inner ones; a point gives

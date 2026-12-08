@@ -1,12 +1,12 @@
-// is_bounded - whether a polygon is bounded, as CORA's isBounded
+// is_bounded - whether a polygon is bounded
 //
-// Always: a finite union of bounded pieces.
+// A polygon is a finite union of bounded pieces.
 //
 // Syntax:
-//           bool b = pgon.is_bounded();
+//           b = pgon.is_bounded();
 //
 // Inputs:
-//           -
+//           pgon - a polygon
 //
 // Outputs:
 //           b - true

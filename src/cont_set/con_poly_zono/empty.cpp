@@ -1,22 +1,26 @@
-// empty - the empty of ConPolyZono
+// empty - the empty constrained polynomial zonotope
+//
+// The set has no generators and one constraint row of no monomial, the equation 0 = 1, which no
+// point satisfies.
 //
 // Syntax:
-//           res = ConPolyZono::empty(n);
+//           cPZ = ConPolyZono::empty(n);
 //
 // Inputs:
-//           n - a int64_t
+//           n - the dimension
 //
 // Outputs:
-//           res - a CORA_FROM_NUMBERS ConPolyZono
+//           cPZ - the empty set of dimension n
 //
-// See also: con_poly_zono
+// See also: origin, representsa
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: a member of ConPolyZono, split from con_poly_zono.cpp
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@conPolyZono/empty.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

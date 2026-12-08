@@ -1,24 +1,31 @@
-// isequal - the isequal of ConPolyZono
+// isequal - whether two constrained polynomial zonotopes have the same data
+//
+// The exponents of the generators and of the monomials must be equal; the center, the generators,
+// the independent generators, A and b must have the same shapes and agree entry by entry within
+// tol. Equal data denote one set; the converse need not hold.
 //
 // Syntax:
-//           res = C.isequal(S);
-//           res = C.isequal(S, tol_arg);
+//           res = cPZ.isequal(S);
+//           res = cPZ.isequal(S, tol);
 //
 // Inputs:
-//           S - a ConPolyZono
-//           tol_arg - a Tol
+//           cPZ - a constrained polynomial zonotope of dimension n
+//           S - a constrained polynomial zonotope
+//           tol - how far two entries may differ; default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
-//           res - a bool
+//           res - true if the data agree
 //
-// See also: con_poly_zono
+// See also: compact
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: a member of ConPolyZono, split from con_poly_zono.cpp
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conPolyZono/isequal.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

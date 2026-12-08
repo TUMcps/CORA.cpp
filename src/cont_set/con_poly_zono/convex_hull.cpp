@@ -1,20 +1,23 @@
-// convex_hull - the convex hull of constrained polynomial zonotopes, as CORA's convHull_
+// convex_hull - a constrained polynomial zonotope that contains the convex hull of two
 //
-// Both sets are made dependent, then combined (linear_combination); the hull is n + 1 copies of
-// that set, each on its own factors, weighted by w_j in [-1, 1] with sum_j w_j = 1 - (n + 1)
-// (CORALean's convHullSingle): the center (n + 1) c summed from the last copy, the generators
-// [c ... c | G ... G | G ... G], the weights' row last.
+// Both sets are made dependent and combined by linear_combination into a set X. The hull is n + 1
+// copies of X, each on its own factors, weighted by 1 + w_j with w_j in [-1, 1] and the constraint
+// sum_j w_j = 1 - (n + 1): the convex combinations of n + 1 points of X. The center is the (n + 1)
+// fold of the center of X, summed from the last copy; the generators are the center of X once per
+// weight, then the generators of X twice per copy, the second time times the weight.
 //
 // Syntax:
 //           S = cPZ.convex_hull(cPZ2);
 //
 // Inputs:
-//           cPZ2 - a constrained polynomial zonotope of the same dimension
+//           cPZ - a constrained polynomial zonotope of dimension n
+//           cPZ2 - a constrained polynomial zonotope of dimension n
 //
 // Outputs:
-//           S - a set that holds the convex hull
+//           S - a set that contains the convex hull; Error::dimension_mismatch if the dimensions
+//             differ
 //
-// See also: con_poly_zono.h
+// See also: linear_combination
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026

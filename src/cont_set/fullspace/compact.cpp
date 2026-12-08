@@ -1,16 +1,20 @@
-// compact - the whole space is its own compact form, as CORA's contSet.compact does for it
+// compact - the minimal representation of the whole space
+//
+// The whole space has no redundant data: the result is the set itself, and the arguments are not
+// read.
 //
 // Syntax:
-//           Set R = S.compact();
-//           Set R = S.compact(method);
-//           Set R = S.compact(method, tol);
+//           R = F.compact();
+//           R = F.compact(method);
+//           R = F.compact(method, tol);
 //
 // Inputs:
-//           method - a string; optional
-//           tol - a tolerance; optional
+//           F - the whole space
+//           method - any string; ignored
+//           tol - a tolerance; ignored
 //
 // Outputs:
-//           R - the set itself; method and tol are ignored, as CORA returns before reading them
+//           R - the set F
 //
 // See also: ContSet::compact
 

@@ -1,12 +1,13 @@
-// center - the center of a polynomial zonotope, as CORA's polyZonotope.center
+// center - the center of a polynomial zonotope
 //
-// The center c of the representation, not the center of the set (CORA's center).
+// The center c of the representation, the point of the set where every factor is 0. It is not the
+// midpoint of the set.
 //
 // Syntax:
 //           p = pZ.center();
 //
 // Inputs:
-//           -
+//           pZ - a polynomial zonotope of dimension n
 //
 // Outputs:
 //           p - the point c (n)

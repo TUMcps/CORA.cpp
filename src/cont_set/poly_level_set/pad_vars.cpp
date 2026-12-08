@@ -1,22 +1,27 @@
-// pad_vars - the pad_vars of PolyLevelSet
+// pad_vars - the constraint system on more factors
+//
+// The r new factors come after the old ones and occur in no monomial. Raises Error::wrong_value if
+// r is negative.
 //
 // Syntax:
-//           res = P.pad_vars(r);
+//           R = S.pad_vars(r);
 //
 // Inputs:
-//           r - a int64_t
+//           S - a constraint system on p factors
+//           r - the number of new factors, an integer >= 0
 //
 // Outputs:
-//           res - a PolyLevelSet
+//           R - the same rows on p + r factors
 //
-// See also: poly_level_set
+// See also: reindex_vars, cart_prod
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: a member of PolyLevelSet, split from poly_level_set.cpp
+// CORA.cpp only: an operation on the constraints of conPolyZono (CORA's fields A, b and EC)
+// CORALean: ContSet/PolyLevelSet/Float/Operations/PadVars.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

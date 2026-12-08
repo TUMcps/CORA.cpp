@@ -1,14 +1,17 @@
-// intersect - the intersection of the whole space with a set, as CORA's fullspace.and_
+// intersect - the intersection of the whole space with a set
+//
+// The whole space meets every set in that set. Raises Error::dimension_mismatch if the dimensions
+// differ.
 //
 // Syntax:
-//           Set R = F.intersect(S);
-//           Set R = F & S;
+//           R = F.intersect(S);
 //
 // Inputs:
-//           S - a set of the dimension of F (a point has no class here)
+//           F - the whole space of dimension n
+//           S - a set of dimension n
 //
 // Outputs:
-//           R - S itself: the whole space meets every set in that set
+//           R - the set S
 //
 // See also: Interval::intersect
 

@@ -1,18 +1,25 @@
-// is_intersecting - whether a set meets the empty set, as CORA's emptySet.isIntersecting_
+// is_intersecting - whether the empty set meets a set
+//
+// It meets none: the empty set has no point in common with any set. Raises
+// Error::dimension_mismatch if the dimensions differ.
 //
 // Syntax:
-//           bool b = E.is_intersecting(S);
-//           bool b = E.is_intersecting(S, tol);
-//           bool b = E.is_intersecting(S, method);
-//           bool b = E.is_intersecting(S, method, tol);
+//           b = E.is_intersecting(S);
+//           b = E.is_intersecting(S, tol);
+//           b = E.is_intersecting(S, method);
+//           b = E.is_intersecting(S, method, tol);
 //
 // Inputs:
-//           S - a set of the dimension of E
-//           tol - nonnegative, default: the repository tolerance; relaxes nothing here
-//           method - a string
+//           E - the empty set of dimension n
+//           S - a set of dimension n
+//           method - how the test is decided:
+//             "exact" (default)   decided exactly
+//             "approx"            the same as "exact": the empty set has one algorithm
+//           tol - nonnegative; checked, changes nothing; default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
-//           b - false: the empty set has no point in common with any set
+//           b - false
 //
 // See also: intersect, Interval::is_intersecting
 

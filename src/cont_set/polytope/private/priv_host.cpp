@@ -4,13 +4,12 @@
 //           HostH H = priv_host_h(P.constraints());
 //           Rows V = priv_polytope_vertices(P);
 //           bool full = priv_is_fullspace(P);
-//           Polytope B = priv_polytope_of_interval(I);
 //
 // Inputs:
 //           P - a single polytope (the host form), any polytope (the predicates)
 //
 // Outputs:
-//           R - the rows of the halfspaces and vertices, whether the set is R^n, a box's polytope
+//           R - the rows of the halfspaces and vertices, whether the set is R^n
 //
 // See also: priv_compact, priv_vertices
 
@@ -19,8 +18,7 @@
 // Last update:   25-November-2026
 // Reviewed:      ---
 
-// CORA.cpp only: MATLAB reads its matrices as they are; CORA's @interval/polytope.m is the
-//                polytope of a box
+// CORA.cpp only: MATLAB reads its matrices as they are
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -282,21 +280,6 @@ Polytope::Constraints priv_half_scaled(const Polytope::Constraints &C, int64_t k
                     : Tensor::concat({zeros, M, weight}, -1);
     };
     return {rows(C.A, C.b), C.b * 0.5, rows(C.Ae, C.be), C.be * 0.5};
-}
-
-
-// A box -------------------------------------------------------------------------------------------
-
-Polytope priv_polytope_of_interval(const Interval &I) {
-    const int64_t n = I.dim();
-    if (I.is_empty()) {
-        return Polytope::empty(n);
-    }
-    // x <= sup and -x <= -inf; the rows with an infinite offset are dropped by the constructor
-    const Tensor eye = identity_block(I.inf().expand_dims(-1), n);
-    // the negative identity as 0 - I, so that its zeros are +0 as in CORALean
-    const Tensor negative = zeros_block(I.inf().expand_dims(-1), n, n) - eye;
-    return {Tensor::concat({eye, negative}, -2), Tensor::concat({I.sup(), -I.inf()}, -1)};
 }
 
 } // namespace cora::sets

@@ -1,11 +1,15 @@
-// is_full_dim - whether the empty set has a nonempty interior, as CORA's emptySet.isFullDim
+// is_full_dim - whether the empty set has a nonempty interior
+//
+// It has not, for every tolerance.
 //
 // Syntax:
-//           bool b = E.is_full_dim();
-//           bool b = E.is_full_dim(tol);
+//           b = E.is_full_dim();
+//           b = E.is_full_dim(tol);
 //
 // Inputs:
-//           tol - ignored
+//           E - the empty set
+//           tol - nonnegative; checked, changes nothing; default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
 //           b - false

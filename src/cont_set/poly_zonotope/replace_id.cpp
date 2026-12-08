@@ -1,15 +1,18 @@
-// replace_id - a polynomial zonotope with renamed factors, as CORA's replaceId
+// replace_id - a polynomial zonotope with renamed factors
 //
-// The identifiers old_ids become new_ids; factors that end up with the same identifier are one
-// factor, whose exponents are the sums of the merged ones (in the order of first occurrence).
+// The identifiers old_ids become new_ids. Factors that end up with the same identifier are one
+// factor, whose exponents are the sums of the merged ones; the factors stay in the order of the
+// first occurrence of their identifier. Without old_ids all identifiers are renamed in their order.
 //
 // Syntax:
-//           S = pZ.replace_id(old_ids, new_ids);
 //           S = pZ.replace_id(new_ids);
+//           S = pZ.replace_id(old_ids, new_ids);
 //
 // Inputs:
-//           old_ids - identifiers of the set (default: all of them, in order)
-//           new_ids - the new identifiers, as many as old_ids
+//           pZ - a polynomial zonotope of dimension n
+//           old_ids - identifiers of the set, a subset of its identifiers; default: all of them
+//           new_ids - the new identifiers, as many as old_ids (Error::wrong_value if the numbers or
+//             the identifiers do not fit)
 //
 // Outputs:
 //           S - the renamed set; the same points when the identifiers stay distinct

@@ -1,13 +1,15 @@
-// vertices_3d - the vertices of the whole space in space, as CORA's fullspace.vertices_
+// vertices_3d - the vertices of the whole space of three dimensions
+//
+// The vertices of the box (-Inf, Inf)^3.
 //
 // Syntax:
 //           V = F.vertices_3d();
 //
 // Inputs:
-//           -
+//           F - the whole space of dimension 3
 //
 // Outputs:
-//           V - the eight corners of the unbounded box (+-Inf, +-Inf, +-Inf)
+//           V - the eight corners (+-Inf, +-Inf, +-Inf)
 //
 // See also: vertices, Interval::vertices_3d
 

@@ -81,6 +81,7 @@ void bind_fullspace(py::module_ &m) {
                 return Fullspace::enclose_points(point_of(points, "the points"));
             },
             py::arg("points"), docs::Fullspace_enclose_points)
+        .def("polytope", &Fullspace::polytope, docs::Fullspace_polytope)
         .def("project_high_dim", &Fullspace::project_high_dim, py::arg("N"), py::arg("proj"),
              docs::Fullspace_project_high_dim)
         // a random set of the whole space
