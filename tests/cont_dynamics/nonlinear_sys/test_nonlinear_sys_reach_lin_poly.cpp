@@ -57,7 +57,7 @@ PolyZonotope start() {
     return PolyZonotope(Zonotope(Tensor({1.4, 2.3}), Tensor({{0.05, 0.0}, {0.0, 0.05}})));
 }
 
-alg::Linearization options(double dt) {
+alg::Linearization step_options(double dt) {
     return {.time_step = dt,
             .taylor_terms = 4,
             .zonotope_order = 20,
@@ -116,7 +116,7 @@ void simulations_stay_in_the_enclosures(const std::string &b) {
     const Zonotope U(Tensor({0.0}), Tensor({{0.1}}));
     const ReachSet<PolyZonotope> R =
         sys.reach({.initial_set = start(), .input_set = U, .t_final = 1.5},
-                  alg::PolyNonlinearReach{options(dt)});
+                  alg::PolyNonlinearReach{step_options(dt)});
     cora::Rng rng(1);
     const Tensor x0 = start().rand_point(25, rng); // rows (N, n)
     for (const double u : {-0.1, 0.0, 0.1}) {
@@ -134,7 +134,7 @@ void simulations_stay_in_the_enclosures(const std::string &b) {
 /// The steps: post continues init_reach, the order limits the generators, errors are refused.
 void the_steps_continue(const std::string &b) {
     const NonlinearSys sys = van_der_pol();
-    const alg::Linearization a = options(0.01);
+    const alg::Linearization a = step_options(0.01);
     const PolyNonlinearStep first = sys.init_reach(start(), std::nullopt, a);
     const PolyNonlinearStep second = sys.post(first, std::nullopt, a);
     check(second.time_point.dim() == 2 && second.error.shape() == std::vector<int64_t>({2, 1}),
@@ -160,7 +160,7 @@ int main() {
         the_steps_continue(b);
     });
     ChecksScope off(false);
-    check(van_der_pol().init_reach(start(), std::nullopt, options(0.01)).time_point.dim() == 2,
+    check(van_der_pol().init_reach(start(), std::nullopt, step_options(0.01)).time_point.dim() == 2,
           "init_reach: valid with the checks off");
     return test::finish("nonlinear_sys reach lin poly");
 }

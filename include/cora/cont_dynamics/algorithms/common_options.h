@@ -25,7 +25,6 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms/enclose.h"
 #include "cora/global/options.h"
 
 namespace cora::dynamics::alg::options {

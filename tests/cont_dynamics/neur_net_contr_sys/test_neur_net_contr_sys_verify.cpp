@@ -82,14 +82,14 @@ void a_violating_run_does_not_verify_the_whole_set(const std::string &b) {
     cora::Rng rng(11);
     const TimedSpecification tight{narrow(0.1), std::pair<double, double>{0.3, 0.5}};
     const ClosedLoopVerdict unknown =
-        sys.verify(PolyZonotope(X0()), U(), 0.5, options(), tight, 10, rng);
+        sys.verify(PolyZonotope(X0()), U(), 0.5, fixture::options(), tight, 10, rng);
     check(unknown.verdict == Verdict::unknown && unknown.pieces_reached == 1 && unknown.violated &&
               !unknown.violating_start.has_value(),
           b + ": a run that its start point does not confirm leaves the verdict to the whole set");
     // the whole set holds it: verified from the reach of the whole set
     const TimedSpecification loose{narrow(0.3), std::pair<double, double>{0.3, 0.5}};
     const ClosedLoopVerdict verified =
-        sys.verify(PolyZonotope(X0()), U(), 0.5, options(), loose, 10, rng);
+        sys.verify(PolyZonotope(X0()), U(), 0.5, fixture::options(), loose, 10, rng);
     check(verified.verdict == Verdict::verified && verified.pieces_verified == 1,
           b + ": verified by the reach of the whole set");
 }
