@@ -267,15 +267,16 @@ void a_class_is_registered_without_a_factory() {
 }
 
 void threads_may_register_and_look_up() {
-    constexpr int kThreads = 4, kEach = 20;
+    constexpr std::size_t kThreads = 4, kEach = 20;
     // four threads register and look up
     std::vector<std::thread> pool;
+    pool.reserve(kThreads);
     std::vector<std::vector<uint8_t>> ids(kThreads);
-    int winners = 0;
+    std::size_t winners = 0, refused = 0;
     std::mutex mutex;
-    for (int t = 0; t < kThreads; ++t) {
+    for (std::size_t t = 0; t < kThreads; ++t) {
         pool.emplace_back([&, t] {
-            for (int k = 0; k < kEach; ++k) {
+            for (std::size_t k = 0; k < kEach; ++k) {
                 ids[t].push_back(test::register_toy_backend("thread_" + std::to_string(t) + "_" +
                                                             std::to_string(k)));
                 (void)backend("eigen");
@@ -287,6 +288,8 @@ void threads_may_register_and_look_up() {
                 const std::lock_guard<std::mutex> lock(mutex);
                 ++winners;
             } catch (const Error &) {
+                const std::lock_guard<std::mutex> lock(mutex);
+                ++refused;
             }
         });
     }
@@ -298,9 +301,8 @@ void threads_may_register_and_look_up() {
     for (const auto &v : ids) {
         all.insert(v.begin(), v.end());
     }
-    check(all.size() == static_cast<std::size_t>(kThreads * kEach),
-          "every registration got its own id");
-    check(winners == 1, "a contested name is registered once");
+    check(all.size() == kThreads * kEach, "every registration got its own id");
+    check(winners == 1 && refused == kThreads - 1, "a contested name is registered once");
     check(aux_find(backends(), "thread_3_19") != nullptr, "all of them are listed");
 }
 
