@@ -5,10 +5,10 @@
 // normals have the dimension of the output. A falsifying initial state is returned if a
 // specification is hit. The adaptive algorithms refine the step size until the outer and the inner
 // approximation decide. Raises Error::not_supported for a batch of systems, a specification of
-// another type, or an unsafe set of more than one halfspace for alg::ReachAvoidSupportFunction;
-// Error::wrong_value if there is no initial set or input set, t_final not positive and finite, no
-// specification, a normal that is zero or not of the output dimension, or a nonzero input set
-// without B; Error::dimension_mismatch if the initial set or the input set has the wrong dimension.
+// another type, or an unsafe set of more than one halfspace with alg::ReachAvoidSupportFunction;
+// Error::wrong_value if the initial set, the input set or the specifications are missing, t_final
+// is not positive and finite, a normal is zero or not of the output dimension, or the input set is
+// not zero without B; Error::dimension_mismatch if a set has the wrong dimension.
 //
 // Syntax:
 //           VerifyResult res = sys.verify(problem, specs, alg);

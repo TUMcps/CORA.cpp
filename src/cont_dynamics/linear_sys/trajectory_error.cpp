@@ -6,7 +6,7 @@
 // R0 and to t_max u) and the gap f1 - f2 of the flow at the start and at the end of the interval,
 // scaled by the time interval, add up to the zonotope E_err. For the halfspace with the normal n
 // the terms contribute the interval c_tilde, the coefficient n' A_tilde, and d_tilde = -n' u_tilde.
-// A single system. Raises Error::wrong_value for a batch of matrices A, order < 1, t_min > t_max,
+// A single system. Raises Error::wrong_value if A is a batch of matrices, order < 1, t_min > t_max,
 // or f has not one or two entries; Error::dimension_mismatch if R0, f, u or n do not have the
 // dimension dim.
 //

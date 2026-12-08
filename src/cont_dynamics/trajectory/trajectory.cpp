@@ -6,10 +6,10 @@
 // from the sampling time if it is not given, and the sampling time is the mean step of t. K_u is K
 // or K - 1, x holds every time point or only the first, y every time point, the realizations of a
 // trajectory start from one state, t increases and agrees with the sampling time. Raises
-// Error::wrong_input_in_constructor if none of u, x and y is given, an array of too many axes, a
-// count that does not fit (K_u, K_x, M, S), realizations that start from different states, t that
-// is decreasing or negative or of other length than K, a sampling time that does not match t, or no
-// points or too few outputs in from_points.
+// Error::wrong_input_in_constructor if none of u, x and y is given, an array has too many axes, a
+// count does not fit (K_u, K_x, M, S), the realizations start from different states, t is negative,
+// decreasing or not of length K, the sampling time does not match t, or from_points gets no points
+// or too few outputs.
 //
 // Syntax:
 //           Trajectory T(u, x, y);

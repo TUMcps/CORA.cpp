@@ -8,8 +8,8 @@
 // One trajectory is returned per start point (leading dimensions flattened, row-major). Raises
 // Error::not_supported if input_signal or with_output of the problem is set;
 // Error::dimension_mismatch if initial_state is not (..., N, n), or input is not (N, m) or (m);
-// Error::wrong_value if t_final is not positive and finite, an input without B, or an invalid
-// option.
+// Error::wrong_value if t_final is not positive and finite, an input is given without B, or an
+// option is invalid.
 //
 // Syntax:
 //           Trajectory T = sys.simulate(problem, alg);

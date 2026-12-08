@@ -6,8 +6,8 @@
 // algorithm is one linear program (priv_conform_white), a quadratic one for the "frob" cost, or
 // several for outliers and the recursion (priv_conform_strategies). The cost carries the gradient
 // of the optimal cost on torch, so the matrices of the system can be fit by gradient descent
-// through it (docs/conformance.md). Raises Error::wrong_value if t_final < 0, an invalid option, or
-// a suite without outputs or without states; Error::dimension_mismatch if a set or the suite does
+// through it (docs/conformance.md). Raises Error::wrong_value if t_final < 0, an option is invalid,
+// or the suite has no outputs or no states; Error::dimension_mismatch if a set or the suite does
 // not fit the system.
 //
 // Syntax:

@@ -9,7 +9,7 @@
 // taylor_terms it is cut after that term. W = |e^{|A| dt} - sum_{i <= k} |A|^i dt^i / i!| bounds
 // the remainder, and the same box encloses the remainder of the integral for the constant part
 // Vstat. A single system. Raises Error::dimension_mismatch if Vdyn or Vstat is not of dimension n;
-// Error::wrong_value if time_step <= 0, zeta_tabs outside [0, 1) or taylor_terms < 2;
+// Error::wrong_value if time_step <= 0, zeta_tabs is outside [0, 1) or taylor_terms < 2;
 // Error::not_supported if A is a batch of matrices.
 //
 // Syntax:

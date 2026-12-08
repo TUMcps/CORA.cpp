@@ -6,8 +6,8 @@
 // B] of every rank of the dynamic mode decomposition whose simulation has the least error [1];
 // alg::SimulationFit minimizes the squared error of the simulated states by Levenberg-Marquardt
 // with the exact Jacobian, started at that candidate (docs/cora-differences.md). Raises
-// Error::wrong_value for states at fewer than two time points, time_step not positive, or an
-// invalid option.
+// Error::wrong_value if the states have fewer than two time points, time_step is not positive, or
+// an option is invalid.
 //
 // Syntax:
 //           LinearSysDT sys = LinearSysDT::identify(trajectories, alg);

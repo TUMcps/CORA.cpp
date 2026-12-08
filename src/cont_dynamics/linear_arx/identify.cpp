@@ -5,8 +5,8 @@
 // the p + 1 latest inputs against y(k). alg::Dmd takes the candidate of every rank of their dynamic
 // mode decomposition whose simulation from the first p outputs fits best [1]; alg::SimulationFit
 // refines it by Levenberg-Marquardt through the simulation (docs/cora-differences.md). The
-// trajectories need inputs. Raises Error::wrong_value if order < 1, time_step not positive, no
-// inputs in the trajectories, or an invalid option.
+// trajectories need inputs. Raises Error::wrong_value if order < 1, time_step is not positive, the
+// trajectories have no inputs, or an option is invalid.
 //
 // Syntax:
 //           LinearARX sys = LinearARX::identify(trajectories, alg);

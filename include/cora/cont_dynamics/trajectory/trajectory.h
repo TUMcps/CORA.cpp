@@ -8,9 +8,9 @@
 // test suite is one object; trajectories of unequal length are joined by concat, which pads with
 // NaN, and NaN entries count as not measured. Every array is a Tensor, so a suite lives on any
 // backend and device. Raises Error::wrong_input_in_constructor if none of u, x and y is given, an
-// array of too many axes, a count that does not fit (K_u, K_x, M, S), realizations that start from
-// different states, t that is decreasing or negative or of other length than K, a sampling time
-// that does not match t, or no points or too few outputs in from_points.
+// array has too many axes, a count does not fit (K_u, K_x, M, S), the realizations start from
+// different states, t is negative, decreasing or not of length K, the sampling time does not match
+// t, or from_points gets no points or too few outputs.
 //
 // Syntax:
 //           Trajectory T(u, x, y);

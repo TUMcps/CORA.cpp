@@ -2,8 +2,8 @@
 //
 // N points are drawn from the initial set; if the problem has an input set, N inputs are drawn from
 // it and held constant along the trajectories. Then simulate computes the trajectories from them.
-// Without an input set there is no input. Raises Error::wrong_value if there is no initial set,
-// points < 1, plus the errors of simulate.
+// Without an input set there is no input. Raises Error::wrong_value if there is no initial set or
+// points < 1, and the errors of simulate.
 //
 // Syntax:
 //           Trajectory T = sys.simulate_random(problem, alg, points, rng);

@@ -6,8 +6,8 @@
 // U are scaled by the factors of least cost and their centers moved so that every measured output
 // lies in its set. The noise V enters as an input of the current output. The options, the outliers
 // and the recursion are those of LinearSysDT::conform; on torch the cost carries the gradient of
-// the optimal value. Raises Error::wrong_value if t_final < 0, an invalid option, or a suite with
-// fewer than p outputs; Error::not_supported if the problem has a disturbance set.
+// the optimal value. Raises Error::wrong_value if t_final < 0, an option is invalid, or the suite
+// has fewer than p outputs; Error::not_supported if the problem has a disturbance set.
 //
 // Syntax:
 //           ConformResult r = sys.conform(suite, problem);

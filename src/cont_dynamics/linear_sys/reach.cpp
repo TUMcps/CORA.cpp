@@ -6,10 +6,10 @@
 // of the state space and returns the output sets y = C x instead (the states without C), through
 // the products of A only, so A may be sparse. With a callback every time-interval set of the Krylov
 // algorithm is handed on and nothing is stored (the result has no sets). Raises Error::wrong_value
-// if there is no initial set, t_final not positive and finite, an input set without B, an invalid
-// option, or a partition that does not end at the last state; Error::dimension_mismatch if a set of
-// the problem has the wrong dimension; Error::not_supported if a field of the problem that a linear
-// system does not use, an input set with a batch of systems or sets, or alg::Krylov with a batch.
+// if there is no initial set, t_final is not positive and finite, an input set is given without B,
+// an option is invalid or the partition does not end at the last state; Error::dimension_mismatch
+// if a set has the wrong dimension; Error::not_supported if the problem sets a field that a linear
+// system does not use, or for a batch with an input set or with alg::Krylov.
 //
 // Syntax:
 //           ReachSet<> R = sys.reach(problem, alg);

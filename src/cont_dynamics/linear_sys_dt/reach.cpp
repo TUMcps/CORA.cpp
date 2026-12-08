@@ -6,8 +6,8 @@
 // initial set is the set of the initial states; U is the deviation of the input from the nominal
 // input problem.input and W the disturbance. The outputs are not computed: output_set maps the sets
 // of the states to outputs. Raises Error::dimension_mismatch if a set or the input does not fit n,
-// m or r; Error::wrong_value if t_final <= 0 or an invalid option; Error::not_supported if a field
-// of the problem that a discrete-time system does not use.
+// m or r; Error::wrong_value if t_final <= 0 or an option is invalid; Error::not_supported if the
+// problem sets a field that a discrete-time system does not use.
 //
 // Syntax:
 //           ReachSet<> R = sys.reach(problem, alg);

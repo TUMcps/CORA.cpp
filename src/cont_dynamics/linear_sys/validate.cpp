@@ -4,10 +4,11 @@
 // initial set of dimension n and a positive, finite t_final. An input set needs the system to have
 // B, a zonotope of the dimension of the columns of B, and one system with one initial set. reach
 // runs these checks once on entry; an algorithm registered from Python runs the same, so a
-// prototype raises the messages of the built-in algorithms. Raises Error::wrong_value if no initial
-// set, t_final not positive and finite, or an input set but no B; Error::dimension_mismatch if the
-// initial set or the input set has the wrong dimension; Error::not_supported if an input set with a
-// batch of systems or of initial sets, or a field of the problem that a linear system does not use.
+// prototype raises the messages of the built-in algorithms. Raises Error::wrong_value if there is
+// no initial set, t_final is not positive and finite, or an input set is given without B;
+// Error::dimension_mismatch if a set has the wrong dimension; Error::not_supported if the problem
+// sets a field that a linear system does not use, or for a batch of systems or of initial sets with
+// an input set.
 //
 // Syntax:
 //           sys.validate(problem);

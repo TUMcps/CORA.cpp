@@ -7,10 +7,9 @@
 // zonotope_order; 50 for alg::WrappingFree) and of the constant input B u_trans. It returns the
 // homogeneous sets, the input solution of the step, the sum of the input solutions so far (a box
 // for alg::WrappingFree, which keeps no wrapping) and the constant part, which the next steps of
-// post use. A single system, not a batch of matrices A. Raises Error::wrong_value if an input
-// without B, or an invalid option; Error::dimension_mismatch if R_init, U or u_trans do not fit n
-// or the columns of B; Error::not_supported for a batch of matrices A, or an algorithm other than
-// the two above.
+// post use. A single system, not a batch of matrices A. Raises Error::wrong_value if an input is
+// given without B or an option is invalid; Error::dimension_mismatch if R_init, U or u_trans do not
+// fit n or the columns of B; Error::not_supported for a batch of matrices A or another algorithm.
 //
 // Syntax:
 //           ReachStep s = sys.init_reach(R_init, U, u_trans, alg);

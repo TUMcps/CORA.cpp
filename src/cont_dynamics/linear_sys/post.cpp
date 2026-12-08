@@ -8,8 +8,8 @@
 // alg::WrappingFree propagates only the center of the constant part and keeps par as a box. The
 // reachable sets of the step are the homogeneous sets plus par. A single system. The time step and
 // the Taylor order are those of the call of init_reach. Raises Error::dimension_mismatch if the
-// state is not of dimension n; Error::wrong_value for an invalid option; Error::not_supported if a
-// batch of matrices A, or an algorithm other than the two above.
+// state is not of dimension n; Error::wrong_value for an invalid option; Error::not_supported for a
+// batch of matrices A or another algorithm.
 //
 // Syntax:
 //           ReachStep next = sys.post(state, alg);
