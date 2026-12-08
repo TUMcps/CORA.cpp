@@ -13,7 +13,7 @@
 // See also: bindings/bindings.h, python_backend.h, cora/_python_backend.py
 
 // Authors:       Claude Sonnet 5.5
-// Written:       09-December-2026
+// Written:       08-December-2026
 // Last update:   ---
 // Reviewed:      ---
 
@@ -174,6 +174,9 @@ class PythonBackend final : public Tensor::Backend {
 
     std::string default_device() const override { return device_; }
 
+    // the GIL serializes the calls, and a thread that holds it while it waits for one would hang
+    bool allows_threads() const override { return false; }
+
     Tensor::Ptr make(const std::vector<double> &data, const Shape &shape, const std::string &device,
                      DType dtype) const override;
 
@@ -326,7 +329,11 @@ class PyTensor final : public Tensor::Impl {
     }
     Ptr take_along_axis(const Impl &idx, int axis) const override {
         const py::gil_scoped_acquire gil;
-        return run("take_along_axis", idx.shape, of(idx).array(), axis);
+        // the shape of the tensor with the length of the indices along the axis, broadcast to them
+        std::vector<int64_t> sizes(shape.begin(), shape.begin() + shape.size());
+        sizes[static_cast<std::size_t>(axis)] = idx.shape[axis];
+        return run("take_along_axis", aux_broadcast(Shape(sizes), idx.shape), of(idx).array(),
+                   axis);
     }
     Ptr concat(std::span<const Impl *const> parts, int axis) const override {
         const py::gil_scoped_acquire gil;
@@ -493,16 +500,29 @@ std::pair<std::mutex &, std::vector<ArrayEntry> &> aux_entries() {
     return {mutex, entries};
 }
 
-/// The name of the newest live registration whose array type the object belongs to, if any.
+/// The name of the newest live registration whose array type the object belongs to, if any. The
+/// mutex is never held while Python runs (an isinstance can run Python code and let go of the GIL).
 std::optional<std::string> aux_owner(const py::handle &o) {
-    auto [mutex, entries] = aux_entries();
-    const std::lock_guard<std::mutex> lock(mutex);
-    for (auto it = entries.rbegin(); it != entries.rend(); ++it) {
-        if (it->live && PyObject_IsInstance(o.ptr(), it->type->get().ptr()) == 1) {
-            return it->name;
+    // 1. a copy of the live entries, newest first, taken under the mutex
+    std::vector<std::pair<std::string, std::shared_ptr<Owned>>> live;
+    {
+        auto [mutex, entries] = aux_entries();
+        const std::lock_guard<std::mutex> lock(mutex);
+        for (auto it = entries.rbegin(); it != entries.rend(); ++it) {
+            if (it->live) {
+                live.emplace_back(it->name, it->type);
+            }
         }
     }
-    PyErr_Clear();
+    // 2. the first array type the object is an instance of; no error stays pending between calls
+    for (const auto &[name, type] : live) {
+        const int is = PyObject_IsInstance(o.ptr(), type->get().ptr());
+        if (is < 0) {
+            PyErr_Clear();
+        } else if (is == 1) {
+            return name;
+        }
+    }
     return std::nullopt;
 }
 

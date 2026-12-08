@@ -45,7 +45,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -241,21 +241,23 @@ void aux_run_tree(const NeurNetContrSys &sys, const S &X0, const std::optional<Z
     // CORA does not reach the whole set again at level 1: it is split at once
     const auto [lo, hi] = aux_halves(aux_box(X0), aux_cut(sys, X0, aux_box(X0), split));
     tree.queue = {{hi, 1}, {lo, 1}};
-    const int threads = std::max(1, split.max_threads);
-    // the pieces are the parallelism: the pools inside an operation stay at one thread
-    const int previous = max_threads();
-    if (threads > 1) {
+    // a backend without threads (Backend::allows_threads) is worked in the calling thread
+    const bool several = aux_box(X0).inf().allows_threads() && backend().allows_threads();
+    const int threads = several ? std::max(1, split.max_threads) : 1;
+    if (threads == 1) {
+        work();
+    } else {
+        // the pieces are the parallelism: the pools inside an operation stay at one thread
+        const int previous = max_threads();
         set_num_threads(1);
-    }
-    std::vector<std::thread> pool;
-    pool.reserve(std::size_t(threads));
-    for (int t = 0; t < threads; ++t) {
-        pool.emplace_back(work);
-    }
-    for (std::thread &th : pool) {
-        th.join();
-    }
-    if (threads > 1) {
+        std::vector<std::thread> pool;
+        pool.reserve(std::size_t(threads));
+        for (int t = 0; t < threads; ++t) {
+            pool.emplace_back(work);
+        }
+        for (std::thread &th : pool) {
+            th.join();
+        }
         set_num_threads(previous);
     }
     if (tree.failure) {

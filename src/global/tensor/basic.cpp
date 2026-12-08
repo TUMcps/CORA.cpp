@@ -10,6 +10,7 @@
 #include "cora/global/tensor/backend_registry.h"
 #include "cora/global/tensor/tensor.h"
 #include "global/tensor/derived.h"
+#include "global/tensor/private/priv_backend_registry.h"
 #include "global/tensor/private/priv_device_types.h"
 #include "global/tensor/private/priv_text.h"
 
@@ -112,6 +113,16 @@ int64_t Tensor::size(int axis) const { return impl_->shape[detail::axis_of(axis,
 
 /// The name that the tensor's backend is registered under ("eigen", "lean", "torch", ...).
 const char *Tensor::backend_name() const { return backend_name_of(impl_->backend); }
+
+
+// =====================================  allows_threads  ===================================== //
+// Authors:       Claude Sonnet 5.5
+// Written:       08-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+/// Whether the operations on this tensor may run in several threads of the library at once.
+bool Tensor::allows_threads() const { return priv_backend_threads(impl_->backend); }
 
 
 // ====================================  products_as_eigen  =================================== //
