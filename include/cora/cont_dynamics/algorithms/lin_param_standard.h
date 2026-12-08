@@ -53,6 +53,8 @@ struct LinParamStandard {
 
     /// The name of the struct in the messages that refuse its options.
     static constexpr const char *type = "LinParamStandard";
+    /// How a call writes the algorithm, as the examples of the messages show it.
+    static constexpr const char *call = "alg::LinParamStandard";
 
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
@@ -65,8 +67,9 @@ struct LinParamStandard {
             field("comp_time_point", &LinParamStandard::comp_time_point));
     }
 
-    /// Refuses the values of the options that no option checks by itself: the rules across options.
-    void validate() const {
+    /// Refuses the rules across options only; the limits of each option are checked by
+    /// validate_options, which calls this: call that, not this, for the full check.
+    void validate_across() const {
         cora::options::check_value(type, "taylor_terms (>= intermediate_terms)",
                                    cora::options::at_least(intermediate_terms), taylor_terms);
     }

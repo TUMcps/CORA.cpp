@@ -70,6 +70,8 @@ struct Linearization {
 
     /// The name of the struct in the messages that refuse its options.
     static constexpr const char *type = "Linearization";
+    /// How a call writes the algorithm, as the examples of the messages show it.
+    static constexpr const char *call = "alg::Linearization";
 
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
@@ -85,8 +87,9 @@ struct Linearization {
             field("error_bound", &Linearization::error_bound));
     }
 
-    /// Refuses the values of the options that no option checks by itself: the rules across options.
-    void validate() const {
+    /// Refuses the rules across options only; the limits of each option are checked by
+    /// validate_options, which calls this: call that, not this, for the full check.
+    void validate_across() const {
         check_tensor_orders(type, tensor_order, error_order, intermediate_order);
     }
 };

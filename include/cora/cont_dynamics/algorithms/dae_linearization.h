@@ -66,6 +66,8 @@ struct DaeLinearization {
 
     /// The name of the struct in the messages that refuse its options.
     static constexpr const char *type = "DaeLinearization";
+    /// How a call writes the algorithm, as the examples of the messages show it.
+    static constexpr const char *call = "alg::DaeLinearization";
 
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
@@ -80,8 +82,9 @@ struct DaeLinearization {
             field("max_error_y", &DaeLinearization::max_error_y));
     }
 
-    /// Refuses the values of the options that no option checks by itself: the rules across options.
-    void validate() const {
+    /// Refuses the rules across options only; the limits of each option are checked by
+    /// validate_options, which calls this: call that, not this, for the full check.
+    void validate_across() const {
         if (!(tensor_order == 2)) {
             CORA_FAIL(Error::not_supported,
                       std::string(type) +

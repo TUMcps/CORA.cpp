@@ -1,6 +1,6 @@
 // options_check - what an option allows, in words, and the message of a value that it refuses
 //
-// The limits of an option (options::Limits) decide whether a number, a string or the length of a
+// The limits of an option (options::Option) decide whether a number, a string or the length of a
 // list is allowed; the same limits give the words of the message ("positive and finite") and the
 // description that Python shows.
 //
@@ -74,31 +74,32 @@ bool aux_inside(double value, double bound, bool open, bool lower) {
 }
 
 /// Whether a limit of the option is missed; a NaN misses every limit.
-bool aux_misses(const Limits &limits, double value) {
-    return (limits.min && !aux_inside(value, *limits.min, limits.min_open, true)) ||
-           (limits.max && !aux_inside(value, *limits.max, limits.max_open, false)) ||
-           (limits.finite && !std::isfinite(value));
+bool aux_misses(const Option &limits, double value) {
+    return (limits.min && !aux_inside(value, *limits.min, limits.is_min_open(), true)) ||
+           (limits.max && !aux_inside(value, *limits.max, limits.is_max_open(), false)) ||
+           (limits.is_finite() && !std::isfinite(value));
 }
 
 
 // The words --------------------------------------------------------------------------------------
 
 /// The lower limit in words: "positive", "nonnegative", "at least 2".
-std::string aux_lower_words(const Limits &limits, bool integral) {
+std::string aux_lower_words(const Option &limits, bool integral) {
     const bool zero = *limits.min == 0 && !integral;
-    if (limits.min_open) {
+    if (limits.is_min_open()) {
         return zero ? "positive" : "greater than " + show_number(*limits.min);
     }
     return zero ? "nonnegative" : "at least " + show_number(*limits.min);
 }
 
 /// The one limit that a list has in words, "positive", "at most 5"; "" if it has none.
-std::string aux_one_limit_words(const Limits &limits, bool integral) {
+std::string aux_one_limit_words(const Option &limits, bool integral) {
     if (limits.min) {
         return aux_lower_words(limits, integral);
     }
     if (limits.max) {
-        return std::string(limits.max_open ? "less than " : "at most ") + show_number(*limits.max);
+        return std::string(limits.is_max_open() ? "less than " : "at most ") +
+               show_number(*limits.max);
     }
     return "";
 }
@@ -113,14 +114,14 @@ std::string aux_choice_list(const std::vector<std::string> &names) {
 }
 
 /// Both limits in words: "2 or 3" for two integers in a row, else "in [0, 1]".
-std::string aux_range_words(const Limits &limits, bool integral) {
-    const bool pair =
-        integral && !limits.min_open && !limits.max_open && *limits.max == *limits.min + 1;
+std::string aux_range_words(const Option &limits, bool integral) {
+    const bool pair = integral && !limits.is_min_open() && !limits.is_max_open() &&
+                      *limits.max == *limits.min + 1;
     if (pair) {
         return show_number(*limits.min) + " or " + show_number(*limits.max);
     }
-    return std::string("in ") + (limits.min_open ? "(" : "[") + show_number(*limits.min) + ", " +
-           show_number(*limits.max) + (limits.max_open ? ")" : "]");
+    return std::string("in ") + (limits.is_min_open() ? "(" : "[") + show_number(*limits.min) +
+           ", " + show_number(*limits.max) + (limits.is_max_open() ? ")" : "]");
 }
 
 } // namespace
@@ -140,7 +141,7 @@ std::string show_number(double value) {
     return out.str();
 }
 
-std::string requirement_of(const Limits &limits, bool integral) {
+std::string requirement_of(const Option &limits, bool integral) {
     // 1. both limits as a range
     if (limits.min && limits.max) {
         return aux_range_words(limits, integral);
@@ -150,7 +151,7 @@ std::string requirement_of(const Limits &limits, bool integral) {
     std::string words = aux_one_limit_words(limits, integral);
 
     // 3. a finite value
-    if (limits.finite && !integral) {
+    if (limits.is_finite() && !integral) {
         words += words.empty() ? "finite" : " and finite";
     }
 
@@ -161,7 +162,7 @@ std::string requirement_of(const Limits &limits, bool integral) {
 
 // The violations ----------------------------------------------------------------------------------
 
-std::string violation_of_number(const Limits &limits, double value, bool integral,
+std::string violation_of_number(const Option &limits, double value, bool integral,
                                 const std::string &shown) {
     // 1. nothing is wrong inside the limits
     if (!aux_misses(limits, value)) {
@@ -175,7 +176,7 @@ std::string violation_of_number(const Limits &limits, double value, bool integra
     return (words.rfind("in ", 0) == 0 ? "must lie " : "must be ") + words + ", got " + shown;
 }
 
-std::string violation_of_size(const Limits &limits, std::size_t count) {
+std::string violation_of_size(const Option &limits, std::size_t count) {
     // 1. an exact number of entries
     if (limits.size && count != *limits.size) {
         return "must have " + std::to_string(*limits.size) + " entries, got " +
@@ -183,17 +184,18 @@ std::string violation_of_size(const Limits &limits, std::size_t count) {
     }
 
     // 2. a least number of entries
-    if (count < limits.min_size) {
-        return limits.min_size == 1 ? std::string("must not be empty")
-                                    : "must have at least " + std::to_string(limits.min_size) +
-                                          " entries, got " + std::to_string(count);
+    if (count < limits.least_entries()) {
+        return limits.least_entries() == 1
+                   ? std::string("must not be empty")
+                   : "must have at least " + std::to_string(limits.least_entries()) +
+                         " entries, got " + std::to_string(count);
     }
 
     // 3. the number is allowed
     return "";
 }
 
-std::string violation_of_choice(const Limits &limits, const std::string &value) {
+std::string violation_of_choice(const Option &limits, const std::string &value) {
     // 1. any string, or one of the choices
     if (limits.choices == nullptr) {
         return "";
@@ -212,13 +214,14 @@ std::string violation_of_choice(const Limits &limits, const std::string &value) 
 }
 
 void refuse(const std::string &label, const std::string &name, const std::string &what,
-            const Limits &limits) {
+            const Option &limits, const std::string &call) {
     // 1. the option and what is wrong
     std::string message = (label.empty() ? "" : label + ": ") + name + " " + what;
 
     // 2. the call that would work, if the option has one
     if (limits.example != nullptr) {
-        message += "; e.g. " + label + "{." + name + " = " + limits.example + "}";
+        message +=
+            "; e.g. " + (call.empty() ? label : call) + "{." + name + " = " + limits.example + "}";
     }
 
     // 3. the error

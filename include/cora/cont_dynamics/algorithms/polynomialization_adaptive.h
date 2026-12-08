@@ -68,6 +68,8 @@ struct PolynomializationAdaptive {
 
     /// The name of the struct in the messages that refuse its options.
     static constexpr const char *type = "PolynomializationAdaptive";
+    /// How a call writes the algorithm, as the examples of the messages show it.
+    static constexpr const char *call = "alg::PolynomializationAdaptive";
 
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
@@ -75,14 +77,14 @@ struct PolynomializationAdaptive {
             field("zeta_z", &PolynomializationAdaptive::zeta_z, options::open_range(0.0, 1.0)),
             field("decr_factor", &PolynomializationAdaptive::decr_factor,
                   options::open_range(0.0, 1.0)),
-            field("zeta_phi", &PolynomializationAdaptive::zeta_phi, options::entries<double>(3)),
+            field("zeta_phi", &PolynomializationAdaptive::zeta_phi, options::entries(3)),
             field("d_h_used", &PolynomializationAdaptive::d_h_used,
                   options::range(0.0, 1.0).but({.min_open = true})),
             field("taylor_terms", &PolynomializationAdaptive::taylor_terms, options::taylor_terms),
             field("max_dep_gen_order", &PolynomializationAdaptive::max_dep_gen_order,
                   options::at_least(1)),
             field("max_poly_zono_ratio", &PolynomializationAdaptive::max_poly_zono_ratio,
-                  options::positive<double>()),
+                  options::positive().but({.finite = false})),
             field("fuel", &PolynomializationAdaptive::fuel, options::fuel));
     }
 };

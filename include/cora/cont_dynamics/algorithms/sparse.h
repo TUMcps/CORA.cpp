@@ -51,12 +51,13 @@ struct Sparse {
 
     /// The name of the struct in the messages that refuse its options.
     static constexpr const char *type = "Sparse";
+    /// How a call writes the algorithm, as the examples of the messages show it.
+    static constexpr const char *call = "alg::Sparse";
 
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
-        return std::make_tuple(
-            field("threshold", &Sparse::threshold, options::nonnegative<double>()),
-            field("iterations", &Sparse::iterations, options::at_least(1)));
+        return std::make_tuple(field("threshold", &Sparse::threshold, options::nonnegative()),
+                               field("iterations", &Sparse::iterations, options::at_least(1)));
     }
 };
 

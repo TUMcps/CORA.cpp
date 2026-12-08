@@ -67,6 +67,8 @@ struct LinearizationAdaptive {
 
     /// The name of the struct in the messages that refuse its options.
     static constexpr const char *type = "LinearizationAdaptive";
+    /// How a call writes the algorithm, as the examples of the messages show it.
+    static constexpr const char *call = "alg::LinearizationAdaptive";
 
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
@@ -74,7 +76,7 @@ struct LinearizationAdaptive {
             field("zeta_z", &LinearizationAdaptive::zeta_z, options::open_range(0.0, 1.0)),
             field("decr_factor", &LinearizationAdaptive::decr_factor,
                   options::open_range(0.0, 1.0)),
-            field("zeta_phi", &LinearizationAdaptive::zeta_phi, options::entries<double>(3)),
+            field("zeta_phi", &LinearizationAdaptive::zeta_phi, options::entries(3)),
             field("zeta_k", &LinearizationAdaptive::zeta_k, options::open_range(0.0, 1.0)),
             field("taylor_terms", &LinearizationAdaptive::taylor_terms, options::taylor_terms),
             field("zonotope_order", &LinearizationAdaptive::zonotope_order,

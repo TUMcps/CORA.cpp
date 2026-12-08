@@ -1,13 +1,13 @@
 // custom - an algorithm of one's own for reach, simulate, verify, conform and identify
 //
 // A struct with a name, a field list fields() (as the built-in algorithms: the options with their
-// checks), an optional validate() for the rules across options, and a function run that computes
-// the result of the operation from the arguments of the operation, the system first. The struct is
-// passed where a built-in algorithm goes, sys.reach(problem, MyAlgorithm{...}); the problem and the
-// options are checked as for a built-in algorithm and run is called, so the library needs no
-// change. Custom erases the type of such a struct; the built-in algorithms stay a std::variant, so
-// their dispatch costs nothing more. An algorithm that is registered by name, as the Python ones,
-// is a Custom made from a Concept of its own: the same entry runs it.
+// checks), an optional validate_across() for the rules across options, and a function run that
+// computes the result of the operation from the arguments of the operation, the system first. The
+// struct is passed where a built-in algorithm goes, sys.reach(problem, MyAlgorithm{...}); the
+// problem and the options are checked as for a built-in algorithm and run is called, so the library
+// needs no change. Custom erases the type of such a struct; the built-in algorithms stay a
+// std::variant, so their dispatch costs nothing more. An algorithm that is registered by name, as
+// the Python ones, is a Custom made from a Concept of its own: the same entry runs it.
 //
 // See also: algorithms.h, common_options.h, options.h
 //
@@ -131,7 +131,7 @@ using CustomOf = Custom<R(const Sys &, const Problem &)>;
 using cora::validate_options;
 
 /// Refuses the values of the options of an algorithm of one's own, as validate_options does for
-/// a struct: the checks of its fields, then its validate().
+/// a struct: the checks of its fields, then its validate_across().
 template <class Signature>
 void validate_options(const Custom<Signature> &algorithm) {
     algorithm.validate();

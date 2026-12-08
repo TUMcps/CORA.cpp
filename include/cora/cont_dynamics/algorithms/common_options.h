@@ -43,68 +43,67 @@ using cora::options::range;
 // The common options -----------------------------------------------------------------------------
 
 /// The step size, positive and finite.
-inline constexpr cora::options::Option<double> time_step{
-    .doc = "the step size of the time discretization",
-    .min = 0,
-    .min_open = true,
-    .finite = true,
-    .example = "0.01"};
+inline constexpr cora::options::Option time_step{.doc = "the step size of the time discretization",
+                                                 .min = 0,
+                                                 .min_open = true,
+                                                 .finite = true,
+                                                 .example = "0.01"};
 
 /// The order of the Taylor series, at least 1.
-inline constexpr cora::options::Option<int> taylor_terms{
+inline constexpr cora::options::Option taylor_terms{
     .doc = "the order of the Taylor series of the exponential or of the solution within a step",
     .min = 1};
 
 /// The order of the reduction, at least 1.
-inline constexpr cora::options::Option<int> zonotope_order{
+inline constexpr cora::options::Option zonotope_order{
     .doc = "the order a set is reduced to: at most zonotope_order * n generators", .min = 1};
 
 /// The tensor order, 2 or 3.
-inline constexpr cora::options::Option<int> tensor_order{
+inline constexpr cora::options::Option tensor_order{
     .doc =
         "the order of the Taylor expansion whose remainder bounds the linearization error: 2 or 3",
     .min = 2,
     .max = 3};
 
 /// The order of the set the Hessian maps.
-inline constexpr cora::options::Option<int> error_order{
+inline constexpr cora::options::Option error_order{
     .doc = "the order of the set that the Hessian maps; needed at tensor_order 3"};
 
 /// The order of the set of the error.
-inline constexpr cora::options::Option<int> intermediate_order{
+inline constexpr cora::options::Option intermediate_order{
     .doc = "the order of the set of the error; needed at tensor_order 3"};
 
 /// The tolerance of the Krylov error bound, nonnegative and finite.
-inline constexpr cora::options::Option<double> krylov_error{
+inline constexpr cora::options::Option krylov_error{
     .doc = "the tolerance of the error bound of a window of a Krylov subspace",
     .min = 0,
     .finite = true};
 
 /// The growth of a Krylov subspace, at least 1.
-inline constexpr cora::options::Option<int> krylov_step{
+inline constexpr cora::options::Option krylov_step{
     .doc = "how much the order of a Krylov subspace grows per try", .min = 1};
 
 /// The bound of the loops, at least 1.
-inline constexpr cora::options::Option<int> fuel{
-    .doc = "the bound of every loop that has no other end", .min = 1};
+inline constexpr cora::options::Option fuel{.doc = "the bound of every loop that has no other end",
+                                            .min = 1};
 
 /// The enclosure methods of a guard, at least one.
-inline constexpr cora::options::Option<Enclose> enclose{
+inline constexpr cora::options::Option enclose{
     .doc = "the bases that enclose a guard intersection: box, pca or flow; several give a zonotope "
            "bundle",
     .min_size = 1};
 
 /// The Fourier-Motzkin passes, at least 0.
-inline constexpr cora::options::Option<int> fm_passes{
-    .doc = "the Fourier-Motzkin passes that box a cut", .min = 0};
+inline constexpr cora::options::Option fm_passes{.doc = "the Fourier-Motzkin passes that box a cut",
+                                                 .min = 0};
 
 /// The terms kept as a matrix zonotope, at least 2.
-inline constexpr cora::options::Option<int> intermediate_terms{
+inline constexpr cora::options::Option intermediate_terms{
     .doc = "the terms of the series of the exponential kept as a matrix zonotope", .min = 2};
 
 /// The most iterations, at least 1.
-inline constexpr cora::options::Option<int> max_iterations{
-    .doc = "the most Levenberg-Marquardt steps", .min = 1};
+inline constexpr cora::options::Option max_iterations{.doc = "the most Levenberg-Marquardt steps",
+                                                      .min = 1};
 
 } // namespace cora::dynamics::alg::options
 

@@ -347,7 +347,7 @@ property of the code, or a waiver in the file with its reason: `// NOLINT(rule):
   // 1. the first step
   ```
 
-  `InputChecks` (and `Validation`, for the `validate()` of an option struct) is for the library's own
+  `InputChecks` (and `Validation`, for the `validate_across()` of an option struct) is for the library's own
   entry points: a user must not construct one, since it changes which call counts as the outermost
   one; a user switches the checks with `ChecksScope`. Only the outermost operation on a thread
   checks, so operations that the library calls internally never validate again (CORA's `and`/`and_`
@@ -494,7 +494,7 @@ adds a pair at run time.
 **An algorithm** (say a new `reach` of `LinearSys`):
 
 1. Add a struct to `include/cora/cont_dynamics/algorithms.h` with its options and CORA's
-   defaults, a `static constexpr const char *name`, `fields()` and `validate()`.
+   defaults, a `static constexpr const char *name`, `fields()` and `validate_across()` (the rules across options only).
 2. Add the struct to the variant (`alg::LinearReach`).
 3. Write the algorithm in `src/cont_dynamics/linear_sys/private/` and dispatch to it in `reach.cpp`
    with `std::visit`.

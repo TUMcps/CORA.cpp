@@ -1,8 +1,8 @@
 // test_algorithms_validate - the constants of an algorithm are refused outside their range
 //
 // The options of each algorithm check their own values (validate_options): the common ones in
-// common_options.h, the own ones in the field, the rules across options in validate(). The cases
-// here are the ones that no reach, verify or identify test passes by accident.
+// common_options.h, the own ones in the field, the rules across options in validate_across(). The
+// cases here are the ones that no reach, verify or identify test passes by accident.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       08-December-2026
@@ -14,6 +14,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/options.h"
 #include "cora/global/settings.h"
@@ -68,6 +69,13 @@ void adaptive_algorithms() {
     check(raises([] { validate_options(alg::PolynomializationAdaptive{.fuel = 0}); },
                  Error::wrong_value),
           "PolynomializationAdaptive: no fuel");
+    check(!raises(
+              [] {
+                  validate_options(alg::PolynomializationAdaptive{
+                      .max_poly_zono_ratio = std::numeric_limits<double>::infinity()});
+              },
+              Error::wrong_value),
+          "PolynomializationAdaptive: an infinite max_poly_zono_ratio stays allowed");
 }
 
 /// A hybrid automaton needs a step size, one or one per location.
@@ -75,6 +83,26 @@ void hybrid_standard() {
     check(
         raises([] { validate_options(alg::HybridStandard{.time_step = {}}); }, Error::wrong_value),
         "HybridStandard: no time_step");
+}
+
+/// The guard method of a hybrid automaton is checked through the algorithm that holds it.
+void nested_in_an_option() {
+    // 1. a wrong option of each guard method is refused through HybridStandard
+    const alg::HybridStandard ok{.time_step = {0.1}};
+    check(!raises([&] { validate_options(ok); }, Error::wrong_value), "HybridStandard: valid");
+    alg::HybridStandard girard = ok;
+    girard.guard_intersect = alg::ZonoGirard{.enclose = {}};
+    check(raises([&] { validate_options(girard); }, Error::wrong_value),
+          "HybridStandard: a ZonoGirard without a basis");
+    alg::HybridStandard con_zonotope = ok;
+    con_zonotope.guard_intersect = alg::ConZonotopeGuard{.guard_order = 0};
+    check(raises([&] { validate_options(con_zonotope); }, Error::wrong_value),
+          "HybridStandard: a ConZonotopeGuard of order 0");
+    // 2. the basis of identify refuses an unknown kind
+    check(raises([] { IdentifyBasis{.kind = "bogus"}.validate(); }, Error::wrong_value),
+          "IdentifyBasis: an unknown kind");
+    check(!raises([] { IdentifyBasis{.kind = "quad"}.validate(); }, Error::wrong_value),
+          "IdentifyBasis: a known kind");
 }
 
 /// The weights, the forgetting factors and the clusters of the white-box conformance.
@@ -117,6 +145,7 @@ int main() {
     tensor_order();
     adaptive_algorithms();
     hybrid_standard();
+    nested_in_an_option();
     conform_white();
     hybrid_identify();
     checks_are_switchable();

@@ -3,7 +3,7 @@
 // An option is the check and the description of a field, defined once and listed by every struct
 // that uses it: its limits refuse a wrong value with a message that names the struct and the
 // option, `but` changes one detail of a common option for one struct only, the rules across options
-// stay in validate(), and describe_fields reads the same limits for Python.
+// stay in validate_across(), and describe_fields reads the same limits for Python.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       08-December-2026
@@ -33,11 +33,11 @@ using test::raises;
 namespace {
 
 /// A common option, defined once: a positive finite step with an example.
-inline constexpr options::Option<double> step{
+inline constexpr options::Option step{
     .doc = "the step size", .min = 0, .min_open = true, .finite = true, .example = "0.01"};
 
 /// A common count of at least one.
-inline constexpr options::Option<int> terms{.doc = "the number of terms", .min = 1};
+inline constexpr options::Option terms{.doc = "the number of terms", .min = 1};
 
 /// A struct that uses the common options, one with a detail changed and two of its own.
 struct Algorithm {
@@ -50,7 +50,6 @@ struct Algorithm {
     int first = 1;
     int last = 4;
 
-    static constexpr const char *name = "my_algorithm";
     static constexpr const char *type = "MyAlgorithm";
 
     static constexpr auto fields() {
@@ -58,13 +57,13 @@ struct Algorithm {
                                field("taylor_terms", &Algorithm::taylor_terms, terms),
                                field("order", &Algorithm::order, terms.but({.min = 2})),
                                field("damping", &Algorithm::damping, options::range(0.0, 1.0)),
-                               field("gains", &Algorithm::gains, options::entries<double>(2)),
+                               field("gains", &Algorithm::gains, options::entries(2)),
                                field("mode", &Algorithm::mode, options::one_of("fast|tight")),
                                field("first", &Algorithm::first), field("last", &Algorithm::last));
     }
 
     /// A rule across options.
-    void validate() const {
+    void validate_across() const {
         if (!(first <= last)) {
             CORA_FAIL(Error::wrong_value, std::string(type) + ": first must not exceed last");
         }
@@ -112,8 +111,8 @@ void but_changes_one_detail() {
     check(terms.but({.min = 2}).doc == std::string("the number of terms"),
           "the description is kept");
     check(terms.min.value() == 1, "the common option is not changed by a copy");
-    const options::Option<double> loose = step.but({.min = 0, .min_open = false});
-    check(!loose.min_open && loose.finite && loose.example != nullptr,
+    const options::Option loose = step.but({.min = 0, .min_open = false});
+    check(!loose.is_min_open() && loose.is_finite() && loose.example != nullptr,
           "the other details are kept");
 }
 
@@ -126,24 +125,22 @@ void own_options() {
     check(aux_says({.time_step = 0.1, .mode = "slow"},
                    "mode must be one of 'fast' 'tight', got 'slow'"),
           "a string from a list of choices");
-    check(options::requirement_of(options::range(2, 3).limits(), true) == "2 or 3",
+    check(options::requirement_of(options::range(2, 3), true) == "2 or 3",
           "two integers are named as 2 or 3");
-    check(options::requirement_of(options::open_range(0.0, 1.0).limits(), false) == "in (0, 1)",
+    check(options::requirement_of(options::open_range(0.0, 1.0), false) == "in (0, 1)",
           "an open range");
-    check(options::requirement_of(options::nonnegative<double>().limits(), false) ==
-              "nonnegative and finite",
+    check(options::requirement_of(options::nonnegative(), false) == "nonnegative and finite",
           "nonnegative and finite");
-    check(options::requirement_of(options::positive<double>().limits(), false) ==
-              "positive and finite",
+    check(options::requirement_of(options::positive(), false) == "positive and finite",
           "positive and finite");
-    check(options::requirement_of(options::Option<double>{}.limits(), false).empty(),
+    check(options::requirement_of(options::Option{}, false).empty(),
           "a free value has no requirement");
 }
 
 /// A rule across options runs after the checks of the fields.
 void rules_across_options() {
     check(aux_says({.time_step = 0.1, .first = 5, .last = 2}, "first must not exceed last"),
-          "validate() runs");
+          "validate_across() runs");
     check(aux_says({.time_step = 0, .first = 5, .last = 2}, "time_step"),
           "the fields are checked first");
 }

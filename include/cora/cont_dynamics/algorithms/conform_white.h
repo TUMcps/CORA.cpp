@@ -94,6 +94,8 @@ struct ConformWhite {
 
     /// The name of the struct in the messages that refuse its options.
     static constexpr const char *type = "ConformWhite";
+    /// How a call writes the algorithm, as the examples of the messages show it.
+    static constexpr const char *call = "alg::ConformWhite";
 
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
@@ -122,8 +124,9 @@ struct ConformWhite {
             field("num_clusters", &ConformWhite::num_clusters, options::at_least(1)));
     }
 
-    /// Refuses the values of the options that no option checks by itself: the rules across options.
-    void validate() const {
+    /// Refuses the rules across options only; the limits of each option are checked by
+    /// validate_options, which calls this: call that, not this, for the full check.
+    void validate_across() const {
         if (!(a_max >= a_min)) {
             CORA_FAIL(Error::wrong_value,
                       std::string(type) + ": a_max must be at least a_min, got a_min = " +
