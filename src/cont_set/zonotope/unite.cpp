@@ -40,6 +40,7 @@
 // Written:       03-November-2026
 // Last update:   02-December-2026
 // Reviewed:      01-December-2026 (Tobias Ladner)
+//                08-December-2026 (Tobias Ladner)
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper
 // CORA: contSet/@zonotope/or.m

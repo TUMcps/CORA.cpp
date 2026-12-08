@@ -5,7 +5,7 @@
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
 // Last update:   30-November-2026
-// Reviewed:      ---
+// Reviewed:      08-December-2026 (Tobias Ladner)
 
 // CORA.cpp only: the Python package has no CORA counterpart.
 

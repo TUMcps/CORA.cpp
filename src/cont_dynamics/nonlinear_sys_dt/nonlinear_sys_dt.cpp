@@ -30,7 +30,7 @@
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
-// Reviewed:      ---
+// Reviewed:      08-December-2026 (Tobias Ladner)
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Laura Luetzow
 // CORA: contDynamics/@nonlinearSysDT/nonlinearSysDT.m

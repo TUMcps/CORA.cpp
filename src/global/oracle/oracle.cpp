@@ -5,7 +5,7 @@
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
 // Last update:   07-November-2026
-// Reviewed:      ---
+// Reviewed:      08-December-2026 (Tobias Ladner)
 
 // CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
 

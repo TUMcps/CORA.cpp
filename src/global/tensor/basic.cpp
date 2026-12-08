@@ -266,7 +266,7 @@ Tensor Tensor::clip(double low, double high) const { return maximum(low).minimum
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
-// Reviewed:      ---
+// Reviewed:      08-December-2026 (Tobias Ladner)
 
 /// The mean of the tensor along an axis.
 Tensor Tensor::mean(int axis, bool keepdims) const {

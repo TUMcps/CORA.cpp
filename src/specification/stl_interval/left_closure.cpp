@@ -17,6 +17,7 @@
 // Written:       24-November-2026
 // Last update:   02-December-2026
 // Reviewed:      01-December-2026 (Tobias Ladner)
+//                08-December-2026 (Tobias Ladner)
 
 // CORA authors: Florian Lercher
 // CORA: specification/@stlInterval/leftClosure.m
