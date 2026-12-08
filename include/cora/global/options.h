@@ -42,10 +42,9 @@
 namespace cora::option {
 // The option -------------------------------------------------------------------------------------
 
-/// What an option allows and means: the description and the limits of its value (of each entry of
-/// a list). A member that is not mentioned is unset, so `but` can tell it from one that is set to
-/// its default: {.min_open = false} allows the least value itself (a closed limit), {} keeps the
-/// limit.
+/// What an option allows and means: the description and the limits of its value. A member that is
+/// not mentioned is unset, so `but` tells it from one set to its default: {.min_open = false}
+/// allows the least value itself, {} keeps the limit.
 struct Option {
     /// What the option means, once for every algorithm that uses it; none: not mentioned.
     const char *doc = nullptr;

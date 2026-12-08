@@ -63,12 +63,12 @@ using namespace cora::tensor;
 using namespace cora::specification;
 using test::check;
 
-/// A name that user code often has at file scope: it must not clash with a name of the library.
-static double options() { return 0.1; }
-
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+
+/// A name that user code often has at file scope: it must not clash with a name of the library.
+double options() { return 0.1; }
 
 /// The options of every algorithm below: the common step size, and a damping of its own that the
 /// algorithms ignore, so that a wrong one is only refused by its check.
