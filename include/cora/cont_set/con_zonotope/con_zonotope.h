@@ -4,7 +4,7 @@
 //
 // Batch first: the center c is (batch..., n), the generators G (batch..., m, n), one per row, and
 // the factor polytope A x = b has A (batch..., p, m) and b (batch..., p); it is built by the row
-// operations of Polytope (pad_left, stack_rows, ...). p = 0 is a zonotope. Points are (..., n), N
+// operations of Polytope (lift, stack_rows, ...). p = 0 is a zonotope. Points are (..., n), N
 // points (..., N, n). Immutable. center() is a point inside the set, c() the stored offset. The set
 // is empty if the constraints have no solution in the box.
 //

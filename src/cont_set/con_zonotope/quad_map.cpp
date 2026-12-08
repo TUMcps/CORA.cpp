@@ -24,7 +24,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -131,7 +131,8 @@ ConZonotope ConZonotope::quad_map(const std::vector<Tensor> &Q) const {
         rows.push_back(priv_quad_map_single_row(full_t.matmul(Qi).matmul(full), N));
     }
     // 7. the constraints sit on the linear block, between the N squares and the N(N-1)/2 products
-    return aux_outputs(rows, cz.factor_polytope().pad_right(N).pad_left(N * (N - 1) / 2));
+    const int64_t width = N + N + N * (N - 1) / 2;
+    return aux_outputs(rows, cz.factor_polytope().lift(width, priv_positions(N, N)));
 }
 
 ConZonotope ConZonotope::quad_map(const ConZonotope &cz2, const std::vector<Tensor> &Q) const {
@@ -158,10 +159,8 @@ ConZonotope ConZonotope::quad_map(const ConZonotope &cz2, const std::vector<Tens
     // 7. the constraints of cz2 sit on the first N2 factors and those of cz on the next N1
     const int64_t width = (N1 + 1) * (N2 + 1) - 1;
     // 8. the constraints
-    const Polytope F =
-        second.factor_polytope()
-            .pad_left(width - N2)
-            .stack_rows(first.factor_polytope().pad_right(N2).pad_left(width - N2 - N1));
+    const Polytope F = second.factor_polytope().lift(width).stack_rows(
+        first.factor_polytope().lift(width, priv_positions(N2, N1)));
     // 9. the outputs
     return aux_outputs(rows, F);
 }

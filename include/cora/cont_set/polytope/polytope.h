@@ -48,7 +48,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   25-November-2026
+// Last update:   08-December-2026
 // Reviewed:      04-December-2026 (Tobias Ladner)
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger, Tobias Ladner, Niklas Kochdumper
@@ -421,10 +421,11 @@ class Polytope : public ContSet {
     /// Whether this set is contained in S: S contains the set, up to tol.
     bool less_equal(const ContSet &S, Tol tol = std::nullopt) const;
 
-    /// The set in N dimensions with coordinate j at position dims[j]: the rows keep
-    /// their columns, the others are free; the vertices of a lifted set would be unbounded, so only
-    /// the halfspace form is returned. project_high_dim sets the other coordinates to zero.
-    Polytope lift(int64_t N, const std::vector<int64_t> &dims) const;
+    /// The set in N dimensions with coordinate j at position dims[j] (default: 0, ..., n - 1, the
+    /// new coordinates after the old): the rows keep their columns, the others are free; the
+    /// vertices of a lifted set would be unbounded, so only the halfspace form is returned (N = n
+    /// permutes them). The empty members stay empty. project_high_dim sets the others to zero.
+    Polytope lift(int64_t N, const std::optional<std::vector<int64_t>> &dims = std::nullopt) const;
 
     /// M P for a matrix M (..., m, n): exact; vertices map, halfspaces by the
     /// inverse of a square M or the singular value decomposition of a wide or tall one. The zero
@@ -456,14 +457,6 @@ class Polytope : public ContSet {
     /// The origin {0} in n >= 1 dimensions: one vertex, no halfspaces
     /// (CORA also stores the simplex x >= 0, sum x <= 0 that holds only the origin).
     static Polytope origin(int64_t n);
-
-    /// The set in n + k coordinates with k new free ones after the old (pad_left: the set on the
-    /// left) or before them (pad_right): zero columns in every
-    /// row, the offsets kept. In halfspace form; a vertex form is converted (not a batch).
-    Polytope pad_left(int64_t k) const;
-
-    /// The polytope padded with k zero dimensions on the right.
-    Polytope pad_right(int64_t k) const;
 
     /// The Minkowski sum with a polytope, a box or a vector v (..., n): exact; R^n
     /// absorbs, the empty set annihilates, the sum of two halfspace sets is the projection of their
