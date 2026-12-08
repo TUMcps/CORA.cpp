@@ -30,9 +30,15 @@
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
+#include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
 #include "cora/global/expr.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <optional>

@@ -29,7 +29,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
+#include "cora/global/tensor/tensor.h"
 #include "global/format.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
 
 namespace cora::sets {
 

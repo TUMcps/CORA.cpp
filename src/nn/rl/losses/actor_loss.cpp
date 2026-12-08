@@ -36,10 +36,15 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/settings.h"
+#include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/rl/losses.h"
+#include "cora/nn/rl/options.h"
 #include "nn/rl/losses/private/priv_values.h"
 
 #include "cora/global/error.h"
+
+#include <variant>
 
 namespace cora::nn::rl {
 

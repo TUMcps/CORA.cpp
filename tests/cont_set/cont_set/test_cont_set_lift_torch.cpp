@@ -21,8 +21,14 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/zonotope_gradients.h"
+#include "cora/cont_set/cont_set.h"
+#include "cora/global/tensor/tensor.h"
+#include "testing.h"
 
 #include "cora/cont_set/set.h"
+
+#include <cstdint>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

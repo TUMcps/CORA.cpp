@@ -43,10 +43,18 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/polytope/private/priv.h"
+#include "cora/cont_set/cont_set.h"
+#include "cora/cont_set/polytope/polytope.h"
+#include "cora/cont_set/set.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
 #include "cora/global/within_tol.h"
-#include "global/format.h"
 
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <string>
 
 namespace cora::sets {
 

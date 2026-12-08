@@ -26,8 +26,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "global/vertex_matrices.h"
+#include "cora/global/tensor/tensor.h"
 #include <algorithm>
+#include <cstddef>
+#include <cstdint>
 #include <numeric>
+#include <vector>
 
 namespace cora {
 

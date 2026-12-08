@@ -40,16 +40,22 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/nn/neural_network/neural_network.h"
-#include "global/format.h"
 #include "nn/neural_network/private/priv_layers.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <random>
+#include <string>
 #include <tuple>
 #include <utility>
+#include <vector>
 
 using namespace cora::sets;
 

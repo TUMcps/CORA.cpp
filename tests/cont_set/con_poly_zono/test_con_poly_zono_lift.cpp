@@ -12,6 +12,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_poly_zono_testing.h"
+#include "cora/cont_set/con_poly_zono/con_poly_zono.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "testing.h"
+
+#include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

@@ -36,11 +36,18 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "global/format.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <cstdint>
 #include <numeric>
+#include <optional>
+#include <string>
+#include <vector>
 
 namespace cora::nn {
 

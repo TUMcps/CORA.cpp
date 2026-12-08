@@ -26,7 +26,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cont_dynamics/linear_sys/private/priv_block.h"
 #include "cont_dynamics/linear_sys/private/priv_steps.h"
+#include "cont_dynamics/linear_sys/private/priv_taylor_lin_sys.h"
+#include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/settings.h"
 
 using namespace cora::sets;
 

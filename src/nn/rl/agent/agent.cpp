@@ -35,9 +35,21 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/rl/agent.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/rl/actor.h"
+#include "cora/nn/rl/critic.h"
+#include "cora/nn/rl/options.h"
+#include "cora/nn/rl/replay_buffer.h"
 
 #include "cora/global/backend/torch.h"
 #include "cora/global/error.h"
+
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <variant>
+#include <vector>
 
 namespace cora::nn::rl {
 

@@ -32,11 +32,21 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cont_dynamics/linear_sys/private/priv_steps.h"
 #include "cont_dynamics/nonlin_das_sys/private/priv.h"
 #include "cont_dynamics/nonlinear_sys/private/priv.h"
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
 
+#include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <limits>
+#include <optional>
+#include <vector>
 
 using namespace cora::sets;
 

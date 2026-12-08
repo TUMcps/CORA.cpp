@@ -22,13 +22,20 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/plot/figure.h"
+#include "cora/cont_set/cont_set.h"
 #include "cora/global/error.h"
+#include "cora/global/plot/color.h"
 #include "cora/global/plot/geometry.h"
 #include "cora/global/tensor/tolerance.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstddef>
+#include <optional>
+#include <string>
 #include <utility>
+#include <vector>
 
 using namespace cora::sets;
 

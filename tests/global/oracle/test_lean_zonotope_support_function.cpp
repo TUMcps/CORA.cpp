@@ -11,7 +11,11 @@
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/zonotope.h"
+#include "cora/global/tensor/tensor.h"
 #include "oracle_testing.h"
+#include "testing.h"
+
+#include <utility>
 
 using namespace cora;
 using namespace cora::sets;

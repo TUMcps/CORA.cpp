@@ -26,6 +26,11 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/rl/actor.h"
+#include "cora/nn/rl/losses.h"
+#include "cora/nn/rl/options.h"
+
+#include <cstdint>
+#include <variant>
 
 namespace cora::nn::rl {
 

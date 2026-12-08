@@ -26,12 +26,19 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/settings.h"
+#include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/train/custom_backward.h"
 
 #include "cora/global/backend/torch.h"
 #include "cora/global/error.h"
 
+#include <cstddef>
+#include <cstdint>
+#include <limits>
 #include <torch/torch.h>
+#include <utility>
+#include <vector>
 
 #include <cmath>
 

@@ -9,7 +9,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/level_set/level_set.h"
+#include "cora/global/error.h"
+#include "cora/global/expr.h"
+#include "cora/global/rng.h"
+#include "cora/global/settings.h"
 #include "level_set_testing.h"
+#include "testing.h"
 
 using namespace cora;
 using namespace cora::sets;

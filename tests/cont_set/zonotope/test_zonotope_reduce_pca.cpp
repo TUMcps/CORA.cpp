@@ -18,7 +18,13 @@
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/rng.h"
+#include "cora/global/settings.h"
 #include "testing.h"
+
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

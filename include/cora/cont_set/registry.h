@@ -29,6 +29,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/set.h"
 #include "cora/global/tensor/tolerance.h"
 

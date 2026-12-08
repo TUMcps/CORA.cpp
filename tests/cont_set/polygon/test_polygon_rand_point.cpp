@@ -11,7 +11,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/polygon/polygon.h"
+#include "cora/global/error.h"
+#include "cora/global/rng.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "polygon_testing.h"
+#include "testing.h"
 
 #include <cmath>
 

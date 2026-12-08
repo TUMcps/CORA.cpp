@@ -26,6 +26,16 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/hybrid_dynamics/transition/transition.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/polytope/polytope.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/hybrid_dynamics/linear_reset/linear_reset.h"
+#include "cora/hybrid_dynamics/region.h"
+
+#include <cstdint>
+#include <string>
+#include <utility>
 
 using namespace cora::sets;
 

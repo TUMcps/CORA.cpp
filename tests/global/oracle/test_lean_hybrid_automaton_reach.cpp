@@ -23,12 +23,26 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "../../../examples/cpp/benchmarks/benchmark_rendezvous_model.h"
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_set/polytope/polytope.h"
+#include "cora/cont_set/set.h"
+#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/hybrid_automaton.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h"
+#include "cora/hybrid_dynamics/location/location.h"
+#include "cora/hybrid_dynamics/transition/transition.h"
 #include "oracle_testing.h"
+#include "testing.h"
 
+#include <cstdint>
 #include <cstdlib>
+#include <optional>
+#include <string>
 #include <tuple>
+#include <utility>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

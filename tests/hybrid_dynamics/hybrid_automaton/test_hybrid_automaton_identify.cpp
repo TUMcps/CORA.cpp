@@ -23,12 +23,24 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "cora/cont_dynamics/trajectory/trajectory.h"
+#include "cora/global/error.h"
 #include "cora/global/rng.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h"
+#include "cora/hybrid_dynamics/linear_reset/linear_reset.h"
+#include "cora/hybrid_dynamics/location/location.h"
 #include "hybrid_dynamics/hybrid_automaton/hybrid_testing.h"
 #include "hybrid_dynamics/hybrid_automaton/matlab_reference_identify.h"
+#include "testing.h"
 
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
 #include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::dynamics;

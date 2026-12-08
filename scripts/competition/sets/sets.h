@@ -22,10 +22,7 @@
 
 #include <Eigen/Dense>
 
-#include <algorithm>
 #include <cmath>
-#include <cstdint>
-#include <vector>
 
 #include "cora/global/rng.h"
 #include "cora/global/threads.h"

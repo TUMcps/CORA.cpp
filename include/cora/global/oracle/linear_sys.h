@@ -24,9 +24,15 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/request.h"
+#include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
+#include "cora/global/tensor/tensor.h"
 
+#include <cstdint>
+#include <initializer_list>
 #include <optional>
 #include <utility>
 #include <vector>

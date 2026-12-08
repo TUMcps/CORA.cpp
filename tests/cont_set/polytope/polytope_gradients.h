@@ -21,7 +21,10 @@
 
 #include "cont_set/zonotope/zonotope_gradients.h"
 #include "cora/cont_set/polytope/polytope.h"
-#include "polytope_testing.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <vector>
 
 namespace test {
 

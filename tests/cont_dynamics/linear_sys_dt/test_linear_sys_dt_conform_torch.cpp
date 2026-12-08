@@ -18,11 +18,21 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/conformance.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
+#include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/global/backend/torch.h"
 #include "testing.h"
 
+#include <algorithm>
+#include <cstdint>
+#include <cstdlib>
+#include <optional>
 #include <string>
+#include <utility>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

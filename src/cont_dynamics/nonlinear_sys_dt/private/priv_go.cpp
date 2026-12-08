@@ -26,9 +26,15 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys_dt/private/priv_go.h"
+#include "cora/cont_dynamics/conformance.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
+#include "cora/global/tensor/tensor.h"
 
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 
+#include <cstdint>
+#include <optional>
 #include <vector>
 
 namespace cora::dynamics {

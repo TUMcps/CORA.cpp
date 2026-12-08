@@ -29,13 +29,19 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_verify_krylov.h"
+#include "cont_dynamics/linear_sys/private/priv_krylov.h"
 #include "cont_dynamics/linear_sys/private/priv_krylov_rounding.h"
+#include "cont_dynamics/linear_sys/private/priv_verify_correction.h"
 #include "cont_dynamics/linear_sys/private/priv_verify_exp_ball.h"
 #include "cora/global/threads.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
 #include <utility>
+#include <vector>
 
 namespace cora::dynamics {
 

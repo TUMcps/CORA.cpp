@@ -15,6 +15,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "specification/stl/private/priv_normal_form.h"
+#include "cora/specification/stl.h"
+
+#include <cstdint>
+#include <utility>
 
 namespace cora::specification {
 

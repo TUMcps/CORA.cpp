@@ -11,7 +11,16 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/nn/neural_network/verify.h"
 #include "global/python/bindings/bindings.h"
+
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
 
 using namespace cora;
 using namespace cora::python;

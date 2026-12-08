@@ -22,6 +22,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
+#include "cora/global/settings.h"
 
 namespace cora::sets {
 

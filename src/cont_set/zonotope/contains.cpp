@@ -66,11 +66,17 @@
 #include "cont_set/zonotope/private/priv.h"
 #include "cont_set/zonotope/private/priv_stacking.h"
 #include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
 #include "global/format.h"
 
-#include <optional>
+#include <cstddef>
+#include <cstdint>
+#include <string>
 #include <utility>
+#include <vector>
 
 namespace cora::sets {
 

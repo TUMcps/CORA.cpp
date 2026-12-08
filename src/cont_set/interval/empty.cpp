@@ -24,7 +24,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/empty_mask.h"
 #include "cora/cont_set/interval/interval.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <cstdint>
+#include <string>
 
 namespace cora::sets {
 

@@ -38,11 +38,21 @@
 
 #include "cora/cont_set/empty_set/empty_set.h"
 #include "cora/cont_set/fullspace/fullspace.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/set.h"
+#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/empty_set.h"
+#include "cora/global/oracle/interval.h"
+#include "cora/global/oracle/tensor.h"
+#include "cora/global/oracle/zonotope.h"
 #include "oracle_testing.h"
+#include "testing.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
+#include <utility>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

@@ -28,6 +28,8 @@
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "global/format.h"
 
+#include <string>
+
 namespace cora::sets {
 
 

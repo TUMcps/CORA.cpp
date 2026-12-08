@@ -24,6 +24,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/fullspace/fullspace.h"
+#include "cora/global/settings.h"
 
 #include <limits>
 

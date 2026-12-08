@@ -34,7 +34,11 @@
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_factorial.h"
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_from_interval_matrix.h"
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
-#include "global/format.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/settings.h"
+
+#include <cstdint>
 
 using namespace cora::sets;
 

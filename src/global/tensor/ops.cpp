@@ -24,6 +24,9 @@
 #include "global/tensor/derived.h"
 
 #include <atomic>
+#include <cstddef>
+#include <string>
+#include <vector>
 
 namespace cora {
 

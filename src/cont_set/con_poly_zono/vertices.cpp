@@ -26,8 +26,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_set/con_poly_zono/private/priv.h"
+#include "cora/cont_set/con_poly_zono/con_poly_zono.h"
+#include "cora/cont_set/cont_set.h"
+#include "cora/cont_set/interval/interval.h"
 #include "cora/global/error.h"
+
+#include <cstddef>
+#include <utility>
+#include <vector>
 
 namespace cora::sets {
 

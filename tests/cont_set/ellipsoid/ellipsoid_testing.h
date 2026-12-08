@@ -23,8 +23,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
-#include "cora/cont_set/registry.h"
-#include "testing.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <cstdlib>
+#include <vector>
 
 namespace test {
 

@@ -15,6 +15,10 @@
 #include "cora/global/rng.h"
 #include "testing.h"
 
+#include <cstdint>
+#include <string>
+#include <vector>
+
 using namespace cora;
 using namespace cora::sets;
 using test::check;

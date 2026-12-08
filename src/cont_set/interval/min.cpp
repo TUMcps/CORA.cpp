@@ -33,8 +33,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/private/priv_check_extremum.h"
+#include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
-#include "global/format.h"
+#include "cora/global/settings.h"
 
 namespace cora::sets {
 

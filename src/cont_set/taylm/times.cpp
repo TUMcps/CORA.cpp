@@ -31,10 +31,16 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/taylm/taylm.h"
-#include "global/format.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
 #include "global/scalar_interval.h"
 
-#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <map>
+#include <string>
+
 
 namespace cora::sets {
 

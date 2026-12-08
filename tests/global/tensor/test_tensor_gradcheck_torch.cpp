@@ -16,7 +16,13 @@
 #include "cora/global/tensor/tensor.h"
 #include "testing.h"
 
+#include <cstddef>
+#include <cstdint>
+#include <cstdlib>
 #include <functional>
+#include <iostream>
+#include <string>
+#include <vector>
 
 using namespace cora;
 using test::check;

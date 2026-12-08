@@ -23,6 +23,11 @@
 
 #include "cora/global/tensor/tensor.h"
 
+#include <array>
+#include <cstdint>
+#include <utility>
+#include <vector>
+
 namespace cora {
 
 namespace detail {

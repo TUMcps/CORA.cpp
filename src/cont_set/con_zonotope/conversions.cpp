@@ -37,12 +37,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_set/con_zonotope/private/priv.h"
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
+#include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
-#include "global/blocks.h"
-#include "global/format.h"
+
+#include <optional>
+#include <string>
 
 namespace cora::sets {
 

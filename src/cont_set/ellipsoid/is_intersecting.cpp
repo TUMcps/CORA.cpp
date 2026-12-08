@@ -42,8 +42,15 @@
 
 #include "cont_set/ellipsoid/private/priv.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
+#include "cora/cont_set/mask.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
 #include "global/format.h"
+
+#include <string>
 
 namespace cora::sets {
 

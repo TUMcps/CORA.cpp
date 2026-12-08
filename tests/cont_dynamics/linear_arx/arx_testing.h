@@ -12,10 +12,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_dynamics/linear_arx/matlab_reference_arx.h"
 #include "cora/cont_dynamics/linear_arx/linear_arx.h"
 #include "cora/cont_dynamics/nonlinear_arx/nonlinear_arx.h"
-#include "testing.h"
+#include "cora/global/expr.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <vector>
 
 namespace test::arx {
 

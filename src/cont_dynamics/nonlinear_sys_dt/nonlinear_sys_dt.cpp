@@ -16,6 +16,14 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
+#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/global/error.h"
+#include "cora/global/expr.h"
+#include "cora/global/settings.h"
+
+#include <cstdint>
+#include <string>
+#include <vector>
 
 using namespace cora::tensor;
 

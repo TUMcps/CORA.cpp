@@ -13,8 +13,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/linear_sys_steps_testing.h"
+#include "cora/cont_dynamics/linear_sys/linear_sys.h" // IWYU pragma: keep
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "testing.h"
 
 #include <sstream>
+#include <string>
 
 using namespace cora;
 using namespace cora::dynamics;

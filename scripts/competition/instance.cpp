@@ -8,10 +8,11 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "instance.h"
+#include "catalog.h"
+#include "cora/global/rng.h"
+#include "sets/mask.h"
 
 #include "backend.h"
-#include "cora/global/threads.h"
-#include "json.h"
 #include "sets/lp.h"
 #include "sets/sets.h"
 
@@ -24,7 +25,8 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
-#include <thread>
+#include <thread> // IWYU pragma: keep (used under _OPENMP)
+#include <utility>
 #include <vector>
 
 #ifdef _OPENMP

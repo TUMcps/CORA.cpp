@@ -11,6 +11,11 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_zonotope_gradients.h"
+#include "cont_set/zonotope/zonotope_gradients.h"
+#include "cora/global/tensor/tensor.h"
+#include "testing.h"
+
+#include <vector>
 
 using namespace cora;
 using test::Inputs;

@@ -30,10 +30,19 @@
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cont_set/polytope/private/priv.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "global/blocks.h"
 #include "global/gram_schmidt.h"
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <optional>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace cora::sets {
 

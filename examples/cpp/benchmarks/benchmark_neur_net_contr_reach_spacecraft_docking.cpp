@@ -34,6 +34,14 @@
 #include "cora/cora.h"
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <iostream>
+#include <optional>
+#include <utility>
+#include <vector>
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

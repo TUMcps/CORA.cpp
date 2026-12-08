@@ -12,7 +12,13 @@
 
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/cont_set/registry.h"
-#include "poly_zonotope_testing.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "poly_zonotope_testing.h" // IWYU pragma: keep
+#include "testing.h"
+
+#include <string>
 
 using namespace cora;
 using namespace cora::sets;

@@ -15,6 +15,7 @@
 #include "cora/specification/stl_interval.h"
 
 #include <cmath>
+#include <cstddef>
 #include <limits>
 #include <vector>
 

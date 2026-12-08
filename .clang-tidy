@@ -13,6 +13,9 @@
 #   performance-enum-size                        the enums are part of the bound API; their width saves nothing
 #   readability-simplify-boolean-expr            !(a <= b) is not a > b for NaN, which the code relies on
 #   misc-const-correctness                       the house style does not const-qualify locals
+# misc-include-cleaner (#452): a file includes what it uses, and nothing else. IgnoreHeaders keeps the
+# umbrella headers of the third-party libraries (their symbols live in internal headers, which
+# the check would ask for) out of the analysis: <Eigen/Dense>, <torch/torch.h>, <pybind11/pybind11.h>.
 Checks: >
   -*,
   bugprone-*,
@@ -39,7 +42,11 @@ Checks: >
   readability-container-size-empty,
   readability-else-after-return,
   readability-misleading-indentation,
+  misc-include-cleaner,
   misc-unused-using-decls,
   misc-redundant-expression
 WarningsAsErrors: '*'
 HeaderFilterRegex: '.*/(include|src|tests)/.*'
+CheckOptions:
+  - key: misc-include-cleaner.IgnoreHeaders
+    value: 'Eigen/.*;unsupported/.*;torch/.*;ATen/.*;c10/.*;caffe2/.*;pybind11/.*;nanobind/.*;.*python3[^/]*/.*;Python\.h;pyconfig\.h;cuda.*;nlohmann/.*'

@@ -13,11 +13,15 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/linear_sys_testing.h"
-#include "cora/global/rng.h"
+#include "cont_dynamics/linear_sys/matlab_reference.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/linear_sys/linear_sys.h" // IWYU pragma: keep
 #include "testing.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <string>
 
 using namespace cora;
 using namespace cora::dynamics;

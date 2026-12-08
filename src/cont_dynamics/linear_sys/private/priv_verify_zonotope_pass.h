@@ -43,6 +43,7 @@
 #include "cont_dynamics/linear_sys/private/priv_verify_exp_ball.h"
 #include "cora/global/tensor/tensor.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <map>
 #include <optional>

@@ -26,6 +26,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <string>
 
 using namespace cora::sets;
 

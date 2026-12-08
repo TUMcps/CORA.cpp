@@ -21,11 +21,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/oracle/json.h"
 #include "cora/global/oracle/request.h"
 #include "cora/specification/stl.h"
 #include "cora/specification/stl_interval.h"
 
-#include <string>
+#include <cstdint>
 #include <vector>
 
 namespace cora::lean {

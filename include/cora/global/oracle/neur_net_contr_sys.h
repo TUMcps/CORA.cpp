@@ -25,9 +25,11 @@
 
 #include "cora/cont_dynamics/algorithms.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/global/oracle/json.h"
 #include "cora/global/oracle/neural_network.h"
-#include "cora/global/oracle/request.h"
+#include "cora/global/oracle/zonotope.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>

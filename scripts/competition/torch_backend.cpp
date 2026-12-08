@@ -15,12 +15,19 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "backend.h"
+#include "catalog.h"
+#include "cora/global/rng.h"
+#include "sets/mask.h"
 
 #include "sets/torch_sets.h"
 
+#include <cstdint>
 #include <cstdlib>
+#include <memory>
 #include <sstream>
 #include <stdexcept>
+#include <string>
+#include <vector>
 
 namespace cora::comp::torch_backend {
 

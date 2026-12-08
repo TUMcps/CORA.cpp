@@ -8,8 +8,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "sets.h"
+#include "cora/global/rng.h"
+#include "mask.h"
 
 #include "cora/global/threads.h"
+
+#include <cstddef>
 
 namespace cora::comp {
 

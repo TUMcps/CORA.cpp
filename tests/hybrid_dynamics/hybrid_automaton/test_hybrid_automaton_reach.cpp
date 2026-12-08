@@ -36,12 +36,32 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/lin_param_sys/lin_param_sys.h"
+#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
+#include "cora/cont_set/polytope/polytope.h"
 #include "cora/cont_set/registry.h"
+#include "cora/cont_set/set.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
+#include "cora/global/expr.h"
+#include "cora/global/rng.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h"
+#include "cora/hybrid_dynamics/linear_reset/linear_reset.h"
+#include "cora/hybrid_dynamics/transition/transition.h"
+#include "cora/specification/specification.h"
 #include "spec_testing.h"
 #include "testing.h"
 
+#include <array>
 #include <cmath>
+#include <cstddef>
+#include <utility>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

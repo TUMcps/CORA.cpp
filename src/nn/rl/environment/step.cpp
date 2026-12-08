@@ -28,6 +28,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/nn/rl/environment.h"
 #include "nn/rl/environment/private/priv_backend.h"
 
@@ -35,6 +40,9 @@
 #include "cora/global/error.h"
 
 #include <cmath>
+#include <cstdint>
+#include <string>
+#include <vector>
 
 using namespace cora::dynamics;
 

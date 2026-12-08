@@ -28,9 +28,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
-#include "global/format.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 
+#include <cstdint>
 #include <limits>
+#include <string>
 
 namespace cora::sets {
 

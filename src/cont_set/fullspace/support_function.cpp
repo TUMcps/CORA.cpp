@@ -25,6 +25,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/fullspace/fullspace.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <limits>
 

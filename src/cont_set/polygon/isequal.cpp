@@ -29,6 +29,12 @@
 
 #include "cont_set/polygon/private/priv.h"
 #include "cora/cont_set/polygon/polygon.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tolerance.h"
+
+#include <string>
+#include <vector>
 
 namespace cora::sets {
 

@@ -19,6 +19,7 @@
 
 #include "cont_set/poly_zonotope/private/priv.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <vector>
 

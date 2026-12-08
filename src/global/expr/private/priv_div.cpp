@@ -16,15 +16,10 @@
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "global/expr/private/priv_constant.h"
-#include "global/expr/private/priv_expr_maker.h"
-#include "global/expr/private/priv_node.h"
 
-#include <algorithm>
 #include <cmath>
-#include <stdexcept>
-#include <type_traits>
-#include <unordered_map>
-#include <utility>
+#include <cstddef>
+#include <vector>
 
 namespace cora::tensor {
 

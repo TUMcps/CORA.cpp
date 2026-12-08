@@ -12,11 +12,18 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
 #include "cora/global/rng.h"
+#include "cora/global/tensor/tensor.h"
 #include "global/kmeans.h"
 #include "testing.h"
 
+#include <cstddef>
+#include <cstdint>
 #include <set>
+#include <string>
+#include <utility>
+#include <vector>
 
 using namespace cora;
 using test::check;

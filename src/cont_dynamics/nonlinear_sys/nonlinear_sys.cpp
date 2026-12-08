@@ -20,12 +20,17 @@
 
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cont_dynamics/nonlinear_sys/private/priv_third_order.h"
-#include "global/format.h"
+#include "cora/global/error.h"
+#include "cora/global/expr.h"
+#include "cora/global/settings.h"
 
-#include <algorithm>
-#include <array>
-#include <mutex>
+#include <cstddef>
+#include <cstdint>
+#include <memory>
+#include <string>
 #include <tuple>
+#include <utility>
+#include <vector>
 
 using namespace cora::tensor;
 

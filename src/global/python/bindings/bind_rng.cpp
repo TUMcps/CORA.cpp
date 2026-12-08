@@ -13,6 +13,9 @@
 
 #include "global/python/bindings/bindings.h"
 
+#include <cstddef>
+#include <cstdint>
+
 using namespace cora;
 using namespace cora::python;
 

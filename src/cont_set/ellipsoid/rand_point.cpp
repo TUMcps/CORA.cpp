@@ -34,8 +34,14 @@
 
 #include "cont_set/ellipsoid/private/priv.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
+#include "cora/global/error.h"
 #include "cora/global/rng.h"
-#include "global/format.h"
+#include "cora/global/settings.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
 
 namespace cora::sets {
 

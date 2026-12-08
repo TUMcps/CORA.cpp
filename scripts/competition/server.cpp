@@ -25,9 +25,11 @@
 
 #include "instance.h"
 
-#include <arpa/inet.h>
+#include <asm-generic/socket.h>
+#include <exception>
 #include <netinet/in.h>
 #include <sys/socket.h>
+#include <sys/types.h>
 #include <unistd.h>
 
 #include <cstdint>

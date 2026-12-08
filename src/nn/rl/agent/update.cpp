@@ -31,10 +31,21 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/settings.h"
+#include "cora/nn/rl/actor.h"
 #include "cora/nn/rl/agent.h"
+#include "cora/nn/rl/critic.h"
+#include "cora/nn/rl/losses.h"
+#include "cora/nn/rl/options.h"
+#include "cora/nn/rl/replay_buffer.h"
 #include "nn/rl/agent/private/priv_thread_scope.h"
 
 #include "cora/global/error.h"
+
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
 
 namespace cora::nn::rl {
 

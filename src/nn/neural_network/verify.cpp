@@ -39,7 +39,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/nn/neural_network/verify.h"
 #include "cora/global/error.h"
+#include "cora/global/settings.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "global/format.h"
 #include "global/tensor/device_memory.h"
@@ -47,6 +49,7 @@
 #include "nn/neural_network/private/priv_verify.h"
 
 #include <cmath>
+#include <cstdint>
 #include <exception>
 #include <map>
 #include <memory>

@@ -21,7 +21,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/fullspace/fullspace.h"
+#include "cora/global/error.h"
 
 namespace cora::sets {
 

@@ -40,13 +40,34 @@
 #include "cont_dynamics/lin_param_sys/private/priv.h"
 #include "cont_dynamics/linear_sys/private/priv.h"
 #include "cont_dynamics/linear_sys/private/priv_float_step.h"
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/lin_param_sys/lin_param_sys.h"
+#include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/cont_set/registry.h"
+#include "cora/cont_set/set.h"
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
+#include "cora/hybrid_dynamics/linear_reset/linear_reset.h"
+#include "cora/hybrid_dynamics/location/location.h"
+#include "cora/hybrid_dynamics/transition/transition.h"
+#include "cora/specification/specification.h"
 #include "hybrid_dynamics/location/private/priv.h"
 
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <memory>
+#include <optional>
+#include <utility>
+#include <variant>
+#include <vector>
 
 using namespace cora::sets;
 using namespace cora::specification;

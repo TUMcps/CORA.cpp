@@ -29,6 +29,11 @@
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
 
+#include <cstdint>
+#include <string>
+#include <utility>
+#include <vector>
+
 namespace cora::lean {
 
 /// A polytope of exact values in either form, computed by CORALean.

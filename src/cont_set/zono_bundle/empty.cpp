@@ -23,7 +23,16 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_set/zono_bundle/private/priv.h"
+#include "cora/cont_set/zono_bundle/zono_bundle.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
+
 
 namespace cora::sets {
 

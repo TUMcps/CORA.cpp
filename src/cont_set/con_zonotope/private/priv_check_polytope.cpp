@@ -22,7 +22,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_zonotope/private/priv.h"
-#include "global/format.h"
+#include "cora/cont_set/con_zonotope/con_zonotope.h"
+#include "cora/cont_set/polytope/polytope.h"
+#include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <string>
 
 namespace cora::sets {
 

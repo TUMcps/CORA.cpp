@@ -27,7 +27,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
-#include "cora/global/error.h"
+#include "cora/cont_set/set.h"
+
+#include <cstdint>
+#include <vector>
 
 namespace cora::sets {
 

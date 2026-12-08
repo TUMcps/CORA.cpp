@@ -15,9 +15,16 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "specification/stl/private/priv_trace.h"
+#include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/specification/stl.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <cstdint>
 #include <map>
+#include <string>
+#include <vector>
 
 namespace cora::specification {
 

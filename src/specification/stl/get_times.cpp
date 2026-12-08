@@ -21,9 +21,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/settings.h"
 #include "cora/specification/stl.h"
+#include "cora/specification/stl_interval.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <vector>
 
 namespace cora::specification {
 

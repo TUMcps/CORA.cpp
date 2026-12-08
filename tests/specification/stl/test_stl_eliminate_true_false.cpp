@@ -11,10 +11,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/rng.h"
 #include "cora/global/settings.h"
 #include "cora/specification/stl.h"
+#include "cora/specification/stl_interval.h"
 #include "stl_testing.h"
 #include "testing.h"
+
+#include <string>
 
 using namespace cora;
 using namespace cora::specification;

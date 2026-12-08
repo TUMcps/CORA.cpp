@@ -16,11 +16,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
 #include "cora/global/oracle/neural_network.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "oracle_testing.h"
+#include "testing.h"
 
 #include <cmath>
+#include <cstddef>
 #include <exception>
 #include <iostream>
 #include <limits>

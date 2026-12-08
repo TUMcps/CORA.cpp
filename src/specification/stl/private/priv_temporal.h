@@ -17,6 +17,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/specification/stl.h"
+#include "cora/specification/stl_interval.h"
 
 namespace cora::specification {
 

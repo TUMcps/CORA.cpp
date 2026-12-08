@@ -25,9 +25,22 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "benchmark_hybrid.h"
+#include "benchmark_run.h"
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
+#include "cora/global/expr.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <chrono>
 #include <cstdlib>
+#include <iostream>
+#include <string>
+#include <vector>
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

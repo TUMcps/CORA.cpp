@@ -19,7 +19,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/capsule/private/priv.h"
-#include "global/format.h"
+#include "cora/cont_set/capsule/capsule.h"
+#include "cora/global/error.h"
+
+#include <string>
 
 namespace cora::sets {
 

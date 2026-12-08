@@ -32,10 +32,18 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/capsule/capsule.h"
+#include "cora/global/error.h"
 #include "cora/global/rng.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 
 #include "cont_set/cont_set/private/priv_random_dimension.h"
 #include "global/format.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <string>
 
 namespace cora::sets {
 

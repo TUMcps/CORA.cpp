@@ -46,9 +46,16 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
+#include "cora/global/error.h"
+#include "cora/global/tensor/tolerance.h"
+#include "global/exact_time.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <optional>
+#include <utility>
+#include <vector>
 
 namespace cora::dynamics {
 // The locals --------------------------------------------------------------------------------------

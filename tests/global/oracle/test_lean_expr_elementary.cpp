@@ -26,6 +26,7 @@
 #include "cora/global/expr.h"
 #include "cora/global/oracle/interval.h"
 #include "oracle_testing.h"
+#include "testing.h"
 
 #include <algorithm>
 #include <string>

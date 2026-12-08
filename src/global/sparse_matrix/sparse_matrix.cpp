@@ -28,11 +28,16 @@
 #include "cora/global/sparse_matrix.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <cstdint>
 #include <numeric>
 #include <string>
 #include <tuple>
+#include <utility>
+#include <vector>
 
 namespace cora {
 

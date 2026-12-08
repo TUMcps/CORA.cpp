@@ -10,7 +10,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "capsule_testing.h"
+#include "capsule_testing.h" // IWYU pragma: keep
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "testing.h"
+
+#include <string>
+
 
 using namespace cora;
 using namespace cora::sets;

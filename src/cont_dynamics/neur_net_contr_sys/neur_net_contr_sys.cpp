@@ -19,7 +19,16 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
-#include "global/format.h"
+#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/global/error.h"
+#include "cora/global/expr.h"
+#include "cora/global/settings.h"
+#include "cora/nn/neural_network/neural_network.h"
+
+#include <cstdint>
+#include <string>
+#include <utility>
+#include <vector>
 
 using namespace cora::nn;
 using namespace cora::tensor;

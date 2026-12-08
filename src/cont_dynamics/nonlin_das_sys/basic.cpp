@@ -7,10 +7,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlin_das_sys/private/priv_on_columns.h"
-#include "cont_dynamics/nonlin_das_sys/private/priv_second.h"
 #include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
+#include "cora/global/tensor/tensor.h"
 
-#include <mutex>
 
 namespace cora::dynamics {
 

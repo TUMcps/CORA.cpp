@@ -11,7 +11,22 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/nn/train/options.h"
 #include "global/python/bindings/bindings.h"
+
+#include <cstddef>
+#include <ios>
+#include <optional>
+#include <ostream>
+#include <streambuf>
+#include <type_traits>
+#include <vector>
+
+#ifdef CORACPP_TORCH // NOLINT(backend): the losses exist only with libtorch
+#include <memory>
+#endif
 
 using namespace cora;
 using namespace cora::python;

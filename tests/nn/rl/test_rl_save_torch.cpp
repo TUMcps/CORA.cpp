@@ -19,12 +19,29 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/global/backend/torch.h"
+#include "cora/global/error.h"
+#include "cora/global/expr.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/rl/agent.h"
+#include "cora/nn/rl/environment.h"
 #include "cora/nn/rl/evaluate.h"
+#include "cora/nn/rl/options.h"
+#include "cora/nn/train/module.h"
 #include "rl_testing.h"
+#include "testing.h"
 
+#include <algorithm>
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <memory>
+#include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::dynamics;

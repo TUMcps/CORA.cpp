@@ -50,12 +50,21 @@
 #include "cont_dynamics/linear_sys/private/priv_krylov_rounding.h"
 #include "cont_dynamics/linear_sys/private/priv_verify.h"
 #include "cont_dynamics/linear_sys/private/priv_verify_krylov.h"
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/cont_set/interval/interval.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/specification/specification.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <limits>
 #include <optional>
+#include <utility>
+#include <vector>
 
 using namespace cora::sets;
 using namespace cora::specification;

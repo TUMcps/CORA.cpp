@@ -24,7 +24,12 @@
 #include "cora/global/oracle/stl.h"
 #include "cora/global/oracle/zonotope.h"
 #include "cora/specification/specification.h"
+#include "cora/specification/stl.h"
 #include "oracle_testing.h"
+#include "testing.h"
+
+#include <cstdint>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

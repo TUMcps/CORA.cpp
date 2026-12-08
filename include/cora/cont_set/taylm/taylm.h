@@ -42,6 +42,7 @@
 #include "cora/global/expr.h"
 
 #include <array>
+#include <cstdint>
 #include <map>
 #include <vector>
 

@@ -42,17 +42,29 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cont_dynamics/linear_sys/private/priv_block.h"
 #include "cont_dynamics/linear_sys/private/priv_closed_form_step.h"
 #include "cont_dynamics/linear_sys/private/priv_float_step.h"
 #include "cont_dynamics/linear_sys/private/priv_steps.h"
+#include "cont_dynamics/linear_sys/private/priv_taylor_lin_sys.h"
 #include "cont_dynamics/nonlinear_sys/private/priv.h"
 #include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "cont_dynamics/nonlinear_sys/private/priv_lin_loop.h"
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <limits>
+#include <optional>
+#include <utility>
+#include <vector>
 
 using namespace cora::sets;
 

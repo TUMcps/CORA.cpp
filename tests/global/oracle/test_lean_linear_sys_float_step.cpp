@@ -17,8 +17,19 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_float_step.h"
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/linear_sys.h"
+#include "cora/global/oracle/zonotope.h"
+#include "cora/global/tensor/tensor.h"
 #include "oracle_testing.h"
+#include "testing.h"
+
+#include <cstdint>
+#include <optional>
+#include <string>
 
 using namespace cora;
 using namespace cora::sets;

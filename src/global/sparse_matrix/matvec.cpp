@@ -21,13 +21,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/global/error.h"
-#include "cora/global/settings.h"
 #include "cora/global/sparse_matrix.h"
 
-#include <algorithm>
-#include <numeric>
-#include <string>
+#include <cstddef>
+#include <cstdint>
+
 
 namespace cora {
 

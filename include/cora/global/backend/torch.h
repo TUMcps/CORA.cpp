@@ -23,6 +23,8 @@
 
 #include "cora/global/tensor/tensor.h"
 
+#include <memory>
+#include <string>
 #include <torch/torch.h>
 
 namespace cora {

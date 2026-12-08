@@ -30,6 +30,9 @@
 
 #include "cora/global/tensor/tensor.h"
 
+#include <cstdint>
+#include <initializer_list>
+
 namespace cora::sets {
 
 /// The shape of t with its last k axes replaced by `tail`.

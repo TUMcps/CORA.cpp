@@ -10,7 +10,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/zono_bundle/zono_bundle.h"
+#include "testing.h"
 #include "zono_bundle_testing.h"
+
+#include <string>
 
 using namespace cora;
 using namespace cora::sets;

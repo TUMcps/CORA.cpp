@@ -41,12 +41,30 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/cont_set/level_set/level_set.h"
+#include "cora/cont_set/polytope/polytope.h"
+#include "cora/cont_set/set.h"
 #include "cora/cont_set/taylm/taylm.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
+#include "cora/global/expr.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
+#include "cora/hybrid_dynamics/location/location.h"
 #include "hybrid_dynamics/location/private/priv.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <utility>
+#include <variant>
+#include <vector>
 
 using namespace cora::sets;
 using namespace cora::tensor;

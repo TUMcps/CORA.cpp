@@ -30,8 +30,10 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include <cmath>
+#include <optional>
 
 namespace cora {
 

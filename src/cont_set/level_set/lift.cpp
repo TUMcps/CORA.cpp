@@ -26,9 +26,15 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/level_set/level_set.h"
-#include "global/format.h"
+#include "cora/cont_set/set.h"
+#include "cora/global/error.h"
+#include "cora/global/expr.h"
 
+#include <cstddef>
+#include <cstdint>
 #include <unordered_map>
+#include <utility>
+#include <vector>
 
 using namespace cora::tensor;
 

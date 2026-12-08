@@ -37,7 +37,16 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_poly_zono_oracle_testing.h"
+#include "cora/cont_set/con_poly_zono/con_poly_zono.h"
+#include "cora/cont_set/con_zonotope/con_zonotope.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
+#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/con_poly_zono.h"
+#include "cora/global/tensor/tensor.h"
+#include "global/oracle/oracle_testing.h"
+#include "testing.h"
+
+#include <cstdint>
 
 using namespace cora;
 using namespace cora::sets;

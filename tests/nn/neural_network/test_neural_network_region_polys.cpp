@@ -19,14 +19,19 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
 #include "cora/global/rng.h"
+#include "cora/global/settings.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "nn/neural_network/private/priv_activation_poly.h"
 #include "testing.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <limits>
+#include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::nn;

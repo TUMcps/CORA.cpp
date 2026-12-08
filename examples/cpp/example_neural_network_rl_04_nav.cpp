@@ -32,12 +32,20 @@
 #include "benchmark_neur_net.h"
 #include "cora/cora.h"
 #include "cora/global/backend/torch.h"
+#include "cora/nn/rl/agent.h"
+#include "cora/nn/rl/environment.h"
 #include "cora/nn/rl/evaluate.h"
+#include "cora/nn/rl/options.h"
 
 #include <chrono>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
 
 using namespace cora;
 using namespace cora::dynamics;

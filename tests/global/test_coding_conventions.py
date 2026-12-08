@@ -509,8 +509,9 @@ def check_sections(path, lines, issues):
     """The code of 120 lines or more (without the header) is split by section lines ('// Title
     ------...'): one more than it has hundreds of lines."""
     blocks = layout.read_header(lines, "//")
-    # a line of closing brackets only is no code of its own (the braces of every loop and branch, #444)
-    size = sum(1 for line in lines[blocks[-1].end if blocks else 0:] if not layout.CLOSER.match(line))
+    # no code of its own: a line of closing brackets (the braces of every branch, #444) and an include (#452)
+    size = sum(1 for line in lines[blocks[-1].end if blocks else 0:]
+               if not layout.CLOSER.match(line) and not re.match(r"\s*#\s*include\b", line))
     # a banner per function is the section line of a basic.cpp
     if size < 120 or layout.is_per_function_file(rel(path)):
         return

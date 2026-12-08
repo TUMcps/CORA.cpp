@@ -23,6 +23,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/empty_set/empty_set.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <cstdint>
 
 namespace cora::sets {
 

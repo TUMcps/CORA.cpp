@@ -24,7 +24,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "cora/global/settings.h"
 #include "global/format.h"
+
+#include <string>
 
 namespace cora::dynamics {
 

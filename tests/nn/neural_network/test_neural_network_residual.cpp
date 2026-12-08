@@ -16,15 +16,22 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/global/error.h"
 #include "cora/global/rng.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/neural_network/verify.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
 #include "testing.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <limits>
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

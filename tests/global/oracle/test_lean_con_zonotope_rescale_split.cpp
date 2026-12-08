@@ -22,9 +22,14 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_zonotope/private/priv.h"
+#include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/global/oracle/con_zonotope.h"
 #include "cora/global/oracle/interval.h"
+#include "cora/global/tensor/tensor.h"
 #include "oracle_testing.h"
+#include "testing.h"
+
+#include <cstdint>
 
 using namespace cora;
 using namespace cora::sets;

@@ -37,6 +37,7 @@
 #include "cora/global/tensor/tolerance.h"
 
 #include <cstdint>
+#include <exception>
 #include <functional>
 #include <limits>
 #include <map>

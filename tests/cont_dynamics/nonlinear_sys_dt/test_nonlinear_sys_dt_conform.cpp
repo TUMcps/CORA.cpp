@@ -19,11 +19,26 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys_dt/conform_testing.h"
+#include "cont_dynamics/nonlinear_sys_dt/matlab_reference_conform.h"
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/conformance.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
+#include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
+#include "cora/cont_dynamics/trajectory/trajectory.h"
+#include "cora/global/error.h"
+#include "cora/global/expr.h"
 #include "cora/global/rng.h"
+#include "cora/global/settings.h"
+#include "testing.h"
 
+#include <cstddef>
+#include <cstdint>
+#include <optional>
 #include <string>
 #include <tuple>
+#include <utility>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

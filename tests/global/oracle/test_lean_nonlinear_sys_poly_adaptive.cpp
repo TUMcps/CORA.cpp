@@ -22,11 +22,31 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "cont_dynamics/nonlinear_sys/private/priv_poly_adaptive.h"
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/expr.h"
 #include "cora/global/oracle/nonlinear_sys.h"
+#include "cora/global/oracle/oracle.h"
+#include "cora/global/oracle/tensor.h"
+#include "cora/global/tensor/tensor.h"
 #include "oracle_testing.h"
+#include "testing.h"
 
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <cstdlib>
 #include <iostream>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

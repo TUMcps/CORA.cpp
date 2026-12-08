@@ -27,10 +27,17 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/set.h"
+#include "cora/cont_set/zonotope/zonotope.h"
 #include "hybrid_dynamics/location/private/priv.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <vector>
 
 using namespace cora::sets;
 

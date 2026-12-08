@@ -28,6 +28,8 @@
 #include "cora/cont_set/polytope/polytope.h"
 #include "global/format.h"
 
+#include <string>
+
 namespace cora::sets {
 
 

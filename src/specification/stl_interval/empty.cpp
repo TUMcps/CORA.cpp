@@ -22,7 +22,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
 #include "cora/specification/stl_interval.h"
+
+#include <cstdint>
+#include <string>
 
 namespace cora::specification {
 

@@ -12,8 +12,11 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/private/priv_check_nan.h"
+#include "cora/global/tensor/tensor.h"
 
 #include "cora/global/error.h"
+
+#include <string>
 
 namespace cora::sets {
 

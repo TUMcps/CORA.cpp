@@ -21,6 +21,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <cstdint>
+#include <vector>
 
 namespace cora::dynamics {
 

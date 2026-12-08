@@ -25,6 +25,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/capsule/private/priv.h"
+#include "cora/global/tensor/tensor.h"
 
 namespace cora::sets {
 

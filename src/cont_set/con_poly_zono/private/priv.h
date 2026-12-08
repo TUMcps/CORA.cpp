@@ -22,9 +22,13 @@
 
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "cora/cont_set/con_poly_zono/con_poly_zono.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/poly_level_set/poly_level_set.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <cstdint>
-#include <vector>
 
 namespace cora::sets {
 

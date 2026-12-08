@@ -25,9 +25,14 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/train/train.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/train/options.h"
 
-#include "cora/global/error.h"
 #include "nn/train/private/priv_train.h"
+
+#include <ostream>
 
 namespace cora::nn {
 

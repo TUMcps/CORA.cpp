@@ -20,10 +20,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/hybrid_dynamics/location/location.h"
-#include "global/format.h"
 
+#include <optional>
 #include <type_traits>
+#include <variant>
 
 namespace cora::dynamics {
 

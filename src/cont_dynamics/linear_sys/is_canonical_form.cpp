@@ -25,6 +25,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv.h"
+#include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "cora/global/settings.h"
 
 namespace cora::dynamics {
 

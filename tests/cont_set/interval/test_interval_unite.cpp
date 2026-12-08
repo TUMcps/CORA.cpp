@@ -12,7 +12,14 @@
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/registry.h"
+#include "cora/cont_set/set.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
 #include "testing.h"
+
+#include <cstdint>
+#include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

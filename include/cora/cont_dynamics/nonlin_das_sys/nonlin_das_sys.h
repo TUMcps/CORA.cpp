@@ -31,8 +31,11 @@
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
+#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/expr.h"
+#include "cora/global/tensor/tensor.h"
 
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <optional>

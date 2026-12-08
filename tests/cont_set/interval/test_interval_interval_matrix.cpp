@@ -12,9 +12,14 @@
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/rng.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "testing.h"
 
 #include <cmath>
+#include <cstdint>
+#include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

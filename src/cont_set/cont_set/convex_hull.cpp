@@ -22,7 +22,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/registry.h"
+#include "cora/cont_set/set.h"
 
 namespace cora::sets {
 

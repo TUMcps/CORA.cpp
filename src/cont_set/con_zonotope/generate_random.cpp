@@ -35,9 +35,19 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_set/con_zonotope/private/priv.h"
 #include "cont_set/cont_set/private/priv_random_dimension.h"
+#include "cora/cont_set/con_zonotope/con_zonotope.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
 #include "cora/global/rng.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <vector>
 
 namespace cora::sets {
 

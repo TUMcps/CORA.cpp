@@ -9,8 +9,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/interval/interval.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/neural_network/verify.h"
 #include "testing.h"
+
+#include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

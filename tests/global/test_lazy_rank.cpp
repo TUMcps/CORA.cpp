@@ -10,8 +10,12 @@
 #include "global/lazy_rank.h"
 #include "testing.h"
 
+#include <algorithm>
+#include <cstddef>
 #include <numeric>
 #include <random>
+#include <string>
+#include <vector>
 
 using namespace cora;
 using test::check;

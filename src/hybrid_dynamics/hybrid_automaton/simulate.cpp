@@ -28,12 +28,24 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/trajectory/trajectory.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
+#include "cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h"
+#include "cora/hybrid_dynamics/location/location.h"
+#include "cora/hybrid_dynamics/transition/transition.h"
 #include "hybrid_dynamics/hybrid_automaton/private/priv.h"
 
 #include "cora/global/error.h"
 
+#include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <limits>
+#include <optional>
+#include <string>
 #include <vector>
 
 namespace cora::dynamics {

@@ -13,6 +13,8 @@
 
 #include "global/python/bindings/bindings.h"
 
+#include <vector>
+
 using namespace cora;
 using namespace cora::python;
 using namespace cora::specification;

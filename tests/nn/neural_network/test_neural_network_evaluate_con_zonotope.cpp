@@ -19,11 +19,19 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/con_zonotope/con_zonotope.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/global/error.h"
 #include "cora/global/rng.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "testing.h"
 
 #include <cmath>
+#include <cstddef>
+#include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

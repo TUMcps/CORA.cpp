@@ -22,6 +22,10 @@
 #include "cont_set/zonotope/zonotope_gradients.h"
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
 namespace test {
 
 /// The center, generators, constraint matrix and offset of a set, as the outputs of a function.

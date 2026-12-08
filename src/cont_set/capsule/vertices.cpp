@@ -25,11 +25,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_set/capsule/private/priv.h"
 #include "cora/cont_set/capsule/capsule.h"
-#include "global/format.h"
+#include "cora/cont_set/cont_set.h"
+#include "cora/global/tensor/tolerance.h"
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <numbers>
+#include <vector>
 
 namespace cora::sets {
 

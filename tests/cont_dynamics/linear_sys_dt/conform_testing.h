@@ -12,8 +12,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys_dt/matlab_reference_conform.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
-#include "testing.h"
+#include "cora/cont_dynamics/trajectory/trajectory.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <cstdint>
+#include <optional>
 
 namespace test::conform {
 

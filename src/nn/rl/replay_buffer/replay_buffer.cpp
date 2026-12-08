@@ -35,7 +35,9 @@
 
 #include "cora/global/error.h"
 
+#include <cstdint>
 #include <initializer_list>
+#include <string>
 #include <vector>
 
 namespace cora::nn::rl {

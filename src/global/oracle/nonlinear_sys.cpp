@@ -12,11 +12,23 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/nonlinear_sys.h"
-#include "cora/global/error.h"
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/global/expr.h"
+#include "cora/global/oracle/json.h"
+#include "cora/global/oracle/poly_zonotope.h"
+#include "cora/global/oracle/request.h"
+#include "cora/global/oracle/tensor.h"
+#include "cora/global/oracle/zonotope.h"
+#include "cora/global/tensor/tensor.h"
 #include "global/exact_time.h"
 
+#include <cstdint>
+#include <optional>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 using namespace cora::dynamics;
 using namespace cora::tensor;

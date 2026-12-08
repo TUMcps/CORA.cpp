@@ -35,7 +35,15 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/capsule/capsule.h"
+#include "cora/cont_set/con_poly_zono/con_poly_zono.h"
+#include "cora/cont_set/con_zonotope/con_zonotope.h"
+#include "cora/cont_set/fullspace/fullspace.h"
 #include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/mask.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
+#include "cora/cont_set/polytope/polytope.h"
+#include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cora/global/oracle/capsule.h"
 #include "cora/global/oracle/con_poly_zono.h"
 #include "cora/global/oracle/con_zonotope.h"
@@ -46,19 +54,27 @@
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/poly_zonotope.h"
 #include "cora/global/oracle/polytope.h"
+#include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zono_bundle.h"
 #include "cora/global/oracle/zonotope.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
 #include "testing.h"
 
 #include <cmath>
+#include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include <exception>
 #include <iostream>
 #include <optional>
 #include <random>
 #include <set>
 #include <sstream>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace test::oracle {
 

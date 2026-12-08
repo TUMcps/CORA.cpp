@@ -28,10 +28,14 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
+#include "cora/cont_set/interval/interval.h"
 #include "cora/global/oracle/con_zonotope.h"
 #include "oracle_testing.h"
+#include "testing.h"
 
 #include <cmath>
+#include <cstddef>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

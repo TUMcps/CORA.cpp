@@ -30,7 +30,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/private/priv_embed.h"
+#include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
+#include "cora/global/settings.h"
+
+#include <cstdint>
+#include <vector>
 
 namespace cora::sets {
 

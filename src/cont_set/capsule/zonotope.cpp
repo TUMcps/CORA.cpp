@@ -29,7 +29,10 @@
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cont_set/capsule/private/priv.h"
 #include "cora/cont_set/capsule/capsule.h"
-#include "global/format.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+
+#include <string>
 
 namespace cora::sets {
 

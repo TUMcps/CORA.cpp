@@ -21,12 +21,9 @@
 #include "global/expr/private/priv_expr_maker.h"
 #include "global/expr/private/priv_node.h"
 
-#include <algorithm>
 #include <cmath>
-#include <stdexcept>
-#include <type_traits>
+#include <memory>
 #include <unordered_map>
-#include <utility>
 
 namespace cora::tensor {
 

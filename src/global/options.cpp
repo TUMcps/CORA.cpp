@@ -24,6 +24,9 @@
 #include "cora/global/options.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <string>
+#include <vector>
 
 namespace cora {
 

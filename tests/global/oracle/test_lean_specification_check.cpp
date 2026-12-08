@@ -24,10 +24,22 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/cont_set.h"
+#include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/polytope/polytope.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/specification.h"
+#include "cora/global/oracle/tensor.h"
+#include "cora/global/oracle/zonotope.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/specification/specification.h"
 #include "oracle_testing.h"
+#include "testing.h"
+
+#include <cstdint>
+#include <utility>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

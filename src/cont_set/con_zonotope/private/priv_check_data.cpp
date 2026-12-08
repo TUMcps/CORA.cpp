@@ -12,12 +12,15 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_zonotope/private/priv_check_data.h"
+#include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
 
-#include "cont_set/con_zonotope/private/priv.h"
 #include "cont_set/con_zonotope/private/priv_finite.h"
-#include "cora/cont_set/con_zonotope/con_zonotope.h"
-#include "global/blocks.h"
 #include "global/format.h"
+
+#include <cstdint>
+#include <string>
+#include <vector>
 
 namespace cora::sets {
 

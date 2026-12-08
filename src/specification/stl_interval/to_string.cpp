@@ -22,10 +22,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/settings.h"
 #include "cora/specification/stl_interval.h"
 
 #include <ostream>
 #include <sstream>
+#include <string>
 
 namespace cora::specification {
 

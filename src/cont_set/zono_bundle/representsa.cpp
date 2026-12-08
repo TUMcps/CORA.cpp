@@ -32,7 +32,14 @@
 
 #include "cont_set/cont_set/private/priv_set_type.h"
 #include "cont_set/zono_bundle/private/priv.h"
+#include "cora/cont_set/zono_bundle/zono_bundle.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
 #include "cora/global/tensor/tolerance.h"
+
+#include <string>
+#include <vector>
 
 namespace cora::sets {
 

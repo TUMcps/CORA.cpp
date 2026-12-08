@@ -31,8 +31,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/nn/neural_network/neural_network.h"
 
+#include <cstdint>
 #include <exception>
 #include <functional>
 #include <utility>

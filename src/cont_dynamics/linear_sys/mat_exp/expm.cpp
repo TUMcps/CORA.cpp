@@ -36,7 +36,13 @@
 
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_expm_series.h"
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
 #include "global/format.h"
+
+#include <cstdint>
+#include <string>
 
 using namespace cora::sets;
 

@@ -628,6 +628,14 @@ scripts/with_env.sh python scripts/ci/check_quality.py tidy          # clang-tid
 - **clang-tidy** checks bugprone-*, performance-* and a few modernize-*/readability-* (`.clang-tidy` says what is left out
   and why). A header is checked through one source that includes it. `tidy --fix` applies the repairs it has; a
   suppression is `// NOLINT(check): reason` on the line, never bare (the conventions test fails on a bare one).
+- **Includes** (`misc-include-cleaner`): a file includes the header of every name it uses and no other, so a header
+  that is not used is removed and a header that only came transitively is added (the standard header of every
+  `std::` name too: MSVC and libc++ do not include what libstdc++ does). The project headers (`"..."`) stand in one
+  block and the system and library headers (`<...>`) in the next, each sorted by clang-format. An include that only
+  a conditional block needs (`#ifdef CORACPP_TORCH`, `_WIN32`) stands inside that block: the check sees one
+  configuration. The umbrella headers of Eigen, libtorch and pybind11 (`IgnoreHeaders` in `.clang-tidy`) are never
+  reported; `cora/cora.h` re-exports every public header with `// IWYU pragma: begin_exports`, so a program
+  that includes it uses all of them. `// IWYU pragma: keep` keeps an include that is needed for its effect.
 - **ruff** checks pyflakes, pycodestyle errors, bugbear and import order at 120 columns; `lint --fix` repairs most findings.
 
 ## CI

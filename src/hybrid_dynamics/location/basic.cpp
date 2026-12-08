@@ -6,10 +6,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/hybrid_dynamics/location/location.h"
-#include "global/format.h"
 
-#include <type_traits>
+#include <cstdint>
+#include <variant>
+
 
 namespace cora::dynamics {
 

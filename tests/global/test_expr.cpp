@@ -7,12 +7,17 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
 #include "cora/global/expr.h"
+#include "cora/global/tensor/tensor.h"
 #include "testing.h"
 
 #include <cmath>
+#include <cstdint>
 #include <functional>
 #include <string>
+#include <utility>
+#include <vector>
 
 using namespace cora;
 using namespace cora::tensor;

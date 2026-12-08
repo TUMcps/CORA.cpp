@@ -19,8 +19,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/trajectory/trajectory.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h"
+#include "cora/hybrid_dynamics/location/location.h"
+#include "cora/hybrid_dynamics/region.h"
 
+#include <cstdint>
 #include <optional>
 #include <vector>
 

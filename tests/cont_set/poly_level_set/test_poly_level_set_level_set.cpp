@@ -9,8 +9,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/level_set/level_set.h"
 #include "cora/cont_set/poly_level_set/poly_level_set.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "testing.h"
+
+#include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

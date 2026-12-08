@@ -28,10 +28,15 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/settings.h"
 #include "cora/nn/rl/losses.h"
+#include "cora/nn/rl/options.h"
 
 #include "cora/global/backend/torch.h"
 #include "cora/global/error.h"
+
+#include <cstdint>
+#include <string>
 
 namespace cora::nn::rl {
 

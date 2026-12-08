@@ -29,10 +29,15 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/polytope/private/priv.h"
-#include "cora/cont_set/empty_set/empty_set.h"
-#include "cora/cont_set/fullspace/fullspace.h"
+#include "cora/cont_set/cont_set.h"
+#include "cora/cont_set/polytope/polytope.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 
 #include <optional>
+#include <string>
 
 namespace cora::sets {
 

@@ -10,11 +10,18 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/algorithms.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/global/backend/torch.h"
+#include "cora/global/tensor/tensor.h"
 #include "testing.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::dynamics;

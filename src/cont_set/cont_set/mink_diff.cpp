@@ -28,6 +28,11 @@
 #include "cont_set/cont_set/private/priv_noops.h"
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/set.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+
+#include <optional>
+#include <string>
 
 namespace cora::sets {
 

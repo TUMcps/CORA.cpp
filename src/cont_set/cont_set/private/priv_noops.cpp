@@ -12,6 +12,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/cont_set/private/priv_noops.h"
+#include "cora/cont_set/cont_set.h"
+#include "cora/global/error.h"
+
+#include <string>
 
 namespace cora::sets {
 

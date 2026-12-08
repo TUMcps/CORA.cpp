@@ -38,6 +38,7 @@
 
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 
+#include <cstdint>
 #include <vector>
 
 namespace cora::nn {

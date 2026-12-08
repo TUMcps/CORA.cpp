@@ -27,9 +27,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/settings.h"
 #include "cora/nn/rl/environment.h"
 
 #include "cora/global/error.h"
+
+#include <cstdint>
 
 namespace cora::nn::rl {
 

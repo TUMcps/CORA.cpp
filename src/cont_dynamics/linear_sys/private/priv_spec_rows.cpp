@@ -28,7 +28,14 @@
 
 #include "cont_dynamics/linear_sys/private/priv_verify.h"
 #include "cora/cont_set/polytope/polytope.h"
-#include "global/format.h"
+#include "cora/cont_set/set.h"
+#include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/specification/specification.h"
+
+#include <cstddef>
+#include <utility>
+#include <vector>
 
 using namespace cora::sets;
 using namespace cora::specification;

@@ -13,6 +13,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+// IWYU pragma: begin_exports
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/cont_dynamics/linear_arx/linear_arx.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
@@ -25,9 +27,16 @@
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/cont_set/con_poly_zono/con_poly_zono.h"
+#include "cora/cont_set/cont_set.h"
+#include "cora/cont_set/empty_mask.h"
+#include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/level_set/level_set.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/cont_set/registry.h"
+#include "cora/cont_set/set.h"
 #include "cora/cont_set/taylm/taylm.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
 #include "cora/global/oracle/empty_set.h"
 #include "cora/global/oracle/interval_matrix.h"
 #include "cora/global/oracle/linear_sys.h"
@@ -36,6 +45,7 @@
 #include "cora/global/oracle/request.h"
 #include "cora/global/plot/plot.h"
 #include "cora/global/rng.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/global/threads.h"
 #include "cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -49,10 +59,22 @@
 #include "cora/specification/specification.h"
 #include "cora/specification/stl.h"
 #include "cora/specification/stl_interval.h"
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <dictobject.h>
+#include <functional>
 #include <limits>
 #include <map>
+#include <object.h>
+#include <optional>
 #include <set>
+#include <string>
+#include <type_traits>
+#include <utility>
 #include <variant>
+#include <vector>
+// IWYU pragma: end_exports
 namespace py = pybind11;
 
 namespace cora::python {

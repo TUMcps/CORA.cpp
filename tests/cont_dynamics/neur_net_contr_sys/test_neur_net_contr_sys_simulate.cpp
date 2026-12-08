@@ -14,8 +14,17 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
+#include "cora/cont_dynamics/trajectory/trajectory.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "neur_net_contr_sys_fixture.h"
 #include "testing.h"
+
+#include <optional>
+#include <string>
 
 using namespace cora;
 using namespace cora::dynamics;

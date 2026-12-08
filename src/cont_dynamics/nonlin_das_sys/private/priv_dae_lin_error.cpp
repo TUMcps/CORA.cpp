@@ -38,9 +38,19 @@
 
 #include "cont_dynamics/nonlin_das_sys/private/priv.h"
 #include "cont_dynamics/nonlinear_sys/private/priv.h"
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/expr.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <vector>
 
 using namespace cora::sets;
 using namespace cora::tensor;

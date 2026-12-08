@@ -23,10 +23,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "global/blocks.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 
 #include <algorithm>
 #include <array>
+#include <cstdint>
+#include <vector>
 
 namespace cora {
 

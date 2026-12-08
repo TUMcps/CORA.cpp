@@ -30,10 +30,15 @@
 
 #include "cont_set/interval/private/priv_empty.h"
 #include "cora/cont_set/interval/interval.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
-#include "global/format.h"
 
-#include <limits>
+#include <optional>
+#include <string>
+#include <utility>
+
 
 namespace cora::sets {
 

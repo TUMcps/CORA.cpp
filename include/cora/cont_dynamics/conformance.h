@@ -21,8 +21,6 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/cont_dynamics.h"
-#include "cora/cont_set/zonotope/zonotope.h"
-#include "cora/global/options.h"
 #include "cora/global/tensor/tensor.h"
 
 #include <cstdint>

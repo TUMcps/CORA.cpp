@@ -41,7 +41,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/nn/rl/agent.h"
+#include "cora/nn/rl/environment.h"
 
 #include <string>
 #include <vector>

@@ -11,7 +11,6 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/taylm/taylm.h"
 
 namespace cora::sets {
 

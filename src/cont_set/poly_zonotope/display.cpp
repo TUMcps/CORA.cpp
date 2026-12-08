@@ -23,8 +23,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_set/poly_zonotope/private/priv.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "global/format.h"
+
+#include <cstdint>
+#include <string>
+#include <vector>
 
 namespace cora::sets {
 

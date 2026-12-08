@@ -6,32 +6,15 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/global/error.h"
 #include "cora/global/expr.h"
-#include "global/expr/private/priv_apply.h"
-#include "global/expr/private/priv_bounds.h"
-#include "global/expr/private/priv_constant.h"
-#include "global/expr/private/priv_div.h"
+#include "cora/global/tensor/tensor.h"
 #include "global/expr/private/priv_evaluator.h"
 #include "global/expr/private/priv_expr_maker.h"
-#include "global/expr/private/priv_has_peak.h"
-#include "global/expr/private/priv_interval_function.h"
-#include "global/expr/private/priv_mask.h"
 #include "global/expr/private/priv_node.h"
-#include "global/expr/private/priv_pi.h"
-#include "global/expr/private/priv_pow.h"
-#include "global/expr/private/priv_power.h"
 #include "global/expr/private/priv_prototype.h"
-#include "global/expr/private/priv_rpow.h"
-#include "global/expr/private/priv_tan.h"
-#include "global/expr/private/priv_trig.h"
 
-#include <algorithm>
 #include <cmath>
-#include <stdexcept>
-#include <type_traits>
-#include <unordered_map>
-#include <utility>
+#include <vector>
 
 namespace cora::tensor {
 

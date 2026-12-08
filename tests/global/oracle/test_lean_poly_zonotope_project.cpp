@@ -15,7 +15,15 @@
 
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/global/oracle/poly_zonotope.h"
+#include "cora/global/tensor/tensor.h"
 #include "oracle_testing.h"
+#include "testing.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <tuple>
+#include <utility>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

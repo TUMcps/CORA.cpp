@@ -30,7 +30,10 @@
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/global/linprog.h"
 
+#include <cstddef>
+#include <cstdint>
 #include <limits>
+#include <vector>
 
 namespace cora::sets {
 

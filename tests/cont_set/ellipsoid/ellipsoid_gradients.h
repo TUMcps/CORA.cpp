@@ -22,6 +22,11 @@
 
 #include "cont_set/zonotope/zonotope_gradients.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <vector>
 
 namespace test {
 

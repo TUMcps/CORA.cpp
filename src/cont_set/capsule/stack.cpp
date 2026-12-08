@@ -23,8 +23,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/capsule/capsule.h"
+#include "cora/cont_set/empty_mask.h"
 #include "cora/global/error.h"
+#include "cora/global/settings.h"
 #include "global/format.h"
+
+#include <string>
+#include <vector>
 
 namespace cora::sets {
 

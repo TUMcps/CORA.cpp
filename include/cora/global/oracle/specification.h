@@ -20,6 +20,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/oracle/interval.h"
+#include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
 
 #include <string>

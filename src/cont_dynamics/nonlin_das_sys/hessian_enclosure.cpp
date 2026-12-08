@@ -22,12 +22,18 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_dynamics/nonlin_das_sys/private/priv_is_matrix.h"
-#include "cont_dynamics/nonlin_das_sys/private/priv_second.h"
+#include "cont_dynamics/nonlin_das_sys/private/priv_second.h" // IWYU pragma: keep
 #include "cont_dynamics/nonlin_das_sys/private/priv_validate_points.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
+#include "cora/global/expr.h"
+#include "cora/global/settings.h"
 
+#include <cstddef>
+#include <cstdint>
 #include <mutex>
+#include <utility>
+#include <vector>
 
 using namespace cora::tensor;
 

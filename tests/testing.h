@@ -18,14 +18,16 @@
 #include "cora/cont_set/cont_set.h"
 #include "cora/global/error.h"
 #include "cora/global/rng.h"
-#include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <cstdlib>
+#include <exception>
 #include <initializer_list>
 #include <iostream>
+#include <stdlib.h>
 #include <string>
 #include <vector>
 

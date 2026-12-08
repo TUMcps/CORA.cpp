@@ -10,7 +10,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "capsule_testing.h"
+#include "capsule_testing.h" // IWYU pragma: keep
+#include "cora/cont_set/set.h"
+#include "cora/global/settings.h"
+#include "testing.h"
+
+#include <string>
+
 
 using namespace cora;
 using namespace cora::sets;

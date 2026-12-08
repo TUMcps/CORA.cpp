@@ -17,8 +17,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/level_set/level_set.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/global/expr.h"
 #include "testing.h"
+
+#include <vector>
 
 namespace test {
 

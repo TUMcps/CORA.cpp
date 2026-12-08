@@ -34,9 +34,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/tensor/tensor.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/train/options.h"
 
+#include <cstdint>
 #include <ostream>
 #include <vector>
 

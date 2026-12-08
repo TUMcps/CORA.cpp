@@ -36,14 +36,21 @@
 
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 #include "cont_set/zonotope/private/priv.h"
+#include "cora/cont_dynamics/algorithms.h"
 #include "cora/global/error.h"
 #include "cora/global/linprog.h"
 #include "cora/global/rng.h"
+#include "cora/global/tensor/tolerance.h"
 
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <limits>
+#include <optional>
+#include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora::sets;

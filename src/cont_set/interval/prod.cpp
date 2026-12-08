@@ -33,7 +33,13 @@
 
 #include "cont_set/interval/private/priv_times.h"
 #include "cora/cont_set/interval/interval.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 
+#include <cstdint>
+#include <optional>
+#include <string>
 #include <tuple>
 
 namespace cora::sets {

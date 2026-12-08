@@ -37,8 +37,17 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/polygon/polygon.h"
+#include "cora/cont_set/polytope/polytope.h"
+#include "cora/cont_set/set.h"
 #include "cora/global/oracle/polygon.h"
+#include "cora/global/oracle/polytope.h"
 #include "oracle_testing.h"
+#include "testing.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

@@ -35,6 +35,10 @@
 
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <cstdint>
+#include <utility>
 
 namespace cora::sets {
 

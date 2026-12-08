@@ -12,6 +12,7 @@
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/global/oracle/capsule.h"
 #include "oracle_testing.h"
+#include "testing.h"
 
 #include <algorithm>
 #include <cmath>

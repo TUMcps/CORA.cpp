@@ -24,10 +24,17 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/polygon.h"
-#include "cora/global/oracle/oracle.h"
+#include "cora/cont_set/polygon/polygon.h"
+#include "cora/cont_set/polytope/polytope.h"
+#include "cora/global/oracle/interval.h"
+#include "cora/global/oracle/json.h"
+#include "cora/global/oracle/polytope.h"
 #include "cora/global/oracle/request.h"
+#include "cora/global/tensor/tensor.h"
 
+#include <cstdint>
 #include <utility>
+#include <vector>
 
 namespace cora::lean {
 

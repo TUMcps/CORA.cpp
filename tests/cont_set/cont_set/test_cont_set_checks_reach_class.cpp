@@ -14,15 +14,24 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/registry.h"
 #include "cora/cont_set/set.h"
 #include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/rng.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "testing.h"
 #include "unregistered_set.h"
 
+#include <cstdint>
+#include <optional>
 #include <set>
 #include <sstream>
+#include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

@@ -30,10 +30,13 @@
 #include "cora/global/error.h"
 #include "cora/nn/train/options.h"
 
-#include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
+#include <string>
 #include <type_traits>
+#include <variant>
+#include <vector>
 
 namespace cora::nn {
 

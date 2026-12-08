@@ -13,8 +13,14 @@
 
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
 #include "cora/global/rng.h"
+#include "cora/global/settings.h"
 #include "testing.h"
+
+#include <cstddef>
+#include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

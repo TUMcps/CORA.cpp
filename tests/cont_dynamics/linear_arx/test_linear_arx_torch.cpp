@@ -22,12 +22,23 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/conformance.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_arx/linear_arx.h"
+#include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/cont_dynamics/nonlinear_arx/nonlinear_arx.h"
 #include "cora/global/backend/torch.h"
+#include "cora/global/expr.h"
 #include "testing.h"
 
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <cstdlib>
+#include <optional>
 #include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

@@ -39,6 +39,8 @@
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/cont_set/set.h"
 #include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 
 #include <cstdint>
 #include <optional>

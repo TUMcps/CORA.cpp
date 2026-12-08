@@ -26,8 +26,17 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_arx/private/priv.h"
+#include "cont_dynamics/linear_sys_dt/private/priv.h"
+#include "cora/cont_dynamics/conformance.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/linear_arx/linear_arx.h"
+#include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
 
+#include <cstdint>
+#include <optional>
+#include <string>
 #include <vector>
 
 namespace cora::dynamics {

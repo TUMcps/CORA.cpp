@@ -11,6 +11,9 @@
 #include "cora/global/tensor/tensor.h"
 #include "testing.h"
 
+#include <cstdint>
+#include <vector>
+
 using namespace cora;
 using test::check;
 using test::close;

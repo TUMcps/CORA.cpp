@@ -19,9 +19,20 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_reach_adaptive.h"
+#include "cont_dynamics/linear_sys/private/priv_taylor_lin_sys.h"
+#include "cont_dynamics/linear_sys/private/priv_verify_time.h"
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/specification/specification.h"
 #include "spec_testing.h"
 #include "testing.h"
+
+#include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

@@ -34,7 +34,13 @@
 
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cont_set/zonotope/private/priv.h"
-#include "global/blocks.h"
+#include "cora/cont_set/con_zonotope/con_zonotope.h"
+#include "cora/cont_set/polytope/polytope.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+
+#include <cstdint>
+#include <vector>
 
 namespace cora::sets {
 

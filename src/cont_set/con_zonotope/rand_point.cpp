@@ -39,8 +39,16 @@
 
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cont_set/cont_set/private/priv_rand_point.h"
+#include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/global/rng.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <vector>
 
 namespace cora::sets {
 

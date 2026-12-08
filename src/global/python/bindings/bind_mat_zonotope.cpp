@@ -11,7 +11,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
 #include "global/python/bindings/bindings.h"
+
+#include <cstdint>
+#include <optional>
+#include <utility>
 
 using namespace cora;
 using namespace cora::python;

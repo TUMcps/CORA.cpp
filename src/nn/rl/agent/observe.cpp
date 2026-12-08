@@ -28,9 +28,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/settings.h"
 #include "cora/nn/rl/agent.h"
+#include "cora/nn/rl/losses.h"
+#include "cora/nn/rl/options.h"
+#include "cora/nn/rl/replay_buffer.h"
 
-#include "cora/global/error.h"
+#include <variant>
+
 
 namespace cora::nn::rl {
 

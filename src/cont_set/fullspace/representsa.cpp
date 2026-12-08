@@ -30,8 +30,14 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/fullspace/fullspace.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tolerance.h"
 
 #include "cont_set/cont_set/private/priv_set_type.h"
+
+#include <cstdint>
+#include <string>
 
 namespace cora::sets {
 

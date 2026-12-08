@@ -22,12 +22,8 @@
 
 #include "cora/specification/stl.h"
 
-#include "specification/stl/private/priv_node.h"
-
-#include <algorithm>
 #include <cmath>
 #include <cstdio>
-#include <sstream>
 
 namespace cora::specification {
 

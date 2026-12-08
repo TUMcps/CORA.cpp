@@ -18,10 +18,23 @@
 
 #include "cont_dynamics/linear_arx/arx_testing.h"
 #include "cont_dynamics/linear_arx/matlab_reference_arx_conform.h"
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/conformance.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/linear_arx/linear_arx.h"
+#include "cora/cont_dynamics/trajectory/trajectory.h"
+#include "cora/global/error.h"
 #include "cora/global/rng.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "testing.h"
 
+#include <cstddef>
+#include <cstdint>
 #include <limits>
+#include <optional>
 #include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

@@ -43,15 +43,15 @@
 #include "cont_set/polytope/private/priv.h"
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
+#include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cora/cont_set/zonotope/zonotope.h"
-#include "global/blocks.h"
-#include "global/format.h"
 
 #include <cmath>
+#include <string>
 
 namespace cora::sets {
 

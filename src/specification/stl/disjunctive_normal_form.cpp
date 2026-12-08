@@ -22,6 +22,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/settings.h"
 #include "cora/specification/stl.h"
 
 #include "specification/stl/private/priv_normal_form.h"

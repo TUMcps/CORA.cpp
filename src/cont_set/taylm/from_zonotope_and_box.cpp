@@ -23,8 +23,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/taylm/taylm.h"
-#include "global/format.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/settings.h"
+
+#include <cstdint>
+#include <vector>
 
 namespace cora::sets {
 

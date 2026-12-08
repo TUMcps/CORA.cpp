@@ -21,6 +21,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "specification/private/priv_polytope_of.h"
+#include "cora/cont_set/cont_set.h"
+#include "cora/cont_set/set.h"
+#include "cora/global/error.h"
 
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/cont_set/con_zonotope/con_zonotope.h"

@@ -13,10 +13,8 @@
 
 #include "global/rng/private/priv_mix.h"
 
-#include "cora/global/rng.h"
-
-#include <algorithm>
 #include <cmath>
+#include <cstdint>
 
 namespace cora {
 

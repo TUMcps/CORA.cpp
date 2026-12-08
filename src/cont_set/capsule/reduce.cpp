@@ -24,9 +24,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_set/capsule/private/priv.h"
 #include "cora/cont_set/capsule/capsule.h"
-#include "global/format.h"
+#include "cora/cont_set/set.h"
 
 namespace cora::sets {
 

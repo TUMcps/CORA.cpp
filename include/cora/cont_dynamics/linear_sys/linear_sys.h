@@ -29,11 +29,15 @@
 #include "cora/cont_dynamics/algorithms.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
+#include "cora/cont_set/cont_set.h"
+#include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/sparse_matrix.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/specification/specification.h"
 
-#include <array>
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <mutex>

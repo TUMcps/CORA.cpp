@@ -27,12 +27,16 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/settings.h"
 #include "cora/nn/rl/agent.h"
+#include "cora/nn/rl/options.h"
 #include "nn/rl/agent/private/priv_randn.h"
 
 #include "cora/global/error.h"
 
 #include <cmath>
+#include <cstdint>
+#include <string>
 
 namespace cora::nn::rl {
 

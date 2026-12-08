@@ -22,6 +22,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/empty_set/empty_set.h"
+#include "cora/cont_set/set.h"
+
+#include <cstdint>
+#include <vector>
 
 namespace cora::sets {
 

@@ -28,8 +28,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/tensor/tensor.h"
 #include "cora/nn/neural_network/verify.h"
 
+#include <cstdint>
+#include <exception>
+#include <memory>
 #include <string>
 #include <vector>
 

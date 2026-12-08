@@ -26,6 +26,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/algorithms.h"
 #include "cora/nn/rl/environment.h"
 
 using namespace cora::dynamics;

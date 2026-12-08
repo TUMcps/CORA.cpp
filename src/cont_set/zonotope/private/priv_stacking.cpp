@@ -12,6 +12,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/private/priv_stacking.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <cstdint>
+#include <initializer_list>
 
 namespace cora::sets {
 

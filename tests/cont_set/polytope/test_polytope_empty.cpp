@@ -10,9 +10,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "polytope_testing.h"
+
+#include "cora/cont_set/polytope/polytope.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "testing.h"
 
 #include <cmath>
+#include <string>
 
 using namespace cora;
 using namespace cora::sets;

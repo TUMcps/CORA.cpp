@@ -10,9 +10,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "ellipsoid_testing.h"
+
+#include "cora/cont_set/ellipsoid/ellipsoid.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "testing.h"
 
 #include <sstream>
+#include <string>
 
 using namespace cora;
 using namespace cora::sets;

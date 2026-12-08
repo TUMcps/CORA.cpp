@@ -14,6 +14,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/cont_set.h"
 #include "cora/global/plot/figure.h"
 #include "testing.h"
 
@@ -21,6 +22,8 @@
 #include <cstdlib>
 #include <fstream>
 #include <sstream>
+#include <string>
+#include <vector>
 
 namespace test {
 

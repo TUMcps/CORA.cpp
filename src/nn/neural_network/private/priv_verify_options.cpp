@@ -27,11 +27,16 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
-#include "nn/neural_network/private/priv_verify.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tolerance.h"
+#include "cora/nn/neural_network/verify.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <limits>
 #include <regex>
+#include <string>
+#include <vector>
 
 namespace cora::nn {
 

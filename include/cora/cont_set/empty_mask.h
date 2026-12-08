@@ -24,7 +24,6 @@
 #include "cora/global/tensor/tensor.h"
 
 #include <cstdint>
-#include <utility>
 #include <vector>
 
 namespace cora::sets {

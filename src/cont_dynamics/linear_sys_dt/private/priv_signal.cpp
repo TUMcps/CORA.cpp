@@ -27,10 +27,14 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
+#include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 
 #include <cmath>
+#include <cstdint>
+#include <string>
 
 namespace cora::dynamics {
 

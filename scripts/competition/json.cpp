@@ -11,6 +11,8 @@
 
 #include <cctype>
 #include <cstdlib>
+#include <optional>
+#include <string>
 
 namespace cora::comp {
 

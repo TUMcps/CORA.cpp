@@ -10,12 +10,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/specification/stl.h"
-#include "stl_testing.h"
 #include "testing.h"
 
 #include <cmath>
+#include <string>
 
 using namespace cora;
 using namespace cora::specification;

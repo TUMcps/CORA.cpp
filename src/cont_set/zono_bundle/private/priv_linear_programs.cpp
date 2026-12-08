@@ -26,7 +26,14 @@
 
 #include "cont_set/zono_bundle/private/priv.h"
 #include "cora/cont_set/polytope/polytope.h"
+#include "cora/cont_set/zono_bundle/zono_bundle.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/global/within_tol.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <vector>
 
 namespace cora::sets {
 

@@ -10,10 +10,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/interval/interval.h"
+#include "cora/global/error.h"
 #include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/specification/stl_interval.h"
-#include "stl_interval_testing.h"
 #include "testing.h"
+
+#include <string>
 
 using namespace cora;
 using namespace cora::sets;

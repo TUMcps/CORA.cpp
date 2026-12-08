@@ -19,6 +19,7 @@
 #include "cora/global/tensor/tensor.h"
 
 #include <Eigen/Dense>
+#include <memory>
 
 namespace cora {
 

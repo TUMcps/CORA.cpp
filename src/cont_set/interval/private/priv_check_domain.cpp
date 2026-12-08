@@ -23,6 +23,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/private/priv_check_domain.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/global/error.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
 
 namespace cora::sets {
 

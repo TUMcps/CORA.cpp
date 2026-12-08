@@ -13,6 +13,8 @@
 
 #include "cora/cont_set/taylm/taylm.h"
 
+#include <cstdint>
+
 namespace cora::sets {
 
 /// The monomial with exponent 1 at variable i and 0 elsewhere.

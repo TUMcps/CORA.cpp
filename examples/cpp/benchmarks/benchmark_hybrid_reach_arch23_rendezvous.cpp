@@ -22,9 +22,17 @@
 
 #include "benchmark_hybrid.h"
 #include "benchmark_rendezvous_model.h"
+#include "cora/cont_set/cont_set.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/registry.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h"
+#include "cora/specification/specification.h"
 
 #include <cmath>
-#include <optional>
+#include <cstddef>
+#include <string>
+#include <vector>
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -32,15 +32,17 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/global/backend/torch.h"
 #include "cora/nn/train/loss.h"
 #include "cora/nn/train/module.h"
-#include "cora/nn/train/optimizer.h"
+#include "cora/nn/train/options.h"
 #include "cora/nn/train/train.h"
 
 #include <chrono>
+#include <cstdint>
+#include <ostream>
 #include <set>
 #include <type_traits>
+#include <vector>
 
 namespace cora::nn {
 

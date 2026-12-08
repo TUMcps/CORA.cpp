@@ -11,7 +11,22 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
 #include "global/python/bindings/bindings.h"
+
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+
+#ifdef CORACPP_PYTHON_TORCH // NOLINT(backend): from_torch is declared by the torch backend
+#include "cora/global/backend/torch.h"
+#endif
 
 using namespace cora;
 using namespace cora::python;

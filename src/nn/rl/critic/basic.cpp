@@ -7,6 +7,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/rl/critic.h"
+#include "cora/nn/rl/losses.h"
 
 namespace cora::nn::rl {
 

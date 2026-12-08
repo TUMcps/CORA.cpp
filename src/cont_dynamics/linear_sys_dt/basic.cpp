@@ -7,10 +7,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
-#include "cora/global/error.h"
 
 #include <cmath>
-#include <utility>
+#include <cstdint>
 
 namespace cora::dynamics {
 

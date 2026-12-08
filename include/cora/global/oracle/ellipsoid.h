@@ -25,7 +25,13 @@
 
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "cora/global/oracle/interval.h"
+#include "cora/global/oracle/json.h"
 #include "cora/global/oracle/tensor.h"
+
+#include <cstdint>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace cora::lean {
 

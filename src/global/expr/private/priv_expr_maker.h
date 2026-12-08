@@ -14,6 +14,9 @@
 #include "cora/global/expr.h"
 #include "global/expr/private/priv_node.h"
 
+#include <memory>
+#include <utility>
+
 namespace cora::tensor {
 
 /// Builds the nodes, and folds constants so that derivatives stay small.

@@ -7,10 +7,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/neural_network.h"
-#include "global/format.h"
 
-#include <memory>
-#include <string>
+#include <cstddef>
+#include <cstdint>
 #include <vector>
 
 namespace cora::nn {

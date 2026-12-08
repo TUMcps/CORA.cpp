@@ -20,6 +20,7 @@
 
 #include "cora/global/tensor/tensor.h"
 
+#include <cstdint>
 #include <memory>
 
 namespace cora {

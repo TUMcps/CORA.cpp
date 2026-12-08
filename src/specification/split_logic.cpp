@@ -22,7 +22,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/settings.h"
 #include "cora/specification/specification.h"
+
+#include <utility>
+#include <vector>
 
 namespace cora::specification {
 

@@ -29,9 +29,16 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/settings.h"
 #include "cora/nn/rl/actor.h"
+#include "cora/nn/rl/critic.h"
+#include "cora/nn/rl/losses.h"
+#include "cora/nn/rl/options.h"
 
-#include "cora/global/error.h"
+#include <cstddef>
+#include <variant>
+#include <vector>
+
 
 namespace cora::nn::rl {
 

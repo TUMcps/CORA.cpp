@@ -39,6 +39,14 @@
 
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cont_set/zonotope/private/priv.h"
+#include "cora/cont_set/con_zonotope/con_zonotope.h"
+#include "cora/cont_set/polytope/polytope.h"
+#include "cora/cont_set/set.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+
+#include <cstdint>
+#include <string>
 
 namespace cora::sets {
 

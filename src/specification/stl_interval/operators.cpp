@@ -9,6 +9,7 @@
 #include "cora/specification/stl_interval.h"
 
 #include <cmath>
+#include <ostream>
 
 namespace cora::specification {
 

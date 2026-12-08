@@ -14,7 +14,8 @@
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 
-#include <stdexcept>
+#include <cstddef>
+#include <cstdint>
 #include <string>
 #include <vector>
 

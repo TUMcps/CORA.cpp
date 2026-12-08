@@ -27,15 +27,29 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/expr.h"
 #include "cora/global/oracle/nonlinear_sys.h"
+#include "cora/global/oracle/zonotope.h"
+#include "cora/global/tensor/tensor.h"
 #include "oracle_testing.h"
+#include "testing.h"
 
 #include <array>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <filesystem>
 #include <fstream>
 #include <functional>
+#include <istream>
+#include <optional>
 #include <sstream>
+#include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;

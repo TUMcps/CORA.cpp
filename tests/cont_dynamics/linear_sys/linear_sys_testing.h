@@ -13,10 +13,14 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/matlab_reference.h"
-#include "cora/cont_dynamics/linear_sys/linear_sys.h"
-#include "testing.h"
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/tensor/tensor.h"
 
+#include <cstdint>
+#include <string>
 #include <unsupported/Eigen/MatrixFunctions>
+#include <vector>
 
 namespace test::lin {
 

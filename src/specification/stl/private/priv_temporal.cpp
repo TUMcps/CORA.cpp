@@ -15,6 +15,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "specification/stl/private/priv_temporal.h"
+#include "cora/specification/stl.h"
+#include "cora/specification/stl_interval.h"
 #include "specification/stl/private/priv_node.h"
 
 namespace cora::specification {

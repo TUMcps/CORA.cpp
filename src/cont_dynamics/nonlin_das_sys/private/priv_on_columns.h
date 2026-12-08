@@ -11,7 +11,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
+#include "cora/global/tensor/tensor.h"
+
 
 namespace cora::dynamics {
 

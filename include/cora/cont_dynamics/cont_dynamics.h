@@ -32,10 +32,13 @@
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
 #include "cora/global/options.h"
+#include "cora/global/tensor/tensor.h"
 
 #include <array>
+#include <cstdint>
 #include <optional>
 #include <string>
+#include <tuple>
 #include <vector>
 
 namespace cora::dynamics {

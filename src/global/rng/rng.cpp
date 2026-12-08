@@ -23,7 +23,6 @@
 
 #include "cora/global/rng.h"
 
-#include <algorithm>
 #include <cmath>
 
 namespace cora {

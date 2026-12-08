@@ -22,15 +22,31 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
+#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/expr.h"
 #include "cora/global/oracle/neur_net_contr_sys.h"
+#include "cora/global/oracle/neural_network.h"
+#include "cora/global/oracle/zonotope.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/nn/neural_network/neural_network.h"
 #include "oracle_testing.h"
+#include "testing.h"
 
 // the folder of the instance data, set before the benchmark header is read
 #define CORACPP_BENCHMARK_DATA "."
 #include "../../../examples/cpp/benchmarks/benchmark_neur_net.h"
 
-#include <iostream>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <vector>
+
 
 using namespace cora;
 using namespace cora::sets;

@@ -46,8 +46,14 @@
 #include "cont_set/capsule/private/priv.h"
 #include "cont_set/cont_set/private/priv_set_type.h"
 #include "cora/cont_set/capsule/capsule.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
-#include "global/format.h"
+
+#include <cstdint>
+#include <string>
 
 namespace cora::sets {
 

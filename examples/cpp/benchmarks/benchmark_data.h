@@ -20,9 +20,14 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "benchmark_run.h"
+#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/cont_set/polytope/polytope.h"
+#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/sparse_matrix.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/specification/specification.h"
 
 #include <algorithm>
 #include <cctype>

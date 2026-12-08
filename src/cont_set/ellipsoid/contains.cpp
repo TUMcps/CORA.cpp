@@ -56,12 +56,23 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/ellipsoid/private/priv.h"
-#include "cora/global/within_tol.h"
-#include "global/format.h"
+#include "cora/cont_set/ellipsoid/ellipsoid.h"
+#include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/mask.h"
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+#include "cora/global/tensor/tolerance.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <numeric>
+#include <optional>
+#include <string>
+#include <vector>
 
 namespace cora::sets {
 

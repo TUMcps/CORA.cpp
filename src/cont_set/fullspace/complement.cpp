@@ -23,6 +23,7 @@
 
 #include "cora/cont_set/empty_set/empty_set.h"
 #include "cora/cont_set/fullspace/fullspace.h"
+#include "cora/global/settings.h"
 
 namespace cora::sets {
 

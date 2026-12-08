@@ -25,6 +25,10 @@
 
 #include "cora/cont_set/polygon/polygon.h"
 
+#include <cstddef>
+#include <string>
+#include <vector>
+
 namespace cora::sets {
 
 

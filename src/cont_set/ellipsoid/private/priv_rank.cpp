@@ -23,6 +23,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/ellipsoid/private/priv.h"
+#include "cora/global/tensor/tensor.h"
 
 namespace cora::sets {
 

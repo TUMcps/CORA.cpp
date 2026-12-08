@@ -11,7 +11,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/fullspace/fullspace.h"
+#include "cora/cont_set/set.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
 #include "testing.h"
+
+#include <string>
 
 using namespace cora;
 using namespace cora::sets;

@@ -22,7 +22,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/taylm/taylm.h"
-#include "global/format.h"
+
+#include <cstddef>
+#include <cstdint>
 
 namespace cora::sets {
 

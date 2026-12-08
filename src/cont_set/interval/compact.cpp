@@ -29,6 +29,10 @@
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/set.h"
+#include "cora/global/tensor/tolerance.h"
+
+#include <optional>
+#include <string>
 
 namespace cora::sets {
 

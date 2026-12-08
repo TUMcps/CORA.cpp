@@ -11,8 +11,11 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "backend.h"
+#include "catalog.h"
 
+#include <memory>
 #include <stdexcept>
+#include <string>
 
 namespace cora::comp::torch_backend {
 

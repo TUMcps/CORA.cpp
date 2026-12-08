@@ -16,6 +16,7 @@
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/oracle/interval.h"
 #include "oracle_testing.h"
+#include "testing.h"
 
 #include <cmath>
 

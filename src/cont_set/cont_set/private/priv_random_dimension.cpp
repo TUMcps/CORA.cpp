@@ -12,9 +12,11 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/cont_set/private/priv_random_dimension.h"
+#include "cora/global/rng.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 
 namespace cora::sets {
 

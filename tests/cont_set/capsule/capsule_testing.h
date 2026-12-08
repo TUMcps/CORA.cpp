@@ -21,10 +21,13 @@
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/cont_set/empty_set/empty_set.h"
 #include "cora/cont_set/fullspace/fullspace.h"
-#include "cora/cont_set/registry.h"
 #include "testing.h"
 
+#include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <vector>
 
 namespace test {
 

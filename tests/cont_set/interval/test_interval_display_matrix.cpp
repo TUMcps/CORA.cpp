@@ -12,8 +12,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/interval_matrix_testing.h"
+#include "cora/global/rng.h"
+#include "cora/global/settings.h"
+#include "testing.h"
 
 #include <sstream>
+#include <string>
 
 using namespace cora;
 using test::check;

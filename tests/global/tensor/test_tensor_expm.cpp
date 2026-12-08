@@ -11,6 +11,8 @@
 #include "testing.h"
 
 #include <cmath>
+#include <string>
+#include <vector>
 
 using namespace cora;
 using test::check;

@@ -11,7 +11,13 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
 #include "global/python/bindings/bindings.h"
+
+#include <exception>
+#include <pyerrors.h>
+#include <pylifecycle.h>
+#include <string>
 
 using namespace cora;
 using namespace cora::python;

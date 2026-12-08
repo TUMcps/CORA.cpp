@@ -29,7 +29,9 @@
 
 #include "cont_set/ellipsoid/private/priv.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
-#include "global/format.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <cstdint>
 
 namespace cora::sets {
 

@@ -33,6 +33,14 @@
 
 #include "cont_set/cont_set/private/priv_noops.h"
 #include "cont_set/ellipsoid/private/priv.h"
+#include "cora/cont_set/cont_set.h"
+#include "cora/cont_set/ellipsoid/ellipsoid.h"
+#include "cora/cont_set/set.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
+
+#include <string>
 
 namespace cora::sets {
 

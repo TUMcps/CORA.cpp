@@ -33,8 +33,10 @@
 
 #include <algorithm>
 #include <cmath>
-#include <stdexcept>
+#include <cstddef>
+#include <limits>
 #include <utility>
+#include <vector>
 
 namespace cora {
 

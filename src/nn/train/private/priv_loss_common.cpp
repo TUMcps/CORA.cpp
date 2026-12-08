@@ -21,9 +21,16 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "nn/train/private/priv_loss_common.h"
+#include "cora/global/backend/torch.h"
 #include "cora/global/error.h"
+#include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/train/custom_backward.h"
+#include "cora/nn/train/loss.h"
+#include "cora/nn/train/options.h"
 
 #include <ATen/ScalarOps.h>
+#include <cstdint>
+#include <utility>
 
 #include <algorithm>
 

@@ -29,6 +29,7 @@
 
 #include "cont_dynamics/linear_sys/private/priv.h"
 
+#include <cstddef>
 #include <vector>
 
 namespace cora::dynamics {

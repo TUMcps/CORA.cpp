@@ -17,6 +17,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+// IWYU pragma: begin_exports
 #include "cora/config.h"
 
 // dynamic systems, their problems and algorithms
@@ -80,5 +81,6 @@
 #ifdef CORACPP_TORCH // NOLINT(backend): the umbrella header includes the torch backend
 #include "cora/global/backend/torch.h"
 #endif
+// IWYU pragma: end_exports
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

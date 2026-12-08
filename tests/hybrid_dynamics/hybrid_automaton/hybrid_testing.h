@@ -11,10 +11,16 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/polytope/polytope.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h"
+#include "cora/hybrid_dynamics/linear_reset/linear_reset.h"
+#include "cora/hybrid_dynamics/location/location.h"
 #include "testing.h"
 
 #include <cmath>
+#include <cstdint>
+#include <utility>
 #include <vector>
 
 namespace test::hybrid {

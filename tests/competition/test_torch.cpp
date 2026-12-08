@@ -18,13 +18,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "backend.h"
-#include "probes.h"
+#include "cora/global/rng.h"
 #include "sets/sets.h"
 #include "sets/torch_sets.h"
 
+#include <cstdint>
 #include <iostream>
 #include <string>
-#include <vector>
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

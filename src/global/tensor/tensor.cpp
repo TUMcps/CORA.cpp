@@ -27,22 +27,12 @@
 #include "global/tensor/private/priv_default.h"
 #include "global/tensor/private/priv_require_matrix.h"
 
-#include "cora/global/backend/eigen.h"
-#include "cora/global/backend/lean.h"
-#ifdef CORACPP_TORCH
-#include "cora/global/backend/torch.h"
-#endif
-
-#include "cora/global/tensor/tolerance.h"
-#include <algorithm>
-#include <atomic>
 #include <cmath>
+#include <cstdint>
 #include <cstdlib>
-#include <limits>
-#include <map>
-#include <mutex>
-#include <numeric>
-#include <ostream>
+#include <initializer_list>
+#include <string>
+#include <vector>
 
 namespace cora {
 

@@ -25,6 +25,8 @@
 
 #include "cora/cont_set/polytope/polytope.h"
 
+#include <cstdint>
+
 namespace cora::sets {
 
 

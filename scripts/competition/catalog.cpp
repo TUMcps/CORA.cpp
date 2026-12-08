@@ -11,6 +11,9 @@
 
 #include "json.h"
 
+#include <cstddef>
+#include <string>
+
 namespace cora::comp {
 
 

@@ -24,7 +24,10 @@
 #include "cora/global/tensor/tensor.h"
 #include "global/tensor/private/priv_text.h"
 
+#include <cstddef>
+#include <cstdint>
 #include <ostream>
+#include <vector>
 
 namespace cora {
 

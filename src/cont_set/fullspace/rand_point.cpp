@@ -25,8 +25,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/fullspace/fullspace.h"
+#include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
 
 #include "cora/global/rng.h"
+
+#include <cstdint>
+#include <vector>
 
 namespace cora::sets {
 

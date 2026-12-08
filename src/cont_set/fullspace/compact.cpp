@@ -26,6 +26,10 @@
 
 #include "cora/cont_set/fullspace/fullspace.h"
 #include "cora/cont_set/set.h"
+#include "cora/global/tensor/tolerance.h"
+
+#include <optional>
+#include <string>
 
 namespace cora::sets {
 

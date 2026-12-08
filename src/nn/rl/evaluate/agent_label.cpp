@@ -25,9 +25,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/nn/rl/agent.h"
 #include "cora/nn/rl/evaluate.h"
+#include "cora/nn/rl/options.h"
 
 #include "cora/global/error.h"
+
+#include <string>
+#include <variant>
 
 namespace cora::nn::rl {
 

@@ -27,9 +27,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/settings.h"
 #include "cora/nn/rl/losses.h"
 
 #include "cora/global/error.h"
+
+#include <string>
 
 namespace cora::nn::rl {
 

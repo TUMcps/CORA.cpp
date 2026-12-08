@@ -23,9 +23,16 @@
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/backend/torch.h"
+#include "cora/global/tensor/tensor.h"
 #include "testing.h"
 
+#include <cstddef>
+#include <cstdint>
+#include <cstdlib>
 #include <functional>
+#include <iostream>
+#include <string>
+#include <vector>
 
 namespace test {
 

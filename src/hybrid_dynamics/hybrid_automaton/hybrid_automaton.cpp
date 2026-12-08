@@ -23,6 +23,15 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/hybrid_dynamics/location/location.h"
+#include "cora/hybrid_dynamics/transition/transition.h"
+
+#include <cstdint>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace cora::dynamics {
 
