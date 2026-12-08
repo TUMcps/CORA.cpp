@@ -14,6 +14,7 @@
 // Syntax:
 //           ReachSet<> R = sys.reach(problem, alg);
 //           ReachSet<> R = sys.reach(problem, alg::Krylov{...});
+//           ReachSet<> R = sys.reach(problem, custom);
 //           ReachSet<> R = sys.reach(problem, alg::Krylov{...}, on_time_interval);
 //
 // Inputs:
@@ -39,6 +40,8 @@
 //                                 krylov_step)
 //           on_time_interval - called with the time-interval set of each step of alg::Krylov, which
 //             then keeps no set
+//           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
+//             of the problem and the options are those of the built-in algorithms
 //
 // Outputs:
 //           R - the reachable sets:
@@ -61,7 +64,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Matthias Althoff
@@ -77,12 +80,19 @@
 #include "cont_dynamics/linear_sys/private/priv.h"
 #include "cont_dynamics/linear_sys/private/priv_block.h"
 #include "cont_dynamics/linear_sys/private/priv_krylov.h"
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/decomposition.h"
+#include "cora/cont_dynamics/algorithms/from_start.h"
+#include "cora/cont_dynamics/algorithms/krylov.h"
+#include "cora/cont_dynamics/algorithms/linear_reach.h"
+#include "cora/cont_dynamics/algorithms/standard.h"
+#include "cora/cont_dynamics/algorithms/wrapping_free.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
+#include "cora/global/options.h"
 #include "cora/global/settings.h"
 #include "cora/global/sparse_matrix.h"
 #include "cora/global/tensor/tensor.h"
@@ -169,7 +179,7 @@ ReachSet<> aux_reach_krylov(const LinearSys &sys, const ReachProblem<> &problem,
 void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem,
                       const alg::LinearReach &alg) {
     self.validate(problem);
-    std::visit([](const auto &a) { a.validate(); }, alg);
+    validate_options(alg);
     if (const auto *a = std::get_if<alg::Decomposition>(&alg)) {
         if (!(a->partition.back()[1] == self.dim() - 1)) {
             CORA_FAIL(Error::wrong_value, "reach: the partition must end at the last state " +
@@ -183,11 +193,18 @@ void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem,
 void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem, const alg::Krylov &alg,
                       const std::shared_ptr<const SparseMatrix> &A_sparse, const Tensor &A) {
     self.validate(problem);
-    alg.validate();
+    validate_options(alg);
     if (!(problem.initial_set->center().ndim() == 1 && (A_sparse || A.ndim() == 2))) {
         CORA_FAIL(Error::not_supported,
                   std::string("reach: alg::Krylov takes a single system and initial set"));
     }
+}
+
+/// Raises if the inputs of LinearSys::reach with an algorithm of one's own are wrong.
+void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem,
+                      const alg::CustomOf<ReachSet<>, LinearSys, ReachProblem<>> &alg) {
+    self.validate(problem);
+    validate_options(alg);
 }
 
 } // namespace
@@ -234,6 +251,21 @@ ReachSet<> LinearSys::reach(const ReachProblem<> &problem, const alg::Krylov &al
     }
     // 1. the Krylov steps, every set handed on
     return aux_reach_krylov(*this, problem, alg, on_time_interval);
+}
+
+
+// An algorithm of one's own -----------------------------------------------------------------------
+
+ReachSet<> LinearSys::reach(const ReachProblem<> &problem,
+                            const alg::CustomOf<ReachSet<>, LinearSys, ReachProblem<>> &alg) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(*this, problem, alg);
+    }
+
+    // 1. the reachable sets, computed by the algorithm of the user
+    return alg.run(*this, problem);
 }
 
 } // namespace cora::dynamics

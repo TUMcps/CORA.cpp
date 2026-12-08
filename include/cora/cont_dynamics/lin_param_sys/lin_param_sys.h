@@ -30,7 +30,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   ---
+// Last update:   08-December-2026
 // Reviewed:      08-December-2026 (Tobias Ladner)
 
 // CORA authors: Matthias Althoff
@@ -40,7 +40,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/lin_param_reach.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -136,6 +137,11 @@ class LinParamSys {
     /// every u(t) in problem.input_set (needs B) if there is one. time_point is empty if the
     /// algorithm does not compute it.
     ReachSet<> reach(const ReachProblem<> &problem, const alg::LinParamReach &alg) const;
+
+    /// The same for an algorithm of one's own, whose run(sys, problem) computes the reachable sets;
+    /// the problem and the options are checked as for a built-in algorithm.
+    ReachSet<> reach(const ReachProblem<> &problem,
+                     const alg::CustomOf<ReachSet<>, LinParamSys, ReachProblem<>> &alg) const;
 };
 
 } // namespace cora::dynamics

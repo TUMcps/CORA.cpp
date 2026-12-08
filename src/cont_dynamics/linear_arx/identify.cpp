@@ -12,6 +12,7 @@
 //           LinearARX sys = LinearARX::identify(trajectories, alg);
 //           LinearARX sys = LinearARX::identify(trajectories, alg, order);
 //           LinearARX sys = LinearARX::identify(trajectories, alg, order, time_step);
+//           LinearARX sys = LinearARX::identify(trajectories, custom, order, time_step);
 //
 // Inputs:
 //           trajectories - the trajectories with inputs u and outputs y (or states x)
@@ -21,6 +22,8 @@
 //           order - the order p of the model, at least 1; optional, default: 2
 //           time_step - the sampling time of the model, positive; optional, default: the mean step
 //             of the data
+//           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
+//             of the problem and the options are those of the built-in algorithms
 //
 // Outputs:
 //           sys - the model of order p, with the sampling time of the resampled data
@@ -33,7 +36,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Laura Luetzow
@@ -46,7 +49,9 @@
 #include "cont_dynamics/linear_arx/private/priv.h"
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 #include "cont_dynamics/nonlinear_sys_dt/private/priv_identify.h"
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/linear_identify.h"
+#include "cora/cont_dynamics/algorithms/simulation_fit.h"
 #include "cora/cont_dynamics/linear_arx/linear_arx.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
@@ -97,9 +102,10 @@ Tensor aux_coefficients(const PrivData &data, const std::vector<Tensor> &rows, i
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearARX::identify are wrong.
+template <class Alg>
 void aux_check_inputs(int64_t order, const std::optional<double> &time_step,
-                      const Trajectory &trajectories, const alg::LinearIdentify &alg) {
-    std::visit([](const auto &a) { a.validate(); }, alg);
+                      const Trajectory &trajectories, const Alg &alg) {
+    validate_options(alg);
     if (!(order >= 1)) {
         CORA_FAIL(Error::wrong_value, std::string("identify: the order p must be >= 1"));
     }
@@ -144,6 +150,23 @@ LinearARX LinearARX::identify(const Trajectory &trajectories, const alg::LinearI
                          .permute_dims({1, 0, 2});
     // 9. the model: the matrices of the lags newest first
     return LinearARX(A.flip(0), B.flip(0), T.time_step());
+}
+
+
+// An algorithm of one's own -----------------------------------------------------------------------
+
+LinearARX LinearARX::identify(
+    const Trajectory &trajectories,
+    const alg::Custom<LinearARX(const Trajectory &, int64_t, std::optional<double>)> &alg,
+    int64_t order, std::optional<double> time_step) {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(order, time_step, trajectories, alg);
+    }
+
+    // 1. the fit, computed by the algorithm of the user
+    return alg.run(trajectories, order, time_step);
 }
 
 } // namespace cora::dynamics

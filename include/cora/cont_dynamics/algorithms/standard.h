@@ -1,0 +1,69 @@
+// standard - the "standard" algorithm of LinearSys::reach, step by step
+//
+// Each step maps the set of the step before by e^{A dt} and adds the input solution; the curvature
+// of the solution inside the step and the Taylor remainder go into an enlargement, so that the sets
+// enclose the states over the whole step [1]. With an input set the sets are reduced to
+// zonotope_order after each step. Choose it first: it is the default and works for any linear
+// system of moderate dimension; the wrapping effect accumulates over many steps, FromStart avoids
+// that.
+//
+// Syntax:
+//           sys.reach(problem, alg::Standard{.time_step = 0.01, .taylor_terms = 4});
+//
+// Options:
+//           time_step - the step size, required; positive and finite; default: 0
+//           taylor_terms - the order of the Taylor series of the curvature enlargement; >= 1;
+//             default: 10
+//           zonotope_order - with an input set, the order the sets are reduced to per step; >= 1;
+//             default: 50
+//
+// See also: linear_sys.h, wrapping_free.h, from_start.h
+//
+// References:
+//    [1] A. Girard. "Reachability of uncertain linear systems using zonotopes", HSCC 2005, LNCS
+//        3414, pp. 291-305.
+
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.5
+// Written:       02-November-2026
+// Last update:   08-December-2026
+// Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger, Matthias Althoff
+// CORA: contDynamics/@linearSys/private/priv_reach_standard.m
+
+#pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_dynamics/algorithms/common_options.h"
+#include "cora/global/options.h"
+
+#include <tuple>
+
+namespace cora::dynamics::alg {
+/// The linear algorithm "standard": the sets of every step are enclosed and propagated.
+struct Standard {
+    double time_step = 0;    ///< the step size, required
+    int taylor_terms = 10;   ///< the order of the Taylor series of the curvature enlargement
+    int zonotope_order = 50; ///< with an input set, the order the sets are reduced to per step
+
+    /// The name of the algorithm, "standard".
+    static constexpr const char *name = "standard";
+
+    /// The name of the struct in the messages that refuse its options.
+    static constexpr const char *type = "Standard";
+    /// How a call writes the algorithm, as the examples of the messages show it.
+    static constexpr const char *call = "alg::Standard";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
+    static constexpr auto fields() {
+        return std::make_tuple(
+            field("time_step", &Standard::time_step, options::time_step),
+            field("taylor_terms", &Standard::taylor_terms, options::taylor_terms),
+            field("zonotope_order", &Standard::zonotope_order, options::zonotope_order));
+    }
+};
+
+} // namespace cora::dynamics::alg
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

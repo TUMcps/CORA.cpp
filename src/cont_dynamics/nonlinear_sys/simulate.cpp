@@ -11,6 +11,7 @@
 //
 // Syntax:
 //           traj = sys.simulate(problem, alg);
+//           traj = sys.simulate(problem, custom);
 //
 // Inputs:
 //           sys - a nonlinear system with n states and m inputs
@@ -19,6 +20,8 @@
 //             inputs; t_final is the time horizon, positive and finite
 //           alg - alg::RungeKutta4: time_step is the sampling step, required; max_step the largest
 //             integration step, default 1e-3
+//           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
+//             of the problem and the options are those of the built-in algorithms
 //
 // Outputs:
 //           traj - one trajectory per start point, with the states (N, n) at the times k dt, k =
@@ -28,7 +31,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   03-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -37,7 +40,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv.h"
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/nonlinear_simulate.h"
+#include "cora/cont_dynamics/algorithms/runge_kutta4.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
@@ -50,7 +55,6 @@
 #include <cstdint>
 #include <optional>
 #include <string>
-#include <variant>
 #include <vector>
 
 namespace cora::dynamics {
@@ -94,8 +98,8 @@ std::vector<Tensor> aux_runge_kutta_rows(const Slope &slope, const Tensor &x0, d
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinearSys::simulate are wrong.
-void aux_check_inputs(const SimulationProblem &problem, int64_t n, int64_t m,
-                      const alg::NonlinearSimulate &alg) {
+template <class Alg>
+void aux_check_inputs(const SimulationProblem &problem, int64_t n, int64_t m, const Alg &alg) {
     // the other discrete-time fields have no meaning for a flow
     if (!(!problem.input_signal && !problem.with_output)) {
         CORA_FAIL(
@@ -128,7 +132,7 @@ void aux_check_inputs(const SimulationProblem &problem, int64_t n, int64_t m,
         CORA_FAIL(Error::wrong_value, "simulate: t_final must be positive and finite, got " +
                                           std::to_string(problem.t_final));
     }
-    std::visit([](const auto &a) { a.validate(); }, alg);
+    validate_options(alg);
 }
 
 } // namespace
@@ -173,6 +177,22 @@ Trajectory NonlinearSys::simulate(const SimulationProblem &problem,
 
     // 2. the points as the trajectories
     return Trajectory::from_points(points, {}, std::get<alg::RungeKutta4>(alg).time_step);
+}
+
+
+// An algorithm of one's own -----------------------------------------------------------------------
+
+Trajectory NonlinearSys::simulate(
+    const SimulationProblem &problem,
+    const alg::CustomOf<Trajectory, NonlinearSys, SimulationProblem> &alg) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(problem, n_, m_, alg);
+    }
+
+    // 1. the trajectories, computed by the algorithm of the user
+    return alg.run(*this, problem);
 }
 
 } // namespace cora::dynamics

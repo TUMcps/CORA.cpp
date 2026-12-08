@@ -24,7 +24,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/linearization.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/oracle/json.h"
 #include "cora/global/oracle/neural_network.h"

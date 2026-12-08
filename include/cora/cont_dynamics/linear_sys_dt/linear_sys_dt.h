@@ -36,7 +36,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -46,7 +46,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/conform.h"
+#include "cora/cont_dynamics/algorithms/conform_white.h"
+#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/linear_discrete_reach.h"
+#include "cora/cont_dynamics/algorithms/linear_identify.h"
 #include "cora/cont_dynamics/conformance.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
@@ -172,6 +176,11 @@ class LinearSysDT {
     /// output_set(R, problem).
     ReachSet<> reach(const ReachProblem<> &problem, const alg::LinearDiscreteReach &alg) const;
 
+    /// The same for an algorithm of one's own, whose run(sys, problem) computes the reachable sets;
+    /// the problem and the options are checked as for a built-in algorithm.
+    ReachSet<> reach(const ReachProblem<> &problem,
+                     const alg::CustomOf<ReachSet<>, LinearSysDT, ReachProblem<>> &alg) const;
+
 
     // Conformance and identification --------------------------------------------------------------
 
@@ -185,10 +194,21 @@ class LinearSysDT {
     ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,
                           const alg::Conform &alg = alg::ConformWhite{}) const;
 
+    /// The same for an algorithm of one's own, whose run(sys, test_suite, problem) decides.
+    ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,
+                          const alg::Custom<ConformResult(const LinearSysDT &, const Trajectory &,
+                                                          const ReachProblem<> &)> &alg) const;
+
     /// The system [A c B] fit to the trajectories: the states of every
     /// trajectory, resampled at time_step (default: their mean step).
     static LinearSysDT identify(const Trajectory &trajectories, const alg::LinearIdentify &alg,
                                 std::optional<double> time_step = std::nullopt);
+
+    /// The same for an algorithm of one's own, whose run(trajectories, time_step) fits the system.
+    static LinearSysDT
+    identify(const Trajectory &trajectories,
+             const alg::Custom<LinearSysDT(const Trajectory &, std::optional<double>)> &alg,
+             std::optional<double> time_step = std::nullopt);
 
     /// Reachset conformance checking: whether every measurement lies in
     /// its reachable output set, up to tol (default: the repository tolerance); t_final infinity

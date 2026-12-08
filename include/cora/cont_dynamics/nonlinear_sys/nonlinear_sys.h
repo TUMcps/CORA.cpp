@@ -29,7 +29,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -39,7 +39,15 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/dmd.h"
+#include "cora/cont_dynamics/algorithms/linearization.h"
+#include "cora/cont_dynamics/algorithms/nonlinear_identify.h"
+#include "cora/cont_dynamics/algorithms/nonlinear_reach.h"
+#include "cora/cont_dynamics/algorithms/nonlinear_simulate.h"
+#include "cora/cont_dynamics/algorithms/poly_nonlinear_reach.h"
+#include "cora/cont_dynamics/algorithms/polynomialization.h"
+#include "cora/cont_dynamics/algorithms/polynomialization_adaptive.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
@@ -199,10 +207,22 @@ class NonlinearSys {
     /// with the constant input `input` (N, m) or (m); one trajectory per start point.
     Trajectory simulate(const SimulationProblem &problem, const alg::NonlinearSimulate &alg) const;
 
+    /// The same for an algorithm of one's own, whose run(sys, problem) computes the trajectories;
+    /// the problem and the options are checked as for a built-in algorithm.
+    Trajectory
+    simulate(const SimulationProblem &problem,
+             const alg::CustomOf<Trajectory, NonlinearSys, SimulationProblem> &alg) const;
+
     /// simulate from `points` random points of initial_set (any set), each with a constant random
     /// input of input_set; rng makes them repeatable.
     Trajectory simulate_random(const RandomSimulationProblem &problem,
                                const alg::NonlinearSimulate &alg, int64_t points, Rng &rng) const;
+
+    /// The same for an algorithm of one's own: its run(sys, problem) simulates from the points.
+    Trajectory
+    simulate_random(const RandomSimulationProblem &problem,
+                    const alg::CustomOf<Trajectory, NonlinearSys, SimulationProblem> &alg,
+                    int64_t points, Rng &rng) const;
 
 
     // Reachability --------------------------------------------------------------------------------
@@ -228,6 +248,11 @@ class NonlinearSys {
     /// The reachable sets from problem.initial_set with the input set problem.input_set.
     ReachSet<> reach(const ReachProblem<> &problem, const alg::NonlinearReach &alg) const;
 
+    /// The same for an algorithm of one's own, whose run(sys, problem) computes the reachable sets;
+    /// the problem and the options are checked as for a built-in algorithm.
+    ReachSet<> reach(const ReachProblem<> &problem,
+                     const alg::CustomOf<ReachSet<>, NonlinearSys, ReachProblem<>> &alg) const;
+
     /// The first step of reach from R0; post continues from it.
     NonlinearStep init_reach(const sets::Zonotope &R0, const std::optional<sets::Zonotope> &U,
                              const alg::NonlinearReach &alg) const;
@@ -241,6 +266,12 @@ class NonlinearSys {
     /// dependency through the linear part only.
     ReachSet<sets::PolyZonotope> reach(const ReachProblem<sets::PolyZonotope> &problem,
                                        const alg::PolyNonlinearReach &alg) const;
+
+    /// The same for an algorithm of one's own, whose run(sys, problem) computes the sets.
+    ReachSet<sets::PolyZonotope>
+    reach(const ReachProblem<sets::PolyZonotope> &problem,
+          const alg::CustomOf<ReachSet<sets::PolyZonotope>, NonlinearSys,
+                              ReachProblem<sets::PolyZonotope>> &alg) const;
 
     /// The same with alg "poly-adaptive": the step size and
     /// the horizon are tuned from the abstraction error, the sets of the steps have the step times
@@ -301,6 +332,12 @@ class NonlinearSys {
     static NonlinearSys identify(const Trajectory &trajectories,
                                  const alg::NonlinearIdentify &alg = alg::Dmd{},
                                  const IdentifyBasis &basis = {});
+
+    /// The same for an algorithm of one's own, whose run(trajectories, basis) fits the system.
+    static NonlinearSys
+    identify(const Trajectory &trajectories,
+             const alg::Custom<NonlinearSys(const Trajectory &, const IdentifyBasis &)> &alg,
+             const IdentifyBasis &basis = {});
 
 
   private:

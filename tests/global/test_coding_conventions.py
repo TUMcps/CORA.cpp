@@ -77,6 +77,8 @@ def main():
     check_nolint(issues_by_file)
     check_tensor_ops(issues_by_file)
     check_namespaces_match_python(issues_by_file)
+    check_collecting_headers(issues_by_file)
+    check_one_struct_per_header(issues_by_file)
     # the build: every test labelled, the oracle tests bit-exact
     check_test_labels(issues_by_file)
     check_oracle_tests_are_exact(issues_by_file)
@@ -1158,6 +1160,53 @@ def check_namespaces_match_python(issues_by_file):
                 found.append(f"{name} is in {module} but declared in {', '.join(sorted(homes))}")
     if found:
         issues_by_file["include/cora"] = found
+
+
+# The collecting headers are for users (#485): no file of src/ or include/ includes one but the umbrella header.
+COLLECTING_HEADERS = ("include/cora/cont_dynamics/algorithms.h",)
+COLLECTING_USERS = ("include/cora/cora.h",)
+
+# The folders whose headers hold one struct with fields() each, named after it in snake_case (#485).
+ONE_STRUCT_FOLDERS = ("include/cora/cont_dynamics/algorithms/",)
+HEADERS_WITH_SEVERAL = {}  # header -> the reason it holds several; the folders of nn, train and rl follow
+
+
+def check_collecting_headers(issues_by_file):
+    """A collecting header holds only includes, and nothing in src/ or include/ includes it, so that a file
+    includes what it uses."""
+    for header in COLLECTING_HEADERS:
+        code = [line for line in read_lines(os.path.join(ROOT, header)) if line and not line.startswith("//")]
+        extra = [line for line in code if not line.startswith(("#include", "#pragma once"))]
+        if extra:
+            issues_by_file.setdefault(header, []).append(f"a collecting header only includes: {extra[0]}")
+    names = {header.split("include/")[1] for header in COLLECTING_HEADERS}
+    for path in files("src/**/*.cpp") + files("src/**/*.h") + files("include/**/*.h"):
+        if rel(path) in COLLECTING_HEADERS or rel(path) in COLLECTING_USERS:
+            continue
+        for number, line in enumerate(read_lines(path), 1):
+            found = re.match(r'#include "([^"]+)"', line)
+            if found and found.group(1) in names:
+                issues_by_file.setdefault(rel(path), []).append(
+                    f"line {number}: {found.group(1)} is for users; include the header of what the file uses")
+
+
+def check_one_struct_per_header(issues_by_file):
+    """A struct with fields() stands in the header of its name, as Standard in standard.h, unless the header is
+    listed in HEADERS_WITH_SEVERAL with its reason."""
+    for folder in ONE_STRUCT_FOLDERS:
+        for path in files(folder + "*.h"):
+            text = "\n".join(read_lines(path))
+            structs = [name for name, body in re.findall(r"^struct (\w+) \{\n(.*?)^\};", text, re.M | re.S)
+                       if "fields()" in body]
+            stem = os.path.splitext(os.path.basename(path))[0]
+            if rel(path) in HEADERS_WITH_SEVERAL:
+                continue
+            for name in structs:
+                snake = re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
+                if snake != stem or len(structs) > 1:
+                    issues_by_file.setdefault(rel(path), []).append(
+                        f"struct {name} has fields(): it stands alone in {snake}.h (or the header is listed in "
+                        "HEADERS_WITH_SEVERAL with the reason)")
 
 
 def check_layout_of_the_rest(issues_by_file):

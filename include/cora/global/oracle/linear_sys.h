@@ -25,7 +25,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/standard.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/request.h"

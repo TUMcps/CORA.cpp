@@ -20,7 +20,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/cut_box.h"
+#include "cora/cont_dynamics/algorithms/enclose.h"
+#include "cora/cont_dynamics/algorithms/guard_intersect.h"
+#include "cora/cont_dynamics/algorithms/hybrid_standard.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/cont_set/interval/interval.h"

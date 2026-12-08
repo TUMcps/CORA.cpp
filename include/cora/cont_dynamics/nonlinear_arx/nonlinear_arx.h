@@ -26,7 +26,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   08-December-2026
 // Reviewed:      08-December-2026 (Tobias Ladner)
 
 // CORA authors: Laura Luetzow
@@ -36,7 +36,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/conform.h"
+#include "cora/cont_dynamics/algorithms/conform_white.h"
+#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/discrete_linearization.h"
+#include "cora/cont_dynamics/algorithms/dmd.h"
+#include "cora/cont_dynamics/algorithms/nonlinear_identify.h"
 #include "cora/cont_dynamics/conformance.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
@@ -112,6 +117,11 @@ class NonlinearARX {
     /// input u(k), linearized at every step (NonlinearSysDT::post): the outputs, in time_point.
     ReachSet<> reach(const ReachProblem<> &problem, const alg::DiscreteLinearization &alg) const;
 
+    /// The same for an algorithm of one's own, whose run(sys, problem) computes the reachable sets;
+    /// the problem and the options are checked as for a built-in algorithm.
+    ReachSet<> reach(const ReachProblem<> &problem,
+                     const alg::CustomOf<ReachSet<>, NonlinearARX, ReachProblem<>> &alg) const;
+
 
     // Conformance and identification --------------------------------------------------------------
 
@@ -126,6 +136,11 @@ class NonlinearARX {
     ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,
                           const alg::Conform &alg = alg::ConformWhite{}) const;
 
+    /// The same for an algorithm of one's own, whose run(sys, test_suite, problem) decides.
+    ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,
+                          const alg::Custom<ConformResult(const NonlinearARX &, const Trajectory &,
+                                                          const ReachProblem<> &)> &alg) const;
+
     /// The model y(k) = Theta phi(window, inputs) of order p fit to the outputs (else the states)
     /// of trajectories resampled at time_step (default: the mean step); CORA identifies the model
     /// by genetic programming, here by the algorithms of NonlinearSysDT::identify.
@@ -133,6 +148,15 @@ class NonlinearARX {
                                  const alg::NonlinearIdentify &alg = alg::Dmd{}, int64_t order = 2,
                                  const IdentifyBasis &basis = {},
                                  std::optional<double> time_step = std::nullopt);
+
+    /// The same for an algorithm of one's own, whose run(trajectories, order, basis, time_step)
+    /// fits.
+    static NonlinearARX
+    identify(const Trajectory &trajectories,
+             const alg::Custom<NonlinearARX(const Trajectory &, int64_t, const IdentifyBasis &,
+                                            std::optional<double>)> &alg,
+             int64_t order = 2, const IdentifyBasis &basis = {},
+             std::optional<double> time_step = std::nullopt);
 };
 
 } // namespace cora::dynamics

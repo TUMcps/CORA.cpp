@@ -15,6 +15,7 @@
 // Syntax:
 //           LinearFit fit = LinearSys::identify(trajectories, alg::Dmd{});
 //           LinearFit fit = LinearSys::identify(trajectories, alg::SimulationFit{});
+//           LinearFit fit = LinearSys::identify(trajectories, custom);
 //
 // Inputs:
 //           trajectories - the trajectories with their times and states x, and the inputs u if the
@@ -23,6 +24,8 @@
 //             alg::Dmd            the best candidate of the dynamic mode decomposition (no options)
 //             alg::SimulationFit  Levenberg-Marquardt fit of the simulated states, started at that
 //                                 candidate (max_iterations, default 100)
+//           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
+//             of the problem and the options are those of the built-in algorithms
 //
 // Outputs:
 //           fit.sys - the system x' = A x + B u (no B if the data has no inputs)
@@ -36,7 +39,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -45,7 +48,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/linear_identify.h"
+#include "cora/cont_dynamics/algorithms/simulation_fit.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
@@ -117,8 +122,9 @@ Tensor aux_fit_matrix(const DataPoints &points, const Trajectory &T,
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::identify are wrong.
-void aux_check_inputs(const Trajectory &trajectories, const alg::LinearIdentify &alg) {
-    std::visit([](const auto &a) { a.validate(); }, alg);
+template <class Alg>
+void aux_check_inputs(const Trajectory &trajectories, const Alg &alg) {
+    validate_options(alg);
     if (!(trajectories.x() && trajectories.num_steps() >= 2 && !trajectories.t().empty())) {
         CORA_FAIL(Error::wrong_value,
                   std::string("identify: needs states and times at two or more points"));
@@ -153,6 +159,21 @@ LinearFit LinearSys::identify(const Trajectory &trajectories, const alg::LinearI
     }
     // 7. the model with inputs
     return LinearFit{LinearSys(A, M.slice(1, n + 1, q)), c};
+}
+
+
+// An algorithm of one's own -----------------------------------------------------------------------
+
+LinearFit LinearSys::identify(const Trajectory &trajectories,
+                              const alg::Custom<LinearFit(const Trajectory &)> &alg) {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(trajectories, alg);
+    }
+
+    // 1. the fit, computed by the algorithm of the user
+    return alg.run(trajectories);
 }
 
 } // namespace cora::dynamics

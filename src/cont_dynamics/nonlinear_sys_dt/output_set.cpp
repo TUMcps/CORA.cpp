@@ -41,7 +41,7 @@
 
 #include "cont_dynamics/nonlinear_sys/private/priv.h"
 #include "cont_dynamics/nonlinear_sys_dt/private/priv.h"
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/discrete_linearization.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
@@ -49,6 +49,7 @@
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
 #include "cora/global/expr.h"
+#include "cora/global/options.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 
@@ -211,7 +212,7 @@ NonlinearSysDT::output_set(const Zonotope &R, const std::optional<Zonotope> &U,
     InputChecks checks;
     if (checks.on()) {
         validate_sets("output_set", R, U);
-        alg.validate();
+        validate_options(alg);
     }
 
     // 1. the expansion point, and the output equation and its Jacobians there

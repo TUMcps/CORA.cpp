@@ -19,6 +19,8 @@
 //           sys = NonlinearSys::identify(trajectories);
 //           sys = NonlinearSys::identify(trajectories, alg);
 //           sys = NonlinearSys::identify(trajectories, alg, basis);
+//           sys = NonlinearSys::identify(trajectories, custom);
+//           sys = NonlinearSys::identify(trajectories, custom, basis);
 //
 // Inputs:
 //           trajectories - the measured states x (and inputs u) and times of one or more
@@ -27,6 +29,8 @@
 //             alg::Nested; optional
 //           basis - the templates phi: kind "quad", "cubic", "trig" (default) or "all",
 //             input_affine (default true), or phi, the user's own functions; optional
+//           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
+//             of the problem and the options are those of the built-in algorithms
 //
 // Outputs:
 //           sys - the system x' = Theta phi(x, u)
@@ -41,7 +45,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -54,14 +58,14 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys_dt/private/priv_identify.h"
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/nonlinear_identify.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 
 #include <string>
-#include <variant>
 
 namespace cora::dynamics {
 
@@ -71,9 +75,9 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinearSys::identify are wrong.
-void aux_check_inputs(const Trajectory &trajectories, const alg::NonlinearIdentify &alg,
-                      const IdentifyBasis &basis) {
-    std::visit([](const auto &a) { a.validate(); }, alg);
+template <class Alg>
+void aux_check_inputs(const Trajectory &trajectories, const Alg &alg, const IdentifyBasis &basis) {
+    validate_options(alg);
     basis.validate();
     if (!(trajectories.x() && trajectories.num_steps() >= 2 && !trajectories.t().empty())) {
         CORA_FAIL(Error::wrong_value,
@@ -105,6 +109,23 @@ NonlinearSys NonlinearSys::identify(const Trajectory &trajectories,
                                           PrivModel::continuous, T.time_step(), 0, data);
     // 5. the model
     return NonlinearSys(f, data.x.shape()[2], data.u ? data.u->shape()[2] : 0);
+}
+
+
+// An algorithm of one's own -----------------------------------------------------------------------
+
+NonlinearSys NonlinearSys::identify(
+    const Trajectory &trajectories,
+    const alg::Custom<NonlinearSys(const Trajectory &, const IdentifyBasis &)> &alg,
+    const IdentifyBasis &basis) {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(trajectories, alg, basis);
+    }
+
+    // 1. the fit, computed by the algorithm of the user
+    return alg.run(trajectories, basis);
 }
 
 } // namespace cora::dynamics

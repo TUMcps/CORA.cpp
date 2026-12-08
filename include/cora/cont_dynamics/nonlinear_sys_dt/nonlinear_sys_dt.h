@@ -29,7 +29,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       24-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      08-December-2026 (Tobias Ladner)
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Laura Luetzow
@@ -39,7 +39,12 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/conform.h"
+#include "cora/cont_dynamics/algorithms/conform_white.h"
+#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/discrete_linearization.h"
+#include "cora/cont_dynamics/algorithms/dmd.h"
+#include "cora/cont_dynamics/algorithms/nonlinear_identify.h"
 #include "cora/cont_dynamics/conformance.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
@@ -130,6 +135,11 @@ class NonlinearSysDT {
     /// `error`; the outputs are output_set(R, ...).
     ReachSet<> reach(const ReachProblem<> &problem, const alg::DiscreteLinearization &alg) const;
 
+    /// The same for an algorithm of one's own, whose run(sys, problem) computes the reachable sets;
+    /// the problem and the options are checked as for a built-in algorithm.
+    ReachSet<> reach(const ReachProblem<> &problem,
+                     const alg::CustomOf<ReachSet<>, NonlinearSysDT, ReachProblem<>> &alg) const;
+
     /// The step from R with the input set U: linearized at the center
     /// of R; the set after the step, reduced, and the error that was added:
     /// auto [X, error] = sys.post(R, U, alg).
@@ -157,6 +167,12 @@ class NonlinearSysDT {
     ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,
                           const alg::Conform &alg = alg::ConformWhite{}) const;
 
+    /// The same for an algorithm of one's own, whose run(sys, test_suite, problem) decides.
+    ConformResult
+    conform(const Trajectory &test_suite, const ReachProblem<> &problem,
+            const alg::Custom<ConformResult(const NonlinearSysDT &, const Trajectory &,
+                                            const ReachProblem<> &)> &alg) const;
+
     /// The system x+ = Theta phi(x, u) fit to the states (and inputs) of trajectories, resampled
     /// at time_step (default: their mean step): the templates of basis, Theta by
     /// alg.
@@ -164,6 +180,13 @@ class NonlinearSysDT {
                                    const alg::NonlinearIdentify &alg = alg::Dmd{},
                                    const IdentifyBasis &basis = {},
                                    std::optional<double> time_step = std::nullopt);
+
+    /// The same for an algorithm of one's own, whose run(trajectories, basis, time_step) fits it.
+    static NonlinearSysDT
+    identify(const Trajectory &trajectories,
+             const alg::Custom<NonlinearSysDT(const Trajectory &, const IdentifyBasis &,
+                                              std::optional<double>)> &alg,
+             const IdentifyBasis &basis = {}, std::optional<double> time_step = std::nullopt);
 };
 
 } // namespace cora::dynamics

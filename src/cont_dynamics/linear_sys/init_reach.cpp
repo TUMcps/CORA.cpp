@@ -44,18 +44,18 @@
 
 #include "cont_dynamics/linear_sys/private/priv_steps.h"
 #include "cont_dynamics/linear_sys/private/priv_taylor_lin_sys.h"
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/linear_reach.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
+#include "cora/global/options.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 
 #include <cstdint>
 #include <optional>
 #include <utility>
-#include <variant>
 #include <vector>
 
 using namespace cora::sets;
@@ -147,7 +147,7 @@ void aux_check_inputs(const LinearSys &self, const Zonotope &R_init,
                       const std::optional<Tensor> &B, const alg::LinearReach &alg) {
     // the algorithm first, then its options and the arguments against the system
     const StepAlgorithm o = priv_step_algorithm("init_reach", alg);
-    std::visit([](const auto &a) { a.validate(); }, alg);
+    validate_options(alg);
     self.validate_step("init_reach", R_init, o.time_step, o.taylor_terms);
     if (!(!(U || u_trans) || B.has_value())) {
         CORA_FAIL(Error::wrong_value,

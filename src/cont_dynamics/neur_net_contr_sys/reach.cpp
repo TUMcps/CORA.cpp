@@ -53,13 +53,16 @@
 #include "cont_dynamics/neur_net_contr_sys/private/priv_holds.h"
 #include "cont_dynamics/neur_net_contr_sys/private/priv_time_grid.h"
 #include "cont_dynamics/nonlinear_sys/private/priv.h"
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/error_bound.h"
+#include "cora/cont_dynamics/algorithms/linear_step.h"
+#include "cora/cont_dynamics/algorithms/linearization.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
+#include "cora/global/options.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -187,7 +190,7 @@ void aux_validate(const NeurNetContrSys &sys, const S &X0, const std::optional<Z
         aux_check_inputs(sys, X0, U, t_final);
     }
 
-    options.plant.validate();
+    validate_options(options.plant);
 }
 
 /// One control period: the network over X together with its input, then the steps of the period

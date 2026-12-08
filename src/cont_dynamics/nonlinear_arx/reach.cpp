@@ -15,6 +15,7 @@
 //
 // Syntax:
 //           R = sys.reach(problem, alg);
+//           R = sys.reach(problem, custom);
 //
 // Inputs:
 //           sys - a nonlinear ARX model of order p with q outputs and m inputs
@@ -23,6 +24,8 @@
 //             input u_nom, (m) or one row per time point (K, m); t_final is the time horizon, at
 //             least p time points; the other fields are not used
 //           alg - alg::DiscreteLinearization: the options of NonlinearSysDT::post
+//           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
+//             of the problem and the options are those of the built-in algorithms
 //
 // Outputs:
 //           R - time_point[k] encloses the outputs y(k) at k dt, k = 0, ..., t_final / dt
@@ -31,7 +34,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Laura Luetzow
@@ -40,7 +43,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/discrete_linearization.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_arx/nonlinear_arx.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
@@ -73,9 +77,10 @@ Zonotope aux_block(const Zonotope &Z, int64_t a, int64_t b) {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinearARX::reach are wrong.
+template <class Alg>
 void aux_check_inputs(const ReachProblem<> &problem, int64_t n, int64_t m, int64_t p,
-                      double time_step, const alg::DiscreteLinearization &alg) {
-    alg.validate();
+                      double time_step, const Alg &alg) {
+    validate_options(alg);
     // the fields the system uses, and the initial window
     reject_unused("reach", problem, Uses::input);
     if (!(problem.initial_set && problem.initial_set->dim() == n)) {
@@ -185,6 +190,22 @@ ReachSet<> NonlinearARX::reach(const ReachProblem<> &problem,
     const Zonotope R = aux_initial_state(problem, p, m);
     // 5. the given outputs, then one post per step
     return aux_outputs(sys, R, problem, alg, K, p, q, m);
+}
+
+
+// An algorithm of one's own -----------------------------------------------------------------------
+
+ReachSet<>
+NonlinearARX::reach(const ReachProblem<> &problem,
+                    const alg::CustomOf<ReachSet<>, NonlinearARX, ReachProblem<>> &alg) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(problem, p_ * output_dim(), m_, p_, time_step_, alg);
+    }
+
+    // 1. the reachable sets, computed by the algorithm of the user
+    return alg.run(*this, problem);
 }
 
 } // namespace cora::dynamics

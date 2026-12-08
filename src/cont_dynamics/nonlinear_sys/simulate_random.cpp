@@ -9,6 +9,7 @@
 //
 // Syntax:
 //           traj = sys.simulate_random(problem, alg, points, rng);
+//           traj = sys.simulate_random(problem, custom, points, rng);
 //
 // Inputs:
 //           sys - a nonlinear system with n states and m inputs
@@ -18,6 +19,8 @@
 //           alg - alg::RungeKutta4, as for simulate
 //           points - the number of trajectories, at least 1
 //           rng - the random number generator that draws the points, so that a run is repeatable
+//           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
+//             of the problem and the options are those of the built-in algorithms
 //
 // Outputs:
 //           traj - one trajectory per random start point, as simulate returns them
@@ -26,7 +29,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -34,7 +37,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/nonlinear_simulate.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
@@ -75,6 +79,25 @@ void aux_check_inputs(const RandomSimulationProblem &problem, int64_t points, in
     }
 }
 
+/// Raises if the inputs of NonlinearSys::simulate_random with an algorithm of one's own are wrong.
+void aux_check_inputs(const RandomSimulationProblem &problem, int64_t points, int64_t m,
+                      const alg::CustomOf<Trajectory, NonlinearSys, SimulationProblem> &alg) {
+    aux_check_inputs(problem, points, m);
+    validate_options(alg);
+}
+
+/// The simulation problem from `points` random points of the initial set, with as many random
+/// inputs of the input set if the system has inputs.
+SimulationProblem aux_sampled_problem(const RandomSimulationProblem &problem, int64_t points,
+                                      int64_t m, Rng &rng) {
+    const Tensor x0 = (*problem.initial_set)->rand_point(points, rng);
+    std::optional<Tensor> u;
+    if (m > 0) {
+        u = (*problem.input_set)->rand_point(points, rng);
+    }
+    return {.initial_state = x0, .input = u, .t_final = problem.t_final};
+}
+
 } // namespace
 
 
@@ -89,16 +112,29 @@ Trajectory NonlinearSys::simulate_random(const RandomSimulationProblem &problem,
         aux_check_inputs(problem, points, m_);
     }
 
-    // 1. the start points as rows (N, n)
-    const Tensor x0 = (*problem.initial_set)->rand_point(points, rng);
-    // 2. the input of each trajectory: none
-    std::optional<Tensor> u;
-    // 3. or one constant input per trajectory, from the input set
-    if (m_ > 0) {
-        u = (*problem.input_set)->rand_point(points, rng);
+    // 1. the simulation from random points of the sets
+    const SimulationProblem sampled = aux_sampled_problem(problem, points, m_, rng);
+    // 2. the trajectories
+    return simulate(sampled, alg);
+}
+
+
+// An algorithm of one's own -----------------------------------------------------------------------
+
+Trajectory
+NonlinearSys::simulate_random(const RandomSimulationProblem &problem,
+                              const alg::CustomOf<Trajectory, NonlinearSys, SimulationProblem> &alg,
+                              int64_t points, Rng &rng) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(problem, points, m_, alg);
     }
-    // 4. the simulation from them
-    return simulate({.initial_state = x0, .input = u, .t_final = problem.t_final}, alg);
+
+    // 1. the simulation from random points of the sets
+    const SimulationProblem sampled = aux_sampled_problem(problem, points, m_, rng);
+    // 2. the trajectories, computed by the algorithm of the user
+    return simulate(sampled, alg);
 }
 
 } // namespace cora::dynamics

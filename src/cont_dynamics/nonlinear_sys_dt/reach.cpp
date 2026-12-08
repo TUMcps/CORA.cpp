@@ -14,6 +14,7 @@
 //
 // Syntax:
 //           R = sys.reach(problem, alg);
+//           R = sys.reach(problem, custom);
 //           [X, error] = sys.post(R, U, alg);
 //           sys.validate_sets(op, R, U);
 //
@@ -27,6 +28,8 @@
 //           alg - alg::DiscreteLinearization: reads zonotope_order, tensor_order (2 or 3) and
 //             error_order
 //           op - the name of the operation, for the message
+//           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
+//             of the problem and the options are those of the built-in algorithms
 //
 // Outputs:
 //           R - time_point[k] encloses the states at k dt and error[k] is the error added in step k
@@ -37,7 +40,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper
@@ -47,11 +50,13 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys_dt/private/priv.h"
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/discrete_linearization.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
+#include "cora/global/options.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tolerance.h"
 
@@ -109,12 +114,12 @@ void aux_check_inputs(const NonlinearSysDT &self, const Zonotope &R, const char 
 void aux_check_inputs(const NonlinearSysDT &self, const Zonotope &R,
                       const std::optional<Zonotope> &U, const alg::DiscreteLinearization &alg) {
     self.validate_sets("post", R, U);
-    alg.validate();
+    validate_options(alg);
 }
 
 /// Raises if the inputs of NonlinearSysDT::reach are wrong.
-void aux_check_inputs(const NonlinearSysDT &self, const ReachProblem<> &problem,
-                      const alg::DiscreteLinearization &alg) {
+template <class Alg>
+void aux_check_inputs(const NonlinearSysDT &self, const ReachProblem<> &problem, const Alg &alg) {
     // the fields the system uses, and the start set
     reject_unused("reach", problem, Uses::nothing);
     if (!(problem.initial_set.has_value())) {
@@ -122,7 +127,7 @@ void aux_check_inputs(const NonlinearSysDT &self, const ReachProblem<> &problem,
     }
     // the sets against the system and the options, then the horizon
     self.validate_sets("reach", *problem.initial_set, problem.input_set);
-    alg.validate();
+    validate_options(alg);
     if (!(problem.t_final > 0 && problem.t_final < 1e300)) {
         CORA_FAIL(Error::wrong_value, "reach: t_final must be positive and finite, got " +
                                           std::to_string(problem.t_final));
@@ -181,6 +186,22 @@ ReachSet<> NonlinearSysDT::reach(const ReachProblem<> &problem,
     }
     // 6. the reach set
     return R;
+}
+
+
+// An algorithm of one's own -----------------------------------------------------------------------
+
+ReachSet<>
+NonlinearSysDT::reach(const ReachProblem<> &problem,
+                      const alg::CustomOf<ReachSet<>, NonlinearSysDT, ReachProblem<>> &alg) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(*this, problem, alg);
+    }
+
+    // 1. the reachable sets, computed by the algorithm of the user
+    return alg.run(*this, problem);
 }
 
 } // namespace cora::dynamics

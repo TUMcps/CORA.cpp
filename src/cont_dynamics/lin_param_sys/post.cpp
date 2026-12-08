@@ -31,9 +31,11 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/lin_param_sys/private/priv.h"
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/lin_param_reach.h"
+#include "cora/cont_dynamics/algorithms/lin_param_standard.h"
 #include "cora/cont_dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/global/error.h"
+#include "cora/global/options.h"
 #include "cora/global/settings.h"
 
 #include <string>
@@ -48,7 +50,7 @@ namespace {
 /// Raises if the inputs of LinParamSys::post are wrong.
 void aux_check_inputs(const LinParamSys &self, const LinParamStep &R,
                       const alg::LinParamReach &alg) {
-    std::get<alg::LinParamStandard>(alg).validate();
+    validate_options(std::get<alg::LinParamStandard>(alg));
     // the step must be one of (&self) system
     if (!(R.time_interval.dim() == self.dim() &&
           R.mappings.mapping.center().size(-2) == self.dim())) {

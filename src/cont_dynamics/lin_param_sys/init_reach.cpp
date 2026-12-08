@@ -39,10 +39,12 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/lin_param_sys/private/priv.h"
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/lin_param_reach.h"
+#include "cora/cont_dynamics/algorithms/lin_param_standard.h"
 #include "cora/cont_dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
+#include "cora/global/options.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "global/format.h"
@@ -66,7 +68,7 @@ namespace {
 void aux_check_inputs(const LinParamSys &self, const Zonotope &R_init,
                       const std::optional<Tensor> &B, const Zonotope &U, const Tensor &u_trans,
                       const alg::LinParamReach &alg) {
-    std::get<alg::LinParamStandard>(alg).validate();
+    validate_options(std::get<alg::LinParamStandard>(alg));
     // the initial set in the state space, the inputs of the columns of B
     if (!(R_init.center().expand_dims(-1).shape() == std::vector<int64_t>({self.dim(), 1}) &&
           R_init.generators().ndim() == 2)) {

@@ -29,7 +29,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      08-December-2026 (Tobias Ladner)
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -39,7 +39,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/dae_reach.h"
+#include "cora/cont_dynamics/algorithms/nonlinear_simulate.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
@@ -143,6 +145,13 @@ class NonlinDASys {
     ReachSet<> reach(const ReachProblem<> &problem, const alg::DaeReach &alg,
                      const DaeDecomposition *decomposition = nullptr) const;
 
+    /// The same for an algorithm of one's own, whose run(sys, problem, decomposition) computes the
+    /// reachable sets; the problem and the options are checked as for a built-in algorithm.
+    ReachSet<> reach(const ReachProblem<> &problem,
+                     const alg::Custom<ReachSet<>(const NonlinDASys &, const ReachProblem<> &,
+                                                  const DaeDecomposition *)> &alg,
+                     const DaeDecomposition *decomposition = nullptr) const;
+
     /// The first step of reach from R0; post continues from it.
     DaeStep init_reach(const ReachProblem<> &problem, const alg::DaeReach &alg,
                        const DaeDecomposition *decomposition = nullptr) const;
@@ -157,6 +166,12 @@ class NonlinDASys {
     /// every stage. The Trajectory holds the states x and, as y, the algebraic variables.
     Trajectory simulate(const Tensor &x0, const Tensor &y_guess, const Tensor &u, double t_final,
                         const alg::NonlinearSimulate &alg) const;
+
+    /// The same for an algorithm of one's own, whose run(sys, x0, y_guess, u, t_final) simulates.
+    Trajectory
+    simulate(const Tensor &x0, const Tensor &y_guess, const Tensor &u, double t_final,
+             const alg::Custom<Trajectory(const NonlinDASys &, const Tensor &, const Tensor &,
+                                          const Tensor &, double)> &alg) const;
 
 
     // The columns of CORA -------------------------------------------------------------------------

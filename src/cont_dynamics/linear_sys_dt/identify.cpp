@@ -12,6 +12,7 @@
 // Syntax:
 //           LinearSysDT sys = LinearSysDT::identify(trajectories, alg);
 //           LinearSysDT sys = LinearSysDT::identify(trajectories, alg, time_step);
+//           LinearSysDT sys = LinearSysDT::identify(trajectories, custom, time_step);
 //
 // Inputs:
 //           trajectories - the trajectories with states x (and inputs u), one realization each
@@ -20,6 +21,8 @@
 //             alg::SimulationFit  Levenberg-Marquardt fit of the simulated states (max_iterations)
 //           time_step - the sampling time of the system, positive; optional, default: the mean step
 //             of the data
+//           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
+//             of the problem and the options are those of the built-in algorithms
 //
 // Outputs:
 //           sys - the system: A is (n, n), B is (n, m) if there are inputs, c is (n); there is no C
@@ -32,7 +35,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -41,7 +44,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/linear_identify.h"
+#include "cora/cont_dynamics/algorithms/simulation_fit.h"
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
@@ -91,9 +96,10 @@ Tensor aux_fit_matrix(const Trajectory &T, const DataPoints &points,
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSysDT::identify are wrong.
+template <class Alg>
 void aux_check_inputs(const Trajectory &trajectories, const std::optional<double> &time_step,
-                      const alg::LinearIdentify &alg) {
-    std::visit([](const auto &a) { a.validate(); }, alg);
+                      const Alg &alg) {
+    validate_options(alg);
     if (!(trajectories.x() && trajectories.num_steps() >= 2)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("identify: needs states at two or more time points"));
@@ -130,6 +136,23 @@ LinearSysDT LinearSysDT::identify(const Trajectory &trajectories, const alg::Lin
     // 6. the model: the state matrix, B and the constant column
     return LinearSysDT(M.slice(1, 0, n), B, M.slice(1, n, n + 1).squeeze(1), std::nullopt,
                        std::nullopt, std::nullopt, std::nullopt, std::nullopt, T.time_step());
+}
+
+
+// An algorithm of one's own -----------------------------------------------------------------------
+
+LinearSysDT LinearSysDT::identify(
+    const Trajectory &trajectories,
+    const alg::Custom<LinearSysDT(const Trajectory &, std::optional<double>)> &alg,
+    std::optional<double> time_step) {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(trajectories, time_step, alg);
+    }
+
+    // 1. the fit, computed by the algorithm of the user
+    return alg.run(trajectories, time_step);
 }
 
 } // namespace cora::dynamics

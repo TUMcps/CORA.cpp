@@ -4899,6 +4899,9 @@ inline constexpr const char *td_target =
 // tensor_ops
 inline constexpr const char *tensor_ops = "Every operation of Tensor, as ops.def lists them.";
 
+// time_step
+inline constexpr const char *time_step = "The step size, positive and finite.";
+
 // unite
 inline constexpr const char *unite = "A set that encloses the union of S1 and S2.";
 
@@ -4908,7 +4911,8 @@ inline constexpr const char *use_cora_colors =
     "the default order, filled) or \"CORA:contDynamics\".";
 
 // validate
-inline constexpr const char *validate = "Refuses invalid values of the options.";
+inline constexpr const char *validate =
+    "Raises Error::wrong_field_value or Error::not_supported for a value out of its range.";
 
 // vnncomp_options
 inline constexpr const char *vnncomp_options =

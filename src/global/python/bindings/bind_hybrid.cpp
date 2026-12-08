@@ -11,7 +11,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/con_zonotope_guard.h"
+#include "cora/cont_dynamics/algorithms/cut_box.h"
+#include "cora/cont_dynamics/algorithms/enclose.h"
+#include "cora/cont_dynamics/algorithms/guard_intersect.h"
+#include "cora/cont_dynamics/algorithms/hybrid_identify.h"
+#include "cora/cont_dynamics/algorithms/hybrid_standard.h"
+#include "cora/cont_dynamics/algorithms/nondet_guard.h"
+#include "cora/cont_dynamics/algorithms/zono_girard.h"
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/polytope/polytope.h"

@@ -48,15 +48,15 @@
 
 #include "cont_dynamics/linear_sys/private/priv_steps.h"
 #include "cont_dynamics/linear_sys/private/priv_taylor_lin_sys.h"
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/linear_reach.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
+#include "cora/global/options.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 
 #include <string>
-#include <variant>
 
 using namespace cora::sets;
 
@@ -101,7 +101,7 @@ Propagated aux_standard(const ReachState &state, const Tensor &e_at, const Zonot
 void aux_check_inputs(const LinearSys &self, const ReachState &state, const alg::LinearReach &alg) {
     // the algorithm first, then its options and the state against the system
     const StepAlgorithm o = priv_step_algorithm("post", alg);
-    std::visit([](const auto &a) { a.validate(); }, alg);
+    validate_options(alg);
     self.validate_step("post", state.homogeneous, o.time_step, o.taylor_terms);
     if (!(self.A().ndim() == 2)) {
         CORA_FAIL(Error::not_supported,

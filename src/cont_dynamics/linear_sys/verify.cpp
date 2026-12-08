@@ -12,6 +12,7 @@
 //
 // Syntax:
 //           VerifyResult res = sys.verify(problem, specs, alg);
+//           VerifyResult res = sys.verify(problem, specs, custom);
 //
 // Inputs:
 //           sys - a linear system, A a single matrix (n, n)
@@ -29,6 +30,8 @@
 //                                             polytopes too
 //             alg::ReachAvoidKrylov           Krylov subspaces for high-dimensional systems; unsafe
 //                                             polytopes too
+//           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
+//             of the problem and the options are those of the built-in algorithms
 //
 // Outputs:
 //           res.verified - whether every specification holds for all outputs up to t_final
@@ -49,7 +52,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Mark Wetzlinger, Niklas Kochdumper
@@ -60,11 +63,15 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_verify.h"
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/custom.h"
+#include "cora/cont_dynamics/algorithms/linear_verify.h"
+#include "cora/cont_dynamics/algorithms/reach_avoid_krylov.h"
+#include "cora/cont_dynamics/algorithms/reach_avoid_support_function.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
+#include "cora/global/options.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/specification/specification.h"
@@ -102,10 +109,9 @@ bool aux_normal_ok(const SpecRow &h, int64_t p) {
 
 // Checks ------------------------------------------------------------------------------------------
 
-/// Raises if the inputs of LinearSys::verify are wrong.
-void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem,
-                      const std::vector<Specification> &specs, const alg::LinearVerify &alg) {
-    std::visit([](const auto &a) { a.validate(); }, alg);
+/// Raises if the problem and the specifications of LinearSys::verify are wrong.
+void aux_check_problem(const LinearSys &self, const ReachProblem<> &problem,
+                       const std::vector<Specification> &specs) {
     // one system, one initial set and one input set of the right dimensions
     if (!(self.A().shape().size() == 2)) {
         CORA_FAIL(Error::not_supported, std::string("verify: takes a single system, not a batch"));
@@ -166,10 +172,13 @@ void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem,
             }
         }
     }
+}
 
-
-    // Dispatch ------------------------------------------------------------------------------------
-
+/// Raises if the inputs of LinearSys::verify are wrong.
+void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem,
+                      const std::vector<Specification> &specs, const alg::LinearVerify &alg) {
+    validate_options(alg);
+    aux_check_problem(self, problem, specs);
     // the support function algorithm decides unsafe sets of one halfspace only
     if (std::holds_alternative<alg::ReachAvoidSupportFunction>(alg)) {
         for (const Specification &spec : specs) {
@@ -180,6 +189,15 @@ void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem,
             }
         }
     }
+}
+
+/// Raises if the inputs of LinearSys::verify with an algorithm of one's own are wrong.
+void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem,
+                      const std::vector<Specification> &specs,
+                      const alg::Custom<VerifyResult(const LinearSys &, const ReachProblem<> &,
+                                                     const std::vector<Specification> &)> &alg) {
+    validate_options(alg);
+    aux_check_problem(self, problem, specs);
 }
 
 } // namespace
@@ -208,6 +226,23 @@ VerifyResult LinearSys::verify(const ReachProblem<> &problem,
     }
     // 4. the zonotope algorithm
     return priv_verify_ra_zonotope(*this, R0, U, problem.t_final, specs);
+}
+
+
+// An algorithm of one's own -----------------------------------------------------------------------
+
+VerifyResult
+LinearSys::verify(const ReachProblem<> &problem, const std::vector<Specification> &specs,
+                  const alg::Custom<VerifyResult(const LinearSys &, const ReachProblem<> &,
+                                                 const std::vector<Specification> &)> &alg) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(*this, problem, specs, alg);
+    }
+
+    // 1. the verdict, computed by the algorithm of the user
+    return alg.run(*this, problem, specs);
 }
 
 } // namespace cora::dynamics

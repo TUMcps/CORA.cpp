@@ -12,6 +12,7 @@
 // Syntax:
 //           ConformResult r = sys.conform(suite, problem);
 //           ConformResult r = sys.conform(suite, problem, alg);
+//           ConformResult r = sys.conform(test_suite, problem, custom);
 //
 // Inputs:
 //           sys - a linear ARX model
@@ -19,6 +20,9 @@
 //           problem - the sets to scale: initial_set R0, the window of dimension p q, input_set U,
 //             noise_set V, and t_final (0: the whole suite)
 //           alg - alg::ConformWhite with its options; optional, default: alg::ConformWhite{}
+//           test_suite - a trajectory
+//           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
+//             of the problem and the options are those of the built-in algorithms
 //
 // Outputs:
 //           r.sets - the conformant sets as a problem that reach takes
@@ -36,7 +40,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Laura Luetzow
@@ -44,9 +48,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/algorithms/conform.h"
 #include "cont_dynamics/linear_arx/private/priv.h"
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/conform_white.h"
+#include "cora/cont_dynamics/algorithms/custom.h"
 #include "cora/cont_dynamics/conformance.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_arx/linear_arx.h"
@@ -55,7 +61,6 @@
 #include "cora/global/settings.h"
 
 #include <string>
-#include <variant>
 
 namespace cora::dynamics {
 
@@ -65,8 +70,9 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearARX::conform are wrong.
-void aux_check_inputs(const ReachProblem<> &problem, const alg::Conform &alg) {
-    std::visit([](const auto &a) { a.validate(); }, alg);
+template <class Alg>
+void aux_check_inputs(const ReachProblem<> &problem, const Alg &alg) {
+    validate_options(alg);
     if (!(problem.t_final >= 0)) {
         CORA_FAIL(Error::wrong_value,
                   std::string("conform: t_final must be >= 0 (0: the whole suite)"));
@@ -95,6 +101,23 @@ ConformResult LinearARX::conform(const Trajectory &test_suite, const ReachProble
     const alg::ConformWhite &a = std::get<alg::ConformWhite>(alg);
     // 4. the conformance result
     return priv_conform_result(problem, s, data, priv_conform_program(data, a));
+}
+
+
+// An algorithm of one's own -----------------------------------------------------------------------
+
+ConformResult LinearARX::conform(
+    const Trajectory &test_suite, const ReachProblem<> &problem,
+    const alg::Custom<ConformResult(const LinearARX &, const Trajectory &, const ReachProblem<> &)>
+        &alg) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(problem, alg);
+    }
+
+    // 1. the conformance result, computed by the algorithm of the user
+    return alg.run(*this, test_suite, problem);
 }
 
 } // namespace cora::dynamics
