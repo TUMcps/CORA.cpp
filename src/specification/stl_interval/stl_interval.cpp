@@ -1,7 +1,33 @@
-// stl_interval - the constructor of a time interval, as CORA's stlInterval(lb, ub, lc, rc)
+// stl_interval - the constructors of a time interval, checked
+//
+//           I = {t | lb <= t <= ub}, the ends included where closed
+//
+// The times a signal temporal logic operator looks at: a subset of the non-negative reals with each
+// end open or closed, or empty. A NaN bound or a lower bound below 0 is
+// Error::wrong_input_in_constructor. The bounds are doubles; the operations keep the lower bound at
+// least 0 (they clamp it or refuse a result below 0).
 //
 // Syntax:
+//           StlInterval I;
+//           StlInterval I(x);
+//           StlInterval I(lb, ub);
+//           StlInterval I(lb, ub, closed);
 //           StlInterval I(lb, ub, lc, rc);
+//           StlInterval I = StlInterval::empty();
+//           StlInterval I = StlInterval::empty(n);
+//
+// Inputs:
+//           x - the time of a point interval [x, x], non-negative
+//           lb - the lower bound, non-negative, not NaN
+//           ub - the upper bound, not NaN; it may be infinite
+//           closed - whether both ends are closed (default: true)
+//           lc - whether the lower end is closed
+//           rc - whether the upper end is closed; an infinite upper end is open whatever rc says
+//           n - the dimension, which is 1 (Error::wrong_value otherwise)
+//
+// Outputs:
+//           I - the interval; the empty one for no argument, for lb > ub, for lb == ub with an open
+//             end and for an infinite lb
 //
 // See also: stl_interval.h
 
@@ -12,6 +38,7 @@
 
 // CORA authors: Florian Lercher
 // CORA: specification/@stlInterval/stlInterval.m
+// CORALean: Specification/STLInterval/STLInterval.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

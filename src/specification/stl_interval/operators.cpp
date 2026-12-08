@@ -1,6 +1,18 @@
-// operators - the operators of StlInterval
+// operators - the stream operator of a time interval
 //
-// See also: stl_interval
+// The operator << writes the text of to_string to a stream.
+//
+// Syntax:
+//           os << I;
+//
+// Inputs:
+//           os - an output stream
+//           I - a time interval
+//
+// Outputs:
+//           os - the stream, for chaining
+//
+// See also: to_string
 
 // CORA.cpp only: the operators forward to the named operations
 

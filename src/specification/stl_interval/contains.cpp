@@ -1,17 +1,26 @@
 // contains - whether a time interval contains a number or another time interval
 //
+// A number t lies in I if it is between the bounds, or at a closed end up to tol. An interval S
+// lies in I if its lower end is at or above the lower end of I and its upper end at or below that
+// of I, the bounds compared up to tol, an open end of I not containing a closed end of S. The empty
+// interval contains only the empty interval, and every interval contains the empty one.
+// Error::wrong_value for a negative tol.
+//
 // Syntax:
-//           bool in = I.contains(t);
-//           bool in = I.contains(t, tol);
-//           bool in = I.contains(S);
-//           bool in = I.contains(S, tol);
+//           in = I.contains(t);
+//           in = I.contains(t, tol);
+//           in = I.contains(S);
+//           in = I.contains(S, tol);
 //
 // Inputs:
-//           t or S - a number or an interval
-//           tol - the tolerance of the bounds
+//           I - a time interval
+//           t - a time
+//           S - a time interval
+//           tol - how far apart bounds may be to count as equal, nonnegative; default: the
+//             repository tolerance
 //
 // Outputs:
-//           in - whether it lies in the interval
+//           in - whether t, or S, lies in I
 //
 // See also: stl_interval.h
 

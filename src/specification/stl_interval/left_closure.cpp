@@ -1,13 +1,15 @@
 // left_closure - the time interval with its lower end closed
 //
+// The upper end stays as it is. The empty interval is returned as it is.
+//
 // Syntax:
 //           K = I.left_closure();
 //
 // Inputs:
-//           (none)
+//           I - a time interval
 //
 // Outputs:
-//           K - the interval, lower end closed
+//           K - the interval with a closed lower end
 //
 // See also: stl_interval.h
 

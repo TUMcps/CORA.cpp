@@ -1,14 +1,33 @@
-// stl_interval - a time interval with open or closed ends, as CORA's stlInterval
+// stl_interval - a time interval with open or closed ends
 //
-// The times a signal temporal logic operator looks at: a subset [lb, ub] of the non-negative reals
-// with each end open or closed, or empty. An infinite bound is open; lb > ub, or lb == ub with an
-// open end, is empty. The bounds are doubles at nearest rounding, as CORALean's float definition
-// of STLInterval fixes them, and every operation follows that definition (which keeps the lower
-// bound at least zero, as CORA's operations clamp it).
+//           I = {t | lb <= t <= ub}, the ends included where closed
+//
+// The times a signal temporal logic operator looks at: a subset of the non-negative reals with each
+// end open or closed, or empty. A NaN bound or a lower bound below 0 is
+// Error::wrong_input_in_constructor. The bounds are doubles; the operations keep the lower bound at
+// least 0 (they clamp it or refuse a result below 0).
 //
 // Syntax:
-//           StlInterval I(0, 2);   StlInterval(0, 2, false, true);   (open at 0, closed at 2)
-//           StlInterval();   (empty)   StlInterval(1);   (the point [1, 1])
+//           StlInterval I;
+//           StlInterval I(x);
+//           StlInterval I(lb, ub);
+//           StlInterval I(lb, ub, closed);
+//           StlInterval I(lb, ub, lc, rc);
+//           StlInterval I = StlInterval::empty();
+//           StlInterval I = StlInterval::empty(n);
+//
+// Inputs:
+//           x - the time of a point interval [x, x], non-negative
+//           lb - the lower bound, non-negative, not NaN
+//           ub - the upper bound, not NaN; it may be infinite
+//           closed - whether both ends are closed (default: true)
+//           lc - whether the lower end is closed
+//           rc - whether the upper end is closed; an infinite upper end is open whatever rc says
+//           n - the dimension, which is 1 (Error::wrong_value otherwise)
+//
+// Outputs:
+//           I - the interval; the empty one for no argument, for lb > ub, for lb == ub with an open
+//             end and for an infinite lb
 //
 // See also: specification/specification.h
 
@@ -21,6 +40,7 @@
 // CORA: specification/@stlInterval/stlInterval.m
 // CORA: specification/@stlInterval/dim.m
 // CORA: specification/@stlInterval/isemptyobject.m
+// CORALean: Specification/STLInterval/STLInterval.lean
 
 #pragma once
 
@@ -49,17 +69,17 @@ class StlInterval {
   public:
     // Construction --------------------------------------------------------------------------------
 
-    /// The empty interval (CORA's stlInterval()).
+    /// The empty interval.
     StlInterval() = default;
 
-    /// The point [x, x] (CORA's stlInterval(x)).
+    /// The point [x, x].
     explicit StlInterval(double x) : StlInterval(x, x, true, true) {}
 
-    /// [lb, ub], both ends closed unless `closed` is false (CORA's stlInterval(lb, ub, closed)).
+    /// [lb, ub], both ends closed unless `closed` is false.
     StlInterval(double lb, double ub, bool closed = true) : StlInterval(lb, ub, closed, closed) {}
 
-    /// The interval from lb to ub with the ends closed as lc and rc say (CORA's stlInterval(lb,
-    /// ub, lc, rc)); Error::wrong_input_in_constructor for lb < 0 or a NaN bound.
+    /// The interval from lb to ub with the ends closed as lc and rc say;
+    /// Error::wrong_input_in_constructor for lb < 0 or a NaN bound.
     StlInterval(double lb, double ub, bool lc, bool rc);
 
     /// The empty interval; only n = 1 (STL intervals are one-dimensional, Error::wrong_value).
@@ -68,10 +88,10 @@ class StlInterval {
 
     // Queries -------------------------------------------------------------------------------------
 
-    /// Whether it is the empty interval (CORA's isemptyobject).
+    /// Whether it is the empty interval.
     bool is_empty_object() const noexcept { return empty_; }
 
-    /// The lower bound (0 for the empty interval, as CORALean); the upper one may be infinite.
+    /// The lower bound (0 for the empty interval); the upper one may be infinite.
     double lower() const noexcept { return lower_; }
 
     /// The upper end of the interval.
@@ -105,7 +125,7 @@ class StlInterval {
     StlInterval plus(const StlInterval &other) const;
 
     /// Every time moved by the number c (the lower bound must stay non-negative, else
-    /// Error::wrong_input_in_constructor, as CORA).
+    /// Error::wrong_input_in_constructor).
     StlInterval plus(double c) const;
 
     /// The bounds moved by the infimum and supremum of the one-dimensional Interval J.
@@ -121,7 +141,7 @@ class StlInterval {
     StlInterval minus(const sets::Interval &J) const;
 
     /// The Minkowski difference {t | t + sub subset of this}; type "exact" or "inner" (the same
-    /// result here, as CORA); unbounded this and sub give an unbounded result (CORA: NaN bound).
+    /// result); unbounded this and sub give an unbounded result (docs/cora-differences.md).
     StlInterval minkowski_difference(const StlInterval &sub,
                                      const std::string &type = "exact") const;
 
@@ -160,7 +180,7 @@ class StlInterval {
     /// Whether two intervals differ.
     bool operator!=(const StlInterval &other) const { return !isequal(other); }
 
-    /// "[0, 2)", or the empty set sign.
+    /// "[0, 2)", or "{}" for the empty interval.
     std::string to_string() const;
 
   private:

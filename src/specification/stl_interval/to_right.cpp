@@ -1,13 +1,19 @@
-// to_right - the times after the end of the interval
+// to_right - the times after the end of a time interval
+//
+// The result starts where I ends and leaves out that bound if I includes it: (ub, inf) for I = [lb,
+// ub]; the bound is part of the result if I excludes it. It is empty for an unbounded I.
+// Error::empty_set for the empty interval.
+//
+//           K = {t | t > s for every s in I}
 //
 // Syntax:
 //           K = I.to_right();
 //
 // Inputs:
-//           (none)
+//           I - a time interval
 //
 // Outputs:
-//           K - the times after the interval
+//           K - the times after I
 //
 // See also: stl_interval.h
 
