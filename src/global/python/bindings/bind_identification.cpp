@@ -16,10 +16,8 @@
 #include "cora/cont_dynamics/algorithms/discrete_reach.h"
 #include "cora/cont_dynamics/algorithms/linear_identify.h"
 #include "cora/cont_dynamics/algorithms/nonlinear_identify.h"
-#include "cora/cont_dynamics/conformance.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/expr.h"
-#include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "global/python/bindings/bindings.h"
 
@@ -278,7 +276,8 @@ void bind_identification(py::module_ &m) {
             return s.general_output_model(steps, point_of(x0, "x0"), optional_array(u, "u"));
         },
         py::arg("steps"), py::arg("x0"), py::arg("u") = py::none(),
-        docs::NonlinearSysDT_general_output_model);
+        "The general output model (a GeneralOutputModel) of the system linearized along the run "
+        "from x0");
     def_conform(nonlinear_dt, "conform(test_suite, initial_set, input_set, disturbance_set, "
                               "noise_set, options): the conformant sets of the linearizations");
     // the ARX model of a state-space system

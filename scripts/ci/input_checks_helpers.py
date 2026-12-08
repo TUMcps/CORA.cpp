@@ -31,7 +31,7 @@ See also: scripts/ci/input_checks_rename.py, scripts/ci/input_checks_raise.py, C
 
 # Authors:       Claude Opus 5.5
 # Written:       01-December-2026
-# Last update:   ---
+# Last update:   08-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -453,7 +453,9 @@ def build_helper(lines, first, last, func, path, runs, taken, index):
                 body = re.sub(rf"(?<![\w.>:]){name}\(", f"{qual}{name}(", body)
         body = re.sub(r"\*this\b", "self", body)
         body = re.sub(r"\bthis->", "self.", body)
-        body = re.sub(r"\bthis\b", "(&self)", body)
+        # not in a string literal or a comment, where "this" is a word of the text
+        body = re.sub(r'("(?:\\.|[^"\\])*"|//[^\n]*)|\bthis\b',
+                      lambda m: m.group(1) or "(&self)", body)
         uses_self = uses_self or "self" in body
     if uses_self and not static and cls is not None:
         signature.insert(0, f"const {cls.type.spelling.replace('cora::', '')} &self")

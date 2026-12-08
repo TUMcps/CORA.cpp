@@ -1,8 +1,9 @@
 // is_intersecting - whether a constrained zonotope and a set or points intersect
 //
 // Two sets intersect if the intersection has a point (a linear program), or, for "approx", if their
-// boxes overlap, which can say true for disjoint sets. The sets are compared without tolerance. For
-// points all of them must lie in the set. A box without points intersects nothing. Not a batch.
+// boxes overlap, which can say true for disjoint sets. The sets are compared without tolerance. A
+// point intersects if it lies in the set (a flag per point). A box without points intersects
+// nothing. Not a batch.
 //
 // Syntax:
 //           res = cz.is_intersecting(S);
@@ -10,7 +11,7 @@
 //           res = cz.is_intersecting(S, method, tol);
 //           res = cz.is_intersecting(Z, method, tol);
 //           res = cz.is_intersecting(I, method, tol);
-//           res = cz.is_intersecting(p, method, tol);
+//           mask = cz.is_intersecting(p, method, tol);
 //
 // Inputs:
 //           cz - constrained zonotope of dimension n
@@ -25,13 +26,14 @@
 //             the repository tolerance
 //
 // Outputs:
-//           res - true if the sets (all the points) intersect
+//           res - true if the sets intersect
+//           mask - for points, one flag per point (...): whether it lies in cz
 //
 // See also: intersect, contains
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -43,6 +45,7 @@
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/mask.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
@@ -174,7 +177,7 @@ bool ConZonotope::is_intersecting(const Interval &I, const std::string &method, 
     return aux_meets(*this, S, method);
 }
 
-bool ConZonotope::is_intersecting(const Tensor &p, const std::string &method, Tol tol_arg) const {
+Mask ConZonotope::is_intersecting(const Tensor &p, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
@@ -185,7 +188,7 @@ bool ConZonotope::is_intersecting(const Tensor &p, const std::string &method, To
     const double tol = resolve_tol(tol_arg, c_.dtype());
 
     // 2. a point meets if contained
-    return contains(p, "exact", tol).all();
+    return contains(p, "exact", tol);
 }
 
 } // namespace cora::sets

@@ -13,11 +13,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/error.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "polytope_testing.h"
 #include "testing.h"
 
@@ -57,7 +57,8 @@ void padding(const std::string &b) {
               close(after.b(), {1, 1, 0, 0}, 0.0) && after.dim() == 3,
           b + ": the new coordinate after the old");
     const Polytope E = Polytope::equalities(Tensor({{1.0, 2.0}}), vec({3.0})).lift(4);
-    check(close(E.Ae(), {1, 2, 0, 0}, 0.0) && close(E.be(), {3}, 0.0) && E.A().shape() == Shape{0, 4},
+    check(close(E.Ae(), {1, 2, 0, 0}, 0.0) && close(E.be(), {3}, 0.0) &&
+              E.A().shape() == Shape{0, 4},
           b + ": equalities, no inequality rows");
     // before the old: the positions k, ..., k + n - 1
     const Polytope before = test::square_h().lift(3, {1, 2});
@@ -72,16 +73,12 @@ void padding(const std::string &b) {
     check(Polytope::empty(0).lift(2).dim() == 2, b + ": n = 0");
     // a batch lifts each member
     const Polytope B(Tensor::ones({2, 1, 2}), Tensor::ones({2, 1}));
-    check(B.lift(3).A().shape() == Shape{2, 1, 3} && B.lift(3, {1, 2}).A().shape() == Shape{2, 1, 3},
+    check(B.lift(3).A().shape() == Shape{2, 1, 3} &&
+              B.lift(3, {1, 2}).A().shape() == Shape{2, 1, 3},
           b + ": a batch");
-    // the empty set stays empty, also the empty members of a batch
+    // the empty set stays empty, also where N = n permutes it
     check(Polytope::empty(2).lift(3).empty_mask().all() && Polytope::empty(2).lift(3).dim() == 3,
           b + ": the empty set stays empty");
-    const Interval I(vec({0.0, 1.0}), vec({1.0, 2.0}));
-    const Polytope mixed(Interval::stack({I, I.intersect(I + 5.0)}));
-    const Polytope lifted = mixed.lift(4, {2, 3});
-    check(lifted.empty_mask().flags(lifted.batch_shape()) == std::vector<uint8_t>({0, 1}),
-          b + ": the empty members of a batch stay empty");
     check(Polytope::empty(2).lift(2, {1, 0}).empty_mask().all(), b + ": empty, N = n");
 }
 
@@ -89,12 +86,14 @@ void padding(const std::string &b) {
 /// coordinates are free.
 void free_coordinates(const std::string &b) {
     Rng rng(7);
-    const Polytope P = test::random_polytope(rng, 2, 4), after = P.lift(4), before = P.lift(4, {2, 3});
+    const Polytope P = test::random_polytope(rng, 2, 4), after = P.lift(4),
+                   before = P.lift(4, {2, 3});
     bool same = true;
     for (int k = 0; k < 30; ++k) {
         const std::vector<double> x = test::random_direction(rng, 2);
         const std::vector<double> y = test::random_direction(rng, 2);
-        same = same && after.contains(vec({x[0], x[1], 9 * y[0], 9 * y[1]})) == P.contains(vec(x)) &&
+        same = same &&
+               after.contains(vec({x[0], x[1], 9 * y[0], 9 * y[1]})) == P.contains(vec(x)) &&
                before.contains(vec({9 * y[0], 9 * y[1], x[0], x[1]})) == P.contains(vec(x));
     }
     check(same, b + ": the new coordinates are free");

@@ -380,6 +380,9 @@ class ConZonotope(unittest.TestCase):
         # intersection
         self.assertTrue(np.all(S.is_intersecting(misses, "approx")))
         self.assertTrue(np.all(S.is_intersecting(np.array([0.5, 0.5]))))
+        # points: one flag per point, as contains
+        flags = S.is_intersecting(np.array([[0.5, 0.5], [1.0, 1.0]]))
+        np.testing.assert_array_equal(np.asarray(flags), [True, False])
         self.assertFalse(np.all(S.is_intersecting(S.plus(np.array([2.0, 0.0])))))
         self.assertTrue(cora.sets.is_intersecting(S, meets))
         with self.assertRaises(cora.errors.WrongValue):

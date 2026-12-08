@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -38,7 +38,22 @@ void run(const std::string &b) {
           b + ": or");
     check((~p).to_string() == "~(x1 < 5)" && (~p.next(1)).to_string() == "~X[1, 1](x1 < 5)",
           b + ": not");
-    check(p.until(q, StlInterval(1, 3)).to_string() == "(x1 < 5 U[1, 3] x2 >= 0)", b + ": until");
+    check(p.until(q, StlInterval(1, 3)).to_string() == "((x1 < 5) U[1, 3] (x2 >= 0))",
+          b + ": until");
+    check(p.release(q, StlInterval(1, 3)).to_string() == "((x1 < 5) R[1, 3] (x2 >= 0))",
+          b + ": release");
+    check(p.finally(StlInterval(0, 1)).until(q.next(1), StlInterval(0, 2)).to_string() ==
+              "(F[0, 1](x1 < 5) U[0, 2] X[1, 1](x2 >= 0))",
+          b + ": until of temporal operators");
+    // the brackets of the expressions: what the text says is what was built
+    const auto y = StlExpr::variables("x", 3);
+    check((y[0] - (y[1] - y[2])).le(1.0).to_string() == "x1 - (x2 - x3) <= 1", b + ": a - (b - c)");
+    check((y[0] - y[1] - y[2]).le(1.0).to_string() == "x1 - x2 - x3 <= 1", b + ": a - b - c");
+    check((y[0] * (y[1] + y[2])).le(1.0).to_string() == "(x2 + x3)*x1 <= 1", b + ": a*(b + c)");
+    check(((y[0] + y[1]) * y[2] - (y[0] + y[1])).le(1.0).to_string() ==
+              "x3*(x1 + x2) - (x1 + x2) <= 1",
+          b + ": products of sums");
+    check((y[0] + y[1] + y[2]).le(1.0).to_string() == "x1 + x2 + x3 <= 1", b + ": a + b + c");
     check(Stl(true).to_string() == "true" && (~Stl(false)).to_string() == "~false",
           b + ": constants");
     check(p.globally(StlInterval(0, 2)).to_string() == "G[0, 2](x1 < 5)", b + ": globally");

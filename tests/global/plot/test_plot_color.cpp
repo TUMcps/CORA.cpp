@@ -1,0 +1,80 @@
+// test_plot_color - cora_color: the shades of a reach set, the cycling palette, refused indices
+//
+// The shade of "CORA:reachSet" moves linearly from light to full blue as the index runs from 1 to
+// the number of colors, "CORA:next" cycles through the seven colors of the palette, and an index
+// below 1 or beyond the number of colors is refused, as CORA's positive integers.
+
+// Authors:       Claude Sonnet 5.5
+// Written:       08-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: global/functions/verbose/plot/color/CORAcolor.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/global/error.h"
+#include "cora/global/plot/color.h"
+#include "testing.h"
+
+#include <cmath>
+#include <string>
+
+using namespace cora;
+using namespace cora::plotting;
+using test::check;
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The shades run from light to full blue in equal steps, and stay inside [0, 1].
+void shades() {
+    const Color light = cora_color("CORA:reachSet", 3, 1),
+                middle = cora_color("CORA:reachSet", 3, 2),
+                full = cora_color("CORA:reachSet", 3, 3);
+    check(light.hex() == "#b0d2ff" && full.hex() == "#4596ff", "reachSet: the end shades");
+    check(std::abs(middle.r - (light.r + full.r) / 2) < 1e-12, "reachSet: the middle shade");
+    check(cora_color("CORA:reachSet").hex() == "#4596ff", "reachSet: one color is the full blue");
+}
+
+/// "CORA:next" takes the palette color of its index and cycles after seven.
+void palette() {
+    check(cora_color("CORA:next", 1, 1).hex() == cora_color("CORA:blue").hex(), "next: the first");
+    check(cora_color("CORA:next", 1, 8).hex() == cora_color("CORA:blue").hex(), "next: it cycles");
+    check(cora_color("CORA:next", 1, 7).hex() == cora_color("CORA:dark-red").hex(),
+          "next: the last");
+}
+
+/// An index below 1 read before the palette, and a shade below 0 extrapolated: both are refused.
+void refused_indices() {
+    check(test::raises([] { cora_color("CORA:next", 1, 0); }, Error::wrong_value),
+          "next: an index of 0");
+    check(test::raises([] { cora_color("CORA:next", 1, -3); }, Error::wrong_value),
+          "next: a negative index");
+    check(test::raises([] { cora_color("CORA:reachSet", 3, 0); }, Error::wrong_value),
+          "reachSet: an index of 0 is no shade");
+    check(test::raises([] { cora_color("CORA:reachSet", 3, -1); }, Error::wrong_value),
+          "reachSet: a negative index");
+    check(test::raises([] { cora_color("CORA:reachSet", 0, 1); }, Error::wrong_value),
+          "reachSet: no color");
+    check(test::raises([] { cora_color("CORA:reachSet", 2, 3); }, Error::wrong_value),
+          "reachSet: an index beyond the number of colors");
+    check(!test::raises([] { cora_color("CORA:blue", 1, 0); }, Error::wrong_value),
+          "a color that takes no index ignores it");
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+int main() {
+    shades();
+    palette();
+    refused_indices();
+    return test::finish("plot color");
+}
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

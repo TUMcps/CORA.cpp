@@ -36,7 +36,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
-// Last update:   ---
+// Last update:   08-December-2026
 // Reviewed:      08-December-2026 (Tobias Ladner)
 
 // CORA authors: Matthias Althoff
@@ -206,8 +206,9 @@ class ZonoBundle : public ContSet {
     bool is_intersecting(const Interval &I, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
 
-    /// Whether all points p (..., n) lie in the bundle; tol is the one of contains.
-    bool is_intersecting(const Tensor &p, const std::string &method = "exact",
+    /// Whether the bundle intersects each point p (..., n): a flag per point; tol is as in
+    /// contains.
+    Mask is_intersecting(const Tensor &p, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
 
     /// Whether the bundles are the same set: the members agree one by one, else each contains the

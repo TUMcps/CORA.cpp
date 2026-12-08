@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   30-November-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -245,23 +245,24 @@ void bind_polytope(py::module_ &m) {
         // the intersection test by the class of the operand
         .def(
             "is_intersecting",
-            [](const Polytope &P, const py::object &S, const std::string &method, Tol tol) {
+            [](const Polytope &P, const py::object &S, const std::string &method,
+               Tol tol) -> py::object {
                 if (py::isinstance<Polytope>(S)) {
-                    return P.is_intersecting(py::cast<Polytope>(S), method, tol);
+                    return py::bool_(P.is_intersecting(py::cast<Polytope>(S), method, tol));
                 }
                 if (py::isinstance<Interval>(S)) {
-                    return P.is_intersecting(py::cast<Interval>(S), method, tol);
+                    return py::bool_(P.is_intersecting(py::cast<Interval>(S), method, tol));
                 }
                 if (py::isinstance<Zonotope>(S)) {
-                    return P.is_intersecting(py::cast<Zonotope>(S), method, tol);
+                    return py::bool_(P.is_intersecting(py::cast<Zonotope>(S), method, tol));
                 }
                 if (py::isinstance<ConZonotope>(S)) {
-                    return P.is_intersecting(py::cast<ConZonotope>(S), method, tol);
+                    return py::bool_(P.is_intersecting(py::cast<ConZonotope>(S), method, tol));
                 }
                 if (py::isinstance<ZonoBundle>(S)) {
-                    return P.is_intersecting(py::cast<ZonoBundle>(S), method, tol);
+                    return py::bool_(P.is_intersecting(py::cast<ZonoBundle>(S), method, tol));
                 }
-                return P.is_intersecting(point_of(S, "the point"), method, tol);
+                return values(P.is_intersecting(point_of(S, "the point"), method, tol));
             },
             py::arg("S"), py::arg("method") = "exact", py::arg("tol") = py::none(),
             docs::Polytope_is_intersecting)

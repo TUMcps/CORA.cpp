@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   ---
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -17,6 +17,7 @@
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
+#include "cora/global/sparse_matrix.h"
 #include "cora/global/tensor/tensor.h"
 #include "testing.h"
 
@@ -60,6 +61,11 @@ void inputs_and_outputs_are_refused(const std::string &b) {
     const Tensor batch = Tensor::concat({diagonal().expand_dims(0), diagonal().expand_dims(0)}, 0);
     check(test::raises([&] { LinearSys(batch).nonlinear_sys(); }, Error::not_supported),
           b + ": a batch");
+    // a system built from a sparse matrix needs inputs, so it is refused; its dense A is not stored
+    const LinearSys sparse(SparseMatrix(2, 2, {0, 1}, {0, 1}, {-1.0, -2.0}),
+                           Tensor({{0.0}, {1.0}}));
+    check(test::raises([&] { sparse.nonlinear_sys(); }, Error::not_supported),
+          b + ": a sparse A with B is refused, not read through its missing dense matrix");
     ChecksScope off(false);
     check(LinearSys(diagonal()).nonlinear_sys().dim() == 2, b + ": with the checks off");
 }

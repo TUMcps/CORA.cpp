@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -50,10 +50,15 @@ void exact_test(const std::string &b) {
     check(!bundle.is_intersecting(Interval(vec({-2.0, -2.0}), vec({-0.5, -0.5}))),
           b + ": a box in the first member only");
     check(!bundle.is_intersecting(Interval::empty(2)), b + ": the empty box meets nothing");
+    // a bundle, and points
     check(bundle.is_intersecting(ZonoBundle({inside, inside})), b + ": a bundle");
     check(!bundle.is_intersecting(ZonoBundle({in_one})), b + ": a bundle that misses");
-    check(bundle.is_intersecting(vec({0.5, 0.5})) && !bundle.is_intersecting(vec({-0.5, -0.5})),
+    check(bundle.is_intersecting(vec({0.5, 0.5})).all() &&
+              !bundle.is_intersecting(vec({-0.5, -0.5})).all(),
           b + ": a point");
+    check(test::close(bundle.is_intersecting(Tensor({{0.5, 0.5}, {-0.5, -0.5}})).tensor(),
+                      {1.0, 0.0}, 0.0),
+          b + ": a flag per point");
     check(!ZonoBundle::empty(2).is_intersecting(bundle), b + ": the empty bundle meets nothing");
     // the empty bundle and the registry
     check(is_intersecting(Set(bundle), Set(inside)) && is_intersecting(Set(inside), Set(bundle)),

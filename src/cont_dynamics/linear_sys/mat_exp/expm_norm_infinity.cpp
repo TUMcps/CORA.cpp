@@ -4,8 +4,9 @@
 //           s1 = (rA rS t^2 / 2) / (rA rAS t^2 / 4 - (rA + rAS) t / 2 + 1)
 //
 // rA, rS and rAS are the infinity norms of the center C of A, of its radius S and of |C| + S. The
-// formula is evaluated as it stands: neither denominator is checked, so it holds only where rA t
-// and rAS t stay below 2. Raises Error::wrong_value if t is negative.
+// first denominator is (1 - rA t / 2) (1 - rAS t / 2) and rA <= rAS, so the formula holds where
+// rAS t stays below 2; beyond it (MATLAB CORA gives NaN at 2 and a number that bounds nothing
+// above) it raises Error::out_of_domain. Raises Error::wrong_value if t is negative.
 //
 // Syntax:
 //           Tensor v = mat_exp::expm_norm_infinity(A, t);
@@ -21,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -44,6 +45,20 @@ namespace cora::dynamics {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+/// The denominator 1 - rAS t / 2 of the second summand, if it is positive in every member (a NaN is
+/// not): the formula divides by it and by (1 - rA t / 2) (1 - rAS t / 2); else
+/// Error::out_of_domain.
+Tensor aux_positive(const Tensor &one_minus) {
+    const Tensor positive = one_minus.zeros_like().less(one_minus);
+    if (positive.numel() > 0 && positive.reshape({positive.numel()}).min(0).item() < 1) {
+        CORA_FAIL(Error::out_of_domain,
+                  "expm_norm_infinity: the formula needs ||A||_inf t < 2 for the interval matrix "
+                  "(it is a bound only there)");
+    }
+    return one_minus;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of expm_norm_infinity are wrong.
@@ -83,8 +98,9 @@ Tensor mat_exp::expm_norm_infinity(const Interval &A, double t) {
         norm_c.multiply(norm_cs) * (t * t) / (j * j) - (norm_c + norm_cs) * t / j + 1.0;
     // 8. the first summand
     const Tensor summand1 = numerator.divide(denominator);
-    // 9. the denominator of the second summand
-    const Tensor one_minus = (norm_cs * t / j).scalar_op(Tensor::Binary::subtract, 1.0, true);
+    // 9. the denominator of the second summand, positive where the formula holds
+    const Tensor one_minus =
+        aux_positive((norm_cs * t / j).scalar_op(Tensor::Binary::subtract, 1.0, true));
     // 10. the bound, one number per matrix
     return (summand1 + (norm_s * t).divide(one_minus)).squeeze(-1).squeeze(-1);
 }

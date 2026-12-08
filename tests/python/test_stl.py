@@ -3,7 +3,7 @@
 
 # Authors:       Claude Sonnet 5.5
 # Written:       24-November-2026
-# Last update:   ---
+# Last update:   08-December-2026
 # Reviewed:      ---
 
 # CORA authors: Florian Lercher
@@ -87,7 +87,8 @@ class Construction(unittest.TestCase):
         self.assertTrue(p.implies(q) == (~p | q))
         phi = (p & q).finally_(W)
         self.assertTrue(phi.temporal and (phi.lower, phi.upper) == (0, 2))
-        self.assertEqual(str(p.until(q, cora.specification.StlInterval(1, 3))), "(x1 < 5 U[1, 3] x2 >= 0)")
+        until = p.until(q, cora.specification.StlInterval(1, 3))
+        self.assertEqual(str(until), "((x1 < 5) U[1, 3] (x2 >= 0))")
         self.assertEqual(str(p.next(1)), "X[1, 1](x1 < 5)")
         self.assertTrue(
             cora.specification.Stl(True) == cora.specification.Stl(True)

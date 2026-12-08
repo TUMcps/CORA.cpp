@@ -2,7 +2,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   ---
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger, Tobias Ladner
@@ -50,6 +50,14 @@ void custom(const std::string &b) {
 void checks_and_their_switch() {
     check(test::raises([] { Specification::custom(nullptr); }, Error::wrong_input_in_constructor),
           "custom: no predicate");
+    check(test::raises(
+              [] {
+                  Specification::custom([](const ContSet &) {
+                      return true;
+                  }).check_points(Tensor({{1.0}}));
+              },
+              Error::not_supported),
+          "custom: check_points");
     const Specification yes = Specification::custom([](const ContSet &) { return true; });
     const LinearSys sys(Tensor({{-1.0}}), Tensor({{1.0}}));
     const ReachProblem<> p{Zonotope(Tensor({1.0}), Tensor({{0.1}})),
@@ -59,6 +67,9 @@ void checks_and_their_switch() {
           "verify: custom specifications are not decided");
     ChecksScope off(false);
     check(yes.check(Zonotope(Tensor({1.0}), Tensor({{0.1}}))), "custom: the same, checks off");
+    // check_points of a specification without a set refuses with the checks off, too
+    check(test::raises([&] { yes.check_points(Tensor({{1.0}})); }, Error::not_supported),
+          "custom: check_points, checks off, has no set to read");
 }
 
 } // namespace

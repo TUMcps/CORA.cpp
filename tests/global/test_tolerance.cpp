@@ -2,7 +2,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the policy of the repository
@@ -104,6 +104,11 @@ void within_tol_of_numbers_and_tensors() {
     check(!within_tol(1.0, 1.0 + 1e-9, 1e-10), "absolute: too far");
     check(within_tol(1e10, 1e10 + 1.0, 1e-9), "relative to the smaller magnitude");
     check(within_tol(0.0, 0.0, 0.0), "equal numbers agree at tol 0");
+    // a negative tol: the scalar form is unchecked (only equal numbers agree), the tensor not
+    check(within_tol(1.0, 1.0, -1.0) && !within_tol(1.0, 1.0 + 1e-9, -1.0),
+          "a negative tol: only equal numbers agree");
+    check(test::raises([] { within_tol(Tensor({1.0}), Tensor({1.0}), -1.0); }, Error::wrong_value),
+          "the tensor form refuses a negative tol");
     {
         ToleranceScope scope(1e-8);
         check(within_tol(1.0, 1.0 + 1e-9), "the scope sets the default of the scalar form");

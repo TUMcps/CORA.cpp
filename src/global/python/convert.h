@@ -528,6 +528,22 @@ inline std::string unknown_algorithm(const std::string &name, const std::vector<
     return where + ": unknown alg '" + name + "'" + did_you_mean(name, known) + "; use " + list;
 }
 
+/// The position of `value` among the `choices` of an option given as a string; Error::wrong_value
+/// with the closest name for anything else, so that a misspelled name does not pick a default.
+inline std::size_t choice_of(const std::string &option, const std::string &value,
+                             const std::vector<std::string> &choices) {
+    const auto found = std::find(choices.begin(), choices.end(), value);
+    if (found != choices.end()) {
+        return static_cast<std::size_t>(found - choices.begin());
+    }
+    std::string list;
+    for (const std::string &c : choices) {
+        list += (list.empty() ? "'" : ", '") + c + "'";
+    }
+    CORA_FAIL(Error::wrong_value, option + ": '" + value + "' is not an option" +
+                                      did_you_mean(value, choices) + "; use " + list);
+}
+
 // NOLINTEND(backend,clones)
 
 } // namespace cora::python

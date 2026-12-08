@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   30-November-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -179,17 +179,18 @@ void bind_zono_bundle(py::module_ &m) {
             docs::ZonoBundle_contains)
         .def(
             "is_intersecting",
-            [](const ZonoBundle &Z, const py::object &S, const std::string &method, Tol tol) {
+            [](const ZonoBundle &Z, const py::object &S, const std::string &method,
+               Tol tol) -> py::object {
                 if (py::isinstance<Zonotope>(S)) {
-                    return Z.is_intersecting(py::cast<Zonotope>(S), method, tol);
+                    return py::bool_(Z.is_intersecting(py::cast<Zonotope>(S), method, tol));
                 }
                 if (py::isinstance<Interval>(S)) {
-                    return Z.is_intersecting(py::cast<Interval>(S), method, tol);
+                    return py::bool_(Z.is_intersecting(py::cast<Interval>(S), method, tol));
                 }
                 if (py::isinstance<ZonoBundle>(S)) {
-                    return Z.is_intersecting(py::cast<ZonoBundle>(S), method, tol);
+                    return py::bool_(Z.is_intersecting(py::cast<ZonoBundle>(S), method, tol));
                 }
-                return Z.is_intersecting(point_of(S, "the points"), method, tol);
+                return values(Z.is_intersecting(point_of(S, "the points"), method, tol));
             },
             py::arg("S"), py::arg("method") = "exact", py::arg("tol") = py::none(),
             docs::ZonoBundle_is_intersecting)

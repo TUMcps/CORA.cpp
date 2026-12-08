@@ -403,8 +403,8 @@ class Polytope : public ContSet {
     bool is_intersecting(const ZonoBundle &S, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
 
-    /// Whether the polytope intersects the point p, by the method.
-    bool is_intersecting(const Tensor &p, const std::string &method = "exact",
+    /// Whether the polytope intersects each point p (..., n), by the method: a flag per point.
+    Mask is_intersecting(const Tensor &p, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
 
     /// Whether the set equals a polytope, a point (n) or another set: by the
@@ -424,7 +424,10 @@ class Polytope : public ContSet {
     /// The set in N dimensions with coordinate j at position dims[j] (default: 0, ..., n - 1, the
     /// new ones after the old): the rows keep their columns, the others are free, and the empty
     /// members stay empty. Halfspace form only (N = n permutes vertices). project_high_dim: zeros.
-    Polytope lift(int64_t N, const std::optional<std::vector<int64_t>> &dims = std::nullopt) const;
+    Polytope lift(int64_t N, const std::vector<int64_t> &dims) const;
+
+    /// The set in N dimensions with the coordinates where they are, the new ones after the old.
+    Polytope lift(int64_t N) const;
 
     /// M P for a matrix M (..., m, n): exact; vertices map, halfspaces by the
     /// inverse of a square M or the singular value decomposition of a wide or tall one. The zero

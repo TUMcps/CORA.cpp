@@ -59,7 +59,7 @@ std::map<std::string, Set> small_sets() {
     sets.emplace("ZonoBundle", Set(ZonoBundle::from(Z)));
     sets.emplace("PolyZonotope", Set(PolyZonotope(Z)));
     sets.emplace("Capsule", Set(Capsule(vec({1.0, -1.0}), vec({1.0, 0.0}), 0.5)));
-    sets.emplace("Polygon", Set(Polygon::from(Z)));
+    sets.emplace("Polygon", Set(Polygon(Z)));
     return sets;
 }
 

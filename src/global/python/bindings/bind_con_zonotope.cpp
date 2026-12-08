@@ -196,12 +196,13 @@ void bind_con_zonotope(py::module_ &m) {
             py::arg("S"), py::arg("tol") = py::none(), docs::ConZonotope_isequal)
         .def(
             "is_intersecting",
-            [](const ConZonotope &Z, const py::object &S, const std::string &method, Tol tol) {
+            [](const ConZonotope &Z, const py::object &S, const std::string &method,
+               Tol tol) -> py::object {
                 // intersection with sets or points
                 if (py::isinstance<ContSet>(S)) {
-                    return Z.is_intersecting(con_zonotope_of(S), method, tol);
+                    return py::bool_(Z.is_intersecting(con_zonotope_of(S), method, tol));
                 }
-                return Z.is_intersecting(point_of(S, "the points"), method, tol);
+                return values(Z.is_intersecting(point_of(S, "the points"), method, tol));
             },
             py::arg("S"), py::arg("method") = "exact", py::arg("tol") = py::none(),
             docs::ConZonotope_is_intersecting)

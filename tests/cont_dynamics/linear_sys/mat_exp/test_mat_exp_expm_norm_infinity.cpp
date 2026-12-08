@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -66,6 +66,24 @@ void bound_grows_with_the_radius(const std::string &b) {
           b + ": a batch");
 }
 
+/// The formula is a bound only where rAS t < 2: at 2 it is 0/0, above 2 a number that bounds
+/// nothing (MATLAB CORA: NaN and 0), so it is refused, also for one member of a batch.
+void outside_the_domain() {
+    const Interval at_pole = test::interval_matrix(test::matrix({2.0}, 1, 1));
+    check(test::raises([&] { mat_exp::expm_norm_infinity(at_pole, 1.0); }, Error::out_of_domain),
+          "expm_norm_infinity: [[2]] at t = 1 is 0/0");
+    const Interval beyond = test::interval_matrix(test::matrix({5.0}, 1, 1));
+    check(test::raises([&] { mat_exp::expm_norm_infinity(beyond, 1.0); }, Error::out_of_domain),
+          "expm_norm_infinity: [[5]] at t = 1 is beyond the domain");
+    const Interval wide =
+        test::interval_matrix(test::matrix({0.2}, 1, 1), test::matrix({0.1}, 1, 1));
+    check(test::raises([&] { mat_exp::expm_norm_infinity(Interval::stack({wide, beyond}), 1.0); },
+                       Error::out_of_domain),
+          "expm_norm_infinity: one member of a batch beyond it");
+    check(!test::raises([&] { mat_exp::expm_norm_infinity(at_pole, 0.5); }, Error::out_of_domain),
+          "expm_norm_infinity: the same matrix at t = 0.5 is inside");
+}
+
 /// A negative time is refused; with the checks off a valid call gives the same.
 void checks_and_their_switch() {
     const Interval A = test::interval_matrix(test::matrix({0.2}, 1, 1), test::matrix({0.1}, 1, 1));
@@ -87,6 +105,7 @@ int main() {
         value_of_the_formula(b);
         bound_grows_with_the_radius(b);
     });
+    outside_the_domain();
     checks_and_their_switch();
     return test::finish("interval_matrix expm_norm_infinity");
 }

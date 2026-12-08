@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-December-2026
-// Last update:   ---
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: unit test for PolyLevelSet::reindex_vars
@@ -43,22 +43,31 @@ int main() {
               b + ": permuted point accepted");
         check(!perm.contains(Tensor::from_data({1.0, -0.5, -0.5}, {1, 3})),
               b + ": unpermuted point rejected");
-        // projection / contraction f = {0, 2}: drops factor 1
-        const PolyLevelSet sub = p.reindex_vars({0, 2});
+        // a subset f = {0, 2} drops factor 1, which no monomial of this system reads
+        const PolyLevelSet unused(Tensor::from_data({1.0, -3.0}, {1, 2}),
+                                  Tensor::from_data({1.0}, {1}), {{2, 0, 0}, {0, 0, 1}}, 3);
+        const PolyLevelSet sub = unused.reindex_vars({0, 2});
         check(sub.num_vars() == 2 && sub.exponents() == Exponents({{2, 0}, {0, 1}}),
               b + ": subset of factors drops omitted exponent rows");
         // duplication f = {0, 0, 2}: copies factor 0 exponent to two slots
-        const PolyLevelSet dup = p.reindex_vars({0, 0, 2});
+        const PolyLevelSet dup = unused.reindex_vars({0, 0, 2});
         check(dup.num_vars() == 3 && dup.exponents() == Exponents({{2, 2, 0}, {0, 0, 1}}),
               b + ": repeated index duplicates exponent row");
-        // empty f yields 0 factors with empty exponent columns
-        const PolyLevelSet zero_f = p.reindex_vars({});
+        // empty f yields 0 factors with empty exponent columns, if no monomial reads a factor
+        const PolyLevelSet constant(Tensor::from_data({1.0, -3.0}, {1, 2}),
+                                    Tensor::from_data({1.0}, {1}), {{0, 0, 0}, {0, 0, 0}}, 3);
+        const PolyLevelSet zero_f = constant.reindex_vars({});
         check(zero_f.num_vars() == 0 && zero_f.exponents() == Exponents({{}, {}}),
               b + ": empty f yields zero vars");
     });
 
     const PolyLevelSet p(Tensor::from_data({1.0, -3.0}, {1, 2}), Tensor::from_data({1.0}, {1}),
                          {{2, 1, 0}, {0, 0, 1}}, 3);
+    // dropping a factor that a monomial reads would change the polynomial: x_0^2 x_1 reads factor 1
+    check(test::raises([&] { (void)p.reindex_vars({0, 2}); }, Error::wrong_value),
+          "reindex_vars: a dropped factor that a monomial reads");
+    check(test::raises([&] { (void)p.reindex_vars({}); }, Error::wrong_value),
+          "reindex_vars: no factor at all, though monomials read some");
     check(test::raises([&] { (void)p.reindex_vars({0, 3}); }, Error::wrong_value),
           "reindex_vars: index beyond p");
     check(test::raises([&] { (void)p.reindex_vars({-1}); }, Error::wrong_value),

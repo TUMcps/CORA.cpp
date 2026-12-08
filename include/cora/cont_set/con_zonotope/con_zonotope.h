@@ -429,8 +429,8 @@ class ConZonotope : public ContSet {
     bool is_intersecting(const Interval &I, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
 
-    /// Whether the set intersects the point p, by the method.
-    bool is_intersecting(const Tensor &p, const std::string &method = "exact",
+    /// Whether the set intersects each point p (..., n), by the method: a flag per point.
+    Mask is_intersecting(const Tensor &p, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
 
     /// Whether the set equals a constrained zonotope, a zonotope or a box: the

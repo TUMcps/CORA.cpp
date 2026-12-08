@@ -3,7 +3,7 @@
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       06-November-2026
-# Last update:   19-November-2026
+# Last update:   08-December-2026
 # Reviewed:      ---
 
 # CORA authors: Mark Wetzlinger, Viktor Kotsev, Niklas Kochdumper, Tobias Ladner, Adrian Kulmburg,
@@ -101,6 +101,9 @@ class PolytopeMaps(unittest.TestCase):
         self.assertTrue(np.all(P.is_intersecting(P + point(0.5, 0.5))))
         self.assertFalse(np.all(P.is_intersecting(P + point(3.0, 0.0))))
         self.assertTrue(np.all(P.is_intersecting(point(0.5, 0.5))))
+        # points: one flag per point, as contains
+        flags = P.is_intersecting(np.array([[0.5, 0.5], [3.0, 3.0], [0.1, 0.9]]))
+        np.testing.assert_array_equal(np.asarray(flags), [True, False, True])
         self.assertTrue(P.isequal(square()))
         self.assertTrue(square() <= (square() + point(0.0, 0.0)))
 

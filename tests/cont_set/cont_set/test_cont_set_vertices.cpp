@@ -2,7 +2,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   19-November-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -15,6 +15,8 @@
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "testing.h"
+
+#include <string>
 
 using namespace cora;
 using namespace cora::sets;
@@ -36,6 +38,21 @@ void only_two_dimensions() {
     check(S.vertices()[0].size() == 4, "the checks off");
 }
 
+/// The message of the refusal reads as a sentence: it names the dimension, no placeholder.
+void message_names_the_set() {
+    const Interval I3 = Interval(test::vec({0, -1, 0}), test::vec({1, 1, 2}));
+    const ContSet &S3 = I3;
+    std::string text;
+    try {
+        (void)S3.vertices();
+    } catch (const Error &e) {
+        text = e.message();
+    }
+    check(text.find("this one has 3 dimensions") != std::string::npos &&
+              text.find("(&self)") == std::string::npos,
+          "the message: " + text);
+}
+
 } // namespace
 
 
@@ -43,6 +60,7 @@ void only_two_dimensions() {
 
 int main() {
     only_two_dimensions();
+    message_names_the_set();
     return test::finish("cont_set vertices");
 }
 

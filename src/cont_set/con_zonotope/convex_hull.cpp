@@ -103,9 +103,8 @@ ConZonotope aux_kochdumper(const ConZonotope &cz1, const ConZonotope &cz2) {
     const int64_t w = 3 * (m1 + m2);
     const Tensor G = Tensor::concat({G1, G2, (c1 - c2) * 0.5, zeros_block(G1, n, w)}, -1);
     // the rows of both sets, the weight last
-    const Polytope both = cz1.factor_polytope()
-                              .half_scaled_left(m2)
-                              .stack_rows(cz2.factor_polytope().half_scaled_right(m1));
+    const Polytope both = cz1.factor_polytope().half_scaled_left(m2).stack_rows(
+        cz2.factor_polytope().half_scaled_right(m1));
     const Polytope own = both.lift(both.dim() + w);
     // the factors of each set against the weight: -2 I on the slack factors and its own copy
     const Tensor slack1 = Tensor::concat(
@@ -154,8 +153,7 @@ ConZonotope aux_many(const std::vector<ConZonotope> &sets) {
         for (int64_t j = 0; j < m; ++j) {
             weight_first.push_back(j);
         }
-        const Polytope weighted =
-            S.factor_polytope().half_scaled_left(0).select_cols(weight_first);
+        const Polytope weighted = S.factor_polytope().half_scaled_left(0).select_cols(weight_first);
         const Polytope own = weighted.lift(weighted.dim() + 3 * m);
         // then the two bounds of its factors
         const Tensor bounds = Tensor::concat({o, I * -2.0, I * -2.0, O, I * -2.0}, -1);

@@ -2,7 +2,9 @@
 //
 // One torch archive: the weights of the actor, the critics and their targets as the state of
 // their torch modules, the activations, the optimizers' states, the options, the generator's
-// state and the count of the updates, and the replay buffer's rows if asked.
+// state and the count of the updates, and the replay buffer's rows if asked. Only a DdpgAgent and a
+// Td3Agent save (load builds one of the two); an agent of another class, a subclass included, is
+// Error::not_supported, since it would come back as another class.
 //
 // Syntax:
 //           agent.save(path);
@@ -21,7 +23,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       01-December-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Manuel Wendl
@@ -49,6 +51,7 @@
 #include <memory>
 #include <string>
 #include <torch/serialize.h>
+#include <typeinfo>
 #include <variant>
 #include <vector>
 
@@ -212,6 +215,20 @@ void aux_save_state(OutputArchive &archive, const torch::Tensor &generator, int6
     archive.write("buffer", rows);
 }
 
+/// The Td3Agent that the agent is, or none for a DdpgAgent; any other class is refused (always: the
+/// file would load as another class).
+const Td3Agent *aux_td3_or_ddpg(const Agent &agent) {
+    if (typeid(agent) == typeid(Td3Agent)) {
+        return static_cast<const Td3Agent *>(&agent);
+    }
+    if (typeid(agent) != typeid(DdpgAgent)) {
+        CORA_FAIL(Error::not_supported,
+                  std::string("Agent::save: only a DdpgAgent and a Td3Agent can be saved, not a ") +
+                      typeid(agent).name());
+    }
+    return nullptr;
+}
+
 } // namespace
 
 
@@ -223,8 +240,8 @@ void Agent::save(const std::string &path, bool with_buffer) const {
 
     // 1. the archive of the file
     OutputArchive archive;
-    // 2. the kind of agent
-    const auto *td3 = dynamic_cast<const Td3Agent *>(this);
+    // 2. the kind of agent: TD3, or DDPG (another class is refused)
+    const Td3Agent *td3 = aux_td3_or_ddpg(*this);
     // 3. the header: the format, the kind and the device
     aux_save_header(archive, td3 != nullptr, tensor_options_.device().str());
     // 4. the options

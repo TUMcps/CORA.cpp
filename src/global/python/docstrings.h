@@ -455,11 +455,6 @@ inline constexpr const char *ConZonotope_empty =
 inline constexpr const char *ConZonotope_enclose_2 =
     "The set that encloses this one and its image M S + the set S.";
 
-// ConZonotope_from_matrix
-inline constexpr const char *ConZonotope_from_matrix =
-    "The set of Z = [c G] (..., n, 1 + m) and the constraints A x = b (b (..., p)); no "
-    "constraints if A and b are not given.";
-
 // ConZonotope_generate_random
 inline constexpr const char *ConZonotope_generate_random =
     "A random set: dimension (default that of center, else 1..10), center, nr_generators "
@@ -1362,6 +1357,50 @@ inline constexpr const char *Fullspace_representsa =
 // Fullspace_volume
 inline constexpr const char *Fullspace_volume = "The volume: Inf, NaN in R^0.";
 
+// GeneralOutputModel
+inline constexpr const char *GeneralOutputModel =
+    "The general output model of K time points: the maps from the initial state x(0) (n "
+    "states) and the inputs u(j) (m) to the states x(k + 1) and the outputs y(k) (p), k = 0, "
+    "..., K - 1, and the nominal run of M initial states. An ARX model has its window of p "
+    "outputs as the state.";
+
+// GeneralOutputModel_A
+inline constexpr const char *GeneralOutputModel_A =
+    "The map from x(0) to x(k + 1) for each time point k, A^(k+1) for a linear system (K, n, "
+    "n).";
+
+// GeneralOutputModel_B
+inline constexpr const char *GeneralOutputModel_B =
+    "The map from u(j) to x(k + 1), zero for j > k (K, K, n, m).";
+
+// GeneralOutputModel_C
+inline constexpr const char *GeneralOutputModel_C =
+    "The map from x(0) to the output y(k) (K, p, n).";
+
+// GeneralOutputModel_D
+inline constexpr const char *GeneralOutputModel_D =
+    "The map from u(j) to the output y(k) (K, K, p, m).";
+
+// GeneralOutputModel_E
+inline constexpr const char *GeneralOutputModel_E =
+    "The map from the linearization error l(j) to the output y(k) of a nonlinear ARX model "
+    "(K, K, p, q); none for a linear model.";
+
+// GeneralOutputModel_F
+inline constexpr const char *GeneralOutputModel_F =
+    "The map from the linearization error l(j) to the window of a nonlinear ARX model at k "
+    "(K, K, n, q); none for a linear model.";
+
+// GeneralOutputModel_x
+inline constexpr const char *GeneralOutputModel_x =
+    "The states x(0), ..., x(K) of the nominal run (M, K + 1, n), if the initial state was "
+    "given.";
+
+// GeneralOutputModel_y
+inline constexpr const char *GeneralOutputModel_y =
+    "The outputs y(0), ..., y(K - 1) of the nominal run (M, K, p), if the initial state was "
+    "given.";
+
 // HomogeneousSolution
 inline constexpr const char *HomogeneousSolution =
     "The homogeneous solution of one step: e^{A dt} X at the end of the step, the enclosure "
@@ -1941,14 +1980,15 @@ inline constexpr const char *LinearARX_LinearARX =
     "The model of the output matrices A_bar (p, q, q), the input matrices B_bar (p + 1, q, m) "
     "and the sampling time.";
 
-// LinearARX_compute_go
-inline constexpr const char *LinearARX_compute_go =
-    "The GO model of `steps` time points: C (K, q, p q) maps the window of the first p "
-    "outputs, D (K, K, q, m) the inputs; A, B the same for the window of the last p outputs "
-    "(zero before step p - 1). Given y0 (M, p, q) and u (M, K, m), the nominal outputs.";
-
 // LinearARX_dim
 inline constexpr const char *LinearARX_dim = "The window p q of outputs.";
+
+// LinearARX_general_output_model
+inline constexpr const char *LinearARX_general_output_model =
+    "The general output model of `steps` time points: C (K, q, p q) maps the window of the "
+    "first p outputs, D (K, K, q, m) the inputs; A, B the same for the window of the last p "
+    "outputs (zero before step p - 1). Given y0 (M, p, q) and u (M, K, m), the nominal "
+    "outputs.";
 
 // LinearARX_identify
 inline constexpr const char *LinearARX_identify =
@@ -2026,16 +2066,32 @@ inline constexpr const char *LinearSysDT_LinearSysDT_2 =
 // LinearSysDT_c
 inline constexpr const char *LinearSysDT_c = "The constant offset c (n), if there is one.";
 
-// LinearSysDT_compute_go
-inline constexpr const char *LinearSysDT_compute_go =
-    "The GO matrices of `steps` time points and, given the nominal initial states x0 (M, n) "
-    "and inputs u (M, K_u, m), the nominal run.";
+// LinearSysDT_conform
+inline constexpr const char *LinearSysDT_conform =
+    "Reachset conformance synthesis (white box): the sets of problem scaled and moved so that "
+    "the reachable outputs hold every measurement of the test suite at least cost.";
 
 // LinearSysDT_dim
 inline constexpr const char *LinearSysDT_dim = "The number n of states.";
 
+// LinearSysDT_general_output_model
+inline constexpr const char *LinearSysDT_general_output_model =
+    "The general output matrices of `steps` time points and, given the nominal initial states "
+    "x0 (M, n) and inputs u (M, K_u, m), the nominal run.";
+
+// LinearSysDT_identify
+inline constexpr const char *LinearSysDT_identify =
+    "The system [A c B] fit to the trajectories: the states of every trajectory, resampled at "
+    "time_step (default: their mean step).";
+
 // LinearSysDT_input_dim
 inline constexpr const char *LinearSysDT_input_dim = "The number m of inputs (0 without B and D).";
+
+// LinearSysDT_isconform
+inline constexpr const char *LinearSysDT_isconform =
+    "Reachset conformance checking: whether every measurement lies in its reachable output "
+    "set, up to tol (default: the repository tolerance); t_final infinity checks every "
+    "horizon by Corollary 1 of [Liu et al.], which needs the measured states.";
 
 // LinearSysDT_k
 inline constexpr const char *LinearSysDT_k = "The output offset k (p), if there is one.";
@@ -2448,14 +2504,15 @@ inline constexpr const char *NonlinearARX =
 inline constexpr const char *NonlinearARX_NonlinearARX =
     "The model y(k) = f(window, inputs) of q outputs, m inputs and order p; f is called once.";
 
-// NonlinearARX_compute_go
-inline constexpr const char *NonlinearARX_compute_go =
-    "The GO model of `steps` time points of the model linearized along the run from y0 (p, q) "
-    "under u (K, m): C, D as LinearARX::compute_go, E (K, K, q, q) and F (K, K, p q, q) the "
-    "maps of the linearization errors l(j), the nominal outputs y (1, K, q).";
-
 // NonlinearARX_dim
 inline constexpr const char *NonlinearARX_dim = "The window p q of past outputs.";
+
+// NonlinearARX_general_output_model
+inline constexpr const char *NonlinearARX_general_output_model =
+    "The general output model of `steps` time points of the model linearized along the run "
+    "from y0 (p, q) under u (K, m): C, D as LinearARX::general_output_model, E (K, K, q, q) "
+    "and F (K, K, p q, q) the maps of the linearization errors l(j), the nominal outputs y "
+    "(1, K, q).";
 
 // NonlinearARX_identify
 inline constexpr const char *NonlinearARX_identify =

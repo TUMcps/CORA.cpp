@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -45,7 +45,7 @@ namespace {
 void aux_check_inputs(const ContSet &self) {
     if (!(self.dim() == 2 && !priv_is_matrix_set(self))) {
         CORA_FAIL(Error::not_supported,
-                  "vertices: needs a two-dimensional set of vectors, (&self) one has " +
+                  "vertices: needs a two-dimensional set of vectors, this one has " +
                       std::to_string(self.dim()) +
                       " dimensions; project it first, e.g. S.project({0, 1})");
     }

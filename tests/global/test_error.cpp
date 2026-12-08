@@ -14,6 +14,7 @@
 
 #include <exception>
 #include <string>
+#include <vector>
 
 using namespace cora;
 using test::check;
@@ -55,10 +56,9 @@ void through_std_exception_and_copies() {
         check(std::string(e.what()).rfind("CORA:dimensionMismatch: ", 0) == 0,
               "a std::exception shows where the error came from");
     }
-    const Error copy = aux_raised(Error::not_supported, "a text");
-    const Error again = copy;
-    check(std::string(again.message()) == "a text" &&
-              std::string(again.what()) == "CORA:notSupported: a text",
+    const std::vector<Error> copies{aux_raised(Error::not_supported, "a text")};
+    check(std::string(copies[0].message()) == "a text" &&
+              std::string(copies[0].what()) == "CORA:notSupported: a text",
           "a copy keeps both");
 }
 

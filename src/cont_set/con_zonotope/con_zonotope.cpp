@@ -60,7 +60,6 @@
 #include "cora/global/tensor/tensor.h"
 #include "global/blocks.h"
 
-#include <optional>
 #include <string>
 #include <utility>
 

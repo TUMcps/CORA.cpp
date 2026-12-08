@@ -52,9 +52,8 @@ namespace cora::sets {
 namespace {
 
 /// Raises if the lift to N dimensions with these positions is refused.
-void aux_check_inputs(int64_t n, int64_t N, const std::optional<std::vector<int64_t>> &given,
+void aux_check_inputs(int64_t n, int64_t N, const std::vector<int64_t> &dims,
                       const char *operation) {
-    const std::vector<int64_t> dims = detail::lift_positions(n, given);
     detail::check_project_high_dim(n, N, dims, operation);
     std::vector<int64_t> sorted = dims;
     std::sort(sorted.begin(), sorted.end());
@@ -68,25 +67,26 @@ void aux_check_inputs(int64_t n, int64_t N, const std::optional<std::vector<int6
 
 // ===========================================  MAIN  =========================================== //
 
-Polytope Polytope::lift(int64_t N, const std::optional<std::vector<int64_t>> &dims) const {
+// the coordinates stay at 0, ..., n - 1 and the new ones follow
+Polytope Polytope::lift(int64_t N) const { return lift(N, detail::lift_positions(dim(), {})); }
+
+Polytope Polytope::lift(int64_t N, const std::vector<int64_t> &dims) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(dim(), N, dims, "lift");
     }
 
-    // 1. the positions: the given ones, or the coordinates stay in order
-    const std::vector<int64_t> positions = detail::lift_positions(dim(), dims);
-    // 2. the vertices of a set that does not grow are permuted
+    // 1. the vertices of a set that does not grow are permuted
     if (is_v_rep() && N == dim()) {
-        return Polytope(Parts{Tensor(), Tensor(), Tensor(), Tensor(),
-                              priv_place(V_, N, positions, -1), empty_});
+        return Polytope(
+            Parts{Tensor(), Tensor(), Tensor(), Tensor(), priv_place(V_, N, dims, -1), empty_});
     }
-    // 3. the halfspaces
+    // 2. the halfspaces
     const Constraints C = constraints();
-    // 4. the lifted rows, the empty members kept
-    return Polytope(Parts{priv_place(C.A, N, positions, -1), C.b,
-                          priv_place(C.Ae, N, positions, -1), C.be, Tensor(), empty_});
+    // 3. the lifted rows, the empty members kept
+    return Polytope(Parts{priv_place(C.A, N, dims, -1), C.b, priv_place(C.Ae, N, dims, -1), C.be,
+                          Tensor(), empty_});
 }
 
 Set Polytope::lift_impl(int64_t N, const std::vector<int64_t> &proj) const { return lift(N, proj); }

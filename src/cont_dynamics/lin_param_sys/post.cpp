@@ -51,7 +51,7 @@ namespace {
 void aux_check_inputs(const LinParamSys &self, const LinParamStep &R,
                       const alg::LinParamReach &alg) {
     validate_options(std::get<alg::LinParamStandard>(alg));
-    // the step must be one of (&self) system
+    // the step must be one of this system
     if (!(R.time_interval.dim() == self.dim() &&
           R.mappings.mapping.center().size(-2) == self.dim())) {
         CORA_FAIL(Error::dimension_mismatch, "post: the step must be of the dimension " +

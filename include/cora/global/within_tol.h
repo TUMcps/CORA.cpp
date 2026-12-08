@@ -2,7 +2,9 @@
 //
 // The one comparison behind every `tol` argument: a and b agree if
 // |a - b| <= tol, or |a - b| <= tol * min(|a|, |b|), or both are the same infinity. Opposite
-// infinities and NaN never agree.
+// infinities and NaN never agree. The number form is noexcept and checks nothing: a negative tol
+// lets only equal numbers agree; the operations check their tol (check_tol), and the tensor form
+// raises Error::wrong_value for a negative or NaN tol.
 //
 // Syntax:
 //           same = within_tol(a, b);
@@ -22,7 +24,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   03-November-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann

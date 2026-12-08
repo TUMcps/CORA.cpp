@@ -78,7 +78,7 @@ ConZonotope aux_with_strips(const ConZonotope &cz, const Zonotope &Z, const Tens
         Polytope::equalities(Tensor::concat({CG, strips}, -1),
                              (y.expand_dims(-1) - C.matmul(cz.c().expand_dims(-1))).squeeze(-1));
     // the rows of cz leave the k new factors free
-    const Polytope F = cz.factor_polytope();
+    const Polytope &F = cz.factor_polytope();
     return {Z.center(), Z.generators(), F.lift(F.dim() + k).stack_rows(rows)};
 }
 

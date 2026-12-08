@@ -16,7 +16,7 @@
 //           res = P.is_intersecting(Z, method, tol);
 //           res = P.is_intersecting(cz, method, tol);
 //           res = P.is_intersecting(bundle, method, tol);
-//           res = P.is_intersecting(p, method, tol);
+//           mask = P.is_intersecting(p, method, tol);
 //
 // Inputs:
 //           P - polytope of dimension n, not a batch
@@ -33,13 +33,14 @@
 //             tolerance
 //
 // Outputs:
-//           res - whether the sets have a common point (all points must be in P for points)
+//           res - whether the sets have a common point
+//           mask - for points, one flag per point (...): whether it lies in P
 //
 // See also: Polytope::intersect, Polytope::contains
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger, Niklas Kochdumper
@@ -532,7 +533,7 @@ bool Polytope::is_intersecting(const ZonoBundle &S, const std::string &method, T
 
 // Points ------------------------------------------------------------------------------------------
 
-bool Polytope::is_intersecting(const Tensor &p, const std::string &method, Tol tol_arg) const {
+Mask Polytope::is_intersecting(const Tensor &p, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
@@ -541,8 +542,8 @@ bool Polytope::is_intersecting(const Tensor &p, const std::string &method, Tol t
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
-    // 2. points are in the set or not: all of them
-    return contains(p, method, tol).all();
+    // 2. a point meets the set if it lies in it
+    return contains(p, method, tol);
 }
 
 } // namespace cora::sets

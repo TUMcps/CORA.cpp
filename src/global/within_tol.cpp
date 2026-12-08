@@ -2,7 +2,9 @@
 //
 // An entry pair agrees if the two are equal (also the same infinity), or |a - b| <= tol, or
 // |a - b| / min(|a|, |b|) <= tol. Opposite infinities and NaN never agree. The tolerance resolves
-// for the dtype of a.
+// for the dtype of a. Raises Error::wrong_value if tol is negative or NaN; the
+// scalar form in within_tol.h is noexcept and checks nothing: there a negative tol makes only
+// equal numbers agree.
 //
 // Syntax:
 //           same = within_tol(a, b);
@@ -23,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the tensor form of withinTol, which MATLAB gets by vectorization
@@ -31,6 +33,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/within_tol.h"
+#include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 
@@ -40,6 +43,12 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor within_tol(const Tensor &a, const Tensor &b, Tol tol) {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        check_tol(tol, a.dtype(), "within_tol");
+    }
+
     // 1. the absolute difference
     const Tensor difference = (a - b).abs();
     // 2. the tolerance as a tensor

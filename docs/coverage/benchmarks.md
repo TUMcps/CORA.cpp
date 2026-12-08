@@ -159,6 +159,7 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 
 ## Files with no CORA counterpart
 
+- `include/cora/cont_dynamics/algorithms.h`: 61 instances
 - `include/cora/cont_set/dimension_set.h`: 2 instances
 - `include/cora/cont_set/empty_mask.h`: 80 instances
 - `include/cora/cont_set/mask.h`: 16 instances
@@ -238,8 +239,6 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/cont_set/poly_zonotope/conversions.cpp`: 18 instances
 - `src/cont_set/polytope/basic.cpp`: 42 instances
 - `src/cont_set/polytope/linear_programs.cpp`: 11 instances
-- `src/cont_set/polytope/pad_left.cpp`: 6 instances
-- `src/cont_set/polytope/pad_right.cpp`: 6 instances
 - `src/cont_set/polytope/private/priv_host.cpp`: 41 instances
 - `src/cont_set/polytope/rescale_cols.cpp`: 2 instances
 - `src/cont_set/polytope/scale_cols.cpp`: 2 instances

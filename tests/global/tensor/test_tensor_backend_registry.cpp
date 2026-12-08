@@ -7,7 +7,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       08-December-2026
-// Last update:   ---
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -215,6 +215,12 @@ void a_device_of_its_own_is_kept() {
     check(raises([&] { (void)t.to("toy:128"); }, Error::wrong_value), "an index fits an int8_t");
     check(raises([] { (void)parse_device("cuda:abc"); }, Error::wrong_value), "also for cuda");
     check(raises([] { (void)parse_device("cuda:200"); }, Error::wrong_value), "also above 127");
+    check(raises([] { (void)parse_device("cuda:300"); }, Error::wrong_value),
+          "300 is no device 44");
+    check(raises([&] { (void)t.to("cuda:abc"); }, Error::wrong_value),
+          "to: cuda:abc is no device 0");
+    check(raises([&] { (void)t.to("cuda:300"); }, Error::wrong_value),
+          "to: cuda:300 does not wrap");
     check(raises([] { (void)parse_device("cpu:1"); }, Error::wrong_value), "the CPU has no index");
     check(parse_device("toy:127").index == 127, "127 is the largest index");
     check(aux_message([] { (void)parse_device("nodev"); }).find("toy") != std::string::npos,

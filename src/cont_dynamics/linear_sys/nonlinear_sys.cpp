@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -68,9 +68,10 @@ Dynamics aux_dynamics(const Tensor &A, int64_t n) {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::nonlinear_sys are wrong.
-void aux_check_inputs(const Tensor &A, const std::optional<Tensor> &B,
+void aux_check_inputs(const LinearSys &self, const std::optional<Tensor> &B,
                       const std::optional<Tensor> &C) {
-    if (!(A.ndim() == 2)) {
+    // the dense A: a system built from a SparseMatrix has none stored, so ask the accessor
+    if (!(self.A().ndim() == 2)) {
         CORA_FAIL(Error::not_supported,
                   std::string("nonlinear_sys: it supports a single system, not a batch of "
                               "matrices A"));
@@ -96,11 +97,11 @@ NonlinearSys LinearSys::nonlinear_sys() const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(A_, B_, C_);
+        aux_check_inputs(*this, B_, C_);
     }
 
     // 1. the dynamics of the linear system on the symbolic states
-    const Dynamics f = aux_dynamics(A_, dim());
+    const Dynamics f = aux_dynamics(A(), dim());
     // 2. the nonlinear system
     return NonlinearSys(f, dim());
 }
