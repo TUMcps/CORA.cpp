@@ -986,33 +986,29 @@ inline constexpr const char *EmptySet_EmptySet = "The empty set of n >= 0 dimens
 
 // EmptySet_ball_radius
 inline constexpr const char *EmptySet_ball_radius =
-    "The radius of the smallest ball around the set: 0, the supremum over no point (CORA's "
-    "radius).";
+    "The radius of the smallest ball around the set: 0, the supremum over no point.";
 
 // EmptySet_complement
 inline constexpr const char *EmptySet_complement =
-    "The complement (CORA's not; `not` is a C++ keyword): the whole space of the dimension.";
+    "The complement: the whole space of the dimension.";
 
 // EmptySet_contains_2
 inline constexpr const char *EmptySet_contains_2 =
     "Whether the empty set contains the set S: only the empty set is contained.";
 
 // EmptySet_convex_hull
-inline constexpr const char *EmptySet_convex_hull =
-    "The convex hull with S (CORA's convHull_): S itself.";
+inline constexpr const char *EmptySet_convex_hull = "The convex hull with S: S itself.";
 
 // EmptySet_empty
-inline constexpr const char *EmptySet_empty =
-    "The empty set of n dimensions (CORA's emptySet.empty); n = 0 by default.";
+inline constexpr const char *EmptySet_empty = "The empty set of n >= 0 dimensions.";
 
 // EmptySet_generate_random
 inline constexpr const char *EmptySet_generate_random =
-    "The empty set of dimension n, drawn as CORA's generateRandom does: given, or a random "
-    "integer in 1..10 (CORA's randi(10)) taken from rng.";
+    "The empty set of dimension n, given or a random integer in 1..10 taken from rng.";
 
 // EmptySet_intersect
 inline constexpr const char *EmptySet_intersect =
-    "The intersection with any set of the dimension (CORA's and_): the empty set.";
+    "The intersection with any set of the dimension: the empty set.";
 
 // EmptySet_is_bounded
 inline constexpr const char *EmptySet_is_bounded = "Whether the set is bounded: always.";
@@ -1023,29 +1019,30 @@ inline constexpr const char *EmptySet_is_intersecting_2 =
 
 // EmptySet_isequal
 inline constexpr const char *EmptySet_isequal =
-    "Whether S is the empty set of this dimension; tol is CORA's argument (default: the "
-    "repository tolerance) and relaxes nothing here.";
+    "Whether S is the empty set of this dimension; tol is checked and relaxes nothing.";
 
 // EmptySet_linear_map
 inline constexpr const char *EmptySet_linear_map =
-    "M * E for a matrix M (..., k, n), a number or an interval matrix: the empty set of k "
-    "dimensions (CORA's mtimes).";
+    "M * E for a matrix M (..., k, n): the empty set of k dimensions.";
 
 // EmptySet_plus
 inline constexpr const char *EmptySet_plus =
     "The Minkowski sum with a set, or a translation by a point v (..., n): the empty set.";
 
+// EmptySet_polytope
+inline constexpr const char *EmptySet_polytope = "The empty polytope of the dimension of the set.";
+
 // EmptySet_project_high_dim
 inline constexpr const char *EmptySet_project_high_dim =
-    "The empty set in N dimensions (CORA's projectHighDim_), with the checks of lift.";
+    "The empty set in N dimensions, with the checks of lift.";
 
 // EmptySet_representsa
 inline constexpr const char *EmptySet_representsa =
-    "Whether the set is also a set of CORA's type (CORA's representsa_): false for \"origin\", "
-    "\"point\", \"halfspace\", \"hyperplane\", ..., true for the others; tol is checked.";
+    "Whether the set is also a set of the class type: false for \"origin\", \"point\", "
+    "\"halfspace\", \"hyperplane\", ..., true for the others; tol is checked.";
 
 // EmptySet_volume
-inline constexpr const char *EmptySet_volume = "The volume: 0 (CORA's volume_).";
+inline constexpr const char *EmptySet_volume = "The volume: 0.";
 
 // Environment
 inline constexpr const char *Environment =
@@ -1295,15 +1292,14 @@ inline constexpr const char *Fullspace_Fullspace = "The whole space of n >= 0 di
 
 // Fullspace_ball_radius
 inline constexpr const char *Fullspace_ball_radius =
-    "The radius of the smallest ball around the set: Inf, NaN in R^0 (CORA's radius).";
+    "The radius of the smallest ball around the set: Inf, NaN in R^0.";
 
 // Fullspace_box
-inline constexpr const char *Fullspace_box =
-    "The smallest box around the set (CORA's box): the set itself.";
+inline constexpr const char *Fullspace_box = "The smallest box around the set: the set itself.";
 
 // Fullspace_complement
 inline constexpr const char *Fullspace_complement =
-    "The complement (CORA's not; `not` is a C++ keyword): the empty set of the dimension.";
+    "The complement: the empty set of the dimension.";
 
 // Fullspace_contains_2
 inline constexpr const char *Fullspace_contains_2 =
@@ -1314,19 +1310,18 @@ inline constexpr const char *Fullspace_convex_hull = "The convex hull with S: th
 
 // Fullspace_enclose_points
 inline constexpr const char *Fullspace_enclose_points =
-    "The whole space of the dimension of the points (..., N, n) (CORA's enclosePoints).";
+    "The whole space of the dimension of the points (..., N, n) .";
 
 // Fullspace_generate_random
 inline constexpr const char *Fullspace_generate_random =
-    "The whole space of dimension n, or of a random dimension in 1..10 (CORA's randi(10)) "
-    "from rng if dimension is not given (CORA's generateRandom).";
+    "The whole space of dimension n, or of a random dimension in 1..10 from rng if dimension "
+    "is not given.";
 
 // Fullspace_inf
-inline constexpr const char *Fullspace_inf =
-    "The whole space of n dimensions (CORA's fullspace.Inf).";
+inline constexpr const char *Fullspace_inf = "The whole space of n dimensions.";
 
 // Fullspace_intersect
-inline constexpr const char *Fullspace_intersect = "The intersection with S (CORA's and_): S.";
+inline constexpr const char *Fullspace_intersect = "The intersection with S: S.";
 
 // Fullspace_is_bounded
 inline constexpr const char *Fullspace_is_bounded = "Whether the set is bounded: only in R^0.";
@@ -1343,8 +1338,8 @@ inline constexpr const char *Fullspace_isequal =
 
 // Fullspace_linear_map
 inline constexpr const char *Fullspace_linear_map =
-    "The image under a matrix M (CORA's mtimes): the whole space of dimension m, or an "
-    "interval with the zero rows of M at 0. An enclosure when M has not full row rank.";
+    "The image under a matrix M: the whole space of dimension m, or an interval with the zero "
+    "rows of M at 0. An enclosure when M has not full row rank.";
 
 // Fullspace_plus
 inline constexpr const char *Fullspace_plus =
@@ -1352,19 +1347,23 @@ inline constexpr const char *Fullspace_plus =
     "empty (an EmptySet or an empty interval). Error::not_supported in R^0, unless S is an "
     "EmptySet.";
 
+// Fullspace_polytope
+inline constexpr const char *Fullspace_polytope =
+    "The polytope without constraints of the dimension of the set: the whole space.";
+
 // Fullspace_project_high_dim
 inline constexpr const char *Fullspace_project_high_dim =
-    "The set in N dimensions with the new ones at 0 (CORA's projectHighDim_), the whole space "
-    "again: so only N = n, as CORA, which refuses every other N with Error::not_defined "
-    "(\"cannot bound new dimensions at 0\"). proj is checked as the dims of lift.";
+    "The set in N dimensions with the new ones at 0, the whole space again: so only N = n; "
+    "every other N is Error::not_defined (the new dimensions cannot be bounded at 0). proj is "
+    "checked as the dims of lift.";
 
 // Fullspace_representsa
 inline constexpr const char *Fullspace_representsa =
-    "Whether the set is also a set of CORA's type (CORA's representsa_): true for \"interval\", "
-    "\"convexSet\" and \"fullspace\", false for the others; tol is checked.";
+    "Whether the set is also a set of the class type: true for \"interval\", \"convexSet\" and "
+    "\"fullspace\", false for the others; tol is checked.";
 
 // Fullspace_volume
-inline constexpr const char *Fullspace_volume = "The volume: Inf, NaN in R^0 (CORA's volume_).";
+inline constexpr const char *Fullspace_volume = "The volume: Inf, NaN in R^0.";
 
 // HomogeneousSolution
 inline constexpr const char *HomogeneousSolution =
@@ -1850,7 +1849,7 @@ inline constexpr const char *LevelSet_comp_ops = "The comparison of each equatio
 
 // LevelSet_complement
 inline constexpr const char *LevelSet_complement =
-    "The complement of a single constraint with '<' or '<=': -f <= 0 or -f < 0 (CORA's not).";
+    "The complement of a single constraint with '<' or '<=': -f < 0 or -f <= 0.";
 
 // LevelSet_contains_2
 inline constexpr const char *LevelSet_contains_2 =
@@ -1858,27 +1857,24 @@ inline constexpr const char *LevelSet_contains_2 =
 
 // LevelSet_empty
 inline constexpr const char *LevelSet_empty =
-    "The empty set (the constraint 1 <= 0) and the whole space (0 x - 1 <= 0) of n "
-    "dimensions, as CORA's levelSet.empty and levelSet.Inf.";
+    "The empty set of n dimensions: the constraint 1 <= 0.";
 
 // LevelSet_fun_han
 inline constexpr const char *LevelSet_fun_han =
-    "The constraints at the points x (..., n), one per row: the values (..., m) (CORA's "
-    "funHan).";
+    "The constraints at the points x (..., n), one per row: the values (..., m) .";
 
 // LevelSet_gradient
 inline constexpr const char *LevelSet_gradient =
-    "The derivative of constraint i with respect to state j (CORA's der.grad).";
+    "The derivative of constraint i with respect to state j.";
 
 // LevelSet_inf
-inline constexpr const char *LevelSet_inf = "The level set of all of R^n.";
+inline constexpr const char *LevelSet_inf = "The whole space R^n: the constraint -1 <= 0.";
 
 // LevelSet_intersect
 inline constexpr const char *LevelSet_intersect =
-    "A polynomial zonotope that holds the intersection with S (CORA's and_, \"approx\"; "
-    "Kochdumper et al., HSCC 2020): f == 0 expanded to second order and solved for one state; "
-    "the box if that is no tighter, none if empty. One '==' constraint only (see "
-    "intersect.cpp).";
+    "A polynomial zonotope that holds the intersection with S (Kochdumper et al., HSCC 2020): "
+    "f == 0 expanded to second order and solved for one state; the box if that is no tighter, "
+    "none if empty. One '==' constraint only (see intersect.cpp).";
 
 // LevelSet_is_intersecting_2
 inline constexpr const char *LevelSet_is_intersecting_2 =
@@ -1889,14 +1885,14 @@ inline constexpr const char *LevelSet_num_equations = "The number of equations."
 
 // LevelSet_split_equality
 inline constexpr const char *LevelSet_split_equality =
-    "The set split into its equality constraints and the others (CORA's splitEquality); None "
-    "for a part without constraints.";
+    "The set split into its equality constraints and the others; None for a part without "
+    "constraints.";
 
 // LevelSet_tighten_domain
 inline constexpr const char *LevelSet_tighten_domain =
-    "The box I contracted to the points that can satisfy every constraint f_i = 0 (CORA's "
-    "tightenDomain, \"forwardBackward\"): all constraints must be '=='. None if the contraction "
-    "shows that no point of I satisfies them.";
+    "The box I contracted to the points that can satisfy every constraint f_i = 0 (type "
+    "\"forwardBackward\"): all constraints must be '=='. None if the contraction shows that no "
+    "point of I satisfies them.";
 
 // LinParamSys
 inline constexpr const char *LinParamSys =
@@ -2665,8 +2661,7 @@ inline constexpr const char *OptimizerOptions_lr = "The learning rate.";
 inline constexpr const char *OptimizerOptions_sgd = "CORA's nnSGDOptimizer(lr, momentum, lambda).";
 
 // PolyLevelSet
-inline constexpr const char *PolyLevelSet =
-    "The polynomial equalities A x^R = b on factors, as CORALean's PolyLevelSet.";
+inline constexpr const char *PolyLevelSet = "The polynomial equalities A mu_R(x) = b on factors.";
 
 // PolyLevelSet_A
 inline constexpr const char *PolyLevelSet_A = "The matrix A of the constraints A x^R = b.";
@@ -2681,22 +2676,22 @@ inline constexpr const char *PolyLevelSet_b = "The offset b of the equalities.";
 
 // PolyLevelSet_cart_prod
 inline constexpr const char *PolyLevelSet_cart_prod =
-    "Both systems, each on its own block of factors (CORALean's cartProd).";
+    "Both systems, each on its own block of factors.";
 
 // PolyLevelSet_compact
 inline constexpr const char *PolyLevelSet_compact =
     "The monomials of equal exponents merged into the one of the least index, each sum from "
-    "the last to the first (CORALean's compact; PolyZonotope::compact_gens of lhs).";
+    "the last to the first (PolyZonotope::compact_gens of lhs).";
 
 // PolyLevelSet_contains
 inline constexpr const char *PolyLevelSet_contains =
-    "Whether the points x (N, p) are in the box and meet every row within tol (LevelSet's "
-    "test).";
+    "Whether the points x (..., p) are in the box and meet every row within tol, one flag for "
+    "all of them (the test of LevelSet).";
 
 // PolyLevelSet_get_subset
 inline constexpr const char *PolyLevelSet_get_subset =
     "The rows at x_k = cen + rad x_k: every monomial expanded binomially in x_k, one column "
-    "per power of each monomial, nothing merged (CORALean's getSubset).";
+    "per power of each monomial, nothing merged.";
 
 // PolyLevelSet_level_set
 inline constexpr const char *PolyLevelSet_level_set =
@@ -3000,46 +2995,44 @@ inline constexpr const char *Polygon =
 
 // Polygon_Polygon
 inline constexpr const char *Polygon_Polygon =
-    "The union of convex pieces of the plane (CORALean's Polygon.ofPieces): polytopes of two "
-    "dimensions, each bounded; a halfspace polytope is kept by its vertices. None: the empty "
-    "set.";
+    "The union of convex pieces of the plane: polytopes of two dimensions, each bounded; a "
+    "halfspace polytope is kept by its vertices. None: the empty set.";
 
 // Polygon_contains
 inline constexpr const char *Polygon_contains =
-    "Whether the polygon holds all the points (..., 2): some vertex triangle of a piece holds "
-    "each (CORALean's containsPoint). tol: as CORA's, only 0 is modelled (default: unset).";
+    "Whether the polygon holds all the points (..., 2), one flag for all of them: some vertex "
+    "triangle of a piece holds each. Only tol = 0 is available (default: unset).";
 
 // Polygon_convex_hull
 inline constexpr const char *Polygon_convex_hull =
-    "The convex hull of the pieces (CORA's convHull_ and polytope(pgon)): the vertex polytope "
-    "of the vertices of every piece, in their order.";
+    "The convex hull of the pieces: the vertex polytope of the vertices of every piece, in "
+    "their order.";
 
 // Polygon_empty
-inline constexpr const char *Polygon_empty =
-    "The empty polygon (CORA's polygon.empty(2)): no piece; n must be 2.";
+inline constexpr const char *Polygon_empty = "The empty polygon: no piece; n must be 2.";
 
 // Polygon_intersect
 inline constexpr const char *Polygon_intersect =
-    "The intersection (CORA's and_): every pair of pieces clipped, exactly up to rounding.";
+    "The intersection: every pair of pieces clipped, exactly up to rounding.";
 
 // Polygon_is_convex
 inline constexpr const char *Polygon_is_convex =
-    "Whether the polygon is convex: no piece, or one piece holds all (CORALean's isConvex); "
-    "true means convex, false may still be convex.";
+    "Whether the polygon is convex: no piece, or one piece holds all; true means convex, "
+    "false may still be convex.";
 
 // Polygon_is_intersecting
 inline constexpr const char *Polygon_is_intersecting =
     "Whether the polygons meet: false only if every pair of pieces is separated strictly "
-    "along the normal of a vertex difference (CORALean's isDisjoint).";
+    "along the normal of a vertex difference.";
 
 // Polygon_isequal
 inline constexpr const char *Polygon_isequal =
-    "Whether every piece of each polygon lies in a piece of the other (CORALean's "
-    "isequalPieces): true means the same region; false may still be the same region.";
+    "Whether every piece of each polygon lies in a piece of the other: true means the same "
+    "region; false may still be the same region.";
 
 // Polygon_linear_combination
 inline constexpr const char *Polygon_linear_combination =
-    "The convex hulls of every pair of pieces, one of each (CORA's linComb).";
+    "The convex hulls of every pair of pieces, one of each.";
 
 // Polygon_num_pieces
 inline constexpr const char *Polygon_num_pieces = "The number of convex pieces.";
@@ -3057,27 +3050,27 @@ inline constexpr const char *Polygon_polytope = "The polygon as a polytope, if i
 
 // Polygon_representsa
 inline constexpr const char *Polygon_representsa =
-    "Whether the polygon is also a set of the CORA type: \"emptySet\" (no piece has a vertex).";
+    "Whether the polygon is also a set of the class type: \"emptySet\" (no piece has a vertex) "
+    "or \"polygon\".";
 
 // Polygon_set_difference
 inline constexpr const char *Polygon_set_difference =
-    "The difference (CORA's subtract and mldivide): every piece cut by the pieces of S.";
+    "The difference: every piece cut by the pieces of S.";
 
 // Polygon_split_into_convex_sets
-inline constexpr const char *Polygon_split_into_convex_sets =
-    "The pieces themselves (CORA's splitIntoConvexSets), each convex.";
+inline constexpr const char *Polygon_split_into_convex_sets = "The pieces themselves, each convex.";
 
 // Polygon_triangulation
 inline constexpr const char *Polygon_triangulation =
-    "Triangles that cover the polygon without overlap (CORA's triangulation): the fan of the "
-    "hull of every piece, after the pieces are made disjoint.";
+    "Triangles that cover the polygon without overlap: the fan of the hull of every piece, "
+    "after the pieces are made disjoint.";
 
 // Polygon_unite
-inline constexpr const char *Polygon_unite = "The union (CORA's or): the pieces of both.";
+inline constexpr const char *Polygon_unite = "The union: the pieces of both.";
 
 // Polygon_volume
 inline constexpr const char *Polygon_volume =
-    "The area of the region (CORA's volume_): the pieces made disjoint by clipping, summed.";
+    "The area of the region: the pieces made disjoint by clipping, summed.";
 
 // Polytope
 inline constexpr const char *Polytope =
@@ -3106,7 +3099,8 @@ inline constexpr const char *Polytope_Polytope_3 =
 
 // Polytope_Polytope_4
 inline constexpr const char *Polytope_Polytope_4 =
-    "The empty set or the whole space as a polytope: the same as empty(n) and inf(n).";
+    "A box as a polytope: the rows x <= sup and -x <= -inf of the bounded sides. A box of "
+    "matrix bounds or without a point is refused.";
 
 // Polytope_Polytope_8
 inline constexpr const char *Polytope_Polytope_8 =
