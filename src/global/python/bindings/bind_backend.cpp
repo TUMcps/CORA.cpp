@@ -212,9 +212,9 @@ class PythonBackend final : public Tensor::Backend {
 class PyTensor final : public Tensor::Impl {
   public:
     /// The tensor of an array with its shape, dtype and device.
-    PyTensor(py::object value, const PythonBackend &backend, const Shape &shape, DType dtype,
-             Device device)
-        : Impl(shape, dtype, device, backend.id()), value_(std::move(value)), backend_(&backend) {}
+    PyTensor(py::object array, const PythonBackend &owner, const Shape &extent, DType type,
+             Device place)
+        : Impl(extent, type, place, owner.id()), value_(std::move(array)), backend_(&owner) {}
 
     /// The array.
     const py::object &array() const { return value_.get(); }
