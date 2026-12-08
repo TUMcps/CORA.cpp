@@ -9,14 +9,8 @@
 //           Zu = Z.unite({Z2, Z3});
 //           Zu = Z.unite({Z2, Z3}, method);
 //           Zu = Z.unite({Z2, Z3}, method, order);
-//           Zu = Z.unite(Z2);
-//           Zu = Z.unite(Z2, method);
 //           Zu = Z.unite(Z2, method, order);
-//           Zu = Z.unite(I);
-//           Zu = Z.unite(I, method);
 //           Zu = Z.unite(I, method, order);
-//           Zu = Z.unite(p);
-//           Zu = Z.unite(p, method);
 //           Zu = Z.unite(p, method, order);
 //
 // Inputs:
@@ -25,7 +19,7 @@
 //           Z3 - a zonotope of dimension n
 //           I - a box of dimension n
 //           p - a point (n)
-//           method - how the union is enclosed:
+//           method - how the union is enclosed (optional):
 //             "linprog" (default)   the pairwise enclosure, tightened by a linear program
 //             "iterative"           the pairwise enclosure
 //             "parallelotope"       the box in the frame of the principal axes

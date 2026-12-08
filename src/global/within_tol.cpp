@@ -7,14 +7,13 @@
 // Syntax:
 //           same = within_tol(a, b);
 //           same = within_tol(a, b, tol);
-//           same = within_tol(a_tensor, b);
 //           same = within_tol(a_tensor, b, tol);
 //
 // Inputs:
 //           a - first tensor (batch..., n)
 //           b - second tensor (batch..., n), broadcast against a
-//           tol - how far entries may differ, absolute or relative; default: the repository
-//             tolerance (docs/architecture.md)
+//           tol - how far entries may differ, absolute or relative; optional, default: the
+//             repository tolerance (docs/architecture.md)
 //           a_tensor - first tensor (batch..., n) of the overload of tensors
 //
 // Outputs:

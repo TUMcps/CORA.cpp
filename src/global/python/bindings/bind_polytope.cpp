@@ -149,11 +149,12 @@ void bind_polytope(py::module_ &m) {
             docs::Polytope_con_zonotope)
         .def(
             "contains",
-            [](const Polytope &P, const py::object &S, const std::string &method, Tol tol) {
+            [](const Polytope &P, const py::object &S, const std::string &method,
+               Tol tol) -> py::object {
                 if (py::isinstance<ContSet>(S)) {
-                    return P.contains(py::cast<const ContSet &>(S), method, tol);
+                    return py::bool_(P.contains(py::cast<const ContSet &>(S), method, tol));
                 }
-                return P.contains(point_of(S, "the points"), method, tol);
+                return values(P.contains(point_of(S, "the points"), method, tol));
             },
             py::arg("S"), py::arg("method") = "exact", py::arg("tol") = py::none(),
             docs::Polytope_contains)

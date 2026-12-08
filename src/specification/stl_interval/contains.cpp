@@ -9,15 +9,14 @@
 // Syntax:
 //           in = I.contains(t);
 //           in = I.contains(t, tol);
-//           in = I.contains(S);
 //           in = I.contains(S, tol);
 //
 // Inputs:
 //           I - a time interval
 //           t - a time
 //           S - a time interval
-//           tol - how far apart bounds may be to count as equal, nonnegative; default: the
-//             repository tolerance
+//           tol - how far apart bounds may be to count as equal, nonnegative; optional, default:
+//             the repository tolerance
 //
 // Outputs:
 //           in - whether t, or S, lies in I

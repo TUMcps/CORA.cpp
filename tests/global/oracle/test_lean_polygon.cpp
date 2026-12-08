@@ -165,10 +165,16 @@ int main() {
     // the predicates
     oracle::run("polygon.contains", [](oracle::Random &rnd) {
         const Polygon A = aux_polygon(rnd, 3);
+        std::vector<Tensor> points;
+        std::vector<bool> theirs;
         for (int k = 0; k < 8; ++k) {
             const Tensor p = rnd.point(2);
             oracle::check(A.contains(p), lean::Polygon(A).contains(p));
+            points.push_back(p);
+            theirs.push_back(lean::Polygon(A).contains(p));
         }
+        // the same points together: a flag each, as the oracle answers for each alone
+        oracle::check(A.contains(Tensor::stack(points, 0)), theirs);
     });
     oracle::run("polygon.isIntersecting", [](oracle::Random &rnd) {
         const Polygon A = aux_polygon(rnd, 2);

@@ -141,7 +141,7 @@ Polytope Polytope::intersect(const Tensor &p, Tol tol_arg) const {
     const double tol = resolve_tol(tol_arg, aux_data(*this).dtype());
 
     // 2. the intersection with a point is the point if it is in the set, else nothing
-    if (contains(p, "exact", tol)) {
+    if (contains(p, "exact", tol).all()) {
         return Polytope(p.expand_dims(0));
     }
     // 3. nothing

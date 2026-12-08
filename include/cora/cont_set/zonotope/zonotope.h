@@ -607,6 +607,7 @@ class Zonotope : public ContSet {
     std::vector<Outline> vertices_impl() const override;
     std::vector<std::vector<Point3>> vertices_3d_impl() const override;
     std::string display_impl() const override;
+    Mask contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const override;
 
     // The generic operations of ContSet, which a zonotope answers by its own (defined beside them).
     Set translate_impl(const Tensor &v) const override;

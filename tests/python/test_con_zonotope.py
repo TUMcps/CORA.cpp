@@ -337,7 +337,7 @@ class ConZonotope(unittest.TestCase):
         self.assertTrue(np.all(A.quad_map(Q).contains(image, tol=1e-7)))
         cross = np.vstack([np.sum(x * (Qi @ y), axis=0) for Qi in Q]).T
         # quadratic maps and rescale
-        self.assertTrue(A.quad_map(B, Q).contains(cross, tol=1e-7))
+        self.assertTrue(np.all(A.quad_map(B, Q).contains(cross, tol=1e-7)))
         a = con_zonotope([0.0, 0.0], np.eye(2), [[1.0, 1.0]], [1.5])
         for method in ("exact", "iter"):
             r = a.rescale(method)

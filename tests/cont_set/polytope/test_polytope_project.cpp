@@ -70,7 +70,7 @@ void properties(const std::string &b) {
         const Polytope P = test::random_polytope(rng, n, n + 1);
         const Polytope Q = P.project({0, 2});
         const Tensor x = test::sample_points(P, rng, 10);
-        inside = inside && Q.contains(x.take({0, 2}, -1), "exact", 1e-6);
+        inside = inside && Q.contains(x.take({0, 2}, -1), "exact", 1e-6).all();
         // along (1, 1) the projection reaches as far as the set along (1, 0, 1, ...)
         std::vector<double> d(std::size_t(n), 0.0);
         d[0] = d[2] = 1.0;

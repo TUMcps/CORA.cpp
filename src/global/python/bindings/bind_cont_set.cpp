@@ -18,10 +18,7 @@
 #include "cora/cont_set/empty_set/empty_set.h"
 #include "cora/cont_set/fullspace/fullspace.h"
 #include "cora/cont_set/interval/interval.h"
-#include "cora/cont_set/polytope/polytope.h"
 #include "cora/cont_set/set.h"
-#include "cora/cont_set/zono_bundle/zono_bundle.h"
-#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
@@ -452,53 +449,14 @@ void bind_cont_set(py::module_ &m) {
                  }
                  return binary<&unite>(S1, S2);
              })
-        .def(
-            "__contains__",
-            [](const py::object &S1, const py::object &S2) {
-                if (py::isinstance<ContSet>(S2)) {
-                    return contains(set_of(S1), set_of(S2));
-                }
-                // a point is tested by the class of the first set
-                if (py::isinstance<Interval>(S1)) {
-                    return py::cast<const Interval &>(S1).contains(point_of(S2, "the point")).all();
-                }
-                // a zonotope answers a mask: one flag per point
-                if (py::isinstance<Zonotope>(S1)) {
-                    return py::cast<const Zonotope &>(S1)
-                        .contains(point_of(S2, "the points"))
-                        .all();
-                }
-                // contains dispatches on the class of the first set
-                if (py::isinstance<ConZonotope>(S1)) {
-                    return py::cast<const ConZonotope &>(S1).contains(point_of(S2, "the points"));
-                }
-                if (py::isinstance<ZonoBundle>(S1)) {
-                    return py::cast<const ZonoBundle &>(S1).contains(point_of(S2, "the points"));
-                }
-                if (py::isinstance<Polytope>(S1)) {
-                    return py::cast<const Polytope &>(S1).contains(point_of(S2, "the points"));
-                }
-                if (py::isinstance<Ellipsoid>(S1)) {
-                    return py::cast<const Ellipsoid &>(S1)
-                        .contains(point_of(S2, "the points"))
-                        .all();
-                }
-                // the batch tests answer all() of the mask
-                if (py::isinstance<Capsule>(S1)) {
-                    return py::cast<const Capsule &>(S1).contains(point_of(S2, "the points")).all();
-                }
-                if (py::isinstance<EmptySet>(S1)) {
-                    return py::cast<const EmptySet &>(S1).contains(point_of(S2, "the points"));
-                }
-                if (py::isinstance<Fullspace>(S1)) {
-                    return py::cast<const Fullspace &>(S1).contains(operand_set(S2).get());
-                }
-                CORA_FAIL(
-                    Error::not_supported,
-                    "point containment is implemented for intervals, zonotopes, constrained "
-                    "zonotopes, zonotope bundles, polytopes, ellipsoids, capsules and the empty "
-                    "set and the whole space only");
-            })
+        .def("__contains__",
+             [](const py::object &S1, const py::object &S2) {
+                 if (py::isinstance<ContSet>(S2)) {
+                     return contains(set_of(S1), set_of(S2));
+                 }
+                 // a point (or several) is tested by the class of the first set: all of them in
+                 return set_of(S1)->contains(point_of(S2, "the points")).all();
+             })
         // A <= B is B.contains(A), A >= B is A.contains(B) (a class with its own <= keeps it)
         .def("__le__",
              [](const py::object &S1, const py::object &S2) -> py::object {

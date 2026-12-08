@@ -120,7 +120,7 @@ class Operations(unittest.TestCase):
         segment = capsule([1.0, 1.0], [1.0, 1.0], 0.0)
         self.assertTrue(np.all(segment.polytope().contains(np.array([1.5, 1.5]))))
         self.assertFalse(np.all(segment.polytope().contains(np.array([1.0, 1.5]))))
-        self.assertTrue(self.C.polytope("outer").contains(sample(self.C, rng, 10)))
+        self.assertTrue(np.all(self.C.polytope("outer").contains(sample(self.C, rng, 10))))
         # the capsules of a box and of a zonotope
         box = cora.sets.Interval(np.array([0.0, 0.0, 0.0]), np.array([4.0, 2.0, 1.0]))
         from_box = cora.sets.Capsule(box)

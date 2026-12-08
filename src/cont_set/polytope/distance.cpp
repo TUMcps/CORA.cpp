@@ -134,7 +134,7 @@ Tensor Polytope::distance(const Tensor &points) const {
         // a point in the set has distance 0
         const Tensor point = priv_vector_tensor(like, y);
         distances.push_back(empty ? kInf
-                            : contains(point, "exact", numerics::kPolytopeDistance)
+                            : contains(point, "exact", numerics::kPolytopeDistance).all()
                                 ? 0.0
                                 : priv_distance_to_polytope(H, y));
     }

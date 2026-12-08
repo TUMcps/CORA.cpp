@@ -1,41 +1,37 @@
 // contains - whether a zonotope bundle contains points, a zonotope, a box or a bundle
 //
-// The answer is for all points together. A zonotope or a box is inside if every member holds it, a
-// bundle if every member holds it by its facets, which is decided on the constrained zonotope of
-// the other bundle. The empty box is in every set. Not a batch.
+// A point is inside if every member holds it, each point has a flag of its own. A zonotope or a box
+// is inside if every member holds it, a bundle if every member holds it by its facets, which is
+// decided on the constrained zonotope of the other bundle. The empty box is in every set. Not a
+// batch.
 //
 // Syntax:
-//           res = bundle.contains(p);
-//           res = bundle.contains(p, method);
-//           res = bundle.contains(p, method, tol);
-//           res = bundle.contains(Z);
-//           res = bundle.contains(Z, method);
+//           mask = bundle.contains(p);
+//           mask = bundle.contains(p, method);
+//           mask = bundle.contains(p, method, tol);
 //           res = bundle.contains(Z, method, tol);
-//           res = bundle.contains(I);
-//           res = bundle.contains(I, method);
 //           res = bundle.contains(I, method, tol);
-//           res = bundle.contains(S);
-//           res = bundle.contains(S, method);
 //           res = bundle.contains(S, method, tol);
 //
 // Inputs:
 //           bundle - a zonotope bundle of dimension n, not a batch
-//           p - points (..., n), one per row
+//           p - points (..., N, n), or one point (n)
 //           Z - a zonotope of dimension n
 //           I - a box of dimension n
 //           S - a zonotope bundle of dimension n
-//           method - how containment is decided:
+//           method - how containment is decided (optional):
 //             "exact" (default)   points: a linear program on the constrained zonotope; sets: every
 //                                 member holds the set
 //             "exact:zonotope"    every member holds the points; a set as "exact"
 //             "exact:polytope"    the polytope of the bundle decides
 //             "approx"            the same as "exact" for points; a set is Error::not_supported
 //             any other string is Error::no_specific_alg
-//           tol - how far a point or set may lie outside the bundle; default: the repository
-//             tolerance (docs/architecture.md)
+//           tol - how far a point or set may lie outside the bundle; optional, default: the
+//             repository tolerance (docs/architecture.md)
 //
 // Outputs:
-//           res - whether all points, or the set, lie in the bundle
+//           mask - one flag per point (..., N), or one flag (...) for a point (n)
+//           res - whether the set lies in the bundle
 //
 // See also: is_intersecting, Zonotope::contains, ConZonotope::contains
 
@@ -57,6 +53,7 @@
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
+#include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "global/format.h"
 
@@ -99,19 +96,26 @@ void aux_check_points(const ZonoBundle &bundle, const Tensor &p) {
 
 // Members -----------------------------------------------------------------------------------------
 
-/// The answer of a member's test as one bool: a mask of points is "every point".
-bool aux_every(bool answer) { return answer; }
-bool aux_every(const Mask &answer) { return answer.all(); }
-
 /// Whether every member contains the set S (by the member's own exact test).
 template <class S>
 bool aux_all_members(const ZonoBundle &bundle, const S &set, double tol) {
     for (const Zonotope &Z : bundle.zonotopes()) {
-        if (!aux_every(Z.contains(set, "exact", tol))) {
+        if (!Z.contains(set, "exact", tol)) {
             return false;
         }
     }
     return true;
+}
+
+/// The flags of the points p (..., n) against every member: 1 where all members contain the point.
+Mask aux_members_points(const ZonoBundle &bundle, const Tensor &p, double tol) {
+    Shape batch = p.shape();
+    batch.pop_back();
+    Tensor flags = p.full_like(batch, 1.0);
+    for (const Zonotope &Z : bundle.zonotopes()) {
+        flags = flags.minimum(Z.contains(p, "exact", tol).tensor());
+    }
+    return Mask(flags);
 }
 
 
@@ -157,7 +161,7 @@ void aux_check_inputs(const ZonoBundle &self, const Tol &tol_arg, const std::vec
 
 // Points ------------------------------------------------------------------------------------------
 
-bool ZonoBundle::contains(const Tensor &p, const std::string &method, Tol tol_arg) const {
+Mask ZonoBundle::contains(const Tensor &p, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
@@ -169,7 +173,7 @@ bool ZonoBundle::contains(const Tensor &p, const std::string &method, Tol tol_ar
 
     // 2. every member holds the points
     if (method == "exact:zonotope") {
-        return aux_all_members(*this, p, tol);
+        return aux_members_points(*this, p, tol);
     }
     // 3. the polytope of the bundle decides
     if (method == "exact:polytope") {
@@ -246,6 +250,11 @@ bool ZonoBundle::contains(const ZonoBundle &S, const std::string &method, Tol to
     }
     // 5. contained
     return true;
+}
+
+Mask ZonoBundle::contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const {
+    // 1. the point test of the class
+    return contains(p, method, tol);
 }
 
 } // namespace cora::sets

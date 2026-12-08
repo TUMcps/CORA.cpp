@@ -64,11 +64,12 @@ void bind_empty_set(py::module_ &m) {
         .def(
             // the next step of the same case
             "contains",
-            [](const EmptySet &E, const py::object &S, const std::string &method, Tol tol) {
+            [](const EmptySet &E, const py::object &S, const std::string &method,
+               Tol tol) -> py::object {
                 if (py::isinstance<ContSet>(S)) {
-                    return E.contains(py::cast<const ContSet &>(S), method, tol);
+                    return py::bool_(E.contains(py::cast<const ContSet &>(S), method, tol));
                 }
-                return E.contains(point_of(S, "the points"), method, tol);
+                return values(E.contains(point_of(S, "the points"), method, tol));
             },
             py::arg("S"), py::arg("method") = "exact", py::arg("tol") = py::none(),
             docs::EmptySet_contains_2)

@@ -16,11 +16,8 @@
 // Syntax:
 //           v = sys.verify(X0_poly, U, t_final, options, specs, points, rng);
 //           v = sys.verify(X0_poly, U, t_final, options, specs, points, rng, split);
-//           v = sys.verify(X0, U, t_final, options, specs, points, rng);
 //           v = sys.verify(X0, U, t_final, options, specs, points, rng, split);
-//           v = sys.verify(X0_poly, U, t_final, options, spec, points, rng);
 //           v = sys.verify(X0_poly, U, t_final, options, spec, points, rng, split);
-//           v = sys.verify(X0, U, t_final, options, spec, points, rng);
 //           v = sys.verify(X0, U, t_final, options, spec, points, rng, split);
 //
 // Inputs:
@@ -34,8 +31,8 @@
 //           spec - one such specification
 //           points - the number of random runs that are simulated first, at least 1
 //           rng - the random number generator of the simulated runs
-//           split - how a failing set is split: depth is the number of levels (default 0: none),
-//             max_threads the number of threads (default 8), rule the dimension a piece is cut at:
+//           split - how a failing set is split (optional): depth is the number of levels (default
+//             0: none), max_threads the number of threads (default 8), rule the dimension of a cut:
 //               sensitivity (default)   the largest radius times network sensitivity
 //               widest                  the largest radius relative to the initial set's
 //

@@ -74,7 +74,7 @@ void cart_prod_property(const std::string &b) {
                       B = test::random_con_zonotope(rng, 3, 5, 2);
     const ConZonotope P = A.cart_prod(B);
     const Tensor pa = test::sample_points(A, rng, 20), pb = test::sample_points(B, rng, 20);
-    check(P.contains(Tensor::concat({pa, pb}, 0).matrix_transpose(), "exact", 1e-7),
+    check(P.contains(Tensor::concat({pa, pb}, 0).matrix_transpose(), "exact", 1e-7).all(),
           b + ": the points of both are in the product");
     const Interval ia = A.interval(), ib = B.interval(), ip = P.interval();
     check(close(ip.inf(), Tensor::concat({ia.inf(), ib.inf()}, 0), 1e-9) &&

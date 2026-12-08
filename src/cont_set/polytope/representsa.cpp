@@ -224,7 +224,7 @@ bool aux_is_point(const Polytope &P, Tol tol) {
 /// Whether the origin is the set: it contains the origin and its box is smaller than tol.
 bool aux_is_origin(const Polytope &P, double tol) {
     const Tensor &like = P.is_h_rep() ? P.A() : P.V();
-    if (!P.contains(zeros_block(like, P.dim(), 1).squeeze(-1), "exact", tol)) {
+    if (!P.contains(zeros_block(like, P.dim(), 1).squeeze(-1), "exact", tol).all()) {
         return false;
     }
     return P.interval().norm(Tensor::Norm::two).item() <= tol;

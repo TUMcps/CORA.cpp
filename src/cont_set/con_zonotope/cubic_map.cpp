@@ -11,7 +11,6 @@
 // Syntax:
 //           cZres = cz.cubic_map(T);
 //           cZres = cz.cubic_map(T, ind);
-//           cZres = cz.cubic_map(cz2, cz3, T);
 //           cZres = cz.cubic_map(cz2, cz3, T, ind);
 //
 // Inputs:

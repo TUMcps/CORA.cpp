@@ -9,19 +9,16 @@
 //           mask = I.is_intersecting(I2, tol);
 //           mask = I.is_intersecting(I2, method);
 //           mask = I.is_intersecting(I2, method, tol);
-//           mask = I.is_intersecting(p);
-//           mask = I.is_intersecting(p, tol);
-//           mask = I.is_intersecting(p, method);
 //           mask = I.is_intersecting(p, method, tol);
 //
 // Inputs:
 //           I - an interval with bounds (batch..., elem...)
 //           I2 - an interval of the dimension of I (Error::dimension_mismatch otherwise)
 //           p - a point (..., n) of the dimension of I, a box only (Error::dimension_mismatch)
-//           method - how the test is decided; any other string is Error::wrong_value:
+//           method - how the test is decided (optional); any other string is Error::wrong_value:
 //             "exact" (default)   decided exactly
 //             "approx"            the same as "exact": the interval has one algorithm
-//           tol - how far apart the bounds may be; default: the repository tolerance
+//           tol - how far apart the bounds may be; optional, default: the repository tolerance
 //             (docs/architecture.md)
 //
 // Outputs:

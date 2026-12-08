@@ -8,11 +8,8 @@
 // Syntax:
 //           cZres = cz.convex_hull(S);
 //           cZres = cz.convex_hull(S, method);
-//           cZres = cz.convex_hull(Z);
 //           cZres = cz.convex_hull(Z, method);
-//           cZres = cz.convex_hull(I);
 //           cZres = cz.convex_hull(I, method);
-//           cZres = cz.convex_hull(p);
 //           cZres = cz.convex_hull(p, method);
 //           cZres = cz.convex_hull(others);
 //
@@ -23,7 +20,7 @@
 //           I - box of dimension n
 //           p - point (n)
 //           others - list of constrained zonotopes of dimension n; the hull of all of them and cz
-//           method - which construction builds the hull:
+//           method - which construction builds the hull (optional):
 //             "exact" (default)   the same as "exact:Raghuraman"
 //             "exact:Raghuraman"  one factor weights the sets, slack factors close the bounds
 //             "exact:Kochdumper"  three copies of the weight and the factors of each set

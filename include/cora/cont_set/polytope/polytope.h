@@ -65,6 +65,7 @@
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "cora/cont_set/empty_mask.h"
 #include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/mask.h"
 #include "cora/cont_set/set.h"
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -289,9 +290,9 @@ class Polytope : public ContSet {
     /// hull as equalities, the facets of the hull as unit-normal inequalities). Not a batch.
     Constraints constraints() const;
 
-    /// Whether the set contains the points (..., n), all of them, or a set:
-    /// "exact" (default), "exact:venum" or "exact:polymax", up to tol. Not a batch.
-    bool contains(const Tensor &p, const std::string &method = "exact",
+    /// Whether the set contains each point of p (..., N, n), or the one point (n): a mask (..., N);
+    /// method "exact" (default), "exact:venum" or "exact:polymax", up to tol. Not a batch.
+    Mask contains(const Tensor &p, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 
     /// Whether the polytope contains the set S, by the method.
@@ -561,6 +562,7 @@ class Polytope : public ContSet {
     std::vector<Outline> vertices_impl() const override;
     std::vector<std::vector<Point3>> vertices_3d_impl() const override;
     std::string display_impl() const override;
+    Mask contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const override;
 
     // the overrides of the queries and maps of the second batch
     bool is_bounded_impl() const override;

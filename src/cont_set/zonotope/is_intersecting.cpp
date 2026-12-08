@@ -7,11 +7,7 @@
 //           res = Z.is_intersecting(S);
 //           res = Z.is_intersecting(S, method);
 //           res = Z.is_intersecting(S, method, tol);
-//           res = Z.is_intersecting(I);
-//           res = Z.is_intersecting(I, method);
 //           res = Z.is_intersecting(I, method, tol);
-//           mask = Z.is_intersecting(p);
-//           mask = Z.is_intersecting(p, method);
 //           mask = Z.is_intersecting(p, method, tol);
 //
 // Inputs:
@@ -19,11 +15,11 @@
 //           S - a zonotope of dimension n
 //           I - a box of dimension n
 //           p - points (..., n), one per row
-//           method - how the intersection is decided:
+//           method - how the intersection is decided (optional):
 //             "exact" (default)   a linear program
 //             "approx"            the boxes only
-//           tol - how far S is enlarged in every coordinate; default: the repository tolerance
-//             (docs/architecture.md)
+//           tol - how far S is enlarged in every coordinate; optional, default: the repository
+//             tolerance (docs/architecture.md)
 //
 // Outputs:
 //           res - whether the sets intersect

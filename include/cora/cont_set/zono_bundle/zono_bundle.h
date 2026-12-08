@@ -49,6 +49,7 @@
 
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/mask.h"
 #include "cora/cont_set/set.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/tensor/tensor.h"
@@ -130,10 +131,10 @@ class ZonoBundle : public ContSet {
     /// The Cartesian product of a point p (n1) with a bundle.
     static ZonoBundle cart_prod(const Tensor &p, const ZonoBundle &bundle);
 
-    /// Whether the bundle contains points (..., n) (all), up to tol. The method is "exact",
-    /// "exact:zonotope", "exact:polytope" (the polytope of the bundle) or "approx" (as "exact");
-    /// not a batch.
-    bool contains(const Tensor &p, const std::string &method = "exact",
+    /// Whether the bundle contains each point of p (..., N, n), or the one point (n), up to tol: a
+    /// mask (..., N). The method is "exact", "exact:zonotope", "exact:polytope" (the polytope of
+    /// the bundle) or "approx" (as "exact"); not a batch.
+    Mask contains(const Tensor &p, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 
     /// Whether the bundle contains the zonotope S, by the method.
@@ -288,6 +289,7 @@ class ZonoBundle : public ContSet {
     std::vector<Outline> vertices_impl() const override;
     std::vector<std::vector<Point3>> vertices_3d_impl() const override;
     std::string display_impl() const override;
+    Mask contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const override;
 
     bool is_bounded_impl() const override;
     bool is_full_dim_impl(Tol tol) const override;

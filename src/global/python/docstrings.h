@@ -360,8 +360,8 @@ inline constexpr const char *ConPolyZono_split_longest_gen =
 
 // ConPolyZono_zonotope
 inline constexpr const char *ConPolyZono_zonotope =
-    "A zonotope that holds the set: the dependent and the independent generators side by "
-    "side, the constraint dropped.";
+    "A zonotope that holds the set: the dependent and the independent generators as rows of "
+    "one matrix, the constraint dropped.";
 
 // ConZonotope
 inline constexpr const char *ConZonotope =
@@ -428,8 +428,8 @@ inline constexpr const char *ConZonotope_con_poly_zono =
 
 // ConZonotope_contains
 inline constexpr const char *ConZonotope_contains =
-    "Whether the set contains the points p (..., n), a zonotope or a box, up to tol in the "
-    "norm of the set (a linear program per point). Not a batch.";
+    "Whether the set contains each point of p (..., N, n), or the one point (n), up to tol in "
+    "the norm of the set (a linear program per point): a mask (..., N). Not a batch.";
 
 // ConZonotope_convex_hull
 inline constexpr const char *ConZonotope_convex_hull =
@@ -1861,7 +1861,7 @@ inline constexpr const char *LevelSet_complement =
 
 // LevelSet_contains_2
 inline constexpr const char *LevelSet_contains_2 =
-    "Whether the level set contains the points, by the method.";
+    "Whether the level set contains each of the points, by the method.";
 
 // LevelSet_empty
 inline constexpr const char *LevelSet_empty =
@@ -2670,8 +2670,8 @@ inline constexpr const char *PolyLevelSet_compact =
 
 // PolyLevelSet_contains
 inline constexpr const char *PolyLevelSet_contains =
-    "Whether the points x (..., p) are in the box and meet every row within tol, one flag for "
-    "all of them (the test of LevelSet).";
+    "Whether each point of x (..., N, p), or the one point (p), is in the box and meets every "
+    "row within tol (the test of LevelSet): a mask (..., N).";
 
 // PolyLevelSet_get_subset
 inline constexpr const char *PolyLevelSet_get_subset =
@@ -2966,8 +2966,9 @@ inline constexpr const char *Polygon_Polygon =
 
 // Polygon_contains
 inline constexpr const char *Polygon_contains =
-    "Whether the polygon holds all the points (..., 2), one flag for all of them: some vertex "
-    "triangle of a piece holds each. Only tol = 0 is available (default: unset).";
+    "Whether the polygon holds each point of p (..., N, 2), or the one point (2): some vertex "
+    "triangle of a piece holds it. A mask (..., N). Only tol = 0 is available (default: "
+    "unset).";
 
 // Polygon_convex_hull
 inline constexpr const char *Polygon_convex_hull =
@@ -3121,8 +3122,8 @@ inline constexpr const char *Polytope_constraints =
 
 // Polytope_contains
 inline constexpr const char *Polytope_contains =
-    "Whether the set contains the points (..., n), all of them, or a set: \"exact\" (default), "
-    "\"exact:venum\" or \"exact:polymax\", up to tol. Not a batch.";
+    "Whether the set contains each point of p (..., N, n), or the one point (n): a mask (..., "
+    "N); method \"exact\" (default), \"exact:venum\" or \"exact:polymax\", up to tol. Not a batch.";
 
 // Polytope_convex_hull
 inline constexpr const char *Polytope_convex_hull =
@@ -3894,9 +3895,9 @@ inline constexpr const char *ZonoBundle_con_zonotope =
 
 // ZonoBundle_contains
 inline constexpr const char *ZonoBundle_contains =
-    "Whether the bundle contains points (..., n) (all), up to tol. The method is \"exact\", "
-    "\"exact:zonotope\", \"exact:polytope\" (the polytope of the bundle) or \"approx\" (as "
-    "\"exact\"); not a batch.";
+    "Whether the bundle contains each point of p (..., N, n), or the one point (n), up to "
+    "tol: a mask (..., N). The method is \"exact\", \"exact:zonotope\", \"exact:polytope\" (the "
+    "polytope of the bundle) or \"approx\" (as \"exact\"); not a batch.";
 
 // ZonoBundle_empty
 inline constexpr const char *ZonoBundle_empty =

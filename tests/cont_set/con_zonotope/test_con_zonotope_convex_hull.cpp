@@ -89,12 +89,12 @@ void convex_hull_property(const std::string &b) {
         const ConZonotope R = A.convex_hull(B), K = A.convex_hull(B, "exact:Kochdumper");
         const Tensor pa = test::sample_points(A, rng, 15), pb = test::sample_points(B, rng, 15);
         const Tensor ra = pa.matrix_transpose(), rb = pb.matrix_transpose();
-        check(R.contains(ra, "exact", 1e-7) && R.contains(rb, "exact", 1e-7),
+        check(R.contains(ra, "exact", 1e-7).all() && R.contains(rb, "exact", 1e-7).all(),
               b + ": Raghuraman holds both");
-        check(K.contains(ra, "exact", 1e-7) && K.contains(rb, "exact", 1e-7),
+        check(K.contains(ra, "exact", 1e-7).all() && K.contains(rb, "exact", 1e-7).all(),
               b + ": Kochdumper holds both");
         // a midpoint of two points is in the hull, and the two methods have the same box
-        check(R.contains((ra + rb) * 0.5, "exact", 1e-7), b + ": midpoints are in the hull");
+        check(R.contains((ra + rb) * 0.5, "exact", 1e-7).all(), b + ": midpoints are in the hull");
         check(close(R.interval().inf(), K.interval().inf(), 1e-7) &&
                   close(R.interval().sup(), K.interval().sup(), 1e-7),
               b + ": the same box by both methods");

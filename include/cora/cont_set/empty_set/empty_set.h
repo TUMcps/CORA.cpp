@@ -40,6 +40,7 @@
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/dimension_set.h"
 #include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/mask.h"
 #include "cora/cont_set/set.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
@@ -94,12 +95,12 @@ class EmptySet : public detail::DimensionSet {
         return contains(S, tol);
     }
 
-    /// Whether the empty set contains the points p (..., N, n): true exactly if there are none (N =
-    /// 0), one flag for all of them.
-    bool contains(const Tensor &p, Tol tol = std::nullopt) const;
+    /// Whether the empty set contains the points p (..., N, n), or one point (n): no point is, so
+    /// every flag of the mask (..., N) is 0 (0-d for one point).
+    Mask contains(const Tensor &p, Tol tol = std::nullopt) const;
 
     /// As above, with a method that is checked and changes nothing.
-    bool contains(const Tensor &p, const std::string &method, Tol tol = std::nullopt) const {
+    Mask contains(const Tensor &p, const std::string &method, Tol tol = std::nullopt) const {
         detail::check_predicate_method(method, "contains");
         return contains(p, tol);
     }
@@ -172,6 +173,7 @@ class EmptySet : public detail::DimensionSet {
     std::vector<Outline> vertices_impl() const override;
     std::vector<std::vector<Point3>> vertices_3d_impl() const override;
     std::string display_impl() const override;
+    Mask contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const override;
     Set linear_map_impl(const Tensor &M) const override;
     Set translate_impl(const Tensor &v) const override;
     Set compact_impl(const std::optional<std::string> &method, Tol tol) const override;

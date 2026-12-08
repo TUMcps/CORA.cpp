@@ -7,7 +7,6 @@
 // Syntax:
 //           Zres = Z.cubic_map(T);
 //           Zres = Z.cubic_map(T, ind);
-//           Zres = Z.cubic_map(Z2, Z3, T);
 //           Zres = Z.cubic_map(Z2, Z3, T, ind);
 //
 // Inputs:

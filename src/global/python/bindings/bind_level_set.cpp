@@ -105,11 +105,12 @@ void bind_level_set(py::module_ &m) {
         // contains takes points or a box
         .def(
             "contains",
-            [](const LevelSet &L, const py::object &S, const std::string &method, Tol tol) {
+            [](const LevelSet &L, const py::object &S, const std::string &method,
+               Tol tol) -> py::object {
                 if (py::isinstance<Interval>(S)) {
-                    return L.contains(py::cast<Interval>(S), method, tol);
+                    return py::bool_(L.contains(py::cast<Interval>(S), method, tol));
                 }
-                return L.contains(point_of(S, "the points"), method, tol);
+                return values(L.contains(point_of(S, "the points"), method, tol));
             },
             py::arg("S"), py::arg("method") = "exact", py::arg("tol") = py::none(),
             docs::LevelSet_contains_2)

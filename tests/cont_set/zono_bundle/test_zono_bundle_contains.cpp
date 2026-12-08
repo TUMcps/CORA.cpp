@@ -47,8 +47,13 @@ void points(const std::string &b) {
         check(!bundle.contains(vec({5.0, 0.0}), method), b + ": outside, " + method);
     }
     const Tensor two_points = Tensor({{0.5, 0.5}, {0.25, 0.75}});
-    check(bundle.contains(two_points), b + ": all rows must be inside");
-    check(!bundle.contains(Tensor({{0.5, 0.5}, {5.0, 5.0}})), b + ": one row outside");
+    check(bundle.contains(two_points).all(), b + ": all rows must be inside");
+    check(!bundle.contains(Tensor({{0.5, 0.5}, {5.0, 5.0}})).all(), b + ": one row outside");
+    const Tensor mixed = Tensor({{0.5, 0.5}, {5.0, 5.0}, {-0.5, -0.5}, {0.25, 0.75}});
+    for (const char *method : {"exact", "exact:zonotope", "exact:polytope"}) {
+        check(test::close(bundle.contains(mixed, method).tensor(), {1.0, 0.0, 0.0, 1.0}),
+              b + ": a flag per point, " + method);
+    }
     check(bundle.contains(vec({1.0 + 1e-15, 0.5})),
           b + ": a point on the border, up to the tolerance");
     check(!bundle.contains(vec({1.001, 0.5}), "exact", 1e-6), b + ": beyond the tolerance");
@@ -81,8 +86,8 @@ void sampled_points(const std::string &b) {
     Tensor x0, y0;
     const ZonoBundle bundle = test::random_zono_bundle(rng, 3, 3, 4, &x0);
     const Tensor points = test::bundle_points(bundle, rng, 10, x0);
-    check(bundle.contains(points) && bundle.contains(points, "exact:zonotope") &&
-              bundle.contains(points, "exact:polytope"),
+    check(bundle.contains(points).all() && bundle.contains(points, "exact:zonotope").all() &&
+              bundle.contains(points, "exact:polytope").all(),
           b + ": sampled points");
     const Zonotope other = test::random_zono_bundle(rng, 3, 1, 4, &y0).zonotopes()[0];
     check(bundle.contains(bundle.intersect(other)) &&

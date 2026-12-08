@@ -39,6 +39,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/level_set/level_set.h"
+#include "cora/cont_set/mask.h"
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
@@ -108,9 +109,9 @@ class PolyLevelSet {
     /// last to the first (PolyZonotope::compact_gens of lhs).
     PolyLevelSet compact() const;
 
-    /// Whether the points x (..., p) are in the box and meet every row within tol, one flag for all
-    /// of them (the test of LevelSet).
-    bool contains(const Tensor &x, Tol tol = std::nullopt) const;
+    /// Whether each point of x (..., N, p), or the one point (p), is in the box and meets every
+    /// row within tol (the test of LevelSet): a mask (..., N).
+    Mask contains(const Tensor &x, Tol tol = std::nullopt) const;
 
     /// `a` copies of the rows, copy j on the j-th block of factors.
     PolyLevelSet copies(int64_t a) const;

@@ -114,7 +114,7 @@ class Polygon(unittest.TestCase):
         self.assertTrue(L.isequal(L))
         X = L.rand_point(50, cora.Rng(3))
         self.assertEqual(X.shape, (50, 2))
-        self.assertTrue(L.contains(X))
+        self.assertTrue(np.all(L.contains(X)))
 
     def test_plot_draws_the_union(self):
         fig, ax = plt.subplots()

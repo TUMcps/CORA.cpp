@@ -9,9 +9,7 @@
 // Syntax:
 //           res = cz.isequal(S);
 //           res = cz.isequal(S, tol);
-//           res = cz.isequal(Z);
 //           res = cz.isequal(Z, tol);
-//           res = cz.isequal(I);
 //           res = cz.isequal(I, tol);
 //
 // Inputs:
@@ -19,7 +17,7 @@
 //           S - constrained zonotope
 //           Z - zonotope
 //           I - box
-//           tol - what counts as equal (as within_tol); default: the repository tolerance
+//           tol - what counts as equal (as within_tol); optional, default: the repository tolerance
 //
 // Outputs:
 //           res - true if both sets are equal
@@ -86,7 +84,7 @@ bool aux_same_columns(const Tensor &M1, const Tensor &M2, double tol) {
 
 /// Whether all points of P (n, K) are in the set up to tol; the empty list is.
 bool aux_holds(const ConZonotope &cz, const Tensor &P, double tol) {
-    return P.shape().back() == 0 || cz.contains(P.matrix_transpose(), "exact", tol);
+    return P.shape().back() == 0 || cz.contains(P.matrix_transpose(), "exact", tol).all();
 }
 
 /// Whether two single nonempty sets of one dimension are equal.

@@ -73,7 +73,7 @@ void bind_polygon(py::module_ &m) {
         .def(
             "contains",
             [](const Polygon &pgon, const py::object &p, Tol tol) {
-                return pgon.contains(point_of(p, "the points"), tol);
+                return values(pgon.contains(point_of(p, "the points"), tol));
             },
             py::arg("p"), py::arg("tol") = py::none(), docs::Polygon_contains)
         .def("is_intersecting", &Polygon::is_intersecting, py::arg("S"),

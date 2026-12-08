@@ -43,6 +43,7 @@
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/dimension_set.h"
 #include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/mask.h"
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/cont_set/set.h"
 #include "cora/global/expr.h"
@@ -113,12 +114,12 @@ class LevelSet : public detail::DimensionSet {
     /// The complement of a single constraint with '<' or '<=': -f < 0 or -f <= 0.
     LevelSet complement() const;
 
-    /// Whether all points (..., n) together satisfy every constraint: f_i < tol for '<' and '<='
-    /// (up to within_tol), |f_i| <= tol for '=='. One flag for all points.
-    bool contains(const Tensor &points, Tol tol = std::nullopt) const;
+    /// Whether each point of points (..., N, n), or the one point (n), satisfies every constraint:
+    /// f_i < tol for '<' and '<=' (up to within_tol), |f_i| <= tol for '=='. A mask (..., N).
+    Mask contains(const Tensor &points, Tol tol = std::nullopt) const;
 
-    /// Whether the level set contains the points, by the method.
-    bool contains(const Tensor &points, const std::string &method, Tol tol = std::nullopt) const {
+    /// Whether the level set contains each of the points, by the method.
+    Mask contains(const Tensor &points, const std::string &method, Tol tol = std::nullopt) const {
         detail::check_predicate_method(method, "contains");
         return contains(points, tol);
     }
@@ -179,6 +180,7 @@ class LevelSet : public detail::DimensionSet {
     std::vector<Outline> vertices_impl() const override;
     std::vector<std::vector<Point3>> vertices_3d_impl() const override;
     std::string display_impl() const override;
+    Mask contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const override;
     Set lift_impl(int64_t N, const std::vector<int64_t> &proj) const override;
 };
 

@@ -30,8 +30,13 @@ int main() {
         // unit circle x_0^2 + x_1^2 = 1 intersected with [-1, 1]^2
         const PolyLevelSet circle(Tensor::from_data({1.0, 1.0}, {1, 2}),
                                   Tensor::from_data({1.0}, {1}), {{2, 0}, {0, 2}}, 2);
-        check(circle.contains(Tensor::from_data({1.0, 0.0, 0.0, -1.0}, {2, 2})),
+        check(circle.contains(Tensor::from_data({1.0, 0.0, 0.0, -1.0}, {2, 2})).all(),
               b + ": points on circle in unit box");
+        check(
+            test::close(
+                circle.contains(Tensor::from_data({1.0, 0.0, 0.0, 0.0, 2.0, 0.0}, {3, 2})).tensor(),
+                {1.0, 0.0, 0.0}),
+            b + ": a flag per point");
         check(!circle.contains(Tensor::from_data({0.0, 0.0}, {1, 2})),
               b + ": point inside box violating equation");
         // x_0 = 1: the point (1, -0.5) meets it, x_1 is free
@@ -51,11 +56,18 @@ int main() {
               b + ": point outside tighter tol");
         // empty system accepts all points in [-1, 1]^p and rejects outside [-1, 1]^p
         const PolyLevelSet empty = PolyLevelSet::none(line.b(), 2);
-        check(empty.contains(Tensor::from_data({-1.0, 1.0, 0.25, -0.5}, {2, 2})),
+        // a flag per point of the empty system
+        check(empty.contains(Tensor::from_data({-1.0, 1.0, 0.25, -0.5}, {2, 2})).all(),
               b + ": empty system accepts unit box");
+        // the flags of a point inside and one outside
+        check(test::close(empty.contains(Tensor::from_data({-1.0, 1.0, 1.2, 0.0}, {2, 2})).tensor(),
+                          {1.0, 0.0}),
+              b + ": empty system, a flag per point");
+        // outside the box, and no points
         check(!empty.contains(Tensor::from_data({1.2, 0.0}, {1, 2})),
               b + ": empty system rejects outside box");
-        check(empty.contains(Tensor::zeros({0, 2})), b + ": empty batch is contained");
+        check(empty.contains(Tensor::zeros({0, 2})).tensor().numel() == 0,
+              b + ": no points, no flags");
     });
 
     const PolyLevelSet p(Tensor::from_data({1.0}, {1, 1}), Tensor::from_data({0.5}, {1}), {{1}}, 1);

@@ -17,10 +17,8 @@
 // Syntax:
 //           R = sys.reach(X0, U, t_final, options);
 //           R = sys.reach(X0, U, t_final, options, spec);
-//           R = sys.reach(X0_poly, U, t_final, options);
 //           R = sys.reach(X0_poly, U, t_final, options, spec);
 //           R = sys.reach(X0, U, t_final, options, specs);
-//           R = sys.reach(X0_poly, U, t_final, options, specs);
 //
 // Inputs:
 //           sys - a plant with n states controlled by a neural network, with e external inputs
@@ -32,7 +30,7 @@
 //             zonotope_order, tensor_order, error_order, intermediate_order, linear_step,
 //             error_bound) and the network's options (NnOptions)
 //           spec - a specification that holds on a time window; without a time, on the whole
-//             horizon
+//             horizon; optional
 //           specs - a list of such specifications, all of which must hold
 //
 // Outputs:

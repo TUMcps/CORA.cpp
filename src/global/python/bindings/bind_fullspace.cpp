@@ -54,8 +54,12 @@ void bind_fullspace(py::module_ &m) {
         // the queries take points or boxes
         .def(
             "contains",
-            [](const Fullspace &F, const py::object &S, const std::string &method, Tol tol) {
-                return F.contains(operand_set(S).get(), method, tol);
+            [](const Fullspace &F, const py::object &S, const std::string &method,
+               Tol tol) -> py::object {
+                if (py::isinstance<ContSet>(S)) {
+                    return py::bool_(F.contains(operand_set(S).get(), method, tol));
+                }
+                return values(F.contains(point_of(S, "the points"), method, tol));
             },
             py::arg("S"), py::arg("method") = "exact", py::arg("tol") = py::none(),
             docs::Fullspace_contains_2)

@@ -88,9 +88,9 @@ Tensor Ellipsoid::distance(const Tensor &p) const {
     const Tensor weight =
         Tensor::where(kept, s.ones_like().divide(Tensor::where(kept, s, s.ones_like())),
                       s.full_like(s.shape(), 1.0 / tol_));
-    // 5. the points as columns (n, N), the measures back in the shape of the points
+    // 5. the shape of the measures: that of the points without their last axis
     const Shape batch(std::vector<int64_t>(p.shape().begin(), p.shape().end() - 1));
-    // 6. the points as columns
+    // 6. the points (N, n) are rows; the kernel takes one point per column (n, N)
     const Tensor P = p.reshape({p.numel() / dim(), dim()}).matrix_transpose();
     // 7. the deviations in the basis
     const Tensor w = usv[0].matrix_transpose().matmul(P - q_.expand_dims(-1));

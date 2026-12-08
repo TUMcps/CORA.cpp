@@ -69,10 +69,10 @@ void plus_property(const std::string &b) {
     const ZonoBundle zono_bundle = test::random_zono_bundle(rng, 3, 2, 3, &common);
     const Zonotope W = Zonotope::generate_random(rng, 3);
     const Tensor x = test::bundle_points(zono_bundle, rng, 10, common), w = W.rand_point(10, rng);
-    check(zono_bundle.plus(W).contains(x + w), b + ": the sums are inside");
+    check(zono_bundle.plus(W).contains(x + w).all(), b + ": the sums are inside");
     const ZonoBundle other = test::random_zono_bundle(rng, 3, 2, 3, &common);
     const Tensor y = test::bundle_points(other, rng, 10, common);
-    check(zono_bundle.plus(other).contains(x + y),
+    check(zono_bundle.plus(other).contains(x + y).all(),
           b + ": the sums of two bundles' points are inside");
 }
 

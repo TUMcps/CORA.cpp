@@ -16,7 +16,6 @@
 //           y = nn.evaluate(x);
 //           Y = nn.evaluate(X);
 //           Y = nn.evaluate(X, options);
-//           y = nn.evaluate(X_poly_zonotope);
 //           y = nn.evaluate(X_poly_zonotope, options);
 //           XY = nn.evaluate_with_input(X);
 //
@@ -25,8 +24,8 @@
 //           x - points, one per row (N, in)
 //           X - a zonotope or polynomial zonotope of dimension in (a zonotope may be a batch)
 //           options - the approximation of the activations: poly_method, regression_error, the
-//             order per neuron, whether the errors are independent generators, the generator
-//             limits (defaults: singh, extremum, order 1, independent, no limit)
+//             order per neuron, whether the errors are independent generators, the generator limits
+//             (optional, defaults: singh, extremum, order 1, independent, no limit)
 //           X_poly_zonotope - a polynomial zonotope of dimension in
 //
 // Outputs:

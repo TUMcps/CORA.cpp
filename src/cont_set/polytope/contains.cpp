@@ -5,31 +5,30 @@
 // up to tol (within_tol). A polytope with vertices counts as its points: it holds a point if it is
 // a vertex up to tol or a convex combination of the vertices (a linear program), and a set is
 // tested on the halfspaces of P. R^n holds everything and is held only by itself; the empty set
-// holds nothing but the empty set. In one dimension a set is its two bounds. Only the verdict is
-// returned, no certificate and no scaling. Not a batch.
+// holds nothing but the empty set. In one dimension a set is its two bounds. Points are decided one
+// by one, a flag each. Only the verdict is returned, no certificate and no scaling. Not a batch.
 //
 // Syntax:
-//           res = P.contains(p);
-//           res = P.contains(p, method);
-//           res = P.contains(p, method, tol);
-//           res = P.contains(S);
-//           res = P.contains(S, method);
+//           mask = P.contains(p);
+//           mask = P.contains(p, method);
+//           mask = P.contains(p, method, tol);
 //           res = P.contains(S, method, tol);
 //
 // Inputs:
 //           P - polytope of dimension n, not a batch
-//           p - points (..., n), one per row
+//           p - points (..., N, n), or one point (n)
 //           S - a set of dimension n with a support function: a box, a zonotope, a polytope, ...
-//           method - how containment is decided:
+//           method - how containment is decided (optional):
 //             "exact" (default)   by the form of the polytope
 //             "exact:venum"       with the vertices of P
 //             "exact:polymax"     with the halfspaces of P
 //             "approx"            as "exact" for a box or a zonotope, else Error::not_supported
-//           tol - how far a point or a set may lie outside, absolute; default: the repository
-//             tolerance
+//           tol - how far a point or a set may lie outside, absolute; optional, default: the
+//             repository tolerance
 //
 // Outputs:
-//           res - true if all points (the whole set) are in P
+//           mask - one flag per point (..., N), or one flag (...) for a point (n)
+//           res - true if the whole set S is in P
 //
 // See also: Polytope::intersect, ConZonotope::contains
 
@@ -46,6 +45,7 @@
 #include "cont_set/polytope/private/priv.h"
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/mask.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
@@ -58,6 +58,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <vector>
 
 namespace cora::sets {
 
@@ -78,50 +79,80 @@ void aux_check_method(const std::string &method) {
 /// Whether every entry of a 0/1 mask is 1 (true for none).
 bool aux_all(const Tensor &mask) { return mask.numel() == 0 || mask.min().item() == 1.0; }
 
-/// Whether the points (N, n), one per row, satisfy the halfspaces up to tol: the offsets of the
-/// rows are at most tol, those of the equalities at most tol in magnitude (A x on columns).
-bool aux_points_in_halfspaces(const Polytope::Constraints &C, const Tensor &points, double tol) {
+/// The shape of the points p (..., N, n) without their last axis: that of the flags.
+Shape aux_batch(const Tensor &p) {
+    Shape batch = p.shape();
+    batch.pop_back();
+    return batch;
+}
+
+/// The flags of the points (N, n), one per row, against the halfspaces up to tol: 1 where the
+/// offsets of the rows are at most tol and those of the equalities at most tol in magnitude
+/// (A x on columns).
+Tensor aux_flags_in_halfspaces(const Polytope::Constraints &C, const Tensor &points, double tol) {
     const Tensor p = points.matrix_transpose();
-    if (C.b.numel() > 0 &&
-        !aux_all(
-            (C.A.matmul(p) - C.b.expand_dims(-1)).scalar_op(Tensor::Binary::less_equal, tol))) {
-        return false;
+    Tensor flags = points.full_like(Shape{points.size(0)}, 1.0);
+    if (C.b.numel() > 0) {
+        flags = flags.minimum((C.A.matmul(p) - C.b.expand_dims(-1))
+                                  .scalar_op(Tensor::Binary::less_equal, tol)
+                                  .min(-2));
     }
-    return C.be.numel() == 0 || aux_all((C.Ae.matmul(p) - C.be.expand_dims(-1))
-                                            .abs()
-                                            .scalar_op(Tensor::Binary::less_equal, tol));
+    if (C.be.numel() > 0) {
+        flags = flags.minimum((C.Ae.matmul(p) - C.be.expand_dims(-1))
+                                  .abs()
+                                  .scalar_op(Tensor::Binary::less_equal, tol)
+                                  .min(-2));
+    }
+    return flags;
+}
+
+/// Whether the points (N, n) satisfy the halfspaces up to tol.
+bool aux_points_in_halfspaces(const Polytope::Constraints &C, const Tensor &points, double tol) {
+    return aux_all(aux_flags_in_halfspaces(C, points, tol));
+}
+
+/// Whether the point x is in the convex hull of the vertices of a single polytope: a vertex up to
+/// tol, or a convex combination of them.
+bool aux_point_in_vertices(const Rows &vertices, int64_t n, const Row &x, double tol) {
+    for (const Row &v : vertices) {
+        bool same = true;
+        for (int64_t i = 0; i < n; ++i) {
+            same = same && within_tol(x[i], v[i], tol);
+        }
+        if (same) {
+            return true;
+        }
+    }
+    return priv_in_hull(vertices, x);
 }
 
 /// Whether the points (N, n) are in the convex hull of the vertices of a single polytope.
 bool aux_points_in_vertices(const Rows &vertices, int64_t n, const Tensor &p, double tol) {
     const Rows points = priv_host_points(p);
     for (const Row &x : points) {
-        bool vertex = false;
-        for (const Row &v : vertices) {
-            bool same = true;
-            for (int64_t i = 0; i < n; ++i) {
-                same = same && within_tol(x[i], v[i], tol);
-            }
-            vertex = vertex || same;
-        }
-        if (!vertex && !priv_in_hull(vertices, x)) {
+        if (!aux_point_in_vertices(vertices, n, x, tol)) {
             return false;
         }
     }
     return true;
 }
 
-/// Whether the points (N, n) are in P by the routes of a point cloud: the halfspaces if P has
-/// them, else the vertices.
-bool aux_points_in_polytope(const Polytope &P, const Tensor &p, double tol) {
+/// The flags of the points (N, n) against the polytope P by the routes of a point cloud: the
+/// halfspaces if P has them, else the vertices.
+Tensor aux_flags_in_polytope(const Polytope &P, const Tensor &p, double tol) {
     if (P.is_h_rep()) {
-        return aux_points_in_halfspaces({P.A(), P.b(), P.Ae(), P.be()}, p, tol);
+        return aux_flags_in_halfspaces({P.A(), P.b(), P.Ae(), P.be()}, p, tol);
     }
     if (P.dim() == 1) {
         const Tensor lo = P.V().min(), hi = P.V().max();
-        return aux_all(p.greater_equal(lo).multiply(p.less_equal(hi)));
+        return p.greater_equal(lo).multiply(p.less_equal(hi)).squeeze(-1);
     }
-    return aux_points_in_vertices(priv_host_points(P.V()), P.dim(), p, tol);
+    const Rows vertices = priv_host_points(P.V());
+    std::vector<double> flags;
+    for (const Row &x : priv_host_points(p)) {
+        flags.push_back(aux_point_in_vertices(vertices, P.dim(), x, tol) ? 1.0 : 0.0);
+    }
+    return Tensor::like(p, flags, Shape{p.size(0)});
 }
 
 
@@ -143,7 +174,7 @@ double aux_support(const ContSet &S, const Tensor &like, const Row &direction) {
 /// Whether the polytope contains the bounds of the 1D set S.
 bool aux_contains_hull(const Polytope &P, const ContSet &S, double tol) {
     const Interval hull = S.interval();
-    return P.contains(Tensor::stack({hull.inf(), hull.sup()}, 0), "exact", tol);
+    return P.contains(Tensor::stack({hull.inf(), hull.sup()}, 0), "exact", tol).all();
 }
 
 /// Whether the set S is inside the halfspaces C of P: its support function along each row (an
@@ -277,7 +308,7 @@ void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &li
 
 // Points ------------------------------------------------------------------------------------------
 
-bool Polytope::contains(const Tensor &p, const std::string &method, Tol tol_arg) const {
+Mask Polytope::contains(const Tensor &p, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
@@ -286,20 +317,29 @@ bool Polytope::contains(const Tensor &p, const std::string &method, Tol tol_arg)
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, aux_like(*this).dtype());
-    // 2. R^n holds every point
+    // 2. the shape of the flags: that of the points without their last axis
+    const Shape batch = aux_batch(p);
+    // 3. R^n holds every point
     if (priv_is_fullspace(*this)) {
-        return true;
+        return Mask(p.full_like(batch, 1.0));
     }
-    // 3. a single polytope
+    // 4. a single polytope
     if (is_h_rep()) {
         aux_require_single(A_);
     }
-    // 4. no point is in
+    // 5. no point to test
     if (p.numel() == 0) {
-        return true;
+        return Mask(p.full_like(batch, 1.0));
     }
-    // 5. the points as rows
-    return aux_points_in_polytope(*this, p.reshape({p.numel() / dim(), dim()}), tol);
+    // 6. the flags of the points as rows
+    const Tensor flags = aux_flags_in_polytope(*this, p.reshape({p.numel() / dim(), dim()}), tol);
+    // 7. the mask
+    return Mask(flags.reshape(batch));
+}
+
+Mask Polytope::contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const {
+    // 1. the point test of the class
+    return contains(p, method, tol);
 }
 
 

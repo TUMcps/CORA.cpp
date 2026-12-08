@@ -1,18 +1,18 @@
 """syntax_forms - the call forms that a file declares, and the ones its Syntax block lists
 
-CONTRIBUTING.md asks the Syntax block of an operation to list every way to call it: each overload
-and each trailing optional argument dropped in turn, as CORA's headers do. This module reads the
+CONTRIBUTING.md asks the Syntax block of an operation to list every overload. The first one with
+optional arguments drops them in turn; a further overload with the same optional arguments has one
+line, the full call, and Inputs says that the arguments are optional. This module reads the
 declarations of the operation named by a library file (`src/<group>/<class>/<op>.cpp`, or a Python
-module of `src/global/python/cora`), counts the forms, counts the forms the Syntax block lists, and
-reports the files that list fewer (layout.py calls `check_file`; generate_syntax_forms.py adds the
-missing forms).
+module), counts the forms and the ones the Syntax block lists, and reports the files that list fewer
+or repeat short forms (layout.py calls `check_file`).
 
 The forms of a C++ file come from the member functions (or the free functions) named like the file
 in the header of its class, in the headers that the file includes and in the headers of its folder:
-an overload with k trailing default arguments counts k + 1 forms. A file is skipped, with a reason,
-when the count cannot be read from the declarations: the constructors, a file that holds several
-operations (basic.cpp, operators.cpp, conversions.cpp), a template or variadic declaration, a
-function that is declared in no header, or a name that two classes declare.
+an overload with k trailing default arguments counts k + 1 forms, or 1 if they are repeated. A file
+is skipped, with a reason, when the count cannot be read from the declarations: the constructors, a
+file that holds several operations, a template or variadic declaration, a function that is declared
+in no header, or a name that two classes declare.
 
 Syntax:
           issues = check_file(rel_path, lines)        the Syntax problems of one file, as messages
@@ -42,23 +42,95 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 
 def check_file(path, lines, root=None):
     """The messages for a library file whose Syntax block lists fewer forms than its operation declares."""
-    found, reason = declared(path, lines, root)
-    if reason or not found:
-        return []
     block = syntax_block(lines)
     if block is None:
         return []
     listed = listed_forms(block)
-    want = sum(len(d.forms) for d in found)
+    found, reason = declared(path, lines, root)
+    if reason or not found:
+        return repeated_issues(lines, listed)
+    want = wanted(found)
     issues = []
     if len(listed) < want:
         issues.append(f"Syntax lists {len(listed)} call forms, the declarations of '{found[0].name}' have {want}: "
-                      "add one line per overload and per trailing optional argument dropped in turn")
+                      "add one line per overload; the first one with optional arguments drops them in turn")
+    issues += repeated_issues(lines, listed)
     if any(len([p for p in split_top(line, ";") if p.strip()]) > 1 for line in block):
         issues.append("Syntax lists several call forms on one line: one line per form")
-    if issues:
-        issues[-1] += " (scripts/ci/generate_syntax_forms.py rewrites the block)"
+    if len(listed) < want:
+        issues[0] += " (scripts/ci/generate_syntax_forms.py rewrites the block)"
     return issues
+
+
+def wanted(found):
+    """The number of forms that the Syntax block of these declarations lists."""
+    forms = [("static" if d.static else "", params) for d in found for params in d.typed_forms]
+    return len(forms) - len(repeated(forms))
+
+
+def repeated(calls):
+    """{index: optional arguments} of the short forms that a Syntax block leaves out: calls holds (function,
+    arguments), and an overload repeats if an earlier one of the function has shown its optional arguments."""
+    shown, out, seen = {}, {}, set()
+    for i, (name, args) in enumerate(calls):
+        if i in seen or not args:
+            continue
+        # the forms of this overload: the call with no more than its first arguments, and longer ones
+        group = [j for j in range(len(calls)) if j not in seen and calls[j][0] == name
+                 and calls[j][1][:len(args)] == args]
+        seen.update(group)
+        tails = {tuple(calls[j][1][len(args):]) for j in group}
+        if len(tails) < 2:
+            continue
+        # only the longest form stays, if the earlier overload has shown the others
+        if any(tails <= earlier for earlier in shown.get(name, [])):
+            longest = max(group, key=lambda j: len(calls[j][1]))
+            out.update({j: tuple(calls[longest][1][len(args):]) for j in group if j != longest})
+        else:
+            shown.setdefault(name, []).append(tails)
+    return out
+
+
+def calls_of(listed):
+    """(function, arguments) of each listed form; a form that is no call has no arguments."""
+    out = []
+    for text in listed:
+        found = re.match(r"^(?:.*?=\s*)?([\w:.\->\[\]]+)\((.*)\)$", text.rstrip(";").strip())
+        args = [a.strip() for a in split_top(found.group(2), ",") if a.strip()] if found else []
+        out.append((found.group(1) if found else text, args))
+    return out
+
+
+def repeated_issues(lines, listed):
+    """The messages for the short forms that are repeated, and for the arguments that Inputs must call optional."""
+    calls = calls_of(listed)
+    issues = [f"Syntax repeats the optional arguments: '{listed[i]}' is not needed, the full call of this overload is "
+              "enough" for i in repeated(calls)]
+    # an overload that shows the full call only: its optional arguments were dropped in turn above
+    tails = {}
+    for name, args in calls:
+        for other, longer in calls:
+            if args and other == name and longer[:len(args)] == args and len(longer) > len(args):
+                tails.setdefault((name, tuple(longer[len(args):])), tuple(args))
+    for (name, tail), base in tails.items():
+        alone = any(n == name and args[-len(tail):] == list(tail) and len(args) == len(base) + len(tail)
+                    and (n, args[:-len(tail)]) not in calls for n, args in calls)
+        issues += [f"Inputs says that '{arg}' is optional" for arg in tail if alone and not optional(lines, arg)]
+    return sorted(set(issues), key=issues.index)
+
+
+def optional(lines, name):
+    """Whether the Inputs entry of an argument says that it is optional (or there is no such entry)."""
+    entry = None
+    for line in lines:
+        text = re.sub(r"^//\s?|^#\s?", "", line)
+        if entry is None and re.match(rf"^\s+{re.escape(name)} - ", text):
+            entry, indent = text, len(text) - len(text.lstrip())
+        elif entry is not None:
+            if not text.strip() or len(text) - len(text.lstrip()) <= indent:
+                break
+            entry += " " + text.strip()
+    return entry is None or "optional" in entry
 
 
 def declared(path, lines, root=None):
@@ -169,6 +241,11 @@ class Decl:
             defaults += 1
         n = len(self.params)
         return [[p[0] for p in self.params[:k]] for k in range(n - defaults, n + 1)]
+
+    @property
+    def typed_forms(self):
+        """The same argument lists with the types, which tell the overloads apart."""
+        return [[p[2] for p in self.params[:len(form)]] for form in self.forms]
 
 
 def read(path):

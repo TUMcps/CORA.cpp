@@ -88,6 +88,13 @@ void aux_check_method(const std::string &method, const Tol &tol, DType dtype) {
     check_tol(tol, dtype, "contains");
 }
 
+/// Raises if the inputs of Interval::contains with a method are wrong: the method and the points.
+void aux_check_inputs(const Interval &self, const std::string &method, const Tol &tol,
+                      const Tensor &inf, const Tensor &p) {
+    aux_check_method(method, tol, inf.dtype());
+    aux_check_inputs(self, tol, inf, p);
+}
+
 } // namespace
 
 
@@ -117,11 +124,16 @@ Mask Interval::contains(const Tensor &p, const std::string &method, Tol tol) con
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_method(method, tol, inf_.dtype());
+        aux_check_inputs(*this, method, tol, inf_, p);
     }
 
     // 1. via the tolerance
     return contains(p, resolve_tol(tol, inf_.dtype()));
+}
+
+Mask Interval::contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const {
+    // 1. the point test of the class
+    return contains(p, method, tol);
 }
 
 } // namespace cora::sets

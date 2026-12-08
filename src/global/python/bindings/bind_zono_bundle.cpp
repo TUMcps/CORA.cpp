@@ -161,18 +161,19 @@ void bind_zono_bundle(py::module_ &m) {
             py::arg("N"), py::arg("rng"), py::arg("type") = "standard", docs::ZonoBundle_rand_point)
         .def(
             "contains",
-            [](const ZonoBundle &Z, const py::object &S, const std::string &method, Tol tol) {
+            [](const ZonoBundle &Z, const py::object &S, const std::string &method,
+               Tol tol) -> py::object {
                 if (py::isinstance<Zonotope>(S)) {
-                    return Z.contains(py::cast<Zonotope>(S), method, tol);
+                    return py::bool_(Z.contains(py::cast<Zonotope>(S), method, tol));
                 }
                 if (py::isinstance<Interval>(S)) {
-                    return Z.contains(py::cast<Interval>(S), method, tol);
+                    return py::bool_(Z.contains(py::cast<Interval>(S), method, tol));
                 }
                 if (py::isinstance<ZonoBundle>(S)) {
-                    return Z.contains(py::cast<ZonoBundle>(S), method, tol);
+                    return py::bool_(Z.contains(py::cast<ZonoBundle>(S), method, tol));
                 }
                 // the points
-                return Z.contains(point_of(S, "the points"), method, tol);
+                return values(Z.contains(point_of(S, "the points"), method, tol));
             },
             py::arg("S"), py::arg("method") = "exact", py::arg("tol") = py::none(),
             docs::ZonoBundle_contains)

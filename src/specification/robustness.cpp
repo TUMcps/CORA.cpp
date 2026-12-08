@@ -12,14 +12,13 @@
 // Syntax:
 //           values = robustness(spec, points);
 //           val = robustness(spec, points, times);
-//           values = robustness(specs, points);
 //           val = robustness(specs, points, times);
 //
 // Inputs:
 //           spec - a specification with a set
 //           specs - a list of specifications with sets
 //           points - the points (N, n), one per row
-//           times - the time of each point, one per point
+//           times - the time of each point, one per point; optional
 //
 // Outputs:
 //           values - the robustness of each point (N), the least over the list for a list
@@ -203,7 +202,7 @@ double aux_distance(const Halfspaces &H, const std::vector<double> &p) {
 double aux_point(const Specification &spec, const Polytope &P, const Halfspaces &H,
                  const Tensor &p) {
     const std::vector<double> x = p.data();
-    const bool inside = P.contains(p);
+    const bool inside = P.contains(p).all();
     double nearest = 0;
     if (inside) {
         nearest = std::numeric_limits<double>::infinity();

@@ -10,19 +10,16 @@
 //           mask = C.is_intersecting(p, tol);
 //           mask = C.is_intersecting(p, method);
 //           mask = C.is_intersecting(p, method, tol);
-//           res = C.is_intersecting(S);
-//           res = C.is_intersecting(S, tol);
-//           res = C.is_intersecting(S, method);
 //           res = C.is_intersecting(S, method, tol);
 //
 // Inputs:
 //           C - a capsule of dimension n
 //           p - points (..., N, n), or one point (n)
 //           S - a capsule of dimension n
-//           method - how the intersection is decided:
+//           method - how the intersection is decided (optional):
 //             "exact" (default)   decided exactly
 //             "approx"            the same as "exact": the capsule has one algorithm
-//           tol - slack on the sum of the radii; default: the repository tolerance
+//           tol - slack on the sum of the radii; optional, default: the repository tolerance
 //             (docs/architecture.md)
 //
 // Outputs:

@@ -128,14 +128,15 @@ void bind_con_zonotope(py::module_ &m) {
             py::arg("tol") = py::none(), docs::ConZonotope_is_full_dim_subspace)
         .def(
             "contains",
-            [](const ConZonotope &Z, const py::object &S, const std::string &method, Tol tol) {
+            [](const ConZonotope &Z, const py::object &S, const std::string &method,
+               Tol tol) -> py::object {
                 if (py::isinstance<Zonotope>(S)) {
-                    return Z.contains(py::cast<Zonotope>(S), method, tol);
+                    return py::bool_(Z.contains(py::cast<Zonotope>(S), method, tol));
                 }
                 if (py::isinstance<Interval>(S)) {
-                    return Z.contains(py::cast<Interval>(S), method, tol);
+                    return py::bool_(Z.contains(py::cast<Interval>(S), method, tol));
                 }
-                return Z.contains(point_of(S, "the points"), method, tol);
+                return values(Z.contains(point_of(S, "the points"), method, tol));
             },
             py::arg("S"), py::arg("method") = "exact", py::arg("tol") = py::none(),
             docs::ConZonotope_contains)

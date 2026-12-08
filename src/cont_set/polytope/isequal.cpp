@@ -9,9 +9,7 @@
 // Syntax:
 //           res = P.isequal(S);
 //           res = P.isequal(S, tol);
-//           res = P.isequal(C);
 //           res = P.isequal(C, tol);
-//           res = P.isequal(p);
 //           res = P.isequal(p, tol);
 //
 // Inputs:
@@ -20,7 +18,7 @@
 //           C - any other set of dimension n: a box, a zonotope, a constrained zonotope, a bundle,
 //             the empty set, R^n
 //           p - point (n)
-//           tol - what counts as equal (as within_tol); default: the repository tolerance
+//           tol - what counts as equal (as within_tol); optional, default: the repository tolerance
 //
 // Outputs:
 //           res - whether both describe the same set

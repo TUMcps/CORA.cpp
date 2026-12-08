@@ -46,6 +46,7 @@
 
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/mask.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/cont_set/set.h"
 #include "cora/global/tensor/tensor.h"
@@ -97,9 +98,9 @@ class Polygon : public ContSet {
 
     // Operations ----------------------------------------------------------------------------------
 
-    /// Whether the polygon holds all the points (..., 2), one flag for all of them: some vertex
-    /// triangle of a piece holds each. Only tol = 0 is available (default: unset).
-    bool contains(const Tensor &p, Tol tol = std::nullopt) const;
+    /// Whether the polygon holds each point of p (..., N, 2), or the one point (2): some vertex
+    /// triangle of a piece holds it. A mask (..., N). Only tol = 0 is available (default: unset).
+    Mask contains(const Tensor &p, Tol tol = std::nullopt) const;
 
     /// The convex hull of the pieces: the vertex polytope of the vertices of every piece, in their
     /// order.
@@ -173,6 +174,7 @@ class Polygon : public ContSet {
     std::vector<Outline> vertices_impl() const override;
     std::vector<std::vector<Point3>> vertices_3d_impl() const override;
     std::string display_impl() const override;
+    Mask contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const override;
     bool is_bounded_impl() const override;
     bool is_full_dim_impl(Tol tol) const override;
 
