@@ -3,7 +3,10 @@
 // The center of the input set becomes the constant input u_trans and the set loses it; without an
 // input set both are the origin. init_reach computes the first step and post every further one; the
 // steps cover [0, t_final] in floor(t_final / time_step) steps (up to the step-count tolerance).
-// Sets that explode are not detected.
+// Sets that explode are not detected. Raises Error::wrong_value if there is no initial set, t_final
+// not finite or below one time_step, or an invalid option; Error::dimension_mismatch if the input
+// set needs B and its m columns; Error::not_supported if a field of the problem that this system
+// does not use.
 //
 // Syntax:
 //           ReachSet<> R = sys.reach(problem, alg);
@@ -21,12 +24,6 @@
 //           R.time_interval - the set of each step over [k dt, (k+1) dt]
 //           R.time_point - with comp_time_point, X0 and the set at the end of each step; else empty
 //           R.time_step - the step size dt
-//
-// Errors:
-//           Error::wrong_value - no initial set, t_final not finite or below one time_step, or an
-//             invalid option
-//           Error::dimension_mismatch - the input set needs B and its m columns
-//           Error::not_supported - a field of the problem that this system does not use
 //
 // See also: init_reach, post, LinearSys::reach
 

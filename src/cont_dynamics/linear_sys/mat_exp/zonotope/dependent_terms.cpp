@@ -5,7 +5,8 @@
 // sq has the center r^2 (C^2 + sum_i G_i^2 / 2) and the generators r^2 (C G_i + G_i C), r^2 G_i^2 /
 // 2 and r^2 (G_i G_j + G_j G_i) for i < j (in lexicographic order), with the coefficients b_i, 2
 // b_i^2 - 1 and b_i b_j. H has the center I + C r + sq.C / 2 and the generators sq.G / 2, with G_i
-// r added to the first h of them, h the number of generators of A.
+// r added to the first h of them, h the number of generators of A. Raises Error::dimension_mismatch
+// if A is not square.
 //
 // Syntax:
 //           auto [sq, H] = mat_exp::dependent_terms(A, r);
@@ -20,9 +21,6 @@
 //           sq - r^2 M^2 for every matrix M of A or Z: an interval matrix (..., n, n), or a matrix
 //             zonotope
 //           H - I + M r + M^2 r^2 / 2: an interval matrix (..., n, n), or a matrix zonotope
-//
-// Errors:
-//           Error::dimension_mismatch - A is not square
 //
 // See also: expm_mixed, mat_exp::dependent_terms
 

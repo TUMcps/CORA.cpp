@@ -8,7 +8,9 @@
 // the terms 0 and 1 grows by less than the fraction zeta_tabs (or has not grown at all); with
 // taylor_terms it is cut after that term. W = |e^{|A| dt} - sum_{i <= k} |A|^i dt^i / i!| bounds
 // the remainder, and the same box encloses the remainder of the integral for the constant part
-// Vstat. A single system.
+// Vstat. A single system. Raises Error::dimension_mismatch if Vdyn or Vstat is not of dimension n;
+// Error::wrong_value if time_step <= 0, zeta_tabs outside [0, 1) or taylor_terms < 2;
+// Error::not_supported if A is a batch of matrices.
 //
 // Syntax:
 //           Zonotope R = sys.error_solution_adaptive(Vdyn, Vstat, time_step, zeta_tabs);
@@ -26,11 +28,6 @@
 //
 // Outputs:
 //           R - the error set, a zonotope of dimension n
-//
-// Errors:
-//           Error::dimension_mismatch - Vdyn or Vstat is not of dimension n
-//           Error::wrong_value - time_step <= 0, zeta_tabs outside [0, 1) or taylor_terms < 2
-//           Error::not_supported - A is a batch of matrices
 //
 // See also: particular_solution_time_varying, expm_remainder
 

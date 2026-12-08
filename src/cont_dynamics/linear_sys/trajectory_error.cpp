@@ -6,7 +6,9 @@
 // R0 and to t_max u) and the gap f1 - f2 of the flow at the start and at the end of the interval,
 // scaled by the time interval, add up to the zonotope E_err. For the halfspace with the normal n
 // the terms contribute the interval c_tilde, the coefficient n' A_tilde, and d_tilde = -n' u_tilde.
-// A single system.
+// A single system. Raises Error::wrong_value for a batch of matrices A, order < 1, t_min > t_max,
+// or f has not one or two entries; Error::dimension_mismatch if R0, f, u or n do not have the
+// dimension dim.
 //
 // Syntax:
 //           TrajectoryError e = sys.trajectory_error(f, u, R0, t_min, t_max, t_c, order, n);
@@ -27,11 +29,6 @@
 //           e.error - the error set E_err, a zonotope of dimension dim
 //           e.c_tilde - the interval of the coefficients c_tilde, of dimension dim
 //           e.d_tilde - the interval of the offset d_tilde, of dimension 1
-//
-// Errors:
-//           Error::wrong_value - a batch of matrices A, order < 1, t_min > t_max, or f has not one
-//             or two entries
-//           Error::dimension_mismatch - R0, f, u or n do not have the dimension dim
 //
 // See also: homogeneous_solution, expm_remainder
 

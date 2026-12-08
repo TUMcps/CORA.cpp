@@ -7,7 +7,8 @@
 // terms of A / r at the step r (see dependent_terms); the further powers are products of the
 // previous power with A. The rest is the interval matrix series (mat_exp::expm) of the box around
 // A, continued from the box of A times the box of A^k, with its remainder. The sum of the two parts
-// encloses exp(M) for every M in A.
+// encloses exp(M) for every M in A. Raises Error::dimension_mismatch if A is not square;
+// Error::wrong_value if r <= 0, intermediate_order < 2 or max_order < 0.
 //
 // Syntax:
 //           mat_exp::ExpmMixedResult R = mat_exp::expm_mixed(A, r, intermediate_order, max_order);
@@ -28,10 +29,6 @@
 //             matrix zonotopes
 //           R.powers2 - the powers of the second part, interval matrices
 //           R.remainder - the remainder box of the second part
-//
-// Errors:
-//           Error::dimension_mismatch - A is not square
-//           Error::wrong_value - r <= 0, intermediate_order < 2 or max_order < 0
 //
 // See also: expm, dependent_terms, mat_exp::expm
 

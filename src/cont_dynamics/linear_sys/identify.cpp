@@ -9,7 +9,8 @@
 // [1] with the least error. alg::SimulationFit starts at that candidate and minimizes the squared
 // error of the simulated states by Levenberg-Marquardt, the Jacobian of the exponential from Van
 // Loan's block formula (docs/cora-differences.md). The system has no constant input, so c is
-// returned apart.
+// returned apart. Raises Error::wrong_value if the trajectories have no states or times, or fewer
+// than two time points, or an option of alg is invalid.
 //
 // Syntax:
 //           LinearFit fit = LinearSys::identify(trajectories, alg::Dmd{});
@@ -21,17 +22,11 @@
 //           alg - the algorithm:
 //             alg::Dmd            the best candidate of the dynamic mode decomposition (no options)
 //             alg::SimulationFit  Levenberg-Marquardt fit of the simulated states, started at that
-//               candidate
-//               (max_iterations, default 100)
+//                                 candidate (max_iterations, default 100)
 //
 // Outputs:
 //           fit.sys - the system x' = A x + B u (no B if the data has no inputs)
 //           fit.c - the constant offset c (n)
-//
-// Errors:
-//           Error::wrong_value - the trajectories have no states or times, or fewer than two time
-//             points,
-//             or an option of alg is invalid
 //
 // See also: LinearSysDT::identify, linear_sys_dt
 //

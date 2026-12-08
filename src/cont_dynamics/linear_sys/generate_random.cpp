@@ -7,7 +7,8 @@
 // Gaussian entries. Without arguments n is drawn in 4..10, m in 1..3 and p in 1..2, the real
 // interval as [-1 - 10 a, -b] and imaginary_max as 10 c for uniform a, b, c in [0, 1]; the random
 // draws come from rng, so a seed repeats the system. imaginary_max is the smaller of |inf| and sup
-// of imaginary_interval.
+// of imaginary_interval. Raises Error::wrong_value if a dimension is below 1, or an interval is not
+// of dimension 1.
 //
 // Syntax:
 //           LinearSys sys = LinearSys::generate_random(rng);
@@ -30,9 +31,6 @@
 //
 // Outputs:
 //           sys - the system; A is (n, n), B is (n, m) and C is (p, n)
-//
-// Errors:
-//           Error::wrong_value - a dimension is below 1, or an interval is not of dimension 1
 //
 // See also: LinearSys::LinearSys
 

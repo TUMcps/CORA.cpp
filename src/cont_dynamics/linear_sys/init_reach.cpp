@@ -7,7 +7,10 @@
 // zonotope_order; 50 for alg::WrappingFree) and of the constant input B u_trans. It returns the
 // homogeneous sets, the input solution of the step, the sum of the input solutions so far (a box
 // for alg::WrappingFree, which keeps no wrapping) and the constant part, which the next steps of
-// post use. A single system, not a batch of matrices A.
+// post use. A single system, not a batch of matrices A. Raises Error::wrong_value if an input
+// without B, or an invalid option; Error::dimension_mismatch if R_init, U or u_trans do not fit n
+// or the columns of B; Error::not_supported for a batch of matrices A, or an algorithm other than
+// the two above.
 //
 // Syntax:
 //           ReachStep s = sys.init_reach(R_init, U, u_trans, alg);
@@ -20,18 +23,13 @@
 //           alg - the algorithm:
 //             alg::Standard      time_step, taylor_terms and zonotope_order of its options
 //             alg::WrappingFree  time_step and taylor_terms (zonotope_order 50); the input
-//               solutions are accumulated as a box
-//             (alg::FromStart and alg::Decomposition raise Error::not_supported)
+//                                solutions are accumulated as a box (alg::FromStart and
+//                                alg::Decomposition raise Error::not_supported)
 //
 // Outputs:
 //           s.time_interval - the reachable set over the first step
 //           s.time_point - the reachable set at the end of the first step
 //           s.state - the homogeneous sets, the input solutions and the constant part for post
-//
-// Errors:
-//           Error::wrong_value - an input without B, or an invalid option
-//           Error::dimension_mismatch - R_init, U or u_trans do not fit n or the columns of B
-//           Error::not_supported - a batch of matrices A, or an algorithm other than the two above
 //
 // See also: post, one_step, reach
 

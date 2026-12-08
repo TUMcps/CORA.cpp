@@ -6,7 +6,8 @@
 // support a batch of matrices raises Error::not_supported. B (n, m) and C (p, n) are single
 // matrices; without C the output is the state. A may be sparse (SparseMatrix): alg::Krylov uses its
 // products, every other operation its dense form. An operation takes the problem (the sets and the
-// horizon) and the algorithm (its options) apart.
+// horizon) and the algorithm (its options) apart. Raises Error::wrong_input_in_constructor if A is
+// not square, B has not the n rows of A, or C has not its n columns.
 //
 // Syntax:
 //           LinearSys sys(A);
@@ -23,10 +24,6 @@
 //
 // Outputs:
 //           sys - the system x' = A x + B u, y = C x (without B: x' = A x; without C: y = x)
-//
-// Errors:
-//           Error::wrong_input_in_constructor - A is not square, B has not the n rows of A, or C
-//             has not its n columns
 //
 // See also: cora/cont_dynamics/algorithms.h, cora/cont_dynamics/cont_dynamics.h
 

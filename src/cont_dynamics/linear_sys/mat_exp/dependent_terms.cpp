@@ -6,7 +6,7 @@
 // as an independent interval). Entry (i, j) of H is A(i, j) (r + r^2 / 2 (A(i, i) + A(j, j))) plus
 // r^2 / 2 times the terms that occur once; on the diagonal it is the exact range of a r + a^2 r^2 /
 // 2 (its minimum is -1/2 where the vertex -1/r may lie in A(i, i)). Both results are rebuilt from
-// center and radius.
+// center and radius. Raises Error::dimension_mismatch if A is not square.
 //
 // Syntax:
 //           auto [sq, H] = mat_exp::dependent_terms(A, r);
@@ -21,9 +21,6 @@
 //           sq - r^2 M^2 for every matrix M of A or Z: an interval matrix (..., n, n), or a matrix
 //             zonotope
 //           H - I + M r + M^2 r^2 / 2: an interval matrix (..., n, n), or a matrix zonotope
-//
-// Errors:
-//           Error::dimension_mismatch - A is not square
 //
 // See also: expm, expm_mixed, Zonotope overload in zonotope/dependent_terms.cpp
 

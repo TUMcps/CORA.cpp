@@ -4,7 +4,8 @@
 //
 // From the first p outputs of every run, the window of the last p outputs (oldest first) times the
 // matrices of the lags side by side gives each next output; all runs go at once. The inputs are one
-// per time point, or one per step if B_0 = 0, then the last output reads no input.
+// per time point, or one per step if B_0 = 0, then the last output reads no input. Raises
+// Error::wrong_value if the horizon does not hold the p given outputs.
 //
 // Syntax:
 //           Trajectory T = sys.simulate(y0, t_final);
@@ -20,9 +21,6 @@
 // Outputs:
 //           T - the runs at the times k dt, k = 0..K - 1, with the inputs u (M, K, m) and the
 //             outputs y (M, 1, K, q)
-//
-// Errors:
-//           Error::wrong_value - the horizon does not hold the p given outputs
 //
 // See also: compute_go, reach
 

@@ -1,6 +1,7 @@
 // initial_state - the first state of every trajectory
 //
-// The state at the first time point of the first realization of each trajectory.
+// The state at the first time point of the first realization of each trajectory. Raises
+// Error::empty_property if the trajectories have no states.
 //
 // Syntax:
 //           Tensor x0 = T.initial_state();
@@ -10,9 +11,6 @@
 //
 // Outputs:
 //           x0 - the initial states, one row per trajectory (M, n)
-//
-// Errors:
-//           Error::empty_property - the trajectories have no states
 //
 // See also: points_at, trajectory
 

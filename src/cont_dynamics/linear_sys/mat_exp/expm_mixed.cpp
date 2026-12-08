@@ -5,7 +5,9 @@
 //
 // k is the intermediate order. The terms up to order 2 are the dependent terms of [A] / r at the
 // step r (see dependent_terms); the rest is expm continued from [A] [A]^k, the power of order k +
-// 1, with its remainder. The sum of the two parts encloses exp(M) for every M in [A].
+// 1, with its remainder. The sum of the two parts encloses exp(M) for every M in [A]. Raises
+// Error::dimension_mismatch if A is not square; Error::wrong_value if r is zero, or
+// intermediate_order < 2.
 //
 // Syntax:
 //           mat_exp::ExpmMixedResult R = mat_exp::expm_mixed(A, r, intermediate_order, max_order);
@@ -26,10 +28,6 @@
 //             matrix zonotopes
 //           R.powers2 - the powers of the second part, interval matrices
 //           R.remainder - the remainder box of the second part
-//
-// Errors:
-//           Error::dimension_mismatch - A is not square
-//           Error::wrong_value - r is zero, or intermediate_order < 2
 //
 // See also: expm, dependent_terms
 

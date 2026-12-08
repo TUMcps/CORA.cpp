@@ -5,7 +5,11 @@
 // u becomes (M, K_u, m), x and y (M, S, K, .); K is the most time points of any array, t is made
 // from the sampling time if it is not given, and the sampling time is the mean step of t. K_u is K
 // or K - 1, x holds every time point or only the first, y every time point, the realizations of a
-// trajectory start from one state, t increases and agrees with the sampling time.
+// trajectory start from one state, t increases and agrees with the sampling time. Raises
+// Error::wrong_input_in_constructor if none of u, x and y is given, an array of too many axes, a
+// count that does not fit (K_u, K_x, M, S), realizations that start from different states, t that
+// is decreasing or negative or of other length than K, a sampling time that does not match t, or no
+// points or too few outputs in from_points.
 //
 // Syntax:
 //           Trajectory T(u, x, y);
@@ -22,8 +26,7 @@
 //           u - the nominal inputs (M, K_u, m) with K_u = K or K - 1, or one trajectory (K_u, m);
 //             default: none
 //           x - the states (M, S, K_x, n) with K_x = K or 1 (only the initial state), or one run
-//             (K, n);
-//             default: none
+//             (K, n); default: none
 //           y - the outputs (M, S, K, p), or one run (K, p); default: none
 //           t - the time vector (K), nonnegative and increasing; default: from time_step
 //           time_step - the sampling time; default: the mean step of t
@@ -37,15 +40,6 @@
 //           S - the trajectories of all parts as one object, the shorter ones padded with NaN
 //           R - the trajectories of the points: one per row and leading index, each with one
 //             realization
-//
-// Errors:
-//           Error::wrong_input_in_constructor - none of u, x and y, an array of too many axes, a
-//             count that
-//             does not fit (K_u, K_x, M, S), realizations that start from different states, t that
-//               is
-//             decreasing or negative or of other length than K, a sampling time that does not match
-//               t,
-//             or no points or too few outputs in from_points
 //
 // See also: concat, uniform_time_step
 

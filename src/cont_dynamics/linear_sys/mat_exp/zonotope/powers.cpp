@@ -1,7 +1,9 @@
 // powers - the powers of a square matrix zonotope from a given order
 //
 // The initial power, then each next one the previous power times A from the right
-// (Zonotope::matmul). A maximal order below the initial order gives the initial power only.
+// (Zonotope::matmul). A maximal order below the initial order gives the initial power only. Raises
+// Error::dimension_mismatch if A or initial_power is not square, or they differ in size;
+// Error::wrong_value if initial_order < 1.
 //
 // Syntax:
 //           std::vector<Interval> P = mat_exp::powers(A, max_order);
@@ -23,10 +25,6 @@
 //           P - P[k] is the interval matrix power of order initial_order + k, up to max_order (at
 //             least the first)
 //           Q - Q[k] is the matrix zonotope power of order initial_order + k, up to max_order
-//
-// Errors:
-//           Error::dimension_mismatch - A or initial_power is not square, or they differ in size
-//           Error::wrong_value - initial_order < 1
 //
 // See also: matrix_power, Zonotope::matmul
 

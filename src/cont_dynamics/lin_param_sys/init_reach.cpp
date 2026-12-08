@@ -6,7 +6,9 @@
 // M1 + M2 is the series of e^{A dt} (M1 the matrix zonotope part with the center of the rest, M2
 // the rest around its center), RV the input solution, Rt the part of the constant input and Cu its
 // curvature; both sets are reduced to zonotope_order. The mappings (priv_mapping_matrix, priv_tie,
-// priv_input_solution) are computed once and kept in the step for post.
+// priv_input_solution) are computed once and kept in the step for post. Raises
+// Error::dimension_mismatch if R_init is not one zonotope of dimension n, or U or u_trans do not
+// have the m columns of B; Error::wrong_value for an invalid option.
 //
 // Syntax:
 //           LinParamStep R = sys.init_reach(R_init, U, u_trans, alg);
@@ -23,12 +25,6 @@
 //           R.time_interval - the set over the first step
 //           R.time_point - the set at the end of the step, if comp_time_point
 //           R.mappings - the mappings of the step size, for post
-//
-// Errors:
-//           Error::dimension_mismatch - R_init is not one zonotope of dimension n, or U or u_trans
-//             do not
-//             have the m columns of B
-//           Error::wrong_value - an invalid option
 //
 // See also: post, reach
 

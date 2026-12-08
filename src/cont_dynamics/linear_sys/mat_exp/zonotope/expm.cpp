@@ -1,7 +1,8 @@
 // expm - the enclosure of the matrix exponential of a matrix zonotope
 //
 // The enclosure is expm_independent: the powers are independent products, the dependency between
-// the factors is not kept.
+// the factors is not kept. Raises Error::dimension_mismatch if A is not square, Error::wrong_value
+// if max_order is negative.
 //
 // Syntax:
 //           mat_exp::ExpmResult R = mat_exp::expm(A);
@@ -27,10 +28,6 @@
 //             R.first_order - the order of the first stored power
 //             R.remainder - the remainder box
 //           E - the enclosure of exp(M) for every matrix M of Z, a matrix zonotope
-//
-// Errors:
-//           Error::dimension_mismatch - A is not square
-//           Error::wrong_value - max_order is negative
 //
 // See also: expm_independent, expm_mixed
 

@@ -1,7 +1,8 @@
 // output_set - the output sets y = C x of reachable sets of the states
 //
 // Every time-interval and time-point set is mapped by the output matrix C; the step size is kept.
-// Without C the outputs are the states and the sets are returned as they are.
+// Without C the outputs are the states and the sets are returned as they are. Raises
+// Error::dimension_mismatch if a set of R is not of dimension n.
 //
 // Syntax:
 //           ReachSet<> Y = sys.output_set(R);
@@ -12,9 +13,6 @@
 //
 // Outputs:
 //           Y - the sets C X for every set X of R (R itself without C), zonotopes of dimension p
-//
-// Errors:
-//           Error::dimension_mismatch - a set of R is not of dimension n
 //
 // See also: reach
 

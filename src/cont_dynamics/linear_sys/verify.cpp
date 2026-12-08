@@ -4,7 +4,11 @@
 // specifications are safe sets and unsafe sets over the outputs; they are given by halfspaces whose
 // normals have the dimension of the output. A falsifying initial state is returned if a
 // specification is hit. The adaptive algorithms refine the step size until the outer and the inner
-// approximation decide.
+// approximation decide. Raises Error::not_supported for a batch of systems, a specification of
+// another type, or an unsafe set of more than one halfspace for alg::ReachAvoidSupportFunction;
+// Error::wrong_value if there is no initial set or input set, t_final not positive and finite, no
+// specification, a normal that is zero or not of the output dimension, or a nonzero input set
+// without B; Error::dimension_mismatch if the initial set or the input set has the wrong dimension.
 //
 // Syntax:
 //           VerifyResult res = sys.verify(problem, specs, alg);
@@ -17,15 +21,14 @@
 //               without B
 //             t_final - the time horizon, positive and finite
 //           specs - the specifications over the outputs, safe sets and unsafe sets (at least one);
-//             custom
-//             specifications, logic and invariants raise Error::not_supported
+//             custom specifications, logic and invariants raise Error::not_supported
 //           alg - the algorithm:
 //             alg::ReachAvoidSupportFunction  support functions of the output set; unsafe sets of
-//               one halfspace
+//                                             one halfspace
 //             alg::ReachAvoidZonotope         zonotopes with an error bound, refined; unsafe
-//               polytopes too
+//                                             polytopes too
 //             alg::ReachAvoidKrylov           Krylov subspaces for high-dimensional systems; unsafe
-//               polytopes too
+//                                             polytopes too
 //
 // Outputs:
 //           res.verified - whether every specification holds for all outputs up to t_final
@@ -35,16 +38,6 @@
 //           res.time_step - the step size of the last pass
 //           res.num_steps - the number of steps of the last pass
 //           res.computation_time - the seconds spent
-//
-// Errors:
-//           Error::not_supported - a batch of systems, a specification of another type, or an
-//             unsafe set of
-//             more than one halfspace for alg::ReachAvoidSupportFunction
-//           Error::wrong_value - no initial set or input set, t_final not positive and finite, no
-//             specification, a normal that is zero or not of the output dimension, or a nonzero
-//               input set
-//             without B
-//           Error::dimension_mismatch - the initial set or the input set has the wrong dimension
 //
 // See also: reach
 //

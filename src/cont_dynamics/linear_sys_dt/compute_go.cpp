@@ -5,7 +5,8 @@
 // The outputs of a run are linear in its initial state and inputs with the matrices C_k and D_kj;
 // conformance builds the reachable output sets from them. The powers of A are formed once. Given
 // nominal initial states and inputs, the nominal run is simulated too; its states and outputs
-// include c and k (docs/cora-differences.md).
+// include c and k (docs/cora-differences.md). Raises Error::wrong_value if steps < 1;
+// Error::dimension_mismatch if x0 is not (M, n), or u is not (M, K_u, m) with K_u >= K.
 //
 // Syntax:
 //           GOModel G = sys.compute_go(steps);
@@ -25,10 +26,6 @@
 //           G.D - C A^(k-1-j) B for j < k, D for j = k, zero for j > k (K, K, p, m)
 //           G.x - with x0, the nominal states (M, K + 1, n)
 //           G.y - with x0, the nominal outputs (M, K, p)
-//
-// Errors:
-//           Error::wrong_value - steps < 1
-//           Error::dimension_mismatch - x0 is not (M, n), or u is not (M, K_u, m) with K_u >= K
 //
 // See also: simulate, conform
 //

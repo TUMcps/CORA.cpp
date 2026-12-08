@@ -3,7 +3,10 @@
 //           x(k+1) = A x(k) + B u(k) + c + E w(k),   y(k) = C x(k) + D u(k) + k + F v(k)
 //
 // The system is checked against its matrices. Offsets may be given as columns; they are kept as
-// vectors.
+// vectors. Raises Error::wrong_input_in_constructor if A is not square, B or E have not the n rows
+// of A, C has not its n columns, D has not the rows of C (of A without C) and the columns of B, c
+// has not the length of A, k not that of the output, F not the rows of C, or time_step is not
+// positive and finite.
 //
 // Syntax:
 //           LinearSysDT sys(A, time_step);
@@ -23,15 +26,6 @@
 // Outputs:
 //           sys - the system; an absent matrix stays absent and the operations read it as stated
 //             above
-//
-// Errors:
-//           Error::wrong_input_in_constructor - A is not square, B or E have not the n rows of A, C
-//             has
-//             not its n columns, D has not the rows of C (of A without C) and the columns of B, c
-//               has not
-//             the length of A, k not that of the output, F not the rows of C, or time_step is not
-//               positive
-//             and finite
 //
 // See also: simulate, reach
 

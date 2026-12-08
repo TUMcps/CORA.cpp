@@ -4,7 +4,10 @@
 // plus C_k times the generators of the initial window and D_kj times those of the input set of
 // every time point j <= k, each input set independent. All time points come from one batched
 // product. The noise set V enters as an input with B_0 = I. The nominal input is problem.input
-// (default: zero) plus the center of the input set.
+// (default: zero) plus the center of the input set. Raises Error::dimension_mismatch if a set or
+// the input does not fit p, q or m; Error::wrong_value if the horizon does not hold the p given
+// outputs; Error::not_supported if the problem sets a field that this model does not use, or a
+// disturbance set.
 //
 // Syntax:
 //           ReachSet<> R = sys.reach(problem);
@@ -21,12 +24,6 @@
 // Outputs:
 //           R.time_point - the output sets (dimension q) at the times 0, dt, .., t_final
 //           R.time_step - the sampling time
-//
-// Errors:
-//           Error::dimension_mismatch - a set or the input does not fit p, q or m
-//           Error::wrong_value - the horizon does not hold the p given outputs
-//           Error::not_supported - a field of the problem that this model does not use, or a
-//             disturbance set
 //
 // See also: compute_go, simulate
 //

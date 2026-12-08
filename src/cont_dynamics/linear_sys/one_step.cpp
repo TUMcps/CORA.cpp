@@ -6,7 +6,9 @@
 // The homogeneous solution of X is shifted by the solution Pu of the constant input u and added to
 // the solution PU of the time-varying input set U (see homogeneous_solution,
 // particular_solution_constant, particular_solution_time_varying). F X and G u are the curvature
-// enlargements of the state and of the input. The state space is one block; a single system.
+// enlargements of the state and of the input. The state space is one block; a single system. Raises
+// Error::dimension_mismatch if X, U or u is not of dimension n; Error::wrong_value if time_step <=
+// 0 or taylor_terms < 1; Error::not_supported if A is a batch of matrices.
 //
 // Syntax:
 //           OneStep s = sys.one_step(X, U, u, time_step, taylor_terms);
@@ -30,11 +32,6 @@
 //           s.constant - the solution Pu of the constant input at the end of the step
 //           s.state_curvature - the curvature enlargement F X of the state
 //           s.input_curvature - the curvature enlargement G u of the input
-//
-// Errors:
-//           Error::dimension_mismatch - X, U or u is not of dimension n
-//           Error::wrong_value - time_step <= 0 or taylor_terms < 1
-//           Error::not_supported - A is a batch of matrices
 //
 // See also: homogeneous_solution, particular_solution_time_varying, particular_solution_constant
 

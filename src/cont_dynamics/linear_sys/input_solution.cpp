@@ -7,7 +7,9 @@
 //           Cinput = G B c
 //
 // k = taylor_terms; W is the remainder of expm_remainder. The result is not the solution of the
-// standard algorithm: reach adds the pieces to the step itself.
+// standard algorithm: reach adds the pieces to the step itself. Raises Error::wrong_value if the
+// system has no B, time_step <= 0 or taylor_terms < 1; Error::dimension_mismatch if U is not one
+// zonotope of dimension m.
 //
 // Syntax:
 //           InputSolution in = sys.input_solution(U, time_step, taylor_terms);
@@ -24,10 +26,6 @@
 //           in.Pu - the solution of the constant input at t = dt (n)
 //           in.Cinput - the curvature enlargement of the constant input, a box as a zonotope of
 //             dimension n
-//
-// Errors:
-//           Error::wrong_value - the system has no B, time_step <= 0 or taylor_terms < 1
-//           Error::dimension_mismatch - U is not one zonotope of dimension m
 //
 // See also: reach, correction_matrix_input, expm_remainder
 

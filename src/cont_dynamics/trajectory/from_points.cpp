@@ -2,6 +2,8 @@
 //
 // The simulations of the systems give the points x[k] (..., N, n) at time point k; the leading
 // dimensions and the rows N become the trajectories, in row-major order, each with one realization.
+// Raises Error::wrong_input_in_constructor if there are no points, points of fewer than two axes,
+// or a number of outputs other than the number of points.
 //
 // Syntax:
 //           Trajectory T = Trajectory::from_points(x);
@@ -18,11 +20,6 @@
 // Outputs:
 //           T - the trajectories M = N times the leading dimensions, with x (M, 1, K, n) and y (M,
 //             1, K, p)
-//
-// Errors:
-//           Error::wrong_input_in_constructor - no points, points of fewer than two axes, or a
-//             number of
-//             outputs other than the number of points
 //
 // See also: points_at, trajectory
 

@@ -2,7 +2,8 @@
 //
 // Nothing is returned; the function raises if an argument is invalid. The set X must lie in the
 // state space of the system, the step size must be positive and the series needs at least one term.
-// The message names the operation that called.
+// The message names the operation that called. Raises Error::dimension_mismatch if X is not of
+// dimension n, Error::wrong_value if time_step <= 0 or taylor_terms < 1.
 //
 // Syntax:
 //           sys.validate_step(op, X, time_step, taylor_terms);
@@ -16,10 +17,6 @@
 //
 // Outputs:
 //           -
-//
-// Errors:
-//           Error::dimension_mismatch - X is not of dimension n
-//           Error::wrong_value - time_step <= 0 or taylor_terms < 1
 //
 // See also: validate, one_step, homogeneous_solution
 

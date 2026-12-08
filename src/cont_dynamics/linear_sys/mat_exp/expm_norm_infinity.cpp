@@ -5,7 +5,7 @@
 //
 // rA, rS and rAS are the infinity norms of the center C of A, of its radius S and of |C| + S. The
 // formula is evaluated as it stands: neither denominator is checked, so it holds only where rA t
-// and rAS t stay below 2.
+// and rAS t stay below 2. Raises Error::wrong_value if t is negative.
 //
 // Syntax:
 //           Tensor v = mat_exp::expm_norm_infinity(A, t);
@@ -16,9 +16,6 @@
 //
 // Outputs:
 //           v - the bound, one number per matrix (...)
-//
-// Errors:
-//           Error::wrong_value - t is negative
 //
 // See also: expm_absolute_bound
 

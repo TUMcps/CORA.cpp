@@ -1,7 +1,9 @@
 // expm_different_algorithms - the exponential of an interval matrix by a chosen algorithm
 //
 // Style 0, 1 and 2 are those of expm_taylor_horner_scaling; style 4 is the enclosure of expm at the
-// step 1. No result where expm_taylor_horner_scaling has none.
+// step 1. No result where expm_taylor_horner_scaling has none. Raises Error::dimension_mismatch if
+// A is not square; Error::wrong_value for another style, an order that is too small, or p outside
+// 0..20.
 //
 // Syntax:
 //           std::optional<Interval> E = mat_exp::expm_different_algorithms(A, max_order, style);
@@ -20,10 +22,6 @@
 //
 // Outputs:
 //           E - the enclosure of exp(M) for every matrix M of A, or nothing
-//
-// Errors:
-//           Error::dimension_mismatch - A is not square
-//           Error::wrong_value - another style, an order that is too small, or p outside 0..20
 //
 // See also: expm_taylor_horner_scaling, expm
 

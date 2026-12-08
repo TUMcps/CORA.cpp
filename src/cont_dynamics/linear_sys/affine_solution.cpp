@@ -5,7 +5,9 @@
 // The set at the end of the step is e^{A dt} X plus the solution of the constant input u (taken as
 // a point of the state space, see particular_solution_constant). The set over the step is the
 // enclosure of X and the set at the end, enlarged by the curvature of the state and of the input. A
-// single system, not a batch of matrices A.
+// single system, not a batch of matrices A. Raises Error::dimension_mismatch if X or u is not of
+// dimension n, Error::wrong_value if time_step <= 0 or taylor_terms < 1, Error::not_supported if A
+// is a batch of matrices.
 //
 // Syntax:
 //           AffineSolution S = sys.affine_solution(X, u, time_step, taylor_terms);
@@ -24,11 +26,6 @@
 //             S.time_interval - the set over the step
 //             S.state_curvature - the curvature enlargement of the state
 //             S.input_curvature - the curvature enlargement of the input
-//
-// Errors:
-//           Error::dimension_mismatch - X or u is not of dimension n
-//           Error::wrong_value - time_step <= 0 or taylor_terms < 1
-//           Error::not_supported - A is a batch of matrices
 //
 // See also: homogeneous_solution, particular_solution_constant, one_step
 

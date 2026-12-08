@@ -10,7 +10,8 @@
 // 0; C21, B2, 0; 0, I, I]. The bound needs the spectral radius of B2 below 1, which the function
 // certifies before it solves: B x < x for x = (I - B2')^-1 1 > 0 (Collatz-Wielandt), with B2' =
 // fl(B2 (1 + 16 u)) above the true B2 for the unit roundoff u, so the check holds in rounding to
-// nearest.
+// nearest. Raises Error::dimension_mismatch if A is not square; Error::wrong_value if t is
+// negative, or the spectral radius of (|C| + S) t / 2 is not below 1.
 //
 // Syntax:
 //           Tensor B = mat_exp::expm_absolute_bound(A, t);
@@ -21,11 +22,6 @@
 //
 // Outputs:
 //           B - the bound (..., n, n)
-//
-// Errors:
-//           Error::dimension_mismatch - A is not square
-//           Error::wrong_value - t is negative, or the spectral radius of (|C| + S) t / 2 is not
-//             below 1
 //
 // See also: expm_norm_infinity
 

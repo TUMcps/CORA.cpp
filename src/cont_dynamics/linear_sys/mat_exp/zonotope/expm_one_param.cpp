@@ -7,7 +7,9 @@
 // lies in [0, 1] there). With an input u(b) = c + b g in the same b, constant_input is the zonotope
 // of sum_{k=1}^{max_order} r^k M(b)^(k-1) u(b) / k! in the same form. The remainder box is that of
 // the interval matrix around A r. The start of the sum of a generator differs from MATLAB CORA
-// (docs/cora-differences.md).
+// (docs/cora-differences.md). Raises Error::dimension_mismatch if A is not square, or the input is
+// not of dimension n; Error::wrong_value if A has not exactly one generator, max_order < 1, or the
+// input has more than one generator.
 //
 // Syntax:
 //           auto R = mat_exp::expm_one_param(A, r, max_order);
@@ -26,11 +28,6 @@
 //           R.remainder - the remainder box of the interval matrix around A r
 //           R.powers - the powers (r M)^k as matrix zonotopes, a generator per power of b
 //           R.constant_input - with u_trans, the zonotope of the input terms, else none
-//
-// Errors:
-//           Error::dimension_mismatch - A is not square, or the input is not of dimension n
-//           Error::wrong_value - A has not exactly one generator, max_order < 1, or the input has
-//             more than one generator
 //
 // See also: expm_independent, mat_exp::exponential_remainder
 

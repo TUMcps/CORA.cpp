@@ -5,7 +5,11 @@
 // The states at the times k dt, k = 0..K with K = ceil(t_final / time_step), are computed in exact
 // arithmetic of the matrix exponential: e^{A dt} maps one time point to the next; with a constant
 // input u the input is a state that stays constant, and e^{M dt} with M = [A B; 0 0] maps [x; u].
-// One trajectory is returned per start point (leading dimensions flattened, row-major).
+// One trajectory is returned per start point (leading dimensions flattened, row-major). Raises
+// Error::not_supported if input_signal or with_output of the problem is set;
+// Error::dimension_mismatch if initial_state is not (..., N, n), or input is not (N, m) or (m);
+// Error::wrong_value if t_final is not positive and finite, an input without B, or an invalid
+// option.
 //
 // Syntax:
 //           Trajectory T = sys.simulate(problem, alg);
@@ -22,13 +26,6 @@
 //
 // Outputs:
 //           T - the trajectories, one per start point, with the states at the times k dt, k = 0..K
-//
-// Errors:
-//           Error::not_supported - input_signal or with_output of the problem is set
-//           Error::dimension_mismatch - initial_state is not (..., N, n), or input is not (N, m) or
-//             (m)
-//           Error::wrong_value - t_final not positive and finite, an input without B, or an invalid
-//             option
 //
 // See also: simulate_random, reach
 

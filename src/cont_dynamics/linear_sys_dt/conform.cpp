@@ -6,7 +6,9 @@
 // algorithm is one linear program (priv_conform_white), a quadratic one for the "frob" cost, or
 // several for outliers and the recursion (priv_conform_strategies). The cost carries the gradient
 // of the optimal cost on torch, so the matrices of the system can be fit by gradient descent
-// through it (docs/conformance.md).
+// through it (docs/conformance.md). Raises Error::wrong_value if t_final < 0, an invalid option, or
+// a suite without outputs or without states; Error::dimension_mismatch if a set or the suite does
+// not fit the system.
 //
 // Syntax:
 //           ConformResult r = sys.conform(suite, problem);
@@ -16,8 +18,7 @@
 //           sys - a linear discrete-time system
 //           suite - the test cases with inputs u, initial states x and outputs y
 //           problem - the sets to scale: initial_set R0 (required), input_set U, disturbance_set W,
-//             noise_set V,
-//             and t_final (0: the whole suite)
+//             noise_set V, and t_final (0: the whole suite)
 //           alg - alg::ConformWhite with its options (constraints, cost, task, bounds, outliers,
 //             recursion); default: alg::ConformWhite{}
 //
@@ -28,11 +29,6 @@
 //           r.deviations - the deviations y - y_nom of the new centers (M, S, K, p)
 //           r.feasible - whether a solution exists
 //           r.outliers - the test cases left outside
-//
-// Errors:
-//           Error::wrong_value - t_final < 0, an invalid option, or a suite without outputs or
-//             without states
-//           Error::dimension_mismatch - a set or the suite does not fit the system
 //
 // See also: isconform, compute_go
 //

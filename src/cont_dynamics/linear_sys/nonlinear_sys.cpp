@@ -4,7 +4,8 @@
 //
 // The dynamics are written on the symbolic states, f_i(x) = sum_j A_ij x_j. A nonlinear system has
 // no inputs and no output map, so only a system without B and with C absent or the identity
-// converts.
+// converts. Raises Error::not_supported if A is a batch of matrices, the system has B, or C is not
+// the identity.
 //
 // Syntax:
 //           NonlinearSys sys2 = sys.nonlinear_sys();
@@ -14,10 +15,6 @@
 //
 // Outputs:
 //           sys2 - the nonlinear system x' = A x of dimension n
-//
-// Errors:
-//           Error::not_supported - A is a batch of matrices, the system has B, or C is not the
-//             identity
 //
 // See also: cont_dynamics/nonlinear_sys/nonlinear_sys.h
 

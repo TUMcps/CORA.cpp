@@ -5,7 +5,9 @@
 // it does not hold, for a batch of matrices for any member, there is no result. For style 2
 // Horner's scheme runs on [A] / 2^p and the result is raised to the power 2^p by repeated interval
 // matrix products. The box is [-f, f] also for a point matrix (docs/cora-differences.md). Every
-// product is the interval matrix product.
+// product is the interval matrix product. Raises Error::dimension_mismatch if A is not square;
+// Error::wrong_value for a style other than 0, 1 and 2, an order that is too small, or p outside
+// 0..20.
 //
 // Syntax:
 //           std::optional<Interval> E = mat_exp::expm_taylor_horner_scaling(A, N, style);
@@ -17,7 +19,7 @@
 //           N - the order of the series, at least 1 for the styles 1 and 2
 //           style - the algorithm, an integer:
 //             0   the Taylor series, the sum of [A]^i / i!, each power from the previous by one
-//               product
+//                 product
 //             1   Horner's scheme, I + A/N (I + A/(N-1) (... (I + A))), from the inside out
 //             2   Horner's scheme on [A] / 2^p, raised to the power 2^p
 //           scaling_exponent - the exponent p of style 2, between 0 and 20; default: 1
@@ -25,11 +27,6 @@
 // Outputs:
 //           E - the enclosure of exp(M) for every matrix M of A, or nothing where the series does
 //             not converge
-//
-// Errors:
-//           Error::dimension_mismatch - A is not square
-//           Error::wrong_value - a style other than 0, 1 and 2, an order that is too small, or p
-//             outside 0..20
 //
 // See also: expm_different_algorithms, expm, expm_independent
 

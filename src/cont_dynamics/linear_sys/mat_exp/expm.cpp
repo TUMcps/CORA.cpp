@@ -8,7 +8,9 @@
 // the series is continued from initial_power = [A]^initial_order: its terms from that order on,
 // with the remainder (the lower ones are the caller's), and r is not used. The result holds the
 // powers that were multiplied and the remainder. The file also holds the shared checks
-// check_square_order and check_continued_input.
+// check_square_order and check_continued_input. Raises Error::dimension_mismatch if A or
+// initial_power is not square, or they differ in size; Error::wrong_value if an order is negative,
+// or r is zero.
 //
 // Syntax:
 //           mat_exp::ExpmResult R = mat_exp::expm(A);
@@ -34,10 +36,6 @@
 //             R.first_order - the order of the first stored power
 //             R.remainder - the remainder box
 //           E - the enclosure of exp(M) for every matrix M of Z, a matrix zonotope
-//
-// Errors:
-//           Error::dimension_mismatch - A or initial_power is not square, or they differ in size
-//           Error::wrong_value - an order is negative, or r is zero
 //
 // See also: expm_independent, expm_mixed, exponential_remainder, dependent_terms
 

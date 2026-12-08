@@ -1,9 +1,9 @@
 // display - the text that describes a linear system: its equations and matrices
 //
-// The text names the type, the state-space equation (with Bu only if the system has B), the
-// matrix A, the input matrix B if there is one, and the output equation: y = x without C, else
-// y = C x with the matrix C. The matrices are printed with format_matrix, indented by four spaces.
-// In Python the text is repr(sys).
+// The text names the type, the state-space equation (with Bu only if the system has B), the matrix
+// A, the input matrix B if there is one, and the output equation: y = x without C, else y = C x
+// with the matrix C. The matrices are printed with format_matrix, indented by four spaces. In
+// Python the text is repr(sys).
 //
 // Syntax:
 //           std::string text = sys.display();
@@ -14,8 +14,7 @@
 //
 // Outputs:
 //           text - the lines "Type", "State-space equation", "System matrix", "Input matrix" (if
-//             B),
-//             "Output equation" and "Output matrix" (if C)
+//             B), "Output equation" and "Output matrix" (if C)
 //
 // See also: isequal
 

@@ -7,7 +7,9 @@
 // of the input solutions so far (par). alg::Standard reduces the three sets to zonotope_order;
 // alg::WrappingFree propagates only the center of the constant part and keeps par as a box. The
 // reachable sets of the step are the homogeneous sets plus par. A single system. The time step and
-// the Taylor order are those of the call of init_reach.
+// the Taylor order are those of the call of init_reach. Raises Error::dimension_mismatch if the
+// state is not of dimension n; Error::wrong_value for an invalid option; Error::not_supported if a
+// batch of matrices A, or an algorithm other than the two above.
 //
 // Syntax:
 //           ReachStep next = sys.post(state, alg);
@@ -18,18 +20,13 @@
 //           alg - the algorithm:
 //             alg::Standard      time_step, taylor_terms and zonotope_order of its options
 //             alg::WrappingFree  time_step and taylor_terms (zonotope_order 50); par is kept as a
-//               box
-//             (alg::FromStart and alg::Decomposition raise Error::not_supported)
+//                                box (alg::FromStart and alg::Decomposition raise
+//                                Error::not_supported)
 //
 // Outputs:
 //           next.time_interval - the reachable set over the step
 //           next.time_point - the reachable set at the end of the step
 //           next.state - the state for the next call
-//
-// Errors:
-//           Error::dimension_mismatch - the state is not of dimension n
-//           Error::wrong_value - an invalid option
-//           Error::not_supported - a batch of matrices A, or an algorithm other than the two above
 //
 // See also: init_reach, reach
 //

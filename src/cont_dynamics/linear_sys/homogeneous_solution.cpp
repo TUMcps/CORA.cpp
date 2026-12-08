@@ -3,7 +3,9 @@
 //           X(dt) = e^{A dt} X0
 //
 // The set at the end of the step is e^{A dt} X. The set over the step is the enclosure of X and the
-// set at the end, plus the curvature enlargement F X (see correction_matrix_state).
+// set at the end, plus the curvature enlargement F X (see correction_matrix_state). Raises
+// Error::dimension_mismatch if X is not of dimension n, Error::wrong_value if time_step <= 0 or
+// taylor_terms < 1.
 //
 // Syntax:
 //           HomogeneousSolution H = sys.homogeneous_solution(X, time_step, taylor_terms);
@@ -19,10 +21,6 @@
 //             H.time_point - the set at the end of the step
 //             H.time_interval - the set over the step
 //             H.state_curvature - the curvature enlargement F X
-//
-// Errors:
-//           Error::dimension_mismatch - X is not of dimension n
-//           Error::wrong_value - time_step <= 0 or taylor_terms < 1
 //
 // See also: affine_solution, one_step, correction_matrix_state
 

@@ -4,7 +4,9 @@
 //
 // The two matrices come from one matrix exponential, e^{[A B; 0 0] dt} = [e^{A dt} T B; 0 I], T the
 // integral above (Van Loan). C is kept; the discrete-time system has no offsets, disturbances or
-// noise. Without B only e^{A dt} is formed. A single system, not a batch of matrices A.
+// noise. Without B only e^{A dt} is formed. A single system, not a batch of matrices A. Raises
+// Error::not_supported if A is a batch of matrices, Error::wrong_value if time_step is not positive
+// and finite.
 //
 // Syntax:
 //           LinearSysDT sys_dt = sys.linear_sys_dt(time_step);
@@ -16,10 +18,6 @@
 // Outputs:
 //           sys_dt - the discrete-time system with A_d = e^{A dt} (n, n), B_d = T B (n, m) and the
 //             same C, sampled with time_step
-//
-// Errors:
-//           Error::not_supported - A is a batch of matrices
-//           Error::wrong_value - time_step is not positive and finite
 //
 // See also: LinearSysDT::LinearSysDT, identify
 //

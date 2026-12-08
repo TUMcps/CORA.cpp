@@ -3,7 +3,8 @@
 //           x' = A x + B u,   y = C x
 //
 // A sparse A is kept as it is; A() forms its dense matrix (like B) once, on first use, and the
-// copies of the system share it.
+// copies of the system share it. Raises Error::wrong_input_in_constructor if A is not square, B has
+// not the n rows of A, or C has not its n columns.
 //
 // Syntax:
 //           LinearSys sys(A);
@@ -20,10 +21,6 @@
 //
 // Outputs:
 //           sys - the system x' = A x + B u, y = C x (without B: x' = A x; without C: y = x)
-//
-// Errors:
-//           Error::wrong_input_in_constructor - A is not square, B has not the n rows of A, or C
-//             has not its n columns
 //
 // See also: reach, simulate, verify
 

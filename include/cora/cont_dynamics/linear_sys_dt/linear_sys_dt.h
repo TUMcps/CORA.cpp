@@ -7,7 +7,11 @@
 // of reach and of conformance are sets of deviations from a nominal run: x(0) in x0 + R0, u(k) in
 // u_nom(k) + U, w(k) in W, v(k) in V. All arrays are Tensors, so a system, its simulation, its
 // reachable sets and its conformance cost run on any backend and device, and on torch gradients
-// flow from the measurements and the matrices to the result.
+// flow from the measurements and the matrices to the result. Raises
+// Error::wrong_input_in_constructor if A is not square, B or E have not the n rows of A, C has not
+// its n columns, D has not the rows of C (of A without C) and the columns of B, c has not the
+// length of A, k not that of the output, F not the rows of C, or time_step is not positive and
+// finite.
 //
 // Syntax:
 //           LinearSysDT sys(A, time_step);
@@ -27,15 +31,6 @@
 // Outputs:
 //           sys - the system; an absent matrix stays absent and the operations read it as stated
 //             above
-//
-// Errors:
-//           Error::wrong_input_in_constructor - A is not square, B or E have not the n rows of A, C
-//             has
-//             not its n columns, D has not the rows of C (of A without C) and the columns of B, c
-//               has not
-//             the length of A, k not that of the output, F not the rows of C, or time_step is not
-//               positive
-//             and finite
 //
 // See also: cora/cont_dynamics/trajectory/trajectory.h, cora/cont_dynamics/linear_sys/linear_sys.h
 

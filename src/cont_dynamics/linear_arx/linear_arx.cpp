@@ -3,7 +3,9 @@
 //           y(k) = sum_{i=1}^{p} A_i y(k-i) + sum_{i=0}^{p} B_i u(k-i)
 //
 // The model has the order p, q outputs and m inputs. Each matrix of a lag is one slice of the
-// tensor, the lag being the leading axis.
+// tensor, the lag being the leading axis. Raises Error::wrong_input_in_constructor if A_bar is not
+// (p, q, q) with p >= 1, B_bar is not (p + 1, q, m) with m >= 1, or time_step is not positive and
+// finite.
 //
 // Syntax:
 //           LinearARX sys(A_bar, B_bar, time_step);
@@ -15,10 +17,6 @@
 //
 // Outputs:
 //           sys - the model y(k) = sum_{i=1}^{p} A_i y(k-i) + sum_{i=0}^{p} B_i u(k-i)
-//
-// Errors:
-//           Error::wrong_input_in_constructor - A_bar is not (p, q, q) with p >= 1, B_bar is not
-//             (p + 1, q, m) with m >= 1, or time_step is not positive and finite
 //
 // See also: simulate, identify
 

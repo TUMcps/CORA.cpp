@@ -2,6 +2,9 @@
 //
 //           x' = A x + B u + c,   A in the matrix zonotope A
 //
+// Raises Error::wrong_input_in_constructor if A is not one square matrix zonotope (n, n), B has not
+// the n rows of A, or c is not a vector (n).
+//
 // Syntax:
 //           LinParamSys sys(A);
 //           LinParamSys sys(A, B);
@@ -12,21 +15,13 @@
 //           A - the matrix zonotope of the possible system matrices, a square set (n, n)
 //           B - the input matrix (n, m); default: none
 //           c - the constant offset (n); default: 0
-//           type - how the system matrix changes over time:
-//             ParamType::constant (default)   one fixed matrix of A for all times, the dependency
-//               of the
-//               powers is kept
+//           type - how the system matrix changes over time: ParamType::constant (default)   one
+//             fixed matrix of A for all times, the dependency of the powers is kept
 //             ParamType::varying              a matrix of A that may change at every instant, the
-//               powers
-//               are independent
+//                                             powers are independent
 //
 // Outputs:
 //           sys - the system x' = A x + B u + c with A in the matrix zonotope
-//
-// Errors:
-//           Error::wrong_input_in_constructor - A is not one square matrix zonotope (n, n), B has
-//             not
-//             the n rows of A, or c is not a vector (n)
 //
 // See also: reach, init_reach, post
 

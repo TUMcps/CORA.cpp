@@ -6,7 +6,8 @@
 // cancellation. For one matrix A (n, n) without gradient and an admissible order, W is computed by
 // priv_taylor_corrections, which bounds e^{|A| dt} by scaling and squaring in rounding to nearest
 // (docs/cora-differences.md); otherwise (a batch, a gradient, a stiff A whose powers overflow) it
-// is computed with the matrix exponential.
+// is computed with the matrix exponential. Raises Error::wrong_value if time_step <= 0 or
+// taylor_terms < 1.
 //
 // Syntax:
 //           Interval E = sys.expm_remainder(time_step, taylor_terms);
@@ -18,9 +19,6 @@
 //
 // Outputs:
 //           E - the interval matrix [-W, W] (..., n, n)
-//
-// Errors:
-//           Error::wrong_value - time_step <= 0 or taylor_terms < 1
 //
 // See also: correction_matrix_input, input_solution
 

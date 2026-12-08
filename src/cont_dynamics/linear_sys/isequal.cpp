@@ -3,7 +3,7 @@
 // The matrices A, B and C agree in their shape and entrywise up to tol; B must be present in both
 // or in neither. Without C the output is the state, so an absent C equals C = I. The columns are
 // compared in their order: two systems whose states are permuted are not equal
-// (docs/cora-differences.md).
+// (docs/cora-differences.md). Raises Error::wrong_value if tol is negative or not a number.
 //
 // Syntax:
 //           bool res = sys.isequal(other);
@@ -19,9 +19,6 @@
 //
 // Outputs:
 //           res - whether the systems are equal (== and != use the default tolerance)
-//
-// Errors:
-//           Error::wrong_value - tol is negative or not a number
 //
 // See also: display
 

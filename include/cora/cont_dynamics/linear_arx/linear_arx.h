@@ -6,7 +6,9 @@
 // give the next output: A_bar (p, q, q) holds A_1..A_p, B_bar (p + 1, q, m) holds B_0..B_p. The
 // first p outputs of a run are given. simulate, compute_go and reach run all M runs at once on the
 // device of the matrices; reach is exact (the GO model of the outputs [1], every input set
-// independent) and, on torch, differentiable.
+// independent) and, on torch, differentiable. Raises Error::wrong_input_in_constructor if A_bar is
+// not (p, q, q) with p >= 1, B_bar is not (p + 1, q, m) with m >= 1, or time_step is not positive
+// and finite.
 //
 // Syntax:
 //           LinearARX sys(A_bar, B_bar, time_step);
@@ -18,10 +20,6 @@
 //
 // Outputs:
 //           sys - the model y(k) = sum_{i=1}^{p} A_i y(k-i) + sum_{i=0}^{p} B_i u(k-i)
-//
-// Errors:
-//           Error::wrong_input_in_constructor - A_bar is not (p, q, q) with p >= 1, B_bar is not
-//             (p + 1, q, m) with m >= 1, or time_step is not positive and finite
 //
 // See also: cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h,
 //           cora/cont_dynamics/nonlinear_arx/nonlinear_arx.h

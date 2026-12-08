@@ -2,7 +2,8 @@
 //
 // The set over the previous step and, if it was computed, the set at its end are mapped by M1 + M2
 // of the step's mappings and get the input solution; both are reduced to zonotope_order. An input
-// that changes at every step (a nominal input per step) is not supported.
+// that changes at every step (a nominal input per step) is not supported. Raises
+// Error::dimension_mismatch if R is not of dimension n, Error::wrong_value for an invalid option.
 //
 // Syntax:
 //           LinParamStep Rnext = sys.post(R, alg);
@@ -16,10 +17,6 @@
 //           Rnext.time_interval - the set over the next step
 //           Rnext.time_point - the set at its end, if R has one
 //           Rnext.mappings - the mappings of R, unchanged
-//
-// Errors:
-//           Error::dimension_mismatch - R is not of dimension n
-//           Error::wrong_value - an invalid option
 //
 // See also: init_reach, reach
 

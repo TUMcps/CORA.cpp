@@ -5,7 +5,9 @@
 //
 // k is the intermediate order. The powers are the interval matrix products of the previous power
 // with [A]. The rest is expm_independent continued from [A] [A]^k, the power of order k + 1, with
-// its remainder. The sum of the two parts encloses exp(M) for every M in [A].
+// its remainder. The sum of the two parts encloses exp(M) for every M in [A]. Raises
+// Error::dimension_mismatch if A is not square, Error::wrong_value if intermediate_order < 1 or
+// max_order < 0.
 //
 // Syntax:
 //           mat_exp::ExpmMixedResult R = mat_exp::expm_independent_mixed(A, intermediate_order,
@@ -26,10 +28,6 @@
 //             matrix zonotopes
 //           R.powers2 - the powers of the second part, interval matrices
 //           R.remainder - the remainder box of the second part
-//
-// Errors:
-//           Error::dimension_mismatch - A is not square
-//           Error::wrong_value - intermediate_order < 1 or max_order < 0
 //
 // See also: expm_independent, expm_mixed, powers
 

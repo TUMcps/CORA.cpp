@@ -2,7 +2,9 @@
 //
 // The reachable output at a time point is the zonotope of the GO model from R0 (a set of windows)
 // and U, with the noise V entering the current output, around the nominal output from the window of
-// the first p measured outputs. Measurements that are NaN count as inside.
+// the first p measured outputs. Measurements that are NaN count as inside. Raises
+// Error::not_supported if t_final is infinite, or the problem has a disturbance set;
+// Error::wrong_value if the suite has fewer than p outputs, or t_final < 0.
 //
 // Syntax:
 //           ConformCheck c = sys.isconform(suite, problem);
@@ -12,8 +14,7 @@
 //           sys - a linear ARX model
 //           suite - the test cases with inputs u and outputs y
 //           problem - the sets: initial_set R0, the window of dimension p q, input_set U, noise_set
-//             V, and
-//             t_final (0: the whole suite), which must be finite
+//             V, and t_final (0: the whole suite), which must be finite
 //           tol - the tolerance of the containment, absolute or relative; default: the repository
 //             tolerance
 //
@@ -21,10 +22,6 @@
 //           c.conform - whether every measurement lies inside
 //           c.inside - the flag of each measurement, 1 inside (M, S, K)
 //           c.deviations - the deviations of the measurements from the nominal outputs (M, S, K, q)
-//
-// Errors:
-//           Error::not_supported - t_final is infinite, or the problem has a disturbance set
-//           Error::wrong_value - the suite has fewer than p outputs, or t_final < 0
 //
 // See also: conform
 //

@@ -7,7 +7,10 @@
 // y (M, S, K, p), S realizations of each, which start from the same state under the same input. A
 // test suite is one object; trajectories of unequal length are joined by concat, which pads with
 // NaN, and NaN entries count as not measured. Every array is a Tensor, so a suite lives on any
-// backend and device.
+// backend and device. Raises Error::wrong_input_in_constructor if none of u, x and y is given, an
+// array of too many axes, a count that does not fit (K_u, K_x, M, S), realizations that start from
+// different states, t that is decreasing or negative or of other length than K, a sampling time
+// that does not match t, or no points or too few outputs in from_points.
 //
 // Syntax:
 //           Trajectory T(u, x, y);
@@ -24,8 +27,7 @@
 //           u - the nominal inputs (M, K_u, m) with K_u = K or K - 1, or one trajectory (K_u, m);
 //             default: none
 //           x - the states (M, S, K_x, n) with K_x = K or 1 (only the initial state), or one run
-//             (K, n);
-//             default: none
+//             (K, n); default: none
 //           y - the outputs (M, S, K, p), or one run (K, p); default: none
 //           t - the time vector (K), nonnegative and increasing; default: from time_step
 //           time_step - the sampling time; default: the mean step of t
@@ -39,15 +41,6 @@
 //           S - the trajectories of all parts as one object, the shorter ones padded with NaN
 //           R - the trajectories of the points: one per row and leading index, each with one
 //             realization
-//
-// Errors:
-//           Error::wrong_input_in_constructor - none of u, x and y, an array of too many axes, a
-//             count that
-//             does not fit (K_u, K_x, M, S), realizations that start from different states, t that
-//               is
-//             decreasing or negative or of other length than K, a sampling time that does not match
-//               t,
-//             or no points or too few outputs in from_points
 //
 // See also: cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h
 

@@ -6,7 +6,8 @@
 // T_p U) and y(k) = C A^p O_p^+ (Y - T_p U) + sum_j C A^(p-1-j) B' u'(k-p+j) + D' u'(k): an ARX
 // model of order p, the one of a deadbeat observer [2], from one pseudo-inverse. "cayley_hamilton"
 // [1]: the coefficients a_i of the characteristic polynomial (Faddeev-LeVerrier) give A_i = -a_i I
-// and B_i = sum_j a_j C A^(i-j-1) B'.
+// and B_i = sum_j a_j C A^(i-j-1) B'. Raises Error::not_supported if the system has an offset c or
+// k, Error::wrong_value for another method.
 //
 // Syntax:
 //           LinearARX arx = sys.linear_arx();
@@ -21,10 +22,6 @@
 // Outputs:
 //           arx - the linear ARX model of the input [u; w; v]; E and F are the identity where the
 //             system has none
-//
-// Errors:
-//           Error::not_supported - the system has an offset c or k
-//           Error::wrong_value - another method
 //
 // See also: LinearARX::LinearARX
 //

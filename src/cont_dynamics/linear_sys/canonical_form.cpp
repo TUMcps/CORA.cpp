@@ -4,7 +4,8 @@
 //
 // The center c of U is moved out of the input set into the constant input, and B into the input
 // set, so the system gets B = I. The output matrix C is kept. The standard reach algorithm works on
-// this form. The system needs B.
+// this form. The system needs B. Raises Error::wrong_value if the system has no B;
+// Error::dimension_mismatch if U has not the dimension m, or u_vec is not (m, K).
 //
 // Syntax:
 //           CanonicalForm cf = sys.canonical_form(U);
@@ -19,10 +20,6 @@
 //           cf.sys - the system with B = I (n, n) and the same A and C
 //           cf.U - the input set B (U - c), centered at the origin, a zonotope of dimension n
 //           cf.u - the constant input B (c + u_vec) (n, K)
-//
-// Errors:
-//           Error::wrong_value - the system has no B
-//           Error::dimension_mismatch - U has not the dimension m, or u_vec is not (m, K)
 //
 // See also: is_canonical_form, one_step, reach
 

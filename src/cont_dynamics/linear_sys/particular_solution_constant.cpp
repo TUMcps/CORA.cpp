@@ -6,7 +6,9 @@
 // sum_{i=0}^{taylor_terms} A^i dt^(i+1)/(i+1)! U plus the box [-W, W] dt U of the remainder (see
 // expm_remainder). The curvature enlargement is G U (see correction_matrix_input), and the set over
 // the step is the hull of the origin and the set at the end, plus G U. If U is the origin, all
-// three are the origin. A single system: invertibility is decided for one matrix.
+// three are the origin. A single system: invertibility is decided for one matrix. Raises
+// Error::dimension_mismatch if U is not of dimension n, Error::wrong_value if time_step <= 0 or
+// taylor_terms < 1, Error::not_supported if A is a batch of matrices.
 //
 // Syntax:
 //           ConstantSolution P = sys.particular_solution_constant(U, time_step, taylor_terms);
@@ -22,11 +24,6 @@
 //           P.time_point - the set at the end of the step
 //           P.input_curvature - the curvature enlargement G U
 //           P.time_interval - the set over the step
-//
-// Errors:
-//           Error::dimension_mismatch - U is not of dimension n
-//           Error::wrong_value - time_step <= 0 or taylor_terms < 1
-//           Error::not_supported - A is a batch of matrices
 //
 // See also: particular_solution_time_varying, affine_solution, correction_matrix_input
 //

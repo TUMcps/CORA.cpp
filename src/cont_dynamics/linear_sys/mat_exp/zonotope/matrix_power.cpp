@@ -2,7 +2,8 @@
 //
 //           A^k = ((A A) A) ... with k factors,   A^1 = A,   A^0 = I
 //
-// The result encloses the k-th power of every matrix of A; each product is Zonotope::matmul.
+// The result encloses the k-th power of every matrix of A; each product is Zonotope::matmul. Raises
+// Error::dimension_mismatch if A is not square, Error::wrong_value if k is negative.
 //
 // Syntax:
 //           Zonotope P = mat_exp::matrix_power(A, k);
@@ -13,10 +14,6 @@
 //
 // Outputs:
 //           P - the power as a matrix zonotope
-//
-// Errors:
-//           Error::dimension_mismatch - A is not square
-//           Error::wrong_value - k is negative
 //
 // See also: powers, Zonotope::matmul
 

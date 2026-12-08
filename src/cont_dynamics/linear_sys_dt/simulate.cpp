@@ -6,7 +6,8 @@
 // input has a value per time point (K = steps + 1) or per step; with K - 1 values the last output
 // reads u = 0, which needs D to be absent. Disturbances have one value per step, noise one per time
 // point. The result is a Trajectory of the given inputs, the states and the outputs, a test suite
-// of one realization per run.
+// of one realization per run. Raises Error::dimension_mismatch if x0 is not (M, n), or an input has
+// the wrong length; Error::not_supported if u, w or v is given and the system has no B, E or F.
 //
 // Syntax:
 //           Trajectory T = sys.simulate(x0, t_final);
@@ -27,12 +28,7 @@
 //
 // Outputs:
 //           T - the runs at the times k dt, k = 0..K - 1, with u (M, K, m), the states x (M, 1, K,
-//             n) and the
-//             outputs y (M, 1, K, p)
-//
-// Errors:
-//           Error::dimension_mismatch - x0 is not (M, n), or an input has the wrong length
-//           Error::not_supported - u, w or v is given and the system has no B, E or F
+//             n) and the outputs y (M, 1, K, p)
 //
 // See also: reach, compute_go
 

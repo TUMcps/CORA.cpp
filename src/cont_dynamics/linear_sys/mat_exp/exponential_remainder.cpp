@@ -6,7 +6,8 @@
 // by scaling and squaring in rounding to nearest (priv_squaring_remainder), W being its upper end
 // less the lower end of the series; where no halving count below 128 brings M to the norm 1/2, or
 // an entry is not finite, W is Inf everywhere. A batch or a gradient takes the matrix exponential,
-// with Inf where it is not a number (docs/cora-differences.md).
+// with Inf where it is not a number (docs/cora-differences.md). Raises Error::dimension_mismatch if
+// A is not square, Error::wrong_value if max_order is negative.
 //
 // Syntax:
 //           Interval E = mat_exp::exponential_remainder(A, max_order);
@@ -17,10 +18,6 @@
 //
 // Outputs:
 //           E - the box [-W, W] (..., n, n)
-//
-// Errors:
-//           Error::dimension_mismatch - A is not square
-//           Error::wrong_value - max_order is negative
 //
 // See also: expm, expm_independent
 

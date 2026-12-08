@@ -2,7 +2,8 @@
 //
 // The initial power, then each next one the previous power times [A] from the right, every product
 // the interval matrix product. A maximal order below the initial order gives the initial power
-// only.
+// only. Raises Error::wrong_value if initial_order < 1; Error::dimension_mismatch if A is not
+// square or initial_power has not its size, when a product is needed.
 //
 // Syntax:
 //           std::vector<Interval> P = mat_exp::powers(A, max_order);
@@ -24,11 +25,6 @@
 //           P - P[k] is the interval matrix power of order initial_order + k, up to max_order (at
 //             least the first)
 //           Q - Q[k] is the matrix zonotope power of order initial_order + k, up to max_order
-//
-// Errors:
-//           Error::wrong_value - initial_order < 1
-//           Error::dimension_mismatch - A is not square or initial_power has not its size, when a
-//             product is needed
 //
 // See also: matrix_power, expm
 

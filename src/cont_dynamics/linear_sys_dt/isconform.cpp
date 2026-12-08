@@ -5,6 +5,8 @@
 // for every measurement [1]. With t_final infinity, Corollary 1 of [1] decides every horizon: the
 // state after one step deviates by a point of E W and the first output by a point of F V, which
 // needs the measured states. The offset k and the set U enter the check (docs/cora-differences.md).
+// Raises Error::dimension_mismatch if a set or the suite does not fit the system;
+// Error::wrong_value for a suite without outputs or states, or another sampling time.
 //
 // Syntax:
 //           ConformCheck c = sys.isconform(suite, problem);
@@ -14,8 +16,7 @@
 //           sys - a linear discrete-time system
 //           suite - the test cases with inputs u, initial states x and outputs y
 //           problem - the sets: initial_set R0 (required), input_set U, disturbance_set W,
-//             noise_set V,
-//             and t_final (infinity: every horizon; 0: the whole suite)
+//             noise_set V, and t_final (infinity: every horizon; 0: the whole suite)
 //           tol - the tolerance of the containment, absolute or relative; default: the repository
 //             tolerance
 //
@@ -23,10 +24,6 @@
 //           c.conform - whether every measurement lies inside
 //           c.inside - the flag of each measurement, 1 inside (M, S, K)
 //           c.deviations - the deviations of the measurements from the nominal outputs (M, S, K, p)
-//
-// Errors:
-//           Error::dimension_mismatch - a set or the suite does not fit the system
-//           Error::wrong_value - a suite without outputs or states, or another sampling time
 //
 // See also: conform
 //

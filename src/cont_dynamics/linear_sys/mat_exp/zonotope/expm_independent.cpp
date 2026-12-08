@@ -4,6 +4,7 @@
 //
 // Each power is the product of the previous power with A (Zonotope::matmul); W is the remainder box
 // of exponential_remainder of the interval matrix around A. The sum starts with the identity.
+// Raises Error::dimension_mismatch if A is not square, Error::wrong_value if max_order is negative.
 //
 // Syntax:
 //           mat_exp::ExpmResult R = mat_exp::expm_independent(A, max_order);
@@ -22,10 +23,6 @@
 //           R - the result for an interval matrix as for expm: enclosure, powers, first_order and
 //             remainder
 //           E - the enclosure of exp(M) for every matrix M of Z, a matrix zonotope
-//
-// Errors:
-//           Error::dimension_mismatch - A is not square
-//           Error::wrong_value - max_order is negative
 //
 // See also: expm, expm_mixed, mat_exp::exponential_remainder
 

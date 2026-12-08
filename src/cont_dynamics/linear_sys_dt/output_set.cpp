@@ -5,7 +5,8 @@
 // Every term enters only where the system and the problem have it; without C, D, k and V the output
 // is R itself. The input of step k is that of problem.input (one vector, or one row per time point;
 // past the last row, the last one). Given the reachable sets of the states, the outputs come at
-// every time point.
+// every time point. Raises Error::dimension_mismatch if R is not of dimension n, or V does not fit
+// F.
 //
 // Syntax:
 //           ReachSet<> Y = sys.output_set(R, problem);
@@ -21,9 +22,6 @@
 //
 // Outputs:
 //           Y - the output set, a zonotope of dimension p, or the output sets at every time point
-//
-// Errors:
-//           Error::dimension_mismatch - R is not of dimension n, or V does not fit F
 //
 // See also: reach
 

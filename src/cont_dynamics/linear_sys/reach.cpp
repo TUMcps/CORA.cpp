@@ -5,7 +5,11 @@
 // (the algorithms differ in how the error of the sets accumulates); alg::Krylov never forms a set
 // of the state space and returns the output sets y = C x instead (the states without C), through
 // the products of A only, so A may be sparse. With a callback every time-interval set of the Krylov
-// algorithm is handed on and nothing is stored (the result has no sets).
+// algorithm is handed on and nothing is stored (the result has no sets). Raises Error::wrong_value
+// if there is no initial set, t_final not positive and finite, an input set without B, an invalid
+// option, or a partition that does not end at the last state; Error::dimension_mismatch if a set of
+// the problem has the wrong dimension; Error::not_supported if a field of the problem that a linear
+// system does not use, an input set with a batch of systems or sets, or alg::Krylov with a batch.
 //
 // Syntax:
 //           ReachSet<> R = sys.reach(problem, alg);
@@ -20,39 +24,27 @@
 //             t_final - the time horizon, positive and finite
 //           alg - the algorithm:
 //             alg::Standard       sets over the steps by the homogeneous and the input solution,
-//               reduced
-//               to zonotope_order after each step with an input set (time_step, taylor_terms,
-//                 zonotope_order)
+//                                 reduced to zonotope_order after each step with an input set
+//                                 (time_step, taylor_terms, zonotope_order)
 //             alg::WrappingFree   the input solutions are accumulated as a box (time_step,
-//               taylor_terms)
+//                                 taylor_terms)
 //             alg::FromStart      each step maps the solution of the first step forward by e^{A k
-//               dt}, so
-//               the error does not accumulate (time_step, taylor_terms, zonotope_order)
+//                                 dt}, so the error does not accumulate (time_step, taylor_terms,
+//                                 zonotope_order)
 //             alg::Decomposition  FromStart on the blocks of a partition of the state, computed
-//               block by
-//               block (the options of FromStart and the partition, whose last block ends at state n
-//                 - 1)
+//                                 block by block (the options of FromStart and the partition, whose
+//                                 last block ends at state n - 1)
 //             alg::Krylov         the output sets from Krylov subspaces of the vectors of X0 and U
-//               (time_step,
-//               taylor_terms, zonotope_order, krylov_error, krylov_step)
+//                                 (time_step, taylor_terms, zonotope_order, krylov_error,
+//                                 krylov_step)
 //           on_time_interval - called with the time-interval set of each step of alg::Krylov, which
-//             then
-//             keeps no set
+//             then keeps no set
 //
 // Outputs:
 //           R - the reachable sets:
 //             R.time_interval - K sets, the k-th encloses the states over [k dt, (k+1) dt]
 //             R.time_point - K + 1 sets, the k-th encloses the states at k dt
 //             R.time_step - the step size dt
-//
-// Errors:
-//           Error::wrong_value - no initial set, t_final not positive and finite, an input set
-//             without B,
-//             an invalid option, or a partition that does not end at the last state
-//           Error::dimension_mismatch - a set of the problem has the wrong dimension
-//           Error::not_supported - a field of the problem that a linear system does not use, an
-//             input set
-//             with a batch of systems or sets, or alg::Krylov with a batch
 //
 // See also: output_set, simulate, correction_matrix_state
 //

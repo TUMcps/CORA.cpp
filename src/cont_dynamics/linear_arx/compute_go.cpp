@@ -5,7 +5,7 @@
 // For k < p, C_k selects y(k) and D_kj = 0. For k >= p the recursion of the model runs on the
 // coefficients themselves, C_k = sum_i A_i C_(k-i) and D_k = sum_i A_i D_(k-i) + B_(k-j) for all j
 // at once. A_k and B_k are the same for the window of the last p outputs. Given the first outputs
-// y0 and the inputs u, the nominal outputs are simulated.
+// y0 and the inputs u, the nominal outputs are simulated. Raises Error::wrong_value if steps < p.
 //
 // Syntax:
 //           GOModel G = sys.compute_go(steps);
@@ -24,9 +24,6 @@
 //           G.C - the map of the first p outputs to the outputs (K, q, p q)
 //           G.D - the map of the inputs to the outputs (K, K, q, m)
 //           G.y - with y0, the nominal outputs of the runs (M, K, q)
-//
-// Errors:
-//           Error::wrong_value - steps < p
 //
 // See also: reach, simulate
 //

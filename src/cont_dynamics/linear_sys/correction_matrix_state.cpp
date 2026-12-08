@@ -9,11 +9,10 @@
 // taylor_terms is added as the symmetric box [-W, W], W = |e^{|A| dt} - sum_{i <= taylor_terms}
 // |A|^i dt^i / i!|.
 //
-// For one matrix A (n, n) without gradient, F is computed by priv_taylor_corrections, which bounds
-// e^{|A| dt} by scaling and squaring in rounding to nearest (docs/cora-differences.md). A batch of
-// matrices, a matrix that needs a gradient and a stiff A whose powers overflow take the matrix
-// exponential directly. The environment variable CORACPP_TAYLOR=entrywise takes the entrywise
-// matrices at the admissible order instead.
+// For one matrix A (n, n) without gradient, e^{|A| dt} is bounded by scaling and squaring in
+// rounding to nearest (priv_taylor_corrections, docs/cora-differences.md); a batch, a gradient and
+// a stiff A whose powers overflow take the matrix exponential. CORACPP_TAYLOR=entrywise takes the
+// entrywise matrices instead. Raises Error::wrong_value if time_step <= 0 or taylor_terms < 1.
 //
 // Syntax:
 //           Interval F = sys.correction_matrix_state(time_step, taylor_terms);
@@ -25,9 +24,6 @@
 //
 // Outputs:
 //           F - the interval matrix (..., n, n)
-//
-// Errors:
-//           Error::wrong_value - time_step <= 0 or taylor_terms < 1
 //
 // See also: correction_matrix_input, expm_remainder, homogeneous_solution
 

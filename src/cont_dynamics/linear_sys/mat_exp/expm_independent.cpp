@@ -5,7 +5,8 @@
 // Every power is the interval matrix product of the previous power with [A]; the dependency between
 // the factors is not kept. W is the remainder of exponential_remainder. With initial_order and
 // initial_power the series is continued from initial_power = [A]^initial_order: its terms from that
-// order on, with the remainder.
+// order on, with the remainder. Raises Error::dimension_mismatch if A or initial_power is not
+// square, or they differ in size; Error::wrong_value if an order is negative.
 //
 // Syntax:
 //           mat_exp::ExpmResult R = mat_exp::expm_independent(A, max_order);
@@ -24,10 +25,6 @@
 //           R - the result for an interval matrix as for expm: enclosure, powers, first_order and
 //             remainder
 //           E - the enclosure of exp(M) for every matrix M of Z, a matrix zonotope
-//
-// Errors:
-//           Error::dimension_mismatch - A or initial_power is not square, or they differ in size
-//           Error::wrong_value - an order is negative
 //
 // See also: expm, exponential_remainder
 
