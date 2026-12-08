@@ -167,6 +167,8 @@ dimensions first:
   vertex per row; every other constraint offset is a vector too (`ConZonotope::b()`, the d of
   `constraints_satisfied`, the phi and y of `intersect_strip`, the parts of
   `ConZonotope::approximate_bounds` and of `ConZonotope::Cut`);
+- `contains` of points answers a mask of one flag per point, the shape (..., N) of the points without
+  their last axis (0-d for one point), in every class: `S.contains(p).all()` asks for all points;
 - every point argument and result of a set (`contains`, `plus`, `center()`, the direction of
   `support_function`, the points of `rand_point`, `corners`, ...) is a point (..., n) or a batch
   of points (..., N, n), one point per row; the center of an empty set is NaN (n);

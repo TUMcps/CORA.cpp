@@ -40,6 +40,11 @@ changed, and the reasons are listed below.
   class, with `method` "exact" or "approx" (CORA's types). A class with one algorithm validates
   the method and ignores it. Where `method` has a default it is "exact"; the older `(S, tol)` form
   stays beside `(S, method, tol)` on the classes that had no method.
+- **One answer for points:** `S.contains(p)` takes points (..., N, n) or one point (n) and answers a
+  `Mask` of one flag per point, (..., N), 0-d for one point, in every class (`ContSet::contains`
+  asks the class; one without point containment raises `Error::noops`). Python returns a bool
+  array of that shape (a bool for one point); `S.contains(p).all()` and `p in S` ask for all
+  points.
 - **Masks:** a predicate of points or of a batch of sets answers a `Mask` (one flag per point or
   member, of the batch shape; NumPy semantics: its bool is allowed for exactly one member, for more
   use `all()` or `any()`). In Python it is a bool for one set and a bool array for a batch.
@@ -111,7 +116,7 @@ changed, and the reasons are listed below.
 | `or(S1, S2)`, `S1 \| S2` | `unite(S1, S2)`, `S1 \| S2` | `cora.sets.unite`, `S1 \| S2` |
 | `convHull(S1, S2)` | `convex_hull(S1, S2)` | `cora.sets.convex_hull` |
 | `cartProd(S1, S2)` | `cart_prod(S1, S2)` | `cora.sets.cart_prod` |
-| `contains(S1, S2, type, tol)` | `contains(S1, S2, tol)`, `I.contains(p, tol)` | `cora.sets.contains`, `p in I` |
+| `contains(S1, S2, type, tol)` | `contains(S1, S2, tol)`, `I.contains(p, tol)` (a `Mask`, one flag per point) | `cora.sets.contains`, `I.contains(p)` (a bool array), `p in I` (one bool) |
 | `isIntersecting(S1, S2, type, tol)` | `is_intersecting(S1, S2, tol)` | `cora.sets.is_intersecting` |
 | `reduce(Z, 'girard', order)` | `Z.reduce(order)` | `Z.reduce(order)` |
 | `isBounded(S)`, `isFullDim(S, tol)` | `S.is_bounded()`, `S.is_full_dim(tol)` | `S.is_bounded()`, `S.is_full_dim(tol)` |
