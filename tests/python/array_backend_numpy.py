@@ -7,7 +7,7 @@ against lean like any backend (test_python_backend.py).
 """
 
 # Authors:       Claude Sonnet 5.5
-# Written:       09-December-2026
+# Written:       08-December-2026
 # Last update:   ---
 # Reviewed:      ---
 

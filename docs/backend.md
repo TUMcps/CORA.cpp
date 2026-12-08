@@ -4,7 +4,7 @@ A backend lets sets, systems and networks run on another array library. It imple
 `Tensor` for that library, registers under a name, and every algorithm of CORA.cpp then runs on it
 without a change: `BackendScope scope("mylib");` in C++, `with cora.backend("mylib"):` in Python.
 This page covers the core functions, what they must agree with, the registration in C++, the tests,
-a backend written in Python, and a custom build of PyTorch. The Python half, a backend written in Python, is [below](#a-backend-written-in-python).
+a backend written in Python, and a custom build of PyTorch.
 The rules of the tensor itself are in [tensor.md](tensor.md).
 
 ## What a backend is
@@ -168,7 +168,7 @@ class JaxBackend(cora.ArrayApiBackend):
     """JAX arrays on the CPU or the GPU, one operation at a time."""
 
     xp = jnp                    # the namespace the core is implemented with
-    array_type = jax.Array      # what convert.h takes for an array of this backend
+    array_type = jax.Array      # the class of its arrays
     devices = ("cpu", "gpu")
 
     def device_of(self, x):
@@ -208,15 +208,20 @@ Limits of a backend written in Python:
 - each operation is a Python call, so it suits large operands, not small ones;
 - the library must give a value for every array (no tracing): `jit` and `grad` through whole CORA
   functions are not supported (see #490);
-- if the library runs Python-backend operations inside its own OpenMP regions while the calling thread
-  holds the GIL, the call waits for the GIL and cannot return: release the GIL (`py::gil_scoped_release`)
-  around such calls, as the bindings do for long computations;
 - JAX needs float64: `jax.config.update("jax_enable_x64", True)`; the backend of the example raises a
   `WrongValue` that says so.
 
-To test it, run the equivalence with lean over every operation of `ops.def` from Python, as
-`tests/python/test_python_backend.py` does for the NumPy backend, using the private
-`cora._cora._tensor_op(name, arrays, numbers)` that applies one operation of the table.
+Algorithms that start threads of their own (`NeurNetContrSys.verify` with `split_threads`) work in
+the calling thread on such a backend, as `Backend::allows_threads` says: the calls into Python are
+serialized by the GIL anyway, and a worker that waits for it while the caller holds it would never
+return.
+
+To test it, run the equivalence with lean over every operation of `ops.def` on the backend, as the C++
+test does for backends of C++. The module that registers `mylib` is named on the command line:
+
+```bash
+PYTHONPATH=build python tests/python/test_python_backend.py my_module:mylib
+```
 
 ## A custom build of PyTorch
 
@@ -243,6 +248,9 @@ tests of the torch backend (`ctest -L gradcheck`, the `_torch` tests) are the wa
 - Every operation goes through a virtual call, and a backend whose operations are slow to start (a
   library with a launch cost per call) is slow for small tensors. The algorithms are written on tensors
   of the leading batch axes, so they are fast on a batch.
+- A backend whose operations must not run in several threads of the library at once overrides
+  `Backend::allows_threads()` (default: true). Algorithms that start threads of their own (the pieces
+  of `NeurNetContrSys::verify`) then work in the calling thread.
 - Training and reinforcement learning (`src/nn/train`, `src/nn/rl`) are written on libtorch and need the
   torch backend; they check that themselves and raise an error on another backend.
 - `Tensor::data()` reads the entries to the host; a backend that has no values to give (a tracing

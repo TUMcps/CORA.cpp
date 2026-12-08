@@ -18,7 +18,7 @@ See also: example_linear_reach_04_backends, docs/backend.md
 """
 
 # Authors:       Claude Sonnet 5.5
-# Written:       09-December-2026
+# Written:       08-December-2026
 # Last update:   ---
 # Reviewed:      ---
 
@@ -38,12 +38,10 @@ except ImportError:
     print("JAX is not installed (pip install jax): nothing to show")
     raise SystemExit(0) from None
 
-jax.config.update("jax_enable_x64", True)
-
 
 # Backend -----------------------------------------------------------------------------------
 
-PLATFORMS = ("cpu", "gpu")
+jax.config.update("jax_enable_x64", True)
 
 
 @register_backend("jax", replace=True)
@@ -52,7 +50,7 @@ class JaxBackend(ArrayApiBackend):
 
     xp = jnp
     array_type = jax.Array
-    devices = PLATFORMS
+    devices = ("cpu", "gpu")
 
     def __init__(self, device="", options=()):
         if not jax.config.jax_enable_x64:

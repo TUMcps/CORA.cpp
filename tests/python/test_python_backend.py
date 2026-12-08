@@ -8,7 +8,7 @@ operation and a reach on the Python backend work like those on eigen.
 """
 
 # Authors:       Claude Sonnet 5.5
-# Written:       09-December-2026
+# Written:       08-December-2026
 # Last update:   ---
 # Reviewed:      ---
 
@@ -16,6 +16,11 @@ operation and a reach on the Python backend work like those on eigen.
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
+import importlib
+import os
+import subprocess
+import sys
+import textwrap
 import threading
 import unittest
 
@@ -30,6 +35,10 @@ U = np.finfo(np.float64).eps / 2
 
 
 class Equivalence(unittest.TestCase):
+    # the backend under test, and the class of its arrays (None: not checked)
+    BACKEND = "npy"
+    ARRAYS = Arr
+
     # every operation of ops def has a case
     def test_every_operation_of_ops_def_has_a_case(self):
         names = {op["name"] for op in cora.tensor.tensor_ops()}
@@ -46,12 +55,12 @@ class Equivalence(unittest.TestCase):
     def agree(self, info, arrays, numbers):
         name = info["name"]
         reference, scale = self.reference(name, arrays, numbers, info["agreement"] == "sum")
-        with cora.backend("npy"):
-            got = _tensor_op(name, [a.view(Arr) for a in arrays], numbers)
+        with cora.backend(self.BACKEND):
+            got = _tensor_op(name, [cora.Tensor(a) for a in arrays], numbers)
         self.assertEqual(len(got), len(reference), name)
         for i, (r, g) in enumerate(zip(reference, got, strict=True)):
-            if np.ndim(g) > 0:
-                self.assertIsInstance(g, Arr, f"{name}: result {i} is an array of the backend")
+            if np.ndim(g) > 0 and self.ARRAYS is not None:
+                self.assertIsInstance(g, self.ARRAYS, f"{name}: result {i} is an array of the backend")
             self.assertEqual(np.shape(g), np.shape(r), f"{name}: result {i}")
             self.close(
                 info,
@@ -95,6 +104,13 @@ class Equivalence(unittest.TestCase):
 
 
 class Registering(unittest.TestCase):
+    # one list: the core rows of ops.def, as the Python functions that implement them
+    def test_the_core_functions_are_the_core_rows_of_ops_def_and_the_access_functions(self):
+        core = {op["name"] for op in cora.tensor.tensor_ops() if op["kind"] == "core"}
+        access = {"asarray", "to_host", "describe", "to_device", "to_dtype"}
+        # `to` is to_device and to_dtype, `data` is to_host
+        self.assertEqual(set(cora.BACKEND_CORE), (core - {"to", "data"}) | access)
+
     # the backend is listed by the core
     def test_the_backend_is_listed_by_the_core(self):
         self.assertIn("matmul", cora.BACKEND_CORE)
@@ -283,6 +299,71 @@ class Threads(unittest.TestCase):
             np.testing.assert_array_equal(center, np.arange(4.0))
 
 
+class Hangs(unittest.TestCase):
+    # a hang is a failure: the program runs in a process of its own that is stopped after a minute
+    def run_program(self, body):
+        code = (
+            f"import sys; sys.path.insert(0, {os.path.dirname(os.path.abspath(__file__))!r})\n"
+            "import array_backend_numpy, cora, numpy as np\n"
+            "from cora import Tensor as T\n"
+            f"with cora.backend('npy'):\n{textwrap.indent(textwrap.dedent(body), '    ')}"
+        )
+        try:
+            done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=60)
+        except subprocess.TimeoutExpired:
+            self.fail("the program did not return: a deadlock between the GIL and a worker thread")
+        self.assertEqual(done.returncode, 0, done.stderr[-2000:])
+        return done.stdout.strip()
+
+    # splits of the closed loop run in the calling thread, whatever split_threads says
+    def test_neur_net_contr_sys_verify_with_splits_returns(self):
+        # a small closed loop: a plant, a network of two layers, a start and a disturbance
+        loop = """
+            layers = [(T([[0.8, -0.5], [0.3, 0.9], [-0.6, 0.4]]), T([0.1, -0.2, 0.0])),
+                      (T([[0.7, -0.4, 0.5]]), T([0.05]))]
+            plant = cora.dynamics.NonlinearSys(
+                lambda x, u: [x[1] + u[1], (1 - x[0] ** 2) * x[1] - x[0] + u[0]], 2, 2)
+            net = cora.nn.NeuralNetwork(layers, ['tanh', 'tanh'])
+            sys_ = cora.dynamics.NeurNetContrSys(plant, net, 0.05)
+            X0 = cora.sets.Zonotope(T([1.4, 2.3]), T([[0.05, 0.0], [0.0, 0.04]]))
+            D = cora.sets.Zonotope(T([0.0]), T([[0.01]]))
+            """
+        # the whole set is not verified (UNKNOWN at depth 1), its pieces are
+        spec = """
+            half = cora.sets.Polytope(T([[1.0, 0.0]]), T([2.04]))
+            spec = cora.specification.Specification.safe_set(half)
+            opts = dict(time_step=0.025, input_set=D, spec=spec)
+            whole = sys_.verify(X0, 0.5, 1, cora.Rng(1), split_depth=1, **opts)
+            """
+        for threads in (1, 4):
+            with self.subTest(split_threads=threads):
+                # one worker and several: the same verdicts, and no hang
+                run = f"""
+                    split = sys_.verify(
+                        X0, 0.5, 1, cora.Rng(1), split_depth=3, split_threads={threads}, **opts)
+                    print(whole, split)
+                    """
+                out = self.run_program(textwrap.dedent(loop) + textwrap.dedent(spec) + textwrap.dedent(run))
+                self.assertEqual(out, "UNKNOWN VERIFIED")
+
+    # LinearSys.verify with both algorithms
+    def test_linear_sys_verify_returns(self):
+        out = self.run_program(
+            """
+            sys_ = cora.dynamics.LinearSys(T([[-1.0]]), T([[1.0]]))
+            specs = [cora.specification.Specification.safe_set(cora.sets.Polytope(T([[1.0]]), T([5.0])))]
+            verified = []
+            for alg in ("reach_avoid_support_function", "reach_avoid_zonotope"):
+                res = sys_.verify(initial_set=cora.sets.Zonotope(T([1.0]), T([[0.1]])),
+                                  input_set=cora.sets.Zonotope(T([0.0]), T([[0.1]])),
+                                  t_final=1.0, specs=specs, alg=alg)
+                verified.append(res.verified)
+            print(verified)
+            """
+        )
+        self.assertEqual(out, "[True, True]")
+
+
 class Sets(unittest.TestCase):
     # every test runs inside the backend
     def setUp(self):
@@ -442,7 +523,12 @@ def _make_cases():
     c["slice"] = [([z], [2, 1, 4, 1]), ([a], [1, 0, 4, 2])]
     # indices are floats that hold integers
     c["take"] = [([a, np.array([2.0, 0.0, 2.0])], [0])]
-    c["take_along_axis"] = [([a, np.array([[0.0, 3.0], [1.0, 1.0], [2.0, 0.0]])], [1])]
+    # the indices broadcast against the tensor, as they do in numpy
+    c["take_along_axis"] = [
+        ([a, np.array([[0.0, 3.0], [1.0, 1.0], [2.0, 0.0]])], [1]),
+        ([a, np.array([[0.0], [2.0], [1.0]])], [0]),
+        ([m(4, 5), np.array([[4.0, 0.0, 2.0]])], [1]),
+    ]
     c["concat"] = [([a, m(3, 4), m(3, 4)], [0]), ([a, m(3, 2)], [1])]
     # stacking and views
     c["stack"] = [([a, m(3, 4)], [0]), ([a, m(3, 4)], [2])]
@@ -507,5 +593,23 @@ def _tensor_op_host(name, arrays, numbers):
     with cora.backend("lean"):
         return _tensor_op(name, arrays, numbers)[0]
 
+
+# a backend of one's own: python tests/python/test_python_backend.py my_module:mylib
+def main(specs):
+    """Runs the equivalence with lean on the backends 'module:name' (the module registers them)."""
+    suite = unittest.TestSuite()
+    for spec in specs:
+        module, _, name = spec.partition(":")
+        importlib.import_module(module)
+        case = type(f"Equivalence_{name}", (Equivalence,), {"BACKEND": name, "ARRAYS": None})
+        suite.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(case))
+    return unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful()
+
+
+if __name__ == "__main__":
+    sys.path.insert(0, os.getcwd())
+    if len(sys.argv) > 1 and all(":" in a for a in sys.argv[1:]):
+        sys.exit(0 if main(sys.argv[1:]) else 1)
+    unittest.main()
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #

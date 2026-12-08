@@ -12,7 +12,7 @@ also take the symbolic states (`cora.tensor.Expr`) of a NonlinearSys.
 
 # Authors:       Claude Sonnet 5.5
 # Written:       01-October-2026
-# Last update:   09-December-2026
+# Last update:   08-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #

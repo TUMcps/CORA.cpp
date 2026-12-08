@@ -10,7 +10,7 @@
 // See also: bindings/bind_backend.cpp, cora.tensor.tensor_ops
 
 // Authors:       Claude Sonnet 5.5
-// Written:       09-December-2026
+// Written:       08-December-2026
 // Last update:   ---
 // Reviewed:      ---
 
