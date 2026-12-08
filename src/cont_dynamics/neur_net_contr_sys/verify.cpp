@@ -1,41 +1,48 @@
-// verify - verifies a specification of a neural network controlled system, as CORA's verify
+// verify - the verdict whether a neural network controlled system satisfies specifications
 //
-// First random runs are simulated; if one violates the specification, the reach is computed from
-// its start point alone (without the specification) and the run is FALSIFIED when that reach does
-// not verify the specification either, as in CORA. Otherwise the reach from the whole initial set
-// stops at the first violating step; VERIFIED if it completes and the specification holds on its
-// sets, else the initial set is split recursively (splitR0): the box of the set is cut in the
-// middle of the dimension where the radius times the mean absolute sensitivity of the network at
-// the center is largest, and every piece is reached on its own. The verdict is VERIFIED when
-// every leaf verifies, UNKNOWN when a piece fails after depth - 1 splits. CORA runs the levels
-// one after the other; the pieces here are a tree on a pool of threads that stops at the first
-// piece that cannot be split further, which gives the same verdict, as the split of a piece
-// does not depend on the others.
+// First random runs are simulated; if one violates a specification, the reach from its start point
+// alone decides: the verdict is falsified if that reach does not verify the specifications either,
+// else verified. Otherwise the reach from the whole initial set stops at the first violating step;
+// the verdict is verified if it completes and the specifications hold. Else the initial set is
+// split recursively: the box is cut in the middle of the dimension of the largest radius times mean
+// absolute sensitivity of the network at the center (split.rule), and every piece is reached on its
+// own, on a pool of threads: verified when every leaf verifies, unknown when a piece fails after
+// depth - 1 splits. split_pieces and split_dimension, also in this file, give the pieces of the
+// first levels and the dimension a box is cut at.
+//
+// Error::wrong_value is raised if points < 1; Error::dimension_mismatch if a box passed to the
+// splitting is no single box of dimension n; the errors of reach otherwise (with input checks on).
 //
 // Syntax:
+//           v = sys.verify(X0_poly, U, t_final, options, specs, points, rng);
+//           v = sys.verify(X0_poly, U, t_final, options, specs, points, rng, split);
 //           v = sys.verify(X0, U, t_final, options, specs, points, rng);
 //           v = sys.verify(X0, U, t_final, options, specs, points, rng, split);
-//           v = sys.verify(X0_zonotope, U, t_final, options, specs, points, rng);
-//           v = sys.verify(X0_zonotope, U, t_final, options, specs, points, rng, split);
+//           v = sys.verify(X0_poly, U, t_final, options, spec, points, rng);
+//           v = sys.verify(X0_poly, U, t_final, options, spec, points, rng, split);
 //           v = sys.verify(X0, U, t_final, options, spec, points, rng);
-//           v = sys.verify(X0, U, t_final, options, spec, points, rng, {.depth = 10});
-//           v = sys.verify(X0_zonotope, U, t_final, options, spec, points, rng);
-//           v = sys.verify(X0_zonotope, U, t_final, options, spec, points, rng, split);
+//           v = sys.verify(X0, U, t_final, options, spec, points, rng, split);
 //
 // Inputs:
-//           X0 - the initial set (Zonotope or PolyZonotope), U - the external input set (optional)
-//           spec - a timed specification or a list of them, points - the number of random runs
-//           split - the depth of the splitting and the number of threads
-//           U - a zonotope; optional
-//           t_final - a number
-//           options - a ClosedLoopOptions
-//           specs - a TimedSpecifications
-//           points - an integer
-//           rng - a random generator
-//           X0_zonotope - a zonotope
+//           sys - a plant with n states controlled by a neural network, with e external inputs
+//           X0_poly - the initial set, a polynomial zonotope of dimension n
+//           X0 - the initial set, a zonotope of dimension n
+//           U - the set of the external inputs, a zonotope of dimension e; none exactly if e is 0
+//           t_final - the time horizon, positive and finite
+//           options - the plant's algorithm and the network's options, as for reach
+//           specs - a list of specifications, each on its own time window, all of which must hold
+//           spec - one such specification
+//           points - the number of random runs that are simulated first, at least 1
+//           rng - the random number generator of the simulated runs
+//           split - how a failing set is split: depth is the number of levels (default 0: none),
+//             max_threads the number of threads (default 8), rule the dimension a piece is cut at:
+//               sensitivity (default)   the largest radius times network sensitivity
+//               widest                  the largest radius relative to the initial set's
 //
 // Outputs:
-//           v - the verdict, the start of a violating run, the number of runs and of pieces
+//           v - the verdict (verified, falsified or unknown), the start and the time of a violating
+//             run, the number of runs, the pieces reached and verified, and how the whole-set reach
+//             ended
 //
 // See also: reach, simulate_random
 
@@ -139,8 +146,8 @@ std::pair<Interval, Interval> aux_halves(const Interval &box, int64_t n) {
     return {Interval(box.inf(), cut(box.sup(), mid)), Interval(cut(box.inf(), mid), box.sup())};
 }
 
-/// The dimension in which a piece is cut: CORA's, or the one whose radius is largest relative to
-/// the initial set's.
+/// The dimension in which a piece is cut: by sensitivity, or the one whose radius is largest
+/// relative to the initial set's.
 template <class S>
 int64_t aux_cut(const NeurNetContrSys &sys, const S &X0, const Interval &box,
                 const VerifySplit &split) {
@@ -287,7 +294,7 @@ ClosedLoopVerdict aux_verify(const NeurNetContrSys &sys, const S &X0, const Zono
         out.pieces_verified = 1;
         return out;
     }
-    // split recursively (CORA's aux_VerifyRecursively)
+    // split recursively
     if (split.depth > 1) {
         Tree tree;
         aux_run_tree(sys, X0, U, t_final, options, specs, split, tree);

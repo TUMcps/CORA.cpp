@@ -1,20 +1,26 @@
-// simulate - runs of a neural network controlled system, as CORA's neurNetContrSys.simulate
+// simulate - runs of a neural network controlled system
 //
-// Per control period the network is evaluated at the state of the period's start, and the plant
-// runs with that output held constant (and the external input of the run); the solver is the
-// plant's fixed-step Runge-Kutta, sampled every time_step, the last step of a period shortened.
+// Per control period the network is evaluated at the state at the start of the period, and the
+// plant runs with that output held constant (and the external input of the run); the plant is
+// integrated by its fixed-step Runge-Kutta method, sampled every time_step, the last step of a
+// period shortened.
+//
+// Error::dimension_mismatch is raised if the start points are no matrix (N, n) or u has another
+// shape or is missing or given against e; Error::wrong_value if t_final or time_step is not
+// positive (with input checks on).
 //
 // Syntax:
-//           x = sys.simulate(x0, u, t_final, time_step);
+//           traj = sys.simulate(x0, u, t_final, time_step);
 //
 // Inputs:
-//           x0 - the start points, rows (N, n)
-//           u - the external input per run, (N, n_ext) or a vector (n_ext); none without any
-//           t_final - the horizon
-//           time_step - the sampling
+//           sys - a plant with n states controlled by a neural network, with e external inputs
+//           x0 - the start points (N, n)
+//           u - the external input per run (N, e), or one for all runs (e); none exactly if e is 0
+//           t_final - the time horizon, positive and finite
+//           time_step - the sampling step, positive
 //
 // Outputs:
-//           x - x[k] holds the N states (N, n) at time[k]
+//           traj - one trajectory per start point, with the states (N, n) at the sample times
 //
 // See also: simulate_random, reach
 
