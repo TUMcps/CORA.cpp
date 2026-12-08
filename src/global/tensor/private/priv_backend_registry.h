@@ -43,6 +43,9 @@ std::vector<BackendInfo> priv_backends();
 /// The name of the registration of an id.
 const char *priv_backend_name(uint8_t id);
 
+/// Whether the backend of an id allows threads of the library (Backend::allows_threads).
+bool priv_backend_threads(uint8_t id);
+
 } // namespace cora
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

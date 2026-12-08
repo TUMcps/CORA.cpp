@@ -49,6 +49,7 @@
 #include "cora/global/error.h"
 #include "cora/global/options.h"
 #include "cora/global/tensor/tensor.h"
+#include "global/python/python_backend.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -159,6 +160,11 @@ inline py::array host_array(const Tensor &t, const Shape &shape) {
 
 /// A matrix (or a batch) in the array type of its backend.
 inline Array matrix(const Tensor &t) {
+    if (python_backends_registered()) {
+        if (auto a = python_array_of(t)) {
+            return Array(*a);
+        }
+    }
 #ifdef CORACPP_PYTHON_TORCH // NOLINT(backend): the bindings convert to torch tensors
     if (is_torch(t)) {
         return py::cast(to_torch(t));
@@ -182,6 +188,12 @@ inline std::optional<Tensor> as_tensor(const py::handle &o) {
         return from_torch(py::cast<torch::Tensor>(o));
     }
 #endif
+    // an array of a backend written in Python
+    if (python_backends_registered()) {
+        if (std::optional<Tensor> t = python_array_tensor(o)) {
+            return t;
+        }
+    }
     if (py::isinstance<py::array>(o) || py::isinstance<py::list>(o) ||
         py::isinstance<py::tuple>(o)) {
         const py::array a = py::array_t<double, py::array::forcecast>::ensure(o);
@@ -202,6 +214,12 @@ inline Tensor point_of(const py::handle &o, const char *what) {
         return from_torch(py::cast<torch::Tensor>(o));
     }
 #endif
+    // an array of a backend written in Python
+    if (python_backends_registered()) {
+        if (std::optional<Tensor> t = python_array_tensor(o)) {
+            return *t;
+        }
+    }
     if (py::isinstance<py::array>(o) || py::isinstance<py::list>(o) ||
         py::isinstance<py::tuple>(o) || py::isinstance<py::float_>(o) ||
         py::isinstance<py::int_>(o)) {
@@ -239,6 +257,11 @@ inline py::object values(const Tensor &t) {
 #endif
     if (t.ndim() == 0) {
         return py::cast(t.item());
+    }
+    if (python_backends_registered()) {
+        if (auto a = python_array_of(t)) {
+            return *a;
+        }
     }
     if (is_host(t)) {
         return host_array(t, t.shape());

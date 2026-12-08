@@ -62,7 +62,7 @@ Outputs:
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       01-October-2026
-# Last update:   21-November-2026
+# Last update:   08-December-2026
 #                30-November-2026 (training, reinforcement learning)
 #                30-November-2026 (conformance)
 #                07-December-2026 (the submodules)
@@ -97,6 +97,7 @@ from ._cora import (
 )
 from ._dtypes import _dtype
 from ._home import adopt
+from ._python_backend import BACKEND_CORE, ArrayApiBackend, register_backend
 from .errors import CORAError, CORAWarning
 from .tensor import Tensor
 
@@ -115,6 +116,8 @@ from . import dynamics, nn, plotting, sets, specification, tensor  # isort: skip
 banner.install(current_backend)
 
 __all__ = [
+    "BACKEND_CORE",
+    "ArrayApiBackend",
     "CORAError",
     "CORAWarning",
     "Rng",
@@ -133,6 +136,7 @@ __all__ = [
     "nn",
     "num_threads",
     "plotting",
+    "register_backend",
     "sets",
     "set_checks_enabled",
     "set_default_backend",
@@ -149,5 +153,6 @@ adopt(
     [name for name in __all__ if name not in ("Tensor", "lean", "CORAError", "CORAWarning")],
 )
 CORAError.__module__ = CORAWarning.__module__ = __name__
+ArrayApiBackend.__module__ = register_backend.__module__ = __name__
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #

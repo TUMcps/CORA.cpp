@@ -60,6 +60,8 @@ struct Entry {
     bool built_in = false;
     /// Whether the name still leads to it.
     bool live = true;
+    /// Whether its backends allow threads of the library (Backend::allows_threads).
+    bool threads = true;
 };
 
 /// The table: entries by id, the live names, the backends made by spec and the ones retired.
@@ -234,6 +236,7 @@ const Tensor::Backend &aux_make(Table &table, const std::string &spec) {
             return *earlier->second;
         }
         if (table.entries[id].live) {
+            table.entries[id].threads = made->allows_threads();
             return *table.made.emplace(spec, std::move(made)).first->second;
         }
         table.retired.push_back(std::move(made));
@@ -330,6 +333,15 @@ const char *priv_backend_name(uint8_t id) {
     const std::lock_guard<std::mutex> lock(table.mutex);
     // 2. the name of the entry
     return aux_name(table, id);
+}
+
+/// Whether the backend of an id allows threads; one that nobody made does.
+bool priv_backend_threads(uint8_t id) {
+    // 1. the table is locked while it is read
+    Table &table = aux_table();
+    const std::lock_guard<std::mutex> lock(table.mutex);
+    // 2. the flag of the entry
+    return id >= table.entries.size() || table.entries[id].threads;
 }
 
 } // namespace cora

@@ -632,6 +632,10 @@ class Tensor {
 
         /// The default device of the backend: "cpu", or e.g. "cuda:0" on a libtorch backend.
         virtual std::string default_device() const { return "cpu"; }
+        /// Whether its operations may run in several library threads at once; a backend that
+        /// takes a lock of the caller (the GIL) says no, and algorithms then start no threads.
+        virtual bool allows_threads() const { return true; }
+
         /// Row-major `data` of `shape` on `device` (empty: the backend's default device).
         virtual Ptr make(const std::vector<double> &data, const Shape &shape,
                          const std::string &device, DType dtype) const = 0;
@@ -746,6 +750,10 @@ class Tensor {
     Device device_id() const { return impl_->device; }
     /// The name that the tensor's backend is registered under ("eigen", "lean", "torch", ...).
     const char *backend_name() const;
+
+    /// Whether the operations on this tensor may run in several threads of the library at once
+    /// (Backend::allows_threads of its backend).
+    bool allows_threads() const;
     /// Whether matmul sums as Eigen's dense kernels do (the Eigen backend), so that a host loop
     /// can reproduce a product bit for bit.
     bool products_as_eigen() const;

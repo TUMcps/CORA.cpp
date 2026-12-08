@@ -12,7 +12,7 @@ also take the symbolic states (`cora.tensor.Expr`) of a NonlinearSys.
 
 # Authors:       Claude Sonnet 5.5
 # Written:       01-October-2026
-# Last update:   07-December-2026
+# Last update:   08-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -21,7 +21,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from ._cora import Expr, current_backend, current_device, tensor_ops
+from ._cora import Expr, _current_python_backend, current_backend, current_device, tensor_ops
 from ._cora import acos as _acos_expr
 from ._cora import acosh as _acosh_expr
 from ._cora import asin as _asin_expr
@@ -57,9 +57,9 @@ def _tensor(data, dtype="float64", device=None, requires_grad=False):
     ("cpu"/"gpu"/"cuda:N") and `requires_grad` apply to torch only."""
     torch = _torch()
     if torch is None:
-        if device not in (None, "cpu") or requires_grad:
+        if _current_python_backend() is None and (device not in (None, "cpu") or requires_grad):
             raise ValueError("cora.Tensor: the eigen backend is CPU-only and has no gradients")
-        return np.array(data, dtype=_dtype(dtype))
+        return _library(np.array(data, dtype=_dtype(dtype)), dtype, device)
     dtype = getattr(torch, _dtype(dtype))
     return torch.as_tensor(data, dtype=dtype, device=_device(device)).requires_grad_(requires_grad)
 
@@ -69,10 +69,20 @@ def _make(fill, shape, dtype, device):
     if len(shape) == 1 and isinstance(shape[0], (tuple, list)):
         shape = tuple(shape[0])
     if torch is None:
-        if device not in (None, "cpu"):
+        if _current_python_backend() is None and device not in (None, "cpu"):
             raise ValueError("cora: the eigen backend is CPU-only")
-        return getattr(np, fill)(shape, dtype=_dtype(dtype))
+        return _library(getattr(np, fill)(shape, dtype=_dtype(dtype)), dtype, device)
     return getattr(torch, fill)(shape, dtype=getattr(torch, _dtype(dtype)), device=_device(device))
+
+
+def _library(array, dtype, device=None):
+    """A numpy array as an array of the current backend's library if that is written in Python."""
+    backend = _current_python_backend()
+    if backend is None:
+        return array
+    flat = np.ascontiguousarray(array, dtype=np.float64).reshape(-1)
+    return backend.asarray(flat, array.shape, _dtype(dtype),
+                           backend.default_device if device is None else device)
 
 
 _NUMPY_NAMES = {n: "arc" + n[1:] for n in ("asin", "acos", "atan", "asinh", "acosh", "atanh")}
@@ -160,7 +170,7 @@ class Tensor:
         """The n-by-n identity."""
         torch = _torch()
         if torch is None:
-            return np.eye(n, dtype=_dtype(dtype))
+            return _library(np.eye(n, dtype=_dtype(dtype)), dtype, device)
         return torch.eye(n, dtype=getattr(torch, _dtype(dtype)), device=_device(device))
 
     @staticmethod
@@ -170,7 +180,8 @@ class Tensor:
         if len(shape) == 1 and isinstance(shape[0], (tuple, list)):
             shape = tuple(shape[0])
         if torch is None:
-            return np.random.default_rng(seed).standard_normal(shape).astype(_dtype(dtype))
+            draw = np.random.default_rng(seed).standard_normal(shape).astype(_dtype(dtype))
+            return _library(draw, dtype, device)
         g = None if seed is None else torch.Generator().manual_seed(seed)
         draw = torch.randn(shape, generator=g, dtype=torch.float64)
         return draw.to(dtype=getattr(torch, _dtype(dtype)), device=_device(device))
