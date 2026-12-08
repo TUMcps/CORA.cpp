@@ -21,9 +21,8 @@ namespace cora::docs {
 
 // AffineSolution
 inline constexpr const char *AffineSolution =
-    "The solution of one step with a constant input (CORA's Htp, Pu, Hti, C_state, C_input): "
-    "the set at the end, the part of the input, the enclosure of the step and the two "
-    "curvatures.";
+    "The solution of one step with a constant input: the set at the end, the part of the "
+    "input, the enclosure of the step and the two curvatures.";
 
 // AffineSolution_constant
 inline constexpr const char *AffineSolution_constant = "The constant part of the input solution.";
@@ -631,9 +630,8 @@ inline constexpr const char *ConformResult_sets =
 
 // ConstantSolution
 inline constexpr const char *ConstantSolution =
-    "The solution of one step for the constant input u (CORA's Ptp, C_input, Pti): the set at "
-    "the end of the step, the curvature enlargement G u, and the enclosure conv(0, Ptp) + G "
-    "u.";
+    "The solution of one step for the constant input u: the set at the end of the step, the "
+    "curvature enlargement G u, and the enclosure conv(0, Ptp) + G u.";
 
 // ConstantSolution_input_curvature
 inline constexpr const char *ConstantSolution_input_curvature = "The curvature error of the input.";
@@ -790,9 +788,9 @@ inline constexpr const char *CtrlEnvironment_step_set =
 
 // DataPoints
 inline constexpr const char *DataPoints =
-    "The data points of trajectories (CORA's getDataPoints), one per row: the states x (N, "
-    "n), the successors x_next (N, n), the derivatives dx (N, n, by finite differences; empty "
-    "unless asked) and the inputs u (N, m; empty without inputs).";
+    "The data points of trajectories, one per row: the states x (N, n), the successors x_next "
+    "(N, n), the derivatives dx (N, n, by finite differences; empty unless asked) and the "
+    "inputs u (N, m; empty without inputs).";
 
 // DataPoints_dx
 inline constexpr const char *DataPoints_dx = "The derivatives of the states.";
@@ -1368,9 +1366,8 @@ inline constexpr const char *Fullspace_volume = "The volume: Inf, NaN in R^0.";
 
 // HomogeneousSolution
 inline constexpr const char *HomogeneousSolution =
-    "The homogeneous solution of one step (CORA's Htp, Hti, C_state): e^{A dt} X at the end "
-    "of the step, the enclosure of the whole step, and the curvature enlargement F X it "
-    "contains.";
+    "The homogeneous solution of one step: e^{A dt} X at the end of the step, the enclosure "
+    "of the whole step, and the curvature enlargement F X it contains.";
 
 // HomogeneousSolution_state_curvature
 inline constexpr const char *HomogeneousSolution_state_curvature =
@@ -1947,10 +1944,9 @@ inline constexpr const char *LinearARX_LinearARX =
 
 // LinearARX_compute_go
 inline constexpr const char *LinearARX_compute_go =
-    "The GO model of `steps` time points (CORA's computeGO): C (K, q, p q) maps the window of "
-    "the first p outputs, D (K, K, q, m) the inputs; A, B the same for the window of the last "
-    "p outputs (zero before step p - 1). Given y0 (M, p, q) and u (M, K, m), the nominal "
-    "outputs.";
+    "The GO model of `steps` time points: C (K, q, p q) maps the window of the first p "
+    "outputs, D (K, K, q, m) the inputs; A, B the same for the window of the last p outputs "
+    "(zero before step p - 1). Given y0 (M, p, q) and u (M, K, m), the nominal outputs.";
 
 // LinearARX_dim
 inline constexpr const char *LinearARX_dim = "The window p q of outputs.";
@@ -1958,28 +1954,28 @@ inline constexpr const char *LinearARX_dim = "The window p q of outputs.";
 // LinearARX_identify
 inline constexpr const char *LinearARX_identify =
     "The model of order p fit to the outputs (else the states) of trajectories, resampled at "
-    "time_step (default: their mean step) (CORA's identify).";
+    "time_step (default: their mean step).";
 
 // LinearARX_input_dim
 inline constexpr const char *LinearARX_input_dim = "The number m of inputs.";
 
 // LinearARX_order
-inline constexpr const char *LinearARX_order = "The order p of the model (CORA's n_p).";
+inline constexpr const char *LinearARX_order = "The order p of the model.";
 
 // LinearARX_output_dim
 inline constexpr const char *LinearARX_output_dim = "The number q of outputs.";
 
 // LinearARX_reach
 inline constexpr const char *LinearARX_reach =
-    "The reachable outputs at the multiples of the sampling time (CORA's reach), in "
-    "time_point: from the window problem.initial_set of the first p outputs (p q) under u_nom "
-    "+ U, the noise V entering as an input with B_0 = I (CORA's augment_u_with_v). Exact.";
+    "The reachable outputs at the multiples of the sampling time, in time_point: from the "
+    "window problem.initial_set of the first p outputs (p q) under u_nom + U, the noise V "
+    "entering as an input with B_0 = I. Exact.";
 
 // LinearARX_simulate
 inline constexpr const char *LinearARX_simulate =
     "Runs from the first p outputs y0 (M, p, q) (or (p, q)) over t_final / time_step steps "
-    "under the inputs u: one vector, (K, m) or (M, K, m), K = steps + 1 (steps if B_0 = 0) "
-    "(CORA's simulate). The runs as a Trajectory with u and y.";
+    "under the inputs u: one vector, (K, m) or (M, K, m), K = steps + 1 (steps if B_0 = 0). "
+    "The runs as a Trajectory with u and y.";
 
 // LinearARX_time_step
 inline constexpr const char *LinearARX_time_step = "The sampling time of the model.";
@@ -2026,7 +2022,7 @@ inline constexpr const char *LinearSysDT_F = "The noise matrix F (p, s), if ther
 
 // LinearSysDT_LinearSysDT_2
 inline constexpr const char *LinearSysDT_LinearSysDT_2 =
-    "The full system; an absent matrix is described above (CORA's argument order).";
+    "The full system; an absent matrix is described above.";
 
 // LinearSysDT_c
 inline constexpr const char *LinearSysDT_c = "The constant offset c (n), if there is one.";
@@ -2034,7 +2030,7 @@ inline constexpr const char *LinearSysDT_c = "The constant offset c (n), if ther
 // LinearSysDT_compute_go
 inline constexpr const char *LinearSysDT_compute_go =
     "The GO matrices of `steps` time points and, given the nominal initial states x0 (M, n) "
-    "and inputs u (M, K_u, m), the nominal run (CORA's computeGO).";
+    "and inputs u (M, K_u, m), the nominal run.";
 
 // LinearSysDT_dim
 inline constexpr const char *LinearSysDT_dim = "The number n of states.";
@@ -2051,19 +2047,19 @@ inline constexpr const char *LinearSysDT_output_dim = "The number p of outputs."
 // LinearSysDT_output_set
 inline constexpr const char *LinearSysDT_output_set =
     "The outputs of the reachable states R: time_point[k] = output_set(R.time_point[k], "
-    "problem, k) (CORA's outputSet at every time point).";
+    "problem, k).";
 
 // LinearSysDT_reach
 inline constexpr const char *LinearSysDT_reach =
-    "The reachable states at the multiples of the sampling time (CORA's reach, linAlg "
-    "\"standard\"): time_point, from problem.initial_set under u_nom + U and W; the outputs, "
-    "under V, are output_set(R, problem).";
+    "The reachable states at the multiples of the sampling time: time_point, from "
+    "problem.initial_set under u_nom + U and W; the outputs, under V, are output_set(R, "
+    "problem).";
 
 // LinearSysDT_simulate
 inline constexpr const char *LinearSysDT_simulate =
     "Runs from the rows of x0 (M, n) over t_final / time_step steps under the inputs u, the "
     "disturbances w and the noise v: each one vector, (steps, .) or (steps + 1, .) per step, "
-    "or with a leading M per run (CORA's simulate). The runs as a Trajectory with x and y.";
+    "or with a leading M per run. The runs as a Trajectory with x and y.";
 
 // LinearSysDT_time_step
 inline constexpr const char *LinearSysDT_time_step = "The sampling time of the system.";
@@ -2082,13 +2078,12 @@ inline constexpr const char *LinearSys_LinearSys = "The autonomous system x' = A
 
 // LinearSys_affine_solution
 inline constexpr const char *LinearSys_affine_solution =
-    "The homogeneous solution plus the constant input u (n) (CORA's affineSolution).";
+    "The homogeneous solution plus the constant input u (n).";
 
 // LinearSys_canonical_form
 inline constexpr const char *LinearSys_canonical_form =
     "The system with B = I, the centered input set B (U - c) and the constant input B (c + "
-    "u_vec) (CORA's canonicalForm); u_vec (m, steps) is one constant input per step (default "
-    "0).";
+    "u_vec); u_vec (m, K) is one constant input per step (default 0).";
 
 // LinearSys_correction_matrix_input
 inline constexpr const char *LinearSys_correction_matrix_input =
@@ -2106,9 +2101,9 @@ inline constexpr const char *LinearSys_dim = "The number of states n.";
 
 // LinearSys_error_solution_adaptive
 inline constexpr const char *LinearSys_error_solution_adaptive =
-    "The error that the input solution picks up over a step, enclosed adaptively (CORA's "
-    "errorSolution_adaptive): the Taylor series of Vdyn is cut where the gain falls below "
-    "zeta_tabs, or at taylor_terms >= 2 if given.";
+    "The error that the input solution picks up over a step, enclosed adaptively: the Taylor "
+    "series of Vdyn is cut where the gain falls below zeta_tabs, or at taylor_terms >= 2 if "
+    "given.";
 
 // LinearSys_expm_remainder
 inline constexpr const char *LinearSys_expm_remainder =
@@ -2118,30 +2113,27 @@ inline constexpr const char *LinearSys_expm_remainder =
 // LinearSys_generate_random
 inline constexpr const char *LinearSys_generate_random =
     "A random system with B (n, m), C (p, n) and the eigenvalues of A in a box of the complex "
-    "plane (CORA's generateRandom): n in 4..10, m in 1..3, p in 1..2 by default, the real "
-    "parts in real_interval and the imaginary parts up to the smaller bound of "
-    "imaginary_interval.";
+    "plane: n in 4..10, m in 1..3, p in 1..2 by default, the real parts in real_interval and "
+    "the imaginary parts up to the smaller bound of imaginary_interval.";
 
 // LinearSys_homogeneous_solution
 inline constexpr const char *LinearSys_homogeneous_solution =
-    "e^{A dt} X, the enclosure of the step and F X (CORA's homogeneousSolution); CORA's "
-    "blocks argument is what alg::Decomposition uses.";
+    "e^{A dt} X, the enclosure of the step and F X.";
 
 // LinearSys_identify
 inline constexpr const char *LinearSys_identify =
-    "The system x' = A x + B u + c fit to trajectories (CORA's identify), resampled at their "
-    "mean time step; c comes apart, as LinearSys has no constant input.";
+    "The system x' = A x + B u + c fit to trajectories, resampled at their mean time step; c "
+    "comes apart, as LinearSys has no constant input.";
 
 // LinearSys_init_reach
 inline constexpr const char *LinearSys_init_reach =
     "The first step of the algorithm \"standard\" or \"wrapping_free\" from Rinit with the input "
-    "set U and the constant input u_trans (m) (CORA's initReach); post continues from its "
-    "state.";
+    "set U and the constant input u_trans (m); post continues from its state.";
 
 // LinearSys_is_canonical_form
 inline constexpr const char *LinearSys_is_canonical_form =
     "Whether B = I and C = I (square, equal entries; without B, never; without C, as C = I), "
-    "the form canonical_form produces (CORA's isCanonicalForm).";
+    "the form canonical_form produces.";
 
 // LinearSys_isequal
 inline constexpr const char *LinearSys_isequal =
@@ -2150,40 +2142,38 @@ inline constexpr const char *LinearSys_isequal =
 
 // LinearSys_linear_sys_dt
 inline constexpr const char *LinearSys_linear_sys_dt =
-    "The system sampled with the step time_step, inputs held over a step (CORA's "
-    "linearSysDT): e^{A dt} and the integral of e^{A s} B over the step, from one exponential "
-    "of [A B; 0 0].";
+    "The system sampled with the step time_step, inputs held over a step: e^{A dt} and the "
+    "integral of e^{A s} B over the step, from one exponential of [A B; 0 0].";
 
 // LinearSys_nonlinear_sys
 inline constexpr const char *LinearSys_nonlinear_sys =
-    "The system as a NonlinearSys, x' = A x (CORA's nonlinearSys); NonlinearSys has no inputs "
-    "and no output map, so a system with B or a C other than the identity is refused with "
-    "Error::not_supported. Not a batch of systems.";
+    "The system as a NonlinearSys, x' = A x; NonlinearSys has no inputs and no output map, so "
+    "a system with B or a C other than the identity is refused with Error::not_supported. Not "
+    "a batch of systems.";
 
 // LinearSys_one_step
 inline constexpr const char *LinearSys_one_step =
-    "One step of reach from X with the input set U and the constant input u (n) (CORA's "
-    "oneStep). CORA's blocks argument is what alg::Decomposition uses; here the state is one "
-    "block. Not a batch of systems.";
+    "One step of reach from X with the input set U and the constant input u (n); the state is "
+    "one block. Not a batch of systems.";
 
 // LinearSys_output_set
 inline constexpr const char *LinearSys_output_set =
-    "The output sets y = C x of every set of R (R itself without C), as CORA's outputSet.";
+    "The output sets y = C x of every set of R (R itself without C).";
 
 // LinearSys_particular_solution_constant
 inline constexpr const char *LinearSys_particular_solution_constant =
-    "The solution of one step for a constant input in U (CORA's particularSolution_constant): "
-    "A^-1 (e^{A dt} - I) U if A is invertible, else the truncated series. Not a batch.";
+    "The solution of one step for a constant input in U: A^-1 (e^{A dt} - I) U if A is "
+    "invertible, else the truncated series. Not a batch.";
 
 // LinearSys_particular_solution_time_varying
 inline constexpr const char *LinearSys_particular_solution_time_varying =
     "The solution at the end of the step of the input u(t) in U, whose terms A^i are kept "
-    "apart (CORA's particularSolution_timeVarying); U is a set of the state space.";
+    "apart; U is a set of the state space.";
 
 // LinearSys_post
 inline constexpr const char *LinearSys_post =
-    "The step after state (CORA's post): the algorithm of alg, whose time_step and "
-    "taylor_terms are those of init_reach.";
+    "The step after state: the algorithm of alg, whose time_step and taylor_terms are those "
+    "of init_reach.";
 
 // LinearSys_reach
 inline constexpr const char *LinearSys_reach =
@@ -2204,9 +2194,8 @@ inline constexpr const char *LinearSys_simulate_random =
 // LinearSys_trajectory_error
 inline constexpr const char *LinearSys_trajectory_error =
     "The error of the trajectories of x' = A x + u from R0 against their linearization at "
-    "t_c, for t in [t_min, t_max] (CORA's trajectoryError); f holds the flow (dim) at the "
-    "start and the end (one entry: the same), the series stops at `order` >= 1; u and n are "
-    "vectors (dim).";
+    "t_c, for t in [t_min, t_max]; f holds the flow (dim) at the start and the end (one "
+    "entry: the same), the series stops at `order` >= 1; u and n are vectors (dim).";
 
 // LinearSys_validate
 inline constexpr const char *LinearSys_validate =
@@ -2626,9 +2615,9 @@ inline constexpr const char *NonlinearSys_simulate_random =
 
 // OneStep
 inline constexpr const char *OneStep =
-    "One step of reach (CORA's Rtp, Rti, Htp, Hti, PU, Pu, C_state, C_input): the reachable "
-    "sets at the end and over the step, then the homogeneous solutions (time point, "
-    "interval), the time-varying and the constant part of the input, and the two curvatures.";
+    "One step of reach: the reachable sets at the end and over the step, then the homogeneous "
+    "solutions (time point, interval), the time-varying and the constant part of the input, "
+    "and the two curvatures.";
 
 // OneStep_constant
 inline constexpr const char *OneStep_constant = "The constant part of the input solution.";
@@ -3282,10 +3271,9 @@ inline constexpr const char *Polytope_zonotope =
 
 // ReachState
 inline constexpr const char *ReachState =
-    "What a step carries to the next (CORA's options.Rhom, Rhom_tp, Raux, Rpar, Rtrans): the "
-    "homogeneous sets over the step and at its end, the first input solution (aux), the sum "
-    "of the input solutions so far (par; a box if wrapping-free) and the constant input "
-    "(trans).";
+    "What a step carries to the next: the homogeneous sets over the step and at its end, the "
+    "first input solution (aux), the sum of the input solutions so far (par; a box if "
+    "wrapping-free) and the constant input (trans).";
 
 // ReachState_aux
 inline constexpr const char *ReachState_aux = "The auxiliary set of the input solution.";
@@ -3306,8 +3294,7 @@ inline constexpr const char *ReachState_trans = "The set of the translation of t
 
 // ReachStep
 inline constexpr const char *ReachStep =
-    "The sets of one step of init_reach or post with the state for the next (CORA's "
-    "Rfirst/Rnext .ti and .tp, and the options they update).";
+    "The sets of one step of init_reach or post with the state for the next.";
 
 // ReachStep_state
 inline constexpr const char *ReachStep_state = "The state that the next step starts from.";
@@ -3758,9 +3745,8 @@ inline constexpr const char *Trajectory =
 
 // TrajectoryError
 inline constexpr const char *TrajectoryError =
-    "What trajectory_error returns (CORA's E_err, c_tilde, d_tilde): the set that encloses "
-    "the error of the linearized trajectory, and the boxes of the coefficients and the offset "
-    "it gives n' x.";
+    "What trajectory_error returns: the set that encloses the error of the linearized "
+    "trajectory, and the boxes of the coefficients and the offset it gives n' x.";
 
 // TrajectoryError_c_tilde
 inline constexpr const char *TrajectoryError_c_tilde =
@@ -3786,12 +3772,12 @@ inline constexpr const char *Trajectory_concat =
 
 // Trajectory_constant_time_step
 inline constexpr const char *Trajectory_constant_time_step =
-    "Whether every time step equals time_step (CORA's constant_dt).";
+    "Whether every time step equals time_step.";
 
 // Trajectory_data_points
 inline constexpr const char *Trajectory_data_points =
-    "The pairs of successive states with their inputs (CORA's getDataPoints); one realization "
-    "per trajectory. derivatives: also the derivatives by central differences.";
+    "The pairs of successive states with their inputs; one realization per trajectory. "
+    "derivatives: also the derivatives by central differences.";
 
 // Trajectory_from_points
 inline constexpr const char *Trajectory_from_points =
@@ -3806,16 +3792,17 @@ inline constexpr const char *Trajectory_initial_state =
 // Trajectory_locations
 inline constexpr const char *Trajectory_locations =
     "The location of every point (M, K; -1 after a run stops) of a hybrid automaton's runs, "
-    "if they were simulated (CORA's loc).";
+    "if they were simulated.";
 
 // Trajectory_name
 inline constexpr const char *Trajectory_name = "The name of the trajectory.";
 
 // Trajectory_num_samples
-inline constexpr const char *Trajectory_num_samples = "The number S of samples (CORA's n_s).";
+inline constexpr const char *Trajectory_num_samples =
+    "The number S of realizations of each trajectory.";
 
 // Trajectory_num_steps
-inline constexpr const char *Trajectory_num_steps = "The number K of steps (CORA's n_k).";
+inline constexpr const char *Trajectory_num_steps = "The number K of time points.";
 
 // Trajectory_num_trajectories
 inline constexpr const char *Trajectory_num_trajectories = "The number M of trajectories.";
@@ -3823,7 +3810,7 @@ inline constexpr const char *Trajectory_num_trajectories = "The number M of traj
 // Trajectory_points
 inline constexpr const char *Trajectory_points =
     "The points of every time point, points_at(0), ..., points_at(K - 1) (the outputs if "
-    "`outputs`): what `simulate` of a flow returned before.";
+    "`outputs`), one tensor per time point.";
 
 // Trajectory_points_at
 inline constexpr const char *Trajectory_points_at =
@@ -3834,26 +3821,26 @@ inline constexpr const char *Trajectory_points_at =
 inline constexpr const char *Trajectory_t = "The times of the samples.";
 
 // Trajectory_time_step
-inline constexpr const char *Trajectory_time_step = "The mean time step (CORA's dt).";
+inline constexpr const char *Trajectory_time_step = "The mean time step.";
 
 // Trajectory_u
-inline constexpr const char *Trajectory_u = "The inputs (M, S, m), if there are any.";
+inline constexpr const char *Trajectory_u = "The inputs (M, K_u, m), if there are any.";
 
 // Trajectory_uniform_time_step
 inline constexpr const char *Trajectory_uniform_time_step =
     "The trajectories resampled at the multiples of time_step (default: the mean step) by "
-    "linear interpolation, extrapolated at the end (CORA's uniformTimeStepSize); unchanged if "
-    "the steps are uniform already.";
+    "linear interpolation, extrapolated at the end; unchanged if the steps are uniform "
+    "already.";
 
 // Trajectory_with_locations
 inline constexpr const char *Trajectory_with_locations =
     "The same runs with the locations of their points.";
 
 // Trajectory_x
-inline constexpr const char *Trajectory_x = "The states (M, S, n), if there are any.";
+inline constexpr const char *Trajectory_x = "The states (M, S, K_x, n), if there are any.";
 
 // Trajectory_y
-inline constexpr const char *Trajectory_y = "The outputs (M, S, p), if there are any.";
+inline constexpr const char *Trajectory_y = "The outputs (M, S, K, p), if there are any.";
 
 // Transition
 inline constexpr const char *Transition =
@@ -3874,12 +3861,10 @@ inline constexpr const char *Transition_reset = "The reset of the transition.";
 inline constexpr const char *Transition_target = "The index of the target location.";
 
 // VerifyResult
-inline constexpr const char *VerifyResult =
-    "The outcome of verify (CORA's res, fals and savedata).";
+inline constexpr const char *VerifyResult = "The outcome of verify.";
 
 // VerifyResult_computation_time
-inline constexpr const char *VerifyResult_computation_time =
-    "seconds spent, as CORA's savedata.tComp";
+inline constexpr const char *VerifyResult_computation_time = "seconds spent";
 
 // VerifyResult_falsification
 inline constexpr const char *VerifyResult_falsification =
@@ -4588,7 +4573,7 @@ inline constexpr const char *expm =
 // expm_3
 inline constexpr const char *expm_3 =
     "The series continued from initial_power = [A]^initial_order: its terms from that order "
-    "on, with the remainder (the lower ones are the caller's); r is not used, as in CORA.";
+    "on, with the remainder (the lower ones are the caller's); r is not used.";
 
 // expm_absolute_bound
 inline constexpr const char *expm_absolute_bound =
@@ -4602,7 +4587,7 @@ inline constexpr const char *expm_different_algorithms =
 // expm_independent
 inline constexpr const char *expm_independent =
     "The enclosure of exp(M) with every power evaluated on its own, without the dependent "
-    "terms (CORA's expmInd), from order 0 with [A]^0 = I.";
+    "terms from order 0 with [A]^0 = I.";
 
 // expm_independent_2
 inline constexpr const char *expm_independent_2 =
@@ -4611,7 +4596,7 @@ inline constexpr const char *expm_independent_2 =
 // expm_independent_mixed
 inline constexpr const char *expm_independent_mixed =
     "The series in two parts with independent powers: the sum to intermediate_order >= 1, and "
-    "the rest of it up to max_order with the remainder (CORA's expmIndMixed).";
+    "the rest of it up to max_order with the remainder.";
 
 // expm_mixed
 inline constexpr const char *expm_mixed =
@@ -4620,20 +4605,19 @@ inline constexpr const char *expm_mixed =
 
 // expm_norm_infinity
 inline constexpr const char *expm_norm_infinity =
-    "CORA's closed-form bound of the infinity norm of the exponential's remainder at time t "
-    "(expmNormInf), and its matrix bound (expmAbsoluteBound) for square A.";
+    "The closed-form bound of the infinity norm of the exponential's remainder at time t, for "
+    "square A.";
 
 // expm_one_param
 inline constexpr const char *expm_one_param =
     "The Taylor series of exp(M r) to max_order for the matrices C + b G_1 of a set with one "
-    "generator (CORALean's K(r), Althoff and Dolan, ACC 2012), with the remainder box beside "
-    "it.";
+    "generator (Althoff and Dolan, ACC 2012), with the remainder box beside it.";
 
 // expm_taylor_horner_scaling
 inline constexpr const char *expm_taylor_horner_scaling =
-    "The exponential by CORA's other algorithms, for the order max_order: style 0 the Taylor "
-    "series, 1 Horner's scheme, 2 Horner on [A] / 2^p squared p times. Nothing where the norm "
-    "is too large.";
+    "The exponential by one of several algorithms, for the order max_order: style 0 the "
+    "Taylor series, 1 Horner's scheme, 2 Horner on [A] / 2^p raised to the power 2^p. Nothing "
+    "where the norm is too large.";
 
 // exponential_remainder
 inline constexpr const char *exponential_remainder =
