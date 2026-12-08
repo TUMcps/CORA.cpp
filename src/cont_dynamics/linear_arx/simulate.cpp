@@ -22,7 +22,7 @@
 //           T - the runs at the times k dt, k = 0..K - 1, with the inputs u (M, K, m) and the
 //             outputs y (M, 1, K, q)
 //
-// See also: compute_go, reach
+// See also: general_output_model, reach
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026

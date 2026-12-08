@@ -4,8 +4,8 @@
 // and of the measurements, for both encodings of the containment, the "frob" cost, rotations and
 // an outlier: the autograd gradient (the Lagrangian at the optimum) against central differences
 // of the solved programs, in float64, on the CPU and on the GPU when there is one (the data drawn
-// on the CPU, so both see the same); "frob" over twelve draws of the data. The GO matrices on the
-// GPU equal those on the CPU.
+// on the CPU, so both see the same); "frob" over twelve draws of the data. The general output
+// matrices on the GPU equal those on the CPU.
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
@@ -154,11 +154,12 @@ void the_gradient_is_that_of_the_optimum(const torch::TensorOptions &o, const st
 /// The go model on the device.
 void the_go_model_on_the_device(const torch::TensorOptions &o, const std::string &d) {
     const LinearSysDT sys = aux_pedestrian(torch::tensor({1.0, 0.01, 5e-5, 0.01}, o));
-    const GOModel G = sys.compute_go(6);
-    check(G.D.device() == sys.A().device(), d + ": the GO model stays on the device");
+    const GeneralOutputModel G = sys.general_output_model(6);
+    check(G.D.device() == sys.A().device(), d + ": the general output model stays on the device");
     const LinearSysDT host = aux_pedestrian(
         torch::tensor({1.0, 0.01, 5e-5, 0.01}, torch::TensorOptions().dtype(torch::kDouble)));
-    check(test::close(G.D.to("cpu"), host.compute_go(6).D, 1e-14), d + ": the same on the CPU");
+    check(test::close(G.D.to("cpu"), host.general_output_model(6).D, 1e-14),
+          d + ": the same on the CPU");
 }
 
 } // namespace

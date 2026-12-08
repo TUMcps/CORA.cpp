@@ -75,13 +75,14 @@ ConformData priv_arx_conform_data(const LinearARX &sys, const ConformSuite &s) {
         B_bar = Tensor::concat({B_bar, Tensor::stack(blocks, 0)}, 2);
     }
     const LinearARX model(sys.A_bar(), B_bar, sys.time_step());
-    // the GO model at the centers of the sets
+    // the general output model at the centers of the sets
     std::optional<Tensor> u_nom;
     if (s.U) {
         u_nom = s.u + s.U->center();
     }
     const Tensor y0 = (s.x0 + s.X0.center()).reshape(Shape{M, p, q});
-    const GOModel G = model.compute_go(s.K, y0, m + s.s > 0 ? u_nom : std::nullopt);
+    const GeneralOutputModel G =
+        model.general_output_model(s.K, y0, m + s.s > 0 ? u_nom : std::nullopt);
     std::optional<Tensor> D;
     if (s.U) {
         D = G.D.expand_dims(0);

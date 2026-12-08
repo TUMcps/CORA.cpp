@@ -18,7 +18,7 @@ See also: cora.sets, cora.specification, cora.plotting
 
 # Authors:       Claude Sonnet 5.5
 # Written:       07-December-2026
-# Last update:   ---
+# Last update:   08-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -31,6 +31,7 @@ from .._cora import (
     ConstantSolution,
     DataPoints,
     Falsification,
+    GeneralOutputModel,
     HomogeneousSolution,
     HybridAutomaton,
     HybridReachSet,
@@ -72,6 +73,7 @@ __all__ = [
     "ConstantSolution",
     "DataPoints",
     "Falsification",
+    "GeneralOutputModel",
     "HomogeneousSolution",
     "HybridAutomaton",
     "HybridReachSet",

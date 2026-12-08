@@ -1,7 +1,7 @@
 // priv - the private functions of linear_arx and nonlinear_arx: the signals of a run
 //
-// Not for callers of the classes: simulate, compute_go, reach and conform of both ARX models use
-// them. A run reads the first p outputs as given and the inputs at every time point.
+// Not for callers of the classes: simulate, general_output_model, reach and conform of both ARX
+// models use them. A run reads the first p outputs as given and the inputs at every time point.
 //
 // Syntax:
 //           Tensor y0 = priv_arx_initial(y0, p, q);

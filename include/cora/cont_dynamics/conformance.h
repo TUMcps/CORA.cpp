@@ -1,8 +1,9 @@
-// conformance - the problems and the results of reachset conformance and of the GO model
+// conformance - the problems and results of reachset conformance and the general output model
 //
 // The discrete-time systems share them: LinearSysDT, NonlinearSysDT, LinearARX and NonlinearARX
-// take a ReachProblem, return the GOModel of a run, and conform and isconform return a
-// ConformResult and a ConformCheck.
+// take a ReachProblem, return the GeneralOutputModel (the general output (GO) model: the outputs
+// of a run as a function of its initial state and its inputs) of a run, and conform and isconform
+// return a ConformResult and a ConformCheck.
 //
 // Syntax:
 //           ReachProblem<> P{.initial_set = R0, .input_set = U};
@@ -11,7 +12,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the structs of CORA's params, p_GO and the results of conform.
@@ -30,24 +31,29 @@
 namespace cora::dynamics {
 // Problems and Results ----------------------------------------------------------------------------
 
-/// The GO model of K time points: A (K, n, n), B (K, K, n, m), C (K, p, n) and
-/// D (K, K, p, m) as compute_go.cpp states them, and the nominal run x (M, K + 1, n), y (M, K, p).
-struct GOModel {
-    /// The matrix A of the system.
+/// The general output model of K time points: the maps from the initial state x(0) (n states) and
+/// the inputs u(j) (m) to the states x(k + 1) and the outputs y(k) (p), k = 0, ..., K - 1, and the
+/// nominal run of M initial states. An ARX model has its window of p outputs as the state.
+struct GeneralOutputModel {
+    /// The map from x(0) to x(k + 1) for each time point k, A^(k+1) for a linear system (K, n, n).
     Tensor A;
-    /// The matrix B of the system.
+    /// The map from u(j) to x(k + 1), zero for j > k (K, K, n, m).
     Tensor B;
-    /// The matrix C of the system.
+    /// The map from x(0) to the output y(k) (K, p, n).
     Tensor C;
-    /// The matrix D of the system.
+    /// The map from u(j) to the output y(k) (K, K, p, m).
     Tensor D;
-    /// The states of the test case, if it has them.
+    /// The states x(0), ..., x(K) of the nominal run (M, K + 1, n), if the initial state was given.
     std::optional<Tensor> x = std::nullopt;
-    /// The outputs of the test case, if it has them.
+    /// The outputs y(0), ..., y(K - 1) of the nominal run (M, K, p), if the initial state was
+    /// given.
     std::optional<Tensor> y = std::nullopt;
-    /// The maps (K, K, ., q) of the linearization errors l(j) to the states and the outputs of a
-    /// nonlinear ARX model; none for a linear model.
-    std::optional<Tensor> F = std::nullopt, E = std::nullopt;
+    /// The map from the linearization error l(j) to the window of a nonlinear ARX model at k (K, K,
+    /// n, q); none for a linear model.
+    std::optional<Tensor> F = std::nullopt;
+    /// The map from the linearization error l(j) to the output y(k) of a nonlinear ARX model (K, K,
+    /// p, q); none for a linear model.
+    std::optional<Tensor> E = std::nullopt;
 };
 
 /// What conform returns: the conformant sets, the cost (with the gradient of the optimal value on

@@ -34,7 +34,7 @@
 //           r.feasible - whether a solution exists
 //           r.outliers - the test cases left outside
 //
-// See also: isconform, compute_go
+// See also: isconform, general_output_model
 //
 // References:
 //    [1] L. Luetzow, M. Althoff. "Reachset-conformant system identification", IEEE TAC 71(5),

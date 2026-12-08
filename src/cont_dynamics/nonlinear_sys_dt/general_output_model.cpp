@@ -1,16 +1,17 @@
-// compute_go - the GO model of a discrete-time nonlinear system linearized along a run
+// general_output_model - the general output (GO) model of a nonlinear system
 //
 // Along the nominal run x(k+1) = f(x(k), u(k)), y(k) = g(x(k), u(k)) from x0, the system is
 // linearized at every step: A_k, B_k are the Jacobians of f and C_k, D_k those of g at (x(k),
 // u(k)). The outputs of a nearby run are, to first order, linear in its initial state and its
-// inputs with the matrices of the time-varying linear system (priv_go_linearized): C (K, r, n) =
-// C_k A_(k-1) .. A_0 and D (K, K, r, m) = C_k A_(k-1) .. A_(j+1) B_j for j < k, D_k for j = k.
+// inputs with the matrices of the time-varying linear system (priv_general_output_linearized): C
+// (K, r, n) = C_k A_(k-1) .. A_0 and D (K, K, r, m) = C_k A_(k-1) .. A_(j+1) B_j for j < k, D_k for
+// j = k.
 //
 // Raises Error::wrong_value if steps < 1; Error::dimension_mismatch if x0 or u has another shape.
 //
 // Syntax:
-//           G = sys.compute_go(steps, x0);
-//           G = sys.compute_go(steps, x0, u);
+//           G = sys.general_output_model(steps, x0);
+//           G = sys.general_output_model(steps, x0, u);
 //
 // Inputs:
 //           sys - a discrete-time nonlinear system with n states, m inputs and r outputs
@@ -20,10 +21,14 @@
 //             none for a system without inputs
 //
 // Outputs:
-//           G - the GO model: the matrices A, B, C, D, and the nominal run x (1, K + 1, n) and y
-//             (1, K, r)
+//           G.A - the Jacobian of the state map after k + 1 steps from x0 (K, n, n)
+//           G.B - the map of the inputs to the state at k + 1 (K, K, n, m)
+//           G.C - the map of the initial state to the output y(k) (K, r, n)
+//           G.D - the map of the input u(j) to the output y(k) (K, K, r, m)
+//           G.x - the nominal states (1, K + 1, n)
+//           G.y - the nominal outputs (1, K, r)
 //
-// See also: conform, LinearSysDT::compute_go
+// See also: conform, LinearSysDT::general_output_model
 //
 // References:
 //    [1] L. Luetzow, M. Althoff. "Reachset-conformant system identification", IEEE TAC 71(5),
@@ -31,7 +36,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      01-December-2026 (Tobias Ladner)
 //                08-December-2026 (Tobias Ladner)
 
@@ -40,7 +45,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_dynamics/nonlinear_sys_dt/private/priv_go.h"
+#include "cont_dynamics/nonlinear_sys_dt/private/priv_general_output.h"
 #include "cora/cont_dynamics/conformance.h"
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "cora/global/error.h"
@@ -58,18 +63,21 @@ namespace cora::dynamics {
 namespace {
 // Checks ------------------------------------------------------------------------------------------
 
-/// Raises if the inputs of NonlinearSysDT::compute_go are wrong.
+/// Raises if the inputs of NonlinearSysDT::general_output_model are wrong.
 void aux_check_inputs(int64_t K, const Tensor &x0, int64_t n, int64_t m,
                       const std::optional<Tensor> &u) {
     if (!(K >= 1)) {
-        CORA_FAIL(Error::wrong_value, std::string("compute_go: needs at least one time point"));
+        CORA_FAIL(Error::wrong_value,
+                  std::string("general_output_model: needs at least one time point"));
     }
     if (!(x0.ndim() == 1 && x0.shape()[0] == n)) {
-        CORA_FAIL(Error::dimension_mismatch, std::string("compute_go: x0 must be one state (n)"));
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("general_output_model: x0 must be one state (n)"));
     }
     if (!(m == 0 || (u && ((u->ndim() == 1 && u->shape()[0] == m) ||
                            (u->ndim() == 2 && u->shape()[0] >= K && u->shape()[1] == m))))) {
-        CORA_FAIL(Error::dimension_mismatch, std::string("compute_go: u must be (m) or (K, m)"));
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("general_output_model: u must be (m) or (K, m)"));
     }
 }
 
@@ -78,8 +86,8 @@ void aux_check_inputs(int64_t K, const Tensor &x0, int64_t n, int64_t m,
 
 // ===========================================  MAIN  =========================================== //
 
-GOModel NonlinearSysDT::compute_go(int64_t steps, const Tensor &x0,
-                                   const std::optional<Tensor> &u) const {
+GeneralOutputModel NonlinearSysDT::general_output_model(int64_t steps, const Tensor &x0,
+                                                        const std::optional<Tensor> &u) const {
     // check inputs
     InputChecks checks;
 
@@ -97,7 +105,7 @@ GOModel NonlinearSysDT::compute_go(int64_t steps, const Tensor &x0,
                              : u->slice(0, 0, steps);
     }
     // 4. the run and its Jacobians
-    return priv_go_linearized(*this, x0, u_k, steps, 0, 0);
+    return priv_general_output_linearized(*this, x0, u_k, steps, 0, 0);
 }
 
 } // namespace cora::dynamics

@@ -1,8 +1,8 @@
 // reach - the reachable outputs of a linear ARX model from a window of outputs
 //
-// The output set at time point k is exact by the GO model [1]: the nominal output of the centers
-// plus C_k times the generators of the initial window and D_kj times those of the input set of
-// every time point j <= k, each input set independent. All time points come from one batched
+// The output set at time point k is exact by the general output model [1]: the nominal output of
+// the centers plus C_k times the generators of the initial window and D_kj times those of the input
+// set of every time point j <= k, each input set independent. All time points come from one batched
 // product. The noise set V enters as an input with B_0 = I. The nominal input is problem.input
 // (default: zero) plus the center of the input set. Raises Error::dimension_mismatch if a set or
 // the input does not fit p, q or m; Error::wrong_value if the horizon does not hold the p given
@@ -25,7 +25,7 @@
 //           R.time_point - the output sets (dimension q) at the times 0, dt, .., t_final
 //           R.time_step - the sampling time
 //
-// See also: compute_go, simulate
+// See also: general_output_model, simulate
 //
 // References:
 //    [1] L. Luetzow, M. Althoff. "Reachability analysis of ARMAX models", CDC 2023,
@@ -103,8 +103,8 @@ Tensor aux_nominal_input(const ReachProblem<> &problem, const Zonotope &U, const
 
 /// The zonotope of every time point: the nominal output as center, the generators of the initial
 /// window and of the inputs of all time points j <= k, as given by the model G.
-ReachSet<> aux_time_points(const GOModel &G, const Zonotope &Y0, const Zonotope &Uv, int64_t K,
-                           int64_t p, double time_step) {
+ReachSet<> aux_time_points(const GeneralOutputModel &G, const Zonotope &Y0, const Zonotope &Uv,
+                           int64_t K, int64_t p, double time_step) {
     const Tensor center = G.y->squeeze(0);                            // (K, q)
     const Tensor GY = Y0.generators().matmul(G.C.matrix_transpose()); // (K, g0, q)
     const int64_t gu = Uv.nr_generators();
@@ -189,8 +189,8 @@ ReachSet<> LinearARX::reach(const ReachProblem<> &problem) const {
     // 6. the nominal input of the centers
     const Tensor u = aux_nominal_input(problem, U, Y0.center(), K, m, q);
     // 7. the nominal run of the centers, with the generators of every time point at once
-    const GOModel G = sys.compute_go(K, Y0.center().reshape(Shape{1, p, q}),
-                                     u.ndim() == 1 ? u : u.expand_dims(0));
+    const GeneralOutputModel G = sys.general_output_model(K, Y0.center().reshape(Shape{1, p, q}),
+                                                          u.ndim() == 1 ? u : u.expand_dims(0));
     // 8. the zonotope of every time point
     return aux_time_points(G, Y0, Uv, K, p, time_step_);
 }

@@ -1,9 +1,9 @@
-// test_linear_arx_compute_go - linearARX computeGO: MATLAB CORA and the superposition of runs
+// test_linear_arx_general_output_model - general_output_model: MATLAB CORA, superposition
 //
-// The GO matrices of CORA's example equal MATLAB CORA's; for random first outputs and inputs (fixed
-// seed) C_k y0 + sum_j D_kj u(j) is the simulated output and A_k, B_k give the windows; the
-// nominal outputs are those of simulate; wrong calls are refused, and the checks off do not change
-// the model.
+// The general output matrices of CORA's example equal MATLAB CORA's; for random first outputs and
+// inputs (fixed seed) C_k y0 + sum_j D_kj u(j) is the simulated output and A_k, B_k give the
+// windows; the nominal outputs are those of simulate; wrong calls are refused, and the checks off
+// do not change the model.
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
@@ -39,7 +39,7 @@ namespace {
 
 /// Matches matlab cora.
 void matches_matlab_cora(const std::string &b) {
-    const GOModel G = test::arx::linear().compute_go(10);
+    const GeneralOutputModel G = test::arx::linear().general_output_model(10);
     check(test::close(G.C, matlab_reference_arx::C_C, 1e-12), b + ": C of CORA");
     check(test::close(G.D, matlab_reference_arx::C_D, 1e-12), b + ": D of CORA");
 }
@@ -51,7 +51,8 @@ void superposition(const std::string &b) {
     const int64_t K = 9;
     const Tensor y0 = Zonotope(Tensor::zeros({4}), Tensor::eye(4)).rand_point(1, rng);
     const Tensor u = Zonotope(Tensor::zeros({1}), Tensor::eye(1)).rand_point(K, rng);
-    const GOModel G = sys.compute_go(K, y0.reshape(Shape{1, 2, 2}), u.reshape(Shape{1, K, 1}));
+    const GeneralOutputModel G =
+        sys.general_output_model(K, y0.reshape(Shape{1, 2, 2}), u.reshape(Shape{1, K, 1}));
     const Tensor y =
         sys.simulate(y0.reshape(Shape{2, 2}), double(K - 1) * 0.1, u).y()->reshape(Shape{K, 2});
     // y(k) = C_k y0 + sum_j D_kj u(j), all k at once
@@ -71,11 +72,11 @@ void superposition(const std::string &b) {
 /// Wrong calls are refused.
 void wrong_calls_are_refused(const std::string &b) {
     const LinearARX sys = test::arx::linear();
-    check(test::raises([&] { sys.compute_go(1); }, Error::wrong_value),
+    check(test::raises([&] { sys.general_output_model(1); }, Error::wrong_value),
           b + ": fewer time points than the order");
-    const Tensor on = sys.compute_go(8).D;
+    const Tensor on = sys.general_output_model(8).D;
     ChecksScope off(false);
-    check(test::close(sys.compute_go(8).D, on, 0), b + ": the checks off");
+    check(test::close(sys.general_output_model(8).D, on, 0), b + ": the checks off");
 }
 
 } // namespace

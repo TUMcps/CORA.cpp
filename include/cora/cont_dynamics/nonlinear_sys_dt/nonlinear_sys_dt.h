@@ -155,12 +155,6 @@ class NonlinearSysDT {
 
     // Conformance and identification --------------------------------------------------------------
 
-    /// The GO model of `steps` time points of the system linearized along the run from x0 (n)
-    /// under u ((m) or (K, m)): A, B, C, D as LinearSysDT::compute_go of the
-    /// Jacobians at the run, and the nominal run x (1, K + 1, n), y (1, K, r).
-    GOModel compute_go(int64_t steps, const Tensor &x0,
-                       const std::optional<Tensor> &u = std::nullopt) const;
-
     /// Reachset conformance synthesis: R0, U, W (added to the state)
     /// and V (added to the output) scaled so that the measured outputs lie in the reachable outputs
     /// of the system linearized along every test case; the centers stay.
@@ -172,6 +166,12 @@ class NonlinearSysDT {
     conform(const Trajectory &test_suite, const ReachProblem<> &problem,
             const alg::Custom<ConformResult(const NonlinearSysDT &, const Trajectory &,
                                             const ReachProblem<> &)> &alg) const;
+
+    /// The general output model of `steps` time points of the system linearized along the run from
+    /// x0 (n) under u ((m) or (K, m)): A, B, C, D as LinearSysDT::general_output_model of the
+    /// Jacobians at the run, and the nominal run x (1, K + 1, n), y (1, K, r).
+    GeneralOutputModel general_output_model(int64_t steps, const Tensor &x0,
+                                            const std::optional<Tensor> &u = std::nullopt) const;
 
     /// The system x+ = Theta phi(x, u) fit to the states (and inputs) of trajectories, resampled
     /// at time_step (default: their mean step): the templates of basis, Theta by

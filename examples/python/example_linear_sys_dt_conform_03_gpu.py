@@ -1,6 +1,6 @@
 """example_linear_sys_dt_conform_03_gpu - conformance synthesis with the data on the GPU
 
-The test suite and the system live on a CUDA device: the GO model, the deviations and the cost are
+The test suite and the system live on a CUDA device: the general output model, the deviations and the cost are
 computed there, only the linear program runs on the host. The cost carries the gradient of the
 optimal value with respect to the parameters of the model. Prints a note and returns if the machine
 has no CUDA device.

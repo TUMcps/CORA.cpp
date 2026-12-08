@@ -1,7 +1,7 @@
 """test_conform_options - the options of conform and the conformance of further systems in Python.
 
 The bindings forward: the Frobenius cost, rotations, outliers and the recursion of conform as
-keywords, with ConformResult.outliers; NonlinearSysDT compute_go and conform; LinearARX conform
+keywords, with ConformResult.outliers; NonlinearSysDT general_output_model and conform; LinearARX conform
 and isconform; NonlinearARX conform, whose cost for a linear model is that of LinearARX with the
 centers fixed.
 """
@@ -59,14 +59,14 @@ class Options(unittest.TestCase):
 
 
 class OtherSystems(unittest.TestCase):
-    # a nonlinear system: the GO model and conform
+    # a nonlinear system: the general output model and conform
     def test_nonlinear_sys_dt(self):
         sys = cora.dynamics.NonlinearSysDT(
             lambda x, u: [x[0] + 0.1 * x[1], x[1] + 0.1 * (-cora.tensor.sin(x[0]) - 0.2 * x[1] + u[0])],
             2, inputs=1, time_step=0.1, g=lambda x, u: [x[0], x[0] * x[1]], outputs=2)
-        go = sys.compute_go(5, np.array([0.5, -0.3]), u=np.array([[0.3], [-0.1], [0.2], [0.0],
+        G = sys.general_output_model(5, np.array([0.5, -0.3]), u=np.array([[0.3], [-0.1], [0.2], [0.0],
                                                                   [0.4]]))
-        self.assertEqual(np.asarray(go["C"]).shape[0], 5)
+        self.assertEqual(np.asarray(G.C).shape[0], 5)
 # three test cases of three realizations, simulated with perturbed states and inputs
         rng = np.random.default_rng(4)
         x0, u = 0.4 * rng.uniform(-1, 1, (3, 2)), 0.3 * rng.uniform(-1, 1, (3, 5, 1))

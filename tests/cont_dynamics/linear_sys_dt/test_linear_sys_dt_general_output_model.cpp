@@ -1,8 +1,8 @@
-// test_linear_sys_dt_compute_go - linearSysDT computeGO: the GO model is the simulation
+// test_linear_sys_dt_general_output_model - general_output_model is the simulation
 //
-// For random initial states and inputs (fixed seed) the nominal outputs of the GO model are those
-// of simulate, and C_k x0 + sum_j D_kj u(j) plus the part of the offsets gives every output; the
-// powers of A are those of A; wrong arguments are refused.
+// For random initial states and inputs (fixed seed) the nominal outputs of the general output model
+// are those of simulate, and C_k x0 + sum_j D_kj u(j) plus the part of the offsets gives every
+// output; the powers of A are those of A; wrong arguments are refused.
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
@@ -52,11 +52,11 @@ void the_go_model_is_the_simulation(const std::string &b) {
     const Tensor x0 = Zonotope(test::vec({0, 0, 0}), Tensor::eye(3)).rand_point(4, rng);
     const Tensor u =
         Zonotope(test::vec({0, 0}), Tensor::eye(2)).rand_point(4 * 5, rng).reshape(Shape{4, 5, 2});
-    const GOModel G = sys.compute_go(5, x0, u);
+    const GeneralOutputModel G = sys.general_output_model(5, x0, u);
     const Trajectory T = sys.simulate(x0, 0.4, u);
     check(test::close(*G.y, T.y()->squeeze(1), 1e-12), b + ": the nominal outputs");
     // y(k) - k = C_k x0 + sum_j D_kj u(j) + the part of c
-    const GOModel H = sys.compute_go(5);
+    const GeneralOutputModel H = sys.general_output_model(5);
     const Trajectory Z = sys.simulate(sys.A().zeros_like(Shape{1, 3}), 0.4);
     for (int64_t k = 0; k < 5; ++k) {
         Tensor y = H.C.slice(0, k, k + 1).squeeze(0).matmul(x0.matrix_transpose());
@@ -74,11 +74,13 @@ void the_go_model_is_the_simulation(const std::string &b) {
     }
     check(test::close(H.A.slice(0, 1, 2).squeeze(0), sys.A().matmul(sys.A()), 1e-14),
           b + ": A_1 = A^2");
-    check(test::raises([&] { sys.compute_go(0); }, Error::wrong_value), b + ": no time point");
-    check(test::raises([&] { sys.compute_go(3, Tensor({{1.0}})); }, Error::dimension_mismatch),
+    check(test::raises([&] { sys.general_output_model(0); }, Error::wrong_value),
+          b + ": no time point");
+    check(test::raises([&] { sys.general_output_model(3, Tensor({{1.0}})); },
+                       Error::dimension_mismatch),
           b + ": x0 of the wrong dimension");
     ChecksScope off(false);
-    check(test::close(*sys.compute_go(5, x0, u).y, *G.y, 0), b + ": the checks off");
+    check(test::close(*sys.general_output_model(5, x0, u).y, *G.y, 0), b + ": the checks off");
 }
 
 } // namespace

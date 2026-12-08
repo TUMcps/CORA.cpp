@@ -1,4 +1,4 @@
-// compute_go - the matrices that map the first outputs and the inputs of an ARX model to outputs
+// general_output_model - the general output (GO) model of a linear ARX model
 //
 //           y(k) = C_k [y(0); ..; y(p-1)] + sum_j D_kj u(j)
 //
@@ -8,9 +8,9 @@
 // y0 and the inputs u, the nominal outputs are simulated. Raises Error::wrong_value if steps < p.
 //
 // Syntax:
-//           GOModel G = sys.compute_go(steps);
-//           GOModel G = sys.compute_go(steps, y0);
-//           GOModel G = sys.compute_go(steps, y0, u);
+//           GeneralOutputModel G = sys.general_output_model(steps);
+//           GeneralOutputModel G = sys.general_output_model(steps, y0);
+//           GeneralOutputModel G = sys.general_output_model(steps, y0, u);
 //
 // Inputs:
 //           sys - a linear ARX model of order p
@@ -33,7 +33,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Laura Luetzow
@@ -63,8 +63,8 @@ namespace {
 
 /// The coefficients C and D of the outputs of every time point: the recursion of the model on the
 /// coefficients, all inputs j at once.
-GOModel aux_output_coefficients(const Tensor &A_bar, const Tensor &B_bar, int64_t K, int64_t p,
-                                int64_t q, int64_t m) {
+GeneralOutputModel aux_output_coefficients(const Tensor &A_bar, const Tensor &B_bar, int64_t K,
+                                           int64_t p, int64_t q, int64_t m) {
     // B_0 .. B_p and a zero for the lags without a matrix
     const Tensor Bpad = Tensor::concat({B_bar, B_bar.zeros_like(Shape{1, q, m})}, 0);
     const Tensor eye = A_bar.eye_like(p * q);
@@ -92,14 +92,15 @@ GOModel aux_output_coefficients(const Tensor &A_bar, const Tensor &B_bar, int64_
         C.push_back(Ck);
         D.push_back(Dk);
     }
-    GOModel G;
+    GeneralOutputModel G;
     G.C = Tensor::stack(C, 0);
     G.D = Tensor::stack(D, 0);
     return G;
 }
 
 /// The window of the last p outputs, from time point p - 1 on: the matrices A and B of the model.
-void aux_window(GOModel &G, const Tensor &A_bar, int64_t K, int64_t p, int64_t q, int64_t m) {
+void aux_window(GeneralOutputModel &G, const Tensor &A_bar, int64_t K, int64_t p, int64_t q,
+                int64_t m) {
     const Tensor eye = A_bar.eye_like(p * q);
     std::vector<Tensor> A, B;
     for (int64_t k = 0; k < K; ++k) {
@@ -119,11 +120,11 @@ void aux_window(GOModel &G, const Tensor &A_bar, int64_t K, int64_t p, int64_t q
 
 // Checks ------------------------------------------------------------------------------------------
 
-/// Raises if the inputs of LinearARX::compute_go are wrong.
+/// Raises if the inputs of LinearARX::general_output_model are wrong.
 void aux_check_inputs(int64_t K, int64_t p) {
     if (!(K >= p)) {
-        CORA_FAIL(Error::wrong_value,
-                  "compute_go: needs at least the " + std::to_string(p) + " given time points");
+        CORA_FAIL(Error::wrong_value, "general_output_model: needs at least the " +
+                                          std::to_string(p) + " given time points");
     }
 }
 
@@ -132,8 +133,8 @@ void aux_check_inputs(int64_t K, int64_t p) {
 
 // ===========================================  MAIN  =========================================== //
 
-GOModel LinearARX::compute_go(int64_t steps, const std::optional<Tensor> &y0,
-                              const std::optional<Tensor> &u) const {
+GeneralOutputModel LinearARX::general_output_model(int64_t steps, const std::optional<Tensor> &y0,
+                                                   const std::optional<Tensor> &u) const {
     // check inputs
     InputChecks checks;
 
@@ -145,19 +146,17 @@ GOModel LinearARX::compute_go(int64_t steps, const std::optional<Tensor> &y0,
     const int64_t p = order(), q = output_dim(), m = input_dim(), K = steps;
 
     // 2. the coefficients of the outputs
-    GOModel G = aux_output_coefficients(A_bar_, B_bar_, K, p, q, m);
+    GeneralOutputModel G = aux_output_coefficients(A_bar_, B_bar_, K, p, q, m);
     // 3. and of the window of the last p outputs
     aux_window(G, A_bar_, K, p, q, m);
 
-    // 4. without an initial output, no nominal trajectory
-    if (!y0) {
-        return G;
+    // 4. the nominal outputs, if the first outputs are given
+    if (y0) {
+        const Trajectory run = simulate(*y0, double(K - 1) * time_step_, u);
+        G.y = run.y()->squeeze(1);
     }
-    // 5. the nominal trajectory of the initial output
-    const Trajectory run = simulate(*y0, double(K - 1) * time_step_, u);
-    // 6. its outputs
-    G.y = run.y()->squeeze(1);
-    // 7. the model
+
+    // 5. the general output model
     return G;
 }
 

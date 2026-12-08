@@ -422,9 +422,8 @@ class Polytope : public ContSet {
     bool less_equal(const ContSet &S, Tol tol = std::nullopt) const;
 
     /// The set in N dimensions with coordinate j at position dims[j] (default: 0, ..., n - 1, the
-    /// new coordinates after the old): the rows keep their columns, the others are free; the
-    /// vertices of a lifted set would be unbounded, so only the halfspace form is returned (N = n
-    /// permutes them). The empty members stay empty. project_high_dim sets the others to zero.
+    /// new ones after the old): the rows keep their columns, the others are free, and the empty
+    /// members stay empty. Halfspace form only (N = n permutes vertices). project_high_dim: zeros.
     Polytope lift(int64_t N, const std::optional<std::vector<int64_t>> &dims = std::nullopt) const;
 
     /// M P for a matrix M (..., m, n): exact; vertices map, halfspaces by the

@@ -990,7 +990,7 @@ rows are oracle debt and their tests are property tests and comparisons with MAT
 
 ## Conformance of nonlinear systems, its options, hybrid identification (PR "dyn/conform-identify-3", part of #213)
 
-CORA.cpp's `NonlinearSysDT.compute_go` and `conform`, the outlier search of `conform`,
+CORA.cpp's `NonlinearSysDT.general_output_model` and `conform`, the outlier search of `conform`,
 `LinearARX.conform` and `NonlinearARX.conform` have CORALean definitions for the parts below; the
 oracle does not serve them. Until then the rows are oracle debt and their tests are property tests
 and comparisons with MATLAB CORA. `HybridAutomaton.simulate`, `identify`, `best_initial_location`,

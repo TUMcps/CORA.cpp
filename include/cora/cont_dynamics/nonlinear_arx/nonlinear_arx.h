@@ -125,11 +125,6 @@ class NonlinearARX {
 
     // Conformance and identification --------------------------------------------------------------
 
-    /// The GO model of `steps` time points of the model linearized along the run from y0 (p, q)
-    /// under u (K, m): C, D as LinearARX::compute_go, E (K, K, q, q) and F (K,
-    /// K, p q, q) the maps of the linearization errors l(j), the nominal outputs y (1, K, q).
-    GOModel compute_go(int64_t steps, const Tensor &y0, const std::optional<Tensor> &u) const;
-
     /// Reachset conformance synthesis: R0 (the window) and U (V
     /// entering with the output) scaled so that the measured outputs lie in the reachable outputs
     /// of the model linearized along every test case; the centers stay (CORA).
@@ -140,6 +135,12 @@ class NonlinearARX {
     ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,
                           const alg::Custom<ConformResult(const NonlinearARX &, const Trajectory &,
                                                           const ReachProblem<> &)> &alg) const;
+
+    /// The general output model of `steps` time points of the model linearized along the run from
+    /// y0 (p, q) under u (K, m): C, D as LinearARX::general_output_model, E (K, K, q, q) and F (K,
+    /// K, p q, q) the maps of the linearization errors l(j), the nominal outputs y (1, K, q).
+    GeneralOutputModel general_output_model(int64_t steps, const Tensor &y0,
+                                            const std::optional<Tensor> &u) const;
 
     /// The model y(k) = Theta phi(window, inputs) of order p fit to the outputs (else the states)
     /// of trajectories resampled at time_step (default: the mean step); CORA identifies the model

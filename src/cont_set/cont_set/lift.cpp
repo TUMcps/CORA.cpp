@@ -66,16 +66,6 @@ void aux_check_inputs(const ContSet &self, int64_t N, const std::vector<int64_t>
 
 namespace detail {
 
-std::vector<int64_t> lift_positions(int64_t n, const std::optional<std::vector<int64_t>> &proj) {
-    // 1. the given positions
-    if (proj) {
-        return *proj;
-    }
-    // 2. else the coordinates stay in order
-    std::vector<int64_t> positions(static_cast<std::size_t>(n));
-    std::iota(positions.begin(), positions.end(), int64_t{0});
-    return positions;
-}
 
 LiftPlan lift_plan(int64_t n, int64_t N, const std::vector<int64_t> &dims) {
     // 1. the plan
@@ -101,6 +91,21 @@ LiftPlan lift_plan(int64_t n, int64_t N, const std::vector<int64_t> &dims) {
     }
     // 6. the plan
     return plan;
+}
+
+} // namespace detail
+
+namespace detail {
+
+std::vector<int64_t> lift_positions(int64_t n, const std::optional<std::vector<int64_t>> &proj) {
+    // 1. the given positions
+    if (proj) {
+        return *proj;
+    }
+    // 2. else the coordinates stay in order
+    std::vector<int64_t> positions(static_cast<std::size_t>(n));
+    std::iota(positions.begin(), positions.end(), int64_t{0});
+    return positions;
 }
 
 } // namespace detail

@@ -30,7 +30,7 @@
 // Outputs:
 //           R - time_point[k] encloses the outputs y(k) at k dt, k = 0, ..., t_final / dt
 //
-// See also: compute_go, simulate
+// See also: general_output_model, simulate
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026

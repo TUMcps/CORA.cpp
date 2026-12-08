@@ -93,6 +93,7 @@ void pieces_and_refusals() {
                         Polytope(Tensor({{3.0, 0.0}, {4.0, 0.0}, {3.0, 1.0}}))});
     check(pgon.num_pieces() == 2 && pgon.pieces()[0].is_v_rep() && close(pgon.volume(), 2.5),
           "class: a box piece is held by its vertices");
+    // the refusals
     check(
         test::raises([] { Polygon(Tensor({{0.0, 0.0, 1.0}})); }, Error::wrong_input_in_constructor),
         "class: a boundary of three columns is refused");

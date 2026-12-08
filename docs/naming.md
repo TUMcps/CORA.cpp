@@ -237,6 +237,7 @@ changed, and the reasons are listed below.
 | `simulateRandom(sys, params, options)` | `sys.simulate_random(problem, alg, points, rng)` | `sys.simulate_random(X0, points=..., rng=..., ...)` |
 | `verify(sys, params, options, spec)` | `sys.verify(problem, specs, alg)` | `sys.verify(R0, specs=..., alg=..., ...)` |
 | `outputSet(sys, R)` | `sys.output_set(R)` | `sys.output_set(R)` |
+| `computeGO(sys, ...)` (the general output model, `p_GO`) | `sys.general_output_model(steps, x0, u)`, a `GeneralOutputModel` | `sys.general_output_model(steps, x0, u)`, a `cora.dynamics.GeneralOutputModel` with the fields `A`, `B`, `C`, `D`, `x`, `y`, `E`, `F` |
 | `taylorMatrices` (F) | `sys.correction_matrix_state(dt, eta)` | `sys.correction_matrix_state` |
 | `taylorMatrices` (G) | `sys.correction_matrix_input(dt, eta)` | `sys.correction_matrix_input` |
 | `particularSolution_*` of reach's input (through `B`) | `sys.input_solution(U, dt, eta)` | — |

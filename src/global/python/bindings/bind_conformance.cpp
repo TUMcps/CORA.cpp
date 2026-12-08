@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   30-November-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -32,6 +32,17 @@ using namespace cora::sets;
 using namespace cora::dynamics;
 
 // NOLINTBEGIN(backend,clones): numpy and torch arrays are converted to Tensor; .def rows repeat
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The tensor, or none if it is not defined (a system without inputs has no B and D).
+std::optional<Tensor> defined_or_none(const Tensor &t) {
+    return t.defined() ? std::optional<Tensor>(t) : std::nullopt;
+}
+
+} // namespace
 
 
 // ===========================================  MAIN  =========================================== //
@@ -137,6 +148,34 @@ void bind_conformance(py::module_ &m) {
              docs::Trajectory_uniform_time_step)
         .def("data_points", &Trajectory::data_points, py::arg("derivatives") = true,
              docs::Trajectory_data_points);
+    // the matrices that map the initial state and the inputs to the outputs, as arrays
+    py::class_<GeneralOutputModel>(m, "GeneralOutputModel", docs::GeneralOutputModel)
+        .def_property_readonly(
+            "A", [](const GeneralOutputModel &G) { return optional_values(defined_or_none(G.A)); },
+            docs::GeneralOutputModel_A)
+        .def_property_readonly(
+            "B", [](const GeneralOutputModel &G) { return optional_values(defined_or_none(G.B)); },
+            docs::GeneralOutputModel_B)
+        .def_property_readonly(
+            "C", [](const GeneralOutputModel &G) { return optional_values(defined_or_none(G.C)); },
+            docs::GeneralOutputModel_C)
+        .def_property_readonly(
+            "D", [](const GeneralOutputModel &G) { return optional_values(defined_or_none(G.D)); },
+            docs::GeneralOutputModel_D)
+        // the nominal run and the maps of the linearization errors
+        .def_property_readonly(
+            "x", [](const GeneralOutputModel &G) { return optional_values(G.x); },
+            docs::GeneralOutputModel_x)
+        .def_property_readonly(
+            "y", [](const GeneralOutputModel &G) { return optional_values(G.y); },
+            docs::GeneralOutputModel_y)
+        .def_property_readonly(
+            "F", [](const GeneralOutputModel &G) { return optional_values(G.F); },
+            docs::GeneralOutputModel_F)
+        .def_property_readonly(
+            "E", [](const GeneralOutputModel &G) { return optional_values(G.E); },
+            docs::GeneralOutputModel_E);
+
     // the conformant sets and the cost with its gradient
     py::class_<ConformResult>(m, "ConformResult", docs::ConformResult)
         .def_readonly("sets", &ConformResult::sets, docs::ConformResult_sets)
@@ -198,7 +237,7 @@ void bind_conformance(py::module_ &m) {
         .def_property_readonly("dim", &LinearSysDT::dim, docs::LinearSysDT_dim)
         .def_property_readonly("input_dim", &LinearSysDT::input_dim, docs::LinearSysDT_input_dim)
         .def_property_readonly("output_dim", &LinearSysDT::output_dim, docs::LinearSysDT_output_dim)
-        // runs, sets and the GO model
+        // runs, sets and the general output model
         .def(
             "simulate",
             [](const LinearSysDT &s, const py::object &x0, double t_final, const py::object &u,
@@ -233,25 +272,15 @@ void bind_conformance(py::module_ &m) {
             },
             py::arg("R"), py::arg("input_set") = py::none(), py::arg("noise_set") = py::none(),
             py::arg("input") = py::none(), docs::LinearSysDT_output_set)
-        // the GO model as a dict
+        // the general output model
         .def(
-            "compute_go",
+            "general_output_model",
             [](const LinearSysDT &s, int64_t steps, const py::object &x0, const py::object &u) {
-                const GOModel G =
-                    s.compute_go(steps, optional_array(x0, "x0"), optional_array(u, "u"));
-                py::dict out;
-                out["A"] = values(G.A);
-                out["B"] =
-                    optional_values(G.B.defined() ? std::optional<Tensor>(G.B) : std::nullopt);
-                out["C"] = values(G.C);
-                out["D"] =
-                    optional_values(G.D.defined() ? std::optional<Tensor>(G.D) : std::nullopt);
-                out["x"] = optional_values(G.x);
-                out["y"] = optional_values(G.y);
-                return out;
+                return s.general_output_model(steps, optional_array(x0, "x0"),
+                                              optional_array(u, "u"));
             },
             py::arg("steps"), py::arg("x0") = py::none(), py::arg("u") = py::none(),
-            docs::LinearSysDT_compute_go)
+            docs::LinearSysDT_general_output_model)
         // identification, a static method
         .def_static(
             "identify",

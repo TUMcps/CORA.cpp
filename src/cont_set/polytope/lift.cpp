@@ -52,8 +52,9 @@ namespace cora::sets {
 namespace {
 
 /// Raises if the lift to N dimensions with these positions is refused.
-void aux_check_inputs(int64_t n, int64_t N, const std::vector<int64_t> &dims,
+void aux_check_inputs(int64_t n, int64_t N, const std::optional<std::vector<int64_t>> &given,
                       const char *operation) {
+    const std::vector<int64_t> dims = detail::lift_positions(n, given);
     detail::check_project_high_dim(n, N, dims, operation);
     std::vector<int64_t> sorted = dims;
     std::sort(sorted.begin(), sorted.end());
@@ -68,15 +69,14 @@ void aux_check_inputs(int64_t n, int64_t N, const std::vector<int64_t> &dims,
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polytope::lift(int64_t N, const std::optional<std::vector<int64_t>> &dims) const {
-    // 1. the positions: the given ones, or the coordinates stay in order
-    const std::vector<int64_t> positions = detail::lift_positions(dim(), dims);
-
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(dim(), N, positions, "lift");
+        aux_check_inputs(dim(), N, dims, "lift");
     }
 
+    // 1. the positions: the given ones, or the coordinates stay in order
+    const std::vector<int64_t> positions = detail::lift_positions(dim(), dims);
     // 2. the vertices of a set that does not grow are permuted
     if (is_v_rep() && N == dim()) {
         return Polytope(Parts{Tensor(), Tensor(), Tensor(), Tensor(),
@@ -85,8 +85,8 @@ Polytope Polytope::lift(int64_t N, const std::optional<std::vector<int64_t>> &di
     // 3. the halfspaces
     const Constraints C = constraints();
     // 4. the lifted rows, the empty members kept
-    return Polytope(Parts{priv_place(C.A, N, positions, -1), C.b, priv_place(C.Ae, N, positions, -1),
-                          C.be, Tensor(), empty_});
+    return Polytope(Parts{priv_place(C.A, N, positions, -1), C.b,
+                          priv_place(C.Ae, N, positions, -1), C.be, Tensor(), empty_});
 }
 
 Set Polytope::lift_impl(int64_t N, const std::vector<int64_t> &proj) const { return lift(N, proj); }

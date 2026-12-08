@@ -1,8 +1,8 @@
 // isconform - whether the measured outputs of a test suite lie in the reachable outputs
 //
-// The reachable output at a time point is the zonotope of the GO model from R0 (a set of windows)
-// and U, with the noise V entering the current output, around the nominal output from the window of
-// the first p measured outputs. Measurements that are NaN count as inside. Raises
+// The reachable output at a time point is the zonotope of the general output model from R0 (a set
+// of windows) and U, with the noise V entering the current output, around the nominal output from
+// the window of the first p measured outputs. Measurements that are NaN count as inside. Raises
 // Error::not_supported if t_final is infinite, or the problem has a disturbance set;
 // Error::wrong_value if the suite has fewer than p outputs, or t_final < 0.
 //

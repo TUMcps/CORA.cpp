@@ -30,7 +30,7 @@
 //           T - the runs at the times k dt, k = 0..K - 1, with u (M, K, m), the states x (M, 1, K,
 //             n) and the outputs y (M, 1, K, p)
 //
-// See also: reach, compute_go
+// See also: reach, general_output_model
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
