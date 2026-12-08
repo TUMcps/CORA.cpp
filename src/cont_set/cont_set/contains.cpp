@@ -25,8 +25,7 @@
 //           p - points (..., N, n), or one point (n)
 //           method - how containment of points is decided, as the class lists it:
 //             "exact" (default)   decided exactly
-//             "approx"            as the class decides it: the same as "exact", or a sufficient
-//             test
+//             "approx"            the same as "exact", or a sufficient test, as the class says
 //           S1 - the containing set, of dimension n
 //           S2 - the set that may lie inside, of dimension n
 //           tol - how far a point or S2 may lie outside, as the class relaxes it; default: the
