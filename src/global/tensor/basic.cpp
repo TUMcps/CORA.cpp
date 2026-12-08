@@ -43,7 +43,7 @@ void Shape::aux_too_many_axes() {
 // ==========================================  name  ========================================== //
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
-// Last update:   23-November-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 /// The name of the device: "cpu", "cuda:0", "npu" (index 0) or "npu:1".
@@ -107,7 +107,7 @@ int64_t Tensor::size(int axis) const { return impl_->shape[detail::axis_of(axis,
 // ======================================  backend_name  ====================================== //
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
-// Last update:   23-November-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 /// The name that the tensor's backend is registered under ("eigen", "lean", "torch", ...).
