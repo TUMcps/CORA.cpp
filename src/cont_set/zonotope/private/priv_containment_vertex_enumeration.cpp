@@ -9,7 +9,8 @@
 //           bool res = priv_containment_vertex_enumeration(inner, outer, tol);
 //
 // Inputs:
-//           inner, outer - zonotopes
+//           inner - the zonotope that is to lie in outer
+//           outer - a zonotope
 //           tol - allowed excess of the outer norm over 1
 //
 // Outputs:
@@ -65,14 +66,11 @@ double aux_norm_of(const HostZonotope &outer, const std::vector<double> &G, int6
     return priv_zonotope_norm(outer, point);
 }
 
-} // namespace
 
+// The columns -------------------------------------------------------------------------------------
 
-// ===========================================  MAIN  =========================================== //
-
-bool priv_containment_vertex_enumeration(const HostZonotope &inner, const HostZonotope &outer,
-                                         double tol) {
-    // the columns (c_in - c_out, G_in), longest in the outer norm first
+/// The columns (c_in - c_out, G_in) as a matrix (n x k, row-major), k = m + 1.
+std::vector<double> aux_columns(const HostZonotope &inner, const HostZonotope &outer) {
     const int64_t n = inner.n, k = inner.m + 1;
     std::vector<double> G(std::size_t(n * k));
     for (int64_t i = 0; i < n; ++i) {
@@ -81,6 +79,16 @@ bool priv_containment_vertex_enumeration(const HostZonotope &inner, const HostZo
             G[i * k + 1 + j] = inner.G[i * inner.m + j];
         }
     }
+    return G;
+}
+
+/// The columns longest in the outer norm first, and their lengths.
+struct Sorted {
+    std::vector<double> columns, weight;
+};
+
+Sorted aux_sort_columns(const HostZonotope &outer, const std::vector<double> &G, int64_t n,
+                        int64_t k) {
     std::vector<double> length(k);
     for (int64_t j = 0; j < k; ++j) {
         std::vector<double> column(n);
@@ -93,27 +101,32 @@ bool priv_containment_vertex_enumeration(const HostZonotope &inner, const HostZo
     std::iota(order.begin(), order.end(), 0);
     std::stable_sort(order.begin(), order.end(),
                      [&](int64_t a, int64_t b) { return length[a] > length[b]; });
-    std::vector<double> sorted(std::size_t(n * k)), weight(k);
+    Sorted out{std::vector<double>(std::size_t(n * k)), std::vector<double>(k)};
     for (int64_t j = 0; j < k; ++j) {
-        weight[j] = length[order[j]];
+        out.weight[j] = length[order[j]];
         // the generators in the order of their length
         for (int64_t i = 0; i < n; ++i) {
-            sorted[i * k + j] = G[i * k + order[j]];
+            out.columns[i * k + j] = G[i * k + order[j]];
         }
     }
+    return out;
+}
 
 
-    // The search ----------------------------------------------------------------------------------
+// The search --------------------------------------------------------------------------------------
 
+/// Whether every vertex c_in - c_out + G nu, nu in {-1, 1}^k, of the sorted columns has an outer
+/// norm of at most 1 + tol: the factors are assigned one at a time and a branch is cut as soon as
+/// no completion can exceed the bound.
+bool aux_search(const HostZonotope &outer, const Sorted &sorted, int64_t n, int64_t k, double tol) {
     // what a node can still add: the lengths of the generators that are not at +-1 yet
     const auto heuristic = [&](const Node &node) {
         double h = node.value;
         for (int64_t j = 0; j < k; ++j) {
-            h += weight[j] * std::abs(std::abs(node.nu[j]) - 1);
+            h += sorted.weight[j] * std::abs(std::abs(node.nu[j]) - 1);
         }
         return h;
     };
-
     std::vector<Node> queue{{std::vector<int>(k, 0), 0.0}};
     while (!queue.empty()) {
         const Node current = queue.back();
@@ -125,8 +138,8 @@ bool priv_containment_vertex_enumeration(const HostZonotope &inner, const HostZo
         Node positive = current, negative = current;
         positive.nu[free - current.nu.begin()] = 1;
         negative.nu[free - current.nu.begin()] = -1;
-        positive.value = aux_norm_of(outer, sorted, n, k, positive.nu);
-        negative.value = aux_norm_of(outer, sorted, n, k, negative.nu);
+        positive.value = aux_norm_of(outer, sorted.columns, n, k, positive.nu);
+        negative.value = aux_norm_of(outer, sorted.columns, n, k, negative.nu);
         // the child with the larger norm is explored first
         const bool positive_first = positive.value <= negative.value;
         const Node &small = positive_first ? positive : negative;
@@ -147,6 +160,21 @@ bool priv_containment_vertex_enumeration(const HostZonotope &inner, const HostZo
         queue.push_back(large);
     }
     return true;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+bool priv_containment_vertex_enumeration(const HostZonotope &inner, const HostZonotope &outer,
+                                         double tol) {
+    // 1. the dimension n and the number k of columns (c_in - c_out, G_in)
+    const int64_t n = inner.n, k = inner.m + 1;
+    // 2. the columns, longest in the outer norm first
+    const Sorted sorted = aux_sort_columns(outer, aux_columns(inner, outer), n, k);
+    // 3. the search over the vertices: inner is in outer if no vertex leaves it
+    return aux_search(outer, sorted, n, k, tol);
 }
 
 } // namespace cora::sets

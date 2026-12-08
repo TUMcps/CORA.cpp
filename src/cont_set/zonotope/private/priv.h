@@ -1,4 +1,4 @@
-// priv - the private functions of zonotope, as CORA's @zonotope/private
+// priv - the private helpers of the zonotope operations
 //
 // Not for callers of the class: the operations that mix zonotopes with other sets use them.
 //
@@ -30,7 +30,7 @@ namespace cora::sets {
 // Helpers -----------------------------------------------------------------------------------------
 
 /// The given generators of G along `axis`, in that order; none is allowed: the rows of
-/// (..., m, n) by default, the columns of CORA's (..., n, m) with axis -1.
+/// (..., m, n) by default, the columns of (..., n, m) with axis -1.
 Tensor priv_select_generators(const Tensor &G, const std::vector<int64_t> &columns, int axis = -2);
 
 
@@ -41,7 +41,7 @@ Tensor priv_select_generators(const Tensor &G, const std::vector<int64_t> &colum
 void priv_check_intersecting(const std::string &method, const Tensor &c, const Tensor &other,
                              const char *operation);
 
-/// Raises Error::dimension_mismatch unless the interval I is a box of the dimension of Z; with
+/// Raises Error::dimension_mismatch unless the interval I has the dimension of Z; with
 /// `vector_zonotope` false (Z is a matrix zonotope) it always raises.
 void priv_check_box(const Zonotope &Z, const Interval &I, const char *operation,
                     bool vector_zonotope = true);
@@ -68,25 +68,25 @@ using QuadRow = std::pair<Tensor, Tensor>;
 /// in the order of MATLAB's column-major vector.
 QuadRow priv_quad_map_single_row(const Tensor &M, int64_t N);
 
-/// The zonotope of CORA's 'linprog' union: the iterative enclosure with unit generators scaled
+/// The zonotope of the union by linear program: the iterative enclosure with unit generators scaled
 /// and the center moved, by a linear program, to cover every set along its facet normals.
 Zonotope priv_union_linprog(const Zonotope &iterative,
                             const std::function<Tensor(const Tensor &)> &support);
 
 
-/// The zonotope of a point p (..., n, 1), as CORA's zonotope(p): center p and no generator.
+/// The zonotope of a point p (..., n, 1): center p and no generator.
 Zonotope priv_zonotope_of_point(const Tensor &p);
 
-/// Whether the generators of Z have at most one entry beyond tol each (CORA's
-/// representsa_(Z, 'interval', tol)): Z is a box; of a batch, every member.
+/// Whether the generators of Z have at most one entry beyond tol each:
+/// Z is a box; of a batch, every member.
 bool priv_is_box(const Zonotope &Z, double tol);
 
-/// What is wrong with the matrices Q of a quadratic map of sets of dimension n (CORA's quadMap
-/// checks), or an empty text if nothing.
+/// What is wrong with the matrices Q of a quadratic map of sets of dimension n, or an empty text if
+/// nothing.
 std::string priv_quad_map_problem(const std::vector<Tensor> &Q, int64_t n);
 
 /// What is wrong with the matrices T[i][k] and the index lists of a cubic map of sets of dimension
-/// n (CORA's cubMap checks), or an empty text if nothing.
+/// n, or an empty text if nothing.
 std::string priv_cubic_map_problem(const std::vector<std::vector<Tensor>> &T,
                                    const std::vector<std::vector<int64_t>> &ind, int64_t n);
 
@@ -97,8 +97,8 @@ void priv_check_strip(int64_t n, const Tensor &C, const Tensor &phi, const Tenso
 void priv_check_gain(int64_t n, const Tensor &C, const Tensor &lambda, const char *operation);
 void priv_check_observer(int64_t n, const Zonotope::StripObserver &aux, const char *operation);
 
-/// The n-subsets of {0, ..., total - 1} in lexicographic order, produced in blocks (CORA's
-/// batchCombinator): next(count) returns up to `count` subsets as one flat list, empty when done.
+/// The n-subsets of {0, ..., total - 1} in lexicographic order, produced in blocks:
+/// next(count) returns up to `count` subsets as one flat list, empty when done.
 class Combinations {
   public:
     Combinations(int64_t total, int64_t n);
@@ -133,15 +133,14 @@ struct ZonotopeNorm {
 };
 
 /// The norm of the point p (n values) w.r.t. the generators of Z (its center is ignored):
-/// min s such that G beta = p, |beta|_inf <= s, by a linear program; infinity if there is none
-/// (CORA's zonotopeNorm).
+/// min s such that G beta = p, |beta|_inf <= s, by a linear program; infinity if there is none.
 ZonotopeNorm priv_zonotope_norm_minimizer(const HostZonotope &Z, const std::vector<double> &p);
 
 /// The value of priv_zonotope_norm_minimizer.
 double priv_zonotope_norm(const HostZonotope &Z, const std::vector<double> &p);
 
 /// Whether the zonotope `inner` lies in `outer` (plus tol in the norm of outer), by the
-/// depth-first search over the vertices of `inner` (CORA's venum search, Kulmburg et al. 2024).
+/// depth-first search over the vertices of `inner` (Kulmburg et al. 2024).
 bool priv_containment_vertex_enumeration(const HostZonotope &inner, const HostZonotope &outer,
                                          double tol);
 
@@ -149,8 +148,8 @@ bool priv_containment_vertex_enumeration(const HostZonotope &inner, const HostZo
 /// in the scaling of `outer` about its center if that is at most 1; by a linear program.
 double priv_containment_sadraddini_tedrake(const HostZonotope &inner, const HostZonotope &outer);
 
-/// The two halves of Z along generator j (centers c -+ g_j/2, that generator halved): lower first
-/// (CORA's aux_splitOneDim). A batch splits member by member.
+/// The two halves of Z along generator j (centers c -+ g_j/2, that generator halved): lower first.
+/// A batch splits member by member.
 std::pair<Zonotope, Zonotope> priv_split_generator(const Zonotope &Z, int64_t j);
 
 /// Raises where tensor_multiplication refuses Z, M and list: the center is not the origin, M is
@@ -158,16 +157,16 @@ std::pair<Zonotope, Zonotope> priv_split_generator(const Zonotope &Z, int64_t j)
 void priv_check_tensor_multiplication(const Zonotope &Z, const Tensor &M,
                                       const Zonotope::TensorLists &list, const char *operation);
 
-/// The zonotope (0, H) of CORA's tensorMultiplication for a checked input, batch-aware.
+/// The zonotope (0, H) of the third-order tensor image for a checked input, batch-aware.
 Zonotope priv_tensor_multiplication(const Zonotope &Z, const Tensor &M,
                                     const Zonotope::TensorLists &list);
 
-/// The unit normals of the facets of a full-dimensional zonotope as rows (k, n), in CORA's
-/// order (the first half of polytope(Z).A); a single zonotope without zero generators.
+/// The unit normals of the facets of a full-dimensional zonotope as rows (k, n), in the
+/// order of the first half of the halfspaces; a single zonotope without zero generators.
 Tensor priv_zonotope_facet_normals(const Zonotope &Z);
 
 /// The halfspaces C x <= d (C (k, n), d (k, 1)) whose intersection is the single zonotope Z,
-/// including a degenerate one (CORA's exact polytope(Z), without the polytope class).
+/// including a degenerate one, without the polytope class.
 std::pair<Tensor, Tensor> priv_zonotope_halfspaces(const Zonotope &Z);
 
 } // namespace cora::sets

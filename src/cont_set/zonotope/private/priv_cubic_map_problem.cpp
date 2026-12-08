@@ -39,9 +39,11 @@ namespace cora::sets {
 
 std::string priv_cubic_map_problem(const std::vector<std::vector<Tensor>> &T,
                                    const std::vector<std::vector<int64_t>> &ind, int64_t n) {
+    // 1. T has at least one row and one column of matrices
     if (T.empty() || T.front().empty()) {
         return "T needs at least one row and one column of matrices";
     }
+    // 2. the rows of T have one length, and every matrix is (n, n)
     for (const auto &row : T) {
         if (row.size() != T.front().size()) {
             return "the rows of T must have the same length";
@@ -53,14 +55,17 @@ std::string priv_cubic_map_problem(const std::vector<std::vector<Tensor>> &T,
             }
         }
     }
-    // the index lists, when given
+    // 3. without index lists nothing more is checked
     if (ind.empty()) {
         return "";
     }
+    // 4. one index list per row of T
     if (ind.size() != T.size()) {
         return "ind needs one list per row of T";
     }
+    // 5. the number of columns an output can pick
     const int64_t columns = std::min<int64_t>(int64_t(T.front().size()), n);
+    // 6. every entry of every list is a column
     for (const auto &list : ind) {
         for (const int64_t k : list) {
             if (k < 0 || k >= columns) {
@@ -69,7 +74,7 @@ std::string priv_cubic_map_problem(const std::vector<std::vector<Tensor>> &T,
             }
         }
     }
-    // every list of ind has the right size and all its entries are columns of T
+    // 7. nothing is wrong
     return "";
 }
 

@@ -31,7 +31,7 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 HostZonotope priv_host_zonotope(const Zonotope &Z) {
-    // the linear programs read CORA's n x m matrix of generator columns
+    // 1. the dimension, the numbers of generators, the center, and the n x m generator columns
     return {Z.dim(), Z.nr_generators(), Z.center().data(),
             Z.generators().matrix_transpose().data()};
 }
