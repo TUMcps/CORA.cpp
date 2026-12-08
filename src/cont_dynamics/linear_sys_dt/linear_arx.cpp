@@ -1,24 +1,32 @@
-// linear_arx - the ARX model of a discrete-time linear system, as CORA's linearSysDT.linearARX
+// linear_arx - the linear ARX model of a discrete-time linear system with the input [u; w; v]
 //
-// The input of the model is u' = [u; w; v] with B' = [B E 0], D' = [D 0 F]. "observer": with the
+// The input of the model is u' = [u; w; v] with B' = [B E 0] and D' = [D 0 F]. "observer": with the
 // observability matrix O_p of the least p of rank n (the observability index) and the Toeplitz
 // matrix T_p of the inputs, the stacked outputs are Y = O_p x(k-p) + T_p U, so x(k-p) = O_p^+ (Y -
 // T_p U) and y(k) = C A^p O_p^+ (Y - T_p U) + sum_j C A^(p-1-j) B' u'(k-p+j) + D' u'(k): an ARX
-// model of order p, the one of a deadbeat observer [2], from one pseudo-inverse where CORA solves
-// (A + M C)^k = 0 symbolically. "cayley_hamilton" [1]: the coefficients a_i of the characteristic
-// polynomial (Faddeev-LeVerrier) give A_i = -a_i I and B_i = sum_j a_j C A^(i-j-1) B' (CORA).
+// model of order p, the one of a deadbeat observer [2], from one pseudo-inverse. "cayley_hamilton"
+// [1]: the coefficients a_i of the characteristic polynomial (Faddeev-LeVerrier) give A_i = -a_i I
+// and B_i = sum_j a_j C A^(i-j-1) B'.
 //
 // Syntax:
-//           arx = sys.linear_arx();
-//           arx = sys.linear_arx("cayley_hamilton");
+//           LinearARX arx = sys.linear_arx();
+//           LinearARX arx = sys.linear_arx(method);
 //
 // Inputs:
-//           method - "observer" or "cayley_hamilton"
+//           sys - a linear discrete-time system without the offsets c and k
+//           method - how the model is built:
+//             "observer" (default)   of the least order p, the observability index
+//             "cayley_hamilton"      of the order n, from the characteristic polynomial
 //
 // Outputs:
-//           arx - the model of the input [u; w; v]
+//           arx - the linear ARX model of the input [u; w; v]; E and F are the identity where the
+//             system has none
 //
-// See also: LinearARX
+// Errors:
+//           Error::not_supported - the system has an offset c or k
+//           Error::wrong_value - another method
+//
+// See also: LinearARX::LinearARX
 //
 // References:
 //    [1] M. Aoki, A. Havenner. "State space modeling of multiple time series", Econometric
@@ -57,8 +65,8 @@ namespace cora::dynamics {
 
 namespace {
 
-/// The coefficients 1, a_1, .., a_n of det(s I - A) (Faddeev-LeVerrier), those below CORA's
-/// tolerance set to zero.
+/// The coefficients 1, a_1, .., a_n of det(s I - A) (Faddeev-LeVerrier), those below the
+/// tolerance numerics::kCharacteristicZero set to zero.
 std::vector<double> aux_characteristic(const Tensor &A) {
     const int64_t n = A.shape()[0];
     const Tensor I = A.eye_like(n);

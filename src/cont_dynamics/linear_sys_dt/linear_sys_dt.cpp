@@ -1,20 +1,37 @@
-// linear_sys_dt - the constructors of LinearSysDT: the matrices checked against each other
+// linear_sys_dt - the constructors of a discrete-time linear system
 //
-// A is square; B, E have the rows of A; C has its columns; D has the rows of C (of A without C)
-// and the columns of B; c has the length of A, k that of the output. Offsets may be columns
-// (n, 1); they are kept as vectors. The sampling time is positive. CORA fills absent matrices
-// with zeros (and C = 1); absent ones stay absent here, which the operations read as stated in
-// the class header.
+//           x(k+1) = A x(k) + B u(k) + c + E w(k),   y(k) = C x(k) + D u(k) + k + F v(k)
+//
+// The system is checked against its matrices. Offsets may be given as columns; they are kept as
+// vectors.
 //
 // Syntax:
-//           LinearSysDT sys(A, dt);
-//           LinearSysDT sys(A, B, c, C, D, k, E, F, dt);
+//           LinearSysDT sys(A, time_step);
+//           LinearSysDT sys(A, B, c, C, D, k, E, F, time_step);
 //
 // Inputs:
-//           A (n, n), B (n, m), c (n), C (p, n), D (p, m), k (p), E (n, r), F (p, s), time_step
+//           A - state matrix (n, n)
+//           B - input matrix (n, m); default: none, no inputs
+//           c - offset of the state (n), or a column (n, 1); default: zero
+//           C - output matrix (p, n); default: none, the identity
+//           D - feedthrough matrix (p, m); default: none, zero
+//           k - offset of the output (p), or a column (p, 1); default: zero
+//           E - disturbance matrix (n, r); default: none, no disturbance
+//           F - noise matrix (p, s); default: none, no noise
+//           time_step - the sampling time, positive and finite
 //
 // Outputs:
-//           sys - the system
+//           sys - the system; an absent matrix stays absent and the operations read it as stated
+//             above
+//
+// Errors:
+//           Error::wrong_input_in_constructor - A is not square, B or E have not the n rows of A, C
+//             has
+//             not its n columns, D has not the rows of C (of A without C) and the columns of B, c
+//               has not
+//             the length of A, k not that of the output, F not the rows of C, or time_step is not
+//               positive
+//             and finite
 //
 // See also: simulate, reach
 

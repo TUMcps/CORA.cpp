@@ -1,26 +1,34 @@
-// compute_go - the matrices that map the initial state and the inputs to the outputs, as computeGO
+// compute_go - the matrices that map the initial state and the inputs of the system to its outputs
 //
-// y(k) = C A^k x(0) + sum_{j<k} C A^(k-1-j) B u(j) + D u(k) (+ offsets), so the outputs of a run
-// are linear in its initial state and inputs with the matrices C_k and D_kj; conformance builds the
-// reachable output sets from them. The powers of A are formed once; the blocks D_kj with the same
-// k - j are the same matrix. Given nominal initial states and inputs, the nominal run is simulated
-// too; unlike CORA's, its states and outputs include c and k (docs/cora-differences.md).
+//           y(k) = C A^k x(0) + sum_{j<k} C A^(k-1-j) B u(j) + D u(k)   (+ offsets)
 //
-// The matrices: A (K, n, n) = A^(k+1), B (K, K, n, m) = A^(k-j) B for j <= k, C (K, p, n) = C A^k,
-// D (K, K, p, m) = C A^(k-1-j) B for j < k and D for j = k, zero for j > k.
+// The outputs of a run are linear in its initial state and inputs with the matrices C_k and D_kj;
+// conformance builds the reachable output sets from them. The powers of A are formed once. Given
+// nominal initial states and inputs, the nominal run is simulated too; its states and outputs
+// include c and k (docs/cora-differences.md).
 //
 // Syntax:
-//           G = sys.compute_go(steps);
-//           G = sys.compute_go(steps, x0);
-//           G = sys.compute_go(steps, x0, u);
+//           GOModel G = sys.compute_go(steps);
+//           GOModel G = sys.compute_go(steps, x0);
+//           GOModel G = sys.compute_go(steps, x0, u);
 //
 // Inputs:
-//           steps - the number K of time points
-//           x0 - the nominal initial states (M, n)
-//           u - the nominal inputs (M, K_u, m), K_u >= K
+//           sys - a linear discrete-time system
+//           steps - the number K of time points, at least 1
+//           x0 - the nominal initial states of M runs (M, n); default: none, no nominal run
+//           u - the nominal inputs (M, K_u, m), K_u >= K, with x0; default: none
 //
 // Outputs:
-//           G - A, B, C, D of the GO model and the nominal run x (M, K + 1, n), y (M, K, p)
+//           G.A - A^(k+1) for each time point (K, n, n)
+//           G.B - A^(k-j) B for j <= k, else zero (K, K, n, m)
+//           G.C - C A^k (K, p, n)
+//           G.D - C A^(k-1-j) B for j < k, D for j = k, zero for j > k (K, K, p, m)
+//           G.x - with x0, the nominal states (M, K + 1, n)
+//           G.y - with x0, the nominal outputs (M, K, p)
+//
+// Errors:
+//           Error::wrong_value - steps < 1
+//           Error::dimension_mismatch - x0 is not (M, n), or u is not (M, K_u, m) with K_u >= K
 //
 // See also: simulate, conform
 //

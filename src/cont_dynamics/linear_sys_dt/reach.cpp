@@ -1,19 +1,33 @@
-// reach - the reachable states and outputs of x(k+1) = A x + B u + c + E w, as CORA's reach
+// reach - the reachable states of x(k+1) = A x + B u + c + E w, for every u and w of the sets
 //
-// The algorithm "standard": R(k+1) = A R(k) + B (U + u(k)) + c + E W, reduced to zonotope_order
-// times n generators by Girard's method, and the outputs of every R(k) by output_set. Here the
-// initial set is the set of the initial states and U the deviation of the input from the nominal
-// input problem.input (CORA's U and uTransVec).
+//           R(k+1) = A R(k) + B (U + u(k)) + c + E W
+//
+// The sets are reduced to zonotope_order times n generators by Girard's method after each step. The
+// initial set is the set of the initial states; U is the deviation of the input from the nominal
+// input problem.input and W the disturbance. The outputs are not computed: output_set maps the sets
+// of the states to outputs.
 //
 // Syntax:
-//           R = sys.reach(problem, alg::DiscreteStandard{});
+//           ReachSet<> R = sys.reach(problem, alg);
 //
 // Inputs:
-//           problem - initial_set, input_set, disturbance_set, noise_set, input, t_final
-//           alg - alg::DiscreteStandard (zonotope_order)
+//           sys - a linear discrete-time system
+//           problem - the problem:
+//             initial_set - the set of the initial states, a zonotope of dimension n (required)
+//             input_set - the set U (needs B), a zonotope of dimension m; default: none
+//             disturbance_set - the set W (needs E), a zonotope of dimension r; default: none
+//             input - the nominal input, (m) or one row per step (K, m); default: zero
+//             t_final - the time horizon, positive
+//           alg - alg::DiscreteStandard with its zonotope_order
 //
 // Outputs:
-//           R - the states and outputs at the times k*dt, k = 0..t_final/dt
+//           R.time_point - the sets of the states at the times k dt, k = 0..t_final / dt
+//           R.time_step - the sampling time
+//
+// Errors:
+//           Error::dimension_mismatch - a set or the input does not fit n, m or r
+//           Error::wrong_value - t_final <= 0 or an invalid option
+//           Error::not_supported - a field of the problem that a discrete-time system does not use
 //
 // See also: output_set, simulate
 //
