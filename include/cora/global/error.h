@@ -2,7 +2,9 @@
 //
 // Every error the library raises is a cora::Error: its identifier says what kind of mistake it
 // is (the identifiers of errors.def, e.g. "CORA:dimensionMismatch"), its message what was wrong
-// and how to fix it. Input checks
+// and how to fix it. what() is both, "CORA:dimensionMismatch: ...", as MATLAB shows an error, so
+// that a program that prints what() of an exception shows where it came from; message() is the
+// text alone, which Python shows under the name of the identifier's class. Input checks
 // are helpers that raise through CORA_FAIL, which a public entry point calls once under
 // `if (checks.on())` (see settings.h); an algorithm that fails on valid input uses CORA_FAIL too.
 // Warnings go through one hook, which the Python package turns into warnings.warn.
@@ -16,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   06-November-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -25,9 +27,11 @@
 
 #include "cora/config.h"
 
+#include <cstddef>
 #include <functional>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 
 namespace cora {
 // Errors ------------------------------------------------------------------------------------------
@@ -42,14 +46,19 @@ class Error : public std::runtime_error {
 #undef CORA_ERROR
     };
 
-    /// An error of the identifier id with a message.
-    Error(Id id, const std::string &message) : std::runtime_error(message), id_(id) {}
+    /// An error of the identifier id with a message; what() starts with the identifier.
+    Error(Id id, const std::string &message)
+        : std::runtime_error(std::string(identifier(id)) + ": " + message), id_(id),
+          prefix_(std::string_view(identifier(id)).size() + 2) {}
 
     /// The identifier of the error.
     Id id() const noexcept { return id_; }
 
     /// The identifier string, e.g. "CORA:dimensionMismatch".
     const char *identifier() const noexcept { return identifier(id_); }
+
+    /// The message without the identifier, as it was given.
+    const char *message() const noexcept { return what() + prefix_; }
 
     /// The identifier string of `id`, e.g. "CORA:dimensionMismatch".
     static const char *identifier(Id id) noexcept;
@@ -58,10 +67,11 @@ class Error : public std::runtime_error {
     static const char *name(Id id) noexcept;
 
     /// The number of identifiers.
-    static constexpr int count = report_to_dev + 1;
+    static constexpr int count = out_of_float_range + 1;
 
   private:
     Id id_;
+    std::size_t prefix_; ///< the length of "identifier: " at the start of what()
 };
 
 

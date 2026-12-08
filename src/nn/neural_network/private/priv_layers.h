@@ -127,7 +127,7 @@ PrivLine priv_reciprocal_line(const Tensor &l, const Tensor &u);
 PrivLine priv_cube_line(const Tensor &l, const Tensor &u);
 
 /// The line of 1 / x over [l, u] with l > 0: the chord's slope -1 / (l u); 1 / x - m x is convex,
-/// largest at l or u, at least 2 sqrt(-m). A bound l <= 0 fails with kOutOfRangeMessage.
+/// largest at l or u, at least 2 sqrt(-m). A bound l <= 0 fails with Error::out_of_float_range.
 PrivLine priv_inverse_line(const Tensor &l, const Tensor &u);
 
 /// The range [lo, hi] of sin (cos) over [l, u]: the ends' values widened by the rounding, 1 (-1)
@@ -163,13 +163,11 @@ Tensor priv_group_sort_t(const Tensor &x, const Tensor &grad, int64_t group);
 
 // The bounds beyond the float range ---------------------------------------------------------------
 
-/// The message of a bound beyond the float range (an exp that overflows): no line exists there.
-constexpr const char *kOutOfRangeMessage = "verify: a bound left the float range";
-
-/// Fails with kOutOfRangeMessage unless every entry of l and u is finite.
+/// Fails with Error::out_of_float_range unless every entry of l and u is finite: a bound beyond the
+/// float range (an exp that overflows) has no line.
 void priv_check_finite(const Tensor &l, const Tensor &u);
 
-/// Whether the error is priv_check_finite's.
+/// Whether the error is priv_check_finite's (Error::out_of_float_range).
 bool priv_is_out_of_range(const std::exception &error);
 
 /// The mask (1, h) of the generators whose exponents are all even.

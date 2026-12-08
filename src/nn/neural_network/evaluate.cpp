@@ -939,14 +939,14 @@ void priv_check_finite(const Tensor &l, const Tensor &u) {
     // one flag for the whole batch: a bound beyond the float range has no line
     const Tensor finite = l.isfinite().multiply(u.isfinite());
     if (finite.numel() > 0 && finite.reshape({finite.numel()}).min(0).item() < 1) {
-        CORA_FAIL(Error::special_error, kOutOfRangeMessage);
+        CORA_FAIL(Error::out_of_float_range, "verify: a bound left the float range");
     }
 }
 
 bool priv_is_out_of_range(const std::exception &error) {
-    // a cora::Error with priv_check_finite's message
+    // a cora::Error of the identifier of priv_check_finite's
     const auto *e = dynamic_cast<const Error *>(&error);
-    return e && e->id() == Error::special_error && std::string(kOutOfRangeMessage) == e->what();
+    return e && e->id() == Error::out_of_float_range;
 }
 
 
@@ -989,7 +989,7 @@ PrivLine priv_inverse_line(const Tensor &l, const Tensor &u) {
     // 1 / x for x > 0 only: a bound at or below 0 (or NaN) has no line
     const Tensor positive = l.zeros_like().less(l);
     if (positive.numel() > 0 && positive.reshape({positive.numel()}).min(0).item() < 1) {
-        CORA_FAIL(Error::special_error, kOutOfRangeMessage);
+        CORA_FAIL(Error::out_of_float_range, "verify: a bound left the float range");
     }
     const Tensor one = l.ones_like(), il = one.divide(l), iu = one.divide(u);
     // the chord's slope -1 / (l u); g convex: at most g(l) or g(u), at least 2 sqrt(-m)

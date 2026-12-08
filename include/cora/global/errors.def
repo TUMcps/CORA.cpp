@@ -7,7 +7,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   ---
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -45,5 +45,8 @@ CORA_ERROR(out_of_memory, "CORA:outOfMemory", "the computation needs more memory
 CORA_ERROR(noops, "CORA:noops", "no implementation for this pair of classes")
 CORA_ERROR(install, "CORA:install", "a dependency is missing from the installation")
 CORA_ERROR(report_to_dev, "CORA:reportToDev", "an internal inconsistency: please report it")
+// CORA.cpp only: what a program tells apart by the identifier, not by the text of the message
+CORA_ERROR(deadline, "CORA:deadline", "the time limit of the computation passed")
+CORA_ERROR(out_of_float_range, "CORA:outOfFloatRange", "a bound left the range of the floats")
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

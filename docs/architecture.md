@@ -51,6 +51,11 @@ then calls the unchecked implementation. For a set operation that is the protect
 **Errors with CORA's identifiers.**
 - `cora::Error` (a `std::runtime_error`) carries one of CORA's identifiers (`Error::Id`) in
   CORA's order: `wrong_value` is `CORA:wrongValue`, `noops` is `CORA:noops`, and so on.
+  `what()` starts with the identifier, as MATLAB shows it (`CORA:wrongValue: reach: unknown alg ...`), so
+  that a program that prints what() of a `std::exception` shows where the error came from;
+  `message()` is the text alone and `identifier()` the identifier. A caller that tells errors
+  apart uses `id()`, never the text. Two identifiers are CORA.cpp's own (`deadline`,
+  `out_of_float_range`), which the verifier recognizes.
 - Python gets one class per identifier in `cora.errors`. Each derives from `cora.CORAError` and
   from the matching builtin: `DimensionMismatch` is a `ValueError`, `RedundantNameValuePair` a
   `TypeError`. Existing `except ValueError` code keeps working.
