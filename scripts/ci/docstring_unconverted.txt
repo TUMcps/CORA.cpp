@@ -72,9 +72,6 @@ src/cont_dynamics/nonlinear_sys_dt/private/priv.h
 src/cont_dynamics/nonlinear_sys_dt/private/priv_identify.cpp
 src/cont_dynamics/nonlinear_sys_dt/private/priv_identify.h
 src/cont_dynamics/nonlinear_sys_dt/private/priv_lin_reach.cpp
-src/cont_set/zono_bundle/private/priv.h
-src/cont_set/zono_bundle/private/priv_check_members.cpp
-src/cont_set/zono_bundle/private/priv_linear_programs.cpp
 src/cont_set/zonotope/private/priv.h
 src/cont_set/zonotope/private/priv_check_intersecting.cpp
 src/cont_set/zonotope/private/priv_check_strip.cpp

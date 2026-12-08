@@ -1,6 +1,7 @@
 // priv_linear_programs - the linear programs of a zonotope bundle on the host
 //
-// zonotope of the bundle and the polytopes of its members answer
+// The emptiness of a bundle and the containment of a constrained zonotope in a zonotope are
+// answered by the programs of the factor polytope of the constrained zonotope of the bundle.
 //
 // Syntax:
 //           bool empty = priv_bundle_is_empty(bundle);
@@ -8,7 +9,9 @@
 //
 // Inputs:
 //           bundle - a bundle
-//           A, B - a constrained zonotope and a zonotope (single sets)
+//           A - a constrained zonotope (a single set)
+//           B - a zonotope (a single set)
+//           tol - the tolerance of the comparison with the offset of a facet
 //
 // Outputs:
 //           R - whether the bundle has no point, whether A lies in B
@@ -37,29 +40,46 @@
 
 namespace cora::sets {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// Whether the largest value of A along the facet normal k (row k of C) is at most the offset d,
+/// up to tol.
+bool aux_below_facet(const ConZonotope &A, const Tensor &C, std::size_t k, double d, double tol) {
+    const Tensor row = C.slice(-2, int64_t(k), int64_t(k) + 1).squeeze(-2);
+    const double largest = A.support_function_range(row).sup().item();
+    return largest <= d || within_tol(largest, d, tol);
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 bool priv_bundle_is_empty(const ZonoBundle &bundle) {
+    // 1. the bundle as a constrained zonotope: empty if the programs of its factors are
     return bundle.con_zonotope().factor_programs().is_empty();
 }
 
 bool priv_con_zonotope_in_zonotope(const ConZonotope &A, const Zonotope &B, double tol) {
+    // 1. A without redundant rows and generators
     const ConZonotope inner = A.compact();
+    // 2. an empty set lies in every set
     if (inner.factor_programs().is_empty()) {
         return true;
     }
-    // the largest value of A along every facet normal of B stays below the facet's offset
+    // 3. the facets of B
     const Polytope P = B.polytope();
-    const Tensor &C = P.A();
+    // 4. the offsets of the facets
     const std::vector<double> d = P.b().data();
+    // 5. the largest value of A along every facet normal of B stays below the facet's offset
     for (std::size_t k = 0; k < d.size(); ++k) {
-        const Tensor row = C.slice(-2, int64_t(k), int64_t(k) + 1).squeeze(-2);
-        const double largest = inner.support_function_range(row).sup().item();
-        if (!(largest <= d[k] || within_tol(largest, d[k], tol))) {
+        if (!aux_below_facet(inner, P.A(), k, d[k], tol)) {
             return false;
         }
     }
+    // 6. A lies in B
     return true;
 }
 

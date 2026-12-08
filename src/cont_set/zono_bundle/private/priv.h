@@ -1,4 +1,4 @@
-// priv - the private functions of zono_bundle, as CORA's @zonoBundle/private
+// priv - the private helpers of the zonotope-bundle operations
 //
 // Not for callers of the class: the operations of the class use them. The linear programs run on
 // the host, on one (unbatched) set.
@@ -46,7 +46,7 @@ void priv_check_batch(const Tensor &like, const char *who);
 
 // Linear programs ---------------------------------------------------------------------------------
 
-/// Whether no point lies in all members of the bundle (CORA's representsa_(bundle, 'emptySet')).
+/// Whether no point lies in all members of the bundle.
 bool priv_bundle_is_empty(const ZonoBundle &bundle);
 
 /// Whether the constrained zonotope A lies in the zonotope B (plus tol, as within_tol): the

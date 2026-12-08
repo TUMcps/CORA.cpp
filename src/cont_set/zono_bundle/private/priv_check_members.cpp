@@ -2,12 +2,16 @@
 //
 // Syntax:
 //           priv_check_members(zonotopes);
+//           priv_check_operand(bundle, n, like, "intersect", same_dimension);
 //           priv_check_operand(bundle, n, like, "intersect");
 //
 // Inputs:
 //           zonotopes - the members
-//           bundle, n, like - a bundle, and the dimension and a tensor of the batch shape of the
-//             other operand
+//           bundle - a bundle
+//           n - the dimension of the other operand
+//           like - a tensor of the batch shape of the other operand (..., r, c)
+//           who - the name of the operation, for the message
+//           same_dimension - whether the dimensions must agree; optional, default: true
 //
 // See also: ZonoBundle::ZonoBundle
 
@@ -43,41 +47,52 @@ std::vector<int64_t> aux_batch(const Tensor &t) {
     return {shape.begin(), shape.end() - 2};
 }
 
+/// Raises Error::wrong_input_in_constructor with the text.
+[[noreturn]] void aux_fail(const std::string &text) {
+    CORA_FAIL(Error::wrong_input_in_constructor, "ZonoBundle: " + text);
+}
+
+/// Raises unless the member Z has the dimension and the batch shape of the first member.
+void aux_check_member(const Zonotope &Z, const Zonotope &first) {
+    if (Z.dim() != first.dim()) {
+        aux_fail("Zonotopes have to be embedded in the same affine space.");
+    }
+    if (aux_batch(Z.center().expand_dims(-1)) != aux_batch(first.center().expand_dims(-1))) {
+        aux_fail("the zonotopes must have one batch shape, got " +
+                 shape_text(aux_batch(Z.center().expand_dims(-1))) + " and " +
+                 shape_text(aux_batch(first.center().expand_dims(-1))));
+    }
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 void priv_check_members(const std::vector<Zonotope> &zonotopes) {
-    const auto fail = [](const std::string &text) {
-        CORA_FAIL(Error::wrong_input_in_constructor, "ZonoBundle: " + text);
-    };
+    // 1. a bundle has at least one member
     if (zonotopes.empty()) {
-        return fail("the list of zonotopes must not be empty");
+        aux_fail("the list of zonotopes must not be empty");
     }
-    // every member must share the first one's dimension and batch shape
+    // 2. the first member sets the dimension and the batch shape
     const Zonotope &first = zonotopes.front();
+    // 3. every member shares them
     for (const Zonotope &Z : zonotopes) {
-        if (Z.dim() != first.dim()) {
-            return fail("Zonotopes have to be embedded in the same affine space.");
-        }
-        if (aux_batch(Z.center().expand_dims(-1)) != aux_batch(first.center().expand_dims(-1))) {
-            return fail("the zonotopes must have one batch shape, got " +
-                        shape_text(aux_batch(Z.center().expand_dims(-1))) + " and " +
-                        shape_text(aux_batch(first.center().expand_dims(-1))));
-        }
+        aux_check_member(Z, first);
     }
 }
 
 void priv_check_operand(const ZonoBundle &bundle, int64_t n, const Tensor &like, const char *who,
                         bool same_dimension) {
-    // the dimension first, then the batch shape
+    // 1. the message prefix
     const std::string name(who);
+    // 2. the dimension first
     if (same_dimension && n != bundle.dim()) {
         CORA_FAIL(Error::dimension_mismatch, name + ": the sets differ in dimension, " +
                                                  std::to_string(bundle.dim()) + " and " +
                                                  std::to_string(n));
     }
+    // 3. then the batch shape
     if (aux_batch(like) != aux_batch((bundle.zonotopes().front()).center().expand_dims(-1))) {
         CORA_FAIL(Error::dimension_mismatch,
                   name + ": the sets must have the same batch shape, got " +
@@ -87,9 +102,11 @@ void priv_check_operand(const ZonoBundle &bundle, int64_t n, const Tensor &like,
 }
 
 void priv_check_batch(const Tensor &like, const char *who) {
+    // 1. a single set is fine
     if (like.ndim() == 2) {
         return;
     }
+    // 2. a batch is refused
     CORA_FAIL(Error::not_supported, std::string(who) +
                                         ": a linear program per set: it supports a single "
                                         "set, not a batch");
