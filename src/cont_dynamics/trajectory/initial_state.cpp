@@ -1,15 +1,20 @@
-// initial_state - the initial_state of Trajectory
+// initial_state - the first state of every trajectory
+//
+// The state at the first time point of the first realization of each trajectory.
 //
 // Syntax:
-//           res = T.initial_state();
+//           Tensor x0 = T.initial_state();
 //
 // Inputs:
-//           -
+//           T - the trajectories, with states
 //
 // Outputs:
-//           res - a Tensor
+//           x0 - the initial states, one row per trajectory (M, n)
 //
-// See also: trajectory
+// Errors:
+//           Error::empty_property - the trajectories have no states
+//
+// See also: points_at, trajectory
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026

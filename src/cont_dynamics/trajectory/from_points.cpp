@@ -1,22 +1,28 @@
-// from_points - a Trajectory from the points of a simulation, one set of points per time point
+// from_points - the trajectories of the points that a simulation gives at each time point
 //
-// The simulations of every system give x[k] (..., N, n) at time point k; the leading dimensions and
-// the rows N become the trajectories, in row-major order, each with the one realization.
+// The simulations of the systems give the points x[k] (..., N, n) at time point k; the leading
+// dimensions and the rows N become the trajectories, in row-major order, each with one realization.
 //
 // Syntax:
-//           T = Trajectory::from_points(x);
-//           T = Trajectory::from_points(x, t);
-//           T = Trajectory::from_points(x, t, time_step);
-//           T = Trajectory::from_points(x, t, time_step, y);
+//           Trajectory T = Trajectory::from_points(x);
+//           Trajectory T = Trajectory::from_points(x, t);
+//           Trajectory T = Trajectory::from_points(x, t, time_step);
+//           Trajectory T = Trajectory::from_points(x, t, time_step, y);
 //
 // Inputs:
-//           x - the points per time point (K of them, equal shapes)
-//           t - the time points (or empty), time_step - the sampling time if t is empty
-//           y - the outputs likewise (or empty)
-//           time_step - a number; optional
+//           x - the states per time point, K tensors of equal shape (..., N, n)
+//           t - the time points (K); default: none, they follow from time_step
+//           time_step - the sampling time, if t is empty; default: none
+//           y - the outputs per time point, K tensors (..., N, p); default: none
 //
 // Outputs:
-//           T - the trajectories: x (M, 1, K, n) and y (M, 1, K, p)
+//           T - the trajectories M = N times the leading dimensions, with x (M, 1, K, n) and y (M,
+//             1, K, p)
+//
+// Errors:
+//           Error::wrong_input_in_constructor - no points, points of fewer than two axes, or a
+//             number of
+//             outputs other than the number of points
 //
 // See also: points_at, trajectory
 
