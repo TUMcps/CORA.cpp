@@ -59,9 +59,11 @@ int main() {
         // a flag per point of the empty system
         check(empty.contains(Tensor::from_data({-1.0, 1.0, 0.25, -0.5}, {2, 2})).all(),
               b + ": empty system accepts unit box");
+        // the flags of a point inside and one outside
         check(test::close(empty.contains(Tensor::from_data({-1.0, 1.0, 1.2, 0.0}, {2, 2})).tensor(),
                           {1.0, 0.0}),
               b + ": empty system, a flag per point");
+        // outside the box, and no points
         check(!empty.contains(Tensor::from_data({1.2, 0.0}, {1, 2})),
               b + ": empty system rejects outside box");
         check(empty.contains(Tensor::zeros({0, 2})).tensor().numel() == 0,
