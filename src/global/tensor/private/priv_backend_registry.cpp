@@ -158,8 +158,8 @@ std::pair<uint8_t, BackendFactory> aux_factory(Table &table, const std::string &
     const std::lock_guard<std::mutex> lock(table.mutex);
     const auto found = table.live.find(name);
     if (found == table.live.end()) {
-        CORA_FAIL(Error::wrong_value, "no backend '" + name + "'; the registered backends are " +
-                                          aux_names(table));
+        CORA_FAIL(Error::wrong_value,
+                  "no backend '" + name + "'; the registered backends are " + aux_names(table));
     }
     return {found->second, table.entries[found->second].factory};
 }
@@ -202,17 +202,8 @@ void aux_retire(Table &table, uint8_t id, const std::string &name) {
     }
 }
 
-} // namespace
-
-
-// ===========================================  MAIN  =========================================== //
-
-// Registration ------------------------------------------------------------------------------------
-
-/// Adds a backend to the registry; the checks of register_backend.
-uint8_t priv_register_backend(const std::string &name, BackendFactory factory,
-                              const BackendDoc &doc, bool replace) {
-    // the name and the factory must be usable
+/// Raises Error::wrong_value for a name or a factory that cannot be registered.
+void aux_check_registration(const std::string &name, const BackendFactory &factory) {
     if (!aux_valid_name(name)) {
         CORA_FAIL(
             Error::wrong_value,
@@ -222,43 +213,21 @@ uint8_t priv_register_backend(const std::string &name, BackendFactory factory,
     if (!factory) {
         CORA_FAIL(Error::wrong_value, "register_backend: '" + name + "' has no factory");
     }
-    // a taken name is replaced only on request, never a built-in one
-    Table &table = aux_table();
-    const std::lock_guard<std::mutex> lock(table.mutex);
-    const bool taken = aux_taken(table, name, replace);
-    const uint8_t old = taken ? table.live.at(name) : 0;
-    // the new registration gets the next id; if there is no room, the old one stays as it was
-    const uint8_t id = table.add(name, std::move(factory), doc);
-    if (taken) {
-        aux_retire(table, old, name);
-    }
-    return id;
 }
 
-
-// Lookup ------------------------------------------------------------------------------------------
-
-/// The backend of a spec name[:device][,option]..., made by its factory on the first request of
-/// the spec and kept for the program.
-const Tensor::Backend &priv_backend(const std::string &spec) {
-    // the usual case: the spec was made before
-    Table &table = aux_table();
-    if (const Tensor::Backend *known = aux_known(table, spec)) {
-        return *known;
-    }
-    // else its factory makes it, outside the lock: a Python backend takes the GIL there
+/// The backend of a spec, made by the factory of its name outside the lock and kept: the first
+/// made for the spec wins, and one made for a name that was replaced meanwhile is dropped.
+const Tensor::Backend &aux_make(Table &table, const std::string &spec) {
     BackendSpec rest;
     const std::string name = aux_split(spec, rest);
     for (;;) {
         const auto [id, factory] = aux_factory(table, name);
-        rest.id = id;
-        std::shared_ptr<const Tensor::Backend> made = factory(rest);
-        if (!made || made->id() != id) {
-            CORA_FAIL(Error::wrong_value, "backend '" + name +
-                                              "': the factory returned no backend with the id " +
-                                              std::to_string(id) + " of its registration");
+        std::shared_ptr<Tensor::Backend> made = factory(rest);
+        if (!made) {
+            CORA_FAIL(Error::wrong_value,
+                      "backend '" + name + "': the factory returned no backend");
         }
-        // kept, unless another thread kept one first or the name was replaced meanwhile
+        PrivBackendAccess::identify(*made, id, name);
         const std::lock_guard<std::mutex> lock(table.mutex);
         const auto earlier = table.made.find(spec);
         if (earlier != table.made.end()) {
@@ -271,39 +240,96 @@ const Tensor::Backend &priv_backend(const std::string &spec) {
     }
 }
 
+/// The entry of a registration as the list shows it.
+BackendInfo aux_info(const Entry &e, std::size_t id) {
+    BackendInfo info;
+    static_cast<BackendDoc &>(info) = e.doc;
+    info.name = e.name;
+    info.id = static_cast<uint8_t>(id);
+    info.built_in = e.built_in;
+    return info;
+}
 
-// Listing -----------------------------------------------------------------------------------------
-
-/// The live registrations in the order of their ids.
-std::vector<BackendInfo> priv_backends() {
-    // the live entries, by id
-    Table &table = aux_table();
-    const std::lock_guard<std::mutex> lock(table.mutex);
+/// The live entries in the order of their ids.
+std::vector<BackendInfo> aux_live(const Table &table) {
     std::vector<BackendInfo> list;
     for (std::size_t id = 0; id < table.entries.size(); ++id) {
-        const Entry &e = table.entries[id];
-        if (e.live) {
-            BackendInfo info;
-            static_cast<BackendDoc &>(info) = e.doc;
-            info.name = e.name;
-            info.id = static_cast<uint8_t>(id);
-            info.built_in = e.built_in;
-            list.push_back(info);
+        if (table.entries[id].live) {
+            list.push_back(aux_info(table.entries[id], id));
         }
     }
     return list;
 }
 
-/// The name of the registration of an id.
-const char *priv_backend_name(uint8_t id) {
-    // the name of a live entry, the retired one of a replaced entry
-    Table &table = aux_table();
-    const std::lock_guard<std::mutex> lock(table.mutex);
+/// The name of a live entry, the retired name of a replaced one, none for an id nobody has.
+const char *aux_name(const Table &table, uint8_t id) {
     if (id >= table.entries.size()) {
         return "unregistered backend";
     }
     const Entry &e = table.entries[id];
     return e.live ? e.name.c_str() : e.replaced_name.c_str();
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+// Registration ------------------------------------------------------------------------------------
+
+/// Adds a backend to the registry; the checks of register_backend.
+uint8_t priv_register_backend(const std::string &name, BackendFactory factory,
+                              const BackendDoc &doc, bool replace) {
+    // 1. the name and the factory must be usable
+    aux_check_registration(name, factory);
+    // 2. the table is locked while it changes
+    Table &table = aux_table();
+    const std::lock_guard<std::mutex> lock(table.mutex);
+    // 3. a taken name is replaced only on request, never a built-in one
+    const bool taken = aux_taken(table, name, replace);
+    const uint8_t old = taken ? table.live.at(name) : 0;
+    // 4. the new registration gets the next id; with no room the old one stays as it was
+    const uint8_t id = table.add(name, std::move(factory), doc);
+    // 5. the replaced registration retires
+    if (taken) {
+        aux_retire(table, old, name);
+    }
+    // 6. result
+    return id;
+}
+
+
+// Lookup ------------------------------------------------------------------------------------------
+
+/// The backend of a spec name[:device][,option]..., made by its factory on the first request of
+/// the spec and kept for the program.
+const Tensor::Backend &priv_backend(const std::string &spec) {
+    // 1. the usual case: the spec was made before
+    Table &table = aux_table();
+    const Tensor::Backend *known = aux_known(table, spec);
+    // 2. else its factory makes it, outside the lock: a Python backend takes the GIL there
+    return known ? *known : aux_make(table, spec);
+}
+
+
+// Listing -----------------------------------------------------------------------------------------
+
+/// The live registrations in the order of their ids.
+std::vector<BackendInfo> priv_backends() {
+    // 1. the table is locked while it is read
+    Table &table = aux_table();
+    const std::lock_guard<std::mutex> lock(table.mutex);
+    // 2. the live entries, by id
+    return aux_live(table);
+}
+
+/// The name of the registration of an id.
+const char *priv_backend_name(uint8_t id) {
+    // 1. the table is locked while it is read
+    Table &table = aux_table();
+    const std::lock_guard<std::mutex> lock(table.mutex);
+    // 2. the name of the entry
+    return aux_name(table, id);
 }
 
 } // namespace cora

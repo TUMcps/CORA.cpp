@@ -26,7 +26,7 @@ namespace cora {
 
 /// The Eigen backend of a spec after the name, for `backend(spec)` and `BackendScope`; Eigen has
 /// neither device nor options, so a spec with either is an error.
-std::shared_ptr<const Tensor::Backend> eigen_backend(const BackendSpec &spec = {});
+std::shared_ptr<Tensor::Backend> eigen_backend(const BackendSpec &spec = {});
 
 /// What the Eigen backend says about itself in the list of backends.
 BackendDoc eigen_doc();

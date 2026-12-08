@@ -34,8 +34,7 @@ namespace {
 
 /// Makes lean tensors: float64 on the CPU only.
 struct LeanBackend : Tensor::Backend {
-    uint8_t id() const override { return backend_id::lean; }
-    std::string name() const override { return "lean"; }
+    LeanBackend() : Backend(backend_id::lean, "lean") {}
     Tensor::Ptr make(const std::vector<double> &data, const Shape &shape, const std::string &device,
                      DType dtype) const override {
         if (!device.empty() && device != "cpu") {
@@ -58,7 +57,7 @@ struct LeanBackend : Tensor::Backend {
 
 // Backend -----------------------------------------------------------------------------------------
 
-std::shared_ptr<const Tensor::Backend> lean_backend(const BackendSpec &spec) {
+std::shared_ptr<Tensor::Backend> lean_backend(const BackendSpec &spec) {
     if (!spec.device.empty() || !spec.options.empty()) {
         CORA_FAIL(Error::wrong_value, "the lean backend has no device or options: use 'lean'");
     }

@@ -619,22 +619,34 @@ class Tensor {
     // The backend factory -------------------------------------------------------------------------
 
     /// Makes the tensors of one backend from host numbers. A backend is registered by name
-    /// (backend_registry.h); the registry makes it from a spec and tells it its id.
+    /// (backend_registry.h); the registry sets its name and id after it is made.
     struct Backend {
         /// Deletes a backend through a pointer to the base.
         virtual ~Backend() = default;
 
-        /// The id that the registry gave the backend (BackendSpec::id): the `backend` of every
-        /// tensor it makes. The built-in backends have the ids of backend_id.
-        virtual uint8_t id() const = 0;
+        /// The id that the registry gave the backend: the `backend` of every tensor it makes.
+        uint8_t id() const { return id_; }
 
-        /// The name of the backend.
-        virtual std::string name() const = 0;
+        /// The name that the backend is registered under.
+        const std::string &name() const { return name_; }
+
         /// The default device of the backend: "cpu", or e.g. "cuda:0" on a libtorch backend.
         virtual std::string default_device() const { return "cpu"; }
         /// Row-major `data` of `shape` on `device` (empty: the backend's default device).
         virtual Ptr make(const std::vector<double> &data, const Shape &shape,
                          const std::string &device, DType dtype) const = 0;
+
+      protected:
+        /// A backend whose name and id the registry sets after it is made.
+        Backend() = default;
+
+        /// A backend that is made outside the registry, with the name and id it will have there.
+        Backend(uint8_t id, std::string name) : id_(id), name_(std::move(name)) {}
+
+      private:
+        friend struct PrivBackendAccess;
+        uint8_t id_ = 0;
+        std::string name_;
     };
 
     /// One number of a vector. It makes `{{1}, {2}}` read as two rows, not two vectors of one.

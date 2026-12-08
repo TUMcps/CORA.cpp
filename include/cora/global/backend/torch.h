@@ -33,13 +33,13 @@ namespace cora {
 /// The libtorch backend on `device`, for `backend(spec)` and `BackendScope`. `custom_backward`
 /// differentiates the matrix exponential with a hand-written backward pass, not autograd's own.
 /// `tf32` allows TensorFloat-32 on CUDA (the process's switch, see above).
-std::shared_ptr<const Tensor::Backend> torch_backend(const torch::Device &device,
-                                                     bool custom_backward, bool tf32 = false);
+std::shared_ptr<Tensor::Backend> torch_backend(const torch::Device &device, bool custom_backward,
+                                               bool tf32 = false);
 
 /// The libtorch backend of a spec after the name, "torch[:device][,option]...": the device is "cpu"
 /// (default), "cuda", "cuda:<i>" or another that libtorch has, the options are `custom_backward`
 /// and `tf32` (see above); anything else is an error.
-std::shared_ptr<const Tensor::Backend> torch_backend(const BackendSpec &spec);
+std::shared_ptr<Tensor::Backend> torch_backend(const BackendSpec &spec);
 
 /// What the torch backend says about itself in the list of backends.
 BackendDoc torch_doc();

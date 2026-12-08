@@ -116,9 +116,7 @@ void a_registered_backend_runs_like_a_built_in_one() {
 }
 
 void names_are_checked() {
-    const auto factory = [](const BackendSpec &spec) {
-        return std::make_shared<test::ToyBackend>(spec.id);
-    };
+    const auto factory = [](const BackendSpec &) { return std::make_shared<test::ToyBackend>(); };
     // a taken name is refused, a built-in one cannot be replaced
     check(raises([&] { register_backend("toy", factory); }, Error::wrong_value),
           "a taken name is an error");
@@ -143,11 +141,11 @@ void names_are_checked() {
               unknown.find("toy") != std::string::npos,
           "an unknown name lists the registered ones");
     check(raises([] { const BackendScope s("nonesuch"); }, Error::wrong_value), "also in a scope");
-    // a factory that reports another id than its registration's is refused
-    const auto liar = [](const BackendSpec &) { return std::make_shared<test::ToyBackend>(200); };
-    register_backend("liar", liar);
-    check(raises([] { (void)backend("liar"); }, Error::wrong_value),
-          "a backend with an id other than its registration's is refused");
+    // a factory that returns no backend is refused
+    register_backend(
+        "empty", [](const BackendSpec &) -> std::shared_ptr<Tensor::Backend> { return nullptr; });
+    check(raises([] { (void)backend("empty"); }, Error::wrong_value),
+          "a factory without a backend is refused");
 }
 
 void replacing_gives_a_new_id() {
@@ -230,9 +228,9 @@ void a_device_of_its_own_is_kept() {
 void the_factory_gets_the_spec() {
     // the factory sees the device and the options of the spec
     BackendSpec seen;
-    const uint8_t id = test::register_toy_backend("recorder", &seen);
+    test::register_toy_backend("recorder", &seen);
     (void)backend("recorder");
-    check(seen.device.empty() && seen.options.empty() && seen.id == id, "a bare name");
+    check(seen.device.empty() && seen.options.empty(), "a bare name");
     check(raises([] { (void)backend("recorder:toy:2,fast"); }, Error::wrong_value),
           "the factory refuses an option it does not know");
     check(seen.device == "toy:2" && seen.options == std::vector<std::string>{"fast"},
@@ -244,6 +242,27 @@ void the_factory_gets_the_spec() {
     check(raises([] { (void)backend("lean,tf32"); }, Error::wrong_value), "lean has no options");
     check(&backend("recorder") == &backend("recorder"),
           "a spec that failed does not spoil the name");
+}
+
+/// A backend with a constructor from the spec: register_backend<B> passes the spec on.
+struct SpecBackend : test::ToyBackend {
+    BackendSpec spec;
+    explicit SpecBackend(const BackendSpec &s) : spec(s) {}
+};
+
+void a_class_is_registered_without_a_factory() {
+    // a class without a constructor from the spec takes neither device nor options
+    check(aux_message([] { (void)backend("toy:cpu"); }).find("no device or options") !=
+              std::string::npos,
+          "a class with a default constructor takes no device");
+    check(raises([] { (void)backend("toy,fast"); }, Error::wrong_value), "and no options");
+    // a class with a constructor from the spec gets it, and the registry sets its name and id
+    const uint8_t id = register_backend<SpecBackend>("spec_ctor");
+    const auto &made = dynamic_cast<const SpecBackend &>(backend("spec_ctor:toy:2,a,b"));
+    check(made.spec.device == "toy:2" && made.spec.options == std::vector<std::string>{"a", "b"},
+          "the constructor gets the device and the options");
+    check(made.id() == id && made.name() == "spec_ctor", "the registry sets its id and name");
+    check(backend_name_of(id) == std::string("spec_ctor"), "and the name of its id");
 }
 
 void threads_may_register_and_look_up() {
@@ -296,6 +315,7 @@ int main() {
     replacing_gives_a_new_id();
     a_device_of_its_own_is_kept();
     the_factory_gets_the_spec();
+    a_class_is_registered_without_a_factory();
     threads_may_register_and_look_up();
     return test::finish("tensor backend registry");
 }

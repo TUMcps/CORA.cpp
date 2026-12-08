@@ -140,40 +140,33 @@ struct ToyTensor : Tensor::Impl {
 
 /// Makes toy tensors from host numbers, on the CPU or a toy device.
 struct ToyBackend : Tensor::Backend {
-    /// The id of the registration.
-    uint8_t toy_id;
-
-    /// A backend that tags its tensors with `id`.
-    explicit ToyBackend(uint8_t id) : toy_id(id) {}
-
-    uint8_t id() const override { return toy_id; }
-    std::string name() const override { return "toy"; }
     Tensor::Ptr make(const std::vector<double> &data, const Shape &shape, const std::string &device,
                      DType dtype) const override {
         const Device where = cora::parse_device(device);
         return std::make_shared<ToyTensor>(cora::backend("lean").make(data, shape, "", dtype),
-                                           where, toy_id);
+                                           where, id());
     }
 };
 
-/// Registers the toy backend as `name`, and its device type "toy"; the factory writes the spec it
-/// is asked for to `seen` if given, and raises Error::wrong_value for an option.
+/// Registers the toy backend as `name`, and its device type "toy". Without `seen` the class is
+/// registered as it is, and takes neither device nor options; with it, a factory writes the spec it
+/// is asked for to `seen` and raises Error::wrong_value for an option.
 inline uint8_t register_toy_backend(const std::string &name, cora::BackendSpec *seen = nullptr,
                                     bool replace = false) {
     cora::device_type("toy");
+    const cora::BackendDoc doc{
+        "a test backend: lean arithmetic behind the core operations", {"cpu", "toy"}, {}};
+    if (!seen) {
+        return cora::register_backend<ToyBackend>(name, doc, replace);
+    }
     const cora::BackendFactory factory = [seen](const cora::BackendSpec &spec) {
-        if (seen) {
-            *seen = spec;
-        }
+        *seen = spec;
         if (!spec.options.empty()) {
             CORA_FAIL(cora::Error::wrong_value, "the toy backend has no options");
         }
-        return std::make_shared<ToyBackend>(spec.id);
+        return std::make_shared<ToyBackend>();
     };
-    return cora::register_backend(
-        name, factory,
-        {"a test backend: lean arithmetic behind the core operations", {"cpu", "toy"}, {}},
-        replace);
+    return cora::register_backend(name, factory, doc, replace);
 }
 
 } // namespace test

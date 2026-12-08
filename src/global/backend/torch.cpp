@@ -414,10 +414,9 @@ struct TorchTensor : Tensor::Impl {
 struct TorchBackend : Tensor::Backend {
     torch::Device device;
     bool custom_backward;
-    TorchBackend(torch::Device device, bool custom) : device(device), custom_backward(custom) {}
+    TorchBackend(torch::Device device, bool custom)
+        : Backend(backend_id::torch, "torch"), device(device), custom_backward(custom) {}
 
-    uint8_t id() const override { return backend_id::torch; }
-    std::string name() const override { return "torch"; }
     std::string default_device() const override { return device.str(); }
     Tensor::Ptr make(const std::vector<double> &data, const Shape &shape, const std::string &where,
                      DType dtype) const override {
@@ -467,8 +466,8 @@ std::pair<bool, bool> aux_options(const std::vector<std::string> &options) {
 
 // Conversion --------------------------------------------------------------------------------------
 
-std::shared_ptr<const Tensor::Backend> torch_backend(const torch::Device &device,
-                                                     bool custom_backward, bool tf32) {
+std::shared_ptr<Tensor::Backend> torch_backend(const torch::Device &device, bool custom_backward,
+                                               bool tf32) {
     configure_threads(); // libtorch's pools, before any work
     // float32 on CUDA in full precision unless asked: an attack's point must hold in ONNX Runtime
     aux_tf32_default();
@@ -477,7 +476,7 @@ std::shared_ptr<const Tensor::Backend> torch_backend(const torch::Device &device
 }
 
 // The backend of a spec "torch[:device][,option]...": the device, cpu by default, and the options.
-std::shared_ptr<const Tensor::Backend> torch_backend(const BackendSpec &spec) {
+std::shared_ptr<Tensor::Backend> torch_backend(const BackendSpec &spec) {
     const auto [custom_backward, tf32] = aux_options(spec.options);
     return torch_backend(torch_device(spec.device.empty() ? "cpu" : spec.device), custom_backward,
                          tf32);

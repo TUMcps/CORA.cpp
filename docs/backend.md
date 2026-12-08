@@ -15,8 +15,9 @@ Two classes, both in `include/cora/global/tensor/tensor.h`:
   tensor carries, the id of its backend, and the entries in the library's own storage. Its virtual
   functions are the operations. 26 of them are pure virtual: the core. All others have a default made of
   core operations, so a backend that implements the core runs everything.
-- **`Tensor::Backend`** makes `Impl`s from host numbers (`make`), reports its `name()`, its `id()` and its
-  default device. One object serves a spec such as `"mylib:gpu,fast"` for the whole program.
+- **`Tensor::Backend`** makes `Impl`s from host numbers (`make`) and may name its default device.
+  Its `name()` and `id()` are set by the registry. One object serves a spec such as `"mylib:gpu,fast"`
+  for the whole program.
 
 `Tensor` checks that the operands of an operation share backend, device and dtype before it calls the
 backend, so an `Impl` may cast its operand to its own type without a test. The check compares the
@@ -68,37 +69,39 @@ with the default (`test_tensor_overrides`), and nothing else needs to change.
 #include "cora/global/tensor/backend_registry.h"
 
 struct MyBackend : cora::Tensor::Backend {
-    explicit MyBackend(uint8_t id) : id_(id) {}
-    uint8_t id() const override { return id_; }          // the id of the registration
-    std::string name() const override { return "mylib"; }
+    explicit MyBackend(const cora::BackendSpec &spec);   // "mylib:gpu,fast": device "gpu", options {"fast"}
     cora::Tensor::Ptr make(const std::vector<double> &data, const cora::Shape &shape,
                            const std::string &device, cora::DType dtype) const override;
-    uint8_t id_;
 };
 
-cora::register_backend(
-    "mylib",
-    [](const cora::BackendSpec &spec) {            // "mylib:gpu,fast": device "gpu", options {"fast"}
-        for (const std::string &option : spec.options) {
-            if (option != "fast") {
-                CORA_FAIL(cora::Error::wrong_value, "mylib: unknown option '" + option + "'");
-            }
-        }
-        return std::make_shared<MyBackend>(spec.id);
-    },
-    {"my array library", {"cpu", "gpu"}, {"fast"}});
+cora::register_backend<MyBackend>("mylib", {"my array library", {"cpu", "gpu"}, {"fast"}});
 
 cora::BackendScope scope("mylib:gpu");             // new tensors from numbers are mylib tensors
 ```
 
-- **The spec** is `name[:device][,option]...`. The registry cuts the name and hands the factory the
-  rest, split into `device` and `options`. The factory parses and checks them, and raises
+The constructor from a `BackendSpec` is optional: a backend with a default constructor takes neither
+device nor options, and a spec that has one is `Error::wrong_value`. The description, devices and
+options for `backends()` are optional too. In `make`, the tensors carry `id()`
+(`std::make_shared<MyTensor>(..., id())`); the registry sets `id()` and `name()` after it has made the
+backend, so there is nothing to write for them.
+
+A backend that needs more (shared state, a Python object) registers a factory instead, which makes
+the backend of a spec and may raise for what it does not know:
+
+```cpp
+cora::register_backend("mylib", [state](const cora::BackendSpec &spec) {
+    return std::make_shared<MyBackend>(state, spec);
+});
+```
+
+- **The spec** is `name[:device][,option]...`. The registry cuts the name and hands the constructor
+  or factory the rest, split into `device` and `options`. It parses and checks them, and raises
   `Error::wrong_value` for what it does not know; the same spec returns the same backend object,
   made on the first request.
-- **The id** is assigned by the registry and passed in `spec.id`. The backend returns it from `id()`
-  and puts it into every `Impl` it makes (`Impl::backend`); the registry refuses a backend that
-  reports another. The built-in backends are 0 (eigen), 1 (lean) and 2 (torch); id 2 and the name
-  `torch` stay reserved in a build without libtorch, so no other backend is taken for it.
+- **The id** is assigned by the registry. `id()` is the `backend` of every `Impl` the backend makes
+  (`Impl::backend`), and the operand check compares it as one byte. The built-in backends are 0
+  (eigen), 1 (lean) and 2 (torch); id 2 and the name `torch` stay reserved in a build without
+  libtorch, so no other backend is taken for it.
 - **The name** is made of letters, digits, `_`, `-` and `.`, not starting with a digit. A taken name
   is an error, unless `replace` is `true`; the built-in names cannot be replaced.
 - **Replacing** (for a notebook that redefines its backend) registers the name again under a new id.

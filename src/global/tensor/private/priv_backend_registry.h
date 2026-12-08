@@ -20,6 +20,15 @@
 
 namespace cora {
 
+/// What the registry may do to a Backend that nobody else may: set its name and id.
+struct PrivBackendAccess {
+    /// Gives the backend the name and id of its registration.
+    static void identify(Tensor::Backend &backend, uint8_t id, const std::string &name) {
+        backend.id_ = id;
+        backend.name_ = name;
+    }
+};
+
 /// Adds a backend to the registry; the checks of register_backend.
 uint8_t priv_register_backend(const std::string &name, BackendFactory factory,
                               const BackendDoc &doc, bool replace);
