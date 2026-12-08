@@ -7,21 +7,29 @@
 // (t = 1 - m) for softplus, 1 / (4 m) for root, (3/2) c with c = (-2 m)^(1/3) for inv_sqrt_root.
 // The slope is Singh's (the smaller derivative at an end) or the regression slope; both take the
 // same band. softplus log(1 + e^x) is convex and rising (f' = sigmoid), root sqrt(x) concave and
-// rising on x >= 0, inv_sqrt_root sqrt(1 / x) convex and falling on x > 0. CORA's default
-// (regression) takes the same slope and a sampled error for softplus; its Singh line of root has
-// a wrong derivative (nnRootLayer.getDf: 1/2 f(x), not 1 / (2 f(x))), here the right one.
+// rising on x >= 0, inv_sqrt_root sqrt(1 / x) convex and falling on x > 0. The error is the
+// closed-form band, never sampled; the derivative of root is 1 / (2 sqrt(x)), not sqrt(x) / 2
+// (docs/cora-differences.md). Raises Error::wrong_value for another activation and
+// Error::out_of_domain if a lower end is below 0 for root or not above 0 for inv_sqrt_root.
 //
 // Syntax:
-//           activation_lines() - the lines, e.g.
-//           PrivLine line = priv_monotone_line(Activation::root, l, u, regression);
+//           activation_lines() - the lines of softplus, root and inv_sqrt_root, e.g.
+//           line = priv_monotone_line(activation, l, u, regression);
+//           m = priv_regression_slope(l, u, middle);
 //
 // Inputs:
-//           activation - softplus, root or inv_sqrt_root
-//           l, u - the range of each neuron, l <= u
-//           regression - the slope of the least-squares fit (CORA's default), else Singh's
+//           activation - the function of the layer:
+//             softplus        log(1 + e^x), convex and rising
+//             root            sqrt(x) on x >= 0, concave and rising
+//             inv_sqrt_root   1 / sqrt(x) on x > 0, convex and falling
+//           l - the lower ends of the neurons' ranges (n)
+//           u - the upper ends of the neurons' ranges (n), l <= u
+//           regression - whether the slope is that of the least-squares fit (default) or Singh's
+//           middle - the function whose values at 20 equidistant points of [l, u] are fitted
 //
 // Outputs:
-//           line - slope, offset and radius per neuron
+//           line - slope, offset and radius per neuron, each (n)
+//           m - the slope of the least-squares fit (n)
 //
 // See also: cora/nn/neural_network/neural_network.h, evaluate.cpp
 //
@@ -105,7 +113,7 @@ Monotone aux_function(Activation a) {
 
 /// The band [lo, hi] of f(x) - m x from the ends' band: the closed-form minimum (convex) or maximum
 /// (concave) at f'(x) = m folded in where that point exists; elsewhere a harmless slope stands in
-/// for m, so that no NaN is computed (CORALean's softplus/root/invSqrtRootLineRelaxation).
+/// for m, so that no NaN is computed.
 std::pair<Tensor, Tensor> aux_band(Activation a, const Tensor &m, const Tensor &lo,
                                    const Tensor &hi) {
     const Tensor zero = m.zeros_like(), one = m.ones_like();

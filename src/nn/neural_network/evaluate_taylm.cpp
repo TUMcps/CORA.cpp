@@ -1,20 +1,23 @@
-// evaluate_taylm - the network on Taylor models, as CORA's evaluateTaylm of each layer
+// evaluate_taylm - the network on Taylor models, layer by layer
 //
 // A layer maps the models x_j of its input by W x + b; an activation is applied neuron by neuron:
 // over the bounds [l, u] of the neuron's model the polynomial p of poly_method and the order of the
 // neuron (options.orders) with the error radius d, and the output is p(x) + [-d, d], the powers of
 // the model by Taylm::power and the error added to its remainder. At order 1 of singh and
-// regression p is the line of evaluate (priv_line, sound, CORALean's), else priv_approx_poly's.
+// regression p is the line of evaluate (priv_line, sound), else priv_approx_poly's.
 // An identity layer leaves the models. Only a chain of layers is evaluated; an activation without
-// a line or polynomial (product, group sort; floor and the like above order 1) is not supported.
+// a line or polynomial (product, group sort; floor and the like above order 1) is not supported
+// (Error::not_supported, as a graph of layers). Raises Error::dimension_mismatch if the number of
+// models is not the network's input size or the models are over different variables.
 //
 // Syntax:
 //           std::vector<Taylm> y = nn.evaluate_taylm(x);
 //           nn.evaluate_taylm(x, options);
 //
 // Inputs:
-//           x - one model per input of the network, all over the same variables
-//           options - the poly_method (singh or regression) and the orders per layer
+//           nn - the network, a chain of layers
+//           x - one Taylor model per input of the network, all over the same variables
+//           options - the NnOptions: the poly_method (singh or regression) and the orders per layer
 //
 // Outputs:
 //           y - one model per output, enclosing the network's outputs over the variables' box
@@ -57,7 +60,7 @@ namespace cora::nn {
 namespace {
 // The layers --------------------------------------------------------------------------------------
 
-/// The order of each neuron of layer k (CORA's layer.order): none is 1, one value is every
+/// The order of each neuron of layer k: none is 1, one value is every
 /// neuron's, a list of the layer's size is one per neuron, any other count takes the largest.
 std::vector<int> aux_orders(const NnOptions &options, std::size_t k, std::size_t neurons) {
     const std::vector<int> given =
@@ -91,7 +94,7 @@ std::vector<Taylm> aux_affine(const NeuralNetwork::Layer &L, const std::vector<T
 // The neurons -------------------------------------------------------------------------------------
 
 /// The fit of a neuron over [l, u]: at order 1 of singh or regression the zonotope path's line
-/// as it is (slope, offset, radius; CORALean's Relaxation.toPoly), else CORA's polynomial.
+/// as it is (slope, offset, radius), else the polynomial of priv_approx_poly.
 PrivApprox aux_fit(Activation activation, double l, double u, int order, const NnOptions &options) {
     const bool lines =
         options.poly_method == PolyMethod::singh || options.poly_method == PolyMethod::regression;

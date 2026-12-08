@@ -21,7 +21,7 @@ namespace cora::nn::rl {
 // Last update:   30-November-2026
 // Reviewed:      ---
 
-/// The functions of the set-valued steps (CORA's reward and collision on a reachSet).
+/// The functions of the set-valued steps: the reward and the collision on a reachable set.
 void CtrlEnvironment::set_set_functions(SetRewardFn reward, SetCollisionFn collision) {
     set_reward_ = std::move(reward);
     set_collision_ = std::move(collision);

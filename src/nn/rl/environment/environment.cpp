@@ -1,19 +1,22 @@
-// environment - the constructor of CtrlEnvironment
+// environment - the constructor of CtrlEnvironment, checked
 //
-// CORA's control environment: the plant, the closed loop of the set-valued steps (the plant
-// extended by the action as constant states), the reward and the collision check, the seeded
-// generator of the initial states and the device of the tensors.
+// The plant, the closed loop of the set-valued steps (the plant extended by the action as m
+// constant states, a system without inputs on n + m states), the reward and the collision check,
+// the seeded generator of the initial states and the device of the tensors. Raises
+// Error::wrong_value if the plant has no inputs or the reward or the collision function is empty,
+// and the errors of EnvOptions::validate for the options.
 //
 // Syntax:
 //           CtrlEnvironment env(plant, reward, collision, options);
 //
 // Inputs:
-//           plant - x' = f(x, u)
-//           reward, collision - functions of the trajectories (N, T, n)
-//           options - EnvOptions
+//           plant - the nonlinear system x' = f(x, u), with at least one input (the action)
+//           reward - a function of the trajectories (N, T, n) and the times (T) to the rewards (N)
+//           collision - a function of the trajectories (N, T, n) to a flag per environment (N)
+//           options - the EnvOptions; the default is EnvOptions()
 //
 // Outputs:
-//           env - the environment
+//           env - the environment, before its first reset
 //
 // See also: cora/nn/rl/environment.h
 //
@@ -52,8 +55,8 @@ namespace cora::nn::rl {
 
 namespace {
 
-/// The plant x' = f(x, u) with the action as m more states that stay constant (CORA's
-/// aux_computeProperties): the system without inputs on n + m states.
+/// The plant x' = f(x, u) with the action as m more states that stay constant: the system without
+/// inputs on n + m states.
 NonlinearSys aux_closed_loop(const NonlinearSys &plant) {
     const int64_t n = plant.dim(), m = plant.input_dim();
     std::vector<Expr> components = plant.expressions();

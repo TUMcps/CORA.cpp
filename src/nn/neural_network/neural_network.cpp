@@ -1,6 +1,29 @@
-// neural_network - the constructors of NeuralNetwork
+// neural_network - the constructors of NeuralNetwork, checked
 //
-// See also: neuralNetwork.h, evaluate.cpp
+//           N(x) = h_K  with  h_0 = x,  h_k = a_k(W_k h_(k-1) + b_k)  for k = 1, ..., K
+//
+// The layers are resolved (a source of the layer before becomes its index, the biases of residual
+// maps move into the layer's bias) and checked. Without activations every layer but the last is
+// followed by a ReLU. Raises Error::wrong_input_in_constructor if there is no layer, the
+// activations are not one per layer, a layer has no weights or bias or the wrong shape of them, a
+// product layer has an odd number of outputs, a source is no earlier layer, sizes differ, or no
+// later layer reads the output of a layer other than the last.
+//
+// Syntax:
+//           NeuralNetwork nn(layers);
+//           NeuralNetwork nn(layers, activations);
+//           NeuralNetwork nn(block);
+//
+// Inputs:
+//           layers - the layers, first to last: each a matrix W (out, in) with a bias b (out), a
+//             convolution or a gather, with its source (-1: the network's input) and its residuals
+//           activations - the activation of every layer, the last one included (one per layer)
+//           block - layers with their activations, as the layers of Block build them
+//
+// Outputs:
+//           nn - the network with these layers and activations
+//
+// See also: neural_network.h, evaluate
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026

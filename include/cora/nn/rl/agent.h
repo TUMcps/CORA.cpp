@@ -4,8 +4,8 @@
 // the steps of a training: act() the actor's action, explore() its action with exploration noise
 // (or an attacked observation), observe() a transition into the buffer, update() one step of the
 // critics, the actor and the targets on a batch, and train() the loop over episodes of an
-// Environment, as CORA's RLagent.train does (CORA's agentDDPG and agentTD3 are the two subclasses:
-// TD3 takes the smaller of two critics as the target and smooths it by noise). Everything is a
+// Environment (DdpgAgent and Td3Agent are the two subclasses: TD3 takes the smaller of two critics
+// as the target and smooths it by noise). Everything is a
 // method on its own, so that a program can write its own loop; every random number comes from the
 // agent's seeded CPU generators (the seed in the options), never torch's global one, so a seed
 // gives the same run on every device up to the device's floating point. Set-based training is
@@ -15,14 +15,24 @@
 //           DdpgAgent agent(actor_nn, critic_nn, options);
 //           RlHistory h = agent.train(env, {});
 //           Td3Agent agent(actor_nn, critic_nn1, critic_nn2, options);
-//           a = agent.act(obs);   agent.observe(t);   if (agent.ready()) agent.update();
+//           a = agent.act(obs);
+//           agent.observe(t);
+//           if (agent.ready()) agent.update();
 //
 // Inputs:
-//           actor_nn, critic_nn - dense chains (n -> m, n + m -> 1), options - DdpgOptions or
-//           Td3Options, env - an Environment
+//           actor_nn - the actor's dense chain (n -> m)
+//           critic_nn - the critic's dense chain (n + m -> 1)
+//           critic_nn1 - the first critic of TD3 (n + m -> 1)
+//           critic_nn2 - the second critic of TD3 (n + m -> 1)
+//           options - DdpgOptions or Td3Options
+//           env - an Environment
+//           obs - the observations (B, n)
+//           t - a transition
 //
 // Outputs:
-//           h.reward - the return of every episode, h.q0 - the first value, the losses per episode
+//           h - h.reward, the return of every episode; h.q0, the first value; the losses per
+//             episode
+//           a - the actions (B, m)
 //
 // See also: cora/nn/rl/options.h, cora/nn/rl/environment.h, cora/nn/rl/losses.h, docs/nn_rl.md
 //
@@ -68,8 +78,8 @@
 namespace cora::nn::rl {
 // The records -------------------------------------------------------------------------------------
 
-/// CORA's learnHistory: per episode the mean losses of its updates (center and size of the actor
-/// and the critic), the return, and the value of the first action; the time of the training.
+/// The history of a training: per episode the mean losses of its updates (center and size of the
+/// actor and the critic), the return, and the value of the first action; the time of the training.
 struct RlHistory {
     /// The centers of the actor loss over the episodes.
     std::vector<double> actor_center;
@@ -158,17 +168,17 @@ class Agent {
     void observe(const torch::Tensor &state, const torch::Tensor &action,
                  const torch::Tensor &reward, const torch::Tensor &next_state,
                  const torch::Tensor &terminated);
-    /// Whether the buffer has a batch (CORA starts to train once it has batch_size transitions).
+    /// Whether the buffer has a batch (the training starts once it has batch_size transitions).
     bool ready() const;
     /// One step on a batch from the buffer: the critics, then the actor, then the targets.
     UpdateResult update();
-    /// The loop of CORA's train: `episodes` episodes of the environment, an update after every
+    /// The loop of the training: `episodes` episodes of the environment, an update after every
     /// step once the buffer has a batch.
     RlHistory train(Environment &env, const RlTrainOptions &options = {},
                     std::ostream *log = nullptr);
     /// The temporal-difference targets (B, 1) of a batch with the target networks.
     virtual torch::Tensor target_values(const Batch &batch) = 0;
-    /// The noise of the exploration, advanced one step per call (CORA's aux_getExplorationNoise).
+    /// The noise of the exploration, advanced one step per call.
     torch::Tensor next_exploration(const torch::Tensor &previous);
     /// The seeded generator of the agent (exploration, attacks, target smoothing).
     torch::Generator &generator() { return generator_; }

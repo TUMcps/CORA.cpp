@@ -1,12 +1,31 @@
-// train - train a network: CORA's neuralNetwork/train on libtorch
+// train - train a network on libtorch by a method: the entry point
 //
-// The entry point: it validates the options (CORA's validateNNoptions) and hands over to the
-// training of priv_train.cpp, which builds the module, the data loader, the loss and the optimizer
-// and runs fit; a build without libtorch has priv_train_unavailable.cpp instead, which says so
-// (CORA:notSupported), and so does a tensor of another backend.
+// The entry point validates the options of the trainer and of the method (Error::wrong_value,
+// Error::wrong_field_value or Error::not_supported for a value out of its range) and hands over to
+// the training of priv_train.cpp, which builds the module, the data loader, the loss and the
+// optimizer and runs fit. A build without libtorch has priv_train_unavailable.cpp instead, which
+// raises Error::not_supported, and so does a tensor of another backend.
 //
 // Syntax:
-//           TrainResult r = train(nn, x, t, val_x, val_t, SetOptions{}, TrainOptions{});
+//           r = train(nn, x, t, val_x, val_t);
+//           r = train(nn, x, t, val_x, val_t, method);
+//           r = train(nn, x, t, val_x, val_t, method, options);
+//           r = train(nn, x, t, val_x, val_t, method, options, log);
+//           ok = can_train();
+//
+// Inputs:
+//           nn - a dense chain
+//           x - the training inputs (N, in) on the torch backend
+//           t - the training targets (N, out) on the torch backend
+//           val_x - the validation inputs (M, in), undefined or empty for none
+//           val_t - the validation targets (M, out)
+//           method - the method and its options (default PointOptions)
+//           options - the trainer's options (default TrainOptions)
+//           log - where the table of the losses is printed (default: none)
+//
+// Outputs:
+//           r - the trained network (r.network) and the loss history (r.loss)
+//           ok - whether this build can train
 //
 // See also: cora/nn/train/train.h, cora/nn/train/trainer.h
 //

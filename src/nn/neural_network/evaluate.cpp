@@ -1,14 +1,14 @@
 // evaluate - the outputs of a network at points, and an enclosure of them over a set
 //
 // An activation y = a(x) over the range [l, u] of a neuron is enclosed by one line and an error,
-// y in slope x + offset +- radius (CORA's poly_method "singh" or "regression", order 1): singh is
+// y in slope x + offset +- radius (poly_method "singh" or "regression", order 1): singh is
 // the tightest parallelogram [Singh et al., NeurIPS 2018, Thm. 3.1 and 3.2], regression the
 // least-squares line through 20 equidistant points of [l, u] shifted by the middle of its
 // difference to the activation, whose bounds are those of the ends and of the enclosed points
-// where f'(x) = slope (RegressionError::extremum, CORALean's float definition) or the derivative
+// where f'(x) = slope (RegressionError::extremum, the default) or the derivative
 // bracket's (RegressionError::bracket). The line maps (c, G, GI) exactly; the radius is a new
 // independent generator per neuron, or a new factor.
-// The order of the operations is that of CORALean's Layer.activation, bit for bit at nearest
+// The order of the operations is that of the oracle's Layer.activation, bit for bit at nearest
 // (test_lean_nn_evaluate). evaluate_with_input carries the input rows along. All neurons go at
 // once by tensor operations; a layer of order above 1 goes neuron by neuron (priv_poly_layer.cpp).
 //
@@ -65,6 +65,8 @@
 // CORA.cpp only: exp and the reciprocal 1 / max(x, 1), a softmax's parts (no CORA layer)
 // CORA: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotope.m
 // CORA: nn/layers/nonlinear/@nnActivationLayer/computeApproxPoly.m
+// CORALean: NN/Layers/Operations/SigmoidRegressionExactRelaxation.lean
+// CORALean: NN/Layers/Operations/SigmoidSingh.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -147,7 +149,7 @@ Tensor aux_apply(Activation activation, const Tensor &x, int axis = -1) {
         return x.exp();
     case Activation::reciprocal:
         return x.ones_like().divide(x.maximum(1.0));
-    // CORA's softplus (sharpness 1), root and inverse square root layers
+    // the softplus (sharpness 1), root and inverse square root layers
     case Activation::softplus:
         return (x.ones_like() + x.exp()).log();
     case Activation::root:
@@ -162,7 +164,7 @@ Tensor aux_apply(Activation activation, const Tensor &x, int axis = -1) {
 }
 
 /// The sigmoid's value from below, 1 - 1 / (1 + exp x), and from above, 1 / (1 + exp(-x)): the
-/// enclosure of CORALean's sigmoidEnclosure (at nearest both are the machine's results).
+/// enclosure of the oracle's sigmoidEnclosure (at nearest both are the machine's results).
 Tensor aux_sigmoid_lo(const Tensor &x) {
     const Tensor one = x.ones_like();
     return one - one.divide((one + x.exp()).maximum(1.0));
@@ -173,8 +175,8 @@ Tensor aux_sigmoid_hi(const Tensor &x) {
     return one.divide((one + x.negative().exp()).maximum(1.0));
 }
 
-/// The sigmoid's line by Singh's transformer (CORALean's sigmoidSinghRelaxation, in the file's
-/// docstring): the slope is the smaller lower bound sig(x) sig(-x) of the derivative at the ends.
+/// The sigmoid's line by Singh's transformer (the oracle's sigmoidSinghRelaxation): the slope is
+/// the smaller lower bound sig(x) sig(-x) of the derivative at the ends.
 Line aux_line_sigmoid_singh(const Tensor &l, const Tensor &u) {
     const Tensor zero = l.zeros_like();
     auto derivative = [&](const Tensor &x) {
@@ -187,7 +189,7 @@ Line aux_line_sigmoid_singh(const Tensor &l, const Tensor &u) {
     return {slope, offset, (hi - offset).maximum(offset - lo)};
 }
 
-/// The line over [l, u] by Singh's transformer (CORALean's relaxations, bit for bit at nearest).
+/// The line over [l, u] by Singh's transformer (bit for bit with the oracle at nearest).
 Line aux_line_singh(Activation activation, const Tensor &l, const Tensor &u) {
     const Tensor zero = l.zeros_like(), one = l.ones_like();
     switch (activation) {
@@ -244,17 +246,18 @@ Line aux_line_singh(Activation activation, const Tensor &l, const Tensor &u) {
                                     "group sort only points");
 }
 
-// The regression line, CORALean's ----------------------------------------------------------------
 
-/// The least-squares slope through 20 points of [l, u] of the sigmoid's enclosure (CORALean's
-/// regressionSlope, bit for bit at nearest): priv_regression_slope with the middles of sigmoid.
+// The regression line -----------------------------------------------------------------------------
+
+/// The least-squares slope through 20 points of [l, u] of the sigmoid's enclosure (bit for bit with
+/// the oracle's regressionSlope at nearest): priv_regression_slope with the middles of sigmoid.
 Tensor aux_regression_slope(const Tensor &l, const Tensor &u) {
     return priv_regression_slope(
         l, u, [](const Tensor &X) { return (aux_sigmoid_lo(X) + aux_sigmoid_hi(X)) * 0.5; });
 }
 
-/// The sigmoid's line at the clamped regression slope with the bracket's error (CORALean's
-/// sigmoidRegressionRelaxation, bit for bit at nearest); the slope-zero line where it is tighter.
+/// The sigmoid's line at the clamped regression slope with the bracket's error (bit for bit with
+/// the oracle's sigmoidRegressionRelaxation at nearest); the slope-zero line where it is tighter.
 Line aux_line_sigmoid_bracket(const Tensor &l, const Tensor &u) {
     const Tensor zero = l.zeros_like();
     const Tensor width = u - l;
@@ -279,8 +282,8 @@ Line aux_line_sigmoid_bracket(const Tensor &l, const Tensor &u) {
 }
 
 /// The sigmoid's line at the regression slope with the error of the extremum of sigma(t) - m t
-/// (CORALean's sigmoidRegressionExactRelaxation, bit for bit at nearest): the bounds over the ends
-/// and the boxes of the stationary points +-2 artanh sqrt(1 - 4 m) in [l, u].
+/// (bit for bit with the oracle's sigmoidRegressionExactRelaxation at nearest): the bounds over the
+/// ends and the boxes of the stationary points +-2 artanh sqrt(1 - 4 m) in [l, u].
 Line aux_line_sigmoid_extremum(const Tensor &l, const Tensor &u) {
     const Tensor zero = l.zeros_like(), one = l.ones_like();
     const Tensor m = aux_regression_slope(l, u);
@@ -326,7 +329,7 @@ Line aux_line_sigmoid_extremum(const Tensor &l, const Tensor &u) {
     return {m, offset, (hi - offset).maximum(offset - lo)};
 }
 
-/// The line over [l, u] by the regression slope with CORALean's error, the extremum's
+/// The line over [l, u] by the regression slope with the error of the oracle, the extremum's
 /// (Layer.sigmoidRegressionExact, Layer.tanhRegressionExact) or the bracket's
 /// (Layer.sigmoidRegression, Layer.tanhRegression); the ReLU's line is Singh's.
 Line aux_line_regression(Activation activation, const Tensor &l, const Tensor &u,
@@ -376,7 +379,7 @@ using Rows = PrivRows;
 
 // The layers on a set -----------------------------------------------------------------------------
 
-/// The bounds of every row (CORA's bound_approx), summed as CORALean's PolyZonotope.interval: the
+/// The bounds of every row (bound_approx), summed as the oracle's PolyZonotope.interval: the
 /// center, then the reach of G, then that of GI, each rounded on its own (a column of only even
 /// exponents contributes half its reach, shifted by half the column).
 std::pair<Tensor, Tensor> aux_bounds(const Rows &r) {
@@ -424,7 +427,7 @@ void aux_track_factors(Rows &r, int64_t count) {
     }
 }
 
-/// The orders of the neurons of layer k (CORA's layer.order): none given is 1, one value is that of
+/// The orders of the neurons of layer k: none given is 1, one value is that of
 /// every neuron, one per neuron is taken as it is, any other count takes the largest.
 std::vector<int> aux_orders(const NnOptions &options, std::size_t k, int64_t neurons) {
     const std::vector<int> given =
@@ -486,7 +489,7 @@ Rows aux_layers(const std::vector<NeuralNetwork::Layer> &layers,
         // the range of every neuron, the line over it, and the set it maps to
         const auto [l, u] = aux_bounds(r);
         const Line line = aux_line(activations[k], l, u, options);
-        // CORALean's Layer.activation: the slope map (+ 0.0: -0 times a zero slope is +0), the box
+        // the slope map (+ 0.0: -0 times a zero slope is +0), then the box
         const Tensor lo = line.offset - line.radius, hi = line.offset + line.radius;
         const Tensor middle = (lo + hi) * 0.5, reach = (hi - middle).maximum(middle - lo);
         r.c = line.slope.multiply(r.c) + 0.0 + middle;
@@ -535,7 +538,7 @@ Rows aux_rows(const Tensor &c, const Tensor &G, const Tensor &GI, const Exponent
     return r;
 }
 
-/// CORA's columns of a polynomial zonotope, which the layers map row by row (one row per neuron):
+/// The columns of a polynomial zonotope, which the layers map row by row (one row per neuron):
 /// the center (n, 1), the generators (n, h) and (n, q).
 struct CoraColumns {
     explicit CoraColumns(const PolyZonotope &X)
@@ -544,7 +547,7 @@ struct CoraColumns {
     Tensor c, G, GI;
 };
 
-/// The polynomial zonotope of CORA's columns c (n, 1), G (n, h) and GI (n, q).
+/// The polynomial zonotope of the columns c (n, 1), G (n, h) and GI (n, q).
 PolyZonotope aux_of_columns(const Tensor &c, const Tensor &G, const Tensor &GI, Exponents E,
                             std::vector<int64_t> ids) {
     return {c.squeeze(-1), G.matrix_transpose(), GI.matrix_transpose(), std::move(E),
@@ -955,7 +958,7 @@ PrivLine priv_exp_line(const Tensor &l, const Tensor &u) {
         Tensor::where(width.greater(zero), (eu - el).divide(width.maximum(numerics::kTiny)), el)
             .maximum(zero);
     const auto g = [&](const Tensor &x) { return x.exp() - m.multiply(x); };
-    // the least value over the line, m - m log m (g(l) for m = 0): CORALean's expChordRelaxation
+    // the least value over the line, m - m log m (g(l) for m = 0): the oracle's expChordRelaxation
     const Tensor hi = g(l).maximum(g(u));
     const Tensor pos = m.greater(zero), mp = Tensor::where(pos, m, m.ones_like()); // log finite
     const Tensor lo = Tensor::where(pos, m - m.multiply(mp.log()), g(l));
@@ -986,7 +989,7 @@ PrivLine priv_inverse_line(const Tensor &l, const Tensor &u) {
         CORA_FAIL(Error::special_error, kOutOfRangeMessage);
     }
     const Tensor one = l.ones_like(), il = one.divide(l), iu = one.divide(u);
-    // the chord's slope -1 / (l u); g convex: at most g(l) or g(u), at least 2 sqrt(-m) (CORALean)
+    // the chord's slope -1 / (l u); g convex: at most g(l) or g(u), at least 2 sqrt(-m)
     const Tensor m = il.multiply(iu).negative();
     priv_check_finite(il, m);
     const auto g = [&](const Tensor &x) { return one.divide(x) - m.multiply(x); };

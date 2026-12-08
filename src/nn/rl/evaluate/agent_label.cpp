@@ -1,4 +1,4 @@
-// agent_label - the name of an agent's training in CORA's plots
+// agent_label - the name of an agent's training in the plots
 //
 // PA-PC, Random, Extreme, Naive, Grad, SA-PC, SA-SC-omega=0 or SA-SC-omega=0.5: the point or set
 // actor, the attack, the point or set critic.
@@ -10,7 +10,9 @@
 //           agent - an agent
 //
 // Outputs:
-//           s - the label
+//           s - the label: the name of the attack for an AttackActor, "SA-PC" for a set-based actor
+//             with a point critic, "SA-SC-omega=0" or "SA-SC-omega=0.5" with a set critic by its
+//             omega, "PA-PC" for a point actor
 //
 // See also: compare_agents, cora/nn/rl/evaluate.h
 //

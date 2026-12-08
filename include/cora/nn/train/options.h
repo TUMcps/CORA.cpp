@@ -5,13 +5,53 @@
 // (interval bound propagation), TradesOptions and SabrOptions, held in the variant MethodOptions.
 // The loss is chosen by the Objective (mean squared error, cross-entropy of logits, or a function
 // of the program). The noise (the radius of the perturbation) of the robust methods ramps up with
-// the trainer's schedule. Fields are named and meant as in CORA's options.nn.train (noise, tau,
-// kappa, lambda, pgd_*); what CORA keeps in one struct for all methods is split by method here.
-// validate() raises the errors of CORA's validateNNoptions.
+// the trainer's schedule; at noise 0 every method is the point loss. The fields are named as the
+// options of MATLAB's train (noise, tau, kappa, lambda, pgd_*); what MATLAB keeps in one struct for
+// all methods is split by method here. validate() raises Error::wrong_field_value,
+// Error::wrong_value or Error::not_supported for a value out of its range.
 //
 // Syntax:
-//           SetOptions set;   set.perturbation.noise = 0.1;   set.tau = 0.1;   validate(set);
-//           TrainOptions train;   train.optim = OptimizerOptions::adam(1e-3);
+//           SetOptions set;
+//           set.perturbation.noise = 0.1;
+//           set.tau = 0.1;
+//           validate(set);
+//           TrainOptions train;
+//           train.optim = OptimizerOptions::adam(1e-3);
+//           train.validate();
+//           OptimizerOptions o = OptimizerOptions::sgd(lr, momentum, lambda);
+//           OptimizerOptions o = OptimizerOptions::adam(lr, beta1, beta2, epsilon, lambda,
+//             amsgrad);
+//           MethodOptions m = method_of(name);
+//
+// Inputs:
+//           objective - what a method minimizes on the outputs y at the targets t (B, out):
+//             mse (default)   0.5 / B times the sum of (y - t)^2
+//             cross_entropy   -1 / B times the sum of t * log_softmax(y), y the logits
+//             custom          a function (t, c, G) to a scalar of the program
+//           noise - the radius of the perturbation ball at the end of the ramp-up (default 0)
+//           input_inf - the lower bound of the input space (in), default 0
+//           input_sup - the upper bound of the input space (in), default 1
+//           tau - SetOptions: the weight of the volume in (1 - tau) center + tau volume, in [0, 1]
+//           kappa - GowalOptions: the weight of the clean loss at the end of the ramp-up (default
+//             0.5)
+//           lambda - TradesOptions: 1 / lambda weighs the attacked loss, 0 is the clean loss only;
+//             SabrOptions: the fraction of the ball that the box around the attack covers;
+//             OptimizerOptions: the L2 weight decay
+//           pgd - the gradient attack: its iterations, step size, decay and the iterations of decay
+//           name - the name of a method:
+//             "point" "set" "madry" "gowal" "trades" "sabr"
+//           lr - the learning rate
+//           momentum - the momentum of SGD
+//           beta1 - the first moment decay of Adam
+//           beta2 - the second moment decay of Adam
+//           epsilon - the denominator offset of Adam
+//           amsgrad - whether Adam keeps the maximum of its second moments
+//
+// Outputs:
+//           set - the options of set-based training; validate raises for a value out of its range
+//           o - the options of the optimizer, kind SGD or Adam
+//           m - the options of the method with the defaults, Error::wrong_field_value for another
+//             name
 //
 // See also: cora/nn/train/loss.h, cora/nn/train/train.h, docs/nn_training.md
 //
@@ -53,8 +93,8 @@ namespace cora::nn {
 /// set (undefined for points): a scalar, written with differentiable Tensor operations.
 using CustomLoss = std::function<Tensor(const Tensor &t, const Tensor &c, const Tensor &G)>;
 
-/// What a method minimizes on the outputs y at the targets t (rows): mse (half the squared error,
-/// CORA's 'mse'), cross_entropy of the logits (CORA's 'softmax+log'), or the program's function.
+/// What a method minimizes on the outputs y at the targets t (rows): mse (half the squared error),
+/// cross_entropy of the logits, or the program's function.
 struct Objective {
     /// The kind of the objective.
     enum class Kind {
@@ -96,8 +136,8 @@ struct Perturbation {
     Tensor input_sup = Tensor();
 };
 
-/// CORA's projected gradient descent: the steps, the step size, its decay factor at the iterations
-/// of decay_at (1-based). Steps 0 leave the random start.
+/// Projected gradient descent: the steps, the step size, its decay factor at the iterations of
+/// decay_at (1-based). Steps 0 leave the random start.
 struct Pgd {
     /// The number of iterations.
     int64_t iterations = 0;
@@ -134,14 +174,13 @@ enum class VolumeHeuristic {
     f_radius,
 };
 
-/// The loss of the outputs at the points (CORA's 'point'); also what a robust method does at noise
-/// 0.
+/// The loss of the outputs at the points ('point'); also what a robust method does at noise 0.
 struct PointOptions {
     /// The objective of the point-based training.
     Objective objective;
 };
 
-/// Set-based training (CORA's 'set'): (1 - tau) loss of the output set's center + tau times its
+/// Set-based training ('set'): (1 - tau) loss of the output set's center + tau times its
 /// size.
 struct SetOptions {
     /// The objective of the set-based training.
@@ -162,19 +201,19 @@ struct SetOptions {
     double num_approx_err = std::numeric_limits<double>::infinity();
     std::string poly_method = "bounds";            ///< "bounds" or "singh"
     std::string approx_error_order = "sequential"; ///< or "length"
-    /// Whether the errors without a generator (num_approx_err) count in the size (CORA's
-    /// interval_center); else they are dropped as in CORA's default.
+    /// Whether the errors without a generator (num_approx_err) count in the size
+    /// (interval_center); else they are dropped.
     bool interval_center = false;
-    /// CORA's backpropZonotopeBatch as the backward pass (a custom autograd function with the
-    /// weights' gradients) instead of autograd's, with CORA's exact_backprop.
+    /// The backward pass of backprop_zonotope_batch (a custom autograd function with the weights'
+    /// gradients) instead of autograd's, with exact_backprop.
     bool custom_backward = false;
-    /// CORA's exact_backprop, in either backward pass: through the activations' lines (default,
+    /// Exact backpropagation, in either backward pass: through the activations' lines (default,
     /// the best with the F-radius size), or false: the lines held (detached for autograd).
     bool exact_backprop = true;
     uint64_t seed = 1; ///< the random generators
 };
 
-/// PGD adversarial training (CORA's 'madry'): the loss at the end of an attack inside the ball.
+/// PGD adversarial training ('madry'): the loss at the end of an attack inside the ball.
 struct MadryOptions {
     /// The objective of the adversarial training.
     Objective objective;
@@ -186,7 +225,7 @@ struct MadryOptions {
     uint64_t seed = 1;
 };
 
-/// Interval bound propagation (CORA's 'gowal'): kappa loss + (1 - kappa) loss of the worst case
+/// Interval bound propagation ('gowal'): kappa loss + (1 - kappa) loss of the worst case
 /// over the interval bounds, kappa ramped from 1 at the start of the noise to this value.
 struct GowalOptions {
     /// The objective of the training with a margin.
@@ -195,10 +234,10 @@ struct GowalOptions {
     Perturbation perturbation;
     /// The weight kappa between the objectives.
     double kappa = 0.5;
-    bool custom_backward = false; ///< CORA's backpropIntervalBatch as the backward pass
+    bool custom_backward = false; ///< backprop_interval_batch as the backward pass
 };
 
-/// TRADES (CORA's 'trades'): loss + 1 / lambda loss of an attacked output against the clean
+/// TRADES ('trades'): loss + 1 / lambda loss of an attacked output against the clean
 /// softmax.
 struct TradesOptions {
     /// The objective of the mixed training.
@@ -212,7 +251,7 @@ struct TradesOptions {
     uint64_t seed = 1;
 };
 
-/// SABR (CORA's 'sabr'): interval bounds of a box of the fraction lambda of the ball around an
+/// SABR ('sabr'): interval bounds of a box of the fraction lambda of the ball around an
 /// attack.
 struct SabrOptions {
     /// The objective of the regularized training.
@@ -233,7 +272,7 @@ struct SabrOptions {
 using MethodOptions =
     std::variant<PointOptions, SetOptions, MadryOptions, GowalOptions, TradesOptions, SabrOptions>;
 
-/// The name of the method of the options, as CORA writes it ("point", "set", ...).
+/// The name of the method of the options ("point", "set", ...).
 std::string method_name(const MethodOptions &options);
 /// The options of a method by its name with the defaults (an error for another name).
 MethodOptions method_of(const std::string &name);
@@ -243,16 +282,16 @@ VolumeHeuristic volume_heuristic_of(const std::string &name);
 
 /// The way of choosing initial generators of a name.
 InitGens init_gens_of(const std::string &name);
-/// Objective of CORA's loss name: 'mse', 'softmax+log' (cross-entropy).
+/// Objective of a loss name: 'mse', 'softmax+log' (cross-entropy).
 Objective objective_of(const std::string &name);
 
-/// Raises CORA's error (CORA:wrongFieldValue, notSupported) for a value out of its range.
+/// Raises Error::wrong_field_value or Error::not_supported for a value out of its range.
 void validate(const MethodOptions &options);
 
 
 // The optimizer and the trainer -------------------------------------------------------------------
 
-/// CORA's nnSGDOptimizer or nnAdamOptimizer, mapped onto torch's SGD and Adam (optimizer.h). The
+/// SGD or Adam, mapped onto torch's SGD and Adam (optimizer.h). The
 /// weight decay lambda is torch's coupled L2 weight_decay (also Adam's, not AdamW's decoupled one).
 struct OptimizerOptions {
     /// The kind of the optimizer.
@@ -272,13 +311,13 @@ struct OptimizerOptions {
     bool amsgrad = false;  ///< adam
     double lambda = 0.0;   ///< weight decay (L2)
 
-    /// CORA's nnSGDOptimizer(lr, momentum, lambda).
+    /// The options of SGD.
     static OptimizerOptions sgd(double lr = 1e-3, double momentum = 0.9, double lambda = 0.0);
-    /// CORA's nnAdamOptimizer(lr, beta1, beta2, epsilon, lambda, amsgrad).
+    /// The options of Adam.
     static OptimizerOptions adam(double lr = 1e-3, double beta1 = 0.9, double beta2 = 0.999,
                                  double epsilon = 1e-8, // NOLINT(tolerance): Adam's hyperparameter
                                  double lambda = 0.0, bool amsgrad = false);
-    /// The text of CORA's print.
+    /// The text that describes the optimizer.
     std::string print() const;
 
     /// Refuses invalid values of the options.

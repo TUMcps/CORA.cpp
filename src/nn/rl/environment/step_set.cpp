@@ -1,19 +1,24 @@
 // step_set - one set-valued control step
 //
 // The plant extended by the action as constant states, from the zonotope of the states and the
-// action (over the same generators, zero-padded as CORA's aux_appendAction), over dt by the
-// reach of the nonlinear system; a step that cannot be computed is CORA's reward -1e8 and done.
+// action (over the same generators, zero-padded), over dt by the reach of the nonlinear system with
+// the algorithm of the options; a step whose reachability analysis raises an error has the reward
+// -1e8 and is done. Otherwise the reward is that of the reachable set, the next state set its last
+// time point without the action's dimensions, and the episode is done at the last step or on a
+// collision of the sets. Raises Error::wrong_value if the functions of the set-valued steps are not
+// set (set_set_functions).
 //
 // Syntax:
-//           SetStep s = env.step_set(state, action, step_number);
+//           s = env.step_set(state, action, step_number);
 //
 // Inputs:
-//           state - a zonotope of the states
-//           action - a zonotope of the actions
-//           step_number - the number of the control step
+//           state - the zonotope of the states
+//           action - the zonotope of the actions
+//           step_number - the number of the control step, 1 for the first
 //
 // Outputs:
-//           s - the next state set, the reward, the end of the episode and the reachable set
+//           s - the next state set, the reward, whether the episode is done, the reachable set, and
+//             whether the reachability analysis failed
 //
 // See also: step, initial_set, cora/nn/rl/environment.h
 //
@@ -83,7 +88,7 @@ Zonotope aux_joint_set(const Zonotope &state, const Zonotope &action) {
 }
 
 /// The reachable sets of the closed loop over one step from R0; where they cannot be computed,
-/// CORA's reward -1e8 and the end of the episode.
+/// the reward -1e8 and the end of the episode.
 SetStep aux_reach_step(const NonlinearSys &closed_loop, const Zonotope &state, const Zonotope &R0,
                        const EnvOptions &options) {
     ReachProblem problem;

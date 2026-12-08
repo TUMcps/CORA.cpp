@@ -4,16 +4,39 @@
 // polytopes A y <= b. verify answers "sat" (a counterexample the confirm check accepts), "unsat"
 // (every box verified) or "unknown" (the deadline). It runs a falsification method and a bounding
 // method in the order of falsification_order; every strategy is chosen by name from a registry
-// (CORA's options.nn, validateNNoptions.m), and a program may register its own: an Attack, a
-// Bounding (its own branch and bound), a neuron heuristic (CORA's computeHeuristic) or an input
+// (the options of NnVerifyOptions), and a program may register its own: an Attack, a
+// Bounding (its own branch and bound), a neuron heuristic (a score per neuron) or an input
 // split heuristic. The search runs in NnVerifyOptions::dtype (float32) inside the float32 boxes,
 // the bounds in float64 over the outer boxes; a box is verified when, for every polytope of its
 // case, some row's lower bound exceeds verified_margin. One set fits memory_budget (bytes: fewer
 // error slots and input generators otherwise), and a batch of sets batch_memory_budget.
 //
 // Syntax:
-//           NnVerifyResult r = nn.verify(property, timeout, vnncomp_options("acasxu_2023"));
-//           register_attack("mine", factory);
+//           NnVerifyResult r = nn.verify(property, timeout);
+//           NnVerifyResult r = nn.verify(property, timeout, options);
+//           NnVerifyResult r = nn.verify(property, timeout, options, confirm);
+//           NnVerifyOptions options = vnncomp_options(category);
+//           register_attack(name, factory);
+//           register_bounding(name, factory);
+//           register_heuristic(name, heuristic);
+//           register_input_split_heuristic(name, heuristic);
+//
+// Inputs:
+//           nn - the network to verify
+//           property - the cases of the property: per case an input box and the unsafe polytopes
+//           timeout - the time budget in seconds
+//           options - the strategies and parameters, default NnVerifyOptions()
+//           confirm - the check that accepts a counterexample, x (in) to its output (out) or none;
+//             default: the float64 output check
+//           category - the VNN-COMP benchmark, e.g. "acasxu_2023" (a year suffix is dropped)
+//           name - the name under which the strategy is registered
+//           factory - makes the attack or the bounding of a problem
+//           heuristic - scores the neurons, or splits the input
+//
+// Outputs:
+//           r - the status "sat" (with the counterexample x and its output y), "unsat" or
+//             "unknown", and the statistics of the run
+//           options - the VNN-COMP preset of the benchmark
 //
 // See also: cora/nn/neural_network/neural_network.h, docs/nn_verification.md
 //
@@ -68,7 +91,7 @@ using ConfirmFn = std::function<std::optional<std::vector<double>>(const std::ve
 
 // The options -------------------------------------------------------------------------------------
 
-/// The options of verify, named after CORA's options.nn where one exists, with CORA's defaults.
+/// The options of verify: the strategies by name, the search and the bounds, the memory.
 struct NnVerifyOptions {
     // the order and the falsification around the branch and bound
     std::string falsification_method = "pgd";         ///< or "fgsm", "center", "zonotack"
@@ -133,7 +156,7 @@ struct NnVerifyOptions {
     /// The seed of the random choices.
     uint64_t seed = 0;
     // the bounding and its splits
-    std::string bounding_method = "zonotope"; ///< "conzonotope" (CORA's verify), "zonotope-alpha"
+    std::string bounding_method = "zonotope"; ///< "conzonotope", "zonotope-alpha"
     /// The heuristic that splits the input.
     std::string input_split_heuristic = "most-sensitive-input-radius";
     /// The heuristic that splits the neurons.
@@ -152,7 +175,7 @@ struct NnVerifyOptions {
     /// The search dtype, an option of verify.
     // NOLINTNEXTLINE(backend): the search dtype is an option of verify
     DType dtype = DType::float32;
-    // CORA's verify (bounding_method "conzonotope"), CORA's names
+    // the bounding "conzonotope" and its names
     std::string refinement_method = "zonotack";        ///< or "naive"
     std::string bab_falsification_method = "zonotack"; ///< or "center", "fgsm"
 
@@ -162,12 +185,12 @@ struct NnVerifyOptions {
     /// The number of approximation errors that are kept.
     double num_approx_err = std::numeric_limits<double>::infinity();
     std::string approx_error_order = "sensitivity*length";       ///< or "length", "sequential"
-    std::string poly_method = "bounds";                          ///< or "singh" (CORALean's)
+    std::string poly_method = "bounds";                          ///< or "singh"
     std::string conzonotope_bounding_method = "fourier-motzkin"; ///< or "dual-iter" (the same)
     int64_t polytope_bound_approx_max_iter = 8;                  ///< Fourier-Motzkin passes
     int64_t refinement_max_iter = 8; ///< propagations of Prop. 2 per set, plus one
     /// A child leaves Prop. 2's passes once its input box moves by at most this much in a pass, in
-    /// the factors' [-1, 1] (CORA.cpp only; 0: only a box that did not move, as CORA's results).
+    /// the factors' [-1, 1] (0: only a box that did not move).
     double refinement_min_move = 0;
     /// The number of neurons that are split.
     int64_t num_neuron_splits = 0;
@@ -183,10 +206,10 @@ struct NnVerifyOptions {
     /// The size of the mini-batch.
     int64_t mini_batch_size = 1024;
     /// The heuristics' F-radius gradient through the slopes, offsets and errors of the lines
-    /// (CORA's options.nn.train.exact_backprop); false holds the slopes.
+    /// (exact backpropagation); false holds the slopes.
     bool exact_backprop = true;
     /// "cora": a row's bound of a factor is the row's sum minus its term (fast); "coralean": the
-    /// sum of the other terms in CORALean's order (contractHalfspace, bit-exact on lean).
+    /// sum of the other terms in the order of the oracle's contractHalfspace (bit-exact on lean).
     std::string fourier_motzkin_order = "cora";
     /// The check also takes CROWN's backward bound over the same relaxation, the better of the two.
     bool backward_bound = false;
@@ -262,7 +285,7 @@ struct NnVerifyOptions {
     bool crown_softmax_lse = false;
     /// The candidates of a look-ahead neuron split heuristic ("fsb") per set.
     int64_t look_ahead_candidates = 8;
-    // the bounding "zonotope-alpha": CORA's verify whose check optimizes the ReLU slopes
+    // the bounding "zonotope-alpha": the conzonotope bounding whose check optimizes the ReLU slopes
     int64_t alpha_iterations = 10; ///< projected Adam steps on the open sets' margins
     double alpha_step_size = 0.3;  ///< Adam's step on the slopes in [0, 1]
     int64_t alpha_patience = 3;    ///< steps without a newly excluded polytope before it stops
@@ -278,7 +301,7 @@ struct NnVerifyOptions {
     bool fold_one_group = false;     ///< a property folded in one group is folded as well
     bool parts_second_round = false; ///< the parts left open by their share: once more
     bool folded_rounding = false;    ///< folded_margin plus the bounds' float64 rounding bound
-    // the repairs of CORA's unsound steps (docs/nn_verification.md), on by default
+    // the repairs of unsound steps (docs/nn_verification.md), on by default
     bool project_stale_factors = true; ///< the split rows keep the input factors after one pass
     bool drop_dummy_duplicates = true; ///< a dummy split drops its duplicate child only
     bool remember_point_splits_only = true; ///< a split bound is remembered at a point center only
@@ -289,12 +312,12 @@ struct NnVerifyOptions {
 
 // Defaults of VNN-COMP ----------------------------------------------------------------------------
 
-/// CORA's getDefaultVNNCOMPoptions of a benchmark (a year suffix _2024 is dropped): the
+/// The default VNN-COMP options of a benchmark (a year suffix _2024 is dropped): the
 /// conzonotope bounding with zonotack, the PGD attack around it.
 NnVerifyOptions cora_vnncomp_options(const std::string &category);
 
-/// The VNN-COMP preset: CORA's, with Phase 2's bounds chosen on the dev sets (zonotope-alpha,
-/// backward_bound, alpha_method by benchmark).
+/// The VNN-COMP preset: the default options, with Phase 2's bounds chosen on the dev sets
+/// (zonotope-alpha, backward_bound, alpha_method by benchmark).
 NnVerifyOptions vnncomp_options(const std::string &category);
 
 
@@ -468,7 +491,7 @@ struct HeuristicInputs {
     Tensor grad;
 };
 
-/// A neuron heuristic: the score of every entry (CORA's computeHeuristic); `sens` and `grad` say
+/// A neuron heuristic: the score of every entry; `sens` and `grad` say
 /// what it reads.
 struct Heuristic {
     /// The score of a candidate split.

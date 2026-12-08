@@ -6,12 +6,22 @@
 // noise ball of the state and the action's set (the generators of the batch) as a zonotope.
 //
 // Syntax:
-//           Critic critic(nn, options, tensor_options);   q = critic.value(state, action);
+//           Critic critic(nn, options, tensor_options);
+//           q = critic.value(state, action);
+//           q = critic.value_target(state, action);
 //           RlLoss l = critic.train(batch, target, noise);
 //           critic.update_target(tau);
 //
 // Inputs:
-//           nn - a dense chain, options - CriticOptions, tensor_options - dtype and device
+//           nn - a dense chain (n + m -> 1)
+//           options - CriticOptions
+//           tensor_options - dtype and device
+//           state - the states (B, n)
+//           action - the actions (B, m)
+//           batch - a Batch of transitions
+//           target - the temporal-difference targets (B, 1)
+//           noise - the perturbation of the observations
+//           tau - the share of the network that the target takes
 //
 // Outputs:
 //           q - the values (B, 1)

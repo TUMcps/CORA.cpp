@@ -3,16 +3,24 @@
 // An Actor holds the network as the parameters of a torch module (NeuralNetworkModule), a target
 // copy that follows it by soft updates, and torch's optimizer from the options. act() evaluates
 // the observations (B, n) on the device; train() takes one optimizer step on actor_loss against a
-// critic: only the actor's parameters get gradients. CORA's actor keeps the network and an
-// optimizer object that writes the weights through fields of its layers; here they are torch's.
+// critic: only the actor's parameters get gradients.
 //
 // Syntax:
-//           Actor actor(nn, options, tensor_options);   a = actor.act(obs);
+//           Actor actor(nn, options, tensor_options);
+//           a = actor.act(obs);
+//           a = actor.act_target(obs);
 //           RlLoss l = actor.train(critic, state, noise);
 //           actor.update_target(tau);
 //
 // Inputs:
-//           nn - a dense chain, options - ActorOptions, tensor_options - dtype and device
+//           nn - a dense chain (n -> m)
+//           options - ActorOptions
+//           tensor_options - dtype and device
+//           obs - the observations (B, n)
+//           critic - the critic that values the actions
+//           state - the observations of the batch (B, n)
+//           noise - the perturbation of the observations
+//           tau - the share of the network that the target takes
 //
 // Outputs:
 //           a - the actions (B, m)
@@ -62,7 +70,7 @@ class Actor {
 
     /// The target network.
     NeuralNetwork target_network() const { return target_->network(); }
-    /// Whether the last layer has an activation (CORA then clamps the actions to [-1, 1]).
+    /// Whether the last layer has an activation (the actions are then clamped to [-1, 1]).
     bool bounded() const;
     /// The generators of the action sets of a batch over the noise (q, with the errors).
     int64_t action_generators(const Noise &noise) const;

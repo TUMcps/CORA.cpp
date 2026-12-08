@@ -6,27 +6,42 @@
 // the front end's products and softmax; Reshape and Flatten are the identity on rows in C order).
 // A convolution is never made a matrix: its rows are the patches of the input times the kernel
 // (im2col), and its transpose multiplies by the kernel's transpose and folds the patches back onto
-// the input pixels (col2im), so W^T y costs what W x does.
-// The generator axis of a batch of zonotopes is just more rows, a batched convolution.
-// A ConvTranspose (CORA's nnConvTranspose2DLayer) is the transposed product of the convolution it
-// inverts (kernel (in, out / groups, kh, kw), the output's shape given). CORA's nnReshapeLayer
-// (its output the input entries at an index list) is a gather: its gradient scatters back (the
-// transpose, a repeated input summing its outputs).
+// the input pixels (col2im), so W^T y costs what W x does. The generator axis of a batch of
+// zonotopes is just more rows, so a zonotope passes through exactly. A ConvTranspose is the
+// transposed product of the convolution it inverts; a reshape is a gather, its gradient scatters
+// back. Raises Error::wrong_input_in_constructor if the kernel does not fit the input, a bias or
+// scale has not one entry per output, or a gather index is out of range.
 //
 // Syntax:
-//           Layer L = NeuralNetwork::Layer::conv2d(kernel, bias, {C, H, W}, spec);
-//           Tensor y = L.rows(x) + L.b;
-//           Tensor g = L.rows_t(y);
-//           Tensor r = L.abs_rows(dr);
+//           L = NeuralNetwork::Layer::conv2d(kernel, bias, input, spec);
+//           L = NeuralNetwork::Layer::conv_transpose2d(kernel, bias, output, spec);
+//           L = NeuralNetwork::Layer::gather(index, inputs, bias);
+//           L = NeuralNetwork::Layer::gather(index, inputs, bias, scale);
+//           y = L.rows(x) + L.b;
+//           g = L.rows_t(y);
+//           r = L.abs_rows(dr);
 //
 // Inputs:
-//           kernel - (out, in / groups, kh, kw)
-//           bias - (out channels times output pixels)
-//           input - (channels, height, width) of the input
-//           spec - strides, dilations, pads, groups
+//           kernel - the weights (out, in / groups, kh, kw); of a transposed convolution
+//             (in, out / groups, kh, kw)
+//           bias - one entry per output (out channels times output pixels), or per output of a
+//             gather
+//           input - the shape (channels, height, width) of the input in C order
+//           output - the shape (channels, height, width) of the output of a transposed convolution
+//           spec - strides, dilations, pads and groups
+//           index - the input each output reads (outputs); negative: 0
+//           inputs - the number of inputs of a gather
+//           scale - the factor of each output (outputs); default 1
+//           x - rows (..., in)
+//           y - rows (..., out)
+//           dr - radii, rows (..., in)
 //
 // Outputs:
-//           L - the layer; rows (..., in) -> (..., out), rows_t (..., out) -> (..., in)
+//           L - the layer: rows maps (..., in) to (..., out), rows_t maps (..., out) to (..., in)
+//             and abs_rows maps by the absolute values of the weights
+//           y - the outputs of the layer on rows x (..., out)
+//           g - the rows y mapped back by the transpose (..., in)
+//           r - the radii dr mapped by the absolute values (..., out)
 //
 // See also: cora/nn/neural_network/neural_network.h, priv_zono_batch.h
 //

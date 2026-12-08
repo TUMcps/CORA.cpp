@@ -4,9 +4,9 @@
 // next rows of preallocated tensors on the device, overwriting the oldest once full; sample() draws
 // rows uniformly (with replacement) by a seeded CPU generator, moved to the device as one index
 // tensor, so a seed gives the same batches on every device. For set-based critics a transition has
-// the generators of its action set as well (q rows per action): CORA's action zonotope c, G
-// padded to the generators of the noise. CORA's visual data (the trajectories of every vis_rate-th
-// episode, for plots) are store_visual. Nothing here copies to the host.
+// the generators of its action set as well (q rows per action): the action zonotope c, G padded to
+// the generators of the noise. The visual data (the trajectories of every vis_rate-th episode, for
+// plots) are store_visual. Nothing here copies to the host.
 //
 // Syntax:
 //           ReplayBuffer buffer(capacity, obs_dim, act_dim, gens, options, seed);
@@ -14,8 +14,13 @@
 //           Batch b = buffer.sample(64);
 //
 // Inputs:
-//           capacity - transitions kept, gens - rows of an action's generators (0: points),
-//           options - dtype and device of the tensors, t - a ReplayTransition of N rows
+//           capacity - the number of transitions kept
+//           obs_dim - the dimension of a state
+//           act_dim - the dimension of an action
+//           gens - the number of rows of an action's generators (0: points)
+//           options - dtype and device of the tensors
+//           seed - the seed of the sampling
+//           t - a ReplayTransition of N rows
 //
 // Outputs:
 //           b.state - the states (B, n)
@@ -82,7 +87,7 @@ class ReplayBuffer {
     void add(const ReplayTransition &t);
     /// `batch` rows drawn uniformly with replacement; an error while the buffer is empty.
     Batch sample(int64_t batch);
-    /// Empties the buffer (CORA's resetBuffer).
+    /// Empties the buffer.
     void reset();
 
     /// The number of transitions in the buffer.
@@ -90,7 +95,7 @@ class ReplayBuffer {
 
     /// The capacity of the buffer.
     int64_t capacity() const { return capacity_; }
-    /// Where the next transition goes (CORA's currentIndx, 0-based).
+    /// Where the next transition goes (0-based).
     int64_t position() const { return position_; }
 
     /// Records a trajectory of an episode for plots: the rows of one episode are appended.

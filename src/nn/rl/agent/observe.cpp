@@ -1,15 +1,17 @@
 // observe - stores transitions in the replay buffer
 //
 // The rows on the agent's device; for a set-based critic the action stored is the center of the
-// actor's set at the state with its generators, not the action executed with the noise (CORA).
+// actor's set at the state with its generators, not the action executed with the noise.
 //
 // Syntax:
 //           agent.observe(state, action, reward, next_state, terminated);
 //
 // Inputs:
-//           state, next_state - the states (N, n)
+//           state - the states (N, n)
 //           action - the actions (N, m)
-//           reward, terminated - the rewards and flags (N)
+//           reward - the rewards (N)
+//           next_state - the next states (N, n)
+//           terminated - whether the episode ended, 0 or 1 (N)
 //
 // Outputs:
 //           agent - with the transitions stored
@@ -52,7 +54,7 @@ void Agent::observe(const torch::Tensor &state, const torch::Tensor &action,
     ReplayTransition t{state.to(tensor_options_), action.to(tensor_options_),
                        reward.to(tensor_options_), next_state.to(tensor_options_),
                        terminated.to(tensor_options_)};
-    // 2. CORA stores the actor's set (its center, not the action executed with the noise)
+    // 2. a set-based critic stores the actor's set, its center, not the noisy action
     if (std::holds_alternative<SetCritic>(options_.critic.method)) {
         const SetValue A = act_set(t.state);
         t.action = A.c;

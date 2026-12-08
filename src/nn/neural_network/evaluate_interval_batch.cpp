@@ -1,20 +1,24 @@
 // evaluate_interval_batch - the outputs of a network over a batch of boxes, by interval arithmetic
 //
-// Gowal et al.'s interval bound propagation (CORA's evaluate on an interval batch): the box of
+// Gowal et al.'s interval bound propagation: the box of
 // each layer's pre-activation is its image under the layer (the midpoint through W and b, the
 // radius through |W|), and an activation maps the box neuron by neuron (priv_activation_box). The
 // result is differentiable on the torch backend, in the weights too (d|W| = sign(W)), which is
-// what the interval-bound training of CORA (gowal, sabr) back-propagates by hand.
+// what the interval-bound training (gowal, sabr) back-propagates. Raises Error::dimension_mismatch
+// unless the boxes are rows (B, in) of the network's input size, and Error::not_supported if the
+// layers are no chain (residuals or skips).
 //
 // Syntax:
-//           evaluate_interval_batch() - the member of NeuralNetwork, e.g. auto [yl,
-//             yu] = nn.evaluate_interval_batch(l, u);
+//           [yl, yu] = nn.evaluate_interval_batch(l, u);
 //
 // Inputs:
-//           l, u - the boxes' bounds (B, in)
+//           nn - the network
+//           l - the lower ends of the boxes (B, in)
+//           u - the upper ends of the boxes (B, in)
 //
 // Outputs:
-//           yl, yu - the output bounds (B, out)
+//           yl - the lower ends of the output boxes (B, out)
+//           yu - the upper ends of the output boxes (B, out)
 //
 // See also: cora/nn/neural_network/neural_network.h, backprop.cpp
 //

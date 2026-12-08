@@ -1,25 +1,43 @@
-// train - train a network: CORA's neuralNetwork/train on libtorch
+// train - train a network on libtorch with the loss of a method (points, sets, PGD, bounds, ...)
 //
-// train() is the convenience: it puts the network in a NeuralNetworkModule, the data in a torch
-// dataset and DataLoader (torch's random sampler, seeded), the method's loss and torch's optimizer
-// into fit() (trainer.h), and returns a new network and the losses; the network given is not
-// changed. The losses of the methods (loss.h) and fit() are usable on their own. Needs the torch
-// backend and a dense chain; a build without libtorch, or another backend, is the error
+// train() puts the network in a NeuralNetworkModule, the data in a torch dataset and DataLoader
+// (torch's random sampler, seeded), the method's loss and torch's optimizer into fit() (trainer.h),
+// and returns a new network and the losses; the network given is not changed. Each iteration takes
+// a mini-batch (B, in), (B, out), computes the loss of the method (loss.h) at the current weights,
+// backpropagates it by autograd, clips the gradients if asked, and steps the optimizer, so that the
+// gradient flows into every W and b. The validation loss is the loss at points. Raises
+// Error::not_supported if the data are not tensors of the torch backend or the build has no
+// libtorch, and Error::dimension_mismatch if the data are not rows (N, in) and (N, out).
 //
 // Syntax:
-//           TrainResult r = train(nn, x, t, val_x, val_t, SetOptions{...}, TrainOptions{});
+//           r = train(nn, x, t, val_x, val_t);
+//           r = train(nn, x, t, val_x, val_t, method);
+//           r = train(nn, x, t, val_x, val_t, method, options);
+//           r = train(nn, x, t, val_x, val_t, method, options, log);
+//           ok = can_train();
 //
 // Inputs:
-//           nn - a dense chain, x, t - the training inputs and targets (N, in), (N, out) on the
-//           torch backend, val_x, val_t - the validation data (may be undefined), method - one of
-//           the method options, options - the trainer's
+//           nn - a dense chain
+//           x - the training inputs (N, in) on the torch backend
+//           t - the training targets (N, out) on the torch backend
+//           val_x - the validation inputs (M, in), undefined or empty for none
+//           val_t - the validation targets (M, out)
+//           method - the method and its options, one of PointOptions (default), SetOptions,
+//             MadryOptions, GowalOptions, TradesOptions, SabrOptions
+//           options - the trainer's: optimizer, epochs, batch size, schedules, see TrainOptions
+//           log - where the table of the losses is printed every print_freq iterations (default:
+//             none)
 //
 // Outputs:
-//           r.network - the trained network (the dtype and device of nn), r.loss - TrainHistory
+//           r - r.network, the trained network (the dtype and device of nn); r.loss, the
+//             TrainHistory
+//           ok - whether this build can train (it has libtorch)
 //
 // See also: cora/nn/train/options.h, cora/nn/train/loss.h, cora/nn/train/trainer.h
 //
-// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
+// References:
+//    [1] L. Koller, T. Ladner, M. Althoff. "Set-based training for neural network verification",
+//        Transactions on Machine Learning Research, 2025.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
@@ -44,8 +62,8 @@
 
 namespace cora::nn {
 
-/// CORA's loss struct: the loss of each iteration (center: of the output's center, vol: the set's
-/// size, train: total) and of each validation (at the iterations val_iter, 1-based).
+/// The losses of a training: the loss of each iteration (center: of the output's center, vol: the
+/// set's size, train: total) and of each validation (at the iterations val_iter, 1-based).
 struct TrainHistory {
     /// The loss of the center per iteration.
     std::vector<double> center;

@@ -1,20 +1,44 @@
 // neural_network - a feed-forward network of affine layers and activations, on points and sets
 //
-// Layer k maps h -> a_k(W_k h + b_k) with the activation a_k (identity, ReLU, sigmoid, tanh, x^2,
-// sign, exp, 1 / max(x, 1), or verify's product of the halves); without activations given, every
-// layer but the last is followed by max(., 0). A set that goes through the network comes out as a
-// zonotope (or polynomial zonotope) that contains the outputs of all its points: an affine layer
-// maps it exactly, and an activation is enclosed neuron by neuron by one line and an error (CORA's
-// poly_method "singh", order 1: the tightest parallelogram of a ReLU, [Singh et al., NeurIPS 2018,
-// Thm. 3.1 and 3.2] for sigmoid and tanh; for x^2 the secant slope l + u). On a polynomial
-// zonotope the factors stay, evaluate_with_input returns the pairs (x, N(x)), and a neuron may
-// have an order k (NnOptions::orders), raised by refine. For points and verify, a layer may be a
-// convolution or a gather (conv2d.cpp) and form a graph (a ResNet's residuals).
+//           N(x) = h_K  with  h_0 = x,  h_k = a_k(W_k h_(k-1) + b_k)  for k = 1, ..., K
+//
+// Layer k maps h to a_k(W_k h + b_k) with the activation a_k (see Activation: identity, ReLU,
+// sigmoid, tanh, x^2, sign, exp, ...); without activations given, every layer but the last is
+// followed by max(., 0). A set that goes through the network comes out as a zonotope (or polynomial
+// zonotope) that contains the outputs of all its points: an affine layer maps it exactly, and an
+// activation is enclosed neuron by neuron by one line and an error (poly_method "singh", order 1:
+// the tightest parallelogram of a ReLU, [Singh et al., NeurIPS 2018, Thm. 3.1 and 3.2] for sigmoid
+// and tanh; for x^2 the secant slope l + u). On a polynomial zonotope the factors stay,
+// evaluate_with_input returns the pairs (x, N(x)), and a neuron may have an order k
+// (NnOptions::orders), raised by refine. For points and verify, a layer may be a convolution or a
+// gather (conv2d.cpp) and form a graph (a ResNet's residuals).
 //
 // Syntax:
-//           NeuralNetwork nn({{W1, b1}, {W2, b2}});
+//           NeuralNetwork nn(layers);
+//           NeuralNetwork nn(layers, activations);
+//           NeuralNetwork nn(block);
+//           NeuralNetwork nn = NeuralNetwork::random(options);
+//           Tensor y = nn.evaluate(x);
 //           Zonotope Y = nn.evaluate(X);
 //           PolyZonotope XY = nn.evaluate_with_input(PolyZonotope(X));
+//
+// Inputs:
+//           layers - the layers, first to last: each a matrix W (out, in) with a bias b (out), a
+//             convolution or a gather; each layer's inputs match the outputs of its source and
+//             residuals, and every layer but the last is read by a later one
+//           activations - the activation of every layer, the last one included (one per layer)
+//           block - layers with their activations, as the layers of Block (exp, softmax, max
+//             pooling, softplus, root, group sort, composite) build them
+//           options - the sizes of a random network, see RandomOptions
+//           x - points (N, in)
+//           X - the input set, a zonotope or a polynomial zonotope of dimension in
+//
+// Outputs:
+//           nn - the network of the layers; the layers followed by a ReLU except the last if no
+//             activations are given
+//           y - the outputs at the points (N, out)
+//           Y - a zonotope that contains the outputs of every point of X
+//           XY - a polynomial zonotope of the pairs (x, N(x)) for x in X
 //
 // See also: cora/cont_set/zonotope/zonotope.h, cora/cont_set/poly_zonotope/poly_zonotope.h
 //
@@ -121,7 +145,7 @@ enum class Activation {
     group_sort
 };
 
-/// The polynomial over a neuron's range (CORA's poly_method): at order 1 singh or regression; of
+/// The polynomial over a neuron's range (the poly_method): at order 1 singh or regression; of
 /// higher order (polynomial zonotopes only) any, singh only for a ReLU of order 2.
 enum class PolyMethod {
     /// The polynomial approximation of Singh et al.
@@ -140,7 +164,7 @@ enum class PolyMethod {
     throw_catch
 };
 
-/// What CORA's refine raises: all neurons, the layer of the largest heuristic, or the neurons of
+/// What refine raises: all neurons, the layer of the largest heuristic, or the neurons of
 /// the layer of the neuron of the largest heuristic whose heuristic is above gamma times it.
 enum class RefineType {
     /// Refine all layers.
@@ -165,8 +189,8 @@ enum class RefineHeuristic {
 
 // The options -------------------------------------------------------------------------------------
 
-/// The error of the regression line, CORALean's float definitions: extremum (CORA's), that of the
-/// ends and the stationary points; bracket, the looser one of the derivative bracket.
+/// The error of the regression line: extremum (the default), that of the ends and the stationary
+/// points; bracket, the looser one of the derivative bracket.
 enum class RegressionError {
     /// The extremum of the approximation.
     extremum,
@@ -174,8 +198,8 @@ enum class RegressionError {
     bracket,
 };
 
-/// The sizes of NeuralNetwork::random (0: drawn as CORA draws it), the activation of every layer
-/// and the seed.
+/// The sizes of NeuralNetwork::random (0: drawn at random), the activation of every layer and the
+/// seed.
 struct RandomOptions {
     /// The number of inputs.
     int64_t inputs = 0;
@@ -191,7 +215,7 @@ struct RandomOptions {
     uint64_t seed = 1;
 };
 
-/// What evaluate_with_input does with the error of the activations (CORA's options.nn).
+/// What evaluate_with_input does with the error of the activations.
 struct NnOptions {
     /// true: the errors are independent generators (add_approx_error_to_GI); false: new factors
     /// with their own identifiers, dependent generators.
@@ -200,31 +224,31 @@ struct NnOptions {
     PolyMethod poly_method = PolyMethod::singh;
     /// the error of poly_method regression (sigmoid and tanh)
     RegressionError regression_error = RegressionError::extremum;
-    /// The order per layer and neuron (CORA's layer.order): none is 1, one value is every
+    /// The order per layer and neuron: none is 1, one value is every
     /// neuron's, a list of the size of the layer is one per neuron.
     std::vector<std::vector<int>> orders = {};
-    /// The most generators the sets in the network may have (CORA's num_generators); 0: no limit.
+    /// The most generators the sets in the network may have; 0: no limit.
     /// The longest stay, the others become a box added as the error.
     int64_t num_generators = 0;
-    /// The most generators after the powers (CORA's max_gens_post); -1: 100 * num_generators.
+    /// The most generators after the powers; -1: 100 * num_generators.
     int64_t max_gens_post = -1;
     /// Whether the generators are reduced before the powers so that their number stays in reach
-    /// of max_gens_post (CORA's do_pre_order_reduction).
+    /// of max_gens_post.
     bool do_pre_order_reduction = true;
     /// Whether the independent generators become dependent ones with factors of their own
-    /// (CORA's remove_GI); unset: not add_approx_error_to_gi.
+    /// (remove_gi); unset: not add_approx_error_to_gi.
     std::optional<bool> remove_gi = std::nullopt;
-    /// Whether the errors of the activations are added to the set (CORA's use_approx_error).
+    /// Whether the errors of the activations are added to the set.
     bool use_approx_error = true;
     /// Whether a constrained zonotope's neuron bounds come from the box of its factors instead of
-    /// two linear programs (CORA's options.nn.bound_approx).
+    /// two linear programs.
     bool bound_approx = true;
 };
 
 
 // The refinement ----------------------------------------------------------------------------------
 
-/// How refine raises the orders (CORA's neuralNetwork/refine).
+/// How refine raises the orders.
 struct RefineOptions {
     /// The maximal order of the polynomial.
     int max_order = 5;
@@ -239,18 +263,18 @@ struct RefineOptions {
 
 // The batches -------------------------------------------------------------------------------------
 
-/// The options of evaluate_zonotope_batch (CORA's options.nn of evaluateZonotopeBatch).
+/// The options of evaluate_zonotope_batch.
 struct ZonotopeBatchOptions {
     /// The most approximation errors per activation layer that get a generator; the rest go to
-    /// the radius dr of the interval center (CORA's num_approx_err; inf: all).
+    /// the radius dr of the interval center (inf: all).
     double num_approx_err = std::numeric_limits<double>::infinity();
-    /// The line of an activation: "bounds" (CORA's batch default) or "singh".
+    /// The line of an activation: "bounds" (the default) or "singh".
     std::string poly_method = "bounds";
     /// Which errors get a generator: "sequential", "length" or "sensitivity*length".
     std::string approx_error_order = "sequential";
     /// Whether the lines (slope, offset and error of every activation, functions of the neurons'
-    /// bounds) are held for autograd: detached, so the gradient is CORA's exact_backprop false
-    /// (Koller's held lines); the values are the same. False: autograd differentiates through them.
+    /// bounds) are held for autograd: detached, so the gradient is that of the held lines, not the
+    /// exact one; the values are the same. False: autograd differentiates through them.
     bool hold_lines = false;
 };
 
@@ -265,8 +289,7 @@ struct ZonotopeBatch {
     Tensor dr;
 };
 
-/// The input boxes of an activation layer's neurons (CORA's layer.l and layer.u): undefined, or
-/// with a NaN, for none.
+/// The input boxes of an activation layer's neurons: undefined, or with a NaN, for none.
 struct NnBounds {
     /// The lower bounds of the box.
     Tensor l;
@@ -274,7 +297,7 @@ struct NnBounds {
     Tensor u;
 };
 
-/// How a composite layer joins the outputs of its branches (CORA's aggregation).
+/// How a composite layer joins the outputs of its branches.
 enum class Aggregation {
     /// The outputs of the branches are added.
     add,
@@ -282,7 +305,7 @@ enum class Aggregation {
     concat,
 };
 
-/// A polynomial p (highest power first) with |a(x) - p(x)| <= d on [l, u] (CORA's region polys).
+/// A polynomial p (highest power first) with |a(x) - p(x)| <= d on [l, u].
 struct RegionPoly {
     /// The lower end of the interval of the approximation.
     double l;
@@ -297,7 +320,7 @@ struct RegionPoly {
 
 // Reduction ---------------------------------------------------------------------------------------
 
-/// CORA's computeReducedNetwork name-value pairs: dynamic buckets (the shuffled centers) or the
+/// The options of compute_reduced_network: dynamic buckets (the shuffled centers) or the
 /// static ones, the tolerance (none: 0.01; one, or per layer), input compression, the target rate
 /// (none, one, or per layer), the least searches, the seed of the shuffle.
 struct ReduceOptions {
@@ -317,8 +340,8 @@ struct ReduceOptions {
     uint64_t seed = 1;
 };
 
-/// CORA's explain name-value pairs (no verbose output, no plots). A set of freed features keeps
-/// the class if the network on their box as a zonotope (poly_method regression, CORA's default)
+/// The options of explain (no verbose output, no plots). A set of freed features keeps the class
+/// if the network on their box as a zonotope (poly_method regression, the default)
 /// has every logit difference at most 0; a regression network: output radius <= output_threshold.
 struct ExplainOptions {
     /// "standard" (the network itself) or "abstract+refine" (reduced networks, refined on failure).
@@ -328,19 +351,20 @@ struct ExplainOptions {
 
     /// The order of the features.
     std::vector<int64_t> feat_order = {};
-    /// "all" (the next reduction rate of refine_steps) or "rand" (a random rate); CORA's
-    /// "sensitivity" is not supported there either.
+    /// "all" (the next reduction rate of refine_steps) or "rand" (a random rate); "sensitivity"
+    /// is not supported.
     std::string refine_method = "all";
     /// The input (C, H, W): a feature is a pixel, freed in all channels at once; empty: a value.
     std::vector<int64_t> input_size = {};
-    /// The reduction rates of abstract+refine, ascending (1: the original network); empty: CORA's
+    /// The reduction rates of abstract+refine, ascending (1: the original network); empty:
     /// 0.1, 0.2, ..., 1.
     std::vector<double> refine_steps = {};
     /// "static" or "dynamic" buckets of the reduction.
     std::string bucket_type = "static";
     /// A regression network is verified if the radius of its output box is at most this.
     double output_threshold = 0.0;
-    /// Seconds: stop when freeing the next feature would take longer in total (CORA's rule).
+    /// Seconds: stop when freeing the next feature would take longer in total (the rule of the
+    /// search).
     double timeout = std::numeric_limits<double>::infinity();
     /// The seed of the random rate and of the reduction.
     uint64_t seed = 1;
@@ -360,7 +384,7 @@ struct Explanation {
 struct ReducedNetwork;
 
 /// The gradients of a loss in the weights of a dense network, one per layer: W (out, in) and b
-/// (out) (what CORA's layers accumulate in backprop.grad while the gradient goes back).
+/// (out) (what the layers accumulate while the gradient goes back).
 struct WeightGradients {
     /// The weight matrices.
     std::vector<Tensor> W;
@@ -459,25 +483,25 @@ class NeuralNetwork {
         /// The sorted input pixels that a convolution's output pixels read.
         std::vector<int64_t> conv_reads(const std::vector<int64_t> &out_pixels) const;
 
-        /// CORA's nnLinearLayer: W (out, in) and b (out).
+        /// A linear layer: W (out, in) and b (out).
         static Layer linear(const Tensor &W, const Tensor &b);
-        /// CORA's nnIdentityLayer on n values.
+        /// The identity layer on n values.
         static Layer identity(int64_t n);
-        /// CORA's nnElementwiseAffineLayer: scale .* x + offset on n values; scale and offset are
+        /// An elementwise affine layer: scale .* x + offset on n values; scale and offset are
         /// one entry (all values) or n entries.
         static Layer elementwise_affine(const Tensor &scale, const Tensor &offset, int64_t n);
-        /// CORA's nnBatchNormLayer in inference mode on the input (channels, height, width):
+        /// A batch normalization layer in inference mode on the input (channels, height, width):
         /// (x - mean) / sqrt(var + epsilon) .* scale + offset per channel, folded into one map.
         static Layer batch_norm(const Tensor &scale, const Tensor &offset, const Tensor &mean,
                                 const Tensor &var, const std::vector<int64_t> &input,
                                 double epsilon = numerics::kBatchNormEpsilon);
-        /// CORA's nnAvgPool2DLayer: the mean of each pool window per channel (a depthwise
+        /// An average pooling layer: the mean of each pool window per channel (a depthwise
         /// convolution); an empty stride is the pool size.
         static Layer avg_pool2d(const std::array<int64_t, 2> &pool,
                                 const std::vector<int64_t> &input,
                                 const std::array<int64_t, 2> &stride = {0, 0},
                                 const std::array<int64_t, 4> &pads = {0, 0, 0, 0});
-        /// CORA's nnLipConstrLinearLayer: N (W x + b), N = diag(1 / max(1, |W| 1 / lambda)).
+        /// A Lipschitz-constrained linear layer: N (W x + b), N = diag(1 / max(1, |W| 1 / lambda)).
         static Layer lip_constr_linear(const Tensor &W, const Tensor &b, double lambda = 1.0);
 
         /// The number of inputs of the layer.
@@ -510,8 +534,8 @@ class NeuralNetwork {
         Tensor aux_windows(const Tensor &x, bool absolute, bool transposed) const;
     };
 
-    /// CORA's nonlinear layers that this port lowers to several layers (as the ONNX front end
-    /// does), with their activations: a network of the block, or the layers after layer `previous`
+    /// A nonlinear layer that is lowered to several layers (as the ONNX front end does), with its
+    /// activations: a network of the block, or the layers after layer `previous`
     /// of a larger one (their sources are absolute: -1 is the network's input).
     struct Block {
         /// The layers of the block.
@@ -520,46 +544,46 @@ class NeuralNetwork {
         std::vector<Activation> activations;
     };
 
-    /// CORA's nnExpLayer on n values: exp of each, after the layer `previous`.
+    /// The exponential layer on n values: exp of each, after the layer `previous`.
     static Block exp_layer(int64_t n, int64_t previous = -1);
-    /// CORA's nnSoftmaxLayer on n values, exp(x_i - max x) / sum_j exp(x_j - max x): as
+    /// The softmax layer on n values, exp(x_i - max x) / sum_j exp(x_j - max x): as
     /// 1 / sum_j exp(x_j - x_i), the differences exp layer then the sums and 1 / max(s, 1), which
     /// is the same function (two layers).
     static Block softmax_layer(int64_t n, int64_t previous = -1);
-    /// CORA's nnMaxPool2DLayer on the input (channels, height, width) in C order, for a pool
+    /// The max pooling layer on the input (channels, height, width) in C order, for a pool
     /// (kh, kw): max(a, b) = b + relu(a - b) over the window's items in pairs, round by round (an
-    /// empty stride is the pool size, as CORA's).
+    /// empty stride is the pool size).
     static Block max_pool2d_layer(const std::array<int64_t, 2> &pool,
                                   const std::vector<int64_t> &input,
                                   const std::array<int64_t, 2> &stride = {0, 0},
                                   int64_t previous = -1);
 
-    /// CORA's nnSoftPlusLayer on n values, log(1 + e^(k x)) / k: k x, softplus, 1 / k (sharpness
+    /// The softplus layer on n values, log(1 + e^(k x)) / k: k x, softplus, 1 / k (sharpness
     /// k > 0; two layers unless k is 1).
     static Block softplus_layer(int64_t n, double sharpness = 1.0, int64_t previous = -1);
-    /// CORA's nnRootLayer, sqrt x (x >= 0), and nnInvSqrtRootLayer, x^(-1/2) (x > 0), on n values.
+    /// The root layer, sqrt x (x >= 0), on n values.
     static Block root_layer(int64_t n, int64_t previous = -1);
 
     /// The block of the inverse square root with n inputs, after the layer previous.
     static Block inv_sqrt_root_layer(int64_t n, int64_t previous = -1);
-    /// CORA's nnGroupSortLayer on n values: groups of group_size consecutive neurons sorted
-    /// ascending. Points and backprop only (CORA has no set version either).
+    /// The group sort layer on n values: groups of group_size consecutive neurons sorted
+    /// ascending. Points and backprop only; there is no set version.
     static Block group_sort_layer(int64_t n, int64_t group_size = 2, int64_t previous = -1);
-    /// CORA's nnCompositeLayer: the branches (blocks whose sources are -1 for the input, or
+    /// A composite layer: the branches (blocks whose sources are -1 for the input, or
     /// their own layers) on the same input of input_size values, their outputs added or
     /// concatenated along concat_dim of the output shapes (default: flat vectors), as a graph.
     static Block composite_layer(const std::vector<Block> &branches, Aggregation aggregation,
                                  int64_t input_size,
                                  const std::vector<std::vector<int64_t>> &output_shapes = {},
                                  int64_t concat_dim = 0, int64_t previous = -1);
-    /// CORA's nnGeneratorReductionLayer.evaluateZonotopeBatch: of the batch's generators keep the
-    /// max_gens - n first of the ascending lengths (CORA's order), the others become the box
+    /// The generator reduction of a batch: of the batch's generators keep the max_gens - n first of
+    /// the ascending lengths, the others become the box
     /// diag(sum |g|); (B, max_gens, n). A batch with at most max_gens - n generators is kept.
     static ZonotopeBatch reduce_generators(const ZonotopeBatch &Z, int64_t max_gens);
-    /// CORA's getMergeBuckets of an activation layer: its values at -inf and inf that are finite
+    /// The merge buckets of an activation layer: its values at -inf and inf that are finite
     /// (the ReLU's: 0).
     static std::vector<double> merge_buckets(Activation activation);
-    /// CORA's findRegionPolys: regions of [-inf, inf] with a polynomial of the order each (the
+    /// The regions of [-inf, inf] with a polynomial of the order each (the
     /// regression fit) whose error is below tol, from (pStart, dStart) below l_max to (pEnd, dEnd)
     /// above u_max.
     static std::vector<RegionPoly>
@@ -567,7 +591,7 @@ class NeuralNetwork {
                       const std::vector<double> &p_start, double d_start,
                       const std::vector<double> &p_end, double d_end);
 
-    /// A random dense network (CORA's generateRandom): layers of random affine maps (entries in
+    /// A random dense network: layers of random affine maps (entries in
     /// [-1, 1)), each followed by the activation.
     static NeuralNetwork random(const RandomOptions &options = {});
 
@@ -605,11 +629,10 @@ class NeuralNetwork {
     const std::vector<Activation> &activations() const { return activations_; }
 
     /// The number of neurons in front of each layer and after the last, (num_layers + 1)
-    /// entries (CORA's getNumNeurons).
+    /// entries.
     std::vector<int64_t> num_neurons() const;
 
-    /// The learnable parameters of a dense network: the entries of all W and b (CORA's
-    /// getNumParams).
+    /// The learnable parameters of a dense network: the entries of all W and b.
     int64_t num_params() const;
 
     /// The outputs at the points, the rows of x (N, in): (N, out).
@@ -624,7 +647,7 @@ class NeuralNetwork {
     sets::PolyZonotope evaluate(const sets::PolyZonotope &X, const NnOptions &options = {}) const;
 
     /// The set of the pairs (x, N(x)) for x in X, a zonotope of dimension in + out: the generators
-    /// of X stay the first ones, so the output depends on the same factors (CORA's aux_appendU2X).
+    /// of X stay the first ones, so the output depends on the same factors.
     /// The generator of an exact neuron is not added.
     sets::Zonotope evaluate_with_input(const sets::Zonotope &X,
                                        const NnOptions &options = {}) const;
@@ -634,29 +657,29 @@ class NeuralNetwork {
     sets::PolyZonotope evaluate_with_input(const sets::PolyZonotope &X,
                                            const NnOptions &options = {}) const;
 
-    /// The outputs on Taylor models, one per input (CORA's evaluateTaylm): per neuron the
+    /// The outputs on Taylor models, one per input: per neuron the
     /// polynomial of poly_method and orders over its bounds, the error as the remainder. A chain.
     std::vector<sets::Taylm> evaluate_taylm(const std::vector<sets::Taylm> &x,
                                             const NnOptions &options = {}) const;
 
-    /// A constrained zonotope that contains the outputs of every point of X (CORA's
-    /// evaluateConZonotope): a chain of identity and ReLU layers, an unstable ReLU a new factor.
+    /// A constrained zonotope that contains the outputs of every point of X: a chain of identity
+    /// and ReLU layers, an unstable ReLU a new factor.
     sets::ConZonotope evaluate_con_zonotope(const sets::ConZonotope &X,
                                             const NnOptions &options = {}) const;
 
-    /// A batch of zonotopes through the network, an activation by its line (CORA's
-    /// evaluateZonotopeBatch): the sets (B, n) and (B, q, n), a graph or a chain, any layer.
+    /// A batch of zonotopes through the network, an activation by its line: the sets (B, n) and (B,
+    /// q, n), a graph or a chain, any layer.
     ZonotopeBatch evaluate_zonotope_batch(const Tensor &c, const Tensor &G,
                                           const ZonotopeBatchOptions &options = {}) const;
 
     /// The gradients at the input sets (c, G) of a loss with the gradients grad_c (B, m), grad_gen
-    /// (B, q + errors, m), grad_dr (B, m) at the output of evaluate_zonotope_batch (CORA's
-    /// backpropZonotopeBatch). exact: through the lines' bounds, else the lines are held.
+    /// (B, q + errors, m), grad_dr (B, m) at the output of evaluate_zonotope_batch. exact: through
+    /// the lines' bounds, else the lines are held.
     ZonotopeBatch backprop_zonotope_batch(const Tensor &c, const Tensor &G, const Tensor &grad_c,
                                           const Tensor &grad_gen, const Tensor &grad_dr = Tensor(),
                                           const ZonotopeBatchOptions &options = {},
                                           bool exact = false) const;
-    /// The same with the gradients in the weights (CORA's zonotope_weight_update 'sum': the
+    /// The same with the gradients in the weights ('sum': the
     /// center's term g_c c^T plus the generators' g_G G^T summed over the batch, the bias from the
     /// center).
     ZonotopeBatch backprop_zonotope_batch(const Tensor &c, const Tensor &G, const Tensor &grad_c,
@@ -665,8 +688,8 @@ class NeuralNetwork {
                                           WeightGradients &weights) const;
 
     /// The gradient of the loss at the input (B, in) for the loss's gradient grad_out (B, out) at
-    /// the output of the network at the points x (B, in) (CORA's backprop; the weights are not
-    /// updated). A chain of any layers but a product.
+    /// the output of the network at the points x (B, in); the weights are not
+    /// updated. A chain of any layers but a product.
     Tensor backprop(const Tensor &x, const Tensor &grad_out) const;
 
     /// The box [yl, yu] (B, out) of the outputs over the box [l, u] (B, in) by interval arithmetic
@@ -675,44 +698,44 @@ class NeuralNetwork {
     std::pair<Tensor, Tensor> evaluate_interval_batch(const Tensor &l, const Tensor &u) const;
 
     /// The bounds [gl, gu] (B, in) of the gradients at the input over the box [l, u] (B, in)
-    /// from the bounds (B, out) at the output (CORA's backpropIntervalBatch, Gowal et al. 2019):
+    /// from the bounds (B, out) at the output (Gowal et al. 2019):
     /// each layer's input box is that of interval arithmetic.
     std::pair<Tensor, Tensor> backprop_interval_batch(const Tensor &l, const Tensor &u,
                                                       const Tensor &gl, const Tensor &gu) const;
-    /// The same with the gradients in the weights (CORA's nnLinearLayer/backpropIntervalBatch:
+    /// The same with the gradients in the weights:
     /// dW = (gu + gl) mu^T + (gu - gl) r^T .* sign(W), db = sum (gu + gl) of the layer's input
     /// box).
     std::pair<Tensor, Tensor> backprop_interval_batch(const Tensor &l, const Tensor &u,
                                                       const Tensor &gl, const Tensor &gu,
                                                       WeightGradients &weights) const;
 
-    /// CORA's propagateBounds as a function: the bounds (one per layer; those of a layer without
+    /// The propagation of bounds as a function: the bounds (one per layer; those of a layer without
     /// an activation are never read) after the bounds of layer i's activation input went through
     /// the layers up to the next activation, whose bounds are set or intersected.
     std::vector<NnBounds> propagate_bounds(std::vector<NnBounds> bounds, int64_t i) const;
 
-    /// CORA's getInputNeuronOrder (0-based, a pixel is y * W + x): "in-order", "snake" or
+    /// The order of the input neurons (0-based, a pixel is y * W + x): "in-order", "snake" or
     /// "sensitivity" (the least mean absolute Jacobian at x first); input_size is (C, H, W).
     std::vector<int64_t> input_neuron_order(const std::string &method, const Tensor &x,
                                             const std::vector<int64_t> &input_size = {}) const;
 
     /// The same function with the linear layers merged, so that every activation follows one
-    /// linear layer (CORA's getNormalForm); a chain of dense layers or convolutions.
+    /// linear layer; a chain of dense layers or convolutions.
     NeuralNetwork normal_form() const;
 
-    /// CORA's computeReducedNetwork of the normal form: neurons whose output range lies within a
+    /// The reduced network of the normal form: neurons whose output range lies within a
     /// bucket's tolerance are merged away, their range added to the next layer as an interval;
     /// the set X through the reduced network is in the result (a chain of ReLU, sigmoid, tanh).
     ReducedNetwork compute_reduced_network(const sets::Zonotope &X,
                                            const ReduceOptions &options = {}) const;
 
-    /// CORA's computeFGSMAttack: the points x (B, in) moved by epsilon along the sign of the
+    /// The FGSM attack: the points x (B, in) moved by epsilon along the sign of the
     /// gradient of the loss whose derivative at the output is softmax(y) - t (t (B, out)). A mask
-    /// (in) of 0 and 1 keeps the features with 0 in place (CORA moves all of them).
+    /// (in) of 0 and 1 keeps the features with 0 in place; without one all of them move.
     Tensor compute_fgsm_attack(const Tensor &x, const Tensor &t, double epsilon,
                                const Tensor &mask = Tensor()) const;
 
-    /// CORA's explain: a minimal abductive explanation of the point x (in) of class label within
+    /// A minimal abductive explanation of the point x (in) of class label within
     /// the noise radius epsilon, as the features that can be freed (Bassan et al., ICML 2025).
     /// The network needs to be a chain of dense layers or convolutions (normal_form).
     Explanation explain(const Tensor &x, int64_t label, double epsilon,
@@ -722,27 +745,26 @@ class NeuralNetwork {
     // The weights ------------------------------------------------------------------------------
 
     /// The network with the weights of the dense layers `which` (empty: all) drawn again, and
-    /// their biases 0 (CORA's initWeights): "glorot" uniform in +-1 / sqrt(inputs), "shi" normal
+    /// their biases 0: "glorot" uniform in +-1 / sqrt(inputs), "shi" normal
     /// with the standard deviation sqrt(2 pi) / inputs. Other layers keep their weights.
     NeuralNetwork init_weights(const std::string &method = "glorot", uint64_t seed = 1,
                                const std::vector<int64_t> &which = {}) const;
 
-    /// The network with every weight in the dtype, on the device (empty: where it is), CORA's
-    /// castWeights. The copy of a network (CORA's copyNeuralNetwork) is the copy constructor.
+    /// The network with every weight in the dtype, on the device (empty: where it is).
+    /// The copy of a network is the copy constructor.
     NeuralNetwork to(DType dtype, const std::string &device = "") const;
 
-    /// The orders of the refinable layers' neurons (CORA's getOrderPattern); orders are indexed by
+    /// The orders of the refinable layers' neurons; orders are indexed by
     /// layer as NnOptions::orders, and without them every order is 1 (resetApproxOrder).
     std::vector<std::vector<int>>
     order_pattern(const std::vector<std::vector<int>> &orders = {}) const;
 
-    /// The layers that refine can raise: those with an activation other than the identity (CORA's
-    /// getRefinableLayers), as indices into layers().
+    /// The layers that refine can raise: those with an activation other than the identity, as
+    /// indices into layers().
     std::vector<int64_t> refinable_layers() const;
 
     /// The approximation errors of the activations when X goes through the network: per layer,
-    /// the radius of each neuron (CORA's refine_heu after evaluate; empty for a layer that is not
-    /// refinable).
+    /// the radius of each neuron (empty for a layer that is not refinable).
     std::vector<std::vector<double>> approx_errors(const sets::PolyZonotope &X,
                                                    const NnOptions &options = {}) const;
 
@@ -752,11 +774,11 @@ class NeuralNetwork {
                                          const std::vector<std::vector<double>> &heuristic,
                                          const RefineOptions &options = {}) const;
 
-    /// The Jacobian (out, in) of the network at the point x (in), by the chain rule (CORA's
-    /// calcSensitivity of one point, whose mean(abs(S), 1) is the sensitivity of each input).
+    /// The Jacobian (out, in) of the network at the point x (in), by the chain rule; the mean of
+    /// its absolute values over the outputs is the sensitivity of each input.
     Tensor sensitivity(const Tensor &x) const;
 
-    /// CORA's verify of a VNN-COMP property within timeout seconds: "sat" with a counterexample
+    /// Verifies a VNN-COMP property within timeout seconds: "sat" with a counterexample
     /// that confirm accepts (unset: the float64 output check), "unsat" or "unknown" (verify.h).
     NnVerifyResult verify(const NnProperty &property, double timeout,
                           const NnVerifyOptions &options = {}, const ConfirmFn &confirm = {}) const;
@@ -769,8 +791,8 @@ class NeuralNetwork {
 
 // The reduced network -----------------------------------------------------------------------------
 
-/// The result of compute_reduced_network: the merged layers (biases are CORA's b), each layer's
-/// error interval d = center +- radius (CORA's layer.d, added after its affine map), the neurons
+/// The result of compute_reduced_network: the merged layers, each layer's error interval
+/// d = center +- radius (added after its affine map), the neurons
 /// merged per layer (1), the rate of neurons that stay, and the set X through the reduced network.
 struct ReducedNetwork {
     /// The network.

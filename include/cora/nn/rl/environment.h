@@ -1,13 +1,13 @@
-// environment - what an agent acts in: batched environments on a device, and CORA's control task
+// environment - what an agent acts in: batched environments on a device, and the control task
 //
 // An Environment resets to observations (N, n) and steps with actions (N, m), as the N environments
 // run side by side on one device: it returns the next observations, the rewards, and per
 // environment whether the episode terminated (a collision, the end of the task: no future reward)
 // or was truncated (the time limit). Any simulator implements it: a Gymnasium environment (Python),
-// or a learned dynamics model. CtrlEnvironment is CORA's ctrlEnvironment: the plant is a
+// or a learned dynamics model. CtrlEnvironment is the control task: the plant is a
 // NonlinearSys, the action is held over the control step dt, the plant is integrated by
 // Runge-Kutta on the device, and a reward and a collision check are functions of the sampled
-// trajectory (N, T, n). Set-valued steps (CORA's evalMode 'set') are step_set: the reachable set of
+// trajectory (N, T, n). Set-valued steps are step_set: the reachable set of
 // the closed loop for the action set of an agent over the control step, a different method rather
 // than a mode of the same one.
 //
@@ -15,16 +15,21 @@
 //           CtrlEnvironment env(plant, reward, collision, options);
 //           obs = env.reset();
 //           StepResult r = env.step(action);
-//           SetStep s = env.step_set(state, action);
+//           SetStep s = env.step_set(state, action, step_number);
 //
 // Inputs:
-//           plant - x' = f(x, u)
-//           reward, collision - functions of the trajectories (N, T, n) and the times (T)
+//           plant - the nonlinear system x' = f(x, u)
+//           reward - a function of the trajectories (N, T, n) and the times (T) to the rewards (N)
+//           collision - a function of the trajectories (N, T, n) and the times (T) to flags (N)
 //           options - EnvOptions
-//           state, action - zonotopes of the states and of the action
+//           state - the zonotope of the states
+//           action - the actions of the N environments (N, m) for step, the zonotope of the action
+//             for step_set
+//           step_number - the number of the control step, 1 for the first
 //
 // Outputs:
-//           r - the observation (N, n), reward (N), terminated and truncated (N)
+//           obs - the observations after a reset (N, n)
+//           r - r.observation (N, n), r.reward (N), r.terminated and r.truncated (N)
 //           s - the next state set, the reward, the end of the episode and the reachable set
 //
 // See also: cora/nn/rl/agent.h, cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h, docs/nn_rl.md
@@ -109,7 +114,7 @@ using SetRewardFn = std::function<double(const dynamics::ReachSet<> &R)>;
 /// A function that tells whether a reachable set collides.
 using SetCollisionFn = std::function<bool(const dynamics::ReachSet<> &R)>;
 
-/// CORA's options.rl.env: the initial states, the time scales, the task's length, and the
+/// The options of the environment: the initial states, the time scales, the task's length, and the
 /// algorithm of the set-valued steps.
 struct EnvOptions {
     /// The box of the initial states and how a state is drawn from it ('symmetric': a corner).
@@ -136,7 +141,7 @@ struct EnvOptions {
     int64_t max_steps = 30;  ///< control steps per episode
     /// Whether a reachable set is checked for collisions.
     bool collision_check = true;
-    /// CORA ends the episode at max_steps as terminal (no bootstrap); false: truncated.
+    /// The episode ends at max_steps as terminal (no bootstrap); false: truncated.
     bool time_limit_terminal = true;
     /// The number of environments that run in parallel.
     int64_t num_envs = 1;
@@ -144,7 +149,8 @@ struct EnvOptions {
     uint64_t seed = 1;
     /// The device of the environments.
     std::string device = "cpu";
-    /// CORA's set-valued reach: alg 'lin', tensorOrder 3, taylorTerms 4, zonotopeOrder 200.
+    /// The algorithm of the set-valued steps: lin, tensor order 3, 4 Taylor terms, zonotope order
+    /// 200.
     dynamics::alg::Linearization reach = defaults();
 
     /// The default options of the reachability algorithm of the plant.
@@ -156,7 +162,7 @@ struct EnvOptions {
 
 /// The result of a set-valued step: the zonotope of the next states, the reward, the end of the
 /// episode, and the reachable set of the step (the states and the action). `failed`: the
-/// reachability analysis of the step failed (CORA's reward -1e8, the end of the episode).
+/// reachability analysis of the step failed (the reward is -1e8, the episode ends).
 struct SetStep {
     /// The state set after the step.
     sets::Zonotope state;
@@ -171,7 +177,7 @@ struct SetStep {
 };
 
 
-// CORA's control environment ----------------------------------------------------------------------
+// The control environment ----------------------------------------------------------------------
 
 /// The control task of CORA: a plant with a reachability step, a reward and a collision check.
 class CtrlEnvironment : public Environment {
@@ -180,7 +186,7 @@ class CtrlEnvironment : public Environment {
     /// collision check are of the sampled trajectories of a step.
     CtrlEnvironment(const dynamics::NonlinearSys &plant, RewardFn reward, CollisionFn collision,
                     const EnvOptions &options = {});
-    /// The functions of the set-valued steps (CORA's reward and collision on a reachSet).
+    /// The functions of the set-valued steps: the reward and the collision on a reachable set.
     void set_set_functions(SetRewardFn reward, SetCollisionFn collision);
 
     /// The number of environments.
@@ -197,9 +203,9 @@ class CtrlEnvironment : public Environment {
 
     /// Applies an action to every environment and returns the result.
     StepResult step(const torch::Tensor &action) override;
-    /// The step number of the next step (CORA's stepNum), 1 after a reset.
+    /// The step number of the next step, 1 after a reset.
     int64_t step_number() const { return step_number_; }
-    /// How the next episodes start (CORA's options.rl.env.initialOps).
+    /// How the next episodes start.
     void set_initial(EnvOptions::Initial initial) { options_.initial = initial; }
     /// The states now (N, n).
     const torch::Tensor &state() const { return state_; }
@@ -214,7 +220,7 @@ class CtrlEnvironment : public Environment {
     sets::Zonotope initial_set(EnvOptions::Initial initial) const;
     /// The reachable set of the control step number `step_number` from the zonotope `state` of
     /// the states with the zonotope `action` (over the same generators, then zero-padded as
-    /// CORA's aux_appendAction); a step that cannot be computed is CORA's reward -1e8 and done.
+    /// zero-padded); a step that cannot be computed has the reward -1e8 and is done.
     SetStep step_set(const sets::Zonotope &state, const sets::Zonotope &action,
                      int64_t step_number) const;
 

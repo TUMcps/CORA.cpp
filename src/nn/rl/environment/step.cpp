@@ -1,18 +1,21 @@
 // step - one control step of the environments
 //
-// The action is held over dt: the plant is integrated by NonlinearSys::simulate (Runge-Kutta 4
-// on all environments at once, on the device) and sampled every time_step; the reward and the
-// collision check read the sampled trajectory. An episode ends at the last step or on a
-// collision (terminal), or is truncated at the time limit if the options say so.
+// The action is held over dt: the plant is integrated by NonlinearSys::simulate (Runge-Kutta 4 on
+// all environments at once, on the device) and sampled every time_step; the reward and the
+// collision check read the sampled trajectory (N, T, n). An episode ends at the last step or on a
+// collision (terminated), or is truncated at the time limit if the options say so. Raises
+// Error::wrong_value before the first reset and Error::dimension_mismatch if the action is not (N,
+// m).
 //
 // Syntax:
-//           StepResult r = env.step(action);
+//           r = env.step(action);
 //
 // Inputs:
-//           action - the actions (N, m)
+//           action - the actions of the N environments (N, m)
 //
 // Outputs:
-//           r - the observation (N, n), reward (N), terminated and truncated (N)
+//           r - the result: the observation (N, n), the reward (N), and the flags terminated and
+//             truncated (N)
 //
 // See also: step_set, reset, cora/nn/rl/environment.h
 //

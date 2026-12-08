@@ -1,17 +1,20 @@
 // env_options_validate - the checks of the options of an environment
 //
-// The box of the initial states has n entries and is not empty; the steps and the counts are
-// positive, the sampling does not exceed the control step.
+// Raises Error::dimension_mismatch if the box of the initial states does not have n entries,
+// Error::wrong_value if a lower bound exceeds its upper bound, and Error::out_of_domain unless the
+// control step dt and the sampling time_step are positive with time_step <= dt, max_step is
+// positive, and max_steps and num_envs are at least 1.
 //
 // Syntax:
 //           env_options_validate() - EnvOptions::validate, e.g.
 //           options.validate(n);
 //
 // Inputs:
-//           n - the states of the plant
+//           options - the EnvOptions
+//           n - the number of states of the plant
 //
 // Outputs:
-//           (none) - raises for options out of their range
+//           -
 //
 // See also: env_options_defaults, cora/nn/rl/environment.h
 //

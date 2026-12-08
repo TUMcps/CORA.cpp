@@ -1,11 +1,11 @@
-// group_sort - CORA's group sort layer on points: groups of neurons sorted ascending
+// group_sort - the group sort layer on points: groups of neurons sorted ascending
 //
 // A group of g consecutive neurons is sorted ascending; a layer of n neurons has ceil(n / g)
-// groups, the last one shorter if g does not divide n (CORA pads the layer with inf, sorts, and
-// cuts the padding, so the padding stays last). The gradient of a sort is a permutation: the
-// entry of each sorted position returns to where it came from (a stable sort, as MATLAB's: equal
-// values keep their order). CORA's backpropNumeric reads grad_out(perm) instead, which is the
-// inverse permutation for groups of two only; this is the permutation's transpose.
+// groups, the last one shorter if g does not divide n (the layer is padded with inf, sorted, and
+// the padding cut, so the padding stays last). The gradient of a sort is a permutation: the entry
+// of each sorted position returns to where it came from (a stable sort: equal values keep their
+// order), the permutation's transpose (docs/cora-differences.md). Raises Error::wrong_value if the
+// group size is below 1.
 //
 // Syntax:
 //           group_sort() - the functions, e.g.
@@ -15,15 +15,15 @@
 // Inputs:
 //           x - rows (..., n)
 //           gy - the gradient at the output (..., n)
-//           g - the group size
+//           g - the group size, at least 1
 //
 // Outputs:
-//           y - the sorted rows
-//           gx - the gradient at the input
+//           y - the rows with each group sorted ascending (..., n)
+//           gx - the gradient at the input (..., n)
 //
 // See also: cora/nn/neural_network/neural_network.h, evaluate.cpp, backprop.cpp
 //
-// References: none (CORA's layer, no paper's algorithm)
+// References: none (a layer of the toolbox, no paper's algorithm)
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026

@@ -1,9 +1,10 @@
 // benchmark - the evaluations of an agent against a perturbation
 //
-// CORA's benchmark: the set-based run (the state set plus the noise ball goes through the actor
-// as a zonotope, the action set and the state set into the reach of the control step), and the
-// returns at points under the naive and the gradient attack (the agent's attack options, else
-// CORA's defaults), with the agent's actor and target critic.
+// The set-based run (the state set plus the noise ball goes through the actor as a zonotope, the
+// action set and the state set into the reach of the control step), and the returns at points
+// under the naive and the gradient attack (the agent's attack options, else the defaults of
+// AttackActor), with the agent's actor and target critic. Raises Error::out_of_domain if the
+// perturbation is negative.
 //
 // Syntax:
 //           BenchmarkResult r = benchmark(agent, env, perturbation);
@@ -16,7 +17,8 @@
 //           initial - how the episodes start
 //
 // Outputs:
-//           r - the reachable set and the three returns
+//           r - the reachable set of the set-based run, its reward (a lower bound of the return),
+//             whether its reachability analysis failed, and the returns under the two attacks
 //
 // See also: compare_agents, cora/nn/rl/evaluate.h
 //
@@ -133,7 +135,7 @@ BenchmarkResult aux_set_run(const Agent &agent, CtrlEnvironment &env, double per
 }
 
 /// The runs at points under the naive and the gradient attack on the observations, the agent's
-/// attack options, else CORA's defaults; the returns go to the result.
+/// attack options, else the defaults of AttackActor; the returns go to the result.
 void aux_attacked_runs(const Agent &agent, CtrlEnvironment &env, double perturbation,
                        EnvOptions::Initial initial, BenchmarkResult &out) {
     AttackActor attack;

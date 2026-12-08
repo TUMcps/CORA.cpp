@@ -1,19 +1,56 @@
-// linear_layers - CORA's linear layers as the layers of a NeuralNetwork
+// linear_layers - the linear layers of a NeuralNetwork: matrix, scaling, batch norm, pooling
+//
+// A linear layer maps rows h (..., in) to W h + b (..., out), so a zonotope, a polynomial zonotope
+// or a Taylor model passes through it exactly. linear is the matrix layer, identity the gather of
+// every input to its own output, elementwise_affine the factors and offsets of n values (one entry
+// for all values, or one each), batch_norm the inference form (x - mean) / sqrt(var + epsilon) .*
+// scale + offset per channel of a (channels, height, width) input, avg_pool2d the mean of each pool
+// window per channel, and lip_constr_linear the map N (W x + b) with N = diag(1 / max(1, |W| 1 /
+// lambda)). num_neurons and num_params count the neurons and the parameters. Raises
+// Error::wrong_input_in_constructor for scale, offset or batch norm parameters of the wrong size,
+// an input that is not (channels, height, width), a pool size below 1, a negative epsilon or a
+// lambda that is not positive, and Error::not_supported if num_params is asked of a non-dense
+// network.
 //
 // Syntax:
 //           linear_layers() - the factories of Layer, e.g.
-//           Layer L = NeuralNetwork::Layer::batch_norm(scale, offset, mean, var, {C, H, W});
+//           L = NeuralNetwork::Layer::linear(W, b);
+//           L = NeuralNetwork::Layer::identity(n);
+//           L = NeuralNetwork::Layer::elementwise_affine(scale, offset, n);
+//           L = NeuralNetwork::Layer::batch_norm(scale, offset, mean, var, input);
+//           L = NeuralNetwork::Layer::batch_norm(scale, offset, mean, var, input, epsilon);
+//           L = NeuralNetwork::Layer::avg_pool2d(pool, input);
+//           L = NeuralNetwork::Layer::avg_pool2d(pool, input, stride);
+//           L = NeuralNetwork::Layer::avg_pool2d(pool, input, stride, pads);
+//           L = NeuralNetwork::Layer::lip_constr_linear(W, b);
+//           L = NeuralNetwork::Layer::lip_constr_linear(W, b, lambda);
+//           counts = nn.num_neurons();
+//           p = nn.num_params();
 //
 // Inputs:
-//           scale, offset, mean, var - one entry or one per channel
-//           input - (channels, height, width) of the input in C order
+//           nn - a network
+//           W - weights (out, in)
+//           b - bias (out)
+//           n - the number of values of the layer
+//           scale - factors, one entry or one per value (n), for batch_norm one per channel
+//           offset - offsets, one entry or one per value (n), for batch_norm one per channel
+//           mean - the means of a batch norm, one entry or one per channel
+//           var - the variances of a batch norm, one entry or one per channel
+//           input - the shape (channels, height, width) of the input in C order
+//           epsilon - the offset of the variance (default numerics::kBatchNormEpsilon)
+//           pool - the window (height, width) of the average pooling
+//           stride - the stride of the window; default: the pool size
+//           pads - the padding (top, left, bottom, right) of the input, default none
+//           lambda - the Lipschitz bound, positive (default 1)
 //
 // Outputs:
-//           L - the affine layer (a gather with factors, or a convolution)
+//           L - the layer: a matrix, or a gather with factors, or a convolution
+//           counts - the number of neurons in front of each layer and after the last (layers + 1)
+//           p - the number of entries of all W and b
 //
 // See also: cora/nn/neural_network/neural_network.h, conv2d.cpp
 //
-// References: none (CORA's layers of a network, no paper's algorithm)
+// References: none (the layers of a network, no paper's algorithm)
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026

@@ -3,14 +3,17 @@
 // The rows are preallocated on the device: capacity rows of states, actions (and their
 // generators for set-based critics), rewards, next states and flags; the generator of the
 // samples is a seeded CPU generator of its own, so the buffer never touches torch's global one.
+// Raises Error::wrong_value unless the capacity and the sizes of a state and an action are positive
+// and the number of generators is not negative.
 //
 // Syntax:
 //           ReplayBuffer buffer(capacity, n, m, gens, options, seed);
 //
 // Inputs:
-//           capacity - transitions kept
-//           n, m - the sizes of a state and an action
-//           gens - rows of an action's generators (0: points)
+//           capacity - the number of transitions kept
+//           n - the size of a state
+//           m - the size of an action
+//           gens - the number of rows of an action's generators (0: points)
 //           options - dtype and device
 //           seed - the seed of the samples
 //
