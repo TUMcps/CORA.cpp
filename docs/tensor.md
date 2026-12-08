@@ -1,10 +1,11 @@
 # Tensor
 
 `cora::Tensor` is the one array type that sets, systems and networks are written against. Each
-algorithm exists once; the backends (Eigen, libtorch, lean) implement a small core, and the rest is
-portable code on top of it. `include/cora/global/tensor/ops.def` is the table of operations; this
-page lists it, `tensor_ops()` (C++) and `cora.tensor.tensor_ops()` (Python) return it, and the conventions
-test keeps all three in step.
+algorithm exists once; the backends (Eigen, libtorch, lean, and any that a program registers by name,
+see [Adding a backend](backend.md)) implement a small core, and the rest is portable code on top of
+it. `include/cora/global/tensor/ops.def` is the table of operations; this page lists it,
+`tensor_ops()` (C++) and `cora.tensor.tensor_ops()` (Python) return it, and the conventions test
+keeps all three in step.
 
 ## Rules
 
@@ -14,6 +15,10 @@ test keeps all three in step.
   Library code makes new tensors like an operand (`zeros_like`, `eye_like`, `Tensor::like`); the
   current backend (`BackendScope`) applies only to raw-number entry points, functions marked
   `CORA_FROM_NUMBERS` (the conventions test checks this).
+- **Devices.** The CPU and CUDA are built in; a backend may define device types of its own
+  (`device_type("npu")`), which `to("npu:1")` and `Tensor::device()` keep: a device other than "cpu"
+  and "cuda" is never read as one of them, and code that does not know its type treats it as memory it
+  cannot read.
 - **Layout and batches.** Row-major, the last two axes are the matrix (a vector is a column
   `(n, 1)`), leading axes are batches on every backend and broadcast as in numpy. Eigen and lean
   loop over the matrices of a batch, in threads when the work pays (`cora::threads`).
@@ -27,11 +32,12 @@ test keeps all three in step.
 ## Core, derived and fused
 
 A backend implements the core: the 26 pure virtual functions of `Tensor::Impl` (one `binary`,
-`scalar` and `unary` cover the elementwise rows). A derived operation has a portable default made
-of core operations (`src/global/tensor/derived.cpp`); a fused one is a derived hot-spot primitive
-whose default is its specification (`src/global/tensor/fused.cpp`). On lean every default runs as
-written, so its rounding and summation order is that of the core operations: sums nest to the right
-from zero, as CORALean's `sumUp`. A backend may override a derived operation natively; the override
+`scalar` and `unary` cover the elementwise rows); [Adding a backend](backend.md) says how one is
+written, registered and tested. A derived operation has a portable default made of core operations
+(`src/global/tensor/derived.cpp`); a fused one is a derived hot-spot primitive whose default is its
+specification (`src/global/tensor/fused.cpp`). On lean every default runs as written, so its
+rounding and summation order is that of the core operations: sums nest to the right from zero, as
+CORALean's `sumUp`. A backend may override a derived operation natively; the override
 must agree with the default (`tests/global/tensor/test_tensor_overrides.cpp`):
 
 | backend | native versions of derived and fused operations |

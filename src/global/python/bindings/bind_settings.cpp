@@ -59,7 +59,7 @@ void bind_settings(py::module_ &m) {
         "backend",
         [](const std::string &spec) {
 #ifndef CORACPP_PYTHON_TORCH
-            if (spec.rfind("torch", 0) == 0)
+            if (spec.substr(0, spec.find_first_of(":,")) == "torch")
                 CORA_FAIL(Error::install, "cora: this build of the Python package has no torch; "
                                           "use cora.backend('eigen')");
 #endif

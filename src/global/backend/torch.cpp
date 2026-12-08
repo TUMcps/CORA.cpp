@@ -6,7 +6,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
-// Last update:   30-November-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the backends of Tensor replace MATLAB's matrices.
@@ -15,6 +15,7 @@
 
 #include "cora/global/backend/torch.h"
 #include "cora/global/error.h"
+#include "cora/global/tensor/backend_registry.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/threads.h"
 
@@ -80,11 +81,17 @@ torch::ScalarType aux_scalar(DType d) {
     return d == DType::float32 ? torch::kFloat : torch::kDouble;
 }
 
+/// The Device of a libtorch device: the CPU, CUDA, or a device type of its own ("meta", "mps"),
+/// which is kept and never taken for the CPU.
 Device aux_device(const torch::Device &d) {
-    if (!d.is_cuda()) {
+    if (d.is_cpu()) {
         return {};
     }
-    return {Device::Type::cuda, static_cast<int8_t>(d.has_index() ? d.index() : 0)};
+    const auto index = static_cast<int8_t>(d.has_index() ? d.index() : 0);
+    if (d.is_cuda()) {
+        return {Device::Type::cuda, index};
+    }
+    return {device_type(c10::DeviceTypeName(d.type(), true)), index};
 }
 
 /// A host buffer of doubles on a device in a dtype: copied first, cast there (a host cast of a
@@ -125,8 +132,13 @@ struct TorchTensor : Tensor::Impl {
         return std::vector<double>(host.data_ptr<double>(), host.data_ptr<double>() + host.numel());
     }
     Ptr to(Device d) const override {
-        return wrap(t.to(d.type == Device::Type::cpu ? torch::Device(torch::kCPU)
-                                                     : torch::Device(torch::kCUDA, d.index)));
+        if (d.type == Device::Type::cpu) {
+            return wrap(t.to(torch::Device(torch::kCPU)));
+        }
+        if (d.type == Device::Type::cuda) {
+            return wrap(t.to(torch::Device(torch::kCUDA, d.index)));
+        }
+        return wrap(t.to(torch_device(d.name())));
     }
     Ptr to(DType d) const override { return wrap(t.to(aux_scalar(d))); }
     Ptr like(const double *v, const Shape &s) const override {
@@ -403,9 +415,9 @@ struct TorchTensor : Tensor::Impl {
 struct TorchBackend : Tensor::Backend {
     torch::Device device;
     bool custom_backward;
-    TorchBackend(torch::Device device, bool custom) : device(device), custom_backward(custom) {}
+    TorchBackend(torch::Device device, bool custom)
+        : Backend(backend_id::torch, "torch"), device(device), custom_backward(custom) {}
 
-    std::string name() const override { return "torch"; }
     std::string default_device() const override { return device.str(); }
     Tensor::Ptr make(const std::vector<double> &data, const Shape &shape, const std::string &where,
                      DType dtype) const override {
@@ -432,6 +444,22 @@ void aux_tf32_default() {
     std::call_once(once, [] { aux_set_tf32(false); });
 }
 
+/// The options custom_backward and tf32 of a torch spec; another option raises Error::wrong_value.
+std::pair<bool, bool> aux_options(const std::vector<std::string> &options) {
+    bool custom_backward = false, tf32 = false;
+    for (const std::string &one : options) {
+        if (one == "custom_backward") {
+            custom_backward = true;
+        } else if (one == "tf32") {
+            tf32 = true;
+        } else {
+            CORA_FAIL(Error::wrong_value, "unknown backend option '" + one +
+                                              "'; the options are custom_backward and tf32");
+        }
+    }
+    return {custom_backward, tf32};
+}
+
 } // namespace
 
 
@@ -439,8 +467,8 @@ void aux_tf32_default() {
 
 // Conversion --------------------------------------------------------------------------------------
 
-std::shared_ptr<const Tensor::Backend> torch_backend(const torch::Device &device,
-                                                     bool custom_backward, bool tf32) {
+std::shared_ptr<Tensor::Backend> torch_backend(const torch::Device &device, bool custom_backward,
+                                               bool tf32) {
     configure_threads(); // libtorch's pools, before any work
     // float32 on CUDA in full precision unless asked: an attack's point must hold in ONNX Runtime
     aux_tf32_default();
@@ -448,6 +476,21 @@ std::shared_ptr<const Tensor::Backend> torch_backend(const torch::Device &device
     return std::make_shared<TorchBackend>(device, custom_backward);
 }
 
+// The backend of a spec "torch[:device][,option]...": the device, cpu by default, and the options.
+std::shared_ptr<Tensor::Backend> torch_backend(const BackendSpec &spec) {
+    const auto [custom_backward, tf32] = aux_options(spec.options);
+    return torch_backend(torch_device(spec.device.empty() ? "cpu" : spec.device), custom_backward,
+                         tf32);
+}
+
+// What the torch backend says about itself in the list of backends.
+BackendDoc torch_doc() {
+    return {"libtorch: batched, autograd, CUDA",
+            {"cpu", "cuda", "cuda:<i>"},
+            {"custom_backward", "tf32"}};
+}
+
+// Whether libtorch allows TensorFloat-32 in float32 products on CUDA.
 bool torch_tf32() { return at::globalContext().allowTF32CuBLAS(); }
 
 Tensor from_torch(const torch::Tensor &t, bool custom_backward) {
@@ -481,8 +524,14 @@ torch::Device torch_device(const std::string &name) {
     if (name == "cpu" || name == "cuda" || name.rfind("cuda:", 0) == 0) {
         return torch::Device(name);
     }
-    CORA_FAIL(Error::wrong_value,
-              "CoraTensor: unknown device '" + name + "'; use cpu, gpu, cuda or cuda:<index>");
+    // another device type that libtorch has ("meta", "mps", "xpu"): kept with its own type
+    try {
+        return torch::Device(name);
+    } catch (const c10::Error &) {
+        CORA_FAIL(Error::wrong_value,
+                  "CoraTensor: unknown device '" + name +
+                      "'; use cpu, gpu, cuda, cuda:<index> or a device type of libtorch");
+    }
 }
 
 bool is_torch(const Tensor &t) { return t.impl().backend == backend_id::torch; }

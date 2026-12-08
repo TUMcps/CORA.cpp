@@ -24,9 +24,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/tensor/backend_registry.h"
 #include "cora/global/tensor/tensor.h"
 #include "global/tensor/derived.h"
-#include "global/tensor/private/priv_backend_name.h"
 
 #include <cmath>
 #include <cstdlib>
@@ -41,7 +41,7 @@ namespace {
 /// "the eigen backend", "cuda:0", "float32": where a tensor differs from another.
 std::string aux_place(const Tensor::Impl &a, const Tensor::Impl &b) {
     if (a.backend != b.backend) {
-        return std::string("the ") + priv_backend_name(a.backend) + " backend";
+        return std::string("the ") + backend_name_of(a.backend) + " backend";
     }
     if (a.device != b.device) {
         return a.device.name();

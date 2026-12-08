@@ -20,7 +20,7 @@
 
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   20-November-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -117,7 +117,7 @@ inline std::shared_ptr<const void> keep_alive(const py::handle &o) {
 /// only for an array that is not C-contiguous or not float64/float32. `column` makes a 1-D array
 /// a column.
 inline Tensor host_tensor(const py::handle &o, bool column) {
-    const uint8_t id = backend().name() == "lean" ? backend_id::lean : backend_id::eigen;
+    const uint8_t id = backend().id() == backend_id::lean ? backend_id::lean : backend_id::eigen;
     py::array a = py::array::ensure(o);
     if (!a) {
         CORA_FAIL(Error::wrong_value, "cora: expected a numpy array");
@@ -166,8 +166,10 @@ inline Array matrix(const Tensor &t) {
     if (is_host(t)) {
         return host_array(t, t.shape());
     }
-    CORA_FAIL(Error::not_supported, "cora: a tensor of a backend Python cannot take; "
-                                    "use the eigen, torch or lean backend");
+    CORA_FAIL(Error::not_supported, std::string("cora: a tensor of the backend '") +
+                                        t.backend_name() +
+                                        "' has no array type in Python; use the eigen, torch or "
+                                        "lean backend");
 }
 
 /// A torch tensor or numpy array (or a list of numbers) as a Tensor on its backend, of its own
@@ -240,8 +242,10 @@ inline py::object values(const Tensor &t) {
     if (is_host(t)) {
         return host_array(t, t.shape());
     }
-    CORA_FAIL(Error::not_supported, "cora: a tensor of a backend Python cannot take; "
-                                    "use the eigen, torch or lean backend");
+    CORA_FAIL(Error::not_supported, std::string("cora: a tensor of the backend '") +
+                                        t.backend_name() +
+                                        "' has no array type in Python; use the eigen, torch or "
+                                        "lean backend");
 }
 
 /// As as_tensor, an Error if it is not an array.

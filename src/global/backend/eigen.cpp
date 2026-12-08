@@ -6,7 +6,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   18-November-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the backends of Tensor replace MATLAB's matrices.
@@ -16,6 +16,7 @@
 #include "cora/global/backend/eigen.h"
 #include "cora/global/backend/host.h"
 #include "cora/global/error.h"
+#include "cora/global/tensor/backend_registry.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/threads.h"
 #include "global/backend/host_tensor.h"
@@ -245,7 +246,7 @@ T *aux_scratch(int64_t count) {
 
 /// Makes Eigen tensors from host numbers, on the CPU only.
 struct EigenBackend : Tensor::Backend {
-    std::string name() const override { return "eigen"; }
+    EigenBackend() : Backend(backend_id::eigen, "eigen") {}
     Tensor::Ptr make(const std::vector<double> &data, const Shape &shape, const std::string &device,
                      DType dtype) const override {
         if (!device.empty() && device != "cpu") {
@@ -603,7 +604,16 @@ template Tensor::Ptr abs_sum_rows(const HostTensor<float> &);
 
 // Conversion --------------------------------------------------------------------------------------
 
-std::shared_ptr<const Tensor::Backend> eigen_backend() { return std::make_shared<EigenBackend>(); }
+std::shared_ptr<Tensor::Backend> eigen_backend(const BackendSpec &spec) {
+    if (!spec.device.empty() || !spec.options.empty()) {
+        CORA_FAIL(Error::wrong_value, "the eigen backend has no device or options: use 'eigen'");
+    }
+    return std::make_shared<EigenBackend>();
+}
+
+BackendDoc eigen_doc() {
+    return {"the Eigen library on the CPU, float64 and float32", {"cpu"}, {}};
+}
 
 Tensor from_eigen(const Eigen::MatrixXd &m) {
     auto t = H<double>::make(Shape{m.rows(), m.cols()}, backend_id::eigen);

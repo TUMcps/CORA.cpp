@@ -9,7 +9,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
-// Last update:   ---
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the backends of Tensor replace MATLAB's matrices.
@@ -18,6 +18,7 @@
 
 #include "cora/global/backend/lean.h"
 #include "cora/global/error.h"
+#include "cora/global/tensor/backend_registry.h"
 #include "cora/global/tensor/tensor.h"
 #include "global/backend/host_tensor.h"
 
@@ -34,7 +35,7 @@ namespace {
 
 /// Makes lean tensors: float64 on the CPU only.
 struct LeanBackend : Tensor::Backend {
-    std::string name() const override { return "lean"; }
+    LeanBackend() : Backend(backend_id::lean, "lean") {}
     Tensor::Ptr make(const std::vector<double> &data, const Shape &shape, const std::string &device,
                      DType dtype) const override {
         if (!device.empty() && device != "cpu") {
@@ -57,7 +58,18 @@ struct LeanBackend : Tensor::Backend {
 
 // Backend -----------------------------------------------------------------------------------------
 
-std::shared_ptr<const Tensor::Backend> lean_backend() { return std::make_shared<LeanBackend>(); }
+std::shared_ptr<Tensor::Backend> lean_backend(const BackendSpec &spec) {
+    if (!spec.device.empty() || !spec.options.empty()) {
+        CORA_FAIL(Error::wrong_value, "the lean backend has no device or options: use 'lean'");
+    }
+    return std::make_shared<LeanBackend>();
+}
+
+BackendDoc lean_doc() {
+    return {"the reference: float64 on the CPU, in the order of operations of the CORALean oracle",
+            {"cpu"},
+            {}};
+}
 
 bool is_lean(const Tensor &t) { return t.impl().backend == backend_id::lean; }
 

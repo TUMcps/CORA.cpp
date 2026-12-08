@@ -81,7 +81,6 @@ src/global/expr/private/priv_rpow.cpp
 src/global/expr/private/priv_tan.cpp
 src/global/expr/private/priv_trig.cpp
 src/global/rng/private/priv_mix.cpp
-src/global/tensor/private/priv_backend_name.cpp
 src/global/tensor/private/priv_batch_with.cpp
 src/global/tensor/private/priv_check_conv.cpp
 src/global/tensor/private/priv_conv_out.cpp

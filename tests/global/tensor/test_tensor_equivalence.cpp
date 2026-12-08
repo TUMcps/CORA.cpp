@@ -16,6 +16,7 @@
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "global/oracle/oracle_testing.h"
+#include "global/tensor/toy_backend.h"
 #include "testing.h"
 
 #include <algorithm>
@@ -448,7 +449,14 @@ std::vector<Tensor> aux_run(const std::string &name, const Case &c, bool abs) {
 
 // ===========================================  MAIN  =========================================== //
 
-int main() {
+int main(int argc, char **argv) {
+    // the backends to test: those named on the command line, else the build's and the toy backend
+    test::register_toy_backend("toy");
+    std::vector<std::string> under(argv + 1, argv + argc);
+    if (under.empty()) {
+        under = test::backends();
+        under.emplace_back("toy");
+    }
     const std::map<std::string, Case> cases = aux_cases();
     for (const OpInfo &info : tensor_ops()) {
         check(cases.count(info.name) == 1,
@@ -472,8 +480,8 @@ int main() {
         if (info.agreement == Agreement::sum) {
             scale = aux_run(reference, c, true);
         }
-        for (const std::string &b : test::backends()) {
-            if (b == reference) {
+        for (const std::string &b : under) {
+            if (b == reference || b == "lean") { // lean is the reference
                 continue;
             }
             const std::vector<Tensor> got = aux_run(b, c, false);
