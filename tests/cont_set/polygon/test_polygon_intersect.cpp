@@ -37,7 +37,7 @@ template <class F>
 bool aux_classifies(const Polygon &R, Rng &rng, F in) {
     const Tensor X = test::random_points(rng, 300, -4, 4);
     for (int i = 0; i < 300; ++i) {
-        if (R.contains(test::row(X, i)) != in(test::row(X, i))) {
+        if (R.contains(test::row(X, i)).all() != in(test::row(X, i))) {
             return false;
         }
     }
@@ -56,14 +56,15 @@ void defining_properties() {
             // the vertices pulled toward the piece's mean by a relative 1e-9, off the rounding
             const Tensor c = P.V().mean(0, true);
             const Tensor V = c + (P.V() - c) * (1 - 1e-9);
-            inside = inside && A.contains(V) && B.contains(V);
+            inside = inside && A.contains(V).all() && B.contains(V).all();
         }
         check(inside, "intersect: every piece lies in both operands");
         check(close(R.volume() + A.set_difference(B).volume(), A.volume(), 1e-9),
               "intersect: |A n B| + |A \\ B| = |A|");
-        check(
-            aux_classifies(R, rng, [&](const Tensor &x) { return A.contains(x) && B.contains(x); }),
-            "intersect: random points are in it iff in both");
+        check(aux_classifies(
+                  R, rng,
+                  [&](const Tensor &x) { return A.contains(x).all() && B.contains(x).all(); }),
+              "intersect: random points are in it iff in both");
     }
 }
 

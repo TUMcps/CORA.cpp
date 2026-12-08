@@ -56,8 +56,8 @@ void properties(const std::string &b) {
         const Polytope P1(test::sphere_points(rng, n, 5)),
             P2(test::sphere_points(rng, n, 5, 0.5, 1.0));
         const Polytope hull = P1.unite(P2);
-        contained = contained && hull.contains(P1.V(), "exact", 1e-8) &&
-                    hull.contains(P2.V(), "exact", 1e-8);
+        contained = contained && hull.contains(P1.V(), "exact", 1e-8).all() &&
+                    hull.contains(P2.V(), "exact", 1e-8).all();
     }
     check(contained, b + ": the hull contains both sets");
 }

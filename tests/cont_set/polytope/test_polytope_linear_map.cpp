@@ -96,7 +96,7 @@ void properties(const std::string &b) {
         const Tensor M = Tensor::from_data(m, {n, n}) + Tensor::eye(n) * 3.0;
         const Polytope image = P.linear_map(M);
         const Tensor x = test::sample_points(P, rng, 10);
-        inside = inside && image.contains(x.matmul(M.matrix_transpose()), "exact", 1e-7);
+        inside = inside && image.contains(x.matmul(M.matrix_transpose()), "exact", 1e-7).all();
         back = back && image.linear_map(M.inv()).isequal(P, 1e-6);
     }
     check(inside && back, b + ": samples map into the image, and M^-1 M P = P");

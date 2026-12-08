@@ -74,7 +74,7 @@ void plus_property(const std::string &b) {
         const ConZonotope q = test::random_con_zonotope(rng, 3, 5, 2);
         const ConZonotope r = p.plus(q);
         const Tensor sums = test::sample_points(p, rng, 20) + test::sample_points(q, rng, 20);
-        check(r.contains(sums.matrix_transpose()), b + ": every sum of points is in the sum");
+        check(r.contains(sums.matrix_transpose()).all(), b + ": every sum of points is in the sum");
         check(close(r.interval().sup(), p.interval().sup() + q.interval().sup(), 1e-8),
               b + ": the box of the sum is the sum of the boxes");
     }

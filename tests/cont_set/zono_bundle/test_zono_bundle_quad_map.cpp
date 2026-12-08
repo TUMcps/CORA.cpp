@@ -57,9 +57,10 @@ void quad_map_property(const std::string &b) {
     const Tensor x = test::bundle_points(zono_bundle, rng, 12, common);
     // the images of CORA's columns, as rows
     const Tensor columns = x.matrix_transpose();
-    check(zono_bundle.quad_map(Q).contains(
-              Tensor::concat({aux_image(Q[0], columns), aux_image(Q[1], columns)}, 0)
-                  .matrix_transpose()),
+    check(zono_bundle.quad_map(Q)
+              .contains(Tensor::concat({aux_image(Q[0], columns), aux_image(Q[1], columns)}, 0)
+                            .matrix_transpose())
+              .all(),
           b + ": the images are inside");
 }
 

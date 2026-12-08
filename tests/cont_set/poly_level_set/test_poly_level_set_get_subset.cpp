@@ -48,17 +48,17 @@ int main() {
                              {{2, 0}, {0, 1}}, 2);
         const PolyLevelSet qs = q.get_subset(0, 0.5, 0.5);
         // u_0 = 0 -> x_0 = 0.5, x_1 = 0; u_0 = -1 -> x_0 = 0, x_1 = -0.5; u_0 = 0.5 -> x_0 = 0.75
-        check(qs.contains(Tensor::from_data({0.0, 0.0, -1.0, -0.5, 0.5, 0.625}, {3, 2})),
+        check(qs.contains(Tensor::from_data({0.0, 0.0, -1.0, -0.5, 0.5, 0.625}, {3, 2})).all(),
               b + ": substituted points match original equations");
         check(!qs.contains(Tensor::from_data({0.5, 0.0}, {1, 2})),
               b + ": invalid point rejected after substitution");
         // fixing factor 0 with rad = 0 zeros positive powers of x_0
         const PolyLevelSet q_fixed = q.get_subset(0, 0.5, 0.0);
-        check(q_fixed.contains(Tensor::from_data({0.8, 0.0, -0.7, 0.0}, {2, 2})),
+        check(q_fixed.contains(Tensor::from_data({0.8, 0.0, -0.7, 0.0}, {2, 2})).all(),
               b + ": rad = 0 makes equation independent of factor 0");
         // identity restriction [-1, 1] (cen = 0, rad = 1) keeps equation values
         const PolyLevelSet q_id = q.get_subset(0, 0.0, 1.0);
-        check(q_id.contains(Tensor::from_data({0.5, 0.0, -0.5, 0.0}, {2, 2})),
+        check(q_id.contains(Tensor::from_data({0.5, 0.0, -0.5, 0.0}, {2, 2})).all(),
               b + ": identity substitution preserves solution set");
         // empty system stays empty
         const PolyLevelSet empty_s = PolyLevelSet::none(p.b(), 2).get_subset(0, 0.5, 0.5);

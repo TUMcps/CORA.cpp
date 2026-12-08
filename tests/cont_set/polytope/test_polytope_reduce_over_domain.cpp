@@ -55,7 +55,7 @@ void properties(const std::string &b) {
         const Interval dom = P.interval();
         const Polytope outer = P.reduce_over_domain(dom),
                        inner = P.reduce_over_domain(dom, "inner");
-        ok = ok && outer.contains(test::sample_points(P, rng, 15), "exact", 1e-8);
+        ok = ok && outer.contains(test::sample_points(P, rng, 15), "exact", 1e-8).all();
         // points of the box that the inner halfspace holds are points of P
         const Tensor y = test::sample_points(Polytope(dom), rng, 40);
         for (int64_t k = 0; k < y.shape()[0]; ++k) {

@@ -63,8 +63,8 @@ void properties(const std::string &b) {
                  second = test::sphere_points(rng, 3, 6, 0.5, 2.0);
     const Polytope P1(first), P2(second);
     check(test::same_rows(P1.enclose(P2).V(), P1.convex_hull(P2).V()), b + ": the same vertices");
-    check(P1.enclose(P2).contains(first, "exact", 1e-8) &&
-              P1.enclose(P2).contains(second, "exact", 1e-8),
+    check(P1.enclose(P2).contains(first, "exact", 1e-8).all() &&
+              P1.enclose(P2).contains(second, "exact", 1e-8).all(),
           b + ": it holds both sets");
 }
 

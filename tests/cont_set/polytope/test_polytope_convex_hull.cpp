@@ -95,15 +95,16 @@ void properties(const std::string &b) {
         const Tensor first = test::sphere_points(rng, n, n + 3),
                      second = test::sphere_points(rng, n, n + 3, 0.5, 2.0);
         const Polytope hull = Polytope(first).convex_hull(Polytope(second));
-        check(hull.contains(first, "exact", 1e-8) && hull.contains(second, "exact", 1e-8),
+        check(hull.contains(first, "exact", 1e-8).all() &&
+                  hull.contains(second, "exact", 1e-8).all(),
               b + ": it holds both sets, " + std::to_string(n) + "D");
         const Tensor mix = first.take({0}, -2) * 0.3 + second.take({1}, -2) * 0.7;
-        check(hull.contains(mix, "exact", 1e-8),
+        check(hull.contains(mix, "exact", 1e-8).all(),
               b + ": a mix of two points, " + std::to_string(n) + "D");
         const Tensor all = Tensor::concat({first, second}, -2);
         check(hull.V().size(-2) <= all.shape()[0],
               b + ": no new vertices, " + std::to_string(n) + "D");
-        check(!hull.contains(second.take({0}, -2) * 3.0, "exact", 1e-8),
+        check(!hull.contains(second.take({0}, -2) * 3.0, "exact", 1e-8).all(),
               b + ": a far point, " + std::to_string(n) + "D");
     }
 }

@@ -41,7 +41,7 @@ void reduce_property(const std::string &b) {
         few = few && Z.nr_generators() <= 4;
     }
     check(few, b + ": at most order * n generators per member");
-    check(R.contains(test::bundle_points(zono_bundle, rng, 15, common)),
+    check(R.contains(test::bundle_points(zono_bundle, rng, 15, common)).all(),
           b + ": the points are inside");
     check(Set(zono_bundle)->reduce(1).as<ZonoBundle>().zonotopes()[0].nr_generators() <= 2,
           b + ": through the interface");

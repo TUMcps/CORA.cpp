@@ -38,7 +38,7 @@ void reductions(const std::string &b) {
     for (int order = 1; order <= 2; ++order) {
         const Polytope R = P.reduce(order, "rand", &rng);
         check(R.A().shape()[0] <= 6 * order && R.dim() == 3, b + ": at most 2 order n rows");
-        check(R.contains(test::sample_points(P, rng, 20), "exact", 1e-8),
+        check(R.contains(test::sample_points(P, rng, 20), "exact", 1e-8).all(),
               b + ": it contains the set");
     }
     // the empty set stays empty

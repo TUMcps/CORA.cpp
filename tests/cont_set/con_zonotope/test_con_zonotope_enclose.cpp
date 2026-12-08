@@ -67,8 +67,8 @@ void enclose_property(const std::string &b) {
         const Tensor M({{1.0, 0.5}, {-0.3, 2.0}}), t = column({1.0, -2.0});
         const ConZonotope R = A.enclose(M, t.squeeze(-1));
         const Tensor points = test::sample_points(A, rng, 30);
-        check(R.contains(points.matrix_transpose(), "exact", 1e-7), b + ": the first set");
-        check(R.contains((M.matmul(points) + t).matrix_transpose(), "exact", 1e-7),
+        check(R.contains(points.matrix_transpose(), "exact", 1e-7).all(), b + ": the first set");
+        check(R.contains((M.matmul(points) + t).matrix_transpose(), "exact", 1e-7).all(),
               b + ": the image");
     }
 }

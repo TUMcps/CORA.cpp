@@ -62,7 +62,8 @@ void same_points(const std::string &b) {
     const ZonoBundle bundle = test::random_zono_bundle(rng, 3, 3, 4, &common);
     const ConZonotope cz = bundle.con_zonotope();
     const Tensor inside = test::bundle_points(bundle, rng, 12, common);
-    check(cz.contains(inside), b + ": every point of the bundle is in the constrained zonotope");
+    check(cz.contains(inside).all(),
+          b + ": every point of the bundle is in the constrained zonotope");
     // a point of the first member only: the others cut it off
     const Tensor far = (bundle.zonotopes()[0]).center() +
                        (bundle.zonotopes()[0]).generators().slice(-2, 0, 1).squeeze(-2) * 1.0;

@@ -44,7 +44,7 @@ void polytope_known(const std::string &b) {
 void polytope_property(const std::string &b) {
     Rng rng(76);
     const ConZonotope cz = test::random_con_zonotope(rng, 3, 5, 2);
-    check(cz.polytope().contains(test::sample_points(cz, rng, 20).matrix_transpose()),
+    check(cz.polytope().contains(test::sample_points(cz, rng, 20).matrix_transpose()).all(),
           b + ": the points are inside");
 }
 

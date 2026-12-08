@@ -59,7 +59,7 @@ void clouds(const std::string &b) {
     const Tensor both = Tensor::concat({sphere, mean + (sphere - mean) * 0.3}, -2);
     check(test::same_rows(Polytope::enclose_points(both).V(), sphere),
           b + ": a sphere and its inside");
-    check(Polytope::enclose_points(both).contains(both, "exact", 1e-8),
+    check(Polytope::enclose_points(both).contains(both, "exact", 1e-8).all(),
           b + ": every point is inside");
 }
 
@@ -86,7 +86,7 @@ void properties(const std::string &b) {
         const Polytope P = Polytope::enclose_points(Tensor::concat({sphere, inner}, -2));
         check(test::same_rows(P.V(), sphere),
               b + ": only the sphere stays, " + std::to_string(n) + "D");
-        check(P.contains(inner, "exact", 1e-8),
+        check(P.contains(inner, "exact", 1e-8).all(),
               b + ": the inner points are inside, " + std::to_string(n) + "D");
     }
 }

@@ -43,11 +43,13 @@ void unite_property(const std::string &b) {
     Tensor other;
     const ZonoBundle second = test::random_zono_bundle(rng, 2, 2, 3, &other);
     const Tensor y = test::bundle_points(second, rng, 10, other);
-    check(zono_bundle.unite(Z).contains(x) && zono_bundle.unite(Z).contains(Z.rand_point(8, rng)),
+    check(zono_bundle.unite(Z).contains(x).all() &&
+              zono_bundle.unite(Z).contains(Z.rand_point(8, rng)).all(),
           b + ": a zonotope");
-    check(zono_bundle.unite(I).contains(x) && zono_bundle.unite(I).contains(vec({5.5, 6.0})),
+    check(zono_bundle.unite(I).contains(x).all() && zono_bundle.unite(I).contains(vec({5.5, 6.0})),
           b + ": a box");
-    check(zono_bundle.unite(second).contains(x) && zono_bundle.unite(second).contains(y),
+    check(zono_bundle.unite(second).contains(x).all() &&
+              zono_bundle.unite(second).contains(y).all(),
           b + ": a bundle");
     check(zono_bundle.unite(Z).parallel_sets() == 1, b + ": the union has no constraint left");
 }

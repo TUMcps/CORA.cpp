@@ -54,8 +54,8 @@ void unite_property(const std::string &b) {
         const ConZonotope p = test::random_con_zonotope(rng, 2, 4, 1);
         const ConZonotope q = test::random_con_zonotope(rng, 2, 3, 1);
         const ConZonotope u = p.unite(q);
-        check(u.contains(test::sample_points(p, rng, 15).matrix_transpose()) &&
-                  u.contains(test::sample_points(q, rng, 15).matrix_transpose()),
+        check(u.contains(test::sample_points(p, rng, 15).matrix_transpose()).all() &&
+                  u.contains(test::sample_points(q, rng, 15).matrix_transpose()).all(),
               b + ": both sets are inside");
     }
 }

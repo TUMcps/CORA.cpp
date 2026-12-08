@@ -50,7 +50,7 @@ void holds_a_random_box(const std::string &b) {
     for (int trial = 0; trial < 10; ++trial) {
         const Interval I = Interval::generate_random(rng, 4);
         const Polytope P = I.polytope();
-        check(P.contains(I) && P.contains(I.rand_point(20, rng)),
+        check(P.contains(I) && P.contains(I.rand_point(20, rng)).all(),
               b + ": the polytope holds the box");
     }
 }

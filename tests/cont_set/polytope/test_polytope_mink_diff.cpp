@@ -75,7 +75,8 @@ void properties(const std::string &b) {
         const Polytope D = P.mink_diff(small).as<Polytope>();
         // a point of D plus any corner of the box is in P
         const Tensor x = test::sample_points(D, rng, 10);
-        inside = inside && P.contains(x + 0.1, "exact", 1e-8) && P.contains(x - 0.1, "exact", 1e-8);
+        inside = inside && P.contains(x + 0.1, "exact", 1e-8).all() &&
+                 P.contains(x - 0.1, "exact", 1e-8).all();
     }
     check(inside, b + ": D + S lies in P");
 }

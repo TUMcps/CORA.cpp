@@ -77,7 +77,7 @@ void properties(const std::string &b) {
                        P2 = test::random_polytope(rng, n, n + 1);
         const Polytope S = P1.plus(P2);
         const Tensor x = test::sample_points(P1, rng, 8), y = test::sample_points(P2, rng, 8);
-        inside = inside && S.contains(x + y, "exact", 1e-6);
+        inside = inside && S.contains(x + y, "exact", 1e-6).all();
         const std::vector<double> d = test::random_direction(rng, n);
         added =
             added && close(test::support(S, d), test::support(P1, d) + test::support(P2, d), 1e-6);
