@@ -1,24 +1,28 @@
-// tighten_domain - a box cut to the points that can solve f = 0, as CORA's levelSet.tightenDomain
+// tighten_domain - a box cut to the points that can solve f = 0
 //
-// The forward-backward contractor: the expression is evaluated over the box (forward), then the
-// value 0 is pushed back through every operation (backward): a + b = t gives a in t - range(b),
-// a * b = t gives a in t / range(b) where range(b) excludes 0, an even power a^n = t gives the
-// two roots, and so on down to the variables, whose boxes are cut. Each operation narrows only
-// where the inverse is sound: a real power other than the square root and a divisor are left as
-// they are. sin, cos and tan invert on their two branches shifted by whole periods of 2 pi, as
-// CORALean's periodicFloat does (CORA's backward tan intersects with [-1, 1], which cuts away
-// solutions, docs/cora-differences.md). A root is widened by one ulp against rounding. All
-// constraints must be '=='; with several, the box is contracted by each in turn. CORA raises
-// emptySet when the contraction empties the box, here the result is none. The methods split,
-// taylor and linear are not ported.
+// The forward-backward contractor. The expression is evaluated over the box (forward), then the
+// value 0 is pushed back through every operation (backward): a + b = t gives a in t - range(b), a *
+// b = t gives a in t / range(b) where range(b) excludes 0, an even power a^n = t gives the two
+// roots, and so on down to the variables, whose boxes are cut. An operation narrows only where its
+// inverse is sound: a real power other than the square root and a divisor are left as they are.
+// sin, cos and tan invert on their two branches shifted by whole periods of 2 pi; a root is widened
+// by one ulp against rounding. With several constraints, each cuts the box that the previous ones
+// left. Raises Error::wrong_value for an unknown type, Error::not_supported for a type other than
+// "forwardBackward", Error::noops if a constraint is not '==' and Error::dimension_mismatch if the
+// box is not a single nonempty box of dimension n.
 //
 // Syntax:
-//           std::optional<Interval> J = ls.tighten_domain(I);
-//           std::optional<Interval> J = ls.tighten_domain(I, type);
+//           J = L.tighten_domain(I);
+//           J = L.tighten_domain(I, type);
 //
 // Inputs:
-//           I - the box (n, 1)
-//           type - "forwardBackward"
+//           L - a level set of dimension n whose constraints are all '=='
+//           I - a single nonempty box of dimension n
+//           type - the contractor:
+//             "forwardBackward" (default)   the forward-backward contractor
+//             "split"                       Error::not_supported
+//             "taylor"                      Error::not_supported
+//             "linear"                      Error::not_supported
 //
 // Outputs:
 //           J - a box in I that holds every solution in I of all f_i = 0; none if there is none
@@ -47,6 +51,8 @@
 // CORA: specification/syntaxTree.m:sin
 // CORA: specification/syntaxTree.m:cos
 // CORA: specification/syntaxTree.m:tan
+// CORALean: Specification/SyntaxTree/Operations/PeriodicFloat.lean
+// CORALean: Specification/SyntaxTree/Operations/PeriodicFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -105,20 +111,20 @@ Iv aux_shift(const Iv &R, double m) {
     return cora::detail::widen(R + cora::detail::times_zero_inf({m, m}, period));
 }
 
-/// The upper bound below b that a branch R + 2 pi k allows (CORALean's step_periodicFloat_upper).
+/// The upper bound below b that a branch R + 2 pi k allows.
 double aux_upper(const Iv &R, double b) {
     const double ind = std::ceil((b - R.hi) / (2 * kPiIv.lo));
     return b < aux_shift(R, ind).lo ? aux_shift(R, ind - 1).hi : b;
 }
 
-/// The lower bound above a that a branch R + 2 pi k allows (CORALean's step_periodicFloat_lower).
+/// The lower bound above a that a branch R + 2 pi k allows.
 double aux_lower(const Iv &R, double a) {
     const double ind = std::floor((a - R.lo) / (2 * kPiIv.lo));
     return aux_shift(R, ind).hi < a ? aux_shift(R, ind + 1).lo : a;
 }
 
-/// The part of prev whose points lie in a branch R1 or R2 shifted by whole periods (CORA's
-/// aux_sin_ with the float definition of CORALean's periodicFloat); an infinite end stays.
+/// The part of prev whose points lie in a branch R1 or R2 shifted by whole periods; an infinite
+/// end stays.
 Iv aux_periodic(const Iv &R1, const Iv &R2, const Iv &prev) {
     double sup_new = prev.hi, inf_new = prev.lo;
     if (std::isfinite(prev.hi)) {

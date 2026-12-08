@@ -1,16 +1,17 @@
-// complement - the complement of a level set with one inequality, as CORA's levelSet.not
+// complement - the complement of a level set with one inequality
 //
-// {f <= 0} has the complement {-f < 0} and {f < 0} the complement {-f <= 0}. A set with several
-// constraints or an '==' constraint has no such complement (Error::not_supported, as CORA).
+//           { f <= 0 } -> { -f < 0 },  { f < 0 } -> { -f <= 0 }
+//
+// Raises Error::not_supported for a set with several constraints or with an '==' constraint.
 //
 // Syntax:
-//           LevelSet c = ls.complement();
+//           C = L.complement();
 //
 // Inputs:
-//           -
+//           L - a level set with one constraint f <= 0 or f < 0
 //
 // Outputs:
-//           c - the level set of the points outside
+//           C - the level set of the points outside
 //
 // See also: split_equality
 

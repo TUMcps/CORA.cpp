@@ -1,26 +1,24 @@
-// intersect - the level set f(x) = 0 with a polynomial zonotope, as CORA's levelSet and_ ("approx")
+// intersect - the intersection of a level set f(x) = 0 with a polynomial zonotope
 //
-// The method of Kochdumper et al. (HSCC 2020, Sec. 4.3) for an equation that is not solved for
-// one state. The box of the set is contracted to the level set (tighten_domain); then f is
-// expanded to second order at the center m of the box, with the Lagrange remainder rem of the
-// third derivatives over the box, and solved for the state `var` of the largest partial
-// derivative: x_var = m_var + (-f(m) - rem - sum_{i != var} f_i d_i - 1/2 d' H d) / f_var for the
-// deviations d_i = r_i alpha_i, alpha in [-1, 1]. The result is a polynomial zonotope with the
-// factors alpha_i (the image of this map is the set, together with the independent remainder).
-// If the error 2 rad(rem + 1/2 d' H d) exceeds twice the radius of the box in `var`, or f_var is
-// 0, the box itself is the result. A set that is a point is kept if f(point) <= 0.
-//
-// Not ported: the branch for an equation solved symbolically for one state (the solved forms of
-// CORA's levelSet), the '<=' and '<' constraints, several constraints.
+// The box of the polynomial zonotope is contracted to the level set (tighten_domain). Then f is
+// expanded to second order at the center m of the box, with the Lagrange remainder rem of the third
+// derivatives over the box, and solved for the state var with the largest partial derivative: x_var
+// = m_var + (-f(m) - rem - sum_{i != var} f_i d_i - 1/2 d' H d) / f_var, for the deviations d_i =
+// r_i alpha_i, alpha in [-1, 1]. The result is a polynomial zonotope in the factors alpha_i that
+// holds the intersection. If f_var is 0, or the error 2 rad(rem + 1/2 d' H d) exceeds twice the
+// radius of the box in var, the box is returned. A set without extent (a point) is kept if f of the
+// point is below 0 or within the repository tolerance of 0. Raises Error::not_supported unless the
+// level set has one constraint with '=='; Error::dimension_mismatch if the dimensions differ.
 //
 // Syntax:
-//           std::optional<PolyZonotope> R = ls.intersect(pZ);
+//           R = L.intersect(S);
 //
 // Inputs:
-//           pZ - a polynomial zonotope of the dimension of the level set
+//           L - a level set of dimension n with the one constraint f(x) == 0
+//           S - a polynomial zonotope of dimension n
 //
 // Outputs:
-//           R - a polynomial zonotope that holds the intersection, none if it is empty
+//           R - a polynomial zonotope that holds the intersection; none if it is empty
 //
 // See also: tighten_domain, PolyZonotope
 //
@@ -68,7 +66,7 @@ namespace {
 
 using Bounds = cora::detail::ScalarInterval;
 
-/// CORA's aux_quadEval: x' Q x for x in the box d, with the cross terms summed first.
+/// x' Q x for x in the box d, with the cross terms summed first.
 Bounds aux_quad_eval(const std::vector<std::vector<Bounds>> &Q, const std::vector<Bounds> &d) {
     Bounds res;
     for (std::size_t k = 0; k < d.size(); ++k) {
@@ -161,7 +159,7 @@ Exponents aux_quadratic_exponents(std::size_t n) {
 }
 
 /// The point of the set if it has no extent: no independent generator, and no dependent one with
-/// an exponent (CORA's aux_isavector).
+/// an exponent.
 bool aux_is_point(const PolyZonotope &S) {
     if (S.independent_generators().shape()[0] > 0) {
         return false;
@@ -172,7 +170,7 @@ bool aux_is_point(const PolyZonotope &S) {
     return std::all_of(S.exponents().begin(), S.exponents().end(), zero);
 }
 
-/// The point of a set with no extent if it fulfills f <= 0 (CORA's "< 0 or within tol").
+/// The point of a set with no extent if f of it is below 0 or within the tolerance of 0.
 std::optional<PolyZonotope> aux_point_inside(const LevelSet &ls, const PolyZonotope &S) {
     const Tensor c = S.center() + S.generators().sum(-2);
     const double g = ls.fun_han(c).item();
@@ -337,7 +335,7 @@ std::optional<PolyZonotope> LevelSet::intersect(const PolyZonotope &S) const {
         aux_check_inputs(*this, ops_, S);
     }
 
-    // 1. a set with no extent is a point: kept if it fulfills f <= 0 (CORA's "< 0 or within tol")
+    // 1. a set with no extent is a point: kept if f of it is below 0 or within the tolerance of 0
     if (aux_is_point(S)) {
         return aux_point_inside(*this, S);
     }

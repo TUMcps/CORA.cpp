@@ -1,13 +1,26 @@
-// noops - the operations that a level set does not have, as CORA's contSet raises noops
+// noops - the operations that a level set does not have
 //
-// A level set has no center, support function, interval, random points, projection or vertices:
-// the constraints are arbitrary expressions. Each raises Error::noops, as CORA does.
+// A level set has no center, support function, interval, random points, projection or vertices: the
+// constraints are arbitrary expressions. Each of them is refused by noops(operation, L), which
+// raises Error::noops.
 //
 // Syntax:
-//           ls.center();   ls.interval();   // each ends in noops("center", ls), noops(...)
+//           noops(operation, L);
+//           c = L.center();
+//           rho = L.support_function(d);
+//           I = L.interval();
+//           p = L.rand_point(N, rng);
+//           R = L.project(dims);
+//           V = L.vertices();
+//           V = L.vertices_3d();
 //
 // Inputs:
-//           -
+//           operation - the name of the operation that is refused
+//           L - a level set
+//           d - directions (..., n)
+//           N - the number of points
+//           rng - the generator of the random numbers
+//           dims - the dimensions to keep, 0-based
 //
 // Outputs:
 //           -

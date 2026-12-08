@@ -1,22 +1,31 @@
-// level_set - the constructors of a level set, checked, as CORA's levelSet(eq, vars, compOp)
+// level_set - the class of level sets defined by expressions of the state
 //
-// The constraints are expressions of the states 0..n-1; each state a constraint names must exist.
-// The partial derivatives are formed here, once (CORA forms them in the constructor as well).
-// fun_han evaluates the constraints at points (CORA's funHan) or over a box.
+//           L = { x in R^n | f_i(x) ~_i 0, i = 1..m },  ~_i in {<=, <, ==}
+//
+// The functions f_i are expressions of the state (Expr), each with one comparison; all constraints
+// must hold. The partial derivatives are formed once, for the contractors and the guard methods. An
+// operation that needs the range of f_i over a box evaluates the expression over it, so the range
+// is an enclosure. The set has no interval, center, support function, vertices or random points
+// (Error::noops). What is not available is listed in docs/cora-differences.md.
 //
 // Syntax:
-//           LevelSet ls(eq, n, ops);
-//           LevelSet ls(f, n, op);
+//           LevelSet L(eq, n, ops);
+//           LevelSet L(f, n, op);
+//           LevelSet L = LevelSet::empty(n);
+//           LevelSet L = LevelSet::inf(n);
 //
 // Inputs:
-//           eq - the constraints f_i
+//           eq - the functions f_i, one expression of the states 0..n-1 each, at least one
+//           f - the function f, one expression of the states 0..n-1
 //           n - the number of states
-//           ops - one comparison per f_i
+//           ops - the comparison of each f_i: CompOp::le (<=), CompOp::lt (<), CompOp::eq (==)
+//           op - the comparison of f
 //
 // Outputs:
-//           ls - the level set
+//           L - the level set; the empty one (the constraint 1 <= 0); the whole space (the
+//             constraint -1 <= 0)
 //
-// See also: contains, is_intersecting
+// See also: cora/global/expr.h, cora/cont_set/cont_set.h, cora/cont_set/interval/interval.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026

@@ -1,17 +1,26 @@
-// fun_han - the fun_han of LevelSet
+// fun_han - the values of the constraints at points or over a box
+//
+//           y_i = f_i(x),  i = 1..m
+//
+// For points the values are exact evaluations of the expressions; for a box they are the interval
+// evaluation of each f_i over it, so each value is an enclosure of the range. Raises
+// Error::dimension_mismatch if the points are not (..., n) or the box is not a single box of
+// dimension n.
 //
 // Syntax:
-//           res = L.fun_han(x);
-//           res = L.fun_han(I);
+//           y = L.fun_han(x);
+//           J = L.fun_han(I);
 //
 // Inputs:
-//           x - a Tensor
-//           I - a box (an interval)
+//           L - a level set of dimension n with m constraints
+//           x - points (..., n)
+//           I - a single box of dimension n
 //
 // Outputs:
-//           res - a Tensor
+//           y - the values of the m constraints at each point (..., m)
+//           J - a box of dimension m that holds the values of the constraints over I
 //
-// See also: level_set
+// See also: contains, is_intersecting
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026

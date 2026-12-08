@@ -1,19 +1,18 @@
-// display - the text that describes a level set, as CORA's levelSet.display
+// display - the text that describes a level set
 //
-// The dimension and the comparisons of the constraints. CORA prints the symbolic equations; an
-// Expr has no text form, so the constraints themselves are not printed.
+// The dimension and the comparison of each constraint. The expressions themselves are not printed.
 //
 // Syntax:
-//           std::string text = ls.display();
-//           std::cout << ls;
+//           text = L.display();
+//           std::cout << L;
 //
 // Inputs:
-//           -
+//           L - a level set
 //
 // Outputs:
-//           text - the class, the dimension and the comparisons
+//           text - the class name, the dimension and the comparison of each constraint
 //
-// See also: -
+// See also: fun_han
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
