@@ -1,16 +1,25 @@
-// nonlinear_arx - the constructor of NonlinearARX
+// nonlinear_arx - the constructor of the nonlinear ARX model
 //
-// f is differentiated once, as a NonlinearSys of the window of the p past outputs (p q states),
-// the p + 1 latest inputs and q components. The sampling time is positive; p >= 1.
+//           y(k) = f(y(k-p), ..., y(k-1), u(k-p), ..., u(k))
+//
+// f is differentiated once, as a NonlinearSys of the window of the p past outputs (p q states), the
+// p + 1 latest inputs and q components. Error::wrong_input_in_constructor is raised if q < 1, m <
+// 0, p < 1, or dt is not positive and finite.
 //
 // Syntax:
 //           NonlinearARX sys(f, q, m, p, dt);
 //
 // Inputs:
-//           f - the equation, q, m, p - outputs, inputs, order, time_step
+//           f - the equation, written on symbolic expressions of the window of the p past outputs
+//             (p q, oldest first) and the p + 1 latest inputs ((p + 1) m, oldest first), returning
+//             the q outputs
+//           q - the number of outputs
+//           m - the number of inputs
+//           p - the order: the number of past outputs, at least 1
+//           dt - the sampling time, positive and finite
 //
 // Outputs:
-//           sys - the model; y (N, q)
+//           sys - the nonlinear ARX model of order p with q outputs and m inputs
 //
 // See also: simulate, nonlinear_sys_dt
 

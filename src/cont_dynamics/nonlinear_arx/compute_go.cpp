@@ -1,21 +1,25 @@
-// compute_go - the linearized GO model of a nonlinear ARX model, as CORA's computeGO
+// compute_go - the linearized GO model of a nonlinear ARX model along a run
 //
-// Along the nominal run from y0 under u, f is linearized at every step k >= p: the window moves by
-// W_k = A~_k W_(k-1) + sum_i B~_ki u(k-p+i) + F~ l(k), A~_k = [shift; df/dW], B~_k = [0; df/du],
-// F~ = [0; I], l(k) the linearization error. The coefficients of the first window, of the inputs
-// and of the errors follow by the same recursion (CORA writes them as products of the A~), and the
-// outputs read the last block: C_k, D_kj, E_kj; for k < p, C_k selects y(k).
+// Along the nominal run from y0 under u, f is linearized at every step k >= p: the window W moves
+// by W_k = A~_k W_(k-1) + sum_i B~_ki u(k-p+i) + F~ l(k), with A~_k = [shift; df/dW], B~_k = [0;
+// df/du], F~ = [0; I] and l(k) the linearization error. The coefficients of the first window, of
+// the inputs and of the errors follow by the same recursion (written as products of the A~), and
+// the outputs read the last block: C_k, D_kj, E_kj; for k < p, C_k selects y(k).
 //
 // Syntax:
 //           G = sys.compute_go(steps, y0, u);
 //
 // Inputs:
-//           steps - K, y0 - the first p outputs (p, q), u - the inputs (K, m)
+//           sys - a nonlinear ARX model of order p with q outputs and m inputs
+//           steps - the number K of time points
+//           y0 - the first p outputs (p, q)
+//           u - the inputs (K, m); none for a model without inputs
 //
 // Outputs:
-//           G - A, B, C, D as LinearARX::compute_go, F (K, K, p q, q), E (K, K, q, q), y (1, K, q)
+//           G - the GO model: A, B, C, D as LinearARX::compute_go, the maps of the linearization
+//             errors F (K, K, p q, q) and E (K, K, q, q), and the nominal outputs y (1, K, q)
 //
-// See also: reach
+// See also: reach, conform
 //
 // References:
 //    [1] L. Luetzow, M. Althoff. "Reachset-conformant system identification", IEEE TAC 71(5),

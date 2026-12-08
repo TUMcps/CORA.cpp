@@ -1,18 +1,28 @@
-// nonlinear_arx - the nonlinear ARX model y(k) = f(y(k-p..k-1), u(k-p..k)), as nonlinearARX
+// nonlinear_arx - the class of nonlinear ARX models
 //
-// f is written on symbolic expressions (cora/global/expr.h) of the window of the p past outputs
-// (p q, oldest first) and the p + 1 latest inputs ((p + 1) m, oldest first), CORA's arguments
-// (y, u) of mFile; its derivatives are those of a NonlinearSys of q components. The first p
+//           y(k) = f(y(k-p), ..., y(k-1), u(k-p), ..., u(k))
+//
+// f is written on symbolic expressions (cora/global/expr.h) of the window of the p past outputs and
+// the p + 1 latest inputs; its derivatives are those of a NonlinearSys of q components. The first p
 // outputs of a run are given. reach runs the state-space form whose state holds the window of
 // outputs and the p past inputs, so that every input set enters once.
 //
 // Syntax:
 //           NonlinearARX sys(f, q, m, p, dt);
-//           Trajectory T = sys.simulate(y0, t_final, u);
-//           ReachSet<> R = sys.reach({.initial_set = Y0, .input_set = U, .t_final = 1}, alg);
 //
-// See also: cora/cont_dynamics/linear_arx/linear_arx.h,
-//           cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h
+// Inputs:
+//           f - the equation, written on symbolic expressions of the window of the p past outputs
+//             (p q, oldest first) and the p + 1 latest inputs ((p + 1) m, oldest first), returning
+//             the q outputs
+//           q - the number of outputs
+//           m - the number of inputs
+//           p - the order: the number of past outputs, at least 1
+//           dt - the sampling time, positive and finite
+//
+// Outputs:
+//           sys - the nonlinear ARX model of order p with q outputs and m inputs
+//
+// See also: linear_arx.h, nonlinear_sys_dt.h
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
@@ -59,7 +69,7 @@ class NonlinearARX {
 
     // Basic ---------------------------------------------------------------------------------------
 
-    /// The order p of the model (CORA's n_p).
+    /// The order p of the model.
     int64_t order() const noexcept { return p_; }
 
     /// The number q of outputs.
@@ -76,13 +86,13 @@ class NonlinearARX {
     /// f as a NonlinearSys of the window (p q states) and the inputs ((p + 1) m) with q components.
     const NonlinearSys &equation() const noexcept { return f_; }
 
-    /// f at the rows of windows (N, p q) and inputs (N, (p + 1) m) (CORA's mFile): (N, q).
+    /// f at the rows of windows (N, p q) and inputs (N, (p + 1) m): (N, q).
     Tensor next_output(const Tensor &window, const std::optional<Tensor> &inputs) const;
 
 
     // Operations ----------------------------------------------------------------------------------
 
-    /// The model as a NonlinearSysDT (CORA's nonlinearSysDT): the state is the window, the input
+    /// The model as a NonlinearSysDT: the state is the window, the input
     /// the p + 1 latest inputs, x+ = [the window without its oldest output; f(x, u)].
     NonlinearSysDT nonlinear_sys_dt() const;
 
@@ -90,14 +100,14 @@ class NonlinearARX {
     // Simulation ----------------------------------------------------------------------------------
 
     /// Runs from the first p outputs y0 (M, p, q) (or (p, q)) over t_final / time_step steps under
-    /// the inputs u ((m), (K, m) or (M, K, m), K = steps + 1) (CORA's simulate): u and y.
+    /// the inputs u ((m), (K, m) or (M, K, m), K = steps + 1): u and y.
     Trajectory simulate(const Tensor &y0, double t_final,
                         const std::optional<Tensor> &u = std::nullopt) const;
 
 
     // Reachability --------------------------------------------------------------------------------
 
-    /// The reachable outputs (CORA's reach): the window of the first p outputs problem.initial_set
+    /// The reachable outputs: the window of the first p outputs problem.initial_set
     /// (p q) under u_nom + U, by the reach of the state-space form [window; u(k-p..k-1)] with the
     /// input u(k), linearized at every step (NonlinearSysDT::post): the outputs, in time_point.
     ReachSet<> reach(const ReachProblem<> &problem, const alg::DiscreteLinearization &alg) const;
@@ -106,11 +116,11 @@ class NonlinearARX {
     // Conformance and identification --------------------------------------------------------------
 
     /// The GO model of `steps` time points of the model linearized along the run from y0 (p, q)
-    /// under u (K, m) (CORA's computeGO): C, D as LinearARX::compute_go, E (K, K, q, q) and F (K,
+    /// under u (K, m): C, D as LinearARX::compute_go, E (K, K, q, q) and F (K,
     /// K, p q, q) the maps of the linearization errors l(j), the nominal outputs y (1, K, q).
     GOModel compute_go(int64_t steps, const Tensor &y0, const std::optional<Tensor> &u) const;
 
-    /// Reachset conformance synthesis (CORA's conform, white box): R0 (the window) and U (V
+    /// Reachset conformance synthesis: R0 (the window) and U (V
     /// entering with the output) scaled so that the measured outputs lie in the reachable outputs
     /// of the model linearized along every test case; the centers stay (CORA).
     ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,

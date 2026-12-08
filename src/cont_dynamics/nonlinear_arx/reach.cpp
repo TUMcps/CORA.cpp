@@ -1,22 +1,32 @@
-// reach - the reachable outputs of a nonlinear ARX model, as CORA's nonlinearARX.reach
+// reach - the reachable outputs of a nonlinear ARX model
 //
 // The model runs as the NonlinearSysDT whose state is [window of the p past outputs; u(k-p..k-1)]
 // and whose input is u(k): every input set enters once, at its own step, so the windows keep the
 // dependence on the inputs they share. Each step is NonlinearSysDT::post (linearized at the center
-// of the set, the Lagrange remainder of that expansion added), and the output set is the last
-// block of the window. CORA instead linearizes along the nominal run (computeGO) and adds the
-// remainder of a linearization at the center of the stacked previous output sets, or runs
-// polynomial zonotopes ("exactAddition"); docs/cora-differences.md.
+// of the set, the Lagrange remainder of that expansion added), and the output set is the last block
+// of the window. The first p time points are the given outputs; the result has the time points 0 to
+// t_final / dt. The linearization along the nominal run is a difference to CORA, see
+// docs/cora-differences.md.
+//
+// Error::dimension_mismatch is raised if the initial set is no window of p q entries, input_set has
+// another dimension than m, or input has another shape; Error::not_supported if the problem sets a
+// disturbance or noise set or another field the model does not use; Error::wrong_value if t_final
+// is not a multiple of the sampling time or the horizon holds fewer than p outputs (with input
+// checks on).
 //
 // Syntax:
-//           R = sys.reach({.initial_set = Y0, .input_set = U, .t_final = 1}, alg);
+//           R = sys.reach(problem, alg);
 //
 // Inputs:
-//           problem - the window Y0 (p q), U, u_nom ((m) or (K, m)), t_final
-//           alg - the options of NonlinearSysDT::post
+//           sys - a nonlinear ARX model of order p with q outputs and m inputs
+//           problem - the reach problem: initial_set is the window of the first p outputs (p q);
+//             input_set is the set U of dimension m, none for no uncertainty; input is the nominal
+//             input u_nom, (m) or one row per time point (K, m); t_final is the time horizon, at
+//             least p time points; the other fields are not used
+//           alg - alg::DiscreteLinearization: the options of NonlinearSysDT::post
 //
 // Outputs:
-//           R - the output sets of the time points 0, dt, .., t_final (R.outputs)
+//           R - time_point[k] encloses the outputs y(k) at k dt, k = 0, ..., t_final / dt
 //
 // See also: compute_go, simulate
 
