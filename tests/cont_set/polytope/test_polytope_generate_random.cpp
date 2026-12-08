@@ -19,8 +19,10 @@
 #include "cora/global/settings.h"
 #include "testing.h"
 
+#include <cstdint>
 #include <optional>
 #include <string>
+#include <vector>
 
 
 using namespace cora;
@@ -65,6 +67,40 @@ void defaults(const std::string &b) {
     check(ok, b + ": the defaults");
 }
 
+/// Every combination of the options either is refused, or gives a polytope of the dimension asked
+/// for; one row cannot be bounded, and a missing dimension is drawn from the rows.
+void combinations(const std::string &b) {
+    Rng rng(9);
+    const std::vector<std::optional<int64_t>> dims = {std::nullopt, 1, 2, 3};
+    const std::vector<std::optional<int64_t>> rows = {std::nullopt, 1, 3, 4, 6};
+    const std::vector<std::optional<bool>> flags = {std::nullopt, true, false};
+    int made = 0;
+    bool right = true;
+    // every combination: a polytope of the dimension asked for, or the refusal of the options
+    for (const auto &n : dims) {
+        for (const auto &m : rows) {
+            for (const auto &degenerate : flags) {
+                for (const auto &bounded : flags) {
+                    try {
+                        const Polytope P =
+                            Polytope::generate_random(rng, n, m, degenerate, bounded);
+                        right = right && (!n || P.dim() == *n) &&
+                                (!m || P.A().shape()[0] + P.Ae().shape()[0] >= 1);
+                        ++made;
+                    } catch (const Error &e) {
+                        right = right && e.id() == Error::wrong_value;
+                    }
+                }
+            }
+        }
+    }
+    check(right && made > 50, b + ": the combinations of the options");
+    // one row alone cannot bound a polytope
+    check(test::raises([&] { Polytope::generate_random(rng, 2, 1, std::nullopt, true); },
+                       Error::wrong_value),
+          b + ": one row cannot be bounded");
+}
+
 } // namespace
 
 
@@ -74,6 +110,7 @@ int main() {
     test::for_each_backend([](const std::string &b) {
         options(b);
         defaults(b);
+        combinations(b);
     });
     Rng rng(4);
     // CORA's refusals of inconsistent options

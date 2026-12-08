@@ -11,6 +11,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/cont_set.h"
+#include "cora/cont_set/fullspace/fullspace.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
@@ -18,8 +19,10 @@
 #include "cora/specification/specification.h"
 #include "testing.h"
 
+#include <algorithm>
 #include <cmath>
 #include <string>
+#include <vector>
 
 using namespace cora;
 using namespace cora::sets;
@@ -103,6 +106,26 @@ void trajectory(const std::string &b) {
           b + ": custom");
 }
 
+/// A list of specifications over a trajectory is the least of its members; a set without halfspaces
+/// and points that are no rows are refused.
+void lists_and_refusals(const std::string &b) {
+    const Specification timed = Specification::safe_set(box(0, 1, 0, 1)).with_time(1.0, 2.0);
+    const Specification unsafe = Specification::unsafe_set(box(0, 1, 0, 1));
+    const Tensor P({{0.5, 0.5}, {2.0, 0.5}, {5.0, 5.0}});
+    const std::vector<double> times = {0.0, 1.5, 3.0};
+    check(test::close(robustness(std::vector<Specification>{timed}, P, times),
+                      robustness(timed, P, times)),
+          b + ": a list of one over a trajectory");
+    check(test::close(robustness(std::vector<Specification>{timed, unsafe}, P, times),
+                      std::min(robustness(timed, P, times), robustness(unsafe, P, times))),
+          b + ": the least over a list over a trajectory");
+    check(test::raises([&] { robustness(timed, vec({0.5, 0.5})); }, Error::wrong_value),
+          b + ": a point that is no row");
+    check(test::raises([&] { robustness(Specification::safe_set(Fullspace::inf(2)), P); },
+                       Error::wrong_value),
+          b + ": a set without halfspaces");
+}
+
 } // namespace
 
 
@@ -113,6 +136,7 @@ int main() {
         values(b);
         equalities(b);
         trajectory(b);
+        lists_and_refusals(b);
     });
     return test::finish("test_specification_robustness");
 }
