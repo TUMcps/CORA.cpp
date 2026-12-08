@@ -63,6 +63,7 @@ void bind_zonotope(py::module_ &m) {
             // the simplex around it, and the matrix zonotope of its columns
             .def("simplex", &Zonotope::simplex, docs::Zonotope_simplex)
             .def("capsule", &Zonotope::capsule, docs::Zonotope_capsule)
+            .def("con_poly_zono", &Zonotope::con_poly_zono, docs::Zonotope_con_poly_zono)
             .def("ellipsoid", &Zonotope::ellipsoid, py::arg("method") = "outer:norm_bnd",
                  docs::Zonotope_ellipsoid)
             .def("poly_zonotope", &Zonotope::poly_zonotope, docs::Zonotope_poly_zonotope)

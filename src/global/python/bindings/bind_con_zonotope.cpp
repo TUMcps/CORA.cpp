@@ -153,6 +153,7 @@ void bind_con_zonotope(py::module_ &m) {
             py::arg("nr_generators") = py::none(), py::arg("nr_constraints") = py::none(),
             docs::ConZonotope_generate_random)
         // the conversions of a constrained zonotope
+        .def("con_poly_zono", &ConZonotope::con_poly_zono, docs::ConZonotope_con_poly_zono)
         .def("zonotope", &ConZonotope::zonotope, py::arg("method") = "nullSpace",
              docs::ConZonotope_zonotope)
         // the other forms of the same set

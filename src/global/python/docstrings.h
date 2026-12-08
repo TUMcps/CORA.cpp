@@ -247,36 +247,35 @@ inline constexpr const char *ConPolyZono_ConPolyZono_2 =
 
 // ConPolyZono_ConPolyZono_3
 inline constexpr const char *ConPolyZono_ConPolyZono_3 =
-    "A zonotope (its generators dependent, identity exponents), a polynomial zonotope (no "
-    "constraint), a constrained zonotope (its rows A x = b on the identity monomials) and a "
-    "box (through its zonotope, a generator per side), as CORA's conPolyZono(S).";
+    "The set of a zonotope: its generators dependent on the identity exponents, no "
+    "constraint.";
 
 // ConPolyZono_ConPolyZono_4
 inline constexpr const char *ConPolyZono_ConPolyZono_4 =
-    "The constrained polynomial zonotope of a polynomial zonotope, without constraints.";
+    "The set of a polynomial zonotope, without a constraint.";
 
 // ConPolyZono_ConPolyZono_5
 inline constexpr const char *ConPolyZono_ConPolyZono_5 =
-    "The constrained polynomial zonotope of a constrained zonotope.";
+    "The set of a constrained zonotope: its rows A x = b on the identity monomials.";
 
 // ConPolyZono_ConPolyZono_6
 inline constexpr const char *ConPolyZono_ConPolyZono_6 =
-    "The constrained polynomial zonotope of a box.";
+    "The set of a box: its zonotope with a generator per side, no constraint.";
 
 // ConPolyZono_b
 inline constexpr const char *ConPolyZono_b = "The offset b of the constraints A x^R = b.";
 
 // ConPolyZono_c
-inline constexpr const char *ConPolyZono_c = "CORA's fields c, G, E, GI, id, A, b and EC.";
+inline constexpr const char *ConPolyZono_c = "The center c (n).";
 
 // ConPolyZono_cart_prod
 inline constexpr const char *ConPolyZono_cart_prod =
-    "The Cartesian product, each set on its own factors (CORA's cartProd).";
+    "The Cartesian product, each set on its own factors.";
 
 // ConPolyZono_compact
 inline constexpr const char *ConPolyZono_compact =
     "The generators of equal exponents merged, then the monomials, then the factors no block "
-    "reads dropped (CORA's compact_ \"all\", CORALean's order); tol is checked and unused.";
+    "reads dropped; tol is checked and unused.";
 
 // ConPolyZono_constraints
 inline constexpr const char *ConPolyZono_constraints =
@@ -284,66 +283,63 @@ inline constexpr const char *ConPolyZono_constraints =
 
 // ConPolyZono_convex_hull
 inline constexpr const char *ConPolyZono_convex_hull =
-    "The convex hull (CORA's convHull_): n + 1 weighted copies of the linear combination, the "
+    "A set that holds the convex hull: n + 1 weighted copies of the linear combination, the "
     "weights summing to one; the independent generators are made dependent first.";
 
 // ConPolyZono_dependent
 inline constexpr const char *ConPolyZono_dependent =
-    "The independent generators as dependent ones on new factors (CORALean's dependent).";
+    "The independent generators as dependent ones on new factors.";
 
 // ConPolyZono_empty
 inline constexpr const char *ConPolyZono_empty =
-    "The empty set of dimension n, as a constrained polynomial zonotope.";
+    "The empty set of dimension n: the constraint 0 = 1.";
 
 // ConPolyZono_exact_plus
 inline constexpr const char *ConPolyZono_exact_plus =
-    "The sum over the same factors (CORA's exactPlus): both sets have the identifiers of this "
-    "one and the same constraint; the generators join.";
+    "The sum over the same factors: both sets have the identifiers of this one and the same "
+    "constraint; the generators join.";
 
 // ConPolyZono_get_subset
 inline constexpr const char *ConPolyZono_get_subset =
     "The set at the factor id restricted to val, a sub-box of [-1, 1]: the factor becomes "
-    "center + radius * a in the generators and in the rows (CORA's getSubset).";
+    "center + radius * a in the generators and in the rows.";
 
 // ConPolyZono_intersect
 inline constexpr const char *ConPolyZono_intersect =
-    "The intersection (CORA's and_): the independent generators become dependent, and the "
-    "rows G1 a1 - G2 a2 = c2 - c1 pin the two points together (CORALean's intersection).";
+    "The intersection: the independent generators become dependent, and the rows G1 a1 - G2 "
+    "a2 = c2 - c1 pin the two points together.";
 
 // ConPolyZono_isequal
 inline constexpr const char *ConPolyZono_isequal =
-    "Whether the stored data agree within tol, field by field (CORA's isequal at tol 0).";
+    "Whether the stored data agree within tol, field by field.";
 
 // ConPolyZono_linear_combination
 inline constexpr const char *ConPolyZono_linear_combination =
-    "The points (1 - t)/2 x + (1 + t)/2 y, x in this set, y in S (CORA's linComb).";
+    "The points (1 + t)/2 x + (1 - t)/2 y, x in this set, y in S, t in [-1, 1].";
 
 // ConPolyZono_linear_map
 inline constexpr const char *ConPolyZono_linear_map =
     "M * cPZ for a matrix M (k, n): exact, the constraint stays.";
 
 // ConPolyZono_origin
-inline constexpr const char *ConPolyZono_origin =
-    "The set {0} and the empty set (the row 0 = 1) of n dimensions.";
+inline constexpr const char *ConPolyZono_origin = "The set {0} of n dimensions.";
 
 // ConPolyZono_plus
 inline constexpr const char *ConPolyZono_plus =
     "The Minkowski sum: with a constrained polynomial zonotope its factors and constraint "
-    "join on blocks; a zonotope or a point (n) joins the independent part (CORA's plus).";
+    "join on blocks.";
 
 // ConPolyZono_poly_part
-inline constexpr const char *ConPolyZono_poly_part =
-    "The parts: the polynomial zonotope and the constraint.";
+inline constexpr const char *ConPolyZono_poly_part = "The polynomial zonotope part of the set.";
 
 // ConPolyZono_poly_zonotope
 inline constexpr const char *ConPolyZono_poly_zonotope =
-    "The set without its constraint (CORALean's polyZonotope, a superset).";
+    "The set without its constraint, a superset.";
 
 // ConPolyZono_reduce
 inline constexpr const char *ConPolyZono_reduce =
-    "At most order * n generators (CORA's reduce \"girard\"): compact, then the generators of "
-    "the two blocks ranked by ||g||_1 - ||g||_inf; the (order - 1) n first stay, the rest is "
-    "a box.";
+    "At most order * n generators: compact, then the generators of the two blocks ranked by "
+    "||g||_1 - ||g||_inf; the (order - 1) n first stay, the rest is a box.";
 
 // ConPolyZono_representsa
 inline constexpr const char *ConPolyZono_representsa =
@@ -354,21 +350,21 @@ inline constexpr const char *ConPolyZono_representsa =
 // ConPolyZono_split
 inline constexpr const char *ConPolyZono_split =
     "The halves of the box I (default: interval()) along coordinate dim, each intersected "
-    "with the set (CORA's split at one dimension).";
+    "with the set.";
 
 // ConPolyZono_split_dep_factor
 inline constexpr const char *ConPolyZono_split_dep_factor =
-    "The halves a in [-1, 0] and [0, 1] of the factor id (CORA's splitDepFactor).";
+    "The halves a in [-1, 0] and [0, 1] of the factor id.";
 
 // ConPolyZono_split_longest_gen
 inline constexpr const char *ConPolyZono_split_longest_gen =
-    "The halves along the factor of the largest summed squared length (CORA's "
-    "splitLongestGen); a set without factors twice.";
+    "The halves along the factor of the largest summed squared length; a set without factors "
+    "twice.";
 
 // ConPolyZono_zonotope
 inline constexpr const char *ConPolyZono_zonotope =
     "A zonotope that holds the set: the dependent and the independent generators side by "
-    "side, the constraint dropped (CORALean's zonotope).";
+    "side, the constraint dropped.";
 
 // ConZonotope
 inline constexpr const char *ConZonotope =
@@ -426,6 +422,12 @@ inline constexpr const char *ConZonotope_compact =
 // ConZonotope_con_intersect
 inline constexpr const char *ConZonotope_con_intersect =
     "The points of this set whose image under M (n2, n) is in cz2: exact.";
+
+// ConZonotope_con_poly_zono
+inline constexpr const char *ConZonotope_con_poly_zono =
+    "The set as a constrained polynomial zonotope: the generators are dependent with the "
+    "identity as exponents, and the rows A x = b stand on the monomials of degree 1. Not a "
+    "batch.";
 
 // ConZonotope_contains
 inline constexpr const char *ConZonotope_contains =
@@ -1499,6 +1501,11 @@ inline constexpr const char *Interval_cat =
     "The intervals joined along dim (1: stacked, 2: side by side); boxes are columns, so dim "
     "1 joins boxes into a box.";
 
+// Interval_con_poly_zono
+inline constexpr const char *Interval_con_poly_zono =
+    "The box as a constrained polynomial zonotope: the zonotope of the box with one generator "
+    "per side, each on a factor of its own, no constraint. Not empty, not an interval matrix.";
+
 // Interval_contains
 inline constexpr const char *Interval_contains =
     "Whether the point p (..., n), or the matrix p (..., r, c) of an interval matrix, is in "
@@ -1699,6 +1706,12 @@ inline constexpr const char *Interval_partition =
 
 // Interval_plus
 inline constexpr const char *Interval_plus = "The Minkowski sum: the bounds add.";
+
+// Interval_polytope
+inline constexpr const char *Interval_polytope =
+    "The polytope of the halfspaces x <= sup and -x <= -inf, without the rows of an infinite "
+    "offset; the empty box gives the empty polytope. An interval matrix is "
+    "Error::wrong_value.";
 
 // Interval_power
 inline constexpr const char *Interval_power =
@@ -2716,69 +2729,66 @@ inline constexpr const char *PolyZonotope =
 
 // PolyZonotope_PolyZonotope
 inline constexpr const char *PolyZonotope_PolyZonotope =
-    "The polynomial zonotope of another set class: CORA defines them by vertices or Taylor "
-    "models, Error::not_supported.";
-
-// PolyZonotope_PolyZonotope_10
-inline constexpr const char *PolyZonotope_PolyZonotope_10 =
-    "The box as a polynomial zonotope with one dependent generator per dimension.";
-
-// PolyZonotope_PolyZonotope_2
-inline constexpr const char *PolyZonotope_PolyZonotope_2 =
-    "The polynomial zonotope that holds a capsule.";
-
-// PolyZonotope_PolyZonotope_3
-inline constexpr const char *PolyZonotope_PolyZonotope_3 =
-    "The polynomial zonotope that holds an ellipsoid.";
-
-// PolyZonotope_PolyZonotope_4
-inline constexpr const char *PolyZonotope_PolyZonotope_4 =
-    "The polynomial zonotope that holds a polytope.";
-
-// PolyZonotope_PolyZonotope_5
-inline constexpr const char *PolyZonotope_PolyZonotope_5 =
-    "The polynomial zonotope that holds a zonotope bundle.";
-
-// PolyZonotope_PolyZonotope_6
-inline constexpr const char *PolyZonotope_PolyZonotope_6 =
     "The set of the center c (n), the dependent generator rows G (h, n) with the exponents E "
     "of the factors id (p identifiers), and the independent generator rows GI (q, n).";
 
+// PolyZonotope_PolyZonotope_10
+inline constexpr const char *PolyZonotope_PolyZonotope_10 =
+    "Refused with Error::not_supported: the conversion goes through the vertices.";
+
+// PolyZonotope_PolyZonotope_2
+inline constexpr const char *PolyZonotope_PolyZonotope_2 =
+    "The same set for dependent generators whose exponents are distinct: they are not merged; "
+    "zero generators are dropped.";
+
+// PolyZonotope_PolyZonotope_3
+inline constexpr const char *PolyZonotope_PolyZonotope_3 =
+    "The set with its generators exactly as given: equal exponents stay apart, and zero "
+    "generators stay, dependent and independent.";
+
+// PolyZonotope_PolyZonotope_4
+inline constexpr const char *PolyZonotope_PolyZonotope_4 =
+    "The zonotope as a polynomial zonotope: its generators are dependent, E = I, and the "
+    "identifiers are 1, 2, ...";
+
+// PolyZonotope_PolyZonotope_5
+inline constexpr const char *PolyZonotope_PolyZonotope_5 =
+    "The box as a polynomial zonotope: the one of its zonotope.";
+
+// PolyZonotope_PolyZonotope_6
+inline constexpr const char *PolyZonotope_PolyZonotope_6 =
+    "Refused with Error::not_supported: the conversion goes through the vertices.";
+
 // PolyZonotope_PolyZonotope_9
 inline constexpr const char *PolyZonotope_PolyZonotope_9 =
-    "The zonotope as a polynomial zonotope: its generators are dependent, E = I (CORA's "
-    "polyZonotope(Z)); the identifiers are 1, 2, ...";
+    "Refused with Error::not_supported: the conversion goes through the vertices.";
 
 // PolyZonotope_cart_prod
 inline constexpr const char *PolyZonotope_cart_prod =
-    "The Cartesian product with a zonotope (CORA's cartProd): its generators are independent.";
+    "The Cartesian product with a zonotope: its generators are independent.";
 
 // PolyZonotope_center
-inline constexpr const char *PolyZonotope_center =
-    "The center c (n) and the generator rows G (h, n) and GI (q, n).";
+inline constexpr const char *PolyZonotope_center = "The center c (n).";
 
 // PolyZonotope_compact
 inline constexpr const char *PolyZonotope_compact =
-    "The set without the generators that are zero and the factors that no generator uses "
-    "(CORA's compact_ \"all\", whose exponent merging the constructor does). The only method is "
-    "\"all\" (the default); tol is checked and unused.";
+    "The set without the constant and zero generators and the factors that no generator uses. "
+    "The only method is \"all\" (the default); tol is checked and unused.";
 
 // PolyZonotope_compact_gens
 inline constexpr const char *PolyZonotope_compact_gens =
     "The dependent generators of equal exponents added into the one of the least index, the "
-    "sum from the last column to the first (CORALean's compactGens); no zero generator is "
-    "dropped.";
+    "sum from the last to the first; no zero generator is dropped.";
 
 // PolyZonotope_convex_hull
 inline constexpr const char *PolyZonotope_convex_hull =
-    "A polynomial zonotope that contains the segments between two points of the set (CORA's "
-    "convHull_ of one argument: linear_combination with itself, no hull in general) or the "
-    "union of this set and S (CORA's convHull_ of two): the chords of each set, those with "
-    "each other.";
+    "A polynomial zonotope that contains the segments between two points of the set (the "
+    "linear combination of the set with itself): no convex hull in general.";
 
 // PolyZonotope_convex_hull_2
 inline constexpr const char *PolyZonotope_convex_hull_2 =
-    "The convex hull with a polynomial zonotope.";
+    "A polynomial zonotope that contains the convex hull of this set and the polynomial "
+    "zonotope S: the chords of each set, and those between the two.";
 
 // PolyZonotope_convex_hull_3
 inline constexpr const char *PolyZonotope_convex_hull_3 = "The convex hull with a zonotope.";
@@ -2788,66 +2798,63 @@ inline constexpr const char *PolyZonotope_convex_hull_4 = "The convex hull with 
 
 // PolyZonotope_cubic_map
 inline constexpr const char *PolyZonotope_cubic_map =
-    "The image of z_i = sum_k x_k (x' T[i][k] x) (CORA's cubMap), exact over the factors: one "
-    "generator per ordered triple of generators. ind[i] lists the k that enter output i "
-    "(default: all).";
+    "The image of z_i = sum_k x_k (x' T[i][k] x), exact over the factors: one generator per "
+    "ordered triple of generators. ind[i] lists the k that enter output i (default: all).";
 
 // PolyZonotope_empty
 inline constexpr const char *PolyZonotope_empty =
-    "CORA's empty: a polynomial zonotope has no empty member here (CORALean's wrapper holds "
-    "it), Error::not_supported.";
+    "A polynomial zonotope has no empty member: Error::not_supported.";
 
 // PolyZonotope_enclose
 inline constexpr const char *PolyZonotope_enclose =
-    "A polynomial zonotope that contains the segments between the points of this set and of S "
-    "(CORA's enclose): the convex hull, with one new factor.";
+    "A polynomial zonotope that contains the segments between the points of this set and of "
+    "S: the factors of both, with one new factor.";
 
 // PolyZonotope_exact_plus
 inline constexpr const char *PolyZonotope_exact_plus =
-    "The sum in which equal identifiers are the same factor (CORA's exactPlus): the "
-    "dependency between the summands stays, a subset of the plus.";
+    "The sum in which equal identifiers are the same factor: the dependency between the "
+    "summands stays, a subset of the plus.";
 
 // PolyZonotope_exponents
 inline constexpr const char *PolyZonotope_exponents =
     "The exponent matrix E of the dependent generators.";
 
 // PolyZonotope_generators
-inline constexpr const char *PolyZonotope_generators = "The dependent generators G, one per row.";
+inline constexpr const char *PolyZonotope_generators =
+    "The dependent generators G (h, n), one per row.";
 
 // PolyZonotope_get_subset
 inline constexpr const char *PolyZonotope_get_subset =
-    "The subset in which the factors ids take the values val (CORA's getSubset): the factors "
-    "leave the set; a set without generators is the point, as a PolyZonotope. Unknown "
-    "identifiers are Error::wrong_value.";
+    "The subset in which the factors ids take the values val: the factors leave the set; a "
+    "set without generators is the point, as a PolyZonotope. A missing identifier is "
+    "Error::wrong_value.";
 
 // PolyZonotope_ids
 inline constexpr const char *PolyZonotope_ids = "The identifiers of the factors.";
 
 // PolyZonotope_independent_generators
 inline constexpr const char *PolyZonotope_independent_generators =
-    "The independent generators GI, one per row.";
+    "The independent generators GI (q, n), one per row.";
 
 // PolyZonotope_is_intersecting_2
 inline constexpr const char *PolyZonotope_is_intersecting_2 =
-    "Whether the set intersects the polytope P, by the method.";
+    "Whether the set may meet the polytope P; both methods give the same answer.";
 
 // PolyZonotope_isequal
 inline constexpr const char *PolyZonotope_isequal =
-    "Whether the set equals S up to tol (CORA's isequal): both compacted, the identifiers "
-    "aligned, the generators compared up to order (the independent ones also up to sign). A "
-    "zonotope or a box is compared as a polynomial zonotope; another dimension is false.";
+    "Whether the set has the data of S up to tol: both compacted, the identifiers aligned, "
+    "the generators compared up to order (the independent ones also up to sign).";
 
 // PolyZonotope_jacobian
 inline constexpr const char *PolyZonotope_jacobian =
     "The derivative of the dependent part along each factor in ids (default: all), as a "
-    "polynomial zonotope over the same identifiers (CORA's jacobian): E[k, i] times generator "
-    "i with the exponent of k lowered by one, center 0.";
+    "polynomial zonotope over the same identifiers: E[j][k] times generator j, exponent k - "
+    "1.";
 
 // PolyZonotope_linear_combination
 inline constexpr const char *PolyZonotope_linear_combination =
-    "The set of the points (1 - t)/2 x + (1 + t)/2 y, t in [-1, 1], x in this set, y in S "
-    "(CORA's linComb): the factors of the two sets side by side, one new factor t. A zonotope "
-    "or a box is taken as a polynomial zonotope.";
+    "The set of the points (1 + t)/2 x + (1 - t)/2 y, t in [-1, 1], x in this set, y in S: "
+    "the factors of the two sets side by side, one new factor t.";
 
 // PolyZonotope_linear_combination_2
 inline constexpr const char *PolyZonotope_linear_combination_2 =
@@ -2864,130 +2871,117 @@ inline constexpr const char *PolyZonotope_linear_map =
 // PolyZonotope_matrix_map
 inline constexpr const char *PolyZonotope_matrix_map =
     "The product of two matrix-valued sets, this one n x k and S k x m, each stored column by "
-    "column (CORA's matMap): exact over the shared factors, the products of independent "
-    "factors are new independent generators.";
+    "column: exact over the shared factors; products of independent factors are new "
+    "generators.";
 
 // PolyZonotope_no_indep
 inline constexpr const char *PolyZonotope_no_indep =
-    "The set without its independent generators (CORA's noIndep): a subset.";
+    "The set without its independent generators: a subset.";
 
 // PolyZonotope_num_dependent
-inline constexpr const char *PolyZonotope_num_dependent =
-    "The number of dependent generators and of factors.";
+inline constexpr const char *PolyZonotope_num_dependent = "The number h of dependent generators.";
 
 // PolyZonotope_num_factors
-inline constexpr const char *PolyZonotope_num_factors = "The number of factors.";
+inline constexpr const char *PolyZonotope_num_factors = "The number p of factors.";
 
 // PolyZonotope_only_id
 inline constexpr const char *PolyZonotope_only_id =
     "The part that depends on the factors ids alone (with the center) and the remainder (with "
-    "the independent generators), whose sum is this set (CORA's onlyId).";
+    "the independent generators), whose sum is this set.";
 
 // PolyZonotope_origin
-inline constexpr const char *PolyZonotope_origin =
-    "The set {0} of n dimensions (CORA's polyZonotope.origin).";
+inline constexpr const char *PolyZonotope_origin = "The set {0} of n dimensions.";
 
 // PolyZonotope_outer_approx
 inline constexpr const char *PolyZonotope_outer_approx =
-    "A polynomial zonotope with the small dependent generators boxed (CORA's outerApprox): "
-    "those that depend on a factor outside ids, sorted by size, while their sum stays within "
-    "tol times the largest generator; they leave the dependent part and join the independent "
-    "box.";
+    "A polynomial zonotope with the small dependent generators boxed: those that depend on a "
+    "factor outside ids, shortest first, while their sum stays within tol times the largest.";
 
 // PolyZonotope_part_zonotope
 inline constexpr const char *PolyZonotope_part_zonotope =
     "A polynomial zonotope that contains the set, whose dependent generators are grouped by "
-    "the exponents of the factors ids, each group (except the constant one) on a new factor "
-    "(CORA's partZonotope). The chosen factors stay with zero exponents.";
+    "the exponents of the factors ids, each group (except the constant one) on a new factor.";
 
 // PolyZonotope_plus
 inline constexpr const char *PolyZonotope_plus =
-    "The Minkowski sum with a zonotope, a box or a point (n, 1): they join the independent "
-    "part.";
+    "The Minkowski sum with a zonotope, a box or a point (n): they join the independent part.";
 
 // PolyZonotope_polynomial_map
 inline constexpr const char *PolyZonotope_polynomial_map =
-    "The image of the polynomial z_i = sum_t coeff(i, t) prod_j x_j^E[t][j] (CORA's polyMap): "
-    "coeff (m, T), one exponent vector per term. The independent part becomes dependent "
-    "(docs/cora-differences.md).";
+    "The image of the polynomial z_i = sum_t coeff(i, t) prod_j x_j^E[t][j]: coeff (m, T), "
+    "one exponent vector per term. The independent part becomes dependent.";
 
 // PolyZonotope_quad_map
 inline constexpr const char *PolyZonotope_quad_map =
-    "The image of the quadratic map z_i = x' Q[i] x (CORA's quadMap(pZ, Q)): the dependent "
-    "part is exact (all products of two generators), the independent part is enclosed.";
+    "The image of the quadratic map z_i = x' Q[i] x: the dependent part is exact (all "
+    "products of two generators), the independent part is enclosed.";
 
 // PolyZonotope_reduce
 inline constexpr const char *PolyZonotope_reduce =
-    "A polynomial zonotope of at most order * n generators that contains this one (CORA's "
-    "reduce with \"girard\"): the longest generators stay, the others become a zonotope that is "
-    "reduced to order 1 and joins the independent part. Not \"adaptive\" "
-    "(docs/cora-differences.md).";
+    "A polynomial zonotope of at most order * n generators that contains this one: the "
+    "longest generators stay, the others become a zonotope of order 1 that joins the "
+    "independent part.";
 
 // PolyZonotope_replace_id
 inline constexpr const char *PolyZonotope_replace_id =
-    "The set with the identifiers old_ids renamed to new_ids (CORA's replaceId): factors that "
-    "get the same identifier merge, their exponents add. Without old_ids all identifiers are "
-    "renamed.";
+    "The set with the identifiers old_ids renamed to new_ids: factors that get the same "
+    "identifier merge, their exponents add.";
 
 // PolyZonotope_representsa
 inline constexpr const char *PolyZonotope_representsa =
-    "Whether the set is also of the CORA type (CORA's representsa_), judged on the compact "
-    "set; the converted set is not returned. The vertex test of \"polytope\", \"conZonotope\" and "
-    "\"zonoBundle\" for a set that is no zonotope is Error::not_supported.";
+    "Whether the set is also of the class type, judged on the compact set; the converted set "
+    "is not returned. The vertex test of \"polytope\", \"conZonotope\" and \"zonoBundle\" for a "
+    "set "
+    "that is no zonotope is Error::not_supported.";
 
 // PolyZonotope_resolve
 inline constexpr const char *PolyZonotope_resolve =
-    "The factors ids (default: all) set to the values x (CORA's resolve): constants move to "
-    "the center, equal exponents merge. A set without generators is a point, as a "
-    "PolyZonotope here.";
+    "The factors ids (default: all) set to the values x: constants move to the center, equal "
+    "exponents merge. A set without generators is a point, as a PolyZonotope.";
 
 // PolyZonotope_restore_id
 inline constexpr const char *PolyZonotope_restore_id =
-    "The set with the factors ids that it lacks added, unused (CORA's restoreId): their "
-    "exponents are 0. Repeated identifiers in ids are Error::wrong_value.";
+    "The set with the factors ids that it lacks added, unused: their exponents are 0. A "
+    "repeated identifier is Error::wrong_value.";
 
 // PolyZonotope_restructure
 inline constexpr const char *PolyZonotope_restructure =
-    "A polynomial zonotope that contains the set and has no independent generators "
-    "(CORALean's restructure): the independent part is boxed to one generator per coordinate, "
-    "made dependent.";
+    "A polynomial zonotope that contains the set and has no independent generators: the "
+    "independent part is boxed to one generator per coordinate, made dependent.";
 
 // PolyZonotope_rm_id
 inline constexpr const char *PolyZonotope_rm_id =
-    "The set without the factors ids (CORA's rmId): the factors are fixed to 1 and equal "
-    "generators merge. An identifier the set lacks is Error::wrong_value (CORA ignores it).";
+    "The set without the factors ids: the factors are fixed to 1 and equal generators merge. "
+    "An identifier the set lacks is Error::wrong_value.";
 
 // PolyZonotope_split_dep_factor
 inline constexpr const char *PolyZonotope_split_dep_factor =
-    "The halves along the factor with the identifier id (CORA's splitDepFactor): alpha "
-    "becomes (alpha +- 1) / 2, so the halves cover the set and have the identifiers of this "
-    "one.";
+    "The halves along the factor with the identifier id: alpha becomes (alpha +- 1) / 2, so "
+    "the halves cover the set and have the identifiers of this one.";
 
 // PolyZonotope_split_longest_gen
 inline constexpr const char *PolyZonotope_split_longest_gen =
-    "The halves along the factor of the exponent largest in the longest dependent generator "
-    "(CORA's splitLongestGen).";
+    "The halves along the factor of the largest exponent in the longest dependent generator.";
 
 // PolyZonotope_stack
 inline constexpr const char *PolyZonotope_stack =
-    "The sets one below the other, in pairs, shared identifiers staying one factor (CORA's "
-    "stack).";
+    "The sets one below the other, in pairs, shared identifiers staying one factor.";
 
 // PolyZonotope_subs
 inline constexpr const char *PolyZonotope_subs =
     "The factors ids (default: all) replaced by the coordinates of inner, polynomials in its "
-    "own factors, which are the same where the identifiers are (CORA's subs); inner has no "
-    "independent generators.";
+    "own factors, which are the same where the identifiers are; inner has no independent "
+    "generators.";
 
 // PolyZonotope_sum
 inline constexpr const char *PolyZonotope_sum =
-    "The sum with polynomial zonotopes whose factors are the same where the identifiers are "
-    "(CORA's sum): the centers add, the generators join over the union of the identifiers.";
+    "The sum with polynomial zonotopes whose factors are the same where the identifiers are: "
+    "the centers add, the generators join over the union of the identifiers.";
 
 // PolyZonotope_zonotope
 inline constexpr const char *PolyZonotope_zonotope =
-    "A zonotope that contains the set (CORA's zonotope): a generator with only even exponents "
-    "is a half-length generator and moves half of itself to the center.";
+    "A zonotope that contains the set: a generator with only even exponents reaches [0, 1] of "
+    "its length, so half of it moves to the center; constants join the center.";
 
 // Polygon
 inline constexpr const char *Polygon =
@@ -3695,7 +3689,8 @@ inline constexpr const char *Taylm =
 
 // Taylm_bounds
 inline constexpr const char *Taylm_bounds =
-    "The bounds of the model over its variables (CORA's interval with method \"int\").";
+    "The bounds of the model over its variables: the remainder plus the bounds of the "
+    "monomials.";
 
 // Taylm_constant
 inline constexpr const char *Taylm_constant = "The constant c in `vars` variables.";
@@ -3708,7 +3703,7 @@ inline constexpr const char *Taylm_evaluate =
 // Taylm_from_interval
 inline constexpr const char *Taylm_from_interval =
     "The models x_i = mid + rad a_i of the coordinates of the box (finite bounds, one "
-    "variable per coordinate), CORA's taylm(interval).";
+    "variable per coordinate).";
 
 // Taylm_from_range
 inline constexpr const char *Taylm_from_range =
@@ -3718,10 +3713,10 @@ inline constexpr const char *Taylm_from_range =
 // Taylm_from_zonotope
 inline constexpr const char *Taylm_from_zonotope =
     "The models c_i + G(i, :) a of the coordinates of the zonotope (one variable per "
-    "generator), CORA's taylm(zonotope).";
+    "generator).";
 
 // Taylm_interval
-inline constexpr const char *Taylm_interval = "The same as a box of one dimension.";
+inline constexpr const char *Taylm_interval = "The same bounds as a box of one dimension.";
 
 // Taylm_max_order
 inline constexpr const char *Taylm_max_order = "The largest order of a term.";
@@ -3736,27 +3731,25 @@ inline constexpr const char *Taylm_minus_2 = "The model minus a number.";
 inline constexpr const char *Taylm_num_vars = "The number of variables.";
 
 // Taylm_plus
-inline constexpr const char *Taylm_plus =
-    "The sum and the difference with a model of the same variables, and with a number.";
+inline constexpr const char *Taylm_plus = "The sum with a model of the same variables.";
 
 // Taylm_plus_2
-inline constexpr const char *Taylm_plus_2 = "The model plus a number.";
+inline constexpr const char *Taylm_plus_2 = "The sum with a number.";
 
 // Taylm_power
 inline constexpr const char *Taylm_power =
-    "The n-th power for an integer n >= 0 (CORA's power/mpower), by repeated products.";
+    "The n-th power for an integer n >= 0, by repeated products.";
 
 // Taylm_times
 inline constexpr const char *Taylm_times =
-    "The product with a model of the same variables, and with a number: the terms above "
-    "max_order and the remainders go to the remainder.";
+    "The product with a model of the same variables: the terms above max_order and the "
+    "remainders go to the remainder.";
 
 // Taylm_times_2
 inline constexpr const char *Taylm_times_2 = "The model scaled by a number.";
 
 // Taylm_uminus
-inline constexpr const char *Taylm_uminus =
-    "The negated model (CORA's uminus) and the model itself (CORA's uplus).";
+inline constexpr const char *Taylm_uminus = "The negated model.";
 
 // Td3Agent
 inline constexpr const char *Td3Agent =
@@ -3918,12 +3911,10 @@ inline constexpr const char *ZonoBundle =
 
 // ZonoBundle_ZonoBundle
 inline constexpr const char *ZonoBundle_ZonoBundle =
-    "The intersection of the zonotopes (CORA's zonoBundle(list)): at least one, of one "
-    "dimension and one batch shape.";
+    "The intersection of the zonotopes: at least one, of one dimension and one batch shape.";
 
 // ZonoBundle_ZonoBundle_2
-inline constexpr const char *ZonoBundle_ZonoBundle_2 =
-    "The bundle of a constrained zonotope or a polytope (CORA's zonoBundle(S)).";
+inline constexpr const char *ZonoBundle_ZonoBundle_2 = "The bundle of a constrained zonotope.";
 
 // ZonoBundle_ZonoBundle_3
 inline constexpr const char *ZonoBundle_ZonoBundle_3 =
@@ -3937,18 +3928,17 @@ inline constexpr const char *ZonoBundle_cart_prod =
 // ZonoBundle_con_zonotope
 inline constexpr const char *ZonoBundle_con_zonotope =
     "The same set as a constrained zonotope: the first member intersected exactly with the "
-    "others in order (CORA's conZonotope(bundle)).";
+    "others in order.";
 
 // ZonoBundle_contains
 inline constexpr const char *ZonoBundle_contains =
-    "Whether the bundle contains points (..., n) (all), a zonotope, a box or a bundle, up to "
-    "tol. method \"exact\", \"exact:zonotope\", \"exact:polytope\" (the polytope of the bundle) or "
-    "\"approx\" (as \"exact\" for points only); not a batch.";
+    "Whether the bundle contains points (..., n) (all), up to tol. The method is \"exact\", "
+    "\"exact:zonotope\", \"exact:polytope\" (the polytope of the bundle) or \"approx\" (as "
+    "\"exact\"); not a batch.";
 
 // ZonoBundle_empty
 inline constexpr const char *ZonoBundle_empty =
-    "The empty set of n >= 1 dimensions: the zonotopes {0} and {e_1}, which share no point. "
-    "CORA's has one zonotope whose center has no column.";
+    "The empty set of n >= 1 dimensions: the zonotopes {0} and {e_1}, which share no point.";
 
 // ZonoBundle_enclose
 inline constexpr const char *ZonoBundle_enclose =
@@ -3961,20 +3951,17 @@ inline constexpr const char *ZonoBundle_enclose_3 =
 
 // ZonoBundle_generate_random
 inline constexpr const char *ZonoBundle_generate_random =
-    "A random bundle, as CORA's generateRandom: dimension (default 1..10) and nr_zonotopes "
-    "(default 2..5), all members random zonotopes about one center, each moved so that the "
-    "center stays inside.";
+    "A random bundle: dimension (default 1..10) and nr_zonotopes (default 2..5), all members "
+    "random zonotopes about one center, each moved so that the center stays inside.";
 
 // ZonoBundle_intersect
 inline constexpr const char *ZonoBundle_intersect =
-    "The intersection with a bundle, a zonotope or a box (CORA's and_): exact, the members of "
-    "both.";
+    "The intersection with a bundle: exact, the members of both.";
 
 // ZonoBundle_is_intersecting
 inline constexpr const char *ZonoBundle_is_intersecting =
-    "Whether the bundle meets a bundle, a zonotope, a box or points (..., n) (all inside). "
-    "Type \"exact\" asks whether the bundle of both is empty; \"approx\" tests the boxes, S's "
-    "enlarged by tol. Not a batch; tol is used for points and \"approx\" only (as CORA).";
+    "Whether the bundle meets a bundle. Method \"exact\" asks whether the bundle of both is "
+    "empty; \"approx\" tests the boxes, S's enlarged by tol. Not a batch.";
 
 // ZonoBundle_isequal
 inline constexpr const char *ZonoBundle_isequal =
@@ -3983,29 +3970,26 @@ inline constexpr const char *ZonoBundle_isequal =
 
 // ZonoBundle_linear_map
 inline constexpr const char *ZonoBundle_linear_map =
-    "M * bundle for a matrix M (..., k, n) (CORA's mtimes): every member mapped, an "
-    "enclosure.";
+    "M * bundle for a matrix M (..., k, n): every member mapped, an enclosure.";
 
 // ZonoBundle_origin
 inline constexpr const char *ZonoBundle_origin =
-    "The origin {0} in n >= 1 dimensions: one member without generators (CORA's origin).";
+    "The origin {0} in n >= 1 dimensions: one member without generators.";
 
 // ZonoBundle_parallel_sets
 inline constexpr const char *ZonoBundle_parallel_sets = "The number of zonotopes in the bundle.";
 
 // ZonoBundle_plus
 inline constexpr const char *ZonoBundle_plus =
-    "The Minkowski sum with a point v (..., n), a zonotope, a box or a bundle: every member "
-    "plus every member of S (k1 k2 members, Althoff and Krogh, CDC 2011, Prop. 2: an "
-    "enclosure; CORA adds the box of a bundle S, docs/cora-differences.md).";
+    "The Minkowski sum with a point v (..., n): every member moved.";
 
 // ZonoBundle_polytope
 inline constexpr const char *ZonoBundle_polytope =
-    "The halfspace form: the intersection of the polytopes of the members (CORA's polytope).";
+    "The halfspace form: the intersection of the polytopes of the members.";
 
 // ZonoBundle_quad_map
 inline constexpr const char *ZonoBundle_quad_map =
-    "An enclosure of {(x' Q_i x)_i | x in bundle}: every member's quad_map (CORA's quadMap).";
+    "An enclosure of {(x' Q_i x)_i | x in bundle}: every member's quad_map.";
 
 // ZonoBundle_rand_point
 inline constexpr const char *ZonoBundle_rand_point =
@@ -4014,39 +3998,38 @@ inline constexpr const char *ZonoBundle_rand_point =
 
 // ZonoBundle_reduce
 inline constexpr const char *ZonoBundle_reduce =
-    "Every member reduced to at most order * n generators (CORA's reduce), method \"girard\".";
+    "Every member reduced to at most order * n generators, method \"girard\".";
 
 // ZonoBundle_replace
 inline constexpr const char *ZonoBundle_replace =
-    "The bundle with member `index` (0-based) replaced by Z (CORA's replace).";
+    "The bundle with member `index` (0-based) replaced by Z.";
 
 // ZonoBundle_representsa
 inline constexpr const char *ZonoBundle_representsa =
-    "Whether the bundle is also a set of the CORA type (\"origin\", \"interval\", \"emptySet\", "
+    "Whether the bundle is also a set of the class type (\"origin\", \"interval\", \"emptySet\", "
     "\"conZonotope\", \"polytope\", ...); the converted set is not returned. Not a batch.";
 
 // ZonoBundle_split
 inline constexpr const char *ZonoBundle_split =
-    "The two sets (CORA's split(zB, N)) cut at the middle of coordinate N (0-based) of the "
-    "box around the bundle: the intersections with the two halves of the box; and for every "
-    "coordinate (split(zB)). Not a batch.";
+    "The two sets cut at the middle of coordinate N (0-based) of the box around the bundle: "
+    "the intersections with the two halves of the box. Not a batch.";
 
 // ZonoBundle_split_2
-inline constexpr const char *ZonoBundle_split_2 = "The two bundles that halve it.";
+inline constexpr const char *ZonoBundle_split_2 = "The pair of halves for every coordinate.";
 
 // ZonoBundle_unite
 inline constexpr const char *ZonoBundle_unite =
-    "An enclosure of the union with a bundle, a zonotope or a box (CORA's or): the union of "
-    "the constrained zonotopes (ConZonotope::unite), as a bundle. Not a batch.";
+    "An enclosure of the union with a bundle: the union of the constrained zonotopes "
+    "(ConZonotope::unite), as a bundle. Not a batch.";
 
 // ZonoBundle_zonotope
 inline constexpr const char *ZonoBundle_zonotope =
-    "The member of least volume, the product of the sums of |G| per row (CORA's zonotope): an "
-    "enclosure of the bundle. Not a batch.";
+    "The member of least volume, the product of the sums of |G| per row: an enclosure of the "
+    "bundle. Not a batch.";
 
 // ZonoBundle_zonotopes
 inline constexpr const char *ZonoBundle_zonotopes =
-    "The members (CORA's Z) and their number (CORA's parallelSets).";
+    "The members, the zonotopes whose intersection is the set.";
 
 // Zonotope
 inline constexpr const char *Zonotope =
@@ -4137,6 +4120,12 @@ inline constexpr const char *Zonotope_center =
 inline constexpr const char *Zonotope_compact =
     "Without the generators of norm <= tol (method \"zeros\", the default); \"all\" also merges "
     "the parallel ones, \"aligned\" leaves the set as it is. \"all\" is not for a batch.";
+
+// Zonotope_con_poly_zono
+inline constexpr const char *Zonotope_con_poly_zono =
+    "The zonotope as a constrained polynomial zonotope: its generators are dependent, with "
+    "the identity as exponents and the factors 1, ..., h; no independent generators, no "
+    "constraint.";
 
 // Zonotope_constraints_satisfied
 inline constexpr const char *Zonotope_constraints_satisfied =
