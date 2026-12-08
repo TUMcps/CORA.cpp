@@ -1,18 +1,19 @@
-// evaluate - an expression on Taylor models, CORA applying a function handle to a taylm
+// evaluate - an expression evaluated on Taylor models
 //
-// Sums, differences, products and integer powers are the operations of the models, so a
-// polynomial keeps its dependency on the variables. A division by a constant is a product. Any
-// other operation (a function such as sin or log, a real power, a division by a model) is evaluated
-// on the range of its operand: the result is a constant model with that range as remainder, an
-// enclosure that has forgotten the dependency (CORA expands them in Taylor series). A subtree
-// that occurs more than once is evaluated once.
+// Sums, differences, products and integer powers are the operations of the models, so a polynomial
+// keeps its dependency on the variables. A division by a constant is a product. Any other operation
+// (a function such as sin or log, a real power, a negative power, a division by a model) is
+// evaluated on the range of its operand: the result is a constant model with that range as its
+// remainder, an enclosure that has forgotten the dependency. A subtree that occurs more than once
+// is evaluated once.
 //
 // Syntax:
 //           T = Taylm::evaluate(f, x);
 //
 // Inputs:
-//           f - the expression
-//           x - one model per variable of f, of the same variables
+//           f - the expression, on the variables 0, ..., k - 1
+//           x - one model per variable of f, over the same variables (Error::dimension_mismatch
+//             otherwise), at least one (Error::wrong_value)
 //
 // Outputs:
 //           T - the model that encloses the range of f

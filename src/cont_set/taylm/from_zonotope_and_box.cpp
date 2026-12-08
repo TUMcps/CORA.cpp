@@ -1,18 +1,23 @@
-// from_zonotope_and_box - the from_zonotope_and_box of Taylm
+// from_zonotope_and_box - the Taylor models of a state zonotope and an input box
+//
+// The models of the coordinates of Z followed by those of the coordinates of U, all over the same
+// p + m variables: the state keeps the first p, the input the last m. These are the arguments of a
+// flow f(x, u).
 //
 // Syntax:
-//           res = Taylm::from_zonotope_and_box(Z, U);
-//           res = Taylm::from_zonotope_and_box(Z, U, max_order);
+//           x = Taylm::from_zonotope_and_box(Z, U);
+//           x = Taylm::from_zonotope_and_box(Z, U, max_order);
 //
 // Inputs:
-//           Z - a Zonotope
-//           U - an Interval
-//           max_order - a int
+//           Z - a zonotope of dimension n with p generators, not a batch
+//           U - a bounded box of dimension m, not empty and not a batch
+//           max_order - the highest degree of the polynomial part, at least 1 (Error::wrong_value
+//             otherwise); default 6
 //
 // Outputs:
-//           res - a std::vector<Taylm>
+//           x - the n + m models over the p + m variables, a list
 //
-// See also: taylm
+// See also: from_zonotope, from_interval
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026

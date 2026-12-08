@@ -1,17 +1,22 @@
-// from_zonotope - the from_zonotope of Taylm
+// from_zonotope - the Taylor models of the coordinates of a zonotope
+//
+// Coordinate i is the model c_i + sum_j G(j, i) a_j of the center and the generators: one variable
+// per generator, shared by all coordinates, so the dependency between the coordinates stays.
 //
 // Syntax:
-//           res = Taylm::from_zonotope(Z);
-//           res = Taylm::from_zonotope(Z, max_order);
+//           x = Taylm::from_zonotope(Z);
+//           x = Taylm::from_zonotope(Z, max_order);
 //
 // Inputs:
-//           Z - a Zonotope
-//           max_order - a int
+//           Z - a zonotope of dimension n with p generators, not a batch (Error::wrong_value
+//             otherwise)
+//           max_order - the highest degree of the polynomial part, at least 1 (Error::wrong_value
+//             otherwise); default 6
 //
 // Outputs:
-//           res - a std::vector<Taylm>
+//           x - the n models over the p variables, a list
 //
-// See also: taylm
+// See also: from_interval, evaluate
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026

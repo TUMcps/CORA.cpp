@@ -1,17 +1,21 @@
-// times - the product of Taylor models, as CORA's taylm.times and mtimes
+// times - the product of Taylor models
 //
-// (p + r)(q + s) = pq + p s + q r + r s: the terms of pq up to max_order stay, the higher ones,
-// p s and q r (p, q bounded by the monomial bounds) and r s go to the remainder.
+// The product (p + r)(q + s) = pq + p s + q r + r s: the terms of pq up to max_order stay, the
+// higher ones, p s and q r (p and q bounded by the bounds of their monomials) and r s go to the
+// remainder. The product with a number scales the coefficients and the remainder. The models must
+// range over the same variables (Error::dimension_mismatch).
 //
 // Syntax:
 //           T = A.times(B);
 //           T = A.times(s);
 //
 // Inputs:
-//           B - a model of the variables of A, or a number s
+//           A - a Taylor model
+//           B - a Taylor model over the same variables as A
+//           s - the factor, a real number
 //
 // Outputs:
-//           T - the model
+//           T - the product, a model over the variables of A
 //
 // See also: plus, power
 //

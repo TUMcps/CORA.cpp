@@ -1,14 +1,17 @@
-// priv_check_order - a helper of the functions of Taylm that checks its input
+// priv_check_order - the check of the degree of a Taylor model
+//
+// Raises Error::wrong_value for a degree below 1. It is called by the functions that make models,
+// and only when the checks are on.
 //
 // Syntax:
 //           priv_check_order(max_order, operation);
 //
 // Inputs:
-//           max_order - a int
-//           operation - a char
+//           max_order - the highest degree of the polynomial part
+//           operation - the name of the calling operation, for the message
 //
 // Outputs:
-//           -
+//           error - Error::wrong_value if max_order < 1, else nothing
 //
 // See also: taylm
 
