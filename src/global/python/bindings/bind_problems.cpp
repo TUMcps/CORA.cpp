@@ -68,7 +68,7 @@ void bind_reach_set(py::module_ &m, const char *name, const char *doc) {
             "time_point", [](const ReachSet<S> &R) { return sets_of(R.time_point); },
             "time_point[k] at k*time_step")
         .def_readonly("time_step", &ReachSet<S>::time_step,
-                      "the step between the sets; 0 if unknown")
+                      docs::time_step)
         .def_readonly("time", &ReachSet<S>::time,
                       "the step times t_0, ..., t_K of an adaptive step size; empty otherwise")
         // what only some systems say
