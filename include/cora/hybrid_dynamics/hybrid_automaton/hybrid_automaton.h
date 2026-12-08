@@ -109,8 +109,8 @@ struct HybridSimulationProblem {
     double t_start = 0;
     /// The final time of the simulation.
     double t_final = 0;
-    std::optional<Tensor> input =
-        std::nullopt;        ///< the input: constant (m), or one per step (K, m) or (M, K, m)
+    /// The input: constant (m), or one per step (K, m) or (M, K, m).
+    std::optional<Tensor> input = std::nullopt;
     double time_step = 0.01; ///< the points of the runs and the steps of the inputs
 };
 
