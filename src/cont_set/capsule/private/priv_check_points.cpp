@@ -5,7 +5,8 @@
 //
 // Inputs:
 //           C - capsule
-//           p - the points as rows, or anything else
+//           p - the points as rows (..., n), or anything else
+//           operation - the name of the operation in the message
 //
 // See also: Capsule::contains, Capsule::is_intersecting
 
@@ -32,6 +33,7 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 void priv_check_points(const Capsule &C, const Tensor &p, const char *operation) {
+    // 1. raise a dimension mismatch unless p holds points (..., n) of the capsule's dimension n
     if (!p.defined() || !is_vector(p, C.dim())) {
         CORA_FAIL(
             Error::dimension_mismatch,

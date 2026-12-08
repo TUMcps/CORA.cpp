@@ -1,4 +1,4 @@
-// priv - the private functions of capsule, as CORA's @capsule/private
+// priv - the private helpers of the capsule operations
 //
 // Not for callers of the class: the operations of the capsule use them.
 //

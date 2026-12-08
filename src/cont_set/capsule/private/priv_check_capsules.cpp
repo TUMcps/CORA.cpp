@@ -4,7 +4,8 @@
 //           priv_check_capsules(C, S, "contains");
 //
 // Inputs:
-//           C, S - capsules
+//           C - a capsule
+//           S - a capsule, of the dimension of C
 //           operation - the name of the operation in the message
 //
 // See also: Capsule::contains, Capsule::is_intersecting
@@ -30,6 +31,7 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 void priv_check_capsules(const Capsule &C, const Capsule &S, const char *operation) {
+    // 1. raise a dimension mismatch if the capsules differ in dimension
     if (S.dim() != C.dim()) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string(operation) + ": the capsules differ in dimension, " +

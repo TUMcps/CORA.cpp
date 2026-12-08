@@ -1,16 +1,17 @@
 // priv_at_most - where one number is at most another, up to a tolerance
 //
-// It is CORA's `dist < r | withinTol(dist, r)`.
+// A distance exactly at the bound passes: the comparison is strict or the two agree within tol.
 //
 // Syntax:
 //           Tensor ok = priv_at_most(a, b, tol);
 //
 // Inputs:
-//           a, b - tensors of one dtype, broadcast
+//           a - the left side (batch..., n)
+//           b - the right side (batch..., n), of the dtype of a, broadcast against it
 //           tol - nonnegative
 //
 // Outputs:
-//           ok - 1 where a <= b or the two agree up to tol (as within_tol), else 0
+//           ok - flags (batch..., n): 1 where a <= b or the two agree up to tol, else 0
 //
 // See also: priv_all, within_tol
 
@@ -34,6 +35,7 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 Tensor priv_at_most(const Tensor &a, const Tensor &b, double tol) {
+    // 1. a <= b, or a and b agree up to tol
     return a.less_equal(b).maximum(within_tol(a, b, tol));
 }
 
