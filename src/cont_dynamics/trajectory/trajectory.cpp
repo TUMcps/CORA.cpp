@@ -28,9 +28,9 @@
 //           x - the states (M, S, K_x, n) with K_x = K or 1 (only the initial state), or one run
 //             (K, n); default: none
 //           y - the outputs (M, S, K, p), or one run (K, p); default: none
-//           t - the time vector (K), nonnegative and increasing; default: from time_step
-//           time_step - the sampling time; default: the mean step of t
-//           name - the name of the trajectories, any string; default: empty
+//           t - the time vector (K), nonnegative and increasing; optional, default: from time_step
+//           time_step - the sampling time; optional, default: the mean step of t
+//           name - the name of the trajectories, any string; optional, default: empty
 //           parts - the trajectories to join, with one sampling time and the same dimensions
 //           x_points - the states per time point, K tensors of equal shape (..., N, n)
 //           y_points - the outputs per time point, K tensors (..., N, p); default: none

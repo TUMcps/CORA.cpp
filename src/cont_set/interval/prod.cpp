@@ -11,8 +11,8 @@
 //
 // Inputs:
 //           I - an interval matrix with bounds (batch..., r, c), or a box (batch..., n) as a column
-//           dim - the dimension to multiply along: 1 or 2 (Error::wrong_value otherwise); default:
-//             1, or 2 for a single row
+//           dim - the dimension to multiply along: 1 or 2 (Error::wrong_value otherwise); optional,
+//             default: 1, or 2 for a single row
 //
 // Outputs:
 //           R - the interval matrix of the products (batch..., 1, c) or (batch..., r, 1); a box if

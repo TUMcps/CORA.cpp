@@ -11,7 +11,7 @@
 //
 // Inputs:
 //           C - a capsule of dimension n, not a batch
-//           method - which polytope is returned for a capsule that is none:
+//           method - which polytope is returned for a capsule that is none (optional):
 //             "exact" (default)   Error::no_exact_alg, a capsule with radius is no polytope
 //             "outer"             the box around the capsule in the basis of its segment
 //             "inner"             Error::not_supported

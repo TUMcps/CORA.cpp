@@ -22,11 +22,13 @@
 // Inputs:
 //           trajectories - the measured inputs u and outputs y (or states x), one or more
 //             realizations
-//           alg - the algorithm: alg::Dmd (default), alg::SimulationFit, alg::Sparse or alg::Nested
-//           order - the order p of the model, at least 1 (default 2)
+//           alg - the algorithm: alg::Dmd (default), alg::SimulationFit, alg::Sparse or
+//             alg::Nested; optional
+//           order - the order p of the model, at least 1 (optional, default 2)
 //           basis - the templates phi: kind "quad", "cubic", "trig" (default) or "all",
-//             input_affine (default true), or phi, the user's own functions
-//           time_step - the sampling time of the model; default: the mean step of the trajectories
+//             input_affine (default true), or phi, the user's own functions; optional
+//           time_step - the sampling time of the model; optional, default: the mean step of the
+//             trajectories
 //
 // Outputs:
 //           sys - the model of order p

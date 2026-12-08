@@ -9,8 +9,8 @@
 //
 // Inputs:
 //           I - an interval with bounds (batch..., elem...)
-//           tol - how close to zero a half-width may be; default: the repository tolerance
-//             (docs/architecture.md)
+//           tol - how close to zero a half-width may be; optional, default: the repository
+//             tolerance (docs/architecture.md)
 //
 // Outputs:
 //           mask - for each member of the batch whether it is full-dimensional (batch...)

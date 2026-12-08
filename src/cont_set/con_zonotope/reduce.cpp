@@ -13,8 +13,8 @@
 //
 // Inputs:
 //           cz - constrained zonotope of dimension n
-//           order - the generator budget per dimension, at least 1; default 1
-//           method - how generators are reduced:
+//           order - the generator budget per dimension, at least 1; optional, default 1
+//           method - how generators are reduced (optional):
 //             "girard" (default)   Girard's rule on the lifted zonotope
 //             any other known method of Zonotope::reduce   Error::not_supported
 //

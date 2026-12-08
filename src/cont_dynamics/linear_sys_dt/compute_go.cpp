@@ -16,8 +16,9 @@
 // Inputs:
 //           sys - a linear discrete-time system
 //           steps - the number K of time points, at least 1
-//           x0 - the nominal initial states of M runs (M, n); default: none, no nominal run
-//           u - the nominal inputs (M, K_u, m), K_u >= K, with x0; default: none
+//           x0 - the nominal initial states of M runs (M, n); optional, default: none, no nominal
+//             run
+//           u - the nominal inputs (M, K_u, m), K_u >= K, with x0; optional, default: none
 //
 // Outputs:
 //           G.A - A^(k+1) for each time point (K, n, n)

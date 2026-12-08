@@ -23,9 +23,10 @@
 // Inputs:
 //           trajectories - the measured states x (and inputs u) and times of one or more
 //             realizations
-//           alg - the algorithm: alg::Dmd (default), alg::SimulationFit, alg::Sparse or alg::Nested
+//           alg - the algorithm: alg::Dmd (default), alg::SimulationFit, alg::Sparse or
+//             alg::Nested; optional
 //           basis - the templates phi: kind "quad", "cubic", "trig" (default) or "all",
-//             input_affine (default true), or phi, the user's own functions
+//             input_affine (default true), or phi, the user's own functions; optional
 //
 // Outputs:
 //           sys - the system x' = Theta phi(x, u)

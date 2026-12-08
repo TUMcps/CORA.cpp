@@ -20,7 +20,7 @@
 //           problem - the sets to scale: initial_set R0 (required), input_set U, disturbance_set W,
 //             noise_set V, and t_final (0: the whole suite)
 //           alg - alg::ConformWhite with its options (constraints, cost, task, bounds, outliers,
-//             recursion); default: alg::ConformWhite{}
+//             recursion); optional, default: alg::ConformWhite{}
 //
 // Outputs:
 //           r.sets - the conformant sets as a problem that reach takes

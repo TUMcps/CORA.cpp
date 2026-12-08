@@ -18,8 +18,8 @@
 //           alg - the algorithm:
 //             alg::Dmd            the best candidate of the dynamic mode decomposition (no options)
 //             alg::SimulationFit  Levenberg-Marquardt fit of the simulated states (max_iterations)
-//           time_step - the sampling time of the system, positive; default: the mean step of the
-//             data
+//           time_step - the sampling time of the system, positive; optional, default: the mean step
+//             of the data
 //
 // Outputs:
 //           sys - the system: A is (n, n), B is (n, m) if there are inputs, c is (n); there is no C

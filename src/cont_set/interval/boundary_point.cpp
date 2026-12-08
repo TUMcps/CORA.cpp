@@ -12,8 +12,9 @@
 // Inputs:
 //           I - a box of dimension n (not an interval matrix: Error::dimension_mismatch)
 //           dir - direction (..., n), not zero (Error::wrong_value)
-//           start - a point of I, (..., n); default: the center of I, which must then not be NaN
-//             (Error::wrong_value for an unbounded box); a point outside I is Error::wrong_value
+//           start - a point of I, (..., n); optional, default: the center of I, which must then not
+//             be NaN (Error::wrong_value for an unbounded box); a point outside I is
+//             Error::wrong_value
 //
 // Outputs:
 //           x - the point where the ray leaves I (..., n)

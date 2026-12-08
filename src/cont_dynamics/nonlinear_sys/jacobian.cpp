@@ -9,7 +9,7 @@
 // Inputs:
 //           sys - a nonlinear system with n states, m inputs and r components of f
 //           x - the point of the states (n)
-//           u - the point of the inputs (m); none for a system without inputs
+//           u - the point of the inputs (m); optional, none for a system without inputs
 //
 // Outputs:
 //           J - the Jacobians: J.x = df/dx (r, n), J.u = df/du (r, m), J.y undefined

@@ -21,7 +21,7 @@
 //           r - the step
 //           max_order - the order of the series, at least 1
 //           u_trans - the input zonotope u(b) = c + b g in the same b, of dimension n with at most
-//             one generator; default: none
+//             one generator; optional, default: none
 //
 // Outputs:
 //           R.enclosure - the matrix zonotope K

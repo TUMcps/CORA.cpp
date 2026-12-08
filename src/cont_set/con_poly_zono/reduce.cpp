@@ -12,7 +12,8 @@
 //
 // Inputs:
 //           cPZ - a constrained polynomial zonotope of dimension n
-//           order - the zonotope order, at least 1 (Error::wrong_value otherwise); default 1
+//           order - the zonotope order, at least 1 (Error::wrong_value otherwise); optional,
+//             default 1
 //
 // Outputs:
 //           S - a constrained polynomial zonotope that contains the set

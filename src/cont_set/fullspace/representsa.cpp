@@ -19,8 +19,8 @@
 //             "point", "polytope", "polyZonotope",                    false (n >= 1)
 //             "probZonotope", "zonoBundle", "zonotope", "emptySet"    false (n >= 1)
 //             "levelSet", "polygon"                                   Error::not_supported (n >= 1)
-//           tol - nonnegative; checked, changes nothing; default: the repository tolerance
-//             (docs/architecture.md)
+//           tol - nonnegative; checked, changes nothing; optional, default: the repository
+//             tolerance (docs/architecture.md)
 //
 // Outputs:
 //           b - whether the whole space is such a set

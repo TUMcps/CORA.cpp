@@ -9,7 +9,7 @@
 // Inputs:
 //           I - an interval matrix with bounds (batch..., r, c)
 //           K - the diagonal from which on the entries are kept, K >= 0 (Error::wrong_value);
-//             default 0
+//             optional, default 0
 //
 // Outputs:
 //           R - the interval matrix with bounds (batch..., r, c)

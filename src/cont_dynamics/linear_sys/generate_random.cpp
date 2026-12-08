@@ -25,9 +25,9 @@
 //           m - the number of inputs input_dimension, at least 1; default: random in 1..3
 //           p - the number of outputs output_dimension, at least 1; default: random in 1..2
 //           real_interval - the range of the real parts of the eigenvalues, a box of dimension 1;
+//             optional, default: random
+//           imaginary_interval - the range of the imaginary parts, a box of dimension 1; optional,
 //             default: random
-//           imaginary_interval - the range of the imaginary parts, a box of dimension 1; default:
-//             random
 //
 // Outputs:
 //           sys - the system; A is (n, n), B is (n, m) and C is (p, n)

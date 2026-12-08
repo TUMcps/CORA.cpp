@@ -19,7 +19,7 @@
 //           transitions - the jumps out of the location, each with a guard and a reset of that
 //             dimension
 //           flow - the linear system x' = A x + B u, a LinearSys without an output map C
-//           c - the constant input of the flow (n); default: zero
+//           c - the constant input of the flow (n); optional, default: zero
 //           param_flow - the linear parametric system x' = A x + B u + c, a LinParamSys with its
 //             own c
 //           nonlinear_flow - the nonlinear system x' = f(x, u), a NonlinearSys; c is zero

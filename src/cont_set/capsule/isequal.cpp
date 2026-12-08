@@ -10,8 +10,8 @@
 // Inputs:
 //           C - a capsule of dimension n
 //           S - a capsule
-//           tol - how far the entries may differ (as within_tol); default: the repository tolerance
-//             (docs/architecture.md)
+//           tol - how far the entries may differ (as within_tol); optional, default: the repository
+//             tolerance (docs/architecture.md)
 //
 // Outputs:
 //           res - whether the capsules are equal

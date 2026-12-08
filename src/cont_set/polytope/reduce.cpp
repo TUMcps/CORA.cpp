@@ -13,8 +13,8 @@
 //           order - a positive integer: the number of rows is 2 * order * n
 //           method - how the rows are chosen:
 //             "rand"   random directions
-//           rng - pointer to the generator that draws the directions; default: a generator of seed
-//             0
+//           rng - pointer to the generator that draws the directions; optional, default: a
+//             generator of seed 0
 //
 // Outputs:
 //           Pres - a polytope with at most 2 * order * n rows that contains P

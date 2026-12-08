@@ -16,7 +16,7 @@
 // Inputs:
 //           cz - constrained zonotope of dimension n; the set of the first factor x1
 //           T - the cubic map: T[i][k] is the (n, n) matrix k of output i
-//           ind - for every output i the indices k that enter it; default: all
+//           ind - for every output i the indices k that enter it; optional, default: all
 //           cz2 - the set of the second factor, (x1' T x2) x3
 //           cz3 - the set of the third factor
 //

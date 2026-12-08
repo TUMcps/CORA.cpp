@@ -14,8 +14,8 @@
 // Inputs:
 //           S1 - a set of dimension n
 //           S2 - a set of dimension n
-//           tol - what the class of the pair relaxes, nonnegative; default: the repository
-//             tolerance
+//           tol - what the class of the pair relaxes, nonnegative; optional, default: the
+//             repository tolerance
 //
 // Outputs:
 //           res - true if the two sets are equal up to tol

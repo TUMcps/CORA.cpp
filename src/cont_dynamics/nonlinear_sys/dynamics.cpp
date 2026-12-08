@@ -12,8 +12,8 @@
 // Inputs:
 //           sys - a nonlinear system with n states, m inputs and r components of f
 //           x - the states, N points (N, n) or one point (n)
-//           u - the inputs, N rows (N, m) or one input (m) for all points; none for a system
-//             without inputs
+//           u - the inputs, N rows (N, m) or one input (m) for all points; optional, none for a
+//             system without inputs
 //
 // Outputs:
 //           f - f(x, u), (N, r) for N points or (r) for one point

@@ -17,10 +17,12 @@
 //
 // Inputs:
 //           rng - the generator of the random numbers
-//           dimension - dimension n >= 1; default: from nr_constraints, else uniform in 1..10
-//           nr_constraints - number of rows; default: 2 n + a draw from n/2..n
-//           is_degenerate - whether the set lies in a lower-dimensional subspace; default false
-//           is_bounded - whether the set is bounded; default true
+//           dimension - dimension n >= 1; optional, default: from nr_constraints, else uniform in
+//             1..10
+//           nr_constraints - number of rows; optional, default: 2 n + a draw from n/2..n
+//           is_degenerate - whether the set lies in a lower-dimensional subspace; optional, default
+//             false
+//           is_bounded - whether the set is bounded; optional, default true
 //
 // Outputs:
 //           P - a polytope of halfspaces, without equalities

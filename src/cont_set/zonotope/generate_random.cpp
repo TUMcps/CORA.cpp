@@ -12,10 +12,10 @@
 //
 // Inputs:
 //           rng - the generator of the random numbers
-//           dimension - the dimension n; default: that of center, else uniform in 1..10
-//           center - the center (n); default: 10 N(0, 1) per entry
-//           nr_generators - the number of generators; default: 2 dimension
-//           distribution - the distribution of the generator lengths:
+//           dimension - the dimension n; optional, default: that of center, else uniform in 1..10
+//           center - the center (n); optional, default: 10 N(0, 1) per entry
+//           nr_generators - the number of generators; optional, default: 2 dimension
+//           distribution - the distribution of the generator lengths (optional):
 //             "uniform" (default)   U[0, 1]
 //             "exp"                 exponential with rate 1
 //             "gamma"               gamma with shape 2 and scale 1

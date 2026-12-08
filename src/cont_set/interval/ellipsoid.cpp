@@ -13,7 +13,7 @@
 //
 // Inputs:
 //           I - a box of dimension n, not empty; no radius is zero unless all of them are
-//           method - which enclosure is returned:
+//           method - which enclosure is returned (optional):
 //             "outer" (default)   an ellipsoid that contains the box
 //             "inner"             Error::not_supported (a semidefinite program)
 //

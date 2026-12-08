@@ -12,7 +12,7 @@
 //           agents - the agents
 //           env - the CtrlEnvironment
 //           perturbation - the radii
-//           initial - how the episodes start
+//           initial - how the episodes start; optional
 //
 // Outputs:
 //           c - the labels and the returns [agent][perturbation]

@@ -9,12 +9,12 @@
 //
 // Inputs:
 //           Z - a zonotope of dimension n
-//           method - which generators go:
+//           method - which generators go (optional):
 //             "zeros" (default)   the generators of norm <= tol
 //             "all"               also the parallel and antiparallel ones, merged (not for a batch)
 //             "aligned"           none, Z stays as it is
 //           tol - how small a generator is to be zero and how close two are to be parallel;
-//             default: the repository tolerance (docs/architecture.md)
+//             optional, default: the repository tolerance (docs/architecture.md)
 //
 // Outputs:
 //           Zres - the zonotope without the generators that method drops (batch..., h', n)

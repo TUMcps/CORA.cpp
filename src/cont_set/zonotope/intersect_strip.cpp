@@ -16,7 +16,7 @@
 //           C - the strip normals (k, n)
 //           phi - the strip half-widths (k)
 //           y - the strip offsets (k)
-//           method - how the gain lambda is chosen:
+//           method - how the gain lambda is chosen (optional):
 //             "normGen" (default)   from the lengths of the generators and the strip widths [1]
 //             "alamo-FRad"          [3], first strip only
 //             "bravo"               [5], first strip only

@@ -9,7 +9,7 @@
 //
 // Inputs:
 //           E - ellipsoid of dimension n
-//           i - how many axes, from 1 to n; default 1
+//           i - how many axes, from 1 to n; optional, default 1
 //
 // Outputs:
 //           r - the lengths (batch..., i); (0) for the empty ellipsoid

@@ -12,7 +12,7 @@
 // Inputs:
 //           sys - a nonlinear system with n states, m inputs and r components of f
 //           x - the point of the states (n)
-//           u - the point of the inputs (m); none for a system without inputs
+//           u - the point of the inputs (m); optional, none for a system without inputs
 //
 // Outputs:
 //           H - r matrices (n + m, n + m), one per component of f

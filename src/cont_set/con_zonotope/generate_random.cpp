@@ -14,10 +14,10 @@
 //
 // Inputs:
 //           rng - the random number generator
-//           dimension - dimension n >= 1; default: that of center, else uniform in 1..10
-//           center - center (n); default: 5 times a standard normal vector
-//           nr_generators - number of generators, nonnegative; default 2 n
-//           nr_constraints - number of constraints, nonnegative; default uniform in
+//           dimension - dimension n >= 1; optional, default: that of center, else uniform in 1..10
+//           center - center (n); optional, default: 5 times a standard normal vector
+//           nr_generators - number of generators, nonnegative; optional, default 2 n
+//           nr_constraints - number of constraints, nonnegative; optional, default uniform in
 //             0..nr_generators - n
 //
 // Outputs:

@@ -6,7 +6,7 @@
 //
 // Inputs:
 //           other - an interval
-//           tol - the tolerance of the bounds
+//           tol - the tolerance of the bounds; optional
 //
 // Outputs:
 //           same - whether they are equal

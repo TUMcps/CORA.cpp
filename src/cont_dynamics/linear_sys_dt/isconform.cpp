@@ -17,8 +17,8 @@
 //           suite - the test cases with inputs u, initial states x and outputs y
 //           problem - the sets: initial_set R0 (required), input_set U, disturbance_set W,
 //             noise_set V, and t_final (infinity: every horizon; 0: the whole suite)
-//           tol - the tolerance of the containment, absolute or relative; default: the repository
-//             tolerance
+//           tol - the tolerance of the containment, absolute or relative; optional, default: the
+//             repository tolerance
 //
 // Outputs:
 //           c.conform - whether every measurement lies inside

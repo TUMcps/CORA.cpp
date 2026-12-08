@@ -12,12 +12,14 @@
 //
 // Inputs:
 //           rng - the random number generator; its seed makes the result repeatable
-//           dimension - the size {rows, cols}, both at least 1 (Error::wrong_value); default: that
-//             of center or max_radius, else random
-//           center - the center C (rows, cols); default: 10 times a standard normal per entry
+//           dimension - the size {rows, cols}, both at least 1 (Error::wrong_value); optional,
+//             default: that of center or max_radius, else random
+//           center - the center C (rows, cols); optional, default: 10 times a standard normal per
+//             entry
 //           max_radius - the radius R (rows, cols), or one number for all entries, nonnegative
-//             (Error::wrong_value); default: 10 times a uniform number in [0, 1] per entry; a
-//             center and a radius of different shapes are Error::wrong_input_in_constructor
+//             (Error::wrong_value); optional, default: 10 times a uniform number in [0, 1] per
+//             entry; a center and a radius of different shapes are
+//             Error::wrong_input_in_constructor
 //
 // Outputs:
 //           A - the interval matrix with bounds (rows, cols)

@@ -23,8 +23,8 @@
 //           Vstat - the constant part, a zonotope of dimension n, or none
 //           time_step - the step size dt, positive
 //           zeta_tabs - the smallest relative gain that keeps the series going, in [0, 1)
-//           taylor_terms - the order k at which the series is cut, at least 2; default: cut by
-//             zeta_tabs
+//           taylor_terms - the order k at which the series is cut, at least 2; optional, default:
+//             cut by zeta_tabs
 //
 // Outputs:
 //           R - the error set, a zonotope of dimension n

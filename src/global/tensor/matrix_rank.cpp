@@ -12,7 +12,8 @@
 //
 // Inputs:
 //           A - one matrix (n, m)
-//           tol - the bound on the singular values, absolute; a negative value takes the default
+//           tol - the bound on the singular values, absolute; a negative value takes the default;
+//             optional
 //
 // Outputs:
 //           r - the rank, an integer from 0 to min(n, m)

@@ -8,7 +8,7 @@
 //           pgon = Polygon::empty(n);
 //
 // Inputs:
-//           n - the dimension, 2 (default 2)
+//           n - the dimension, 2 (optional, default 2)
 //
 // Outputs:
 //           pgon - the polygon without a piece

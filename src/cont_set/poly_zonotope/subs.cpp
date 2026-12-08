@@ -16,7 +16,7 @@
 //           pZ - a polynomial zonotope of dimension n
 //           inner - a polynomial zonotope without independent generators, with one coordinate per
 //             identifier in ids (Error::wrong_value otherwise)
-//           ids - the identifiers of pZ that are replaced; default: all of them, in order
+//           ids - the identifiers of pZ that are replaced; optional, default: all of them, in order
 //
 // Outputs:
 //           S - the set over the remaining factors of pZ followed by the factors of inner that pZ

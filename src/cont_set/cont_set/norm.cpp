@@ -14,8 +14,8 @@
 //
 // Inputs:
 //           S - a set
-//           type - which norm: one, two (default), inf or fro (Tensor::Norm)
-//           method - how the bound is computed:
+//           type - which norm: one, two (default), inf or fro (Tensor::Norm); optional
+//           method - how the bound is computed (optional):
 //             "ub"          (default) an upper bound
 //             "exact"       the exact value, where the class has it
 //             "ub_convex"   an upper bound by a convex program, where the class has it

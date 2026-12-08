@@ -16,8 +16,8 @@
 //           sys - a discrete-time nonlinear system with n states, m inputs and r outputs
 //           steps - the number K of time points, at least 1
 //           x0 - the initial state (n)
-//           u - the inputs: one for all time points (m), or one per time point (K, m); none for a
-//             system without inputs
+//           u - the inputs: one for all time points (m), or one per time point (K, m); optional,
+//             none for a system without inputs
 //
 // Outputs:
 //           G - the GO model: the matrices A, B, C, D, and the nominal run x (1, K + 1, n) and y

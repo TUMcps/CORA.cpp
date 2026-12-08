@@ -8,7 +8,8 @@
 //           res = bundle.is_full_dim(tol);
 //
 // Inputs:
-//           tol - the rank tolerance; default: the repository tolerance (docs/architecture.md)
+//           tol - the rank tolerance; optional, default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
 //           res - true if the bundle has a nonempty interior; not for a batch

@@ -29,7 +29,7 @@
 //             "zonoBundle", "zonotope", "parallelotope",
 //             "convexSet"
 //             "polygon"                                   Error::not_supported
-//           tol - the width that counts as zero; default: the repository tolerance
+//           tol - the width that counts as zero; optional, default: the repository tolerance
 //             (docs/architecture.md)
 //
 // Outputs:

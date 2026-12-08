@@ -14,7 +14,7 @@
 //           E - ellipsoid of dimension n
 //           v - vector (..., n)
 //           S - ellipsoid of dimension n, single
-//           method - how two ellipsoids are enclosed:
+//           method - how two ellipsoids are enclosed (optional):
 //             "outer:halder" (default)   the enclosure of Halder
 //             "outer", "inner"           Error::not_supported (a semidefinite program)
 //

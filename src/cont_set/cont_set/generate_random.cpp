@@ -12,7 +12,7 @@
 // Inputs:
 //           rng - the random number generator; its seed makes the set repeatable
 //           n - the dimension of the set (default: uniform in 1..10)
-//           admissible - the classes to draw from:
+//           admissible - the classes to draw from (optional):
 //             "interval"   a box, Interval::generate_random
 //             "zonotope"   Zonotope::generate_random
 //

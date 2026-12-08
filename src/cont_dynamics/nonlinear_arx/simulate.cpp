@@ -15,7 +15,7 @@
 //           y0 - the first p outputs: M runs (M, p, q) or one run (p, q)
 //           t_final - the time horizon, a multiple of the sampling time; at least p time points
 //           u - the inputs: one for all time points (m), one per time point (K, m) or per run (M,
-//             K, m); none for a model without inputs
+//             K, m); optional, none for a model without inputs
 //
 // Outputs:
 //           traj - the runs: the inputs u (M, K, m) and the outputs y (M, 1, K, q), K time points

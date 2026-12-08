@@ -13,8 +13,8 @@
 //
 // Inputs:
 //           A - the state map (q, n), from the n states before the jump to the q states after it
-//           B - the input map (q, m); default: none, the input does not enter
-//           c - the offset (q); default: none, no offset
+//           B - the input map (q, m); optional, default: none, the input does not enter
+//           c - the offset (q); optional, default: none, no offset
 //
 // Outputs:
 //           reset - the reset x+ = A x + B u + c

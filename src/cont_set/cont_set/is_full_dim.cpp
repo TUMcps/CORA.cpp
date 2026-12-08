@@ -12,8 +12,8 @@
 //
 // Inputs:
 //           S - a set
-//           tol - how small a width or singular value counts as zero; default: the repository
-//             tolerance
+//           tol - how small a width or singular value counts as zero; optional, default: the
+//             repository tolerance
 //
 // Outputs:
 //           res - true if the set is not contained in a lower-dimensional subspace

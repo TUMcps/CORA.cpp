@@ -23,13 +23,13 @@
 // Inputs:
 //           S - a set of dimension n
 //           p - points (..., N, n), or one point (n)
-//           method - how containment of points is decided, as the class lists it:
+//           method - how containment of points is decided, as the class lists it (optional):
 //             "exact" (default)   decided exactly
 //             "approx"            the same as "exact", or a sufficient test, as the class says
 //           S1 - the containing set, of dimension n
 //           S2 - the set that may lie inside, of dimension n
-//           tol - how far a point or S2 may lie outside, as the class relaxes it; default: the
-//             repository tolerance
+//           tol - how far a point or S2 may lie outside, as the class relaxes it; optional,
+//             default: the repository tolerance
 //
 // Outputs:
 //           mask - one flag per point (..., N), or one flag (...) for a point (n)

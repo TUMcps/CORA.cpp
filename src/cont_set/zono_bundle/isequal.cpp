@@ -9,7 +9,7 @@
 //
 // Inputs:
 //           S - a bundle
-//           tol - default: the repository tolerance (docs/architecture.md)
+//           tol - default: the repository tolerance (docs/architecture.md); optional
 //
 // Outputs:
 //           res - whether the bundles are equal; not for a batch

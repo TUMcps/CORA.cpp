@@ -13,9 +13,9 @@
 //
 // Inputs:
 //           x - the states per time point, K tensors of equal shape (..., N, n)
-//           t - the time points (K); default: none, they follow from time_step
-//           time_step - the sampling time, if t is empty; default: none
-//           y - the outputs per time point, K tensors (..., N, p); default: none
+//           t - the time points (K); optional, default: none, they follow from time_step
+//           time_step - the sampling time, if t is empty; optional, default: none
+//           y - the outputs per time point, K tensors (..., N, p); optional, default: none
 //
 // Outputs:
 //           T - the trajectories M = N times the leading dimensions, with x (M, 1, K, n) and y (M,

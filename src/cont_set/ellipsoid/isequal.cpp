@@ -10,7 +10,8 @@
 // Inputs:
 //           E - ellipsoid
 //           S - ellipsoid
-//           tol - what counts as equal; default: the smaller tolerance of the two ellipsoids
+//           tol - what counts as equal; optional, default: the smaller tolerance of the two
+//             ellipsoids
 //
 // Outputs:
 //           res - whether they are equal

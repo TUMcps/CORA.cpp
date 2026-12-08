@@ -14,8 +14,8 @@
 //
 // Inputs:
 //           P - polytope of dimension n, not a batch
-//           tol - the rank tolerance and that of flat opposite rows; default: the repository
-//             tolerance
+//           tol - the rank tolerance and that of flat opposite rows; optional, default: the
+//             repository tolerance
 //
 // Outputs:
 //           res - whether the interior is nonempty

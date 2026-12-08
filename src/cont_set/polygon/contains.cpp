@@ -13,7 +13,7 @@
 // Inputs:
 //           pgon - a polygon
 //           p - points (..., N, 2), or one point (2)
-//           tol - only 0 is available; default: unset
+//           tol - only 0 is available; optional, default: unset
 //
 // Outputs:
 //           mask - one flag per point (..., N), or one flag (...) for a point (2): whether it lies

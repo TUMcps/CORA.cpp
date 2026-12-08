@@ -13,7 +13,7 @@
 //           T - a tensor (..., n, ...) of any shape with at least one entry along the axis
 //           axis - the axis, negative counts from the end; outside the axes raises
 //             Error::wrong_value
-//           keepdims - whether the axis stays with size 1; default false
+//           keepdims - whether the axis stays with size 1; optional, default false
 //
 // Outputs:
 //           m - the largest entries (...), the shape of T without the axis (size 1 there if

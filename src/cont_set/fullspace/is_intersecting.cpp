@@ -16,8 +16,8 @@
 //           method - how the test is decided:
 //             "exact" (default)   decided exactly
 //             "approx"            the same as "exact": the whole space has one algorithm
-//           tol - nonnegative; checked, changes nothing; default: the repository tolerance
-//             (docs/architecture.md)
+//           tol - nonnegative; checked, changes nothing; optional, default: the repository
+//             tolerance (docs/architecture.md)
 //
 // Outputs:
 //           b - false if S is empty, else true

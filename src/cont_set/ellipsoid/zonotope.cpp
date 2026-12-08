@@ -13,12 +13,12 @@
 //
 // Inputs:
 //           E - ellipsoid of dimension n, not a batch
-//           method - how the zonotope is found:
+//           method - how the zonotope is found (optional):
 //             "outer:box" (default)   the parallelotope that contains E
 //             "inner:box"             the parallelotope inside E
 //             "outer:norm", "outer:norm_bnd", "inner:norm", "inner:norm_bnd"
 //                                     Error::not_supported
-//           number_of_generators - positive integer, for the norm methods; default none
+//           number_of_generators - positive integer, for the norm methods; optional, default none
 //
 // Outputs:
 //           Z - the zonotope

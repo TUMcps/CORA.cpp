@@ -13,7 +13,7 @@
 // Inputs:
 //           points - the points (N, d), one per row
 //           k - the number of clusters
-//           options - KMeansOptions: replicates, iterations, seed and distance
+//           options - KMeansOptions: replicates, iterations, seed and distance; optional
 //
 // Outputs:
 //           c - the labels (N), the centers (k, d) and the sum of the distances

@@ -8,7 +8,8 @@
 //
 // Inputs:
 //           I - an interval
-//           order - the zonotope order to reduce to, at least 1 (Error::wrong_value); default 1
+//           order - the zonotope order to reduce to, at least 1 (Error::wrong_value); optional,
+//             default 1
 //
 // Outputs:
 //           R - the interval itself

@@ -17,8 +17,8 @@
 //           X - images (N, C, H, W)
 //           kernel - the convolution kernel (O, C / groups, kh, kw)
 //           spec - the strides and the dilations as (height, width), the padding as (top, left,
-//             bottom, right) and the groups; default: strides and dilations 1, no padding, one
-//             group
+//             bottom, right) and the groups; optional, default: strides and dilations 1, no
+//             padding, one group
 //
 // Outputs:
 //           Y - the convolved images (N, O, Ho, Wo)

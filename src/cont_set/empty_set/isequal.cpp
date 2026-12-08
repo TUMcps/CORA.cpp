@@ -9,8 +9,8 @@
 // Inputs:
 //           E - the empty set of dimension n
 //           S - a set
-//           tol - nonnegative; checked, changes nothing; default: the repository tolerance
-//             (docs/architecture.md)
+//           tol - nonnegative; checked, changes nothing; optional, default: the repository
+//             tolerance (docs/architecture.md)
 //
 // Outputs:
 //           b - whether S is empty and has dimension n

@@ -20,7 +20,7 @@
 //           A - state matrix (..., n, n); a batch of matrices is a batch of systems
 //           A_sparse - state matrix as a SparseMatrix (n, n), which needs B
 //           B - input matrix (n, m), a single matrix; default: none, x' = A x
-//           C - output matrix (p, n), a single matrix; default: none, y = x
+//           C - output matrix (p, n), a single matrix; optional, default: none, y = x
 //
 // Outputs:
 //           sys - the system x' = A x + B u, y = C x (without B: x' = A x; without C: y = x)

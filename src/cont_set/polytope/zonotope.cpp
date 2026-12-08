@@ -12,7 +12,7 @@
 //
 // Inputs:
 //           P - bounded polytope of dimension n, not a batch
-//           method - which zonotope is returned:
+//           method - which zonotope is returned (optional):
 //             "outer" (default)   a zonotope that contains the set
 //             "inner"             Error::not_supported
 //             "exact"             Error::not_supported

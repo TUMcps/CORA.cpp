@@ -13,8 +13,8 @@
 //
 // Inputs:
 //           env - an Environment of the agent's sizes
-//           options - RlTrainOptions
-//           log - where the table of the learning goes (nullptr: nowhere)
+//           options - RlTrainOptions; optional
+//           log - where the table of the learning goes (nullptr: nowhere); optional
 //
 // Outputs:
 //           h - the history of the training

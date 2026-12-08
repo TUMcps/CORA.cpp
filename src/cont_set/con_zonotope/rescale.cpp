@@ -13,7 +13,7 @@
 //
 // Inputs:
 //           cz - constrained zonotope with constraints
-//           method - how the ranges are found:
+//           method - how the ranges are found (optional):
 //             "exact" (default)   two linear programs per factor
 //             "iter"              elimination and interval arithmetic
 //

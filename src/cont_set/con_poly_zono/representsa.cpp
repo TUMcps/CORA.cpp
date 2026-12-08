@@ -13,7 +13,8 @@
 //             "emptySet"  the constraint has no monomial and some right-hand side of b is not 0
 //                         up to tol (so a row reads 0 = b)
 //             any other string is Error::not_supported
-//           tol - what counts as zero; default: the repository tolerance (docs/architecture.md)
+//           tol - what counts as zero; optional, default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
 //           res - whether the set is exactly such a set

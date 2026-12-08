@@ -11,8 +11,10 @@
 //
 // Inputs:
 //           Z - a zonotope of dimension n, not a batch
-//           filter_length1 - how many of the longest generators are considered; default n + 5
-//           filter_length2 - how many n-subsets of largest |det| are scored; default n + 3
+//           filter_length1 - how many of the longest generators are considered; optional, default n
+//             + 5
+//           filter_length2 - how many n-subsets of largest |det| are scored; optional, default n +
+//             3
 //
 // Outputs:
 //           S - the columns of the subset P for which P box(P^-1 Z) has the least volume (n, n)

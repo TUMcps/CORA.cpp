@@ -17,7 +17,8 @@
 // Inputs:
 //           nn - the network, a chain of layers
 //           x - one Taylor model per input of the network, all over the same variables
-//           options - the NnOptions: the poly_method (singh or regression) and the orders per layer
+//           options - the NnOptions: the poly_method (singh or regression) and the orders per
+//             layer; optional
 //
 // Outputs:
 //           y - one model per output, enclosing the network's outputs over the variables' box

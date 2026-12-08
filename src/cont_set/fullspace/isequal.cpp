@@ -11,8 +11,8 @@
 // Inputs:
 //           F - the whole space of dimension n
 //           S - a set; a point p is the interval [p, p]
-//           tol - nonnegative; checked, changes nothing; default: the repository tolerance
-//             (docs/architecture.md)
+//           tol - nonnegative; checked, changes nothing; optional, default: the repository
+//             tolerance (docs/architecture.md)
 //
 // Outputs:
 //           b - whether S is R^n

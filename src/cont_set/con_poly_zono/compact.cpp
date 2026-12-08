@@ -12,9 +12,10 @@
 //
 // Inputs:
 //           cPZ - a constrained polynomial zonotope of dimension n
-//           method - which redundancy goes:
+//           method - which redundancy goes (optional):
 //             "all" (default)   all of the above; any other string is Error::no_specific_alg
-//           tol - checked and unused; default: the repository tolerance (docs/architecture.md)
+//           tol - checked and unused; optional, default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
 //           S - the same set with fewer generators, monomials and factors

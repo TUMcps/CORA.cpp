@@ -25,8 +25,8 @@
 //             "convexSet"      always
 //             "conPolyZono", "levelSet", "polyZonotope", "parallelotope": refused
 //             "emptySet", "fullspace", "halfspace", "polygon", "probZonotope": never
-//           tol - how far the entries of g, r and c may be from 0; default: the repository
-//             tolerance (docs/architecture.md)
+//           tol - how far the entries of g, r and c may be from 0; optional, default: the
+//             repository tolerance (docs/architecture.md)
 //
 // Outputs:
 //           res - whether the capsule is such a set

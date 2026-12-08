@@ -13,7 +13,7 @@
 //           ord - the norm: Tensor::Norm::one, two, inf or fro
 //           axis - the axis, negative counts from the end; outside the axes raises
 //             Error::wrong_value
-//           keepdims - whether the axis stays with size 1; default false
+//           keepdims - whether the axis stays with size 1; optional, default false
 //
 // Outputs:
 //           n - the norms (...), the shape of T without the axis (size 1 there if keepdims)

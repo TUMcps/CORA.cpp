@@ -5,7 +5,7 @@
 //           res = phi.disjunctive_normal_form(nnf);
 //
 // Inputs:
-//           nnf - StlNnf::given if phi is in negation normal form already
+//           nnf - StlNnf::given if phi is in negation normal form already; optional
 //
 // Outputs:
 //           res - a disjunction of conjunctions over the non-logic parts

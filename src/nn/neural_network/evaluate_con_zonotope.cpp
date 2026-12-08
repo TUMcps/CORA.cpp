@@ -18,8 +18,8 @@
 // Inputs:
 //           nn - the network, a chain of identity and ReLU layers
 //           X - the input set, a single constrained zonotope of the network's input dimension
-//           options - NnOptions; bound_approx (default true) takes the bounds of a neuron from the
-//             box of the factors instead of two linear programs
+//           options - NnOptions, optional; bound_approx (default true) takes the bounds of a neuron
+//             from the box of the factors instead of two linear programs
 //
 // Outputs:
 //           Y - a constrained zonotope that contains the network's outputs on X

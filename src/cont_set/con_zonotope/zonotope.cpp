@@ -12,7 +12,7 @@
 //
 // Inputs:
 //           cz - constrained zonotope, not a batch
-//           method - how the constraints are removed:
+//           method - how the constraints are removed (optional):
 //             "nullSpace" (default)   the range of the free factors
 //             "reduce"                Girard's reduction of the lifted set
 //

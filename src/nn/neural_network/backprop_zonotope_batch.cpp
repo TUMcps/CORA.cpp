@@ -27,9 +27,9 @@
 //           G - the generators of the input sets (B, q, n)
 //           grad_c - the gradient at the output's centers (B, m)
 //           grad_gen - the gradient at the output's generators (B, q + errors, m)
-//           grad_dr - the gradient at the interval center's radius (B, m), if any
-//           options - ZonotopeBatchOptions of the forward pass
-//           exact - through the lines' bounds too
+//           grad_dr - the gradient at the interval center's radius (B, m), if any; optional
+//           options - ZonotopeBatchOptions of the forward pass; optional
+//           exact - through the lines' bounds too; optional, default false
 //           weights - receives the gradients of the weights and biases of a dense chain
 //
 // Outputs:

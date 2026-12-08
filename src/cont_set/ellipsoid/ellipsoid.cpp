@@ -24,8 +24,8 @@
 //           q - center (batch..., n), finite; default 0
 //           Q - shape matrix (batch..., n, n), finite, symmetric and positive semidefinite up to
 //             tol
-//           tol - bound of the asymmetry and of the negative eigenvalues of Q; default: the
-//             repository tolerance
+//           tol - bound of the asymmetry and of the negative eigenvalues of Q; optional, default:
+//             the repository tolerance
 //           I - a box of dimension n, with a method: conversions.cpp
 //           Z - a zonotope of dimension n, with a method: conversions.cpp
 //           P - a bounded polytope of dimension n, with a method: conversions.cpp

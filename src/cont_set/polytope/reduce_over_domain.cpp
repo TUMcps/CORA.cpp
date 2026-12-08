@@ -12,7 +12,7 @@
 // Inputs:
 //           P - polytope of dimension n in halfspace form
 //           dom - a box of dimension n
-//           type - which halfspace is returned:
+//           type - which halfspace is returned (optional):
 //             "outer" (default)   a halfspace that contains the set over dom
 //             "inner"             a halfspace that the set contains over dom
 //

@@ -20,11 +20,11 @@
 //           x0 - the initial states of M runs (M, n)
 //           t_final - the time horizon, a multiple of the sampling time
 //           u - the inputs (needs B): one vector (m), one row per time point (K, m) or (M, K, m);
-//             default: none
+//             optional, default: none
 //           w - the disturbances (needs E): one vector (r), one row per step (steps, r) or (M,
-//             steps, r); default: none
+//             steps, r); optional, default: none
 //           v - the noise (needs F): one vector (s), one row per time point (K, s) or (M, K, s);
-//             default: none
+//             optional, default: none
 //
 // Outputs:
 //           T - the runs at the times k dt, k = 0..K - 1, with u (M, K, m), the states x (M, 1, K,

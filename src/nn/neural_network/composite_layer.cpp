@@ -27,9 +27,9 @@
 //           branches - blocks whose sources are -1 (the input) or their own layers
 //           aggregation - add or concat
 //           input_size - the number of values the branches read
-//           output_shapes - the shape of each branch's output (default: its size)
-//           concat_dim - the dimension joined
-//           previous - the layer the composite reads
+//           output_shapes - the shape of each branch's output (optional, default: its size)
+//           concat_dim - the dimension joined; optional, default 0
+//           previous - the layer the composite reads; optional, default -1
 //
 // Outputs:
 //           block - the layers of all branches and the aggregation, with their activations

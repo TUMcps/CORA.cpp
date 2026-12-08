@@ -11,7 +11,7 @@
 //
 // Inputs:
 //           points - the points as rows (N, n)
-//           method - how the zonotope is built:
+//           method - how the zonotope is built (optional):
 //             "maiga" (default)   the compression of the cloud of least trace [2]
 //             "stursberg"         the box in the frame of the principal axes [1]
 //           U - an orthogonal frame (n, n), which gives the "stursberg" zonotope for any U

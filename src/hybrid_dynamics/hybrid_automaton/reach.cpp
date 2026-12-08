@@ -30,7 +30,7 @@
 //             time_point_swap, check_flow_certified and error_bound, as far as the flow of a
 //             location uses them
 //           specs - the specifications, each with the locations where it holds (none listed:
-//             everywhere); default: none
+//             everywhere); optional, default: none
 //
 // Outputs:
 //           R - the branches, one per visit of a location, with their location, parent, sets and

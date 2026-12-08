@@ -12,7 +12,7 @@
 //
 // Inputs:
 //           P - polytope of dimension n
-//           method - what is removed:
+//           method - what is removed (optional):
 //             "all" (default)   a minimal halfspace form, every row normalized to unit length
 //             "A"               the inequalities only (pairs become equalities first)
 //             "Ae"              the equalities (aligned ones merged)
@@ -20,7 +20,7 @@
 //             "zeros"           the rows 0 <= b and 0 = b
 //             "AtoAe"           pairs a x <= c, -a x <= -c become the equality a x = c
 //             "V"               the vertices that are not extreme (needs the vertex form)
-//           tol - what counts as zero and as aligned; default: the repository tolerance
+//           tol - what counts as zero and as aligned; optional, default: the repository tolerance
 //
 // Outputs:
 //           Pres - the same set with fewer rows or vertices

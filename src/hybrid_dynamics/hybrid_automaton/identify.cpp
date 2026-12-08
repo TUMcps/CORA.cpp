@@ -19,7 +19,7 @@
 // Inputs:
 //           trajectories - the measured runs: states x (M, S, K, n) and inputs u (M, K, m)
 //           alg - alg::HybridIdentify (default): reads max_locations, threshold, jump_factor,
-//             window, replicates and seed
+//             window, replicates and seed; optional
 //
 // Outputs:
 //           HA - the identified automaton, one location per cluster

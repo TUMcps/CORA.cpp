@@ -11,7 +11,7 @@
 // Inputs:
 //           P - polytope of dimension n
 //           S - the set that should contain P, of dimension n
-//           tol - how far P may reach out of S; default: the repository tolerance
+//           tol - how far P may reach out of S; optional, default: the repository tolerance
 //
 // Outputs:
 //           res - whether S contains P
