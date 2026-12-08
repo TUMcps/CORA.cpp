@@ -2,7 +2,7 @@
 //
 // Every variable of g is a row of N numbers and g is evaluated elementwise.
 //
-// Error::dimension_mismatch is raised if a point has another shape (with input checks on).
+// Raises Error::dimension_mismatch if a point has another shape.
 //
 // Syntax:
 //           g = sys.constraints_columns(x, y, u);

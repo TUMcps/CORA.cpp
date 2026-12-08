@@ -7,7 +7,7 @@
 // so its matrices are E of the GO model, and the center of V moves the nominal outputs through E.
 // The options, the outliers and the recursion are those of LinearSysDT::conform.
 //
-// Error::wrong_value is raised if t_final < 0 or an option is out of range (with input checks on).
+// Raises Error::wrong_value if t_final < 0 or an option is out of range.
 //
 // Syntax:
 //           r = sys.conform(suite, problem);

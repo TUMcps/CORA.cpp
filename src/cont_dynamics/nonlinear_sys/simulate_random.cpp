@@ -3,9 +3,9 @@
 // Draws `points` random start points from the initial set and, for a system with inputs, one random
 // constant input per trajectory from the input set, and simulates them as simulate does.
 //
-// Error::wrong_value is raised if the problem has no initial_set or points < 1;
-// Error::not_supported if the system has no inputs but an input_set is given;
-// Error::dimension_mismatch if the input_set has another dimension than m (with input checks on).
+// Raises Error::wrong_value if the problem has no initial_set or points < 1; Error::not_supported
+// if the system has no inputs but an input_set is given; Error::dimension_mismatch if the input_set
+// has another dimension than m.
 //
 // Syntax:
 //           traj = sys.simulate_random(problem, alg, points, rng);

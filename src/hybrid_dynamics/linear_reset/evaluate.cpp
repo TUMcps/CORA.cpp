@@ -4,8 +4,8 @@
 // bundle to the same map of each of its zonotopes; the input set enters only through B. Points map
 // one row each.
 //
-// Error::not_supported is raised if X is no zonotope, polynomial zonotope or bundle;
-// Error::dimension_mismatch if X, U, x or u has another dimension (with input checks on).
+// Raises Error::not_supported if X is no zonotope, polynomial zonotope or bundle;
+// Error::dimension_mismatch if X, U, x or u has another dimension.
 //
 // Syntax:
 //           Xplus = reset.evaluate(X);

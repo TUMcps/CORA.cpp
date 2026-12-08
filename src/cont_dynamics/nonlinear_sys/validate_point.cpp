@@ -1,6 +1,6 @@
 // validate_point - the check of a point of the states and inputs given as columns
 //
-// Error::dimension_mismatch is raised if x or u has another shape (with validation on).
+// Raises Error::dimension_mismatch if x or u has another shape.
 //
 // Syntax:
 //           sys.validate_point(op, x, u);

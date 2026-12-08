@@ -7,8 +7,8 @@
 // C F^-1 E and f0 = f - C F^-1 g, where A, B, C are the Jacobians of f and D, E, F those of g over
 // x, u, y [Althoff, Krogh, TAC 2014, Eqs. 13-15].
 //
-// Error::wrong_value is raised if time_step is not positive and finite; Error::not_supported if U
-// is given for a system without inputs (with input checks on).
+// Raises Error::wrong_value if time_step is not positive and finite; Error::not_supported if U is
+// given for a system without inputs.
 //
 // Syntax:
 //           lin = sys.linearize(x0, y0, U, u_trans, time_step);

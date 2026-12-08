@@ -5,8 +5,7 @@
 // and l, so each set of three indices is derived once, on the first call. An entry that is
 // identically 0 is skipped (none).
 //
-// Error::dimension_mismatch is raised if x or u is no column of the system's dimension (with checks
-// on).
+// Raises Error::dimension_mismatch if x or u is no column of the system's dimension.
 //
 // Syntax:
 //           T = sys.third_order_enclosure(x);

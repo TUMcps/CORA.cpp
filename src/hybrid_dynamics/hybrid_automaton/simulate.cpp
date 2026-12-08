@@ -6,10 +6,9 @@
 // target for the rest of the step. A run that leaves its invariant where no guard holds it stops;
 // its later points are NaN and their location -1. At most 20 jumps fit into one step.
 //
-// Error::dimension_mismatch is raised if initial_state has another shape, the number of start
+// Raises Error::dimension_mismatch if initial_state has another shape, the number of start
 // locations is not the number of runs, or the input has fewer rows than steps; Error::wrong_value
-// if time_step is not positive, t_final is not after t_start, or a start location does not exist
-// (with input checks on).
+// if time_step is not positive, t_final is not after t_start, or a start location does not exist.
 //
 // Syntax:
 //           traj = HA.simulate(problem);

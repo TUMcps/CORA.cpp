@@ -1,6 +1,6 @@
 // validate_state - the check of a state and a guess of the algebraic variables
 //
-// Error::dimension_mismatch is raised if x or y has another shape (with validation on).
+// Raises Error::dimension_mismatch if x or y has another shape.
 //
 // Syntax:
 //           sys.validate_state(op, x, y);

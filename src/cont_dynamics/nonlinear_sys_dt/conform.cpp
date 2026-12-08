@@ -7,9 +7,9 @@
 // to the next state, the noise V to the output. The options, the outliers and the recursion are
 // those of LinearSysDT::conform; on torch the cost carries the gradient of the optimal value.
 //
-// Error::wrong_value is raised if t_final < 0, an option is out of range, the test cases lack
-// initial states or outputs, or their sampling time differs from dt; Error::dimension_mismatch if
-// the sets or the test cases have other dimensions than the system (with input checks on).
+// Raises Error::wrong_value if t_final < 0, an option is out of range, the test cases lack initial
+// states or outputs, or their sampling time differs from dt; Error::dimension_mismatch if the sets
+// or the test cases have other dimensions than the system.
 //
 // Syntax:
 //           r = sys.conform(suite, problem);

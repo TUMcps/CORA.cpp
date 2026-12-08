@@ -3,8 +3,7 @@
 // The matrix of the i-th component is the matrix of second derivatives d2 f_i / dz_j dz_k over the
 // variables z = (x, u), evaluated at the point.
 //
-// Error::dimension_mismatch is raised if x or u is no vector of the system's dimension (with checks
-// on).
+// Raises Error::dimension_mismatch if x or u is no vector of the system's dimension.
 //
 // Syntax:
 //           H = sys.hessian(x);

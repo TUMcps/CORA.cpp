@@ -5,7 +5,7 @@
 // 1e-10. The helper of linearize is the same loop that stops before adding that step
 // (newton_algebraic with add_last false). The loop stops after 100 steps with Error::not_converged.
 //
-// Error::dimension_mismatch is raised if x0 or y0 has another shape (with input checks on).
+// Raises Error::dimension_mismatch if x0 or y0 has another shape.
 //
 // Syntax:
 //           y = sys.consistent_initial_state(x0, y0, u0);

@@ -9,8 +9,8 @@
 // location and is the guard of the transition; a jump gets the affine reset fit to it, a switch the
 // identity.
 //
-// Error::wrong_value is raised if the trajectories have no states or fewer than three time points,
-// or an option is out of range (with input checks on).
+// Raises Error::wrong_value if the trajectories have no states or fewer than three time points, or
+// an option is out of range.
 //
 // Syntax:
 //           HA = HybridAutomaton::identify(trajectories);

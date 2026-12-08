@@ -9,9 +9,9 @@
 // zonotope B (U - u*) without its center, plus the constant f(x*, u*) and that center. The
 // linearization error is not part of it; reach adds it.
 //
-// Error::not_supported is raised if R is no single zonotope of dimension n, or U is given for a
-// system without inputs; Error::dimension_mismatch if U is no single zonotope of dimension m;
-// Error::wrong_value if time_step is not positive and finite (with input checks on).
+// Raises Error::not_supported if R is no single zonotope of dimension n, or U is given for a system
+// without inputs; Error::dimension_mismatch if U is no single zonotope of dimension m;
+// Error::wrong_value if time_step is not positive and finite.
 //
 // Syntax:
 //           lin = sys.linearize(R, U, time_step);

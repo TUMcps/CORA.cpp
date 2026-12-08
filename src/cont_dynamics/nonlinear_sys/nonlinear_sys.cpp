@@ -5,7 +5,7 @@
 // The constructor calls f on symbolic states and inputs, z = (x, u), and differentiates the result
 // twice; the third derivatives are derived on their first use. The evaluators run those expressions
 // on tensors, or over boxes, all entries of a derivative in one pass that shares their common
-// subexpressions. Error::wrong_input_in_constructor is raised for n < 1, m < 0, r < 1, and when f
+// subexpressions. Raises Error::wrong_input_in_constructor for n < 1, m < 0, r < 1, and when f
 // returns another number of components than r.
 //
 // Syntax:

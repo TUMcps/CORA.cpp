@@ -3,9 +3,9 @@
 //           x(k+1) = f(x(k), u(k)),   y(k) = g(x(k), u(k))
 //
 // The step map f and the output equation g are two NonlinearSys (the second with r components), so
-// their derivatives are those of the continuous class. Without an output equation, y = x.
-// Error::wrong_input_in_constructor is raised if dt is not positive and finite, and by the
-// NonlinearSys constructors for the dimensions and the number of components of f and g.
+// their derivatives are those of the continuous class. Without an output equation, y = x. Raises
+// Error::wrong_input_in_constructor if dt is not positive and finite, and by the NonlinearSys
+// constructors for the dimensions and the number of components of f and g.
 //
 // Syntax:
 //           NonlinearSysDT sys(f, n, dt);

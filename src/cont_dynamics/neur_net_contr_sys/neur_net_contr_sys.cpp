@@ -5,9 +5,9 @@
 // The closed loop is the plant extended by the held network outputs: f_ext(x, u_nn, u_ext) = (f(x,
 // u_nn, u_ext), 0). The plant's inputs are ordered (u_nn, u_ext), so the variables of the plant's
 // expressions are already those of the extended system, x_ext = (x, u_nn) and u_ext after them, and
-// the extended system is built from the plant's expressions without substituting anything.
-// Error::wrong_input_in_constructor is raised if dt is not positive and finite, the network does
-// not take the n states of the plant, or the plant has fewer inputs than the network has outputs.
+// the extended system is built from the plant's expressions without substituting anything. Raises
+// Error::wrong_input_in_constructor if dt is not positive and finite, the network does not take the
+// n states of the plant, or the plant has fewer inputs than the network has outputs.
 //
 // Syntax:
 //           NeurNetContrSys sys(plant, nn, dt);

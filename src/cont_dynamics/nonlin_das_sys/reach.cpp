@@ -7,12 +7,12 @@
 // error bounds and the algebraic variables over it, and reduces both new sets to zonotope_order.
 // The constant input of step k is row k of the nominal input.
 //
-// Error::wrong_value is raised if the problem has no initial_set or y0_guess, the horizon is not 0
-// <= t_start < t_final < inf, an option is out of range, or a decomposition leaves a state or
+// Raises Error::wrong_value if the problem has no initial_set or y0_guess, the horizon is not 0 <=
+// t_start < t_final < inf, an option is out of range, or a decomposition leaves a state or
 // constraint without a subsystem; Error::not_supported if the initial set is no single zonotope of
 // dimension n or the problem sets a field the system does not use; Error::dimension_mismatch if
 // y0_guess, input_set, input, the errors of the step or a subsystem's selection matrices have the
-// wrong shape (with input checks on).
+// wrong shape.
 //
 // Syntax:
 //           R = sys.reach(problem, alg);

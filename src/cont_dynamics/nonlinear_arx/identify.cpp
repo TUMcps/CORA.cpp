@@ -9,8 +9,8 @@
 //           alg::Nested               the 36 nested templates per output
 // The outputs of the trajectories are used, their states if there are none.
 //
-// Error::wrong_value is raised if order < 1, time_step is not positive, or an option or basis.kind
-// is out of range (with input checks on).
+// Raises Error::wrong_value if order < 1, time_step is not positive, or an option or basis.kind is
+// out of range.
 //
 // Syntax:
 //           sys = NonlinearARX::identify(trajectories);

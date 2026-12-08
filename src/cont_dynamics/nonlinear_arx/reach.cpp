@@ -8,11 +8,10 @@
 // t_final / dt. The linearization along the nominal run is a difference to CORA, see
 // docs/cora-differences.md.
 //
-// Error::dimension_mismatch is raised if the initial set is no window of p q entries, input_set has
+// Raises Error::dimension_mismatch if the initial set is no window of p q entries, input_set has
 // another dimension than m, or input has another shape; Error::not_supported if the problem sets a
 // disturbance or noise set or another field the model does not use; Error::wrong_value if t_final
-// is not a multiple of the sampling time or the horizon holds fewer than p outputs (with input
-// checks on).
+// is not a multiple of the sampling time or the horizon holds fewer than p outputs.
 //
 // Syntax:
 //           R = sys.reach(problem, alg);

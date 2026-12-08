@@ -3,7 +3,7 @@
 // Every variable of f is a row of N numbers and f is evaluated elementwise; this is the evaluation
 // that dynamics and linearize use.
 //
-// Error::dimension_mismatch is raised if x or u has another shape (with input checks on).
+// Raises Error::dimension_mismatch if x or u has another shape.
 //
 // Syntax:
 //           f = sys.dynamics_columns(x, u);

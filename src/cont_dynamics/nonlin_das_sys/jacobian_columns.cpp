@@ -3,7 +3,7 @@
 // The blocks of the Jacobian over z = (x, y, u): the rows of f, then those of g, and the columns of
 // the states, the algebraic variables, then the inputs.
 //
-// Error::dimension_mismatch is raised if a point has another shape (with input checks on).
+// Raises Error::dimension_mismatch if a point has another shape.
 //
 // Syntax:
 //           [Jf, Jg] = sys.jacobian_columns(x, y, u);

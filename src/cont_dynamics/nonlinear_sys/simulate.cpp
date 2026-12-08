@@ -4,11 +4,10 @@
 // constant input per trajectory; every sampling interval of time_step is cut into steps of at most
 // max_step.
 //
-// Error::not_supported is raised if the start points are no matrix (N, n) (batches are not
-// supported), the system has no inputs but an input is given, or the problem sets input_signal or
-// with_output (those are for discrete-time systems); Error::dimension_mismatch if the input has
-// another shape; Error::wrong_value if t_final is not positive and finite or an option is out of
-// range (with input checks on).
+// Raises Error::not_supported if the start points are no matrix (N, n) (batches are not supported),
+// the system has no inputs but an input is given, or the problem sets input_signal or with_output
+// (those are for discrete-time systems); Error::dimension_mismatch if the input has another shape;
+// Error::wrong_value if t_final is not positive and finite or an option is out of range.
 //
 // Syntax:
 //           traj = sys.simulate(problem, alg);

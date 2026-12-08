@@ -6,8 +6,7 @@
 // inputs with the matrices of the time-varying linear system (priv_go_linearized): C (K, r, n) =
 // C_k A_(k-1) .. A_0 and D (K, K, r, m) = C_k A_(k-1) .. A_(j+1) B_j for j < k, D_k for j = k.
 //
-// Error::wrong_value is raised if steps < 1; Error::dimension_mismatch if x0 or u has another shape
-// (with input checks on).
+// Raises Error::wrong_value if steps < 1; Error::dimension_mismatch if x0 or u has another shape.
 //
 // Syntax:
 //           G = sys.compute_go(steps, x0);

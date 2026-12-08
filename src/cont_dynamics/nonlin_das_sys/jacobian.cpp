@@ -1,6 +1,6 @@
 // jacobian - the Jacobians of f and g of a differential-algebraic system at a point
 //
-// Error::dimension_mismatch is raised if a point has another shape (with input checks on).
+// Raises Error::dimension_mismatch if a point has another shape.
 //
 // Syntax:
 //           [Jf, Jg] = sys.jacobian(x, y, u);

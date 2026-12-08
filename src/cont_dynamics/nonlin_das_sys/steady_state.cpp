@@ -5,7 +5,7 @@
 // last one, the first with a 2-norm below 1e-10. After 100 steps without convergence it raises
 // Error::not_converged.
 //
-// Error::dimension_mismatch is raised if x0 or y0 has another shape (with input checks on).
+// Raises Error::dimension_mismatch if x0 or y0 has another shape.
 //
 // Syntax:
 //           [x, y] = sys.steady_state(x0, y0, u0);

@@ -12,8 +12,8 @@
 // Runge-Kutta method with the mean time step of the data; "opt" refines the best one through that
 // simulation.
 //
-// Error::wrong_value is raised if the trajectories hold no states or fewer than two time points, or
-// basis.kind is none of the four values (with input checks on).
+// Raises Error::wrong_value if the trajectories hold no states or fewer than two time points, or
+// basis.kind is none of the four values.
 //
 // Syntax:
 //           sys = NonlinearSys::identify(trajectories);

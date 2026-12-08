@@ -3,7 +3,7 @@
 // The states x are columns of the system's dimension (N columns, or one if columns is 1), the
 // algebraic variables y as many columns, the inputs u as many columns or one.
 //
-// Error::dimension_mismatch is raised if a point has another shape (with validation on).
+// Raises Error::dimension_mismatch if a point has another shape.
 //
 // Syntax:
 //           priv_validate_points(op, x, y, u, n, p, m, columns);

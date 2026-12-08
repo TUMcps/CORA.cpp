@@ -3,8 +3,8 @@
 //           y(k) = f(y(k-p), ..., y(k-1), u(k-p), ..., u(k))
 //
 // f is differentiated once, as a NonlinearSys of the window of the p past outputs (p q states), the
-// p + 1 latest inputs and q components. Error::wrong_input_in_constructor is raised if q < 1, m <
-// 0, p < 1, or dt is not positive and finite.
+// p + 1 latest inputs and q components. Raises Error::wrong_input_in_constructor if q < 1, m < 0, p
+// < 1, or dt is not positive and finite.
 //
 // Syntax:
 //           NonlinearARX sys(f, q, m, p, dt);

@@ -3,9 +3,8 @@
 //           x' = f(x, u) while x is in the invariant
 //
 // Every constructor checks that the invariant, the guards and the resets of the transitions have
-// the dimension of the flow. Error::wrong_input_in_constructor is raised if they do not, if a
-// linear flow has an output map C or is a batch of systems, or if c is no vector (n) (with input
-// checks on).
+// the dimension of the flow. Raises Error::wrong_input_in_constructor if they do not, if a linear
+// flow has an output map C or is a batch of systems, or if c is no vector (n).
 //
 // Syntax:
 //           Location loc(name, invariant, transitions, flow);

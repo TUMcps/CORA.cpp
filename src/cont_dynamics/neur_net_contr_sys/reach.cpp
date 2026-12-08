@@ -10,9 +10,9 @@
 // (R.violated), or when the sets of a step explode or leave the domain of the dynamics' functions
 // (R.exploded), returning the sets so far.
 //
-// Error::wrong_value is raised if t_final is not positive and finite, an option is out of range, or
-// U is given for a plant without external inputs or missing for one with them;
-// Error::dimension_mismatch if X0 has another dimension than n (with input checks on).
+// Raises Error::wrong_value if t_final is not positive and finite, an option is out of range, or U
+// is given for a plant without external inputs or missing for one with them;
+// Error::dimension_mismatch if X0 has another dimension than n.
 //
 // Syntax:
 //           R = sys.reach(X0, U, t_final, options);

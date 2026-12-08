@@ -6,9 +6,8 @@
 // derivatives over the boxes bound the rest. A linear output equation has no error. For the
 // reachable sets of the states, the outputs and their errors come at every time point.
 //
-// Error::wrong_value is raised if R has no time points; Error::not_supported or
-// Error::dimension_mismatch if X or U is no single zonotope of the right dimension (with input
-// checks on).
+// Raises Error::wrong_value if R has no time points; Error::not_supported or
+// Error::dimension_mismatch if X or U is no single zonotope of the right dimension.
 //
 // Syntax:
 //           Y = sys.output_set(R, problem, alg);

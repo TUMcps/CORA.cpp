@@ -4,11 +4,10 @@
 // that fit into t_final. The input is constant, or one per step in input_signal (one more if the
 // outputs are asked, since y(k) reads u(k)); without an input the input is 0.
 //
-// Error::dimension_mismatch is raised if the start points are no matrix (N, n) or input_signal has
+// Raises Error::dimension_mismatch if the start points are no matrix (N, n) or input_signal has
 // another length than the steps (plus one with outputs); Error::not_supported if the system has no
 // inputs but an input is given; Error::wrong_value if input and input_signal are both given,
-// t_final is not positive and finite, or t_final is not a multiple of the sampling time (with input
-// checks on).
+// t_final is not positive and finite, or t_final is not a multiple of the sampling time.
 //
 // Syntax:
 //           traj = sys.simulate(problem);

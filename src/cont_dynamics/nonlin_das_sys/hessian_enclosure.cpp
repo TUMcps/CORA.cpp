@@ -4,8 +4,7 @@
 // contains the second derivative over the box, by interval arithmetic. The symmetric derivatives
 // are derived on the first call, each pair once; an entry that is identically 0 is skipped (none).
 //
-// Error::dimension_mismatch is raised if a box is no column of the right dimension (with input
-// checks on).
+// Raises Error::dimension_mismatch if a box is no column of the right dimension.
 //
 // Syntax:
 //           [Hf, Hg] = sys.hessian_enclosure(x, y, u);

@@ -7,11 +7,10 @@
 // in time_point (the first is X0) and the error added in each step in error (the first is 0); it
 // has no time_interval and no outputs (output_set computes them).
 //
-// Error::wrong_value is raised if the problem has no initial_set, t_final is not positive and
-// finite, or an option is out of range; Error::not_supported if a set is no single zonotope of
-// dimension n, the system has no inputs but a set of them is given, or the problem sets a field the
-// system does not use; Error::dimension_mismatch if the set of the inputs has another dimension
-// than m (with input checks on).
+// Raises Error::wrong_value if the problem has no initial_set, t_final is not positive and finite,
+// or an option is out of range; Error::not_supported if a set is no single zonotope of dimension n,
+// the system has no inputs but a set of them is given, or the problem sets a field the system does
+// not use; Error::dimension_mismatch if the set of the inputs has another dimension than m.
 //
 // Syntax:
 //           R = sys.reach(problem, alg);

@@ -5,9 +5,9 @@
 // The constructor calls f and g on symbolic states, algebraic variables and inputs, z = (x, y, u),
 // and differentiates the result once; the second derivatives are derived on their first use,
 // because a decomposition evaluates them on its subsystems only. The evaluators run those
-// expressions on tensors, or over boxes, all entries of a derivative in one pass.
-// Error::wrong_input_in_constructor is raised for n < 1, m < 0, p < 1, and when f or g returns
-// another number of components than n or p.
+// expressions on tensors, or over boxes, all entries of a derivative in one pass. Raises
+// Error::wrong_input_in_constructor for n < 1, m < 0, p < 1, and when f or g returns another number
+// of components than n or p.
 //
 // Syntax:
 //           NonlinDASys sys(f, g, n, m, p);

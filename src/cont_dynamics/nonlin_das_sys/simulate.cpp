@@ -5,9 +5,9 @@
 // every sampling interval of time_step is cut into steps of at most max_step. The start y is made
 // consistent with x0 from the guess.
 //
-// Error::dimension_mismatch is raised if x0, y_guess or u has another shape; Error::wrong_value if
-// t_final is not positive and finite or an option is out of range (with input checks on);
-// Error::not_converged if Newton's method does not converge in 100 steps.
+// Raises Error::dimension_mismatch if x0, y_guess or u has another shape; Error::wrong_value if
+// t_final is not positive and finite or an option is out of range; Error::not_converged if Newton's
+// method does not converge in 100 steps.
 //
 // Syntax:
 //           traj = sys.simulate(x0, y_guess, u, t_final, alg);

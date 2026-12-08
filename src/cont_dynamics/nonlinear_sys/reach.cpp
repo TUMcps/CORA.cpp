@@ -6,8 +6,8 @@
 // with the input set U and adds the solution of the linearization error, which is guessed as 1.1
 // times that of the step before and enlarged until it holds; post reduces the sets to
 // zonotope_order. From a polynomial zonotope the steps run on polynomial zonotopes, by "poly" [1]
-// or "lin"; the adaptive algorithms [2] tune step size, tensor order and horizon.
-// Error::not_converged is raised if the time step is too large for the linear step.
+// or "lin"; the adaptive algorithms [2] tune step size, tensor order and horizon. Raises
+// Error::not_converged if the time step is too large for the linear step.
 //
 // Syntax:
 //           R = sys.reach(problem, alg);

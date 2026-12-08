@@ -3,7 +3,7 @@
 // Evaluates g(x, y, u) at one point or at N points. The rows of the points are the columns of
 // constraints_columns, so the result is exact up to a transposition.
 //
-// Error::dimension_mismatch is raised if a point has another shape (with input checks on).
+// Raises Error::dimension_mismatch if a point has another shape.
 //
 // Syntax:
 //           g = sys.constraints(x, y, u);

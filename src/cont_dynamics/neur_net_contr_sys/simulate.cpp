@@ -5,9 +5,8 @@
 // integrated by its fixed-step Runge-Kutta method, sampled every time_step, the last step of a
 // period shortened.
 //
-// Error::dimension_mismatch is raised if the start points are no matrix (N, n) or u has another
-// shape or is missing or given against e; Error::wrong_value if t_final or time_step is not
-// positive (with input checks on).
+// Raises Error::dimension_mismatch if the start points are no matrix (N, n) or u has another shape
+// or is missing or given against e; Error::wrong_value if t_final or time_step is not positive.
 //
 // Syntax:
 //           traj = sys.simulate(x0, u, t_final, time_step);

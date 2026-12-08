@@ -8,8 +8,8 @@
 //           alg::Sparse [2]      the support by thresholded least squares
 //           alg::Nested          per state the best of 36 nested templates, no basis
 //
-// Error::wrong_value is raised if the trajectories hold no states or fewer than two time points, if
-// time_step is not positive, or an option or basis.kind is out of range (with input checks on).
+// Raises Error::wrong_value if the trajectories hold no states or fewer than two time points, if
+// time_step is not positive, or an option or basis.kind is out of range.
 //
 // Syntax:
 //           sys = NonlinearSysDT::identify(trajectories);

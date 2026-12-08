@@ -3,9 +3,8 @@
 // From the first p outputs of every run, y(k) = f(window, u(k-p..k)) for k >= p, all runs at once;
 // the window of the last p outputs moves by one output per step.
 //
-// Error::wrong_value is raised if t_final is not a multiple of the sampling time or the horizon
-// holds fewer than p outputs; Error::not_supported if u is given for a model without inputs (with
-// input checks on).
+// Raises Error::wrong_value if t_final is not a multiple of the sampling time or the horizon holds
+// fewer than p outputs; Error::not_supported if u is given for a model without inputs.
 //
 // Syntax:
 //           traj = sys.simulate(y0, t_final);

@@ -1,6 +1,6 @@
 // validate_vectors - the check of a point of the states and inputs given as vectors
 //
-// Error::dimension_mismatch is raised if x or u has another shape (with validation on).
+// Raises Error::dimension_mismatch if x or u has another shape.
 //
 // Syntax:
 //           sys.validate_vectors(op, x, u);

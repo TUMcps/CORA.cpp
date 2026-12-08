@@ -3,9 +3,8 @@
 //           x' = f_l(x, u) in location l while x in inv_l;   x+ = reset(x) when x in a guard
 //
 // The constructor checks that the locations share the number of states and that every transition
-// targets one of them. Error::wrong_input_in_constructor is raised for no location, for a location
-// with another number of states than the first, and for a target without a location (with input
-// checks on).
+// targets one of them. Raises Error::wrong_input_in_constructor for no location, for a location
+// with another number of states than the first, and for a target without a location.
 //
 // Syntax:
 //           HybridAutomaton HA(name, locations);

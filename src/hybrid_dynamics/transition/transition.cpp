@@ -2,9 +2,8 @@
 //
 //           x in guard  =>  x+ = A x + B u + c, to the location target
 //
-// A box guard becomes the polytope of its sides. Error::wrong_input_in_constructor is raised if the
-// guard has another dimension than the state before the reset, or the target is negative (with
-// input checks on).
+// A box guard becomes the polytope of its sides. Raises Error::wrong_input_in_constructor if the
+// guard has another dimension than the state before the reset, or the target is negative.
 //
 // Syntax:
 //           Transition trans(guard, reset, target);

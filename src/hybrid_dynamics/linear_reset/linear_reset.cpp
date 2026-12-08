@@ -2,8 +2,8 @@
 //
 //           x+ = A x + B u + c
 //
-// Error::wrong_input_in_constructor is raised if A is no matrix, B has other rows than A, or c is
-// no vector with the rows of A (with input checks on).
+// Raises Error::wrong_input_in_constructor if A is no matrix, B has other rows than A, or c is no
+// vector with the rows of A.
 //
 // Syntax:
 //           LinearReset reset(A);

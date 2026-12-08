@@ -4,8 +4,7 @@
 // dz_j dz_k over the box, by interval arithmetic. An entry that is identically 0 is skipped (none),
 // which most entries of a typical system are.
 //
-// Error::dimension_mismatch is raised if x or u is no column of the system's dimension (with checks
-// on).
+// Raises Error::dimension_mismatch if x or u is no column of the system's dimension.
 //
 // Syntax:
 //           H = sys.hessian_enclosure(x);

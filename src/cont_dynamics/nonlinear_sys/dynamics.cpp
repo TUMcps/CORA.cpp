@@ -3,7 +3,7 @@
 // Evaluates f(x, u) at one point or at N points. The rows of the points are the columns of
 // dynamics_columns, so the result is exact up to a transposition.
 //
-// Error::dimension_mismatch is raised if x or u has another shape (with input checks on).
+// Raises Error::dimension_mismatch if x or u has another shape.
 //
 // Syntax:
 //           f = sys.dynamics(x);

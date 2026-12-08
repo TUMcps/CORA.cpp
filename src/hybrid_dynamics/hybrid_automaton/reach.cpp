@@ -6,12 +6,12 @@
 // when the queue is empty or a specification is violated. Instant transitions (a guard that is all
 // of R^n) and output maps are not supported.
 //
-// Error::wrong_value is raised if the problem has not exactly one initial set, the initial set has
+// Raises Error::wrong_value if the problem has not exactly one initial set, the initial set has
 // another dimension than n, polynomialization is set without a polynomial initial set,
 // start_location is no location, the horizon is not finite with t_final > t_start, the number of
 // input sets or step sizes is neither one nor the number of locations, a specification names no
 // location, or an option is out of range; Error::dimension_mismatch if an input set has another
-// dimension than the inputs of its flow (with input checks on).
+// dimension than the inputs of its flow.
 //
 // Syntax:
 //           R = HA.reach(problem, alg);

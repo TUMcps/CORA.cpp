@@ -1,7 +1,6 @@
 // jacobian - the Jacobians of f at a point
 //
-// Error::dimension_mismatch is raised if x or u is no vector of the system's dimension (with checks
-// on).
+// Raises Error::dimension_mismatch if x or u is no vector of the system's dimension.
 //
 // Syntax:
 //           J = sys.jacobian(x);

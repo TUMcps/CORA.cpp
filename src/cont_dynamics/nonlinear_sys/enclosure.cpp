@@ -3,8 +3,7 @@
 // Evaluates every component of f in interval arithmetic over the box, so the result contains f(x,
 // u) for all x and u in the box.
 //
-// Error::dimension_mismatch is raised if x or u is no column of the system's dimension (with checks
-// on).
+// Raises Error::dimension_mismatch if x or u is no column of the system's dimension.
 //
 // Syntax:
 //           F = sys.enclosure(x);

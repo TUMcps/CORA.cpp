@@ -5,8 +5,8 @@
 // the flow from the first state to the run, up to the time the flow leaves the invariant. The first
 // location of the least cost wins; with no invariant holding the first state, it is location 0.
 //
-// Error::dimension_mismatch is raised if x is no matrix (K, n) with K >= 1; Error::wrong_value if
-// time_step is not positive (with input checks on).
+// Raises Error::dimension_mismatch if x is no matrix (K, n) with K >= 1; Error::wrong_value if
+// time_step is not positive.
 //
 // Syntax:
 //           l = HA.best_initial_location(x, time_step);

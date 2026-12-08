@@ -10,8 +10,8 @@
 // depth - 1 splits. split_pieces and split_dimension, also in this file, give the pieces of the
 // first levels and the dimension a box is cut at.
 //
-// Error::wrong_value is raised if points < 1; Error::dimension_mismatch if a box passed to the
-// splitting is no single box of dimension n; the errors of reach otherwise (with input checks on).
+// Raises Error::wrong_value if points < 1; Error::dimension_mismatch if a box passed to the
+// splitting is no single box of dimension n; the errors of reach otherwise.
 //
 // Syntax:
 //           v = sys.verify(X0_poly, U, t_final, options, specs, points, rng);
