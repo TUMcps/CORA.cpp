@@ -386,6 +386,16 @@ class DocstringRules(unittest.TestCase):
         found = self.found(self.GOOD + "\n/// The radius (CORA's radius).\n", "include/cora/cont_set/capsule/x.h")
         self.assertTrue(any("doc comment" in i for i in found), found)
 
+    def test_an_entry_does_not_only_repeat_the_type(self):
+        self.fails(self.GOOD.replace("p - points (..., N, n)", "p - a Tensor"), "only repeats the type")
+
+    def test_no_cora_in_the_description(self):
+        described = self.GOOD.replace("capsule contains points\n//\n",
+                                      "capsule contains points\n//\n// The test of CORA's contains_.\n//\n")
+        self.fails(described, "in terms of CORA")
+        pointer = described.replace("contains_.", "contains_ differs (docs/cora-differences.md).")
+        self.assertEqual(self.found(pointer), [])
+
     def test_no_placeholder(self):
         text = self.GOOD.replace("contains - whether a capsule contains points", "contains - the contains of Capsule")
         self.fails(text, "placeholder")

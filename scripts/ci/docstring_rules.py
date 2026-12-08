@@ -99,11 +99,14 @@ def file_issues(path, lines):
 
 # The first line -----------------------------------------------------------------------------------
 
-PLACEHOLDER = re.compile(r"^(\w+) - the \1 of [A-Z]\w*\b")
+PLACEHOLDER = re.compile(r"^(?:\w*_)?([a-z]+) - the \1 of [A-Z]\w*\b")
+
+TYPE_ONLY = re.compile(r"^[\w., ]+ - an? (?:std::\S+|[A-Z][a-z]\w*)$")
 
 POSSESSIVE = re.compile(r"\bCORA(?:Lean)?'s\b|\bas CORA(?:Lean)?\b(?![.:\w])")
 
-ORACLE_FILES = ("src/global/oracle/", "include/cora/global/oracle/")
+ORACLE_FILES = ("src/global/oracle/", "include/cora/global/oracle/", "src/global/backend/",
+                "include/cora/global/backend/")
 
 
 def check_first_line(path, body, issues):
@@ -124,9 +127,27 @@ def mentions_cora(path, text):
 
 
 def check_wording(path, lines, body, lang, issues):
-    """No `///` comment describes the code in terms of CORA or CORALean."""
+    """Neither the docstring nor a `///` comment describes the code in terms of CORA or CORALean, and no entry
+    only repeats the type. A paragraph that points to docs/cora-differences.md may name the difference."""
+    # the paragraphs of the docstring, up to the references
+    first = 1
+    for k in range(1, len(body) + 1):
+        if k < len(body) and body[k].strip():
+            continue
+        text = " ".join(line.strip() for line in body[first:k])
+        if text.startswith("References:"):
+            break
+        if mentions_cora(path, text) and not text.startswith("See also:"):
+            issues.append(f"line {first + 1}: the docstring describes the code in terms of CORA or CORALean; say "
+                          "what it does (a difference to CORA is pointed to in docs/cora-differences.md)")
+        first = k + 1
+    # the entries of the inputs and outputs
+    for k, line in enumerate(body):
+        if TYPE_ONLY.match(line.strip()):
+            issues.append(f"line {k + 1}: the entry '{line.strip()}' only repeats the type: say what it is")
     if lang != "cpp":
         return
+    # the doc comments of the declarations
     for i, line in enumerate(lines):
         if line.lstrip().startswith("///") and mentions_cora(path, line):
             issues.append(f"line {i + 1}: a doc comment describes the code in terms of CORA or CORALean; say "
