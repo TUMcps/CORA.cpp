@@ -29,7 +29,7 @@
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
-// Reviewed:      ---
+// Reviewed:      08-December-2026 (Tobias Ladner)
 
 // CORA.cpp only: the constraints of conPolyZono (CORA's fields A, b and EC)
 // CORALean: ContSet/PolyLevelSet/Float/PolyLevelSet.lean

@@ -51,7 +51,7 @@
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   20-November-2026
-// Reviewed:      ---
+// Reviewed:      08-December-2026 (Tobias Ladner)
 
 #pragma once
 

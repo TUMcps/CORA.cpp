@@ -19,7 +19,7 @@
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   10-November-2026
-// Reviewed:      ---
+// Reviewed:      08-December-2026 (Tobias Ladner)
 
 // CORA.cpp only: a member of NonlinearSys, split from nonlinear_sys.cpp
 

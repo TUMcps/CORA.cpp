@@ -34,7 +34,7 @@
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
-// Reviewed:      ---
+// Reviewed:      08-December-2026 (Tobias Ladner)
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
 // CORA: contSet/@polygon/polygon.m
