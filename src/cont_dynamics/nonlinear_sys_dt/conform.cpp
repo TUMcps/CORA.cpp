@@ -14,6 +14,7 @@
 // Syntax:
 //           r = sys.conform(suite, problem);
 //           r = sys.conform(suite, problem, alg);
+//           r = sys.conform(test_suite, problem, custom);
 //
 // Inputs:
 //           sys - a discrete-time nonlinear system with n states, m inputs and p outputs
@@ -21,6 +22,9 @@
 //           problem - the sets R0, U, W and V, of the dimensions n, m, n and p, whose shapes the
 //             result takes; t_final is the time horizon, 0 for the whole suite
 //           alg - the algorithm: alg::ConformWhite (default); optional
+//           test_suite - a trajectory
+//           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
+//             of the problem and the options are those of the built-in algorithms
 //
 // Outputs:
 //           r - the conformant sets, the cost, the scaling factors, the deviations of the new
@@ -45,6 +49,7 @@
 #include "cora/cont_dynamics/algorithms/conform.h"
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 #include "cont_dynamics/nonlinear_sys_dt/private/priv_go.h"
+#include "cora/cont_dynamics/algorithms/custom.h"
 #include "cora/cont_dynamics/conformance.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
@@ -89,7 +94,8 @@ ConformModels aux_go_models(const NonlinearSysDT &self, const ConformSuite &s) {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinearSysDT::conform are wrong.
-void aux_check_inputs(const ReachProblem<> &problem, const alg::Conform &alg) {
+template <class Alg>
+void aux_check_inputs(const ReachProblem<> &problem, const Alg &alg) {
     validate_options(alg);
     if (!(problem.t_final >= 0)) {
         CORA_FAIL(Error::wrong_value,
@@ -125,6 +131,23 @@ ConformResult NonlinearSysDT::conform(const Trajectory &test_suite, const ReachP
     const ConformModels models = aux_go_models(*this, s);
     // 5. the conformance result: the data, solved by the white-noise algorithm
     return priv_conform_models_result(problem, s, models, alg);
+}
+
+
+// An algorithm of one's own -----------------------------------------------------------------------
+
+ConformResult
+NonlinearSysDT::conform(const Trajectory &test_suite, const ReachProblem<> &problem,
+                        const alg::Custom<ConformResult(const NonlinearSysDT &, const Trajectory &,
+                                                        const ReachProblem<> &)> &alg) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(problem, alg);
+    }
+
+    // 1. the conformance result, computed by the algorithm of the user
+    return alg.run(*this, test_suite, problem);
 }
 
 } // namespace cora::dynamics

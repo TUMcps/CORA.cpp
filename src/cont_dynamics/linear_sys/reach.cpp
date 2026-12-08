@@ -14,6 +14,7 @@
 // Syntax:
 //           ReachSet<> R = sys.reach(problem, alg);
 //           ReachSet<> R = sys.reach(problem, alg::Krylov{...});
+//           ReachSet<> R = sys.reach(problem, custom);
 //           ReachSet<> R = sys.reach(problem, alg::Krylov{...}, on_time_interval);
 //
 // Inputs:
@@ -39,6 +40,8 @@
 //                                 krylov_step)
 //           on_time_interval - called with the time-interval set of each step of alg::Krylov, which
 //             then keeps no set
+//           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
+//             of the problem and the options are those of the built-in algorithms
 //
 // Outputs:
 //           R - the reachable sets:
@@ -77,6 +80,7 @@
 #include "cont_dynamics/linear_sys/private/priv.h"
 #include "cont_dynamics/linear_sys/private/priv_block.h"
 #include "cont_dynamics/linear_sys/private/priv_krylov.h"
+#include "cora/cont_dynamics/algorithms/custom.h"
 #include "cora/cont_dynamics/algorithms/decomposition.h"
 #include "cora/cont_dynamics/algorithms/from_start.h"
 #include "cora/cont_dynamics/algorithms/krylov.h"
@@ -195,6 +199,13 @@ void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem, cons
     }
 }
 
+/// Raises if the inputs of LinearSys::reach with an algorithm of one's own are wrong.
+void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem,
+                      const alg::CustomOf<ReachSet<>, LinearSys, ReachProblem<>> &alg) {
+    self.validate(problem);
+    validate_options(alg);
+}
+
 } // namespace
 
 
@@ -239,6 +250,21 @@ ReachSet<> LinearSys::reach(const ReachProblem<> &problem, const alg::Krylov &al
     }
     // 1. the Krylov steps, every set handed on
     return aux_reach_krylov(*this, problem, alg, on_time_interval);
+}
+
+
+// An algorithm of one's own -----------------------------------------------------------------------
+
+ReachSet<> LinearSys::reach(const ReachProblem<> &problem,
+                            const alg::CustomOf<ReachSet<>, LinearSys, ReachProblem<>> &alg) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(*this, problem, alg);
+    }
+
+    // 1. the reachable sets, computed by the algorithm of the user
+    return alg.run(*this, problem);
 }
 
 } // namespace cora::dynamics

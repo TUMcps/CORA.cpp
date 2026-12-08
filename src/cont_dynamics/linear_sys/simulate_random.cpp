@@ -7,6 +7,7 @@
 //
 // Syntax:
 //           Trajectory T = sys.simulate_random(problem, alg, points, rng);
+//           Trajectory T = sys.simulate_random(problem, custom, points, rng);
 //
 // Inputs:
 //           sys - a linear system
@@ -19,6 +20,8 @@
 //           alg - alg::Exact with its time_step, the sampling step, positive
 //           points - the number N of trajectories, at least 1
 //           rng - the random generator; a seed makes the points repeatable
+//           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
+//             of the problem and the options are those of the built-in algorithms
 //
 // Outputs:
 //           T - the N trajectories, as returned by simulate
@@ -35,6 +38,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/algorithms/custom.h"
 #include "cora/cont_dynamics/algorithms/linear_simulate.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
@@ -68,6 +72,25 @@ void aux_check_inputs(const RandomSimulationProblem &problem, int64_t points) {
     }
 }
 
+/// Raises if the inputs of LinearSys::simulate_random with an algorithm of one's own are wrong.
+void aux_check_inputs(const RandomSimulationProblem &problem, int64_t points,
+                      const alg::CustomOf<Trajectory, LinearSys, SimulationProblem> &alg) {
+    aux_check_inputs(problem, points);
+    validate_options(alg);
+}
+
+/// The simulation problem from `points` random points of the initial set, with as many random
+/// inputs of the input set if there is one.
+SimulationProblem aux_sampled_problem(const RandomSimulationProblem &problem, int64_t points,
+                                      Rng &rng) {
+    const Tensor x0 = (*problem.initial_set)->rand_point(points, rng);
+    std::optional<Tensor> u;
+    if (problem.input_set) {
+        u = (*problem.input_set)->rand_point(points, rng);
+    }
+    return {.initial_state = x0, .input = u, .t_final = problem.t_final};
+}
+
 } // namespace
 
 
@@ -82,16 +105,29 @@ Trajectory LinearSys::simulate_random(const RandomSimulationProblem &problem,
         aux_check_inputs(problem, points);
     }
 
-    // 1. the points as the rows (N, n) of the simulation
-    const Tensor x0 = (*problem.initial_set)->rand_point(points, rng);
-    // 2. the input points
-    std::optional<Tensor> u;
-    // 3. drawn from the input set, if given
-    if (problem.input_set) {
-        u = (*problem.input_set)->rand_point(points, rng);
+    // 1. the simulation from random points of the sets
+    const SimulationProblem sampled = aux_sampled_problem(problem, points, rng);
+    // 2. the trajectories
+    return simulate(sampled, alg);
+}
+
+
+// An algorithm of one's own -----------------------------------------------------------------------
+
+Trajectory
+LinearSys::simulate_random(const RandomSimulationProblem &problem,
+                           const alg::CustomOf<Trajectory, LinearSys, SimulationProblem> &alg,
+                           int64_t points, Rng &rng) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(problem, points, alg);
     }
-    // 4. the simulation from the random points
-    return simulate({.initial_state = x0, .input = u, .t_final = problem.t_final}, alg);
+
+    // 1. the simulation from random points of the sets
+    const SimulationProblem sampled = aux_sampled_problem(problem, points, rng);
+    // 2. the trajectories, computed by the algorithm of the user
+    return simulate(sampled, alg);
 }
 
 } // namespace cora::dynamics

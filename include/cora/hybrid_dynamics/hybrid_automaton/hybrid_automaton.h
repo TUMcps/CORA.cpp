@@ -32,6 +32,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/algorithms/custom.h"
 #include "cora/cont_dynamics/algorithms/hybrid_identify.h"
 #include "cora/cont_dynamics/algorithms/hybrid_reach.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
@@ -168,6 +169,14 @@ class HybridAutomaton {
     HybridReachSet reach(const HybridReachProblem &problem, const alg::HybridReach &alg,
                          const std::vector<HybridSpecification> &specs = {}) const;
 
+    /// The same for an algorithm of one's own, whose run(sys, problem, specs) computes the sets;
+    /// the problem and the options are checked as for a built-in algorithm.
+    HybridReachSet
+    reach(const HybridReachProblem &problem,
+          const alg::Custom<HybridReachSet(const HybridAutomaton &, const HybridReachProblem &,
+                                           const std::vector<HybridSpecification> &)> &alg,
+          const std::vector<HybridSpecification> &specs = {}) const;
+
 
     // Conformance and identification --------------------------------------------------------------
 
@@ -175,6 +184,10 @@ class HybridAutomaton {
     /// affine models, invariants and guards from the observed switches and jumps.
     static HybridAutomaton identify(const Trajectory &trajectories,
                                     const alg::HybridIdentify &alg = {});
+
+    /// The same for an algorithm of one's own, whose run(trajectories) fits the automaton.
+    static HybridAutomaton identify(const Trajectory &trajectories,
+                                    const alg::Custom<HybridAutomaton(const Trajectory &)> &alg);
 };
 
 } // namespace cora::dynamics

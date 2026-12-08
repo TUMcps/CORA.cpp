@@ -16,6 +16,7 @@
 // Syntax:
 //           R = HA.reach(problem, alg);
 //           R = HA.reach(problem, alg, specs);
+//           R = HA.reach(problem, custom, specs);
 //
 // Inputs:
 //           HA - a hybrid automaton with n states
@@ -31,6 +32,8 @@
 //             location uses them
 //           specs - the specifications, each with the locations where it holds (none listed:
 //             everywhere); optional, default: none
+//           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
+//             of the problem and the options are those of the built-in algorithms
 //
 // Outputs:
 //           R - the branches, one per visit of a location, with their location, parent, sets and
@@ -48,6 +51,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/algorithms/custom.h"
 #include "cora/cont_dynamics/algorithms/hybrid_reach.h"
 #include "cora/cont_dynamics/algorithms/hybrid_standard.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
@@ -91,7 +95,7 @@ struct Pending {
 
 /// Raises if the inputs of aux_validate are wrong.
 void aux_check_inputs(const HybridAutomaton &HA, const HybridReachProblem &p,
-                      const alg::HybridStandard &a, const std::vector<HybridSpecification> &specs) {
+                      const alg::HybridStandard *a, const std::vector<HybridSpecification> &specs) {
     const int64_t n = HA.dim(), count = int64_t(HA.locations().size());
     // exactly one initial set, of the dimension, and the algorithm that goes with its class
     if (!(p.initial_set.has_value() != p.initial_poly_set.has_value())) {
@@ -107,7 +111,7 @@ void aux_check_inputs(const HybridAutomaton &HA, const HybridReachProblem &p,
                   "reach: the initial set must be one set of the dimension " + std::to_string(n));
     }
     // the algorithm goes with the class of the initial set
-    if (!(!a.polynomialization || p.initial_poly_set.has_value())) {
+    if (!(a == nullptr || !a->polynomialization || p.initial_poly_set.has_value())) {
         CORA_FAIL(Error::wrong_value,
                   std::string("reach: polynomialization = true needs initial_poly_set (the "
                               "polynomial zonotope alg \"poly\" starts from one)"));
@@ -140,10 +144,10 @@ void aux_check_inputs(const HybridAutomaton &HA, const HybridReachProblem &p,
         }
     }
     // the step sizes, and the locations the specifications name
-    if (!(a.time_step.size() == 1 || a.time_step.size() == std::size_t(count))) {
+    if (a != nullptr && !(a->time_step.size() == 1 || a->time_step.size() == std::size_t(count))) {
         CORA_FAIL(Error::wrong_value,
                   "reach: time_step must hold one step size or one per location (" +
-                      std::to_string(count) + "), got " + std::to_string(a.time_step.size()));
+                      std::to_string(count) + "), got " + std::to_string(a->time_step.size()));
     }
     for (const HybridSpecification &s : specs) {
         for (int64_t loc : s.locations) {
@@ -158,7 +162,7 @@ void aux_check_inputs(const HybridAutomaton &HA, const HybridReachProblem &p,
 
 /// The checks of the problem, the algorithm and the specifications against the automaton.
 void aux_validate(const HybridAutomaton &HA, const HybridReachProblem &p,
-                  const alg::HybridStandard &a, const std::vector<HybridSpecification> &specs) {
+                  const alg::HybridStandard *a, const std::vector<HybridSpecification> &specs) {
     // check inputs
     Validation checks;
     if (checks.on()) {
@@ -187,7 +191,17 @@ void aux_check_inputs(const HybridAutomaton &HA, const HybridReachProblem &p,
                       const alg::HybridReach &alg, const std::vector<HybridSpecification> &specs) {
     const auto &a = std::get<alg::HybridStandard>(alg);
     validate_options(a);
-    aux_validate(HA, p, a, specs);
+    aux_validate(HA, p, &a, specs);
+}
+
+/// Raises if the inputs of HybridAutomaton::reach with an algorithm of one's own are wrong.
+void aux_check_inputs(
+    const HybridAutomaton &HA, const HybridReachProblem &p,
+    const alg::Custom<HybridReachSet(const HybridAutomaton &, const HybridReachProblem &,
+                                     const std::vector<HybridSpecification> &)> &alg,
+    const std::vector<HybridSpecification> &specs) {
+    validate_options(alg);
+    aux_validate(HA, p, nullptr, specs);
 }
 
 
@@ -250,6 +264,24 @@ HybridReachSet HybridAutomaton::reach(const HybridReachProblem &problem,
     }
     // 5. the branches
     return out;
+}
+
+
+// An algorithm of one's own -----------------------------------------------------------------------
+
+HybridReachSet HybridAutomaton::reach(
+    const HybridReachProblem &problem,
+    const alg::Custom<HybridReachSet(const HybridAutomaton &, const HybridReachProblem &,
+                                     const std::vector<HybridSpecification> &)> &alg,
+    const std::vector<HybridSpecification> &specs) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(*this, problem, alg, specs);
+    }
+
+    // 1. the reachable sets, computed by the algorithm of the user
+    return alg.run(*this, problem, specs);
 }
 
 } // namespace cora::dynamics

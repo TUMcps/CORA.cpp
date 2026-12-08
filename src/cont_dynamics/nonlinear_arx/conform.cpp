@@ -12,6 +12,7 @@
 // Syntax:
 //           r = sys.conform(suite, problem);
 //           r = sys.conform(suite, problem, alg);
+//           r = sys.conform(test_suite, problem, custom);
 //
 // Inputs:
 //           sys - a nonlinear ARX model of order p with q outputs and m inputs
@@ -20,6 +21,9 @@
 //           problem - the sets R0, U and V, of the dimensions p q (the window), m and q, whose
 //             shapes the result takes; t_final is the time horizon, 0 for the whole suite
 //           alg - the algorithm: alg::ConformWhite (default); optional
+//           test_suite - a trajectory
+//           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
+//             of the problem and the options are those of the built-in algorithms
 //
 // Outputs:
 //           r - the conformant sets, the cost, the scaling factors, the deviations of the new
@@ -44,6 +48,7 @@
 #include "cora/cont_dynamics/algorithms/conform.h"
 #include "cont_dynamics/linear_arx/private/priv.h"
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
+#include "cora/cont_dynamics/algorithms/custom.h"
 #include "cora/cont_dynamics/conformance.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_arx/nonlinear_arx.h"
@@ -102,7 +107,8 @@ ConformModels aux_go_models(const NonlinearARX &self, const ConformSuite &s) {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinearARX::conform are wrong.
-void aux_check_inputs(const ReachProblem<> &problem, const alg::Conform &alg) {
+template <class Alg>
+void aux_check_inputs(const ReachProblem<> &problem, const Alg &alg) {
     validate_options(alg);
     if (!(problem.t_final >= 0)) {
         CORA_FAIL(Error::wrong_value,
@@ -134,6 +140,23 @@ ConformResult NonlinearARX::conform(const Trajectory &test_suite, const ReachPro
     const ConformModels models = aux_go_models(*this, s);
     // 5. the conformance result: the data, solved by the white-noise algorithm
     return priv_conform_models_result(problem, s, models, alg);
+}
+
+
+// An algorithm of one's own -----------------------------------------------------------------------
+
+ConformResult
+NonlinearARX::conform(const Trajectory &test_suite, const ReachProblem<> &problem,
+                      const alg::Custom<ConformResult(const NonlinearARX &, const Trajectory &,
+                                                      const ReachProblem<> &)> &alg) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(problem, alg);
+    }
+
+    // 1. the conformance result, computed by the algorithm of the user
+    return alg.run(*this, test_suite, problem);
 }
 
 } // namespace cora::dynamics

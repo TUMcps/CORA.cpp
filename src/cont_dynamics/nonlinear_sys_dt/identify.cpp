@@ -16,6 +16,9 @@
 //           sys = NonlinearSysDT::identify(trajectories, alg);
 //           sys = NonlinearSysDT::identify(trajectories, alg, basis);
 //           sys = NonlinearSysDT::identify(trajectories, alg, basis, time_step);
+//           sys = NonlinearSysDT::identify(trajectories, custom);
+//           sys = NonlinearSysDT::identify(trajectories, custom, basis);
+//           sys = NonlinearSysDT::identify(trajectories, custom, basis, time_step);
 //
 // Inputs:
 //           trajectories - the measured states x (and inputs u), one or more realizations
@@ -25,6 +28,8 @@
 //             input_affine (default true), or phi, the user's own functions; optional
 //           time_step - the sampling time of the model; optional, default: the mean step of the
 //             trajectories
+//           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
+//             of the problem and the options are those of the built-in algorithms
 //
 // Outputs:
 //           sys - the system x+ = Theta phi(x, u)
@@ -48,6 +53,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys_dt/private/priv_identify.h"
+#include "cora/cont_dynamics/algorithms/custom.h"
 #include "cora/cont_dynamics/algorithms/nonlinear_identify.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
@@ -68,8 +74,9 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinearSysDT::identify are wrong.
+template <class Alg>
 void aux_check_inputs(const std::optional<double> &time_step, const Trajectory &trajectories,
-                      const alg::NonlinearIdentify &alg, const IdentifyBasis &basis) {
+                      const Alg &alg, const IdentifyBasis &basis) {
     validate_options(alg);
     basis.validate();
     if (!(!time_step || (*time_step > 0 && std::isfinite(*time_step)))) {
@@ -107,6 +114,24 @@ NonlinearSysDT NonlinearSysDT::identify(const Trajectory &trajectories,
                                           PrivModel::discrete, T.time_step(), 0, data);
     // 5. the model
     return NonlinearSysDT(f, data.x.shape()[2], data.u ? data.u->shape()[2] : 0, T.time_step());
+}
+
+
+// An algorithm of one's own -----------------------------------------------------------------------
+
+NonlinearSysDT
+NonlinearSysDT::identify(const Trajectory &trajectories,
+                         const alg::Custom<NonlinearSysDT(const Trajectory &, const IdentifyBasis &,
+                                                          std::optional<double>)> &alg,
+                         const IdentifyBasis &basis, std::optional<double> time_step) {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(time_step, trajectories, alg, basis);
+    }
+
+    // 1. the fit, computed by the algorithm of the user
+    return alg.run(trajectories, basis, time_step);
 }
 
 } // namespace cora::dynamics

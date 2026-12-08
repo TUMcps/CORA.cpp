@@ -18,6 +18,10 @@
 //           sys = NonlinearARX::identify(trajectories, alg, order);
 //           sys = NonlinearARX::identify(trajectories, alg, order, basis);
 //           sys = NonlinearARX::identify(trajectories, alg, order, basis, time_step);
+//           sys = NonlinearARX::identify(trajectories, custom);
+//           sys = NonlinearARX::identify(trajectories, custom, order);
+//           sys = NonlinearARX::identify(trajectories, custom, order, basis);
+//           sys = NonlinearARX::identify(trajectories, custom, order, basis, time_step);
 //
 // Inputs:
 //           trajectories - the measured inputs u and outputs y (or states x), one or more
@@ -29,6 +33,8 @@
 //             input_affine (default true), or phi, the user's own functions; optional
 //           time_step - the sampling time of the model; optional, default: the mean step of the
 //             trajectories
+//           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
+//             of the problem and the options are those of the built-in algorithms
 //
 // Outputs:
 //           sys - the model of order p
@@ -51,6 +57,7 @@
 
 #include "cont_dynamics/linear_arx/private/priv.h"
 #include "cont_dynamics/nonlinear_sys_dt/private/priv_identify.h"
+#include "cora/cont_dynamics/algorithms/custom.h"
 #include "cora/cont_dynamics/algorithms/nonlinear_identify.h"
 #include "cora/cont_dynamics/nonlinear_arx/nonlinear_arx.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
@@ -72,8 +79,9 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinearARX::identify are wrong.
-void aux_check_inputs(int64_t order, const std::optional<double> &time_step,
-                      const alg::NonlinearIdentify &alg, const IdentifyBasis &basis) {
+template <class Alg>
+void aux_check_inputs(int64_t order, const std::optional<double> &time_step, const Alg &alg,
+                      const IdentifyBasis &basis) {
     validate_options(alg);
     basis.validate();
     if (!(order >= 1)) {
@@ -111,6 +119,24 @@ NonlinearARX NonlinearARX::identify(const Trajectory &trajectories,
                                           PrivModel::arx, T.time_step(), p, data);
     // 6. the model
     return NonlinearARX(f, q, m, p, T.time_step());
+}
+
+
+// An algorithm of one's own -----------------------------------------------------------------------
+
+NonlinearARX NonlinearARX::identify(
+    const Trajectory &trajectories,
+    const alg::Custom<NonlinearARX(const Trajectory &, int64_t, const IdentifyBasis &,
+                                   std::optional<double>)> &alg,
+    int64_t order, const IdentifyBasis &basis, std::optional<double> time_step) {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(order, time_step, alg, basis);
+    }
+
+    // 1. the fit, computed by the algorithm of the user
+    return alg.run(trajectories, order, basis, time_step);
 }
 
 } // namespace cora::dynamics

@@ -11,6 +11,7 @@
 //
 // Syntax:
 //           ReachSet<> R = sys.reach(problem, alg);
+//           ReachSet<> R = sys.reach(problem, custom);
 //
 // Inputs:
 //           sys - a linear discrete-time system
@@ -21,6 +22,8 @@
 //             input - the nominal input, (m) or one row per step (K, m); default: zero
 //             t_final - the time horizon, positive
 //           alg - alg::DiscreteStandard with its zonotope_order
+//           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
+//             of the problem and the options are those of the built-in algorithms
 //
 // Outputs:
 //           R.time_point - the sets of the states at the times k dt, k = 0..t_final / dt
@@ -43,6 +46,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
+#include "cora/cont_dynamics/algorithms/custom.h"
 #include "cora/cont_dynamics/algorithms/discrete_standard.h"
 #include "cora/cont_dynamics/algorithms/linear_discrete_reach.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
@@ -109,9 +113,10 @@ Zonotope aux_next_set(const LinearSysDT &self, const Zonotope &X0, const ReachPr
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSysDT::reach are wrong.
+template <class Alg>
 void aux_check_inputs(const LinearSysDT &self, const ReachProblem<> &problem,
                       const std::optional<Tensor> &B, const std::optional<Tensor> &E,
-                      const alg::LinearDiscreteReach &alg) {
+                      const Alg &alg) {
     validate_options(alg);
     // the fields the system uses, then the sets of the states, the inputs and the disturbance
     reject_unused("reach", problem, Uses::disturbance_set | Uses::noise_set | Uses::input);
@@ -172,6 +177,22 @@ ReachSet<> LinearSysDT::reach(const ReachProblem<> &problem,
     R.time_point.push_back(X);
     // 8. the reach set
     return R;
+}
+
+
+// An algorithm of one's own -----------------------------------------------------------------------
+
+ReachSet<>
+LinearSysDT::reach(const ReachProblem<> &problem,
+                   const alg::CustomOf<ReachSet<>, LinearSysDT, ReachProblem<>> &alg) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(*this, problem, B_, E_, alg);
+    }
+
+    // 1. the reachable sets, computed by the algorithm of the user
+    return alg.run(*this, problem);
 }
 
 } // namespace cora::dynamics

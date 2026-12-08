@@ -39,6 +39,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/algorithms/custom.h"
 #include "cora/cont_dynamics/algorithms/krylov.h"
 #include "cora/cont_dynamics/algorithms/linear_identify.h"
 #include "cora/cont_dynamics/algorithms/linear_reach.h"
@@ -304,10 +305,20 @@ class LinearSys {
     /// given. One trajectory per start point (leading dimensions flattened, row-major).
     Trajectory simulate(const SimulationProblem &problem, const alg::LinearSimulate &alg) const;
 
+    /// The same for an algorithm of one's own, whose run(sys, problem) computes the trajectories;
+    /// the problem and the options are checked as for a built-in algorithm.
+    Trajectory simulate(const SimulationProblem &problem,
+                        const alg::CustomOf<Trajectory, LinearSys, SimulationProblem> &alg) const;
+
     /// simulate from `points` random points of initial_set (any set), with as many random
     /// constant inputs of input_set if given; rng makes the points repeatable.
     Trajectory simulate_random(const RandomSimulationProblem &problem,
                                const alg::LinearSimulate &alg, int64_t points, Rng &rng) const;
+
+    /// The same for an algorithm of one's own: its run(sys, problem) simulates from the points.
+    Trajectory simulate_random(const RandomSimulationProblem &problem,
+                               const alg::CustomOf<Trajectory, LinearSys, SimulationProblem> &alg,
+                               int64_t points, Rng &rng) const;
 
 
     // Reachability --------------------------------------------------------------------------------
@@ -379,6 +390,11 @@ class LinearSys {
     /// u(t) in problem.input_set (needs B) if there is one.
     ReachSet<> reach(const ReachProblem<> &problem, const alg::LinearReach &alg) const;
 
+    /// The same for an algorithm of one's own, whose run(sys, problem) computes the reachable sets;
+    /// the problem and the options are checked as for a built-in algorithm.
+    ReachSet<> reach(const ReachProblem<> &problem,
+                     const alg::CustomOf<ReachSet<>, LinearSys, ReachProblem<>> &alg) const;
+
     /// The output sets y = C x (the states without C) by the Krylov subspace algorithm, which
     /// never forms a set of the state space; output_set must not be applied to them again.
     ReachSet<> reach(const ReachProblem<> &problem, const alg::Krylov &alg) const;
@@ -410,12 +426,24 @@ class LinearSys {
                         const std::vector<specification::Specification> &specs,
                         const alg::LinearVerify &alg) const;
 
+    /// The same for an algorithm of one's own, whose run(sys, problem, specs) decides; the problem
+    /// and the options are checked as for a built-in algorithm.
+    VerifyResult
+    verify(const ReachProblem<> &problem, const std::vector<specification::Specification> &specs,
+           const alg::Custom<VerifyResult(const LinearSys &, const ReachProblem<> &,
+                                          const std::vector<specification::Specification> &)> &alg)
+        const;
+
 
     // Conformance and identification --------------------------------------------------------------
 
     /// The system x' = A x + B u + c fit to trajectories, resampled at their mean
     /// time step; c comes apart, as LinearSys has no constant input.
     static LinearFit identify(const Trajectory &trajectories, const alg::LinearIdentify &alg);
+
+    /// The same for an algorithm of one's own, whose run(trajectories) fits the system.
+    static LinearFit identify(const Trajectory &trajectories,
+                              const alg::Custom<LinearFit(const Trajectory &)> &alg);
 
   private:
     // Private -------------------------------------------------------------------------------------

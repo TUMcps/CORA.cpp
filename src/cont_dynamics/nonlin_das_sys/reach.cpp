@@ -17,6 +17,7 @@
 // Syntax:
 //           R = sys.reach(problem, alg);
 //           R = sys.reach(problem, alg, decomposition);
+//           R = sys.reach(problem, custom, decomposition);
 //           s = sys.init_reach(problem, alg);
 //           s = sys.init_reach(problem, alg, decomposition);
 //           s = sys.post(step, problem, u_trans, alg);
@@ -31,9 +32,11 @@
 //           alg - alg::DaeLinearization: reads time_step, taylor_terms, zonotope_order,
 //             tensor_order (2 only), error_order, max_error_x and max_error_y
 //           decomposition - the subsystems that the remainder is evaluated on, or none for the
-//             whole system
+//             whole system; optional, default: none
 //           step - the step before: the sets and the errors of the states and algebraic variables
 //           u_trans - the nominal input of the step (m)
+//           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
+//             of the problem and the options are those of the built-in algorithms
 //
 // Outputs:
 //           R - time_interval[k] encloses the states over [t_start + k dt, t_start + (k+1) dt],
@@ -62,6 +65,7 @@
 
 #include "cont_dynamics/linear_sys/private/priv.h"
 #include "cont_dynamics/nonlin_das_sys/private/priv.h"
+#include "cora/cont_dynamics/algorithms/custom.h"
 #include "cora/cont_dynamics/algorithms/dae_linearization.h"
 #include "cora/cont_dynamics/algorithms/dae_reach.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
@@ -240,8 +244,9 @@ void aux_check_inputs(const NonlinDASys &self, const ReachProblem<> &problem,
 }
 
 /// Raises if the inputs of NonlinDASys::init_reach and reach are wrong.
+template <class Alg>
 void aux_check_inputs(const NonlinDASys &sys, const ReachProblem<> &problem,
-                      const DaeDecomposition *decomposition, const alg::DaeReach &alg) {
+                      const DaeDecomposition *decomposition, const Alg &alg) {
     aux_validate_problem(sys, problem, decomposition);
     validate_options(alg);
 }
@@ -343,6 +348,24 @@ ReachSet<> NonlinDASys::reach(const ReachProblem<> &problem, const alg::DaeReach
     }
     // 6. the reachable sets
     return R;
+}
+
+
+// An algorithm of one's own -----------------------------------------------------------------------
+
+ReachSet<>
+NonlinDASys::reach(const ReachProblem<> &problem,
+                   const alg::Custom<ReachSet<>(const NonlinDASys &, const ReachProblem<> &,
+                                                const DaeDecomposition *)> &alg,
+                   const DaeDecomposition *decomposition) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(*this, problem, decomposition, alg);
+    }
+
+    // 1. the reachable sets, computed by the algorithm of the user
+    return alg.run(*this, problem, decomposition);
 }
 
 } // namespace cora::dynamics

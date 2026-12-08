@@ -11,6 +11,7 @@
 //
 // Syntax:
 //           traj = sys.simulate(x0, y_guess, u, t_final, alg);
+//           traj = sys.simulate(x0, y_guess, u, t_final, custom);
 //
 // Inputs:
 //           sys - a differential-algebraic system with n states, m inputs and p algebraic variables
@@ -20,6 +21,8 @@
 //           t_final - the horizon, positive and finite
 //           alg - alg::RungeKutta4: time_step is the sampling step, required; max_step the largest
 //             integration step, default 1e-3
+//           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
+//             of the problem and the options are those of the built-in algorithms
 //
 // Outputs:
 //           traj - the trajectory with the states x (n) and the algebraic variables y (p) at the
@@ -38,6 +41,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv.h"
+#include "cora/cont_dynamics/algorithms/custom.h"
 #include "cora/cont_dynamics/algorithms/nonlinear_simulate.h"
 #include "cora/cont_dynamics/algorithms/runge_kutta4.h"
 #include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
@@ -107,8 +111,9 @@ Run aux_runge_kutta(const Slope &slope, const Algebraic &algebraic, const Tensor
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinDASys::simulate are wrong.
+template <class Alg>
 void aux_check_inputs(const NonlinDASys &self, const Tensor &x0, const Tensor &y_guess,
-                      const Tensor &u, double t_final, const alg::NonlinearSimulate &alg) {
+                      const Tensor &u, double t_final, const Alg &alg) {
     if (!(self.input_dim() == 0 ||
           (u.defined() && u.shape() == std::vector<int64_t>({self.input_dim()})))) {
         CORA_FAIL(Error::dimension_mismatch, "simulate: the input must be a vector (" +
@@ -155,6 +160,23 @@ Trajectory NonlinDASys::simulate(const Tensor &x0, const Tensor &y_guess, const 
     const Run run = aux_runge_kutta(slope, algebraic, x0_col, y_col, t_final, options);
     // 8. the run as a trajectory
     return Trajectory::from_points(run.xs, {}, options.time_step, run.ys);
+}
+
+
+// An algorithm of one's own -----------------------------------------------------------------------
+
+Trajectory NonlinDASys::simulate(
+    const Tensor &x0, const Tensor &y_guess, const Tensor &u, double t_final,
+    const alg::Custom<Trajectory(const NonlinDASys &, const Tensor &, const Tensor &,
+                                 const Tensor &, double)> &alg) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(*this, x0, y_guess, u, t_final, alg);
+    }
+
+    // 1. the trajectory, computed by the algorithm of the user
+    return alg.run(*this, x0, y_guess, u, t_final);
 }
 
 } // namespace cora::dynamics

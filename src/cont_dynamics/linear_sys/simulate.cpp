@@ -13,6 +13,7 @@
 //
 // Syntax:
 //           Trajectory T = sys.simulate(problem, alg);
+//           Trajectory T = sys.simulate(problem, custom);
 //
 // Inputs:
 //           sys - a linear system (A may be a batch of matrices that broadcasts with the start
@@ -23,6 +24,8 @@
 //               default: none
 //             t_final - the time horizon, positive and finite
 //           alg - alg::Exact with its time_step, the sampling step, positive
+//           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
+//             of the problem and the options are those of the built-in algorithms
 //
 // Outputs:
 //           T - the trajectories, one per start point, with the states at the times k dt, k = 0..K
@@ -40,6 +43,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv.h"
+#include "cora/cont_dynamics/algorithms/custom.h"
 #include "cora/cont_dynamics/algorithms/exact.h"
 #include "cora/cont_dynamics/algorithms/linear_simulate.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
@@ -112,8 +116,8 @@ std::vector<Tensor> aux_rows(std::vector<Tensor> columns) {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::simulate are wrong.
-void aux_check_inputs(const LinearSys &self, const SimulationProblem &problem,
-                      const alg::LinearSimulate &alg) {
+template <class Alg>
+void aux_check_inputs(const LinearSys &self, const SimulationProblem &problem, const Alg &alg) {
     // the other discrete-time fields have no meaning for a flow
     if (!(!problem.input_signal && !problem.with_output)) {
         CORA_FAIL(
@@ -195,6 +199,22 @@ Trajectory LinearSys::simulate(const SimulationProblem &problem,
 
     // 2. the points as the trajectories
     return Trajectory::from_points(points, {}, std::get<alg::Exact>(alg).time_step);
+}
+
+
+// An algorithm of one's own -----------------------------------------------------------------------
+
+Trajectory
+LinearSys::simulate(const SimulationProblem &problem,
+                    const alg::CustomOf<Trajectory, LinearSys, SimulationProblem> &alg) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(*this, problem, alg);
+    }
+
+    // 1. the trajectories, computed by the algorithm of the user
+    return alg.run(*this, problem);
 }
 
 } // namespace cora::dynamics

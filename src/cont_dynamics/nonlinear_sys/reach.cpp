@@ -13,6 +13,8 @@
 //           R = sys.reach(problem, alg);
 //           Rp = sys.reach(problem_poly, alg_poly);
 //           Rp = sys.reach(problem_poly, alg_adaptive);
+//           R = sys.reach(problem, custom);
+//           Rp = sys.reach(problem_poly, custom_poly);
 //
 // Inputs:
 //           sys - a nonlinear system with n states and m inputs
@@ -36,6 +38,9 @@
 //             alg::Linearization             as above, on polynomial zonotopes
 //           alg_adaptive - alg::PolynomializationAdaptive: reads zeta_z, decr_factor, zeta_phi,
 //             d_h_used, taylor_terms, max_dep_gen_order, max_poly_zono_ratio and fuel
+//           custom - an algorithm of one's own, a struct with name, fields() and run; the checks
+//             of the problem and the options are those of the built-in algorithms
+//           custom_poly - the same for a polynomial zonotope
 //
 // Outputs:
 //           R - time_interval[k] encloses the states over [k dt, (k+1) dt], time_point[k] those at
@@ -66,6 +71,7 @@
 #include "cont_dynamics/nonlinear_sys/private/priv.h"
 #include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "cont_dynamics/nonlinear_sys/private/priv_poly_adaptive.h"
+#include "cora/cont_dynamics/algorithms/custom.h"
 #include "cora/cont_dynamics/algorithms/error_bound.h"
 #include "cora/cont_dynamics/algorithms/linear_step.h"
 #include "cora/cont_dynamics/algorithms/linearization.h"
@@ -213,8 +219,8 @@ void aux_check_inputs(const NonlinearSys &self, const NonlinearStep &step,
     aux_check_error(step.error, self.dim(), "post");
 }
 /// Raises if the inputs of NonlinearSys::reach are wrong.
-void aux_check_inputs(const NonlinearSys &self, const ReachProblem<> &problem,
-                      const alg::NonlinearReach &alg) {
+template <class Alg>
+void aux_check_inputs(const NonlinearSys &self, const ReachProblem<> &problem, const Alg &alg) {
     aux_check_problem(problem);
     self.validate_sets("reach", *problem.initial_set, problem.input_set);
     validate_options(alg);
@@ -225,8 +231,9 @@ void aux_check_inputs(const NonlinearSys &self, const ReachProblem<PolyZonotope>
     self.validate_poly_sets("reach", *problem.initial_set, problem.input_set);
 }
 /// Raises if the inputs of NonlinearSys::reach with the adaptive algorithm are wrong.
+template <class Alg>
 void aux_check_inputs(const NonlinearSys &self, const ReachProblem<PolyZonotope> &problem,
-                      const alg::PolynomializationAdaptive &alg) {
+                      const Alg &alg) {
     aux_check_inputs(self, problem);
     validate_options(alg);
 }
@@ -445,6 +452,36 @@ ReachSet<PolyZonotope> NonlinearSys::reach(const ReachProblem<PolyZonotope> &pro
 
     // 1. the steps are tuned by the algorithm
     return priv_reach_poly_adaptive(*this, problem, alg);
+}
+
+
+// An algorithm of one's own -----------------------------------------------------------------------
+
+ReachSet<>
+NonlinearSys::reach(const ReachProblem<> &problem,
+                    const alg::CustomOf<ReachSet<>, NonlinearSys, ReachProblem<>> &alg) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(*this, problem, alg);
+    }
+
+    // 1. the reachable sets, computed by the algorithm of the user
+    return alg.run(*this, problem);
+}
+
+ReachSet<PolyZonotope> NonlinearSys::reach(
+    const ReachProblem<PolyZonotope> &problem,
+    const alg::CustomOf<ReachSet<PolyZonotope>, NonlinearSys, ReachProblem<PolyZonotope>> &alg)
+    const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(*this, problem, alg);
+    }
+
+    // 1. the reachable sets, computed by the algorithm of the user
+    return alg.run(*this, problem);
 }
 
 } // namespace cora::dynamics
