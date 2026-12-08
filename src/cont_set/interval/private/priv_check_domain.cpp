@@ -1,15 +1,16 @@
-// priv_check_domain - raises CORA's out-of-domain error for a box beyond a function's domain
+// priv_check_domain - raises the out-of-domain error for an interval beyond a function's domain
+//
+// Error::out_of_domain if a bound of a nonempty member lies outside the domain; a NaN bound
+// is outside.
 //
 // Syntax:
 //           priv_check_domain("acos", I, -1, 1);
 //
 // Inputs:
-//           name - the function, for the message
-//           I - the box (its empty members are not checked)
-//           low, high - the domain [low, high] (high may be +Inf)
-//
-// Outputs:
-//           -   (Error::out_of_domain if some bound lies outside, as CORA's NaN check does)
+//           name - any string: the function, for the message
+//           I - an interval (its empty members are not checked)
+//           low - the lower end of the domain [low, high]
+//           high - the upper end of the domain (may be +Inf)
 //
 // See also: acos, acosh
 
@@ -33,30 +34,45 @@
 
 namespace cora::sets {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// Whether the bounds of every nonempty member lie in [low, high]; a NaN bound fails both
+/// comparisons, so it lies outside.
+bool aux_inside(const Interval &I, double low, double high) {
+    if (!I.empty_mask().any()) {
+        return I.inf().min().item() >= low && I.sup().max().item() <= high;
+    }
+    const std::vector<uint8_t> empty = I.empty_mask().flags(I.batch_shape());
+    const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
+    const std::size_t per = lo.size() / empty.size(); // the entries of one member
+    bool inside = true;
+    for (std::size_t k = 0; k < lo.size(); ++k) {
+        if (!empty[k / per] && !(lo[k] >= low && hi[k] <= high)) {
+            inside = false;
+        }
+    }
+    return inside;
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 void priv_check_domain(const std::string &name, const Interval &I, double low, double high) {
+    // 1. an empty interval has no bounds to check
     if (I.is_empty()) {
         return;
     }
-    // a NaN bound fails both comparisons, as it makes CORA's result NaN
-    bool inside = true;
-    if (!I.empty_mask().any()) {
-        inside = I.inf().min().item() >= low && I.sup().max().item() <= high;
-    } else {
-        const std::vector<uint8_t> empty = I.empty_mask().flags(I.batch_shape());
-        const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
-        const std::size_t per = lo.size() / empty.size(); // the entries of one member
-        for (std::size_t k = 0; k < lo.size(); ++k) {
-            if (!empty[k / per] && !(lo[k] >= low && hi[k] <= high)) {
-                inside = false;
-            }
-        }
-    }
+    // 2. whether every bound lies in the domain [low, high]
+    const bool inside = aux_inside(I, low, high);
+    // 3. then there is nothing to report
     if (inside) {
         return;
     }
+    // 4. else the out-of-domain error
     CORA_FAIL(Error::out_of_domain, name + ": the bounds must lie in [" + std::to_string(low) +
                                         ", " + std::to_string(high) + "] (validDomain)");
 }
