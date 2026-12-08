@@ -1,15 +1,20 @@
-// acosh - the acosh of Expr
+// acosh - the inverse hyperbolic cosine of an expression
+//
+// A node of the expression tree; nothing is computed yet. Evaluated on tensors it is the
+// elementwise inverse hyperbolic cosine. Over a range it is the box operation of Interval, which
+// checks the domain and raises Error::out_of_domain outside it. Its derivative, as diff forms it,
+// is 1 / (sqrt(a - 1) sqrt(a + 1)) times the derivative of a.
 //
 // Syntax:
-//           res = acosh(a);
+//           b = acosh(a);
 //
 // Inputs:
-//           a - an Expr
+//           a - an expression, the argument
 //
 // Outputs:
-//           res - an Expr
+//           b - the expression acosh(a)
 //
-// See also: expr
+// See also: asinh, cosh, Interval::acosh
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026

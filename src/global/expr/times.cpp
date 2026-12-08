@@ -1,16 +1,19 @@
-// times - the product of two Expr, with constants folded
+// times - the product of two expressions, with constants folded
+//
+// 0 times anything is 0 (also for an infinite or NaN value), 1 * b is b, a * 1 is a, two constants
+// multiply to a constant; otherwise a node of the tree. The operator a * b calls it.
 //
 // Syntax:
-//           c = times(a, b);
+//           p = times(a, b);
 //
 // Inputs:
-//           a - an Expr
-//           b - an Expr
+//           a - an expression
+//           b - an expression
 //
 // Outputs:
-//           c - an Expr
+//           p - the expression a * b
 //
-// See also: expr, operators
+// See also: plus, rdivide, operators
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026

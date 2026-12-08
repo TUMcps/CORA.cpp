@@ -1,16 +1,20 @@
-// rdivide - the quotient of two Expr, with constants folded
+// rdivide - the quotient of two expressions, with constants folded
+//
+// 0 / b is 0, a / 1 is a; otherwise a node of the tree, also for two constants. A division by the
+// constant 0 raises Error::out_of_domain; a range around 0 is an error only when the expression is
+// enclosed. The operator a / b calls it.
 //
 // Syntax:
-//           c = rdivide(a, b);
+//           q = rdivide(a, b);
 //
 // Inputs:
-//           a - an Expr
-//           b - an Expr
+//           a - an expression, the numerator
+//           b - an expression, the denominator
 //
 // Outputs:
-//           c - an Expr
+//           q - the expression a / b
 //
-// See also: expr, operators
+// See also: plus, times, operators
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026

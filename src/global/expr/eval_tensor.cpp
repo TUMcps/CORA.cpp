@@ -1,18 +1,25 @@
-// eval_tensor - the eval_tensor of Expr
+// eval_tensor - the values of expressions at a point of tensors
+//
+// Evaluates elementwise: x holds one tensor per variable, all of one shape, and so is every value,
+// so one call handles a whole batch of points. One evaluator serves all expressions, so a
+// subexpression that they share (derivatives share their operands) is evaluated once. A product or
+// a quotient with a constant scales the other operand (x / c is x times 1 / c). The constants take
+// the shape of the first variable. A variable that x does not give raises Error::wrong_value.
 //
 // Syntax:
-//           res = e.eval_tensor(x);
-//           res = Expr::eval_tensor(exprs, x);
+//           v = f.eval_tensor(x);
+//           V = Expr::eval_tensor(fs, x);
 //
 // Inputs:
-//           e - the expression
-//           exprs - a std::vector<Expr>
-//           x - a std::vector<Tensor>
+//           f - an expression
+//           fs - a list of expressions
+//           x - the point, one tensor (...) per variable; all of one shape
 //
 // Outputs:
-//           res - a std::vector<Tensor>
+//           v - the value of f (...), the shape of the tensors in x
+//           V - one tensor per expression of fs (...), the shape of the tensors in x
 //
-// See also: expr
+// See also: eval, eval_matrix, enclose
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026

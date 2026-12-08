@@ -1,15 +1,20 @@
-// cosh - the cosh of Expr
+// cosh - the hyperbolic cosine of an expression
+//
+// A node of the expression tree; nothing is computed yet. Evaluated on tensors it is the
+// elementwise hyperbolic cosine. Over a range it is the box operation of Interval, which checks the
+// domain and raises Error::out_of_domain outside it. Its derivative, as diff forms it, is sinh(a)
+// times the derivative of a.
 //
 // Syntax:
-//           res = cosh(a);
+//           b = cosh(a);
 //
 // Inputs:
-//           a - an Expr
+//           a - an expression, the argument
 //
 // Outputs:
-//           res - an Expr
+//           b - the expression cosh(a)
 //
-// See also: expr
+// See also: sinh, acosh, Interval::cosh
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026

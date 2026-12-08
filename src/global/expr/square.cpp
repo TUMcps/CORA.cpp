@@ -1,15 +1,18 @@
-// square - the square of Expr
+// square - the square of a range
+//
+// The least square is that of the distance of the range to 0, so a range that holds 0 squares to
+// [0, ...], not to [-..., ...]; the greatest is the larger of the squares of the bounds.
 //
 // Syntax:
-//           res = square(a);
+//           S = square(a);
 //
 // Inputs:
-//           a - a Range
+//           a - a range [lo, hi] (...) of tensors
 //
 // Outputs:
-//           res - a Range
+//           S - the range of the squares (...), the shape of a
 //
-// See also: expr
+// See also: pow, operators
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026

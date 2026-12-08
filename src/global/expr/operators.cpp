@@ -1,6 +1,32 @@
-// operators - the operators of Expr
+// operators - the operators of ranges and expressions
 //
-// See also: expr
+// For ranges [lo, hi] (the bounds are tensors of one shape): the sum adds the bounds, the
+// difference subtracts crosswise, the product takes the least and the greatest of the four products
+// of the ends, the product with a number scales and swaps the bounds if the number is negative. For
+// expressions every operator folds constants (0 + x, x - 0, 1 * x, 2 * 3, x / 1, -(3)), which keeps
+// derivatives small; a quotient by the constant 0 raises Error::out_of_domain.
+//
+// Syntax:
+//           R = a + b;
+//           R = a - b;
+//           R = a * b;
+//           R = a * s;
+//           E = a + b;
+//           E = a - b;
+//           E = a * b;
+//           E = a / b;
+//           E = -a;
+//
+// Inputs:
+//           a - a range (...) or an expression
+//           b - a range (...) of the shape of a, or an expression
+//           s - the factor of a range
+//
+// Outputs:
+//           R - the range (...) of the result
+//           E - the expression of the result
+//
+// See also: plus, times, rdivide, square
 
 // CORA.cpp only: the operators forward to the named operations
 

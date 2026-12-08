@@ -1,16 +1,23 @@
-// to_json - the to_json of Expr
+// to_json - the expression as the JSON of the CORALean oracle
+//
+// Leaves: {"x":i} for a state i, {"u":j} for an input j (the variables from `states` on, so
+// variable states + j), {"const":text} with the text of the number function. A node is
+// {"op":name,"args":[...]} with add, sub, mul, div, neg, the elementary functions by their names,
+// and {"op":"pow","args":[a], "exponent":n} for an integer power; a real power only as sqrt, any
+// other raises Error::not_supported.
 //
 // Syntax:
-//           res = E.to_json(states, number);
+//           json = f.to_json(states, number);
 //
 // Inputs:
-//           states - a int
-//           number - a std::function<std::string(double)>
+//           f - an expression
+//           states - the number of states; the variables below are states, the others inputs
+//           number - how a constant is written, a function from a number to its text
 //
 // Outputs:
-//           res - a std::string
+//           json - the JSON text of the tree
 //
-// See also: expr
+// See also: eval, diff
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026

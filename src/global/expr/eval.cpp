@@ -1,15 +1,20 @@
-// eval - the eval of Expr
+// eval - the value of an expression at a point
+//
+// The variables take the numbers of x, each as a tensor (1, 1) on the current backend (float64),
+// and the expression is evaluated as eval_tensor does. A variable that x does not give raises
+// Error::wrong_value.
 //
 // Syntax:
-//           res = E.eval(x);
+//           v = f.eval(x);
 //
 // Inputs:
-//           x - a std::vector<double>
+//           f - an expression
+//           x - the point, one number per variable
 //
 // Outputs:
-//           res - a CORA_FROM_NUMBERS double
+//           v - the value of f at x
 //
-// See also: expr
+// See also: eval_tensor, enclose
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026

@@ -1,15 +1,20 @@
-// cos - the cos of Expr
+// cos - the cosine of an expression
+//
+// A node of the expression tree; nothing is computed yet. Evaluated on tensors it is the
+// elementwise cosine. Over a range it is the values at the two ends, moved to -1 or 1 where a
+// minimum or a maximum lies inside the range (a range of width 2 pi or more gives [-1, 1]). Its
+// derivative, as diff forms it, is -sin(a) times the derivative of a.
 //
 // Syntax:
-//           res = cos(a);
+//           b = cos(a);
 //
 // Inputs:
-//           a - an Expr
+//           a - an expression, the argument
 //
 // Outputs:
-//           res - an Expr
+//           b - the expression cos(a)
 //
-// See also: expr
+// See also: sin, tan
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026

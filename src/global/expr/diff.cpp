@@ -1,15 +1,22 @@
-// diff - the diff of Expr
+// diff - the derivative of an expression with respect to a variable
+//
+// The symbolic derivative by the rules of sum, difference, product, quotient and chain: the
+// derivative of a constant is 0, of the variable i is 1 and of another variable 0; a power n a^(n -
+// 1) and a real power p a^(p - 1) times the derivative of a; the elementary functions as their own
+// files say. The result is built with the operators, so that constants fold (0 + x, 1 * x, 2 * 3)
+// and the result shares subtrees with the expression instead of copying them.
 //
 // Syntax:
-//           res = E.diff(i);
+//           d = f.diff(i);
 //
 // Inputs:
-//           i - a int
+//           f - an expression
+//           i - the index of the variable, 0-based
 //
 // Outputs:
-//           res - an Expr
+//           d - the derivative of f with respect to the variable i, an expression
 //
-// See also: expr
+// See also: eval_tensor, enclose, is_zero
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
@@ -67,7 +74,7 @@ Expr aux_diff_unary(ExprOp op, const Expr &a, int index, double value, const Exp
     case ExprOp::cos:
         return -(sin(a) * da);
     case ExprOp::tan:
-        return (1 + pow(tan(a), 2)) * da; // CORA's symbolic derivative, tan^2 + 1
+        return (1 + pow(tan(a), 2)) * da; // the derivative 1 + tan^2
     case ExprOp::exp:
         return exp(a) * da;
     case ExprOp::log:
