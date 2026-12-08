@@ -645,8 +645,7 @@ inline constexpr const char *ConstantSolution_time_interval = "The solution over
 inline constexpr const char *ConstantSolution_time_point = "The solution at the end of the step.";
 
 // ContSet
-inline constexpr const char *ContSet =
-    "The abstract set: what every set class offers, in the style of CORA's contSet.";
+inline constexpr const char *ContSet = "The abstract set: what every set class offers.";
 
 // ContSet_center
 inline constexpr const char *ContSet_center = "The center (..., n); NaN for an empty member.";
@@ -657,25 +656,25 @@ inline constexpr const char *ContSet_class_name =
 
 // ContSet_compact
 inline constexpr const char *ContSet_compact =
-    "The set without redundancy (CORA's compact): method names a variant of the class, tol "
-    "relaxes \"is zero\" and \"is parallel\". Error::noops for a class without it.";
+    "The set without redundancy: method names a variant of the class, tol relaxes \"is zero\" "
+    "and \"is parallel\". Error::noops for a class without it.";
 
 // ContSet_decompose
 inline constexpr const char *ContSet_decompose =
     "The projections onto the blocks of coordinates [first, last] (0-based, both inclusive), "
-    "one set per block, as CORA's decompose.";
+    "one set per block.";
 
 // ContSet_dim
 inline constexpr const char *ContSet_dim = "The dimension n.";
 
 // ContSet_display
 inline constexpr const char *ContSet_display =
-    "A description of the set as text, as CORA displays it: what `std::cout << S` prints.";
+    "A description of the set as text: what `std::cout << S` prints.";
 
 // ContSet_enclose
 inline constexpr const char *ContSet_enclose =
-    "A set that encloses this one and S2 (CORA's enclose): the class of this set, which takes "
-    "the operand it can (a box and a box, a zonotope and a zonotope); Error::noops otherwise.";
+    "A set that encloses this one and S2: the class of this set, which takes the operand it "
+    "can (a box and a box, a zonotope and a zonotope); Error::noops otherwise.";
 
 // ContSet_enlarge
 inline constexpr const char *ContSet_enlarge =
@@ -698,28 +697,28 @@ inline constexpr const char *ContSet_is_full_dim =
 // ContSet_lift
 inline constexpr const char *ContSet_lift =
     "The set in N >= n dimensions with its coordinate j at position proj[j] (0-based, default "
-    "0..n-1): CORA's lift. A class defines what the other coordinates are: unbounded for a "
-    "box, absent for a zonotope, which therefore needs N = n and a permutation.";
+    "0..n-1). A class defines what the other coordinates are: unbounded for a box, absent for "
+    "a zonotope, which therefore needs N = n and a permutation.";
 
 // ContSet_linear_map
 inline constexpr const char *ContSet_linear_map =
-    "The image under the matrix M (..., m, n) (CORA's mtimes(M, S)), in the class of the set.";
+    "The image M S under the matrix M (..., m, n), in the class of the set.";
 
 // ContSet_mink_diff
 inline constexpr const char *ContSet_mink_diff =
-    "The Minkowski difference {x | x + S2 in this set} (CORA's minkDiff); type picks the "
-    "algorithm of the class (default: the class's own), Error::noops for a pair without one.";
+    "The Minkowski difference {x | x + S2 in this set}; the method picks the algorithm of the "
+    "class (default: the class's own), Error::noops for a pair without one.";
 
 // ContSet_minus
 inline constexpr const char *ContSet_minus =
-    "The set shifted by -p for a point p (..., n), and for the static form -S + p (CORA's "
-    "minus with a vector); the Minkowski difference is mink_diff.";
+    "The set shifted by -p for a point p (..., n), and for the static form -S + p; the "
+    "Minkowski difference is mink_diff.";
 
 // ContSet_norm
 inline constexpr const char *ContSet_norm =
-    "An upper bound (...) of the norm of the points (CORA's norm): type one, two, inf or fro; "
-    "method \"ub\" (default), \"exact\" or \"ub_convex\", of which a class offers what its norm_ "
-    "has. The empty set has norm -Inf.";
+    "An upper bound (...) of the norm of the points: type one, two, inf or fro; method \"ub\" "
+    "(default), \"exact\" or \"ub_convex\", of which a class offers what its norm_ has. The empty "
+    "set has norm -Inf.";
 
 // ContSet_project
 inline constexpr const char *ContSet_project =
@@ -728,7 +727,7 @@ inline constexpr const char *ContSet_project =
 // ContSet_project_high_dim
 inline constexpr const char *ContSet_project_high_dim =
     "The set in N dimensions with coordinate proj[j] (0-based) the j-th coordinate of this "
-    "set and 0 elsewhere (CORA's projectHighDim_: I(:, proj) * S).";
+    "set and 0 elsewhere: I(:, proj) * S.";
 
 // ContSet_project_on_hyperplane
 inline constexpr const char *ContSet_project_on_hyperplane =
@@ -742,7 +741,7 @@ inline constexpr const char *ContSet_rand_point =
 // ContSet_reduce
 inline constexpr const char *ContSet_reduce =
     "A set of at most `order` times the dimension generators that encloses the set (Girard's "
-    "method, CORA's default); order >= 1.";
+    "method); order >= 1.";
 
 // ContSet_support_function
 inline constexpr const char *ContSet_support_function =
@@ -750,8 +749,8 @@ inline constexpr const char *ContSet_support_function =
 
 // ContSet_times
 inline constexpr const char *ContSet_times =
-    "The set scaled coordinate by coordinate, diag(factor) * S (CORA's times, S .* factor): "
-    "factor is a number or a vector (..., n).";
+    "The set scaled coordinate by coordinate, diag(factor) * S: factor is a number or a "
+    "vector (..., n).";
 
 // ContSet_vertices
 inline constexpr const char *ContSet_vertices =
@@ -3361,8 +3360,7 @@ inline constexpr const char *Specification_check_points =
 
 // Specification_custom
 inline constexpr const char *Specification_custom =
-    "A predicate on the set (CORA's specification(func, 'custom')): it holds where `holds` "
-    "returns true. It has no set.";
+    "A predicate on the set: it holds where `holds` returns true. It has no set.";
 
 // Specification_first_violation
 inline constexpr const char *Specification_first_violation =
@@ -3374,12 +3372,12 @@ inline constexpr const char *Specification_formula =
 
 // Specification_invariant
 inline constexpr const char *Specification_invariant =
-    "The reachable sets must intersect the set S (CORA's specification(S, 'invariant')).";
+    "The reachable sets must intersect the set S.";
 
 // Specification_isequal
 inline constexpr const char *Specification_isequal =
-    "Same type, window, locations and set up to tol (CORA's isequal on one specification); a "
-    "custom predicate cannot be compared (Error::not_supported).";
+    "Same type, window, locations and set up to tol; a custom predicate cannot be compared "
+    "(Error::not_supported).";
 
 // Specification_locations
 inline constexpr const char *Specification_locations =
@@ -3387,16 +3385,15 @@ inline constexpr const char *Specification_locations =
 
 // Specification_logic
 inline constexpr const char *Specification_logic =
-    "A temporal logic formula that the traces must satisfy (CORA's specification(eq, "
-    "'logic')). It has no set and no check on sets; the formula's own operations decide it.";
+    "A temporal logic formula that the traces must satisfy. It has no set and no check on "
+    "sets; the formula's own operations decide it.";
 
 // Specification_project
 inline constexpr const char *Specification_project =
     "The projection of the set onto the dimensions `dims` (0-based); custom: not_supported.";
 
 // Specification_safe_set
-inline constexpr const char *Specification_safe_set =
-    "The reachable sets must lie in the set S (CORA's specification(S, 'safeSet')).";
+inline constexpr const char *Specification_safe_set = "The reachable sets must lie in the set S.";
 
 // Specification_set
 inline constexpr const char *Specification_set =
@@ -3411,7 +3408,7 @@ inline constexpr const char *Specification_type = "The kind of the specification
 
 // Specification_unsafe_set
 inline constexpr const char *Specification_unsafe_set =
-    "The reachable sets must not touch the set S (CORA's specification(S, 'unsafeSet')).";
+    "The reachable sets must not touch the set S.";
 
 // Specification_with_locations
 inline constexpr const char *Specification_with_locations =
@@ -3419,19 +3416,18 @@ inline constexpr const char *Specification_with_locations =
 
 // Specification_with_time
 inline constexpr const char *Specification_with_time =
-    "The same specification, active in [t0, t1] (CORA's specification(S, type, time)).";
+    "The same specification, active in [t0, t1].";
 
 // Stl
-inline constexpr const char *Stl = "A formula of signal temporal logic (CORALean's STL.Tree).";
+inline constexpr const char *Stl = "A formula of signal temporal logic.";
 
 // StlExpr
 inline constexpr const char *StlExpr =
     "An arithmetic expression over the state: a variable x(i), a number, and sums, "
-    "differences, products and integer powers of them (CORALean's STL.Expr). A number "
-    "converts to an expression.";
+    "differences, products and integer powers of them. A number converts to an expression.";
 
 // StlExpr_StlExpr
-inline constexpr const char *StlExpr_StlExpr = "The number c (CORA: a numeric operand).";
+inline constexpr const char *StlExpr_StlExpr = "The number c.";
 
 // StlExpr_index
 inline constexpr const char *StlExpr_index = "The index of the variable.";
@@ -3439,7 +3435,7 @@ inline constexpr const char *StlExpr_index = "The index of the variable.";
 // StlExpr_is_linear
 inline constexpr const char *StlExpr_is_linear =
     "Whether the expression is built from variables and numbers by sums, differences and "
-    "products with a number (the predicate is then linear, CORA's isLinearPredicate).";
+    "products with a number (a predicate of such expressions is linear).";
 
 // StlExpr_isequal
 inline constexpr const char *StlExpr_isequal =
@@ -3457,8 +3453,7 @@ inline constexpr const char *StlExpr_power =
 inline constexpr const char *StlExpr_value = "The value of a number.";
 
 // StlExpr_variable
-inline constexpr const char *StlExpr_variable =
-    "The variable of that name and 0-based index (CORA names the i-th of stl('x', n) x<i+1>).";
+inline constexpr const char *StlExpr_variable = "The variable of that name and 0-based index.";
 
 // StlExpr_variable_names
 inline constexpr const char *StlExpr_variable_names =
@@ -3466,8 +3461,8 @@ inline constexpr const char *StlExpr_variable_names =
 
 // StlExpr_variables
 inline constexpr const char *StlExpr_variables =
-    "The n variables name1, ..., namen (CORA's stl(name, n)); "
-    "Error::wrong_input_in_constructor for an empty name or n < 1.";
+    "The n variables name1, ..., namen; Error::wrong_input_in_constructor for an empty name "
+    "or n < 1.";
 
 // StlInterval
 inline constexpr const char *StlInterval = "A time interval of open or closed ends.";
@@ -3495,8 +3490,7 @@ inline constexpr const char *StlInterval_interval =
     "The closed one-dimensional Interval [lower, upper] of the bounds (ends ignored).";
 
 // StlInterval_is_empty_object
-inline constexpr const char *StlInterval_is_empty_object =
-    "Whether it is the empty interval (CORA's isemptyobject).";
+inline constexpr const char *StlInterval_is_empty_object = "Whether it is the empty interval.";
 
 // StlInterval_isequal
 inline constexpr const char *StlInterval_isequal =
@@ -3511,13 +3505,12 @@ inline constexpr const char *StlInterval_left_closure =
 
 // StlInterval_lower
 inline constexpr const char *StlInterval_lower =
-    "The lower bound (0 for the empty interval, as CORALean); the upper one may be infinite.";
+    "The lower bound (0 for the empty interval); the upper one may be infinite.";
 
 // StlInterval_minkowski_difference
 inline constexpr const char *StlInterval_minkowski_difference =
     "The Minkowski difference {t | t + sub subset of this}; type \"exact\" or \"inner\" (the same "
-    "result here, as CORA); unbounded this and sub give an unbounded result (CORA: NaN "
-    "bound).";
+    "result); unbounded this and sub give an unbounded result (docs/cora-differences.md).";
 
 // StlInterval_minus
 inline constexpr const char *StlInterval_minus =
@@ -3538,7 +3531,7 @@ inline constexpr const char *StlInterval_plus =
 // StlInterval_plus_2
 inline constexpr const char *StlInterval_plus_2 =
     "Every time moved by the number c (the lower bound must stay non-negative, else "
-    "Error::wrong_input_in_constructor, as CORA).";
+    "Error::wrong_input_in_constructor).";
 
 // StlInterval_plus_3
 inline constexpr const char *StlInterval_plus_3 =
@@ -3573,7 +3566,7 @@ inline constexpr const char *StlInterval_to_right =
 inline constexpr const char *StlInterval_upper = "The upper end of the interval.";
 
 // Stl_Stl
-inline constexpr const char *Stl_Stl = "The formula true or false (CORA's stl(true), stl(false)).";
+inline constexpr const char *Stl_Stl = "The formula true or false.";
 
 // Stl_and_
 inline constexpr const char *Stl_and_ = "The conjunction with another formula.";
@@ -3634,8 +3627,8 @@ inline constexpr const char *Stl_is_predicate =
 
 // Stl_isequal
 inline constexpr const char *Stl_isequal =
-    "Same structure; and, or and comparisons' operands compare as isequal of CORA, window "
-    "bounds by value (identifiers are ignored).";
+    "Same structure; the operands of and and or compare in either order, window bounds by "
+    "value (identifiers are ignored).";
 
 // Stl_maximum_time
 inline constexpr const char *Stl_maximum_time =
@@ -3672,9 +3665,9 @@ inline constexpr const char *Stl_release =
 
 // Stl_robustness
 inline constexpr const char *Stl_robustness =
-    "The robustness of the trace (CORA's robustness on x, t): positive if it satisfies the "
-    "formula, negative if not, the distance of the predicates' states to the boundary at "
-    "best; a trace not uniformly sampled is interpolated linearly.";
+    "The robustness of the trace x at the times t: positive if it satisfies the formula, "
+    "negative if not, the distance of the predicates' states to the boundary at best; a trace "
+    "not uniformly sampled is interpolated linearly.";
 
 // Stl_temporal
 inline constexpr const char *Stl_temporal = "Whether a temporal operator occurs in the formula.";
@@ -4476,7 +4469,7 @@ inline constexpr const char *acos = "The arccosine of an expression.";
 inline constexpr const char *acosh = "The inverse hyperbolic cosine of an expression.";
 
 // add
-inline constexpr const char *add = "The specifications of both lists in one (CORA's add).";
+inline constexpr const char *add = "The specifications of both lists in one.";
 
 // asin
 inline constexpr const char *asin = "The arcsine of an expression.";
@@ -4670,18 +4663,16 @@ inline constexpr const char *input_neuron_order =
     "the input size is (C, H, W) or empty.";
 
 // intersect
-inline constexpr const char *intersect = "The intersection of S1 and S2 (CORA's and).";
+inline constexpr const char *intersect = "The intersection of S1 and S2.";
 
 // inverse
 inline constexpr const char *inverse =
-    "The inverse of untimed specifications of one type (CORA's inverse): safe sets become the "
-    "unsafe set of their intersection; one unsafe set becomes a safe set; several unsafe sets "
-    "become the unsafe sets that cover the complement of their union.";
+    "The inverse of untimed specifications of one type: safe sets become the unsafe set of "
+    "their intersection; one unsafe set becomes a safe set; several unsafe sets become the "
+    "unsafe sets that cover the complement of their union.";
 
 // is_empty
-inline constexpr const char *is_empty =
-    "Whether the list holds no specification (CORA's isempty: a specification always has a "
-    "set).";
+inline constexpr const char *is_empty = "Whether the list holds no specification.";
 
 // is_intersecting
 inline constexpr const char *is_intersecting =
@@ -4921,8 +4912,8 @@ inline constexpr const char *sinh = "The hyperbolic sine of an expression.";
 
 // split_logic
 inline constexpr const char *split_logic =
-    "The specifications of a list apart: those that are no temporal logic, and those that are "
-    "(CORA's splitLogic), each in the order of the list.";
+    "The specifications of a list apart: those that are no temporal logic, and those that "
+    "are, each in the order of the list.";
 
 // sqrt
 inline constexpr const char *sqrt = "The square root, a^(1/2).";
@@ -4941,7 +4932,7 @@ inline constexpr const char *td_target =
 inline constexpr const char *tensor_ops = "Every operation of Tensor, as ops.def lists them.";
 
 // unite
-inline constexpr const char *unite = "A set that encloses the union of S1 and S2 (CORA's or).";
+inline constexpr const char *unite = "A set that encloses the union of S1 and S2.";
 
 // use_cora_colors
 inline constexpr const char *use_cora_colors =
