@@ -183,8 +183,8 @@ Polytope Polytope::convex_hull(const Interval &I) const {
     }
 
     // 1. the operand
-    Operand S{I.is_empty(), aux_interval_fullspace(I), priv_polytope_of_interval(I),
-              [&] { return aux_corners(I); }, std::nullopt};
+    Operand S{I.is_empty(), aux_interval_fullspace(I), I.polytope(), [&] { return aux_corners(I); },
+              std::nullopt};
     // 2. the hull
     return aux_hull(*this, S);
 }

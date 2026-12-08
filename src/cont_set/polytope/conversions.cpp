@@ -1,8 +1,8 @@
 // conversions - the constructors of a polytope from another set
 //
-// Each forwards to the member of the other set that computes the polytope, except that of a box,
-// which builds the rows of its bounds, and that of a polynomial zonotope, which is refused
-// (Error::not_supported): its support function along template directions needs a branch and bound.
+// Each forwards to the member of the other set that computes the polytope, except that of a
+// polynomial zonotope, which is refused (Error::not_supported): its support function along template
+// directions needs a branch and bound.
 //
 // Syntax:
 //           Polytope P(I);
@@ -16,7 +16,8 @@
 //           Polytope P(poly);
 //
 // Inputs:
-//           I - a box of dimension n, not empty, not an interval matrix
+//           I - a box of dimension n, not an interval matrix; the empty box gives the empty
+//             polytope
 //           E - the empty set of dimension n
 //           F - the whole space of dimension n
 //           Z - a zonotope of dimension n
@@ -32,7 +33,8 @@
 // Outputs:
 //           P - the polytope of the set, exact except for a capsule with "outer"
 //
-// See also: polytope, Zonotope::polytope, EmptySet::polytope, Fullspace::polytope
+// See also: polytope, Interval::polytope, EmptySet::polytope, Fullspace::polytope,
+//           Zonotope::polytope, ConZonotope::polytope, Capsule::polytope
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
@@ -64,7 +66,7 @@ namespace cora::sets {
 
 // ===========================================  MAIN  =========================================== //
 
-Polytope::Polytope(const Interval &I) : Polytope(priv_polytope_of_interval(I)) {}
+Polytope::Polytope(const Interval &I) : Polytope(I.polytope()) {}
 
 Polytope::Polytope(const PolyZonotope &)
     : Polytope(detail::refuse_conversion<Polytope>(

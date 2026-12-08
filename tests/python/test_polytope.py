@@ -53,6 +53,12 @@ class Polytope(unittest.TestCase):
         box = cora.sets.Polytope(cora.sets.Interval(np.array([0.0, 1.0]), np.array([2.0, 3.0])))
         np.testing.assert_array_equal(box.b, [2.0, 3.0, 0.0, -1.0])
         np.testing.assert_array_equal(cora.sets.Polytope(np.array([[3.0], [1.0], [2.0]])).V, [[1.0], [3.0]])
+        # the member of the box and the constructor agree; an unbounded side gives no row
+        I = cora.sets.Interval(np.array([0.0, 1.0]), np.array([2.0, 3.0]))
+        self.assertTrue(I.polytope().isequal(box))
+        half = cora.sets.Interval(np.array([0.0, -np.inf]), np.array([np.inf, 3.0])).polytope()
+        np.testing.assert_array_equal(half.A, [[0.0, 1.0], [-1.0, 0.0]])
+        np.testing.assert_array_equal(half.b, [3.0, 0.0])
         self.assertIn("polytope", repr(H).lower())
         with self.assertRaises(cora.errors.SpecialError):
             _ = H.V
