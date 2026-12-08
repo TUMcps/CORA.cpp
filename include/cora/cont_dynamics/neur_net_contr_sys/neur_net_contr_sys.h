@@ -96,7 +96,7 @@ struct ClosedLoopVerdict {
     int pieces_reached = 0;  ///< the pieces of the split initial set that were reached
     int pieces_verified = 0; ///< the leaves of the split that verified
     int max_splits = 0;      ///< the most splits along the way to a leaf, or to the failed piece
-    std::optional<Tensor> violating_start; ///< the start (n) of the simulation that violates
+    std::optional<Tensor> violating_start; ///< the start (n) of the confirmed violating run
     double violation_time = 0;             ///< when it first violates the specification
     std::optional<Tensor> violating_state; ///< its state (n) then
     int simulations = 0;                   ///< the number of simulated runs

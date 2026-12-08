@@ -1,10 +1,10 @@
 // verify - the verdict whether a neural network controlled system satisfies specifications
 //
 // First random runs are simulated; if one violates a specification, the reach from its start point
-// alone decides: the verdict is falsified if that reach does not verify the specifications either,
-// else verified. Otherwise the reach from the whole initial set stops at the first violating step;
-// the verdict is verified if it completes and the specifications hold. Else the initial set is
-// split recursively: the box is cut in the middle of the dimension of the largest radius times mean
+// confirms it: falsified if that reach does not verify the specifications either. Else (and if no
+// run violates) the reach from the whole initial set stops at the first violating step; the verdict
+// is verified if it completes and the specifications hold. Else the initial set is split
+// recursively: the box is cut in the middle of the dimension of the largest radius times mean
 // absolute sensitivity of the network at the center (split.rule), and every piece is reached on its
 // own, on a pool of threads: verified when every leaf verifies, unknown when a piece fails after
 // depth - 1 splits. split_pieces and split_dimension, also in this file, give the pieces of the
@@ -127,6 +127,15 @@ PolyZonotope aux_set(const PolyZonotope &, const Interval &box) { return PolyZon
 template <class S>
 bool aux_verified(const TimedSpecifications &specs, const ReachSet<S> &R) {
     return R.completed && priv_holds_reach(specs, R, [](const S &s) { return aux_zonotope(s); });
+}
+
+/// Whether the reach from the start of a violating run, without the specification, does not verify
+/// them either: only then the violation is confirmed.
+bool aux_confirmed(const NeurNetContrSys &sys, const Tensor &start,
+                   const std::optional<Zonotope> &U, double t_final,
+                   const ClosedLoopOptions &options, const TimedSpecifications &specs) {
+    const PolyZonotope point{Zonotope(start, start.zeros_like({0, sys.dim()}))};
+    return !aux_verified(specs, sys.reach(point, U, t_final, options));
 }
 
 
@@ -269,18 +278,18 @@ ClosedLoopVerdict aux_verify(const NeurNetContrSys &sys, const S &X0, const Zono
         sim_set, U, t_final, std::min(sys.dt(), options.plant.time_step), points, 0.5, rng);
     const auto [violating, sample] = aux_violating_run(specs, traj);
     if (violating >= 0) {
-        out.violation_time = traj.t()[sample];
-        out.violating_state =
-            traj.points_at(int64_t(sample)).slice(0, violating, violating + 1).squeeze(0);
-        // the reach from the start of the violating run, without the specification
+        // the reach from the start of the violating run, without the specification, confirms it
         const Tensor start = traj.points_at(0).slice(0, violating, violating + 1).squeeze(0);
-        out.violating_start = start;
-        const PolyZonotope point{Zonotope(start, start.zeros_like({0, sys.dim()}))};
-        const ReachSet<PolyZonotope> R = sys.reach(point, U, t_final, options);
-        out.verdict = aux_verified(specs, R) ? Verdict::verified : Verdict::falsified;
-        return out;
+        if (aux_confirmed(sys, start, U, t_final, options, specs)) {
+            out.violation_time = traj.t()[sample];
+            out.violating_state =
+                traj.points_at(int64_t(sample)).slice(0, violating, violating + 1).squeeze(0);
+            out.violating_start = start;
+            out.verdict = Verdict::falsified;
+            return out;
+        }
     }
-    // the whole initial set, stopping at a violation
+    // the whole initial set, stopping at a violation (also where one start point does not confirm)
     const ReachSet<S> R = sys.reach(X0, U, t_final, options, specs);
     out.pieces_reached = 1;
     out.time_reached = R.time.back();
