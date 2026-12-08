@@ -18,6 +18,7 @@
 #include "testing.h"
 
 #include <cstdint>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -71,6 +72,17 @@ void checks_and_their_switch() {
     const Interval I(vec({0.0, 1.0}), vec({2.0, 3.0}));
     check(test::raises([&] { I.split(2); }, Error::wrong_value), "split: coordinate 2 of 2");
     check(test::raises([&] { I.split(-1); }, Error::wrong_value), "split: coordinate -1");
+    const double kInf = std::numeric_limits<double>::infinity();
+    const Interval ray(vec({0.0, 1.0}), vec({kInf, 3.0}));
+    check(test::raises([&] { ray.split(0); }, Error::wrong_value),
+          "split: an infinite upper bound");
+    check(test::raises([&] { Interval(vec({-kInf, 1.0}), vec({0.0, 3.0})).split(0); },
+                       Error::wrong_value),
+          "split: an infinite lower bound");
+    check(ray.split(1).first.sup().data() == std::vector<double>({kInf, 2.0}),
+          "split: a coordinate with finite bounds of an unbounded box");
+    check(test::raises([&] { Interval::stack({I, ray}).split(0); }, Error::wrong_value),
+          "split: one unbounded member of a batch");
     const Tensor lo = Tensor::from_data({1, 2, 3, 4}, {2, 2});
     check(test::raises([&] { Interval::matrix(lo, lo + 1.0).split(0); }, Error::wrong_value),
           "split: a matrix");

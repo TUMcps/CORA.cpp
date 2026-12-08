@@ -55,6 +55,11 @@ void norm_of_the_largest_member(const std::string &b) {
 /// norm has no input to refuse; with the checks off the result is the same.
 void checks_and_their_switch() {
     const Interval I(vec({-3.0, -4.0}), vec({1.0, 2.0}));
+    // an infinite bound has no center: the 1-norm of [0, inf] x [1, 2] is inf, not NaN (#470)
+    const double kInf = std::numeric_limits<double>::infinity();
+    const Interval ray(vec({0.0, 1.0}), vec({kInf, 2.0}));
+    check(ray.norm(Tensor::Norm::one).item() == kInf,
+          "norm: the 1-norm of a box with an infinite bound");
     ChecksScope off(false);
     check(close(I.norm(), std::vector<double>{5.0}), "norm: the same with the checks off");
 }

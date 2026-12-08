@@ -18,6 +18,7 @@
 
 #include <cmath>
 #include <cstdint>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -61,6 +62,12 @@ void interval_matrix_is_the_interval_up_to_rounding(const std::string &b) {
 void checks_and_their_switch() {
     const Interval I(vec({-1.0, 0.0}), vec({1.0, 1.0}));
     const Tensor on = I.interval_matrix().sup();
+    // an infinite bound has no center: it stays as it is (#470)
+    const double kInf = std::numeric_limits<double>::infinity();
+    const Interval ray(vec({0.0, 1.0}), vec({kInf, 3.0}));
+    check(ray.interval_matrix().sup().data() == std::vector<double>({kInf, 3.0}) &&
+              ray.interval_matrix().inf().data() == std::vector<double>({0.0, 1.0}),
+          "interval_matrix: a box with an infinite bound");
     ChecksScope off(false);
     check(close(I.interval_matrix().sup(), on, 0), "interval_matrix: the same with the checks off");
 }

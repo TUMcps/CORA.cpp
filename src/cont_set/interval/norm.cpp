@@ -92,7 +92,10 @@ Tensor Interval::norm(Tensor::Norm type, const std::string &method) const {
     // 2. other norms
     if (type != Tensor::Norm::two) {
         // the matrix norm of the bounds as matrices (a box is a column)
-        const Tensor largest = center().abs() + half_width();
+        const Tensor r = half_width();
+        // an infinite bound has no center: the largest entry is the larger absolute bound
+        const Tensor largest =
+            Tensor::where(r.isfinite(), center().abs() + r, inf_.abs().maximum(sup_.abs()));
         const Tensor M = elem_rank_ == 1 ? largest.expand_dims(-1) : largest;
         return M.matrix_norm(type).squeeze(-1).squeeze(-1);
     }

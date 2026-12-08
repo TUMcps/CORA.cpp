@@ -1,6 +1,9 @@
 // support_function - the support function of a box in a direction
 //
-// rho(d) = max over x in I of d'x = d'c + |d|' r, with the center c and the half-width r.
+// rho(d) = max over x in I of d'x = d'c + |d|' r, with the center c and the half-width r. A box
+// with an infinite bound has no center: there rho(d) is the sum of d_i * sup_i for d_i > 0 and
+// d_i * inf_i for d_i < 0, the coordinates with d_i = 0 do not count (so [0, inf] has the value inf
+// in direction 1, 0 in direction -1 and 0 in direction 0). A bounded box keeps the formula above.
 //
 // Syntax:
 //           rho = I.support_function(d);
@@ -29,6 +32,20 @@
 
 namespace cora::sets {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The bound that counts in each coordinate, d_i * sup_i, d_i * inf_i, or 0 where d_i = 0, summed.
+Tensor aux_bound_sum(const Tensor &inf, const Tensor &sup, const Tensor &d) {
+    const Tensor zero = d.zeros_like();
+    const Tensor upper = Tensor::where(d.greater(zero), d.multiply(sup), zero);
+    const Tensor lower = Tensor::where(d.less(zero), d.multiply(inf), zero);
+    return (upper + lower).sum(-1);
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
@@ -37,10 +54,18 @@ Tensor Interval::support_function_impl(const Tensor &d) const {
     const Tensor column = d.expand_dims(-1);
     // 2. center and radius as columns
     const Tensor c = center().expand_dims(-1), r = half_width().expand_dims(-1);
-    // 3. the support function
-    return (column.matrix_transpose().matmul(c) + column.abs().matrix_transpose().matmul(r))
-        .squeeze(-1)
-        .squeeze(-1);
+    // 3. the support function of a box with center
+    const Tensor rho =
+        (column.matrix_transpose().matmul(c) + column.abs().matrix_transpose().matmul(r))
+            .squeeze(-1)
+            .squeeze(-1);
+    // 4. a bounded batch is done
+    if (is_bounded_impl()) {
+        return rho;
+    }
+    // 5. the members with an infinite bound sum their bounds, the others keep the center formula
+    const Tensor finite = inf_.isfinite().multiply(sup_.isfinite()).all(-1);
+    return Tensor::where(finite, rho, aux_bound_sum(inf_, sup_, d));
 }
 
 } // namespace cora::sets

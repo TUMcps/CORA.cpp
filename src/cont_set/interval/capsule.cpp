@@ -8,7 +8,8 @@
 //
 // Inputs:
 //           I - a box of dimension n with bounds (batch..., n); empty (Error::empty_set) or an
-//             interval matrix (Error::not_supported) is refused
+//             interval matrix (Error::not_supported) or with an infinite bound (Error::wrong_value)
+//             is refused
 //
 // Outputs:
 //           C - the capsule with the center of I, the half-width of the first widest edge as
@@ -51,6 +52,11 @@ void aux_check_inputs(const Interval &I) {
     if (!(I.elem_rank() == 1)) {
         CORA_FAIL(Error::not_supported,
                   std::string("Capsule: the box must be a vector, not an interval matrix"));
+    }
+    if (!I.is_bounded().all()) {
+        CORA_FAIL(
+            Error::wrong_value,
+            std::string("Capsule: a box with an infinite bound has no center, so no capsule"));
     }
 }
 
