@@ -19,12 +19,16 @@
 
 #include "backend.h"
 #include "cora/global/rng.h"
+#include "probes.h" // IWYU pragma: keep
+#include "sets/mask.h"
 #include "sets/sets.h"
 #include "sets/torch_sets.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <iostream>
 #include <string>
+#include <vector>
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

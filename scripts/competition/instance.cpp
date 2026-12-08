@@ -50,7 +50,7 @@ double seconds_since(Clock::time_point start) {
 /// nothing downstream looks at what it produced.
 void sink(double v) {
     [[maybe_unused]] static volatile double kept = 0.0;
-    kept += v;
+    kept = kept + v;
 }
 
 /// Which backend runs `in`, or null when nothing here can: `CORACPP_BACKEND` picks one for the

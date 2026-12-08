@@ -14,15 +14,19 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
+#include "probes.h" // IWYU pragma: keep
 #include "sets/lp.h"
+#include "sets/mask.h"
 #include "sets/sets.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <iostream>
 #include <limits>
 #include <string>
+#include <vector>
 
 using namespace cora::comp;
 using cora::Rng;

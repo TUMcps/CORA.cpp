@@ -13,6 +13,7 @@
 
 #include <mutex>
 #include <stdexcept>
+#include <vector>
 
 namespace cora::comp {
 
