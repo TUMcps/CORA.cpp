@@ -295,20 +295,19 @@ struct Conform : Options {
 
 // the algorithm of one's own for the operations of DiscreteIdentify
 struct DiscreteIdentify : Options {
-    LinearSysDT run(const Trajectory &trajectories, std::optional<double> time_step) const {
-        return LinearSysDT::identify(trajectories, alg::Dmd{}, time_step);
+    LinearSysDT run(const Trajectory &trajectories, std::optional<double> dt) const {
+        return LinearSysDT::identify(trajectories, alg::Dmd{}, dt);
     }
     NonlinearSysDT run(const Trajectory &trajectories, const IdentifyBasis &basis,
-                       std::optional<double> time_step) const {
-        return NonlinearSysDT::identify(trajectories, alg::Dmd{}, basis, time_step);
+                       std::optional<double> dt) const {
+        return NonlinearSysDT::identify(trajectories, alg::Dmd{}, basis, dt);
     }
-    LinearARX run(const Trajectory &trajectories, int64_t order,
-                  std::optional<double> time_step) const {
-        return LinearARX::identify(trajectories, alg::Dmd{}, order, time_step);
+    LinearARX run(const Trajectory &trajectories, int64_t order, std::optional<double> dt) const {
+        return LinearARX::identify(trajectories, alg::Dmd{}, order, dt);
     }
     NonlinearARX run(const Trajectory &trajectories, int64_t order, const IdentifyBasis &basis,
-                     std::optional<double> time_step) const {
-        return NonlinearARX::identify(trajectories, alg::Dmd{}, order, basis, time_step);
+                     std::optional<double> dt) const {
+        return NonlinearARX::identify(trajectories, alg::Dmd{}, order, basis, dt);
     }
 };
 
