@@ -467,11 +467,41 @@ class MainSteps(unittest.TestCase):
         self.assertEqual(self.issues(body, head), [])
 
     # the files outside the rule
-    def test_private_and_basic_files_are_out_of_scope(self):
-        for path in ("src/cont_set/zonotope/private/priv_x.cpp", "src/cont_set/zonotope/basic.cpp", "tests/x.cpp"):
+    def test_basic_and_test_files_are_out_of_scope(self):
+        for path in ("src/cont_set/zonotope/basic.cpp", "src/global/python/bindings.cpp", "tests/x.cpp"):
             issues = []
             layout.check_main_steps(path, self.file("    a();\n" * 30).split("\n"), issues)
             self.assertEqual(issues, [])
+
+    # a private file has the step rules, unless it is on the list of the files not converted yet
+    def test_a_private_file_has_the_step_rules(self):
+        path = "src/cont_set/zonotope/private/priv_x.cpp"
+        self.assertTrue(layout.is_steps_file(path))
+        # thirty statements are over the limit of ten
+        issues = []
+        layout.check_main_steps(path, self.file("    a();\n" * 30).split("\n"), issues)
+        self.assertTrue(any("at most 10" in i for i in issues), issues)
+
+    def test_a_listed_file_is_exempt_until_it_follows_the_rules(self):
+        path = "src/cont_set/zonotope/private/priv_x.cpp"
+        listed = layout.steps_unconverted
+        try:
+            # a listed file with thirty statements is exempt
+            layout.steps_unconverted = lambda: {path}
+            issues = []
+            layout.check_main_steps(path, self.file("    a();\n" * 30).split("\n"), issues)
+            self.assertEqual(issues, [])
+            # a listed file that follows the rules is asked to leave the list
+            layout.check_main_steps(path, self.file(steps(3)).split("\n"), issues)
+            self.assertTrue(any("remove it from" in i for i in issues), issues)
+        finally:
+            layout.steps_unconverted = listed
+
+    def test_the_list_of_unconverted_files_holds_existing_files(self):
+        listed = sorted(layout.steps_unconverted())
+        self.assertEqual(listed, sorted(set(listed)))
+        for path in listed:
+            self.assertTrue((ROOT / path).is_file(), f"{path} is listed but does not exist")
 
     def test_a_one_line_body_ends_on_its_line(self):
         # the function after a `{ ... }` body is found, and the one-liner has no steps of its own
