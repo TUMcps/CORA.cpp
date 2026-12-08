@@ -17,6 +17,8 @@
 #include "testing.h"
 
 #include <algorithm>
+#include <cmath>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -24,6 +26,7 @@ using namespace cora;
 using namespace cora::sets;
 using test::check;
 using test::close;
+using test::vec;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -48,6 +51,27 @@ void support_function_matches_the_corners(const std::string &b) {
     }
 }
 
+/// A box with an infinite bound: only the bound that counts enters, a zero direction in an
+/// unbounded coordinate adds nothing (#470); a bounded member of a batch keeps its value.
+void support_function_of_unbounded_boxes(const std::string &b) {
+    const double kInf = std::numeric_limits<double>::infinity();
+    const Interval one(vec({0.0, 0.0}), vec({kInf, 1.0}));
+    check(test::support(one, {0, 1}) == 1.0, b + ": [0, inf] x [0, 1] in direction (0, 1)");
+    check(test::support(one, {1, 0}) == kInf, b + ": one infinite bound, direction 1");
+    check(test::support(one, {-1, 0}) == 0.0, b + ": one infinite bound, direction -1");
+    check(test::support(one, {-1, 2}) == 2.0, b + ": one infinite bound, a mixed direction");
+    const Interval two(vec({-kInf, 0.0}), vec({kInf, 1.0}));
+    check(test::support(two, {0, -3}) == 0.0 && test::support(two, {0, 3}) == 3.0,
+          b + ": two infinite bounds, a zero in the unbounded coordinate");
+    check(test::support(two, {1, 1}) == kInf && test::support(two, {-1, 0}) == kInf,
+          b + ": two infinite bounds, the direction reaches the infinite bound");
+    const Interval bounded(vec({1.0, -2.0}), vec({4.0, 3.0}));
+    const Tensor rho = Interval::stack({bounded, one, two, bounded}).support_function(vec({0, 1}));
+    check(rho.data() == std::vector<double>({test::support(bounded, {0, 1}), 1.0, 1.0,
+                                             test::support(bounded, {0, 1})}),
+          b + ": a mixed batch keeps the bounded members");
+}
+
 /// A direction of the wrong dimension is refused; with the checks off the value is the same.
 void checks_and_their_switch() {
     const Interval Z = Interval(test::vec({0, -1}), test::vec({1, 1}));
@@ -66,7 +90,10 @@ void checks_and_their_switch() {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    test::for_each_backend([](const std::string &b) { support_function_matches_the_corners(b); });
+    test::for_each_backend([](const std::string &b) {
+        support_function_matches_the_corners(b);
+        support_function_of_unbounded_boxes(b);
+    });
     checks_and_their_switch();
     return test::finish("interval support_function");
 }

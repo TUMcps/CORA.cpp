@@ -41,8 +41,12 @@ Interval Interval::interval_matrix() const {
     // 1. a box is the matrix of one column
     const Tensor c = elem_rank_ == 1 ? center().expand_dims(-1) : center(),
                  r = elem_rank_ == 1 ? half_width().expand_dims(-1) : half_width();
-    // 2. the matrix
-    return {c - r, c + r, 2, empty_};
+    // 2. an infinite bound has no center: it stays as it is
+    const Tensor finite = r.isfinite();
+    const Tensor lo = elem_rank_ == 1 ? inf_.expand_dims(-1) : inf_;
+    const Tensor hi = elem_rank_ == 1 ? sup_.expand_dims(-1) : sup_;
+    // 3. the matrix
+    return {Tensor::where(finite, c - r, lo), Tensor::where(finite, c + r, hi), 2, empty_};
 }
 
 } // namespace cora::sets

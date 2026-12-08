@@ -12,7 +12,8 @@
 //           E = I.ellipsoid(method);
 //
 // Inputs:
-//           I - a box of dimension n, not empty; no radius is zero unless all of them are
+//           I - an interval of dimension n, not empty, bounded (Error::wrong_value); no radius is
+//             zero unless all of them are
 //           method - which enclosure is returned (optional):
 //             "outer" (default)   an ellipsoid that contains the box
 //             "inner"             Error::not_supported (a semidefinite program)
@@ -61,6 +62,10 @@ void aux_check_inputs(const Interval &I, const std::string &method) {
     }
     if (!(!I.is_empty())) {
         CORA_FAIL(Error::empty_set, std::string("Ellipsoid: the box is empty"));
+    }
+    if (!I.is_bounded().all()) {
+        CORA_FAIL(Error::wrong_value, std::string("Ellipsoid: a box with an infinite bound has no "
+                                                  "center, so no ellipsoid"));
     }
     // a flat edge leaves fewer than n generators: the box needs the minimum volume ellipsoid
     const Tensor rad = I.half_width();

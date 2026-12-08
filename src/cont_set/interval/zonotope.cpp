@@ -9,7 +9,8 @@
 //           Z = I.zonotope();
 //
 // Inputs:
-//           I - a box of dimension n with bounds (batch..., n)
+//           I - a box of dimension n with bounds (batch..., n), with finite bounds
+//             (Error::wrong_value)
 //
 // Outputs:
 //           Z - the zonotope with center (batch..., n) and generators (batch..., k, n), k the
@@ -82,6 +83,10 @@ void aux_check_inputs(const Interval &self, int elem_rank, const Tensor &inf) {
         CORA_FAIL(Error::wrong_value,
                   "zonotope: the interval must not be an n-d array with n > 1, got the shape " +
                       shape_text(inf.shape()));
+    }
+    if (!self.is_bounded().all()) {
+        CORA_FAIL(Error::wrong_value, std::string("zonotope: a box with an infinite bound has no "
+                                                  "center, so no zonotope"));
     }
 }
 

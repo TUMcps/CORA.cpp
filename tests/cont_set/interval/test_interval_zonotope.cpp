@@ -19,6 +19,7 @@
 #include "testing.h"
 
 #include <cstdint>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -78,6 +79,10 @@ void checks_and_their_switch() {
           "zonotope: the empty interval");
     const Interval I(vec({0.0, 1.0}), vec({2.0, 3.0}));
     const Tensor on = I.zonotope().generators();
+    const double kInf = std::numeric_limits<double>::infinity();
+    const Interval ray(vec({0.0, 1.0}), vec({kInf, 3.0}));
+    check(test::raises([&] { ray.zonotope(); }, Error::wrong_value),
+          "zonotope: a box with an infinite bound has no center (#470)");
     ChecksScope off(false);
     check(close(I.zonotope().generators(), on, 0), "zonotope: the same with the checks off");
 }

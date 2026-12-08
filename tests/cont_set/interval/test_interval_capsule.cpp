@@ -19,6 +19,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "testing.h"
 
+#include <limits>
 #include <string>
 
 using namespace cora;
@@ -58,6 +59,10 @@ void checks_and_their_switch() {
           "capsule: a matrix");
     const Interval I(vec({0.0, 1.0}), vec({2.0, 3.0}));
     const Capsule on = I.capsule();
+    const double kInf = std::numeric_limits<double>::infinity();
+    const Interval ray(vec({0.0, 1.0}), vec({kInf, 3.0}));
+    check(test::raises([&] { ray.capsule(); }, Error::wrong_value),
+          "capsule: a box with an infinite bound has no center (#470)");
     ChecksScope off(false);
     check(I.capsule().isequal(on), "capsule: the same with the checks off");
 }

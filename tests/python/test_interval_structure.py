@@ -74,11 +74,27 @@ class Structure(unittest.TestCase):
         I = box([1.0, -2.0], [3.0, 4.0])
         self.assertEqual(I.volume(), 12.0)
         self.assertEqual(box([1.0, 1.0], [3.0, 1.0]).volume(), 0.0)
+        # the halves of a cut at the center
         I1, I2 = box([0.0, -2.0, 1.0], [2.0, 4.0, 5.0]).split(1)
         np.testing.assert_array_equal(I1.sup, [2.0, 1.0, 5.0])
         np.testing.assert_array_equal(I2.inf, [0.0, 1.0, 1.0])
         with self.assertRaises(cora.errors.WrongValue):
             I.split(2)
+
+    def test_unbounded_boxes(self):
+        # an infinite bound has no center: the support function sums the bounds that count (#470)
+        one = box([0.0, 0.0], [INF, 1.0])
+        self.assertEqual(float(one.support_function(np.array([0.0, 1.0]))), 1.0)
+        self.assertEqual(float(one.support_function(np.array([1.0, 0.0]))), INF)
+        self.assertEqual(float(one.support_function(np.array([-1.0, 0.0]))), 0.0)
+        two = box([-INF, 0.0], [INF, 1.0])
+        self.assertEqual(float(two.support_function(np.array([0.0, -3.0]))), 0.0)
+        mixed = cora.sets.Interval.stack([box([1.0, -2.0], [4.0, 3.0]), one, two])
+        np.testing.assert_array_equal(mixed.support_function(np.array([0.0, 1.0])), [3.0, 1.0, 1.0])
+        with self.assertRaises(cora.errors.WrongValue):
+            one.split(0)
+        with self.assertRaises(cora.errors.WrongValue):
+            two.split(0)
 
     # functions
     def test_functions(self):

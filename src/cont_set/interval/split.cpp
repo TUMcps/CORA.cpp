@@ -2,7 +2,8 @@
 //
 // The coordinate n is cut at its center (inf + sup) / 2: the lower half has the center as upper
 // bound there, the upper half as lower bound. The other coordinates stay. The interval must be a
-// box, not an interval matrix (Error::wrong_value), and n a coordinate of it (Error::wrong_value).
+// box, not an interval matrix (Error::wrong_value), and n a coordinate of it (Error::wrong_value)
+// with finite bounds (Error::wrong_value): a coordinate with an infinite bound has no center.
 //
 // Syntax:
 //           [I1, I2] = I.split(n);
@@ -28,6 +29,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cont_set/interval/private/priv_present.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
@@ -54,7 +56,8 @@ Tensor aux_replace(const Tensor &x, const Tensor &c, int64_t n) {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::split are wrong.
-void aux_check_inputs(const Interval &self, int elem_rank, const Tensor &inf, int64_t n) {
+void aux_check_inputs(const Interval &self, int elem_rank, const Tensor &inf, const Tensor &sup,
+                      int64_t n) {
     if (!(elem_rank == 1)) {
         CORA_FAIL(Error::wrong_value,
                   "split: the interval must not be an n-d array with n > 1, got the shape " +
@@ -64,6 +67,12 @@ void aux_check_inputs(const Interval &self, int elem_rank, const Tensor &inf, in
         CORA_FAIL(Error::wrong_value, "split: the coordinate must be in [0, " +
                                           std::to_string(self.dim()) + "), got " +
                                           std::to_string(n));
+    }
+    const Tensor infinite =
+        inf.slice(-1, n, n + 1).isinf().maximum(sup.slice(-1, n, n + 1).isinf());
+    if (infinite.multiply(priv_present(self).expand_dims(-1)).sum().item() > 0) {
+        CORA_FAIL(Error::wrong_value, "split: coordinate " + std::to_string(n) +
+                                          " has an infinite bound, so it has no center to cut at");
     }
 }
 
@@ -76,7 +85,7 @@ std::pair<Interval, Interval> Interval::split(int64_t n) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, elem_rank_, inf_, n);
+        aux_check_inputs(*this, elem_rank_, inf_, sup_, n);
     }
 
     // 1. the center

@@ -18,6 +18,7 @@
 #include "cora/global/settings.h"
 #include "testing.h"
 
+#include <limits>
 #include <string>
 
 using namespace cora;
@@ -62,6 +63,10 @@ void checks_and_their_switch() {
           "ellipsoid: empty");
     const Interval I(vec({0.0, 1.0}), vec({2.0, 3.0}));
     const Ellipsoid on = I.ellipsoid();
+    const double kInf = std::numeric_limits<double>::infinity();
+    const Interval ray(vec({0.0, 1.0}), vec({kInf, 3.0}));
+    check(test::raises([&] { ray.ellipsoid(); }, Error::wrong_value),
+          "ellipsoid: a box with an infinite bound has no center (#470)");
     ChecksScope off(false);
     check(I.ellipsoid().isequal(on), "ellipsoid: the same with the checks off");
 }

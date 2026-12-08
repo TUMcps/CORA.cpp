@@ -16,6 +16,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
+#include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/error.h"
@@ -29,6 +30,7 @@
 #include <cmath>
 #include <cstddef>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace cora;
@@ -61,6 +63,34 @@ void verify_decides(const std::string &b) {
     check(falsified.verdict == Verdict::falsified && falsified.violating_start.has_value(),
           b + ": falsified with the start of a run");
     check(falsified.violation_time == 0.0, b + ": violated at the start");
+}
+
+/// A violating run does not decide the verdict (#477): if the reach of its start point holds the
+/// specification (a width in (0, limit) in x1; a sampled point violates it), the whole set is
+/// reached.
+void a_violating_run_does_not_verify_the_whole_set(const std::string &b) {
+    const NeurNetContrSys sys(plant(), network(), 0.05);
+    const auto narrow = [](double limit) {
+        return Specification::custom([limit](const ContSet &S) {
+            const Interval box = S.interval();
+            const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
+            return hi[0] - lo[0] > 1e-9 && hi[0] - lo[0] < limit;
+        });
+    };
+    // the whole set (width above 0.1 in x1) violates it: unknown, not verified by one point
+    cora::Rng rng(11);
+    const TimedSpecification tight{narrow(0.1), std::pair<double, double>{0.3, 0.5}};
+    const ClosedLoopVerdict unknown =
+        sys.verify(PolyZonotope(X0()), U(), 0.5, options(), tight, 10, rng);
+    check(unknown.verdict == Verdict::unknown && unknown.pieces_reached == 1 && unknown.violated &&
+              !unknown.violating_start.has_value(),
+          b + ": a run that its start point does not confirm leaves the verdict to the whole set");
+    // the whole set holds it: verified from the reach of the whole set
+    const TimedSpecification loose{narrow(0.3), std::pair<double, double>{0.3, 0.5}};
+    const ClosedLoopVerdict verified =
+        sys.verify(PolyZonotope(X0()), U(), 0.5, options(), loose, 10, rng);
+    check(verified.verdict == Verdict::verified && verified.pieces_verified == 1,
+          b + ": verified by the reach of the whole set");
 }
 
 /// A specification the sets cannot show but no run violates is unknown.
@@ -157,6 +187,7 @@ void splitting_verifies(const std::string &b) {
 int main() {
     test::for_each_backend([](const std::string &b) {
         verify_decides(b);
+        a_violating_run_does_not_verify_the_whole_set(b);
         a_hard_specification_is_unknown(b);
         the_pieces_cover_the_initial_set(b);
         splitting_verifies(b);
