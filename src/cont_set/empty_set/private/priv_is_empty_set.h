@@ -9,7 +9,8 @@
 //           S - a set
 //
 // Outputs:
-//           empty - true if its center has no columns (n, 0)
+//           empty - true if the set is empty: its empty mask says so, or (capsule, constrained
+//             zonotope, bundle) its center is NaN
 //
 // See also: contains, isequal
 

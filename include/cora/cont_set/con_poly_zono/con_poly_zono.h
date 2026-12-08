@@ -153,8 +153,8 @@ class ConPolyZono : public ContSet {
     /// The set of a box: its zonotope with a generator per side, no constraint.
     explicit ConPolyZono(const Interval &I);
 
-    /// A zonotope that holds the set: the dependent and the independent generators side by side,
-    /// the constraint dropped.
+    /// A zonotope that holds the set: the dependent and the independent generators as rows of one
+    /// matrix, the constraint dropped.
     Zonotope zonotope() const;
 
 

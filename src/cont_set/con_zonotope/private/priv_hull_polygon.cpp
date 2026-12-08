@@ -6,7 +6,8 @@
 //           Outline hull = priv_hull_polygon(V);
 //
 // Inputs:
-//           V - points as columns (2, K), K >= 0
+//           V - K >= 0 points of the plane (2, K), one per column (the layout of the vertex
+//             candidates, not of the points of a set, which are rows)
 //
 // Outputs:
 //           hull - the corners counter-clockwise; a point or a segment for a flat set; none for K =

@@ -53,16 +53,16 @@ Tensor priv_rank(const Tensor &Q, double tol);
 /// matrices are symmetric up to tol, M1 has eigenvalues at least tol and M2 at least -tol.
 std::pair<Tensor, Tensor> priv_simdiag(const Tensor &M1, const Tensor &M2, double tol);
 
-/// The generators of Q (..., n, n) as CORA's columns, U sqrt(D) from Q = U D U' (G G' = Q): the
-/// kernel of Ellipsoid::generators, which returns them as rows.
+/// The generators of Q (..., n, n), U sqrt(D) from Q = U D U' (G G' = Q), one per column of the
+/// matrix (n, n): the kernel of Ellipsoid::generators, which returns them as rows (n, n).
 Tensor priv_generator_columns(const Tensor &Q);
 
 /// The factor U_r sqrt(D_r) (n, r) of the unbatched, nonempty E, r its rank: a matrix G with
 /// G G' = Q, one generator per column (no columns for a point).
 Tensor priv_range_factor(const Ellipsoid &E);
 
-/// The ellipsoid norm of the columns p (..., n, 1) as (..., 1, 1): the kernel of
-/// Ellipsoid::ellipsoid_norm, which takes rows.
+/// The ellipsoid norm of the points p (..., n, 1), one per column, as (..., 1, 1): the kernel of
+/// Ellipsoid::ellipsoid_norm, which takes the points as rows.
 Tensor priv_ellipsoid_norm(const Ellipsoid &E, const Tensor &p);
 
 /// The shape matrix M Q M' of the image of an ellipsoid under M, symmetrized (CORA's mtimes).
