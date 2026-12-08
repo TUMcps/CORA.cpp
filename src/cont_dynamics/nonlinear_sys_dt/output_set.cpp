@@ -1,22 +1,32 @@
-// output_set - the set of the outputs y = g(x, u), as CORA's outputSet for nonlinearSysDT
+// output_set - the set of the outputs y = g(x, u) of a discrete-time nonlinear system
 //
 // The output equation is linearized at the centers of the states R and the inputs U, and the
-// remainder of tensor_order_output is added: at order 2 the Hessians over the boxes of R and U
-// give the box 1/2 dz' max|H_i| dz; at order 3 the Hessian at the point maps the set, and the
-// third derivatives over the boxes bound the rest. A linear output equation has no error. Given
-// the reachable sets of the states, the outputs and their errors come at every time point.
+// remainder of tensor_order_output is added: at order 2 the Hessians over the boxes of R and U give
+// the box 1/2 dz' max|H_i| dz; at order 3 the Hessian at the point maps the set, and the third
+// derivatives over the boxes bound the rest. A linear output equation has no error. For the
+// reachable sets of the states, the outputs and their errors come at every time point.
+//
+// Error::wrong_value is raised if R has no time points; Error::not_supported or
+// Error::dimension_mismatch if X or U is no single zonotope of the right dimension (with input
+// checks on).
 //
 // Syntax:
-//           Y = sys.output_set(R, U, alg);
-//           Y = sys.output_set(reach_set, problem, alg);
+//           Y = sys.output_set(R, problem, alg);
+//           [Y, error] = sys.output_set(X, U, alg);
 //
 // Inputs:
-//           R - the states, or the reachable sets of the states
-//           U - the inputs (none: the input 0), or the problem the sets are of
-//           alg - tensor_order_output
+//           sys - a discrete-time nonlinear system with n states, m inputs and r outputs
+//           R - the reachable sets of the states, with at least one time point
+//           problem - the reach problem that R was computed for; its input_set is used
+//           X - one zonotope of the states, of dimension n
+//           U - one zonotope of the inputs, of dimension m; none: the input 0
+//           alg - alg::DiscreteLinearization: tensor_order_output (2 or 3) and compute_output_set
 //
 // Outputs:
-//           Y - the outputs and the error that was added, or those of every time point
+//           Y - the output sets time_point[k] and their errors error[k] at every time point of R;
+//             with compute_output_set off, the states themselves and no error; for one set, the
+//             zonotope of the outputs
+//           error - the linearization error that was added to the outputs
 //
 // See also: reach, post
 

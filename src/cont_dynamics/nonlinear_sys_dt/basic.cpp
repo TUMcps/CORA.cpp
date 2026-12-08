@@ -1,6 +1,24 @@
-// basic - the small functions of NonlinearSysDT: accessors and shape queries
+// basic - the small functions of NonlinearSysDT: the state map and the output equation at points
 //
-// See also: nonlinear_sys_dt
+// The shapes are checked as in NonlinearSys::dynamics (Error::dimension_mismatch).
+//
+// Syntax:
+//           x_next = sys.next_state(x);
+//           x_next = sys.next_state(x, u);
+//           y = sys.output(x);
+//           y = sys.output(x, u);
+//
+// Inputs:
+//           sys - a discrete-time nonlinear system with n states, m inputs and p outputs
+//           x - the states, N points (N, n) or one point (n)
+//           u - the inputs, N rows (N, m) or one input (m) for all points; none for a system
+//             without inputs
+//
+// Outputs:
+//           x_next - f(x, u), the states one step on, (N, n) for N points or (n) for one point
+//           y - g(x, u), the outputs, (N, p) for N points or (p) for one point
+//
+// See also: nonlinear_sys_dt, NonlinearSys::dynamics
 
 // CORA.cpp only: the small members of the class
 
@@ -34,7 +52,7 @@ Tensor NonlinearSysDT::next_state(const Tensor &x, const std::optional<Tensor> &
 // Last update:   ---
 // Reviewed:      ---
 
-/// g at x and u (CORA's out_mFile).
+/// g at x and u.
 Tensor NonlinearSysDT::output(const Tensor &x, const std::optional<Tensor> &u) const {
     return output_.dynamics(x, u);
 }

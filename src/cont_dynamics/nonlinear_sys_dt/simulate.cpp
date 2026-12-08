@@ -1,17 +1,28 @@
-// simulate - trajectories of x(k+1) = f(x(k), u(k)), as CORA's nonlinearSysDT.simulate
+// simulate - trajectories of a discrete-time nonlinear system from given start points
 //
-// The recursion is evaluated on all start points at once. The input is constant (CORA's params.u a
-// column) or one input per step (a matrix with a column per step; one more if the outputs are
-// asked, as the output y(k) reads u(k)). Without an input, the input 0.
+// Evaluates x(k+1) = f(x(k), u(k)) for all start points at once, for k = 0 to the number of steps
+// that fit into t_final. The input is constant, or one per step in input_signal (one more if the
+// outputs are asked, since y(k) reads u(k)); without an input the input is 0.
+//
+// Error::dimension_mismatch is raised if the start points are no matrix (N, n) or input_signal has
+// another length than the steps (plus one with outputs); Error::not_supported if the system has no
+// inputs but an input is given; Error::wrong_value if input and input_signal are both given,
+// t_final is not positive and finite, or t_final is not a multiple of the sampling time (with input
+// checks on).
 //
 // Syntax:
-//           T = sys.simulate({.initial_state = x0, .t_final = 1});
+//           traj = sys.simulate(problem);
 //
 // Inputs:
-//           problem - initial_state (N, n), input or input_signal, t_final (a multiple of dt)
+//           sys - a discrete-time nonlinear system with n states and m inputs
+//           problem - the simulation problem: initial_state is the start points (N, n); input is a
+//             constant input (m) or one per start point (N, m); input_signal is one input per step
+//             instead; with_output asks for the outputs y(k) too; t_final is the time horizon, a
+//             multiple of the sampling time
 //
 // Outputs:
-//           T - the Trajectory: x (N, 1, K, n) at time k*dt, and y (N, 1, K, r) if asked
+//           traj - one trajectory per start point, with the states at the times k dt, and the
+//             outputs if asked
 //
 // See also: reach
 

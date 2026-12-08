@@ -1,21 +1,28 @@
-// identify - a nonlinear discrete-time system fit to trajectories, as CORA's identify
+// identify - a discrete-time nonlinear system fit to measured trajectories
 //
-// The trajectories are resampled at the sampling time (CORA's uniformTimeStepSize); the model is
-// x+ = Theta phi(x, u) with the templates of basis. "dmd" (alg::Dmd) takes the candidate Theta of
-// every rank of the dynamic mode decomposition of the templates whose simulation fits best [1];
-// "opt" (alg::SimulationFit) refines it by Levenberg-Marquardt through the simulation; "sparse"
-// (alg::Sparse) finds the support by the thresholded least squares of SINDy [2]; "nested"
-// (alg::Nested) fits per state the best of 36 nested templates (no basis).
+// The trajectories are resampled to the sampling time; the model is x+ = Theta phi(x, u) with the
+// templates phi of basis, and Theta is fit to the pairs of a state and the next one. The algorithm
+// alg chooses Theta:
+//           alg::Dmd [1]         the dynamic mode decomposition candidate that simulates best
+//           alg::SimulationFit   Levenberg-Marquardt on the simulation error
+//           alg::Sparse [2]      the support by thresholded least squares
+//           alg::Nested          per state the best of 36 nested templates, no basis
+//
+// Error::wrong_value is raised if the trajectories hold no states or fewer than two time points, if
+// time_step is not positive, or an option or basis.kind is out of range (with input checks on).
 //
 // Syntax:
-//           sys = NonlinearSysDT::identify(T);
-//           sys = NonlinearSysDT::identify(trajectories, alg::Sparse{});
-//           sys = NonlinearSysDT::identify(trajectories, alg::Sparse{}, {.kind = "quad"});
-//           sys = NonlinearSysDT::identify(trajectories, alg::Sparse{}, {.kind = "quad"}, 0.1);
+//           sys = NonlinearSysDT::identify(trajectories);
+//           sys = NonlinearSysDT::identify(trajectories, alg);
+//           sys = NonlinearSysDT::identify(trajectories, alg, basis);
+//           sys = NonlinearSysDT::identify(trajectories, alg, basis, time_step);
 //
 // Inputs:
-//           trajectories - states x (and inputs u) of one realization each
-//           alg - the algorithm, basis - the templates, time_step - default: the mean step
+//           trajectories - the measured states x (and inputs u), one or more realizations
+//           alg - the algorithm: alg::Dmd (default), alg::SimulationFit, alg::Sparse or alg::Nested
+//           basis - the templates phi: kind "quad", "cubic", "trig" (default) or "all",
+//             input_affine (default true), or phi, the user's own functions
+//           time_step - the sampling time of the model; default: the mean step of the trajectories
 //
 // Outputs:
 //           sys - the system x+ = Theta phi(x, u)
