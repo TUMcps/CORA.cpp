@@ -18,8 +18,8 @@
 //           method - how the intersection is decided:
 //             "exact" (default)   the test above
 //             "approx"            the same as "exact": the set has one algorithm
-//           tol - how far the range of an equality is widened; default: the repository tolerance
-//             (docs/architecture.md)
+//           tol - how far the range of an equality is widened; optional, default: the repository
+//             tolerance (docs/architecture.md)
 //
 // Outputs:
 //           res - false only if the sets do not intersect; Error::dimension_mismatch if the

@@ -16,8 +16,8 @@
 //           method - how containment is decided; any other string is Error::wrong_value:
 //             "exact" (default)   decided exactly
 //             "approx"            the same as "exact": the interval has one algorithm
-//           tol - how far a point may lie outside in each coordinate; default: the repository
-//             tolerance (docs/architecture.md)
+//           tol - how far a point may lie outside in each coordinate; optional, default: the
+//             repository tolerance (docs/architecture.md)
 //
 // Outputs:
 //           mask - one flag per member of the batch of boxes and points (batch...)

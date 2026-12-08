@@ -13,8 +13,8 @@
 //
 // Inputs:
 //           pZ - a polynomial zonotope of dimension n
-//           tol - checked and unused (the certificate has no tolerance); default: the repository
-//             tolerance (docs/architecture.md)
+//           tol - checked and unused (the certificate has no tolerance); optional, default: the
+//             repository tolerance (docs/architecture.md)
 //
 // Outputs:
 //           res - true if the certificate holds

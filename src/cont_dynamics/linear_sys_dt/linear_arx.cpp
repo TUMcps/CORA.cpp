@@ -15,7 +15,7 @@
 //
 // Inputs:
 //           sys - a linear discrete-time system without the offsets c and k
-//           method - how the model is built:
+//           method - how the model is built (optional):
 //             "observer" (default)   of the least order p, the observability index
 //             "cayley_hamilton"      of the order n, from the characteristic polynomial
 //

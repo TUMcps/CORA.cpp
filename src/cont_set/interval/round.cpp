@@ -10,8 +10,8 @@
 //
 // Inputs:
 //           I - an interval with bounds inf, sup (batch..., elem...)
-//           digits - the number of decimals, 0 or more (Error::wrong_value); default 0
-//           type - what is counted:
+//           digits - the number of decimals, 0 or more (Error::wrong_value); optional, default 0
+//           type - what is counted (optional):
 //             "decimals" (default)   digits after the decimal point
 //             "significant"          Error::not_supported
 //

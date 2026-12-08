@@ -10,8 +10,8 @@
 //
 // Inputs:
 //           E - ellipsoid of dimension n
-//           tol - relative size below which a singular value of Q is zero; default: the tolerance
-//             of E
+//           tol - relative size below which a singular value of Q is zero; optional, default: the
+//             tolerance of E
 //
 // Outputs:
 //           res - true if the rank of Q is n

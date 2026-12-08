@@ -32,7 +32,8 @@
 //             "conHyperplane"  Error::not_supported
 //             "ellipsoid"      Error::not_supported
 //             "polygon"        Error::not_supported
-//           tol - what counts as zero; default: the repository tolerance (docs/architecture.md)
+//           tol - what counts as zero; optional, default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
 //           res - whether the zonotope is exactly such a set

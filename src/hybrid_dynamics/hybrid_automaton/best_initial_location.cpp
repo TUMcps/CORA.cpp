@@ -16,8 +16,8 @@
 //           HA - a hybrid automaton with n states
 //           x - the states of the run at the multiples of time_step (K, n)
 //           time_step - the sampling time, positive
-//           u - the inputs: one per step (K - 1, m) or (K, m), or one for all steps (m); default:
-//             none
+//           u - the inputs: one per step (K - 1, m) or (K, m), or one for all steps (m); optional,
+//             default: none
 //
 // Outputs:
 //           l - the location, numbered from 0

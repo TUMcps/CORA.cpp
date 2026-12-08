@@ -16,9 +16,9 @@
 // Inputs:
 //           reset - a linear reset from n to q states, with m inputs
 //           X - a zonotope, a polynomial zonotope or a zonotope bundle of dimension n
-//           U - a zonotope of dimension m, the input set; default: none
+//           U - a zonotope of dimension m, the input set; optional, default: none
 //           x - points (..., n)
-//           u - inputs (..., m) or one input (m) for all points; default: none
+//           u - inputs (..., m) or one input (m) for all points; optional, default: none
 //
 // Outputs:
 //           Xplus - the image set of dimension q

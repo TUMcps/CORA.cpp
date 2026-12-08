@@ -12,7 +12,7 @@
 // Inputs:
 //           sys - a nonlinear system with n states, m inputs and r components of f
 //           x - the box of the states, bounds (n, 1)
-//           u - the box of the inputs, bounds (m, 1); none for a system without inputs
+//           u - the box of the inputs, bounds (m, 1); optional, none for a system without inputs
 //
 // Outputs:
 //           F - the range of f, bounds (r, 1)

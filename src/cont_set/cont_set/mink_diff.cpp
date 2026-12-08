@@ -15,7 +15,8 @@
 // Inputs:
 //           S - a set of dimension n
 //           S2 - the set to subtract, of dimension n
-//           method - the algorithm of the class of S; default: the class's own, see its mink_diff
+//           method - the algorithm of the class of S; optional, default: the class's own, see its
+//             mink_diff
 //
 // Outputs:
 //           R - the difference, or an inner or outer approximation as the method says

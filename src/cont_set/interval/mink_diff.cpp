@@ -17,7 +17,7 @@
 //           I2 - a box of dimension n (Error::dimension_mismatch otherwise)
 //           p - a point (n), of the dimension of I (Error::dimension_mismatch otherwise)
 //           S - a set of dimension n, not a box
-//           method - how the difference is found, for a set S other than a box:
+//           method - how the difference is found, for a set S other than a box (optional):
 //             "inner" (default)   from the support function of S
 //             "exact"             Error::no_exact_alg: there is no exact algorithm for a set
 //

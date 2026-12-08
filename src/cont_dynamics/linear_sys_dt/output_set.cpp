@@ -18,7 +18,7 @@
 //           R - the set of the states, a zonotope of dimension n, or the reachable sets of the
 //             states
 //           problem - the problem: input_set U, noise_set V (needs F) and the nominal input input
-//           step - the time point k of the input, nonnegative; default: 0
+//           step - the time point k of the input, nonnegative; optional, default: 0
 //
 // Outputs:
 //           Y - the output set, a zonotope of dimension p, or the output sets at every time point

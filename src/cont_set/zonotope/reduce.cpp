@@ -11,7 +11,7 @@
 //
 // Inputs:
 //           Z - a zonotope of dimension n
-//           order - the largest number of generators per dimension, at least 1; default 1
+//           order - the largest number of generators per dimension, at least 1; optional, default 1
 //
 // Outputs:
 //           Zred - a zonotope that contains Z; Z itself if it has few enough generators

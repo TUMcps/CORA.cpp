@@ -23,7 +23,7 @@
 //           x - the point (in) for explain, the points (B, in) for the attack
 //           label - the class (0-based)
 //           epsilon - the noise radius, or the step of the attack
-//           options - the ExplainOptions: method, order, refinement, threshold, timeout
+//           options - the ExplainOptions: method, order, refinement, threshold, timeout; optional
 //           t - the targets of the attack (B, out)
 //           mask - 1 for the features that move and 0 for those that stay, one entry per input
 //             (in), default all move

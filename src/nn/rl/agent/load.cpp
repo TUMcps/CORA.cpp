@@ -9,7 +9,7 @@
 //
 // Inputs:
 //           path - a file of Agent::save (any string)
-//           device - where the agent runs:
+//           device - where the agent runs (optional):
 //             ""                 the saved device (default)
 //             "cpu"              the CPU
 //             "cuda", "cuda:1"   a GPU

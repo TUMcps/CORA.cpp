@@ -14,7 +14,8 @@
 // Inputs:
 //           sys - a linear system with an input matrix B (n, m)
 //           U - the input set, a zonotope of dimension m
-//           u_vec - the constant input per step (m, K), K >= 1; default: one step of zeros
+//           u_vec - the constant input per step (m, K), K >= 1; optional, default: one step of
+//             zeros
 //
 // Outputs:
 //           cf.sys - the system with B = I (n, n) and the same A and C

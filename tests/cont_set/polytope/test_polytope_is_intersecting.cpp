@@ -146,6 +146,32 @@ int main() {
               },
               Error::wrong_value),
           "is_intersecting: the type");
+    // approx of a constrained zonotope, a box with matrix bounds, other dimensions
+    const Zonotope Z(vec({0.0, 0.0}), Tensor::eye(2));
+    check(test::raises([&] { test::square_h().is_intersecting(ConZonotope(Z), "approx"); },
+                       Error::not_supported),
+          "is_intersecting: approx of a constrained zonotope");
+    // a box whose bounds are matrices is no box
+    check(test::raises(
+              [] {
+                  test::square_h().is_intersecting(
+                      Interval::matrix(Tensor::zeros({2, 2}), Tensor::ones({2, 2})));
+              },
+              Error::dimension_mismatch),
+          "is_intersecting: a box with matrix bounds");
+    check(test::raises(
+              [] {
+                  test::square_h().is_intersecting(Zonotope(vec({0.0, 0.0, 0.0}), Tensor::eye(3)));
+              },
+              Error::dimension_mismatch),
+          "is_intersecting: a zonotope of another dimension");
+    // points of the wrong dimension, and an unknown method for points
+    check(test::raises([] { test::square_h().is_intersecting(Tensor({{0.5, 0.5, 0.5}})); },
+                       Error::dimension_mismatch),
+          "is_intersecting: points of another dimension");
+    check(test::raises([] { test::square_h().is_intersecting(Tensor({{0.5, 0.5}}), "inner"); },
+                       Error::wrong_value),
+          "is_intersecting: the method of points");
     ChecksScope off(false);
     check(test::square_h().is_intersecting(test::square_h()),
           "is_intersecting: the same with the checks off");

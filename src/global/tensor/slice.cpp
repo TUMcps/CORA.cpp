@@ -14,7 +14,7 @@
 //           axis - the axis, negative counts from the end
 //           start - the first position kept, at least 0
 //           stop - the end of the range, exclusive
-//           step - the distance between the kept positions, at least 1; default 1
+//           step - the distance between the kept positions, at least 1; optional, default 1
 //
 // Outputs:
 //           S - the slice (..., ceil((stop - start) / step), ...), T with that size along the axis

@@ -10,7 +10,7 @@
 //
 // Inputs:
 //           A - matrices (..., n, m)
-//           k - the diagonal: 0 the main one, positive above, negative below; default 0
+//           k - the diagonal: 0 the main one, positive above, negative below; optional, default 0
 //
 // Outputs:
 //           L - the lower triangles (..., n, m)

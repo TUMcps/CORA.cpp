@@ -9,7 +9,7 @@
 //
 // Inputs:
 //           Z - a zonotope of dimension n
-//           method - how the distance is bounded:
+//           method - how the distance is bounded (optional):
 //             "exact"     the support-function gap (the default for dimension <= 3)
 //             "naive"     the 2-norm of the radius of the box (the default above)
 //             "wgreedy"   a bound from the generators

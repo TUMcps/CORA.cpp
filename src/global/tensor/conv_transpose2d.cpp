@@ -16,8 +16,8 @@
 //           kernel - the convolution kernel (O, C / groups, kh, kw)
 //           size - the height and the width (H, W) of the convolution's input
 //           spec - the strides and the dilations as (height, width), the padding as (top, left,
-//             bottom, right) and the groups; default: strides and dilations 1, no padding, one
-//             group
+//             bottom, right) and the groups; optional, default: strides and dilations 1, no
+//             padding, one group
 //
 // Outputs:
 //           X - the images (N, C, H, W), C = kernel channels times groups

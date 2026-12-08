@@ -10,7 +10,7 @@
 //
 // Inputs:
 //           A - matrices (..., n, m)
-//           ord - the norm: Tensor::Norm::one, two, inf or fro; default fro
+//           ord - the norm: Tensor::Norm::one, two, inf or fro; optional, default fro
 //
 // Outputs:
 //           n - the norms (..., 1, 1)

@@ -12,7 +12,7 @@
 //           T - a tensor (..., n, ...) of any shape
 //           axis - the axis, negative counts from the end; outside the axes raises
 //             Error::wrong_value
-//           keepdims - whether the axis stays with size 1; default false
+//           keepdims - whether the axis stays with size 1; optional, default false
 //
 // Outputs:
 //           mask - the flags (...), the shape of T without the axis (size 1 there if keepdims)

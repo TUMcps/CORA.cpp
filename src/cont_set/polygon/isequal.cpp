@@ -11,7 +11,7 @@
 // Inputs:
 //           pgon - a polygon
 //           S - a polygon
-//           tol - only 0 is available; default: unset
+//           tol - only 0 is available; optional, default: unset
 //
 // Outputs:
 //           b - whether the pieces cover each other

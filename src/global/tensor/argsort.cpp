@@ -12,9 +12,9 @@
 //
 // Inputs:
 //           T - a tensor (..., n, ...) of any shape
-//           axis - the axis, negative counts from the end; default -1; outside the axes raises
-//             Error::wrong_value
-//           descending - whether the largest entry comes first; default false
+//           axis - the axis, negative counts from the end; optional, default -1; outside the axes
+//             raises Error::wrong_value
+//           descending - whether the largest entry comes first; optional, default false
 //
 // Outputs:
 //           idx - the indices (..., n, ...), the shape of T

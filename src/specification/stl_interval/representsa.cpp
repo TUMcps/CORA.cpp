@@ -16,7 +16,7 @@
 //             "stlInterval"   every interval
 //             "point"         a closed interval of radius within tol of 0
 //             "origin"        a closed interval with both bounds within tol of 0
-//           tol - what counts as zero, nonnegative; default: the repository tolerance
+//           tol - what counts as zero, nonnegative; optional, default: the repository tolerance
 //
 // Outputs:
 //           is - whether I represents that type

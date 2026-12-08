@@ -16,7 +16,7 @@
 //           y0 - the first p outputs of M runs (M, p, q), or of one run (p, q)
 //           t_final - the time horizon, a multiple of the sampling time, at least (p - 1) sampling
 //             times
-//           u - the inputs: one vector (m), (K, m) or (M, K, m); default: none
+//           u - the inputs: one vector (m), (K, m) or (M, K, m); optional, default: none
 //
 // Outputs:
 //           T - the runs at the times k dt, k = 0..K - 1, with the inputs u (M, K, m) and the

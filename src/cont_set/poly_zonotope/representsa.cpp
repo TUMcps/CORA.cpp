@@ -37,7 +37,8 @@
 //             "polygon"        Error::not_supported
 //             "convexSet"      Error::not_supported
 //             any other string is Error::wrong_value
-//           tol - what counts as zero; default: the repository tolerance (docs/architecture.md)
+//           tol - what counts as zero; optional, default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
 //           res - whether the set is exactly such a set

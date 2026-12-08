@@ -12,7 +12,7 @@
 // Inputs:
 //           Z - a zonotope of dimension n
 //           T - the cubic map: T[i][k] is an (n, n) matrix, a list of lists
-//           ind - for each output i the k that enter it; default: all columns of T
+//           ind - for each output i the k that enter it; optional, default: all columns of T
 //           Z2 - the zonotope of the second factor, of dimension n
 //           Z3 - the zonotope of the third factor, of dimension n
 //

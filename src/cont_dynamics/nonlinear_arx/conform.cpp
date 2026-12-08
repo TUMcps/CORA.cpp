@@ -19,7 +19,7 @@
 //             window
 //           problem - the sets R0, U and V, of the dimensions p q (the window), m and q, whose
 //             shapes the result takes; t_final is the time horizon, 0 for the whole suite
-//           alg - the algorithm: alg::ConformWhite (default)
+//           alg - the algorithm: alg::ConformWhite (default); optional
 //
 // Outputs:
 //           r - the conformant sets, the cost, the scaling factors, the deviations of the new

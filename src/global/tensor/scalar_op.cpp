@@ -14,7 +14,7 @@
 //           T - a tensor of any shape
 //           op - the operation, one of Tensor::Binary
 //           s - the number to combine with every entry
-//           scalar_first - whether the number is the first operand; default false
+//           scalar_first - whether the number is the first operand; optional, default false
 //
 // Outputs:
 //           R - the result (...), the shape of T

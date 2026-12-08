@@ -11,7 +11,7 @@
 //
 // Inputs:
 //           T - trajectories with states x of one realization each
-//           derivatives - whether to compute dx
+//           derivatives - whether to compute dx; optional, default true
 //
 // Outputs:
 //           P - x, x_next, dx, u as rows (M (K - 1), .)

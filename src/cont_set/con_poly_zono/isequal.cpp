@@ -11,7 +11,7 @@
 // Inputs:
 //           cPZ - a constrained polynomial zonotope of dimension n
 //           S - a constrained polynomial zonotope
-//           tol - how far two entries may differ; default: the repository tolerance
+//           tol - how far two entries may differ; optional, default: the repository tolerance
 //             (docs/architecture.md)
 //
 // Outputs:

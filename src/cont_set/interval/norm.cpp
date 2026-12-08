@@ -13,12 +13,12 @@
 //
 // Inputs:
 //           I - a box with bounds (batch..., n) or an interval matrix (batch..., r, c)
-//           type - which norm:
+//           type - which norm (optional):
 //             Tensor::Norm::one             the largest absolute column sum
 //             Tensor::Norm::two (default)   the 2-norm
 //             Tensor::Norm::inf             the largest absolute row sum
 //             Tensor::Norm::fro             the Frobenius norm
-//           method - how the norm is computed; any other string is Error::wrong_value:
+//           method - how the norm is computed (optional); any other string is Error::wrong_value:
 //             "ub" (default)   the norm of the largest member
 //             "exact"          the same as "ub": the interval has one algorithm
 //             "ub_convex"      the same as "ub"

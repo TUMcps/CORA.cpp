@@ -11,7 +11,8 @@
 //           [res, subspace] = cz.is_full_dim_subspace(tol);
 //
 // Inputs:
-//           tol - singular values up to tol count as zero; default: the repository tolerance
+//           tol - singular values up to tol count as zero; optional, default: the repository
+//             tolerance
 //
 // Outputs:
 //           res - true if the generators, restricted to the free directions, have rank n

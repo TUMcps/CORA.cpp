@@ -16,10 +16,10 @@
 //
 // Inputs:
 //           A - the matrix zonotope of the possible system matrices, a square set (n, n)
-//           B - the input matrix (n, m); default: none
-//           c - the constant offset (n); default: 0
-//           type - how the system matrix changes over time: ParamType::constant (default)   one
-//             fixed matrix of A for all times, the dependency of the powers is kept
+//           B - the input matrix (n, m); optional, default: none
+//           c - the constant offset (n); optional, default: 0
+//           type - how the system matrix changes over time (optional): ParamType::constant
+//             (default)   one fixed matrix of A for all times, the dependency of the powers is kept
 //             ParamType::varying              a matrix of A that may change at every instant, the
 //                                             powers are independent
 //

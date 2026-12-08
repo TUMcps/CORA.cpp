@@ -19,8 +19,8 @@
 //             "origin", "point", "halfspace", "hyperplane", false
 //             "parallelotope", "probZonotope", "fullspace", false
 //             "levelSet", "polygon",                        Error::not_supported
-//           tol - nonnegative; checked, changes nothing; default: the repository tolerance
-//             (docs/architecture.md)
+//           tol - nonnegative; checked, changes nothing; optional, default: the repository
+//             tolerance (docs/architecture.md)
 //
 // Outputs:
 //           b - whether the empty set is such a set

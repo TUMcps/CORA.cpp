@@ -14,7 +14,8 @@
 // Inputs:
 //           S1 - a set of dimension n
 //           S2 - a set of dimension n
-//           tol - how far apart the sets may be, absolute; default: the repository tolerance
+//           tol - how far apart the sets may be, absolute; optional, default: the repository
+//             tolerance
 //
 // Outputs:
 //           res - true if the sets meet up to tol

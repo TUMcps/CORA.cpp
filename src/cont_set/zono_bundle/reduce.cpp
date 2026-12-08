@@ -11,8 +11,8 @@
 // Inputs:
 //           bundle - a zonotope bundle of dimension n
 //           order - the largest number of generators per dimension, at least 1 (Error::wrong_value
-//             otherwise); default 1
-//           method - how a member is reduced:
+//             otherwise); optional, default 1
+//           method - how a member is reduced (optional):
 //             "girard" (default)   Girard's method; any other string is Error::not_supported
 //
 // Outputs:

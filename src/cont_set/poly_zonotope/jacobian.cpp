@@ -14,7 +14,7 @@
 // Inputs:
 //           pZ - a polynomial zonotope of dimension n
 //           ids - the identifiers of the factors to differentiate by; Error::wrong_value if the set
-//             lacks one; default: all, in the order of the set
+//             lacks one; optional, default: all, in the order of the set
 //
 // Outputs:
 //           D - one polynomial zonotope per factor, a list in the order of ids

@@ -15,8 +15,8 @@
 // Inputs:
 //           sys - a linear ARX model of order p
 //           steps - the number K of time points, at least p
-//           y0 - the first p outputs of M runs (M, p, q); default: none, no nominal run
-//           u - the inputs (M, K, m); default: none
+//           y0 - the first p outputs of M runs (M, p, q); optional, default: none, no nominal run
+//           u - the inputs (M, K, m); optional, default: none
 //
 // Outputs:
 //           G.A - the map of the window of the last p outputs (K, p q, p q)

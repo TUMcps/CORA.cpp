@@ -9,7 +9,7 @@
 //
 // Inputs:
 //           phi - a formula
-//           type - which connective splits the formula:
+//           type - which connective splits the formula (optional):
 //             "cnf"   (default) the conjuncts, split at &
 //             "dnf"   the disjuncts, split at |
 //

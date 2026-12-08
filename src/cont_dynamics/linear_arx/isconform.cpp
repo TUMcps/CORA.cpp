@@ -15,8 +15,8 @@
 //           suite - the test cases with inputs u and outputs y
 //           problem - the sets: initial_set R0, the window of dimension p q, input_set U, noise_set
 //             V, and t_final (0: the whole suite), which must be finite
-//           tol - the tolerance of the containment, absolute or relative; default: the repository
-//             tolerance
+//           tol - the tolerance of the containment, absolute or relative; optional, default: the
+//             repository tolerance
 //
 // Outputs:
 //           c.conform - whether every measurement lies inside

@@ -18,7 +18,7 @@
 //           suite - the test cases with inputs u and outputs y; the first p outputs give the window
 //           problem - the sets to scale: initial_set R0, the window of dimension p q, input_set U,
 //             noise_set V, and t_final (0: the whole suite)
-//           alg - alg::ConformWhite with its options; default: alg::ConformWhite{}
+//           alg - alg::ConformWhite with its options; optional, default: alg::ConformWhite{}
 //
 // Outputs:
 //           r.sets - the conformant sets as a problem that reach takes

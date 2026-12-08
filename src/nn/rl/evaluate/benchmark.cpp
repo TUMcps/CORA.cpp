@@ -14,7 +14,7 @@
 //           agent - a trained agent
 //           env - its CtrlEnvironment (with the set functions)
 //           perturbation - the radius of the noise ball
-//           initial - how the episodes start
+//           initial - how the episodes start; optional
 //
 // Outputs:
 //           r - the reachable set of the set-based run, its reward (a lower bound of the return),

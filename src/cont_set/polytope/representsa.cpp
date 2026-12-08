@@ -28,7 +28,7 @@
 //             "zonotope"       Error::not_supported
 //             "parallelotope"  Error::not_supported
 //             any other type   whether the set is bounded
-//           tol - the tolerance of the tests; default: the repository tolerance
+//           tol - the tolerance of the tests; optional, default: the repository tolerance
 //
 // Outputs:
 //           res - whether the set is a set of that type

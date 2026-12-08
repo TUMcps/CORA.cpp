@@ -12,8 +12,8 @@
 // Inputs:
 //           S - a constraint system on p factors
 //           x - points (..., N, p), or one point (p)
-//           tol - the tolerance of the box and of the rows; default: the repository tolerance
-//             (docs/architecture.md)
+//           tol - the tolerance of the box and of the rows; optional, default: the repository
+//             tolerance (docs/architecture.md)
 //
 // Outputs:
 //           mask - one flag per point (..., N), or one flag (...) for a point (p): whether it is in

@@ -12,7 +12,7 @@
 //
 // Inputs:
 //           S - a set of dimension n
-//           order - the generators per dimension that remain, order >= 1 (default 1)
+//           order - the generators per dimension that remain, order >= 1 (optional, default 1)
 //
 // Outputs:
 //           R - a set that contains S, in the class of S

@@ -11,7 +11,7 @@
 //
 // Inputs:
 //           I - a box (batch..., n), or an interval matrix with bounds (batch..., r, c)
-//           k - the diagonal: 0 the main one (default), k > 0 above it, k < 0 below it
+//           k - the diagonal: 0 the main one (default), k > 0 above it, k < 0 below it; optional
 //
 // Outputs:
 //           R - the interval matrix (batch..., n + |k|, n + |k|) for a vector; the box of the

@@ -101,6 +101,9 @@ def file_issues(path, lines):
 
 PLACEHOLDER = re.compile(r"^(?:\w*_)?([a-z]+) - the \1 of [A-Z]\w*\b")
 
+# what an entry says about its default, after what the argument is
+OPTIONAL = re.compile(r"(?:; optional\b.*| \(optional\b[^)]*\):?)$")
+
 TYPE_ONLY = re.compile(r"^[\w., ]+ - an? (?:std::\S+|[A-Z][a-z]\w*)$")
 
 POSSESSIVE = re.compile(r"\bCORA(?:Lean)?'s\b|\bas CORA(?:Lean)?\b(?![.:\w])")
@@ -143,7 +146,7 @@ def check_wording(path, lines, body, lang, issues):
         first = k + 1
     # the entries of the inputs and outputs
     for k, line in enumerate(body):
-        if TYPE_ONLY.match(line.strip()):
+        if TYPE_ONLY.match(OPTIONAL.sub("", line.strip())):
             issues.append(f"line {k + 1}: the entry '{line.strip()}' only repeats the type: say what it is")
     if lang != "cpp":
         return
@@ -235,7 +238,7 @@ def check_entries(body, sections, start, issues):
     for name in ("Inputs", "Outputs"):
         for k, text, _ in entries(body, sections, name):
             rest = text.split(" - ", 1)[1] if " - " in text else ""
-            if ONLY_A_TYPE.match(rest.strip()):
+            if ONLY_A_TYPE.match(OPTIONAL.sub("", rest.strip())):
                 issues.append(f"line {start + k + 1}: the entry is only a type: say what the {name[:-1].lower()}"
                               " is")
 
@@ -354,6 +357,11 @@ def check_declarations(path, lines, body, sections, start, issues):
                           "(batch..., n)`")
         if kind == "string":
             issues += value_issues(name, optional, k, text, parts, body, start)
+    # an argument with a default says that it is optional
+    for name in dict.fromkeys(p[0] for params in overloads for p in params if p[1]):
+        if name in inputs and "optional" not in inputs[name][1]:
+            issues.append(f"line {start + inputs[name][0] + 1}: '{name}' has a default: its entry says `optional`, and "
+                          "the default where it is a value")
     # the outputs: a tensor result states its shape (one of the overloads may return a bool)
     tensor_return = r"^(?:static\s+)?(?:const\s+)?(?:Tensor|Mask)\b(?!::)|^std::(?:pair|tuple)<(?:Tensor|Mask)\b(?!::)"
     results = [bool(re.match(tensor_return, r.strip())) for r in returns]

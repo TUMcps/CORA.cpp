@@ -12,9 +12,10 @@
 //
 // Inputs:
 //           rng - the generator of the random numbers
-//           dimension - dimension n >= 1; default: the length of center, else uniform in 1..30
-//           center - center (n); default: N(0, 1)^n
-//           is_degenerate - whether Q is singular; default false
+//           dimension - dimension n >= 1; optional, default: the length of center, else uniform in
+//             1..30
+//           center - center (n); optional, default: N(0, 1)^n
+//           is_degenerate - whether Q is singular; optional, default false
 //
 // Outputs:
 //           E - the random ellipsoid

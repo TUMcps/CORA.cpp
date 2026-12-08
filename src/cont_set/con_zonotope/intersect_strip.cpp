@@ -18,7 +18,7 @@
 //           C - strip directions (k, n)
 //           phi - strip half-widths (k)
 //           y - strip centers (k)
-//           method - how the gain is chosen:
+//           method - how the gain is chosen (optional):
 //             "normGen" (default)   from the norms of the generators
 //             "alamo-FRad"          for one strip (k = 1), else Error::special_error
 //             "bravo"               for a single set, not a batch: Error::not_supported

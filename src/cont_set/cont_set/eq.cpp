@@ -13,8 +13,8 @@
 // Inputs:
 //           S1 - a set of dimension n
 //           S2 - a set of dimension n
-//           tol - how far apart the parts of the sets may be, as isequal; default: the repository
-//             tolerance
+//           tol - how far apart the parts of the sets may be, as isequal; optional, default: the
+//             repository tolerance
 //
 // Outputs:
 //           res - isequal(S1, S2, tol)

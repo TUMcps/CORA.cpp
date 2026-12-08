@@ -18,7 +18,7 @@
 // Inputs:
 //           L - a level set of dimension n whose constraints are all '=='
 //           I - a single nonempty box of dimension n
-//           type - the contractor:
+//           type - the contractor (optional):
 //             "forwardBackward" (default)   the forward-backward contractor
 //             "split"                       Error::not_supported
 //             "taylor"                      Error::not_supported

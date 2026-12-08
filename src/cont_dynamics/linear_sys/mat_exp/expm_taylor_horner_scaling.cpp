@@ -22,7 +22,7 @@
 //                 product
 //             1   Horner's scheme, I + A/N (I + A/(N-1) (... (I + A))), from the inside out
 //             2   Horner's scheme on [A] / 2^p, raised to the power 2^p
-//           scaling_exponent - the exponent p of style 2, between 0 and 20; default: 1
+//           scaling_exponent - the exponent p of style 2, between 0 and 20; optional, default: 1
 //
 // Outputs:
 //           E - the enclosure of exp(M) for every matrix M of A, or nothing where the series does

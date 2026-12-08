@@ -15,9 +15,10 @@
 //
 // Inputs:
 //           S - a set
-//           method - which redundancy is removed; a variant of the class (default: the class's own,
-//             see its compact)
-//           tol - what counts as zero or parallel, nonnegative; default: the repository tolerance
+//           method - which redundancy is removed; a variant of the class (optional, default: the
+//             class's own, see its compact)
+//           tol - what counts as zero or parallel, nonnegative; optional, default: the repository
+//             tolerance
 //
 // Outputs:
 //           R - the same set without redundant parts, in the class of S

@@ -18,7 +18,7 @@
 //             1   Horner's scheme
 //             2   Horner's scheme on [A] / 2^p, raised to the power 2^p
 //             4   the enclosure of expm at the step 1
-//           scaling_exponent - the exponent p of style 2, between 0 and 20; default: 1
+//           scaling_exponent - the exponent p of style 2, between 0 and 20; optional, default: 1
 //
 // Outputs:
 //           E - the enclosure of exp(M) for every matrix M of A, or nothing

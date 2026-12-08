@@ -21,7 +21,7 @@
 //           errors - the approximation errors per layer, one value per neuron (approx_errors)
 //           X - the input set, a polynomial zonotope
 //           options - the RefineOptions: the maximal order max_order, what is refined (type), the
-//             heuristic and the factor gamma of the neuron type
+//             heuristic and the factor gamma of the neuron type; optional
 //
 // Outputs:
 //           pattern - the orders of the neurons of every refinable layer

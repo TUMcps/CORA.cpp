@@ -15,7 +15,7 @@
 //           E - ellipsoid of dimension n, not a batch
 //           p - point (n)
 //           S - ellipsoid of dimension n
-//           method - which approximation of two proper ellipsoids is asked for:
+//           method - which approximation of two proper ellipsoids is asked for (optional):
 //             "outer" (default)   Error::not_supported
 //             "inner"             Error::not_supported
 //

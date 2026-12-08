@@ -10,7 +10,8 @@
 //
 // Inputs:
 //           I - an interval with bounds inf, sup (batch..., elem...)
-//           n - the order of the derivative, n >= 0 (default 0); a negative n is Error::wrong_value
+//           n - the order of the derivative, n >= 0 (optional, default 0); a negative n is
+//             Error::wrong_value
 //
 // Outputs:
 //           R - the interval with bounds (batch..., elem...)

@@ -10,12 +10,12 @@
 //
 // Inputs:
 //           Z - a zonotope of dimension n
-//           method - how the volume is computed:
+//           method - how the volume is computed (optional):
 //             "exact" (default)   the sum over the subsets of generators
 //             "alamo"             a lower bound
 //             "reduce"            Error::not_supported: the volume after an order reduction by the
 //               method pca
-//           order - the order of "reduce"
+//           order - the order of "reduce"; optional, default 5
 //
 // Outputs:
 //           v - the volume (...); 0 if the generators do not span the space (rank below n)

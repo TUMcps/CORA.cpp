@@ -16,7 +16,7 @@
 //           S - a set of dimension n
 //           N - the dimension of the result, N >= n
 //           proj - the position (0-based) of each coordinate of S in the result, n entries in [0,
-//             N); default: 0..n-1
+//             N); optional, default: 0..n-1
 //
 // Outputs:
 //           R - the set in N dimensions, as its class defines it

@@ -11,7 +11,7 @@
 //           I - a bounded box of dimension n, not empty and not a batch (Error::wrong_value
 //             otherwise)
 //           max_order - the highest degree of the polynomial part, at least 1 (Error::wrong_value
-//             otherwise); default 6
+//             otherwise); optional, default 6
 //
 // Outputs:
 //           x - the n models over the n variables, a list

@@ -14,8 +14,8 @@
 // Inputs:
 //           sys - a linear system
 //           other - a linear system
-//           tol - the tolerance of the entries, absolute or relative; default: the repository
-//             tolerance
+//           tol - the tolerance of the entries, absolute or relative; optional, default: the
+//             repository tolerance
 //
 // Outputs:
 //           res - whether the systems are equal (== and != use the default tolerance)

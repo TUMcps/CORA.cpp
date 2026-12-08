@@ -22,9 +22,11 @@
 //           property - the input boxes and the unsafe polytopes (NnProperty)
 //           timeout - seconds of wall time from the call
 //           options - the strategies and their options (NnVerifyOptions): the methods and their
-//             order, the attack's steps and restarts, the splitting heuristics, the memory budget
+//             order, the attack's steps and restarts, the splitting heuristics, the memory budget;
+//             optional
 //           confirm - the check of a counterexample: it returns the output of the point if the
-//             point passes (unset: the network's float64 output must lie in an unsafe polytope)
+//             point passes (optional; unset: the network's float64 output must lie in an unsafe
+//             polytope)
 //
 // Outputs:
 //           r - r.status is "sat" (a counterexample is found: r.x its input, r.y its output),

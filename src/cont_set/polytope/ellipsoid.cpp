@@ -10,7 +10,7 @@
 //
 // Inputs:
 //           P - bounded polytope of dimension n, not a batch
-//           method - which ellipsoid is returned:
+//           method - which ellipsoid is returned (optional):
 //             "outer" (default)   the covariance ellipsoid of the vertices
 //             "outer:min-vol"     Error::not_supported
 //             "inner"             Error::not_supported

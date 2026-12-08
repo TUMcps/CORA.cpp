@@ -10,7 +10,7 @@
 //
 // Inputs:
 //           path - the file (any string)
-//           with_buffer - whether the buffer's rows are saved
+//           with_buffer - whether the buffer's rows are saved; optional, default false
 //
 // Outputs:
 //           -

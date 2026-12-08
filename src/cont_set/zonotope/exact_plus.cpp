@@ -11,7 +11,7 @@
 // Inputs:
 //           Z - a zonotope of dimension n with m generators
 //           Z2 - a zonotope of dimension n with m2 generators
-//           k - at most this many generator pairs are added; default: all that both have
+//           k - at most this many generator pairs are added; optional, default: all that both have
 //
 // Outputs:
 //           Zres - the zonotope with center c + c2 and r = min(m, m2, k) generators added pairwise

@@ -11,7 +11,7 @@
 // Inputs:
 //           cPZ - a constrained polynomial zonotope of dimension n
 //           dim - the coordinate to cut, 0-based, in 0..n-1 (Error::wrong_value otherwise)
-//           I - a box of dimension n that contains the set; default: the box of the set
+//           I - a box of dimension n that contains the set; optional, default: the box of the set
 //
 // Outputs:
 //           S1 - the lower half

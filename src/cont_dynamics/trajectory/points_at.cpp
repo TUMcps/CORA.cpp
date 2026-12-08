@@ -10,7 +10,7 @@
 //
 // Inputs:
 //           k - the time point (0-based)
-//           outputs - the outputs y instead of the states x
+//           outputs - the outputs y instead of the states x; optional, default false
 //
 // Outputs:
 //           X - the points (M, n) (or (M, p)), or those of every time point

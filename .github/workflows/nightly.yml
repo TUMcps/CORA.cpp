@@ -143,6 +143,9 @@ jobs:
       free_disk: true
       ccache_key: -oracle-debug
       labels: oracle
+      # only the test programs of the label (and the library): every program of the build links the
+      # library, and linking all of them (tests, benchmarks, examples) at -O0 filled the disk
+      build_labels: oracle
       oracle: true
 
   # The oracle pinned in scripts/coralean.cmake against the newest published tag: fails when the pin is behind.

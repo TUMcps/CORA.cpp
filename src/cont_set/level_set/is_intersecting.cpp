@@ -18,8 +18,8 @@
 //           method - how the test is decided:
 //             "exact" (default)   by the box of S
 //             "approx"            the same as "exact": the level set has one algorithm
-//           tol - the tolerance of the comparisons with 0; default: the repository tolerance
-//             (docs/architecture.md)
+//           tol - the tolerance of the comparisons with 0; optional, default: the repository
+//             tolerance (docs/architecture.md)
 //
 // Outputs:
 //           b - false if the box of S and the level set are disjoint by this test

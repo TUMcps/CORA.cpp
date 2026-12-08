@@ -12,7 +12,7 @@
 //           Z - a zonotope of dimension n with p generators, not a batch
 //           U - a bounded box of dimension m, not empty and not a batch
 //           max_order - the highest degree of the polynomial part, at least 1 (Error::wrong_value
-//             otherwise); default 6
+//             otherwise); optional, default 6
 //
 // Outputs:
 //           x - the n + m models over the p + m variables, a list

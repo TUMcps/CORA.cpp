@@ -15,7 +15,7 @@
 //           P2 - polytope of dimension n
 //           I - box of dimension n
 //           p - point (n)
-//           tol - how far the point may lie outside P; default: the repository tolerance
+//           tol - how far the point may lie outside P; optional, default: the repository tolerance
 //
 // Outputs:
 //           Pres - the intersection

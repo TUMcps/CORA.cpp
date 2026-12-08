@@ -45,7 +45,8 @@ checks it for all of them (rules in `scripts/ci/layout.py`, tests in `tests/glob
      The docstring ends after `See also` or `References`.
    - the `Syntax` block lists every overload, one line per form. The first overload drops its optional
      arguments in turn (the shortest form first); a further overload with the same optional arguments
-     has one line, the full call, and the entries of these arguments in `Inputs` say `optional`.
+     has one line, the full call. Every optional argument says `optional` in its entry under `Inputs`, with
+     the default where it is a value (`tol - what counts as zero; optional, default: ...`).
      `Inputs` names every argument a form uses. Example: `src/cont_set/zonotope/unite.cpp`.
      `scripts/ci/syntax_forms.py` counts the forms of the declarations in the headers and reports a
      file that lists fewer or repeats them; `scripts/ci/generate_syntax_forms.py` adds them. The count skips what the

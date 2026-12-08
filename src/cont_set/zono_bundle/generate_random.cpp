@@ -10,10 +10,10 @@
 //
 // Inputs:
 //           rng - the random number generator
-//           dimension - the dimension n, at least 1 (Error::wrong_value otherwise); default: a
-//             random number from 1 to 10
+//           dimension - the dimension n, at least 1 (Error::wrong_value otherwise); optional,
+//             default: a random number from 1 to 10
 //           nr_zonotopes - the number k of members, at least 1 (Error::wrong_value otherwise);
-//             default: a random number from 2 to 5
+//             optional, default: a random number from 2 to 5
 //
 // Outputs:
 //           bundle - k zonotopes of dimension n with a common point

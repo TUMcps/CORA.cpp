@@ -9,8 +9,8 @@
 //
 // Inputs:
 //           S - an interval
-//           method - ignored (any string)
-//           tol - ignored
+//           method - ignored (any string); optional
+//           tol - ignored; optional
 //
 // Outputs:
 //           R - the interval itself

@@ -13,8 +13,9 @@
 // Inputs:
 //           T - a tensor (..., n, ...) of any shape
 //           k - the number of entries, 0 to n
-//           axis - the axis, negative counts from the end; default -1
-//           largest - whether the largest entries are taken, else the smallest; default true
+//           axis - the axis, negative counts from the end; optional, default -1
+//           largest - whether the largest entries are taken, else the smallest; optional, default
+//             true
 //
 // Outputs:
 //           values - the k entries (..., k, ...), sorted

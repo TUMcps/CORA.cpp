@@ -10,8 +10,8 @@
 //
 // Inputs:
 //           F - the whole space
-//           method - any string; ignored
-//           tol - a tolerance; ignored
+//           method - any string; ignored; optional
+//           tol - a tolerance; ignored; optional
 //
 // Outputs:
 //           R - the set F

@@ -11,11 +11,11 @@
 //
 // Inputs:
 //           cz - constrained zonotope
-//           method - what is dropped:
+//           method - what is dropped (optional):
 //             "zeros" (default)   zero constraint rows and zero generators
 //             "all"               the same as "zeros": the constrained zonotope has one algorithm
 //             "aligned"           nothing
-//           tol - only checked, the zeros are exact; default: the repository tolerance
+//           tol - only checked, the zeros are exact; optional, default: the repository tolerance
 //
 // Outputs:
 //           cZres - the same set with fewer rows and generators

@@ -8,7 +8,7 @@
 //
 // Inputs:
 //           I - an interval matrix with bounds (batch..., r, c)
-//           K - the entries above this diagonal are dropped, K >= 0 (Error::wrong_value);
+//           K - the entries above this diagonal are dropped, K >= 0 (Error::wrong_value); optional,
 //             default 0
 //
 // Outputs:

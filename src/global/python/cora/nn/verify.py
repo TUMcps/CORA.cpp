@@ -31,8 +31,8 @@ Inputs:
           device - the device of the network's weights (default "cpu")
           instance - an instance loaded once
           timeout - the time budget in seconds
-          options - the cora.nn.NnVerifyOptions (default NnVerifyOptions(), e.g. the preset
-            cora.nn.vnncomp_options("acasxu_2023"))
+          options - the cora.nn.NnVerifyOptions (optional, default NnVerifyOptions(), e.g. the
+            preset cora.nn.vnncomp_options("acasxu_2023"))
 
 Outputs:
           instance - the network lowered to cora.nn.NeuralNetwork (None with the reason if C++

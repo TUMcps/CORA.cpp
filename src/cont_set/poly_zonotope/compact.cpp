@@ -11,10 +11,11 @@
 //
 // Inputs:
 //           pZ - a polynomial zonotope of dimension n
-//           method - which generators go:
+//           method - which generators go (optional):
 //             "all" (default)   the constants, the zero generators, the unused factors and the
 //                               merged equal exponents; any other string is Error::no_specific_alg
-//           tol - checked and unused; default: the repository tolerance (docs/architecture.md)
+//           tol - checked and unused; optional, default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
 //           S - the same set, center (n), dependent generators (h', n), independent generators (q',

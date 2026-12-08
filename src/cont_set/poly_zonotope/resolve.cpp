@@ -14,7 +14,7 @@
 //           pZ - a polynomial zonotope of dimension n
 //           x - the value of each factor in ids (k), in the order of ids
 //           ids - distinct identifiers of the set, as many as entries of x (Error::wrong_value
-//             otherwise); default: all of them, in the order of the set
+//             otherwise); optional, default: all of them, in the order of the set
 //
 // Outputs:
 //           S - the set over the other factors, which keep their order

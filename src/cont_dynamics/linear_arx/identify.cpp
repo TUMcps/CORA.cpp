@@ -18,9 +18,9 @@
 //           alg - the algorithm:
 //             alg::Dmd            the best candidate of the dynamic mode decomposition (no options)
 //             alg::SimulationFit  Levenberg-Marquardt fit of the simulated outputs (max_iterations)
-//           order - the order p of the model, at least 1; default: 2
-//           time_step - the sampling time of the model, positive; default: the mean step of the
-//             data
+//           order - the order p of the model, at least 1; optional, default: 2
+//           time_step - the sampling time of the model, positive; optional, default: the mean step
+//             of the data
 //
 // Outputs:
 //           sys - the model of order p, with the sampling time of the resampled data

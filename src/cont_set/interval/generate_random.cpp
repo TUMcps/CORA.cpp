@@ -12,11 +12,11 @@
 //
 // Inputs:
 //           rng - the random number generator; its seed makes the result repeatable
-//           dimension - the dimension n, at least 1 (Error::wrong_value); default: that of center
-//             or max_radius, else random in 1..10
-//           center - the center c (n); default: uniform in [-2, 2] per entry
+//           dimension - the dimension n, at least 1 (Error::wrong_value); optional, default: that
+//             of center or max_radius, else random in 1..10
+//           center - the center c (n); optional, default: uniform in [-2, 2] per entry
 //           max_radius - the largest radius r (n), or one number for all entries, nonnegative
-//             (Error::wrong_value); default: uniform in [0, 10] per entry
+//             (Error::wrong_value); optional, default: uniform in [0, 10] per entry
 //
 // Outputs:
 //           I - the box with bounds (n); of the backend of center or max_radius, if given

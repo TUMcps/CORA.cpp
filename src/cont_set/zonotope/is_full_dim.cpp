@@ -9,8 +9,8 @@
 //
 // Inputs:
 //           Z - a zonotope of dimension n
-//           tol - singular values up to tol count as zero; default: the repository tolerance
-//             (docs/architecture.md)
+//           tol - singular values up to tol count as zero; optional, default: the repository
+//             tolerance (docs/architecture.md)
 //
 // Outputs:
 //           res - true if the generators span the space

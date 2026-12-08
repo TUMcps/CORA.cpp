@@ -8,7 +8,7 @@
 //           I = StlInterval::empty(n);
 //
 // Inputs:
-//           n - the dimension, which is 1 (Error::wrong_value otherwise); default: 1
+//           n - the dimension, which is 1 (Error::wrong_value otherwise); optional, default: 1
 //
 // Outputs:
 //           I - the empty interval

@@ -12,7 +12,7 @@
 //           type - the class to compare with:
 //             "emptySet"   no piece has a vertex
 //             "polygon"    always
-//           tol - not used
+//           tol - not used; optional
 //
 // Outputs:
 //           b - whether the polygon is of that class

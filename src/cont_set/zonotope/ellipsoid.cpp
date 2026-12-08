@@ -14,7 +14,7 @@
 //
 // Inputs:
 //           Z - a zonotope of dimension n, not a batch, with n independent generators or none
-//           method - which ellipsoid is returned:
+//           method - which ellipsoid is returned (optional):
 //             "outer:norm_bnd" (default)   the ellipsoid through the corners, n G' G
 //             "outer:exact", "outer:norm"  the same as "outer:norm_bnd"
 //             "inner:exact", "inner:norm"  the ellipsoid inside the zonotope, G' G

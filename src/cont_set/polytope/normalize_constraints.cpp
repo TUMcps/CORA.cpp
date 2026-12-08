@@ -11,7 +11,7 @@
 //
 // Inputs:
 //           P - polytope of dimension n in halfspace form
-//           type - what the rows are scaled by:
+//           type - what the rows are scaled by (optional):
 //             "b" (default)   the magnitude of the offset
 //             "be"            the same as "b"
 //             "A"             the Euclidean length of the row

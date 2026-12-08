@@ -14,7 +14,7 @@
 //           histories - their training histories
 //           env - the CtrlEnvironment
 //           perturbation - the radii
-//           initial - how the episodes start
+//           initial - how the episodes start; optional
 //
 // Outputs:
 //           s - the means and the confidence intervals

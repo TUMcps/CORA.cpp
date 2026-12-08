@@ -10,7 +10,7 @@
 //
 // Inputs:
 //           C - a capsule of dimension n, not a batch
-//           method - which ellipsoid is returned for a capsule with a generator:
+//           method - which ellipsoid is returned for a capsule with a generator (optional):
 //             "exact" (default)   Error::no_exact_alg, a capsule is no ellipsoid
 //             "outer"             Error::not_supported (an enclosing union of two ellipsoids)
 //             "inner"             Error::not_supported (an inscribed union of two ellipsoids)

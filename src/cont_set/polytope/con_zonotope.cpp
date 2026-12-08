@@ -12,11 +12,11 @@
 //
 // Inputs:
 //           P - bounded polytope of dimension n
-//           method - how the constrained zonotope is built:
+//           method - how the constrained zonotope is built (optional):
 //             "exact:supportFunc" (default)   the box around the set, the rows as constraints
 //             "exact:vertices"                the box of the vertices, the slack from them
-//           box - a box of dimension n that contains P, used by "exact:supportFunc"; default: the
-//             interval hull of P
+//           box - a box of dimension n that contains P, used by "exact:supportFunc"; optional,
+//             default: the interval hull of P
 //
 // Outputs:
 //           cz - the same set as a constrained zonotope

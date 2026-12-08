@@ -21,11 +21,11 @@
 //           G - generators (batch..., m, n), one per row
 //           A - constraint matrices (batch..., p, q)
 //           b - constraint offsets (batch..., p)
-//           dr - radius of the interval error (batch..., n); default 0
+//           dr - radius of the interval error (batch..., n); optional, default 0
 //           num_union_const - number of leading rows of A x <= b that form a union, from 1 to p;
-//             default 1
-//           options - the method and its parameters; default BoundsOptions{}
-//             method - how the bounds are computed:
+//             optional, default 1
+//           options - the method and its parameters; default BoundsOptions{} method - how the
+//             bounds are computed (optional):
 //               "fourier-motzkin" (default)   tightening passes over the rows
 //               "exact"                       a linear program per bound
 //               "dual-iter"                   Error::not_supported

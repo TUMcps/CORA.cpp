@@ -299,10 +299,10 @@ class DocstringRules(unittest.TestCase):
     GOOD = ("// contains - whether a capsule contains points\n//\n// Syntax:\n"
             "//           res = C.contains(p);\n//           res = C.contains(p, method);\n"
             "//           res = C.contains(p, method, tol);\n//\n// Inputs:\n"
-            "//           p - points (..., N, n)\n//           method - how containment is decided:\n"
+            "//           p - points (..., N, n)\n//           method - how containment is decided (optional):\n"
             '//             "exact" (default)   decided exactly\n'
             '//             "approx"            the same as "exact"\n'
-            "//           tol - how far a point may lie outside\n//\n// Outputs:\n"
+            "//           tol - how far a point may lie outside; optional\n//\n// Outputs:\n"
             "//           res - one flag per point (..., N)\n//\n// See also: is_intersecting\n"
             '\n#include "cora/cont_set/capsule/capsule.h"\n')
 
@@ -385,6 +385,10 @@ class DocstringRules(unittest.TestCase):
     def test_a_doc_comment_does_not_compare_with_cora(self):
         found = self.found(self.GOOD + "\n/// The radius (CORA's radius).\n", "include/cora/cont_set/capsule/x.h")
         self.assertTrue(any("doc comment" in i for i in found), found)
+
+    def test_an_optional_argument_says_so(self):
+        self.fails(self.GOOD.replace("how far a point may lie outside; optional", "how far a point may lie outside"),
+                   "'tol' has a default")
 
     def test_an_entry_does_not_only_repeat_the_type(self):
         self.fails(self.GOOD.replace("p - points (..., N, n)", "p - a Tensor"), "only repeats the type")

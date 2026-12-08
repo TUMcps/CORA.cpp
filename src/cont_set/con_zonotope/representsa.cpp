@@ -30,7 +30,8 @@
 //             "levelSet"       Error::not_supported
 //             "parallelotope"  Error::not_supported
 //             "polygon"        Error::not_supported
-//           tol - what counts as zero (as for a zonotope); default: the repository tolerance
+//           tol - what counts as zero (as for a zonotope); optional, default: the repository
+//             tolerance
 //
 // Outputs:
 //           res - whether the set is exactly such a set

@@ -13,7 +13,7 @@
 //
 // Inputs:
 //           points - the points (p, n), one per row, at least one
-//           method - how the ellipsoid is found:
+//           method - how the ellipsoid is found (optional):
 //             "cov" (default)   from the covariance of the points
 //             "min-vol"         the minimum-volume ellipsoid, Error::not_supported
 //

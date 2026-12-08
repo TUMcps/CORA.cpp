@@ -21,7 +21,8 @@
 //           T - one list per output i of n matrices T[i][k] (n, n), at least one output; otherwise
 //             Error::wrong_value or Error::dimension_mismatch
 //           ind - for every output i the indices k that enter it, in 0, ..., n - 1
-//             (Error::wrong_value outside); one list per output, or empty for all k (default)
+//             (Error::wrong_value outside); one list per output, or empty for all k (default);
+//             optional
 //
 // Outputs:
 //           S - the image of dimension equal to the number of outputs, without independent

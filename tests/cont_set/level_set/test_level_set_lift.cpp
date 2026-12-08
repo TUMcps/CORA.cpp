@@ -55,6 +55,14 @@ int main() {
                         {f.eval({arg})}, 1e-12),
                   b + ": an elementary function is renamed");
         }
+        // products, quotients, the negation and the powers rename their operands too
+        const std::vector<Expr> algebra = {x * cosh(x), x / cosh(x), -x, pow(x, 3), pow(x, 1.5)};
+        for (const Expr &f : algebra) {
+            const Set moved = LevelSet(f, 1, CompOp::eq).lift(3, std::vector<int64_t>{2});
+            check(close(moved.as<LevelSet>().fun_han(Tensor::from_data({9.0, 9.0, 0.4}, {1, 3})),
+                        {f.eval({0.4})}, 1e-12),
+                  b + ": an operation of expressions is renamed");
+        }
     });
     const LevelSet ls(test::circle(0, 0, 1), 2, CompOp::eq);
     check(test::raises([&] { ls.lift(1, std::vector<int64_t>{0, 1}); }, Error::wrong_value),
