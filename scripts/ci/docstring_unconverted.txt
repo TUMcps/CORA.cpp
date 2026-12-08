@@ -72,8 +72,6 @@ src/cont_dynamics/nonlinear_sys_dt/private/priv.h
 src/cont_dynamics/nonlinear_sys_dt/private/priv_identify.cpp
 src/cont_dynamics/nonlinear_sys_dt/private/priv_identify.h
 src/cont_dynamics/nonlinear_sys_dt/private/priv_lin_reach.cpp
-src/cont_set/poly_zonotope/private/priv.h
-src/cont_set/poly_zonotope/private/priv_get_subset.cpp
 src/cont_set/polygon/private/priv.h
 src/cont_set/polygon/private/priv_lean.cpp
 src/cont_set/polygon/private/priv_polygon.cpp
