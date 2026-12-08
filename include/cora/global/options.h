@@ -1,6 +1,6 @@
 // options - the field lists of option structs, from which Python gets its keyword arguments
 //
-// A problem (CORA's params) or an algorithm (CORA's options) is a plain struct with defaults.
+// A problem or an algorithm is a plain struct of options with defaults.
 // Its static fields() lists every member once, by name, so the Python bindings build the
 // struct from keyword arguments, and an unknown keyword is refused with the closest name.
 //

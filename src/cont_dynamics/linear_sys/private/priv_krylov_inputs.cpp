@@ -4,9 +4,9 @@
 // e^{[A u; 0 0] t} e_{n+1} are the solution of x' = A x + u from 0. The constant input keeps the
 // subspace for every step and the curvature C V G(H) e_1 (G the input correction matrix). The input
 // solution sums, per generator u of V, the Taylor terms V H^i e_1 dt^i / i! (i = 1..eta+1) as
-// generators and the supremum of V E(H) e_1 (E the remainder) as a box, as CORA does: entries
-// below eps of the box are 0, and krylov_error times the number of generators is added to it
-// when krylov_error > 2 eps.
+// generators and the supremum of V E(H) e_1 (E the remainder) as a box: entries below eps of the
+// box are 0, and krylov_error times the number of generators is added to it when
+// krylov_error > 2 eps. The differences to CORA are in docs/cora-differences.md.
 //
 // Syntax:
 //           KrylovConstantInput u = priv_krylov_constant_input(A, u_trans, C, alg, t_final);

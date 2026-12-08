@@ -1,6 +1,6 @@
 // noise_scale - the scale of a noise ball
 //
-// Its radius, or for generators CORA's mean over the rows of the sum of the absolute generators:
+// Its radius, or for generators the mean over the rows of the sum of the absolute generators:
 // the divisor of the size terms of the losses.
 //
 // Syntax:
@@ -40,7 +40,7 @@ double Noise::scale() const {
     if (!generators.defined()) {
         return radius;
     }
-    // 2. CORA's mean over the rows of the sum of the absolute generators
+    // 2. the mean over the rows of the sum of the absolute generators
     return to_torch(generators).abs().sum(1).mean().item<double>();
 }
 

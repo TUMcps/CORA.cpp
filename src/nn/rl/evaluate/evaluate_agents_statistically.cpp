@@ -1,7 +1,8 @@
 // evaluate_agents_statistically - the statistics of agents over seeds
 //
 // The mean over the seeds [agent][perturbation] and the half-width of its 0.95 confidence
-// interval (CORA's tinv(.95, seeds - 1) std / sqrt(seeds)) of the three evaluations, and the
+// interval (the 0.95 quantile of Student's t with seeds - 1 degrees of freedom times std /
+// sqrt(seeds)) of the three evaluations, and the
 // mean learning curves [agent][episode].
 //
 // Syntax:

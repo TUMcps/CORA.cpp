@@ -26,6 +26,7 @@
 
 #include "cont_set/con_poly_zono/private/priv.h"
 #include "cora/cont_set/con_poly_zono/con_poly_zono.h"
+#include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 
 #include <cmath>
@@ -38,6 +39,9 @@ namespace cora::sets {
 
 // the row 0 = 1 of no monomial
 CORA_FROM_NUMBERS ConPolyZono ConPolyZono::empty(int64_t n) {
+    // check inputs
+    InputChecks checks;
+
     // 1. the origin as the center
     const Tensor c = Tensor::zeros({n});
     // 2. the set with the row 0 = 1 of no monomial

@@ -27,6 +27,7 @@
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/cont_set/con_poly_zono/con_poly_zono.h"
+#include "cora/global/settings.h"
 
 #include <cmath>
 
@@ -36,6 +37,9 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope ConPolyZono::zonotope() const {
+    // check inputs
+    InputChecks checks;
+
     // 1. the zonotope of both blocks of generators
     return {c(), Tensor::concat({generators(), independent_generators()}, 0)};
 }

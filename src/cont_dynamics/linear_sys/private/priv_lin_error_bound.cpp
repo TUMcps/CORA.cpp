@@ -1,6 +1,5 @@
 // priv_lin_error_bound - the error bookkeeping of the adaptive reachability algorithm
 //
-// As CORA's linErrorBound.
 // The methods of LinErrorBound: bounds per step, accumulation of the committed errors, the
 // consistency check at the end, the allocation of emax to the reduction error, and the prediction
 // of the next time step size by approximation functions or bisection.

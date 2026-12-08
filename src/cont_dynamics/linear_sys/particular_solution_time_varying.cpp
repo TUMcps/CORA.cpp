@@ -11,7 +11,7 @@
 // Inputs:
 //           U - input set in the state space (zonotope of the dimension of A)
 //           time_step - step size, positive
-//           taylor_terms - order of the series, at least 1 (CORA's Inf is not offered)
+//           taylor_terms - order of the series, at least 1; an infinite order is not offered
 //
 // Outputs:
 //           PU - the origin if U is the origin

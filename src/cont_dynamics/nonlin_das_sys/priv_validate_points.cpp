@@ -18,6 +18,9 @@
 //           m - the number of inputs
 //           columns - the number N of columns of x, or -1 for any
 //
+// Outputs:
+//           none - the function returns normally if the points have the expected shapes
+//
 // See also: nonlin_das_sys
 
 // Authors:       Claude Sonnet 5.5

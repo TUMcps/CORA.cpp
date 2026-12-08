@@ -1,12 +1,13 @@
 // bounded - whether the actor's actions are bounded
 //
-// Whether the last layer has an activation: CORA then clamps the actions to [-1, 1].
+// Whether the last layer has an activation. If it has, the actions of the actor are clamped to
+// [-1, 1] where they are executed; without one they are unbounded.
 //
 // Syntax:
 //           b = actor.bounded();
 //
 // Inputs:
-//           actor - an Actor
+//           actor - the actor whose last layer is inspected
 //
 // Outputs:
 //           b - true if the last layer has an activation

@@ -30,7 +30,7 @@
 //           grad_dr - the gradient at the interval center's radius (B, m), if any
 //           options - ZonotopeBatchOptions of the forward pass
 //           exact - through the lines' bounds too
-//           weights - a WeightGradients
+//           weights - receives the gradients of the weights and biases of a dense chain
 //
 // Outputs:
 //           g - the gradients at the input: the gradient at c (B, n) and at G (B, q, n)

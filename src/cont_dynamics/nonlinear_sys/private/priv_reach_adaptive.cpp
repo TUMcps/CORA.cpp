@@ -4,8 +4,7 @@
 // the set at the end of the step before. Both sets of a step are reduced adaptively, the one at its
 // end at zeta_z and the one over it at five times zeta_z. The analysis stops, with a warning, if
 // the step size shrinks so that the rest of the time span would take more than 10^9 times the last
-// ten steps (CORALean's reachAdaptiveFloat, CORA's reach_adaptive). The time is exact (ExactTime,
-// CORALean's rational); R.time holds it rounded to nearest.
+// ten steps. The time is exact (ExactTime, a rational); R.time holds it rounded to nearest.
 //
 // Syntax:
 //           ReachSet R = priv_reach_adaptive(sys, problem, alg);
@@ -26,6 +25,7 @@
 
 // CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@nonlinearSys/reach_adaptive.m
+// CORALean: ContDynamics/NonlinearSys/Operations/ReachAdaptiveFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

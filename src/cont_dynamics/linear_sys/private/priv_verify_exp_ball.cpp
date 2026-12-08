@@ -1,13 +1,11 @@
 // priv_verify_exp_ball - e^{A dt} as a matrix and a balanced radius, and the growth of e^{tA}
 //
-// Every rounded operation is the one of CORALean's definition at nearest, in its order: a sum over
-// an index from the last index down (sumUp nests to the right), the Taylor sum from the term of
-// order 0 up, each new term added in front (matPlus of the term and the sum). The products with A
-// are host loops over its nonzeros when it is sparse, the squarings host loops while D is sparse
-// and dense products of the backend after; both sum over the inner index from the last down, as
-// the lean backend's products do.
-//
-// step_scaledNormUpFloat and logNormUpFloat.
+// Every rounded operation runs at nearest and in a fixed order: a sum over an index from the last
+// index down (nested to the right), the Taylor sum from the term of order 0 up, each new term
+// added in front. The products with A are host loops over its nonzeros when it is sparse, the
+// squarings host loops while D is sparse and dense products of the backend after; both sum over
+// the inner index from the last down, as the lean backend's products do. The step's scaled norm
+// and the logarithmic norm are rounded upward.
 //
 // Syntax:
 //           auto ball = priv_verify_exp_ball(A, s, dt);
@@ -27,7 +25,8 @@
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-// CORA.cpp only: the float definitions of CORALean's MatExp.expBallFloat,
+// CORA.cpp only: the float computation of the exponential ball of the Krylov verification
+// CORALean: ContDynamics/LinearSys/MatExp/Operations/ExpBallFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

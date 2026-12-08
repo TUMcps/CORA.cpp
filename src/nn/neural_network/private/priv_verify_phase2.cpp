@@ -1,11 +1,11 @@
-// priv_verify_phase2 - the CORA.cpp-only parts of the bounding "conzonotope" (Phase 2)
+// priv_verify_phase2 - the memory budget, CROWN and the split strategies of the bounding
 //
-// What the options add to CORA's verify (docs/nn_verification.md): the memory budget (fewer error
-// slots and input generators, the rest in the interval center), the check's CROWN rounds and
+// What the options add to the zonotack loop (docs/nn_verification.md): the memory budget (fewer
+// error slots and input generators, the rest in the interval center), the check's CROWN rounds and
 // backward bound, zonotope-alpha's optimized slopes (and its registration), the dual certificate,
 // the look-ahead neuron split ("fsb"), the ReLU-split branch and bound on a frozen zonotope
 // (relu-bab, its root net, the lean root check) and with CROWN's node bound (crown-bab,
-// affine-bab). None of them is CORA's algorithm; CORA's loop is priv_verify_zonotack.cpp.
+// affine-bab). The zonotack loop itself is priv_verify_zonotack.cpp.
 //
 // See also: priv_verify_zonotack.h, priv_verify_zonotack.cpp, priv_crown_bab.cpp,
 //           priv_verify_dual.cpp

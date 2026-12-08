@@ -1,6 +1,6 @@
 // priv_verify_krylov - the sound support bounds of the Krylov verification, step by step
 //
-// CORALean's LinearSys.verifyKrylovBoundsFloat for one direction w: in a restart window
+// The sound bound for one direction w: in a restart window
 // w' e^{tA} = nu V psi(t) + e, so a vector v of the initial set or of the input has the row
 // W_v = nu v' V and the support term W_v psi plus e' v. On a step psi lies in the hull of its ends
 // plus [F] psi_i; the ends are the iterates y_{i+1} = D y_i of the ball (D, r) of e^{H dt}, which
@@ -28,7 +28,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: the float definition of CORALean's LinearSys.verifyKrylovBoundsFloat.
+// CORALean: ContDynamics/LinearSys/Operations/VerifyKrylovBoundsFloat.lean
 
 #pragma once
 

@@ -1,16 +1,16 @@
 // evaluate - the outputs of a network at points, and an enclosure of them over a set
 //
-// An activation y = a(x) over the range [l, u] of a neuron is enclosed by one line and an error,
-// y in slope x + offset +- radius (poly_method "singh" or "regression", order 1): singh is
-// the tightest parallelogram [Singh et al., NeurIPS 2018, Thm. 3.1 and 3.2], regression the
-// least-squares line through 20 equidistant points of [l, u] shifted by the middle of its
-// difference to the activation, whose bounds are those of the ends and of the enclosed points
-// where f'(x) = slope (RegressionError::extremum, the default) or the derivative
-// bracket's (RegressionError::bracket). The line maps (c, G, GI) exactly; the radius is a new
-// independent generator per neuron, or a new factor.
-// The order of the operations is that of the oracle's Layer.activation, bit for bit at nearest
-// (test_lean_nn_evaluate). evaluate_with_input carries the input rows along. All neurons go at
-// once by tensor operations; a layer of order above 1 goes neuron by neuron (priv_poly_layer.cpp).
+// Points go through the layers, each a linear map followed by its activation. A set goes through
+// the same layers: the linear maps act exactly on the center and the generators, and an
+// activation y = a(x) over the range [l, u] of a neuron is enclosed by one line and an error,
+// y in slope x + offset +- radius (poly_method "singh" or "regression", order 1). Singh is the
+// tightest parallelogram [4, Thm. 3.1 and 3.2]; regression is the least-squares line through 20
+// equidistant points of [l, u], shifted by the middle of its difference to the activation. The
+// bounds of that difference are those of the ends and of the points where f'(x) = slope
+// (RegressionError::extremum, the default) or those of the derivative's bracket
+// (RegressionError::bracket). The radius is a new independent generator per neuron, or a new
+// factor. A polynomial zonotope returns the output rows of evaluate_with_input, whose factors and
+// exponents are those of the input; a layer of order above 1 goes neuron by neuron.
 //
 // Syntax:
 //           y = nn.evaluate(x);
@@ -21,13 +21,17 @@
 //           XY = nn.evaluate_with_input(X);
 //
 // Inputs:
+//           nn - the network, a chain or a graph of layers
 //           x - points, one per row (N, in)
 //           X - a zonotope or polynomial zonotope of dimension in (a zonotope may be a batch)
-//           options - a NnOptions
-//           X_poly_zonotope - a PolyZonotope
+//           options - the approximation of the activations: poly_method, regression_error, the
+//             order per neuron, whether the errors are independent generators, the generator
+//             limits (defaults: singh, extremum, order 1, independent, no limit)
+//           X_poly_zonotope - a polynomial zonotope of dimension in
 //
 // Outputs:
-//           y - the outputs, one per row (N, out)
+//           y - the outputs, one per row (N, out); for a polynomial zonotope the set of the
+//             outputs, with the factors and exponents of the input
 //           Y - a zonotope that contains the outputs of all points of X
 //           XY - the set of the pairs (x, N(x)), dimension in + out
 //

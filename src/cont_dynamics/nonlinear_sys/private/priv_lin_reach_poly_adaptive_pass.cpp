@@ -9,7 +9,7 @@
 // 1.1 times the true error, giving up if the ratio does not shrink after two rounds. The sets then
 // have the dynamic error as an input of the window (Rti with the static error in it, Rtp with its
 // dependent part through exact_plus), and the tuning reads the radius of the solutions of the
-// errors (CORALean's linReachPolyAdaptivePassFloat).
+// errors.
 //
 // Syntax:
 //           auto P = priv_lin_reach_poly_adaptive_pass(sys, U, alg, dt, R, error_adm);
@@ -41,6 +41,7 @@
 
 // CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@nonlinearSys/linReach_adaptive.m
+// CORALean: ContDynamics/NonlinearSys/Operations/LinReachPolyAdaptivePassFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

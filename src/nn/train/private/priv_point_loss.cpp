@@ -1,7 +1,8 @@
 // priv_point_loss - the loss of the outputs at the points
 //
-// The regular training (CORA's 'point'): the objective of the network's outputs at the batch. CORA
-// takes this path for every method when the noise is 0, so the robust losses fall back on it.
+// The regular training: the objective of the network's outputs at the batch points, with the
+// gradient of autograd through the network. Every method takes this path when the noise is 0, so
+// the robust losses fall back on it.
 //
 // Syntax:
 //           auto loss = priv_point_loss(PointOptions{});

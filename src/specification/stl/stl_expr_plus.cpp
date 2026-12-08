@@ -1,25 +1,32 @@
-// stl_expr_plus - the plus of StlExpr
+// stl_expr_plus - the sum of two expressions
+//
+// The result is an add node whose operands are the two expressions. A number on the left moves to
+// the right, so that "2 + x" is stored as "x + 2". The operands are shared, not copied.
 //
 // Syntax:
-//           res = S.stl_expr_plus(other);
+//           StlExpr e = a.plus(b);
+//           StlExpr e = a + b;
 //
 // Inputs:
-//           other - a StlExpr
+//           a - the left operand, an expression (or a number converted to one)
+//           b - the right operand, an expression
 //
 // Outputs:
-//           res - a StlExpr
+//           e - the expression a + b
 //
-// See also: stl
+// See also: stl.h, power
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: a member of Stl, split from stl.cpp
+// CORA authors: Florian Lercher
+// CORA: specification/@stl/plus.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/settings.h"
 #include "cora/specification/stl.h"
 
 #include "specification/stl/private/priv_node.h"
@@ -33,14 +40,15 @@ namespace cora::specification {
 
 // ===========================================  MAIN  =========================================== //
 
-// The arithmetic: CORALean's STL.Expr.plus, minus, times, power (the operands arranged as CORA's).
 StlExpr StlExpr::plus(const StlExpr &other) const {
+    // check inputs
+    InputChecks checks;
+
     // 1. the sum node
     auto node = std::make_shared<Node>();
     // 2. of kind add
     node->kind = StlExprKind::add;
     // 3. a numeric left operand moves to the right
-    // a numeric left operand moves to the right
     const bool swap = kind() == StlExprKind::number;
     // 4. left operand
     node->l = swap ? other.node_ : node_;

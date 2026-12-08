@@ -2,7 +2,7 @@
 //
 // The actor's action at the observation (attacked within the noise ball for an adversarial
 // actor) plus `factor` times the exploration noise, clamped to [-1, 1] if the actor's last layer
-// has an activation: the action of CORA's training loop.
+// has an activation. This is the action that the training loop executes and stores.
 //
 // Syntax:
 //           a = agent.explore(observation, noise, factor);

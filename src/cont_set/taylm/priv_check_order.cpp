@@ -52,7 +52,7 @@ void aux_check_inputs(int max_order, const char *operation) {
 // ===========================================  MAIN  =========================================== //
 
 void priv_check_order(int max_order, const char *operation) {
-    // 1. the order is checked when the checks are on
+    // check inputs
     Validation checks;
     if (checks.on()) {
         aux_check_inputs(max_order, operation);

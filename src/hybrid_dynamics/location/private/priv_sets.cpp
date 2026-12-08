@@ -1,7 +1,7 @@
 // priv_sets - the set helpers of the location's private functions
 //
 // A reachable set of a location is a zonotope or a zonotope bundle; these take it apart, put it
-// together, test it against a polytope as CORA's isIntersecting_(P, S, 'approx', 1e-8), and give
+// together, test it against a polytope (an approximate test with the tolerance 1e-8), and give
 // the bases of a guard hyperplane.
 //
 // Syntax:

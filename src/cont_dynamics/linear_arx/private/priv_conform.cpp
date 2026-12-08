@@ -3,7 +3,7 @@
 // The state of an ARX model is the window of its last p outputs, so the initial state of a test
 // case is the window of its first p measured outputs, and R0 is a set of windows (p q). The noise
 // v(k) enters the output y(k), and through the window every later output, as an input with B_0 =
-// I (CORA's augment_u_with_v); CORA refuses a disturbance W for ARX models, and so does this.
+// I. A disturbance W is refused for ARX models.
 //
 // Syntax:
 //           ConformSuite s = priv_arx_conform_suite(suite, problem, p, q, m, dt, like, op);

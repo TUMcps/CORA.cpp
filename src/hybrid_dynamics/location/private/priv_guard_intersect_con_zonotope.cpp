@@ -2,10 +2,10 @@
 //
 // Each set is reduced to guard_order (Girard) and cut by the guard (its rows kept on the factors,
 // ConZonotope::cut); per basis B the boxes of the images B' of the cuts, from fm_passes Fourier-
-// Motzkin passes or the dual certificates of CORA's linear programs (priv_box_cut), are united and
-// mapped back (CORALean's guardIntersectPolytopeHFloat). Several bases give a zonotope bundle. A
+// Motzkin passes or the dual certificates of linear programs (priv_box_cut), are united and
+// mapped back. Several bases give a zonotope bundle. A
 // basis that is orthogonal only up to rounding widens the member by the box of (I - B B') x over
-// the reduced sets (priv_defect; CORALean's orthDefectFloat).
+// the reduced sets (priv_defect).
 //
 // Syntax:
 //           std::optional<Set> S = priv_guard_intersect_con_zonotope(R, guard, B, order, box,
@@ -17,9 +17,9 @@
 //           R - the sets that meet the guard
 //           guard - the guard (any polytope)
 //           B - the bases (n, n)
-//           order - the order of the reduction first (CORA's guardOrder)
+//           order - the order of the reduction first
 //           box - how a cut is boxed (alg::CutBox), fm_passes - the passes of fm and both
-//           dense - a generator per axis in every box, as CORALean's Interval.zonotope
+//           dense - a generator per axis in every box, as for a box converted to a zonotope
 //
 // Outputs:
 //           S - the enclosure (a zonotope, or a bundle for several bases); none if empty
@@ -33,6 +33,8 @@
 
 // CORA authors: Niklas Kochdumper
 // CORA: hybridDynamics/@location/guardIntersect_conZonotope.m
+// CORALean: HybridDynamics/Operations/GuardIntersectPolytopeHFloat.lean
+// CORALean: HybridDynamics/Operations/OrthDefectFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

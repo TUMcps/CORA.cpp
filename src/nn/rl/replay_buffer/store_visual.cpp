@@ -1,7 +1,7 @@
 // store_visual - records a trajectory for plots
 //
-// CORA's visual data: a new episode starts a new entry, the rows of the same episode are
-// appended to the last one.
+// A new episode starts a new entry of the visual data, the rows of the same episode are appended
+// to the last one. The data is detached from the graph.
 //
 // Syntax:
 //           buffer.store_visual(trajectory, episode);

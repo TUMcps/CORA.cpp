@@ -2,8 +2,7 @@
 //
 // The loop is turned counter-clockwise; a convex loop is its own piece. Otherwise an ear (a left
 // turn with no other vertex in its triangle) is cut off until a triangle is left, and two pieces
-// that share an edge are merged while the merge stays convex (Hertel and Mehlhorn's greedy step),
-// as CORA's splitIntoConvexSets merges the triangles of the polyshape.
+// that share an edge are merged while the merge stays convex (Hertel and Mehlhorn's greedy step).
 //
 // Syntax:
 //           std::vector<Piece> pieces = priv_convex_split(loop);

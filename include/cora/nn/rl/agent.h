@@ -25,7 +25,7 @@
 //           critic_nn1 - the first critic of TD3 (n + m -> 1)
 //           critic_nn2 - the second critic of TD3 (n + m -> 1)
 //           options - DdpgOptions or Td3Options
-//           env - an Environment
+//           env - the environment of the episodes, which resets and steps the plant
 //           obs - the observations (B, n)
 //           t - a transition
 //
