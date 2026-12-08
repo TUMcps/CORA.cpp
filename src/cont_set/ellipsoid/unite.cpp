@@ -7,14 +7,13 @@
 // Syntax:
 //           Eres = E.unite(S);
 //           Eres = E.unite(S, method);
-//           Eres = E.unite(p);
 //           Eres = E.unite(p, method);
 //
 // Inputs:
 //           E - ellipsoid of dimension n
 //           S - ellipsoid of dimension n
 //           p - point (n)
-//           method - which enclosure is returned:
+//           method - which enclosure is returned (optional):
 //             "outer" (default)   an ellipsoid that contains the union
 //             "inner"             the ellipsoid E itself
 //

@@ -8,14 +8,8 @@
 //           res = cz.is_intersecting(S);
 //           res = cz.is_intersecting(S, method);
 //           res = cz.is_intersecting(S, method, tol);
-//           res = cz.is_intersecting(Z);
-//           res = cz.is_intersecting(Z, method);
 //           res = cz.is_intersecting(Z, method, tol);
-//           res = cz.is_intersecting(I);
-//           res = cz.is_intersecting(I, method);
 //           res = cz.is_intersecting(I, method, tol);
-//           res = cz.is_intersecting(p);
-//           res = cz.is_intersecting(p, method);
 //           res = cz.is_intersecting(p, method, tol);
 //
 // Inputs:
@@ -24,11 +18,11 @@
 //           Z - zonotope of dimension n
 //           I - box of dimension n
 //           p - points (..., n), one per row
-//           method - how the sets are compared:
+//           method - how the sets are compared (optional):
 //             "exact" (default)   a linear program
 //             "approx"            the boxes overlap
-//           tol - for points, the tolerance of contains; for sets only checked; default: the
-//             repository tolerance
+//           tol - for points, the tolerance of contains; for sets only checked; optional, default:
+//             the repository tolerance
 //
 // Outputs:
 //           res - true if the sets (all the points) intersect

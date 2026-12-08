@@ -12,14 +12,8 @@
 //           m = E.contains(p);
 //           m = E.contains(p, method);
 //           m = E.contains(p, method, tol);
-//           res = E.contains(Z);
-//           res = E.contains(Z, method);
 //           res = E.contains(Z, method, tol);
-//           res = E.contains(I);
-//           res = E.contains(I, method);
 //           res = E.contains(I, method, tol);
-//           res = E.contains(S);
-//           res = E.contains(S, method);
 //           res = E.contains(S, method, tol);
 //
 // Inputs:
@@ -28,10 +22,11 @@
 //           Z - zonotope of dimension n
 //           I - box of dimension n
 //           S - ellipsoid of dimension n
-//           method - how containment is decided:
+//           method - how containment is decided (optional):
 //             "exact" (default)   decided exactly
 //             "approx"            for points the same as "exact"; for a set Error::not_supported
-//           tol - allowed excess of the ellipsoid norm over 1; default: the repository tolerance
+//           tol - allowed excess of the ellipsoid norm over 1; optional, default: the repository
+//             tolerance
 //
 // Outputs:
 //           m - mask with one flag per point (...): true if the point is contained

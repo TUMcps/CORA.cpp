@@ -12,21 +12,19 @@
 //           mask = P.contains(p);
 //           mask = P.contains(p, method);
 //           mask = P.contains(p, method, tol);
-//           res = P.contains(S);
-//           res = P.contains(S, method);
 //           res = P.contains(S, method, tol);
 //
 // Inputs:
 //           P - polytope of dimension n, not a batch
 //           p - points (..., N, n), or one point (n)
 //           S - a set of dimension n with a support function: a box, a zonotope, a polytope, ...
-//           method - how containment is decided:
+//           method - how containment is decided (optional):
 //             "exact" (default)   by the form of the polytope
 //             "exact:venum"       with the vertices of P
 //             "exact:polymax"     with the halfspaces of P
 //             "approx"            as "exact" for a box or a zonotope, else Error::not_supported
-//           tol - how far a point or a set may lie outside, absolute; default: the repository
-//             tolerance
+//           tol - how far a point or a set may lie outside, absolute; optional, default: the
+//             repository tolerance
 //
 // Outputs:
 //           mask - one flag per point (..., N), or one flag (...) for a point (n)

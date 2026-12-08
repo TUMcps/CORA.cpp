@@ -6,9 +6,7 @@
 // Syntax:
 //           res = Z.isequal(S);
 //           res = Z.isequal(S, tol);
-//           res = Z.isequal(I);
 //           res = Z.isequal(I, tol);
-//           res = Z.isequal(p);
 //           res = Z.isequal(p, tol);
 //
 // Inputs:
@@ -16,7 +14,7 @@
 //           S - a zonotope
 //           I - a box
 //           p - a point (n)
-//           tol - how far the entries may differ; default: the repository tolerance
+//           tol - how far the entries may differ; optional, default: the repository tolerance
 //             (docs/architecture.md)
 //
 // Outputs:

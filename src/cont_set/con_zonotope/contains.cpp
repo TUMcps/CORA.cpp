@@ -10,11 +10,7 @@
 //           mask = cz.contains(p);
 //           mask = cz.contains(p, method);
 //           mask = cz.contains(p, method, tol);
-//           res = cz.contains(S);
-//           res = cz.contains(S, method);
 //           res = cz.contains(S, method, tol);
-//           res = cz.contains(I);
-//           res = cz.contains(I, method);
 //           res = cz.contains(I, method, tol);
 //
 // Inputs:
@@ -22,13 +18,13 @@
 //           p - points (..., N, n), or one point (n)
 //           S - zonotope of dimension n
 //           I - box of dimension n
-//           method - how containment is decided:
+//           method - how containment is decided (optional):
 //             "exact" (default)   a linear program per point
 //             "exact:venum"       the same as "exact"
 //             "exact:polymax", "approx", "approx:st", "sampling", "sampling:primal",
 //             "sampling:dual"     Error::not_supported
-//           tol - how far a point may lie outside, in the norm of the set; default: the repository
-//             tolerance
+//           tol - how far a point may lie outside, in the norm of the set; optional, default: the
+//             repository tolerance
 //
 // Outputs:
 //           mask - one flag per point (..., N), or one flag (...) for a point (n)

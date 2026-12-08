@@ -10,19 +10,17 @@
 //           b = F.contains(S, tol);
 //           b = F.contains(S, method);
 //           b = F.contains(S, method, tol);
-//           mask = F.contains(p);
-//           mask = F.contains(p, method);
 //           mask = F.contains(p, method, tol);
 //
 // Inputs:
 //           F - the whole space of dimension n
 //           S - a set of dimension n
 //           p - points (..., N, n), or one point (n)
-//           method - how containment is decided:
+//           method - how containment is decided (optional):
 //             "exact" (default)   decided exactly
 //             "approx"            the same as "exact": the whole space has one algorithm
-//           tol - nonnegative; checked, changes nothing; default: the repository tolerance
-//             (docs/architecture.md)
+//           tol - nonnegative; checked, changes nothing; optional, default: the repository
+//             tolerance (docs/architecture.md)
 //
 // Outputs:
 //           b - true

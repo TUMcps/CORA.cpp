@@ -12,14 +12,13 @@
 // Syntax:
 //           values = robustness(spec, points);
 //           val = robustness(spec, points, times);
-//           values = robustness(specs, points);
 //           val = robustness(specs, points, times);
 //
 // Inputs:
 //           spec - a specification with a set
 //           specs - a list of specifications with sets
 //           points - the points (N, n), one per row
-//           times - the time of each point, one per point
+//           times - the time of each point, one per point; optional
 //
 // Outputs:
 //           values - the robustness of each point (N), the least over the list for a list

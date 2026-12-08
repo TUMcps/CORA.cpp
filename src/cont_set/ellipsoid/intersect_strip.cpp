@@ -10,7 +10,6 @@
 // Syntax:
 //           auto [E2, sigma_sq] = E.intersect_strip(C, phi, y);
 //           auto [E2, sigma_sq] = E.intersect_strip(C, phi, y, sigma_sq_prev);
-//           auto [E2, sigma_sq] = E.intersect_strip(C, sys, y);
 //           auto [E2, sigma_sq] = E.intersect_strip(C, sys, y, sigma_sq_prev);
 //
 // Inputs:
@@ -18,7 +17,7 @@
 //           y - its center (m)
 //           phi - the half-width of the strip ||C x - y|| <= phi (Gollamudi 1996)
 //           sys - the measurement model with V and bar_V (m, m) (Liu 2016), instead of phi
-//           sigma_sq_prev - the level of the previous update (default 0)
+//           sigma_sq_prev - the level of the previous update (optional, default 0)
 //
 // Outputs:
 //           E2 - the ellipsoid of the combination (1 - lambda) E + lambda strip

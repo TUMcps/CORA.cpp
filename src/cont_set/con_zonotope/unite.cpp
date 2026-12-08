@@ -10,17 +10,9 @@
 //           cZu = cz.unite(others);
 //           cZu = cz.unite(others, method);
 //           cZu = cz.unite(others, method, order);
-//           cZu = cz.unite(S);
-//           cZu = cz.unite(S, method);
 //           cZu = cz.unite(S, method, order);
-//           cZu = cz.unite(Z);
-//           cZu = cz.unite(Z, method);
 //           cZu = cz.unite(Z, method, order);
-//           cZu = cz.unite(I);
-//           cZu = cz.unite(I, method);
 //           cZu = cz.unite(I, method, order);
-//           cZu = cz.unite(p);
-//           cZu = cz.unite(p, method);
 //           cZu = cz.unite(p, method, order);
 //
 // Inputs:
@@ -30,10 +22,11 @@
 //           Z - zonotope of dimension n
 //           I - box of dimension n
 //           p - point (n)
-//           method - how the union is enclosed:
+//           method - how the union is enclosed (optional):
 //             "linprog" (default)   the iterative union, rescaled by a linear program
 //             "tedrake"             Error::not_supported
-//           order - a reduction of the result; any value is Error::not_supported; default none
+//           order - a reduction of the result; any value is Error::not_supported; optional, default
+//             none
 //
 // Outputs:
 //           cZu - a constrained zonotope without constraints that contains the union

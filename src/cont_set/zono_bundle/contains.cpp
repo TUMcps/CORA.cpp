@@ -9,14 +9,8 @@
 //           mask = bundle.contains(p);
 //           mask = bundle.contains(p, method);
 //           mask = bundle.contains(p, method, tol);
-//           res = bundle.contains(Z);
-//           res = bundle.contains(Z, method);
 //           res = bundle.contains(Z, method, tol);
-//           res = bundle.contains(I);
-//           res = bundle.contains(I, method);
 //           res = bundle.contains(I, method, tol);
-//           res = bundle.contains(S);
-//           res = bundle.contains(S, method);
 //           res = bundle.contains(S, method, tol);
 //
 // Inputs:
@@ -25,15 +19,15 @@
 //           Z - a zonotope of dimension n
 //           I - a box of dimension n
 //           S - a zonotope bundle of dimension n
-//           method - how containment is decided:
+//           method - how containment is decided (optional):
 //             "exact" (default)   points: a linear program on the constrained zonotope; sets: every
 //                                 member holds the set
 //             "exact:zonotope"    every member holds the points; a set as "exact"
 //             "exact:polytope"    the polytope of the bundle decides
 //             "approx"            the same as "exact" for points; a set is Error::not_supported
 //             any other string is Error::no_specific_alg
-//           tol - how far a point or set may lie outside the bundle; default: the repository
-//             tolerance (docs/architecture.md)
+//           tol - how far a point or set may lie outside the bundle; optional, default: the
+//             repository tolerance (docs/architecture.md)
 //
 // Outputs:
 //           mask - one flag per point (..., N), or one flag (...) for a point (n)

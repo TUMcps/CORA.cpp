@@ -8,14 +8,13 @@
 // Syntax:
 //           Zres = Z.intersect(Z2);
 //           Zres = Z.intersect(Z2, method);
-//           Zres = Z.intersect(I);
 //           Zres = Z.intersect(I, method);
 //
 // Inputs:
 //           Z - a zonotope of dimension n
 //           Z2 - a zonotope of dimension n
 //           I - a box of dimension n
-//           method - how the intersection is enclosed:
+//           method - how the intersection is enclosed (optional):
 //             "conZonotope" (default)   through a constrained zonotope
 //             "averaging"               the weighted average of the zonotopes [1]
 //

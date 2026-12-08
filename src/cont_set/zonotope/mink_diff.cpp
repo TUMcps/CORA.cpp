@@ -8,9 +8,7 @@
 // Syntax:
 //           Zres = Z.mink_diff(S);
 //           Zres = Z.mink_diff(S, method);
-//           Zres = Z.mink_diff(I);
 //           Zres = Z.mink_diff(I, method);
-//           Zres = Z.mink_diff(p);
 //           Zres = Z.mink_diff(p, method);
 //
 // Inputs:
@@ -18,7 +16,7 @@
 //           S - the subtrahend: a zonotope of dimension n
 //           I - the subtrahend: a box of dimension n, with a warning
 //           p - the subtrahend: a point (n)
-//           method - how the difference is computed:
+//           method - how the difference is computed (optional):
 //             "approx" (default)         the least squares on the facets
 //             "inner"                    a linear program: Zres + S lies in Z
 //             "exact"                    the same linear program

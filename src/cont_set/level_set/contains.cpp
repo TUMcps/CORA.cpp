@@ -13,20 +13,17 @@
 //           mask = L.contains(points, tol);
 //           mask = L.contains(points, method);
 //           mask = L.contains(points, method, tol);
-//           b = L.contains(I);
-//           b = L.contains(I, tol);
-//           b = L.contains(I, method);
 //           b = L.contains(I, method, tol);
 //
 // Inputs:
 //           L - a level set of dimension n
 //           points - points (..., N, n), or one point (n)
 //           I - a single box of dimension n
-//           method - how containment is decided:
+//           method - how containment is decided (optional):
 //             "exact" (default)   decided exactly
 //             "approx"            the same as "exact": the level set has one algorithm
-//           tol - the tolerance of the comparisons, as above; default: the repository tolerance
-//             (docs/architecture.md)
+//           tol - the tolerance of the comparisons, as above; optional, default: the repository
+//             tolerance (docs/architecture.md)
 //
 // Outputs:
 //           mask - one flag per point (..., N), or one flag (...) for a point (n): whether it

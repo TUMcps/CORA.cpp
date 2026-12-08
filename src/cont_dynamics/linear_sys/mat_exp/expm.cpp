@@ -17,13 +17,12 @@
 //           mat_exp::ExpmResult R = mat_exp::expm(A, max_order);
 //           mat_exp::ExpmResult R = mat_exp::expm(A, r, max_order);
 //           mat_exp::ExpmResult R = mat_exp::expm(A, r, max_order, initial_order, initial_power);
-//           Zonotope E = mat_exp::expm(Z);
 //           Zonotope E = mat_exp::expm(Z, max_order);
 //
 // Inputs:
 //           A - an interval matrix (..., n, n)
 //           Z - a matrix zonotope with center (batch..., n, n), a square set
-//           max_order - the order of the series, nonnegative; default: 10
+//           max_order - the order of the series, nonnegative; optional, default: 10
 //           r - the step of an interval matrix, nonzero; default: 1
 //           initial_order - the order of initial_power, nonnegative
 //           initial_power - the power [A]^initial_order, an interval matrix (..., n, n)

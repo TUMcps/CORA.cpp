@@ -9,9 +9,7 @@
 // Syntax:
 //           res = cz.isequal(S);
 //           res = cz.isequal(S, tol);
-//           res = cz.isequal(Z);
 //           res = cz.isequal(Z, tol);
-//           res = cz.isequal(I);
 //           res = cz.isequal(I, tol);
 //
 // Inputs:
@@ -19,7 +17,7 @@
 //           S - constrained zonotope
 //           Z - zonotope
 //           I - box
-//           tol - what counts as equal (as within_tol); default: the repository tolerance
+//           tol - what counts as equal (as within_tol); optional, default: the repository tolerance
 //
 // Outputs:
 //           res - true if both sets are equal

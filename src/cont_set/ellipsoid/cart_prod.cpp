@@ -9,7 +9,6 @@
 // Syntax:
 //           R = E.cart_prod(S);
 //           R = E.cart_prod(S, method);
-//           R = E.cart_prod(p);
 //           R = E.cart_prod(p, method);
 //           R = Ellipsoid::cart_prod(p, E);
 //           R = Ellipsoid::cart_prod(p, E, method);
@@ -18,7 +17,7 @@
 //           E - ellipsoid of dimension n1
 //           S - ellipsoid of dimension n2
 //           p - point (batch..., n2); as the first operand (batch..., n1)
-//           method - which product is returned:
+//           method - which product is returned (optional):
 //             "outer" (default)   an ellipsoid that contains the product
 //             "inner", "exact"    Error::not_supported
 //

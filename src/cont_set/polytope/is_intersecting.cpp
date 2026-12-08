@@ -12,20 +12,10 @@
 //           res = P.is_intersecting(S);
 //           res = P.is_intersecting(S, method);
 //           res = P.is_intersecting(S, method, tol);
-//           res = P.is_intersecting(I);
-//           res = P.is_intersecting(I, method);
 //           res = P.is_intersecting(I, method, tol);
-//           res = P.is_intersecting(Z);
-//           res = P.is_intersecting(Z, method);
 //           res = P.is_intersecting(Z, method, tol);
-//           res = P.is_intersecting(cz);
-//           res = P.is_intersecting(cz, method);
 //           res = P.is_intersecting(cz, method, tol);
-//           res = P.is_intersecting(bundle);
-//           res = P.is_intersecting(bundle, method);
 //           res = P.is_intersecting(bundle, method, tol);
-//           res = P.is_intersecting(p);
-//           res = P.is_intersecting(p, method);
 //           res = P.is_intersecting(p, method, tol);
 //
 // Inputs:
@@ -36,10 +26,11 @@
 //           cz - constrained zonotope of dimension n
 //           bundle - zonotope bundle of dimension n
 //           p - points (..., n), one per row
-//           method - how the sets are compared:
+//           method - how the sets are compared (optional):
 //             "exact" (default)   a linear program
 //             "approx"            a test along the rows of P
-//           tol - for points and halfspaces, as for contains; default: the repository tolerance
+//           tol - for points and halfspaces, as for contains; optional, default: the repository
+//             tolerance
 //
 // Outputs:
 //           res - whether the sets have a common point (all points must be in P for points)

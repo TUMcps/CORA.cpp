@@ -43,11 +43,12 @@ checks it for all of them (rules in `scripts/ci/layout.py`, tests in `tests/glob
      `scripts/ci/cora_references.py <CORA>`, compared with `--check`). Other sections (`Options`, ...) follow
      the rule of `Syntax`; there is no `Operations:` section (the declarations and the file names say it).
      The docstring ends after `See also` or `References`.
-   - the `Syntax` block lists every call form: each overload, and each optional argument dropped in
-     turn (an overload with k optional arguments gives k + 1 forms, the shortest first), one line per
-     form, as CORA's `Syntax` does; `Inputs` names every argument a form uses.
+   - the `Syntax` block lists every overload, one line per form. The first overload drops its optional
+     arguments in turn (the shortest form first); a further overload with the same optional arguments
+     has one line, the full call, and the entries of these arguments in `Inputs` say `optional`.
+     `Inputs` names every argument a form uses. Example: `src/cont_set/zonotope/unite.cpp`.
      `scripts/ci/syntax_forms.py` counts the forms of the declarations in the headers and reports a
-     file that lists fewer; `scripts/ci/generate_syntax_forms.py` adds them. The count skips what the
+     file that lists fewer or repeats them; `scripts/ci/generate_syntax_forms.py` adds them. The count skips what the
      declarations do not give reliably (`generate_syntax_forms.py --skipped` lists each file with its
      reason): the constructors, `basic.cpp`, `operators.cpp`, `conversions.cpp`, templates, variadic
      functions, Python modules and names that other classes declare.

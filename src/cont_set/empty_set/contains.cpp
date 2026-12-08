@@ -9,20 +9,17 @@
 //           b = E.contains(S, tol);
 //           b = E.contains(S, method);
 //           b = E.contains(S, method, tol);
-//           mask = E.contains(p);
-//           mask = E.contains(p, tol);
-//           mask = E.contains(p, method);
 //           mask = E.contains(p, method, tol);
 //
 // Inputs:
 //           E - the empty set of dimension n
 //           S - a set of dimension n
 //           p - points (..., N, n), or one point (n)
-//           method - how containment is decided:
+//           method - how containment is decided (optional):
 //             "exact" (default)   decided exactly
 //             "approx"            the same as "exact": the empty set has one algorithm
-//           tol - nonnegative; checked, changes nothing; default: the repository tolerance
-//             (docs/architecture.md)
+//           tol - nonnegative; checked, changes nothing; optional, default: the repository
+//             tolerance (docs/architecture.md)
 //
 // Outputs:
 //           b - whether S is empty

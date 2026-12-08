@@ -10,17 +10,8 @@
 //           mask = C.contains(p, tol);
 //           mask = C.contains(p, method);
 //           mask = C.contains(p, method, tol);
-//           res = C.contains(S);
-//           res = C.contains(S, tol);
-//           res = C.contains(S, method);
 //           res = C.contains(S, method, tol);
-//           res = C.contains(Z);
-//           res = C.contains(Z, tol);
-//           res = C.contains(Z, method);
 //           res = C.contains(Z, method, tol);
-//           res = C.contains(I);
-//           res = C.contains(I, tol);
-//           res = C.contains(I, method);
 //           res = C.contains(I, method, tol);
 //
 // Inputs:
@@ -29,11 +20,11 @@
 //           S - a capsule of dimension n
 //           Z - a zonotope of dimension n, at most 12 generators after compact
 //           I - a box of dimension n
-//           method - how containment is decided:
+//           method - how containment is decided (optional):
 //             "exact" (default)   decided exactly
 //             "approx"            the same as "exact": the capsule has one algorithm
-//           tol - how far a point may lie outside, absolute or relative to r; default: the
-//             repository tolerance (docs/architecture.md)
+//           tol - how far a point may lie outside, absolute or relative to r; optional, default:
+//             the repository tolerance (docs/architecture.md)
 //
 // Outputs:
 //           mask - one flag per point (..., N), or one flag (...) for a point (n)

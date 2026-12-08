@@ -10,19 +10,17 @@
 //           mask = E.is_intersecting(p, tol);
 //           mask = E.is_intersecting(p, method);
 //           mask = E.is_intersecting(p, method, tol);
-//           res = E.is_intersecting(S);
-//           res = E.is_intersecting(S, tol);
-//           res = E.is_intersecting(S, method);
 //           res = E.is_intersecting(S, method, tol);
 //
 // Inputs:
 //           E - ellipsoid of dimension n, not a batch
 //           p - points (..., n), one per row
 //           S - ellipsoid of dimension n
-//           method - how the sets are compared:
+//           method - how the sets are compared (optional):
 //             "exact" (default)   decided as described
 //             "approx"            the same as "exact": the ellipsoid has one algorithm
-//           tol - what counts as a point; default: the repository tolerance (docs/architecture.md)
+//           tol - what counts as a point; optional, default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
 //           mask - for each point (...), whether it lies in E

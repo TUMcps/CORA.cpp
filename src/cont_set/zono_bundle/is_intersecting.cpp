@@ -9,14 +9,8 @@
 //           res = bundle.is_intersecting(S);
 //           res = bundle.is_intersecting(S, method);
 //           res = bundle.is_intersecting(S, method, tol);
-//           res = bundle.is_intersecting(Z);
-//           res = bundle.is_intersecting(Z, method);
 //           res = bundle.is_intersecting(Z, method, tol);
-//           res = bundle.is_intersecting(I);
-//           res = bundle.is_intersecting(I, method);
 //           res = bundle.is_intersecting(I, method, tol);
-//           res = bundle.is_intersecting(p);
-//           res = bundle.is_intersecting(p, method);
 //           res = bundle.is_intersecting(p, method, tol);
 //
 // Inputs:
@@ -25,11 +19,11 @@
 //           Z - a zonotope of dimension n
 //           I - a box of dimension n
 //           p - points (..., n), one per row
-//           method - how the intersection is decided:
+//           method - how the intersection is decided (optional):
 //             "exact" (default)   a linear program
 //             "approx"            the boxes only; for points as "exact"
 //           tol - for points the tolerance of contains, for "approx" how far the box of the set is
-//             enlarged; default: the repository tolerance (docs/architecture.md)
+//             enlarged; optional, default: the repository tolerance (docs/architecture.md)
 //
 // Outputs:
 //           res - whether the sets intersect, or whether all points lie in the bundle

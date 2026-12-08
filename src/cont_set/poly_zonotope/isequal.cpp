@@ -10,9 +10,7 @@
 // Syntax:
 //           res = pZ.isequal(S);
 //           res = pZ.isequal(S, tol);
-//           res = pZ.isequal(Z);
 //           res = pZ.isequal(Z, tol);
-//           res = pZ.isequal(I);
 //           res = pZ.isequal(I, tol);
 //
 // Inputs:
@@ -20,7 +18,7 @@
 //           S - a polynomial zonotope
 //           Z - a zonotope, not a batch
 //           I - a box
-//           tol - how far two entries may differ; default: the repository tolerance
+//           tol - how far two entries may differ; optional, default: the repository tolerance
 //             (docs/architecture.md)
 //
 // Outputs:

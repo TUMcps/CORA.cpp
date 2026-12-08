@@ -681,7 +681,7 @@ class PythonLoadTimeHelpers(unittest.TestCase):
 
 
 class SyntaxForms(unittest.TestCase):
-    """The Syntax block lists one form per overload and per trailing optional argument dropped in turn."""
+    """The Syntax block lists every overload, and the optional arguments dropped in turn once."""
 
     def check(self, syntax, header=None, path="src/cont_set/zonotope/plus.cpp"):
         with tempfile.TemporaryDirectory() as root:
@@ -710,6 +710,20 @@ class SyntaxForms(unittest.TestCase):
     def test_a_form_can_continue_on_a_deeper_line(self):
         block = ["Zres = Z.plus(I,", "           tol);", "Zres = Z.plus(Z2);"]
         self.assertEqual(syntax_forms.listed_forms(block), ["Zres = Z.plus(I, tol)", "Zres = Z.plus(Z2)"])
+
+    def test_the_optional_arguments_are_dropped_once(self):
+        calls = [("Z.unite", ["A"]), ("Z.unite", ["A", "method"]), ("Z.unite", ["I"]), ("Z.unite", ["I", "method"])]
+        self.assertEqual(syntax_forms.repeated(calls), {2: ("method",)})
+        # the same arguments of another function are shown there too
+        self.assertEqual(syntax_forms.repeated(calls[:2] + [("Z.join", c[1]) for c in calls[2:]]), {})
+        # the short form is refused, and Inputs must say that the argument is optional
+        inputs = ["// Inputs:", "//           method - how it is enclosed", "//"]
+        listed = ["Zu = Z.unite(A)", "Zu = Z.unite(A, method)", "Zu = Z.unite(I)", "Zu = Z.unite(I, method)"]
+        self.assertIn("repeats", syntax_forms.repeated_issues(inputs, listed)[0])
+        full = [listed[k] for k in (0, 1, 3)]
+        self.assertIn("optional", syntax_forms.repeated_issues(inputs, full)[0])
+        inputs[1] += " (optional)"
+        self.assertEqual(syntax_forms.repeated_issues(inputs, full), [])
 
     def test_what_cannot_be_counted_is_skipped(self):
         with tempfile.TemporaryDirectory() as root:

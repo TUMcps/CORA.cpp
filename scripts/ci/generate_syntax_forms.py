@@ -112,7 +112,7 @@ def rewrite(path, lines, root):
     # the forms to add, if the block lists fewer than the declarations give
     unmatched = [s for s in slots if s["form"] is None]
     notes = []
-    add = len(listed) < sum(len(d.forms) for d in found)
+    add = len(listed) < syntax_forms.wanted(found)
     template = next((f for f in forms if f["lhs"] is not None or f["prefix"]), None)
     names = inputs_names(lines)
     out = []
@@ -124,6 +124,10 @@ def rewrite(path, lines, root):
         out.extend(f["text"] for f in forms if f not in [s["form"] for s in slots])
     else:
         out = [f["text"] for f in forms]
+
+    # an overload that repeats optional arguments keeps its full call only
+    drop = syntax_forms.repeated(syntax_forms.calls_of(out))
+    out = [text for k, text in enumerate(out) if k not in drop]
 
     # the new block, one form per line
     block = layout_block(out, path)

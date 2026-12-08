@@ -9,11 +9,7 @@
 //           mask = Z.contains(p);
 //           mask = Z.contains(p, method);
 //           mask = Z.contains(p, method, tol);
-//           res = Z.contains(S);
-//           res = Z.contains(S, method);
 //           res = Z.contains(S, method, tol);
-//           res = Z.contains(I);
-//           res = Z.contains(I, method);
 //           res = Z.contains(I, method, tol);
 //
 // Inputs:
@@ -21,7 +17,7 @@
 //           p - points (..., n), one per row
 //           S - a zonotope of dimension n
 //           I - a box of dimension n
-//           method - how containment is decided:
+//           method - how containment is decided (optional):
 //             "exact" (default)    exact
 //             "exact:venum"        exact, by the vertices of S
 //             "exact:polymax"      exact, by the support values of S along the facets of Z
@@ -32,8 +28,8 @@
 //             "sampling:primal"    Error::not_supported
 //             "sampling:dual"      Error::not_supported
 //             "opt"                Error::not_supported
-//           tol - how far a point may lie outside, and how flat Z may be; default: the repository
-//             tolerance (docs/architecture.md)
+//           tol - how far a point may lie outside, and how flat Z may be; optional, default: the
+//             repository tolerance (docs/architecture.md)
 //
 // Outputs:
 //           mask - one flag per point (...), of the shape of p without its last axis

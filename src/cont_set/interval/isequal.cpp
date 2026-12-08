@@ -7,7 +7,6 @@
 // Syntax:
 //           mask = I.isequal(I2);
 //           mask = I.isequal(I2, tol);
-//           mask = I.isequal(p);
 //           mask = I.isequal(p, tol);
 //
 // Inputs:
@@ -15,7 +14,7 @@
 //           I2 - an interval
 //           p - a point, with the shape of the elements: (..., n) for a box, (..., r, c) for an
 //             interval matrix; fewer dimensions are Error::dimension_mismatch
-//           tol - how far finite bounds may differ; default: the repository tolerance
+//           tol - how far finite bounds may differ; optional, default: the repository tolerance
 //             (docs/architecture.md)
 //
 // Outputs:
