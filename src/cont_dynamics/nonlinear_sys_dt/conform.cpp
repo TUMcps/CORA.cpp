@@ -42,9 +42,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/algorithms/conform.h"
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 #include "cont_dynamics/nonlinear_sys_dt/private/priv_go.h"
-#include "cora/cont_dynamics/algorithms.h"
 #include "cora/cont_dynamics/conformance.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"

@@ -27,7 +27,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/error_bound.h"
+#include "cora/cont_dynamics/algorithms/linear_step.h"
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/cont_set/con_poly_zono/con_poly_zono.h"
 #include "cora/cont_set/con_zonotope/con_zonotope.h"

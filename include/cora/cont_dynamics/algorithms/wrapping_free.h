@@ -1,0 +1,63 @@
+// wrapping_free - the "wrapping_free" algorithm of LinearSys::reach
+//
+// The first step is enclosed once; every later step maps it forward, so that no wrapping of the
+// sets accumulates, and the input solutions are accumulated as a box [1]. Choose it when the order
+// of the sets must not grow with the horizon and a box for the input is accurate enough; it has no
+// zonotope_order.
+//
+// Syntax:
+//           sys.reach(problem, alg::WrappingFree{.time_step = 0.01});
+//
+// Options:
+//           time_step - the step size, required; positive and finite; default: 0
+//           taylor_terms - the order of the Taylor series of the curvature enlargement; >= 1;
+//             default: 10
+//
+// See also: linear_sys.h, standard.h
+//
+// References:
+//    [1] A. Girard, C. Le Guernic, O. Maler. "Efficient computation of reachable sets of linear
+//        time-invariant systems with inputs", HSCC 2006, LNCS 3927, pp. 257-271.
+
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.5
+// Written:       02-November-2026
+// Last update:   08-December-2026
+// Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger, Matthias Althoff
+// CORA: contDynamics/@linearSys/private/priv_reach_wrappingfree.m
+
+#pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_dynamics/algorithms/checks.h"
+#include "cora/global/options.h"
+
+#include <tuple>
+
+namespace cora::dynamics::alg {
+/// The linear algorithm "wrapping-free": the first step is enclosed once and mapped forward.
+struct WrappingFree {
+    double time_step = 0;  ///< the step size, required
+    int taylor_terms = 10; ///< the order of the Taylor series of the curvature enlargement
+
+    /// The name of the algorithm, "wrapping_free".
+    static constexpr const char *name = "wrapping_free";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
+    static constexpr auto fields() {
+        return std::make_tuple(field("time_step", &WrappingFree::time_step),
+                               field("taylor_terms", &WrappingFree::taylor_terms));
+    }
+
+    /// Refuses invalid values of the options.
+    void validate() const {
+        validate_time_step(time_step, "WrappingFree");
+        validate_order(taylor_terms, 1, "taylor_terms", "WrappingFree");
+    }
+};
+
+} // namespace cora::dynamics::alg
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

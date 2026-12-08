@@ -36,7 +36,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/polynomialization_adaptive.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/cont_set/interval/interval.h"

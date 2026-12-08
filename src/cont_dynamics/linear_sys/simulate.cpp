@@ -40,7 +40,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv.h"
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/exact.h"
+#include "cora/cont_dynamics/algorithms/linear_simulate.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"

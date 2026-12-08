@@ -38,7 +38,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv.h"
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/nonlinear_simulate.h"
+#include "cora/cont_dynamics/algorithms/runge_kutta4.h"
 #include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"

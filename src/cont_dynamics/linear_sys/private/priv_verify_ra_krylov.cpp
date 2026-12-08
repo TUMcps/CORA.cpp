@@ -51,7 +51,7 @@
 #include "cont_dynamics/linear_sys/private/priv_krylov_rounding.h"
 #include "cont_dynamics/linear_sys/private/priv_verify.h"
 #include "cont_dynamics/linear_sys/private/priv_verify_krylov.h"
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/reach_avoid_krylov.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/tensor/tensor.h"

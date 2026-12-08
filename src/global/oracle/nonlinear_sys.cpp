@@ -12,7 +12,11 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/nonlinear_sys.h"
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/error_bound.h"
+#include "cora/cont_dynamics/algorithms/linear_step.h"
+#include "cora/cont_dynamics/algorithms/linearization.h"
+#include "cora/cont_dynamics/algorithms/linearization_adaptive.h"
+#include "cora/cont_dynamics/algorithms/polynomialization_adaptive.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/expr.h"

@@ -29,7 +29,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys/private/priv.h"
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/polynomialization.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/cont_set/zonotope/zonotope.h"

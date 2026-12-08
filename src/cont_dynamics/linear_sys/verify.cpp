@@ -60,7 +60,9 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_verify.h"
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/linear_verify.h"
+#include "cora/cont_dynamics/algorithms/reach_avoid_krylov.h"
+#include "cora/cont_dynamics/algorithms/reach_avoid_support_function.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/cont_set/zonotope/zonotope.h"

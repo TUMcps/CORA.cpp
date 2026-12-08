@@ -51,7 +51,7 @@
 
 #include "cont_dynamics/linear_sys/private/priv.h"
 #include "cont_dynamics/linear_sys/private/priv_krylov.h"
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/krylov.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/zonotope/zonotope.h"

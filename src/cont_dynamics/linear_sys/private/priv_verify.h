@@ -17,7 +17,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/reach_avoid_krylov.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/tensor/tensor.h"

@@ -1,0 +1,59 @@
+// discrete_standard - the "standard" algorithm of LinearSysDT::reach
+//
+// The sets of x(k+1) = A x(k) + B u(k) + c + E w(k) by the recursion above, reduced to
+// zonotope_order * n generators (Girard) after every step [1]. Choose it for every discrete-time
+// linear system: it is the one algorithm.
+//
+// Syntax:
+//           sys.reach(problem, alg::DiscreteStandard{.zonotope_order = 20});
+//
+// Options:
+//           zonotope_order - the sets are reduced to zonotope_order * n generators; >= 1; default:
+//             50
+//
+// See also: linear_sys_dt.h, standard.h
+//
+// References:
+//    [1] A. A. Kurzhanskiy, P. Varaiya. "Reach set computation and control synthesis for
+//        discrete-time dynamical systems with disturbances", Automatica 47(7), 2011, pp. 1414-1426.
+
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.5
+// Written:       02-November-2026
+// Last update:   08-December-2026
+// Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contDynamics/@linearSysDT/reach.m
+
+#pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_dynamics/algorithms/checks.h"
+#include "cora/global/options.h"
+
+#include <tuple>
+
+namespace cora::dynamics::alg {
+/// The linear discrete-time algorithm "standard": R(k+1) = A R(k) + B (U + u(k)) + c + E W, reduced
+/// to zonotope_order * n generators (Girard) after every step.
+struct DiscreteStandard {
+    int zonotope_order = 50; ///< the sets are reduced to zonotope_order * n generators
+
+    /// The name of the algorithm, "standard".
+    static constexpr const char *name = "standard";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
+    static constexpr auto fields() {
+        return std::make_tuple(field("zonotope_order", &DiscreteStandard::zonotope_order));
+    }
+
+    /// Refuses invalid values of the options.
+    void validate() const {
+        validate_order(zonotope_order, 1, "zonotope_order", "DiscreteStandard");
+    }
+};
+
+} // namespace cora::dynamics::alg
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -7,7 +7,8 @@ include/cora/              the public headers (cora/cora.h includes them all; co
   cont_set/                cont_set.h (ContSet), set.h (Set), registry.h (the binary operations)
     zonotope/  con_zonotope/  zono_bundle/  polytope/  ellipsoid/  interval/  empty_set/  fullspace/   the class in its header
   matrix_set/              mat_zonotope/ (CORA's matrixSet; an interval matrix is an Interval)
-  cont_dynamics/           cont_dynamics.h (ReachSet, the problems), algorithms.h (the alg:: structs)
+  cont_dynamics/           cont_dynamics.h (ReachSet, the problems), algorithms/ (one header per alg:: struct;
+                           algorithms.h includes them all, for users)
     linear_sys/ (mat_exp/: the matrix exponential)  nonlinear_sys/
   nn/neural_network/  specification/  global/ (tensor, backends, errors, settings, plot, oracle)
 src/                       the implementation, one operation per file, mirroring include/cora/

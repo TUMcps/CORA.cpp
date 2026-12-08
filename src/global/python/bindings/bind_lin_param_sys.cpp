@@ -11,7 +11,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/lin_param_reach.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"

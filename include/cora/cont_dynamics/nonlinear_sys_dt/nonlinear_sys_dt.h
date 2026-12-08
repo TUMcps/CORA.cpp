@@ -39,7 +39,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/conform.h"
+#include "cora/cont_dynamics/algorithms/conform_white.h"
+#include "cora/cont_dynamics/algorithms/discrete_linearization.h"
+#include "cora/cont_dynamics/algorithms/dmd.h"
+#include "cora/cont_dynamics/algorithms/nonlinear_identify.h"
 #include "cora/cont_dynamics/conformance.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"

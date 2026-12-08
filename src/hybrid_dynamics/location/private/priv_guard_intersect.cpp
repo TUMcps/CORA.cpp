@@ -56,7 +56,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/guard_intersect.h"
+#include "cora/cont_dynamics/algorithms/nondet_guard.h"
+#include "cora/cont_dynamics/algorithms/zono_girard.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_set/level_set/level_set.h"
 #include "cora/cont_set/polytope/polytope.h"

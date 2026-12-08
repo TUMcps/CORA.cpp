@@ -32,7 +32,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/hybrid_identify.h"
+#include "cora/cont_dynamics/algorithms/hybrid_reach.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"

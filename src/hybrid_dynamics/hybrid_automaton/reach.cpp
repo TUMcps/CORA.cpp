@@ -48,7 +48,8 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/hybrid_reach.h"
+#include "cora/cont_dynamics/algorithms/hybrid_standard.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_set/set.h"
 #include "cora/global/error.h"

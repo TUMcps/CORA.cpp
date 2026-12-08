@@ -39,7 +39,14 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/dmd.h"
+#include "cora/cont_dynamics/algorithms/linearization.h"
+#include "cora/cont_dynamics/algorithms/nonlinear_identify.h"
+#include "cora/cont_dynamics/algorithms/nonlinear_reach.h"
+#include "cora/cont_dynamics/algorithms/nonlinear_simulate.h"
+#include "cora/cont_dynamics/algorithms/poly_nonlinear_reach.h"
+#include "cora/cont_dynamics/algorithms/polynomialization.h"
+#include "cora/cont_dynamics/algorithms/polynomialization_adaptive.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
