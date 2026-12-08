@@ -56,6 +56,15 @@ namespace cora::sets {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+
+/// The largest absolute entry of the box: |c| + r, or the larger absolute bound where a bound is
+/// infinite (an infinite bound has no center).
+Tensor aux_largest_entries(const Interval &I) {
+    const Tensor r = I.half_width();
+    return Tensor::where(r.isfinite(), I.center().abs() + r, I.inf().abs().maximum(I.sup().abs()));
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::norm are wrong.
@@ -92,10 +101,7 @@ Tensor Interval::norm(Tensor::Norm type, const std::string &method) const {
     // 2. other norms
     if (type != Tensor::Norm::two) {
         // the matrix norm of the bounds as matrices (a box is a column)
-        const Tensor r = half_width();
-        // an infinite bound has no center: the largest entry is the larger absolute bound
-        const Tensor largest =
-            Tensor::where(r.isfinite(), center().abs() + r, inf_.abs().maximum(sup_.abs()));
+        const Tensor largest = aux_largest_entries(*this);
         const Tensor M = elem_rank_ == 1 ? largest.expand_dims(-1) : largest;
         return M.matrix_norm(type).squeeze(-1).squeeze(-1);
     }

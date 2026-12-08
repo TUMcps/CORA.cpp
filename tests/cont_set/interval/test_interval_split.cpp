@@ -72,6 +72,7 @@ void checks_and_their_switch() {
     const Interval I(vec({0.0, 1.0}), vec({2.0, 3.0}));
     check(test::raises([&] { I.split(2); }, Error::wrong_value), "split: coordinate 2 of 2");
     check(test::raises([&] { I.split(-1); }, Error::wrong_value), "split: coordinate -1");
+    // a coordinate with an infinite bound has no center to cut at (#470)
     const double kInf = std::numeric_limits<double>::infinity();
     const Interval ray(vec({0.0, 1.0}), vec({kInf, 3.0}));
     check(test::raises([&] { ray.split(0); }, Error::wrong_value),

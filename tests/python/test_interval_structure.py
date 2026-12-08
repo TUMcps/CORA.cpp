@@ -74,6 +74,7 @@ class Structure(unittest.TestCase):
         I = box([1.0, -2.0], [3.0, 4.0])
         self.assertEqual(I.volume(), 12.0)
         self.assertEqual(box([1.0, 1.0], [3.0, 1.0]).volume(), 0.0)
+        # the halves of a cut at the center
         I1, I2 = box([0.0, -2.0, 1.0], [2.0, 4.0, 5.0]).split(1)
         np.testing.assert_array_equal(I1.sup, [2.0, 1.0, 5.0])
         np.testing.assert_array_equal(I2.inf, [0.0, 1.0, 1.0])
