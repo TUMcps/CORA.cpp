@@ -37,6 +37,7 @@
 #include <optional>
 #include <pybind11/numpy.h>
 #include <pybind11/stl.h>
+#include <ranges>
 #include <span>
 #include <string>
 #include <thread>
@@ -149,7 +150,7 @@ std::optional<Shape> aux_broadcast(const Shape &a, const Shape &b) {
     } else if (e.matches(PyExc_ValueError) || e.matches(PyExc_TypeError)) {
         id = Error::wrong_value;
     }
-    const py::object value = e.value();
+    const py::object &value = e.value();
     if (py::hasattr(value, "identifier")) {
         const std::string identifier = py::cast<std::string>(value.attr("identifier"));
         for (int i = 0; i < Error::count; ++i) {
@@ -304,6 +305,7 @@ class PyTensor final : public Tensor::Impl {
     Ptr permute_dims(const std::vector<int> &axes) const override {
         const py::gil_scoped_acquire gil;
         std::vector<int64_t> sizes;
+        sizes.reserve(axes.size());
         for (const int a : axes) {
             sizes.push_back(shape[a]);
         }
@@ -508,9 +510,9 @@ std::optional<std::string> aux_owner(const py::handle &o) {
     {
         auto [mutex, entries] = aux_entries();
         const std::lock_guard<std::mutex> lock(mutex);
-        for (auto it = entries.rbegin(); it != entries.rend(); ++it) {
-            if (it->live) {
-                live.emplace_back(it->name, it->type);
+        for (const ArrayEntry &entry : std::ranges::reverse_view(entries)) {
+            if (entry.live) {
+                live.emplace_back(entry.name, entry.type);
             }
         }
     }
@@ -618,6 +620,7 @@ void bind_backend(py::module_ &m) {
             {
                 const py::gil_scoped_release release;
                 std::vector<std::thread> pool;
+                pool.reserve(results.size());
                 for (int i = 0; i < n; ++i) {
                     pool.emplace_back([&, i] { results[static_cast<std::size_t>(i)] = x + y; });
                 }
