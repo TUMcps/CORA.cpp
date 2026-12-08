@@ -19,6 +19,7 @@
 #include "cora/global/tensor/tensor.h"
 #include "global/oracle/oracle_testing.h"
 #include "global/tensor/derived.h"
+#include "global/tensor/toy_backend.h"
 #include "testing.h"
 
 #include <algorithm>
@@ -186,9 +187,15 @@ void aux_abs_sum_bits(const std::string &b) {
 
 // ===========================================  MAIN  =========================================== //
 
-int main() {
-    std::vector<std::string> all = test::backends();
-    all.emplace_back("lean");
+int main(int argc, char **argv) {
+    // the backends to test: those named on the command line, else the build's, lean and toy
+    test::register_toy_backend("toy");
+    std::vector<std::string> all(argv + 1, argv + argc);
+    if (all.empty()) {
+        all = test::backends();
+        all.emplace_back("lean");
+        all.emplace_back("toy");
+    }
     for (const std::string &b : all) {
         const BackendScope scope(b);
         aux_overrides(b);

@@ -507,8 +507,10 @@ To prototype in Python first, decorate a function with
 `src/global/python/cora/dynamics/extend.py`).
 
 **A backend:** implement `Tensor::Impl` and `Tensor::Backend` (`src/global/backend/eigen.cpp` is
-the model) and register it in `aux_make_backend` (`src/global/tensor/backend.cpp`). Only the backend and tensor
-folders may know it.
+the model) and register it with `register_backend`; a built-in one is added to the table in
+`src/global/tensor/private/priv_backend_registry.cpp`. `docs/backend.md` says how, and how to run
+`test_tensor_equivalence` and `test_tensor_overrides` on it. Only the backend and tensor folders may
+know it.
 
 ## Hover and help
 
