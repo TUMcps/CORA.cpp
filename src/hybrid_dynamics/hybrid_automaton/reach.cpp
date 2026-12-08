@@ -57,6 +57,7 @@
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_set/set.h"
 #include "cora/global/error.h"
+#include "cora/global/options.h"
 #include "cora/global/settings.h"
 #include "cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/specification/specification.h"

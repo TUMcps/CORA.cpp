@@ -92,6 +92,7 @@
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
+#include "cora/global/options.h"
 #include "cora/global/settings.h"
 #include "cora/global/sparse_matrix.h"
 #include "cora/global/tensor/tensor.h"

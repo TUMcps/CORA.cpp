@@ -64,7 +64,6 @@
 #include <cmath>
 #include <optional>
 #include <string>
-#include <variant>
 
 namespace cora::dynamics {
 

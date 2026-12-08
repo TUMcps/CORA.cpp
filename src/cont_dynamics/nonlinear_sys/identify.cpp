@@ -66,7 +66,6 @@
 #include "cora/global/settings.h"
 
 #include <string>
-#include <variant>
 
 namespace cora::dynamics {
 

@@ -62,6 +62,7 @@
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
+#include "cora/global/options.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/nn/neural_network/neural_network.h"

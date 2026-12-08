@@ -17,6 +17,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/algorithms/common_options.h"
 #include "cora/cont_dynamics/algorithms/custom.h"
 #include "cora/cont_dynamics/conformance.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
@@ -42,13 +43,13 @@
 #include "cora/global/tensor/tensor.h"
 #include "cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/hybrid_dynamics/linear_reset/linear_reset.h"
+#include "cora/hybrid_dynamics/location/location.h"
 #include "cora/hybrid_dynamics/transition/transition.h"
 #include "cora/specification/specification.h"
 #include "spec_testing.h"
 #include "testing.h"
 
 #include <cstdint>
-#include <functional>
 #include <memory>
 #include <optional>
 #include <string>

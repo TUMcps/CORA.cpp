@@ -34,7 +34,6 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms/common_options.h"
-#include "cora/global/error.h"
 #include "cora/global/options.h"
 
 #include <tuple>

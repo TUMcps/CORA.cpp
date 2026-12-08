@@ -71,6 +71,7 @@
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "cora/global/error.h"
+#include "cora/global/options.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 
@@ -78,7 +79,6 @@
 #include <cstdint>
 #include <cstdlib>
 #include <string>
-#include <variant>
 #include <vector>
 
 using namespace cora::sets;

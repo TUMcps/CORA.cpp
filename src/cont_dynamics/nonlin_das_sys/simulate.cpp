@@ -54,7 +54,6 @@
 #include <cmath>
 #include <cstdint>
 #include <string>
-#include <variant>
 #include <vector>
 
 namespace cora::dynamics {
