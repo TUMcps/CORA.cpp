@@ -181,8 +181,6 @@ void aux_remove_parallel(HostH &H, std::vector<double> &angles) {
             for (std::size_t k = 0; k < count; ++k) {
                 if (parallel[k]) {
                     kept[k] = false;
-                }
-                if (parallel[k]) {
                     unchecked[k] = false;
                 }
             }
