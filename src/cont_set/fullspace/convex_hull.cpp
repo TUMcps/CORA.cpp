@@ -1,13 +1,17 @@
-// convex_hull - the convex hull of the whole space and a set, as CORA's fullspace.convHull_
+// convex_hull - the convex hull of the whole space and a set
+//
+// The whole space contains every set, so it is its own hull. Raises Error::dimension_mismatch if
+// the dimensions differ.
 //
 // Syntax:
-//           Fullspace H = F.convex_hull(S);
+//           H = F.convex_hull(S);
 //
 // Inputs:
-//           S - a set of the dimension of F
+//           F - the whole space of dimension n
+//           S - a set of dimension n
 //
 // Outputs:
-//           H - the whole space, which contains every set
+//           H - the whole space F
 //
 // See also: Interval::convex_hull
 

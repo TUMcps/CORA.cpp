@@ -1,16 +1,18 @@
-// project - the projection of the whole space, as CORA's fullspace.project
+// project - the projection of the whole space onto some of its dimensions
 //
-// A repeated entry gives an enclosure, as in CORA (the image is a diagonal). CORA refuses R^0
-// with Error::not_supported; here every dims is out of range in R^0 (Error::wrong_value).
+// The result is the whole space with one dimension per entry of dims; a repeated entry gives the
+// whole space too, an enclosure of the image, which is a diagonal. In R^0 every entry is out of
+// range (Error::wrong_value).
 //
 // Syntax:
-//           Set P = F.project(dims);
+//           R = F.project(dims);
 //
 // Inputs:
+//           F - the whole space of dimension n
 //           dims - the dimensions to keep, 0-based (checked by ContSet::project)
 //
 // Outputs:
-//           P - the whole space with one dimension per entry of dims
+//           R - the whole space of dimension dims.size()
 //
 // See also: lift, EmptySet::project
 

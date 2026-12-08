@@ -1,17 +1,18 @@
-// plus - the Minkowski sum of the whole space and a set, as CORA's fullspace.plus
+// plus - the Minkowski sum of the whole space and a set
 //
-// S is empty if it is an EmptySet or an empty interval, where CORA returns an emptySet.
-// Error::not_supported in R^0, as CORA, unless S is an EmptySet (CORA hands that sum to the empty
-// set first).
+// The sum is the whole space, or the empty set if S is empty (an EmptySet or an empty interval); a
+// point p is the interval [p, p]. Raises Error::dimension_mismatch if the dimensions differ and
+// Error::not_supported in R^0, unless S is an EmptySet.
 //
 // Syntax:
-//           Set R = F.plus(S);
+//           R = F.plus(S);
 //
 // Inputs:
-//           S - a set of the dimension of F (a point p: the interval [p, p])
+//           F - the whole space of dimension n
+//           S - a set of dimension n
 //
 // Outputs:
-//           R - the whole space, or the empty set of the dimension if S is empty
+//           R - the whole space, or the empty set of dimension n
 //
 // See also: EmptySet::plus, Interval::plus
 

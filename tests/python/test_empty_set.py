@@ -25,6 +25,7 @@
 # CORA: contSet/@emptySet/mtimes.m
 # CORA: contSet/@emptySet/not.m
 # CORA: contSet/@emptySet/plus.m
+# CORA: contSet/@emptySet/polytope.m
 # CORA: contSet/@emptySet/project.m
 # CORA: contSet/@emptySet/projectHighDim_.m
 # CORA: contSet/@emptySet/radius.m
@@ -66,6 +67,12 @@ class EmptySet(unittest.TestCase):
             cora.sets.EmptySet(-1)
         with self.assertRaises(cora.errors.WrongValue):
             cora.sets.EmptySet.empty(-1)
+
+    def test_polytope(self):
+        # the empty set as a polytope
+        P = self.E.polytope()
+        self.assertEqual(P.dim, 2)
+        self.assertTrue(P.representsa("emptySet"))
 
     def test_center_points_and_support_function(self):
         # the center is NaN, there are no points

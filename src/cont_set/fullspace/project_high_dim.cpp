@@ -1,17 +1,20 @@
-// project_high_dim - the whole space in a larger space, as CORA's fullspace.projectHighDim_
+// project_high_dim - the whole space in a space of the same dimension
 //
-// Any larger N would put the new coordinates at 0, which the whole space cannot do: CORA refuses
-// it with Error::not_defined (CORALean's definition is R^N there, its row claims N = dim only).
+// A larger N would put the new coordinates at 0, which the whole space cannot do: it raises
+// Error::not_defined. The result is the set itself, for N = n. Raises Error::wrong_value if proj is
+// not a valid position list (as for lift).
 //
 // Syntax:
-//           Fullspace R = F.project_high_dim(N, proj);
+//           R = F.project_high_dim(N, proj);
 //
 // Inputs:
-//           N - dimension of the space, N >= dim
-//           proj - the N-dimensional coordinates (0-based) of the dim coordinates of F
+//           F - the whole space of dimension n
+//           N - the dimension of the space, N >= n; only N = n is defined
+//           proj - the coordinates (0-based) of the n dimensions of F in the larger space, n
+//             entries
 //
 // Outputs:
-//           R - the set itself, for N = dim
+//           R - the whole space F
 //
 // See also: lift, EmptySet::project_high_dim
 

@@ -1,13 +1,14 @@
-// project - the projection of the empty set, as CORA's emptySet.project
+// project - the projection of the empty set onto some of its dimensions
 //
 // Syntax:
-//           Set P = E.project(dims);
+//           R = E.project(dims);
 //
 // Inputs:
+//           E - the empty set of dimension n
 //           dims - the dimensions to keep, 0-based (checked by ContSet::project)
 //
 // Outputs:
-//           P - the empty set with one dimension per entry of dims
+//           R - the empty set with one dimension per entry of dims
 //
 // See also: lift, Interval::project
 

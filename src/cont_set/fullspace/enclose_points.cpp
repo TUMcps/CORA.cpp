@@ -1,13 +1,16 @@
-// enclose_points - the whole space of the dimension of points, as CORA's fullspace.enclosePoints
+// enclose_points - the smallest set of the class that contains points: the whole space
+//
+// The whole space of the dimension of the points contains them. Raises Error::wrong_value if the
+// points are not given as rows (..., N, n).
 //
 // Syntax:
-//           Fullspace F = Fullspace::enclose_points(points);
+//           F = Fullspace::enclose_points(points);
 //
 // Inputs:
-//           points - the points as rows, (..., N, n)
+//           points - points (..., N, n)
 //
 // Outputs:
-//           F - R^n, which contains the points
+//           F - the whole space of dimension n
 //
 // See also: Interval::enclose_points
 

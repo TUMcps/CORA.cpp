@@ -1,15 +1,19 @@
-// plus - the Minkowski sum of the empty set with a set, as CORA's emptySet.plus
+// plus - the Minkowski sum of the empty set with a set or a point
+//
+// The sum with the empty set is empty. Raises Error::dimension_mismatch if the dimension of S, or
+// the length of v, is not n.
 //
 // Syntax:
-//           EmptySet R = E.plus(S);
-//           EmptySet R = E.plus(v);
+//           R = E.plus(S);
+//           R = E.plus(v);
 //
 // Inputs:
-//           S - a set of the dimension of E
-//           v - a point (..., n), a translation
+//           E - the empty set of dimension n
+//           S - a set of dimension n
+//           v - a point (n), the translation
 //
 // Outputs:
-//           R - the empty set
+//           R - the empty set of dimension n
 //
 // See also: intersect, Interval::plus
 

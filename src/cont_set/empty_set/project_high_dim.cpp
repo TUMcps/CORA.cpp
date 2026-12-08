@@ -1,11 +1,13 @@
-// project_high_dim - the empty set placed into a larger space, as CORA's emptySet.projectHighDim_
+// project_high_dim - the empty set in a space of more dimensions
 //
 // Syntax:
-//           EmptySet R = E.project_high_dim(N, proj);
+//           R = E.project_high_dim(N, proj);
 //
 // Inputs:
-//           N - dimension of the space, N >= dim
-//           proj - the N-dimensional coordinates (0-based) of the dim coordinates of E
+//           E - the empty set of dimension n
+//           N - the dimension of the space, N >= n
+//           proj - the coordinates (0-based) of the n dimensions of E in the larger space, n
+//             entries
 //
 // Outputs:
 //           R - the empty set of N dimensions

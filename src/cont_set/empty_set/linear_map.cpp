@@ -1,16 +1,22 @@
-// linear_map - the image of the empty set under a matrix, as CORA's emptySet.mtimes
+// linear_map - the image of the empty set under a matrix or a number
+//
+// The image of the empty set is empty. A matrix with k rows gives the empty set of k dimensions; a
+// number, or a 1 x 1 matrix, gives the set itself. An interval matrix is taken by its lower bound
+// (only its shape matters). Raises Error::dimension_mismatch if M is not a matrix or has not n
+// columns.
 //
 // Syntax:
-//           EmptySet R = E.linear_map(M);
-//           EmptySet R = M * E;
-//           EmptySet R = s * E;
+//           R = E.linear_map(M);
+//           R = M * E;
+//           R = s * E;
 //
 // Inputs:
-//           M - a matrix (..., k, n), or an interval matrix of such bounds
-//           s - a number (or a 1 x 1 matrix)
+//           E - the empty set of dimension n
+//           M - a matrix (..., k, n), or an interval matrix of that shape
+//           s - the factor, a number
 //
 // Outputs:
-//           R - the empty set of k dimensions; for a number, E itself
+//           R - the empty set of k dimensions; for a number, E
 //
 // See also: lift, Zonotope::linear_map
 
@@ -73,7 +79,7 @@ EmptySet EmptySet::linear_map(const Tensor &M) const {
 
     // 1. a number leaves it
     if (M.shape() == std::vector<int64_t>({1, 1})) {
-        return *this; // a number, as CORA's isscalar
+        return *this; // a number
     }
 
     // 2. the empty set of the new dimension

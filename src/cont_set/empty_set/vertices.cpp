@@ -1,13 +1,13 @@
-// vertices - the vertices of the empty set, as CORA's emptySet.vertices_
+// vertices - the vertices of the empty set
 //
 // Syntax:
 //           V = E.vertices();
 //
 // Inputs:
-//           -
+//           E - the empty set
 //
 // Outputs:
-//           V - no polygon: the set has no vertex (CORA: zeros(n, 0))
+//           V - no outline: the set has no vertex
 //
 // See also: vertices_3d, Interval::vertices
 

@@ -1,6 +1,16 @@
-// operators - the operators of EmptySet
+// operators - the operator that scales the empty set
 //
-// See also: empty_set
+// Syntax:
+//           EmptySet R = s * E;
+//
+// Inputs:
+//           E - the empty set
+//           s - the factor, a number
+//
+// Outputs:
+//           R - the empty set, as linear_map gives it
+//
+// See also: empty_set, linear_map
 
 // CORA.cpp only: the operators forward to the named operations
 
@@ -19,7 +29,7 @@ namespace cora::sets {
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-/// Operators, as CORA writes them: a matrix or a number times the empty set.
+/// The empty set scaled by the number s: the empty set.
 EmptySet operator*(double s, const EmptySet &E) { return E.linear_map(s); }
 
 } // namespace cora::sets

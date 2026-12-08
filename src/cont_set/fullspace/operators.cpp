@@ -1,6 +1,17 @@
-// operators - the operators of Fullspace
+// operators - the operators that scale the whole space by a number
 //
-// See also: fullspace
+// Syntax:
+//           Set R = s * F;
+//           Set R = F * s;
+//
+// Inputs:
+//           F - the whole space
+//           s - the factor, a number
+//
+// Outputs:
+//           R - the image, as linear_map gives it
+//
+// See also: fullspace, linear_map
 
 // CORA.cpp only: the operators forward to the named operations
 

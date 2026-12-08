@@ -1,10 +1,12 @@
-// empty - the empty set of n dimensions, as CORA's emptySet.empty
+// empty - the empty set of n dimensions
+//
+// Raises Error::wrong_value if n is negative.
 //
 // Syntax:
-//           EmptySet E = EmptySet::empty(n);
+//           E = EmptySet::empty(n);
 //
 // Inputs:
-//           n - dimension, n >= 0 (default 0)
+//           n - the dimension, an integer >= 0
 //
 // Outputs:
 //           E - the empty set of n dimensions

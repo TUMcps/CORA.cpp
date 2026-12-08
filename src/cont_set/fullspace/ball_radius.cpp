@@ -1,15 +1,15 @@
-// ball_radius - the radius of the smallest ball around the whole space, as CORA's fullspace.radius
+// ball_radius - the radius of the smallest ball around the whole space
 //
-// NaN in R^0, as CORA (CORALean has Inf there and claims nothing).
+// The supremum of the norms over R^n is Inf; in R^0 the result is NaN.
 //
 // Syntax:
-//           double r = F.ball_radius();
+//           r = F.ball_radius();
 //
 // Inputs:
-//           -
+//           F - the whole space of dimension n
 //
 // Outputs:
-//           r - Inf, the supremum of the norms over R^n
+//           r - Inf, or NaN for n = 0
 //
 // See also: volume, EmptySet::ball_radius
 

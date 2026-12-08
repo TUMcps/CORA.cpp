@@ -1,11 +1,15 @@
-// is_full_dim - whether the whole space has a nonempty interior, as CORA's fullspace.isFullDim
+// is_full_dim - whether the whole space has a nonempty interior
+//
+// It has, for every tolerance.
 //
 // Syntax:
-//           bool b = F.is_full_dim();
-//           bool b = F.is_full_dim(tol);
+//           b = F.is_full_dim();
+//           b = F.is_full_dim(tol);
 //
 // Inputs:
-//           tol - ignored
+//           F - the whole space
+//           tol - nonnegative; checked, changes nothing; default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
 //           b - true

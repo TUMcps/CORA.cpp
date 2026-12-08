@@ -1,20 +1,26 @@
-// is_intersecting - whether the whole space meets a set, as CORA's fullspace.isIntersecting_
+// is_intersecting - whether the whole space meets a set
 //
-// Error::not_supported in R^0. CORA's type argument has no effect and is not offered.
+// It meets every set that is not empty (an EmptySet or an empty interval); a point p is the
+// interval [p, p]. The tolerance is checked and changes nothing. Raises Error::dimension_mismatch
+// if the dimensions differ and Error::not_supported in R^0.
 //
 // Syntax:
-//           bool b = F.is_intersecting(S);
-//           bool b = F.is_intersecting(S, tol);
-//           bool b = F.is_intersecting(S, method);
-//           bool b = F.is_intersecting(S, method, tol);
+//           b = F.is_intersecting(S);
+//           b = F.is_intersecting(S, tol);
+//           b = F.is_intersecting(S, method);
+//           b = F.is_intersecting(S, method, tol);
 //
 // Inputs:
-//           S - a set of the dimension of F (points p: the interval [p, p])
-//           tol - checked and otherwise unused; default: the repository tolerance
-//           method - a string
+//           F - the whole space of dimension n
+//           S - a set of dimension n
+//           method - how the test is decided:
+//             "exact" (default)   decided exactly
+//             "approx"            the same as "exact": the whole space has one algorithm
+//           tol - nonnegative; checked, changes nothing; default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
-//           b - true unless S is empty (an EmptySet or an interval without columns)
+//           b - false if S is empty, else true
 //
 // See also: contains, Interval::is_intersecting
 

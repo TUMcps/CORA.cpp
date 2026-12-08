@@ -6,6 +6,8 @@
 //
 // Syntax:
 //           Polytope P(I);
+//           Polytope P(E);
+//           Polytope P(F);
 //           Polytope P(Z);
 //           Polytope P(cz);
 //           Polytope P(bundle);
@@ -15,6 +17,8 @@
 //
 // Inputs:
 //           I - a box of dimension n, not empty, not an interval matrix
+//           E - the empty set of dimension n
+//           F - the whole space of dimension n
 //           Z - a zonotope of dimension n
 //           cz - a constrained zonotope of dimension n
 //           bundle - a zonotope bundle of dimension n
@@ -28,7 +32,7 @@
 // Outputs:
 //           P - the polytope of the set, exact except for a capsule with "outer"
 //
-// See also: polytope, Zonotope::polytope, ConZonotope::polytope, Capsule::polytope
+// See also: polytope, Zonotope::polytope, EmptySet::polytope, Fullspace::polytope
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
@@ -44,6 +48,8 @@
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/cont_set/cont_set.h"
+#include "cora/cont_set/empty_set/empty_set.h"
+#include "cora/cont_set/fullspace/fullspace.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/cont_set/polytope/polytope.h"
@@ -64,6 +70,10 @@ Polytope::Polytope(const PolyZonotope &)
     : Polytope(detail::refuse_conversion<Polytope>(
           "Polytope(PolyZonotope): CORA bounds the support function along template "
           "directions by a branch and bound (contSet/@polyZonotope/polytope.m)")) {}
+
+Polytope::Polytope(const EmptySet &E) : Polytope(E.polytope()) {}
+
+Polytope::Polytope(const Fullspace &F) : Polytope(F.polytope()) {}
 
 Polytope::Polytope(const Zonotope &Z) : Polytope(Z.polytope()) {}
 

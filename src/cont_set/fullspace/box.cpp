@@ -1,13 +1,16 @@
-// box - the smallest box around the whole space, as CORA's fullspace.box
+// box - the smallest box around the whole space
+//
+// The whole space is its own box: the result is the set itself, and interval() gives the same box
+// with its bounds.
 //
 // Syntax:
-//           Fullspace B = F.box();
+//           B = F.box();
 //
 // Inputs:
-//           -
+//           F - the whole space of dimension n
 //
 // Outputs:
-//           B - the set itself: the whole space is its own box (interval() has its bounds)
+//           B - the whole space F
 //
 // See also: interval
 

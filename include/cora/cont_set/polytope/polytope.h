@@ -174,12 +174,6 @@ class Polytope : public ContSet {
     /// The polytope A x <= b, Ae x = be of the given matrices and offsets.
     Polytope(Tensor A, Tensor b, Tensor Ae, Tensor be);
 
-    /// The empty set or the whole space as a polytope: the same as empty(n) and inf(n).
-    explicit Polytope(const EmptySet &E);
-
-    /// The polytope of the whole space.
-    explicit Polytope(const Fullspace &F);
-
     /// {x | Ae x = be} without inequalities (Ae (..., k, n), be (..., k)), e.g. the factor
     /// polytope of a constrained zonotope; the offsets must be finite (an input check). A batch is
     /// fine.
@@ -212,6 +206,12 @@ class Polytope : public ContSet {
     /// A box as a polytope: the rows x <= sup and -x <= -inf of the bounded sides.
     /// A box of matrix bounds or without a point is refused.
     explicit Polytope(const Interval &I);
+
+    /// The empty set as a polytope: the same as empty(n).
+    explicit Polytope(const EmptySet &E);
+
+    /// The whole space as a polytope: the same as inf(n).
+    explicit Polytope(const Fullspace &F);
 
     /// The polytope that holds a polynomial zonotope.
     explicit Polytope(const PolyZonotope &poly);

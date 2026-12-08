@@ -1,17 +1,19 @@
-// isequal - whether a set is the empty set of the same dimension, as CORA's emptySet.isequal
+// isequal - whether a set is the empty set of the same dimension
 //
-// Another dimension gives false, as CORA (no error).
+// A set of another dimension is not equal (false, no error).
 //
 // Syntax:
-//           bool b = E.isequal(S);
-//           bool b = E.isequal(S, tol);
+//           b = E.isequal(S);
+//           b = E.isequal(S, tol);
 //
 // Inputs:
+//           E - the empty set of dimension n
 //           S - a set
-//           tol - nonnegative, default: the repository tolerance; relaxes nothing here
+//           tol - nonnegative; checked, changes nothing; default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
-//           b - true if S is empty and has the dimension of E
+//           b - whether S is empty and has dimension n
 //
 // See also: contains, Interval::isequal
 

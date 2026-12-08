@@ -1,13 +1,15 @@
-// center - the center of the empty set, as CORA's emptySet.center
+// center - the center of the empty set
+//
+// No point is the center: the result is NaN in every coordinate, as for the empty box.
 //
 // Syntax:
-//           Tensor c = E.center();
+//           c = E.center();
 //
 // Inputs:
-//           -
+//           E - the empty set of dimension n
 //
 // Outputs:
-//           c - NaN (n): no point is the center, as the empty box (CORA's is (n, 0))
+//           c - NaN, center (n)
 //
 // See also: Interval::center, rand_point
 

@@ -1,12 +1,15 @@
-// generate_random - a random whole space, as CORA's fullspace.generateRandom
+// generate_random - a random whole space
+//
+// The set has no random data but its dimension: the given one, or a random integer in 1..10 drawn
+// from rng. Raises Error::wrong_value if the given dimension is negative.
 //
 // Syntax:
 //           F = Fullspace::generate_random(rng);
-//           F = Fullspace::generate_random(rng, 3);
+//           F = Fullspace::generate_random(rng, n);
 //
 // Inputs:
-//           rng - random numbers (its seed makes the result repeatable)
-//           dimension - >= 0 (CORA's 'Dimension'); default: a random integer in 1..10, as randi(10)
+//           rng - the generator of the random numbers; its seed makes the result repeatable
+//           n - the dimension, an integer >= 0; default: a random integer in 1..10
 //
 // Outputs:
 //           F - the whole space of n dimensions

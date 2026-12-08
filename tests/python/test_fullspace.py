@@ -27,6 +27,7 @@
 # CORA: contSet/@fullspace/mtimes.m
 # CORA: contSet/@fullspace/not.m
 # CORA: contSet/@fullspace/plus.m
+# CORA: contSet/@fullspace/polytope.m
 # CORA: contSet/@fullspace/project.m
 # CORA: contSet/@fullspace/projectHighDim_.m
 # CORA: contSet/@fullspace/radius.m
@@ -59,6 +60,12 @@ class Construction(unittest.TestCase):
             cora.sets.Fullspace(-1)
         with self.assertRaises(cora.errors.WrongValue):
             cora.sets.Fullspace.inf(-1)
+
+    def test_polytope(self):
+        # the whole space as a polytope
+        P = cora.sets.Fullspace(3).polytope()
+        self.assertEqual(P.dim, 3)
+        self.assertTrue(P.representsa("fullspace"))
 
     def test_center_and_interval(self):
         self.assertEqual(cora.sets.Fullspace(3).center.tolist(), [0.0, 0.0, 0.0])

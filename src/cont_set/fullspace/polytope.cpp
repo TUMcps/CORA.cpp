@@ -1,16 +1,15 @@
-// polytope - the whole space as a polytope, as CORA's fullspace.polytope
+// polytope - the whole space as a polytope
 //
 // Syntax:
-//           Polytope P(F);
-//           // CORA: P = polytope(F)
+//           P = F.polytope();
 //
 // Inputs:
-//           F - the whole space of n dimensions
+//           F - the whole space of dimension n
 //
 // Outputs:
-//           P - Polytope::inf(n)
+//           P - the polytope without constraints of dimension n, Polytope::inf(n)
 //
-// See also: Polytope::inf
+// See also: Polytope::inf, Polytope::Polytope
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
@@ -30,7 +29,13 @@ namespace cora::sets {
 
 // ===========================================  MAIN  =========================================== //
 
-Polytope::Polytope(const Fullspace &F) : Polytope(Polytope::inf(F.dim())) {}
+Polytope Fullspace::polytope() const {
+    // check inputs
+    InputChecks checks;
+
+    // 1. the polytope of the same dimension
+    return Polytope::inf(n_);
+}
 
 } // namespace cora::sets
 

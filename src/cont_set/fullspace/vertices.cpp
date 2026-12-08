@@ -1,16 +1,15 @@
-// vertices - the vertices of the whole plane, as CORA's fullspace.vertices_
+// vertices - the vertices of the whole plane
 //
-// As CORA takes the vertices of interval(fs). R^0 is refused (Error::not_supported), as CORA
-// does.
+// The vertices of the box (-Inf, Inf)^2. R^0 has no box (Error::out_of_domain).
 //
 // Syntax:
 //           V = F.vertices();
 //
 // Inputs:
-//           -
+//           F - the whole space of dimension 2
 //
 // Outputs:
-//           V - the four corners of the unbounded box (+-Inf, +-Inf)
+//           V - the four corners (+-Inf, +-Inf)
 //
 // See also: vertices_3d, Interval::vertices
 

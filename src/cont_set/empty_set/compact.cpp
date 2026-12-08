@@ -1,16 +1,20 @@
-// compact - the empty set is its own compact form, as CORA's contSet.compact does for it
+// compact - the minimal representation of the empty set
+//
+// The empty set has no redundant data: the result is the set itself, and the arguments are not
+// read.
 //
 // Syntax:
-//           Set R = S.compact();
-//           Set R = S.compact(method);
-//           Set R = S.compact(method, tol);
+//           R = E.compact();
+//           R = E.compact(method);
+//           R = E.compact(method, tol);
 //
 // Inputs:
-//           method - a string; optional
-//           tol - a tolerance; optional
+//           E - the empty set
+//           method - any string; ignored
+//           tol - a tolerance; ignored
 //
 // Outputs:
-//           R - the set itself; method and tol are ignored, as CORA returns before reading them
+//           R - the set E
 //
 // See also: ContSet::compact
 

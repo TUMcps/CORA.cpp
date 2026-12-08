@@ -1,10 +1,12 @@
-// inf - the whole space of n dimensions, as CORA's fullspace.Inf
+// inf - the whole space of n dimensions
+//
+// Raises Error::wrong_value if n is negative.
 //
 // Syntax:
-//           Fullspace F = Fullspace::inf(n);
+//           F = Fullspace::inf(n);
 //
 // Inputs:
-//           n - dimension, an integer >= 0
+//           n - the dimension, an integer >= 0
 //
 // Outputs:
 //           F - R^n
