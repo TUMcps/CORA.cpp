@@ -6,7 +6,7 @@
 // Inputs:
 //           Z - constrained zonotope
 //           P - polytope
-//           c - the center of Z, a vector or a batch
+//           c - the center of Z (n), or a batch (batch..., n)
 //           operation - the name of the operation in the message
 //           single - the message about a batch, after the name of the operation
 //
@@ -36,11 +36,13 @@ namespace cora::sets {
 
 void priv_check_polytope(const ConZonotope &Z, const Polytope &P, const Tensor &c,
                          const char *operation, const char *single) {
+    // 1. the polytope has the dimension of the set
     if (!(P.dim() == Z.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string(operation) + ": the sets differ in dimension, " +
                       std::to_string(Z.dim()) + " and " + std::to_string(P.dim()));
     }
+    // 2. the set is a single one: the center is a vector, not a batch
     if (!(c.ndim() == 1)) {
         CORA_FAIL(Error::not_supported, std::string(operation) + ": " + single);
     }

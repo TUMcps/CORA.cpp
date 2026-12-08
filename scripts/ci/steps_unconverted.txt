@@ -68,15 +68,6 @@ src/cont_dynamics/nonlinear_sys/private/priv_tune_adaptive.cpp
 src/cont_dynamics/nonlinear_sys_dt/private/priv_go.cpp
 src/cont_dynamics/nonlinear_sys_dt/private/priv_identify.cpp
 src/cont_dynamics/nonlinear_sys_dt/private/priv_lin_reach.cpp
-src/cont_set/con_poly_zono/private/priv.cpp
-src/cont_set/con_zonotope/private/priv_blocks.cpp
-src/cont_set/con_zonotope/private/priv_check_data.cpp
-src/cont_set/con_zonotope/private/priv_check_polytope.cpp
-src/cont_set/con_zonotope/private/priv_finite.cpp
-src/cont_set/con_zonotope/private/priv_fourier_motzkin.cpp
-src/cont_set/con_zonotope/private/priv_hull_polygon.cpp
-src/cont_set/con_zonotope/private/priv_linear_programs.cpp
-src/cont_set/con_zonotope/private/priv_vertex_candidates.cpp
 src/cont_set/cont_set/private/priv_coordinate.cpp
 src/cont_set/cont_set/private/priv_dimension_set.cpp
 src/cont_set/cont_set/private/priv_matrix_set.cpp

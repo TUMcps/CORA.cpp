@@ -54,12 +54,8 @@ Outline aux_chain(const std::vector<Point> &points) {
     return chain;
 }
 
-} // namespace
-
-
-// ===========================================  MAIN  =========================================== //
-
-Outline priv_hull_polygon(const Tensor &V) {
+/// The points of V (2, K) as pairs, sorted by x then y, each once.
+std::vector<Point> aux_sorted_points(const Tensor &V) {
     const std::vector<double> x = V.data();
     const std::size_t K = x.size() / 2;
     std::vector<Point> points(K);
@@ -68,15 +64,29 @@ Outline priv_hull_polygon(const Tensor &V) {
     }
     std::sort(points.begin(), points.end());
     points.erase(std::unique(points.begin(), points.end()), points.end());
+    return points;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+Outline priv_hull_polygon(const Tensor &V) {
+    // 1. the points sorted by x then y, each once
+    std::vector<Point> points = aux_sorted_points(V);
+    // 2. a point or a segment is its own hull
     if (points.size() <= 2) {
         return points;
     }
-    // the lower chain from the left to the right, the upper chain back
+    // 3. the lower chain from the left to the right, without its last point
     Outline hull = aux_chain(points);
     hull.pop_back();
+    // 4. the upper chain back from the right to the left, without its last point
     std::reverse(points.begin(), points.end());
     Outline upper = aux_chain(points);
     upper.pop_back();
+    // 5. the lower chain followed by the upper one: the hull counter-clockwise
     hull.insert(hull.end(), upper.begin(), upper.end());
     return hull;
 }

@@ -3,8 +3,8 @@
 // x has |x|_inf <= 1 and A x = b, the fixed factors at +-1; each point appears once and K = 0 for
 // an empty set. A vertex of the set is among them, and a convex set contains the set if it
 // contains them; they are not all vertices. Error::not_supported beyond
-// numerics::kVertexCandidates bases (CORA enumerates the vertices of the polytope of the factors
-// instead).
+// numerics::kVertexCandidates bases (listing the vertices of the polytope of the factors would be
+// the alternative).
 //
 // Syntax:
 //           Tensor V = priv_vertex_candidates(cz);
@@ -182,88 +182,104 @@ double aux_count(int64_t m, int64_t r) {
     return count;
 }
 
-} // namespace
-
-
-// ===========================================  MAIN  =========================================== //
 
 // Candidates --------------------------------------------------------------------------------------
 
-Tensor priv_vertex_candidates(const ConZonotope &cz) {
-    // the constraints in echelon form: rank independent rows, and whether the rest is consistent
-    const HostConZonotope H = priv_host_con_zonotope(cz);
-    const int64_t m = H.m;
-    const Echelon e = aux_echelon(H);
-    if (!e.consistent) {
-        return cz.c().expand_dims(-1).zeros_like({H.n, 0});
-    }
+/// The r x r matrix of the columns `basic` of the rows R (r x m, row-major) of the echelon form.
+std::vector<double> aux_basis_matrix(const Echelon &e, const std::vector<int64_t> &basic,
+                                     int64_t m) {
     const int64_t r = e.rank;
-    if (aux_count(m, r) > double(numerics::kVertexCandidates)) {
-        CORA_FAIL(Error::not_supported,
-                  "vertices: the set has too many bases (more than 2^20) to list its vertices");
+    std::vector<double> B(std::size_t(r * r));
+    for (int64_t i = 0; i < r; ++i) {
+        for (int64_t k = 0; k < r; ++k) {
+            B[i * r + k] = e.R[i * m + basic[k]];
+        }
     }
+    return B;
+}
+
+/// The factors of {0, ..., m-1} that are not in the sorted `basic`.
+std::vector<int64_t> aux_others(const std::vector<int64_t> &basic, int64_t m) {
+    std::vector<int64_t> others;
+    for (int64_t j = 0; j < m; ++j) {
+        if (!std::binary_search(basic.begin(), basic.end(), j)) {
+            others.push_back(j);
+        }
+    }
+    return others;
+}
+
+/// Adds to `points` (rows of m factors) every sign vector for the `others` factors, the basic
+/// ones solved from the factors (B, perm) of their columns, each point once and inside the box.
+void aux_sign_vectors(const Echelon &e, const std::vector<int64_t> &basic,
+                      const std::vector<int64_t> &others, const std::vector<double> &B,
+                      const std::vector<int64_t> &perm, int64_t m,
+                      std::set<std::vector<int64_t>> &seen, std::vector<double> &points) {
+    const int64_t r = e.rank;
+    for (int64_t mask = 0; mask < (int64_t{1} << others.size()); ++mask) {
+        // the sign vector fixes the other factors at +-1; solve for the basic ones
+        std::vector<double> x(std::size_t(m), 0.0), rhs = e.d;
+        for (std::size_t k = 0; k < others.size(); ++k) {
+            x[others[k]] = ((mask >> k) & 1) ? 1.0 : -1.0;
+            for (int64_t i = 0; i < r; ++i) {
+                rhs[i] -= e.R[i * m + others[k]] * x[others[k]];
+            }
+        }
+        const std::vector<double> xb = aux_lu_solve(B, perm, rhs, r);
+        bool inside = true;
+        for (int64_t k = 0; k < r; ++k) {
+            inside = inside && std::abs(xb[k]) <= 1.0 + numerics::kSimplexFeasible;
+            x[basic[k]] = std::clamp(xb[k], -1.0, 1.0);
+        }
+        std::vector<int64_t> key(static_cast<std::size_t>(m));
+        for (int64_t j = 0; j < m; ++j) {
+            key[j] = std::llround(x[j] / numerics::kCornerMerge);
+        }
+        if (inside && seen.insert(key).second) {
+            points.insert(points.end(), x.begin(), x.end());
+        }
+    }
+}
+
+/// Moves `basic` to the next r-subset of {0, ..., m-1} in lexicographic order; false after the
+/// last.
+bool aux_next_subset(std::vector<int64_t> &basic, int64_t m, int64_t r) {
+    int64_t k = r - 1;
+    while (k >= 0 && basic[k] == m - r + k) {
+        --k;
+    }
+    if (k < 0) {
+        return false;
+    }
+    ++basic[k];
+    for (int64_t j = k + 1; j < r; ++j) {
+        basic[j] = basic[j - 1] + 1;
+    }
+    return true;
+}
+
+/// The factor vectors of the candidates, m values per point, one after the other: every set of r
+/// factors that the constraints determine, with every sign vector for the others.
+std::vector<double> aux_factor_vectors(const Echelon &e, int64_t m) {
+    const int64_t r = e.rank;
     std::set<std::vector<int64_t>> seen;
     std::vector<double> points;
-    // every set B of r factors that the constraints determine, every sign vector for the others
     std::vector<int64_t> basic(static_cast<std::size_t>(r)), perm;
     std::iota(basic.begin(), basic.end(), int64_t{0});
-    for (bool more = true; more;) {
+    do {
         // the columns of the basic factors, factored once for all sign vectors
-        std::vector<double> B(std::size_t(r * r));
-        for (int64_t i = 0; i < r; ++i) {
-            for (int64_t k = 0; k < r; ++k) {
-                B[i * r + k] = e.R[i * m + basic[k]];
-            }
-        }
-        std::vector<int64_t> others;
-        for (int64_t j = 0; j < m; ++j) {
-            if (!std::binary_search(basic.begin(), basic.end(), j)) {
-                others.push_back(j);
-            }
-        }
+        std::vector<double> B = aux_basis_matrix(e, basic, m);
+        const std::vector<int64_t> others = aux_others(basic, m);
         // a singular set of columns is no basis
         if (aux_lu(B, perm, r)) {
-            for (int64_t mask = 0; mask < (int64_t{1} << others.size()); ++mask) {
-                // the sign vector fixes the other factors at +-1; solve for the basic ones
-                std::vector<double> x(std::size_t(m), 0.0), rhs = e.d;
-                for (std::size_t k = 0; k < others.size(); ++k) {
-                    x[others[k]] = ((mask >> k) & 1) ? 1.0 : -1.0;
-                    for (int64_t i = 0; i < r; ++i) {
-                        rhs[i] -= e.R[i * m + others[k]] * x[others[k]];
-                    }
-                }
-                const std::vector<double> xb = aux_lu_solve(B, perm, rhs, r);
-                bool inside = true;
-                for (int64_t k = 0; k < r; ++k) {
-                    inside = inside && std::abs(xb[k]) <= 1.0 + numerics::kSimplexFeasible;
-                    x[basic[k]] = std::clamp(xb[k], -1.0, 1.0);
-                }
-                std::vector<int64_t> key(static_cast<std::size_t>(m));
-                for (int64_t j = 0; j < m; ++j) {
-                    key[j] = std::llround(x[j] / numerics::kCornerMerge);
-                }
-                if (inside && seen.insert(key).second) {
-                    points.insert(points.end(), x.begin(), x.end());
-                }
-            }
+            aux_sign_vectors(e, basic, others, B, perm, m, seen, points);
         }
-        // the next r-subset of {0, ..., m-1} in lexicographic order
-        int64_t k = r - 1;
-        while (k >= 0 && basic[k] == m - r + k) {
-            --k;
-        }
-        more = k >= 0;
-        if (more) {
-            ++basic[k];
-            for (int64_t j = k + 1; j < r; ++j) {
-                basic[j] = basic[j - 1] + 1;
-            }
-        }
-    }
-    // without factors the set is its center
-    if (m == 0) {
-        return cz.c().expand_dims(-1);
-    }
+    } while (aux_next_subset(basic, m, r));
+    return points;
+}
+
+/// The images c + G x of the factor vectors x (m values per point) as columns (n, K).
+Tensor aux_images(const ConZonotope &cz, const std::vector<double> &points, int64_t m) {
     const int64_t count = int64_t(points.size()) / m;
     // one factor vector per row of `points`: transpose into columns (m, K)
     std::vector<double> X(points.size());
@@ -274,6 +290,37 @@ Tensor priv_vertex_candidates(const ConZonotope &cz) {
     }
     return cz.c().expand_dims(-1) + cz.generators().matrix_transpose().matmul(
                                         Tensor::like(cz.c().expand_dims(-1), X, {m, count}));
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+// Candidates --------------------------------------------------------------------------------------
+
+Tensor priv_vertex_candidates(const ConZonotope &cz) {
+    // 1. the set and its linear programs on the host
+    const HostConZonotope H = priv_host_con_zonotope(cz);
+    // 2. the constraints in echelon form: rank independent rows, and whether the rest is consistent
+    const Echelon e = aux_echelon(H);
+    // 3. inconsistent constraints: the set is empty, without candidates
+    if (!e.consistent) {
+        return cz.c().expand_dims(-1).zeros_like({H.n, 0});
+    }
+    // 4. too many bases to enumerate
+    if (aux_count(H.m, e.rank) > double(numerics::kVertexCandidates)) {
+        CORA_FAIL(Error::not_supported,
+                  "vertices: the set has too many bases (more than 2^20) to list its vertices");
+    }
+    // 5. the factor vectors x: every basis of the constraints with every sign vector for the others
+    const std::vector<double> points = aux_factor_vectors(e, H.m);
+    // 6. without factors the set is its center
+    if (H.m == 0) {
+        return cz.c().expand_dims(-1);
+    }
+    // 7. the points c + G x
+    return aux_images(cz, points, H.m);
 }
 
 } // namespace cora::sets
