@@ -1,20 +1,27 @@
-// mask - what a predicate answers for a batch of sets: one flag per member (#163)
+// mask - the answer of a predicate for a batch of sets, one flag per member
 //
-// A predicate on a batch (contains, is_intersecting, isequal, is_full_dim, is_bounded) says which
-// members have the property, by a mask of the batch shape (0-d for one set). As in NumPy, a Mask
-// converts to bool only for exactly one member (a call on one set); for more it throws, and
-// a batch is tested by all() or any().
+// The predicates on a batch (contains, is_intersecting, isequal, is_full_dim, is_bounded) return a
+// mask of the batch shape, 0-d for one set. As in NumPy, a mask converts to bool only if it has
+// exactly one member; for a batch, all() says whether every member has the property (true without
+// members) and any() whether some member has it (false without members). Raises Error::wrong_value
+// if a mask of several or no members is converted to bool.
 //
 // Syntax:
+//           Mask m(flags);
+//           Mask m(answer, like);
 //           Mask m = I.contains(p);
-//           bool one = m;
-//           bool every = m.all();
-//           Tensor flags = m.tensor();
+//
+// Inputs:
+//           flags - one flag per member (...), 0 or 1
+//           answer - the answer for one set
+//           like - a tensor of any shape that gives the backend, the device and the dtype
+//           I - a set
+//           p - points (..., n)
 //
 // Outputs:
-//           tensor - 1 for a member that has the property, else 0, of the batch shape
+//           m - the mask; m.tensor() holds 1 for a member that has the property, else 0
 //
-// See also: cont_set/empty_mask.h
+// See also: EmptyMask, Interval::contains
 
 // Authors:       Claude Opus 5.5
 // Written:       22-November-2026

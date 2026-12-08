@@ -51,7 +51,6 @@ include/cora/nn/train/optimizer.h
 include/cora/nn/train/options.h
 include/cora/nn/train/train.h
 include/cora/nn/train/trainer.h
-include/cora/specification/specification.h
 src/cont_dynamics/lin_param_sys/init_reach.cpp
 src/cont_dynamics/lin_param_sys/lin_param_sys.cpp
 src/cont_dynamics/lin_param_sys/post.cpp
