@@ -1,15 +1,16 @@
-// unite - the union of two polygons, as CORA's or
+// unite - the union of two polygons
 //
-// The pieces of both, nothing computed (CORALean's Polygon.or).
+// The pieces of both polygons; nothing is computed.
 //
 // Syntax:
-//           Polygon U = pgon.unite(S);
+//           U = pgon.unite(S);
 //
 // Inputs:
+//           pgon - a polygon
 //           S - a polygon
 //
 // Outputs:
-//           U - the union
+//           U - the polygon of the pieces of both
 //
 // See also: intersect, set_difference
 

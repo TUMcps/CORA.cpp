@@ -1,15 +1,16 @@
-// display - the text of a polygon, as CORA's display
+// display - the text that describes a polygon
 //
-// The dimension, the number of pieces and the vertices of each.
+// The dimension, the number of pieces and the vertices of each piece.
 //
 // Syntax:
-//           std::string text = pgon.display();
+//           text = pgon.display();
+//           std::cout << pgon;
 //
 // Inputs:
-//           -
+//           pgon - a polygon
 //
 // Outputs:
-//           text - the description
+//           text - the class name, the dimension 2, the number of pieces and the vertices of each
 //
 // See also: pieces
 

@@ -1,20 +1,20 @@
-// plus - the Minkowski sum of a polygon with a polygon or a point, as CORA's plus and minus
+// plus - the Minkowski sum of a polygon with a polygon or a point
 //
-// With a polygon: every pair of pieces, this one's outer, summed vertex by vertex, k1 k2
-// vertices each (CORALean's Polygon.plus, VPolytope.plus). With a point: every vertex shifted,
-// which is minus(-p) (CORALean's Polygon.minus, the sum with the piece {-p}).
+// With a polygon: every pair of pieces is summed vertex by vertex, k1 k2 vertices for pieces of k1
+// and k2 vertices. With a point: every vertex is shifted by it; ContSet::minus(p) is the sum with
+// -p. Raises Error::dimension_mismatch if the point has not two entries.
 //
 // Syntax:
-//           Polygon R = pgon.plus(S);
-//           Polygon R = pgon.plus(p);
-//           Set R = pgon.minus(p);
+//           R = pgon.plus(S);
+//           R = pgon.plus(p);
 //
 // Inputs:
+//           pgon - a polygon
 //           S - a polygon
 //           p - a point (2)
 //
 // Outputs:
-//           R - the sum
+//           R - the sum, a polygon
 //
 // See also: unite, linear_map
 

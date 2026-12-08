@@ -1,16 +1,17 @@
-// isequal - whether two polygons are the same region, as CORA's isequal
+// isequal - whether two polygons are the same region
 //
-// Every piece of each lies in a piece of the other, all its vertices in a vertex triangle
-// (CORALean's Polygon.isequalPieces). true means the same region; a piece covered only by
-// several pieces of the other gives false. CORA compares the boundary vertices.
+// True if every piece of each polygon lies in a piece of the other, all its vertices in one vertex
+// triangle. A piece that only several pieces of the other cover together gives false, so false does
+// not say that the regions differ. Only tol = 0 is available (Error::not_supported otherwise).
 //
 // Syntax:
-//           bool b = pgon.isequal(S);
-//           bool b = pgon.isequal(S, tol);
+//           b = pgon.isequal(S);
+//           b = pgon.isequal(S, tol);
 //
 // Inputs:
+//           pgon - a polygon
 //           S - a polygon
-//           tol - only 0 (default: unset)
+//           tol - only 0 is available; default: unset
 //
 // Outputs:
 //           b - whether the pieces cover each other
@@ -24,6 +25,7 @@
 
 // CORA authors: Mark Wetzlinger
 // CORA: contSet/@polygon/isequal.m
+// CORALean: ContSet/Polygon/Float/Operations/IsequalPieces.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -1,17 +1,16 @@
-// split_into_convex_sets - the convex pieces of a polygon, as CORA's splitIntoConvexSets
+// split_into_convex_sets - the convex pieces of a polygon
 //
-// The stored pieces (CORALean's Polygon.splitIntoConvexSets): convex, and their union is the
-// polygon. CORA merges the triangles of its polyshape greedily, which the boundary
-// constructor does too.
+// The stored pieces: each is convex and their union is the polygon. A polygon built from a boundary
+// has the pieces that the boundary was cut into (ear clipping, merged greedily).
 //
 // Syntax:
-//           std::vector<Polytope> pieces = pgon.split_into_convex_sets();
+//           pieces = pgon.split_into_convex_sets();
 //
 // Inputs:
-//           -
+//           pgon - a polygon
 //
 // Outputs:
-//           pieces - vertex polytopes (k, 2)
+//           pieces - the convex pieces as vertex polytopes (k, 2)
 //
 // See also: pieces, triangulation
 
@@ -22,6 +21,7 @@
 
 // CORA authors: Niklas Kochdumper
 // CORA: contSet/@polygon/splitIntoConvexSets.m
+// CORALean: ContSet/Polygon/Float/Operations/SplitIntoConvexSets.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

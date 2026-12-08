@@ -1,16 +1,15 @@
-// triangulation - triangles that cover a polygon without overlap, as CORA's triangulation
+// triangulation - triangles that cover a polygon without overlap
 //
-// The pieces made disjoint, each part cut into the fan of its first vertex. CORALean's
-// triangulation is every vertex triple of every piece, a cover with overlaps.
+// The pieces are made disjoint, then each part is cut into the fan of its first vertex.
 //
 // Syntax:
-//           std::vector<Polytope> T = pgon.triangulation();
+//           T = pgon.triangulation();
 //
 // Inputs:
-//           -
+//           pgon - a polygon
 //
 // Outputs:
-//           T - vertex polytopes (3, 2), counter-clockwise
+//           T - the triangles as vertex polytopes (3, 2), counter-clockwise
 //
 // See also: split_into_convex_sets, volume
 

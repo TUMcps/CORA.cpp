@@ -1,16 +1,16 @@
-// interval - the box of a polygon, as CORA's interval
+// interval - the box of a polygon
 //
-// The hull of the pieces' boxes (CORALean's Polygon.interval): every piece's box by
-// Polytope::interval, joined by CORALean's minimum and maximum; no piece gives the empty box.
+// The union of the boxes of the pieces, each by Polytope::interval, combined from the last piece to
+// the first; a polygon without piece gives the empty box.
 //
 // Syntax:
-//           Interval I = pgon.interval();
+//           I = pgon.interval();
 //
 // Inputs:
-//           -
+//           pgon - a polygon
 //
 // Outputs:
-//           I - the smallest box (2)
+//           I - the smallest box that holds the polygon, of dimension 2
 //
 // See also: Polytope::interval, center
 
@@ -21,6 +21,7 @@
 
 // CORA authors: Niklas Kochdumper
 // CORA: contSet/@polygon/interval.m
+// CORALean: ContSet/Polygon/Float/Operations/IntervalOfList.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -39,8 +40,8 @@ namespace cora::sets {
 
 namespace {
 
-/// The bounds of the union of the pieces' boxes, CORALean's intervalOfList: box_0 or (box_1 or
-/// (... or box_last)), from the last piece.
+/// The bounds of the union of the pieces' boxes: box_0 or (box_1 or (... or box_last)), from the
+/// last piece.
 std::pair<std::vector<double>, std::vector<double>>
 aux_bounds(const std::vector<Polytope> &pieces) {
     const Interval last = pieces.back().interval();

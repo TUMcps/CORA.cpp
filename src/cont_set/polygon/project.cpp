@@ -1,16 +1,18 @@
-// project - a polygon at two of its coordinates, or one, as CORA's project
+// project - a polygon at one or two of its coordinates
 //
-// Two coordinates: every piece read at dims (CORALean's Polygon.project, Polytope::project),
-// a swap or the same set. One coordinate: the interval hull of that coordinate, as CORA.
+// Two coordinates: every piece is read at dims (Polytope::project), a swap or the same polygon. One
+// coordinate: the interval hull of that coordinate. Raises Error::dimension_mismatch for another
+// number of coordinates.
 //
 // Syntax:
-//           Set R = pgon.project({1, 0});
+//           R = pgon.project(dims);
 //
 // Inputs:
-//           dims - one or two coordinates (0-based)
+//           pgon - a polygon
+//           dims - one or two coordinates, 0-based
 //
 // Outputs:
-//           R - a polygon, or an interval for one coordinate
+//           R - a polygon for two coordinates, an interval for one
 //
 // See also: interval, linear_map
 

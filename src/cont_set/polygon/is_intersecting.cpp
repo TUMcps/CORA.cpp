@@ -1,17 +1,19 @@
-// is_intersecting - whether two polygons meet, as CORA's isIntersecting_
+// is_intersecting - whether two polygons meet
 //
-// False only if every pair of pieces is strictly separated along the normal (d1, -d0) of a
-// difference d of two vertices of either piece (CORALean's Polygon.isDisjoint: the support
-// bounds of the two pieces along it). All edges are among the differences, so convex pieces
-// that do not meet are always separated; touching pieces meet.
+// False only if every pair of pieces is strictly separated along the normal (d1, -d0) of the
+// difference d of two vertices of either piece, by comparing the bounds of the support of both
+// pieces along it. All edges are among these differences, so convex pieces that do not meet are
+// always separated; touching pieces meet. Only tol = 0 is available (Error::not_supported
+// otherwise).
 //
 // Syntax:
-//           bool b = pgon.is_intersecting(S);
-//           bool b = pgon.is_intersecting(S, tol);
+//           b = pgon.is_intersecting(S);
+//           b = pgon.is_intersecting(S, tol);
 //
 // Inputs:
+//           pgon - a polygon
 //           S - a polygon
-//           tol - only 0 (default: unset)
+//           tol - only 0 is available; default: unset
 //
 // Outputs:
 //           b - whether the polygons share a point
@@ -25,6 +27,7 @@
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
 // CORA: contSet/@polygon/isIntersecting_.m
+// CORALean: ContSet/Polygon/Float/Operations/IsDisjoint.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

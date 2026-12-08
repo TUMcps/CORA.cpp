@@ -1,17 +1,18 @@
-// set_difference - the difference of two polygons, as CORA's subtract and mldivide
+// set_difference - the difference of two polygons
 //
-// The pieces made disjoint, each minus every piece of S in turn, each step one part per edge
-// of the subtracted hull (priv_minus_piece): disjoint convex parts, the closure of the difference.
-// CORALean cuts the pieces to boxes instead.
+// The pieces of the polygon are made disjoint, then each is cut by every piece of S in turn: a step
+// leaves one convex part per edge of the subtracted hull (priv_minus_piece). The parts are disjoint
+// and convex; the result is the closure of the difference.
 //
 // Syntax:
-//           Polygon R = pgon.set_difference(S);
+//           R = pgon.set_difference(S);
 //
 // Inputs:
+//           pgon - a polygon
 //           S - a polygon
 //
 // Outputs:
-//           R - the points of this polygon not inside S
+//           R - the points of pgon that are not inside S
 //
 // See also: intersect, priv_minus_piece
 

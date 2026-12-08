@@ -1,17 +1,19 @@
-// support_function - the support function of a polygon, as CORA's supportFunc_
+// support_function - the support function of a polygon
 //
-// The largest of the pieces' bounds of d . x (CORALean's Polygon.boundDot: the fold of
-// maximum over the pieces, seeded with the first piece's), each the largest d . v over the
-// vertices; -Inf for no piece (CORALean has 0 there, as no set is bounded).
+//           rho(d) = max { d'x | x in pgon }
+//
+// The largest of the bounds of d'x over the pieces, each the largest d'v over its vertices; -Inf
+// for a polygon without piece.
 //
 // Syntax:
-//           Tensor s = pgon.support_function(d);
+//           rho = pgon.support_function(d);
 //
 // Inputs:
+//           pgon - a polygon
 //           d - the direction (2)
 //
 // Outputs:
-//           s - max_{x in pgon} d'x, a number
+//           rho - the support function value, a number ()
 //
 // See also: interval, priv_bound_dot
 
@@ -22,6 +24,7 @@
 
 // CORA authors: Tobias Ladner
 // CORA: contSet/@polygon/supportFunc_.m
+// CORALean: ContSet/Polygon/Float/Operations/BoundDot.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

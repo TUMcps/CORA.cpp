@@ -1,22 +1,35 @@
-// polygon - the constructors of a polygon, checked, as CORA's polygon
+// polygon - the class of polygons, possibly non-convex regions of the plane
 //
-// From convex pieces (CORALean's Polygon.ofPieces), or from a boundary as CORA's polygon(V): the
-// boundary is split into convex pieces (priv_convex_split), one region per run of rows between
-// NaN rows. CORA reads a region inside another as a hole; CORA.cpp refuses nested boundaries
-// (not ported). A halfspace piece is held by its vertices (its outline).
+//           G = P_1 u ... u P_k,  P_i convex polygons in R^2
+//
+// A list of convex pieces, each a Polytope in vertex form (p, 2), whose union is the region. A
+// boundary is cut into convex pieces. The maps, sums and predicates act on the pieces and are
+// conservative where noted (convexity, equality); the Boolean operations, the area and the centroid
+// clip the pieces exactly up to rounding. Immutable and not a batch. Holes are not available (a
+// region inside another is refused), nor compact, removeCollinearPoints, minkDiff, quadMap,
+// hausdorffDist, enclosePoints, expandBoundaries and generateRandom.
 //
 // Syntax:
-//           Polygon pgon({P1, P2});
+//           Polygon pgon(pieces);
 //           Polygon pgon(V);
+//           Polygon pgon = Polygon::from(S);
+//           Polygon pgon = Polygon::empty();
+//           Polygon pgon = Polygon::empty(n);
 //
 // Inputs:
-//           pieces - polytopes of two dimensions, bounded, not a batch
-//           V - the boundary (p, 2), one vertex per row, NaN rows between regions
+//           pieces - convex polytopes of two dimensions, bounded, none a batch; a halfspace
+//             polytope is kept by its vertices; none: the empty polygon
+//           V - the boundary (p, 2), one vertex per row, in either orientation; NaN rows separate
+//             regions; a convex boundary is one piece, a simple non-convex one is cut into convex
+//             pieces (ear clipping, merged greedily)
+//           S - a set of dimension 2, bounded, not a batch
+//           n - the dimension, 2
 //
 // Outputs:
-//           pgon - the polygon
+//           pgon - the union of the pieces; the region inside the boundary; the region of the
+//             outline of S, cut into convex pieces if S is not convex; the empty polygon (no piece)
 //
-// See also: empty, from, priv_convex_split
+// See also: cora/cont_set/polytope/polytope.h, cora/cont_set/cont_set.h
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026

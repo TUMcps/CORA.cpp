@@ -1,13 +1,16 @@
-// is_full_dim - whether a polygon has an interior, as CORA's isFullDim
+// is_full_dim - whether a polygon has an interior
 //
-// Some piece has three distinct vertices whose orientation is nonzero (CORALean's
-// Polygon.isFullDim, the six products of orientBounds). tol is not used, as in CORALean.
+// True if some piece has three distinct vertices whose orientation is nonzero (a triangle with
+// area). The tolerance is not used.
 //
 // Syntax:
-//           bool b = pgon.is_full_dim();
+//           b = pgon.is_full_dim();
+//           b = pgon.is_full_dim(tol);
 //
 // Inputs:
-//           tol - not used
+//           pgon - a polygon
+//           tol - nonnegative; checked, changes nothing; default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
 //           b - whether some piece has an area
@@ -21,6 +24,7 @@
 
 // CORA authors: Tobias Ladner
 // CORA: contSet/@polygon/isFullDim.m
+// CORALean: ContSet/Polygon/Float/Operations/IsFullDim.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

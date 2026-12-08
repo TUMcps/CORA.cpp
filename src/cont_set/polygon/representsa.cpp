@@ -1,18 +1,21 @@
-// representsa - whether a polygon is also a set of another type, as CORA's representsa_
+// representsa - whether a polygon is also a set of another class
 //
-// emptySet: no piece has a vertex (CORALean Polygon.representsaEmptySet); polygon: always.
-// The other types are not ported.
+// The empty set if no piece has a vertex; a polygon always. Any other type raises
+// Error::not_supported.
 //
 // Syntax:
-//           bool b = pgon.representsa("emptySet");
-//           bool b = pgon.representsa("emptySet", tol);
+//           b = pgon.representsa(type);
+//           b = pgon.representsa(type, tol);
 //
 // Inputs:
-//           type - "emptySet" or "polygon"
+//           pgon - a polygon
+//           type - the class to compare with:
+//             "emptySet"   no piece has a vertex
+//             "polygon"    always
 //           tol - not used
 //
 // Outputs:
-//           b - whether the polygon is of that type
+//           b - whether the polygon is of that class
 //
 // See also: empty
 
@@ -23,6 +26,7 @@
 
 // CORA authors: Mark Wetzlinger, Tobias Ladner
 // CORA: contSet/@polygon/representsa_.m
+// CORALean: ContSet/Polygon/Float/Operations/RepresentsaEmptySet.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -1,16 +1,17 @@
-// is_convex - whether a polygon is convex, as CORA's isConvex
+// is_convex - whether a polygon is one convex piece
 //
-// No piece, or one piece that holds every piece (CORALean's Polygon.isConvex): then the
-// region is that piece. true means convex; a convex union of several pieces gives false.
+// True for no piece, and for a polygon in which one piece holds every other piece: then the region
+// is that piece. A convex union of several pieces, none of which holds the others, gives false:
+// false does not say that the region is not convex.
 //
 // Syntax:
-//           bool b = pgon.is_convex();
+//           b = pgon.is_convex();
 //
 // Inputs:
-//           -
+//           pgon - a polygon
 //
 // Outputs:
-//           b - whether the polygon is one convex piece
+//           b - whether some piece holds every piece
 //
 // See also: isequal, split_into_convex_sets
 
@@ -21,6 +22,7 @@
 
 // CORA authors: Niklas Kochdumper
 // CORA: contSet/@polygon/isConvex.m
+// CORALean: ContSet/Polygon/Float/Operations/IsConvex.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

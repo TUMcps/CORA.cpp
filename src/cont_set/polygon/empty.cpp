@@ -1,13 +1,14 @@
-// empty - the empty polygon, as CORA's polygon.empty
+// empty - the empty polygon
 //
-// No piece. CORA's polygon is always two-dimensional, so n must be 2.
+// The polygon without a piece. A polygon is two-dimensional, so n must be 2 (Error::wrong_value
+// otherwise).
 //
 // Syntax:
-//           Polygon pgon = Polygon::empty();
-//           Polygon pgon = Polygon::empty(n);
+//           pgon = Polygon::empty();
+//           pgon = Polygon::empty(n);
 //
 // Inputs:
-//           n - the dimension, 2 (default)
+//           n - the dimension, 2 (default 2)
 //
 // Outputs:
 //           pgon - the polygon without a piece

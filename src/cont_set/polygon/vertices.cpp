@@ -1,14 +1,13 @@
-// vertices - the outlines of a polygon, as CORA's vertices_
+// vertices - the outlines of a polygon
 //
-// One counter-clockwise loop per piece, the extreme vertices of the piece (what plot unites);
-// the vertices as stored are pieces(). CORA returns the polyshape boundary. A polygon is
-// two-dimensional, so vertices_3d is refused.
+// One counter-clockwise loop per piece: its extreme vertices. The vertices as stored are pieces().
+// A polygon is two-dimensional, so vertices_3d raises Error::not_supported.
 //
 // Syntax:
-//           std::vector<Outline> loops = pgon.vertices();
+//           loops = pgon.vertices();
 //
 // Inputs:
-//           -
+//           pgon - a polygon
 //
 // Outputs:
 //           loops - the outline of every piece
