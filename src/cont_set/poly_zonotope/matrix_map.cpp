@@ -1,24 +1,28 @@
-// matrix_map - the product of two matrix-valued polynomial zonotopes, as CORA's matMap
+// matrix_map - the product of two matrix-valued polynomial zonotopes
 //
-// Both sets hold a matrix in their coordinates, column by column (n x k and k x m). With
-// [c, G] the center and dependent generators, the product has one generator per pair of them (the
-// first set's the slower index), the matrix product of the two, with the sum of the exponents:
-// exact over the shared factors, the sum over k nested to the right as CORALean's matMulDown. The
-// center is 0 (the pair of the centers is a constant generator). The independent generators of the
-// result are the pairs GI1 x [c2, G2], GI1 x GI2 and [c1, G1] x GI2, in that order, as CORALean's
-// matMap; products of two independent factors are new independent factors, so the result encloses.
-// CORA orders the blocks differently and moves the constant to the center
-// (docs/cora-differences.md).
+// Both sets hold a matrix in their coordinates, column by column: pZ an n x k matrix, S a k x m
+// matrix. With [c, G] the center and the dependent generators, the product has one generator per
+// pair of them (those of pZ the slower index): the matrix product of the two, with the sum of the
+// exponents. This is exact over the shared factors, and the sum over k runs from the last term to
+// the first. The center is 0, since the pair of the centers is a generator of exponent 0. The
+// independent generators are the pairs of GI of pZ with [c, G] of S, of both independent blocks,
+// and of [c, G] of pZ with GI of S, in that order; a product of two independent factors is a new
+// independent factor, so the result encloses. The order of the blocks differs from CORA's, which
+// moves the constant to the center (docs/cora-differences.md).
 //
 // Syntax:
-//           S = pZ1.matrix_map(pZ2, n, k, m);
+//           P = pZ.matrix_map(S, n, k, m);
 //
 // Inputs:
-//           pZ2 - polynomial zonotope of the dimension k * m
-//           n, k, m - the sizes of the matrices: pZ1 has the dimension n * k
+//           pZ - a polynomial zonotope of dimension n * k, an n x k matrix column by column
+//           S - a polynomial zonotope of dimension k * m, a k x m matrix column by column
+//           n - the number of rows of the first matrix, n >= 0
+//           k - the number of columns of the first and rows of the second matrix, k >= 0
+//           m - the number of columns of the second matrix, m >= 0
 //
 // Outputs:
-//           S - polynomial zonotope of the dimension n * m
+//           P - the product, of dimension n * m, an n x m matrix column by column;
+//             Error::wrong_value if a dimension is not as stated
 //
 // See also: linear_map, quad_map
 

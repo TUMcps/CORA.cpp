@@ -1,21 +1,43 @@
-// representsa - whether a polynomial zonotope is also a set of another type, as CORA's representsa_
+// representsa - whether a polynomial zonotope is also a set of another type
 //
-// Judged on the compact set, except "point", which is CORALean's test on the set as it stands
-// (every generator entry zero; "emptySet" is false, a polynomial zonotope is never empty).
-// Decided here: the types that every polynomial zonotope is, the ones
-// none is, "origin", "point", "capsule", "ellipsoid", and "zonotope", "interval" and
-// "parallelotope" through the exponents (each factor in one generator). "conZonotope",
-// "polytope" and "zonoBundle" are answered for dimension 1 and for a zonotope; any other set
-// would need CORA's vertex and cone test (convhulln, linear programs) and is Error::not_supported.
-// The converted set (CORA's second output) is not returned.
+// The set is judged after compact, except for "point", which looks at the set as it stands. The
+// types that every polynomial zonotope is, the ones that none is, "origin", "point", "capsule" and
+// "ellipsoid" are decided. "zonotope", "interval" and "parallelotope" are decided through the
+// exponents: each factor must stand in one generator alone. "conZonotope", "polytope" and
+// "zonoBundle" are answered for dimension 1 and for a set that is a zonotope; for any other set the
+// test needs a vertex and cone computation that is not available (Error::not_supported). The
+// converted set is not returned. A batch is not supported.
 //
 // Syntax:
-//           res = P.representsa(type);
-//           res = P.representsa(type, tol);
+//           res = pZ.representsa(type);
+//           res = pZ.representsa(type, tol);
 //
 // Inputs:
-//           type - CORA's name of a set type
-//           tol - what counts as zero; default: the repository tolerance
+//           pZ - a polynomial zonotope of dimension n, not a batch
+//           type - the class to compare with:
+//             "origin"         a point with center of norm <= tol, or a box of norm <= tol
+//             "point"          every generator entry is zero up to tol, as the set stands
+//             "capsule"        dimension 1, or a point
+//             "ellipsoid"      dimension 1, or a point
+//             "zonotope"       dimension 1, or every factor in one generator alone
+//             "interval"       such a zonotope that is a box, or dimension 1
+//             "parallelotope"  no dependent generators and a parallelotope, or dimension 1
+//             "conZonotope"    dimension 1 or a zonotope, else Error::not_supported
+//             "polytope"       dimension 1 or a zonotope, else Error::not_supported
+//             "zonoBundle"     dimension 1 or a zonotope, else Error::not_supported
+//             "conPolyZono"    always
+//             "polyZonotope"   always
+//             "emptySet"       never
+//             "fullspace"      never
+//             "halfspace"      never
+//             "hyperplane"     never
+//             "probZonotope"   never
+//             "conHyperplane"  Error::not_supported
+//             "levelSet"       Error::not_supported
+//             "polygon"        Error::not_supported
+//             "convexSet"      Error::not_supported
+//             any other string is Error::wrong_value
+//           tol - what counts as zero; default: the repository tolerance (docs/architecture.md)
 //
 // Outputs:
 //           res - whether the set is exactly such a set
@@ -51,14 +73,14 @@ namespace cora::sets {
 
 namespace {
 
-/// The types of CORA's representsa.
+/// The types that representsa knows.
 const char *const kTypes[] = {
     "capsule",    "conPolyZono", "conHyperplane", "conZonotope", "ellipsoid",    "halfspace",
     "interval",   "levelSet",    "polygon",       "polytope",    "polyZonotope", "probZonotope",
     "zonoBundle", "zonotope",    "origin",        "point",       "hyperplane",   "parallelotope",
     "convexSet",  "emptySet",    "fullspace"};
 
-/// CORA's aux_isZonotope: the merged exponents have one factor per generator, none shared.
+/// Whether the set is a zonotope: the exponents have one factor per generator, none shared.
 bool aux_is_zonotope(const PolyZonotope &P) {
     if (P.num_dependent() == 0) {
         return true;
@@ -91,7 +113,7 @@ bool aux_is_zonotope(const PolyZonotope &P) {
 void aux_require_ported(const PolyZonotope &P, const std::string &type) {
     if (!(P.dim() == 1 || aux_is_zonotope(P))) {
         CORA_FAIL(Error::not_supported, "representsa: the test of a polynomial zonotope for '" +
-                                            type + "' (CORA's vertex and cone test) is not ported");
+                                            type + "' (a vertex and cone test) is not available");
     }
 }
 
@@ -104,7 +126,7 @@ std::optional<bool> aux_decide(const PolyZonotope &S, const PolyZonotope &P,
         return (point && P.center().abs().max().item() <= tol) || P.interval().norm().item() <= tol;
     }
     if (type == "point") {
-        // CORALean's test on the set as it is: every generator entry zero up to tol
+        // the set as it is: every generator entry zero up to tol
         const auto zero = [&](const Tensor &g) {
             return g.shape()[0] == 0 || g.abs().max().item() <= tol;
         };
@@ -127,7 +149,7 @@ std::optional<bool> aux_decide(const PolyZonotope &S, const PolyZonotope &P,
         return n == 1 || (P.num_dependent() == 0 && P.zonotope().representsa(type, tol));
     }
     if (type == "conZonotope" || type == "polytope" || type == "zonoBundle") {
-        // CORA's vertex and cone test is not ported
+        // the vertex and cone test is not available
         aux_require_ported(P, type);
         return true;
     }
@@ -147,11 +169,11 @@ void aux_check_comparison(const std::string &type) {
     }
 }
 
-/// Raises if the type is unknown to CORA, the tolerance is negative, or the set is a batch.
+/// Raises if the type is unknown, the tolerance is negative, or the set is a batch.
 void aux_check_inputs(const std::string &type, const Tol &tol, const Tensor &c) {
     if (!(std::find(std::begin(kTypes), std::end(kTypes), type) != std::end(kTypes))) {
         CORA_FAIL(Error::wrong_value,
-                  "representsa: '" + type + "' is not a type of set that CORA knows");
+                  "representsa: '" + type + "' is not a type of set that is known");
     }
     check_tol(tol, c.dtype(), "representsa");
     if (!(c.ndim() == 1)) {

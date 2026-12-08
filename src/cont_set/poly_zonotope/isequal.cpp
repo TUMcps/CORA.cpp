@@ -1,10 +1,11 @@
-// isequal - whether two polynomial zonotopes are equal, as CORA's isequal
+// isequal - whether two polynomial zonotopes have the same data
 //
-// Both sets are compacted, their identifiers must be the same and are aligned, and the numbers of
-// generators agree. The dependent generators with their exponents are compared up to order, the
-// independent generators up to order and sign, the centers and all entries within tol. Equal data
-// denote one set; the converse need not hold. A zonotope or a box is compared as a polynomial
-// zonotope.
+// Both sets are compacted. They are equal if they have the same dimension, the same identifiers and
+// the same numbers of dependent and independent generators, if the centers agree, if the dependent
+// generators with their exponents (over the common identifiers) agree up to order, and if the
+// independent generators agree up to order and sign, every entry within tol. Equal data denote one
+// set; the converse need not hold. A zonotope or a box is compared as a polynomial zonotope; an
+// empty box is not equal to anything.
 //
 // Syntax:
 //           res = pZ.isequal(S);
@@ -15,13 +16,15 @@
 //           res = pZ.isequal(I, tol);
 //
 // Inputs:
-//           S - a polynomial zonotope, a zonotope or a box
-//           tol - the tolerance of the comparison; default: the repository tolerance
-//           Z - a zonotope
-//           I - a box (an interval)
+//           pZ - a polynomial zonotope of dimension n
+//           S - a polynomial zonotope
+//           Z - a zonotope, not a batch
+//           I - a box
+//           tol - how far two entries may differ; default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
-//           res - true if the data agree; a different dimension gives false
+//           res - true if the data agree; false for a different dimension
 //
 // See also: compact, exact_plus
 
@@ -55,9 +58,9 @@ namespace cora::sets {
 
 namespace {
 
-/// Whether the rows of A and of B (m rows of n entries) agree up to order, each row of A taking the
-/// first unused row of B within tol (with the opposite sign too if `signed_` is false): CORA's
-/// compareMatrices on columns. The exponents are the last `extra` entries of a row.
+/// Whether the rows of A and of B (m rows of n entries) agree up to order, each row of A taking
+/// the first unused row of B within tol (with the opposite sign too if `signed_` is false). The
+/// exponents are the last entries of a row.
 bool aux_same_rows(const std::vector<std::vector<double>> &A,
                    const std::vector<std::vector<double>> &B, bool signed_, double tol) {
     std::vector<bool> used(B.size(), false);

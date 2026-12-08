@@ -1,20 +1,19 @@
 // compact_gens - equal exponents of a polynomial zonotope added, nothing else dropped
 //
-// The dependent generators whose exponent columns are equal are added into the column of the least
-// index. The sum of a coordinate runs over all columns from the last to the first, a column of
-// another class adding 0 (CORALean's fiberDown, a masked sum). The factors, the positions of the
-// kept columns and the independent generators stay, no zero generator is dropped, and a column with
-// all exponents 0 stays a generator. Unlike the merge of the constructor (CORA's
-// removeRedundantExponents) and compact, which fold the constants and drop the zero columns.
+// The dependent generators whose exponent columns are equal add up into the one of the least index.
+// The sum of a coordinate runs over the members from the last to the first, which fixes the
+// rounding. The factors, the independent generators and the positions of the kept generators stay;
+// no zero generator is dropped and a generator of exponent 0 stays a generator. This differs from
+// the merge of the constructor and from compact, which fold the constants and drop zero generators.
 //
 // Syntax:
 //           S = pZ.compact_gens();
 //
 // Inputs:
-//           -
+//           pZ - a polynomial zonotope of dimension n
 //
 // Outputs:
-//           S - the same set with one column per distinct exponent column
+//           S - the same set with one dependent generator per distinct exponent column (h', n)
 //
 // See also: compact
 

@@ -1,22 +1,21 @@
-// restructure - a polynomial zonotope without independent generators, as CORALean's restructure
+// restructure - a polynomial zonotope without independent generators that contains the set
 //
-// The independent generators are boxed into one generator per coordinate (the row sums of their
-// magnitudes, added from the last generator to the first, as CORALean's reduceBy), every
-// dependent generator is kept, and the boxes are made dependent: each gets a factor of its own
-// (a fresh identifier above all of the set), as does a zero column per coordinate (CORALean's
-// absorbRounding of the empty error box). The result has no independent generators and contains
-// the set; the dependency of the kept generators is kept. CORA's restructure(pZ, method, order)
-// instead builds a zonotope enclosure, reduced by a technique of the user's choice
-// (docs/cora-differences.md).
+// The independent generators are boxed into one generator per coordinate, the sum of their
+// magnitudes added from the last generator to the first. Every dependent generator is kept. The
+// boxes are made dependent: each gets a factor of its own with a fresh identifier above those of
+// the set, as does a zero generator per coordinate (the empty error box of the rounding). So the
+// result has the h dependent generators and 2 n new ones, no independent generators, and the
+// dependency of the kept generators stays. A restructuring by a zonotope enclosure reduced by a
+// method of the caller's choice is not available (docs/cora-differences.md).
 //
 // Syntax:
 //           S = pZ.restructure();
 //
 // Inputs:
-//           -
+//           pZ - a polynomial zonotope of dimension n
 //
 // Outputs:
-//           S - a polynomial zonotope that contains the set
+//           S - a polynomial zonotope that contains the set, dependent generators (h + 2 n, n)
 //
 // See also: reduce, no_indep
 

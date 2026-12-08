@@ -1,17 +1,18 @@
-// display - the text of a polynomial zonotope, as CORA's polyZonotope.display
+// display - the text that shows a polynomial zonotope
 //
-// The dimension, the center and the generators with their exponents.
+// The text has the dimension, the center c as a column, the generators G and GI as columns, the
+// exponents with one row per dependent generator, and the identifiers of the factors.
 //
 // Syntax:
 //           text = pZ.display();
 //
 // Inputs:
-//           -
+//           pZ - a polynomial zonotope of dimension n
 //
 // Outputs:
-//           text
+//           text - the lines "polyZonotope", "- dimension", "- c", "- G", "- GI", "- E" and "- id"
 //
-// See also: -
+// See also: center
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
@@ -38,7 +39,7 @@ namespace cora::sets {
 std::string PolyZonotope::display_impl() const {
     // 1. header
     std::string text = "polyZonotope\n- dimension: " + std::to_string(dim()) + "\n";
-    // 2. the parts in CORA's columns, as CORA prints them
+    // 2. the center and the generators as columns
     text += "- c:\n" + format_matrix(c_.expand_dims(-1), "    ");
     // 3. dependent generators
     text += "- G:\n" + format_matrix(G_.matrix_transpose(), "    ");

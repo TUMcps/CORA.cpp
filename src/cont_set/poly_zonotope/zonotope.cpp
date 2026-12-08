@@ -1,16 +1,19 @@
-// zonotope - a zonotope that contains a polynomial zonotope, as CORA's polyZonotope.zonotope
+// zonotope - a zonotope that contains a polynomial zonotope
 //
-// A generator whose exponents are all even only reaches [0, 1] of its length: half of it moves
-// to the center, the other half stays a generator. The independent generators stay as they are.
+// A dependent generator whose exponents are all even only reaches [0, 1] of its length: half of it
+// moves to the center and the other half stays a generator. A generator whose exponents are all 0
+// is a constant and moves to the center whole. The other dependent generators and the independent
+// generators stay as they are.
 //
 // Syntax:
 //           Z = pZ.zonotope();
 //
 // Inputs:
-//           -
+//           pZ - a polynomial zonotope of dimension n
 //
 // Outputs:
-//           Z - the enclosing zonotope, with the center c + half the sum of the even generators
+//           Z - the enclosing zonotope, with the center c plus the constants plus half of each
+//             even generator, and the remaining generators (h' + q, n)
 //
 // See also: interval, reduce
 

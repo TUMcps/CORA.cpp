@@ -1,18 +1,18 @@
-// stack - the product of polynomial zonotopes that share factors, as CORA's stack
+// stack - polynomial zonotopes one below the other, sharing their factors
 //
 // The sets are placed one below the other in pairs: two sets of dimensions n1 and n2 are padded
 // with zeros to n1 + n2 coordinates and added by exact_plus, so that equal identifiers stay one
-// factor; a set without dependent generators is simply added to the center. The pairs (first
-// and second, third and fourth, ...) are then stacked in turn.
+// factor. A set without dependent generators is added to the center only. The first two sets, the
+// next two and so on are stacked in turn and each pair is stacked below the result so far.
 //
 // Syntax:
-//           S = PolyZonotope::stack({pZ1, pZ2, ...});
+//           S = PolyZonotope::stack(sets);
 //
 // Inputs:
-//           sets - one or more polynomial zonotopes
+//           sets - one or more polynomial zonotopes, a list (Error::wrong_value if empty)
 //
 // Outputs:
-//           S - the stacked set of the sum of the dimensions
+//           S - the stacked set, of the sum of the dimensions
 //
 // See also: exact_plus, cart_prod
 
@@ -58,7 +58,7 @@ PolyZonotope aux_extend(const PolyZonotope &S, int64_t before, int64_t after) {
             aux_pad(S.independent_generators(), before, after), S.exponents(), S.ids()};
 }
 
-/// CORA's aux_stack2: the two sets one below the other.
+/// The two sets one below the other.
 PolyZonotope aux_stack2(const PolyZonotope &A, const PolyZonotope &B) {
     const PolyZonotope a = aux_extend(A, 0, B.dim()), b = aux_extend(B, A.dim(), 0);
     if (a.num_dependent() == 0) {

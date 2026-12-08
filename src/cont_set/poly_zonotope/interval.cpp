@@ -1,16 +1,17 @@
-// interval - the box around a polynomial zonotope, as CORA's polyZonotope.interval
+// interval - the box around a polynomial zonotope
 //
-// The box of the enclosing zonotope (method "interval"); the bounds of the other methods
-// (split, bnb, bernstein) are not ported.
+// The box of the enclosing zonotope (the one that zonotope returns), which bounds every factor
+// product by [-1, 1], or by [0, 1] for even exponents. Tighter bounds (splitting the factors,
+// branch and bound, Bernstein polynomials) are not available.
 //
 // Syntax:
 //           I = pZ.interval();
 //
 // Inputs:
-//           -
+//           pZ - a polynomial zonotope of dimension n
 //
 // Outputs:
-//           I - the box (n, 1)
+//           I - a box of dimension n that contains the set
 //
 // See also: zonotope
 

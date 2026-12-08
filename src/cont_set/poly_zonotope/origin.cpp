@@ -1,10 +1,12 @@
-// origin - the polynomial zonotope {0}, as CORA's polyZonotope.origin
+// origin - the polynomial zonotope {0}
+//
+// Center 0 and no generators.
 //
 // Syntax:
-//           PolyZonotope pZ = PolyZonotope::origin(n);
+//           pZ = PolyZonotope::origin(n);
 //
 // Inputs:
-//           n - dimension, n >= 1
+//           n - the dimension, n >= 1 (Error::wrong_value otherwise)
 //
 // Outputs:
 //           pZ - the set with center 0 (n) and no generators

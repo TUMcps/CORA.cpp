@@ -1,22 +1,26 @@
-// part_zonotope - a polynomial zonotope grouped by exponent patterns, as CORA's partZonotope
+// part_zonotope - a polynomial zonotope that contains the set, grouped by exponent patterns
 //
-// The dependent generators are grouped by their pattern of exponents in the factors ids. Every
-// group except the zero pattern gets a new factor t that stands for the monomial of the chosen
-// factors, which lies in [-1, 1]. For a pattern of only even exponents the monomial lies in [0, 1]
-// and is (1 + t)/2: the generators are halved and a copy of the halves without t is added behind
-// the others (CORA's pZevenShift). The chosen factors stay in the set with zero exponents. The
-// groups are in the order of the last occurrence of their pattern (Mathlib's dedup, the order of
-// CORALean's partPatterns); center and independent generators are copied. CORA's grouping outputs
-// are not returned (docs/cora-differences.md).
+// The dependent generators are grouped by their exponents in the factors ids, their pattern. Every
+// group except the zero pattern gets a new factor t, which stands for the monomial of the chosen
+// factors in [-1, 1]; the generator keeps its exponents in the other factors. For a pattern of only
+// even exponents the monomial lies in [0, 1] and is (1 + t)/2: the generator is halved, and a copy
+// of the halves without t is added in the second block. The result has the 2h dependent generators
+// of the two blocks, the second block zero where no shift is needed. The chosen factors stay in the
+// set with zero exponents. The groups are numbered in the order of the last occurrence of their
+// pattern; the center and the independent generators are copied. The groups and the exponent matrix
+// that CORA also returns are not returned (docs/cora-differences.md).
 //
 // Syntax:
 //           S = pZ.part_zonotope(ids);
 //
 // Inputs:
-//           ids - identifiers of the factors that are grouped, all of them in the set
+//           pZ - a polynomial zonotope of dimension n, with h dependent generators
+//           ids - the identifiers of the factors that are grouped, all in the set
+//             (Error::wrong_value otherwise)
 //
 // Outputs:
-//           S - a polynomial zonotope that contains the set, with one new factor per pattern
+//           S - a polynomial zonotope that contains the set, with one new factor per nonzero
+//             pattern and dependent generators (2 h, n)
 //
 // See also: compact, restructure
 

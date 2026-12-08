@@ -1,18 +1,21 @@
-// only_id - the part of a polynomial zonotope that depends on given factors, as CORA's onlyId
+// only_id - the part of a polynomial zonotope that depends on given factors
 //
-// The dependent generators whose exponents vanish outside ids (and the center) form the first set,
-// over those factors; everything else, with the independent generators, the second, over all
-// factors. Their sum has the points of the set.
+// The center and the dependent generators whose exponents vanish outside ids form the first set,
+// over the factors ids only. Everything else, the other dependent generators and the independent
+// generators, with center 0, is the second set, over all factors. Their sum is the set.
 //
 // Syntax:
 //           [pZ_id, pZ_r] = pZ.only_id(ids);
 //
 // Inputs:
-//           ids - distinct identifiers of the set
+//           pZ - a polynomial zonotope of dimension n
+//           ids - distinct identifiers of the set; Error::wrong_value for a repeated one or one the
+//             set lacks
 //
 // Outputs:
-//           pZ_id - the center and the generators of the factors ids alone
-//           pZ_r - the remaining generators (center 0), the independent ones included
+//           pZ_id - the center and the generators of the factors ids alone, without independent
+//             generators
+//           pZ_r - the remaining generators, the independent ones included, with center 0
 //
 // See also: rm_id, no_indep
 

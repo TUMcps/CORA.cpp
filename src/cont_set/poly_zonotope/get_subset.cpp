@@ -1,22 +1,27 @@
-// get_subset - a polynomial zonotope with factors fixed or restricted, as CORA's getSubset
+// get_subset - a polynomial zonotope with factors fixed to values or restricted to boxes
 //
-// A point value substitutes a factor (its power scales each generator that uses it). A box
-// [c - r, c + r] of [-1, 1] re-parametrizes the factor by c + r a, a in [-1, 1]: each generator
-// of exponent e in it becomes e + 1 generators with the terms of (c + r a)^e. A box that is
-// [-1, 1] changes nothing. Afterwards equal exponents are added, the generators without exponent
-// move to the center, and the factors that no generator uses go. CORA returns a vector for a set
-// without generators, here it is a PolyZonotope with none.
+// A factor given a value v is substituted: each generator that uses it is scaled by the power v^e
+// of its exponent e. A factor given a box [c - r, c + r] of [-1, 1] is replaced by c + r a, a in
+// [-1, 1]: each generator of exponent e in it becomes e + 1 generators with the terms of (c + r
+// a)^e, and a box that is [-1, 1] changes nothing. The factors are treated one after the other.
+// Afterwards equal exponents add up, the generators without exponents move to the center and the
+// factors that no generator uses go. A set that is left without generators is a point, returned as
+// a polynomial zonotope.
 //
 // Syntax:
 //           S = pZ.get_subset(ids, val);
 //           S = pZ.get_subset(ids, I);
 //
 // Inputs:
-//           ids - identifiers of the set
-//           val - a value per identifier (n entries), or a box per identifier
+//           pZ - a polynomial zonotope of dimension n
+//           ids - the identifiers of the factors that change; Error::wrong_value if the set lacks
+//             one
+//           val - the value of each factor (k), one per identifier, k at least the number of ids
+//           I - the box of each factor, one per identifier, not empty; the factor i is replaced by
+//             center(I)_i + radius(I)_i a
 //
 // Outputs:
-//           S - the subset
+//           S - the subset, without the factors ids when they were fixed
 //
 // See also: resolve, rm_id
 
@@ -70,7 +75,7 @@ std::size_t aux_position(const std::vector<int64_t> &ids, int64_t id) {
 // The point ---------------------------------------------------------------------------------------
 
 /// The factor at `at` set to the value v (1 entry): every generator that uses it is scaled by v^e,
-/// the power multiplied up one factor at a time from 1 as CORALean's powDown (not by pow).
+/// the power multiplied up one factor at a time from 1 (not by pow).
 void aux_point(State &s, std::size_t at, const Tensor &v) {
     int e_max = 0;
     for (const std::vector<int> &col : s.E) {
@@ -94,7 +99,8 @@ void aux_point(State &s, std::size_t at, const Tensor &v) {
 
 // The box -----------------------------------------------------------------------------------------
 
-/// The coefficients of (b a + c)^e by the powers of a, highest first, as CORA's conv of [b c].
+/// The coefficients of (b a + c)^e by the powers of a, highest first: the e-fold convolution of
+/// [b c].
 std::vector<std::vector<Tensor>> aux_coefficients(const Tensor &c, const Tensor &b, int e_max) {
     std::vector<std::vector<Tensor>> coeffs = {{}, {b, c}};
     for (int e = 2; e <= e_max; ++e) {
@@ -151,7 +157,7 @@ void aux_box(State &s, std::size_t at, const Tensor &c, const Tensor &r) {
     s.G = std::move(G);
 }
 
-/// The ending of CORA's getSubset.
+/// The set of the new generators: equal exponents merged, constants in the center.
 PolyZonotope aux_finish(const PolyZonotope &set, State &s) {
     return priv_merged_set(set.center(), s.G, set.independent_generators(), s.E, set.ids());
 }
@@ -191,7 +197,7 @@ PolyZonotope PolyZonotope::get_subset(const std::vector<int64_t> &ids, const Ten
 
     // 1. the generators and exponents
     State s{G_, E_};
-    // 2. one factor after the other, as CORA does
+    // 2. one factor after the other
     for (std::size_t i = 0; i < ids.size(); ++i) {
         aux_point(s, aux_position(id_, ids[i]), val.slice(-1, int64_t(i), int64_t(i) + 1));
     }

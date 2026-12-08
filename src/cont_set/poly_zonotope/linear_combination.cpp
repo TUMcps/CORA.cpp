@@ -1,25 +1,28 @@
-// linear_combination - the polynomial zonotope of all (1 - t)/2 x + (1 + t)/2 y, as CORA's linComb
+// linear_combination - the polynomial zonotope of all (1 + t)/2 x + (1 - t)/2 y
 //
-// The segments between the points of the two sets, as CORALean's linComb lays them out: the
-// factors of the sets side by side (independent of each other, identifiers 1, 2, ... as CORA sets
-// them) and one new factor t last. Dependent generators: half of those of each set (the first set
-// at 1 and at t, the second set at 1 and at -t), the half-difference of the centers at t; the
-// center is the midpoint. The independent generators pair as CORA's zonotope enclose does: the
-// half-sums, then the half-differences, the surplus of the longer block copied. Nothing is merged
-// and no zero generator dropped (CORA merges and moves constants to the center, same set).
+// The segments between the points of two sets, x in pZ and y in S2, t in [-1, 1]. The factors of
+// the sets stand side by side, independent of each other, with the identifiers 1, 2, ..., and one
+// new factor t is last. The dependent generators are half of those of each set (pZ at t^0 and t^1,
+// S2 at t^0 and -t^1) and the half-difference of the centers at t; the center is the midpoint. The
+// independent generators pair up as the zonotope enclosure does: the half-sums, then the
+// half-differences, the surplus of the longer block copied. Nothing is merged and no zero generator
+// is dropped, which changes the generators but not the set (docs/cora-differences.md). A zonotope
+// or a box is converted to a polynomial zonotope first.
 //
 // Syntax:
-//           S = pZ.linear_combination(S2);
-//           S = pZ.linear_combination(Z);
-//           S = pZ.linear_combination(I);
+//           lc = pZ.linear_combination(S2);
+//           lc = pZ.linear_combination(Z);
+//           lc = pZ.linear_combination(I);
 //
 // Inputs:
-//           S2 - polynomial zonotope, zonotope or box of the dimension of pZ
-//           Z - a zonotope
-//           I - a box (an interval)
+//           pZ - a polynomial zonotope of dimension n
+//           S2 - a polynomial zonotope of dimension n
+//           Z - a zonotope of dimension n, not a batch
+//           I - a box of dimension n
 //
 // Outputs:
-//           S - the combination, with p1 + p2 + 1 factors
+//           lc - the combination, with p1 + p2 + 1 factors for the p1 of pZ and the p2 of the other
+//             set; Error::dimension_mismatch if the dimensions differ
 //
 // See also: enclose, exact_plus
 
@@ -125,7 +128,7 @@ PolyZonotope PolyZonotope::linear_combination(const PolyZonotope &S) const {
     const Tensor G = aux_generators(*this, S);
     // 2. the exponents
     Exponents E = aux_exponents(*this, S);
-    // 3. the identifiers 1, 2, ..., as CORA sets them
+    // 3. the identifiers 1, 2, ...
     std::vector<int64_t> id = aux_identifiers(id_.size() + S.id_.size() + 1);
     // 4. the set
     return {(c_ + S.c_) * 0.5, G, priv_pair_independent(GI_, S.GI_), std::move(E), std::move(id),

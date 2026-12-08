@@ -1,15 +1,16 @@
-// no_indep - a polynomial zonotope without its independent generators, as CORA's noIndep
+// no_indep - a polynomial zonotope without its independent generators
 //
-// The dependent part over the factors alone: a subset of the set.
+// The dependent part over the factors alone, a subset of the set. Nothing else changes.
 //
 // Syntax:
 //           S = pZ.no_indep();
 //
 // Inputs:
-//           -
+//           pZ - a polynomial zonotope of dimension n
 //
 // Outputs:
-//           S - the set with GI of no rows
+//           S - the set with the center, the dependent generators and the exponents of pZ and no
+//             independent generators (0, n)
 //
 // See also: only_id
 

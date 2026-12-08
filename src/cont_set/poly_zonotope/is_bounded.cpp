@@ -1,12 +1,12 @@
-// is_bounded - whether a polynomial zonotope is bounded, as CORA's isBounded
+// is_bounded - whether a polynomial zonotope is bounded
 //
-// Always: the factors range over [-1, 1] and the generators are finite.
+// Always true: the factors range over [-1, 1] and the generators are finite.
 //
 // Syntax:
-//           bool res = pZ.is_bounded();
+//           res = pZ.is_bounded();
 //
 // Inputs:
-//           -
+//           pZ - a polynomial zonotope of dimension n
 //
 // Outputs:
 //           res - true

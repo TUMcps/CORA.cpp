@@ -1,20 +1,22 @@
-// sum - the sum of polynomial zonotopes over shared factors, as CORA's sum
+// sum - the sum of polynomial zonotopes over shared factors
 //
-// Equal identifiers are one factor in all summands: the generators and exponents join over the
-// sorted union of the identifiers (columns in the order this set, then the list; equal exponents
-// are not merged), the centers add as CORALean's sum: the center of this set plus the centers of
-// the list added from the last entry to the first. CORA adds the center of the first list entry
-// once per entry and places the exponents of the later sets by the union of only two id lists
-// (docs/cora-differences.md); this is the correct sum.
+// Equal identifiers are one factor in all summands. The generators and exponents join over the
+// sorted union of the identifiers, the columns in the order of this set, then the list, and the
+// constructor merges equal exponents. The center is the center of this set plus the centers of the
+// list added from the last entry to the first. CORA adds the center of the first list entry once
+// per entry and places the exponents of the later sets by the union of only two identifier lists
+// (docs/cora-differences.md); this sum is the correct one.
 //
 // Syntax:
 //           S = pZ.sum(list);
 //
 // Inputs:
-//           list - polynomial zonotopes of the dimension of pZ
+//           pZ - a polynomial zonotope of dimension n
+//           list - polynomial zonotopes of dimension n, a list (Error::dimension_mismatch
+//             otherwise)
 //
 // Outputs:
-//           S - the sum, as exact_plus of all of them
+//           S - the sum, a subset of the Minkowski sum: the exact_plus of all of them
 //
 // See also: exact_plus, plus
 
@@ -82,7 +84,7 @@ Tensor aux_stack(const PolyZonotope &first, const std::vector<PolyZonotope> &lis
     return Tensor::concat(G, -2);
 }
 
-/// The center of the sum: the centers of the list nested to the right, as CORALean's sumDown.
+/// The center of the sum: the centers of the list nested to the right.
 Tensor aux_center_sum(const Tensor &c, const std::vector<PolyZonotope> &list) {
     Tensor c_sum;
     for (std::size_t j = list.size(); j-- > 0;) {

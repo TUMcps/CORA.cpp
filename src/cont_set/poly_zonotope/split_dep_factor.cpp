@@ -1,20 +1,22 @@
-// split_dep_factor - the halves of a polynomial zonotope along one dependent factor
+// split_dep_factor - the two halves of a polynomial zonotope along one dependent factor
 //
-// The factor alpha in [-1, 1] is replaced by (alpha + 1) / 2 for the one half and (alpha - 1) / 2
-// for the other, both again in [-1, 1]: a generator with the exponent i of the factor becomes
-// i + 1 generators with the exponents 0, ..., i and the coefficients 0.5^i binom(i, m) (and
-// (-1)^(i-m) for the second half). The generators that lose all their exponents move to the
-// center. The halves cover the set; they are CORA's splitDepFactor with the default polyOrd (the
-// highest exponent of the factor), whose extra factor does not occur then.
+// The factor a in [-1, 1] is replaced by (a + 1)/2 for the first half and by (a - 1)/2 for the
+// second, both again ranging over [-1, 1]. A generator with the exponent i of the factor becomes i
+// + 1 generators with the exponents 0, ..., i of it and the coefficients 0.5^i binom(i, m) (times
+// (-1)^(i-m) for the second half). The generators that lose all their exponents move to the center.
+// The halves cover the set and have the identifiers of the set. The factor is split along its
+// highest exponent, which adds no factor (docs/cora-differences.md).
 //
 // Syntax:
-//           [S1, S2] = S.split_dep_factor(id);
+//           [S1, S2] = pZ.split_dep_factor(id);
 //
 // Inputs:
-//           id - the identifier of the factor, one of ids()
+//           pZ - a polynomial zonotope of dimension n
+//           id - the identifier of the factor to split (Error::wrong_value if the set lacks it)
 //
 // Outputs:
-//           S1, S2 - the halves, with the identifiers of S
+//           S1 - the half where the factor lies in [0, 1]
+//           S2 - the half where the factor lies in [-1, 0]
 //
 // See also: split_longest_gen
 

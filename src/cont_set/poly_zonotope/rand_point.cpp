@@ -1,17 +1,20 @@
-// rand_point - random points of a polynomial zonotope, as CORA's polyZonotope.randPoint_
+// rand_point - random points of a polynomial zonotope
 //
-// The factors are drawn uniformly in [-1, 1] (type "standard"): N points c + sum_j
-// prod_i a_i^E(i,j) G(:,j) + GI b.
+// Every factor of every point is drawn uniformly from [-1, 1], independent factors likewise. The
+// point is
+//
+//           c + sum_j (prod_i a_i^E[j][i]) g_j + sum_k b_k gi_k
 //
 // Syntax:
 //           p = pZ.rand_point(N, rng);
 //
 // Inputs:
+//           pZ - a polynomial zonotope of dimension n
 //           N - the number of points
-//           rng - the generator
+//           rng - the random number generator
 //
 // Outputs:
-//           p - the points as rows (N, n)
+//           p - the points, one per row (N, n)
 //
 // See also: zonotope
 
@@ -78,7 +81,7 @@ Tensor PolyZonotope::rand_point_impl(int64_t N, Rng &rng) const {
     const std::vector<double> mono = aux_monomials(E_, a, num_factors(), N);
     // 4. the center as a column
     const Tensor c = c_.expand_dims(-1);
-    // 5. the points: CORA's c + G mono + GI b on columns (n, N), as rows (N, n)
+    // 5. the points c + G mono + GI b on columns (n, N), as rows (N, n)
     return (c + G_.matrix_transpose().matmul(Tensor::like(c, mono, {num_dependent(), N})) +
             GI_.matrix_transpose().matmul(Tensor::like(c, b, {GI_.shape()[0], N})))
         .matrix_transpose();

@@ -1,22 +1,28 @@
-// outer_approx - the small generators boxed, as CORA's outerApprox
+// outer_approx - a polynomial zonotope with its small generators replaced by a box
 //
-// The generators that depend on a factor outside ids are candidates, together with the independent
-// ones; those of only even exponents are halved (their monomial lies in [0, 1]). The candidates are
-// sorted by the sum of their magnitudes and the shortest ones are taken while their running sum
-// stays within tol times the largest magnitude of the coordinate. The dependent ones taken leave
-// the set, and a box of all those taken (each coordinate the sum of the magnitudes, added from the
-// last generator to the first) is appended to the independent generators. As CORALean's boxOut,
-// the independent generators taken stay as they are.
+// The candidates are the dependent generators that have a positive exponent in a factor outside
+// ids, and all independent generators. They are ordered by the sum of their magnitudes, the
+// shortest first (equals stay in order), where a generator whose exponents are all even counts
+// half, since its monomial lies in [0, 1]. They are taken in this order while, in every coordinate,
+// the running sum of the magnitudes stays within tol times the largest magnitude of that
+// coordinate. The dependent generators taken leave the set, the independent ones taken stay. The
+// box has the radius of the sum of the magnitudes of all taken generators in every coordinate,
+// added from the last generator to the first, and is appended to the independent generators as one
+// generator per coordinate.
 //
 // Syntax:
 //           S = pZ.outer_approx(tol, ids);
 //
 // Inputs:
-//           tol - relative size below which generators are boxed
-//           ids - identifiers of the factors that stay (a generator in them alone is no candidate)
+//           pZ - a polynomial zonotope of dimension n
+//           tol - the size below which generators are boxed, relative to the largest magnitude per
+//             coordinate, nonnegative (Error::wrong_value otherwise)
+//           ids - the identifiers of the factors that stay: a dependent generator that depends on
+//             these factors alone is no candidate
 //
 // Outputs:
-//           S - the set with the dependent generators taken replaced by a box
+//           S - a polynomial zonotope that contains the set, with the dependent generators that
+//             were not taken and the independent generators (q + n, n)
 //
 // See also: reduce, restructure
 

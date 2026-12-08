@@ -1,25 +1,27 @@
-// convex_hull - a polynomial zonotope that contains the convex hull, as CORA's convHull_
+// convex_hull - a polynomial zonotope that contains the convex hull of one or two sets
 //
-// With no second set CORA returns linComb(pZ, pZ), the segments between two points of the set (no
-// convex hull in general, docs/cora-differences.md); so does this. With a second set the
-// dependent parts are paired with themselves by linear_combination, those chord sets with each
-// other, and the independent generators are those of the combination of the two zero-centered
-// zonotopes of the independent blocks, as CORALean's convHull: the pairing, then the column of the
-// half-difference of their centers, which is zero.
+// Without a second set the result is the set of the points (1 - t)/2 x + (1 + t)/2 y, x and y in
+// the set, t in [-1, 1]: the segments between two points of the set, which is no convex hull of a
+// nonconvex set (docs/cora-differences.md). With a second set the dependent parts of both are
+// combined as such chords of themselves and then with each other (linear_combination). The
+// independent generators are the pairings (half sums, half differences) of the two independent
+// blocks and one zero generator. A zonotope or a box is converted to a polynomial zonotope first.
 //
 // Syntax:
-//           S = pZ.convex_hull();
-//           S = pZ.convex_hull(S2);
-//           S = pZ.convex_hull(Z);
-//           S = pZ.convex_hull(I);
+//           hull = pZ.convex_hull();
+//           hull = pZ.convex_hull(S);
+//           hull = pZ.convex_hull(Z);
+//           hull = pZ.convex_hull(I);
 //
 // Inputs:
-//           S2 - polynomial zonotope, zonotope or box of the dimension of pZ
-//           Z - a zonotope
-//           I - a box (an interval)
+//           pZ - a polynomial zonotope of dimension n
+//           S - a polynomial zonotope of dimension n
+//           Z - a zonotope of dimension n, not a batch
+//           I - a box of dimension n
 //
 // Outputs:
-//           S - a polynomial zonotope that contains both sets
+//           hull - a polynomial zonotope that contains both sets; Error::dimension_mismatch if the
+//             dimensions differ
 //
 // See also: linear_combination, enclose
 

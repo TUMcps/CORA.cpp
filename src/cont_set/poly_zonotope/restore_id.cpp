@@ -1,14 +1,15 @@
-// restore_id - a polynomial zonotope with identifiers added, as CORA's restoreId
+// restore_id - a polynomial zonotope with factors added that it does not use
 //
 // The identifiers the set lacks get a row of zero exponents at the end, in the order given; the
-// set does not change. CORA adds an identifier that is repeated in ids once per repetition, here
-// repeated identifiers are refused.
+// set itself does not change. Repeated identifiers are refused.
 //
 // Syntax:
 //           S = pZ.restore_id(ids);
 //
 // Inputs:
-//           ids - the identifiers that the result must have, distinct
+//           pZ - a polynomial zonotope of dimension n
+//           ids - the identifiers that the result must have, distinct (Error::wrong_value for a
+//             repeated one)
 //
 // Outputs:
 //           S - the same set over the identifiers of pZ followed by the missing ones

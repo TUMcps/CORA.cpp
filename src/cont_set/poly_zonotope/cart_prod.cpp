@@ -1,16 +1,20 @@
-// cart_prod - the Cartesian product of a polynomial zonotope with a zonotope, as CORA's cartProd_
+// cart_prod - the Cartesian product of a polynomial zonotope with a zonotope
 //
-// The centers stack, the dependent generators get zero rows below, and the generators of the
-// zonotope are independent, on the block diagonal of the independent generators.
+// The centers stack, the dependent generators get zero columns for the new coordinates, and the
+// generators of the zonotope become independent generators, on the block diagonal below those of
+// the polynomial zonotope. The factors and exponents stay.
 //
 // Syntax:
 //           S = pZ.cart_prod(Z);
 //
 // Inputs:
-//           Z - a zonotope or a box of any dimension
+//           pZ - a polynomial zonotope of dimension n
+//           Z - a zonotope of dimension n2, not a batch
 //
 // Outputs:
-//           S - the product, of the dimension n + dim(Z)
+//           S - the product, exact, of dimension n + n2: center (n + n2), dependent generators (h,
+//             n + n2) with the exponents of pZ, independent generators (q + q2, n + n2) for the q
+//             of pZ and the q2 of Z
 //
 // See also: plus
 

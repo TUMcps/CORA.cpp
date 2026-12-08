@@ -1,23 +1,26 @@
-// subs - factors of a polynomial zonotope replaced by polynomials, as CORA's subs
+// subs - the factors of a polynomial zonotope replaced by polynomials
 //
-// The factor ids[k] becomes the k-th coordinate of inner, a polynomial in the factors of inner:
-// every dependent generator is multiplied out over the powers of these polynomials, as CORALean's
-// subs: the powers and the product over the coordinates are built term by term (the first factor
-// the slower index, equal exponents not merged), each term scales the generator once; equal
-// exponents merge only in the result. Factors of inner that also belong to this set are the same
-// factors. CORA takes a shortcut when each coordinate of inner is a single monomial and merges the
-// terms of every product; the set is the same, the rounding differs (docs/cora-differences.md).
+// The factor ids[k] becomes the k-th coordinate of inner, a polynomial in the factors of inner.
+// Every dependent generator is multiplied out over the powers of these polynomials: the powers and
+// the product over the factors are built term by term (the first factor the slower index, equal
+// exponents not merged), each term scales the generator once, and equal exponents merge only in the
+// result. Factors of inner that also belong to the set are the same factors. The set is the same as
+// that of a shortcut for single monomials with merged terms, the rounding differs
+// (docs/cora-differences.md). A set without dependent generators is returned as it is.
 //
 // Syntax:
 //           S = pZ.subs(inner);
 //           S = pZ.subs(inner, ids);
 //
 // Inputs:
-//           inner - a polynomial zonotope without independent generators, one coordinate per factor
-//           ids - the identifiers of pZ that are replaced (default: all of them, in order)
+//           pZ - a polynomial zonotope of dimension n
+//           inner - a polynomial zonotope without independent generators, with one coordinate per
+//             identifier in ids (Error::wrong_value otherwise)
+//           ids - the identifiers of pZ that are replaced; default: all of them, in order
 //
 // Outputs:
-//           S - over the remaining factors of pZ followed by the factors of inner it did not have
+//           S - the set over the remaining factors of pZ followed by the factors of inner that pZ
+//             did not have
 //
 // See also: resolve, get_subset
 
@@ -61,9 +64,8 @@ struct Poly {
 
 // The product -------------------------------------------------------------------------------------
 
-/// CORALean's subsMul: one term per pair, those of a the slower, with the products of the
-/// coefficients and the sums of the exponents; equal exponents are not merged, so the terms are the
-/// ones the float definition rounds.
+/// The product of two polynomials: one term per pair, those of a the slower, with the products of
+/// the coefficients and the sums of the exponents; equal exponents are not merged.
 Poly aux_multiply(const Poly &a, const Poly &b) {
     const std::size_t m1 = a.E.size(), m2 = b.E.size();
     Exponents E;

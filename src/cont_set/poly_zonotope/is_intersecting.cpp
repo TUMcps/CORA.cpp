@@ -1,9 +1,10 @@
-// is_intersecting - whether a polynomial zonotope may meet a polytope, as CORA's isIntersecting_
+// is_intersecting - whether a polynomial zonotope may meet a polytope
 //
-// CORA has no exact test and answers the type "approx": the set is excluded if some constraint of
-// the polytope is violated by every point of the zonotope that encloses the set (a bound of
-// A_i x from below, as supportFunc_ with type lower and method interval), or if an equality
-// c'x = d lies outside the range of c'x. Otherwise the answer is true; false is certain.
+// There is no exact test. The set is replaced by the zonotope that contains it, and the answer is
+// false, which is certain, if one inequality a_i'x <= b_i of the polytope is violated by every
+// point of that zonotope (b_i is below the lower end of the range of a_i'x), or if an equality c'x
+// = d lies outside the range of c'x, widened by tol. Otherwise the answer is true, which says
+// nothing. Both values of method give this answer.
 //
 // Syntax:
 //           res = pZ.is_intersecting(P);
@@ -12,12 +13,17 @@
 //           res = pZ.is_intersecting(P, method, tol);
 //
 // Inputs:
-//           P - a polytope of the same dimension
-//           tol - added to the range for the equalities
-//           method - a string
+//           pZ - a polynomial zonotope of dimension n
+//           P - a polytope of dimension n
+//           method - how the intersection is decided:
+//             "exact" (default)   the test above
+//             "approx"            the same as "exact": the set has one algorithm
+//           tol - how far the range of an equality is widened; default: the repository tolerance
+//             (docs/architecture.md)
 //
 // Outputs:
-//           res - false only if the sets do not intersect
+//           res - false only if the sets do not intersect; Error::dimension_mismatch if the
+//             dimensions differ
 //
 // See also: zonotope, Specification::check
 
