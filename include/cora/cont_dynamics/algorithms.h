@@ -1,7 +1,7 @@
-// algorithms - the algorithms of reach, simulate and verify, as types (CORA's options)
+// algorithms - the algorithms of reach, simulate, verify, conformance and identification
 //
-// Each algorithm is a struct that holds exactly its own options, with CORA's defaults, a name
-// (its Python spelling) and a field list; validate() checks them once per call. A system takes a
+// Each algorithm is a struct that holds exactly its own options, with its defaults, a name (its
+// Python spelling) and a field list; validate() checks them once per call. A system takes a
 // std::variant of the ones it implements, so a wrong combination does not compile.
 //
 // Syntax:
@@ -132,7 +132,7 @@ inline void validate_partition(const std::vector<std::array<int64_t, 2>> &partit
 
 // Reachability of linear systems ----------------------------------------------------------------
 
-/// CORA's linAlg "standard": the sets of every step are enclosed and propagated.
+/// The linear algorithm "standard": the sets of every step are enclosed and propagated.
 struct Standard {
     double time_step = 0;    ///< the step size, required
     int taylor_terms = 10;   ///< the order of the Taylor series of the curvature enlargement
@@ -156,7 +156,7 @@ struct Standard {
     }
 };
 
-/// CORA's linAlg "wrapping-free": the first step is enclosed once and mapped forward.
+/// The linear algorithm "wrapping-free": the first step is enclosed once and mapped forward.
 struct WrappingFree {
     double time_step = 0;  ///< the step size, required
     int taylor_terms = 10; ///< the order of the Taylor series of the curvature enlargement
@@ -177,8 +177,8 @@ struct WrappingFree {
     }
 };
 
-/// CORA's linAlg "fromStart": every step is the first step's solution mapped forward by e^{A k dt},
-/// so the error of the sets does not accumulate; the input solutions are summed and reduced.
+/// The linear algorithm "fromStart": every step is the first step's solution mapped forward by e^{A
+/// k dt}, so the error of the sets does not accumulate; the input solutions are summed and reduced.
 struct FromStart {
     double time_step = 0;    ///< the step size, required
     int taylor_terms = 10;   ///< the order of the Taylor series of the curvature enlargement
@@ -202,9 +202,9 @@ struct FromStart {
     }
 };
 
-/// CORA's linAlg "decomp": as fromStart, but the state is split into the blocks of `partition`
-/// (0-based [first, last] pairs that cover 0..n-1 in order), and each block is propagated on its
-/// own.
+/// The linear algorithm "decomp": as fromStart, but the state is split into the blocks of
+/// `partition` (0-based [first, last] pairs that cover 0..n-1 in order), and each block is
+/// propagated on its own.
 struct Decomposition {
     double time_step = 0;    ///< the step size, required
     int taylor_terms = 10;   ///< the order of the Taylor series of the curvature enlargement
@@ -231,9 +231,9 @@ struct Decomposition {
     }
 };
 
-/// CORA's linAlg "krylov": the center and each generator of the initial set are propagated in
-/// their own Krylov subspace, restarted in windows; a window ends where CORALean's error bound
-/// (Krylov.errorBoundFloat, for every matrix) would exceed krylov_error. The sets are the output's.
+/// The linear algorithm "krylov": the center and each generator of the initial set are propagated
+/// in their own Krylov subspace, restarted in windows; a window ends where the error bound of the
+/// subspace would exceed krylov_error. The sets are the output's.
 struct Krylov {
     double time_step = 0;    ///< the step size, required
     int taylor_terms = 10;   ///< the order of the Taylor series of the curvature enlargement
@@ -282,8 +282,8 @@ inline void Krylov::validate() const {
 
 // Reachability of linear parametric systems ----------------------------------------------------
 
-/// CORA's reach of linParamSys: the exponential of the matrix set to intermediate_terms as a
-/// matrix zonotope and to taylor_terms as interval matrices, then step by step.
+/// The reach of a linear parametric system: the exponential of the matrix set to intermediate_terms
+/// as a matrix zonotope and to taylor_terms as interval matrices, then step by step.
 struct LinParamStandard {
     double time_step = 0;        ///< the step size, required
     int taylor_terms = 4;        ///< the order of the Taylor series of the exponential
@@ -316,8 +316,8 @@ struct LinParamStandard {
 
 // Verification of linear systems ----------------------------------------------------------------
 
-/// CORA's verifyAlg "reachavoid:supportFunc": the support function of the affine solution along
-/// the specification directions, with an adaptive step size; tunes itself.
+/// The verification algorithm "reachavoid:supportFunc": the support function of the affine solution
+/// along the specification directions, with an adaptive step size; tunes itself.
 struct ReachAvoidSupportFunction {
     /// The name of the algorithm, "reach_avoid_support_function".
     static constexpr const char *name = "reach_avoid_support_function";
@@ -329,8 +329,8 @@ struct ReachAvoidSupportFunction {
     void validate() const {}
 };
 
-/// CORA's verifyAlg "reachavoid:zonotope": adaptive zonotope reachable sets with a bound on their
-/// error, refined until the outer and inner approximations decide; tunes itself.
+/// The verification algorithm "reachavoid:zonotope": adaptive zonotope reachable sets with a bound
+/// on their error, refined until the outer and inner approximations decide; tunes itself.
 struct ReachAvoidZonotope {
     /// The name of the algorithm, "reach_avoid_zonotope".
     static constexpr const char *name = "reach_avoid_zonotope";
@@ -450,7 +450,7 @@ inline void check_tensor_order(int tensor_order, const char *name) {
     }
 }
 
-/// The orders of CORA's alg "lin" that NonlinearSys reach and a nonlinear location share: the
+/// The orders of the algorithm "lin" that NonlinearSys reach and a nonlinear location share: the
 /// Taylor order of the linearization error, and the orders the sets of that error are reduced to.
 inline void validate_tensor_orders(int tensor_order, int error_order, int intermediate_order,
                                    const char *name) {
@@ -460,7 +460,7 @@ inline void validate_tensor_orders(int tensor_order, int error_order, int interm
         check_tensor_order(tensor_order, name);
     }
 
-    // CORA asks for errorOrder and intermediateOrder only at tensorOrder 3
+    // error_order and intermediate_order matter only at tensor_order 3
     if (tensor_order == 3) {
         validate_order(error_order, 1, "error_order (needed at tensor_order 3)", name);
         validate_order(intermediate_order, 1, "intermediate_order (needed at tensor_order 3)",
@@ -468,20 +468,21 @@ inline void validate_tensor_orders(int tensor_order, int error_order, int interm
     }
 }
 
-/// The linear step of a linearization: closed_form (default), CORA's oneStep in CORALean's closed
-/// form; cora, CORA's oneStep with expm and A^-1; coralean, CORALean's reachFloatInput (slower).
+/// The linear step of a linearization: closed_form (default), the one-step solution of the affine
+/// system in closed form; cora, the one-step solution by the matrix exponential and the inverse of
+/// A; coralean, the step of the verified float implementation (slower).
 enum class LinearStep {
-    /// CORA's own linear step.
+    /// The step by the matrix exponential and the inverse of A.
     cora,
     /// The closed form of the linear step.
     closed_form,
-    /// CORALean's linear step.
+    /// The step of the verified float implementation.
     coralean,
 };
 
-/// The error of a Linearization step at tensor_order 2: region, CORALean's linReachFloat (checks a
-/// region once; fails if the time step is too large), or loop, CORA's guess-and-enlarge loop
-/// (CORALean's linReachLoopFloat; tensor order 3 always).
+/// The error of a Linearization step at tensor_order 2: region (checks one region of the step once;
+/// fails if the time step is too large), or loop (guesses the error and enlarges it until it holds;
+/// tensor order 3 always uses it).
 enum class ErrorBound {
     /// The error bound over the region of the step.
     region,
@@ -489,7 +490,7 @@ enum class ErrorBound {
     loop,
 };
 
-/// CORA's alg "lin": each step linearizes at the center of the set (moved half a step along the
+/// The algorithm "lin": each step linearizes at the center of the set (moved half a step along the
 /// flow) and bounds the linearization error by the Lagrange remainder of the Taylor expansion of
 /// order tensor_order over the reachable set of the step, enlarged until it holds.
 struct Linearization {
@@ -529,9 +530,9 @@ struct Linearization {
 
 // Reachability on polynomial zonotopes ------------------------------------------------------------
 
-/// CORA's alg "poly" [Althoff, HSCC 2013] on polynomial zonotopes: as Linearization at tensor_order
-/// 3, but the static linearization error (the Hessian at the expansion point) is a polynomial
-/// zonotope that keeps its dependency on the initial set; only the rest is enclosed.
+/// The algorithm "poly" [Althoff, HSCC 2013] on polynomial zonotopes: as Linearization at
+/// tensor_order 3, but the static linearization error (the Hessian at the expansion point) is a
+/// polynomial zonotope that keeps its dependency on the initial set; only the rest is enclosed.
 struct Polynomialization {
     double time_step = 0;        ///< the step size, required
     int taylor_terms = 4;        ///< the order of the Taylor series of the linearized system
@@ -584,9 +585,9 @@ inline void Polynomialization::validate() const {
 
 // Adaptive linearization --------------------------------------------------------------------------
 
-/// CORA's alg "lin-adaptive" [Wetzlinger et al., NAHS 2022] as CORALean repairs it
-/// (reachAdaptiveFloat): step size, tensor order (2 or 3) and horizon are tuned from the
-/// abstraction error. The constants are CORA's: zeta_z is its redFactor.
+/// The algorithm "lin-adaptive" [Wetzlinger et al., NAHS 2022]: step size, tensor order (2 or 3)
+/// and horizon are tuned from the abstraction error. The constants are those of the paper:
+/// zeta_z is its reduction factor (redFactor).
 struct LinearizationAdaptive {
     double zeta_z = 0.0005;   ///< the share of the width a reduction may add (redFactor)
     double decr_factor = 0.9; ///< the factor by which a step size is scaled down while tuning
@@ -594,7 +595,7 @@ struct LinearizationAdaptive {
     double zeta_k = 0.9;       ///< below this gain of the tensor order, the lower order is kept
     int taylor_terms = 10;     ///< the least order of the Taylor series of the linear step
     int zonotope_order = 1000; ///< the order of Girard's reduction inside the linear step
-    int fuel = 10000;          ///< the bound of every loop CORA writes as while true
+    int fuel = 10000;          ///< the bound of every loop that has no other end
     LinearStep linear_step = LinearStep::closed_form; ///< the linear step of the linearized system
 
     // the name and the fields, for the algorithm tables of Python and the checks
@@ -646,9 +647,9 @@ inline void LinearizationAdaptive::validate() const {
 }
 
 
-/// CORA's alg "poly-adaptive" [Wetzlinger et al., NAHS 2022] on polynomial zonotopes as CORALean
-/// repairs it (reachPolyAdaptiveFloat): step size and horizon are tuned from the abstraction error,
-/// the tensor order is 3. The constants are CORA's: zeta_z is its redFactor.
+/// The algorithm "poly-adaptive" [Wetzlinger et al., NAHS 2022] on polynomial zonotopes: step size
+/// and horizon are tuned from the abstraction error, the tensor order is 3. The constants are those
+/// of the paper: zeta_z is its reduction factor (redFactor).
 struct PolynomializationAdaptive {
     double zeta_z = 0.0001;   ///< the share of the width a reduction may add (redFactor)
     double decr_factor = 0.9; ///< the factor by which a step size is scaled down while tuning
@@ -657,7 +658,7 @@ struct PolynomializationAdaptive {
     int taylor_terms = 10;      ///< the least order of the Taylor series of the linear step
     int max_dep_gen_order = 50; ///< the sets keep at most this order * n dependent generators
     double max_poly_zono_ratio = 0.05; ///< above this ratio of the independent volume: restructure
-    int fuel = 10000;                  ///< the bound of every loop CORA writes as while true
+    int fuel = 10000;                  ///< the bound of every loop that has no other end
 
     // the name and the fields, for the algorithm tables of Python and the checks
     static constexpr const char *name = "polynomialization_adaptive";
@@ -711,9 +712,9 @@ inline void PolynomializationAdaptive::validate() const {
 
 // Reachability of nonlinear differential-algebraic systems --------------------------------------
 
-/// CORA's alg "lin" of nonlinDASys [Althoff, Krogh, TAC 2014]: each step linearizes f and g at the
-/// center of the set, eliminates y, and bounds the linearization error by the Lagrange remainder
-/// of the second order, enlarged from the step before's until it holds.
+/// The algorithm "lin" of a differential-algebraic system [Althoff, Krogh, TAC 2014]: each step
+/// linearizes f and g at the center, eliminates y, and bounds the linearization error by the
+/// second-order Lagrange remainder, enlarged from the step before's until it holds.
 struct DaeLinearization {
     double time_step = 0;    ///< the step size, required
     int taylor_terms = 4;    ///< the order of the Taylor series of the linearized system
@@ -768,7 +769,7 @@ inline void DaeLinearization::validate() const {
 
 // Reachability of hybrid automata --------------------------------------------------------------
 
-/// How a guard intersection is enclosed (CORA's options.enclose): in the axes ("box"), in the
+/// How a guard intersection is enclosed: in the axes ("box"), in the
 /// principal axes of the generators ("pca"), or orthogonal to the flow ("flow"). Several give a
 /// zonotope bundle, the intersection of the enclosures.
 enum class Enclose {
@@ -780,9 +781,9 @@ enum class Enclose {
     flow,
 };
 
-/// How a cut by a polytope guard is boxed (CORALean's `BoxMethod`): by Fourier-Motzkin passes
-/// ("fm", looser than CORA), by checked dual solutions of CORA's programs ("cert", as tight as
-/// CORA), or by the cut of both ("both").
+/// How a cut by a polytope guard is boxed: by Fourier-Motzkin passes ("fm", the looser box), by
+/// checked dual solutions of the linear programs that bound the cut ("cert", the tight box), or by
+/// the cut of both ("both").
 enum class CutBox {
     /// Cut the box by the forward-mapped set.
     fm,
@@ -809,7 +810,7 @@ inline void validate_enclose(const std::vector<Enclose> &enclose, const char *na
     }
 }
 
-/// CORA's guardIntersect "zonoGirard": the intersection of each set with the hyperplane of the
+/// The guard intersection "zonoGirard": the intersection of each set with the hyperplane of the
 /// guard, bounded per axis of the basis by Girard's 2-D zonogon search.
 struct ZonoGirard {
     std::vector<Enclose> enclose{Enclose::box}; ///< the bases of the enclosure
@@ -826,7 +827,7 @@ struct ZonoGirard {
     void validate() const { validate_enclose(enclose, "ZonoGirard"); }
 };
 
-/// CORA's guardIntersect "nondetGuard": the sets are enclosed by one box per basis first, then
+/// The guard intersection "nondetGuard": the sets are enclosed by one box per basis first, then
 /// intersected with the guard as constrained zonotopes; for large uncertain guards.
 struct NondetGuard {
     std::vector<Enclose> enclose{Enclose::box}; ///< the bases of the enclosure
@@ -850,11 +851,11 @@ struct NondetGuard {
     }
 };
 
-/// CORA's guardIntersect "conZonotope": each set, reduced to guard_order, is intersected with the
+/// The guard intersection "conZonotope": each set, reduced to guard_order, is intersected with the
 /// guard as a constrained zonotope, and the union is enclosed per basis.
 struct ConZonotopeGuard {
     std::vector<Enclose> enclose{Enclose::box}; ///< the bases of the enclosure
-    int guard_order = 0; ///< the order the sets are reduced to first, required (CORA's guardOrder)
+    int guard_order = 0;     ///< the order the sets are reduced to first, required
     CutBox box = CutBox::fm; ///< how a cut is boxed
     int fm_passes = 10;      ///< the Fourier-Motzkin passes of box fm and both
 
@@ -877,12 +878,12 @@ struct ConZonotopeGuard {
     }
 };
 
-/// The guard intersection methods (CORA's options.guardIntersect).
+/// The guard intersection methods.
 using GuardIntersect = std::variant<ZonoGirard, NondetGuard, ConZonotopeGuard>;
 
-/// CORA's reach of a hybridAutomaton with linAlg "standard": in each location the algorithm
-/// Standard (a NonlinearSys flow: Linearization) until the sets leave the invariant, then one
-/// jump per hit guard.
+/// The reach of a hybrid automaton with the linear algorithm "standard": in each location the
+/// algorithm Standard (a NonlinearSys flow: Linearization) until the sets leave the invariant, then
+/// one jump per hit guard.
 struct HybridStandard {
     std::vector<double> time_step; ///< one step size, or one per location, required
     int taylor_terms = 10;         ///< the order of the Taylor series of the curvature enlargement
@@ -895,13 +896,13 @@ struct HybridStandard {
     GuardIntersect guard_intersect = ZonoGirard{};    ///< how the guards are intersected
     LinearStep linear_step = LinearStep::closed_form; ///< a NonlinearSys flow: its
                                                       ///< Linearization::linear_step; a LinearSys
-                                                      ///< flow: coralean runs CORALean's
-                                                      ///< reachFloatInput
-    bool check_flow = true; ///< CORA's checkFlow: drop the sets whose flow cannot cross a guard
-    bool time_point_swap = true; ///< in CORA a lone hit of a hyperplane takes the next time point
-    bool check_flow_certified = true; ///< a LinearSys flow: CORALean's checkFlow (the guard normal
-                                      ///< oriented by an invariant row, a set dropped only where
-                                      ///< the flow is certified inward)
+                                                      ///< flow: coralean runs the step of
+                                                      ///< the verified float implementation
+    bool check_flow = true;           ///< drop the sets whose flow cannot cross a guard
+    bool time_point_swap = true;      ///< a lone hit of a hyperplane takes the next time point
+    bool check_flow_certified = true; ///< a LinearSys flow: the certified flow check (the guard
+                                      ///< normal oriented by an invariant row, a set dropped only
+                                      ///< where the flow is certified inward)
     /// How the error of the linearization is bounded.
     ErrorBound error_bound = ErrorBound::region;
 
@@ -963,7 +964,7 @@ inline void HybridStandard::validate() const {
 
 // Reachability of sampled nonlinear systems -------------------------------------------------------
 
-/// CORA's alg "lin" for the discrete-time nonlinear system x(k+1) = f(x(k), u(k)): each step
+/// The algorithm "lin" for the discrete-time nonlinear system x(k+1) = f(x(k), u(k)): each step
 /// linearizes at the center of the set and bounds the linearization error by the Lagrange
 /// remainder of tensor_order; the step is the system's sampling time.
 struct DiscreteLinearization {
@@ -1017,8 +1018,8 @@ inline void DiscreteLinearization::validate() const {
 }
 
 
-/// CORA's linAlg "standard" of linearSysDT: R(k+1) = A R(k) + B (U + u(k)) + c + E W, reduced to
-/// zonotope_order * n generators (Girard) after every step.
+/// The linear discrete-time algorithm "standard": R(k+1) = A R(k) + B (U + u(k)) + c + E W, reduced
+/// to zonotope_order * n generators (Girard) after every step.
 struct DiscreteStandard {
     int zonotope_order = 50; ///< the sets are reduced to zonotope_order * n generators
 
@@ -1039,9 +1040,9 @@ struct DiscreteStandard {
 
 // Conformance and identification ----------------------------------------------------------------
 
-/// CORA's conform "white" [3]: the generators of the uncertain sets are scaled by factors alpha in
-/// [a_min, a_max] and their centers moved by at most cp_lim, so that every measured output lies in
-/// the reachable output set (task "reg") or the set reaches its class (task "class") at least cost.
+/// The conformance algorithm "white" [3]: the generators of the uncertain sets are scaled by
+/// factors alpha in [a_min, a_max] and their centers moved by at most cp_lim, so that every
+/// measured output lies in the reachable output set (task "reg") or its class wins (task "class").
 struct ConformWhite {
     std::string constraints = "auto"; ///< "gen", "half" (the facets), "auto": half if it can
     std::string cost = "interval";    ///< "interval" (a linear program) or "frob" (quadratic)
@@ -1050,12 +1051,12 @@ struct ConformWhite {
     double a_min = 0;                                        ///< the least scaling factor
     double a_max = std::numeric_limits<double>::infinity();  ///< the largest scaling factor
     double cp_lim = std::numeric_limits<double>::infinity(); ///< the largest move of a center
-    std::vector<double> weights = {}; ///< the weight of each step in the cost (CORA's w; ones)
+    std::vector<double> weights = {}; ///< the weight of each step in the cost (default: ones)
     std::vector<double> P = {}; ///< the weight (p, p) of the "frob" cost, row-major; the identity
     int num_rotations = 0;      ///< random rotations added to the "interval" cost
     int seed = 0;               ///< the seed of the rotations
     int num_outliers = 0;       ///< test cases that may lie outside the sets
-    std::string outlier_method = "rmse"; ///< "rmse", "search" or "greedy" (CORA's searchG)
+    std::string outlier_method = "rmse"; ///< "rmse", "search" or "greedy"
     std::string recursive = "";          ///< "", "alpha" or "unsico": batches of test cases [6]
     int batch_size = 50;                 ///< the test cases of a batch
     double forgetting = 1;               ///< the factor of the bounds of the earlier batches
@@ -1144,8 +1145,8 @@ inline void ConformWhite::validate() const {
     }
 }
 
-/// CORA's identify "dmd" [4]: the least-squares fit of the next state (derivative, output) over the
-/// regressors ([x; 1; u] or the templates phi), one candidate per rank of their singular value
+/// The identification "dmd" [4]: the least-squares fit of the next state (derivative, output) over
+/// the regressors ([x; 1; u] or the templates phi), one candidate per rank of their singular value
 /// decomposition; the candidate whose simulation fits the data best.
 struct Dmd {
     /// The name of the algorithm, "dmd".
@@ -1158,8 +1159,9 @@ struct Dmd {
     void validate() const {}
 };
 
-/// CORA's identify "opt": the coefficients ([A c B] or of the templates) of the least squared error
-/// of the simulated trajectories, by Levenberg-Marquardt with exact Jacobians from the fit of Dmd.
+/// The identification "opt": the coefficients ([A c B] or of the templates) of the least squared
+/// error of the simulated trajectories, by Levenberg-Marquardt with exact Jacobians from the fit of
+/// Dmd.
 struct SimulationFit {
     int max_iterations = 100; ///< the most Levenberg-Marquardt steps
 
@@ -1175,9 +1177,9 @@ struct SimulationFit {
     void validate() const { validate_order(max_iterations, 1, "max_iterations", "SimulationFit"); }
 };
 
-/// CORA's identify "sparse", SINDy [5]: the support of the coefficients by sequentially
+/// The identification "sparse", SINDy [5]: the support of the coefficients by sequentially
 /// thresholded least squares (|c| < threshold dropped, the rest refit), then the rank of the
-/// dynamic mode decomposition on that support whose simulation fits best (CORA's refinement).
+/// dynamic mode decomposition on that support whose simulation fits best.
 struct Sparse {
     double threshold = 1e-2; ///< the smallest magnitude of a coefficient that is kept
     int iterations = 10;     ///< the most rounds of thresholding
@@ -1214,9 +1216,9 @@ inline void Sparse::validate() const {
 }
 
 
-/// CORA's identify "nested": for every state, each of 36 templates op(g1(a1'v), g2(a2'v)) with
+/// The identification "nested": for every state, each of 36 templates op(g1(a1'v), g2(a2'v)) with
 /// v = [x; u; 1], g in {z, 1/z, sin z, cos z} and op in {+, *} (and g1(a1'v) alone), fit by
-/// Levenberg-Marquardt from a = 1 (CORA's fmincon start); the template of least squared error.
+/// Levenberg-Marquardt from a = 1; the template of least squared error.
 struct Nested {
     int max_iterations = 100; ///< the most Levenberg-Marquardt steps per template
 
@@ -1252,15 +1254,15 @@ using DiscreteReach = std::variant<DiscreteLinearization>;
 
 // Identification of hybrid automata ---------------------------------------------------------------
 
-/// CORA's hybridAutomaton.identify [7]: the points clustered by the affine models of windows
-/// around them (k-means [8], then each point to the best-fitting cluster model), one location per
-/// cluster, and an exit surface per observed switch or jump as invariant and guard.
+/// The identification of a hybrid automaton [7]: the points clustered by the affine models of
+/// windows around them (k-means [8], then each point to the best-fitting cluster model), one
+/// location per cluster, and an exit surface per observed switch or jump as invariant and guard.
 struct HybridIdentify {
-    int max_locations = 10;  ///< the most clusters tried (CORA: 10)
-    double threshold = 0.1;  ///< CORA's thres: the least relative gain of one more cluster
+    int max_locations = 10;  ///< the most clusters tried
+    double threshold = 0.1;  ///< the least relative gain of one more cluster
     double jump_factor = 10; ///< a step this many times the median step (scaled) is a jump
     int window = 0;          ///< the points of a local model; 0: 2 (n + 1 + m) + 1
-    int replicates = 10;     ///< the k-means replicates (CORA: 10)
+    int replicates = 10;     ///< the k-means replicates
     int seed = 0;            ///< the seed of k-means
 
     /// The name of the algorithm, "clustering".

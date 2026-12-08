@@ -30,7 +30,7 @@
 namespace cora::dynamics {
 // Problems and Results ----------------------------------------------------------------------------
 
-/// The GO model (CORA's p_GO) of K time points: A (K, n, n), B (K, K, n, m), C (K, p, n) and
+/// The GO model of K time points: A (K, n, n), B (K, K, n, m), C (K, p, n) and
 /// D (K, K, p, m) as compute_go.cpp states them, and the nominal run x (M, K + 1, n), y (M, K, p).
 struct GOModel {
     /// The matrix A of the system.
@@ -46,7 +46,7 @@ struct GOModel {
     /// The outputs of the test case, if it has them.
     std::optional<Tensor> y = std::nullopt;
     /// The maps (K, K, ., q) of the linearization errors l(j) to the states and the outputs of a
-    /// nonlinear ARX model (CORA's F and E); none for a linear model.
+    /// nonlinear ARX model; none for a linear model.
     std::optional<Tensor> F = std::nullopt, E = std::nullopt;
 };
 
