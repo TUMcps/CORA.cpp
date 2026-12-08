@@ -72,10 +72,6 @@ src/cont_dynamics/nonlinear_sys_dt/private/priv.h
 src/cont_dynamics/nonlinear_sys_dt/private/priv_identify.cpp
 src/cont_dynamics/nonlinear_sys_dt/private/priv_identify.h
 src/cont_dynamics/nonlinear_sys_dt/private/priv_lin_reach.cpp
-src/cont_set/ellipsoid/private/priv.h
-src/cont_set/ellipsoid/private/priv_linear_algebra.cpp
-src/cont_set/ellipsoid/private/priv_range_factor.cpp
-src/cont_set/ellipsoid/private/priv_rank.cpp
 src/cont_set/interval/private/priv_broadcastable.h
 src/cont_set/interval/private/priv_check_domain.cpp
 src/cont_set/interval/private/priv_check_domain.h
