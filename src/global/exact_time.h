@@ -1,17 +1,20 @@
 // exact_time - a time that is a sum of doubles, kept exactly
 //
-// The adaptive algorithms add their step sizes to the time. CORALean keeps that time a rational,
-// so the time left, t_final - t, is exact there and is compared exactly with a step size. ExactTime
-// is the same sum in fixed point: an integer count of 2^-1074 (the least double) in 36 words of
-// two's complement, which holds every double and every sum or difference of them below 2^1229.
-// Only the last step reads a double off the time left, as CORALean's ratUp at nearest does
-// (rat_up); the times of the reachable set are the exact times rounded to nearest (nearest).
+// The adaptive algorithms add their step sizes to the time. Summed as doubles, the time left,
+// t_final - t, would carry rounding errors; ExactTime keeps the sum exact, so that the time left
+// is compared exactly with a step size. It is a fixed point number: an integer count of 2^-1074
+// (the least double) in 36 words of two's complement, which holds every double and every sum or
+// difference of them below 2^1229. Only the last step reads a double off the time left, rounded
+// to nearest from the rational in lowest terms (rat_up); the times of the reachable set are the
+// exact times rounded to nearest (nearest).
 //
 // Syntax:
-//           ExactTime t;   t = t + dt;   bool last = ExactTime(t_final) - t < ExactTime(dt);
+//           ExactTime t;
+//           t = t + dt;
+//           bool last = ExactTime(t_final) - t < ExactTime(dt);
 //           double h = (ExactTime(t_final) - t).rat_up();
 //           double time = t.nearest();
-//           std::string exact = t.text();   (the oracle's m*2^e)
+//           std::string exact = t.text();
 //
 // See also: cont_dynamics/nonlinear_sys/private/priv_adaptive_step.h
 
@@ -20,7 +23,8 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: CORA adds the step sizes in doubles; CORALean's time is a rational.
+// CORA.cpp only: MATLAB adds the step sizes in doubles.
+// CORALean: Global/Float/RatUp.lean
 
 #pragma once
 
@@ -124,8 +128,9 @@ class ExactTime {
         return std::ldexp(static_cast<double>(mantissa), low - kFraction);
     }
 
-    /// CORALean's ratUp at nearest of the time as a rational in lowest terms (0 below 0): the
-    /// numerator rounded as it is built from its highest bit (v = 2 v + bit), over the denominator.
+    /// The time as a rational in lowest terms, rounded to nearest (0 below 0): the numerator is
+    /// rounded as it is built from its highest bit (v = 2 v + bit), then divided by the
+    /// denominator.
     double rat_up() const {
         const int top = highest_bit();
         if (negative() || top < 0) {
@@ -145,7 +150,8 @@ class ExactTime {
         return numerator / std::ldexp(1.0, kFraction - zeros);
     }
 
-    /// The exact value as the oracle's text m*2^e: the integer of 2^-1074 in decimal.
+    /// The exact value as the text m*2^e, which the oracle reads: m is the integer of 2^-1074 in
+    /// decimal.
     std::string text() const {
         if (negative()) {
             return "-" + negated().text();

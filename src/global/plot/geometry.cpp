@@ -1,13 +1,38 @@
-// geometry - the thinning of polygons and the faces of a convex hull
+// geometry - thinning of polygons, faces of a convex hull, and the corner of a legend
+//
+// thin_polygon scales the vertices by the resolution and keeps those that Douglas-Peucker needs for
+// a distance of 1; a polygon of fewer than three (open) or four (closed) vertices, and a closed one
+// that would keep fewer than three, stays as it is. hull_faces grows the hull from a start
+// tetrahedron, merges coplanar triangles into one face, and returns a point, a segment or a flat
+// set as one face. legend_corner picks, of the four corners, the first one where a legend of size w
+// x h covers the least area of the boxes of unit_boxes. union_polygons is in polygon_union.cpp.
 //
 // Syntax:
-//           p = thin_polygon(p, {0.01, 0.01});   faces = hull_faces(points);
+//           p = thin_polygon(polygon, resolution);
+//           p = thin_polygon(polygon, resolution, closed);
+//           faces = hull_faces(points);
+//           boxes = unit_boxes(layers, x0, x1, y0, y1);
+//           corner = legend_corner(boxes, w, h);
 //
 // Inputs:
-//           poly - a polygon, or points in space as the sets' vertices give them
+//           polygon - the vertices of one polygon, plane points
+//           resolution - the distance, per axis, below which a vertex is dropped
+//           closed - whether the polygon is closed (default true)
+//           points - points in space
+//           layers - the polygons of each layer of a figure
+//           x0 - the lower limit of the x axis
+//           x1 - the upper limit of the x axis
+//           y0 - the lower limit of the y axis
+//           y1 - the upper limit of the y axis
+//           boxes - the boxes {x0, x1, y0, y1} of the drawn polygons in the unit square of the axes
+//           w - the width of the legend in the unit square
+//           h - the height of the legend in the unit square
 //
 // Outputs:
-//           hull - a polygon with fewer vertices, the faces of the hull
+//           p - the polygon without the dropped vertices
+//           faces - the faces of the hull, each a polygon seen counter-clockwise from outside
+//           boxes - the box {x0, x1, y0, y1} of every non-empty polygon, in units of the axes
+//           corner - 0 upper right, 1 upper left, 2 lower left, 3 lower right
 //
 // See also: cora/global/plot/geometry.h, cora/global/plot/figure.h
 

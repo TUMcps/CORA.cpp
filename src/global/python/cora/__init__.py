@@ -30,13 +30,34 @@ Syntax:
           from cora.dynamics import LinearSys, NonlinearSys
           from cora.nn import NeuralNetwork
           from cora.plotting import plot
-          X0 = Zonotope(c, G)                  c (..., n), G (..., m, n): one set or a batch
-          sys = LinearSys(A)                   A (..., n, n): one system or a batch
-          sys = LinearSys(A, B, C)             x' = A x + B u, y = C x
+          X0 = Zonotope(c, G)
+          sys = LinearSys(A)
+          sys = LinearSys(A, B, C)
           R = sys.reach(initial_set=X0, t_final=2.0, alg="standard", time_step=0.1)
           vdp = NonlinearSys(lambda x: [x[1], (1 - x[0]**2) * x[1] - x[0]], 2)
-          net = NeuralNetwork([(W1, b1), (W2, b2)])      Y = net.evaluate(X): X's outputs
-          plot(R)                              or R.plot(); subplots(2, 2).save_tikz(...)
+          net = NeuralNetwork([(W1, b1), (W2, b2)])
+          Y = net.evaluate(X)
+          plot(R)
+          R.plot()
+
+Inputs:
+          c - center of the zonotope (..., n)
+          G - generators of the zonotope (..., m, n), one per row
+          A - system matrix (..., n, n): one system, or a batch
+          B - input matrix of x' = A x + B u
+          C - output matrix of y = C x
+          X - input points of the network (..., n)
+          W1 - weights of the first layer
+          b1 - bias of the first layer
+          W2 - weights of the second layer
+          b2 - bias of the second layer
+
+Outputs:
+          X0 - a zonotope, or a batch of them
+          sys - a linear system x' = A x + B u, y = C x, or a nonlinear one
+          R - the reachable set of the system from X0
+          net - the neural network of the two layers
+          Y - the outputs of the network at X
 """
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5

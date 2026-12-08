@@ -1,20 +1,47 @@
-// plot - draws sets, reachable sets, specifications and trajectories into a figure
+// plot - draws sets, reachable sets, specifications, trajectories and points into a figure
+//
+// The set is projected onto the chosen dimensions and its vertices drawn as one polygon (two
+// dimensions), the faces of a polytope (three) or a bar (one); the colors come from the options,
+// else from the scheme of use_cora_colors. A reachable set draws its time-interval sets ("ti") or
+// time-point sets ("tp"), every step-th one; plot_over_time draws a dimension against time (a box
+// per time-interval set, a line per trajectory). A specification shades the region its halfspaces
+// forbid. Raises Error::wrong_value if dims has too few or too many dimensions or names one the
+// data lack, if the figure has the other dimension (2 or 3), if options.set is neither "ti" nor
+// "tp", if options.step is below 1, or if the reachable set has no sets or no time step where the
+// plot needs one.
 //
 // Syntax:
 //           plot(fig, S, dims, options);
 //           plot(fig, R, dims, options);
-//           plot(fig, spec, dims)
+//           plot(fig, spec, dims, options);
+//           plot(fig, x, dims, options);
+//           plot(fig, points, dims, options);
 //           plot_over_time(fig, R, dim, options);
-//           plot_rand_point(fig, S, dims, N, rng)
+//           plot_over_time(fig, x, dim, time_step, options);
+//           plot_rand_point(fig, S, dims, N, rng, options);
+//           use_cora_colors(scheme);
 //
 // Inputs:
+//           fig - the figure that receives the layers
+//           S - a set
+//           R - a reachable set
+//           spec - a specification
+//           x - trajectories, x[k] the points (N, n) at time k
+//           points - points (N, n)
 //           dims - the one, two or three dimensions to show (0-based)
-//           options - see PlotOptions
+//           dim - the dimension to show over time (0-based)
+//           time_step - the time between two points of x
+//           N - the number of random points
+//           rng - the generator of the random points
+//           options - the look of the plot, see PlotOptions
+//           scheme - the color scheme:
+//             "CORA:default"        the next color of the default order, filled
+//             "CORA:contDynamics"   the blue of a reachable set
 //
 // Outputs:
-//           -   (the figure has new layers)
+//           fig - the figure with the new layers
 //
-// See also: cora/global/plot/figure.h, contSet/zonotope/vertices, contSet/zonotope/project
+// See also: cora/global/plot/figure.h, cora/global/plot/color.h, cora/global/plot/geometry.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026

@@ -19,11 +19,33 @@ values, every operation widened by a relative 2^-23, and an output compared with
 into cells of float32 values (the constants themselves and the values between them).
 
 Syntax:
-          p = NonlinearProperty(query)               query: vnnlib.parse_query_string(text)
-          p.lo, p.hi                                 the input box of the property
-          holds = p.can_hold(xlo, xhi, ylo, yhi)     (B,) bool: some point of the boxes may hold
-          ok = p.holds(x, y)                         (B,) bool: the points meet every assertion
-          status, x, stats = branch_and_bound(p, net, (layers, acts), timeout, replay, check)
+          p = NonlinearProperty(query)
+          may = p.can_hold(xlo, xhi, ylo, yhi)
+          ok = p.holds(x, y)
+          status, x, stats = branch_and_bound(p, net, layers, timeout, replay, check)
+
+Inputs:
+          query - the query of the property, vnnlib.parse_query_string(text), of one network with
+            one input and one output
+          xlo - the lower ends of the input boxes (B, n)
+          xhi - the upper ends of the input boxes (B, n)
+          ylo - the lower ends of the output boxes (B, m)
+          yhi - the upper ends of the output boxes (B, m)
+          x - the input points (B, n)
+          y - the output points (B, m)
+          net - the cora.nn.NeuralNetwork in float64 that bounds the outputs
+          layers - the network's ([(W, b)], activations), for the float32 error
+          timeout - the time budget in seconds
+          replay - replay(x), the float32 outputs (B, m) as the scoring computes them
+          check - check(x), whether the scoring accepts x as a written counterexample
+
+Outputs:
+          p - the property; p.lo and p.hi are the box of its input
+          may - per box (B) whether some point of the boxes may meet every assertion
+          ok - per point (B) whether the point meets every assertion
+          status - "unsat" if every box is safe, "sat" with the input x that check accepts, else
+            "unknown"
+          stats - the counts of boxes, points and candidates
 
 See also: cora.nn.vnnlib, cora.nn.verify, cora.nn.counterexample
 """

@@ -1,7 +1,9 @@
 // zonotope - lean::Zonotope, a zonotope of exact values plus an error box, computed by CORALean
 //
 // Syntax:
-//           lean::Zonotope Z(c, G);   Z = Z.linear_map(M).plus(Z2).reduce(1);   Z.gather();
+//           lean::Zonotope Z(c, G);
+//           Z = Z.linear_map(M).plus(Z2).reduce(1);
+//           Z.gather();
 //
 // Parts:
 //           nominal() the exact zonotope c + G[-1,1]^h, error() the box E that the sound float

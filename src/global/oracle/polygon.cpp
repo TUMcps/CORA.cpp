@@ -3,14 +3,16 @@
 // The wire form is {"pieces": [{V, E}, ...]}, every piece a lean vertex polytope.
 //
 // Syntax:
-//           lean::Polygon r = lean::Polygon(pgon).plus(other);   cora::sets::Polygon p =
-//           r.nominal();
+//           lean::Polygon r = lean::Polygon(pgon).plus(other);
+//           cora::sets::Polygon p = r.nominal();
 //
 // Inputs:
 //           pgon - a cora::sets::Polygon, or the pieces as lean vertex polytopes
+//           other - the second operand of the operation, a lean polygon
 //
 // Outputs:
-//           the oracle's results: polygons, polytopes, boxes, Booleans and bounds
+//           r - the oracle's result: a polygon, a polytope, a box, a Boolean or a bound
+//           p - the nominal polygon of r
 //
 // See also: lean/polygon.h, lean/polytope.cpp, lean/request.h
 

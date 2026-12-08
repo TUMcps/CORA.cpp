@@ -1,7 +1,8 @@
-// error - cora::Error with CORA's identifiers, the check primitives and the warning hook
+// error - cora::Error with its identifiers, the check primitives and the warning hook
 //
 // Every error the library raises is a cora::Error: its identifier says what kind of mistake it
-// is (CORA's CORAerror identifiers), its message what was wrong and how to fix it. Input checks
+// is (the identifiers of errors.def, e.g. "CORA:dimensionMismatch"), its message what was wrong
+// and how to fix it. Input checks
 // are helpers that raise through CORA_FAIL, which a public entry point calls once under
 // `if (checks.on())` (see settings.h); an algorithm that fails on valid input uses CORA_FAIL too.
 // Warnings go through one hook, which the Python package turns into warnings.warn.
@@ -31,10 +32,10 @@
 namespace cora {
 // Errors ------------------------------------------------------------------------------------------
 
-/// An error of the library: one of CORA's identifiers and a message.
+/// An error of the library: an identifier of errors.def and a message.
 class Error : public std::runtime_error {
   public:
-    /// CORA's identifiers (errors.def), in CORA's order.
+    /// The identifiers of errors.def, in the order of that file.
     enum Id {
 #define CORA_ERROR(name, identifier, meaning) name,
 #include "cora/global/errors.def"
@@ -47,10 +48,10 @@ class Error : public std::runtime_error {
     /// The identifier of the error.
     Id id() const noexcept { return id_; }
 
-    /// CORA's identifier, e.g. "CORA:dimensionMismatch".
+    /// The identifier string, e.g. "CORA:dimensionMismatch".
     const char *identifier() const noexcept { return identifier(id_); }
 
-    /// The identifier of `id` as CORA writes it, and its C++ name ("dimension_mismatch").
+    /// The identifier string of `id`, e.g. "CORA:dimensionMismatch".
     static const char *identifier(Id id) noexcept;
 
     /// The C++ name of an identifier ("dimension_mismatch").
@@ -66,7 +67,7 @@ class Error : public std::runtime_error {
 
 // Warnings ----------------------------------------------------------------------------------------
 
-/// What receives a warning: CORA's identifier ("CORA:deprecated", ...) and the message.
+/// What receives a warning: its identifier ("CORA:deprecated", ...) and the message.
 using WarningHandler =
     std::function<void(const std::string &identifier, const std::string &message)>;
 

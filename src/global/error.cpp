@@ -28,7 +28,7 @@ namespace cora {
 
 namespace {
 
-/// CORA's identifier and the C++ name of every Error::Id, in the order of the enum.
+/// The identifier string and the C++ name of every Error::Id, in the order of the enum.
 struct Names {
     const char *identifier, *name;
 };

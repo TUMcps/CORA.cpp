@@ -13,8 +13,8 @@
 //           Tensor t = tensor_of(obj);
 //           py::object o = values(t);
 //           Set S = set_of(obj);
-//           ReachProblem p = fill<ReachProblem>(kwargs);   auto alg =
-//           algorithm<alg::LinearReach>("standard", kwargs);
+//           ReachProblem p = fill<ReachProblem>(kwargs);
+//           auto alg = algorithm<alg::LinearReach>("standard", kwargs);
 //
 // See also: bindings.cpp, cora/global/options.h
 

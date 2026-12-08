@@ -1,4 +1,4 @@
-"""plot - plotting in the style of MATLAB CORA: `plot(obj, dims)` draws with matplotlib
+"""plot - draws sets, reachable sets, trajectories, points and specifications with matplotlib
 
 This is a thin wrapper: what is drawn, in which color and on top of what is decided by the C++
 library (cora/global/plot/plot.h), the same for every language. It puts everything into a C++ Figure
@@ -11,14 +11,33 @@ triples or matplotlib colors. Sets must hold one set, not a batch. matplotlib is
 something is drawn. Methods too: `Z.plot(dims)`, `R.plot(dims)`, `R.plot_over_time(dim)`.
 
 Syntax:
-          plot(R)                  a reachable set: the ReachSet of LinearSys/NonlinearSys.reach
-          plot(Z)                  a Zonotope or an Interval, filled, in the next CORA color
-          plot(Z, dims=(0, 1, 2))  the faces of a 3-D set (axes of projection="3d")
-          plot_over_time(R, dim)   a dimension of a ReachSet or a Trajectory over time
-          plot(trajectory)         a Trajectory from simulate
-          plot(points)             points from rand_point, (N, n)
-          plot(spec)               a Specification: the region it forbids
-          use_cora_colors("CORA:contDynamics")   sets as initial sets, reachable sets in blue
+          plot(obj)
+          plot(obj, dims)
+          plot(obj, dims, ax, label, **style)
+          plot_over_time(obj)
+          plot_over_time(obj, dim)
+          plot_over_time(obj, dim, ax, label, **style)
+          plot_rand_point(obj)
+          plot_rand_point(obj, dims, num_points, rng, ax, label, **style)
+
+Inputs:
+          obj - what is drawn, by its type: a ReachSet of LinearSys/NonlinearSys.reach, a Zonotope
+            or an Interval (filled, in the next default color), a Trajectory from simulate, points
+            from rand_point (N, n), or a Specification (the region it forbids); plot_rand_point
+            takes a set
+          dims - the one, two or three dimensions to show (default (0, 1)); three need axes of
+            projection="3d"
+          dim - the dimension to show over time (default 0)
+          num_points - the number of random points (default 100)
+          rng - the generator of the random points (default Rng(0))
+          ax - the matplotlib axes (default: the current ones)
+          label - the legend entry
+          style - the options of the core (color, face_color, edge_color, face_alpha, line_width,
+            unify, filled, set, time_points, step, num_colors, cidx) and further keywords for
+            matplotlib
+
+Outputs:
+          artist - what was drawn: one matplotlib artist, or a list of them
 """
 
 # Authors:       Claude Sonnet 5.5
@@ -58,9 +77,9 @@ def _show(ax, figure, style):
 
 
 def plot(obj, dims=(0, 1), ax=None, label=None, **style):
-    """CORA's `plot`: draws a ReachSet, a Zonotope, an Interval, a Trajectory,
-    points `(N, n)`, or a Specification, by what it is, on one, two or (for sets, with the keyword
-    `ax` on axes of projection="3d") three dimensions `dims`; returns what it drew."""
+    """Draws a ReachSet, a Zonotope, an Interval, a Trajectory, points `(N, n)`, or a
+    Specification, by what it is, on one, two or (for sets, with the keyword `ax` on axes of
+    projection="3d") three dimensions `dims`; returns what it drew."""
     ax = _axes(ax, len(dims) == 3)
     options = _core_options(label, style)
     data = _data(obj)
@@ -70,8 +89,8 @@ def plot(obj, dims=(0, 1), ax=None, label=None, **style):
 
 
 def plot_over_time(obj, dim=0, ax=None, label=None, **style):
-    """CORA's `plotOverTime`: dimension `dim` of a ReachSet (boxes over its time intervals) or of
-    a Trajectory, over time."""
+    """Draws dimension `dim` of a ReachSet (boxes over its time intervals) or of a Trajectory, over
+    time."""
     ax = _axes(ax, False)
     options = _core_options(label, style)
     figure = core_figure(ax)
@@ -80,8 +99,8 @@ def plot_over_time(obj, dim=0, ax=None, label=None, **style):
 
 
 def plot_rand_point(obj, dims=(0, 1), num_points=100, rng=None, ax=None, label=None, **style):
-    """CORA's `plotRandPoint`: `num_points` random points of the set as dots, e.g. over the input
-    set of a network and the points it maps them to."""
+    """Draws `num_points` random points of the set as dots, e.g. over the input set of a network
+    and the points it maps them to."""
     ax = _axes(ax, False)
     options = _core_options(label, style)
     figure = core_figure(ax)

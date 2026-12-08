@@ -8,11 +8,12 @@
 //           std::vector<Tensor> V = vertex_matrices(corners, rows, cols);
 //
 // Inputs:
-//           corners - (..., K, rows * cols)
-//           rows, cols - the shape of a matrix
+//           corners - stacked matrices as rows (..., K, rows * cols), each matrix column by column
+//           rows - the number of rows of a matrix
+//           cols - the number of columns of a matrix
 //
 // Outputs:
-//           V - one tensor (K', rows, cols) per batch member (the batch flattened)
+//           V - one tensor (K', rows, cols) per batch member (the batch flattened), K' <= K
 //
 // See also: Interval::vertex_matrices, Zonotope::vertex_matrices
 
@@ -21,7 +22,7 @@
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: CORA's vertices of the matrix sets share MATLAB's unique and vec2mat
+// CORA.cpp only: the vertices of the matrix sets share MATLAB's unique and vec2mat
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

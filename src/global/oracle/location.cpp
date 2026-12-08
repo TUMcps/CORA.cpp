@@ -7,10 +7,13 @@
 //           auto hits = lean::Location::pot_int(guards, targets, final_loc, R);
 //
 // Inputs:
-//           see location.h
+//           guards - the guard of every transition, a polytope
+//           targets - the target location of every transition
+//           final_loc - the location whose transitions are skipped
+//           R - the reachable sets of the stay, zonotopes
 //
 // Outputs:
-//           see location.h
+//           hits - the (transition, set) pairs whose guard may meet the set
 //
 // See also: request.h
 

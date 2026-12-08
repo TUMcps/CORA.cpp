@@ -1,4 +1,4 @@
-"""sets - the sets of CORA.cpp and the functions on sets
+"""sets - every set class of the package and the functions on sets
 
 Every set class and the operations on sets live here: `Zonotope`, `Interval`, `Polytope`, ... and
 `plus`, `contains`, `intersect`, `unite`, `cart_prod`, `convex_hull`, `is_intersecting`, `isequal`,

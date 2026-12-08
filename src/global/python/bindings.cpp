@@ -9,11 +9,12 @@
 // (cora.dynamics.register_algorithm) gets the problem checks of the built-in ones. Errors arrive as
 // cora.errors classes, warnings through warnings.warn. The module holds Zonotope, Interval,
 // EmptySet, ContSet, LinearSys, NonlinearSys, NeuralNetwork, Expr, ReachSet, Specification,
-// VerifyResult, Rng, backend, checks, plus and register_binary.
+// VerifyResult, Rng, backend, checks, plus and register_binary. Zonotope takes c (..., n) and G
+// (..., n, m), LinearSys A (..., n, n): one set or system, or a batch.
 //
 // Syntax:
-//           X0 = cora.sets.Zonotope(c, G);   c (..., n), G (..., n, m): one set or a batch
-//           sys = cora.dynamics.LinearSys(A);   A (..., n, n): one system or a batch
+//           X0 = cora.sets.Zonotope(c, G);
+//           sys = cora.dynamics.LinearSys(A);
 //           R = sys.reach(initial_set=X0, t_final=2.0, alg="standard", time_step=0.1);
 //
 // See also: convert.h, the C++ headers, which document every method

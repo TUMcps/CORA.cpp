@@ -24,11 +24,31 @@ inequality whose input it is). Inequalities beyond the dimension are not enforce
 tells, and a counterexample is always checked against the original property.
 
 Syntax:
-          imap = InputMap(lo, hi, relations)          relations: [({input: a}, c)] of a case
-          imap.lo, imap.hi                            the box of the joint network's inputs w
-          v = imap.inputs(w)                          the stacked inputs of rows w (float64)
-          layers, activations = joint_layers(imap, [(layers, acts), ...], [slice, ...])
-          pairs = parse_network_field("[('f', 'a.onnx'), ('g', 'b.onnx')]")
+          imap = InputMap(lo, hi, relations)
+          imap = InputMap(lo, hi, relations, tol)
+          v = imap.inputs(w)
+          layers, activations = joint_layers(imap, nets, slices)
+          pairs = parse_network_field(field)
+
+Inputs:
+          lo - the lower end of the box of the stacked inputs (n)
+          hi - the upper end of the box of the stacked inputs (n)
+          relations - the relations of a case, [({input: a}, c)] for sum a x_input + c <= 0
+          tol - the agreement of equalities that close a cycle (default: the float64 default
+            tolerance)
+          w - the inputs of the joint network, rows (B, dim) in the box [imap.lo, imap.hi]
+          nets - per network its lowered ([(W, b)], activations), all of one depth and activations;
+            weights as float64 numpy arrays
+          slices - per network the slice of its inputs in the stacked inputs
+          field - the network field of an instance, a path or "[('f', 'a.onnx'), ('g', 'b.onnx')]"
+
+Outputs:
+          imap - the input map; imap.lo and imap.hi are the box of the joint network's inputs w
+          v - the stacked inputs of the rows w (B, n) in float64
+          layers - the layers [(W, b)] of the joint network: the front of imap, then the networks
+            side by side
+          activations - the activation names of the layers
+          pairs - the (name, path) pairs of the field, name None for a plain path
 
 See also: cora.nn.vnnlib, cora.nn.verify, cora.nn.counterexample
 """

@@ -8,19 +8,33 @@ dense linear layer, its matrix the image of the unit vectors with the additive c
 (so a plain Gemm keeps its weights bit for bit), its bias the image of zero. A graph with
 convolutions or two branches joined by an Add (a ResNet) lowers layer by layer, a branch as a
 residual input of a layer; a MaxPool as max(a, b) = b + relu(a - b), pairwise over its window.
+Setting `net.adjust = {"out": f}` changes the output of the node `out` to f(values, output); the
+AVX2 saturation of cora.nn.quantized_replay's surrogate uses it.
 
 Syntax:
-          net = OnnxNetwork.load("net.onnx", dtype=torch.float32, device="cpu")
-          y = net(x)                       x (B, n) -> y (B, m), batched, autograd on
-          net64 = net.cast(torch.float64)  the same graph in another dtype or on another device
-          net.adjust = {"out": f}          a node's output changed: f(values, output) (the AVX2
-                                           saturation of cora.nn.quantized_replay's surrogate)
-          nn, why = net.to_neural_network()   a cora.nn.NeuralNetwork, or None and the reason
-          (layers, acts), why = net.layers()   the same as layer specs and activation names
+          net = OnnxNetwork.load(path)
+          net = OnnxNetwork.load(path, dtype)
+          net = OnnxNetwork.load(path, dtype, device)
+          y = net(x)
+          net64 = net.cast(dtype)
+          net64 = net.cast(dtype, device)
+          nn, why = net.to_neural_network()
+          (layers, acts), why = net.layers()
 
 Inputs:
-          path - an .onnx or .onnx.gz file; a network of several inputs takes them joined, flat,
-                 in the graph's order (net.inputs: their names and shapes)
+          path - an .onnx or .onnx.gz file; a network of several inputs takes them joined, flat, in
+            the graph's order (net.inputs: their names and shapes)
+          dtype - the float dtype of the weights (default torch.float32)
+          device - the device of the weights (default "cpu")
+          x - the points, rows of the flattened input in C order (B, n)
+
+Outputs:
+          y - the outputs of the points, with autograd on (B, m)
+          net64 - the same graph in another dtype or on another device
+          nn - the network as a cora.nn.NeuralNetwork in float64, None with the reason in why
+          layers - the layer specs of the network, the activation names in acts, in float64
+          why - None, or the reason the graph does not lower: it is no chain of affine maps and
+            activations, a node fails to lower, or max_elements would be exceeded
 
 See also: cora.nn.vnnlib, cora.nn.verify, docs/nn_verification.md
 """

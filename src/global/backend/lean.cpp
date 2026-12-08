@@ -1,4 +1,4 @@
-// lean - the lean backend of Tensor: float64 tensors whose operations round and order as CORALean's
+// lean - the lean backend of Tensor: float64 tensors with the arithmetic of the CORALean oracle
 //
 // The backend runs an algorithm of CORA.cpp with the arithmetic that the CORALean oracle uses at
 // dtype "nearest": IEEE binary64, round-to-nearest, no fused multiply-add, and the sums of

@@ -4,8 +4,9 @@
 //           std::vector<Tensor> V = vertex_matrices(corners, rows, cols);
 //
 // Inputs:
-//           corners - stacked matrices as rows (..., K, rows * cols), column by column
-//           rows, cols - the shape of a matrix
+//           corners - stacked matrices as rows (..., K, rows * cols), each matrix column by column
+//           rows - the number of rows of a matrix
+//           cols - the number of columns of a matrix
 //
 // Outputs:
 //           V - per batch member the distinct rows in ascending order as matrices (K', rows, cols)
@@ -17,7 +18,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: CORA's vertices of the matrix sets share MATLAB's unique and vec2mat
+// CORA.cpp only: the vertices of the matrix sets share MATLAB's unique and vec2mat
 
 #pragma once
 

@@ -6,7 +6,9 @@
 //           double v = lean::NonlinearSys::varphi_total_adaptive(alg, varphi, lim, prev, curr);
 //
 // Outputs:
-//           the oracle's float definitions at a dtype of the unguaranteed ops (nearest)
+//           run - the steps, the time reached and the sets of the adaptive run, computed by the
+//             float definitions of the oracle at the dtype of its unguaranteed operations (nearest)
+//           v - the total factor varphi of the adaptive linearization
 //
 // Scheme:
 //           the dynamics go as the tree of the system's expressions; CORALean differentiates it

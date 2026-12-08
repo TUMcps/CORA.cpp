@@ -4,7 +4,8 @@
 //           auto r = lean::Krylov::subspace(A, c, k0, step, tf, tol, eps);
 //
 // Outputs:
-//           V (n, k + 1) and H (k + 1, k) as tensors of doubles, the scalars as doubles
+//           r - the subspace the order search returned: the basis V (n, k + 1) and the Hessenberg
+//             matrix H (k + 1, k) as tensors of doubles, the order, the bound as doubles
 //
 // See also: lean/request.h, lean/linear_sys.h, contDynamics/linear_sys/private/priv_krylov.h
 

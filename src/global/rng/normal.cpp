@@ -1,18 +1,24 @@
-// normal - the normal of Rng
+// normal - normally distributed random numbers from a Rng, scaled
+//
+// Draws scale * N(0, 1) by the Box-Muller transform, from uniforms in (0, 1]. The output is cut
+// into chunks of 65536 numbers, each from a stream of its own, derived from the seed and the number
+// of draws made so far: the numbers do not depend on how many threads fill the chunks, and two
+// draws of the same Rng differ.
 //
 // Syntax:
 //           R.normal(out, n, scale);
-//           res = R.normal(n, scale);
+//           x = R.normal(n, scale);
 //
 // Inputs:
-//           out - a double
-//           n - a std::size_t
-//           scale - a double
+//           R - the generator
+//           out - where the n numbers are written (n doubles)
+//           n - the number of draws
+//           scale - the standard deviation of the draws
 //
 // Outputs:
-//           -
+//           x - the n draws (n)
 //
-// See also: rng
+// See also: uniform, rng
 
 // Authors:       Claude Sonnet 5.5
 // Written:       29-September-2026

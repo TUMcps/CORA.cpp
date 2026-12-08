@@ -1,7 +1,9 @@
 // poly_zonotope - lean::PolyZonotope, a polynomial zonotope computed by CORALean
 //
 // Syntax:
-//           lean::PolyZonotope P(pZ);   P = P.plus(Z).linear_map(M).reduce(2);   P.gather();
+//           lean::PolyZonotope P(pZ);
+//           P = P.plus(Z).linear_map(M).reduce(2);
+//           P.gather();
 //
 // Parts:
 //           the center c, the dependent generators G with the exponents (one column per

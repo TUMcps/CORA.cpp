@@ -1,6 +1,6 @@
 // plot - draws sets, reachable sets, specifications and trajectories into a figure
 //
-// As CORA's plot: the set is projected onto one, two or three dimensions, its vertices are
+// The set is projected onto one, two or three dimensions, its vertices are
 // computed, and the vertices are drawn with the plot options. This is the one place that decides
 // how things look (the color scheme, the order of colors, widths, what lies on top); the SVG and
 // TikZ writers of Figure and the matplotlib wrapper of the Python package only draw what it
@@ -16,7 +16,8 @@
 //           plot_over_time(R, 0);
 //           figure().save("figure.svg");
 //           figure().save_tikz("figure.tikz");
-//           use_cora_colors("CORA:contDynamics");   plot(fig, R, {0, 1}); into your own figure
+//           use_cora_colors("CORA:contDynamics");
+//           plot(fig, R, {0, 1});
 //
 // See also: cora/global/plot/figure.h, cora/global/plot/color.h, cora/cont_set/cont_set.h
 
@@ -82,9 +83,9 @@ namespace detail {
 struct OptionsOnlyByName {};
 } // namespace detail
 
-/// What a plot looks like; anything left out takes CORA's default for what is drawn. The names
-/// are those of CORA's plot options (Color, FaceColor, EdgeColor, FaceAlpha, LineWidth, Unify,
-/// Set).
+/// What a plot looks like; anything left out takes the default for what is drawn. The options
+/// are named after Color, FaceColor, EdgeColor, FaceAlpha, LineWidth, Unify and Set of the
+/// MATLAB plot.
 struct PlotOptions {
     /// Not an option; it keeps positional braces from being taken as options.
     detail::OptionsOnlyByName by_name = {};
@@ -93,7 +94,7 @@ struct PlotOptions {
     std::string label = "";
 
     /// The color of a set: its outline and, unless `face_color` is given, its fill; of trajectories
-    /// their lines; of a reachable set its fill. A CORA color converts implicitly, e.g.
+    /// their lines; of a reachable set its fill. A color name converts implicitly, e.g.
     /// `{.color = "CORA:red"}`.
     std::optional<Color> color = std::nullopt;
 
@@ -101,8 +102,8 @@ struct PlotOptions {
     /// outline if it is to differ from the fill.
     std::optional<Color> face_color = std::nullopt, edge_color = std::nullopt;
 
-    /// The opacity of the fill of a set, 0 to 1: 0.2 for a filled set, as CORA draws it, except
-    /// the white of an initial set and reachable sets, which are opaque.
+    /// The opacity of the fill of a set, 0 to 1: 0.2 for a filled set, except the white of an
+    /// initial set and reachable sets, which are opaque.
     std::optional<double> face_alpha = std::nullopt;
 
     /// The width of lines and outlines in pixels.
@@ -115,7 +116,7 @@ struct PlotOptions {
     bool filled = true;
 
     /// Reachable sets: which sets are drawn, "ti" (the time-interval sets) or "tp" (the time-point
-    /// sets), as CORA's `Set`.
+    /// sets).
     std::string set = "ti";
 
     /// Reachable sets: also draw the time-point sets as dotted outlines, and every `step`-th set
@@ -130,8 +131,8 @@ struct PlotOptions {
     int cidx = 1;
 };
 
-/// Chooses the colors of everything plotted afterwards, as CORA's `useCORAcolors`: "CORA:default"
-/// (the next color of CORA's order, filled) or "CORA:contDynamics".
+/// Chooses the colors of everything plotted afterwards: "CORA:default" (the next color of the
+/// default order, filled) or "CORA:contDynamics".
 void use_cora_colors(const std::string &scheme);
 
 
@@ -158,7 +159,7 @@ void plot_over_time(Figure &fig, const dynamics::ReachSet<S> &R, int64_t dim = 0
 void plot_over_time(Figure &fig, const std::vector<Tensor> &x, int64_t dim, double time_step,
                     const PlotOptions &options = {});
 
-/// N random points of S on the two dimensions `dims`, as dots (CORA's plotRandPoint).
+/// N random points of S on the two dimensions `dims`, as dots.
 void plot_rand_point(Figure &fig, const sets::ContSet &S, const PlotDims &dims, int64_t N, Rng &rng,
                      const PlotOptions &options = {});
 
@@ -185,7 +186,7 @@ inline void plot(Figure &fig, const dynamics::Trajectory &T, const PlotDims &dim
 
 // Without Dimensions ------------------------------------------------------------------------------
 
-// Each plot on the first two dimensions: plot(fig, S, {.label = "S"}), as CORA's plot(S).
+// Each plot on the first two dimensions: plot(fig, S, {.label = "S"}).
 
 /// Plots a set into a figure, in the first two dimensions.
 inline void plot(Figure &fig, const sets::ContSet &S, const PlotOptions &options) {

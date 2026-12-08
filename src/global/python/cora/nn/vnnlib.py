@@ -13,12 +13,29 @@ assertions multiplied out into the same cases. Inputs and outputs are indexed fl
 their ONNX shapes.
 
 Syntax:
-          prop = read_vnnlib("prop.vnnlib", num_inputs=5, num_outputs=5)
-          prop.cases[0].lo, .hi, .polytopes          float64 arrays; [(A (k, m), b (k,))]
-          prop.specifications(0)                     Specification.unsafe_set per polytope
-          prop.cases[0].relations                    [({input: a_i}, c)] of sum a_i x_i + c <= 0
-          prop.networks                              [NetworkInfo] of a 2.0 query (None for 1.0)
-          text = to_vnnlib2(v1_text, (1, 5), (1, 5)) the 2.0 form of a 1.0 file (as VNN-COMP's)
+          prop = read_vnnlib(path, num_inputs, num_outputs)
+          prop = parse_vnnlib(text, num_inputs, num_outputs)
+          specs = prop.specifications(case)
+          text = to_vnnlib2(v1_text, input_shape, output_shape)
+
+Inputs:
+          path - the VNN-LIB file, .vnnlib or .vnnlib.gz
+          text - the text of a VNN-LIB file
+          num_inputs - the number of inputs of the network (for 2.0, None takes the stacked inputs
+            of the declared networks)
+          num_outputs - the number of outputs of the network (for 2.0, None likewise)
+          case - the index of the case (default 0)
+          v1_text - the text of a VNN-LIB 1.0 file
+          input_shape - the ONNX shape of the input, e.g. (1, 5)
+          output_shape - the ONNX shape of the output, e.g. (1, 5)
+
+Outputs:
+          prop - the property: prop.cases[k].lo and .hi are the float64 input box (n), .polytopes
+            the unsafe polytopes [(A, b)] with A (k, m) and b (k), .relations the relations
+            [({input: a_i}, c)] of sum a_i x_i + c <= 0; prop.networks is the list of NetworkInfo
+            of a 2.0 query (None for 1.0)
+          specs - one Specification.unsafe_set per polytope of the case
+          text - the 2.0 form of the 1.0 file, as VNN-COMP's repository writes it
 
 See also: cora.nn.onnx_network, cora.nn.counterexample, docs/nn_verification.md
 """

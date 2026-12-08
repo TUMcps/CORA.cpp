@@ -1,4 +1,4 @@
-// lean - the lean backend of Tensor: float64 tensors whose operations round and order as CORALean's
+// lean - the lean backend of Tensor: float64 tensors with the arithmetic of the CORALean oracle
 //
 // Syntax:
 //           BackendScope scope("lean");

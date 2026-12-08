@@ -5,7 +5,8 @@
 //           auto sets = loop.reach(X0, U, t_final, alg, "singh");
 //
 // Outputs:
-//           the oracle's float definition at a dtype of the unguaranteed ops (nearest)
+//           sets - the state sets at the ends of the control periods, computed by the float
+//             definition of the oracle at the dtype of its unguaranteed operations (nearest)
 //
 // Per period:
 //           the network's image appended to the state set (CORA's aux_appendU2X), the steps of

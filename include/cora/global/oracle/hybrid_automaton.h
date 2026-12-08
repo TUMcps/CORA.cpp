@@ -9,7 +9,8 @@
 //           auto branches = lean::HybridAutomaton::reach(locations, 0, R0, 0, t_final, 10, 50);
 //
 // Outputs:
-//           per stay the location, the producing branch and the time-interval sets
+//           branches - one branch per stay: its location, the branch that produced it and its
+//             time-interval sets
 //
 // See also: lean/location.h, hybrid_dynamics/hybrid_automaton/hybrid_automaton.h
 

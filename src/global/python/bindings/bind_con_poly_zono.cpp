@@ -37,7 +37,7 @@ using namespace cora::sets;
 
 namespace {
 
-/// The exponents as CORA's matrix (p, cols): one column per generator or monomial.
+/// The exponents as a matrix (p, cols): one column per generator or monomial.
 py::array_t<int64_t> exponents_to_python(const Exponents &E, int64_t p) {
     const auto cols = int64_t(E.size());
     py::array_t<int64_t> out({p, cols});

@@ -243,7 +243,7 @@ std::optional<TimedSpecification> timed_specification(const py::kwargs &kwargs) 
 }
 
 /// The specifications of keyword arguments: specs, a list of Specification or of (Specification,
-/// (t0, t1)) pairs that must all hold (CORA's add(spec1, spec2)), or the one of spec.
+/// (t0, t1)) pairs that must all hold, or the one of spec.
 TimedSpecifications timed_specifications(const py::kwargs &kwargs) {
     TimedSpecifications out;
     if (kwargs.contains("specs") && !kwargs["specs"].is_none()) {

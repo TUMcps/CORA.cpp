@@ -4,7 +4,10 @@
 //           Point3 n = cross(a, b);
 //           double s = dot(a, b);
 //           double len = norm(a);
-//           double z = cross(p, q);   (the same for Point, with sub and segment_distance)
+//           double z = cross(p, q);
+//           Point d = sub(p, q);
+//           double dist = segment_distance(p, a, b);
+//           double signed_area = area(outline);
 //
 // See also: cora/cont_set/cont_set.h (Point, Point3)
 

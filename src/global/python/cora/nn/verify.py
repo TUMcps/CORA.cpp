@@ -1,6 +1,6 @@
-"""nn_verify - a VNN-COMP instance into the C++ verifier: the network, the property, the CE check
+"""verify - a VNN-COMP instance into the C++ verifier: the network, the property, the CE check
 
-The front end of cora.nn.NeuralNetwork.verify (CORA's verify, in C++: docs/nn_verification.md). An
+The front end of cora.nn.NeuralNetwork.verify (in C++: docs/nn_verification.md). An
 instance is an ONNX network and a VNN-LIB property, loaded once: the network lowered to the dense
 layers of a cora.nn.NeuralNetwork (cora.nn.onnx_network), the property's input boxes and unsafe
 polytopes stacked (cora.nn.vnnlib), and the scoring's counterexample check, which C++ calls back for
@@ -14,9 +14,31 @@ checked on the original networks and property; a 2.0 property that is no union o
 (products, inputs compared with outputs) by the branch and bound of cora.nn.nonlinear_property.
 
 Syntax:
-          instance = load("net.onnx", "prop.vnnlib")
-          instance = load("[('f', 'a.onnx'), ('g', 'b.onnx')]", "pair.vnnlib")
-          result = verify(instance, 60, cora.nn.vnncomp_options("acasxu_2023"))   result.status
+          instance = load(onnx_path, vnnlib_path)
+          instance = load(onnx_path, vnnlib_path, backend)
+          instance = load(onnx_path, vnnlib_path, backend, device)
+          result = verify(instance, timeout)
+          result = verify(instance, timeout, options)
+
+Inputs:
+          onnx_path - the ONNX file of the network; for a property of several networks the text of
+            its network field, "[('f', 'a.onnx'), ('g', 'b.onnx')]"
+          vnnlib_path - the VNN-LIB file of the property
+          backend - the Tensor backend of the verifier's network:
+            "eigen" (default)   numpy weights
+            "torch"             weights on device
+            "auto"              the faster of the two for the network (choose_backend)
+          device - the device of the network's weights (default "cpu")
+          instance - an instance loaded once
+          timeout - the time budget in seconds
+          options - the cora.nn.NnVerifyOptions (default NnVerifyOptions(), e.g. the preset
+            cora.nn.vnncomp_options("acasxu_2023"))
+
+Outputs:
+          instance - the network lowered to cora.nn.NeuralNetwork (None with the reason if C++
+            cannot take it), the property and the files for the counterexample check
+          result - the verdict, result.status, with the counterexample (result.x, result.y,
+            result.counterexample) for "sat" and the statistics result.stats
 
 See also: cora.nn.onnx_network, cora.nn.vnnlib, cora.nn.counterexample, cora.nn.joint_network,
           cora.nn.nonlinear_property, docs/nn_verification.md
