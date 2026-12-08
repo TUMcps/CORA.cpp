@@ -3,9 +3,9 @@
 A backend lets sets, systems and networks run on another array library. It implements the core of
 `Tensor` for that library, registers under a name, and every algorithm of CORA.cpp then runs on it
 without a change: `BackendScope scope("mylib");` in C++, `with cora.backend("mylib"):` in Python.
-This page is the C++ half: the core functions, what they must agree with, the registration, the tests,
-and a custom build of PyTorch. The Python half, a backend written in Python, follows with the Python
-registration (#429). The rules of the tensor itself are in [tensor.md](tensor.md).
+This page covers the core functions, what they must agree with, the registration in C++, the tests,
+a backend written in Python, and a custom build of PyTorch. The Python half, a backend written in Python, is [below](#a-backend-written-in-python).
+The rules of the tensor itself are in [tensor.md](tensor.md).
 
 ## What a backend is
 
@@ -154,6 +154,69 @@ static const uint8_t registered = cora::register_backend("mylib", ...);
 `tests/global/tensor/toy_backend.h` is a complete small backend (every core function forwards to lean, a
 device type of its own, options), and `test_tensor_backend_registry` is the test of the registry itself. A
 backend that passes the two tests above agrees with lean on every operation, and so runs the algorithms.
+
+## A backend written in Python
+
+A class that implements the core with the arrays of a Python library is a backend as well. The
+library only has to follow the Python array API standard (NumPy 2, JAX, CuPy, Dask): derive from
+`cora.ArrayApiBackend`, name the namespace, and register the class. The complete example is
+`examples/python/example_linear_reach_10_jax.py`.
+
+```python
+@cora.register_backend("jax", replace=True)
+class JaxBackend(cora.ArrayApiBackend):
+    """JAX arrays on the CPU or the GPU, one operation at a time."""
+
+    xp = jnp                    # the namespace the core is implemented with
+    array_type = jax.Array      # what convert.h takes for an array of this backend
+    devices = ("cpu", "gpu")
+
+    def device_of(self, x):
+        device = next(iter(x.devices()))
+        return "cpu" if device.platform == "cpu" else f"cuda:{device.id}"
+
+    def to_device(self, x, device):
+        kind, _, index = device.partition(":")
+        return jax.device_put(x, jax.devices("cpu" if kind == "cpu" else "gpu")[int(index or 0)])
+
+with cora.backend("jax"):
+    R = cora.dynamics.LinearSys(jnp.array(A)).reach(cora.sets.Zonotope(jnp.array(c), jnp.array(G)), ...)
+```
+
+Inside the block, JAX arrays go in and JAX arrays come out; NumPy and torch arrays are untouched
+(`cora.backend("eigen")` and `"torch"` take them as before). The first line of the class docstring
+is its description in `cora::backends()`.
+
+What registering checks, and what it raises:
+
+- every function of `cora.BACKEND_CORE` must exist; `cora.errors.NotSupported` names each that is
+  missing (`ArrayApiBackend` has all of them);
+- the name is new (or `replace=True`, for notebooks); a built-in name is never replaced;
+- the `array_type` is not a base class of `numpy.ndarray` or `torch.Tensor`, which the eigen and torch
+  backends own. A NumPy-based backend (the test uses one) needs an `ndarray` subclass of its own.
+  Two backends should not share an array type: the newest registration takes the array.
+
+Every call from C++ into the class takes the GIL, also from threads of the library that have none.
+A Python exception becomes a `cora.CORAError` whose message names the backend, the function and the
+exception; `NotImplementedError` is `NotSupported`, `ValueError` and `TypeError` are `WrongValue`, and an
+exception that is a CORA error keeps its identifier. Every result is checked: the shape that the
+operation implies, the dtype that was asked for (float64 or float32) and the device of the operands.
+A result that fails is `WrongValue` naming the function.
+
+Limits of a backend written in Python:
+
+- each operation is a Python call, so it suits large operands, not small ones;
+- the library must give a value for every array (no tracing): `jit` and `grad` through whole CORA
+  functions are not supported (see #490);
+- if the library runs Python-backend operations inside its own OpenMP regions while the calling thread
+  holds the GIL, the call waits for the GIL and cannot return: release the GIL (`py::gil_scoped_release`)
+  around such calls, as the bindings do for long computations;
+- JAX needs float64: `jax.config.update("jax_enable_x64", True)`; the backend of the example raises a
+  `WrongValue` that says so.
+
+To test it, run the equivalence with lean over every operation of `ops.def` from Python, as
+`tests/python/test_python_backend.py` does for the NumPy backend, using the private
+`cora._cora._tensor_op(name, arrays, numbers)` that applies one operation of the table.
 
 ## A custom build of PyTorch
 
