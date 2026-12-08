@@ -158,8 +158,8 @@ backend that passes the two tests above agrees with lean on every operation, and
 ## A backend written in Python
 
 A class that implements the core with the arrays of a Python library is a backend as well. The
-library only has to follow the Python array API standard (NumPy 2, JAX, CuPy, Dask): derive from
-`cora.ArrayApiBackend`, name the namespace, and register the class. The complete example is
+library only has to follow the Python array API standard; NumPy 2 and JAX on the CPU were tried. Derive
+from `cora.ArrayApiBackend`, name the namespace, and register the class. The complete example is
 `examples/python/example_linear_reach_10_jax.py`.
 
 ```python
