@@ -1,16 +1,22 @@
-// matvec_down - the matvec_down of SparseMatrix
+// matvec_down - the product of a sparse matrix and a vector, rounded and summed from the last entry
+//
+// y = A x with every product rounded to nearest on its own (no fused multiply-add) and the sum of a
+// row nesting to the right from 0: p_1 + (p_2 + (... + (p_last + 0))), the last stored entry first.
+// This is the order of the float Arnoldi iteration, so the result is bit for bit the one of the
+// oracle. The output must not overlap the input; there is no check of the lengths.
 //
 // Syntax:
-//           S.matvec_down(x, y);
+//           A.matvec_down(x, y);
 //
 // Inputs:
-//           x - a double
-//           y - a double
+//           A - a sparse matrix (rows, cols)
+//           x - the vector, cols numbers on the host
+//           y - the output, rows numbers on the host, overwritten
 //
 // Outputs:
-//           -
+//           y - the product A x, rows numbers
 //
-// See also: sparse_matrix
+// See also: matvec, quad_bound_up
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
@@ -18,6 +24,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: a member of SparseMatrix, split from sparse_matrix.cpp
+// CORALean: Global/Float/FloatOps.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

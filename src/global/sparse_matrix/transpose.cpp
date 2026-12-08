@@ -1,15 +1,17 @@
-// transpose - the transpose of SparseMatrix
+// transpose - the transpose of a sparse matrix
+//
+// Entry (r, c) becomes entry (c, r); the entries of each row are sorted by column again.
 //
 // Syntax:
-//           res = S.transpose();
+//           At = A.transpose();
 //
 // Inputs:
-//           -
+//           A - a sparse matrix (rows, cols)
 //
 // Outputs:
-//           res - a SparseMatrix
+//           At - the transposed matrix (cols, rows)
 //
-// See also: sparse_matrix
+// See also: sparse_matrix, quad_bound_up
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026

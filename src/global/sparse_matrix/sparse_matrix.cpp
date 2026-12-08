@@ -1,20 +1,31 @@
-// sparse_matrix - the constructors of SparseMatrix
+// sparse_matrix - the constructors of a sparse matrix, checked
 //
-// The coordinates are sorted by row, then column (a stable sort, so repeated coordinates are
-// summed in their given order); a sum of zero stays stored, where MATLAB drops it, which changes
-// no product. matvec runs row by row, each row's entries in column order.
+//           A(r, c) = the sum of v[k] over the entries k with i[k] = r and j[k] = c
+//
+// A matrix of doubles on the host, stored by compressed rows: the entries sorted by row, then
+// column. The coordinates are sorted by a stable sort, so repeated coordinates are summed in their
+// given order; a sum of zero stays stored, where MATLAB's sparse drops it, which changes no
+// product. From a dense matrix, the entries that are not 0 are kept (a NaN too). A size below 0,
+// coordinates and values of different lengths or a coordinate outside the size raises
+// Error::wrong_input_in_constructor; a dense matrix with other than two axes raises
+// Error::dimension_mismatch.
 //
 // Syntax:
 //           SparseMatrix A(rows, cols, i, j, v);
+//           SparseMatrix A = SparseMatrix::from_dense(M);
 //
 // Inputs:
-//           rows, cols - the size
-//           i, j, v - the coordinates (0-based) and the values of the entries
+//           rows - the number of rows, nonnegative
+//           cols - the number of columns, nonnegative
+//           i - the row of each entry, 0-based, at least 0 and below rows
+//           j - the column of each entry, 0-based, at least 0 and below cols; as many as i
+//           v - the value of each entry; as many as i
+//           M - the dense matrix (rows, cols), a single one (no batch), read on the host
 //
 // Outputs:
-//           A - the matrix
+//           A - the sparse matrix
 //
-// See also: LinearSys
+// See also: matvec, dense, transpose
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026

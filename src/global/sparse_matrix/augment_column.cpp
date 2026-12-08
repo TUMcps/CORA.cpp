@@ -1,15 +1,24 @@
-// augment_column - the augment_column of SparseMatrix
+// augment_column - the square matrix with a column appended and a zero row
+//
+//            [A u]
+//            [0 0]
+//
+// The matrix of dimension n + 1 that holds A in its first n rows and columns, the column u (the
+// entries that are not 0) as its last column and a last row without entries, as the Krylov method
+// of linear systems with an input needs it: the state and the constant input as one state. A matrix
+// that is not square, or a column of another length than the rows raises Error::dimension_mismatch.
 //
 // Syntax:
-//           res = S.augment_column(u);
+//           B = A.augment_column(u);
 //
 // Inputs:
-//           u - a std::vector<double>
+//           A - a square matrix (n, n)
+//           u - the column, n entries
 //
 // Outputs:
-//           res - a SparseMatrix
+//           B - the matrix (n + 1, n + 1)
 //
-// See also: sparse_matrix
+// See also: sparse_matrix, matvec
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026

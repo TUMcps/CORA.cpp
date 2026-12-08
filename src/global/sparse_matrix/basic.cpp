@@ -21,8 +21,7 @@ namespace cora {
 // Last update:   ---
 // Reviewed:      ---
 
-/// The dense matrix (rows, cols) like `like` (its backend, device and dtype), else float64 on the
-/// default backend.
+/// The dense matrix (rows, cols), float64 on the current backend and its default device.
 CORA_FROM_NUMBERS Tensor SparseMatrix::dense() const {
     return Tensor::from_data(host_dense(), {rows_, cols_});
 }
