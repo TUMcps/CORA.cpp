@@ -1,13 +1,18 @@
-// vertices - the vertices of a two-dimensional set, checked, as CORA's contSet.vertices
+// vertices - the vertices of a two-dimensional set
+//
+// The class lists its corners, or the points of its outline for a set with a curved boundary (an
+// ellipsoid by 256 points, a capsule by two half circles of 500 points). Every polygon is
+// counter-clockwise. Error::not_supported for a set that is not two-dimensional or is a set of
+// matrices; project it first.
 //
 // Syntax:
 //           V = S.vertices();
 //
 // Inputs:
-//           S - two-dimensional set
+//           S - a two-dimensional set
 //
 // Outputs:
-//           V - one polygon per batch member, its corners counter-clockwise
+//           V - one outline per batch member, its points counter-clockwise (Outline)
 //
 // See also: project, Zonotope::vertices_impl
 

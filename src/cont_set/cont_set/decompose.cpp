@@ -1,14 +1,16 @@
-// decompose - a set cut into blocks of coordinates, as CORA's contSet.decompose
+// decompose - the projections of a set onto blocks of coordinates
 //
-// CORA returns the unprojected set for a single block (docs/cora-differences.md); CORA.cpp
-// projects.
+// Each block is a range of consecutive coordinates; the projection onto it is project of the class,
+// so its exactness is the class's. A single block is projected too, where CORA returns the whole
+// set for one block (docs/cora-differences.md). Error::wrong_value for no block, a block with first
+// > last, or a coordinate outside 0..n-1.
 //
 // Syntax:
 //           Sub = S.decompose({{0, 1}, {2, 4}});
 //
 // Inputs:
-//           S - set of dimension n
-//           blocks - first and last coordinate of each block (0-based, inclusive) in 0..n-1
+//           S - a set of dimension n
+//           blocks - first and last coordinate of each block, 0-based, both inclusive, in 0..n-1
 //
 // Outputs:
 //           Sub - the projection of S onto each block, in the order of blocks

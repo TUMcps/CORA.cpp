@@ -1,13 +1,19 @@
-// center - the center of a set, as CORA's contSet.center
+// center - the center of a set, or a point of it near its middle
+//
+// A zonotope, a polynomial zonotope, a capsule and an ellipsoid return their stored center; a box
+// returns the midpoint of its bounds (NaN where that is infinite, the origin for the whole space);
+// a polytope, a constrained zonotope and a bundle return a point near the middle (the Chebyshev
+// center of a polytope by default); a polygon returns its centroid; the whole space returns the
+// origin. The center of an empty member is NaN. A level set raises Error::noops.
 //
 // Syntax:
 //           c = S.center();
 //
 // Inputs:
-//           S - set
+//           S - a set of dimension n
 //
 // Outputs:
-//           c - the center (..., n); NaN for an empty member
+//           c - the center (..., n), NaN for an empty member
 //
 // See also: interval, Zonotope::center_impl
 

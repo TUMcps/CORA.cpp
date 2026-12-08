@@ -1,13 +1,22 @@
-// cart_prod - the Cartesian product of two sets, as CORA's contSet.cartProd
+// cart_prod - the Cartesian product of two sets of any classes
+//
+// The product is not commutative: the table of binary_pairs() holds a pair only in the order of its
+// registration, the class of lower precedence first, so a pair in the other order (a box and a
+// zonotope) raises Error::noops. The sets may differ in dimension. The product is exact for boxes,
+// zonotopes, polytopes, constrained zonotopes and bundles; for two ellipsoids it is an enclosure
+// (Ellipsoid::cart_prod).
+//
+//           S = {(x, y) | x in S1, y in S2}
 //
 // Syntax:
 //           S = cart_prod(S1, S2);
 //
 // Inputs:
-//           S1, S2 - sets of any dimensions
+//           S1 - a set of dimension n1
+//           S2 - a set of dimension n2
 //
 // Outputs:
-//           S - {(x, y) | x in S1, y in S2}, of dimension dim(S1) + dim(S2)
+//           S - the product of dimension n1 + n2, in the class of S1
 //
 // See also: registry, plus
 

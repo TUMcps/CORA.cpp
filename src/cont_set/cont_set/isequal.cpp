@@ -1,17 +1,24 @@
-// isequal - whether two sets are the same, as CORA's contSet.isequal
+// isequal - whether two sets are the same set
 //
-// A class relaxes its own parts: the bounds of a box, the center and generators of a zonotope.
+// The function of the pair of classes decides, found in the table of binary_pairs(); a pair that is
+// not in it raises Error::noops. A class relaxes its own parts by tol: the bounds of a box, the
+// center and generators of a zonotope (up to order and sign), the rows of a polytope, the shape
+// matrix and center of an ellipsoid. Where the data differ, a polytope, a constrained zonotope and
+// a bundle are compared by mutual containment. Sets of different dimension are not equal. Of a
+// batch, every member must be.
 //
 // Syntax:
 //           res = isequal(S1, S2);
 //           res = isequal(S1, S2, tol);
 //
 // Inputs:
-//           S1, S2 - sets of one dimension
-//           tol - what the class relaxes; default: the repository tolerance
+//           S1 - a set of dimension n
+//           S2 - a set of dimension n
+//           tol - what the class of the pair relaxes, nonnegative; default: the repository
+//             tolerance
 //
 // Outputs:
-//           res - true if the two sets are equal; the class of lower CORA precedence decides
+//           res - true if the two sets are equal up to tol
 //
 // See also: registry, eq, ne
 

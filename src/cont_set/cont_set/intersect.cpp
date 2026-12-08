@@ -1,14 +1,24 @@
-// intersect - the intersection of two sets, as CORA's contSet.and
+// intersect - the intersection of two sets of any classes
+//
+// The function of the pair of classes decides, found in the table of binary_pairs(); a pair that is
+// not in it raises Error::noops, sets of different dimension Error::dimension_mismatch. The
+// intersection is exact for boxes, polytopes, constrained zonotopes, bundles and polygons, and is
+// the other set for the whole space and the empty set for the empty set; two zonotopes give an
+// enclosure, and two ellipsoids only the trivial cases (a point or an empty set: otherwise
+// Error::not_supported).
+//
+//           S contains S1 n S2
 //
 // Syntax:
 //           S = intersect(S1, S2);
 //           S = Set(S1) & Set(S2);
 //
 // Inputs:
-//           S1, S2 - sets of one dimension
+//           S1 - a set of dimension n
+//           S2 - a set of dimension n
 //
 // Outputs:
-//           S - a set that contains S1 ∩ S2 (exact where the pair allows)
+//           S - the intersection or an enclosure of it, in the class the pair returns
 //
 // See also: registry, unite
 

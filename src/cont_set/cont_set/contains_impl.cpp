@@ -1,14 +1,19 @@
-// contains_impl - whether a set contains another one with no check, as CORA's contSet.contains_
+// contains_impl - the containment of two sets by the table of classes, without a check
+//
+// Looks up the pair of classes in the table and calls its function; the dimensions and tol are not
+// checked (contains does that). The tolerance is passed on as given. Error::noops for a pair that
+// is not in the table.
 //
 // Syntax:
 //           res = detail::contains_impl(S1, S2, tol);
 //
 // Inputs:
-//           S1, S2 - sets of one dimension
-//           tol - as contains (not checked)
+//           S1 - the containing set
+//           S2 - the set that may lie inside
+//           tol - as in contains, not checked
 //
 // Outputs:
-//           res - what the table has for the classes, as contains; Error::noops without a pair
+//           res - what the function of the pair answers, as contains
 //
 // See also: contains, registry
 

@@ -1,16 +1,41 @@
-// empty_mask - the flags of the empty members of a batch of sets (#163)
+// empty_mask - the construction, queries and combinations of the mask of empty members (#163)
+//
+// A set that can be empty says so by a mask of its batch shape, one flag per member, and never by
+// its data: no zero columns, negative radii or infeasible rows. The data of an empty member keeps
+// the shapes of the set (n stays) and is not read. A mask whose members are all empty or none is
+// empty keeps no flags, whatever the batch shape. Error::dimension_mismatch if the number of flags
+// is not the number of members of the batch, or two batch shapes do not broadcast.
+//
+// The mask lives in ContSet, so every class adopts it the same way; a set without empty members
+// holds no flags at all. This file defines the constructor, flags, either, both and stack.
 //
 // Syntax:
-//           const EmptyMask &m = S.empty_mask();
+//           EmptyMask none;
+//           EmptyMask all = EmptyMask::all_members();
 //           EmptyMask m(batch, flags);
-//           m.flags(batch);
+//           const EmptyMask &m = S.empty_mask();
+//           bool some = m.any();
+//           bool every = m.all();
+//           std::vector<uint8_t> f = m.flags(batch);
+//           EmptyMask e = m.either(other);
+//           EmptyMask b = m.both(other);
+//           EmptyMask s = EmptyMask::stack(masks, batch);
 //
 // Inputs:
-//           batch - the batch shape of the set
-//           flags - one flag per member, row major (nonzero: empty)
+//           batch - the batch shape of the sets, (batch...)
+//           flags - one flag per member of the batch, row major, nonzero for an empty member
+//           other - a second mask, broadcast against this one
+//           masks - the masks of sets of one batch shape, stacked along a new first batch axis
+//           S - a set whose class keeps the mask
 //
 // Outputs:
-//           the mask, or the flags broadcast to a batch shape as numpy broadcasts
+//           m - the mask: none empty, every member empty, or a flag per member
+//           some - whether some member is empty
+//           every - whether every member is empty
+//           f - the flags of the members of batch, the mask broadcast to it as numpy broadcasts
+//           e - empty where either mask is empty
+//           b - empty where both masks are empty
+//           s - the stacked mask
 //
 // See also: ContSet::empty_mask, Interval::empty
 

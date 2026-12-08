@@ -1,19 +1,25 @@
-// lift - a set placed into a space of higher dimension, as CORA's contSet.lift
+// lift - a set placed into a space of higher dimension
 //
-// The classes are Interval, EmptySet, Fullspace and Zonotope::lift; proj has n entries in [0, N).
-// Error::noops for a class without it.
+// Coordinate j of the set becomes coordinate proj[j] of the result. What the other coordinates are
+// is the class's: free (unbounded) for a box, a polytope and a level set, and the whole space for
+// R^n. A zonotope, a capsule, an ellipsoid, a constrained zonotope, a polynomial zonotope and a
+// bundle cannot grow, since the new coordinates would be unbounded: they need N = n and a
+// permutation (Error::not_defined otherwise). The empty set stays empty. The check refuses N < n, a
+// proj of another length or a position outside [0, N) (Error::wrong_value). Error::noops for a
+// class without lift_impl. lift_plan holds the permutation of those classes.
 //
 // Syntax:
 //           R = S.lift(N);
 //           R = S.lift(N, proj);
 //
 // Inputs:
-//           S - set of dimension n
-//           N - dimension of the space, N >= n
-//           proj - the position (0-based) of each coordinate of S in it (default: 0..n-1)
+//           S - a set of dimension n
+//           N - the dimension of the result, N >= n
+//           proj - the position (0-based) of each coordinate of S in the result, n entries in [0,
+//             N); default: 0..n-1
 //
 // Outputs:
-//           R - the set in N dimensions, as the class defines it
+//           R - the set in N dimensions, as its class defines it
 //
 // See also: project_high_dim, project
 

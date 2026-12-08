@@ -1,15 +1,20 @@
-// enclose - a set that encloses two sets, as CORA's contSet.enclose
+// enclose - a set that contains this set and a second one
 //
-// Error::noops for a class without the operation or that cannot take the class of S2.
+// The second set must have the dimension of the first. The class of the first set decides which
+// sets it takes: a box and a box give the box around both, a zonotope and a zonotope the enclosing
+// zonotope, a polytope and a polytope the convex hull, a capsule the hull of two capsules, a bundle
+// member by member. An ellipsoid raises Error::not_supported (it needs a semidefinite program).
+// Error::noops for a class without enclose_impl or that cannot take the class of S2.
 //
 // Syntax:
 //           R = S1.enclose(S2);
 //
 // Inputs:
-//           S1, S2 - sets of one dimension
+//           S1 - a set of dimension n
+//           S2 - a set of dimension n
 //
 // Outputs:
-//           R - a set of the class of S1 that encloses both
+//           R - a set of the class of S1 that contains S1 and S2
 //
 // See also: convex_hull, Interval::enclose, Zonotope::enclose
 

@@ -1,17 +1,24 @@
-// project_high_dim - a set placed into a higher-dimensional space, as CORA's contSet.projectHighDim
+// project_high_dim - a set placed into a space of higher dimension, with 0 in the other coordinates
 //
-// The generic form is the matrix I(:, proj) applied to S.
+// Coordinate j of the set becomes coordinate proj[j] of the result and every other coordinate is 0.
+// A box, a polytope, the whole space (only for N = n, else Error::not_defined) and the empty set
+// work on their own data; every other class maps its set by the matrix I(:, proj), its linear map.
+// Error::wrong_value for N < n, a proj of another length than n or an entry outside [0, N).
+// check_project_high_dim, the check of lift too, is in this file.
+//
+//           R = {y | y(proj) = x, y(others) = 0, x in S}
 //
 // Syntax:
 //           R = S.project_high_dim(N, proj);
 //
 // Inputs:
-//           S - set of dimension n
-//           N - dimension of the space, N >= n
-//           proj - the N-dimensional coordinate (0-based) of each of the n coordinates, in [0, N)
+//           S - a set of dimension n
+//           N - the dimension of the result, N >= n
+//           proj - the coordinate (0-based) of the result for each coordinate of S, n entries in
+//             [0, N)
 //
 // Outputs:
-//           R - the set with coordinate proj[j] equal to the j-th coordinate of S and 0 elsewhere
+//           R - the set in N dimensions
 //
 // See also: project, linear_map, Interval::project_high_dim
 
@@ -60,7 +67,7 @@ void check_project_high_dim(int64_t n, int64_t N, const std::vector<int64_t> &pr
                             const char *operation) {
     // 1. the name of the operation
     const std::string name = std::string(operation) + ": ";
-    // 2. CORA's checks, in its order: space, number and range of the coordinates
+    // 2. the checks, in this order: space, number and range of the coordinates
     if (N < n) {
         CORA_FAIL(Error::wrong_value, name + "the space of " + std::to_string(N) +
                                           " dimensions must not be smaller than the set of " +

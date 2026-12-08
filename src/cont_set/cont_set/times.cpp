@@ -1,8 +1,10 @@
-// times - a set scaled coordinate by coordinate, as CORA's contSet.times
+// times - a set scaled coordinate by coordinate
 //
-// CORA takes a numeric vector; CORA.cpp reads a factor (..., n) as a batch of vectors.
+// By default the set is mapped by the diagonal matrix of the factors (linear_map); a box has a
+// product of its own. A batch of vectors (..., n) is read as one factor vector per member.
+// Error::dimension_mismatch if factor is neither a number nor a vector of the dimension of the set.
 //
-// A class with its own product (a box) overrides it.
+//           R = diag(f) S
 //
 // Syntax:
 //           R = S.times(factor);
@@ -10,10 +12,10 @@
 //
 // Inputs:
 //           S - a set of dimension n
-//           factor - a number or a vector (..., n), one factor per coordinate
+//           factor - a number or a vector f (..., n), one factor per coordinate
 //
 // Outputs:
-//           R - diag(factor) * S, in the class of S
+//           R - the scaled set, in the class of S
 //
 // See also: enlarge, linear_map, uminus
 

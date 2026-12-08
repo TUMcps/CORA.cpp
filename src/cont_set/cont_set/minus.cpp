@@ -1,15 +1,21 @@
-// minus - a set shifted by a vector, as CORA's contSet.minus
+// minus - a set shifted by a point, or the difference of a point and a set
+//
+// The member form shifts the set by -p; the static form maps S by -I and shifts by p, in the class
+// of S. The Minkowski difference of two sets is mink_diff. Error::dimension_mismatch if p is not a
+// vector of the dimension of the set.
+//
+//           S - p = {x - p | x in S}, p - S = {p - x | x in S}
 //
 // Syntax:
 //           R = S.minus(p);
 //           R = ContSet::minus(p, S);
 //
 // Inputs:
-//           S - set of dimension n
+//           S - a set of dimension n
 //           p - a point (..., n)
 //
 // Outputs:
-//           R - S + (-p) and -S + p; the Minkowski difference of two sets is mink_diff
+//           R - S - p, or p - S for the static form, in the class of S
 //
 // See also: mink_diff, Interval::minus
 

@@ -1,13 +1,21 @@
-// project - the projection of a set onto some of its dimensions, as CORA's contSet.project
+// project - the projection of a set onto some of its coordinates
+//
+// The coordinates are kept in the order of dims, a coordinate may repeat where the class allows it.
+// The projection is exact for a zonotope, a capsule, an ellipsoid, a box, a polytope and a
+// constrained zonotope, and an enclosure for a bundle (member by member). Error::wrong_value for no
+// dimension or one outside 0..n-1, and Error::not_supported for an interval matrix.
+//
+//           P = {x(dims) | x in S}
 //
 // Syntax:
 //           P = S.project(dims);
 //
 // Inputs:
-//           dims - the dimensions to keep, 0-based, each in 0..n-1
+//           S - a set of dimension n
+//           dims - the coordinates to keep, 0-based, each in 0..n-1
 //
 // Outputs:
-//           P - the projected set (a Set, of the class of S for zonotopes and intervals)
+//           P - the projected set of dimension len(dims)
 //
 // See also: vertices, Zonotope::project_impl
 

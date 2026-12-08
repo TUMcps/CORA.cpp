@@ -1,17 +1,22 @@
-// enlarge - a set scaled about its center, as CORA's contSet.enlarge
+// enlarge - a set scaled about its center
 //
-// A class with its own formula (a box) overrides it.
+// The center is subtracted, the set scaled coordinate by coordinate and the center added back. A
+// box scales its half-widths (an unbounded one stays unbounded, and a factor below 1 on it is
+// Error::not_supported) and a bundle scales every member about its own center.
+//
+//           R = c + diag(f) (S - c)
 //
 // Syntax:
 //           R = S.enlarge(factor);
 //           R = S.enlarge(2.0);
 //
 // Inputs:
-//           S - set of dimension n
-//           factor - a number or a vector (..., n) of one factor per coordinate
+//           S - a set of dimension n, with center c
+//           factor - a number or a vector f (..., n) of one factor per coordinate (otherwise
+//             Error::dimension_mismatch)
 //
 // Outputs:
-//           R - c + F (S - c) for the center c and F = diag(factor), in the class of S
+//           R - the scaled set, in the class of S
 //
 // See also: minus, linear_map, Interval::enlarge
 

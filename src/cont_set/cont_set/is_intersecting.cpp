@@ -1,15 +1,23 @@
-// is_intersecting - whether two sets intersect, as CORA's contSet.isIntersecting
+// is_intersecting - whether two sets have a point in common
+//
+// The function of the pair of classes decides, found in the table of binary_pairs(); a pair that is
+// not in it raises Error::noops, sets of different dimension Error::dimension_mismatch and a
+// negative tol Error::wrong_value. Boxes decide exactly; a zonotope, a polytope, a constrained
+// zonotope and a bundle by a linear program; the empty set meets nothing and the whole space meets
+// every nonempty set. Two proper ellipsoids need a solver (Error::not_supported). Of a batch, every
+// member must meet.
 //
 // Syntax:
 //           res = is_intersecting(S1, S2);
 //           res = is_intersecting(S1, S2, tol);
 //
 // Inputs:
-//           S1, S2 - sets of one dimension
-//           tol - how far apart the sets may be; default: the repository tolerance
+//           S1 - a set of dimension n
+//           S2 - a set of dimension n
+//           tol - how far apart the sets may be, absolute; default: the repository tolerance
 //
 // Outputs:
-//           res - true if S1 and S2 + tol * B_inf intersect (B_inf the unit box)
+//           res - true if the sets meet up to tol
 //
 // See also: registry, contains
 

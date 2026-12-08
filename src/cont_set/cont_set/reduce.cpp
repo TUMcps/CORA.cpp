@@ -1,15 +1,21 @@
-// reduce - a set with fewer generators that encloses it, as CORA's contSet.reduce
+// reduce - a set with fewer generators that contains the set
+//
+// A zonotope, a constrained zonotope and a polynomial zonotope keep the longest generators by
+// Girard's rule and enclose the others in a box, so that at most order * n remain; a bundle reduces
+// every member; a polytope is enclosed by 2 * order * n random halfspaces; a box, a capsule and an
+// ellipsoid have no generators to reduce and are returned as they are (a box stays a box).
+// Error::wrong_value for order < 1, Error::noops for a class without reduce_impl.
 //
 // Syntax:
 //           R = S.reduce();
 //           R = S.reduce(order);
 //
 // Inputs:
-//           S - set
-//           order - generators per dimension that remain (Girard's method), >= 1
+//           S - a set of dimension n
+//           order - the generators per dimension that remain, order >= 1 (default 1)
 //
 // Outputs:
-//           R - a set that contains S (a box stays a box)
+//           R - a set that contains S, in the class of S
 //
 // See also: Interval::reduce, Zonotope::reduce
 

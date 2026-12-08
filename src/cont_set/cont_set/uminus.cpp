@@ -1,6 +1,9 @@
-// uminus - the negated set, as CORA's contSet.uminus
+// uminus - the negated set
 //
-// A class with its own negation (a box) overrides it.
+// By default the set is mapped by -I (linear_map); a box and a constrained zonotope negate their
+// own data.
+//
+//           R = -S = {-x | x in S}
 //
 // Syntax:
 //           R = S.uminus();
@@ -9,7 +12,7 @@
 //           S - a set of dimension n
 //
 // Outputs:
-//           R - {-x | x in S}, i.e. -1 * S, in the class of S
+//           R - the negated set, in the class of S
 //
 // See also: uplus, times, linear_map
 

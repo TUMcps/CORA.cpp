@@ -1,18 +1,22 @@
-// project_on_hyperplane - the orthogonal projection onto a hyperplane, as CORA's contSet
+// project_on_hyperplane - the orthogonal projection of a set onto a hyperplane
 //
-// CORA takes the hyperplane as a set and normalizes its constraint; CORA.cpp takes the
-// constraint.
+// The normal and the offset are divided by the length of the normal, then the set is mapped by I -
+// u u' and shifted. The image is that of linear_map and translation of the class.
+// Error::dimension_mismatch if c is not a vector of dimension n, Error::wrong_value if d is not a
+// number or c is the zero vector.
+//
+//           R = (I - u u') S + (d / |c|) u, u = c / |c|, the hyperplane {x | c'x = d}
 //
 // Syntax:
 //           R = S.project_on_hyperplane(c, d);
 //
 // Inputs:
-//           S - set of dimension n
-//           c - normal of the hyperplane {x | c'x = d}, a nonzero vector (..., n)
-//           d - its offset, a number (...)
+//           S - a set of dimension n
+//           c - the normal of the hyperplane, nonzero, of any length (..., n)
+//           d - the offset of the hyperplane, a number (...)
 //
 // Outputs:
-//           R - (I - c c') S + d c with c and d divided by the length of c
+//           R - the projection of S, in the class of S
 //
 // See also: linear_map, minus
 
@@ -77,7 +81,7 @@ Set ContSet::project_on_hyperplane(const Tensor &c, const Tensor &d) const {
         aux_check_inputs(*this, c, d);
     }
 
-    // 1. the normal as a column, the offset as (..., 1, 1): the products below are CORA's
+    // 1. the normal as a column, the offset as (..., 1, 1), for the products below
     const Tensor column = c.expand_dims(-1), at = d.reshape({1, 1});
     // 2. length of the normal
     const Tensor length = column.vector_norm(Tensor::Norm::two, -2, true);

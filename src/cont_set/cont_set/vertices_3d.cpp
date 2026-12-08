@@ -1,13 +1,18 @@
-// vertices_3d - the corners of a three-dimensional set, as CORA's contSet vertices in 3-D
+// vertices_3d - the vertices of a three-dimensional set
+//
+// The class lists its corners, or points on its surface for a set with a curved boundary (an
+// ellipsoid by 200 points of a sphere, a capsule by two spheres of 200 points). The points are in
+// no particular order. Error::not_supported for a set that is not three-dimensional or is a set of
+// matrices; project it first.
 //
 // Syntax:
 //           V = S.vertices_3d();
 //
 // Inputs:
-//           -
+//           S - a three-dimensional set
 //
 // Outputs:
-//           V - one list of points per batch member
+//           V - the points of each batch member (std::vector of Point3)
 //
 // See also: vertices, project
 

@@ -1,6 +1,9 @@
-// uplus - the set itself, as CORA's contSet.uplus
+// uplus - the set itself
 //
-// It is the translation by -0, which changes no number (x + (-0) = x).
+// By default the set is translated by the vector of n entries -0, which changes no number (x + (-0)
+// = x); a box returns itself.
+//
+//           R = +S = S
 //
 // Syntax:
 //           R = S.uplus();
@@ -9,7 +12,7 @@
 //           S - a set of dimension n
 //
 // Outputs:
-//           R - S, in the class of S, with every number as it was
+//           R - the same set, in the class of S, with every number as it was
 //
 // See also: uminus, minus
 
