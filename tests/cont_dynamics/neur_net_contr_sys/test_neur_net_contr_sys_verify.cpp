@@ -52,14 +52,13 @@ void verify_decides(const std::string &b) {
     const Polytope never(Tensor({{1.0, 0.0}}), Tensor::from_data({1.0}, {1}));
     // a loose set is verified, from a polynomial zonotope and from a zonotope
     const TimedSpecification safe{Specification::safe_set(loose)};
-    check(sys.verify(PolyZonotope(X0()), U(), 0.5, fixture::options(), safe, 10, rng).verdict ==
+    check(sys.verify(PolyZonotope(X0()), U(), 0.5, options(), safe, 10, rng).verdict ==
               Verdict::verified,
           b + ": verified");
-    check(sys.verify(X0(), U(), 0.5, fixture::options(), safe, 10, rng).verdict ==
-              Verdict::verified,
+    check(sys.verify(X0(), U(), 0.5, options(), safe, 10, rng).verdict == Verdict::verified,
           b + ": verified from a zonotope");
     // a set that the start already leaves is falsified by a run, whose start is returned
-    const ClosedLoopVerdict falsified = sys.verify(PolyZonotope(X0()), U(), 0.5, fixture::options(),
+    const ClosedLoopVerdict falsified = sys.verify(PolyZonotope(X0()), U(), 0.5, options(),
                                                    {Specification::safe_set(never)}, 10, rng);
     check(falsified.verdict == Verdict::falsified && falsified.violating_start.has_value(),
           b + ": falsified with the start of a run");
@@ -82,14 +81,14 @@ void a_violating_run_does_not_verify_the_whole_set(const std::string &b) {
     cora::Rng rng(11);
     const TimedSpecification tight{narrow(0.1), std::pair<double, double>{0.3, 0.5}};
     const ClosedLoopVerdict unknown =
-        sys.verify(PolyZonotope(X0()), U(), 0.5, fixture::options(), tight, 10, rng);
+        sys.verify(PolyZonotope(X0()), U(), 0.5, options(), tight, 10, rng);
     check(unknown.verdict == Verdict::unknown && unknown.pieces_reached == 1 && unknown.violated &&
               !unknown.violating_start.has_value(),
           b + ": a run that its start point does not confirm leaves the verdict to the whole set");
     // the whole set holds it: verified from the reach of the whole set
     const TimedSpecification loose{narrow(0.3), std::pair<double, double>{0.3, 0.5}};
     const ClosedLoopVerdict verified =
-        sys.verify(PolyZonotope(X0()), U(), 0.5, fixture::options(), loose, 10, rng);
+        sys.verify(PolyZonotope(X0()), U(), 0.5, options(), loose, 10, rng);
     check(verified.verdict == Verdict::verified && verified.pieces_verified == 1,
           b + ": verified by the reach of the whole set");
 }
@@ -101,7 +100,7 @@ void a_hard_specification_is_unknown(const std::string &b) {
     // x2 <= c where c lies between the largest run and the enclosure: found by growing c
     for (const double c : {2.3, 2.35, 2.4, 2.45, 2.5, 2.55, 2.6, 2.65, 2.7, 2.8, 2.9, 3.0}) {
         const Polytope P(Tensor({{0.0, 1.0}}), Tensor::from_data({c}, {1}));
-        const Verdict v = sys.verify(PolyZonotope(X0()), U(), 0.5, fixture::options(),
+        const Verdict v = sys.verify(PolyZonotope(X0()), U(), 0.5, options(),
                                      {Specification::safe_set(P)}, 10, rng)
                               .verdict;
         if (v == Verdict::unknown) {
@@ -157,16 +156,16 @@ void splitting_verifies(const std::string &b) {
         const TimedSpecification spec{Specification::safe_set(P)};
         cora::Rng rng(5);
         const ClosedLoopVerdict whole =
-            sys.verify(PolyZonotope(X0()), U(), 0.5, fixture::options(), spec, 10, rng);
+            sys.verify(PolyZonotope(X0()), U(), 0.5, options(), spec, 10, rng);
         if (whole.verdict != Verdict::unknown) {
             continue;
         }
         // the same split on one and on four threads
         cora::Rng rng1(5), rng4(5);
-        const ClosedLoopVerdict one = sys.verify(PolyZonotope(X0()), U(), 0.5, fixture::options(),
-                                                 spec, 10, rng1, {.depth = 8, .max_threads = 1});
-        const ClosedLoopVerdict four = sys.verify(PolyZonotope(X0()), U(), 0.5, fixture::options(),
-                                                  spec, 10, rng4, {.depth = 8, .max_threads = 4});
+        const ClosedLoopVerdict one = sys.verify(PolyZonotope(X0()), U(), 0.5, options(), spec, 10,
+                                                 rng1, {.depth = 8, .max_threads = 1});
+        const ClosedLoopVerdict four = sys.verify(PolyZonotope(X0()), U(), 0.5, options(), spec, 10,
+                                                  rng4, {.depth = 8, .max_threads = 4});
         check(one.verdict == four.verdict, b + ": the same verdict on one and four threads");
         // a verified tree has the same pieces however they are scheduled
         if (one.verdict == Verdict::verified) {
@@ -198,7 +197,7 @@ int main() {
     // no simulated run is refused
     check(test::raises(
               [&] {
-                  sys.verify(X0(), U(), 0.5, fixture::options(),
+                  sys.verify(X0(), U(), 0.5, options(),
                              {Specification::safe_set(
                                  Polytope(Tensor({{1.0, 0.0}}), Tensor::from_data({1.0}, {1})))},
                              0, rng);
@@ -207,7 +206,7 @@ int main() {
           "verify: no simulated run");
     // the same verdict without the checks
     ChecksScope off(false);
-    check(sys.verify(X0(), U(), 0.2, fixture::options(),
+    check(sys.verify(X0(), U(), 0.2, options(),
                      {Specification::safe_set(
                          Polytope(Tensor({{1.0, 0.0}}), Tensor::from_data({10.0}, {1})))},
                      3, rng)

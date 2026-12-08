@@ -81,11 +81,11 @@ void the_sets_hold_every_run(const std::string &b) {
     cora::Rng rng(1);
     const Trajectory traj = sys.simulate_random(X0(), U(), 0.5, 0.025, 30, 0.5, rng);
     // the zonotope reach
-    const ReachSet<Zonotope> Z = sys.reach(X0(), U(), 0.5, fixture::options());
+    const ReachSet<Zonotope> Z = sys.reach(X0(), U(), 0.5, options());
     check(Z.completed && Z.time_interval.size() == 20, b + ": the zonotope reach completes");
     check(outside(Z, traj) == 0, b + ": " + std::to_string(outside(Z, traj)) + " points left Z");
     // the polynomial zonotope reach
-    const ReachSet<PolyZonotope> P = sys.reach(PolyZonotope(X0()), U(), 0.5, fixture::options());
+    const ReachSet<PolyZonotope> P = sys.reach(PolyZonotope(X0()), U(), 0.5, options());
     check(P.completed && P.time_interval.size() == 20, b + ": the polynomial reach completes");
     check(outside(P, traj) == 0, b + ": " + std::to_string(outside(P, traj)) + " points left P");
 }
@@ -95,16 +95,16 @@ void the_specification_stops_the_run(const std::string &b) {
     const NeurNetContrSys sys(plant(), network(), 0.05);
     const Polytope tight(Tensor({{1.0, 0.0}}), Tensor::from_data({1.0}, {1}));
     const Polytope loose(Tensor({{1.0, 0.0}}), Tensor::from_data({10.0}, {1}));
-    const ReachSet<Zonotope> stopped = sys.reach(
-        X0(), U(), 0.5, fixture::options(), TimedSpecification{Specification::safe_set(tight)});
+    const ReachSet<Zonotope> stopped =
+        sys.reach(X0(), U(), 0.5, options(), TimedSpecification{Specification::safe_set(tight)});
     check(stopped.violated && !stopped.completed && stopped.time.back() < 0.1,
           b + ": the run stops at the first step");
-    const ReachSet<Zonotope> fine = sys.reach(X0(), U(), 0.5, fixture::options(),
-                                              TimedSpecification{Specification::safe_set(loose)});
+    const ReachSet<Zonotope> fine =
+        sys.reach(X0(), U(), 0.5, options(), TimedSpecification{Specification::safe_set(loose)});
     check(fine.completed && !fine.violated, b + ": a loose specification does not stop it");
     // a window after the horizon never applies
     const ReachSet<Zonotope> later =
-        sys.reach(X0(), U(), 0.5, fixture::options(),
+        sys.reach(X0(), U(), 0.5, options(),
                   TimedSpecification{Specification::safe_set(tight), std::make_pair(2.0, 3.0)});
     check(later.completed, b + ": a window after the horizon does not apply");
 }
@@ -112,14 +112,12 @@ void the_specification_stops_the_run(const std::string &b) {
 /// Wrong inputs are refused with their identifiers.
 void wrong_arguments_are_described() {
     const NeurNetContrSys sys(plant(), network(), 0.05);
-    check(test::raises([&] { sys.reach(X0(), std::nullopt, 0.5, fixture::options()); },
-                       Error::wrong_value),
+    check(test::raises([&] { sys.reach(X0(), std::nullopt, 0.5, options()); }, Error::wrong_value),
           "reach: an external input set is needed");
-    check(test::raises([&] { sys.reach(X0(), U(), -1.0, fixture::options()); }, Error::wrong_value),
+    check(test::raises([&] { sys.reach(X0(), U(), -1.0, options()); }, Error::wrong_value),
           "reach: a negative horizon");
     const Zonotope small(Tensor({1.0}), Tensor({{0.1}}));
-    check(test::raises([&] { sys.reach(small, U(), 0.5, fixture::options()); },
-                       Error::dimension_mismatch),
+    check(test::raises([&] { sys.reach(small, U(), 0.5, options()); }, Error::dimension_mismatch),
           "reach: an initial set of another dimension");
     check(test::raises([&] { NeurNetContrSys(plant(), network(), 0.0); },
                        Error::wrong_input_in_constructor),
@@ -135,9 +133,9 @@ void wrong_arguments_are_described() {
 /// The same sets with the checks off.
 void checks_and_their_switch() {
     const NeurNetContrSys sys(plant(), network(), 0.05);
-    const ReachSet<Zonotope> on = sys.reach(X0(), U(), 0.2, fixture::options());
+    const ReachSet<Zonotope> on = sys.reach(X0(), U(), 0.2, options());
     ChecksScope off(false);
-    const ReachSet<Zonotope> without = sys.reach(X0(), U(), 0.2, fixture::options());
+    const ReachSet<Zonotope> without = sys.reach(X0(), U(), 0.2, options());
     check(test::close(on.time_point.back().center(), without.time_point.back().center(), 0),
           "reach: the same with the checks off");
 }
@@ -162,10 +160,10 @@ void a_pole_and_several_specifications(const std::string &b) {
     const Polytope loose(Tensor({{1.0, 0.0}}), Tensor::from_data({10.0}, {1})),
         never(Tensor({{1.0, 0.0}}), Tensor::from_data({1.0}, {1}));
     const ReachSet<Zonotope> ok = loop.reach(
-        X0(), U(), 0.2, fixture::options(),
+        X0(), U(), 0.2, options(),
         TimedSpecifications{{Specification::safe_set(loose)}, {Specification::safe_set(loose)}});
     const ReachSet<Zonotope> bad = loop.reach(
-        X0(), U(), 0.2, fixture::options(),
+        X0(), U(), 0.2, options(),
         TimedSpecifications{{Specification::safe_set(loose)}, {Specification::safe_set(never)}});
     check(ok.completed && bad.violated && !bad.completed,
           b + ": one violated specification of two stops the run");

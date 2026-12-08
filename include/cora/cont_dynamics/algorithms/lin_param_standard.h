@@ -70,8 +70,8 @@ struct LinParamStandard {
     /// Refuses the rules across options only; the limits of each option are checked by
     /// validate_options, which calls this: call that, not this, for the full check.
     void validate_across() const {
-        cora::options::check_value(type, "taylor_terms (>= intermediate_terms)",
-                                   cora::options::at_least(intermediate_terms), taylor_terms);
+        cora::option::check_value(type, "taylor_terms (>= intermediate_terms)",
+                                  cora::option::at_least(intermediate_terms), taylor_terms);
     }
 };
 

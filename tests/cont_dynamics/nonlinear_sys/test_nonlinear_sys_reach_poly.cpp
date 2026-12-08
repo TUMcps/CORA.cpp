@@ -58,7 +58,7 @@ PolyZonotope start() {
     return PolyZonotope(Zonotope(Tensor({1.4, 2.3}), Tensor({{0.05, 0.0}, {0.0, 0.05}})));
 }
 
-alg::Polynomialization step_options(double dt) {
+alg::Polynomialization options(double dt) {
     return {.time_step = dt,
             .taylor_terms = 4,
             .zonotope_order = 20,
@@ -117,7 +117,7 @@ void simulations_stay_in_the_enclosures(const std::string &b) {
     const Zonotope U(Tensor({0.0}), Tensor({{0.1}}));
     const ReachSet<PolyZonotope> R =
         sys.reach({.initial_set = start(), .input_set = U, .t_final = 1.5},
-                  alg::PolyNonlinearReach{step_options(dt)});
+                  alg::PolyNonlinearReach{options(dt)});
     cora::Rng rng(1);
     const Tensor x0 = start().rand_point(25, rng); // rows (N, n)
     for (const double u : {-0.1, 0.0, 0.1}) {
@@ -133,7 +133,7 @@ void simulations_stay_in_the_enclosures(const std::string &b) {
 /// The step functions: post continues init_reach, and the order limits the generators.
 void the_steps_continue_and_reduce(const std::string &b) {
     const NonlinearSys sys = van_der_pol();
-    const alg::Polynomialization a = step_options(0.01);
+    const alg::Polynomialization a = options(0.01);
     const PolyNonlinearStep first = sys.init_reach(start(), std::nullopt, a);
     const PolyNonlinearStep second = sys.post(first, std::nullopt, a);
     check(first.error.shape() == std::vector<int64_t>({2, 1}), b + ": the error is a column");
@@ -161,7 +161,7 @@ int main() {
     check(test::raises(
               [&] {
                   sys.init_reach(PolyZonotope(Zonotope(Tensor({1.0}), Tensor({{0.1}}))),
-                                 std::nullopt, step_options(0.01));
+                                 std::nullopt, options(0.01));
               },
               Error::dimension_mismatch),
           "init_reach: the dimension");
@@ -173,12 +173,11 @@ int main() {
               },
               Error::not_supported),
           "init_reach: tensor order 2");
-    check(test::raises(
-              [&] { sys.reach({.t_final = 1.0}, alg::PolyNonlinearReach{step_options(0.01)}); },
-              Error::wrong_value),
+    check(test::raises([&] { sys.reach({.t_final = 1.0}, alg::PolyNonlinearReach{options(0.01)}); },
+                       Error::wrong_value),
           "reach: no initial set");
     ChecksScope off(false);
-    check(sys.init_reach(start(), std::nullopt, step_options(0.01)).error.shape()[0] == 2,
+    check(sys.init_reach(start(), std::nullopt, options(0.01)).error.shape()[0] == 2,
           "init_reach: valid with the checks off");
     return test::finish("nonlinear_sys reach poly");
 }

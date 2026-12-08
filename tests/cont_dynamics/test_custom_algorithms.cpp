@@ -63,6 +63,9 @@ using namespace cora::tensor;
 using namespace cora::specification;
 using test::check;
 
+/// A name that user code often has at file scope: it must not clash with a name of the library.
+static double options() { return 0.1; }
+
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
@@ -77,7 +80,7 @@ struct Options {
 
     static constexpr auto fields() {
         return std::make_tuple(field("time_step", &Options::time_step, alg::options::time_step),
-                               field("damping", &Options::damping, options::range(0.0, 1.0)));
+                               field("damping", &Options::damping, option::range(0.0, 1.0)));
     }
 };
 
@@ -348,7 +351,7 @@ void linear_sys() {
             sys.reach(ok ? good : wrong, user<LinearReach>(dt, d));
         },
         [&](bool ok) { sys.reach(ok ? good : wrong, alg::Standard{.time_step = 0.1}); });
-    const ReachSet<> own = sys.reach(good, user<LinearReach>(0.1, 0.5));
+    const ReachSet<> own = sys.reach(good, user<LinearReach>(options(), 0.5));
     const ReachSet<> built_in = sys.reach(good, alg::Standard{.time_step = 0.1});
     check(own.time_point.size() == built_in.time_point.size() &&
               test::close(own.time_point.back().center(), built_in.time_point.back().center()),

@@ -33,11 +33,11 @@ using test::raises;
 namespace {
 
 /// A common option, defined once: a positive finite step with an example.
-inline constexpr options::Option step{
+inline constexpr option::Option step{
     .doc = "the step size", .min = 0, .min_open = true, .finite = true, .example = "0.01"};
 
 /// A common count of at least one.
-inline constexpr options::Option terms{.doc = "the number of terms", .min = 1};
+inline constexpr option::Option terms{.doc = "the number of terms", .min = 1};
 
 /// A struct that uses the common options, one with a detail changed and two of its own.
 struct Algorithm {
@@ -56,9 +56,9 @@ struct Algorithm {
         return std::make_tuple(field("time_step", &Algorithm::time_step, step),
                                field("taylor_terms", &Algorithm::taylor_terms, terms),
                                field("order", &Algorithm::order, terms.but({.min = 2})),
-                               field("damping", &Algorithm::damping, options::range(0.0, 1.0)),
-                               field("gains", &Algorithm::gains, options::entries(2)),
-                               field("mode", &Algorithm::mode, options::one_of("fast|tight")),
+                               field("damping", &Algorithm::damping, option::range(0.0, 1.0)),
+                               field("gains", &Algorithm::gains, option::entries(2)),
+                               field("mode", &Algorithm::mode, option::one_of("fast|tight")),
                                field("first", &Algorithm::first), field("last", &Algorithm::last));
     }
 
@@ -111,7 +111,7 @@ void but_changes_one_detail() {
     check(terms.but({.min = 2}).doc == std::string("the number of terms"),
           "the description is kept");
     check(terms.min.value() == 1, "the common option is not changed by a copy");
-    const options::Option loose = step.but({.min = 0, .min_open = false});
+    const option::Option loose = step.but({.min = 0, .min_open = false});
     check(!loose.is_min_open() && loose.is_finite() && loose.example != nullptr,
           "the other details are kept");
 }
@@ -125,15 +125,15 @@ void own_options() {
     check(aux_says({.time_step = 0.1, .mode = "slow"},
                    "mode must be one of 'fast' 'tight', got 'slow'"),
           "a string from a list of choices");
-    check(options::requirement_of(options::range(2, 3), true) == "2 or 3",
+    check(option::requirement_of(option::range(2, 3), true) == "2 or 3",
           "two integers are named as 2 or 3");
-    check(options::requirement_of(options::open_range(0.0, 1.0), false) == "in (0, 1)",
+    check(option::requirement_of(option::open_range(0.0, 1.0), false) == "in (0, 1)",
           "an open range");
-    check(options::requirement_of(options::nonnegative(), false) == "nonnegative and finite",
+    check(option::requirement_of(option::nonnegative(), false) == "nonnegative and finite",
           "nonnegative and finite");
-    check(options::requirement_of(options::positive(), false) == "positive and finite",
+    check(option::requirement_of(option::positive(), false) == "positive and finite",
           "positive and finite");
-    check(options::requirement_of(options::Option{}, false).empty(),
+    check(option::requirement_of(option::Option{}, false).empty(),
           "a free value has no requirement");
 }
 

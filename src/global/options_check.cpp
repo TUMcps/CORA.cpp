@@ -1,13 +1,13 @@
 // options_check - what an option allows, in words, and the message of a value that it refuses
 //
-// The limits of an option (options::Option) decide whether a number, a string or the length of a
+// The limits of an option (option::Option) decide whether a number, a string or the length of a
 // list is allowed; the same limits give the words of the message ("positive and finite") and the
 // description that Python shows.
 //
 // Syntax:
-//           std::string wrong = options::violation_of_number(limits, 0.0, false, "0.000000");
-//           std::string words = options::requirement_of(limits, false);
-//           options::refuse("Standard", "time_step", wrong, limits);
+//           std::string wrong = option::violation_of_number(limits, 0.0, false, "0.000000");
+//           std::string words = option::requirement_of(limits, false);
+//           option::refuse("Standard", "time_step", wrong, limits);
 //
 // Inputs:
 //           limits - the limits of the option
@@ -45,7 +45,7 @@
 #include <string>
 #include <vector>
 
-namespace cora::options {
+namespace cora::option {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
@@ -228,6 +228,6 @@ void refuse(const std::string &label, const std::string &name, const std::string
     CORA_FAIL(Error::wrong_value, message);
 }
 
-} // namespace cora::options
+} // namespace cora::option
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

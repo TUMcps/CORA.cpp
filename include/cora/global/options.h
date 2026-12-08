@@ -39,12 +39,13 @@
 #include <variant>
 #include <vector>
 
-namespace cora::options {
+namespace cora::option {
 // The option -------------------------------------------------------------------------------------
 
 /// What an option allows and means: the description and the limits of its value (of each entry of
 /// a list). A member that is not mentioned is unset, so `but` can tell it from one that is set to
-/// its default: {.min_open = false} changes an open limit to a closed one, {} keeps it.
+/// its default: {.min_open = false} allows the least value itself (a closed limit), {} keeps the
+/// limit.
 struct Option {
     /// What the option means, once for every algorithm that uses it; none: not mentioned.
     const char *doc = nullptr;
@@ -200,7 +201,7 @@ void check_value(const std::string &label, const std::string &name, const Option
     }
 }
 
-} // namespace cora::options
+} // namespace cora::option
 
 namespace cora {
 // The fields --------------------------------------------------------------------------------------
@@ -213,12 +214,12 @@ struct Field {
     /// The member of the options struct that holds the field.
     T S::*member;
     /// The check and the description of the field; none by default.
-    options::Option option{};
+    option::Option option{};
 };
 
 /// The field `name` of `member`, with the check and the description of `option`.
 template <class S, class T>
-constexpr Field<S, T> field(const char *name, T S::*member, options::Option option = {}) {
+constexpr Field<S, T> field(const char *name, T S::*member, option::Option option = {}) {
     return {name, member, option};
 }
 
@@ -244,7 +245,7 @@ struct OptionInfo {
     /// What it allows in words, "positive and finite"; "" if anything.
     std::string requirement;
     /// The limits of its value (of each entry of a list), as the check applies them.
-    options::Option limits;
+    option::Option limits;
     /// Its default, as text; "" if it has none that has a text.
     std::string default_value;
 };
@@ -264,10 +265,10 @@ std::string type_name() {
         return "str";
     } else if constexpr (std::is_enum_v<T>) {
         return "enum";
-    } else if constexpr (std::is_same_v<T, options::element_t<T>>) {
+    } else if constexpr (std::is_same_v<T, option::element_t<T>>) {
         return "object";
     } else {
-        return "list[" + type_name<options::element_t<T>>() + "]";
+        return "list[" + type_name<option::element_t<T>>() + "]";
     }
 }
 
@@ -277,11 +278,11 @@ std::string default_text(const T &value) {
     if constexpr (std::is_same_v<T, bool>) {
         return value ? "true" : "false";
     } else if constexpr (std::is_arithmetic_v<T>) {
-        return options::show_number(static_cast<double>(value));
+        return option::show_number(static_cast<double>(value));
     } else if constexpr (std::is_same_v<T, std::string>) {
         return "\"" + value + "\"";
-    } else if constexpr (std::is_same_v<T, std::vector<options::element_t<T>>> &&
-                         !std::is_same_v<T, options::element_t<T>>) {
+    } else if constexpr (std::is_same_v<T, std::vector<option::element_t<T>>> &&
+                         !std::is_same_v<T, option::element_t<T>>) {
         std::string text;
         for (const auto &entry : value) {
             text += (text.empty() ? "" : ", ") + default_text(entry);
@@ -329,7 +330,7 @@ void validate_options(const S &s) {
         const std::string label = detail::label_of<S>(), call = detail::call_of<S>();
         std::apply(
             [&](const auto &...f) {
-                (options::check_value(label, f.name, f.option, s.*(f.member), call), ...);
+                (option::check_value(label, f.name, f.option, s.*(f.member), call), ...);
             },
             S::fields());
         if constexpr (requires { s.validate_across(); }) {
@@ -355,10 +356,10 @@ std::vector<OptionInfo> describe_fields() {
             (infos.push_back(OptionInfo{
                  f.name, detail::type_name<std::decay_t<decltype(defaults.*(f.member))>>(),
                  f.option.description(),
-                 options::requirement_of(
+                 option::requirement_of(
                      f.option,
                      std::is_integral_v<
-                         options::element_t<std::decay_t<decltype(defaults.*(f.member))>>>),
+                         option::element_t<std::decay_t<decltype(defaults.*(f.member))>>>),
                  f.option, detail::default_text(defaults.*(f.member))}),
              ...);
         },

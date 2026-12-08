@@ -25,10 +25,10 @@ namespace cora::dynamics::alg {
 inline void check_tensor_orders(const char *type, int tensor_order, int error_order,
                                 int intermediate_order) {
     if (tensor_order == 3) {
-        cora::options::check_value(type, "error_order (needed at tensor_order 3)",
-                                   cora::options::at_least(1), error_order);
-        cora::options::check_value(type, "intermediate_order (needed at tensor_order 3)",
-                                   cora::options::at_least(1), intermediate_order);
+        cora::option::check_value(type, "error_order (needed at tensor_order 3)",
+                                  cora::option::at_least(1), error_order);
+        cora::option::check_value(type, "intermediate_order (needed at tensor_order 3)",
+                                  cora::option::at_least(1), intermediate_order);
     }
 }
 
