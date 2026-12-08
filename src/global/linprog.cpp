@@ -1,9 +1,10 @@
-// linprog - a dense linear program solver (two-phase simplex), as CORA's CORAlinprog
+// linprog - a dense linear program solver (two-phase simplex)
 //
 // The program is brought to  min c'y, M y = r, y >= 0  by shifting bounded variables, splitting
 // free ones and adding slacks; phase 1 minimizes the artificial variables of a full tableau,
 // phase 2 the cost. Dantzig's rule pivots until a run of degenerate pivots, then Bland's rule
-// pivots, which cannot cycle.
+// pivots, which cannot cycle. Raises Error::wrong_value if the program has no variable or a lower
+// bound exceeds its upper bound, and Error::special_error if a phase needs more than 200000 pivots.
 //
 // Syntax:
 //           LinProgResult r = linprog(lp);
@@ -11,9 +12,13 @@
 //
 // Inputs:
 //           lp - the program: cost, inequality and equality constraints, bounds
+//           costs - the costs (n) to minimize over the constraints of lp, one vector per result
 //
 // Outputs:
-//           r - status (Optimal, Infeasible, Unbounded), the minimizer x and the value fval
+//           r - status (optimal, infeasible, unbounded), the minimizer x (n), the value fval and
+//             the multipliers dual_ineq and dual_eq of the constraints; x, fval and the multipliers
+//             are only set if the status is optimal
+//           rs - one such result per cost
 //
 // See also: contDynamics/linear_sys/private/priv_verify_ra_zonotope.cpp
 

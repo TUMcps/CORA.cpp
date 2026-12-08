@@ -73,8 +73,7 @@ inline constexpr const char *Agent_load =
 
 // Agent_next_exploration
 inline constexpr const char *Agent_next_exploration =
-    "The noise of the exploration, advanced one step per call (CORA's "
-    "aux_getExplorationNoise).";
+    "The noise of the exploration, advanced one step per call.";
 
 // Agent_num_critics
 inline constexpr const char *Agent_num_critics = "The number of critics.";
@@ -86,8 +85,7 @@ inline constexpr const char *Agent_observe =
 
 // Agent_ready
 inline constexpr const char *Agent_ready =
-    "Whether the buffer has a batch (CORA starts to train once it has batch_size "
-    "transitions).";
+    "Whether the buffer has a batch (the training starts once it has batch_size transitions).";
 
 // Agent_save
 inline constexpr const char *Agent_save =
@@ -101,7 +99,7 @@ inline constexpr const char *Agent_target_values =
 
 // Agent_train
 inline constexpr const char *Agent_train =
-    "The loop of CORA's train: `episodes` episodes of the environment, an update after every "
+    "The loop of the training: `episodes` episodes of the environment, an update after every "
     "step once the buffer has a batch.";
 
 // Agent_update
@@ -778,13 +776,13 @@ inline constexpr const char *CtrlEnvironment_state = "The states now (N, n).";
 
 // CtrlEnvironment_step_number
 inline constexpr const char *CtrlEnvironment_step_number =
-    "The step number of the next step (CORA's stepNum), 1 after a reset.";
+    "The step number of the next step, 1 after a reset.";
 
 // CtrlEnvironment_step_set
 inline constexpr const char *CtrlEnvironment_step_set =
     "The reachable set of the control step number `step_number` from the zonotope `state` of "
     "the states with the zonotope `action` (over the same generators, then zero-padded as "
-    "CORA's aux_appendAction); a step that cannot be computed is CORA's reward -1e8 and done.";
+    "zero-padded); a step that cannot be computed has the reward -1e8 and is done.";
 
 // DataPoints
 inline constexpr const char *DataPoints =
@@ -2312,16 +2310,15 @@ inline constexpr const char *NeuralNetwork_NeuralNetwork_3 =
 
 // NeuralNetwork_composite_layer
 inline constexpr const char *NeuralNetwork_composite_layer =
-    "CORA's nnCompositeLayer: the branches (blocks whose sources are -1 for the input, or "
-    "their own layers) on the same input of input_size values, their outputs added or "
-    "concatenated along concat_dim of the output shapes (default: flat vectors), as a graph.";
+    "A composite layer: the branches (blocks whose sources are -1 for the input, or their own "
+    "layers) on the same input of input_size values, their outputs added or concatenated "
+    "along concat_dim of the output shapes (default: flat vectors), as a graph.";
 
 // NeuralNetwork_compute_reduced_network
 inline constexpr const char *NeuralNetwork_compute_reduced_network =
-    "CORA's computeReducedNetwork of the normal form: neurons whose output range lies within "
-    "a bucket's tolerance are merged away, their range added to the next layer as an "
-    "interval; the set X through the reduced network is in the result (a chain of ReLU, "
-    "sigmoid, tanh).";
+    "The reduced network of the normal form: neurons whose output range lies within a "
+    "bucket's tolerance are merged away, their range added to the next layer as an interval; "
+    "the set X through the reduced network is in the result (a chain of ReLU, sigmoid, tanh).";
 
 // NeuralNetwork_evaluate
 inline constexpr const char *NeuralNetwork_evaluate =
@@ -2329,24 +2326,22 @@ inline constexpr const char *NeuralNetwork_evaluate =
 
 // NeuralNetwork_evaluate_taylm
 inline constexpr const char *NeuralNetwork_evaluate_taylm =
-    "The outputs on Taylor models, one per input (CORA's evaluateTaylm): per neuron the "
-    "polynomial of poly_method and orders over its bounds, the error as the remainder. A "
-    "chain.";
+    "The outputs on Taylor models, one per input: per neuron the polynomial of poly_method "
+    "and orders over its bounds, the error as the remainder. A chain.";
 
 // NeuralNetwork_exp_layer
 inline constexpr const char *NeuralNetwork_exp_layer =
-    "CORA's nnExpLayer on n values: exp of each, after the layer `previous`.";
+    "The exponential layer on n values: exp of each, after the layer `previous`.";
 
 // NeuralNetwork_find_region_polys
 inline constexpr const char *NeuralNetwork_find_region_polys =
-    "CORA's findRegionPolys: regions of [-inf, inf] with a polynomial of the order each (the "
-    "regression fit) whose error is below tol, from (pStart, dStart) below l_max to (pEnd, "
-    "dEnd) above u_max.";
+    "The regions of [-inf, inf] with a polynomial of the order each (the regression fit) "
+    "whose error is below tol, from (pStart, dStart) below l_max to (pEnd, dEnd) above u_max.";
 
 // NeuralNetwork_group_sort_layer
 inline constexpr const char *NeuralNetwork_group_sort_layer =
-    "CORA's nnGroupSortLayer on n values: groups of group_size consecutive neurons sorted "
-    "ascending. Points and backprop only (CORA has no set version either).";
+    "The group sort layer on n values: groups of group_size consecutive neurons sorted "
+    "ascending. Points and backprop only; there is no set version.";
 
 // NeuralNetwork_input_dim
 inline constexpr const char *NeuralNetwork_input_dim = "The number of inputs.";
@@ -2357,55 +2352,52 @@ inline constexpr const char *NeuralNetwork_inv_sqrt_root_layer =
 
 // NeuralNetwork_max_pool2d_layer
 inline constexpr const char *NeuralNetwork_max_pool2d_layer =
-    "CORA's nnMaxPool2DLayer on the input (channels, height, width) in C order, for a pool "
-    "(kh, kw): max(a, b) = b + relu(a - b) over the window's items in pairs, round by round "
-    "(an empty stride is the pool size, as CORA's).";
+    "The max pooling layer on the input (channels, height, width) in C order, for a pool (kh, "
+    "kw): max(a, b) = b + relu(a - b) over the window's items in pairs, round by round (an "
+    "empty stride is the pool size).";
 
 // NeuralNetwork_merge_buckets
 inline constexpr const char *NeuralNetwork_merge_buckets =
-    "CORA's getMergeBuckets of an activation layer: its values at -inf and inf that are "
-    "finite (the ReLU's: 0).";
+    "The merge buckets of an activation layer: its values at -inf and inf that are finite "
+    "(the ReLU's: 0).";
 
 // NeuralNetwork_num_neurons
 inline constexpr const char *NeuralNetwork_num_neurons =
     "The number of neurons in front of each layer and after the last, (num_layers + 1) "
-    "entries (CORA's getNumNeurons).";
+    "entries.";
 
 // NeuralNetwork_num_params
 inline constexpr const char *NeuralNetwork_num_params =
-    "The learnable parameters of a dense network: the entries of all W and b (CORA's "
-    "getNumParams).";
+    "The learnable parameters of a dense network: the entries of all W and b.";
 
 // NeuralNetwork_output_dim
 inline constexpr const char *NeuralNetwork_output_dim = "The number of outputs.";
 
 // NeuralNetwork_reduce_generators
 inline constexpr const char *NeuralNetwork_reduce_generators =
-    "CORA's nnGeneratorReductionLayer.evaluateZonotopeBatch: of the batch's generators keep "
-    "the max_gens - n first of the ascending lengths (CORA's order), the others become the "
-    "box diag(sum |g|); (B, max_gens, n). A batch with at most max_gens - n generators is "
-    "kept.";
+    "The generator reduction of a batch: of the batch's generators keep the max_gens - n "
+    "first of the ascending lengths, the others become the box diag(sum |g|); (B, max_gens, "
+    "n). A batch with at most max_gens - n generators is kept.";
 
 // NeuralNetwork_root_layer
 inline constexpr const char *NeuralNetwork_root_layer =
-    "CORA's nnRootLayer, sqrt x (x >= 0), and nnInvSqrtRootLayer, x^(-1/2) (x > 0), on n "
-    "values.";
+    "The root layer, sqrt x (x >= 0), on n values.";
 
 // NeuralNetwork_sensitivity
 inline constexpr const char *NeuralNetwork_sensitivity =
-    "The Jacobian (out, in) of the network at the point x (in), by the chain rule (CORA's "
-    "calcSensitivity of one point, whose mean(abs(S), 1) is the sensitivity of each input).";
+    "The Jacobian (out, in) of the network at the point x (in), by the chain rule; the mean "
+    "of its absolute values over the outputs is the sensitivity of each input.";
 
 // NeuralNetwork_softmax_layer
 inline constexpr const char *NeuralNetwork_softmax_layer =
-    "CORA's nnSoftmaxLayer on n values, exp(x_i - max x) / sum_j exp(x_j - max x): as 1 / "
-    "sum_j exp(x_j - x_i), the differences exp layer then the sums and 1 / max(s, 1), which "
-    "is the same function (two layers).";
+    "The softmax layer on n values, exp(x_i - max x) / sum_j exp(x_j - max x): as 1 / sum_j "
+    "exp(x_j - x_i), the differences exp layer then the sums and 1 / max(s, 1), which is the "
+    "same function (two layers).";
 
 // NeuralNetwork_softplus_layer
 inline constexpr const char *NeuralNetwork_softplus_layer =
-    "CORA's nnSoftPlusLayer on n values, log(1 + e^(k x)) / k: k x, softplus, 1 / k "
-    "(sharpness k > 0; two layers unless k is 1).";
+    "The softplus layer on n values, log(1 + e^(k x)) / k: k x, softplus, 1 / k (sharpness k "
+    "> 0; two layers unless k is 1).";
 
 // NonlinDASys
 inline constexpr const char *NonlinDASys =
@@ -2641,19 +2633,17 @@ inline constexpr const char *OneStep_time_varying = "The time-varying part of th
 
 // OptimizerOptions
 inline constexpr const char *OptimizerOptions =
-    "CORA's nnSGDOptimizer or nnAdamOptimizer, mapped onto torch's SGD and Adam "
-    "(optimizer.h). The weight decay lambda is torch's coupled L2 weight_decay (also Adam's, "
-    "not AdamW's decoupled one).";
+    "SGD or Adam, mapped onto torch's SGD and Adam (optimizer.h). The weight decay lambda is "
+    "torch's coupled L2 weight_decay (also Adam's, not AdamW's decoupled one).";
 
 // OptimizerOptions_adam
-inline constexpr const char *OptimizerOptions_adam =
-    "CORA's nnAdamOptimizer(lr, beta1, beta2, epsilon, lambda, amsgrad).";
+inline constexpr const char *OptimizerOptions_adam = "The options of Adam.";
 
 // OptimizerOptions_lr
 inline constexpr const char *OptimizerOptions_lr = "The learning rate.";
 
 // OptimizerOptions_sgd
-inline constexpr const char *OptimizerOptions_sgd = "CORA's nnSGDOptimizer(lr, momentum, lambda).";
+inline constexpr const char *OptimizerOptions_sgd = "The options of SGD.";
 
 // PolyLevelSet
 inline constexpr const char *PolyLevelSet = "The polynomial equalities A mu_R(x) = b on factors.";
@@ -3320,7 +3310,7 @@ inline constexpr const char *Rng =
 inline constexpr const char *Rng_normal = "Fills out[0..n) with scale * N(0, 1).";
 
 // Rng_uniform
-inline constexpr const char *Rng_uniform = "Fills out[0..n) with U[lo, hi).";
+inline constexpr const char *Rng_uniform = "Fills out[0..n) with draws uniform in (lo, hi].";
 
 // Specification
 inline constexpr const char *Specification =
@@ -4515,7 +4505,7 @@ inline constexpr const char *cora_color =
 
 // cora_vnncomp_options
 inline constexpr const char *cora_vnncomp_options =
-    "CORA's getDefaultVNNCOMPoptions of a benchmark (a year suffix _2024 is dropped): the "
+    "The default VNN-COMP options of a benchmark (a year suffix _2024 is dropped): the "
     "conzonotope bounding with zonotack, the PGD attack around it.";
 
 // cos
@@ -4540,16 +4530,16 @@ inline constexpr const char *dtype =
 
 // evaluate_interval_batch_custom
 inline constexpr const char *evaluate_interval_batch_custom =
-    "evaluate_interval_batch with the backward pass of CORA's backpropIntervalBatch.";
+    "evaluate_interval_batch with the backward pass of backprop_interval_batch.";
 
 // evaluate_network
 inline constexpr const char *evaluate_network = "The layers in order on the zonotope.";
 
 // evaluate_zonotope_batch_custom
 inline constexpr const char *evaluate_zonotope_batch_custom =
-    "evaluate_zonotope_batch with the backward pass of CORA's backpropZonotopeBatch (exact: "
-    "through the lines' bounds, CORA's exact_backprop). The gradients of dr (if any) and of "
-    "the centers and generators go back to c, G and the weights.";
+    "evaluate_zonotope_batch with the backward pass of backprop_zonotope_batch (exact: "
+    "through the lines' bounds). The gradients of dr (if any) and of the centers and "
+    "generators go back to c, G and the weights.";
 
 // exp
 inline constexpr const char *exp = "The exponential of an expression.";
@@ -4914,21 +4904,21 @@ inline constexpr const char *unite = "A set that encloses the union of S1 and S2
 
 // use_cora_colors
 inline constexpr const char *use_cora_colors =
-    "Chooses the colors of everything plotted afterwards, as CORA's `useCORAcolors`: "
-    "\"CORA:default\" (the next color of CORA's order, filled) or \"CORA:contDynamics\".";
+    "Chooses the colors of everything plotted afterwards: \"CORA:default\" (the next color of "
+    "the default order, filled) or \"CORA:contDynamics\".";
 
 // validate
 inline constexpr const char *validate = "Refuses invalid values of the options.";
 
 // vnncomp_options
 inline constexpr const char *vnncomp_options =
-    "The VNN-COMP preset: CORA's, with Phase 2's bounds chosen on the dev sets "
+    "The VNN-COMP preset: the default options, with Phase 2's bounds chosen on the dev sets "
     "(zonotope-alpha, backward_bound, alpha_method by benchmark).";
 
 // volume_loss
 inline constexpr const char *volume_loss =
-    "CORA's volume loss of the generators (B, q, k): the mean over the batch of the sum over "
-    "the outputs of log(2 r), r the sum of the absolute generators; zero (with gradient zero) "
+    "The volume loss of the generators (B, q, k): the mean over the batch of the sum over the "
+    "outputs of log(2 r), r the sum of the absolute generators; zero (with gradient zero) "
     "where r = 0.";
 
 } // namespace cora::docs

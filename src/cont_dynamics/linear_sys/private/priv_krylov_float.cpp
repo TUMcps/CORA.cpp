@@ -1,16 +1,15 @@
-// priv_krylov_float - the float Arnoldi iteration of CORALean and the bound of its error
+// priv_krylov_float - the float Arnoldi iteration and the bound of its error
 //
-// CORA's Arnoldi (arnoldi.m) and Jawecki's order test, repaired by CORALean for every matrix, at
-// the dtype nearest (the oracle's rounding, which CORA.cpp computes with): v(1) = c / |c|, each
-// pass w = A v(k) swept against the earlier vectors by modified Gram-Schmidt, h_{k+1,k} = |w|,
-// v(k+1) = w / h_{k+1,k} or 0 at a happy breakdown (Krylov.arnoldiFloat). The error
+// The Arnoldi iteration at the dtype nearest: v(1) = c / |c|, each pass w = A v(k) swept against
+// the earlier vectors by modified Gram-Schmidt, h_{k+1,k} = |w|, v(k+1) = w / h_{k+1,k} or 0 at a
+// happy breakdown. The error
 //   ||e^{tA}c - nu V_k e^{tT_k} e_1|| <= e^{t mu} (|nu| (|w| Prod_{j<=k} |h_{j+1,j}| t / j
 //       + (Sum_{j<k} eps_j) t) + rho)
-// (Krylov.errorBoundFloat) needs no orthogonality and no nonexpansive A: mu = max(0, mu_A, mu_T)
-// is Gershgorin's bound of the quadratic forms of A and T_k, eps_j the residual norm of column j,
-// rho the distance of nu v(1) from c. The decay product runs by ratios, so no factorial overflows
-// (CORA's k! is infinite from k = 171 on and its bound then reads 0). Every sum runs from its last
-// term and no product is fused: the results are the oracle's bit for bit (test_lean_krylov).
+// needs no orthogonality and no nonexpansive A: mu = max(0, mu_A, mu_T) is Gershgorin's bound of
+// the quadratic forms of A and T_k, eps_j the residual norm of column j, rho the distance of
+// nu v(1) from c. The decay product runs by ratios, so no factorial overflows (a factorial is
+// infinite from k = 171 on and the bound would read 0). Every sum runs from its last term and no
+// product is fused. The differences to CORA are in docs/cora-differences.md.
 //
 // Syntax:
 //           ArnoldiFloat s = priv_arnoldi_start(c);
@@ -47,6 +46,8 @@
 // CORA authors: Matthias Althoff
 // CORA: global/functions/helper/dynamics/contDynamics/linearSys/arnoldi.m
 // CORA: contDynamics/@linearSys/private/priv_subspace_Krylov_individual_Jawecki.m
+// CORALean: ContDynamics/LinearSys/Krylov/Operations/ArnoldiFloat.lean
+// CORALean: ContDynamics/LinearSys/Krylov/Operations/ErrorBoundFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

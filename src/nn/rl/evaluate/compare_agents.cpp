@@ -1,7 +1,8 @@
 // compare_agents - the evaluations of agents over perturbations
 //
 // Every agent's benchmark at every perturbation: the three returns and whether the reachability
-// analysis failed (then its reward holds CORA's -1e8: report it apart).
+// analysis failed. A failed analysis leaves the reward at the value -1e8, so the failure is
+// reported apart from the returns.
 //
 // Syntax:
 //           Comparison c = compare_agents(agents, env, perturbation);

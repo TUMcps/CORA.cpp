@@ -1,17 +1,17 @@
 // rl_train_options_validate - the checks of the options of a training
 //
-// The episodes and the print frequency at least 1, the visualization rate and the early stop
-// not negative.
+// Raises Error::out_of_domain if the episodes or the print frequency are below 1, or the
+// visualization rate or the early stop is negative.
 //
 // Syntax:
 //           rl_train_options_validate() - RlTrainOptions::validate, e.g.
 //           options.validate();
 //
 // Inputs:
-//           options - RlTrainOptions
+//           options - the RlTrainOptions
 //
 // Outputs:
-//           (none) - raises for options out of their range
+//           -
 //
 // See also: agent_options_validate, cora/nn/rl/options.h
 //

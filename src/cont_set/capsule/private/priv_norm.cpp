@@ -1,6 +1,6 @@
 // priv_norm - the Euclidean length of columns
 //
-// The squares are summed from the last row up as CORALean's sqSumUp.
+// The squares are summed from the last row up, nested to the right.
 //
 // Syntax:
 //           Tensor len = priv_norm(x);
@@ -19,6 +19,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB calls norm and vecnorm
+// CORALean: Global/Float/EuclideanNorm.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

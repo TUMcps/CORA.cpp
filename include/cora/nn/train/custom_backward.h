@@ -1,24 +1,36 @@
-// custom_backward - the set propagations with CORA's hand-written backward passes
+// custom_backward - set propagations with manual backward passes, differentiable in the weights
 //
-// A custom autograd function per propagation: the forward pass is the network's own (evaluate_
-// zonotope_batch, evaluate_interval_batch), the backward pass is CORA's manual one, including the
-// gradients in the weights that CORA's layers accumulate: backpropZonotopeBatch (with its
-// exact_backprop setting, 'sum' weight update) and backpropIntervalBatch. The result is
-// differentiable in the inputs and in the weights of the network (its W and b are torch leaves with
-// gradients), as with LinearSys' custom_backward for the matrix exponential. Dense chains only.
-// Autograd's gradients through the plain propagations are the default of training; these are the
-// option (TrainOptions::custom_backward) to reproduce CORA's.
+// A custom autograd function per propagation: the forward pass is the network's own
+// (evaluate_zonotope_batch, evaluate_interval_batch), the backward pass is the manual one of
+// backprop_zonotope_batch (with exact: through the bounds of the lines, else the lines are held;
+// the weights' gradient is the sum over the batch of the center's term g_c c^T and the generators'
+// term g_G G^T) and of backprop_interval_batch. The result is differentiable in the inputs and in
+// the weights of the network (its W and b are torch leaves with gradients). The gradients of the
+// radius dr (if any), the centers and the generators flow back to c, G, W and b. Autograd's
+// gradients through the plain propagations are the default of training; these are the option
+// (TrainOptions::custom_backward) to use the manual passes. Raises Error::not_supported if the
+// network is not a dense chain.
 //
 // Syntax:
-//           ZonotopeBatch Y = evaluate_zonotope_batch_custom(nn, c, G, options, exact);
-//           auto [yl, yu] = evaluate_interval_batch_custom(nn, l, u);
+//           Y = evaluate_zonotope_batch_custom(nn, c, G);
+//           Y = evaluate_zonotope_batch_custom(nn, c, G, options);
+//           Y = evaluate_zonotope_batch_custom(nn, c, G, options, exact);
+//           [yl, yu] = evaluate_interval_batch_custom(nn, l, u);
 //
 // Inputs:
-//           nn - a dense chain whose weights are torch tensors, c, G - (B, n), (B, q, n),
-//           l, u - (B, n), options - ZonotopeBatchOptions, exact - CORA's exact_backprop
+//           nn - a dense chain whose weights are torch tensors with gradients
+//           c - centers of the input zonotopes (B, n)
+//           G - generators of the input zonotopes (B, q, n)
+//           l - lower ends of the input boxes (B, n)
+//           u - upper ends of the input boxes (B, n)
+//           options - the options of evaluate_zonotope_batch (default ZonotopeBatchOptions())
+//           exact - whether the gradient goes through the bounds of the lines (default true)
 //
 // Outputs:
-//           Y - the output sets (B, m), (B, q + errors, m), radius dr; yl, yu - (B, m)
+//           Y - the output zonotopes: centers c (B, m), generators G (B, q + errors, m), radius dr
+//             (B, m)
+//           yl - lower ends of the output boxes (B, m)
+//           yu - upper ends of the output boxes (B, m)
 //
 // See also: cora/nn/train/options.h, cora/nn/neural_network/neural_network.h
 //
@@ -48,15 +60,15 @@
 
 namespace cora::nn {
 
-/// evaluate_zonotope_batch with the backward pass of CORA's backpropZonotopeBatch (exact: through
-/// the lines' bounds, CORA's exact_backprop). The gradients of dr (if any) and of the centers and
+/// evaluate_zonotope_batch with the backward pass of backprop_zonotope_batch (exact: through the
+/// lines' bounds). The gradients of dr (if any) and of the centers and
 /// generators go back to c, G and the weights.
 ZonotopeBatch evaluate_zonotope_batch_custom(const NeuralNetwork &nn, const Tensor &c,
                                              const Tensor &G,
                                              const ZonotopeBatchOptions &options = {},
                                              bool exact = true);
 
-/// evaluate_interval_batch with the backward pass of CORA's backpropIntervalBatch.
+/// evaluate_interval_batch with the backward pass of backprop_interval_batch.
 std::pair<Tensor, Tensor> evaluate_interval_batch_custom(const NeuralNetwork &nn, const Tensor &l,
                                                          const Tensor &u);
 

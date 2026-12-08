@@ -1,6 +1,6 @@
 // priv_noops - the failure of an operation that a set class does not implement
 //
-// It raises Error::noops naming the operation and the class(es), as CORA does.
+// It raises Error::noops naming the operation and the class(es).
 //
 // Syntax:
 //           priv_noops("reduce", S);

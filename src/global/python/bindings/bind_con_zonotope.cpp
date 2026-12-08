@@ -37,8 +37,8 @@ using namespace cora::sets;
 
 namespace {
 
-/// The operators with numbers and arrays, as CORA writes them: s * S, M * S and M @ S (the linear
-/// map), S + v, S - v, -S. What an operator does not understand it hands back to Python
+/// The operators with numbers and arrays: s * S, M * S and M @ S (the linear map), S + v, S - v,
+/// -S. What an operator does not understand it hands back to Python
 /// (NotImplemented), which raises the TypeError.
 
 

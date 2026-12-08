@@ -1,6 +1,6 @@
 // priv_ids - the identifiers 1, ..., p of the factors of a polynomial zonotope
 //
-// CORA's default identifiers (and its choice after a block operation): the k-th factor, counted
+// The default identifiers (and the choice after a block operation): the k-th factor, counted
 // from 1, has the identifier k.
 //
 // Syntax:

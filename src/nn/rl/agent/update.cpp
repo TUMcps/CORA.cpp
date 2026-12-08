@@ -1,8 +1,9 @@
 // update - one training step of the agent on a batch
 //
-// A batch from the buffer, the targets of the target networks without a graph, the critics on
-// them, then (TD3: every policy_delay steps) the actor against the first critic and the targets
-// following the networks: CORA's trainNetworkStep of agentDDPG and agentTD3.
+// A batch from the buffer, the targets of the target networks computed without a graph, the
+// critics fitted to them, then (TD3: every policy_delay steps) the actor trained to raise the
+// first critic's value of its action, and the target networks following the networks. The
+// gradient reaches the critics through their own loss and the actor through the first critic.
 //
 // Syntax:
 //           UpdateResult u = agent.update();

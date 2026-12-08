@@ -1,20 +1,26 @@
-// uniform - the uniform of Rng
+// uniform - uniformly distributed random numbers from a Rng, in an interval
+//
+// Draws lo + u (hi - lo) with u uniform in (0, 1], so the numbers lie in (lo, hi]. The output is
+// cut into chunks of 65536 numbers, each from a stream of its own, derived from the seed and the
+// number of draws made so far: the numbers do not depend on how many threads fill the chunks, and
+// two draws of the same Rng differ.
 //
 // Syntax:
 //           R.uniform(out, n, lo, hi);
-//           res = R.uniform(n, lo, hi);
-//           res = R.uniform(lo, hi);
+//           x = R.uniform(n, lo, hi);
+//           x = R.uniform(lo, hi);
 //
 // Inputs:
-//           out - a double
-//           n - a std::size_t
-//           lo - a double
-//           hi - a double
+//           R - the generator
+//           out - where the n numbers are written (n doubles)
+//           n - the number of draws
+//           lo - the lower end of the interval
+//           hi - the upper end of the interval
 //
 // Outputs:
-//           -
+//           x - the n draws (n), or one draw
 //
-// See also: rng
+// See also: normal, rng
 
 // Authors:       Claude Sonnet 5.5
 // Written:       29-September-2026

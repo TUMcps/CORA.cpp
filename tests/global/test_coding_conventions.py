@@ -245,7 +245,10 @@ def check_operation_docstring(path, lines, issues):
             if label not in text:
                 issues.append(f"the {label[:-1]} block is missing from the docstring")
         syntax = re.search(r"Syntax:(.*?)(?=\n// [A-Z][a-z]+( [a-z]+)?:|\Z)", text, re.S)
-        if syntax and not re.search(rf"\b{re.escape(stem)}\(", syntax.group(1)):
+        # stl_expr_plus.cpp holds StlExpr::plus, a member of the second class of its folder: the call is a.plus(b)
+        members = [name for owner, name in re.findall(r"\b([A-Z]\w*)::(\w+)\(", "\n".join(lines))
+                   if re.sub(r"(?<!^)(?=[A-Z])", "_", owner).lower() + "_" + name == stem]
+        if syntax and not any(re.search(rf"\b{re.escape(name)}\(", syntax.group(1)) for name in [stem, *members]):
             issues.append(f"the Syntax block should show a call of {stem}")
     if needs_cora_tag(path) and not any(CORA_TAG.match(line) for line in block):
         issues.append("the docstring should name the CORA file, '// CORA: <path>.m', or say "
@@ -859,7 +862,8 @@ def check_tests_exist(issues_by_file):
             # a file that has its test now leaves the list: the list may only shrink
             if found:
                 issues.append("it has a test now: remove it from TESTS_OWED")
-            else:
+            # only the test is owed: the findings of the other rules stay
+            if not issues:
                 del issues_by_file[rel(path)]
             continue
         if not found:

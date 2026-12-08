@@ -7,7 +7,7 @@
 //           like - a tensor of the shape of the bounds (..., n, k) and the backend of the result
 //
 // Outputs:
-//           E - the interval of bounds (..., n, 0): no columns, as CORA's empty interval
+//           E - the interval of bounds (..., n, 0): no columns
 //
 // See also: intersect, mink_diff
 

@@ -1,10 +1,10 @@
 // priv_box_cut - the box of the cut of a set by a polytope guard
 //
-// The cut keeps the guard's rows on the factors (ConZonotope::cut); its box is the one of
-// CORALean's `ConZonotope.box`: `fm` from Fourier-Motzkin passes (never tighter than CORA's
-// exact ranges), `cert` from the dual solutions of CORA's linear programs, checked by weak
-// duality in directed order (as tight as CORA's ranges, outer for any solution), `both` the
-// coordinatewise cut of the two.
+// The cut keeps the guard's rows on the factors (ConZonotope::cut). Its box comes from one of
+// three methods: `fm` from Fourier-Motzkin passes (never tighter than the exact ranges), `cert`
+// from the dual solutions of linear programs, checked by weak duality in directed order (as
+// tight as the exact ranges, outer for any solution), `both` the coordinatewise cut of the two.
+// The difference to boxing by linear programs is in docs/cora-differences.md.
 //
 // Syntax:
 //           Interval I = priv_box_cut(cut, box, fm_passes);

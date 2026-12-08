@@ -6,7 +6,11 @@
 // entries costs O(m + k log k) instead of O(m log m). Keys are not NaN.
 //
 // Syntax:
-//           LazyRank rank(keys);  while (!rank.empty()) { i = rank.peek().second; rank.pop(); }
+//           LazyRank rank(keys);
+//           LazyRank rank(entries);
+//           const auto &entry = rank.peek();
+//           rank.pop();
+//           bool done = rank.empty();
 //
 // See also: reduce_adaptive.cpp, priv_poly_ops.cpp
 

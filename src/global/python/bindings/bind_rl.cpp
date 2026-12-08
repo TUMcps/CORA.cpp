@@ -153,7 +153,7 @@ OptimizerOptions aux_optimizer(const py::object &v) {
     return v.cast<OptimizerOptions>();
 }
 
-/// The options of an agent from keywords (CORA's names, snake_case): the algorithm's, the
+/// The options of an agent from keywords (snake_case): the algorithm's, the
 /// actor's and the critic's methods and weights, the set propagation, TD3's smoothing.
 template <class Options>
 Options aux_agent_options(const py::kwargs &kwargs, const std::string &who) {

@@ -1,12 +1,10 @@
 // sensitivity - the Jacobian of a network at a point
 //
 // The chain rule through the layers in reverse: a forward pass computes z_k = W_k h_{k-1} + b_k,
-// then J = I (out) becomes J diag(a_k'(z_k)) W_k for k = K, ..., 1, the order of CORA's
-// calcSensitivity (a backward pass) and of CORALean's IntervalChain.sensitivity. A ReLU has the
-// derivative 1 where its input is positive and 0 elsewhere (CORA's getDf(1) of
-// nnLeakyReLULayer), sigmoid and tanh the derivative from the value, f (1 - f) and 1 - f^2. verify
-// weighs the radius of each input dimension by the mean absolute entry of a column of this matrix
-// (CORA's mean(abs(calcSensitivity(x)), 1)).
+// then J = I (out) becomes J diag(a_k'(z_k)) W_k for k = K, ..., 1, a backward pass. A ReLU has
+// the derivative 1 where its input is positive and 0 elsewhere, sigmoid and tanh the derivative
+// from the value, f (1 - f) and 1 - f^2. verify weighs the radius of each input dimension by the
+// mean absolute entry of a column of this matrix.
 //
 // Syntax:
 //           J = nn.sensitivity(x);
@@ -30,6 +28,7 @@
 
 // CORA authors: Tobias Ladner, Lukas Koller
 // CORA: nn/@neuralNetwork/calcSensitivity.m
+// CORALean: NN/Operations/IntervalChainSensitivityFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -101,7 +100,7 @@ Tensor NeuralNetwork::sensitivity(const Tensor &x) const {
 
     // 1. the forward pass: the derivative of each layer's activation
     const std::vector<Tensor> slopes = aux_slopes(layers_, activations_, x);
-    // 2. from the output back, J diag(a_k'(z_k)) W_k (CORALean's IntervalChain.sensitivity)
+    // 2. from the output back, J diag(a_k'(z_k)) W_k
     Tensor J = x.eye_like(output_dim());
     // 3. the layers in reverse
     for (std::size_t k = layers_.size(); k-- > 0;) {

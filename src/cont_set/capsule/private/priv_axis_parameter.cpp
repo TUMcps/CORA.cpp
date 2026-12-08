@@ -1,6 +1,7 @@
 // priv_axis_parameter - where on the axis of a capsule the points are nearest
 //
-// This is CORA's case split on |proj| < |g|; a zero generator gives 0.
+// The parameter is split by |proj| < |g| (the projection onto the axis against the generator's
+// length); a zero generator gives 0.
 //
 // Syntax:
 //           Tensor t = priv_axis_parameter(g, d);

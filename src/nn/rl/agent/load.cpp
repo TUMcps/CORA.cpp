@@ -8,8 +8,11 @@
 //           std::unique_ptr<Agent> a = Agent::load(path, device);
 //
 // Inputs:
-//           path - a file of Agent::save
-//           device - where the agent runs (empty: the saved device)
+//           path - a file of Agent::save (any string)
+//           device - where the agent runs:
+//             ""                 the saved device (default)
+//             "cpu"              the CPU
+//             "cuda", "cuda:1"   a GPU
 //
 // Outputs:
 //           a - the agent

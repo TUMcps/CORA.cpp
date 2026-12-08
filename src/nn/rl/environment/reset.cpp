@@ -1,14 +1,14 @@
 // reset - starts new episodes
 //
 // The initial states of the N environments drawn from the box of the options by the seeded CPU
-// generator: uniform, a corner (CORA's 'symmetric', a fair coin per coordinate), the center, or
-// the lower or upper corner.
+// generator: uniform, a corner of the box (symmetric: a fair coin per coordinate), the center, or
+// the lower or upper corner. The step counter restarts at 1.
 //
 // Syntax:
 //           obs = env.reset();
 //
 // Inputs:
-//           env - a CtrlEnvironment
+//           env - the environment whose N copies of the plant start new episodes
 //
 // Outputs:
 //           obs - the observations (N, n)

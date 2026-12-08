@@ -1,18 +1,30 @@
-// color - CORA's colors, as MATLAB CORA's CORAcolor
+// color - the named colors of the plots: palette, special colors and their light and dark mixes
+//
+// A name is "CORA:<name>[:variant]". The <name> is a palette color (blue, red, yellow, purple,
+// green, light-blue, dark-red, or color1 ... color7 by number), "next" (the palette color number
+// cidx, cycling through the seven), one of the special colors initialSet, finalSet, simulations,
+// unsafe, unsafeLight, safe, invariant, highlight1, highlight2, or "reachSet", the blue of a
+// reachable set. The variant ":light" mixes the color with white, ":dark" with black, alpha being
+// the share of the color. Raises Error::wrong_value if the identifier is no such name, the variant
+// is unknown, or cidx exceeds num_colors for "reachSet".
 //
 // Syntax:
-//           Color c = cora_color(identifier);
-//           Color c = cora_color(identifier, num_colors);
-//           Color c = cora_color(identifier, num_colors, cidx);
-//           Color c = cora_color(identifier, num_colors, cidx, alpha);
+//           c = cora_color(identifier);
+//           c = cora_color(identifier, num_colors);
+//           c = cora_color(identifier, num_colors, cidx);
+//           c = cora_color(identifier, num_colors, cidx, alpha);
+//           s = c.hex();
 //
 // Inputs:
-//           identifier - "CORA:<name>[:light|:dark]"
-//           num_colors, cidx - shading of "reachSet";
-//           alpha - the mix of the ":light" and ":dark" variants
+//           identifier - "CORA:<name>", "CORA:<name>:light" or "CORA:<name>:dark"
+//           num_colors - the number of shades of "CORA:reachSet", from light blue (cidx 1) to full
+//             blue (cidx num_colors) in equal steps (default 1)
+//           cidx - the shade of "CORA:reachSet", or the palette index of "CORA:next" (default 1)
+//           alpha - the share of the color in the mix with white or black (default 0.2)
 //
 // Outputs:
-//           c - the RGB color
+//           c - the color (r, g, b) in [0, 1]
+//           s - the color as "#rrggbb"
 //
 // See also: cora/global/plot/plot.h
 

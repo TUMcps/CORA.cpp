@@ -3,14 +3,36 @@
 // An agent (DDPG, TD3) is built from a network for its actor, one or two for its critics, and
 // options: the algorithm's (gamma, tau, batch size, replay buffer, exploration noise), the actor's
 // and the critic's (optimizer, training method and its weights), and for TD3 the target smoothing.
-// CORA keeps these in one nested struct options.rl; here every training method has a struct of its
-// own (PointActor, SetActor, AttackActor, PointCritic, SetCritic), the variant holds one. Set-based
-// training (Wendl et al.) propagates the noise ball of an observation as a zonotope through the
-// actor and the critic; the weights eta and omega are the paper's. validate() raises CORA's
-// errors of validateRLoptions.
+// Every training method has a struct of its own (PointActor, SetActor, AttackActor, PointCritic,
+// SetCritic), the variant holds one. Set-based training (Wendl et al.) propagates the noise ball of
+// an observation as a zonotope through the actor and the critic; the weights eta and omega are the
+// paper's. validate() raises the errors of an invalid option.
 //
 // Syntax:
-//           DdpgOptions o;   o.actor.method = SetActor{0.1, 0.5};   o.critic.method = SetCritic{};
+//           DdpgOptions o;
+//           o.actor.method = SetActor{0.1, 0.5};
+//           o.critic.method = SetCritic{};
+//           Td3Options o;
+//           RlTrainOptions train;
+//           o.validate();
+//
+// Inputs:
+//           gamma - the discount factor of the temporal-difference target (default 0.99)
+//           tau - the rate of the soft update of the targets (default 0.005)
+//           batch_size - the size of a batch (default 64)
+//           buffer_size - the size of the replay buffer (default 1000000)
+//           noise - the perturbation of the observations: a radius, or generators (n, q)
+//           exploration - the noise of the actions:
+//             Type::ou         Ornstein-Uhlenbeck noise (default)
+//             Type::gaussian   Gaussian noise
+//           actor.method - PointActor (DDPG at points), SetActor{eta, omega} or AttackActor
+//           critic.method - PointCritic or SetCritic{eta}; a SetCritic needs a SetActor
+//           seed - the seed of the exploration, the replay sampling and the attacks
+//           episodes - the number of episodes of the training (default 2000)
+//
+// Outputs:
+//           o - the options of an agent; validate raises an error for a value out of its range
+//           train - the options of the loop over episodes
 //
 // See also: cora/nn/rl/agent.h, cora/nn/train/options.h, docs/nn_rl.md
 //
@@ -45,8 +67,8 @@
 namespace cora::nn::rl {
 // The set propagation -----------------------------------------------------------------------------
 
-/// How a network is propagated as a set (CORA's options.nn): lines, errors, backward pass (autograd
-/// or CORA's, custom_backward). exact_backprop false holds the lines in either pass; set it with
+/// How a network is propagated as a set: lines, errors, backward pass (autograd or the manual one,
+/// custom_backward). exact_backprop false holds the lines in either pass; set it with
 /// the RL losses' log size, whose exact gradient saturates tanh (docs/nn_rl.md).
 struct SetPropagation {
     /// The polynomial method that approximates the activations.
@@ -63,14 +85,14 @@ struct SetPropagation {
 };
 
 /// The radius of the perturbation of an observation: a box of the half-width `radius` (a scalar),
-/// or the generators (n, q) of a zonotope (CORA's options.rl.noise, a scalar or a matrix).
+/// or the generators (n, q) of a zonotope.
 struct Noise {
     /// The radius of the perturbation set.
     double radius = 0.1;
 
     /// The generators of the perturbation set.
     Tensor generators = Tensor();
-    /// The scalar CORA divides the volume losses by: the radius, or the mean over the rows of the
+    /// The scalar the volume losses are divided by: the radius, or the mean over the rows of the
     /// sum of the absolute generators.
     double scale() const;
 };
@@ -162,7 +184,7 @@ struct CriticOptions {
 
 // The agent ---------------------------------------------------------------------------------------
 
-/// The exploration noise: Gaussian, or Ornstein-Uhlenbeck (CORA's theta 0.15, step 0.01); its
+/// The exploration noise: Gaussian, or Ornstein-Uhlenbeck (theta 0.15, step 0.01); its
 /// factor decays by `decay` per episode: exponentially in (0, 1], linearly (|decay|) below 0.
 struct Exploration {
     /// The kind of the noise.
@@ -180,7 +202,7 @@ struct Exploration {
     double decay = 1.0;
 };
 
-/// What DDPG and TD3 share (CORA's options.rl).
+/// What DDPG and TD3 share.
 struct AgentOptions {
     /// The discount factor gamma.
     double gamma = 0.99;
@@ -208,11 +230,11 @@ struct AgentOptions {
     void validate() const;
 };
 
-/// DDPG (Lillicrap et al.); CORA's agentDDPG.
+/// DDPG (Lillicrap et al.).
 struct DdpgOptions : AgentOptions {};
 
-/// Where TD3's target smoothing noise acts: on the next observation, as CORA's agentTD3 does
-/// (options.rl.expNoiseTarget), or on the target action, as Fujimoto et al. (clipped to
+/// Where TD3's target smoothing noise acts: on the next observation (the default),
+/// or on the target action, as Fujimoto et al. (clipped to
 /// +-target_clip).
 enum class TargetNoise {
     /// The noise is added to the observation.
@@ -221,8 +243,8 @@ enum class TargetNoise {
     action,
 };
 
-/// TD3 (Fujimoto et al.): two critics, the smaller target; CORA's agentTD3. CORA updates the actor
-/// at every step (policy_delay 1).
+/// TD3 (Fujimoto et al.): two critics, the smaller target. The actor is updated at every step
+/// (policy_delay 1).
 struct Td3Options : AgentOptions {
     /// The scale of the noise of the target.
     double target_noise = 0.2;
@@ -237,7 +259,7 @@ struct Td3Options : AgentOptions {
     void validate() const;
 };
 
-/// The loop of an agent's training on an environment (CORA's train(obj, env, episodes, verbose)).
+/// The loop of an agent's training on an environment.
 struct RlTrainOptions {
     /// The number of episodes.
     int64_t episodes = 2000;

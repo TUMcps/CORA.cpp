@@ -1,22 +1,25 @@
 // evaluate_batch - a batch of zonotopes through the network
 //
-// CORA's evaluateZonotopeBatch: B zonotopes (centers (B, n), generators (B, q, n)) go through the
-// layers together, each activation by its line over the neuron's bounds (poly_method "bounds" or
-// "singh"), the errors in generators of their own (the first num_approx_err of each layer, in the
-// approx_error_order; the others in the radius dr of the interval center). The propagation is that
-// of verify (priv_zono_batch.cpp).
+// B zonotopes (centers (B, n), generators (B, q, n)) go through the layers together, each
+// activation by its line over the neuron's bounds (poly_method "bounds" or "singh"), the errors in
+// generators of their own (the first num_approx_err of each layer, in the approx_error_order; the
+// others in the radius dr of the interval center). The propagation is that of verify
+// (priv_zono_batch.cpp). Raises Error::dimension_mismatch if the centers and generators are not (B,
+// n) and (B, q, n) of the network's n.
 //
 // Syntax:
 //           evaluate_batch() - the member of NeuralNetwork, e.g.
 //           ZonotopeBatch Y = nn.evaluate_zonotope_batch(c, G);
 //
 // Inputs:
-//           c - (B, n)
-//           G - (B, q, n)
-//           options - ZonotopeBatchOptions
+//           nn - the network
+//           c - the centers of the zonotopes (B, n)
+//           G - the generators of the zonotopes (B, q, n)
+//           options - the ZonotopeBatchOptions (default ZonotopeBatchOptions())
 //
 // Outputs:
-//           Y - the centers (B, m), generators (B, q + errors, m) and radius dr (B, m)
+//           Y - the output zonotopes: centers c (B, m), generators G (B, q + errors, m) and radius
+//             dr (B, m) of the interval center
 //
 // See also: cora/nn/neural_network/neural_network.h, priv_zono_batch.h
 //

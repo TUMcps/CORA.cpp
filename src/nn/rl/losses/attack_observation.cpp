@@ -1,8 +1,10 @@
 // attack_observation - observations attacked within the noise ball
 //
-// CORA's computeAdversarialAttack: a point (rand) or a corner (extreme) of the ball, or of
-// `samples` Beta samples (naive: around the observation; grad: against the gradient of the
-// value) the one that the critic values least, if below the value without attack.
+// A random point (rand) or a random corner (extreme) of the noise ball around each observation, or,
+// of `samples` Beta samples (naive: symmetric around the observation; grad: against the gradient of
+// the critic's value), the one that the critic values least, if that is below the value without
+// attack. No gradients are recorded. Raises Error::dimension_mismatch unless the observations are
+// (N, n) of the actor's n.
 //
 // Syntax:
 //           x = attack_observation(attack, noise, observation, actor, critic, generator);
@@ -11,7 +13,8 @@
 //           attack - AttackActor
 //           noise - the noise ball
 //           observation - the observations (N, n)
-//           actor, critic - the networks (the critic: the target of the critic's input)
+//           actor - the actor's network (n -> m)
+//           critic - the network of the critic's input (state, action), the target critic
 //           generator - the seeded generator of the draws
 //
 // Outputs:

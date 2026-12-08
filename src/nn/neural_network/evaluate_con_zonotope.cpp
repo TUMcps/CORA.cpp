@@ -1,23 +1,25 @@
-// evaluate_con_zonotope - the network on a constrained zonotope, as CORA's evaluateConZonotope
+// evaluate_con_zonotope - the network on a constrained zonotope (identity and ReLU layers)
 //
-// The set becomes a star set c + G x with C x <= d and l <= x <= u (nnHelper.conversionConZonoStar
-// Set): a particular solution of A x = b plus the null space of A. A linear or elementwise affine
-// layer maps c and G. A ReLU is taken neuron by neuron on [lo, up], the bounds of the neuron by the
-// box of the factors (options.bound_approx) or two linear programs: a neuron that is never
-// positive is zeroed, an unstable one becomes a new factor y in [0, up] with the triangle's
-// constraints y >= 0, y >= g x + c, y <= up / (up - lo) (g x + c - lo). The star set returns to a
-// constrained zonotope (nnHelper.conversionStarSetConZono): rows that bound one factor become its
-// box, the others equalities with a slack factor each. Differences to CORA, both for soundness: the
-// center of the box bound is the middle of the factors' ranges (CORA's has their width) and a row
-// bounds a factor only if it has no other entry. An infeasible set is the empty set. Single set.
+// The set becomes a star set c + G x with C x <= d and l <= x <= u: a particular solution of A x =
+// b plus the null space of A. A linear or elementwise affine layer maps c and G. A ReLU is taken
+// neuron by neuron on [lo, up], the bounds of the neuron by the box of the factors
+// (options.bound_approx) or two linear programs: a neuron that is never positive is zeroed, an
+// unstable one becomes a new factor y in [0, up] with the triangle's constraints y >= 0, y >= g x +
+// c, y <= up / (up - lo) (g x + c - lo). The star set returns to a constrained zonotope: rows that
+// bound one factor become its box, the others equalities with a slack factor each
+// (docs/cora-differences.md). An infeasible set is the empty set. Raises Error::dimension_mismatch
+// for a wrong input dimension and Error::not_supported for a batch of sets, a graph of layers or an
+// activation other than the identity and the ReLU.
 //
 // Syntax:
 //           ConZonotope Y = nn.evaluate_con_zonotope(X);
 //           nn.evaluate_con_zonotope(X, options);
 //
 // Inputs:
-//           X - the input set
-//           options - bound_approx (default true)
+//           nn - the network, a chain of identity and ReLU layers
+//           X - the input set, a single constrained zonotope of the network's input dimension
+//           options - NnOptions; bound_approx (default true) takes the bounds of a neuron from the
+//             box of the factors instead of two linear programs
 //
 // Outputs:
 //           Y - a constrained zonotope that contains the network's outputs on X
@@ -180,7 +182,7 @@ Star aux_affine(const NeuralNetwork::Layer &L, const Star &S) {
     return R;
 }
 
-/// One ReLU neuron j (CORA's nnReLULayer.evaluateConZonotopeNeuron); false if the set is empty.
+/// One ReLU neuron j of the star set S; the set is emptied if the constraints cannot hold.
 void aux_relu(Star &S, std::size_t j, bool bound_approx) {
     const std::size_t k = S.k;
     const std::vector<double> g(S.G.begin() + std::ptrdiff_t(j * k),
@@ -263,11 +265,11 @@ bool aux_unit_row(const Star &S, std::size_t a, double sign, std::size_t &col) {
     return count == 1 && S.C[a * S.k + col] == sign;
 }
 
-/// The constrained zonotope of a star set (CORA's conversionStarSetConZono); empty if the
+/// The constrained zonotope of a star set; empty if the
 /// constraints cannot hold.
 ConZonotope aux_con_zonotope(Star S, const Tensor &like) {
     const std::size_t n = S.n, k = S.k;
-    // the rows scaled by their length (as CORA does)
+    // the rows scaled by their length
     for (std::size_t a = 0; a < S.rows(); ++a) {
         double sum = 0.0;
         for (std::size_t i = 0; i < k; ++i) {

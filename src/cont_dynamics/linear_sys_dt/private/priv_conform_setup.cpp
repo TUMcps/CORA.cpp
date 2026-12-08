@@ -1,12 +1,12 @@
 // priv_conform_setup - the suite, the augmented system and the data of a conformance problem
 //
-// The disturbance w and the noise v become inputs (CORA's augment_u_with_w, augment_u_with_v):
+// The disturbance w and the noise v become inputs:
 // B' = [B E 0], D' = [D 0 F] with E = I, F = I when the system has none, and U' = U x W x V; a
 // system with inputs but no U gets the zero set as U. The test cases give the nominal initial
 // states and inputs (padded with zeros to K time points, zeros for w and v) and the measured
 // outputs. priv_conform_data then builds, from the GO matrices of every test case at the centers
 // of the sets, the generators of every reachable output set and the deviations of the measurements
-// from the nominal outputs (CORA's aux_computeCostConstraints); priv_conform_result scales the sets
+// from the nominal outputs; priv_conform_result scales the sets
 // by the solution, and priv_go_time_varying gives the GO matrices of a linearized run.
 //
 // Syntax:

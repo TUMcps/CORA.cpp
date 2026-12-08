@@ -7,7 +7,12 @@
 // the first of equal corners and a NaN in the first corner, as std::min and std::max do.
 //
 // Syntax:
-//           ScalarInterval a{lo, hi};   a + b;   a - b;   -a;   times(a, b);   times_zero_inf(a, b)
+//           ScalarInterval a{lo, hi};
+//           ScalarInterval s = a + b;
+//           ScalarInterval d = a - b;
+//           ScalarInterval n = -a;
+//           ScalarInterval p = times(a, b);
+//           ScalarInterval q = times_zero_inf(a, b);
 //
 // See also: cora/cont_set/interval/interval.h (the Interval of tensors)
 
@@ -74,7 +79,8 @@ inline ScalarInterval times(const ScalarInterval &a, const ScalarInterval &b) {
     return hull_of_corners({a.lo * b.lo, a.lo * b.hi, a.hi * b.lo, a.hi * b.hi});
 }
 
-/// The product with a corner 0 * Inf taken as 0 (an exact 0 factor), as CORA's interval mtimes.
+/// The product with a corner 0 * Inf taken as 0 (an exact 0 factor), as the matrix product of
+/// intervals does.
 inline ScalarInterval times_zero_inf(const ScalarInterval &a, const ScalarInterval &b) {
     const auto corner = [](double x, double y) { return x == 0.0 || y == 0.0 ? 0.0 : x * y; };
     return hull_of_corners(

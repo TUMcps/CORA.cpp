@@ -1,13 +1,16 @@
 // verify - the verdict of a network on a VNN-COMP property: falsification and branch and bound
 //
-// verify runs the falsification method and the bounding method's branch and bound in the order of
-// falsification_order (CORA's verify.m is the bounding "conzonotope"). attack-first: the attack
-// for attack_time_share of the timeout (at most attack_first_rounds rounds), then the branch and
-// bound; bound-first skips that. Either way an open verdict gets the attack again until the
-// deadline. A network the bounding cannot take gets the attack alone. "sat" needs the confirm
-// check of the counterexample (the scoring's, from Python; else the float64 network's output).
-// Out of memory (std's or libtorch's) where the strategies' own back-offs end: the cache freed and
-// that step without a verdict (no proof, no counterexample); the verdict then stays open.
+// verify decides whether the network's output can reach an unsafe polytope for an input in a box.
+// Two methods work on it: a falsification method (options.falsification_method: "pgd", "fgsm",
+// "center" or "zonotack") that searches for a counterexample, and the branch and bound of the
+// bounding method (options.bounding_method: "zonotope", "conzonotope" or "zonotope-alpha"), which
+// splits the input boxes until the bounds prove the output safe. options.falsification_order
+// sets which comes first. With "attack-first" the attack runs for at most attack_time_share of
+// the timeout (at most attack_first_rounds rounds) before the branch and bound; with
+// "bound-first" the branch and bound starts at once. In both an open verdict gets the attack
+// again until the deadline. A network that the bounding cannot take gets the attack alone, and
+// result.note says why. The verdict "sat" needs the confirm check of the counterexample. Out of
+// memory ends a step without a verdict, so the verdict stays open.
 //
 // Syntax:
 //           NnVerifyResult r = nn.verify(property, timeout);
@@ -15,13 +18,19 @@
 //           NnVerifyResult r = nn.verify(property, timeout, vnncomp_options("acasxu"), confirm);
 //
 // Inputs:
+//           nn - the network to verify
 //           property - the input boxes and the unsafe polytopes (NnProperty)
 //           timeout - seconds of wall time from the call
-//           options - the strategies and their options (NnVerifyOptions)
-//           confirm - the check of a counterexample (unset: the network's float64 output)
+//           options - the strategies and their options (NnVerifyOptions): the methods and their
+//             order, the attack's steps and restarts, the splitting heuristics, the memory budget
+//           confirm - the check of a counterexample: it returns the output of the point if the
+//             point passes (unset: the network's float64 output must lie in an unsafe polytope)
 //
 // Outputs:
-//           r - the verdict, the counterexample for "sat", and the counts
+//           r - r.status is "sat" (a counterexample is found: r.x its input, r.y its output),
+//             "unsat" (no input of any box reaches an unsafe polytope) or "unknown" (the deadline
+//             or an error ended the search); r.stats holds the counts, r.note the reason that
+//             the bounding was not used
 //
 // See also: cora/nn/neural_network/verify.h, docs/nn_verification.md
 //

@@ -1,7 +1,6 @@
 // priv_is_empty_set - whether a set of any class has no point
 //
-// That is how CORA marks an empty set of any class (CORA's representsa(S, 'emptySet') for the
-// classes that exist).
+// An empty set of any class is recognised by this test, for the classes that exist.
 //
 // Syntax:
 //           bool empty = priv_is_empty_set(S);

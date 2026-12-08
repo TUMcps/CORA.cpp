@@ -1,13 +1,13 @@
-// correction_matrix_input - the matrix G of the input's curvature enlargement, as in CORA
+// correction_matrix_input - the matrix G of the input's curvature enlargement
 //
 // Between two time points the effect of a constant input u curves away from the chord: G u
 // encloses that. G sums the Taylor terms A^(i-1) dt^i / i! for i >= 2, each weighted by where
 // t^i - t is extremal on [0, dt], and adds the remainder of the series past taylor_terms times dt.
 //
-// On an (n, n) matrix G is CORALean's taylorMatricesFloat (priv_taylor_corrections, bit for
-// bit at nearest): the remainder from e^{|A| dt} by scaling and squaring, which CORA takes from
-// expm, unsound by rounding; CORACPP_TAYLOR=entrywise takes the entrywise G at the admissible
-// order. Batches, gradients and a stiff A whose powers overflow keep CORA's expm below.
+// On an (n, n) matrix the remainder comes from e^{|A| dt} by scaling and squaring in the rounding
+// of the backend (priv_taylor_corrections); CORACPP_TAYLOR=entrywise takes the entrywise G at the
+// admissible order. Batches, gradients and a stiff A whose powers overflow use the matrix
+// exponential of the backend instead. The difference to CORA is in docs/cora-differences.md.
 //
 // Syntax:
 //           Interval G = sys.correction_matrix_input(time_step, taylor_terms);
@@ -28,6 +28,7 @@
 
 // CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@linearSys/taylorMatrices.m
+// CORALean: ContDynamics/LinearSys/Operations/TaylorMatricesFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

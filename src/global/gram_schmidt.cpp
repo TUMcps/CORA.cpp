@@ -1,4 +1,4 @@
-// gram_schmidt - an orthonormal basis that starts with a given direction, as CORA's gramSchmidt
+// gram_schmidt - an orthonormal basis that starts with a given direction
 //
 // The columns are a and the unit axes but the one a points to the most; classical Gram-Schmidt
 // orthonormalizes them in that order, the dot products summed from the first entry.
@@ -7,10 +7,10 @@
 //           std::vector<std::vector<double>> Q = gram_schmidt(a);
 //
 // Inputs:
-//           a - a nonzero direction of n numbers
+//           a - a nonzero direction, n numbers
 //
 // Outputs:
-//           Q - n orthonormal vectors, Q[0] = a / |a|
+//           Q - n orthonormal vectors of n numbers each, Q[0] = a / |a|; a zero a gives NaN entries
 //
 // See also: gram_schmidt.h
 
@@ -97,7 +97,7 @@ std::vector<Row> aux_orthonormalize(const std::vector<Row> &B) {
 std::vector<Row> gram_schmidt(const Row &a) {
     // 1. the columns a, then the axes but the one a points to the most
     const std::vector<Row> B = aux_columns(a);
-    // 2. classical Gram-Schmidt on the columns, as CORA's gramSchmidt
+    // 2. classical Gram-Schmidt on the columns
     return aux_orthonormalize(B);
 }
 

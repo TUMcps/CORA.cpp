@@ -1,13 +1,13 @@
 // priv_identify - the steps of hybrid identification: the data, the clusters and the automaton
 //
 // The data: the runs at a uniform sampling time, the jumps (steps far longer than the steps around
-// them) and the derivatives by central differences between them (CORA's Equation (3)). The
+// them) and the derivatives by central differences between them. The
 // clusters [1]: an affine model dx = [A c B] [x; 1; u] fit to a window around every point (the
-// window of least error that holds it, as CORA), the models clustered by k-means [2], then every
+// window of least error that holds it), the models clustered by k-means [2], then every
 // point reassigned to the cluster model that fits it best, a location left only after a dwell of q
 // points (k-plane clustering [3]); C clusters also start from the C - 1 before with their worst
 // points split off. More clusters while the error of the simulated runs improves by more than the
-// threshold (CORA's Equation (8)). The automaton: one location per cluster; an exit surface per
+// threshold. The automaton: one location per cluster; an exit surface per
 // observed switch or jump (the total least squares plane of its crossing points), moved out to
 // hold the points of its location and the states it is entered with; its plane is the guard.
 //

@@ -1,8 +1,8 @@
 // priv_verify_krylov - the sound support bounds of the Krylov verification, step by step
 //
-// Every rounded operation is the one of CORALean's definition at nearest, in its order: sums
-// nested to the right (from the last term), maximumOver from the last element, CORALean's maximum,
-// minimum and absolute, the corner products of Interval.mulLo and mulHi.
+// Every rounded operation runs at nearest and in a fixed order: sums nested to the right (from the
+// last term), the maximum over the elements from the last, and the corner products of an interval
+// product rounded down and up.
 //
 // Syntax:
 //           VerifyKrylovStepper s(vectors, windows, ratio, dt);
@@ -24,7 +24,8 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: the float definition of CORALean's LinearSys.verifyKrylovBoundsFloat.
+// CORA.cpp only: the float computation of the sound Krylov support bounds
+// CORALean: ContDynamics/LinearSys/Operations/VerifyKrylovBoundsFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

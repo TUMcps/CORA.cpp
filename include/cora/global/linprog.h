@@ -1,4 +1,4 @@
-// linprog - a dense linear program solver (two-phase simplex), as CORA's CORAlinprog
+// linprog - a dense linear program solver (two-phase simplex)
 //
 // Solves  min f'x  s.t.  Aineq x <= bineq,  Aeq x = beq,  lb <= x <= ub  for the small programs
 // of set computations (a few hundred variables); the matrices are row-major on the host.

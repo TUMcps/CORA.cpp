@@ -11,6 +11,9 @@
 //           x - the point of the states, expected as a column (n, 1)
 //           u - the point of the inputs, expected as a column (m, 1); required if m > 0
 //
+// Outputs:
+//           none - the function returns normally if x and u have the expected shapes
+//
 // See also: validate_vectors
 
 // Authors:       Claude Opus 5.5

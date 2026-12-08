@@ -19,14 +19,37 @@ scoring's, cora.nn.quantized_replay); repair pushes a witness short of it deeper
 projected gradient descent.
 
 Syntax:
-          text = write_counterexample(x, y, prop)             prop: a cora.nn.vnnlib.Property
-          result, why = check_counterexample("net.onnx", "prop.vnnlib", text)   onnx may be .gz
-          check_counterexample("[('f', 'a.onnx'), ('g', 'b.onnx')]", "prop.vnnlib", text)
-          xw, y, verdict = RobustWitness("net.onnx", prop).check(x)   verdict["robust"]
+          text = write_counterexample(x, y, prop)
+          result, why = check_counterexample(onnx_path, vnnlib_path, text)
+          result, why = check_counterexample(network_field, vnnlib_path, text)
+          xw, y, verdict = RobustWitness(onnx_path, prop).check(x)
+          xw, y, verdict = RobustWitness(onnx_path, prop).repair(x, deadline)
+
+Inputs:
+          x - the input of the counterexample, flat in C order (n)
+          y - the output of the network at x, flat in C order (m)
+          prop - the property, a cora.nn.vnnlib.Property
+          onnx_path - the ONNX file of the network, plain or gzipped
+          network_field - for a query of several networks, the text of its network field,
+            "[('f', 'a.onnx'), ('g', 'b.onnx')]"
+          vnnlib_path - the VNN-LIB file of the property
+          text - the counterexample as written by write_counterexample
+          deadline - the time (time.time()) after which the repair stops
 
 Outputs:
-          result - one of CORRECT, CORRECT_UP_TO_TOLERANCE, SPEC_NOT_VIOLATED, NO_CE, MALFORMED_CE,
-          WRONG_SHAPE, UNSUPPORTED (the scoring's names)
+          text - the counterexample in the VNN-LIB version of the property
+          result - the scoring's verdict:
+            CORRECT                   the input meets the input constraints, and the replayed
+                                      output violates the property
+            CORRECT_UP_TO_TOLERANCE   the same, the input constraints up to 1e-4 only
+            SPEC_NOT_VIOLATED         the replayed output does not violate the property
+            NO_CE                     no counterexample was given
+            MALFORMED_CE              the text does not parse
+            WRONG_SHAPE               the values do not fit the network's input and output
+            UNSUPPORTED               the query has hidden variables, or uses what the parser lacks
+          why - the reason of the verdict
+          xw - the input as written, in the ONNX input type
+          verdict - the dict of the judge, verdict["robust"] says whether the witness is robust
 
 See also: cora.nn.vnnlib, docs/nn_verification.md
 """

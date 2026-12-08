@@ -8,10 +8,17 @@
 //           auto branches = lean::HybridAutomaton::reach(locations, 0, R0, 0, t_final, 10, 50);
 //
 // Inputs:
-//           see hybrid_automaton.h
+//           locations - the flow, invariant, transitions and time step of every location
+//           start_loc - the index of the location of R0
+//           R0 - the initial set, a zonotope
+//           t_start - the start time
+//           t_final - the final time
+//           taylor_terms - the number of Taylor terms of the steps
+//           zonotope_order - the order the sets are reduced to
 //
 // Outputs:
-//           see hybrid_automaton.h
+//           branches - one branch per stay: its location, the branch that produced it and its
+//             time-interval sets
 //
 // See also: request.h
 

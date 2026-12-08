@@ -1,25 +1,32 @@
-// stl_expr_minus - the minus of StlExpr
+// stl_expr_minus - the difference of two expressions
+//
+// The result is a sub node with the left operand a and the right operand b. The operands are
+// shared, not copied; no reordering takes place.
 //
 // Syntax:
-//           res = S.stl_expr_minus(other);
+//           StlExpr e = a.minus(b);
+//           StlExpr e = a - b;
 //
 // Inputs:
-//           other - a StlExpr
+//           a - the minuend, an expression (or a number converted to one)
+//           b - the subtrahend, an expression
 //
 // Outputs:
-//           res - a StlExpr
+//           e - the expression a - b
 //
-// See also: stl
+// See also: stl.h, power
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: a member of Stl, split from stl.cpp
+// CORA authors: Florian Lercher
+// CORA: specification/@stl/minus.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/settings.h"
 #include "cora/specification/stl.h"
 
 #include "specification/stl/private/priv_node.h"
@@ -34,6 +41,9 @@ namespace cora::specification {
 // ===========================================  MAIN  =========================================== //
 
 StlExpr StlExpr::minus(const StlExpr &other) const {
+    // check inputs
+    InputChecks checks;
+
     // 1. the difference node
     auto node = std::make_shared<Node>();
     // 2. of kind sub

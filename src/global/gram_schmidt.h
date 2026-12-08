@@ -1,4 +1,4 @@
-// gram_schmidt - an orthonormal basis that starts with a given direction, as CORA's gramSchmidt
+// gram_schmidt - an orthonormal basis that starts with a given direction
 //
 // The sets build frames from it: the zonotope simplex, the bundle of a constrained zonotope or a
 // polytope, the polytope volume and the flow basis of a location.
@@ -24,7 +24,7 @@
 namespace cora {
 
 /// The orthonormal basis (n vectors of n numbers) that Gram-Schmidt makes of a and the axes without
-/// the one a is most aligned with (CORA's gramSchmidt of a column): the first is a / |a|.
+/// the one a is most aligned with: the first vector is a / |a|.
 std::vector<std::vector<double>> gram_schmidt(const std::vector<double> &a);
 
 } // namespace cora

@@ -1,17 +1,23 @@
 // agent_options_validate - the checks of the options of an agent
 //
-// CORA's validateRLoptions: every value in its range, the optimizers' options, and a set-based
-// critic only with a set-based actor and a noise.
+// Raises Error::out_of_domain if gamma or tau is outside [0, 1], batch_size is below 1 or above
+// buffer_size, the noise radius or the exploration scale is negative, the exploration decay is
+// outside [-1, 1], a SetActor has a negative eta or an omega outside [0, 1], a SetCritic has a
+// negative eta, a set-based actor has no noise (radius 0 and no generators), or an AttackActor has
+// no samples or a nonpositive alpha or beta. Raises Error::wrong_field_value if a set-based critic
+// has no set-based actor, or a set propagation has another poly_method than "bounds" or "singh" or
+// another approx_error_order than "sequential" or "length". The optimizers of the actor and the
+// critic are validated as well.
 //
 // Syntax:
 //           agent_options_validate() - AgentOptions::validate, e.g.
 //           options.validate();
 //
 // Inputs:
-//           options - AgentOptions
+//           options - the AgentOptions
 //
 // Outputs:
-//           (none) - raises for options out of their range
+//           -
 //
 // See also: td3_options_validate, cora/nn/rl/options.h
 //
@@ -71,7 +77,7 @@ void aux_check_numbers(const AgentOptions &o) {
 void aux_check_methods(const AgentOptions &o) {
     const auto *set_actor = std::get_if<SetActor>(&o.actor.method);
     const auto *set_critic = std::get_if<SetCritic>(&o.critic.method);
-    // CORA: a set-based critic needs a set-based actor
+    // a set-based critic needs a set-based actor
     if (set_critic && !set_actor) {
         CORA_FAIL(Error::wrong_field_value,
                   "AgentOptions: a set-based critic needs a set-based actor");

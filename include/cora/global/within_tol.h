@@ -1,20 +1,22 @@
 // within_tol - whether numbers agree up to a tolerance, absolutely or relatively
 //
-// The one comparison behind every `tol` argument, as CORA's withinTol: a and b agree if
+// The one comparison behind every `tol` argument: a and b agree if
 // |a - b| <= tol, or |a - b| <= tol * min(|a|, |b|), or both are the same infinity. Opposite
 // infinities and NaN never agree.
 //
 // Syntax:
-//           bool same = within_tol(a, b);
-//           within_tol(a, b, 1e-12);
-//           Tensor same = within_tol(A, B);   (elementwise, broadcast; 1 where they agree, else 0)
+//           same = within_tol(a, b);
+//           same = within_tol(a, b, tol);
 //
 // Inputs:
-//           a, b - numbers, or tensors of one dtype
-//           tol - nonnegative, default: tolerance.h
+//           a - a number, or a tensor (batch..., n)
+//           b - a number, or a tensor (batch..., n) that broadcasts with a, of the kind of a
+//           tol - how far a and b may differ, absolute or relative to the smaller magnitude;
+//             default: the repository tolerance (docs/architecture.md)
 //
 // Outputs:
-//           same - whether (where) a and b agree up to tol
+//           same - whether a and b agree for numbers, else 1 where the entries agree and 0 where
+//             not (batch..., n)
 //
 // See also: global/tolerance.h, cont_set/interval/interval.h (contains)
 

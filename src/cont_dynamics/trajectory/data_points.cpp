@@ -2,7 +2,7 @@
 //
 // Every time point but the last of every trajectory gives one row: the state, its successor, the
 // input at that point and, if asked, the derivative, by a forward difference at the first time
-// point, a backward one at the last and central ones between (CORA's aux_derivative). The
+// point, a backward one at the last and central ones between. The
 // differences are one matrix of weights on the time axis, so they run on the device of the data.
 //
 // Syntax:

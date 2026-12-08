@@ -1,6 +1,6 @@
 // simulate_random - runs of a neural network controlled system from random points
 //
-// As CORA's simulateRandom of type standard: a fraction of the start points are corners of the
+// A fraction of the start points are corners of the
 // initial set, the others random points of it; every run gets one random constant external
 // input of the input set. The runs are those of simulate.
 //

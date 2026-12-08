@@ -1,27 +1,29 @@
-// generator_reduction - CORA's generator reduction layer on a batch of zonotopes
+// generator_reduction - the generators of a batch of zonotopes reduced to a fixed number
 //
 // A batch of zonotopes (B, q, n) with more than max_gens generators is reduced to exactly max_gens:
 // the generators are sorted by their L1 length (ascending, stable), the first max_gens - n stay as
 // they are, and the others are replaced by the box that contains them, one axis-parallel
 // generator per dimension of the radius sum |g| of the replaced ones. The enclosure is sound
-// (the box contains the sum of the replaced generators' segments). CORA keeps the shortest
-// generators and boxes the longest, the opposite of Girard's reduction; this port follows CORA.
-// A batch whose generators fit (q <= max_gens - n) is returned unchanged, where CORA's indexing
-// would fail. The center and the radius dr of the interval center are untouched.
+// (the box contains the sum of the replaced generators' segments). The shortest generators are kept
+// and the longest boxed, the opposite of Girard's reduction. A batch whose generators fit
+// (q <= max_gens - n) is returned unchanged (docs/cora-differences.md). The center and the radius
+// dr of the interval center are untouched. Raises Error::dimension_mismatch unless the centers are
+// (B, n) and the generators (B, q, n), and Error::wrong_value if max_gens is below n.
 //
 // Syntax:
 //           generator_reduction() - the reduction, e.g.
-//           ZonotopeBatch R = NeuralNetwork::reduce_generators(Z, max_gens);
+//           R = NeuralNetwork::reduce_generators(Z, max_gens);
 //
 // Inputs:
-//           Z - the batch (c (B, n), G (B, q, n), dr (B, n) or undefined); max_gens >= n
+//           Z - the batch: centers c (B, n), generators G (B, q, n), radius dr (B, n) or undefined
+//           max_gens - the number of generators of the result, at least n
 //
 // Outputs:
 //           R - the reduced batch with max_gens generators
 //
 // See also: cora/nn/neural_network/neural_network.h, evaluate_batch.cpp
 //
-// References: none (CORA's layer, no paper's algorithm)
+// References: none (a layer of the toolbox, no paper's algorithm)
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026

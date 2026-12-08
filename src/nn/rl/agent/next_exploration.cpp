@@ -1,8 +1,8 @@
 // next_exploration - the next exploration noise
 //
-// CORA's aux_getExplorationNoise: Gaussian noise of the scale, or the Ornstein-Uhlenbeck process
-// (theta 0.15, step 0.01) advanced one step from the previous noise; the normal values come from
-// the agent's seeded generator.
+// Gaussian noise of the exploration scale, or the Ornstein-Uhlenbeck process (theta 0.15, step
+// 0.01) advanced one step from the previous noise: e = p - theta p dt + scale sqrt(dt) w for a
+// standard normal w. The normal values come from the agent's seeded generator.
 //
 // Syntax:
 //           e = agent.next_exploration(previous);
@@ -73,7 +73,7 @@ torch::Tensor Agent::next_exploration(const torch::Tensor &previous) {
     if (e.type == Exploration::Type::gaussian) {
         return w * e.scale;
     }
-    // 4. CORA's Ornstein-Uhlenbeck: theta 0.15, step 0.01
+    // 4. the Ornstein-Uhlenbeck: theta 0.15, step 0.01
     return previous - 0.15 * previous * 0.01 + e.scale * std::sqrt(0.01) * w;
 }
 

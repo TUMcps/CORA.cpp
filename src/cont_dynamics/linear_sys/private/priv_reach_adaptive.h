@@ -1,6 +1,6 @@
 // priv_reach_adaptive - the types of the adaptive reachability algorithm of linear_sys
 //
-// The algorithm of CORA's priv_reach_adaptive [1] computes outer approximations of the reachable
+// The adaptive algorithm [1] computes outer approximations of the reachable
 // output sets whose Hausdorff distance to the exact sets stays below a given error, choosing the
 // time step size of every step itself. Here: the system in canonical form x' = A x + u with u in
 // u_trans + U (U centered at the origin, given by its generators), y = C x, and what the

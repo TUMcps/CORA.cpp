@@ -11,6 +11,9 @@
 //           x - the state, expected as a vector (n)
 //           y - the guess of the algebraic variables, expected as a vector (p)
 //
+// Outputs:
+//           none - the function returns normally if x and y have the expected shapes
+//
 // See also: consistent_initial_state, simulate
 
 // Authors:       Claude Sonnet 5.5

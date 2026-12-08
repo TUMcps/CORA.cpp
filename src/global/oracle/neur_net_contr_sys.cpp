@@ -5,13 +5,21 @@
 //
 // Syntax:
 //           lean::NeurNetContrSys loop(plant, layers, 1, dt);
-//           loop.reach(X0, U, t_final, alg);
+//           sets = loop.reach(X0, U, t_final, alg);
 //
 // Inputs:
-//           plant - the open-loop plant, layers - the network, controls - the inputs it drives
+//           plant - the open-loop plant
+//           layers - the layers of the network
+//           controls - the number of inputs of the plant that the network drives
+//           dt - the control period
+//           X0 - the initial set, a zonotope
+//           U - the set of the external inputs, or none
+//           t_final - the final time
+//           alg - the algorithm of the plant's steps, with its error loop
 //
 // Outputs:
-//           the state sets at the ends of the control periods
+//           sets - the state sets at the ends of the control periods, none if the oracle refuses
+//             the run
 //
 // See also: lean/nonlinear_sys.cpp, lean/neural_network.cpp
 

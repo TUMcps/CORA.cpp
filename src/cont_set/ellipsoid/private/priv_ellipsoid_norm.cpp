@@ -2,7 +2,7 @@
 //
 // It is computed from Q \ p for a full-rank Q; else from the singular value decomposition Q = U S
 // V', with singular values and entries of U' p below 1e-10 set to zero, so that a direction
-// outside the range of Q has norm Inf. CORA's layout: the points are columns.
+// outside the range of Q has norm Inf. The points are columns.
 //
 // Syntax:
 //           Tensor res = priv_ellipsoid_norm(E, p);

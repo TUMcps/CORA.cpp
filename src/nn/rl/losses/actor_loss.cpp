@@ -1,23 +1,34 @@
-// actor_loss - the loss of an actor on observations
+// actor_loss - the loss of an actor on observations, against a critic
 //
-// Minus the mean value of its action, or of its action set over the noise ball plus eta times
-// the set's size. The set-based actor sends the generators of the action set through the critic
-// with the weight (1 - omega) eta / noise and adds omega eta / noise times the size of the action
-// set: the gradients that CORA's backpropZonotopeBatch combines by hand. The critic's value set
-// size has the weight 1 in the gradient to the action's center, as CORA's getPolicyGradient.
+// Let Q be the critic and s the observations (B, n). A point actor (PointActor, or AttackActor,
+// which trains at points) minimizes - mean Q(s, a(s)). A set-based actor sends the noise ball
+// around each observation through the actor as a zonotope (center a_c, generators A_G); its loss is
+//
+//           total = - mean Q(s, a_c) + eta v_A / scale        (point critic)
+//
+// with v_A the logarithmic volume of A_G and scale the noise's scale. With a set-based critic the
+// zonotope of the pair (s, a) goes through the critic, Q_c and Q_G are its center and generators,
+// and
+//
+//           total = - mean Q_c + (1 - omega) eta v_Q / scale + omega eta v_A / scale
+//
+// The center term is the first part and the size term is v_A / scale. The graph reaches the weights
+// of the actor and of the critic, so differentiate only in the actor's parameters. Raises
+// Error::wrong_field_value if the critic is set-based and the actor is not.
 //
 // Syntax:
-//           RlLoss l = actor_loss(actor, critic, state, noise, actor_method, critic_method);
+//           l = actor_loss(actor, critic, state, noise, actor_method, critic_method);
 //
 // Inputs:
-//           actor, critic - the networks
+//           actor - the actor's network (n -> m) on torch tensors
+//           critic - the critic's network (n + m -> 1) on torch tensors
 //           state - the observations (B, n)
 //           noise - the noise ball of the observations
-//           actor_method - PointActor, SetActor or AttackActor
-//           critic_method - PointCritic or SetCritic
+//           actor_method - the training method of the actor, PointActor, SetActor or AttackActor
+//           critic_method - the training method of the critic, PointCritic or SetCritic
 //
 // Outputs:
-//           l - the total, the center term and the size term
+//           l - the total loss to minimize, its center term and its size term, scalars with graphs
 //
 // See also: critic_loss, cora/nn/rl/losses.h
 //

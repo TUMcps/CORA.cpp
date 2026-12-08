@@ -1,4 +1,4 @@
-// composite_layer - CORA's composite layer: parallel branches whose outputs are added or joined
+// composite_layer - a composite layer: parallel branches whose outputs are added or joined
 //
 // A composite layer applies several branches (each a list of layers) to the same input and
 // aggregates their outputs: 'add' sums them, 'concat' joins them along a dimension of their
@@ -8,6 +8,10 @@
 // residuals, for 'concat' each branch embedded at its place in the joined vector by a gather
 // (zeros elsewhere). Points, batches of zonotopes and verify take the graph; a set evaluation of
 // a chain does not (as for residuals in general). A branch without layers is the skip connection.
+// Raises Error::wrong_input_in_constructor if a branch has no layers and activations alike, the
+// branches of an add differ in their output size, an output shape does not fit its branch's
+// outputs, the concat dimension is no dimension of the output shapes, the output shapes differ in
+// rank or in a dimension that is not joined, or the input size is below 1.
 //
 // Syntax:
 //           block = NeuralNetwork::composite_layer(branches, aggregation, input_size);
@@ -32,7 +36,7 @@
 //
 // See also: cora/nn/neural_network/neural_network.h, nonlinear_layers.cpp
 //
-// References: none (CORA's layer, no paper's algorithm)
+// References: none (a layer of the toolbox, no paper's algorithm)
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026

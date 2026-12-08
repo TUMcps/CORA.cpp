@@ -1,20 +1,24 @@
-// within_tol - within_tol elementwise on tensors, as CORA's withinTol
+// within_tol - whether the entries of two tensors agree up to a tolerance, absolutely or relatively
 //
-// The same infinity agrees with itself; NaN never agrees.
+// An entry pair agrees if the two are equal (also the same infinity), or |a - b| <= tol, or
+// |a - b| / min(|a|, |b|) <= tol. Opposite infinities and NaN never agree. The tolerance resolves
+// for the dtype of a.
 //
 // Syntax:
-//           Tensor same = within_tol(a, b);
-//           Tensor same = within_tol(a, b, tol);
-//           Tensor same = within_tol(a_tensor, b);
-//           Tensor same = within_tol(a_tensor, b, tol);
+//           same = within_tol(a, b);
+//           same = within_tol(a, b, tol);
+//           same = within_tol(a_tensor, b);
+//           same = within_tol(a_tensor, b, tol);
 //
 // Inputs:
-//           a, b - tensors of one dtype (broadcast)
-//           tol - nonnegative, default: tolerance.h
-//           a_tensor - a tensor
+//           a - first tensor (batch..., n)
+//           b - second tensor (batch..., n), broadcast against a
+//           tol - how far entries may differ, absolute or relative; default: the repository
+//             tolerance (docs/architecture.md)
+//           a_tensor - first tensor (batch..., n) of the overload of tensors
 //
 // Outputs:
-//           same - 1 where |a - b| <= tol, or |a - b| / min(|a|, |b|) <= tol, else 0
+//           same - 1 where the entries agree, else 0 (batch..., n)
 //
 // See also: cora/global/within_tol.h
 

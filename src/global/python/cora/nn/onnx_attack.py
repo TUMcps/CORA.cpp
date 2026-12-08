@@ -19,9 +19,29 @@ of the sum of the case's losses in the float surrogate and in its copy that satu
 on the other).
 
 Syntax:
-          attack = OnnxAttack("net.onnx", prop, network)       network: an OnnxNetwork or None
-          x, y, stats = attack.run(deadline, confirm)          x None: no counterexample found
-          cells = IntegerCells.of(network, case)               None: the case is no set of cells
+          attack = OnnxAttack(onnx_path, prop)
+          attack = OnnxAttack(onnx_path, prop, network)
+          attack = OnnxAttack(onnx_path, prop, network, seed)
+          x, y, stats = attack.run(deadline, confirm)
+          cells = IntegerCells.of(network, case)
+          cells = IntegerCells.of(network, case, dtype)
+
+Inputs:
+          onnx_path - the ONNX file of the network
+          prop - the property, a cora.nn.vnnlib.Property of output polytopes
+          network - the OnnxNetwork of the file, for the gradients; None: random points only
+          seed - the seed of the random points (default 0)
+          deadline - the time (time.monotonic()) after which the search stops
+          confirm - the callback that takes a point x and returns its output, or None if the point
+            is no counterexample
+          case - one case of the property: a box of the inputs and the unsafe polytopes
+          dtype - the dtype in which the box is read (default float32)
+
+Outputs:
+          x - the first point that confirm takes (n), None if there is none before the deadline
+          y - the output of the network at x (m)
+          stats - the counts of points, gradients and cells that the search tried
+          cells - the cells of the case, None if the case is no set of cells
 
 See also: cora.nn.verify, cora.nn.counterexample, cora.nn.onnx_network, docs/nn_verification.md
 """

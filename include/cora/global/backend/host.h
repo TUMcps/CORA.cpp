@@ -1,11 +1,13 @@
 // host - the CPU memory of eigen and lean tensors, shared without a copy
 //
 // A host tensor can borrow memory it does not own (a numpy array): it keeps the owner alive and
-// never writes to it. Its own memory can be lent out the same way (a numpy array over a result).
+// never writes to it. Its own memory can be lent out the same way (a numpy array over a result):
+// the view holds the pointer v.data, the element type v.dtype, the shape v.shape and the owner
+// v.keep.
 //
 // Syntax:
 //           Tensor t = host_borrow(ptr, DType::float64, {n, m}, owner, backend_id::eigen);
-//           HostView v = host_view(t);   // v.data, v.dtype, v.shape, v.keep
+//           HostView v = host_view(t);
 //
 // See also: eigen.h, lean.h, src/global/python/convert.h
 

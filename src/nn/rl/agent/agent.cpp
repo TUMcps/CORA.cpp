@@ -2,14 +2,19 @@
 //
 // An agent is an actor, one (DDPG) or two (TD3) critics with their targets, and a replay buffer
 // on one device: the options' device, the actor network's dtype. A set-based critic stores the
-// generators of the action sets, so the buffer gets their rows.
+// generators of the action sets, so the buffer gets their rows. Raises Error::dimension_mismatch if
+// a critic does not map the state and the action (n + m inputs) to one value, and the errors of
+// the options' validate.
 //
 // Syntax:
 //           DdpgAgent agent(actor_nn, critic_nn, options);
 //           Td3Agent agent(actor_nn, critic_nn1, critic_nn2, options);
 //
 // Inputs:
-//           actor_nn, critic_nn - dense chains (n -> m, n + m -> 1)
+//           actor_nn - the actor's dense chain (n -> m)
+//           critic_nn - the critic's dense chain (n + m -> 1)
+//           critic_nn1 - the first critic of TD3 (n + m -> 1)
+//           critic_nn2 - the second critic of TD3 (n + m -> 1)
 //           options - DdpgOptions or Td3Options
 //
 // Outputs:

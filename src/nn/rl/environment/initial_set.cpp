@@ -1,8 +1,8 @@
 // initial_set - the set of the initial states
 //
 // The box of the initial states as a zonotope (uniform and symmetric draws), or the point of
-// its center, lower or upper corner: the start of the set-valued episodes (CORA's reset in the
-// evaluation mode 'set').
+// its center, lower or upper corner (a zonotope without generators). It is the start of the
+// set-valued episodes of the evaluation.
 //
 // Syntax:
 //           Zonotope X0 = env.initial_set(initial);

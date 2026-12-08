@@ -1,4 +1,4 @@
-// explain - CORA's explain: a minimal abductive explanation of a classification
+// explain - a minimal abductive explanation of a classification, and the fast gradient sign attack
 //
 // The features of the input that can be freed (given the noise radius epsilon) while the class
 // stays: the network gets a layer of the logit differences to the label and goes to its normal
@@ -7,25 +7,30 @@
 // most 0 (a regression network: an output box of radius at most the threshold). "abstract+refine"
 // first tries reduced networks (compute_reduced_network at the rates of refine_steps, then the
 // original network) and refines them while no counterexample of the fast gradient sign method is
-// found. A feature is a pixel (freed in all channels at once) if the input size is given. Two
-// differences to CORA, both sound: the attack moves only the freed features (CORA moves all of
-// them, so its counterexample need not lie in the set) and uses the one-hot label (CORA subtracts
-// the label's index from every output), and the random refinement rises toward the original
-// network (CORA's can stay at the same rate forever). No verbose output and no plots.
+// found. A feature is a pixel (freed in all channels at once) if the input size is given. The
+// attack moves only the freed features and uses the one-hot label (docs/cora-differences.md).
+// Raises Error::dimension_mismatch for sizes that do not fit the network, Error::wrong_value for a
+// label, method or option out of its range, and Error::not_supported for refinement by sensitivity.
 //
 // Syntax:
-//           explain() - the member of NeuralNetwork, e.g. Explanation e = nn.explain(x, label,
-//             0.05, options);
-//           Tensor z = nn.compute_fgsm_attack(x, t, 0.05);
+//           e = nn.explain(x, label, epsilon);
+//           e = nn.explain(x, label, epsilon, options);
+//           z = nn.compute_fgsm_attack(x, t, epsilon);
+//           z = nn.compute_fgsm_attack(x, t, epsilon, mask);
 //
 // Inputs:
-//           x - the point (in)
+//           nn - the network, a chain of dense layers or convolutions
+//           x - the point (in) for explain, the points (B, in) for the attack
 //           label - the class (0-based)
-//           epsilon - the noise radius
-//           options - method, order, refinement, threshold, timeout
+//           epsilon - the noise radius, or the step of the attack
+//           options - the ExplainOptions: method, order, refinement, threshold, timeout
+//           t - the targets of the attack (B, out)
+//           mask - 1 for the features that move and 0 for those that stay, one entry per input
+//             (in), default all move
 //
 // Outputs:
 //           e - the freed features, the order tried, the seconds per feature
+//           z - the attacked points (B, in)
 //
 // See also: cora/nn/neural_network/neural_network.h, reduce_network.cpp, network_forms.cpp
 //
@@ -169,7 +174,7 @@ struct Freeing {
     const ExplainOptions &o;
 };
 
-/// The reduction rates: CORA's 0.1:0.1:1 unless given.
+/// The reduction rates: 0.1, 0.2, ..., 1 unless given.
 std::vector<double> aux_rates(const std::vector<double> &given) {
     std::vector<double> steps = given;
     for (int k = 1; steps.empty() && k <= 10; ++k) {
@@ -384,7 +389,7 @@ void aux_check_inputs(const NeuralNetwork &self, const Tensor &x, int64_t label,
                   "'sensitivity', got '" +
                       o.feat_order_method + "'");
     }
-    // the reduction takes ReLU, sigmoid and tanh (CORA's nested checks are off in (&self) call)
+    // the reduction takes ReLU, sigmoid and tanh
     if (!(o.method == "standard" ||
           std::all_of(self.activations().begin(), self.activations().end(), [](Activation a) {
               return a == Activation::relu || a == Activation::sigmoid || a == Activation::tanh ||
@@ -453,7 +458,7 @@ CORA_FROM_NUMBERS Explanation NeuralNetwork::explain(const Tensor &x, int64_t la
         aux_check_inputs(*this, x, label, output_dim(), epsilon, options);
     }
 
-    // 1. the reduction rates: CORA's 0.1:0.1:1 unless given
+    // 1. the reduction rates: 0.1, 0.2, ..., 1 unless given
     const std::vector<double> steps = aux_rates(options.refine_steps);
     // 2. the logit differences to the label as the output of a classifier, in normal form
     const NeuralNetwork nn = aux_set_network(*this, label);

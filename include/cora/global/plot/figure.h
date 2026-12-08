@@ -11,7 +11,10 @@
 //           plot(R, {0, 1});
 //           figure().save("reach.svg");
 //           figure().save_tikz("reach.tikz");
-//           Figure f;   plot(f, R, {0, 1});   FigureGrid g(2, 2);   plot(g.at(0, 1), R);
+//           Figure f;
+//           plot(f, R, {0, 1});
+//           FigureGrid g(2, 2);
+//           plot(g.at(0, 1), R);
 //
 // See also: cora/global/plot/plot.h, plot/color.h, plot/tikz.h
 
@@ -137,8 +140,8 @@ class Figure {
     Layer &add_region(sets::Point a, double b, double sign, Color edge, Color face,
                       const std::string &label);
 
-    /// The `k`-th color of CORA's order, k = 1, 2, ...: each call gives the next one, so
-    /// successive plots differ (blue, red, yellow, ...). clear() starts again with the first.
+    /// The next color of the default order (blue, red, yellow, ...): each call gives the next
+    /// one, so successive plots differ. clear() starts again with the first.
     Color next_color();
 
     /// The part of the polygon where sign * (a'x - b) >= 0, cut edge by edge: how a region

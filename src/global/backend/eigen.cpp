@@ -219,8 +219,9 @@ host::BatchPairs aux_pairs(const Shape &a, const Shape &b, const char *op) {
     return bp;
 }
 
-/// sum = |a_0| + (|a_1| + (... + (|a_{m-1}| + 0))) over the m rows (m, n) of a, CORALean's order;
-/// plain loops on unaliased pointers, as the rows are short and Eigen's per-row setup is not.
+/// sum = |a_0| + (|a_1| + (... + (|a_{m-1}| + 0))) over the m rows (m, n) of a, nested to the right
+/// as in the lean backend; plain loops on unaliased pointers, as the rows are short and Eigen's
+/// per-row setup is not.
 template <class T>
 void aux_abs_rows(const T *__restrict a, int64_t m, int64_t n, T *__restrict sum) {
     std::fill(sum, sum + n, T(0));

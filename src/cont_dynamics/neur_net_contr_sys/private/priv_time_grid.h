@@ -1,7 +1,7 @@
 // priv_time_grid - the times of the control periods of a neural network controlled system
 //
-// The times t0, t0 + h, ..., t1 with a shorter last step if h does not divide t1 - t0 (the tVec of
-// CORA's reach and simulate); the one grid that reach and simulate of NeurNetContrSys share.
+// The times t0, t0 + h, ..., t1 with a shorter last step if h does not divide t1 - t0; the one
+// grid that reach and simulate of NeurNetContrSys share.
 //
 // Syntax:
 //           std::vector<double> t = priv_time_grid(t0, t1, h);

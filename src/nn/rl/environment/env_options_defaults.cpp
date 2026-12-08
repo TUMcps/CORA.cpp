@@ -1,17 +1,17 @@
-// env_options_defaults - the default reach options of the set-valued steps
+// env_options_defaults - the default options of the set-valued steps of a control environment
 //
-// CORA's set-valued reach of a control step: alg 'lin', tensorOrder 3, taylorTerms 4,
-// zonotopeOrder 200.
+// The linearization algorithm with time step 0.01, 4 Taylor terms, zonotope order 200, tensor order
+// 3, error order 10 and intermediate order 50.
 //
 // Syntax:
 //           env_options_defaults() - EnvOptions::defaults, e.g.
-//           alg::Linearization alg = EnvOptions::defaults();
+//           alg = EnvOptions::defaults();
 //
 // Inputs:
-//           (none)
+//           -
 //
 // Outputs:
-//           alg - the options of the reach
+//           alg - the options of the reach, the linearization algorithm
 //
 // See also: env_options_validate, cora/nn/rl/environment.h
 //

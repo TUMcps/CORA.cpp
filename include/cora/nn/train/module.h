@@ -4,12 +4,28 @@
 // torch::nn::Module (named W0, b0, W1, ...), so that parameters(), to(device), to(dtype), train(),
 // torch::save and torch::load, torch's optimizers and schedulers work on it. network() is the
 // NeuralNetwork on the current parameters, with their autograd graph (what a loss reads); trained()
-// is a copy detached from them (the NeuralNetwork a training returns).
+// is a copy detached from them (the NeuralNetwork a training returns). Raises Error::not_supported
+// if the network is not a dense chain.
 //
 // Syntax:
-//           NeuralNetworkModule model(nn);   model->to(torch::kCUDA);
-//           torch::optim::Adam opt(model->parameters(), 1e-3);   NeuralNetwork net =
-//           model->network();
+//           NeuralNetworkModule model(nn);
+//           model->to(torch::kCUDA);
+//           torch::optim::Adam opt(model->parameters(), 1e-3);
+//           NeuralNetwork net = model->network();
+//           NeuralNetwork done = model->trained();
+//           NeuralNetwork done = model->trained(device);
+//           torch::Tensor y = model->forward(x);
+//
+// Inputs:
+//           nn - a dense chain on the torch backend; its weights are copied
+//           device - where the copy lives, "cpu", "cuda", ... (default: where the parameters are)
+//           x - the points (B, in)
+//
+// Outputs:
+//           model - the module with the parameters W0, b0, W1, ...
+//           net - the network on the parameters now, differentiable in them
+//           done - the network of the parameters' values, detached
+//           y - the outputs of the network at x (B, out)
 //
 // See also: cora/nn/train/loss.h, cora/nn/train/trainer.h
 //

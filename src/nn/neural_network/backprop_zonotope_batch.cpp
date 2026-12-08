@@ -1,16 +1,17 @@
 // backprop_zonotope_batch - the gradient of a loss on a batch of output zonotopes at the input's
 //
-// CORA's backpropZonotopeBatch: the gradients (grad_c, grad_gen) of a loss at the output set of a
-// batch (the center, every generator and the radius of the interval center) go back through the
-// layers to the gradients at the input's center and generators. Each linear layer maps them by W^T,
-// each activation layer by the line of its neuron: with the lines held (CORA without
-// exact_backprop) the slope scales the gradients and the error generators' gradients stop; exact
-// (CORA's exact_backprop) the gradients also flow through the line's dependence on the neuron's
-// bounds (slope, offset and error), as through the bounds' center and generators. CORA stores the
-// forward pass in the layers; here the batch goes forward again (evaluate_zonotope_batch's
-// propagation) and the weights are not updated (the network is immutable). An error without a
-// generator (in the interval center) is the chain rule here, not CORA's exact pass, which is not
-// the gradient of its loss there (docs/cora-differences.md).
+// The gradients (grad_c, grad_gen) of a loss at the output set of a batch (the center, every
+// generator and the radius of the interval center) go back through the layers to the gradients at
+// the input's center and generators. Each linear layer maps them by W^T, each activation layer by
+// the line of its neuron: with the lines held (not exact) the slope scales the gradients and the
+// error generators' gradients stop; exact, the gradients also flow through the line's dependence on
+// the neuron's bounds (slope, offset and error), as through the bounds' center and generators. The
+// batch goes forward again (evaluate_zonotope_batch's propagation) and the weights are not updated
+// (the network is immutable). An error without a generator (in the interval center) is the chain
+// rule here, which differs from the manual pass of MATLAB, which is not the gradient of its loss
+// there (docs/cora-differences.md). Raises Error::dimension_mismatch if the input sets or the
+// output gradients do not have these shapes, and Error::not_supported if the gradients in the
+// weights are asked for and the layers are no dense chain.
 //
 // Syntax:
 //           g = nn.backprop_zonotope_batch(c, G, grad_c, grad_gen);
@@ -22,16 +23,17 @@
 //
 // Inputs:
 //           nn - the network
-//           c, G - the input sets (B, n), (B, q, n)
+//           c - the centers of the input sets (B, n)
+//           G - the generators of the input sets (B, q, n)
 //           grad_c - the gradient at the output's centers (B, m)
 //           grad_gen - the gradient at the output's generators (B, q + errors, m)
 //           grad_dr - the gradient at the interval center's radius (B, m), if any
 //           options - ZonotopeBatchOptions of the forward pass
 //           exact - through the lines' bounds too
-//           weights - a WeightGradients
+//           weights - receives the gradients of the weights and biases of a dense chain
 //
 // Outputs:
-//           g - the gradients at the input: c (B, n) and G (B, q, n)
+//           g - the gradients at the input: the gradient at c (B, n) and at G (B, q, n)
 //
 // See also: cora/nn/neural_network/neural_network.h, evaluate_batch.cpp, priv_zono_batch.h
 //

@@ -14,11 +14,16 @@
 //           RlLoss a = actor_loss(actor_net, critic_net, state, noise, SetActor{}, SetCritic{});
 //
 // Inputs:
-//           networks on torch tensors, batch - a Batch, target - the TD targets (B, 1),
-//           state - observations (B, n), noise - the perturbation of the observations
+//           critic_net - the critic's network on torch tensors with gradients
+//           actor_net - the actor's network on torch tensors with gradients
+//           batch - a Batch of transitions
+//           target - the TD targets (B, 1)
+//           state - the observations (B, n)
+//           noise - the perturbation of the observations
 //
 // Outputs:
-//           l.total - the loss to minimize, l.center - the part of the center, l.vol - the size
+//           l - l.total, the loss to minimize; l.center, the part of the center; l.vol, the size
+//           a - the same for the actor
 //
 // See also: cora/nn/rl/agent.h, cora/nn/rl/options.h, cora/nn/train/loss.h
 //
@@ -82,10 +87,10 @@ NeuralNetwork cast_network(const NeuralNetwork &nn, const torch::TensorOptions &
 torch::Tensor noise_generators(const Noise &noise, int64_t n, int64_t batch,
                                const torch::TensorOptions &options);
 
-/// The generators G (B, q, k) zero-padded to q_total rows (CORA's zeros of num_init_gens).
+/// The generators G (B, q, k) zero-padded to q_total rows.
 torch::Tensor pad_generators(const torch::Tensor &G, int64_t q_total);
 
-/// CORA's volume loss of the generators (B, q, k): the mean over the batch of the sum over the
+/// The volume loss of the generators (B, q, k): the mean over the batch of the sum over the
 /// outputs of log(2 r), r the sum of the absolute generators; zero (with gradient zero) where r =
 /// 0.
 torch::Tensor volume_loss(const torch::Tensor &G);
@@ -94,23 +99,23 @@ torch::Tensor volume_loss(const torch::Tensor &G);
 torch::Tensor td_target(const torch::Tensor &reward, const torch::Tensor &terminated,
                         const torch::Tensor &q, double gamma);
 
-/// target <- tau source + (1 - tau) target, parameter by parameter (CORA's updateTarget*).
+/// target <- tau source + (1 - tau) target, parameter by parameter.
 void soft_update(NeuralNetworkModule &target, const NeuralNetworkModule &source, double tau);
 
 /// The loss of a critic on a batch against the targets (B, 1): half the mean squared error of
 /// the value (or of the center of the value set), plus eta times the size of the value set over
-/// the noise's scale for a set-based critic (CORA's critic/train).
+/// the noise's scale for a set-based critic.
 RlLoss critic_loss(const NeuralNetwork &critic, const Batch &batch, const torch::Tensor &target,
                    const Noise &noise, const CriticMethod &method);
 
 /// The loss of an actor on the observations (B, n): minus the mean value of its action, or of its
 /// action set over the noise ball plus eta times the set's size. Differentiate it in the actor's
-/// parameters only (CORA's actor/train and getPolicyGradient).
+/// parameters only.
 RlLoss actor_loss(const NeuralNetwork &actor, const NeuralNetwork &critic,
                   const torch::Tensor &state, const Noise &noise, const ActorMethod &actor_method,
                   const CriticMethod &critic_method);
 
-/// The observations (N, n) attacked within the noise ball (CORA's computeAdversarialAttack):
+/// The observations (N, n) attacked within the noise ball:
 /// `critic` is the target critic of the critic's input (state, action).
 torch::Tensor attack_observation(const AttackActor &attack, const Noise &noise,
                                  const torch::Tensor &observation, const NeuralNetwork &actor,

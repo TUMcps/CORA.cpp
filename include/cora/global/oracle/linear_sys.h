@@ -6,7 +6,9 @@
 //           lean::Zonotope Z = sys.homogeneous_solution(X, time_step, taylor_terms);
 //
 // Outputs:
-//           lean zonotopes whose nominal part and error box together enclose the real result
+//           R - the reachable sets, lean zonotopes whose nominal part and error box together
+//             enclose the real result
+//           Z - the homogeneous solution as a lean zonotope with its error box
 //
 // Scheme:
 //           CORALean's sound float definitions; the error terms are tuned bounds of their own,

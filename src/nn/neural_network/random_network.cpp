@@ -1,32 +1,43 @@
 // random_network - random and re-initialized networks, and a network in another dtype or device
 //
-// CORA's generateRandom: a dense network of a number of layers, each a random affine map with
-// entries in [-1, 1) followed by an activation (default sigmoid); a size not given is drawn as
-// CORA draws it (the inputs and outputs from 1 to 5, the layers from 1 to 5, the hidden neurons
-// from 2 to 20). initWeights draws the weights of the dense layers again: 'glorot' uniform in
-// [-1 / sqrt(n_in), 1 / sqrt(n_in)], 'shi' normal with the standard deviation sqrt(2 pi) / n_in,
-// the biases 0. castWeights is `to`: every weight in another dtype or on another device; the
-// copy of a network (CORA's copyNeuralNetwork) is the copy constructor, as a network is a value.
-// A convolution, a gather and the other layers of a plan keep their weights in initWeights (CORA
-// draws a convolution's kernel and sets a batch norm's scale to 1 and offset to 0).
+// random: a dense network of a number of layers, each a random affine map with entries in (-1, 1]
+// followed by an activation (default sigmoid); a size not given is drawn at random (the inputs and
+// outputs from 1 to 5, the layers from 1 to 5, the hidden neurons from 2 to 20). init_weights draws
+// the weights of the dense layers again: 'glorot' uniform in (-1 / sqrt(n_in), 1 / sqrt(n_in)],
+// 'shi' normal with the standard deviation sqrt(2 pi) / n_in, the biases 0. `to`: every weight in
+// another dtype or on another device; the copy of a network is the copy constructor, as a network
+// is a value. A convolution, a gather and the other layers of a plan keep their weights in
+// init_weights (docs/cora-differences.md). Raises Error::wrong_value if a size of random is
+// negative, the method of init_weights is neither "glorot" nor "shi", or a layer to draw again does
+// not exist.
 //
 // Syntax:
 //           random_network() - the members of NeuralNetwork, e.g.
-//           NeuralNetwork nn = NeuralNetwork::random({.inputs = 3, .layers = 2});
-//           NeuralNetwork fresh = nn.init_weights("glorot", seed);
-//           NeuralNetwork single = nn.to(DType::float32);
+//           nn = NeuralNetwork::random(options);
+//           nn = NeuralNetwork::random({.inputs = 3, .layers = 2});
+//           fresh = nn.init_weights();
+//           fresh = nn.init_weights(method);
+//           fresh = nn.init_weights(method, seed);
+//           fresh = nn.init_weights(method, seed, which);
+//           single = nn.to(dtype);
+//           single = nn.to(dtype, device);
 //
 // Inputs:
-//           options - inputs, outputs, layers, hidden (0: drawn), activation, seed
-//           method - "glorot" or "shi"
+//           options - inputs, outputs, layers, hidden (0: drawn at random), activation, seed
+//           method - how the weights are drawn:
+//             "glorot" (default)   uniform in +-1 / sqrt(inputs)
+//             "shi"                normal with the standard deviation sqrt(2 pi) / inputs
+//           seed - the seed of the draws (default 1)
 //           which - the layers to draw again (empty: all)
+//           dtype - the dtype of the weights
+//           device - the device of the weights; empty: where they are
 //
 // Outputs:
 //           nn - the network
 //
 // See also: cora/nn/neural_network/neural_network.h, cora/global/rng.h
 //
-// References: none (CORA's utilities of a network, no paper's algorithm)
+// References: none (utilities of a network, no paper's algorithm)
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
@@ -64,14 +75,14 @@ namespace {
 
 constexpr double kPi = 3.14159265358979323846;
 
-/// An integer drawn uniformly from lo to hi (CORA's randi).
+/// An integer drawn uniformly from lo to hi.
 int64_t aux_randi(Rng &rng, int64_t lo, int64_t hi) {
     double u = 0.0;
     rng.uniform(&u, 1, 0.0, 1.0);
     return std::min(hi, lo + int64_t(std::floor(u * double(hi - lo + 1))));
 }
 
-/// A tensor of the shape with entries uniform in [lo, hi), or normal with the scale hi.
+/// A tensor of the shape with entries uniform in (lo, hi], or normal with the scale hi.
 CORA_FROM_NUMBERS Tensor aux_draw(Rng &rng, const std::vector<int64_t> &shape, bool normal,
                                   double lo, double hi) {
     int64_t n = 1;
@@ -80,7 +91,7 @@ CORA_FROM_NUMBERS Tensor aux_draw(Rng &rng, const std::vector<int64_t> &shape, b
     }
     std::vector<double> v(static_cast<std::size_t>(n));
     if (normal) {
-        // standard normals times the scale afterwards, as CORA's normrnd (randn .* sigma)
+        // standard normals times the scale afterwards
         rng.normal(v.data(), v.size(), 1.0);
         for (double &x : v) {
             x *= hi;
@@ -94,7 +105,7 @@ CORA_FROM_NUMBERS Tensor aux_draw(Rng &rng, const std::vector<int64_t> &shape, b
 
 // The steps ---------------------------------------------------------------------------------------
 
-/// The sizes (inputs, outputs, layers, hidden neurons), those not given drawn in CORA's order.
+/// The sizes (inputs, outputs, layers, hidden neurons), those not given drawn in that order.
 std::array<int64_t, 4> aux_draw_sizes(Rng &rng, const RandomOptions &options) {
     const int64_t inputs = options.inputs ? options.inputs : aux_randi(rng, 1, 5);
     const int64_t outputs = options.outputs ? options.outputs : aux_randi(rng, 1, 5);
@@ -192,7 +203,7 @@ NeuralNetwork NeuralNetwork::random(const RandomOptions &options) {
 
     // 1. the random stream
     Rng rng(options.seed);
-    // 2. the sizes not given, drawn in CORA's order
+    // 2. the sizes not given, drawn at random
     const auto [inputs, outputs, depth, hidden] = aux_draw_sizes(rng, options);
     // 3. the neurons per layer
     const std::vector<int64_t> neurons = aux_neurons(inputs, outputs, depth, hidden);

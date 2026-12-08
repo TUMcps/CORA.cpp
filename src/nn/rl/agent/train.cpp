@@ -1,9 +1,10 @@
 // train - trains the agent in an environment
 //
-// CORA's train: episodes of the environment, each a reset, then act with exploration, store and
+// The loop over episodes of the environment, each a reset, then act with exploration, store and
 // update after every step once the buffer has a batch, until all environments are done; per
 // episode the mean losses, the return and the value of the first action are recorded, and the
-// training stops early once the returns stall.
+// training stops early once the returns stall. Raises Error::dimension_mismatch if the
+// environment's observations and actions do not fit the actor.
 //
 // Syntax:
 //           RlHistory h = agent.train(env);
@@ -59,13 +60,13 @@ namespace cora::nn::rl {
 namespace {
 // The exploration and the early stop --------------------------------------------------------------
 
-/// CORA's aux_updateExplorationFactor: exponential decay in (0, 1], linear below 0.
+/// The exploration factor after an episode: exponential decay in (0, 1], linear below 0.
 double aux_exploration_factor(double factor, double decay) {
     return decay > 0 ? factor * decay : std::max(0.0, factor + decay);
 }
 
 /// Whether the last early_stop + 1 returns of the history vary by less than 1% of their mean
-/// (CORA's rule, with MATLAB's sample standard deviation).
+/// (with the sample standard deviation).
 bool aux_stalled(const std::vector<double> &reward, double early_stop) {
     const double window = early_stop + 1.0;
     if (std::isinf(early_stop) || double(reward.size()) <= early_stop + 1.0) {
@@ -86,7 +87,7 @@ bool aux_stalled(const std::vector<double> &reward, double early_stop) {
 
 // The log -----------------------------------------------------------------------------------------
 
-/// A row of CORA's table of the learning: the episode, the time, the losses, return and Q0.
+/// A row of the table of the learning: the episode, the time, the losses, return and Q0.
 void aux_print_row(std::ostream &log, int64_t episode, double seconds, const RlHistory &h) {
     char line[160];
     std::snprintf(line, sizeof line, "%8lld %9.1fs %12.4g %12.4g %12.4g %12.4g\n",
@@ -99,7 +100,7 @@ void aux_print_row(std::ostream &log, int64_t episode, double seconds, const RlH
 // The episodes ------------------------------------------------------------------------------------
 
 /// What one episode leaves: the returns of the environments, the summed losses over the updates and
-/// their number, and CORA's Q0.
+/// their number, and Q0.
 struct EpisodeStats {
     torch::Tensor returns, sums;
     int64_t updates = 0, actor_updates = 0;
@@ -144,7 +145,7 @@ EpisodeStats aux_run_episode(Agent &agent, Environment &env, const RlTrainOption
                       reward.index_select(0, rows), next.index_select(0, rows),
                       terminated.index_select(0, rows));
         if (first) {
-            // CORA's Q0: the critic's value of the first action, before any update of it
+            // Q0: the critic's value of the first action, before any update of it
             s.q0 = agent.critic(0).value(obs, action).mean().item<double>();
             first = false;
         }
@@ -166,8 +167,8 @@ EpisodeStats aux_run_episode(Agent &agent, Environment &env, const RlTrainOption
     return s;
 }
 
-/// The history gets the episode: the means of the losses over the updates (CORA's
-/// aux_normalizeLossHistory), the return and the value of the start state.
+/// The history gets the episode: the means of the losses over the updates, the return and the
+/// value of the start state.
 void aux_record_episode(RlHistory &history, const EpisodeStats &s) {
     const torch::Tensor host = s.sums.to(torch::kCPU, torch::kFloat64);
     const double *mean = host.data_ptr<double>();

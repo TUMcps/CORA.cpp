@@ -1,20 +1,33 @@
 // trainer - fit: the epoch loop over torch's data loaders for a loss and a torch optimizer
 //
-// fit(model, loss, optimizer, loader, val_loader, options, iterations_per_epoch) runs CORA's
-// epochs on any torch data loader of (x, t) batches: for each batch the noise's scale (0 for
-// warm_up epochs, then linear to 1 at ramp_up) is set on the loss, the loss's gradients are
-// computed by autograd, clipped (grad_threshold), and torch's optimizer steps; the learning rate is
-// multiplied by lr_decay at the iteration epoch * per_epoch of each lr_decay_epoch (CORA's timing,
-// before that update). The validation loss (mean over the loader) is taken at the first, every
-// val_freq-th and the last iteration; training stops early after early_stop validations that did
-// not decrease. The loader's shuffling is torch's sampler (seed it with torch::manual_seed).
-// train() is the convenience that builds all of this from tensors.
+// fit runs the epochs on any torch data loader of (x, t) batches. For each batch the noise's scale
+// (0 for warm_up epochs, then linear to 1 at ramp_up) is set on the loss, the loss at the current
+// weights is computed, its gradient in all W and b by autograd, clipped to the L2 norm
+// grad_threshold (if positive), and torch's optimizer steps. The learning rate is multiplied by
+// lr_decay at the iteration epoch * per_epoch of each lr_decay_epoch, before that update. The
+// validation loss (the loss at points, the mean over the loader) is taken at the first, every
+// val_freq-th and the last iteration; training stops early after more than early_stop validations
+// that did not decrease. The loader's shuffling is torch's sampler (seed it with
+// torch::manual_seed). train() is the convenience that builds all of this from tensors.
 //
 // Syntax:
-//           auto loader =
-//           torch::data::make_data_loader(dataset.map(torch::data::transforms::Stack<>()),
-//                                                       torch::data::DataLoaderOptions(64));
-//           TrainHistory h = fit(model, *loss, *optimizer, *loader, nullptr, options, per_epoch);
+//           history = fit(model, loss, optimizer, loader, val_loader, options, per_epoch);
+//           history = fit(model, loss, optimizer, loader, val_loader, options, per_epoch, log);
+//
+// Inputs:
+//           model - the NeuralNetworkModule whose parameters are trained
+//           loss - the loss of the method
+//           optimizer - the torch optimizer over the parameters of model
+//           loader - the data loader of the training batches, x (B, in) and t (B, out)
+//           val_loader - the data loader of the validation batches, or nullptr
+//           options - the trainer's options; they are validated
+//           per_epoch - the number of batches per epoch (for the schedules)
+//           log - where the table of the losses is printed (default: none)
+//
+// Outputs:
+//           history - the loss of the center, the volume and the total of every iteration, the
+//             noise scale, the validation losses with their iterations, the time and whether it
+//             stopped early
 //
 // See also: cora/nn/train/loss.h, cora/nn/train/module.h, cora/nn/train/optimizer.h
 //

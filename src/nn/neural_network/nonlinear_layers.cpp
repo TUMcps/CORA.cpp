@@ -1,28 +1,54 @@
-// nonlinear_layers - CORA's exp, softmax, max-pool, softplus, root and group sort layers
+// nonlinear_layers - the exp, softmax, max pooling, softplus, root and group sort layers
 //
-// A layer of this port is an affine map and an activation. Exp is the identity map with the exp
-// activation. Softmax and max pooling have no neuron by neuron activation: they are lowered, as
-// the ONNX front end does, to affine layers with the activations exp, reciprocal and relu, which
-// the set propagation encloses neuron by neuron (a softmax is 1 / sum_j exp(x_j - x_i), a maximum
-// is max(a, b) = b + relu(a - b)). The layers of a block are numbered from the one after the layer
-// `previous`, so that the residuals of the max pool name their sources.
+// A layer of this toolbox is an affine map and an activation. Exp is the identity map with the exp
+// activation, softplus (sharpness k) k x, the softplus activation, then 1 / k, root and
+// inv_sqrt_root the identity map with the root and inverse square root activations, group sort the
+// identity map with the group sort activation (points and backpropagation only, no set version).
+// Softmax and max pooling have no neuron by neuron activation: they are lowered, as the ONNX front
+// end does, to affine layers with the activations exp, reciprocal and relu, which the set
+// propagation encloses neuron by neuron (a softmax is 1 / sum_j exp(x_j - x_i), a maximum is max(a,
+// b) = b + relu(a - b)). The layers of a block are numbered from the one after the layer
+// `previous`, so that the residuals of the max pool name their sources. Raises
+// Error::wrong_input_in_constructor if a softmax has no input value, a softplus has no n >= 1 or a
+// finite sharpness above 0, a group sort has no n >= 1 or group size >= 1, or the pool of a max
+// pooling does not fit into the input (channels, height, width).
 //
 // Syntax:
-//           nonlinear_layers() - the factories, e.g.
+//           nonlinear_layers() - the factories of the blocks, e.g.
+//           B = NeuralNetwork::exp_layer(n);
+//           B = NeuralNetwork::exp_layer(n, previous);
+//           B = NeuralNetwork::softmax_layer(n);
+//           B = NeuralNetwork::softmax_layer(n, previous);
+//           B = NeuralNetwork::max_pool2d_layer(pool, input);
+//           B = NeuralNetwork::max_pool2d_layer(pool, input, stride);
+//           B = NeuralNetwork::max_pool2d_layer(pool, input, stride, previous);
+//           B = NeuralNetwork::softplus_layer(n);
+//           B = NeuralNetwork::softplus_layer(n, sharpness);
+//           B = NeuralNetwork::softplus_layer(n, sharpness, previous);
+//           B = NeuralNetwork::root_layer(n);
+//           B = NeuralNetwork::root_layer(n, previous);
+//           B = NeuralNetwork::inv_sqrt_root_layer(n);
+//           B = NeuralNetwork::inv_sqrt_root_layer(n, previous);
+//           B = NeuralNetwork::group_sort_layer(n);
+//           B = NeuralNetwork::group_sort_layer(n, group_size);
+//           B = NeuralNetwork::group_sort_layer(n, group_size, previous);
 //           NeuralNetwork nn(NeuralNetwork::softmax_layer(10));
-//           NeuralNetwork nn(NeuralNetwork::softplus_layer(10, 2.0));
-//           NeuralNetwork nn(NeuralNetwork::max_pool2d_layer({2, 2}, {C, H, W}));
 //
 // Inputs:
 //           n - the number of values
-//           pool - the window; input - (channels, height, width) in C order
+//           pool - the window (height, width) of the max pooling
+//           input - the shape (channels, height, width) of the input in C order
+//           stride - the stride of the window; default: the pool size
+//           sharpness - the sharpness k of the softplus, finite and positive (default 1)
+//           group_size - the number of consecutive neurons sorted together (default 2)
+//           previous - the layer that the block reads; -1: the network's input (default)
 //
 // Outputs:
 //           B - the layers and their activations
 //
 // See also: cora/nn/neural_network/neural_network.h, conv2d.cpp
 //
-// References: none (CORA's layers of a network, no paper's algorithm)
+// References: none (the layers of a network, no paper's algorithm)
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
@@ -312,7 +338,7 @@ CORA_FROM_NUMBERS NeuralNetwork::Block NeuralNetwork::softplus_layer(int64_t n, 
         aux_check_inputs(n, sharpness);
     }
 
-    // 1. sharpness 1 is the activation itself; else (1 / k) log(1 + e^(k x)) as CORA computes it
+    // 1. sharpness 1 is the activation itself; else (1 / k) log(1 + e^(k x))
     if (sharpness == 1.0) {
         Layer layer = Layer::identity(n);
         layer.source = previous;

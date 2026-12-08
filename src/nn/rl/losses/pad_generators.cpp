@@ -1,7 +1,7 @@
 // pad_generators - generators zero-padded to a number of rows
 //
-// The generators G (B, q, k) cut or zero-padded to q_total rows (CORA's zeros of
-// num_init_gens), so that the generators of two sets line up.
+// The generators G (B, q, k) cut or zero-padded to q_total rows, so that the generators of two sets
+// line up.
 //
 // Syntax:
 //           G = pad_generators(G, q_total);

@@ -1,6 +1,6 @@
 // priv_lin_error_bound - the error bookkeeping of the adaptive reachability algorithm
 //
-// As CORA's linErrorBound. The adaptive algorithm keeps the Hausdorff distance of its sets to the
+// The adaptive algorithm keeps the Hausdorff distance of its sets to the
 // exact ones below emax [1]: accumulating errors (the particular solution of the uncertain
 // input), a reduction error and non-accumulating errors of each step; this class holds them,
 // their bounds over time, and predicts the time step size that meets the bounds (by approximation

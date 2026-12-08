@@ -3,7 +3,7 @@
 // kappa L(y) + (1 - kappa) L(z): the objective of the outputs and of the worst-case logits z of the
 // interval bounds of the noise ball (evaluate_interval_batch), with kappa ramped from 1 to
 // options.kappa over the noise's ramp-up. The backward pass is autograd's through the midpoint and
-// the radius (the sign of W), or CORA's backpropIntervalBatch (custom_backward).
+// the radius (the sign of W), or the manual interval backward pass (custom_backward).
 //
 // Syntax:
 //           auto loss = priv_gowal_loss(GowalOptions{});

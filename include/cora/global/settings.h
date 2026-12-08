@@ -1,17 +1,19 @@
 // settings - the input checks: on or off per thread, and the guard of a public entry point
 //
-// MATLAB CORA's CHECKS_ENABLED, in three forms: the CMake option CORACPP_CHECKS (OFF compiles
-// every check out), a process default (set_checks_enabled, or CORACPP_CHECKS=0 in the
+// The checks of inputs, as MATLAB's CHECKS_ENABLED, in three forms: the CMake option CORACPP_CHECKS
+// (OFF compiles every check out), a process default (set_checks_enabled, or CORACPP_CHECKS=0 in the
 // environment), and a scope that overrides it on one thread (ChecksScope). A public operation
 // starts with `// check inputs`, `InputChecks checks;` and the call of its check helper,
 // `if (checks.on()) aux_check_inputs(...);`: only the outermost operation on a thread checks, so
-// operations that the library calls internally never validate again (CORA's and/and_ split). With
-// the checks off no condition is evaluated: the helper is not called.
+// operations that the library calls internally never validate again. With the checks off no
+// condition is evaluated: the helper is not called.
 //
 // Syntax:
 //           cora::ChecksScope off(false);
 //           cora::set_checks_enabled(false);
-//           InputChecks checks;   if (checks.on()) aux_check_inputs(...);   checks.hand_over();
+//           InputChecks checks;
+//           if (checks.on()) aux_check_inputs(...);
+//           checks.hand_over();
 //
 // See also: global/error.h, global/tensor/tensor.h (BackendScope), global/oracle/oracle.h
 

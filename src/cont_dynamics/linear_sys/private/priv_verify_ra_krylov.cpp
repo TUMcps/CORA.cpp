@@ -3,14 +3,14 @@
 // Every halfspace a'y <= d of a specification becomes a direction l (a safe set: a; an unsafe set:
 // -a, avoided where the support function stays below -d). With z(t) = e^{A' t} C' l the support
 // function of y = C x is z'c + sum |z'g| over R0 plus the integral of the same over B U; z lives in
-// restart windows of Krylov subspaces of A' (KrylovWindows: their plan is tuning, each window
-// CORALean's sound one). The decision is CORALean's LinearSys.verifyKrylovPassFloat: on each step
-// every group needs a direction whose sound bound (priv_verify_krylov.h) stays below its limit. The
-// step starts at t_final / 1000 and is halved until the pass holds, no finer step can help, or it
-// is below min_time_step (tuning, like the plan); a pass that does not hold is undecided.
+// restart windows of Krylov subspaces of A' (KrylovWindows: their plan is tuning, each window with
+// a sound error bound). On each step every group needs a direction whose sound bound
+// (priv_verify_krylov.h) stays below its limit. The step starts at t_final / 1000 and is halved
+// until the pass holds, no finer step can help, or it is below min_time_step (tuning, like the
+// plan); a pass that does not hold is undecided.
 //
-// CORA v2026.1.0 (it is in the competition's copy); this follows the same scheme on the
-// Krylov machinery of reach, with a support function bound per step, not a port of that file
+// The scheme is that of the reach-avoid verification by support functions of the ARCH-COMP
+// copy of the toolbox, on the Krylov machinery of reach with a support function bound per step.
 //
 // Syntax:
 //           res = priv_verify_ra_krylov(sys, R0, U, t_final, specs, alg);
@@ -23,7 +23,7 @@
 //           t_final - the final time
 //           specs - safe sets and unsafe sets
 //           alg - the options
-//           trace - a VerifyKrylovTrace
+//           trace - receives the bounds and decisions of every pass, for tests and diagnosis
 //
 // Outputs:
 //           res - verified (false if undecided at min_time_step), the passes, last step size, steps
@@ -43,6 +43,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: ARCH-COMP26's rand04-06 call reachSuppFuncsKrylov, not in CORA v2026.1.0
+// CORALean: ContDynamics/LinearSys/Operations/VerifyKrylovPassFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

@@ -1,7 +1,10 @@
-// volume_loss - CORA's volume loss of generators
+// volume_loss - the logarithmic volume of generators, as a loss
 //
 // The mean over the batch of the sum over the outputs of log(2 r), r the sum of the absolute
-// generators; zero (with gradient zero) where r = 0.
+// generators of that output; an output with r = 0 (a point) adds 0 and has gradient 0. Raises
+// Error::dimension_mismatch unless G is (B, q, k) with B >= 1.
+//
+//           v = 1 / B sum_b sum_k log(2 r_bk),  r_bk = sum_q |G_bqk|
 //
 // Syntax:
 //           v = volume_loss(G);
@@ -10,7 +13,7 @@
 //           G - generators (B, q, k)
 //
 // Outputs:
-//           v - the loss (a scalar)
+//           v - the loss, a scalar with the graph of G
 //
 // See also: critic_loss, actor_loss, cora/nn/rl/losses.h
 //

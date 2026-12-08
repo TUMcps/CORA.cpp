@@ -12,7 +12,9 @@
 //           lean::Zonotope Z = lean::Transition::jump(W, w, Rg);
 //
 // Outputs:
-//           the oracle's answers, the sets as lean sets with their error boxes
+//           hits - the (transition, set) pairs whose guard may meet the set
+//           zB - the bundle of the cut, a lean set with its error boxes
+//           Z - the reset image, a lean zonotope with its error box
 //
 // See also: lean/zonotope.h, lean/polytope.h, hybrid_dynamics/location/location.h
 

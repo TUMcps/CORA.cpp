@@ -1,7 +1,7 @@
 // expr - symbolic expressions of the state, the dynamics of a nonlinear system
 //
-// A dynamics function is written once on Expr and then differentiated symbolically, as CORA
-// derives the Jacobian and the Hessian of a nonlinearSys, e.g. the van der Pol oscillator
+// A dynamics function is written once on Expr and then differentiated symbolically, which gives
+// the Jacobian and the Hessian of a nonlinear system, e.g. for the van der Pol oscillator
 // f(x) = {x[1], (1 - x[0]*x[0])*x[1] - x[0]}.
 // An expression is evaluated on tensors (elementwise, so one call handles a whole batch of
 // points), or over a box (an interval enclosure of its range); both stay differentiable.

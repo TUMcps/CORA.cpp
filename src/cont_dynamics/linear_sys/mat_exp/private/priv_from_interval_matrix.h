@@ -1,6 +1,6 @@
 // priv_from_interval_matrix - an interval matrix as a matrix zonotope
 //
-// CORA's intervalMatrix/matZonotope.
+// The center is the midpoint of each entry and each generator carries the radius of one entry.
 //
 // Syntax:
 //           Zonotope Z = priv_from_interval_matrix(A);

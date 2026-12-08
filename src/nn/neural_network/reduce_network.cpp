@@ -1,28 +1,31 @@
-// reduce_network - CORA's computeReducedNetwork: merge the neurons whose outputs settle
+// reduce_network - the reduced network: merge the neurons whose outputs settle
 //
-// The network in normal form is a chain of layers (W, b, activation). Going through the
-// activations in order, the output range of every neuron (interval arithmetic from the set's box)
-// is compared with the buckets of the activation (its limits at -inf and inf for the static type,
-// the neurons' centers for the dynamic one): the neurons whose range lies within the tolerance of
-// the first bucket that holds it, in a bucket with at least two of them, are merged away. Their
-// rows leave this layer, their columns the next, and their output ranges, mapped by the next
-// matrix, are added to that layer as an interval d (the layer's approximation error). The set
-// goes through the reduced layer with its error interval, so the output contains the outputs of
-// the original network. With a target rate per layer the tolerance is searched by bisection; with
-// input compression a ReLU of the identity reduces the (positive) input first. The result keeps
-// the intervals beside the network, as this port's layers carry no interval offset. A set takes
-// regression lines; no verbose output or plots (CORA prints and plots them).
+// The network in normal form is a chain of layers (W, b, activation). Going through the activations
+// in order, the output range of every neuron (interval arithmetic from the set's box) is compared
+// with the buckets of the activation (its limits at -inf and inf for the static type, the neurons'
+// centers for the dynamic one): the neurons whose range lies within the tolerance of the first
+// bucket that holds it, in a bucket with at least two of them, are merged away. Their rows leave
+// this layer, their columns the next, and their output ranges, mapped by the next matrix, are added
+// to that layer as an interval d (the layer's approximation error). The set goes through the
+// reduced layer with its error interval, so the output contains the outputs of the original
+// network. With a target rate per layer the tolerance is searched by bisection; with input
+// compression a ReLU of the identity reduces the (positive) input first. Raises
+// Error::dimension_mismatch unless the set is a single zonotope of the input dimension,
+// Error::not_supported for an activation other than ReLU, sigmoid, tanh, exp or softplus.
 //
 // Syntax:
 //           reduce_network() - the reduction, e.g.
-//           ReducedNetwork R = nn.compute_reduced_network(X, options);
+//           R = nn.compute_reduced_network(X);
+//           R = nn.compute_reduced_network(X, options);
 //
 // Inputs:
-//           X - the input set
-//           options - bucket type, tolerance, rate, compression
+//           nn - the network, in normal form: a chain of ReLU, sigmoid or tanh layers
+//           X - the input set, a single zonotope of the network's input dimension
+//           options - ReduceOptions: bucket type, tolerance, rate, compression, searches, seed
 //
 // Outputs:
-//           R - network, error intervals, merged neurons, rates, and the output set
+//           R - the reduced network, the centers and radii of the error intervals of its layers,
+//             the neurons merged per layer, the rates of the neurons that stay, and the output set
 //
 // See also: cora/nn/neural_network/neural_network.h, network_forms.cpp, region_polys.cpp
 //
@@ -68,7 +71,7 @@ namespace {
 using Layer = NeuralNetwork::Layer;
 
 constexpr int kMaxSearches = 2000;
-/// CORA's default bucket width, and where the bisection of the tolerance ends (withinTol).
+/// The default bucket width, and where the bisection of the tolerance ends (within_tol).
 constexpr double kBucketWidth = 1e-2, kBisectionEnd = 1.0 / 1e10;
 
 
@@ -124,7 +127,7 @@ Zonotope aux_affine_set(const Chain &c, std::size_t j, const Zonotope &Z) {
     return Zonotope(center, G);
 }
 
-/// The zonotope after an activation, by CORA's regression lines (the line of the network class).
+/// The zonotope after an activation, by the regression lines (the line of the network class).
 Zonotope aux_act_set(Activation a, const Zonotope &Z) {
     if (a == Activation::identity) {
         return Z;
@@ -136,7 +139,7 @@ Zonotope aux_act_set(Activation a, const Zonotope &Z) {
     return act.evaluate(Z, options);
 }
 
-/// CORA's withinTol: absolute or relative distance at most tol.
+/// Whether a and b are within tol: absolute or relative distance at most tol.
 bool aux_within(double a, double b, double tol) {
     const double d = std::abs(a - b);
     return d <= tol || d / std::min(std::abs(a), std::abs(b)) <= tol ||
@@ -212,7 +215,7 @@ std::vector<double> aux_per_layer(const std::vector<double> &values, std::size_t
 // The reduction -----------------------------------------------------------------------------------
 
 /// The reduction of the chain in place, the set S through it: the merging of every activation
-/// that a layer follows (CORA's loop over k), then the rest of the layers.
+/// that a layer follows, then the rest of the layers.
 Zonotope aux_reduce(Chain &c, Zonotope S, const ReduceOptions &options, std::vector<double> tol,
                     const std::vector<double> &rate) {
     const std::size_t m = c.size();
@@ -320,7 +323,7 @@ std::vector<int64_t> aux_counts(const Chain &c) {
     return counts;
 }
 
-/// The identity chain of CORA's input compression: identity, ReLU, identity on n values.
+/// The identity chain of the input compression: identity, ReLU, identity on n values.
 Chain aux_compression_chain(const Tensor &like, int64_t n) {
     Chain c;
     const Tensor I = like.eye_like(n), zero = like.zeros_like({n});

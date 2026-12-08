@@ -9,11 +9,11 @@
 //           agent.save(path, with_buffer);
 //
 // Inputs:
-//           path - the file
+//           path - the file (any string)
 //           with_buffer - whether the buffer's rows are saved
 //
 // Outputs:
-//           (none) - the file
+//           -
 //
 // See also: load, cora/nn/rl/agent.h
 //

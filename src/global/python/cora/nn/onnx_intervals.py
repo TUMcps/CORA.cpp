@@ -17,9 +17,25 @@ are tight on small boxes (a cell of cctsdb_yolo's patch position, every input fi
 ones) and loose on wide ones.
 
 Syntax:
-          bounds = OnnxIntervals.load("net.onnx")  or OnnxIntervals(network), loaded in float64
-          lo_y, hi_y = bounds(lo, hi)              flat input box -> flat output enclosure
-          proven = excludes(lo_y, hi_y, polytopes) no output of the enclosure in A y <= b
+          bounds = OnnxIntervals.load(path)
+          bounds = OnnxIntervals(network)
+          lo_y, hi_y = bounds(lo, hi)
+          proven = excludes(lo_y, hi_y, polytopes)
+
+Inputs:
+          path - the ONNX file of the network, loaded in float64
+          network - an OnnxNetwork loaded in float64; any other dtype raises ValueError
+          lo - the lower end of the input box, flat float64 array (n)
+          hi - the upper end of the input box, flat float64 array (n)
+          lo_y - the lower end of the output box, flat float64 array (m)
+          hi_y - the upper end of the output box, flat float64 array (m)
+          polytopes - the unsafe polytopes [(A, b)], A y <= b
+
+Outputs:
+          lo_y - the lower end of the output enclosure, flat float64 array (m)
+          hi_y - the upper end of the output enclosure, flat float64 array (m)
+          proven - whether no output of the box [lo_y, hi_y] lies in a polytope: in each one a row
+            whose least value on the box, rounded down, is above 0
 
 See also: cora.nn.onnx_network, cora.nn.onnx_attack, cora.nn.verify, docs/nn_verification.md
 """

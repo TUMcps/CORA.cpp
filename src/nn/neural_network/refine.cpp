@@ -1,26 +1,31 @@
 // refine - raises the orders of the polynomials of the activations where the heuristic is large
 //
-// CORA's neuralNetwork/refine: after an evaluation each neuron has a heuristic, by default the
-// radius of its approximation error. The type "all" raises every refinable neuron by one (to at
-// most max_order); "layer" raises the layer whose heuristic has the largest 2-norm, among the
-// layers below max_order; "neuron" raises the neurons whose heuristic exceeds gamma times the
-// largest one, in the layer of that neuron. The heuristics "sensitivity", "both" and "random"
-// are not ported (a sensitivity of every layer, and a random draw that CORA.cpp cannot repeat).
-// order_pattern is CORA's getOrderPattern: the orders of the refinable layers' neurons, and
-// without orders resetApproxOrder's (all 1); the orders are an argument here, not a layer's state.
+// After an evaluation each neuron has a heuristic, by default the radius of its approximation
+// error. The type "all" raises every refinable neuron by one (to at most max_order); "layer" raises
+// the layer whose heuristic has the largest 2-norm, among the layers below max_order; "neuron"
+// raises the neurons whose heuristic exceeds gamma times the largest one, in the layer of that
+// neuron. The heuristics "sensitivity", "both" and "random" are not supported (a sensitivity of
+// every layer, and a random draw that cannot be repeated). order_pattern gives the orders of the
+// refinable layers' neurons, and without orders all 1; the orders are an argument, not a layer's
+// state. Raises Error::wrong_value if max_order is below 1.
 //
 // Syntax:
 //           pattern = nn.order_pattern(orders);
 //           orders = nn.refine(orders, nn.approx_errors(X));
+//           orders = nn.refine(orders, errors);
 //           orders = nn.refine(orders, errors, {.max_order = 4, .type = RefineType::neuron});
 //
 // Inputs:
-//           orders - per layer: none (order 1), one value, or one per neuron
-//           heuristic - per layer, one value per neuron (approx_errors)
-//           options - max_order (5), type (layer), heuristic (approx_error), gamma (0.1)
+//           nn - the network
+//           orders - the orders per layer: none (order 1), one value, or one per neuron
+//           errors - the approximation errors per layer, one value per neuron (approx_errors)
+//           X - the input set, a polynomial zonotope
+//           options - the RefineOptions: the maximal order max_order, what is refined (type), the
+//             heuristic and the factor gamma of the neuron type
 //
 // Outputs:
-//           orders - one entry per neuron of every layer
+//           pattern - the orders of the neurons of every refinable layer
+//           orders - the orders after the step, one entry per neuron of every layer
 //
 // See also: cora/nn/neural_network/neural_network.h, evaluate.cpp
 //

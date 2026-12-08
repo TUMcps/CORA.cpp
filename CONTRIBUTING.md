@@ -79,8 +79,9 @@ checks it for all of them (rules in `scripts/ci/layout.py`, tests in `tests/glob
        `<class>.cpp`, the same line. These two files also have the same `Syntax`, `Inputs` and `Outputs`: every way
        to build the class, with its conversions from other sets and its factories (`empty`, `origin`, `matrix`). The
        options of a conversion are in `conversions.cpp`. An abstract class has no `Syntax`.
-     - The first line says what the file is or does. It is no `<name> - the <name> of <Class>`, and neither it nor
-       a `///` comment describes the code as "CORA's ..." or "CORALean's ...": the provenance is in the
+     - The first line says what the file is or does. It is no `<name> - the <name> of <Class>`, an entry does
+       not only repeat the type (`x - a Tensor`), and neither the docstring nor a `///` comment
+       describes the code as "CORA's ..." or "CORALean's ...": the provenance is in the
        `CORA:` tags (and `// CORALean: <path>` for a statement that rests on a proof or a definition there)
        and in `docs/cora-differences.md`. The oracle and the `test_lean_*` tests are about CORALean.
      - `scripts/ci/docstring_unconverted.txt` lists the library files that do not follow these rules yet; a file

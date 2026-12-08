@@ -57,8 +57,7 @@ bool Stl::isequal(const Stl &other) const {
     case StlKind::or_:
         return (lhs().isequal(other.lhs()) && rhs().isequal(other.rhs())) ||
                (lhs().isequal(other.rhs()) && rhs().isequal(other.lhs()));
-    // 3. no such kind
-    // the windows compare by their bounds
+    // 3. the windows compare by their bounds
     case StlKind::finally:
     case StlKind::globally:
     case StlKind::next:
@@ -70,6 +69,7 @@ bool Stl::isequal(const Stl &other) const {
     case StlKind::not_:
         return lhs().isequal(other.lhs());
     }
+    // 4. no such kind
     CORA_FAIL(Error::report_to_dev, "isequal: an unknown formula kind");
 }
 

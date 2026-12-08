@@ -6,7 +6,11 @@
 // interval arithmetic's boxes as the layers' inputs (Gowal et al. 2019: an affine layer maps the
 // midpoint of the gradient by W^T and its radius by |W|^T). The weights are not updated (the
 // network is immutable here). propagate_bounds carries the bounds of one activation layer's input
-// through the layers to the next activation layer, where they meet the bounds stored there.
+// through the layers to the next activation layer, where they meet the bounds stored there. Raises
+// Error::dimension_mismatch if the points, the box or the gradients are not rows of the network's
+// sizes, Error::not_supported if the layers are no chain (residuals or skips; the gradients in the
+// weights need dense layers), and Error::wrong_value if propagate_bounds has no layer i or not one
+// bound per layer.
 //
 // Syntax:
 //           Tensor g = nn.backprop(x, grad_out);
@@ -14,10 +18,21 @@
 //           bounds = nn.propagate_bounds(bounds, i);
 //
 // Inputs:
-//           x, l, u - (B, in) points and box; grad_out, gl_out, gu_out - (B, out)
+//           nn - the network, a chain
+//           x - the points (B, in)
+//           grad_out - the gradient of the loss at the output of the network at x (B, out)
+//           l - the lower ends of the input boxes (B, in)
+//           u - the upper ends of the input boxes (B, in)
+//           gl_out - the lower bounds of the gradient at the output (B, out)
+//           gu_out - the upper bounds of the gradient at the output (B, out)
+//           bounds - the bounds of the inputs of the activation layers, one per layer
+//           i - the layer whose bounds are propagated
 //
 // Outputs:
-//           g, gl, gu - (B, in)
+//           g - the gradient of the loss at the input (B, in)
+//           gl - the lower bounds of the gradient at the input (B, in)
+//           gu - the upper bounds of the gradient at the input (B, in)
+//           bounds - the bounds after the propagation, per layer l and u (n) of its neurons
 //
 // See also: cora/nn/neural_network/neural_network.h, sensitivity.cpp
 //
@@ -146,7 +161,7 @@ std::pair<Tensor, Tensor> aux_backprop_interval_batch(const NeuralNetwork &nn, c
 
 // The bounds of a layer's input -------------------------------------------------------------------
 
-/// Whether the bounds count: they are set and without a NaN (CORA's isempty and isnan).
+/// Whether the bounds count: they are set and without a NaN.
 bool aux_has_bounds(const NnBounds &b) {
     return b.l.defined() && b.u.defined() && !b.l.isnan().any(0).item() &&
            !b.u.isnan().any(0).item();

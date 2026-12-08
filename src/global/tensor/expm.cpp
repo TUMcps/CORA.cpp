@@ -2,7 +2,7 @@
 //
 // Tensor::expm calls the backend: eigen uses Eigen's matrix exponential, libtorch matrix_exp (with
 // a hand-written backward pass for the backend option ",custom_backward"), and lean raises
-// Error::special_error, since CORALean's exponential is an interval Taylor series that no point
+// Error::special_error, since the oracle's exponential is an interval Taylor series that no point
 // function reproduces. A backend that does not override it gets this default, derived::expm: the
 // scaling and squaring of Higham's method with a Pade approximant of degree 13.
 //

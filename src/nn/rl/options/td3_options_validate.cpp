@@ -1,16 +1,17 @@
 // td3_options_validate - the checks of the options of a TD3 agent
 //
-// Those of AgentOptions, then the smoothing of the target and the policy delay.
+// Those of AgentOptions, then Error::out_of_domain if the noise or the clip of the target is
+// negative or the policy delay is below 1.
 //
 // Syntax:
 //           td3_options_validate() - Td3Options::validate, e.g.
 //           options.validate();
 //
 // Inputs:
-//           options - Td3Options
+//           options - the Td3Options
 //
 // Outputs:
-//           (none) - raises for options out of their range
+//           -
 //
 // See also: agent_options_validate, cora/nn/rl/options.h
 //

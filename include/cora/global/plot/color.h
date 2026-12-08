@@ -1,10 +1,35 @@
-// color - CORA's colors, as MATLAB CORA's CORAcolor
+// color - an RGB color of the plots, and the named colors of the CORA scheme
+//
+// A color is three components in [0, 1]. A name converts to a color implicitly, so that options
+// read `{.color = "CORA:red"}`. The names are "CORA:<name>" with <name> one of reachSet, next,
+// initialSet, finalSet, simulations, unsafe, unsafeLight, safe, invariant, highlight1, highlight2,
+// the palette names blue, red, yellow, purple, green, light-blue, dark-red or their numbers color1
+// ... color7. A name may end in ":light" or ":dark".
 //
 // Syntax:
-//           Color c = cora_color("CORA:reachSet");
+//           Color c;
+//           Color c(r, g, b);
 //           Color c = "CORA:red";
-//           Color c(0.2, 0.4,
-//             0.8);
+//           Color c = cora_color(identifier);
+//           Color c = cora_color(identifier, num_colors);
+//           Color c = cora_color(identifier, num_colors, cidx);
+//           Color c = cora_color(identifier, num_colors, cidx, alpha);
+//           std::string h = c.hex();
+//
+// Inputs:
+//           r - the red component in [0, 1]
+//           g - the green component in [0, 1]
+//           b - the blue component in [0, 1]
+//           identifier - the name of a color, "CORA:<name>" or "CORA:<name>:light" or
+//             "CORA:<name>:dark"
+//           num_colors - the number of shades of "CORA:reachSet" (default 1)
+//           cidx - the shade of "CORA:reachSet" or the palette index of "CORA:next" (default 1)
+//           alpha - the share of the color in the mix with white (":light") or black (":dark")
+//             (default 0.2)
+//
+// Outputs:
+//           c - the color; black without arguments
+//           h - the color as "#rrggbb"
 //
 // See also: cora/global/plot/plot.h
 

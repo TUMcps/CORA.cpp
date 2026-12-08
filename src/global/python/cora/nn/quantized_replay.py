@@ -19,12 +19,28 @@ onnxruntime between them, in segments. Exact on a CPU of exact products (VNNI: c
 probe); where this CPU's products saturate itself, its onnxruntime is the AVX2 replay already.
 
 Syntax:
-          replay = Avx2Replay.of("net.onnx")     None: no fused product may saturate on AVX2
-          outputs = replay.run({"input": x})     as InferenceSession.run(None, feeds)
+          replay = Avx2Replay.of(onnx_path)
+          replay = Avx2Replay.of(onnx_path, threads)
+          outputs = replay.run(feeds)
+          other = replay.surrogate(network)
+          other = replay.surrogate(network, budget)
+
+Inputs:
+          onnx_path - the ONNX file of the network, .onnx or .onnx.gz
+          threads - the threads of the products (default 12)
+          feeds - the inputs by name, {"input": x}, as InferenceSession.run(None, feeds) takes them
+          network - the OnnxNetwork of the file
+          budget - the pair evaluations per sample up to which a product keeps its saturation in
+            the surrogate (default SURROGATE_PAIRS)
 
 Outputs:
-          NotImplementedError from of: a fused product that may saturate but that the replay
-          does not emulate (int8 activations, groups, per-column weight zero points)
+          replay - the replay, or None if the graph has no quantized operation, no fused product
+            may saturate on AVX2, or this CPU's own products saturate; of raises
+            NotImplementedError for a fused product that may saturate but that the replay does not
+            emulate (int8 activations, groups, per-column weight zero points)
+          outputs - the outputs of the graph, a list as InferenceSession.run(None, feeds) gives
+          other - a copy of network whose float products add the saturation of their pairs on AVX2,
+            differentiable
 
 See also: cora.nn.counterexample, cora.nn.onnx_attack
 """

@@ -6,28 +6,35 @@
 // regression fit whose error radius is below a tolerance: it walks from l_max up to u_max by
 // halving the region's upper end until the order-k fit is accurate enough (trying lower orders on
 // the region found, down to a constant), then from u_max down by halving the lower end, and
-// closes the two outer regions with the given polynomials. No progress is printed (CORA prints
-// percentages).
+// closes the two outer regions with the given polynomials. No progress is printed. Raises
+// Error::wrong_value unless tol > 0, order >= 1, l_max < u_max, the radii are not negative and the
+// outer polynomials are given, and Error::not_converged if no region reaches the tolerance.
 //
 // Syntax:
 //           region_polys() - the buckets and regions, e.g.
-//           buckets = NeuralNetwork::merge_buckets(Activation::sigmoid);
-//           regions = NeuralNetwork::find_region_polys(a, tol, order, l_max, u_max, ...);
+//           buckets = NeuralNetwork::merge_buckets(activation);
+//           regions = NeuralNetwork::find_region_polys(activation, tol, order, l_max, u_max,
+//             p_start, d_start, p_end, d_end);
 //
 // Inputs:
 //           activation - the layer's function
 //           tol - the error below which a region's polynomial is taken
 //           order - the order of the polynomials, at least 1
-//           l_max, u_max - the domain between the outer regions
-//           pS, dS, pE, dE - the polynomials (highest power first) and radii of the outer regions
+//           l_max - the lower end of the domain between the outer regions
+//           u_max - the upper end of the domain between the outer regions
+//           p_start - the polynomial of the outer region below l_max (highest power first)
+//           d_start - the error radius of that region
+//           p_end - the polynomial of the outer region above u_max (highest power first)
+//           d_end - the error radius of that region
 //
 // Outputs:
-//           buckets - the finite limits
-//           regions - sorted by their lower end, each with p and d
+//           buckets - the finite values of the activation at -inf and inf
+//           regions - the regions sorted by their lower end, each with the polynomial p and the
+//             error radius d
 //
 // See also: cora/nn/neural_network/neural_network.h, priv_activation_poly.h
 //
-// References: none (CORA's methods, no paper's algorithm)
+// References: none (methods of the toolbox, no paper's algorithm)
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       23-November-2026
@@ -62,7 +69,7 @@ namespace {
 
 constexpr double kInfinity = std::numeric_limits<double>::infinity();
 
-/// The polynomial of the regression fit of the order over [l, u], with CORA's error.
+/// The polynomial of the regression fit of the order over [l, u], with its error.
 PrivApprox aux_fit(Activation a, double l, double u, int order) {
     return priv_approx_poly(a, l, u, order, PolyMethod::regression);
 }
@@ -87,7 +94,7 @@ void aux_check_inputs(double tol, int order, double l_max, double u_max, double 
 // The regions -------------------------------------------------------------------------------------
 
 /// The region from l upward: the upper end is halved until the fit of the order is within tol, then
-/// a lower order on the region, down to a constant, while it stays within tol (CORA's).
+/// a lower order on the region, down to a constant, while it stays within tol.
 RegionPoly aux_region_from_below(Activation activation, double tol, int order, double l, double u) {
     double u_i = u, d = kInfinity;
     std::vector<double> p{0.0, 0.0};
