@@ -99,7 +99,7 @@ def _function(name, expr):
 
 
 def _torch():
-    if not current_backend().startswith("torch"):
+    if current_backend() != "torch":
         return None
     import torch
     return torch

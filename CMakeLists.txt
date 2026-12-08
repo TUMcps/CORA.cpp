@@ -74,6 +74,7 @@ option(CORACPP_VENV "Create .venv and pip install CORACPP_VENV_REQUIREMENTS into
 set(CORACPP_VENV_REQUIREMENTS "scripts/requirements-python-torch.txt" CACHE STRING "The requirements file the virtual environment gets")
 set(CORACPP_VENV_TORCH_INDEX "https://download.pytorch.org/whl/cpu" CACHE STRING "Where pip gets torch for the virtual environment (.../whl/cu126 for CUDA)")
 set(CORACPP_PYTHON AUTO CACHE STRING "The Python package: AUTO (if Python.h and numpy are there), ON, OFF")
+set(CORACPP_TEST_BACKEND_SOURCES "" CACHE STRING "Sources of backends to test (docs/backend.md): compiled into the two tests that every backend must pass, which take the backends by name")
 set(CORACPP_TORCH_DIR "" CACHE PATH "The torch package directory (default: that of the Python found)")
 set(CORACPP_TORCH_ABI "" CACHE STRING "The C++11 ABI of that torch, 0 or 1 (default: asked of the Python)")
 
@@ -246,6 +247,10 @@ foreach(source IN LISTS test_sources)
   endif()
   cora_executable(${name} "${source}" "tests/${folder}")
   target_include_directories(${name} PRIVATE "${CMAKE_SOURCE_DIR}/tests" "${CMAKE_SOURCE_DIR}/src")
+  # the two tests that every backend must pass also hold the sources of the backends under test
+  if(name STREQUAL "test_tensor_equivalence" OR name STREQUAL "test_tensor_overrides")
+    target_sources(${name} PRIVATE ${CORACPP_TEST_BACKEND_SOURCES})
+  endif()
   # a test on the data of the benchmarks reads it as the benchmark programs do
   file(READ "${source}" benchmark_text)
   if(benchmark_text MATCHES "benchmark_(data|run)\\.h")

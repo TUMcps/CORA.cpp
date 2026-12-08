@@ -245,6 +245,7 @@ T *aux_scratch(int64_t count) {
 
 /// Makes Eigen tensors from host numbers, on the CPU only.
 struct EigenBackend : Tensor::Backend {
+    uint8_t id() const override { return backend_id::eigen; }
     std::string name() const override { return "eigen"; }
     Tensor::Ptr make(const std::vector<double> &data, const Shape &shape, const std::string &device,
                      DType dtype) const override {
@@ -603,7 +604,16 @@ template Tensor::Ptr abs_sum_rows(const HostTensor<float> &);
 
 // Conversion --------------------------------------------------------------------------------------
 
-std::shared_ptr<const Tensor::Backend> eigen_backend() { return std::make_shared<EigenBackend>(); }
+std::shared_ptr<const Tensor::Backend> eigen_backend(const BackendSpec &spec) {
+    if (!spec.device.empty() || !spec.options.empty()) {
+        CORA_FAIL(Error::wrong_value, "the eigen backend has no device or options: use 'eigen'");
+    }
+    return std::make_shared<EigenBackend>();
+}
+
+BackendDoc eigen_doc() {
+    return {"the Eigen library on the CPU, float64 and float32", {"cpu"}, {}};
+}
 
 Tensor from_eigen(const Eigen::MatrixXd &m) {
     auto t = H<double>::make(Shape{m.rows(), m.cols()}, backend_id::eigen);

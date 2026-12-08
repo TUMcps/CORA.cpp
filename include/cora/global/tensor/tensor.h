@@ -179,9 +179,11 @@ enum class DType : uint8_t {
 /// "float64" or "float32".
 const char *dtype_name(DType dtype);
 
-/// Where the entries live: the CPU, or CUDA device `index`.
+/// Where the entries live: the CPU, CUDA device `index`, or a device of a type that a backend
+/// made with device_type(name) ("npu:1"). A Device is two bytes, compared and copied as cheaply as
+/// an integer.
 struct Device {
-    /// The kind of device.
+    /// The kind of device: the two built-in ones, then the values that device_type hands out.
     enum class Type : uint8_t {
         /// The CPU.
         cpu,
@@ -190,14 +192,24 @@ struct Device {
     };
     /// The kind of the device.
     Type type = Type::cpu;
-    /// The index of the CUDA device.
+    /// The index of the device among those of its type.
     int8_t index = 0;
 
-    /// The name of the device: "cpu", "cuda:0", ...
+    /// The name of the device: "cpu", "cuda:0", "npu" (index 0) or "npu:1".
     std::string name() const;
     friend bool operator==(Device a, Device b) { return a.type == b.type && a.index == b.index; }
     friend bool operator!=(Device a, Device b) { return !(a == b); }
 };
+
+
+/// The device type of a name, made on its first use: a backend defines the device types of its own
+/// by name ("npu"), and the same name gives the same type everywhere. "cpu" and "cuda" give the
+/// built-in types. A name is letters, digits and '_', starting with a letter; at most 256 exist.
+Device::Type device_type(const std::string &name);
+
+/// The device of a name: "" or "cpu", "gpu" or "cuda" (device 0), "cuda:1", or a device type made
+/// with device_type, "npu" or "npu:1". An unknown name raises Error::wrong_value.
+Device parse_device(const std::string &name);
 
 
 // Operation Table ---------------------------------------------------------------------------------
@@ -453,7 +465,8 @@ class Tensor {
         DType dtype;
         /// The device that the entries live on.
         Device device;
-        uint8_t backend; ///< the backend's id (backend_id), for the operand checks
+        /// The id of the backend (Backend::id), which the operand checks compare.
+        uint8_t backend;
 
         /// A shared pointer to this implementation.
         Ptr self() const { return shared_from_this(); }
@@ -605,10 +618,15 @@ class Tensor {
 
     // The backend factory -------------------------------------------------------------------------
 
-    /// Makes the tensors of one backend from host numbers.
+    /// Makes the tensors of one backend from host numbers. A backend is registered by name
+    /// (backend_registry.h); the registry makes it from a spec and tells it its id.
     struct Backend {
         /// Deletes a backend through a pointer to the base.
         virtual ~Backend() = default;
+
+        /// The id that the registry gave the backend (BackendSpec::id): the `backend` of every
+        /// tensor it makes. The built-in backends have the ids of backend_id.
+        virtual uint8_t id() const = 0;
 
         /// The name of the backend.
         virtual std::string name() const = 0;
@@ -714,7 +732,7 @@ class Tensor {
 
     /// The device of the tensor.
     Device device_id() const { return impl_->device; }
-    /// The backend's name: "eigen", "lean" or "torch".
+    /// The name that the tensor's backend is registered under ("eigen", "lean", "torch", ...).
     const char *backend_name() const;
     /// Whether matmul sums as Eigen's dense kernels do (the Eigen backend), so that a host loop
     /// can reproduce a product bit for bit.
@@ -1203,7 +1221,8 @@ class Tensor {
     Ptr impl_;
 };
 
-/// The backend ids of Impl::backend.
+/// The ids of the built-in backends, which the registry hands out first, in this order; other code
+/// asks a tensor for its backend_name(). Id 2 stays reserved for torch without libtorch.
 namespace backend_id {
 /// The id of the Eigen backend.
 inline constexpr uint8_t eigen = 0;
@@ -1216,9 +1235,8 @@ inline constexpr uint8_t torch = 2;
 
 // Backend Selection -------------------------------------------------------------------------------
 
-/// The backend of `spec`: "eigen", "lean", "torch" (CPU), "torch:cuda" or "torch:cuda:1", the
-/// torch ones with an optional ",custom_backward" (the hand-written backward pass of the matrix
-/// exponential). The same spec gives the same backend object.
+/// The backend of `spec`, name[:device][,option]...: "eigen", "lean", "torch", "torch:cuda:1,tf32",
+/// or any name that register_backend registered. The same spec gives the same backend object.
 const Tensor::Backend &backend(const std::string &spec);
 
 /// This thread's backend for new tensors: its innermost BackendScope, else the process default.

@@ -7,9 +7,10 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
+#include "cora/global/tensor/backend_registry.h"
 #include "cora/global/tensor/tensor.h"
 #include "global/tensor/derived.h"
-#include "global/tensor/private/priv_backend_name.h"
+#include "global/tensor/private/priv_device_types.h"
 #include "global/tensor/private/priv_text.h"
 
 #ifdef CORACPP_TORCH
@@ -45,9 +46,15 @@ void Shape::aux_too_many_axes() {
 // Last update:   23-November-2026
 // Reviewed:      ---
 
-/// The name of the device: "cpu", "cuda:0", ...
+/// The name of the device: "cpu", "cuda:0", "npu" (index 0) or "npu:1".
 std::string Device::name() const {
-    return type == Type::cpu ? "cpu" : "cuda:" + std::to_string(index);
+    if (type == Type::cpu) {
+        return "cpu";
+    }
+    if (type == Type::cuda) {
+        return "cuda:" + std::to_string(index);
+    }
+    return priv_device_type_name(type) + (index == 0 ? "" : ":" + std::to_string(index));
 }
 
 
@@ -103,8 +110,8 @@ int64_t Tensor::size(int axis) const { return impl_->shape[detail::axis_of(axis,
 // Last update:   23-November-2026
 // Reviewed:      ---
 
-/// The backend's name: "eigen", "lean" or "torch".
-const char *Tensor::backend_name() const { return priv_backend_name(impl_->backend); }
+/// The name that the tensor's backend is registered under ("eigen", "lean", "torch", ...).
+const char *Tensor::backend_name() const { return backend_name_of(impl_->backend); }
 
 
 // ====================================  products_as_eigen  =================================== //
