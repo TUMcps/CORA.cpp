@@ -1,17 +1,27 @@
-// variables - the variables of NonlinDASys
+// variables - the variables of the expressions of f and g at points or over boxes
+//
+// The variables of the expressions are z = (x, y, u): the n states, then the p algebraic variables,
+// then the m inputs. Each variable is the row of one entry over the N points, as a column (N, 1);
+// one input column is repeated for all points.
 //
 // Syntax:
-//           res = N.variables(x, y, u);
+//           z = sys.variables(x, y, u);
+//           z = sys.variables(X, Y, U);
 //
 // Inputs:
-//           x - a Tensor
-//           y - a Tensor
-//           u - a Tensor
+//           sys - a differential-algebraic system with n states, m inputs and p algebraic variables
+//           x - the states, N points as columns (n, N)
+//           y - the algebraic variables, N columns (p, N)
+//           u - the inputs, N columns (m, N) or one column (m, 1); unused without inputs
+//           X - the box of the states, bounds (n, N)
+//           Y - the box of the algebraic variables, bounds (p, N)
+//           U - the box of the inputs, bounds (m, N) or (m, 1)
 //
 // Outputs:
-//           res - a std::vector<Tensor>
+//           z - n + p + m values (N, 1), one per variable; n + p + m ranges with bounds (N, 1) for
+//             boxes
 //
-// See also: nonlin_das_sys
+// See also: dynamics_columns, hessian_enclosure
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
@@ -65,8 +75,7 @@ std::vector<Tensor> NonlinDASys::variables(const Tensor &x, const Tensor &y,
     if (m_ == 0) {
         return z;
     }
-    // 4. those of the inputs, a single column for every point
-    // a single input column serves every point
+    // 4. those of the inputs; a single input column serves every point
     for (Tensor &column : variable_columns(aux_broadcast(u, x.shape()[1]))) {
         z.push_back(std::move(column));
     }

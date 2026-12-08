@@ -1,16 +1,23 @@
-// hybrid_automaton - the constructor of a hybrid automaton, as CORA's hybridAutomaton(name, loc)
+// hybrid_automaton - the constructor of a hybrid automaton
+//
+//           x' = f_l(x, u) in location l while x in inv_l;   x+ = reset(x) when x in a guard
+//
+// The constructor checks that the locations share the number of states and that every transition
+// targets one of them. Raises Error::wrong_input_in_constructor for no location, for a location
+// with another number of states than the first, and for a target without a location.
 //
 // Syntax:
 //           HybridAutomaton HA(name, locations);
 //
 // Inputs:
-//           name - the name of the automaton
-//           locations - its locations, numbered from 0 in this order
+//           name - the name of the automaton, any string
+//           locations - its locations, numbered from 0 in this order; they share the number of
+//             states, and every transition targets one of them
 //
 // Outputs:
-//           HA - the automaton
+//           HA - the hybrid automaton of these locations
 //
-// See also: Location, reach
+// See also: hybrid_automaton.h, reach.cpp
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026

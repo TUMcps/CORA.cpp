@@ -1382,7 +1382,8 @@ inline constexpr const char *HomogeneousSolution_time_point =
 
 // HybridAutomaton
 inline constexpr const char *HybridAutomaton =
-    "A hybrid automaton of linear locations, as CORA's hybridAutomaton.";
+    "A hybrid automaton: locations with a flow, an invariant and the transitions that leave "
+    "them.";
 
 // HybridAutomaton_HybridAutomaton
 inline constexpr const char *HybridAutomaton_HybridAutomaton =
@@ -1391,13 +1392,13 @@ inline constexpr const char *HybridAutomaton_HybridAutomaton =
 
 // HybridAutomaton_best_initial_location
 inline constexpr const char *HybridAutomaton_best_initial_location =
-    "The location to simulate the run x (K, n) from (CORA's bestInitialMode): of those whose "
-    "invariant holds x(0), the one whose flow follows the run best.";
+    "The location to simulate the run x (K, n) from: of those whose invariant holds x(0), the "
+    "one whose flow follows the run best.";
 
 // HybridAutomaton_identify
 inline constexpr const char *HybridAutomaton_identify =
-    "The automaton fit to trajectories (CORA's identify): locations of the clusters of local "
-    "affine models, invariants and guards from the observed switches and jumps.";
+    "The automaton fit to trajectories: locations of the clusters of local affine models, "
+    "invariants and guards from the observed switches and jumps.";
 
 // HybridAutomaton_locations
 inline constexpr const char *HybridAutomaton_locations = "The locations of the automaton.";
@@ -1412,13 +1413,13 @@ inline constexpr const char *HybridAutomaton_reach =
 
 // HybridAutomaton_simulate
 inline constexpr const char *HybridAutomaton_simulate =
-    "Runs of the automaton (CORA's simulate): the flows recorded at the multiples of the time "
-    "step, the jumps where a run leaves its invariant through a guard.";
+    "Runs of the automaton: the flows recorded at the multiples of the time step, the jumps "
+    "where a run leaves its invariant through a guard.";
 
 // HybridReachSet
 inline constexpr const char *HybridReachSet =
-    "What reach returns (CORA's R and res): the branches in the order they were computed, and "
-    "whether every specification held; reach stops at the first violation.";
+    "What reach returns: the branches in the order they were computed, and whether every "
+    "specification held; reach stops at the first violation.";
 
 // HybridReachSet_branches
 inline constexpr const char *HybridReachSet_branches =
@@ -2209,29 +2210,27 @@ inline constexpr const char *LinearSys_verify =
 
 // Linearized
 inline constexpr const char *Linearized =
-    "The affine system of a step (CORA's linearize: linsys, linParams and linError): x' = A x "
-    "+ u with u in U + u_const, expanded at (x_star, u_star).";
+    "The affine system of a step: x' = A x + u with u in U + u_const, expanded at (x_star, "
+    "u_star).";
 
 // Linearized_U
-inline constexpr const char *Linearized_U =
-    "B (U - u_star) without its center (CORA's linParams.U)";
+inline constexpr const char *Linearized_U = "B (U - u_star) without its center";
 
 // Linearized_f0
-inline constexpr const char *Linearized_f0 = "f at the expansion point (n) (CORA's f0)";
+inline constexpr const char *Linearized_f0 = "f at the expansion point (n)";
 
 // Linearized_sys
 inline constexpr const char *Linearized_sys =
     "x' = A x with the input u in the state space (B = I)";
 
 // Linearized_u_const
-inline constexpr const char *Linearized_u_const =
-    "f0 plus that center (n) (CORA's linParams.uTrans)";
+inline constexpr const char *Linearized_u_const = "f0 plus that center (n)";
 
 // Linearized_u_star
-inline constexpr const char *Linearized_u_star = "the expansion input (m) (CORA's p.u)";
+inline constexpr const char *Linearized_u_star = "the expansion input (m)";
 
 // Linearized_x_star
-inline constexpr const char *Linearized_x_star = "the expansion point (n) (CORA's p.x)";
+inline constexpr const char *Linearized_x_star = "the expansion point (n)";
 
 // Location
 inline constexpr const char *Location =
@@ -2299,9 +2298,9 @@ inline constexpr const char *NeurNetContrSys_simulate =
 
 // NeurNetContrSys_verify
 inline constexpr const char *NeurNetContrSys_verify =
-    "CORA's verify: random simulations, a violating one is reached from its start (FALSIFIED "
-    "if that reach does not verify), else the whole set is reached with the specifications, "
-    "and split as `split` says if that does not verify (VERIFIED if every piece does).";
+    "Random simulations, a violating one is reached from its start (FALSIFIED if that reach "
+    "does not verify), else the whole set is reached with the specifications, and split as "
+    "`split` says if that does not verify (VERIFIED if every piece does).";
 
 // NeuralNetwork
 inline constexpr const char *NeuralNetwork =
@@ -2419,9 +2418,8 @@ inline constexpr const char *NonlinDASys_NonlinDASys =
 
 // NonlinDASys_consistent_initial_state
 inline constexpr const char *NonlinDASys_consistent_initial_state =
-    "The algebraic variables y with g(x0, y, u0) = 0 by Newton's method from y0 (CORA's "
-    "consistentInitialState): the end point is the last Newton step, taken when its 2-norm is "
-    "below 1e-10.";
+    "The algebraic variables y with g(x0, y, u0) = 0 by Newton's method from y0: the end "
+    "point is the last Newton step, taken when its 2-norm is below 1e-10.";
 
 // NonlinDASys_constraint_dim
 inline constexpr const char *NonlinDASys_constraint_dim = "The number p of constraints.";
@@ -2436,8 +2434,7 @@ inline constexpr const char *NonlinDASys_input_dim = "The number m of inputs.";
 inline constexpr const char *NonlinDASys_reach =
     "The reachable sets from problem.initial_set with the piecewise constant inputs "
     "problem.input (a row per step), the input set and the guess y0_guess; the Lagrange "
-    "remainder of a decomposition (CORA's options.index) is that of its parts. `algebraic` is "
-    "per step.";
+    "remainder of a decomposition is that of its parts. `algebraic` is per step.";
 
 // NonlinDASys_simulate
 inline constexpr const char *NonlinDASys_simulate =
@@ -2449,7 +2446,7 @@ inline constexpr const char *NonlinDASys_simulate =
 // NonlinDASys_steady_state
 inline constexpr const char *NonlinDASys_steady_state =
     "The state and the algebraic variables with f = 0 and g = 0 at u0 by Newton's method on "
-    "the stacked system from (x0, y0) (CORA's steadyState).";
+    "the stacked system from (x0, y0).";
 
 // NonlinearARX
 inline constexpr const char *NonlinearARX =
@@ -2462,9 +2459,8 @@ inline constexpr const char *NonlinearARX_NonlinearARX =
 // NonlinearARX_compute_go
 inline constexpr const char *NonlinearARX_compute_go =
     "The GO model of `steps` time points of the model linearized along the run from y0 (p, q) "
-    "under u (K, m) (CORA's computeGO): C, D as LinearARX::compute_go, E (K, K, q, q) and F "
-    "(K, K, p q, q) the maps of the linearization errors l(j), the nominal outputs y (1, K, "
-    "q).";
+    "under u (K, m): C, D as LinearARX::compute_go, E (K, K, q, q) and F (K, K, p q, q) the "
+    "maps of the linearization errors l(j), the nominal outputs y (1, K, q).";
 
 // NonlinearARX_dim
 inline constexpr const char *NonlinearARX_dim = "The window p q of past outputs.";
@@ -2480,30 +2476,29 @@ inline constexpr const char *NonlinearARX_input_dim = "The number m of inputs.";
 
 // NonlinearARX_next_output
 inline constexpr const char *NonlinearARX_next_output =
-    "f at the rows of windows (N, p q) and inputs (N, (p + 1) m) (CORA's mFile): (N, q).";
+    "f at the rows of windows (N, p q) and inputs (N, (p + 1) m): (N, q).";
 
 // NonlinearARX_nonlinear_sys_dt
 inline constexpr const char *NonlinearARX_nonlinear_sys_dt =
-    "The model as a NonlinearSysDT (CORA's nonlinearSysDT): the state is the window, the "
-    "input the p + 1 latest inputs, x+ = [the window without its oldest output; f(x, u)].";
+    "The model as a NonlinearSysDT: the state is the window, the input the p + 1 latest "
+    "inputs, x+ = [the window without its oldest output; f(x, u)].";
 
 // NonlinearARX_order
-inline constexpr const char *NonlinearARX_order = "The order p of the model (CORA's n_p).";
+inline constexpr const char *NonlinearARX_order = "The order p of the model.";
 
 // NonlinearARX_output_dim
 inline constexpr const char *NonlinearARX_output_dim = "The number q of outputs.";
 
 // NonlinearARX_reach
 inline constexpr const char *NonlinearARX_reach =
-    "The reachable outputs (CORA's reach): the window of the first p outputs "
-    "problem.initial_set (p q) under u_nom + U, by the reach of the state-space form [window; "
-    "u(k-p..k-1)] with the input u(k), linearized at every step (NonlinearSysDT::post): the "
-    "outputs, in time_point.";
+    "The reachable outputs: the window of the first p outputs problem.initial_set (p q) under "
+    "u_nom + U, by the reach of the state-space form [window; u(k-p..k-1)] with the input "
+    "u(k), linearized at every step (NonlinearSysDT::post): the outputs, in time_point.";
 
 // NonlinearARX_simulate
 inline constexpr const char *NonlinearARX_simulate =
     "Runs from the first p outputs y0 (M, p, q) (or (p, q)) over t_final / time_step steps "
-    "under the inputs u ((m), (K, m) or (M, K, m), K = steps + 1) (CORA's simulate): u and y.";
+    "under the inputs u ((m), (K, m) or (M, K, m), K = steps + 1): u and y.";
 
 // NonlinearARX_time_step
 inline constexpr const char *NonlinearARX_time_step = "The sampling time of the model.";
@@ -2511,7 +2506,7 @@ inline constexpr const char *NonlinearARX_time_step = "The sampling time of the 
 // NonlinearStep
 inline constexpr const char *NonlinearStep =
     "One step of reach: the set over the step and at its end, and the linearization error "
-    "that the next step starts from (CORA's Rnext.ti, Rnext.tp.set and Rnext.tp.error).";
+    "that the next step starts from.";
 
 // NonlinearStep_error
 inline constexpr const char *NonlinearStep_error = "The linearization error.";
@@ -2541,10 +2536,10 @@ inline constexpr const char *NonlinearSysDT_input_dim = "The number m of inputs.
 
 // NonlinearSysDT_next_state
 inline constexpr const char *NonlinearSysDT_next_state =
-    "f at x and the input u (CORA's mFile): rows (N, n) and (N, m) or (m), or vectors.";
+    "f at x and the input u: rows (N, n) and (N, m) or (m), or vectors.";
 
 // NonlinearSysDT_output
-inline constexpr const char *NonlinearSysDT_output = "g at x and u (CORA's out_mFile).";
+inline constexpr const char *NonlinearSysDT_output = "g at x and u.";
 
 // NonlinearSysDT_output_dim
 inline constexpr const char *NonlinearSysDT_output_dim = "The number p of outputs.";
@@ -2552,26 +2547,25 @@ inline constexpr const char *NonlinearSysDT_output_dim = "The number p of output
 // NonlinearSysDT_output_set
 inline constexpr const char *NonlinearSysDT_output_set =
     "The output sets of the reachable sets R of `problem`: time_point[k] the outputs at the "
-    "states time_point[k], error[k] their errors (CORA's outputSet at every time point; the "
-    "states themselves and no error if alg.compute_output_set is off).";
+    "states time_point[k], error[k] their errors (the states themselves and no error if "
+    "alg.compute_output_set is off).";
 
 // NonlinearSysDT_post
 inline constexpr const char *NonlinearSysDT_post =
-    "The step from R with the input set U (CORA's post and linReach): linearized at the "
-    "center of R; the set after the step, reduced, and the error that was added (CORA's Rnext "
-    "and Verror.L_x): auto [X, error] = sys.post(R, U, alg).";
+    "The step from R with the input set U: linearized at the center of R; the set after the "
+    "step, reduced, and the error that was added: auto [X, error] = sys.post(R, U, alg).";
 
 // NonlinearSysDT_reach
 inline constexpr const char *NonlinearSysDT_reach =
     "The reachable states from problem.initial_set under problem.input_set at the times "
     "k*time_step, k = 0..t_final/time_step: time_point, with the errors of the linearization "
-    "in `error` (CORA's Verror.L_x, the first being 0); the outputs are output_set(R, ...).";
+    "in `error`; the outputs are output_set(R, ...).";
 
 // NonlinearSysDT_simulate
 inline constexpr const char *NonlinearSysDT_simulate =
     "The trajectories from the rows of initial_state (N, n) under a constant input or the "
-    "signal input_signal (CORA's u), at the times k*time_step; t_final is a multiple of the "
-    "sampling time. With problem.with_output also the outputs y(k).";
+    "signal input_signal, at the times k*time_step; t_final is a multiple of the sampling "
+    "time. With problem.with_output also the outputs y(k).";
 
 // NonlinearSysDT_time_step
 inline constexpr const char *NonlinearSysDT_time_step = "The sampling time of the system.";
@@ -2585,19 +2579,19 @@ inline constexpr const char *NonlinearSys_dim = "The number n of states.";
 
 // NonlinearSys_init_reach
 inline constexpr const char *NonlinearSys_init_reach =
-    "The first step of reach from R0 (CORA's initReach); post continues from it.";
+    "The first step of reach from R0; post continues from it.";
 
 // NonlinearSys_input_dim
 inline constexpr const char *NonlinearSys_input_dim = "The number m of inputs.";
 
 // NonlinearSys_linearize
 inline constexpr const char *NonlinearSys_linearize =
-    "The affine system of a step from R with the input set U (CORA's linearize): expanded at "
-    "the center of R moved by half a step of the flow, and at the center of U.";
+    "The affine system of a step from R with the input set U: expanded at the center of R "
+    "moved by half a step of the flow, and at the center of U.";
 
 // NonlinearSys_post
 inline constexpr const char *NonlinearSys_post =
-    "The step after `step` (CORA's post): as init_reach, then both sets are reduced.";
+    "The step after `step`: as init_reach, then both sets are reduced.";
 
 // NonlinearSys_reach
 inline constexpr const char *NonlinearSys_reach =

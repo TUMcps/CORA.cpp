@@ -1,9 +1,31 @@
-// nonlinear_sys_dt - the constructors of NonlinearSysDT
+// nonlinear_sys_dt - the constructors of the discrete-time nonlinear system
+//
+//           x(k+1) = f(x(k), u(k)),   y(k) = g(x(k), u(k))
 //
 // The step map f and the output equation g are two NonlinearSys (the second with r components), so
-// their derivatives are those of the continuous class. Without an output equation, y = x.
+// their derivatives are those of the continuous class. Without an output equation, y = x. Raises
+// Error::wrong_input_in_constructor if dt is not positive and finite, and by the NonlinearSys
+// constructors for the dimensions and the number of components of f and g.
 //
-// See also: cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h, reach.cpp
+// Syntax:
+//           NonlinearSysDT sys(f, n, dt);
+//           NonlinearSysDT sys(f, n, m, dt);
+//           NonlinearSysDT sys(f, n, m, dt, g, r);
+//
+// Inputs:
+//           f - the dynamics, written on symbolic states x[0..n-1] and inputs u[0..m-1]: f(x), or
+//             f(x, u) returning one expression per state
+//           n - the number of states
+//           m - the number of inputs
+//           dt - the sampling time, positive and finite
+//           g - the output equation g(x, u), returning one expression per output
+//           r - the number of outputs
+//
+// Outputs:
+//           sys - the discrete-time nonlinear system x(k+1) = f(x(k), u(k)) with n states and m
+//             inputs, the output y = x without g, and y = g(x, u) with r outputs with it
+//
+// See also: nonlinear_sys_dt.h, reach.cpp
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
@@ -42,7 +64,7 @@ void aux_check_inputs(double time_step) {
     }
 }
 
-/// The sampling time of a system: a positive finite number (CORA's inputArgsCheck of dt).
+/// The sampling time of a system: a positive finite number.
 double aux_checked_time_step(double time_step) {
     // check inputs
     InputChecks checks;

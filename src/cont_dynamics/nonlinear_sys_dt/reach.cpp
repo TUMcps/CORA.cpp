@@ -1,22 +1,39 @@
-// reach - the reachable sets of x(k+1) = f(x(k), u(k)), as CORA's nonlinearSysDT.reach
+// reach - the reachable states of a discrete-time nonlinear system
 //
-// Each step linearizes f at the center of the set (post, CORA's linReach), and the output set of
-// each state set is computed (output_set), unless the algorithm skips it. The sets are those at
-// the multiples of the sampling time. A specification and a constant input uTrans (uTransVec) are
-// not supported; a tracked input trajectory is the input set of the problem.
+// The sets enclose the states x(k) of x(k+1) = f(x(k), u(k)), x(0) in X0, u(k) in U, at the times k
+// dt, for k = 0 to the number of steps that fit into t_final. Each step is post: f is linearized at
+// the center of the set (and of U) and the Lagrange remainder of tensor_order over the set is added
+// as the linearization error; the sets are reduced to zonotope_order. The result holds the states
+// in time_point (the first is X0) and the error added in each step in error (the first is 0); it
+// has no time_interval and no outputs (output_set computes them).
+//
+// Raises Error::wrong_value if the problem has no initial_set, t_final is not positive and finite,
+// or an option is out of range; Error::not_supported if a set is no single zonotope of dimension n,
+// the system has no inputs but a set of them is given, or the problem sets a field the system does
+// not use; Error::dimension_mismatch if the set of the inputs has another dimension than m.
 //
 // Syntax:
 //           R = sys.reach(problem, alg);
-//           R = sys.reach({.initial_set = X0, .t_final = 1}, alg);
+//           [X, error] = sys.post(R, U, alg);
+//           sys.validate_sets(op, R, U);
 //
 // Inputs:
-//           problem - initial_set (one zonotope), input_set (of the m inputs, optional), t_final
-//           alg - alg::DiscreteLinearization (zonotope_order, the tensor orders)
+//           sys - a discrete-time nonlinear system with n states and m inputs
+//           problem - the reach problem: initial_set is one zonotope of dimension n; input_set is
+//             one zonotope of dimension m, none for no input; t_final is the time horizon, positive
+//             and finite; the other fields are not used
+//           R - the set of the states at step k, one zonotope of dimension n
+//           U - the set of the inputs, one zonotope of dimension m; none for no input
+//           alg - alg::DiscreteLinearization: reads zonotope_order, tensor_order (2 or 3) and
+//             error_order
+//           op - the name of the operation, for the message
 //
 // Outputs:
-//           R - the states[k], outputs[k] at k*time_step and the linearization errors
+//           R - time_point[k] encloses the states at k dt and error[k] is the error added in step k
+//           X - the states of the next step
+//           error - the zonotope that was added as the linearization error
 //
-// See also: post, output_set, simulate
+// See also: output_set, simulate
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026

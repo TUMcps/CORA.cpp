@@ -1,15 +1,28 @@
-// simulate - trajectories of x' = f(x, u), as CORA's nonlinearSys.simulate
+// simulate - trajectories of a nonlinear system from given start points
+//
+// Integrates x' = f(x, u) from each start point by the classical Runge-Kutta method, with a
+// constant input per trajectory; every sampling interval of time_step is cut into steps of at most
+// max_step.
+//
+// Raises Error::not_supported if the start points are no matrix (N, n) (batches are not supported),
+// the system has no inputs but an input is given, or the problem sets input_signal or with_output
+// (those are for discrete-time systems); Error::dimension_mismatch if the input has another shape;
+// Error::wrong_value if t_final is not positive and finite or an option is out of range.
 //
 // Syntax:
-//           x = sys.simulate(problem, alg);
-//           x = sys.simulate({.initial_state = x0, .t_final = 1}, alg::RungeKutta4{});
+//           traj = sys.simulate(problem, alg);
 //
 // Inputs:
-//           problem - initial_state (N, n), input (constant: (N, m) or (m)), t_final
-//           alg - alg::RungeKutta4: time_step (the sampling), max_step (the largest step, 1e-3)
+//           sys - a nonlinear system with n states and m inputs
+//           problem - the simulation problem: initial_state is the start points (N, n); input is a
+//             constant input per trajectory (N, m) or one for all (m), none for a system without
+//             inputs; t_final is the time horizon, positive and finite
+//           alg - alg::RungeKutta4: time_step is the sampling step, required; max_step the largest
+//             integration step, default 1e-3
 //
 // Outputs:
-//           x - x[k] holds the N points (N, n) at time k*time_step (classical Runge-Kutta)
+//           traj - one trajectory per start point, with the states (N, n) at the times k dt, k =
+//             0..K, for dt = time_step and K the number of steps that cover t_final
 //
 // See also: simulate_random, reach
 

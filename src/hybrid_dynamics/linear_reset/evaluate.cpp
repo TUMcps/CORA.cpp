@@ -1,23 +1,28 @@
-// evaluate - the image of a set or of points under a linear reset, as CORA's linearReset.evaluate
+// evaluate - the image of a set or of points under a linear reset
 //
-// A zonotope maps to A X + B U + c, a zonotope bundle to the same map of each of its zonotopes;
-// the input set enters only through B. Points map one row each.
+// A zonotope maps to A X + B U + c, a polynomial zonotope likewise keeping its factors, a zonotope
+// bundle to the same map of each of its zonotopes; the input set enters only through B. Points map
+// one row each.
+//
+// Raises Error::not_supported if X is no zonotope, polynomial zonotope or bundle;
+// Error::dimension_mismatch if X, U, x or u has another dimension.
 //
 // Syntax:
-//           Set Xplus = reset.evaluate(X);
-//           Set Xplus = reset.evaluate(X, U);
-//           Tensor xplus = reset.evaluate(x);
-//           Tensor xplus = reset.evaluate(x, u);
+//           Xplus = reset.evaluate(X);
+//           Xplus = reset.evaluate(X, U);
+//           xplus = reset.evaluate(x);
+//           xplus = reset.evaluate(x, u);
 //
 // Inputs:
-//           X - a zonotope or a zonotope bundle of the pre-state dimension
-//           U - a zonotope of the input, optional
+//           reset - a linear reset from n to q states, with m inputs
+//           X - a zonotope, a polynomial zonotope or a zonotope bundle of dimension n
+//           U - a zonotope of dimension m, the input set; default: none
 //           x - points (..., n)
-//           u - inputs (..., m) or one input (m), optional
+//           u - inputs (..., m) or one input (m) for all points; default: none
 //
 // Outputs:
-//           Xplus - the image set
-//           xplus - the image points (..., n+)
+//           Xplus - the image set of dimension q
+//           xplus - the image points (..., q)
 //
 // See also: LinearReset, Transition
 
@@ -159,7 +164,7 @@ Tensor LinearReset::evaluate(const Tensor &x, const std::optional<Tensor> &u) co
         aux_check_inputs(*this, x, u, B_);
     }
 
-    // 1. one column per point, as CORA's columns: A x
+    // 1. one column per point: A x
     Tensor y = A_.matmul(x.expand_dims(-1)).squeeze(-1);
     // 2. plus the input, B u
     if (B_ && u) {

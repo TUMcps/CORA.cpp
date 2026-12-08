@@ -1,17 +1,21 @@
-// jacobian - the jacobian of NonlinDASys
+// jacobian - the Jacobians of f and g of a differential-algebraic system at a point
+//
+// Raises Error::dimension_mismatch if a point has another shape.
 //
 // Syntax:
-//           res = N.jacobian(x, y, u);
+//           [Jf, Jg] = sys.jacobian(x, y, u);
 //
 // Inputs:
-//           x - a Tensor
-//           y - a Tensor
-//           u - a Tensor
+//           sys - a differential-algebraic system with n states, m inputs and p algebraic variables
+//           x - the point of the states (n)
+//           y - the point of the algebraic variables (p)
+//           u - the point of the inputs (m)
 //
 // Outputs:
-//           res - the Jacobians of f and of g (a pair)
+//           Jf - the Jacobians of f: Jf.x (n, n), Jf.u (n, m), Jf.y (n, p)
+//           Jg - the Jacobians of g: Jg.x (p, n), Jg.u (p, m), Jg.y (p, p)
 //
-// See also: nonlin_das_sys
+// See also: jacobian_columns, hessian_enclosure
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026

@@ -1,17 +1,26 @@
-// hessian_enclosure - the hessian_enclosure of NonlinDASys
+// hessian_enclosure - boxes that contain the second derivatives of f and g over a box
+//
+// For every row of f and of g and every pair of variables (j, k) of z = (x, y, u), a range that
+// contains the second derivative over the box, by interval arithmetic. The symmetric derivatives
+// are derived on the first call, each pair once; an entry that is identically 0 is skipped (none).
+//
+// Raises Error::dimension_mismatch if a box is no column of the right dimension.
 //
 // Syntax:
-//           res = N.hessian_enclosure(x, y, u);
+//           [Hf, Hg] = sys.hessian_enclosure(x, y, u);
 //
 // Inputs:
-//           x - a Range
-//           y - a Range
-//           u - a Range
+//           sys - a differential-algebraic system with n states, m inputs and p algebraic variables
+//           x - the box of the states, bounds (n, 1)
+//           y - the box of the algebraic variables, bounds (p, 1)
+//           u - the box of the inputs, bounds (m, 1)
 //
 // Outputs:
-//           res - the Hessians of f and of g (a pair)
+//           Hf - n (n + p + m)^2 optional ranges of the second derivatives of f, row-major over (i,
+//             j, k), each with bounds (1, 1)
+//           Hg - p (n + p + m)^2 such ranges of g
 //
-// See also: nonlin_das_sys
+// See also: jacobian, NonlinearSys::hessian_enclosure
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
@@ -85,8 +94,7 @@ std::pair<Hessians, Hessians> NonlinDASys::hessian_enclosure(const Range &x, con
 
     // 1. the number of variables
     const int64_t d = n_ + p_ + m_;
-    // 2. the second derivatives, derived on first use: only the systems whose remainder is
-    // evaluated pay for them
+    // 2. the second derivatives, derived on first use: only systems that need them pay
     std::call_once(second_->once,
                    [&] { second_->H = aux_second_derivatives(jacobian_, n_ + p_, d); });
     // 3. their enclosures over the box

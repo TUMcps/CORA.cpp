@@ -1,19 +1,29 @@
-// neur_net_contr_sys - a plant controlled by a neural network that is sampled every dt
+// neur_net_contr_sys - the class of plants controlled by a neural network
 //
-// The plant x' = f(x, u) takes the first m inputs from the network, u_nn = N(x(k dt)), held
-// constant over a control period, and the rest from an external input set. The closed loop is the
-// plant extended by the held outputs as states with zero derivative, x_ext = (x, u_nn), whose
-// inputs are the external ones (CORA's aux_computeProperties); it is built from the plant's own
-// expressions, no new dynamics. reach is CORA's loop: per control period the network is enclosed
-// over the current set together with the input (evaluate_with_input), the extended system is
-// reached from that set with its own init_reach and post, and the set at the end of the period
-// projected to x starts the next, on zonotopes or polynomial zonotopes. simulate holds the output
-// over the period; verify simulates, then reaches, and splits the initial set recursively when the
-// reach does not verify (CORA's verify with splitR0, the pieces on a pool of threads).
+//           x' = f(x, u_nn, u_ext),   u_nn(t) = N(x(k dt)) for k dt <= t < (k+1) dt
+//
+// The plant x' = f(x, u) takes its first m inputs u_nn from the network, evaluated at the state at
+// the start of a control period of length dt and held constant over it, and the rest u_ext from an
+// external input set. The closed loop is the plant extended by the held outputs as states with zero
+// derivative, x_ext = (x, u_nn), whose inputs are the external ones; it is built from the plant's
+// own expressions, no new dynamics. reach encloses the network per period over the current set
+// together with its input, reaches the extended system from that set, and projects the set at the
+// end of the period to x to start the next, on zonotopes or polynomial zonotopes. simulate holds
+// the output over the period; verify simulates, then reaches, and splits the initial set
+// recursively when the reach does not verify.
 //
 // Syntax:
-//           NeurNetContrSys sys(plant, nn, dt);   ReachSet<PolyZonotope> R =
-//           sys.reach(PolyZonotope(X0), std::nullopt, 5.0, {.time_step = 0.1}, {}, spec);
+//           NeurNetContrSys sys(plant, nn, dt);
+//
+// Inputs:
+//           plant - the nonlinear system x' = f(x, u) of the plant; its first nn.output_dim()
+//             inputs are controlled by the network, the others are external inputs
+//           nn - the neural network, from the n states of the plant to the controlled inputs
+//           dt - the control period, positive and finite
+//
+// Outputs:
+//           sys - the plant controlled by the network, which is sampled every dt and whose output
+//             is held constant over a period
 //
 // See also: nonlinear_sys.h, neural_network.h
 
@@ -48,7 +58,7 @@
 namespace cora::dynamics {
 // The problem and the results ---------------------------------------------------------------------
 
-/// A specification that holds on a time window (CORA's specification(S, type, time)); without a
+/// A specification that holds on a time window; without a
 /// time it holds on the whole horizon, with t0 = t1 at one instant.
 struct TimedSpecification {
     /// The specification that the closed loop is checked against.
@@ -57,10 +67,10 @@ struct TimedSpecification {
     std::optional<std::pair<double, double>> time = std::nullopt;
 };
 
-/// The specifications of a problem: all of them must hold (CORA's add(spec1, spec2)).
+/// The specifications of a problem: all of them must hold.
 using TimedSpecifications = std::vector<TimedSpecification>;
 
-/// The options of reach: the algorithm of the plant (CORA's alg "lin") and those of the network.
+/// The options of reach: the algorithm of the plant and those of the network.
 struct ClosedLoopOptions {
     /// The options of the plant's reachability algorithm.
     alg::Linearization plant;
@@ -68,7 +78,7 @@ struct ClosedLoopOptions {
     nn::NnOptions nn;
 };
 
-/// The verdict of verify (CORA's res): a violating simulation that the reach from its start
+/// The verdict of verify: a violating simulation that the reach from its start
 /// confirms is FALSIFIED.
 enum class Verdict {
     /// The specification holds for every reachable state.
@@ -95,11 +105,11 @@ struct ClosedLoopVerdict {
     bool violated = false;                 ///< the reach stopped at a step that violates
 };
 
-/// The recursive splitting of verify (CORA's splitR0): the box of the initial set is cut where
+/// The recursive splitting of verify: the box of the initial set is cut where
 /// radius times network sensitivity is largest, every piece reached on its own, split at most
 /// depth - 1 times (the whole set counts as one level); a piece that still fails gives UNKNOWN.
 struct VerifySplit {
-    /// Where a piece is cut: CORA's rule (largest radius times network sensitivity) or the
+    /// Where a piece is cut: by the largest radius times network sensitivity, or by the
     /// dimension whose radius is largest relative to that of the initial set (CORA.cpp only: it
     /// shrinks every dimension, which a constraint on the velocities of Docking needs).
     enum class Rule {
@@ -154,7 +164,7 @@ class NeurNetContrSys {
 
     /// The neural network controller.
     const nn::NeuralNetwork &network() const { return nn_; }
-    /// The extended system (x, u_nn) with the external inputs (CORA's obj.sys).
+    /// The extended system (x, u_nn) with the external inputs.
     const NonlinearSys &closed_loop() const { return closed_loop_; }
 
 
@@ -166,7 +176,7 @@ class NeurNetContrSys {
                         double time_step) const;
 
     /// simulate from `points` random points of X0, the first fraction_vertices of them corners,
-    /// each with a constant random external input of U (CORA's simulateRandom, type standard).
+    /// each with a constant random external input of U.
     Trajectory simulate_random(const sets::Zonotope &X0, const std::optional<sets::Zonotope> &U,
                                double t_final, double time_step, int64_t points,
                                double fraction_vertices, Rng &rng) const;
@@ -203,7 +213,7 @@ class NeurNetContrSys {
 
     // Verification --------------------------------------------------------------------------------
 
-    /// CORA's verify: random simulations, a violating one is reached from its start (FALSIFIED if
+    /// Random simulations, a violating one is reached from its start (FALSIFIED if
     /// that reach does not verify), else the whole set is reached with the specifications, and
     /// split as `split` says if that does not verify (VERIFIED if every piece does).
     ClosedLoopVerdict verify(const sets::PolyZonotope &X0, const std::optional<sets::Zonotope> &U,
@@ -229,9 +239,9 @@ class NeurNetContrSys {
                              const TimedSpecification &spec, int64_t points, Rng &rng,
                              const VerifySplit &split = {}) const;
 
-    /// The pieces of the split of X0 (CORA's aux_VerifyRecursively, the first `levels` levels
-    /// without reaching): the 2^levels boxes that cover X0, each cut at the dimension that
-    /// split_dimension picks for it. Exposed for the coverage test.
+    /// The pieces of the split of X0 (the first `levels` levels of the recursive
+    /// split of verify, without reaching): the 2^levels boxes that cover X0, each cut at the
+    /// dimension that split_dimension picks for it. Exposed for the coverage test.
     std::vector<sets::Interval> split_pieces(const sets::Interval &box, int levels) const;
     /// The dimension verify cuts a box at: the largest radius times mean(abs(sensitivity), 1) at
     /// the center, the first on ties.

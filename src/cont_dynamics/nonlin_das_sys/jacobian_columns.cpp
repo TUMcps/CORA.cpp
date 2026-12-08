@@ -1,17 +1,24 @@
-// jacobian_columns - the jacobian_columns of NonlinDASys
+// jacobian_columns - the Jacobians of f and g of a differential-algebraic system at a column
+//
+// The blocks of the Jacobian over z = (x, y, u): the rows of f, then those of g, and the columns of
+// the states, the algebraic variables, then the inputs.
+//
+// Raises Error::dimension_mismatch if a point has another shape.
 //
 // Syntax:
-//           res = N.jacobian_columns(x, y, u);
+//           [Jf, Jg] = sys.jacobian_columns(x, y, u);
 //
 // Inputs:
-//           x - a Tensor
-//           y - a Tensor
-//           u - a Tensor
+//           sys - a differential-algebraic system with n states, m inputs and p algebraic variables
+//           x - the point of the states as a column (n, 1)
+//           y - the point of the algebraic variables as a column (p, 1)
+//           u - the point of the inputs as a column (m, 1)
 //
 // Outputs:
-//           res - the Jacobians of f and of g (a pair)
+//           Jf - the Jacobians of f: Jf.x (n, n), Jf.u (n, m), Jf.y (n, p)
+//           Jg - the Jacobians of g: Jg.x (p, n), Jg.u (p, m), Jg.y (p, p)
 //
-// See also: nonlin_das_sys
+// See also: jacobian, linearize
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
@@ -64,8 +71,7 @@ std::pair<Jacobians, Jacobians> NonlinDASys::jacobian_columns(const Tensor &x, c
 
     // 1. the number of variables
     const int64_t d = n_ + p_ + m_;
-    // 2. the Jacobian of f then g
-    // the rows of f and of g, then the blocks of each
+    // 2. the Jacobian of f then g: the rows of f and of g, then the blocks of each
     const Tensor J = Expr::eval_matrix(jacobian_, 0, n_ + p_, d, variables(x, y, u), x);
     // 3. the rows of f and the rows of g
     const Tensor Jf = J.slice(-2, 0, n_), Jg = J.slice(-2, n_, n_ + p_);

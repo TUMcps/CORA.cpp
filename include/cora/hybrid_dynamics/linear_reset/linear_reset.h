@@ -1,13 +1,23 @@
-// linear_reset - the reset x+ = A x + B u + c of a transition, as CORA's linearReset
+// linear_reset - the class of resets of a transition
 //
-// The state before the jump x (n) and the input u (m) map to the state after it (n+, A is
-// (n+, n)). Without B the input does not enter; without c there is no offset. evaluate maps a
-// set (a zonotope or a zonotope bundle, with the input set) or points.
+//           x+ = A x + B u + c
+//
+// The state before the jump x (n) and the input u (m) map to the state after it (q). Without B the
+// input does not enter; without c there is no offset. evaluate maps a set (a zonotope, a polynomial
+// zonotope or a zonotope bundle, with the input set) or points.
 //
 // Syntax:
 //           LinearReset reset(A);
+//           LinearReset reset(A, B);
 //           LinearReset reset(A, B, c);
-//           reset.evaluate(X, U);
+//
+// Inputs:
+//           A - the state map (q, n), from the n states before the jump to the q states after it
+//           B - the input map (q, m); default: none, the input does not enter
+//           c - the offset (q); default: none, no offset
+//
+// Outputs:
+//           reset - the reset x+ = A x + B u + c
 //
 // See also: cora/hybrid_dynamics/transition/transition.h
 

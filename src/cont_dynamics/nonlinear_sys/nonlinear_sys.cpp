@@ -1,11 +1,30 @@
-// nonlinear_sys - the constructors of NonlinearSys
+// nonlinear_sys - the constructors of the nonlinear system
 //
-// The constructor calls the dynamics on symbolic states and inputs, z = (x, u), and
-// differentiates the result twice; the third derivatives are derived on their first use. The
-// evaluators run those expressions on tensors, or over boxes, all entries of a derivative in one
-// pass that shares their common subexpressions.
+//           x' = f(x, u)
 //
-// See also: cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h, reach.cpp
+// The constructor calls f on symbolic states and inputs, z = (x, u), and differentiates the result
+// twice; the third derivatives are derived on their first use. The evaluators run those expressions
+// on tensors, or over boxes, all entries of a derivative in one pass that shares their common
+// subexpressions. Raises Error::wrong_input_in_constructor for n < 1, m < 0, r < 1, and when f
+// returns another number of components than r.
+//
+// Syntax:
+//           NonlinearSys sys(f, n);
+//           NonlinearSys sys(f, n, m);
+//           NonlinearSys sys(f, n, m, r);
+//
+// Inputs:
+//           f - the dynamics, written on symbolic states x[0..n-1] and inputs u[0..m-1]: f(x), or
+//             f(x, u) returning one expression per component
+//           n - the number of states
+//           m - the number of inputs
+//           r - the number of components of f, if not n (the output equation y = f(x, u) of a
+//             discrete-time system)
+//
+// Outputs:
+//           sys - the nonlinear system x' = f(x, u) with n states, m inputs and r components of f
+//
+// See also: nonlinear_sys.h, reach.cpp
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026

@@ -1,17 +1,24 @@
-// steady_state - the state and algebraic variables with f = 0 and g = 0, as CORA's steadyState
+// steady_state - the state and algebraic variables with f = 0 and g = 0
 //
 // Newton's method on the stacked system (f, g) in (x, y) at the input u0 from (x0, y0): the step
 // solves [A C; D F] delta_z = -(f, g) at the current point, and it is added also when it is the
-// last one (its 2-norm below 1e-10). CORA's loop has no bound; this one stops after 100 steps.
+// last one, the first with a 2-norm below 1e-10. After 100 steps without convergence it raises
+// Error::not_converged.
+//
+// Raises Error::dimension_mismatch if x0 or y0 has another shape.
 //
 // Syntax:
-//           auto [x, y] = sys.steady_state(x0, y0, u0);
+//           [x, y] = sys.steady_state(x0, y0, u0);
 //
 // Inputs:
-//           x0 - the state (n, 1), y0 - the guess of y (p, 1), u0 - the input (m, 1)
+//           sys - a differential-algebraic system with n states, m inputs and p algebraic variables
+//           x0 - the start state (n)
+//           y0 - the guess of the algebraic variables (p)
+//           u0 - the input (m)
 //
 // Outputs:
-//           x, y - the point after the last Newton step
+//           x - the states at the steady state (n, 1)
+//           y - the algebraic variables at the steady state (p, 1)
 //
 // See also: consistent_initial_state
 
@@ -61,7 +68,7 @@ std::pair<Tensor, Tensor> NonlinDASys::steady_state(const Tensor &x0, const Tens
         validate_state("steady_state", x0, y0);
     }
 
-    // 1. the iteration runs on CORA's columns: the states and the algebraic variables
+    // 1. the iteration runs on columns: the states and the algebraic variables
     Tensor x = x0.expand_dims(-1), y = y0.expand_dims(-1);
     // 2. the input
     const Tensor u = u0.expand_dims(-1);

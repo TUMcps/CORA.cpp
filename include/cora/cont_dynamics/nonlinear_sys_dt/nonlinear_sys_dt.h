@@ -1,17 +1,31 @@
-// nonlinear_sys_dt - the discrete-time nonlinear system x(k+1) = f(x(k), u(k)), as nonlinearSysDT
+// nonlinear_sys_dt - the class of discrete-time nonlinear systems
 //
-// The dynamics f, and the output equation y = g(x, u) (default y = x), are written on symbolic
-// states and inputs (cora/global/expr.h) and held as two NonlinearSys, so the Jacobians, Hessians
-// and third derivatives that reach needs are those of the continuous class. A single system and a
-// single initial set: no batches. The sampling time is part of the system.
+//           x(k+1) = f(x(k), u(k)),   y(k) = g(x(k), u(k))
+//
+// The dynamics f and the output equation g (default y = x) are written on symbolic states and
+// inputs (cora/global/expr.h) and held as two NonlinearSys, so the Jacobians, Hessians and third
+// derivatives that reach needs are those of the continuous class. A single system and a single
+// initial set: no batches. The sampling time dt is part of the system.
 //
 // Syntax:
+//           NonlinearSysDT sys(f, n, dt);
 //           NonlinearSysDT sys(f, n, m, dt);
 //           NonlinearSysDT sys(f, n, m, dt, g, r);
-//           ReachSet<> R = sys.reach({.initial_set = X0, .input_set = U, .t_final = 1}, alg);
-//           ReachSet<> Y = sys.output_set(R, problem, alg);
 //
-// See also: cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h
+// Inputs:
+//           f - the dynamics, written on symbolic states x[0..n-1] and inputs u[0..m-1]: f(x), or
+//             f(x, u) returning one expression per state
+//           n - the number of states
+//           m - the number of inputs
+//           dt - the sampling time, positive and finite
+//           g - the output equation g(x, u), returning one expression per output
+//           r - the number of outputs
+//
+// Outputs:
+//           sys - the discrete-time nonlinear system x(k+1) = f(x(k), u(k)) with n states and m
+//             inputs, the output y = x without g, and y = g(x, u) with r outputs with it
+//
+// See also: cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h, cora/cont_dynamics/algorithms.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       24-November-2026
@@ -83,16 +97,16 @@ class NonlinearSysDT {
     /// Whether the output equation is linear (all its second derivatives vanish identically).
     bool output_is_linear() const { return output_.is_affine(); }
 
-    /// f at x and the input u (CORA's mFile): rows (N, n) and (N, m) or (m), or vectors.
+    /// f at x and the input u: rows (N, n) and (N, m) or (m), or vectors.
     Tensor next_state(const Tensor &x, const std::optional<Tensor> &u = std::nullopt) const;
-    /// g at x and u (CORA's out_mFile).
+    /// g at x and u.
     Tensor output(const Tensor &x, const std::optional<Tensor> &u = std::nullopt) const;
 
 
     // Simulation ----------------------------------------------------------------------------------
 
     /// The trajectories from the rows of initial_state (N, n) under a constant input or the signal
-    /// input_signal (CORA's u), at the times k*time_step; t_final is a multiple of the sampling
+    /// input_signal, at the times k*time_step; t_final is a multiple of the sampling
     /// time. With problem.with_output also the outputs y(k).
     Trajectory simulate(const SimulationProblem &problem) const;
 
@@ -100,25 +114,25 @@ class NonlinearSysDT {
     // Reachability --------------------------------------------------------------------------------
 
     /// The output sets of the reachable sets R of `problem`: time_point[k] the outputs at the
-    /// states time_point[k], error[k] their errors (CORA's outputSet at every time point; the
+    /// states time_point[k], error[k] their errors (the
     /// states themselves and no error if alg.compute_output_set is off).
     ReachSet<> output_set(const ReachSet<> &R, const ReachProblem<> &problem,
                           const alg::DiscreteLinearization &alg) const;
 
-    /// The set of the outputs y = g(x, u) over the states R and the inputs U, and its error (CORA's
-    /// outputSet): the outputs and the error that was added.
+    /// The set of the outputs y = g(x, u) over the states R and the inputs U, and its error:
+    /// the outputs and the error that was added.
     std::pair<sets::Zonotope, sets::Zonotope>
     output_set(const sets::Zonotope &R, const std::optional<sets::Zonotope> &U,
                const alg::DiscreteLinearization &alg) const;
 
     /// The reachable states from problem.initial_set under problem.input_set at the times
     /// k*time_step, k = 0..t_final/time_step: time_point, with the errors of the linearization in
-    /// `error` (CORA's Verror.L_x, the first being 0); the outputs are output_set(R, ...).
+    /// `error`; the outputs are output_set(R, ...).
     ReachSet<> reach(const ReachProblem<> &problem, const alg::DiscreteLinearization &alg) const;
 
-    /// The step from R with the input set U (CORA's post and linReach): linearized at the center
-    /// of R; the set after the step, reduced, and the error that was added (CORA's Rnext and
-    /// Verror.L_x): auto [X, error] = sys.post(R, U, alg).
+    /// The step from R with the input set U: linearized at the center
+    /// of R; the set after the step, reduced, and the error that was added:
+    /// auto [X, error] = sys.post(R, U, alg).
     std::pair<sets::Zonotope, sets::Zonotope> post(const sets::Zonotope &R,
                                                    const std::optional<sets::Zonotope> &U,
                                                    const alg::DiscreteLinearization &alg) const;
@@ -132,19 +146,19 @@ class NonlinearSysDT {
     // Conformance and identification --------------------------------------------------------------
 
     /// The GO model of `steps` time points of the system linearized along the run from x0 (n)
-    /// under u ((m) or (K, m)) (CORA's computeGO): A, B, C, D as LinearSysDT::compute_go of the
+    /// under u ((m) or (K, m)): A, B, C, D as LinearSysDT::compute_go of the
     /// Jacobians at the run, and the nominal run x (1, K + 1, n), y (1, K, r).
     GOModel compute_go(int64_t steps, const Tensor &x0,
                        const std::optional<Tensor> &u = std::nullopt) const;
 
-    /// Reachset conformance synthesis (CORA's conform, white box): R0, U, W (added to the state)
+    /// Reachset conformance synthesis: R0, U, W (added to the state)
     /// and V (added to the output) scaled so that the measured outputs lie in the reachable outputs
-    /// of the system linearized along every test case; the centers stay (CORA).
+    /// of the system linearized along every test case; the centers stay.
     ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,
                           const alg::Conform &alg = alg::ConformWhite{}) const;
 
     /// The system x+ = Theta phi(x, u) fit to the states (and inputs) of trajectories, resampled
-    /// at time_step (default: their mean step) (CORA's identify): the templates of basis, Theta by
+    /// at time_step (default: their mean step): the templates of basis, Theta by
     /// alg.
     static NonlinearSysDT identify(const Trajectory &trajectories,
                                    const alg::NonlinearIdentify &alg = alg::Dmd{},

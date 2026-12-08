@@ -1,16 +1,15 @@
-// cont_dynamics - what the dynamic systems share: the problems they are asked, the reachable set
+// cont_dynamics - what the dynamic systems share: the problems they are asked and the reachable set
 //
-// A problem is CORA's params (the initial set, the inputs, the time horizon); how it is solved is
-// a separate algorithm struct (CORA's options, see algorithms.h). Both are plain structs with
-// defaults and a field list, so C++ fills them with designated initializers and Python with
-// keyword arguments.
+// A problem holds what an operation is asked (the initial set, the inputs, the time horizon); how
+// it is solved is a separate algorithm struct (see algorithms.h). Both are plain structs with
+// defaults and a field list, so C++ fills them with designated initializers and Python with keyword
+// arguments. The reachable sets of every system are a ReachSet.
 //
 // Syntax:
-//           ReachSet<> R = sys.reach({.initial_set = X0, .t_final = 2.0}, alg::Standard{.time_step
-//           =
-//             0.1});
-//           auto x = sys.simulate({.initial_state = x0, .t_final = 2.0}, alg::Exact{.time_step =
-//             0.1});
+//           ReachSet<> R = sys.reach({.initial_set = X0, .t_final = 2.0},
+//                                    alg::Standard{.time_step = 0.1});
+//           auto x = sys.simulate({.initial_state = x0, .t_final = 2.0},
+//                                 alg::Exact{.time_step = 0.1});
 //
 // See also: cont_dynamics/algorithms.h, cont_dynamics/linear_sys/linear_sys.h
 
@@ -47,7 +46,7 @@ namespace cora::dynamics {
 /// The time [lower, upper] of a set; a jump of a hybrid automaton makes the times uncertain.
 using TimeRange = std::array<double, 2>;
 
-/// The reachable sets of every system (CORA's reachSet) in the set class S: time_interval[k] over
+/// The reachable sets of every system in the set class S: time_interval[k] over
 /// [k*time_step, (k+1)*time_step] (empty in discrete time), time_point[k] at k*time_step. The
 /// fields below `time` are for the systems that have more to say; the others leave them empty.
 template <class S = sets::Zonotope>
@@ -69,7 +68,7 @@ struct ReachSet {
     bool completed = true;
     /// Whether a set over a step violated the specification and stopped the run.
     bool violated = false;
-    /// Whether the sets grew without bound and stopped the run (CORA's setexplosion).
+    /// Whether the sets grew without bound and stopped the run.
     bool exploded = false;
     /// The location of a hybrid automaton that this visit is in (0-based).
     int64_t location = 0;
@@ -82,8 +81,8 @@ struct ReachSet {
 };
 
 /// The Jacobians of f or g at a point, keyed by the variable: x (rows, n), u (rows, m), y (rows,
-/// p; undefined without algebraic variables). CORA's [A, B] is (f.x, f.u), and with algebraic
-/// variables [A, B, C, D, E, F] is (f.x, f.u, f.y, g.x, g.u, g.y).
+/// p; undefined without algebraic variables). Without algebraic variables the
+/// blocks are (f.x, f.u), with them (f.x, f.u, f.y, g.x, g.u, g.y).
 struct Jacobians {
     /// The Jacobian with respect to the states x.
     Tensor x;
@@ -94,30 +93,29 @@ struct Jacobians {
 };
 
 /// The second derivatives of one function over a box z = (x, [y,] u): each component row-major
-/// (i, j, k) over the variables; an entry that is identically 0 is empty (CORA's hessian on
-/// intervals, hessianTensorInt).
+/// (i, j, k) over the variables; an entry that is identically 0 is empty.
 using Hessians = std::vector<std::optional<tensor::Range>>;
 
 
 // The problems ------------------------------------------------------------------------------------
 
-/// What reach and verify are asked of every system (CORA's params): the initial set, the inputs
+/// What reach and verify are asked of every system: the initial set, the inputs
 /// and the time horizon; a field is there when a system needs it, and a system rejects the
 /// fields it does not use (see reject_unused).
 template <class S = sets::Zonotope>
 struct ReachProblem {
-    std::optional<S> initial_set = std::nullopt; ///< the initial set X0 (CORA's R0), required
-    /// The set U of the input u(t) (CORA's U); none: no input.
+    std::optional<S> initial_set = std::nullopt; ///< the initial set X0, required
+    /// The set U of the input u(t); none: no input.
     std::optional<sets::Zonotope> input_set = std::nullopt;
-    double t_final = 0; ///< the time horizon, positive (CORA's tFinal)
-    /// The set W added to the states of a discrete-time system (CORA's W), and the set V added to
-    /// its outputs (CORA's V).
+    double t_final = 0; ///< the time horizon, positive
+    /// The set W added to the states of a discrete-time system, and the set V added to
+    /// its outputs.
     std::optional<sets::Zonotope> disturbance_set = std::nullopt, noise_set = std::nullopt;
-    /// The nominal input: (m) constant, or one row per step (K, m) (CORA's uTransVec; u_trans of
+    /// The nominal input: (m) constant, or one row per step (K, m) (the u_trans of
     /// a differential-algebraic system). The set U is around it.
     std::optional<Tensor> input = std::nullopt;
     std::optional<Tensor> y0_guess = std::nullopt; ///< the guess of the algebraic variables (p)
-    double t_start = 0; ///< the start time (CORA's tStart) of a differential-algebraic system
+    double t_start = 0; ///< the start time of a differential-algebraic system
 
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
@@ -168,16 +166,16 @@ void reject_unused(const char *op, const ReachProblem<S> &p, Uses uses) {
     reject(p.t_start != 0, Uses::t_start, "t_start");
 }
 
-/// What simulate is asked (CORA's params of simulate).
+/// What simulate is asked.
 struct SimulationProblem {
-    Tensor initial_state; ///< the start points as rows (..., N, n), required (CORA's x0)
+    Tensor initial_state; ///< the start points as rows (..., N, n), required
     /// The input, if the problem has one.
     std::optional<Tensor> input = std::nullopt;
-    double t_final = 0; ///< the time horizon, positive (CORA's tFinal)
-    /// The input of each step: input_signal[k] (N, m) or (m) at step k (CORA's u as a signal); a
+    double t_final = 0; ///< the time horizon, positive
+    /// The input of each step: input_signal[k] (N, m) or (m) at step k; a
     /// discrete-time system takes it instead of `input`.
     std::optional<std::vector<Tensor>> input_signal = std::nullopt;
-    bool with_output = false; ///< also the outputs y(k) of a system that has them (CORA's y)
+    bool with_output = false; ///< also the outputs y(k) of a system that has them
 
     /// The fields Python fills by keyword; the signal is given through the simulate of each system.
     static constexpr auto fields() {
@@ -187,13 +185,13 @@ struct SimulationProblem {
     }
 };
 
-/// What simulate_random is asked: trajectories from random points of sets (CORA's params).
+/// What simulate_random is asked: trajectories from random points of sets.
 struct RandomSimulationProblem {
     /// The initial set of any class, if the problem has one.
     std::optional<sets::Set> initial_set = std::nullopt;
     /// The input set of any class, if the problem has one.
     std::optional<sets::Set> input_set = std::nullopt;
-    double t_final = 0; ///< the time horizon, positive (CORA's tFinal)
+    double t_final = 0; ///< the time horizon, positive
 
     /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {

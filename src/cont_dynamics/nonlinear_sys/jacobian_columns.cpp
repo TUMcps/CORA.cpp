@@ -1,16 +1,20 @@
-// jacobian_columns - the jacobian_columns of NonlinearSys
+// jacobian_columns - the Jacobians of f at a point given as columns, unchecked
+//
+// The blocks of the Jacobian over z = (x, u): the first n columns for the states, the last m for
+// the inputs. The callers (jacobian, linearize) check the shapes.
 //
 // Syntax:
-//           res = N.jacobian_columns(x, u);
+//           J = sys.jacobian_columns(x, u);
 //
 // Inputs:
-//           x - a Tensor
-//           u - a std::optional<Tensor>
+//           sys - a nonlinear system with n states, m inputs and r components of f
+//           x - the point of the states as a column (n, 1)
+//           u - the point of the inputs as a column (m, 1); none for a system without inputs
 //
 // Outputs:
-//           res - a Jacobians
+//           J - the Jacobians: J.x = df/dx (r, n), J.u = df/du (r, m), J.y undefined
 //
-// See also: nonlinear_sys
+// See also: jacobian, linearize
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026

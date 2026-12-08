@@ -1,26 +1,32 @@
-// conform - reachset conformance synthesis of a nonlinear discrete-time system, as CORA's conform
+// conform - reachset conformance synthesis of a discrete-time nonlinear system
 //
 // The system is linearized along the nominal run of every test case (from x0 + c(R0) under u +
-// c(U)); the reachable outputs of the linearization are the zonotopes of its GO model, so the
-// sets are found as for a linear system (priv_conform_white): the generators of R0 and U are scaled
-// by the factors of least cost such that every measured output lies in its set. As in CORA the
-// centers do not move, and the disturbance w adds to the next state, the noise v to the output
-// (CORA's augment_u_with_w and augment_u_with_v). The options, outliers and recursion are those of
-// LinearSysDT::conform; on torch the cost carries the gradient of the optimal value.
+// c(U)); the reachable outputs of the linearization are the zonotopes of its GO model, so the sets
+// are found as for a linear system (priv_conform_white): the generators of R0 and U are scaled by
+// the factors of least cost such that every measured output lies in its set. The disturbance W adds
+// to the next state, the noise V to the output. The options, the outliers and the recursion are
+// those of LinearSysDT::conform; on torch the cost carries the gradient of the optimal value.
+//
+// Raises Error::wrong_value if t_final < 0, an option is out of range, the test cases lack initial
+// states or outputs, or their sampling time differs from dt; Error::dimension_mismatch if the sets
+// or the test cases have other dimensions than the system.
 //
 // Syntax:
 //           r = sys.conform(suite, problem);
 //           r = sys.conform(suite, problem, alg);
 //
 // Inputs:
-//           suite - the test cases (u, initial states x, outputs y)
-//           problem - R0, U, W, V (their shapes) and t_final
-//           alg - alg::ConformWhite
+//           sys - a discrete-time nonlinear system with n states, m inputs and p outputs
+//           suite - the test cases: inputs u, initial states x and measured outputs y
+//           problem - the sets R0, U, W and V, of the dimensions n, m, n and p, whose shapes the
+//             result takes; t_final is the time horizon, 0 for the whole suite
+//           alg - the algorithm: alg::ConformWhite (default)
 //
 // Outputs:
-//           r - the conformant sets, the cost, the scaling factors, the deviations, feasibility
+//           r - the conformant sets, the cost, the scaling factors, the deviations of the new
+//             centers and whether a solution exists
 //
-// See also: compute_go, cont_dynamics/linear_sys_dt/conform.cpp
+// See also: compute_go, LinearSysDT::conform
 //
 // References:
 //    [1] L. Luetzow, M. Althoff. "Reachset-conformant system identification", IEEE TAC 71(5),

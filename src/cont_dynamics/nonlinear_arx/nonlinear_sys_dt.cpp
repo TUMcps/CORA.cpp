@@ -1,17 +1,17 @@
-// nonlinear_sys_dt - a nonlinear ARX model as a NonlinearSysDT, as CORA's nonlinearSysDT
+// nonlinear_sys_dt - a nonlinear ARX model as a discrete-time nonlinear system
 //
 // The state is the window of the p past outputs (oldest first), the input the p + 1 latest inputs;
 // the step drops the oldest output and appends f(x, u). Two successive steps share p of their
-// inputs, which this form does not know (CORA's form; NonlinearARX::reach uses one that does).
+// inputs, which this form does not know (reach uses a form that does).
 //
 // Syntax:
-//           NonlinearSysDT S = sys.nonlinear_sys_dt();
+//           S = sys.nonlinear_sys_dt();
 //
 // Inputs:
-//           sys - the model
+//           sys - a nonlinear ARX model of order p with q outputs and m inputs
 //
 // Outputs:
-//           S - the system of p q states and (p + 1) m inputs
+//           S - the NonlinearSysDT with p q states and (p + 1) m inputs
 //
 // See also: reach
 

@@ -1,19 +1,24 @@
-// simulate - runs of a nonlinear ARX model, as CORA's nonlinearARX.simulate
+// simulate - runs of a nonlinear ARX model
 //
 // From the first p outputs of every run, y(k) = f(window, u(k-p..k)) for k >= p, all runs at once;
 // the window of the last p outputs moves by one output per step.
 //
+// Raises Error::wrong_value if t_final is not a multiple of the sampling time or the horizon holds
+// fewer than p outputs; Error::not_supported if u is given for a model without inputs.
+//
 // Syntax:
-//           T = sys.simulate(y0, t_final);
-//           T = sys.simulate(y0, t_final, u);
+//           traj = sys.simulate(y0, t_final);
+//           traj = sys.simulate(y0, t_final, u);
 //
 // Inputs:
-//           y0 - the first p outputs (M, p, q), t_final - a multiple of the sampling time
-//           u - the inputs: (m), (K, m) or (M, K, m)
-//           t_final - a number
+//           sys - a nonlinear ARX model of order p with q outputs and m inputs
+//           y0 - the first p outputs: M runs (M, p, q) or one run (p, q)
+//           t_final - the time horizon, a multiple of the sampling time; at least p time points
+//           u - the inputs: one for all time points (m), one per time point (K, m) or per run (M,
+//             K, m); none for a model without inputs
 //
 // Outputs:
-//           T - the runs: the inputs u (M, K, m) and the outputs y (M, 1, K, q)
+//           traj - the runs: the inputs u (M, K, m) and the outputs y (M, 1, K, q), K time points
 //
 // See also: compute_go, reach
 

@@ -1,25 +1,28 @@
-// identify - a hybrid automaton fit to trajectories, as CORA's hybridAutomaton.identify
+// identify - a hybrid automaton fit to measured trajectories
 //
 // The trajectories are resampled at a uniform time step; jumps are the steps far longer than the
-// median step. The points are clustered by the affine models fit to windows around them (k-means
-// of the models, then each point to the cluster model that fits its derivative best), with as many
-// clusters as improve the error of the simulated runs by more than alg.threshold (CORA's Section
-// 3.1). Each cluster becomes a location with its affine flow. Where CORA learns a decision tree
-// over the state space and patches the hysteresis it cannot express with "bounce" surfaces, here
-// every observed switch or jump out of a location gives an exit surface (a hyperplane through its
-// crossing points) that bounds the invariant of that location and is the guard of the transition;
-// a jump gets the affine reset fit to it, a switch the identity. Hysteresis needs nothing more.
+// median step. The points are clustered by the affine models fit to windows around them (k-means of
+// the models, then each point to the cluster model that fits its derivative best), with as many
+// clusters as improve the error of the simulated runs by more than alg.threshold [1]. Each cluster
+// becomes a location with its affine flow. Every observed switch or jump out of a location gives an
+// exit surface, a hyperplane through its crossing points, that bounds the invariant of that
+// location and is the guard of the transition; a jump gets the affine reset fit to it, a switch the
+// identity.
+//
+// Raises Error::wrong_value if the trajectories have no states or fewer than three time points, or
+// an option is out of range.
 //
 // Syntax:
 //           HA = HybridAutomaton::identify(trajectories);
-//           HA = HybridAutomaton::identify(trajectories, {.max_locations = 4});
+//           HA = HybridAutomaton::identify(trajectories, alg);
 //
 // Inputs:
-//           trajectories - the runs: states x (M, S, K, n) and inputs u (M, K, m)
-//           alg - alg::HybridIdentify (max_locations, threshold, jump_factor, window, seed)
+//           trajectories - the measured runs: states x (M, S, K, n) and inputs u (M, K, m)
+//           alg - alg::HybridIdentify (default): reads max_locations, threshold, jump_factor,
+//             window, replicates and seed
 //
 // Outputs:
-//           HA - the identified automaton
+//           HA - the identified automaton, one location per cluster
 //
 // See also: simulate, best_initial_location
 //

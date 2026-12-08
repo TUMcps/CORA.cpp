@@ -1,21 +1,34 @@
-// location - the constructor of a location, as CORA's location(name, inv, trans, sys)
+// location - the constructors of a location
+//
+//           x' = f(x, u) while x is in the invariant
+//
+// Every constructor checks that the invariant, the guards and the resets of the transitions have
+// the dimension of the flow. Raises Error::wrong_input_in_constructor if they do not, if a linear
+// flow has an output map C or is a batch of systems, or if c is no vector (n).
 //
 // Syntax:
+//           Location loc(name, invariant, transitions, flow);
 //           Location loc(name, invariant, transitions, flow, c);
 //           Location loc(name, invariant, transitions, param_flow);
+//           Location loc(name, invariant, transitions, nonlinear_flow);
 //
 // Inputs:
-//           name - the name of the location
-//           invariant - the polytope the state stays in
-//           transitions - the jumps out of the location
-//           flow - the linear system x' = A x + B u, without an output map C
-//           c - the constant input (n, 1) of the flow, optional
-//           param_flow - a LinParamSys (its c the location's) or a NonlinearSys (c zero)
+//           name - the name of the location, any string
+//           invariant - the region the state stays in: a polytope or a level set of the dimension
+//             of the flow
+//           transitions - the jumps out of the location, each with a guard and a reset of that
+//             dimension
+//           flow - the linear system x' = A x + B u, a LinearSys without an output map C
+//           c - the constant input of the flow (n); default: zero
+//           param_flow - the linear parametric system x' = A x + B u + c, a LinParamSys with its
+//             own c
+//           nonlinear_flow - the nonlinear system x' = f(x, u), a NonlinearSys; c is zero
 //
 // Outputs:
-//           loc - the location
+//           loc - the location with the flow x' = A x + B u + c, or x' = f(x, u), inside the
+//             invariant
 //
-// See also: Transition, HybridAutomaton
+// See also: location.h, Transition, HybridAutomaton
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026

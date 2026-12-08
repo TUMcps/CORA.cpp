@@ -1,16 +1,26 @@
-// simulate_random - simulations from random start points, as CORA's simulateRandom
+// simulate_random - trajectories of a nonlinear system from random start points
+//
+// Draws `points` random start points from the initial set and, for a system with inputs, one random
+// constant input per trajectory from the input set, and simulates them as simulate does.
+//
+// Raises Error::wrong_value if the problem has no initial_set or points < 1; Error::not_supported
+// if the system has no inputs but an input_set is given; Error::dimension_mismatch if the input_set
+// has another dimension than m.
 //
 // Syntax:
-//           x = sys.simulate_random(problem, alg, points, rng);
+//           traj = sys.simulate_random(problem, alg, points, rng);
 //
 // Inputs:
-//           problem - initial_set, input_set (a random constant input per trajectory), t_final
-//           alg - alg::RungeKutta4
-//           points - number of trajectories
-//           rng - random numbers (seedable)
+//           sys - a nonlinear system with n states and m inputs
+//           problem - the problem: initial_set is a set of any class and dimension n; input_set is
+//             a set of dimension m, none for a system without inputs; t_final is the time horizon,
+//             positive and finite
+//           alg - alg::RungeKutta4, as for simulate
+//           points - the number of trajectories, at least 1
+//           rng - the random number generator that draws the points, so that a run is repeatable
 //
 // Outputs:
-//           x - as simulate, from `points` random points of the initial set
+//           traj - one trajectory per random start point, as simulate returns them
 //
 // See also: simulate, ContSet::rand_point
 

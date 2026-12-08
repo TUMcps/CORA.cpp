@@ -1,17 +1,23 @@
-// enclosure - the enclosure of NonlinearSys
+// enclosure - a box that contains f over a box of states and inputs
+//
+// Evaluates every component of f in interval arithmetic over the box, so the result contains f(x,
+// u) for all x and u in the box.
+//
+// Raises Error::dimension_mismatch if x or u is no column of the system's dimension.
 //
 // Syntax:
-//           res = N.enclosure(x);
-//           res = N.enclosure(x, u);
+//           F = sys.enclosure(x);
+//           F = sys.enclosure(x, u);
 //
 // Inputs:
-//           x - a Range
-//           u - a std::optional<Range>
+//           sys - a nonlinear system with n states, m inputs and r components of f
+//           x - the box of the states, bounds (n, 1)
+//           u - the box of the inputs, bounds (m, 1); none for a system without inputs
 //
 // Outputs:
-//           res - a Range
+//           F - the range of f, bounds (r, 1)
 //
-// See also: nonlinear_sys
+// See also: hessian_enclosure, third_order_enclosure
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026

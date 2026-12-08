@@ -1,13 +1,14 @@
-// b - the B of Location
+// b - the input matrix B of the flow of a location
 //
 // Syntax:
-//           res = L.b();
+//           B = L.B();
 //
 // Inputs:
-//           -
+//           L - a location
 //
 // Outputs:
-//           res - a std::optional<Tensor>
+//           B - the input matrix of its linear flow (n, m), none if the flow has no input matrix or
+//             is nonlinear
 //
 // See also: location
 

@@ -1,17 +1,17 @@
-// validate_state - the validate_state of NonlinDASys
+// validate_state - the check of a state and a guess of the algebraic variables
+//
+// Raises Error::dimension_mismatch if x or y has another shape.
 //
 // Syntax:
-//           N.validate_state(op, x, y);
+//           sys.validate_state(op, x, y);
 //
 // Inputs:
-//           op - a char
-//           x - a Tensor
-//           y - a Tensor
+//           sys - a differential-algebraic system with n states and p algebraic variables
+//           op - the name of the operation, for the message
+//           x - the state, expected as a vector (n)
+//           y - the guess of the algebraic variables, expected as a vector (p)
 //
-// Outputs:
-//           -
-//
-// See also: nonlin_das_sys
+// See also: consistent_initial_state, simulate
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026

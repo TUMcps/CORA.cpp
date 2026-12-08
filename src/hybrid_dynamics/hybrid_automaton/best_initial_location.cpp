@@ -1,20 +1,26 @@
-// best_initial_location - the location to simulate a run from, as CORA's bestInitialMode
+// best_initial_location - the location to simulate a run from
 //
 // Several invariants may hold the first state of a measured run. Of the locations whose invariant
 // holds it, the one whose flow (without jumps) follows the run best: the mean squared distance of
-// the flow from the first state to the run, up to the time the flow leaves the invariant.
+// the flow from the first state to the run, up to the time the flow leaves the invariant. The first
+// location of the least cost wins; with no invariant holding the first state, it is location 0.
+//
+// Raises Error::dimension_mismatch if x is no matrix (K, n) with K >= 1; Error::wrong_value if
+// time_step is not positive.
 //
 // Syntax:
 //           l = HA.best_initial_location(x, time_step);
-//           l = HA.best_initial_location(x, dt, u);
+//           l = HA.best_initial_location(x, time_step, u);
 //
 // Inputs:
-//           x - the states of the run (K, n) at the multiples of time_step
-//           time_step - the sampling time
-//           u - the inputs (K - 1, m) or (K, m), or one (m)
+//           HA - a hybrid automaton with n states
+//           x - the states of the run at the multiples of time_step (K, n)
+//           time_step - the sampling time, positive
+//           u - the inputs: one per step (K - 1, m) or (K, m), or one for all steps (m); default:
+//             none
 //
 // Outputs:
-//           l - the location, 0-based
+//           l - the location, numbered from 0
 //
 // See also: simulate, identify
 

@@ -1,17 +1,23 @@
-// hessian - the hessian of NonlinearSys
+// hessian - the Hessians of the components of f at a point
+//
+// The matrix of the i-th component is the matrix of second derivatives d2 f_i / dz_j dz_k over the
+// variables z = (x, u), evaluated at the point.
+//
+// Raises Error::dimension_mismatch if x or u is no vector of the system's dimension.
 //
 // Syntax:
-//           res = N.hessian(x);
-//           res = N.hessian(x, u);
+//           H = sys.hessian(x);
+//           H = sys.hessian(x, u);
 //
 // Inputs:
-//           x - a Tensor
-//           u - a std::optional<Tensor>
+//           sys - a nonlinear system with n states, m inputs and r components of f
+//           x - the point of the states (n)
+//           u - the point of the inputs (m); none for a system without inputs
 //
 // Outputs:
-//           res - a std::vector<Tensor>
+//           H - r matrices (n + m, n + m), one per component of f
 //
-// See also: nonlinear_sys
+// See also: jacobian, hessian_enclosure
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
@@ -49,7 +55,7 @@ std::vector<Tensor> NonlinearSys::hessian(const Tensor &x, const std::optional<T
 
     // 1. the number of variables
     const int64_t d = n_ + m_;
-    // 2. the point is one column of CORA's evaluation
+    // 2. the point is one column of the evaluation
     const Tensor xc = x.expand_dims(-1);
     // 3. the input as a column
     const std::optional<Tensor> uc = u ? std::optional<Tensor>(u->expand_dims(-1)) : std::nullopt;

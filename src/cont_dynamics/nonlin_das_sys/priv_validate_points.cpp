@@ -1,20 +1,22 @@
-// priv_validate_points - a helper of the functions of NonlinDASys that checks its input
+// priv_validate_points - the check of the points of an evaluation of a DAE system
+//
+// The states x are columns of the system's dimension (N columns, or one if columns is 1), the
+// algebraic variables y as many columns, the inputs u as many columns or one.
+//
+// Raises Error::dimension_mismatch if a point has another shape.
 //
 // Syntax:
 //           priv_validate_points(op, x, y, u, n, p, m, columns);
 //
 // Inputs:
-//           op - a char
-//           x - a Tensor
-//           y - a Tensor
-//           u - a Tensor
-//           n - a int64_t
-//           p - a int64_t
-//           m - a int64_t
-//           columns - a int64_t
-//
-// Outputs:
-//           -
+//           op - the name of the operation, for the message
+//           x - the states, expected as columns (n, N)
+//           y - the algebraic variables, expected as columns (p, N)
+//           u - the inputs, expected as columns (m, N) or one column (m, 1); unused if m is 0
+//           n - the number of states
+//           p - the number of algebraic variables
+//           m - the number of inputs
+//           columns - the number N of columns of x, or -1 for any
 //
 // See also: nonlin_das_sys
 

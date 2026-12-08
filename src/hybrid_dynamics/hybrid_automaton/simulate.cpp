@@ -1,20 +1,29 @@
-// simulate - runs of a hybrid automaton, as CORA's hybridAutomaton.simulate
+// simulate - runs of a hybrid automaton
 //
-// Every run flows in its location (priv_flow_step: exact for a linear flow) and is recorded at the
-// multiples of time_step. When a step leaves the invariant, bisection finds the time the run
-// leaves it; the first transition whose guard holds that point fires: the reset maps it, the run
-// continues in the target for the rest of the step. A run that leaves its invariant where no guard
-// holds it stops (CORA ends the simulation there too); its later points are NaN. The input is
-// constant (m), or one per step (K, m) or (M, K, m).
+// Every run flows in its location (exactly for a linear flow) and is recorded at the multiples of
+// time_step. When a step leaves the invariant, bisection finds the time the run leaves it; the
+// first transition whose guard holds that point fires: the reset maps it, the run continues in the
+// target for the rest of the step. A run that leaves its invariant where no guard holds it stops;
+// its later points are NaN and their location -1. At most 20 jumps fit into one step.
+//
+// Raises Error::dimension_mismatch if initial_state has another shape, the number of start
+// locations is not the number of runs, or the input has fewer rows than steps; Error::wrong_value
+// if time_step is not positive, t_final is not after t_start, or a start location does not exist.
 //
 // Syntax:
-//           Trajectory s = HA.simulate({.initial_state = x0, .t_final = 3});
+//           traj = HA.simulate(problem);
 //
 // Inputs:
-//           problem - initial_state (n) or (M, n), start location(s), times, input and time_step
+//           HA - a hybrid automaton with n states
+//           problem - the problem: initial_state is the start state (n) or one per run (M, n);
+//             start_location the location of the runs, or start_locations one per run; t_start and
+//             t_final the time horizon, t_final > t_start; input the input, constant (m), or one
+//             per step (K, m) or per run and step (M, K, m); time_step the sampling time of the
+//             runs, default 0.01
 //
 // Outputs:
-//           s - the runs as a Trajectory (u, x (M, 1, K + 1, n)) and the location of every point
+//           traj - the runs as a Trajectory with the states (M, 1, K + 1, n), the inputs and the
+//             location of every point
 //
 // See also: reach, identify
 

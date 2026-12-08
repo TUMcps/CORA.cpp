@@ -1,10 +1,26 @@
-// neur_net_contr_sys - the constructors of NeurNetContrSys
+// neur_net_contr_sys - the constructor of the neural network controlled system
 //
-// The closed loop is the plant extended by the held network outputs (CORA's
-// aux_computeProperties for a nonlinearSys): f_ext(x, u_nn, u_ext) = (f(x, u_nn, u_ext), 0). The
-// plant's inputs are ordered (u_nn, u_ext), so the variables of the plant's expressions are
-// already those of the extended system, x_ext = (x, u_nn) and u_ext after them, and the extended
-// system is built from the plant's expressions without substituting anything.
+//           x' = f(x, u_nn, u_ext),   u_nn(t) = N(x(k dt)) for k dt <= t < (k+1) dt
+//
+// The closed loop is the plant extended by the held network outputs: f_ext(x, u_nn, u_ext) = (f(x,
+// u_nn, u_ext), 0). The plant's inputs are ordered (u_nn, u_ext), so the variables of the plant's
+// expressions are already those of the extended system, x_ext = (x, u_nn) and u_ext after them, and
+// the extended system is built from the plant's expressions without substituting anything. Raises
+// Error::wrong_input_in_constructor if dt is not positive and finite, the network does not take the
+// n states of the plant, or the plant has fewer inputs than the network has outputs.
+//
+// Syntax:
+//           NeurNetContrSys sys(plant, nn, dt);
+//
+// Inputs:
+//           plant - the nonlinear system x' = f(x, u) of the plant; its first nn.output_dim()
+//             inputs are controlled by the network, the others are external inputs
+//           nn - the neural network, from the n states of the plant to the controlled inputs
+//           dt - the control period, positive and finite
+//
+// Outputs:
+//           sys - the plant controlled by the network, which is sampled every dt and whose output
+//             is held constant over a period
 //
 // See also: neur_net_contr_sys.h, reach.cpp
 

@@ -1,32 +1,54 @@
-// reach - the reachable sets of x' = f(x, u), as CORA's nonlinearSys.reach with algorithm "lin"
+// reach - an outer approximation of the reachable set of a nonlinear system
 //
-// The first step is init_reach from the initial set, every further one post from the end of the
-// step before: each linearizes f at the center of the set moved half a step along the flow, solves
-// the affine system with the input set U, and adds the solution of the linearization error
-// (CORA's linReach, private/priv_lin_reach.cpp). post reduces both sets to zonotope_order; the
-// first step is not reduced, as in CORA. The error of a step is the first guess of the next.
-//
-// A PolyZonotope as the initial set with alg::Polynomialization runs the same steps on polynomial
-// zonotopes (priv_poly_reach, CORA's linReach "poly"); CORA's restructuring (polyZono, default
-// Inf: off) is not ported.
-//
-// With alg::LinearizationAdaptive the step sizes and orders are tuned by the algorithm
-// (priv_reach_adaptive: CORALean's adaptStepFloat) and R.time holds the step times; init_reach and
-// post are of alg::Linearization only.
+// The sets enclose the states of x' = f(x, u), x(0) in X0, u(t) in U for t in [0, t_final]. The
+// first step is init_reach, every later one post from the set at the end of the step before. A step
+// linearizes f at the center of the set moved half a step along the flow, solves the affine system
+// with the input set U and adds the solution of the linearization error, which is guessed as 1.1
+// times that of the step before and enlarged until it holds; post reduces the sets to
+// zonotope_order. From a polynomial zonotope the steps run on polynomial zonotopes, by "poly" [1]
+// or "lin"; the adaptive algorithms [2] tune step size, tensor order and horizon. Raises
+// Error::not_converged if the time step is too large for the linear step.
 //
 // Syntax:
 //           R = sys.reach(problem, alg);
-//           Rp = sys.reach({.initial_set = pZ, .t_final = 1}, alg::Polynomialization{...});
-//           R = sys.reach({.initial_set = X0, .t_final = 1}, alg::Linearization{.time_step = .01});
+//           Rp = sys.reach(problem_poly, alg_poly);
+//           Rp = sys.reach(problem_poly, alg_adaptive);
 //
 // Inputs:
-//           problem - initial_set (one zonotope), input_set (of the m inputs, optional), t_final
-//           alg - alg::Linearization (time_step, taylor_terms, zonotope_order, the orders)
+//           sys - a nonlinear system with n states and m inputs
+//           problem - the reach problem: initial_set is one zonotope of dimension n; input_set is
+//             one zonotope of dimension m, none for no input; t_final is the time horizon; the
+//             other fields are not used. Error::wrong_value is raised without an initial_set or for
+//             a t_final that is not positive and finite, Error::not_supported for a set that is no
+//             single zonotope of dimension n, an input set for a system without inputs or a field
+//             that is set but not used
+//           problem_poly - the same with a polynomial zonotope of dimension n as initial_set
+//           alg - the algorithm for a zonotope; an option out of range raises Error::wrong_value:
+//             alg::Linearization (default)   reads time_step, taylor_terms, zonotope_order,
+//                                            tensor_order (2 or 3), error_order,
+//                                            intermediate_order, linear_step and error_bound
+//             alg::LinearizationAdaptive     reads zeta_z, decr_factor, zeta_phi, zeta_k,
+//                                            taylor_terms, zonotope_order, fuel and linear_step
+//           alg_poly - the algorithm for a polynomial zonotope:
+//             alg::Polynomialization         reads time_step, taylor_terms, zonotope_order,
+//                                            tensor_order (only 3, else Error::not_supported),
+//                                            error_order and intermediate_order
+//             alg::Linearization             as above, on polynomial zonotopes
+//           alg_adaptive - alg::PolynomializationAdaptive: reads zeta_z, decr_factor, zeta_phi,
+//             d_h_used, taylor_terms, max_dep_gen_order, max_poly_zono_ratio and fuel
 //
 // Outputs:
-//           R - time_interval[k] encloses the states over [k*time_step, (k+1)*time_step]
+//           R - time_interval[k] encloses the states over [k dt, (k+1) dt], time_point[k] those at
+//             k dt, with dt = time_step, for the number of steps that cover t_final; for the
+//             adaptive algorithms time_step is 0 and time holds the step times
 //
 // See also: linearize, simulate, LinearSys::reach
+//
+// References:
+//    [1] M. Althoff. "Reachability analysis of nonlinear systems using conservative
+//        polynomialization and non-convex sets", HSCC 2013.
+//    [2] L. Wetzlinger, M. Althoff, N. Kochdumper. "Adaptive parameter tuning for reachability
+//        analysis of nonlinear systems", NAHS 2022.
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
@@ -240,11 +262,11 @@ NonlinearStep NonlinearSys::init_reach(const Zonotope &R0, const std::optional<Z
 
     // 1. the algorithm and its options
     const alg::Linearization &options = aux_fixed(alg, "init_reach");
-    // 2. the first step from the error 0, as CORA
+    // 2. the first step from the error 0
     return priv_lin_reach(*this, R0, R0.center().expand_dims(-1).zeros_like(), U, options);
 }
 
-// CORA's post reduces the sets that initReach returns, and keeps the error.
+// post reduces the sets that init_reach returns, and keeps the error.
 NonlinearStep NonlinearSys::post(const NonlinearStep &step, const std::optional<Zonotope> &U,
                                  const alg::NonlinearReach &alg) const {
     // check inputs
@@ -343,7 +365,7 @@ PolyNonlinearStep NonlinearSys::init_reach(const PolyZonotope &R0, const std::op
     return aux_poly_step(*this, R0, R0.center().expand_dims(-1).zeros_like(), U, alg);
 }
 
-// CORA's post reduces the sets that initReach returns, and keeps the error.
+// post reduces the sets that init_reach returns, and keeps the error.
 PolyNonlinearStep NonlinearSys::post(const PolyNonlinearStep &step,
                                      const std::optional<Zonotope> &U,
                                      const alg::Polynomialization &alg) const {
@@ -371,7 +393,7 @@ PolyNonlinearStep NonlinearSys::post(const PolyNonlinearStep &step,
 
     // 1. the same step as for polynomialization
     const PolyNonlinearStep next = aux_poly_step(*this, step.time_point, step.error, U, alg);
-    // 2. the reduction as CORALean's reduceCora does it, where that applies
+    // 2. the reduction of the step that keeps zero independent generators, where that applies
     if (alg.linear_step != alg::LinearStep::cora && alg.tensor_order == 2 &&
         alg.error_bound == alg::ErrorBound::loop) {
         return {priv_poly_reduce_cora(next.time_interval, alg.zonotope_order),

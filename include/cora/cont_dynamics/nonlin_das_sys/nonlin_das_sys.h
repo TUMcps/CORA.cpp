@@ -1,17 +1,29 @@
-// nonlin_das_sys - x' = f(x, y, u), 0 = g(x, y, u), as CORA's nonlinDASys
+// nonlin_das_sys - the class of nonlinear differential-algebraic systems
 //
-// f and g are written on symbolic states x, algebraic variables y and inputs u (global/expr.h);
-// the constructor differentiates them. The system has index 1: dg/dy is invertible along the
-// reachable set. reach linearizes at the center of the set, eliminates y and bounds the
-// linearization error by the Lagrange remainder of the second order. A decomposition into
-// subsystems (CORA's options.index, [Althoff, TPS 2014]) evaluates the remainder per subsystem on
-// its own equations. The sign of the algebraic error and the coupling of the subsystems are
-// corrected as CORALean does (docs/cora-differences.md).
+//           x' = f(x, y, u),   0 = g(x, y, u)
+//
+// f and g are written on symbolic states x, algebraic variables y and inputs u (global/expr.h); the
+// constructor differentiates them. The system has index 1: dg/dy is invertible along the reachable
+// set. reach linearizes at the center of the set, eliminates y and bounds the linearization error
+// by the Lagrange remainder of the second order. A decomposition into subsystems [Althoff, Krogh,
+// TAC 2014] evaluates the remainder per subsystem on its own equations; the sign of the algebraic
+// error and the coupling of the subsystems follow docs/cora-differences.md.
 //
 // Syntax:
-//           NonlinDASys sys(f, g, n, m, p);   (f and g on the symbolic x, y and u)
-//           ReachSet<> R = sys.reach({.initial_set = X0, .y0_guess = y0, .t_final = 1},
-//           alg::DaeLinearization{.time_step = 0.01});
+//           NonlinDASys sys(f, g, n, m, p);
+//
+// Inputs:
+//           f - the dynamics of the states, written on symbolic states x[0..n-1], algebraic
+//             variables y[0..p-1] and inputs u[0..m-1], returning one expression per state
+//           g - the constraints, written on the same variables, returning one expression per
+//             algebraic variable
+//           n - the number of states
+//           m - the number of inputs
+//           p - the number of algebraic variables, and of constraints
+//
+// Outputs:
+//           sys - the differential-algebraic system x' = f(x, y, u), 0 = g(x, y, u) with n states,
+//             m inputs and p algebraic variables
 //
 // See also: cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h, cora/global/expr.h
 
@@ -50,18 +62,16 @@ using DaeDynamics = std::function<std::vector<tensor::Expr>(const std::vector<te
                                                             const std::vector<tensor::Expr> &y,
                                                             const std::vector<tensor::Expr> &u)>;
 
-/// The affine system of a step with the algebraic variables eliminated (CORA's priv_linearize and
-/// linError): a Linearized, with f0 = f at the point and u_const = f0 - C F^-1 g there, and what
-/// the algebraic variables add.
+/// The affine system of a step with the algebraic variables eliminated: a Linearized, with f0 = f
+/// at the point and u_const = f0 - C F^-1 g there, and what the algebraic variables add.
 struct DaeLinearized : Linearized {
-    Tensor y_star;              ///< the algebraic variables at the point (p) (CORA's p.y)
-    Tensor g_star;              ///< g at the point (p) (CORA's f0_con)
+    Tensor y_star;              ///< the algebraic variables at the point (p)
+    Tensor g_star;              ///< g at the point (p)
     Tensor D, E, F_inv, CF_inv; ///< dg/dx, dg/du, pinv(dg/dy) and df/dy * pinv(dg/dy)
 };
 
 /// One step of reach: the sets over the step and at its end, the algebraic variables over the
-/// step, and the linearization error the next step starts from (CORA's Rnext.ti, .tp.set, .y,
-/// .tp.error_x and .tp.error_y).
+/// step, and the linearization error the next step starts from.
 struct DaeStep {
     /// The reachable set over the step.
     sets::Zonotope time_interval;
@@ -102,43 +112,42 @@ class NonlinDASys {
     /// The value of the constraints g(x, y, u).
     Tensor constraints(const Tensor &x, const Tensor &y, const Tensor &u) const;
 
-    /// The Jacobians of f and of g at the point x (n), y (p) and u (m): CORA's [A, B, C, D, E, F]
-    /// is (f.x, f.u, f.y) and (g.x, g.u, g.y).
+    /// The Jacobians of f and of g at the point x (n), y (p) and u (m): the blocks
+    /// (f.x, f.u, f.y) and (g.x, g.u, g.y).
     std::pair<Jacobians, Jacobians> jacobian(const Tensor &x, const Tensor &y,
                                              const Tensor &u) const;
 
-    /// The Hessians of f and g over the box x, y, u (CORA's hessian after setHessian('int')); the
+    /// The Hessians of f and g over the box x, y, u; the
     /// symbolic second derivatives are derived by the first call that needs them.
     std::pair<Hessians, Hessians> hessian_enclosure(const tensor::Range &x, const tensor::Range &y,
                                                     const tensor::Range &u) const;
 
-    /// The algebraic variables y with g(x0, y, u0) = 0 by Newton's method from y0 (CORA's
-    /// consistentInitialState): the end point is the last Newton step, taken when its 2-norm is
-    /// below 1e-10.
+    /// The algebraic variables y with g(x0, y, u0) = 0 by Newton's method from y0: the end point is
+    /// the last Newton step, taken when its 2-norm is below 1e-10.
     Tensor consistent_initial_state(const Tensor &x0, const Tensor &y0, const Tensor &u0) const;
 
     /// The state and the algebraic variables with f = 0 and g = 0 at u0 by Newton's method on the
-    /// stacked system from (x0, y0) (CORA's steadyState).
+    /// stacked system from (x0, y0).
     std::pair<Tensor, Tensor> steady_state(const Tensor &x0, const Tensor &y0,
                                            const Tensor &u0) const;
 
     /// The affine system of a step from the point (x0, y0), the center of the set: expanded half a
-    /// step along the flow with y made consistent (CORA's priv_linearize).
+    /// step along the flow with y made consistent.
     DaeLinearized linearize(const Tensor &x0, const Tensor &y0,
                             const std::optional<sets::Zonotope> &U, const Tensor &u_trans,
                             double time_step) const;
 
     /// The reachable sets from problem.initial_set with the piecewise constant inputs
     /// problem.input (a row per step), the input set and the guess y0_guess; the Lagrange remainder
-    /// of a decomposition (CORA's options.index) is that of its parts. `algebraic` is per step.
+    /// of a decomposition is that of its parts. `algebraic` is per step.
     ReachSet<> reach(const ReachProblem<> &problem, const alg::DaeReach &alg,
                      const DaeDecomposition *decomposition = nullptr) const;
 
-    /// The first step of reach from R0 (CORA's initReach); post continues from it.
+    /// The first step of reach from R0; post continues from it.
     DaeStep init_reach(const ReachProblem<> &problem, const alg::DaeReach &alg,
                        const DaeDecomposition *decomposition = nullptr) const;
 
-    /// The step after `step` (CORA's post) with the input u_trans: as init_reach, then both sets
+    /// The step after `step` with the input u_trans: as init_reach, then both sets
     /// are reduced.
     DaeStep post(const DaeStep &step, const ReachProblem<> &problem, const Tensor &u_trans,
                  const alg::DaeReach &alg, const DaeDecomposition *decomposition = nullptr) const;
@@ -156,13 +165,13 @@ class NonlinDASys {
     /// step is added if add_last (consistentInitialState), else not (priv_linearize's helper).
     Tensor newton_algebraic(const Tensor &x, const Tensor &y, const Tensor &u, bool add_last) const;
 
-    /// f on CORA's columns: x (n, N), y (p, N) and u (m, N) or (m, 1), giving (n, N), unchecked.
+    /// f on columns: x (n, N), y (p, N) and u (m, N) or (m, 1), giving (n, N), unchecked.
     Tensor dynamics_columns(const Tensor &x, const Tensor &y, const Tensor &u) const;
 
-    /// g on CORA's columns, as dynamics_columns, giving (p, N), unchecked.
+    /// g on columns, as dynamics_columns, giving (p, N), unchecked.
     Tensor constraints_columns(const Tensor &x, const Tensor &y, const Tensor &u) const;
 
-    /// The Jacobians of f and of g on CORA's columns, as dynamics_columns, unchecked.
+    /// The Jacobians of f and of g on columns, as dynamics_columns, unchecked.
     std::pair<Jacobians, Jacobians> jacobian_columns(const Tensor &x, const Tensor &y,
                                                      const Tensor &u) const;
 
@@ -186,7 +195,7 @@ class NonlinDASys {
 
 // The decomposition -----------------------------------------------------------------------------
 
-/// One subsystem of a decomposition (CORA's index{iSys} and the subsystem model): its equations
+/// One subsystem of a decomposition: its equations
 /// on the states and constraints it owns, the other variables it reads as inputs. X, Y select its
 /// states and constraints; Uy, Uu and Uv its inputs from y, from u and from the voltages v_gen.
 struct DaeSubsystem {
@@ -205,12 +214,12 @@ struct DaeSubsystem {
 };
 
 /// A decomposition of the system into subsystems whose equations are the rows of f and g they own
-/// (CORA's options.index, subsystemHessian and Vgen): the Lagrange remainder of the whole system is
+///: the Lagrange remainder of the whole system is
 /// the sum of the remainders of its parts.
 struct DaeDecomposition {
     /// The subsystems of the partition.
     std::vector<DaeSubsystem> subsystems;
-    Tensor v_gen; ///< the constant voltages (nv) the inputs of Uv read (CORA's options.Vgen)
+    Tensor v_gen; ///< the constant voltages (nv) the inputs of Uv read
 };
 
 } // namespace cora::dynamics

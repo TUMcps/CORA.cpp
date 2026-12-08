@@ -1,26 +1,31 @@
-// conform - reachset conformance synthesis of a nonlinear ARX model, as CORA's conform
+// conform - reachset conformance synthesis of a nonlinear ARX model
 //
 // The model is linearized along the nominal run of every test case (from its first p measured
 // outputs plus the center of R0, under u + c(U)); the reachable outputs of the linearization are
 // the zonotopes of its GO model (compute_go), so the sets are found as for a linear system
 // (priv_conform_white). The noise v(k) adds to the output y(k) like the linearization error l(k),
-// so its matrices are E of the GO model (CORA's augment_u_with_v), and the center of V moves the
-// nominal outputs through E. As in CORA the centers do not move. The options, outliers and
-// recursion are those of LinearSysDT::conform.
+// so its matrices are E of the GO model, and the center of V moves the nominal outputs through E.
+// The options, the outliers and the recursion are those of LinearSysDT::conform.
+//
+// Raises Error::wrong_value if t_final < 0 or an option is out of range.
 //
 // Syntax:
 //           r = sys.conform(suite, problem);
 //           r = sys.conform(suite, problem, alg);
 //
 // Inputs:
-//           suite - the test cases (u, outputs y; the first p outputs give the window)
-//           problem - R0 (p q), U, V and t_final
-//           alg - alg::ConformWhite
+//           sys - a nonlinear ARX model of order p with q outputs and m inputs
+//           suite - the test cases: inputs u and measured outputs y; the first p outputs give the
+//             window
+//           problem - the sets R0, U and V, of the dimensions p q (the window), m and q, whose
+//             shapes the result takes; t_final is the time horizon, 0 for the whole suite
+//           alg - the algorithm: alg::ConformWhite (default)
 //
 // Outputs:
-//           r - the conformant sets, the cost, the scaling factors, the deviations, feasibility
+//           r - the conformant sets, the cost, the scaling factors, the deviations of the new
+//             centers and whether a solution exists
 //
-// See also: compute_go, cont_dynamics/linear_arx/conform.cpp
+// See also: compute_go, LinearARX::conform
 //
 // References:
 //    [1] L. Luetzow, M. Althoff. "Reachset-conformant system identification", IEEE TAC 71(5),

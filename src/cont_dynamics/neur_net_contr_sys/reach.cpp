@@ -1,35 +1,44 @@
-// reach - the reachable sets of a neural network controlled system, as CORA's neurNetContrSys.reach
+// reach - an outer approximation of the reachable set of a neural network controlled system
 //
-// Per control period [t, t + dt]: the network is enclosed over the current set X together with its
-// input, (x, N(x)) (NeuralNetwork::evaluate_with_input, CORA's evaluate_ and aux_appendU2X), and
-// the extended system is reached from that set with init_reach and post of the plant's algorithm,
-// the step size cut to the period (the last step of a period may be shorter, as CORA's tVec; the
-// others all of the size time_step, which CORA's differences of tVec only approximate). The
-// first step is reduced to zonotope_order as CORA's aux_reachability does. The sets are projected
-// to the plant's states; the set at the end of the period starts the next. After every step the
-// set over it is checked against the specification, and the run stops at a violation, or when
-// the sets of a step explode (CORA's setexplosion, which includes a range that leaves the domain of
-// the dynamics' functions), returning the sets so far.
+// The sets enclose the states of the closed loop for x(0) in X0 and u_ext(t) in U, for t in [0,
+// t_final]. Per control period [t, t + dt]: the network is enclosed over the current set X together
+// with its input, the set of the pairs (x, N(x)) (NeuralNetwork::evaluate_with_input), and the
+// extended system is reached from that set with the init_reach and post of the plant's algorithm,
+// the step size cut to the period (the last step of a period may be shorter). The sets are
+// projected to the plant's states; the set at the end of the period starts the next. After every
+// step the set over it is checked against the specifications, and the run stops at a violation
+// (R.violated), or when the sets of a step explode or leave the domain of the dynamics' functions
+// (R.exploded), returning the sets so far.
+//
+// Raises Error::wrong_value if t_final is not positive and finite, an option is out of range, or U
+// is given for a plant without external inputs or missing for one with them;
+// Error::dimension_mismatch if X0 has another dimension than n.
 //
 // Syntax:
-//           R = sys.reach(X0, U, t_final, {.plant = {.time_step = 0.1}});
-//           R = sys.reach(X0, U, t_final, {.plant = {.time_step = 0.1}}, spec);
-//           R = sys.reach(X0_poly_zonotope, U, t_final, options);
-//           R = sys.reach(X0_poly_zonotope, U, t_final, options, spec);
+//           R = sys.reach(X0, U, t_final, options);
+//           R = sys.reach(X0, U, t_final, options, spec);
+//           R = sys.reach(X0_poly, U, t_final, options);
+//           R = sys.reach(X0_poly, U, t_final, options, spec);
 //           R = sys.reach(X0, U, t_final, options, specs);
-//           R = sys.reach(X0_poly_zonotope, U, t_final, options, specs);
+//           R = sys.reach(X0_poly, U, t_final, options, specs);
 //
 // Inputs:
-//           X0 - the initial set (Zonotope or PolyZonotope), U - the external input set (optional)
-//           t_final - the horizon, options - the plant's alg::Linearization and NnOptions
-//           spec - a timed specification (optional)
-//           U - a zonotope; optional
-//           X0_poly_zonotope - a PolyZonotope
-//           options - a ClosedLoopOptions
-//           specs - a TimedSpecifications
+//           sys - a plant with n states controlled by a neural network, with e external inputs
+//           X0 - the initial set, a zonotope of dimension n
+//           X0_poly - the initial set, a polynomial zonotope of dimension n
+//           U - the set of the external inputs, a zonotope of dimension e; none exactly if e is 0
+//           t_final - the time horizon, positive and finite
+//           options - the plant's algorithm alg::Linearization (reads time_step, taylor_terms,
+//             zonotope_order, tensor_order, error_order, intermediate_order, linear_step,
+//             error_bound) and the network's options (NnOptions)
+//           spec - a specification that holds on a time window; without a time, on the whole
+//             horizon
+//           specs - a list of such specifications, all of which must hold
 //
 // Outputs:
-//           R - the sets over and at the steps, in the states of the plant
+//           R - time_interval[k] encloses the states over the k-th step and time_point[k] those at
+//             its end, time[k] the step times, in the states of the plant; completed, violated and
+//             exploded say how the run ended
 //
 // See also: simulate, verify, NonlinearSys::init_reach
 
@@ -74,7 +83,7 @@ namespace cora::dynamics {
 
 namespace {
 /// The size of step i: h itself, so that a period of whole steps has equal steps and no drift of
-/// the differences of t0 + i h (as CORALean's N steps of one size); a shorter last step only if h
+/// the differences of t0 + i h; a shorter last step only if h
 /// does not divide the period.
 double aux_step(const std::vector<double> &t, std::size_t i, double h) {
     const double rest = t[i + 1] - t[i];
@@ -84,7 +93,7 @@ double aux_step(const std::vector<double> &t, std::size_t i, double h) {
 
 // The sets of the extended system -----------------------------------------------------------------
 
-/// The first n states of a set of the extended system (CORA's project(R, 1:n)).
+/// The first n states of a set of the extended system.
 Zonotope aux_project(const Zonotope &Z, int64_t n) {
     return Zonotope((Z.center().expand_dims(-1).slice(-2, 0, n)).squeeze(-1),
                     (Z.generators().matrix_transpose().slice(-2, 0, n)).matrix_transpose());
@@ -111,7 +120,7 @@ Zonotope aux_zonotope(const PolyZonotope &P) { return P.zonotope(); }
 
 // The steps of the extended system ----------------------------------------------------------------
 
-/// The first step, with both sets reduced as CORA's aux_reachability does.
+/// The first step, with both sets reduced to zonotope_order.
 NonlinearStep aux_first(const NonlinearSys &sys, const Zonotope &R0,
                         const std::optional<Zonotope> &U, const alg::Linearization &alg) {
     NonlinearStep step = sys.init_reach(R0, U, alg);
@@ -123,7 +132,7 @@ NonlinearStep aux_first(const NonlinearSys &sys, const Zonotope &R0,
 PolyNonlinearStep aux_first(const NonlinearSys &sys, const PolyZonotope &R0,
                             const std::optional<Zonotope> &U, const alg::Linearization &alg) {
     PolyNonlinearStep step = sys.init_reach(R0, U, alg);
-    // CORALean's step reduces as its reduceCora does (it keeps the zero independent generators)
+    // this step reduces so that it keeps the zero independent generators
     if (alg.linear_step != alg::LinearStep::cora && alg.tensor_order == 2 &&
         alg.error_bound == alg::ErrorBound::loop) {
         step.time_interval = priv_poly_reduce_cora(step.time_interval, alg.zonotope_order);

@@ -1,23 +1,32 @@
-// identify - a nonlinear ARX model fit to trajectories, as CORA's nonlinearARX.identify
+// identify - a nonlinear ARX model fit to measured trajectories
 //
-// CORA identifies the equation by genetic programming (GPTIPS, a third-party toolbox), optionally
-// with a conformance cost. Here the equation is y(k) = Theta phi(window, u(k-p..k)) with the
-// templates of basis on the window of the p past outputs (the states of phi) and the p + 1 latest
-// inputs, fit by the algorithms of NonlinearSysDT::identify: "dmd" ranks the candidates of the
-// dynamic mode decomposition by the simulation from the first p outputs, "opt" refines one through
-// that simulation, "sparse" is SINDy's thresholded least squares [1], "nested" the 36 nested
-// templates per output. The outputs of the trajectories are used, their states if there are none.
+// The equation is y(k) = Theta phi(window, u(k-p..k)) with the templates of basis on the window of
+// the p past outputs and the p + 1 latest inputs, fit by the algorithms of
+// NonlinearSysDT::identify:
+//           alg::Dmd [1]              the dynamic mode decomposition candidate that simulates best
+//           alg::SimulationFit        Levenberg-Marquardt through the simulation
+//           alg::Sparse [1]           the support by thresholded least squares
+//           alg::Nested               the 36 nested templates per output
+// The outputs of the trajectories are used, their states if there are none.
+//
+// Raises Error::wrong_value if order < 1, time_step is not positive, or an option or basis.kind is
+// out of range.
 //
 // Syntax:
-//           sys = NonlinearARX::identify(T);
-//           sys = NonlinearARX::identify(trajectories, alg::Dmd{});
-//           sys = NonlinearARX::identify(trajectories, alg::Dmd{}, 2);
-//           sys = NonlinearARX::identify(trajectories, alg::Dmd{}, 2, {.kind = "quad"});
-//           sys = NonlinearARX::identify(trajectories, alg::Dmd{}, 2, {.kind = "quad"}, time_step);
+//           sys = NonlinearARX::identify(trajectories);
+//           sys = NonlinearARX::identify(trajectories, alg);
+//           sys = NonlinearARX::identify(trajectories, alg, order);
+//           sys = NonlinearARX::identify(trajectories, alg, order, basis);
+//           sys = NonlinearARX::identify(trajectories, alg, order, basis, time_step);
 //
 // Inputs:
-//           trajectories - inputs u and outputs y (or states x), alg, order - p, basis, time_step
-//           time_step - a number; optional
+//           trajectories - the measured inputs u and outputs y (or states x), one or more
+//             realizations
+//           alg - the algorithm: alg::Dmd (default), alg::SimulationFit, alg::Sparse or alg::Nested
+//           order - the order p of the model, at least 1 (default 2)
+//           basis - the templates phi: kind "quad", "cubic", "trig" (default) or "all",
+//             input_affine (default true), or phi, the user's own functions
+//           time_step - the sampling time of the model; default: the mean step of the trajectories
 //
 // Outputs:
 //           sys - the model of order p

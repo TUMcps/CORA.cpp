@@ -1,17 +1,24 @@
-// dynamics - the dynamics of NonlinearSys
+// dynamics - the dynamics f of a nonlinear system at points
+//
+// Evaluates f(x, u) at one point or at N points. The rows of the points are the columns of
+// dynamics_columns, so the result is exact up to a transposition.
+//
+// Raises Error::dimension_mismatch if x or u has another shape.
 //
 // Syntax:
-//           res = N.dynamics(x);
-//           res = N.dynamics(x, u);
+//           f = sys.dynamics(x);
+//           f = sys.dynamics(x, u);
 //
 // Inputs:
-//           x - a Tensor
-//           u - a std::optional<Tensor>
+//           sys - a nonlinear system with n states, m inputs and r components of f
+//           x - the states, N points (N, n) or one point (n)
+//           u - the inputs, N rows (N, m) or one input (m) for all points; none for a system
+//             without inputs
 //
 // Outputs:
-//           res - a Tensor
+//           f - f(x, u), (N, r) for N points or (r) for one point
 //
-// See also: nonlinear_sys
+// See also: dynamics_columns, jacobian, hessian
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
