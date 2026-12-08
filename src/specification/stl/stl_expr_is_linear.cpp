@@ -1,15 +1,19 @@
-// stl_expr_is_linear - the is_linear of StlExpr
+// stl_expr_is_linear - whether an expression is linear in the variables
+//
+// Variables and numbers are linear, sums and differences of linear expressions are, a product is if
+// one factor is a number and the other linear, a power never is.
 //
 // Syntax:
-//           res = S.stl_expr_is_linear();
+//           b = e.is_linear();
 //
 // Inputs:
-//           -
+//           e - an expression
 //
 // Outputs:
-//           res - a bool
+//           b - whether e is built from variables and numbers by sums, differences and products
+//             with a number
 //
-// See also: stl
+// See also: stl.h, is_linear_predicate
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026

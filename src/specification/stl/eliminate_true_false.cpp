@@ -1,13 +1,19 @@
 // eliminate_true_false - the formula without true and false below the operators
 //
+// The constants are propagated upwards: false & psi is false, true & psi is psi, true | psi is
+// true, false | psi is psi, ~true is false, and next, finally and globally of a constant is that
+// constant. true U psi is F psi, phi U false is false, and phi U true stays as it is
+// (docs/cora-differences.md). false R psi is G psi, and a release with a true operand is true. A
+// sub-formula carrying an identifier is kept as it is.
+//
 // Syntax:
 //           res = phi.eliminate_true_false();
 //
 // Inputs:
-//           none
+//           phi - a formula
 //
 // Outputs:
-//           res - the formula; true and false only remain as the whole formula
+//           res - the formula; true and false remain only as the whole formula
 //
 // See also: stl.h
 

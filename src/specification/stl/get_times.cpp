@@ -1,13 +1,20 @@
 // get_times - the times at which the identified parts of a formula are evaluated
 //
+// The formula walks from time 0. next shifts the time, a window operator (finally, globally, until,
+// release) turns it into a window (the sum of the windows), and & and | without identifier pass it
+// on. Every identified non-temporal part records the time it is looked at: as a point while no
+// window operator has been passed, else as a window. A negation is looked through with the time
+// unchanged.
+//
 // Syntax:
 //           times = phi.get_times();
 //
 // Inputs:
-//           none
+//           phi - a formula whose non-temporal parts carry identifiers (assign_identifiers)
 //
 // Outputs:
-//           times - for each identifier the times as points (time_point) or windows (time_int)
+//           times - entry id - 1 holds the points (time_point) and the windows (time_int) of the
+//             part with that id; both lists have the same length
 //
 // See also: stl.h
 
@@ -91,7 +98,7 @@ void aux_walk(const Stl &phi, const Time &time, Collected &out) {
         aux_walk(phi.lhs(), inner, out);
         aux_walk(phi.rhs(), inner, out);
     } else {
-        // finally, globally; CORA stops with an unassigned result at a temporal ~, we look inside
+        // finally, globally; a temporal ~ is looked through (docs/cora-differences.md)
         aux_walk(phi.lhs(), phi.kind() == StlKind::not_ ? time : aux_under(phi.interval(), time),
                  out);
     }

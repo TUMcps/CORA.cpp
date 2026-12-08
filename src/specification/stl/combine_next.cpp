@@ -1,14 +1,17 @@
 // combine_next - the formula with nested next operators merged
 //
+// next is pushed into the operands of a temporal & or |, and through ~; the next of a next is one
+// next of the summed delays where the sum of two non-negative delays does not turn out smaller (it
+// is not NaN). Other operators are left as they are, and so are their operands.
+//
 // Syntax:
 //           res = phi.combine_next();
 //
 // Inputs:
-//           none
+//           phi - a formula
 //
 // Outputs:
-//           res - next applied to temporal & and | pushed inside, next of next summed (where the
-//             sum is exact)
+//           res - the formula with the next operators merged and moved inwards
 //
 // See also: stl.h
 
@@ -45,7 +48,7 @@ Stl aux_push_next(const Stl &self, const Stl &in, double a) {
     if (in.kind() != StlKind::next) {
         return self;
     }
-    // keep the sum where exact: CORALean's addUp <= addDown (at nearest, fails for NaN only)
+    // the delays add where the sum is a number (the test fails for NaN only)
     const double b = in.from(), sum = a + b;
     if (a >= 0 && b >= 0 && sum <= sum) {
         return in.lhs().next(sum).combine_next();

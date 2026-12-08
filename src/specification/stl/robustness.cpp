@@ -76,7 +76,7 @@ struct Region {
     bool level = false; ///< a level set, valued by its largest row
 };
 
-/// The linear form c x + d of an expression over the columns names (CORA's aux_getHalfspace).
+/// The linear form c x + d of an expression over the columns names.
 void aux_linear(const StlExpr &e, const std::vector<std::string> &names, std::vector<double> &c,
                 double &d) {
     c.assign(names.size(), 0.0);
@@ -123,7 +123,7 @@ void aux_cube(const Stl &clause, std::vector<Stl> &comps) {
     }
 }
 
-/// The safe set of a clause as one region of rows (CORA's convert2set): c x <= d, or the level set.
+/// The safe set of a clause as one region of rows: c x <= d, or the level set.
 Region aux_safe_set(const Stl &clause, const std::vector<std::string> &names) {
     std::vector<Stl> comps;
     aux_cube(clause, comps);
@@ -157,7 +157,7 @@ Region aux_safe_set(const Stl &clause, const std::vector<std::string> &names) {
     return R;
 }
 
-/// The regions of the reversed constraints of a safe set (CORA's aux_reverseInequalityConstraints).
+/// The regions of the reversed constraints of a safe set.
 std::vector<Region> aux_reverse(const Region &S) {
     std::vector<Region> out;
     for (const Row &row : S.rows) {
@@ -187,7 +187,7 @@ CORA_FROM_NUMBERS Polytope aux_polytope(const Region &R, std::size_t n) {
     return Polytope(Tensor::from_data(A, {m, static_cast<int64_t>(n)}), Tensor::from_data(b, {m}));
 }
 
-/// The unsafe regions of a predicate (CORA's aux_preprocessTemporalLogic and aux_safe2unsafe).
+/// The unsafe regions of a predicate: the complement of its safe regions.
 std::vector<Region> aux_unsafe(const Stl &pred, const std::vector<std::string> &names) {
     const std::vector<Stl> clauses = pred.disjunctive_normal_form().get_clauses("dnf");
     if (clauses.size() == 1) {
@@ -220,7 +220,7 @@ std::vector<Region> aux_unsafe(const Stl &pred, const std::vector<std::string> &
 
 // The robustness of a point -----------------------------------------------------------------------
 
-/// The robustness of a point for one unsafe region (CORA's aux_robustnessPoint).
+/// The robustness of a point for one unsafe region.
 double aux_point(const Region &R, const std::vector<std::string> &names, const double *p) {
     const std::size_t n = names.size();
     // a level set: the largest value of its rows
@@ -293,7 +293,7 @@ double aux_point(const Region &R, const std::vector<std::string> &names, const d
 
 // The trace on a grid -----------------------------------------------------------------------------
 
-/// The trace on a uniform grid of the mean step (CORA's aux_robustnessTrace interpolation).
+/// The trace on a uniform grid of the mean step, interpolated linearly.
 StlTrace aux_resample(const StlTrace &tr) {
     const std::size_t m = tr.m;
     double mx = -kInf, sum = 0;
@@ -353,7 +353,7 @@ StlTrace aux_resample(const StlTrace &tr) {
 
 using Row1 = std::vector<double>;
 
-/// The robustness of a temporal formula at every sample (CORA's aux_robustnessTemporalLogic).
+/// The robustness of a temporal formula at every sample.
 Row1 aux_logic(const Stl &phi, const std::vector<Row1> &r, const std::vector<double> &time,
                int depth) {
     if (!phi.temporal()) {

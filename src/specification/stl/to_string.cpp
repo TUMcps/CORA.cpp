@@ -1,16 +1,22 @@
-// to_string - the text of a formula, as CORA displays it
+// to_string - the text of a formula
+//
+// Comparisons as "x1 < 5", constants as true and false, temporal operators as "F[0, 2](phi)",
+// "G[...](phi)", "X[a, a](phi)" and "(phi U[0, 2] psi)", "(phi R[0, 2] psi)", with the window as
+// StlInterval::to_string writes it. ~, & and | bracket their operands unless those are temporal
+// operators (until, finally, globally, next) or constants: "~(x1 < 5)", "((x1 < 5) & F[0, 2](x2 >=
+// 0))".
 //
 // Syntax:
-//           std::string s = phi.to_string();
+//           text = phi.to_string();
 //           std::cout << phi;
 //
 // Inputs:
-//           none
+//           phi - a formula
 //
 // Outputs:
-//           s - e.g. "((x1 < 5) & F[0, 2](x2 >= 0))"
+//           text - the formula as text, e.g. "((x1 < 5) & F[0, 2](x2 >= 0))"
 //
-// See also: stl.h
+// See also: stl.h, stl_expr_to_string
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026

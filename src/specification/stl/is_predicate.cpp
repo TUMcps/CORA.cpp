@@ -1,15 +1,17 @@
 // is_predicate - whether a formula is a conjunction of comparisons
 //
+// A comparison is one; & of two predicates is one; nothing else is.
+//
 // Syntax:
-//           bool b = phi.is_predicate();
+//           b = phi.is_predicate();
 //
 // Inputs:
-//           none
+//           phi - a formula
 //
 // Outputs:
-//           b - whether it is built from comparisons and & only
+//           b - whether phi is built from comparisons and & only
 //
-// See also: stl.h
+// See also: stl.h, is_linear_predicate
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026

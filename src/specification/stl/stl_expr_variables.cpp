@@ -1,16 +1,19 @@
-// stl_expr_variables - the variables of StlExpr
+// stl_expr_variables - the n variables of a state
+//
+// The variables name1, ..., namen, the i-th of 0-based index i - 1.
+// Error::wrong_input_in_constructor for an empty name or n < 1.
 //
 // Syntax:
-//           res = StlExpr::stl_expr_variables(name, n);
+//           x = StlExpr::variables(name, n);
 //
 // Inputs:
-//           name - a std::string
-//           n - a int64_t
+//           name - the stem of the names, not empty
+//           n - the number of variables, at least 1
 //
 // Outputs:
-//           res - a std::vector<StlExpr>
+//           x - the variables name1, ..., namen
 //
-// See also: stl
+// See also: stl.h
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
@@ -51,7 +54,7 @@ void aux_check_inputs(const std::string &name, int64_t n) {
 
 // ===========================================  MAIN  =========================================== //
 
-// The variables name1, ..., namen, numbered from 1 as CORA names them.
+// The variables name1, ..., namen, numbered from 1.
 std::vector<StlExpr> StlExpr::variables(const std::string &name, int64_t n) {
     // check inputs
     InputChecks checks;

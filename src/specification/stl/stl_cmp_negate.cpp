@@ -1,15 +1,21 @@
-// stl_cmp_negate - the stl_cmp_negate of Stl
+// stl_cmp_negate - the comparison that holds exactly where a comparison fails
+//
+// < and >= swap, <= and > swap; the sides stay.
 //
 // Syntax:
 //           res = stl_cmp_negate(op);
 //
 // Inputs:
-//           op - a StlCmp
+//           op - a comparison:
+//             StlCmp::lt   <
+//             StlCmp::le   <=
+//             StlCmp::gt   >
+//             StlCmp::ge   >=
 //
 // Outputs:
-//           res - a StlCmp
+//           res - the comparison that fails where op holds
 //
-// See also: stl
+// See also: stl.h
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026

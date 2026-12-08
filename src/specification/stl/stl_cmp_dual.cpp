@@ -1,15 +1,21 @@
-// stl_cmp_dual - the stl_cmp_dual of Stl
+// stl_cmp_dual - the comparison read from the other side
+//
+// a < b is b > a and a <= b is b >= a, so < and > swap and <= and >= swap.
 //
 // Syntax:
 //           res = stl_cmp_dual(op);
 //
 // Inputs:
-//           op - a StlCmp
+//           op - a comparison:
+//             StlCmp::lt   <
+//             StlCmp::le   <=
+//             StlCmp::gt   >
+//             StlCmp::ge   >=
 //
 // Outputs:
-//           res - a StlCmp
+//           res - the comparison with the sides exchanged
 //
-// See also: stl
+// See also: stl.h
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026

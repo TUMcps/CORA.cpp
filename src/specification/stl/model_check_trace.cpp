@@ -1,16 +1,27 @@
-// model_check_trace - whether a sampled trace satisfies a formula
+// model_check_trace - whether a uniformly sampled trace satisfies a formula
+//
+// The formula is evaluated at every sample from the leaves up: a comparison on each state, the
+// connectives sample by sample, next by the shift to the sample at the delay (within tolerance),
+// finally, globally and until over the samples of the window; a release is the negation of an until
+// of the negations, with the last idx + 1 samples set to false (idx: the 0-based index of the first
+// sample at or after the window end; all samples if there is none). The verdict is the value at the
+// first sample. Error::not_supported for a trace that is not uniformly sampled, Error::wrong_value
+// if x is not (m, n) with one time per row and enough columns.
 //
 // Syntax:
-//           bool res = phi.model_check_trace(x, t);
+//           res = phi.model_check_trace(x, t);
 //
 // Inputs:
-//           x - the states of the trace (m, n), one per row
+//           phi - a formula
+//           x - the states of the trace (m, n), one per row; the columns are the variables of the
+//             formula in the order of get_variables, a variable x<k> bringing x1, ..., x<k> along;
+//             further columns are ignored
 //           t - the times of the trace (m), uniformly sampled
 //
 // Outputs:
 //           res - whether the trace satisfies the formula at its first sample
 //
-// See also: stl.h
+// See also: stl.h, robustness
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
@@ -45,8 +56,7 @@ namespace {
 
 using Bools = std::vector<char>;
 
-/// CORA's aux_until: the samples from which a witness of rhs within the window comes before lhs
-/// fails.
+/// The samples from which a witness of rhs within the window comes before lhs fails.
 Bools aux_until(const Bools &lhs, const Bools &rhs, const std::vector<double> &t, double from,
                 double to) {
     const std::size_t m = t.size();
@@ -95,7 +105,7 @@ Bools aux_not(Bools v) {
 
 // The recursion over the formula ------------------------------------------------------------------
 
-/// The values of the formula at every sample (CORA's aux_recursive).
+/// The values of the formula at every sample.
 Bools aux_recursive(const Stl &phi, const StlTrace &tr) {
     const StlKind k = phi.kind();
     const std::size_t m = tr.m;

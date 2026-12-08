@@ -1,8 +1,64 @@
-// stl - the constructors of Stl
+// stl - the constructors of an expression and of a formula, checked
+//
+//           phi = e1 op e2 | ~phi | phi & phi | phi | phi | X[a] phi | O[I] phi | phi O[I] phi
+//
+// A formula of signal temporal logic over the state x of a trace: true, false, the comparison of
+// two arithmetic expressions (sums, differences, products and integer powers of variables and
+// numbers) and the operators ~, &, |, next X, finally F, globally G (O[I] phi) and until U, release
+// R (phi O[I] phi), with time windows I (the openness of their ends is ignored). implies builds ~a
+// | b and has no node of its own. Both classes are immutable values that share their sub-formulas.
+// StlExpr is the arithmetic and never a formula, Stl the formula, so an operation on the wrong kind
+// cannot be written.
 //
 // Syntax:
-//           StlExpr e = x[0] + 2.0 * x[1];
-//           Stl phi = (e < 5.0) & ~(x[0] >= 1.0);
+//           StlExpr e(c);
+//           StlExpr e = StlExpr::variable(name, index);
+//           std::vector<StlExpr> x = StlExpr::variables(name, n);
+//           StlExpr e = a + b;
+//           StlExpr e = a - b;
+//           StlExpr e = a * b;
+//           StlExpr e = a.power(k);
+//           Stl phi(value);
+//           Stl phi = Stl::compare(op, a, b);
+//           Stl phi = a < b;
+//           Stl phi = a <= b;
+//           Stl phi = a > b;
+//           Stl phi = a >= b;
+//           Stl phi = ~psi;
+//           Stl phi = psi & chi;
+//           Stl phi = psi | chi;
+//           Stl phi = psi.implies(chi);
+//           Stl phi = psi.next(delay);
+//           Stl phi = psi.finally(time);
+//           Stl phi = psi.globally(time);
+//           Stl phi = psi.until(chi, time);
+//           Stl phi = psi.release(chi, time);
+//
+// Inputs:
+//           c - a number, the value of the expression
+//           name - the name of a variable, or the stem of n variables name1, ..., namen; not empty
+//           index - the 0-based index of the state component the variable stands for
+//           n - the number of variables, at least 1 (otherwise Error::wrong_input_in_constructor)
+//           a - an expression
+//           b - an expression
+//           k - the exponent of a power, an integer (otherwise Error::not_supported)
+//           value - true or false, the formula that always or never holds
+//           op - the comparison:
+//             StlCmp::lt   <
+//             StlCmp::le   <=
+//             StlCmp::gt   >
+//             StlCmp::ge   >=
+//           psi - a formula
+//           chi - a formula
+//           delay - the time to wait, non-negative, not NaN (otherwise
+//             Error::wrong_input_in_constructor)
+//           time - the time window of the operator, not empty (otherwise Error::wrong_value)
+//
+// Outputs:
+//           e - the expression
+//           x - the n variables, the i-th of index i - 1
+//           phi - the formula; a comparison with a number on the right keeps its sides, one with a
+//             number on the left swaps them (dual comparison), two expressions become a - b op 0
 //
 // See also: stl.h
 
@@ -25,6 +81,7 @@
 // CORA: specification/@stl/minus.m
 // CORA: specification/@stl/times.m
 // CORA: specification/@stl/isequal.m
+// CORALean: Specification/STL/STL.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -45,8 +102,8 @@ namespace cora::specification {
 
 namespace {
 
-/// The comparison with its sides arranged as CORALean's STL.Tree.compare does: a number stays on
-/// the right, one on the left swaps the sides, two expressions become e1 - e2 op 0.
+/// The comparison with its sides arranged: a number stays on the right, one on the left swaps the
+/// sides, two expressions become e1 - e2 op 0.
 std::tuple<StlCmp, StlExpr, StlExpr> aux_arrange(StlCmp op, const StlExpr &e1, const StlExpr &e2) {
     if (e2.kind() == StlExprKind::number) {
         return {op, e1, e2};
@@ -87,7 +144,7 @@ StlExpr StlExpr::variable(const std::string &name, int64_t index) {
 
 Stl::Stl(bool value) { node_ = StlAccess::make(value ? StlKind::true_ : StlKind::false_); }
 
-// The comparison node; the sides are arranged as CORALean's STL.Tree.compare does.
+// The comparison node; the sides are arranged as aux_arrange does.
 Stl Stl::compare(StlCmp op, const StlExpr &e1, const StlExpr &e2) {
     // 1. the node of a comparison
     auto node = StlAccess::make(StlKind::comparison);

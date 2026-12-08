@@ -1,13 +1,20 @@
 // maximum_time - the latest time a formula looks at
 //
+// Along each path of the formula the delays and the window ends add up: next adds its delay,
+// finally and globally add the end of the window to the latest time of the operand, until and
+// release to the larger of the two operands; ~ passes the time on, & and | take the larger operand,
+// a comparison is at the time reached.
+//
+//           t = max over the paths of the sum of the window ends and delays
+//
 // Syntax:
 //           t = phi.maximum_time();
 //
 // Inputs:
-//           none
+//           phi - a formula
 //
 // Outputs:
-//           t - the sum of the window ends along the deepest path
+//           t - the latest time
 //
 // See also: stl.h
 
@@ -35,7 +42,7 @@ namespace {
 /// aux_recursive(obj, time): the latest time below the node, the time already passed being time.
 double aux_latest(const Stl &phi, double time) {
     const StlKind k = phi.kind();
-    // the operators that move the time on, in the order of CORA's branches
+    // the operators that move the time on
     if (k == StlKind::next) {
         return aux_latest(phi.lhs(), phi.from() + time);
     }

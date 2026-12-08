@@ -1,15 +1,19 @@
-// stl_expr_isequal - the isequal of StlExpr
+// stl_expr_isequal - whether two expressions have the same structure
+//
+// The kinds agree; variables by name, numbers by value, powers by exponent and base, differences
+// operand by operand; sums and products in either order of their operands.
 //
 // Syntax:
-//           res = S.stl_expr_isequal(other);
+//           res = e.isequal(f);
 //
 // Inputs:
-//           other - a StlExpr
+//           e - an expression
+//           f - an expression
 //
 // Outputs:
-//           res - a bool
+//           res - whether the two expressions are equal
 //
-// See also: stl
+// See also: stl.h
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026

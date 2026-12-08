@@ -1,15 +1,19 @@
-// and_ - the and_ of Stl
+// and_ - the conjunction of two formulas
+//
+// The formula whose node holds the two operands. It is temporal if either operand is.
 //
 // Syntax:
-//           res = S.and_(other);
+//           psi = phi.and_(chi);
+//           psi = phi & chi;
 //
 // Inputs:
-//           other - a Stl
+//           phi - a formula
+//           chi - a formula
 //
 // Outputs:
-//           res - a Stl
+//           psi - the formula phi & chi
 //
-// See also: stl
+// See also: stl.h
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026

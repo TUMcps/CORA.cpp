@@ -1,13 +1,16 @@
-// get_variables - the variables of a formula
+// get_variables - the variables that occur in a formula
+//
+// The variables of all comparisons, each once; a variable that is declared but not used is not
+// listed.
 //
 // Syntax:
 //           names = phi.get_variables();
 //
 // Inputs:
-//           none
+//           phi - a formula
 //
 // Outputs:
-//           names - the names of the variables occurring, shortest first, then alphabetically
+//           names - the names of the variables, shortest first, then alphabetically
 //
 // See also: stl.h
 

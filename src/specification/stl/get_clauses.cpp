@@ -1,11 +1,17 @@
-// get_clauses - the conjuncts or disjuncts of a formula
+// get_clauses - the conjuncts or the disjuncts of a formula
+//
+// The formula is split at the connective along its left and right operands, left to right; a
+// formula that is not that connective is one clause. Error::wrong_value for another type.
 //
 // Syntax:
 //           list = phi.get_clauses();
-//           list = phi.get_clauses("cnf");
+//           list = phi.get_clauses(type);
 //
 // Inputs:
-//           type - "cnf" (split at &) or "dnf" (split at |)
+//           phi - a formula
+//           type - which connective splits the formula:
+//             "cnf"   (default) the conjuncts, split at &
+//             "dnf"   the disjuncts, split at |
 //
 // Outputs:
 //           list - the clauses, left to right

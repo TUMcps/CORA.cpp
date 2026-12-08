@@ -1,6 +1,35 @@
-// operators - the operators of Stl
+// operators - the operators of expressions and formulas
 //
-// See also: stl
+// The arithmetic operators + - * build sums, differences and products of expressions, the
+// comparisons < <= > >= formulas, & | ~ conjunctions, disjunctions and negations, and << writes the
+// text of an expression or a formula to a stream. Each forwards to the named member.
+//
+// Syntax:
+//           e = a + b;
+//           e = a - b;
+//           e = a * b;
+//           phi = a < b;
+//           phi = a <= b;
+//           phi = a > b;
+//           phi = a >= b;
+//           phi = psi & chi;
+//           phi = psi | chi;
+//           phi = ~psi;
+//           os << a;
+//           os << psi;
+//
+// Inputs:
+//           a - an expression
+//           b - an expression
+//           psi - a formula
+//           chi - a formula
+//           os - an output stream
+//
+// Outputs:
+//           e - the sum, difference or product of the expressions
+//           phi - the comparison, conjunction, disjunction or negation
+//
+// See also: stl.h
 
 // CORA.cpp only: the operators forward to the named operations
 
@@ -43,8 +72,7 @@ std::ostream &operator<<(std::ostream &os, const Stl &phi) { return os << phi.to
 // Last update:   ---
 // Reviewed:      ---
 
-/// Operators
-/// ---------------------------------------------------------------------------------------
+/// The sum of two expressions.
 StlExpr operator+(const StlExpr &a, const StlExpr &b) { return a.plus(b); }
 
 

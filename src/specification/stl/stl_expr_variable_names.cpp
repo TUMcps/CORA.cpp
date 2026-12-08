@@ -1,15 +1,17 @@
-// stl_expr_variable_names - the variable_names of StlExpr
+// stl_expr_variable_names - the variables that occur in an expression
+//
+// The names of the variables below the node, each once.
 //
 // Syntax:
-//           res = S.stl_expr_variable_names();
+//           names = e.variable_names();
 //
 // Inputs:
-//           -
+//           e - an expression
 //
 // Outputs:
-//           res - a std::vector<std::string>
+//           names - the names, shortest first, then alphabetically
 //
-// See also: stl
+// See also: stl.h, get_variables
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
