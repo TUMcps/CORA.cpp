@@ -1,25 +1,34 @@
-// trajectory_error - the error of a linearized trajectory, as CORA's linearSys.trajectoryError
+// trajectory_error - the error of the linearized trajectories of x' = A x + u over a time interval
 //
-// The trajectory x(t) = e^{A t} x0 + (integral) u is expanded around t_c; the terms of the Taylor
-// series past the linear one, in the time powers [t_min^i, t_max^i], and the remainder of the
-// series give a zonotope E_err. The coefficients c_tilde = A_tilde' n and d_tilde = -n' u_tilde,
-// which the error contributes to a halfspace with the normal n, are returned as boxes.
+// The trajectory x(t) = e^{A t} x0 + (integral_0^t e^{A s} ds) u for x0 in R0 is expanded around
+// t_c. The terms i >= 2 of the Taylor series, with the time powers over the interval [t_min, t_max]
+// enclosed by [t_min^i, t_max^i], the remainder of the series (expm_remainder at t_max, applied to
+// R0 and to t_max u) and the gap f1 - f2 of the flow at the start and at the end of the interval,
+// scaled by the time interval, add up to the zonotope E_err. For the halfspace with the normal n
+// the terms contribute the interval c_tilde, the coefficient n' A_tilde, and d_tilde = -n' u_tilde.
+// A single system. Raises Error::wrong_value if A is a batch of matrices, order < 1, t_min > t_max,
+// or f has not one or two entries; Error::dimension_mismatch if R0, f, u or n do not have the
+// dimension dim.
 //
 // Syntax:
-//           TrajectoryError e = sys.trajectory_error({f1, f2}, u, R0, t_min, t_max, t_c, order, n);
+//           TrajectoryError e = sys.trajectory_error(f, u, R0, t_min, t_max, t_c, order, n);
 //
 // Inputs:
-//           f - flow (dim) at the start and the end of the interval (one value: both)
-//           u - constant input (dim)
-//           R0 - initial set
-//           t_min - start of the time interval
-//           t_max - end of the time interval
-//           t_c - expansion point
-//           order - number of terms of the series, at least 1
-//           n - normal vector (dim)
+//           sys - a linear system, A a single matrix (dim, dim)
+//           f - the flow at the start and at the end of the interval, a list of two vectors (dim);
+//             a list of one vector counts for both
+//           u - the constant input (dim)
+//           R0 - the initial set, a zonotope of dimension dim
+//           t_min - the start of the time interval
+//           t_max - the end of the time interval, at least t_min
+//           t_c - the expansion point
+//           order - the number of terms of the series, at least 1
+//           n - the normal vector of the halfspace (dim)
 //
 // Outputs:
-//           e - error (zonotope), c_tilde and d_tilde (boxes)
+//           e.error - the error set E_err, a zonotope of dimension dim
+//           e.c_tilde - the interval of the coefficients c_tilde, of dimension dim
+//           e.d_tilde - the interval of the offset d_tilde, of dimension 1
 //
 // See also: homogeneous_solution, expm_remainder
 
@@ -53,8 +62,8 @@ namespace cora::dynamics {
 
 namespace {
 
-/// The scalar interval [mid - rad, mid + rad] times a zonotope, as CORA's matZonotope times
-/// zonotope: the center mid c, the generators mid G, rad c and rad G.
+/// The scalar interval [mid - rad, mid + rad] times a zonotope: the center mid c, the generators
+/// mid G, rad c and rad G.
 Zonotope aux_scale(const Zonotope &Z, double mid, double rad) {
     const Tensor &c = Z.center(), &G = Z.generators();
     return {c * mid, Tensor::concat({G * mid, (c * rad).expand_dims(-2), G * rad}, -2)};
@@ -153,7 +162,7 @@ Interval aux_remainders(const LinearSys &sys, Series &s, const Sets &sets, const
 }
 
 /// The errors with c_tilde = A_tilde' n (the center maps, each generator keeps its sign, the rest
-/// adds up) and d_tilde, for CORA's column n of the normal.
+/// adds up) and d_tilde, for the normal n as a column.
 TrajectoryError aux_tilde(const Series &s, const Interval &E, const Tensor &n) {
     const Tensor n_col = n.expand_dims(-1);
     const Tensor center = s.c_center.matrix_transpose().matmul(n_col);
@@ -215,7 +224,7 @@ TrajectoryError LinearSys::trajectory_error(const std::vector<Tensor> &f, const 
     Series series = aux_series(*this, sets, t, t_c, order);
     // 4. the remainder of the series, and the flow gap
     const Interval E = aux_remainders(*this, series, sets, R0, f, t, t_max, order);
-    // 5. the errors from CORA's column of the normal
+    // 5. the errors for the normal as a column
     return aux_tilde(series, E, n);
 }
 

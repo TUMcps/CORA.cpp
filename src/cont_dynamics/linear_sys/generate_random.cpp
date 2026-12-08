@@ -1,27 +1,38 @@
-// generate_random - a random linear system, as CORA's linearSys.generateRandom
+// generate_random - a random linear system with the eigenvalues of A in a box of the complex plane
 //
-// A = P J P^-1 for a random matrix P and a block-diagonal J whose eigenvalues are real numbers
-// from real_interval and complex pairs with real part from it and imaginary part up to
-// imaginary_max; B and C are Gaussian. The number of complex pairs is uniform in 0..n/2.
+//           x' = A x + B u,   y = C x,   A = P J P^-1
+//
+// J is block diagonal: n - 2k real eigenvalues from real_interval and k complex pairs with a real
+// part from it and an imaginary part in [0, imaginary_max], k uniform in 0..n/2. P, B and C have
+// Gaussian entries. Without arguments n is drawn in 4..10, m in 1..3 and p in 1..2, the real
+// interval as [-1 - 10 a, -b] and imaginary_max as 10 c for uniform a, b, c in [0, 1]; the random
+// draws come from rng, so a seed repeats the system. imaginary_max is the smaller of |inf| and sup
+// of imaginary_interval. Raises Error::wrong_value if a dimension is below 1, or an interval is not
+// of dimension 1.
 //
 // Syntax:
 //           LinearSys sys = LinearSys::generate_random(rng);
-//           LinearSys sys = LinearSys::generate_random(rng, 5);
-//           LinearSys sys = LinearSys::generate_random(rng, 5, 2);
-//           LinearSys::generate_random(rng, 5, 2, 1);
-//           LinearSys sys = LinearSys::generate_random(rng, 5, 2, 1, real_interval);
-//           LinearSys sys = LinearSys::generate_random(rng, 5, 2, 1, real_interval,
+//           LinearSys sys = LinearSys::generate_random(rng, n);
+//           LinearSys sys = LinearSys::generate_random(rng, n, m);
+//           LinearSys sys = LinearSys::generate_random(rng, n, m, p);
+//           LinearSys sys = LinearSys::generate_random(rng, n, m, p, real_interval);
+//           LinearSys sys = LinearSys::generate_random(rng, n, m, p, real_interval,
 //             imaginary_interval);
 //
 // Inputs:
-//           rng - random generator
-//           state_dimension, input_dimension, output_dimension - n, m, p, default: random
-//           real_interval, imaginary_interval - boxes of one dimension, default: random
+//           rng - the random generator
+//           n - the number of states state_dimension, at least 1; default: random in 4..10
+//           m - the number of inputs input_dimension, at least 1; default: random in 1..3
+//           p - the number of outputs output_dimension, at least 1; default: random in 1..2
+//           real_interval - the range of the real parts of the eigenvalues, a box of dimension 1;
+//             default: random
+//           imaginary_interval - the range of the imaginary parts, a box of dimension 1; default:
+//             random
 //
 // Outputs:
-//           sys - system x' = A x + B u, y = C x
+//           sys - the system; A is (n, n), B is (n, m) and C is (p, n)
 //
-// See also: linear_sys
+// See also: LinearSys::LinearSys
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
@@ -107,7 +118,7 @@ CORA_FROM_NUMBERS Tensor aux_jordan(Rng &rng, int64_t n, double real_low, double
 struct Bounds {
     double real_low, real_high, imaginary_max;
 };
-/// The bounds as given, else drawn (the real bound first, as CORA does).
+/// The bounds as given, else drawn (the real bound first).
 Bounds aux_bounds(Rng &rng, const std::optional<Interval> &real_interval,
                   const std::optional<Interval> &imaginary_interval) {
     Bounds b;

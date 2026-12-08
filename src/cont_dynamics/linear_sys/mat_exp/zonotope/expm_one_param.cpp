@@ -1,27 +1,33 @@
-// expm_one_param - the Taylor series of the matrix exponential for one parameter, as CORA's
+// expm_one_param - the Taylor series of the exponential of a matrix zonotope with one generator
 //
-// The l-th generator of K is the coefficient of b^l (halved for even l, which moves the other
-// half to the center, as b^l lies in [0, 1] there). constant_input has the same form (CORA
-// returns a zero zonotope without u).
+//           K = sum_{k=0}^{max_order} r^k M(b)^k / k!,   M(b) = C + b G,   |b| <= 1
 //
-// CORA starts the l-th generator's sum at the coefficient of b^1 of M^l, not of b^l, and drops
-// the generators after the first (docs/cora-differences.md); CORALean's definition is followed.
+// The set K is a matrix zonotope in b: its l-th generator is sum_{k >= l} r^k / k! times the
+// coefficient of b^l in M(b)^k, halved for even l, which moves the other half to the center (b^l
+// lies in [0, 1] there). With an input u(b) = c + b g in the same b, constant_input is the zonotope
+// of sum_{k=1}^{max_order} r^k M(b)^(k-1) u(b) / k! in the same form. The remainder box is that of
+// the interval matrix around A r. The start of the sum of a generator differs from MATLAB CORA
+// (docs/cora-differences.md). Raises Error::dimension_mismatch if A is not square, or the input is
+// not of dimension n; Error::wrong_value if A has not exactly one generator, max_order < 1, or the
+// input has more than one generator.
 //
 // Syntax:
 //           auto R = mat_exp::expm_one_param(A, r, max_order);
-//           R = mat_exp::expm_one_param(A, r, max_order, u);
+//           auto R = mat_exp::expm_one_param(A, r, max_order, u_trans);
 //
 // Inputs:
+//           A - a matrix zonotope with exactly one generator, center C (batch..., n, n) and
+//             generator G
 //           r - the step
 //           max_order - the order of the series, at least 1
-//           A - a square set with exactly one generator: M(b) = C + b G, |b| <= 1
-//           u - an input zonotope c + b g, in the same b (a column u is (u, 0))
+//           u_trans - the input zonotope u(b) = c + b g in the same b, of dimension n with at most
+//             one generator; default: none
 //
 // Outputs:
-//           R - enclosure: the matrix zonotope K of the sum of r^k M(b)^k / k!, k = 0..max_order
-//           remainder - the remainder box of the interval matrix around A r
-//           powers - the powers (r M)^k as matrix zonotopes, a generator per power of b
-//           constant_input - with u, the zonotope of sum r^k M^(k-1) u / k!, k = 1..max_order
+//           R.enclosure - the matrix zonotope K
+//           R.remainder - the remainder box of the interval matrix around A r
+//           R.powers - the powers (r M)^k as matrix zonotopes, a generator per power of b
+//           R.constant_input - with u_trans, the zonotope of the input terms, else none
 //
 // See also: expm_independent, mat_exp::exponential_remainder
 

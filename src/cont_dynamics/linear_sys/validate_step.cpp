@@ -1,16 +1,22 @@
-// validate_step - the checks that every step operation of linear_sys shares
+// validate_step - the checks that the single-step operations of linear_sys share
+//
+// Nothing is returned; the function raises if an argument is invalid. The set X must lie in the
+// state space of the system, the step size must be positive and the series needs at least one term.
+// The message names the operation that called. Raises Error::dimension_mismatch if X is not of
+// dimension n, Error::wrong_value if time_step <= 0 or taylor_terms < 1.
 //
 // Syntax:
-//           if (checks.on()) validate_step("one_step", X, time_step, taylor_terms);
+//           sys.validate_step(op, X, time_step, taylor_terms);
 //
 // Inputs:
-//           op - name of the operation, for the message
-//           X - set of the step
-//           time_step - step size
-//           taylor_terms - order of the series
+//           sys - a linear system
+//           op - the name of the calling operation, for the message
+//           X - the set of the step, a zonotope
+//           time_step - the step size, positive
+//           taylor_terms - the order of the series, at least 1
 //
 // Outputs:
-//           none; an Error if X is not in the state space, time_step <= 0 or taylor_terms < 1
+//           -
 //
 // See also: validate, one_step, homogeneous_solution
 

@@ -1,25 +1,32 @@
-// powers - the powers of an interval matrix from a given order, as CORA's intervalMatrix.powers
+// powers - the powers of an interval matrix from a given order
 //
-// The initial power, then each one the previous times A, from the right (CORA's pow{i} = pow{i-1}
-// * A; matrix_power multiplies from the left), every product the interval matrix product.
+// The initial power, then each next one the previous power times [A] from the right, every product
+// the interval matrix product. A maximal order below the initial order gives the initial power
+// only. Raises Error::wrong_value if initial_order < 1; Error::dimension_mismatch if A is not
+// square or initial_power has not its size, when a product is needed.
 //
 // Syntax:
-//           std::vector<Interval> P = mat_exp::powers(A, N);
-//           P = mat_exp::powers(A, N, initial_order, initial_power);
-//           std::vector<Interval> P = mat_exp::powers(A_zonotope, max_order);
-//           std::vector<Interval> P = mat_exp::powers(A_zonotope, max_order, initial_order,
-//             initial_power);
+//           std::vector<Interval> P = mat_exp::powers(A, max_order);
+//           std::vector<Interval> P = mat_exp::powers(A, max_order, initial_order, initial_power);
+//           std::vector<Zonotope> Q = mat_exp::powers(Z, max_order);
+//           std::vector<Zonotope> Q = mat_exp::powers(Z, max_order, initial_order,
+//             initial_power_Z);
 //
 // Inputs:
-//           N - the last order
-//           initial_order >= 1, initial_power - the power of that order (default: 1 and A)
-//           A_zonotope - a zonotope
-//           max_order - an integer
+//           A - an interval matrix (..., n, n)
+//           Z - a matrix zonotope with center (batch..., n, n), a square set
+//           max_order - the last order
+//           initial_order - the order of the initial power, at least 1; default: 1
+//           initial_power - the power [A]^initial_order, an interval matrix; default: A
+//           initial_power_Z - the power Z^initial_order, a matrix zonotope of the shape of Z;
+//             default: Z
 //
 // Outputs:
-//           P - P[k] is the power of order initial_order + k, up to N (at least the first)
+//           P - P[k] is the interval matrix power of order initial_order + k, up to max_order (at
+//             least the first)
+//           Q - Q[k] is the matrix zonotope power of order initial_order + k, up to max_order
 //
-// See also: matrix_power, matmul, expm
+// See also: matrix_power, expm
 
 // Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026

@@ -1,20 +1,38 @@
-// linear_sys_dt - the discrete-time linear system x(k+1) = A x + B u + c + E w, as linearSysDT
+// linear_sys_dt - the class of discrete-time linear systems
 //
-// The output is y(k) = C x + D u + k + F v. Every matrix but A is optional: B, D absent mean no
-// input, c, k zero, C the identity, E, F no disturbance and no noise. The uncertain quantities of
-// reach and of conformance are sets of deviations from a nominal run (CORA's convention): x(0) in
-// x0 + R0, u(k) in u_nom(k) + U, w(k) in W, v(k) in V. All arrays are Tensors, so a system, its
-// simulation, its reachable sets and its conformance cost run on any backend and device, and on
-// torch gradients flow from the measurements and the matrices to the result.
+//           x(k+1) = A x(k) + B u(k) + c + E w(k),   y(k) = C x(k) + D u(k) + k + F v(k)
+//
+// Every matrix but A is optional: without B and D the system has no input, c and k are zero, C is
+// the identity, and without E and F there is no disturbance and no noise. The uncertain quantities
+// of reach and of conformance are sets of deviations from a nominal run: x(0) in x0 + R0, u(k) in
+// u_nom(k) + U, w(k) in W, v(k) in V. All arrays are Tensors, so a system, its simulation, its
+// reachable sets and its conformance cost run on any backend and device, and on torch gradients
+// flow from the measurements and the matrices to the result. Raises
+// Error::wrong_input_in_constructor if A is not square, B or E have not the n rows of A, C has not
+// its n columns, D has not the rows of C (of A without C) and the columns of B, c has not the
+// length of A, k not that of the output, F not the rows of C, or time_step is not positive and
+// finite.
 //
 // Syntax:
-//           LinearSysDT sys(A, dt);
-//           LinearSysDT sys(A, B, c, C, D, k, E, F, dt);
-//           Trajectory T = sys.simulate(x0, t_final, u);
-//           ConformResult r = sys.conform(suite, {.initial_set = R0, .input_set = U});
+//           LinearSysDT sys(A, time_step);
+//           LinearSysDT sys(A, B, c, C, D, k, E, F, time_step);
 //
-// See also: cora/cont_dynamics/trajectory/trajectory.h,
-//           cora/cont_dynamics/linear_sys/linear_sys.h
+// Inputs:
+//           A - state matrix (n, n)
+//           B - input matrix (n, m); default: none, no inputs
+//           c - offset of the state (n), or a column (n, 1); default: zero
+//           C - output matrix (p, n); default: none, the identity
+//           D - feedthrough matrix (p, m); default: none, zero
+//           k - offset of the output (p), or a column (p, 1); default: zero
+//           E - disturbance matrix (n, r); default: none, no disturbance
+//           F - noise matrix (p, s); default: none, no noise
+//           time_step - the sampling time, positive and finite
+//
+// Outputs:
+//           sys - the system; an absent matrix stays absent and the operations read it as stated
+//             above
+//
+// See also: cora/cont_dynamics/trajectory/trajectory.h, cora/cont_dynamics/linear_sys/linear_sys.h
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
@@ -69,7 +87,7 @@ class LinearSysDT {
     /// The autonomous system x(k+1) = A x(k), y = x, with the sampling time time_step.
     LinearSysDT(Tensor A, double time_step);
 
-    /// The full system; an absent matrix is described above (CORA's argument order).
+    /// The full system; an absent matrix is described above.
     LinearSysDT(Tensor A, std::optional<Tensor> B, std::optional<Tensor> c, std::optional<Tensor> C,
                 std::optional<Tensor> D, std::optional<Tensor> k, std::optional<Tensor> E,
                 std::optional<Tensor> F, double time_step);
@@ -122,7 +140,7 @@ class LinearSysDT {
 
     // Operations ----------------------------------------------------------------------------------
 
-    /// The equivalent linear ARX model of the input [u; w; v] (CORA's linearARX): "observer" of the
+    /// The equivalent linear ARX model of the input [u; w; v]: "observer" of the
     /// least order (the observability index) or "cayley_hamilton" of order n; E, F the identity
     /// where the system has none; the offsets c and k must be absent.
     LinearARX linear_arx(const std::string &method = "observer") const;
@@ -132,7 +150,7 @@ class LinearSysDT {
 
     /// Runs from the rows of x0 (M, n) over t_final / time_step steps under the inputs u, the
     /// disturbances w and the noise v: each one vector, (steps, .) or (steps + 1, .) per step, or
-    /// with a leading M per run (CORA's simulate). The runs as a Trajectory with x and y.
+    /// with a leading M per run. The runs as a Trajectory with x and y.
     Trajectory simulate(const Tensor &x0, double t_final,
                         const std::optional<Tensor> &u = std::nullopt,
                         const std::optional<Tensor> &w = std::nullopt,
@@ -142,37 +160,37 @@ class LinearSysDT {
     // Reachability --------------------------------------------------------------------------------
 
     /// The outputs of the reachable states R: time_point[k] = output_set(R.time_point[k], problem,
-    /// k) (CORA's outputSet at every time point).
+    /// k).
     ReachSet<> output_set(const ReachSet<> &R, const ReachProblem<> &problem) const;
 
-    /// The outputs C R + D (U + u) + k + F V of the states R at step `step` (CORA's outputSet).
+    /// The outputs C R + D (U + u) + k + F V of the states R at step `step`.
     sets::Zonotope output_set(const sets::Zonotope &R, const ReachProblem<> &problem,
                               int64_t step = 0) const;
 
-    /// The reachable states at the multiples of the sampling time (CORA's reach, linAlg
-    /// "standard"): time_point, from problem.initial_set under u_nom + U and W; the outputs,
-    /// under V, are output_set(R, problem).
+    /// The reachable states at the multiples of the sampling time: time_point, from
+    /// problem.initial_set under u_nom + U and W; the outputs, under V, are
+    /// output_set(R, problem).
     ReachSet<> reach(const ReachProblem<> &problem, const alg::LinearDiscreteReach &alg) const;
 
 
     // Conformance and identification --------------------------------------------------------------
 
     /// The GO matrices of `steps` time points and, given the nominal initial states x0 (M, n) and
-    /// inputs u (M, K_u, m), the nominal run (CORA's computeGO).
+    /// inputs u (M, K_u, m), the nominal run.
     GOModel compute_go(int64_t steps, const std::optional<Tensor> &x0 = std::nullopt,
                        const std::optional<Tensor> &u = std::nullopt) const;
 
-    /// Reachset conformance synthesis (CORA's conform, white box): the sets of problem scaled and
+    /// Reachset conformance synthesis (white box): the sets of problem scaled and
     /// moved so that the reachable outputs hold every measurement of the test suite at least cost.
     ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,
                           const alg::Conform &alg = alg::ConformWhite{}) const;
 
-    /// The system [A c B] fit to the trajectories (CORA's identify): the states of every
+    /// The system [A c B] fit to the trajectories: the states of every
     /// trajectory, resampled at time_step (default: their mean step).
     static LinearSysDT identify(const Trajectory &trajectories, const alg::LinearIdentify &alg,
                                 std::optional<double> time_step = std::nullopt);
 
-    /// Reachset conformance checking (CORA's isconform "dyn"): whether every measurement lies in
+    /// Reachset conformance checking: whether every measurement lies in
     /// its reachable output set, up to tol (default: the repository tolerance); t_final infinity
     /// checks every horizon by Corollary 1 of [Liu et al.], which needs the measured states.
     ConformCheck isconform(const Trajectory &test_suite, const ReachProblem<> &problem,

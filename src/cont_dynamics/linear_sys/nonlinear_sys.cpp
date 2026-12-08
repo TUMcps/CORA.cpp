@@ -1,16 +1,20 @@
-// nonlinear_sys - a linear system as a nonlinear one, as CORA's linearSys.nonlinearSys
+// nonlinear_sys - the linear system x' = A x as a nonlinear system
 //
-// The dynamics f(x) = A x, written on the symbolic states. CORA.cpp's NonlinearSys has no inputs
-// and no output map, so only a system without B and with C = I (or none) converts.
+//           x' = f(x) = A x
+//
+// The dynamics are written on the symbolic states, f_i(x) = sum_j A_ij x_j. A nonlinear system has
+// no inputs and no output map, so only a system without B and with C absent or the identity
+// converts. Raises Error::not_supported if A is a batch of matrices, the system has B, or C is not
+// the identity.
 //
 // Syntax:
 //           NonlinearSys sys2 = sys.nonlinear_sys();
 //
 // Inputs:
-//           sys - linear system
+//           sys - a linear system without B, A a single matrix (n, n)
 //
 // Outputs:
-//           sys2 - the nonlinear system x' = A x
+//           sys2 - the nonlinear system x' = A x of dimension n
 //
 // See also: cont_dynamics/nonlinear_sys/nonlinear_sys.h
 

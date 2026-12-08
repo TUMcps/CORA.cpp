@@ -1,22 +1,45 @@
-// verify - verifies a linear system against reach-avoid specifications, as CORA's linearSys.verify
+// verify - whether the outputs y = C x satisfy the specifications up to t_final
 //
-// initial_set is one zonotope of the state space; without B the input_set must be zero.
-// ReachAvoidSupportFunction takes unsafe sets of one halfspace, ReachAvoidZonotope and
-// ReachAvoidKrylov unsafe polytopes too. A falsifying initial state is returned when a
-// specification is hit.
+// The states start in the initial set and are driven by every input u(t) in the input set. The
+// specifications are safe sets and unsafe sets over the outputs; they are given by halfspaces whose
+// normals have the dimension of the output. A falsifying initial state is returned if a
+// specification is hit. The adaptive algorithms refine the step size until the outer and the inner
+// approximation decide. Raises Error::not_supported for a batch of systems, a specification of
+// another type, or an unsafe set of more than one halfspace with alg::ReachAvoidSupportFunction;
+// Error::wrong_value if the initial set, the input set or the specifications are missing, t_final
+// is not positive and finite, a normal is zero or not of the output dimension, or the input set is
+// not zero without B; Error::dimension_mismatch if a set has the wrong dimension.
 //
 // Syntax:
-//           res = sys.verify(problem, specs, alg);
+//           VerifyResult res = sys.verify(problem, specs, alg);
 //
 // Inputs:
-//           problem - initial_set, input_set (a zonotope of the input space of B), t_final
-//           specs - safe sets and unsafe sets over the outputs y = C x
-//           alg - alg::ReachAvoidSupportFunction, alg::ReachAvoidZonotope or alg::ReachAvoidKrylov
+//           sys - a linear system, A a single matrix (n, n)
+//           problem - the verification problem:
+//             initial_set - one zonotope of dimension n (required)
+//             input_set - one zonotope of the dimension m of the columns of B (required); zero
+//               without B
+//             t_final - the time horizon, positive and finite
+//           specs - the specifications over the outputs, safe sets and unsafe sets (at least one);
+//             custom specifications, logic and invariants raise Error::not_supported
+//           alg - the algorithm:
+//             alg::ReachAvoidSupportFunction  support functions of the output set; unsafe sets of
+//                                             one halfspace
+//             alg::ReachAvoidZonotope         zonotopes with an error bound, refined; unsafe
+//                                             polytopes too
+//             alg::ReachAvoidKrylov           Krylov subspaces for high-dimensional systems; unsafe
+//                                             polytopes too
 //
 // Outputs:
-//           res - verified, the iterations of the adaptive loop, the last step size and count
+//           res.verified - whether every specification holds for all outputs up to t_final
+//           res.falsification - an initial state and the time at which the specification is hit, if
+//             found
+//           res.iterations - the passes of the adaptive loop
+//           res.time_step - the step size of the last pass
+//           res.num_steps - the number of steps of the last pass
+//           res.computation_time - the seconds spent
 //
-// See also: reach, private/priv_verify_ra_support_function
+// See also: reach
 //
 // References:
 //    [1] M. Wetzlinger et al. "Fully automated verification of linear systems using inner- and

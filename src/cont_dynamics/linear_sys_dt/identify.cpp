@@ -1,21 +1,28 @@
-// identify - a discrete-time linear system fit to trajectories, as CORA's linearSysDT.identify
+// identify - a discrete-time linear system fitted to trajectories
 //
-// The trajectories are resampled at the sampling time (CORA's uniformTimeStepSize), then fit:
-// "dmd" (alg::Dmd) takes the candidate [A c B] of every rank of the dynamic mode decomposition
-// whose simulation has the least error [1]; "opt" (alg::SimulationFit) minimizes the squared error
-// of the simulated states by Levenberg-Marquardt with the exact Jacobian, started at that
-// candidate, where CORA's fmincon starts at zero (docs/cora-differences.md).
+//           x(k+1) = A x(k) + B u(k) + c,   y = x
+//
+// The trajectories are resampled at the sampling time, then fit: alg::Dmd takes the candidate [A c
+// B] of every rank of the dynamic mode decomposition whose simulation has the least error [1];
+// alg::SimulationFit minimizes the squared error of the simulated states by Levenberg-Marquardt
+// with the exact Jacobian, started at that candidate (docs/cora-differences.md). Raises
+// Error::wrong_value if the states have fewer than two time points, time_step is not positive, or
+// an option is invalid.
 //
 // Syntax:
-//           sys = LinearSysDT::identify(T, alg::Dmd{});
-//           sys = LinearSysDT::identify(T, alg::SimulationFit{}, 0.1);
+//           LinearSysDT sys = LinearSysDT::identify(trajectories, alg);
+//           LinearSysDT sys = LinearSysDT::identify(trajectories, alg, time_step);
 //
 // Inputs:
-//           trajectories - states x (and inputs u) of one realization each
-//           alg - alg::Dmd or alg::SimulationFit, time_step - default: the mean step of the data
+//           trajectories - the trajectories with states x (and inputs u), one realization each
+//           alg - the algorithm:
+//             alg::Dmd            the best candidate of the dynamic mode decomposition (no options)
+//             alg::SimulationFit  Levenberg-Marquardt fit of the simulated states (max_iterations)
+//           time_step - the sampling time of the system, positive; default: the mean step of the
+//             data
 //
 // Outputs:
-//           sys - the system x(k+1) = A x + B u + c with y = x
+//           sys - the system: A is (n, n), B is (n, m) if there are inputs, c is (n); there is no C
 //
 // See also: LinearSys::identify
 //
@@ -57,7 +64,7 @@ namespace {
 // Steps -------------------------------------------------------------------------------------------
 
 /// The matrix [A, c, B] (n, q) of the model: the best candidate of the data points by the error of
-/// the simulation (the first of least error, as CORA's strict comparison picks it), refined by a
+/// the simulation (the first of least error), refined by a
 /// simulation fit.
 Tensor aux_fit_matrix(const Trajectory &T, const DataPoints &points,
                       const alg::LinearIdentify &alg) {

@@ -1,21 +1,33 @@
-// expm_independent_mixed - the matrix exponential with independent powers in two parts, as CORA's
+// expm_independent_mixed - the exponential of an interval matrix in two parts, independent powers
 //
-// A is square. The rest has its remainder box as in expm_independent. The result also holds the
-// powers of both parts and the remainder (see mat_exp::ExpmMixedResult).
+//           enclosure = I + sum_{i=1}^{k} [A]^i / i!
+//           enclosure_rest = sum_{i=k+1}^{N} [A]^i / i! + [-W, W],   N = max_order
+//
+// k is the intermediate order. The powers are the interval matrix products of the previous power
+// with [A]. The rest is expm_independent continued from [A] [A]^k, the power of order k + 1, with
+// its remainder. The sum of the two parts encloses exp(M) for every M in [A]. Raises
+// Error::dimension_mismatch if A is not square, Error::wrong_value if intermediate_order < 1 or
+// max_order < 0.
 //
 // Syntax:
 //           mat_exp::ExpmMixedResult R = mat_exp::expm_independent_mixed(A, intermediate_order,
 //             max_order);
-//           mat_exp::ExpmMixedResult R = mat_exp::expm_independent_mixed(A_zonotope,
+//           mat_exp::ZonotopeExpmMixedResult R = mat_exp::expm_independent_mixed(Z,
 //             intermediate_order, max_order);
 //
 // Inputs:
-//           intermediate_order >= 1, max_order >= 0 - the orders of the two parts
-//           A_zonotope - a zonotope
+//           A - an interval matrix (..., n, n)
+//           Z - a matrix zonotope with center (batch..., n, n), a square set
+//           intermediate_order - where the first part ends, at least 1
+//           max_order - the order of the series, nonnegative
 //
 // Outputs:
-//           R - enclosure: the sum of [A]^i / i! from the identity to intermediate_order
-//           enclosure_rest - the series continued from [A] [A]^intermediate_order, with a remainder
+//           R.enclosure - the first part: an interval matrix for A, a matrix zonotope for Z
+//           R.enclosure_rest - the rest of the series with the remainder, an interval matrix
+//           R.powers - the powers of orders 1 to the intermediate order: interval matrices, or
+//             matrix zonotopes
+//           R.powers2 - the powers of the second part, interval matrices
+//           R.remainder - the remainder box of the second part
 //
 // See also: expm_independent, expm_mixed, powers
 

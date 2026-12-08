@@ -1,19 +1,27 @@
-// expm_different_algorithms - the matrix exponential by one of CORA's algorithms, by style
+// expm_different_algorithms - the exponential of an interval matrix by a chosen algorithm
 //
-// A is square. Style 4 gives the enclosure of expm. Another style is refused (CORA answers []).
-// Nothing where expm_taylor_horner_scaling has none.
+// Style 0, 1 and 2 are those of expm_taylor_horner_scaling; style 4 is the enclosure of expm at the
+// step 1. No result where expm_taylor_horner_scaling has none. Raises Error::dimension_mismatch if
+// A is not square; Error::wrong_value for another style, an order that is too small, or p outside
+// 0..20.
 //
 // Syntax:
-//           std::optional<Interval> E = mat_exp::expm_different_algorithms(A, N, style);
-//           E = mat_exp::expm_different_algorithms(A, N, 2, scaling_exponent);
+//           std::optional<Interval> E = mat_exp::expm_different_algorithms(A, max_order, style);
+//           std::optional<Interval> E = mat_exp::expm_different_algorithms(A, max_order, style,
+//             scaling_exponent);
 //
 // Inputs:
-//           N - the order
-//           style - 0, 1, 2 as expm_taylor_horner_scaling, or 4 for expm at step 1
-//           scaling_exponent - for style 2
+//           A - an interval matrix (..., n, n)
+//           max_order - the order of the series, at least 1 for the styles 1 and 2
+//           style - the algorithm, an integer:
+//             0   the Taylor series
+//             1   Horner's scheme
+//             2   Horner's scheme on [A] / 2^p, raised to the power 2^p
+//             4   the enclosure of expm at the step 1
+//           scaling_exponent - the exponent p of style 2, between 0 and 20; default: 1
 //
 // Outputs:
-//           E - the enclosure of exp(M) over the set
+//           E - the enclosure of exp(M) for every matrix M of A, or nothing
 //
 // See also: expm_taylor_horner_scaling, expm
 

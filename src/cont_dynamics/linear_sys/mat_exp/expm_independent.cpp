@@ -1,20 +1,30 @@
-// expm_independent - the matrix exponential with independent powers, as CORA's expmInd
+// expm_independent - the exponential of an interval matrix with independent powers
 //
-// A is square. The sum starts from order 0 with the identity; every power is the interval matrix
-// product. The result also holds the powers and the remainder (see mat_exp::ExpmResult).
+//           exp(M) in I + sum_{i=1}^{max_order} [A]^i / i! + [-W, W]   for every M in [A]
+//
+// Every power is the interval matrix product of the previous power with [A]; the dependency between
+// the factors is not kept. W is the remainder of exponential_remainder. With initial_order and
+// initial_power the series is continued from initial_power = [A]^initial_order: its terms from that
+// order on, with the remainder. Raises Error::dimension_mismatch if A or initial_power is not
+// square, or they differ in size; Error::wrong_value if an order is negative.
 //
 // Syntax:
 //           mat_exp::ExpmResult R = mat_exp::expm_independent(A, max_order);
-//           R = mat_exp::expm_independent(A, max_order, initial_order, initial_power);
-//           mat_exp::ExpmResult R = mat_exp::expm_independent(A_zonotope, max_order);
+//           mat_exp::ExpmResult R = mat_exp::expm_independent(A, max_order, initial_order,
+//             initial_power);
+//           Zonotope E = mat_exp::expm_independent(Z, max_order);
 //
 // Inputs:
-//           max_order - the order of the series
-//           initial_order, initial_power - continue from [A]^initial_order, as given
-//           A_zonotope - a zonotope
+//           A - an interval matrix (..., n, n)
+//           Z - a matrix zonotope with center (batch..., n, n), a square set
+//           max_order - the order of the series, nonnegative
+//           initial_order - the order of initial_power, nonnegative
+//           initial_power - the power [A]^initial_order, an interval matrix (..., n, n)
 //
 // Outputs:
-//           R - enclosure: the sum of [A]^i / i! from the initial order to max_order, plus a box
+//           R - the result for an interval matrix as for expm: enclosure, powers, first_order and
+//             remainder
+//           E - the enclosure of exp(M) for every matrix M of Z, a matrix zonotope
 //
 // See also: expm, exponential_remainder
 

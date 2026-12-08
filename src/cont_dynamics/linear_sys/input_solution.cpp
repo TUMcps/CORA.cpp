@@ -1,21 +1,31 @@
-// input_solution - what the input adds over one step, as CORA's particular solutions
+// input_solution - the set that the input u(t) in U adds over one step of reach
 //
 // With U = c + U0 and U0 centered, B c is held constant over the step and B U0 varies in time:
-//    PU = sum_j A^j dt^(j+1)/(j+1)! B U0 + E dt B U0     (every term kept: u(t) varies)
-//    Pu = sum_{j=0}^inf A^j dt^(j+1)/(j+1)! B c          (e^{[A Bc; 0 0] dt}, no truncation)
-//    C  = G B c                                           (G = correction_matrix_input)
-// The series of PU stops at taylor_terms; E bounds what it leaves.
+//
+//           PU = sum_{j=0}^{k} A^j dt^(j+1)/(j+1)! B U0 + [-W, W] dt B U0
+//           Pu = sum_{j=0}^{inf} A^j dt^(j+1)/(j+1)! B c
+//           Cinput = G B c
+//
+// k = taylor_terms; W is the remainder of expm_remainder. The result is not the solution of the
+// standard algorithm: reach adds the pieces to the step itself. Raises Error::wrong_value if the
+// system has no B, time_step <= 0 or taylor_terms < 1; Error::dimension_mismatch if U is not one
+// zonotope of dimension m.
 //
 // Syntax:
 //           InputSolution in = sys.input_solution(U, time_step, taylor_terms);
 //
 // Inputs:
-//           U - input set (one zonotope of the dimension of the columns of B; needs B)
-//           time_step - step size, positive
-//           taylor_terms - order of the series, at least 1
+//           sys - a linear system with an input matrix B (n, m), A a single matrix
+//           U - the input set, one zonotope of dimension m
+//           time_step - the step size dt, positive
+//           taylor_terms - the order k of the series, at least 1
 //
 // Outputs:
-//           in - PU, Pu and Cinput (see linear_sys.h), a building block of reach
+//           in.PU - the time-varying solution at t = dt, centered at the origin, a zonotope of
+//             dimension n
+//           in.Pu - the solution of the constant input at t = dt (n)
+//           in.Cinput - the curvature enlargement of the constant input, a box as a zonotope of
+//             dimension n
 //
 // See also: reach, correction_matrix_input, expm_remainder
 

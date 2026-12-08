@@ -1,22 +1,24 @@
-// expm_remainder - the error of the truncated series of e^{A dt}, as CORA's priv_expmRemainder
+// expm_remainder - the box that encloses the error of the truncated series of e^{|A| dt}
 //
-// The series sum_{i=0}^{taylor_terms} |A|^i dt^i / i! is compared with e^{|A| dt}; the absolute
-// value keeps the difference free of cancellation.
+//           [-W, W],   W = |e^{|A| dt} - sum_{i=0}^{taylor_terms} |A|^i dt^i / i!|
 //
-// On an (n, n) matrix W is CORALean's expRemainderSquaringFloat (priv_taylor_corrections, bit for
-// bit at nearest): e^{|A| dt} by scaling and squaring, where CORA's expm is unsound by rounding.
-// Batches, gradients and a stiff A whose powers overflow keep the expm below. A building block of
-// reach.
+// The absolute value of A keeps every term of the series nonnegative, so the difference has no
+// cancellation. For one matrix A (n, n) without gradient and an admissible order, W is computed by
+// priv_taylor_corrections, which bounds e^{|A| dt} by scaling and squaring in rounding to nearest
+// (docs/cora-differences.md); otherwise (a batch, a gradient, a stiff A whose powers overflow) it
+// is computed with the matrix exponential. Raises Error::wrong_value if time_step <= 0 or
+// taylor_terms < 1.
 //
 // Syntax:
 //           Interval E = sys.expm_remainder(time_step, taylor_terms);
 //
 // Inputs:
-//           time_step - step size, positive
-//           taylor_terms - order of the series, at least 1
+//           sys - a linear system with A (..., n, n)
+//           time_step - the step size dt, positive
+//           taylor_terms - the order of the series, at least 1
 //
 // Outputs:
-//           E - the box [-W, W] around zero with W = |e^{|A| dt} - series|
+//           E - the interval matrix [-W, W] (..., n, n)
 //
 // See also: correction_matrix_input, input_solution
 
@@ -27,6 +29,7 @@
 
 // CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@linearSys/private/priv_expmRemainder.m
+// CORALean: ContDynamics/LinearSys/Operations/ExpRemainderSquaringFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -82,7 +85,7 @@ Interval LinearSys::expm_remainder(double time_step, int taylor_terms) const {
         aux_check_inputs(time_step, taylor_terms);
     }
 
-    // 1. CORALean's remainder by scaling and squaring, at the order asked for
+    // 1. the remainder by scaling and squaring, at the order asked for
     if (const auto c = priv_taylor_corrections(A(), time_step, taylor_terms);
         c && c->order == taylor_terms) {
         return Interval::matrix(c->W * -1.0, c->W);

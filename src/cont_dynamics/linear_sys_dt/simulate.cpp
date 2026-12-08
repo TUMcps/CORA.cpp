@@ -1,24 +1,34 @@
-// simulate - runs of x(k+1) = A x + B u + c + E w, y = C x + D u + k + F v, as CORA's simulate
+// simulate - runs of a discrete-time linear system from initial states, for given signals
 //
-// All runs at once: the states are rows (M, n), and every step is one product per matrix. The
-// input has a value per time point (K = steps + 1) or per step; with K - 1 values the last
-// output reads u = 0, which needs D to be absent, as in CORA. Disturbances have one value per
-// step, noise one per time point. The result is a Trajectory of the given inputs, the states and
-// the outputs, so it is a test suite of one realization per run.
+//           x(k+1) = A x(k) + B u(k) + c + E w(k),   y(k) = C x(k) + D u(k) + k + F v(k)
+//
+// All runs go at once: the states are rows (M, n), and every step is one product per matrix. The
+// input has a value per time point (K = steps + 1) or per step; with K - 1 values the last output
+// reads u = 0, which needs D to be absent. Disturbances have one value per step, noise one per time
+// point. The result is a Trajectory of the given inputs, the states and the outputs, a test suite
+// of one realization per run. Raises Error::dimension_mismatch if x0 is not (M, n), or an input has
+// the wrong length; Error::not_supported if u, w or v is given and the system has no B, E or F.
 //
 // Syntax:
-//           T = sys.simulate(x0, t_final);
-//           T = sys.simulate(x0, t_final, u);
-//           T = sys.simulate(x0, t_final, u, w);
-//           T = sys.simulate(x0, t_final, u, w, v);
+//           Trajectory T = sys.simulate(x0, t_final);
+//           Trajectory T = sys.simulate(x0, t_final, u);
+//           Trajectory T = sys.simulate(x0, t_final, u, w);
+//           Trajectory T = sys.simulate(x0, t_final, u, w, v);
 //
 // Inputs:
-//           x0 - the initial states (M, n), t_final - a multiple of the sampling time
-//           u, w, v - the signals: a vector, one row per time point, or (M, ., .)
-//           t_final - a number
+//           sys - a linear discrete-time system
+//           x0 - the initial states of M runs (M, n)
+//           t_final - the time horizon, a multiple of the sampling time
+//           u - the inputs (needs B): one vector (m), one row per time point (K, m) or (M, K, m);
+//             default: none
+//           w - the disturbances (needs E): one vector (r), one row per step (steps, r) or (M,
+//             steps, r); default: none
+//           v - the noise (needs F): one vector (s), one row per time point (K, s) or (M, K, s);
+//             default: none
 //
 // Outputs:
-//           T - u (M, K, m), x (M, 1, K, n) and y (M, 1, K, p) at the times k*dt
+//           T - the runs at the times k dt, k = 0..K - 1, with u (M, K, m), the states x (M, 1, K,
+//             n) and the outputs y (M, 1, K, p)
 //
 // See also: reach, compute_go
 

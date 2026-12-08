@@ -1,21 +1,25 @@
-// exponential_remainder - the remainder of the Taylor series of the matrix exponential, as CORA's
+// exponential_remainder - the box that encloses the remainder of the exponential's Taylor series
 //
-// It contains the remainder of every matrix of A. e^|A| is CORALean's enclosure by scaling and
-// squaring (MatExp.exponentialRemainder, LinearSys.expRemainderSquaringFloat at the step 1), the
-// remainder its upper end less the series' lower end, bit for bit at nearest; where no count below
-// 128 halves |A| to norm 1/2, Inf everywhere. CORA calls expm, which no float guarantees; a batch
-// or a gradient still does (Inf where exp(|A|) is not a number).
+//           [-W, W],   W = exp(M) - sum_{i=0}^{max_order} M^i / i!,   M = the entrywise largest |A|
+//
+// W contains the remainder of every matrix of A. For one matrix without gradient, exp(M) is bounded
+// by scaling and squaring in rounding to nearest (priv_squaring_remainder), W being its upper end
+// less the lower end of the series; where no halving count below 128 brings M to the norm 1/2, or
+// an entry is not finite, W is Inf everywhere. A batch or a gradient takes the matrix exponential,
+// with Inf where it is not a number (docs/cora-differences.md). Raises Error::dimension_mismatch if
+// A is not square, Error::wrong_value if max_order is negative.
 //
 // Syntax:
 //           Interval E = mat_exp::exponential_remainder(A, max_order);
 //
 // Inputs:
-//           max_order - the order of the series that is summed;  A is square
+//           A - an interval matrix (..., n, n)
+//           max_order - the order of the series that is summed, nonnegative
 //
 // Outputs:
-//           E - [-W, W] with W = exp(|A|) - sum_{i <= max_order} |A|^i / i!
+//           E - the box [-W, W] (..., n, n)
 //
-// See also: expm, abs
+// See also: expm, expm_independent
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
@@ -24,6 +28,7 @@
 
 // CORA authors: Matthias Althoff
 // CORA: matrixSet/@intervalMatrix/exponentialRemainder.m
+// CORALean: ContDynamics/LinearSys/MatExp/Operations/ExponentialRemainder.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -51,8 +56,8 @@ namespace cora::dynamics {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-/// The remainder by CORALean's float definition, e^M by scaling and squaring; a matrix with an
-/// entry that is not finite, or no halvings, has CORA's unbounded remainder.
+/// The remainder with e^M bounded by scaling and squaring; a matrix with an entry that is not
+/// finite, or no halvings, has the unbounded remainder.
 Interval aux_squaring(const Tensor &M, int64_t max_order) {
     const std::vector<double> m = M.data();
     const bool finite = std::all_of(m.begin(), m.end(), [](double x) { return std::isfinite(x); });
@@ -61,8 +66,8 @@ Interval aux_squaring(const Tensor &M, int64_t max_order) {
     const Tensor delta = W ? *W : M.full_like(M.shape(), std::numeric_limits<double>::infinity());
     return Interval::from_center_delta(M.zeros_like(), delta);
 }
-/// The remainder by CORA's expm, for a batch or a gradient: a batch member whose exponential is
-/// not a number gets the unbounded remainder.
+/// The remainder by the matrix exponential, for a batch or a gradient: a batch member whose
+/// exponential is not a number gets the unbounded remainder.
 Interval aux_series(const Tensor &M, int64_t size, int64_t max_order) {
     const Tensor exp_M = M.expm();
     Tensor power = M.eye_like(size), partial = power;
@@ -108,11 +113,11 @@ Interval mat_exp::exponential_remainder(const Interval &A, int64_t max_order) {
 
     // 1. the largest absolute values of the entries
     const Tensor M = A.abs().sup();
-    // 2. a single matrix without gradient: CORALean's float definition
+    // 2. a single matrix without gradient: scaling and squaring
     if (M.ndim() == 2 && !M.requires_grad()) {
         return aux_squaring(M, max_order);
     }
-    // 3. a batch or a gradient keeps CORA's expm (the host matrices are one (n, n))
+    // 3. a batch or a gradient takes the matrix exponential (the host matrices are one (n, n))
     return aux_series(M, A.inf().size(-2), max_order);
 }
 

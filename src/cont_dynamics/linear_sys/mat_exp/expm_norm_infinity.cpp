@@ -1,19 +1,23 @@
-// expm_norm_infinity - CORA's bound of the norm of the mapping mimicking exp, expmNormInf
+// expm_norm_infinity - the closed-form bound of the infinity norm of the exponential's remainder
 //
-// s1 = (rA rS t^2 / 2) / (rA rAS t^2 / 4 - (rA + rAS) t / 2 + 1), with the infinity norms rA of
-// the center, rS of the radius and rAS of |center| + radius. It is CORA's formula, which is not
-// checked for a vanishing denominator.
+//           v = s1 + s2,   s2 = rS t / (1 - rAS t / 2)
+//           s1 = (rA rS t^2 / 2) / (rA rAS t^2 / 4 - (rA + rAS) t / 2 + 1)
+//
+// rA, rS and rAS are the infinity norms of the center C of A, of its radius S and of |C| + S. The
+// formula is evaluated as it stands: neither denominator is checked, so it holds only where rA t
+// and rAS t stay below 2. Raises Error::wrong_value if t is negative.
 //
 // Syntax:
 //           Tensor v = mat_exp::expm_norm_infinity(A, t);
 //
 // Inputs:
-//           t >= 0 - the time
+//           A - an interval matrix (..., n, n)
+//           t - the time, nonnegative
 //
 // Outputs:
-//           v - (...): s2 + s1 with s2 = rS t / (1 - rAS t / 2)
+//           v - the bound, one number per matrix (...)
 //
-// See also: expm_absolute_bound, infinity_norm
+// See also: expm_absolute_bound
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026

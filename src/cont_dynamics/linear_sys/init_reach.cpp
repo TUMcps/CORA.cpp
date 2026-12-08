@@ -1,20 +1,34 @@
-// init_reach - the first step of the algorithm "standard" or "wrapping_free", as CORA's initReach
+// init_reach - the first step of "standard" and "wrapping_free" and the state post continues from
 //
-// From R_init it computes the solution of the first step with the input solution, and the state
-// that post continues from: the homogeneous sets, the input solution of the step, the sum of the
-// input solutions so far and the constant part of the input. CORA's originContained is false.
+//           R(dt) = e^{A dt} X0 + RV + R_trans
+//
+// From R_init it computes the sets over the first step and at its end with the solution of the
+// time-varying input V = B U (the series up to taylor_terms with the remainder box E dt, reduced to
+// zonotope_order; 50 for alg::WrappingFree) and of the constant input B u_trans. It returns the
+// homogeneous sets, the input solution of the step, the sum of the input solutions so far (a box
+// for alg::WrappingFree, which keeps no wrapping) and the constant part, which the next steps of
+// post use. A single system, not a batch of matrices A. Raises Error::wrong_value if an input is
+// given without B or an option is invalid; Error::dimension_mismatch if R_init, U or u_trans do not
+// fit n or the columns of B; Error::not_supported for a batch of matrices A or another algorithm.
 //
 // Syntax:
-//           ReachStep s = sys.init_reach(R_init, U, u_trans, alg::Standard{.time_step = 0.1});
+//           ReachStep s = sys.init_reach(R_init, U, u_trans, alg);
 //
 // Inputs:
-//           R_init - initial set (zonotope of the dimension of A)
-//           U - input set before B (zonotope of the dimension of the columns of B), or none
-//           u_trans - constant input (m, 1), or none (both need B)
-//           alg - alg::Standard or alg::WrappingFree
+//           sys - a linear system, A a single matrix (n, n)
+//           R_init - the initial set, a zonotope of dimension n
+//           U - the input set, a zonotope of dimension m (needs B), or none
+//           u_trans - the constant input (m) (needs B), or none
+//           alg - the algorithm:
+//             alg::Standard      time_step, taylor_terms and zonotope_order of its options
+//             alg::WrappingFree  time_step and taylor_terms (zonotope_order 50); the input
+//                                solutions are accumulated as a box (alg::FromStart and
+//                                alg::Decomposition raise Error::not_supported)
 //
 // Outputs:
-//           s - time_interval and time_point of the first step, and the state for post
+//           s.time_interval - the reachable set over the first step
+//           s.time_point - the reachable set at the end of the first step
+//           s.state - the homogeneous sets, the input solutions and the constant part for post
 //
 // See also: post, one_step, reach
 

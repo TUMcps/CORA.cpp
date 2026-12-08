@@ -1,22 +1,33 @@
-// error_solution_adaptive - the adaptive error of the input solution, as CORA's
+// error_solution_adaptive - the error that the inputs add over one step, cut off adaptively
 //
-// Sums the series of A^i dt^(i+1)/(i+1)! applied to Vdyn term by term and cuts it where a further
-// term gains less than zeta_tabs of the largest radius (or at a given order); the remainder of
-// the series is added as a box. With Vstat, the static input adds the integral of e^{A t}.
+//           R = sum_{i=0}^{k} A^i dt^(i+1)/(i+1)! Vdyn + [-W, W] dt Vdyn
+//               + (integral_0^dt e^{A s} ds) Vstat
+//
+// The terms of the series are added to Vdyn one by one. Without taylor_terms the series is cut
+// after the term where the sum of the generator lengths at the coordinate that was largest after
+// the terms 0 and 1 grows by less than the fraction zeta_tabs (or has not grown at all); with
+// taylor_terms it is cut after that term. W = |e^{|A| dt} - sum_{i <= k} |A|^i dt^i / i!| bounds
+// the remainder, and the same box encloses the remainder of the integral for the constant part
+// Vstat. A single system. Raises Error::dimension_mismatch if Vdyn or Vstat is not of dimension n;
+// Error::wrong_value if time_step <= 0, zeta_tabs is outside [0, 1) or taylor_terms < 2;
+// Error::not_supported if A is a batch of matrices.
 //
 // Syntax:
 //           Zonotope R = sys.error_solution_adaptive(Vdyn, Vstat, time_step, zeta_tabs);
-//           sys.error_solution_adaptive(Vdyn, std::nullopt, time_step, zeta_tabs, 4);
+//           Zonotope R = sys.error_solution_adaptive(Vdyn, Vstat, time_step, zeta_tabs,
+//             taylor_terms);
 //
 // Inputs:
-//           Vdyn - the time-varying part (zonotope of the dimension of A)
-//           Vstat - the constant part, or none
-//           time_step - step size, positive
+//           sys - a linear system, A a single matrix (n, n)
+//           Vdyn - the time-varying part, a zonotope of dimension n
+//           Vstat - the constant part, a zonotope of dimension n, or none
+//           time_step - the step size dt, positive
 //           zeta_tabs - the smallest relative gain that keeps the series going, in [0, 1)
-//           taylor_terms - stop at this order (at least 2) instead of by the gain
+//           taylor_terms - the order k at which the series is cut, at least 2; default: cut by
+//             zeta_tabs
 //
 // Outputs:
-//           R - the error set
+//           R - the error set, a zonotope of dimension n
 //
 // See also: particular_solution_time_varying, expm_remainder
 

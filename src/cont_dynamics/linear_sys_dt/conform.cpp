@@ -1,24 +1,34 @@
-// conform - reachset conformance synthesis of a linear discrete-time system, as CORA's conform
+// conform - the uncertain sets of a discrete-time linear system made conformant to a test suite
 //
-// Finds the uncertain sets R0, U, W and V of the least cost whose reachable outputs hold every
-// measured output of the test suite (white box: the system is known, the sets are scaled and
-// moved). The sets of the problem give the shape: their generators are scaled, their centers
-// moved. The algorithm is one linear program (priv_conform_white), a quadratic one for the "frob"
-// cost, or several for outliers and the recursion (priv_conform_strategies); the cost carries the
-// gradient of the optimal cost on torch, so that the matrices of the system can be fit by
-// gradient descent through it (gray box, docs/conformance.md).
+// Finds the sets R0, U, W and V of the least cost whose reachable outputs hold every measured
+// output of the test suite (white box: the system is known, the sets are scaled and moved). The
+// sets of the problem give the shape: their generators are scaled, their centers moved. The
+// algorithm is one linear program (priv_conform_white), a quadratic one for the "frob" cost, or
+// several for outliers and the recursion (priv_conform_strategies). The cost carries the gradient
+// of the optimal cost on torch, so the matrices of the system can be fit by gradient descent
+// through it (docs/conformance.md). Raises Error::wrong_value if t_final < 0, an option is invalid,
+// or the suite has no outputs or no states; Error::dimension_mismatch if a set or the suite does
+// not fit the system.
 //
 // Syntax:
-//           r = sys.conform(suite, problem);
-//           r = sys.conform(suite, problem, alg::ConformWhite{.constraints = "gen"});
+//           ConformResult r = sys.conform(suite, problem);
+//           ConformResult r = sys.conform(suite, problem, alg);
 //
 // Inputs:
-//           suite - the test cases (u, initial states x, outputs y)
-//           problem - R0, U, W, V (their shapes) and t_final
-//           alg - alg::ConformWhite (constraints, cost, task, bounds, outliers, recursion)
+//           sys - a linear discrete-time system
+//           suite - the test cases with inputs u, initial states x and outputs y
+//           problem - the sets to scale: initial_set R0 (required), input_set U, disturbance_set W,
+//             noise_set V, and t_final (0: the whole suite)
+//           alg - alg::ConformWhite with its options (constraints, cost, task, bounds, outliers,
+//             recursion); default: alg::ConformWhite{}
 //
 // Outputs:
-//           r - the conformant sets, the cost, the scaling factors, the deviations, feasibility
+//           r.sets - the conformant sets as a problem that reach takes
+//           r.cost - the cost of the solution
+//           r.scaling - the scaling factors of the sets
+//           r.deviations - the deviations y - y_nom of the new centers (M, S, K, p)
+//           r.feasible - whether a solution exists
+//           r.outliers - the test cases left outside
 //
 // See also: isconform, compute_go
 //

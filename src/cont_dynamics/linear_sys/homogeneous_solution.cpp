@@ -1,18 +1,26 @@
-// homogeneous_solution - the solution of x' = A x over one step, as CORA's homogeneousSolution
+// homogeneous_solution - the solution of x' = A x over one step from a set
 //
-// The set at the end of the step is e^{A dt} X; the set over the step encloses X and that set and
-// adds the curvature enlargement F X (see correction_matrix_state).
+//           X(dt) = e^{A dt} X0
+//
+// The set at the end of the step is e^{A dt} X. The set over the step is the enclosure of X and the
+// set at the end, plus the curvature enlargement F X (see correction_matrix_state). Raises
+// Error::dimension_mismatch if X is not of dimension n, Error::wrong_value if time_step <= 0 or
+// taylor_terms < 1.
 //
 // Syntax:
 //           HomogeneousSolution H = sys.homogeneous_solution(X, time_step, taylor_terms);
 //
 // Inputs:
-//           X - initial set of the step (zonotope of the dimension of A)
-//           time_step - step size, positive
-//           taylor_terms - order of the series of F, at least 1
+//           sys - a linear system
+//           X - the set at the start of the step, a zonotope of dimension n
+//           time_step - the step size dt, positive
+//           taylor_terms - the order of the Taylor series of F, at least 1
 //
 // Outputs:
-//           H - time_point (Htp), time_interval (Hti) and state_curvature (C_state)
+//           H - the solution of the step:
+//             H.time_point - the set at the end of the step
+//             H.time_interval - the set over the step
+//             H.state_curvature - the curvature enlargement F X
 //
 // See also: affine_solution, one_step, correction_matrix_state
 

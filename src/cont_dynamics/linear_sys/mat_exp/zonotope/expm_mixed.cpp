@@ -1,22 +1,34 @@
-// expm_mixed - the matrix exponential of a matrix zonotope in two parts, as CORA's expmMixed
+// expm_mixed - the exponential of a matrix zonotope in two parts, the first with dependent terms
 //
-// The step is r; R is a matrix zonotope. The rest is for the interval matrix around A, continued
-// from the box of A times the power of the intermediate order. The result also holds the powers
-// of both parts and the remainder box.
+//           enclosure = I + A + A^2 / 2 + sum_{i=3}^{k} A^i / i!
+//           enclosure_rest = sum_{i=k+1}^{N} [A]^i / i! + [-W, W],   N = max_order
+//
+// k is the intermediate order, [A] the box around A. The terms up to order 2 are the dependent
+// terms of A / r at the step r (see dependent_terms); the further powers are products of the
+// previous power with A. The rest is the interval matrix series (mat_exp::expm) of the box around
+// A, continued from the box of A times the box of A^k, with its remainder. The sum of the two parts
+// encloses exp(M) for every M in A. Raises Error::dimension_mismatch if A is not square;
+// Error::wrong_value if r <= 0, intermediate_order < 2 or max_order < 0.
 //
 // Syntax:
-//           auto R = mat_exp::expm_mixed(A, r, intermediate_order, max_order);
-//           auto R = mat_exp::expm_mixed(A_zonotope, r, intermediate_order, max_order);
+//           mat_exp::ExpmMixedResult R = mat_exp::expm_mixed(A, r, intermediate_order, max_order);
+//           mat_exp::ZonotopeExpmMixedResult R = mat_exp::expm_mixed(Z, r, intermediate_order,
+//             max_order);
 //
 // Inputs:
-//           r - the step, positive
-//           intermediate_order - where the first part ends, at least 2;
-//           max_order - the order of the series, nonnegative;  A is square
-//           A_zonotope - a zonotope
+//           A - an interval matrix (..., n, n)
+//           Z - a matrix zonotope with center (batch..., n, n), a square set
+//           r - the step, nonzero for A, positive for Z
+//           intermediate_order - where the first part ends, at least 2
+//           max_order - the order of the series, nonnegative
 //
 // Outputs:
-//           R - enclosure: I + M + M^2 / 2 with dependent terms at step r, plus terms to order k
-//           enclosure_rest - the series from the next order to max_order with the remainder
+//           R.enclosure - the first part: an interval matrix for A, a matrix zonotope for Z
+//           R.enclosure_rest - the rest of the series with the remainder, an interval matrix
+//           R.powers - the powers of orders 1 to the intermediate order: interval matrices, or
+//             matrix zonotopes
+//           R.powers2 - the powers of the second part, interval matrices
+//           R.remainder - the remainder box of the second part
 //
 // See also: expm, dependent_terms, mat_exp::expm
 

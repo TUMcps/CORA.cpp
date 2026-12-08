@@ -1,15 +1,25 @@
-// linear_arx - the linear ARX model y(k) = sum_i A_i y(k-i) + sum_i B_i u(k-i), as linearARX
+// linear_arx - the class of linear ARX models
 //
-// The outputs of the last p time points and the inputs of the last p + 1 (the current one
-// included) give the next output: A_bar (p, q, q) holds A_1..A_p, B_bar (p + 1, q, m) holds
-// B_0..B_p. The first p outputs of a run are given (CORA's y0). simulate, compute_go and reach run
-// all M runs at once on the device of the matrices; reach is exact (the GO model of the outputs
-// [1], every input set independent) and, on torch, differentiable.
+//           y(k) = sum_{i=1}^{p} A_i y(k-i) + sum_{i=0}^{p} B_i u(k-i)
+//
+// The outputs of the last p time points and the inputs of the last p + 1 (the current one included)
+// give the next output: A_bar (p, q, q) holds A_1..A_p, B_bar (p + 1, q, m) holds B_0..B_p. The
+// first p outputs of a run are given. simulate, compute_go and reach run all M runs at once on the
+// device of the matrices; reach is exact (the GO model of the outputs [1], every input set
+// independent) and, on torch, differentiable. Raises Error::wrong_input_in_constructor if A_bar is
+// not (p, q, q) with p >= 1, B_bar is not (p + 1, q, m) with m >= 1, or time_step is not positive
+// and finite.
 //
 // Syntax:
-//           LinearARX sys(A_bar, B_bar, dt);
-//           Trajectory T = sys.simulate(y0, t_final, u);
-//           LinearARX fit = LinearARX::identify(T, alg::Dmd{}, 2);
+//           LinearARX sys(A_bar, B_bar, time_step);
+//
+// Inputs:
+//           A_bar - the output matrices A_1..A_p, one per lag (p, q, q)
+//           B_bar - the input matrices B_0..B_p, one per lag (p + 1, q, m)
+//           time_step - the sampling time, positive and finite
+//
+// Outputs:
+//           sys - the model y(k) = sum_{i=1}^{p} A_i y(k-i) + sum_{i=0}^{p} B_i u(k-i)
 //
 // See also: cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h,
 //           cora/cont_dynamics/nonlinear_arx/nonlinear_arx.h
@@ -71,7 +81,7 @@ class LinearARX {
     /// The sampling time of the model.
     double time_step() const noexcept { return time_step_; }
 
-    /// The order p of the model (CORA's n_p).
+    /// The order p of the model.
     int64_t order() const { return A_bar_.shape()[0]; }
 
     /// The number q of outputs.
@@ -87,36 +97,36 @@ class LinearARX {
     // Simulation ----------------------------------------------------------------------------------
 
     /// Runs from the first p outputs y0 (M, p, q) (or (p, q)) over t_final / time_step steps under
-    /// the inputs u: one vector, (K, m) or (M, K, m), K = steps + 1 (steps if B_0 = 0) (CORA's
-    /// simulate). The runs as a Trajectory with u and y.
+    /// the inputs u: one vector, (K, m) or (M, K, m), K = steps + 1 (steps if B_0 = 0). The runs
+    /// as a Trajectory with u and y.
     Trajectory simulate(const Tensor &y0, double t_final,
                         const std::optional<Tensor> &u = std::nullopt) const;
 
 
     // Reachability --------------------------------------------------------------------------------
 
-    /// The reachable outputs at the multiples of the sampling time (CORA's reach), in time_point:
+    /// The reachable outputs at the multiples of the sampling time, in time_point:
     /// from the window problem.initial_set of the first p outputs (p q) under u_nom + U, the noise
-    /// V entering as an input with B_0 = I (CORA's augment_u_with_v). Exact.
+    /// V entering as an input with B_0 = I. Exact.
     ReachSet<> reach(const ReachProblem<> &problem) const;
 
 
     // Conformance and identification --------------------------------------------------------------
 
-    /// The GO model of `steps` time points (CORA's computeGO): C (K, q, p q) maps the window of the
+    /// The GO model of `steps` time points: C (K, q, p q) maps the window of the
     /// first p outputs, D (K, K, q, m) the inputs; A, B the same for the window of the last p
     /// outputs (zero before step p - 1). Given y0 (M, p, q) and u (M, K, m), the nominal outputs.
     GOModel compute_go(int64_t steps, const std::optional<Tensor> &y0 = std::nullopt,
                        const std::optional<Tensor> &u = std::nullopt) const;
 
-    /// Reachset conformance synthesis (CORA's conform, white box): R0 (the window, p q) and U (V,
+    /// Reachset conformance synthesis (white box): R0 (the window, p q) and U (V,
     /// entering as B_0 = I) scaled and moved so that the measured outputs of the test suite lie in
     /// the reachable outputs from its first p outputs; the options as LinearSysDT::conform.
     ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,
                           const alg::Conform &alg = alg::ConformWhite{}) const;
 
     /// The model of order p fit to the outputs (else the states) of trajectories, resampled at
-    /// time_step (default: their mean step) (CORA's identify).
+    /// time_step (default: their mean step).
     static LinearARX identify(const Trajectory &trajectories, const alg::LinearIdentify &alg,
                               int64_t order = 2, std::optional<double> time_step = std::nullopt);
 

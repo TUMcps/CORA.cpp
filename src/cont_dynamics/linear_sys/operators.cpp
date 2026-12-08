@@ -1,6 +1,8 @@
-// operators - the operators of LinearSys
+// operators - the stream operator of LinearSys
 //
-// See also: linear_sys
+// The operator prints the text of display.
+//
+// See also: display, linear_sys
 
 // CORA.cpp only: the operators forward to the named operations
 

@@ -1,18 +1,46 @@
-// trajectory - measured or simulated trajectories, as CORA's trajectory, batched
+// trajectory - the class of measured or simulated trajectories
 //
-// One object holds M trajectories of K time points that share the time vector: the nominal inputs
-// u (M, K_u, m) with K_u = K or K - 1, the states x (M, S, K_x, n) with K_x = K or 1 (only the
-// initial state), and the outputs y (M, S, K, p), S realizations of each, which start from the same
-// state under the same input (CORA's n_s). A test suite of CORA (an array of trajectory) is one
-// object; trajectories of unequal length are joined by concat, which pads with NaN, and NaN entries
-// count as not measured. Every array is a Tensor, so a suite lives on any backend and device.
+//           T = (u, x, y, t): M trajectories of S realizations over K time points
+//
+// One object holds M trajectories of K time points that share the time vector: the nominal inputs u
+// (M, K_u, m) with K_u = K or K - 1, the states x (M, S, K_x, n) with K_x = K or 1, and the outputs
+// y (M, S, K, p), S realizations of each, which start from the same state under the same input. A
+// test suite is one object; trajectories of unequal length are joined by concat, which pads with
+// NaN, and NaN entries count as not measured. Every array is a Tensor, so a suite lives on any
+// backend and device. Raises Error::wrong_input_in_constructor if none of u, x and y is given, an
+// array has too many axes, a count does not fit (K_u, K_x, M, S), the realizations start from
+// different states, t is negative, decreasing or not of length K, the sampling time does not match
+// t, or from_points gets no points or too few outputs.
 //
 // Syntax:
+//           Trajectory T(u, x, y);
 //           Trajectory T(u, x, y, t);
-//           Trajectory T(u, x, y, {}, dt, "name");
-//           Trajectory S = Trajectory::concat({T1, T2});
-//           Trajectory R = Trajectory::from_points(x, {}, dt);
-//           Tensor X = R.points_at(k);
+//           Trajectory T(u, x, y, t, time_step);
+//           Trajectory T(u, x, y, t, time_step, name);
+//           Trajectory S = Trajectory::concat(parts);
+//           Trajectory R = Trajectory::from_points(x_points);
+//           Trajectory R = Trajectory::from_points(x_points, t);
+//           Trajectory R = Trajectory::from_points(x_points, t, time_step);
+//           Trajectory R = Trajectory::from_points(x_points, t, time_step, y_points);
+//
+// Inputs:
+//           u - the nominal inputs (M, K_u, m) with K_u = K or K - 1, or one trajectory (K_u, m);
+//             default: none
+//           x - the states (M, S, K_x, n) with K_x = K or 1 (only the initial state), or one run
+//             (K, n); default: none
+//           y - the outputs (M, S, K, p), or one run (K, p); default: none
+//           t - the time vector (K), nonnegative and increasing; default: from time_step
+//           time_step - the sampling time; default: the mean step of t
+//           name - the name of the trajectories, any string; default: empty
+//           parts - the trajectories to join, with one sampling time and the same dimensions
+//           x_points - the states per time point, K tensors of equal shape (..., N, n)
+//           y_points - the outputs per time point, K tensors (..., N, p); default: none
+//
+// Outputs:
+//           T - the trajectories; at least one of u, x and y is given
+//           S - the trajectories of all parts as one object, the shorter ones padded with NaN
+//           R - the trajectories of the points: one per row and leading index, each with one
+//             realization
 //
 // See also: cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h
 
@@ -38,7 +66,7 @@
 
 namespace cora::dynamics {
 
-/// The data points of trajectories (CORA's getDataPoints), one per row: the states x (N, n), the
+/// The data points of trajectories, one per row: the states x (N, n), the
 /// successors x_next (N, n), the derivatives dx (N, n, by finite differences; empty unless asked)
 /// and the inputs u (N, m; empty without inputs).
 struct DataPoints {
@@ -66,7 +94,7 @@ class Trajectory {
     std::string name_;                ///< the name of the trajectories
     bool constant_ = true;            ///< whether every time step equals time_step
     int64_t M_ = 0;                   ///< the number of trajectories
-    int64_t S_ = 0;                   ///< the realizations of each trajectory (CORA's n_s)
+    int64_t S_ = 0;                   ///< the realizations of each trajectory
     int64_t K_ = 0;                   ///< the number of time points
 
   public:
@@ -82,36 +110,36 @@ class Trajectory {
 
     // Basic ---------------------------------------------------------------------------------------
 
-    /// The inputs (M, S, m), if there are any.
+    /// The inputs (M, K_u, m), if there are any.
     const std::optional<Tensor> &u() const noexcept { return u_; }
 
-    /// The states (M, S, n), if there are any.
+    /// The states (M, S, K_x, n), if there are any.
     const std::optional<Tensor> &x() const noexcept { return x_; }
 
-    /// The outputs (M, S, p), if there are any.
+    /// The outputs (M, S, K, p), if there are any.
     const std::optional<Tensor> &y() const noexcept { return y_; }
 
     /// The times of the samples.
     const std::vector<double> &t() const noexcept { return t_; }
-    /// The mean time step (CORA's dt).
+    /// The mean time step.
     double time_step() const noexcept { return time_step_; }
 
     /// The name of the trajectory.
     const std::string &name() const noexcept { return name_; }
-    /// Whether every time step equals time_step (CORA's constant_dt).
+    /// Whether every time step equals time_step.
     bool constant_time_step() const noexcept { return constant_; }
 
     /// The number M of trajectories.
     int64_t num_trajectories() const noexcept { return M_; }
 
-    /// The number S of samples (CORA's n_s).
+    /// The number S of realizations of each trajectory.
     int64_t num_samples() const noexcept { return S_; }
 
-    /// The number K of steps (CORA's n_k).
+    /// The number K of time points.
     int64_t num_steps() const noexcept { return K_; }
 
     /// The location of every point (M, K; -1 after a run stops) of a hybrid automaton's runs, if
-    /// they were simulated (CORA's loc).
+    /// they were simulated.
     const std::optional<Tensor> &locations() const noexcept { return locations_; }
     /// The same runs with the locations of their points.
     Trajectory with_locations(Tensor locations) const {
@@ -127,7 +155,7 @@ class Trajectory {
     /// share the sampling time and the dimensions.
     static Trajectory concat(const std::vector<Trajectory> &parts);
 
-    /// The pairs of successive states with their inputs (CORA's getDataPoints); one realization
+    /// The pairs of successive states with their inputs; one realization
     /// per trajectory. derivatives: also the derivatives by central differences.
     DataPoints data_points(bool derivatives = true) const;
 
@@ -146,11 +174,11 @@ class Trajectory {
     Tensor points_at(int64_t k, bool outputs = false) const;
 
     /// The points of every time point, points_at(0), ..., points_at(K - 1) (the outputs if
-    /// `outputs`): what `simulate` of a flow returned before.
+    /// `outputs`), one tensor per time point.
     std::vector<Tensor> points(bool outputs = false) const;
 
     /// The trajectories resampled at the multiples of time_step (default: the mean step) by linear
-    /// interpolation, extrapolated at the end (CORA's uniformTimeStepSize); unchanged if the steps
+    /// interpolation, extrapolated at the end; unchanged if the steps
     /// are uniform already.
     Trajectory uniform_time_step(std::optional<double> time_step = std::nullopt) const;
 };

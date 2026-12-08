@@ -1,25 +1,31 @@
-// correction_matrix_state - the matrix F of the curvature enlargement, as CORA's taylorMatrices
+// correction_matrix_state - the interval matrix F of the curvature between two time points
 //
-// The trajectories between two time points curve away from the chord between them; F X_k
-// encloses that. F sums the Taylor terms i >= 2 of e^{A dt}, each weighted by where t^i - t is
-// extremal on [0, dt], and adds the remainder of the series past order taylor_terms.
+//           x(t) in (1 - t/dt) x(0) + (t/dt) x(dt) + F x(0)   for t in [0, dt]
 //
-// On an (n, n) matrix F is CORALean's taylorMatricesFloat (priv_taylor_corrections, bit for
-// bit at nearest): the remainder from e^{|A| dt} by scaling and squaring, which CORA takes from
-// expm, unsound by rounding; CORACPP_TAYLOR=entrywise takes the entrywise F at the admissible
-// order. Batches, gradients and a stiff A whose powers overflow keep CORA's expm below.
+// Between two time points a trajectory of x' = A x leaves the chord of its end points; F X encloses
+// that for the set X at the first. F sums the terms i = 2..taylor_terms of the Taylor series of
+// e^{A dt}, the term i weighted by the extremal value of (t^i - t) on [0, dt], with the positive
+// and the negative parts of A^i going to the upper and the lower bound; the remainder past
+// taylor_terms is added as the symmetric box [-W, W], W = |e^{|A| dt} - sum_{i <= taylor_terms}
+// |A|^i dt^i / i!|.
+//
+// For one matrix A (n, n) without gradient, e^{|A| dt} is bounded by scaling and squaring in
+// rounding to nearest (priv_taylor_corrections, docs/cora-differences.md); a batch, a gradient and
+// a stiff A whose powers overflow take the matrix exponential. CORACPP_TAYLOR=entrywise takes the
+// entrywise matrices instead. Raises Error::wrong_value if time_step <= 0 or taylor_terms < 1.
 //
 // Syntax:
 //           Interval F = sys.correction_matrix_state(time_step, taylor_terms);
 //
 // Inputs:
-//           time_step - step size
-//           taylor_terms - order of the Taylor series
+//           sys - a linear system with A (..., n, n)
+//           time_step - the step size dt, positive
+//           taylor_terms - the order of the Taylor series, at least 1
 //
 // Outputs:
-//           F - interval matrix (..., n, n)
+//           F - the interval matrix (..., n, n)
 //
-// See also: reach
+// See also: correction_matrix_input, expm_remainder, homogeneous_solution
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
@@ -28,6 +34,7 @@
 
 // CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@linearSys/taylorMatrices.m
+// CORALean: ContDynamics/LinearSys/Operations/TaylorMatricesFloat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -105,7 +112,7 @@ Interval LinearSys::correction_matrix_state(double time_step, int taylor_terms) 
         aux_check_inputs(time_step, taylor_terms);
     }
 
-    // 1. CORALean's taylorMatricesFloat (or the entrywise matrices when asked for)
+    // 1. the matrices by scaling and squaring (or the entrywise matrices when asked for)
     if (const auto c = priv_taylor_corrections(A(), time_step, taylor_terms)) {
         return c->F;
     }

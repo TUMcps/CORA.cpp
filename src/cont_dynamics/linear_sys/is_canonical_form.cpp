@@ -1,16 +1,17 @@
-// is_canonical_form - whether the system is in canonical form, as CORA's isCanonicalForm
+// is_canonical_form - whether B and C are identity matrices of the size of the state
 //
-// Canonical form means B = I and C = I (CORA also needs c, k, D, E to vanish, which CORA.cpp's
-// systems do not have). Without B the system has no inputs: not canonical; without C, C = I.
+// The system is canonical if B is the n x n identity matrix and C is the n x n identity matrix or
+// absent (then y = x). Without B the system has no inputs and is not canonical. The comparison with
+// the identity is exact.
 //
 // Syntax:
 //           bool res = sys.is_canonical_form();
 //
 // Inputs:
-//           sys - linear system
+//           sys - a linear system
 //
 // Outputs:
-//           res - whether B and C are identity matrices (compared exactly)
+//           res - whether the system is in canonical form
 //
 // See also: canonical_form
 

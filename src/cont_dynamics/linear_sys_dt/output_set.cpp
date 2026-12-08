@@ -1,22 +1,27 @@
-// output_set - the outputs of a set of states, as CORA's linearSysDT outputSet
+// output_set - the outputs of a set of states of a discrete-time linear system
 //
-// Y = C R + D (U + u(k)) + k + F V, every term only where the system and the problem have it;
-// without C, D, k and V the output is R itself. The input of step k is that of problem.input
-// (one vector, or one row per time point; past the last row, the last). Given the reachable sets
-// of the states, the outputs come at every time point.
+//           Y = C R + D (U + u(k)) + k + F V
+//
+// Every term enters only where the system and the problem have it; without C, D, k and V the output
+// is R itself. The input of step k is that of problem.input (one vector, or one row per time point;
+// past the last row, the last one). Given the reachable sets of the states, the outputs come at
+// every time point. Raises Error::dimension_mismatch if R is not of dimension n, or V does not fit
+// F.
 //
 // Syntax:
-//           Y = sys.output_set(reach_set, problem);
-//           Y = sys.output_set(R, problem);
-//           Y = sys.output_set(R, problem, k);
+//           ReachSet<> Y = sys.output_set(R, problem);
+//           Zonotope Y = sys.output_set(R, problem);
+//           Zonotope Y = sys.output_set(R, problem, step);
 //
 // Inputs:
-//           R - the states (n), or the reachable sets of the states
-//           problem - U, V and the nominal input
-//           step - the time point k
+//           sys - a linear discrete-time system
+//           R - the set of the states, a zonotope of dimension n, or the reachable sets of the
+//             states
+//           problem - the problem: input_set U, noise_set V (needs F) and the nominal input input
+//           step - the time point k of the input, nonnegative; default: 0
 //
 // Outputs:
-//           Y - the output set (p), or the output sets at every time point
+//           Y - the output set, a zonotope of dimension p, or the output sets at every time point
 //
 // See also: reach
 

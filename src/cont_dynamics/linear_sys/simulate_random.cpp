@@ -1,18 +1,27 @@
-// simulate_random - trajectories from random points of a set, as CORA's linearSys.simulateRandom
+// simulate_random - the exact trajectories of x' = A x + B u from random points of a set
 //
-// No input_set means no input.
+// N points are drawn from the initial set; if the problem has an input set, N inputs are drawn from
+// it and held constant along the trajectories. Then simulate computes the trajectories from them.
+// Without an input set there is no input. Raises Error::wrong_value if there is no initial set or
+// points < 1, and the errors of simulate.
 //
 // Syntax:
-//           x = sys.simulate_random(problem, alg, points, rng);
+//           Trajectory T = sys.simulate_random(problem, alg, points, rng);
 //
 // Inputs:
-//           problem - initial_set (any set), input_set (constant inputs, needs B), t_final
-//           alg - alg::Exact (time_step)
-//           points - the number N of trajectories
-//           rng - random numbers (a seed makes them repeatable)
+//           sys - a linear system
+//           problem - the problem:
+//             initial_set - the set the start points are drawn from, any set of dimension n
+//               (required)
+//             input_set - the set the constant inputs are drawn from, any set of dimension m (needs
+//               B), or none
+//             t_final - the time horizon, positive and finite
+//           alg - alg::Exact with its time_step, the sampling step, positive
+//           points - the number N of trajectories, at least 1
+//           rng - the random generator; a seed makes the points repeatable
 //
 // Outputs:
-//           x - x[k] holds the N points at time k*time_step, as simulate
+//           T - the N trajectories, as returned by simulate
 //
 // See also: simulate, ContSet::rand_point
 

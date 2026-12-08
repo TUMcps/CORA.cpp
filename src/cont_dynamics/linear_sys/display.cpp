@@ -1,15 +1,20 @@
-// display - the text that describes a linear system, as CORA's linearSys.display
+// display - the text that describes a linear system: its equations and matrices
+//
+// The text names the type, the state-space equation (with Bu only if the system has B), the matrix
+// A, the input matrix B if there is one, and the output equation: y = x without C, else y = C x
+// with the matrix C. The matrices are printed with format_matrix, indented by four spaces. In
+// Python the text is repr(sys).
 //
 // Syntax:
-//           std::cout << sys;
 //           std::string text = sys.display();
-//           (Python: repr(sys));
+//           std::cout << sys;
 //
 // Inputs:
-//           sys - linear system
+//           sys - a linear system
 //
 // Outputs:
-//           text - the state-space equations and the matrices A, B and C
+//           text - the lines "Type", "State-space equation", "System matrix", "Input matrix" (if
+//             B), "Output equation" and "Output matrix" (if C)
 //
 // See also: isequal
 

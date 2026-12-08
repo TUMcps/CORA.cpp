@@ -1,26 +1,41 @@
-// expm - the enclosure of the matrix exponential over an interval matrix, as CORA's expm
+// expm - the enclosure of the matrix exponential of an interval matrix
 //
-// A is square. Given initial_order, r is not used, as in CORA. The enclosure is I + [A] + [A]^2 /
-// 2 with the dependent terms of the second order, the terms up to max_order and the remainder
-// box; the result also holds the powers [A]^i that were multiplied and the remainder (see
-// mat_exp::ExpmResult).
+//           exp(M) in I + [A] + [A]^2 / 2 + sum_{i=3}^{N} [A]^i / i! + [-W, W],   N = max_order
+//
+// The terms up to order 2 use the dependent terms of [A] / r at the step r, which do not depend on
+// r except by rounding; the powers [A]^i come from powers; W = exp(|A|) - sum_{i <= max_order}
+// |A|^i / i! is the remainder box of exponential_remainder. With initial_order and initial_power
+// the series is continued from initial_power = [A]^initial_order: its terms from that order on,
+// with the remainder (the lower ones are the caller's), and r is not used. The result holds the
+// powers that were multiplied and the remainder. The file also holds the shared checks
+// check_square_order and check_continued_input. Raises Error::dimension_mismatch if A or
+// initial_power is not square, or they differ in size; Error::wrong_value if an order is negative,
+// or r is zero.
 //
 // Syntax:
 //           mat_exp::ExpmResult R = mat_exp::expm(A);
-//           R = mat_exp::expm(A, max_order);
-//           R = mat_exp::expm(A, r, max_order);
-//           R = mat_exp::expm(A, r, max_order, initial_order, initial_power);
-//           mat_exp::ExpmResult R = mat_exp::expm(A_zonotope);
-//           mat_exp::ExpmResult R = mat_exp::expm(A_zonotope, max_order);
+//           mat_exp::ExpmResult R = mat_exp::expm(A, max_order);
+//           mat_exp::ExpmResult R = mat_exp::expm(A, r, max_order);
+//           mat_exp::ExpmResult R = mat_exp::expm(A, r, max_order, initial_order, initial_power);
+//           Zonotope E = mat_exp::expm(Z);
+//           Zonotope E = mat_exp::expm(Z, max_order);
 //
 // Inputs:
-//           max_order - the order of the series (default 10)
-//           r - the step, nonzero (default 1), for the dependent terms of [A] / r
-//           initial_order, initial_power - continue the series from [A]^initial_order
-//           A_zonotope - a zonotope
+//           A - an interval matrix (..., n, n)
+//           Z - a matrix zonotope with center (batch..., n, n), a square set
+//           max_order - the order of the series, nonnegative; default: 10
+//           r - the step of an interval matrix, nonzero; default: 1
+//           initial_order - the order of initial_power, nonnegative
+//           initial_power - the power [A]^initial_order, an interval matrix (..., n, n)
 //
 // Outputs:
-//           R - enclosure: for every matrix M of A, exp(M) is inside
+//           R - the result for an interval matrix:
+//             R.enclosure - the enclosure of exp(M) for every matrix M of A
+//             R.powers - the powers [A]^i that were multiplied, R.powers[k] of order R.first_order
+//               + k
+//             R.first_order - the order of the first stored power
+//             R.remainder - the remainder box
+//           E - the enclosure of exp(M) for every matrix M of Z, a matrix zonotope
 //
 // See also: expm_independent, expm_mixed, exponential_remainder, dependent_terms
 

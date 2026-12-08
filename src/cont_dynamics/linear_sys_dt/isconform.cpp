@@ -1,29 +1,35 @@
-// isconform - reachset conformance checking of a linear discrete-time system, as CORA's isconform
+// isconform - whether the measured outputs of a test suite lie in the reachable outputs
 //
-// Whether every measured output of the test suite lies in its reachable output set (CORA's type
-// "dyn", isconform_dyn [1]): the deviation y(k) - y_nom(k) from the nominal output of the centers
-// must lie in the zonotope of the generators C A^k R0, C A^(k-1-j) B U', D U' (U' = U x W x V,
-// see priv_conform_setup); CORA tests the halfspaces of these sets, here their exact containment
-// of the points. CORA ignores U and the offset k here; both are part of the check. With t_final
-// infinity, Corollary 1 of [1] decides every horizon: the state after one step deviates by a point
-// of E W, and the first output by a point of F V, which needs the measured states.
+// The deviation y(k) - y_nom(k) from the nominal output of the centers must lie in the zonotope of
+// the generators C A^k R0, C A^(k-1-j) B U', D U', with U' = U x W x V (see priv_conform_setup),
+// for every measurement [1]. With t_final infinity, Corollary 1 of [1] decides every horizon: the
+// state after one step deviates by a point of E W and the first output by a point of F V, which
+// needs the measured states. The offset k and the set U enter the check (docs/cora-differences.md).
+// Raises Error::dimension_mismatch if a set or the suite does not fit the system;
+// Error::wrong_value for a suite without outputs or states, or another sampling time.
 //
 // Syntax:
-//           c = sys.isconform(suite, problem);
-//           c = sys.isconform(suite, problem, tol);
+//           ConformCheck c = sys.isconform(suite, problem);
+//           ConformCheck c = sys.isconform(suite, problem, tol);
 //
 // Inputs:
-//           suite - the test cases, problem - R0, U, W, V, t_final, tol - containment tolerance
+//           sys - a linear discrete-time system
+//           suite - the test cases with inputs u, initial states x and outputs y
+//           problem - the sets: initial_set R0 (required), input_set U, disturbance_set W,
+//             noise_set V, and t_final (infinity: every horizon; 0: the whole suite)
+//           tol - the tolerance of the containment, absolute or relative; default: the repository
+//             tolerance
 //
 // Outputs:
-//           c - conform, the deviations (M, S, K, p), the flags (M, S, K)
+//           c.conform - whether every measurement lies inside
+//           c.inside - the flag of each measurement, 1 inside (M, S, K)
+//           c.deviations - the deviations of the measurements from the nominal outputs (M, S, K, p)
 //
 // See also: conform
 //
 // References:
 //    [1] S. B. Liu, B. Schuermann, M. Althoff. "Guarantees for real robotic systems: unifying
-//        formal controller synthesis and reachset-conformant identification", IEEE Transactions on
-//        Robotics 39(5), 2023, pp. 3776-3790.
+//        formal controller synthesis and reachset-conformant identification", IEEE T-RO 2023.
 //    [2] M. Althoff, J. M. Dolan. "Reachability computation of low-order models for the safety
 //        verification of high-order road vehicle models", ACC 2012, pp. 3559-3566.
 

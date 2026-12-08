@@ -1,18 +1,25 @@
-// canonical_form - the system and its input in canonical form, as CORA's canonicalForm
+// canonical_form - the system with B = I, the centered input set and the constant input
 //
-// The input matrix becomes the identity: x' = A x + u' with u' in B (U - c) and the constant
-// input B (c + u_vec), where c is the center of U. Reach works on this form.
+//           x' = A x + u,   u in B (U - c),   with the constant input B (c + u_vec)
+//
+// The center c of U is moved out of the input set into the constant input, and B into the input
+// set, so the system gets B = I. The output matrix C is kept. The standard reach algorithm works on
+// this form. The system needs B. Raises Error::wrong_value if the system has no B;
+// Error::dimension_mismatch if U has not the dimension m, or u_vec is not (m, K).
 //
 // Syntax:
 //           CanonicalForm cf = sys.canonical_form(U);
-//           sys.canonical_form(U, u_vec);
+//           CanonicalForm cf = sys.canonical_form(U, u_vec);
 //
 // Inputs:
-//           U - input set (zonotope of the dimension m of the columns of B; needs B)
-//           u_vec - constant input per step (m, steps), default: zero
+//           sys - a linear system with an input matrix B (n, m)
+//           U - the input set, a zonotope of dimension m
+//           u_vec - the constant input per step (m, K), K >= 1; default: one step of zeros
 //
 // Outputs:
-//           cf - sys (B = I, C unchanged), U (centered, in the state space), u (n, steps)
+//           cf.sys - the system with B = I (n, n) and the same A and C
+//           cf.U - the input set B (U - c), centered at the origin, a zonotope of dimension n
+//           cf.u - the constant input B (c + u_vec) (n, K)
 //
 // See also: is_canonical_form, one_step, reach
 

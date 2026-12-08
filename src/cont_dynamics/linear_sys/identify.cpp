@@ -1,23 +1,32 @@
-// identify - a linear system fit to trajectories, as CORA's linearSys.identify
+// identify - a linear system x' = A x + B u + c fitted to trajectories
 //
-// The derivatives are estimated by central differences at the measured times (CORA's
-// getDataPoints); the errors of the candidates are taken on the data resampled at its mean step.
-// "dmd" (alg::Dmd) takes the candidate [A c B] of every rank of the dynamic mode decomposition of
-// the derivatives [1] whose simulation has the least error; the candidates are simulated exactly,
-// each discretized by one exponential of [A c B; 0] (CORA simulates and interpolates). "opt"
-// (alg::SimulationFit) minimizes the squared error of the simulated states by Levenberg-Marquardt,
-// the Jacobian of the exponential by Van Loan's block formula, started at that candidate (CORA:
-// fmincon from zero, the Jacobian by a truncated series).
+//           x' = A x + B u + c
+//
+// The derivatives are estimated by central differences at the measured times. The candidate [A c B]
+// is chosen by the error of its simulation on the data resampled at its mean time step; the
+// candidates are simulated exactly, each discretized by one matrix exponential of [A c B; 0].
+// alg::Dmd takes the candidate of every rank of the dynamic mode decomposition of the derivatives
+// [1] with the least error. alg::SimulationFit starts at that candidate and minimizes the squared
+// error of the simulated states by Levenberg-Marquardt, the Jacobian of the exponential from Van
+// Loan's block formula (docs/cora-differences.md). The system has no constant input, so c is
+// returned apart. Raises Error::wrong_value if the trajectories have no states or times, or fewer
+// than two time points, or an option of alg is invalid.
 //
 // Syntax:
-//           fit = LinearSys::identify(T, alg::Dmd{});
+//           LinearFit fit = LinearSys::identify(trajectories, alg::Dmd{});
+//           LinearFit fit = LinearSys::identify(trajectories, alg::SimulationFit{});
 //
 // Inputs:
-//           trajectories - states x (and inputs u) of one realization each, with their times
-//           alg - alg::Dmd or alg::SimulationFit
+//           trajectories - the trajectories with their times and states x, and the inputs u if the
+//             system has them
+//           alg - the algorithm:
+//             alg::Dmd            the best candidate of the dynamic mode decomposition (no options)
+//             alg::SimulationFit  Levenberg-Marquardt fit of the simulated states, started at that
+//                                 candidate (max_iterations, default 100)
 //
 // Outputs:
-//           fit - the system x' = A x + B u (fit.sys) and its constant input c (fit.c)
+//           fit.sys - the system x' = A x + B u (no B if the data has no inputs)
+//           fit.c - the constant offset c (n)
 //
 // See also: LinearSysDT::identify, linear_sys_dt
 //

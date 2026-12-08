@@ -1,22 +1,28 @@
 // expm_independent - the matrix exponential of a matrix zonotope with independent powers
 //
-// The sum of A^i / i! for i = 0 to max_order (each power the product of the previous with A) plus
-// the remainder box of the interval matrix around A.
+//           exp(M) in sum_{i=0}^{max_order} A^i / i! + [-W, W]   for every M in A
+//
+// Each power is the product of the previous power with A (Zonotope::matmul); W is the remainder box
+// of exponential_remainder of the interval matrix around A. The sum starts with the identity.
+// Raises Error::dimension_mismatch if A is not square, Error::wrong_value if max_order is negative.
 //
 // Syntax:
-//           Zonotope E = mat_exp::expm_independent(A, max_order);
-//           Zonotope E = mat_exp::expm_independent(A, max_order, initial_order, initial_power);
-//           Zonotope E = mat_exp::expm_independent(A_zonotope, max_order);
+//           mat_exp::ExpmResult R = mat_exp::expm_independent(A, max_order);
+//           mat_exp::ExpmResult R = mat_exp::expm_independent(A, max_order, initial_order,
+//             initial_power);
+//           Zonotope E = mat_exp::expm_independent(Z, max_order);
 //
 // Inputs:
-//           max_order - the order of the series, nonnegative;  A is square
-//           A - a box (an interval)
-//           initial_order - an integer
-//           initial_power - a box (an interval)
-//           A_zonotope - a zonotope
+//           A - an interval matrix (..., n, n)
+//           Z - a matrix zonotope with center (batch..., n, n), a square set
+//           max_order - the order of the series, nonnegative
+//           initial_order - the order of initial_power, nonnegative
+//           initial_power - the power [A]^initial_order, an interval matrix (..., n, n)
 //
 // Outputs:
-//           E - an enclosure of exp(M) for every matrix M of A, as a matrix zonotope
+//           R - the result for an interval matrix as for expm: enclosure, powers, first_order and
+//             remainder
+//           E - the enclosure of exp(M) for every matrix M of Z, a matrix zonotope
 //
 // See also: expm, expm_mixed, mat_exp::exponential_remainder
 

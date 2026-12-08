@@ -1,18 +1,22 @@
-// post - the step after the last one of reach of a linear parametric system, as CORA's post
+// post - the step after a step of reach of a linear parametric system
 //
-// The set over the previous step and, if it is computed, the set at its end are mapped by
-// M1 + M2 of the step's mappings and get the input solution Rinput; both are reduced. CORA's
-// branch for an input that changes every step (uTransVec) is not ported.
+// The set over the previous step and, if it was computed, the set at its end are mapped by M1 + M2
+// of the step's mappings and get the input solution; both are reduced to zonotope_order. An input
+// that changes at every step (a nominal input per step) is not supported. Raises
+// Error::dimension_mismatch if R is not of dimension n, Error::wrong_value for an invalid option.
 //
 // Syntax:
 //           LinParamStep Rnext = sys.post(R, alg);
 //
 // Inputs:
-//           R - a step of init_reach or post
-//           alg - alg::LinParamStandard, the one of init_reach
+//           sys - a linear parametric system
+//           R - a step of init_reach or post, of dimension n
+//           alg - alg::LinParamStandard, the options of init_reach
 //
 // Outputs:
-//           Rnext - the sets of the next step, with the same mappings
+//           Rnext.time_interval - the set over the next step
+//           Rnext.time_point - the set at its end, if R has one
+//           Rnext.mappings - the mappings of R, unchanged
 //
 // See also: init_reach, reach
 

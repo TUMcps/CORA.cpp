@@ -1,22 +1,26 @@
-// isequal - whether two linear systems are equal, as CORA's isequal (and eq, ne)
+// isequal - whether two linear systems have equal matrices
 //
-// The matrices A, B and C agree entrywise up to tol; without C the output is the state, so C
-// absent equals C = I. CORA compares the columns of A and B as sets in any order (compareMatrices),
-// which calls two systems with permuted state columns equal; CORA.cpp compares entrywise.
+// The matrices A, B and C agree in their shape and entrywise up to tol; B must be present in both
+// or in neither. Without C the output is the state, so an absent C equals C = I. The columns are
+// compared in their order: two systems whose states are permuted are not equal
+// (docs/cora-differences.md). Raises Error::wrong_value if tol is negative or not a number.
 //
 // Syntax:
 //           bool res = sys.isequal(other);
-//           sys.isequal(other, 1e-10);
-//           sys == other;
+//           bool res = sys.isequal(other, tol);
+//           bool res = (sys == other);
+//           bool res = (sys != other);
 //
 // Inputs:
-//           other - linear system
-//           tol - relative or absolute tolerance, default: the repository tolerance
+//           sys - a linear system
+//           other - a linear system
+//           tol - the tolerance of the entries, absolute or relative; default: the repository
+//             tolerance
 //
 // Outputs:
-//           res - whether the systems are equal (operator== takes the default tol)
+//           res - whether the systems are equal (== and != use the default tolerance)
 //
-// See also: operator<<
+// See also: display
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026

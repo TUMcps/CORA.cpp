@@ -1,16 +1,24 @@
 // validate - the checks of a reach problem against a linear system
 //
-// reach runs them once when it checks its input; an algorithm registered from Python runs the
-// same, so a prototype gets the messages of the built-in algorithms.
+// Nothing is returned; the function raises if the problem does not fit. The problem needs an
+// initial set of dimension n and a positive, finite t_final. An input set needs the system to have
+// B, a zonotope of the dimension of the columns of B, and one system with one initial set. reach
+// runs these checks once on entry; an algorithm registered from Python runs the same, so a
+// prototype raises the messages of the built-in algorithms. Raises Error::wrong_value if there is
+// no initial set, t_final is not positive and finite, or an input set is given without B;
+// Error::dimension_mismatch if a set has the wrong dimension; Error::not_supported if the problem
+// sets a field that a linear system does not use, or for a batch of systems or of initial sets with
+// an input set.
 //
 // Syntax:
 //           sys.validate(problem);
 //
 // Inputs:
-//           problem - initial_set, input_set (none, or a zonotope of the columns of B), t_final
+//           sys - a linear system
+//           problem - the reach problem: initial_set, input_set (none, or a zonotope), t_final
 //
 // Outputs:
-//           -  (an Error if the problem does not fit the system)
+//           -
 //
 // See also: reach
 
