@@ -1,16 +1,17 @@
-// priv_embed - a box placed into the coordinates of a higher-dimensional space
+// priv_embed - an interval placed into the coordinates of a higher-dimensional space
 //
 // Syntax:
 //           Interval R = priv_embed(I, N, dims, lower, upper);
 //
 // Inputs:
-//           I - the box (m rows)
+//           I - an interval of dimension m (m rows)
 //           N - the dimension of the space
 //           dims - the coordinate of each of the m rows, in [0, N) (the shapes are not checked)
-//           lower, upper - the bounds of the coordinates that I does not occupy
+//           lower - the lower bound of the coordinates that I does not occupy
+//           upper - the upper bound of the coordinates that I does not occupy
 //
 // Outputs:
-//           R - the box in N dimensions; for a repeated entry of dims the last one counts
+//           R - the interval in N dimensions; for a repeated entry of dims the last one counts
 //
 // See also: lift, project_high_dim
 

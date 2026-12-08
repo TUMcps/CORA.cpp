@@ -1,14 +1,14 @@
-// priv_set_type - the set types of CORA's representsa, and whether a type is in a list
+// priv_set_type - the set type names that representsa takes, and whether a type is in a list
 //
 // Syntax:
 //           bool known = priv_is_set_type(type);
 //           bool in = priv_type_in(type, {"zonotope"});
 //
 // Inputs:
-//           type - a name as CORA's representsa takes ("origin", "zonotope", "fullspace", ...)
+//           type - the name of a set type, as "origin", "zonotope" or "fullspace"
 //
 // Outputs:
-//           known - whether CORA's representsa admits the type
+//           known - whether the type is one that representsa admits
 //           in - whether it is in the list
 //
 // See also: Interval::representsa, EmptySet::representsa, Fullspace::representsa

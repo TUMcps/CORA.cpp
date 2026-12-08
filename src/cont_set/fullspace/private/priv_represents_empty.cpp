@@ -21,6 +21,7 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 bool priv_represents_empty(const ContSet &S) {
+    // 1. the empty set, or an interval flagged as empty
     return S.class_id() == ClassId::empty_set ||
            (S.class_id() == ClassId::interval && static_cast<const Interval &>(S).is_empty());
 }

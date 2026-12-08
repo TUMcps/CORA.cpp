@@ -11,13 +11,16 @@ covers (at most layout.MAX_GROUP) is dropped.
 Syntax:
           python3 scripts/ci/main_steps.py [--top N]
           python3 scripts/ci/main_steps.py --fix PATH ...
+          python3 scripts/ci/main_steps.py --init | --shrink
 
 Inputs:
           N - how many offenders to list (default 40)
           PATH - the files whose step comments are renumbered
+          --init - write scripts/ci/steps_unconverted.txt: the files that break a step rule
+          --shrink - remove the files that follow the rules (or no longer exist) from that list
 
 Outputs:
-          the offenders by size, the renumbered files
+          the offenders by size, the renumbered files, the number of files left on the list
 
 See also: scripts/ci/layout.py, CONTRIBUTING.md
 """
@@ -38,6 +41,17 @@ import layout
 
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def step_files():
+    """The files the step rules cover, sorted."""
+    found = glob.glob(os.path.join(ROOT, "src/**/*.cpp"), recursive=True)
+    return sorted(p for p in (os.path.relpath(f, ROOT) for f in found) if layout.is_steps_file(p))
+
+
+def write_list(paths):
+    with open(layout.STEPS_LIST, "w", encoding="utf-8") as f:
+        f.write("".join(p + "\n" for p in sorted(paths)))
 
 
 def read(path):
@@ -129,7 +143,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--top", type=int, default=40)
     ap.add_argument("--fix", nargs="*")
+    ap.add_argument("--init", action="store_true")
+    ap.add_argument("--shrink", action="store_true")
     args = ap.parse_args()
+    # --init: every file that breaks a rule; --shrink: the listed files that still break one
+    if args.init or args.shrink:
+        pool = step_files() if args.init else sorted(p for p in layout.steps_unconverted()
+                                                     if os.path.isfile(os.path.join(ROOT, p)))
+        write_list([p for p in pool if layout.main_step_issues(read(p))])
+        print(len(layout.steps_unconverted()), "files not converted yet")
+        return 0
     # --fix: renumber the steps of the files
     if args.fix is not None:
         for path in args.fix:

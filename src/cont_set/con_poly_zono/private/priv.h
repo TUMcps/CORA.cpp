@@ -1,7 +1,7 @@
 // priv - the private functions of con_poly_zono
 //
-// Not for callers of the class: the block layouts of CORALean's ConPolyZono operations, shared by
-// the operation files. Exponents are one column per generator, as in PolyZonotope.
+// Not for callers of the class: the block layouts of the ConPolyZono operations, shared by the
+// operation files. Exponents are one column per generator, as in PolyZonotope.
 //
 // Syntax:
 //           ConPolyZono S = priv_set(c, G, GI, E, cons);
@@ -40,15 +40,15 @@ ConPolyZono priv_set(const Tensor &c, const Tensor &G, const Tensor &GI, Exponen
                      PolyLevelSet cons);
 
 /// The generator rows of two sets on blocks of coordinates: A (h1, n1) over B (h2, n2) as
-/// (h1 + h2, n1 + n2), +0 elsewhere (CORALean's genBlockDiag).
+/// (h1 + h2, n1 + n2), +0 elsewhere.
 Tensor priv_block_rows(const Tensor &A, const Tensor &B);
 
-/// The zonotope of a box as CORALean's Interval.zonotope: the center (inf + sup) / 2 and one
+/// The zonotope of an interval: the center (inf + sup) / 2 and one
 /// generator per side, of the radius max(sup - c, c - inf) (none dropped).
 Zonotope priv_box_zonotope(const Interval &I);
 
-/// x with every -0 made +0 (x + 0): the oracle's wire has no -0, so a zero that CORALean computes
-/// as -0 is compared as +0.
+/// x with every -0 made +0 (x + 0): the oracle's wire has no -0, so a zero computed as -0 is
+/// compared as +0.
 Tensor priv_plus_zero(const Tensor &x);
 
 } // namespace cora::sets

@@ -1,4 +1,4 @@
-// priv_range_factor - the factor of an ellipsoid on its range, as CORA's U_r sqrt(D_r)
+// priv_range_factor - the factor U_r sqrt(D_r) of an ellipsoid on its range
 //
 // The first r columns of generators(), r the rank of Q: a matrix (n, r) with G G' = Q. Not a batch.
 //
@@ -39,7 +39,9 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 Tensor priv_range_factor(const Ellipsoid &E) {
+    // 1. the rank r of Q
     const int64_t rank = static_cast<int64_t>(priv_rank(E.Q(), E.tol()).item());
+    // 2. the first r generator columns
     return priv_generator_columns(E.Q()).slice(1, 0, rank);
 }
 

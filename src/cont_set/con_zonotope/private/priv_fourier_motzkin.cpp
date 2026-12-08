@@ -3,19 +3,25 @@
 // Each pass bounds every factor by every row from the least value of the row's other terms over
 // the box the pass starts from (Jacobi), and intersects; the passes stop when no bound moves by
 // more than `tighter` (a crossed bound, an empty member, also stops). Two orders of the sum of the
-// other terms: "cora" takes the row's sum minus the term (CORA's aux_fourierMotzkinApproximation,
-// O(p q) per pass); "coralean" sums the other terms in CORALean's order (Interval.contractHalfspace
-// of ConZonotope.fourierMotzkinBounds, the rows in order, O(p q^2)), which on the lean backend is
-// the oracle's bit for bit. A row with the offset +inf bounds nothing.
+// other terms: "cora" takes the row's sum minus the term (O(p q) per pass); "coralean" sums the
+// other terms one by one, the rows in order (O(p q^2)), which on the lean backend is the oracle's
+// bit for bit. A row with the offset +inf bounds nothing.
 //
 // Syntax:
-//           auto [bl, bu] = priv_fourier_motzkin(A, b, bl0, bu0, passes, order, tighter);
+//           auto [lower, upper] = priv_fourier_motzkin(A, b, bl, bu, passes, order, tighter);
 //
 // Inputs:
-//           A (M, p, q), b (M, p) - the systems; bl0, bu0 (M, q) - the box to start from
+//           A - the constraint matrices (M, p, q)
+//           b - the constraint offsets (M, p)
+//           bl - lower end of the box to start from (M, q)
+//           bu - upper end of the box to start from (M, q)
+//           passes - the most passes
+//           order - the order of the sum of the other terms of a row: cora or coralean
+//           tighter - a pass that moves no bound by more than this ends the passes
 //
 // Outputs:
-//           bl, bu (M, q) - the bounds of the factors
+//           lower - lower bounds of the factors (M, q)
+//           upper - upper bounds of the factors (M, q)
 //
 // See also: approximate_bounds.cpp, cora/nn/neural_network/verify.h
 //
@@ -47,14 +53,15 @@ namespace cora::sets {
 namespace {
 // Extremes ----------------------------------------------------------------------------------------
 
-/// CORALean's maximum and minimum of tensors: b where a <= b, else a (and a, else b).
+/// The maximum and the minimum of tensors, as aux_vmax and aux_vmin of floats: b where a <= b, else
+/// a (and a, else b).
 Tensor aux_vmax(const Tensor &a, const Tensor &b) { return Tensor::where(a.less_equal(b), b, a); }
 Tensor aux_vmin(const Tensor &a, const Tensor &b) { return Tensor::where(a.less_equal(b), a, b); }
 
 
-// The order of CORA -------------------------------------------------------------------------------
+// The order of cora -------------------------------------------------------------------------------
 
-/// The parts of A that every pass in CORA's order reads: the signs and A with ones for zeros.
+/// The parts of A that every pass in the order `cora` reads: the signs and A with ones for zeros.
 struct CoraParts {
     Tensor positive, negative, safe;
 };
@@ -65,7 +72,7 @@ CoraParts aux_cora_parts(const Tensor &A) {
     return {A.greater(zero), A.less(zero), Tensor::where(A.equal(zero), A.ones_like(), A)};
 }
 
-/// One pass in CORA's order: the bound of each factor by each row, the tightest over the rows.
+/// One pass in the order `cora`: the bound of each factor by each row, the tightest over the rows.
 std::pair<Tensor, Tensor> aux_pass_cora(const Tensor &A, const CoraParts &parts, const Tensor &b,
                                         const Tensor &bl, const Tensor &bu) {
     const Tensor low = bl.expand_dims(1), up = bu.expand_dims(1);
@@ -79,9 +86,9 @@ std::pair<Tensor, Tensor> aux_pass_cora(const Tensor &A, const CoraParts &parts,
 }
 
 
-// The order of CORALean ---------------------------------------------------------------------------
+// The order of coralean ---------------------------------------------------------------------------
 
-/// One pass in CORALean's order: each row contracts the starting box (contractHalfspace), the
+/// One pass in the order `coralean`: each row contracts the starting box, the
 /// sum of the other terms nested to the right, and the result is intersected with the running box.
 std::pair<Tensor, Tensor> aux_pass_coralean(const Tensor &A, const Tensor &b, const Tensor &bl,
                                             const Tensor &bu) {
@@ -103,6 +110,30 @@ std::pair<Tensor, Tensor> aux_pass_coralean(const Tensor &A, const Tensor &b, co
     return {Jl, Ju};
 }
 
+/// One pass of the given order: the new bounds of the factors.
+std::pair<Tensor, Tensor> aux_pass(FmOrder order, const Tensor &A, const CoraParts &parts,
+                                   const Tensor &b, const Tensor &bl, const Tensor &bu) {
+    switch (order) {
+    case FmOrder::cora:
+        return aux_pass_cora(A, parts, b, bl, bu);
+    case FmOrder::coralean:
+        return aux_pass_coralean(A, b, bl, bu);
+    default:
+        CORA_FAIL(Error::wrong_value, "fourier_motzkin: an unknown order");
+    }
+}
+
+/// Whether a pass moved a bound of a member with a point (lower <= upper) by more than tighter.
+bool aux_moved(const std::pair<Tensor, Tensor> &next, const Tensor &bl, const Tensor &bu,
+               double tighter) {
+    const Tensor lower_moved = (bl + tighter).less(next.first);
+    const Tensor upper_moved = next.second.less(bu - tighter);
+    return lower_moved.maximum(upper_moved)
+               .multiply(next.first.less_equal(next.second))
+               .max()
+               .item() > 0;
+}
+
 } // namespace
 
 
@@ -111,32 +142,22 @@ std::pair<Tensor, Tensor> aux_pass_coralean(const Tensor &A, const Tensor &b, co
 std::pair<Tensor, Tensor> priv_fourier_motzkin(const Tensor &A, const Tensor &b, Tensor bl,
                                                Tensor bu, int64_t passes, FmOrder order,
                                                double tighter) {
+    // 1. the signs of A and A with ones for zeros, which the order `cora` reads in every pass
     const CoraParts parts = order == FmOrder::cora ? aux_cora_parts(A) : CoraParts{};
+    // 2. passes, each tightening every factor bound by every row, until no bound moves
     for (int64_t pass = 0; pass < passes; ++pass) {
-        std::pair<Tensor, Tensor> next;
-        switch (order) {
-        case FmOrder::cora:
-            next = aux_pass_cora(A, parts, b, bl, bu);
-            break;
-        case FmOrder::coralean:
-            next = aux_pass_coralean(A, b, bl, bu);
-            break;
-        default:
-            CORA_FAIL(Error::wrong_value, "fourier_motzkin: an unknown order");
-        }
-        // the passes end when no bound of a member with a point moves
-        const Tensor lower_moved = (bl + tighter).less(next.first);
-        const Tensor upper_moved = next.second.less(bu - tighter);
-        const bool moved = lower_moved.maximum(upper_moved)
-                               .multiply(next.first.less_equal(next.second))
-                               .max()
-                               .item() > 0;
+        // 2.a the bounds after one pass
+        const std::pair<Tensor, Tensor> next = aux_pass(order, A, parts, b, bl, bu);
+        // 2.b whether a bound of a member with a point moved
+        const bool moved = aux_moved(next, bl, bu, tighter);
+        // 2.c the tightened bounds
         bl = next.first;
         bu = next.second;
         if (!moved) {
             break;
         }
     }
+    // 3. the bounds
     return {bl, bu};
 }
 

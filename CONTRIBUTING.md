@@ -211,7 +211,7 @@ As in CORA's `@class` folders, a file of a class (every folder of `src/`, `src/g
   `InputChecks` guard (the files of a class named by a CORA operation keep it). It still needs a
   test: `TESTS_OWED` in `tests/global/test_coding_conventions.py` lists the files that have none today
   (issue #385); the list may only shrink, and a new file without a test fails the check.
-- A main function (the operation under `MAIN` in `src/`, outside `private/`, the bindings, the oracle's
+- A main function (the operation under `MAIN` in `src/`, `private/` included, outside the bindings, the oracle's
   translation `src/global/oracle` and the tensor backends `src/global/backend`) has at
   most 10 statements, counted as `layout.small_statements` does (semicolons, a `for` header once, a loop
   or branch one more; the input-check block does not count). Its steps stand in named `aux_<what>`
@@ -231,7 +231,12 @@ As in CORA's `@class` folders, a file of a class (every folder of `src/`, `src/g
   bodies, and drops a numbered comment that repeats the one above it for statements that
   comment covers. `// NOLINT(length): <reason>`
   waives the limit for a function that is clearer in one piece. Every main function meets the
-  rules; `main_steps.py` lists the largest by size.
+  rules; `main_steps.py` lists the largest by size. The `priv_<what>` functions of `private/` are main
+  functions too: their steps show the algorithm (a function of the shared helpers, not one `aux_`
+  that holds it all). `scripts/ci/steps_unconverted.txt` lists the private files that do not follow
+  the rules yet; a file on it is exempt, any other file follows them. The list may only shrink: a
+  listed file that follows the rules leaves it (`python3 scripts/ci/main_steps.py --shrink`), a new
+  file is never added, and a file you touch is converted.
 - Not covered, each for its reason (`CLASS_EXEMPT` in the convention check, the one list): the backends
   (`src/global/backend`: one backend per file), the oracle (`src/global/oracle`: one request or reply
   per file), the plot files (`src/global/plot`) and the bindings (below).

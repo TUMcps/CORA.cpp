@@ -86,6 +86,7 @@ def main():
             issues_by_file.setdefault(rel(path), []).extend(found)
     check_layout_of_the_rest(issues_by_file)
     check_docstring_list(issues_by_file)
+    check_steps_list(issues_by_file)
     check_documented_values(issues_by_file)
 
     print("Checking the coding conventions of CORA.cpp ..")
@@ -1196,6 +1197,23 @@ def check_docstring_list(issues_by_file):
     base = subprocess.run(["git", "show", f"origin/main:{name}"], cwd=ROOT, capture_output=True, text=True, check=False)
     if base.returncode == 0:
         found += [f"{path} is new on the list: a new or touched file follows the docstring rules instead"
+                  for path in listed if path not in base.stdout.split("\n")]
+    if found:
+        issues_by_file[name] = found
+
+
+def check_steps_list(issues_by_file):
+    """The list of the private files that do not follow the step rules yet (scripts/ci/steps_unconverted.txt)
+    holds existing files once each, in order, and only shrinks: it adds nothing to the list of origin/main."""
+    listed = [line.strip() for line in read_lines(layout.STEPS_LIST) if line.strip()]
+    name = rel(layout.STEPS_LIST)
+    found = [f"{path} is listed but does not exist" for path in listed if not os.path.isfile(os.path.join(ROOT, path))]
+    if listed != sorted(set(listed)):
+        found.append("the list is sorted, one path per line, each once (python3 scripts/ci/main_steps.py --shrink)")
+    # a new file is never added; the list is new on origin/main until it lands, and then the comparison is empty
+    base = subprocess.run(["git", "show", f"origin/main:{name}"], cwd=ROOT, capture_output=True, text=True, check=False)
+    if base.returncode == 0:
+        found += [f"{path} is new on the list: a new or touched file follows the step rules instead"
                   for path in listed if path not in base.stdout.split("\n")]
     if found:
         issues_by_file[name] = found

@@ -6,8 +6,8 @@
 //
 // Inputs:
 //           I - interval
-//           Y - the other operand: a set of the dimension of I, or an array that is a number or a
-//               point of the shape of I
+//           Y - the other operand: a set of the dimension of I, or an array (batch..., n) that is a
+//               number or a point of the shape of I
 //           operation - "min" or "max", for the message
 //           Y_tensor - a tensor
 //
@@ -38,6 +38,7 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 void priv_check_extremum(const Interval &I, const ContSet &Y, const char *operation) {
+    // 1. the set has the dimension of the interval
     if (!(Y.dim() == I.dim())) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string(operation) + ": the sets differ in dimension, " +
@@ -46,6 +47,7 @@ void priv_check_extremum(const Interval &I, const ContSet &Y, const char *operat
 }
 
 void priv_check_extremum(const Interval &I, const Tensor &Y, const char *operation) {
+    // 1. the array is a number or a point of the shape of the interval
     if (!(Y.numel() == 1 || priv_fits_elements(Y, I))) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string(operation) + ": the array must be a number or a point of the shape " +

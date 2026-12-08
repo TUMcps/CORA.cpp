@@ -1,6 +1,6 @@
 // priv_split_generator - the two halves of a zonotope along one generator
 //
-// Their union is Z (CORA's aux_splitOneDim).
+// Their union is Z.
 //
 // Syntax:
 //           auto [lower, upper] = priv_split_generator(Z, j);
@@ -10,7 +10,8 @@
 //           j - the generator, 0 <= j < m
 //
 // Outputs:
-//           lower, upper - the centers c - g_j/2 and c + g_j/2, with g_j halved in both
+//           lower - the half with the center c - g_j/2, g_j halved
+//           upper - the half with the center c + g_j/2, g_j halved
 //
 // See also: Zonotope::split, Zonotope::split_first_gen
 
@@ -34,13 +35,13 @@
 
 namespace cora::sets {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
-// ===========================================  MAIN  =========================================== //
+namespace {
 
-std::pair<Zonotope, Zonotope> priv_split_generator(const Zonotope &Z, int64_t j) {
-    const Tensor &G = Z.generators();
+/// The generators G (..., m, n) with row j replaced by `half`.
+Tensor aux_halve(const Tensor &G, int64_t j, const Tensor &half) {
     const int64_t m = G.size(-2);
-    const Tensor half = G.slice(-2, j, j + 1) * 0.5;
     std::vector<Tensor> parts;
     if (j > 0) {
         parts.push_back(G.slice(-2, 0, j));
@@ -49,7 +50,24 @@ std::pair<Zonotope, Zonotope> priv_split_generator(const Zonotope &Z, int64_t j)
     if (j + 1 < m) {
         parts.push_back(G.slice(-2, j + 1, m));
     }
-    const Tensor halved = Tensor::concat(parts, -2), shift = half.squeeze(-2);
+    return Tensor::concat(parts, -2);
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+std::pair<Zonotope, Zonotope> priv_split_generator(const Zonotope &Z, int64_t j) {
+    // 1. the generators
+    const Tensor &G = Z.generators();
+    // 2. generator j halved
+    const Tensor half = G.slice(-2, j, j + 1) * 0.5;
+    // 3. the generators with generator j halved, in place
+    const Tensor halved = aux_halve(G, j, half);
+    // 4. the shift of the center, half of generator j
+    const Tensor shift = half.squeeze(-2);
+    // 5. the halves: the center moved down and up by the shift
     return {{Z.center() - shift, halved}, {Z.center() + shift, halved}};
 }
 

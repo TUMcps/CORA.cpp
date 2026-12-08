@@ -1,13 +1,15 @@
-// priv_random_dimension - the dimension CORA's generateRandom draws when none is given
+// priv_random_dimension - the dimension of a random set when none is given
 //
 // Syntax:
+//           int64_t n = priv_random_dimension(rng, maximum);
 //           int64_t n = priv_random_dimension(rng);
 //
 // Inputs:
 //           rng - random numbers
+//           maximum - the largest dimension; optional, default: 10
 //
 // Outputs:
-//           n - a uniform integer in 1..10, as MATLAB's randi(10)
+//           n - a uniform integer in 1..maximum
 //
 // See also: EmptySet::generate_random, Fullspace::generate_random
 
@@ -28,7 +30,7 @@
 
 namespace cora::sets {
 
-/// A dimension uniform in 1..maximum (CORA's randi(maximum)).
+/// A dimension uniform in 1..maximum.
 int64_t priv_random_dimension(Rng &rng, int64_t maximum = 10);
 
 } // namespace cora::sets

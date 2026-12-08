@@ -1,15 +1,19 @@
-// priv_times - the entrywise product of two boxes
+// priv_times - the entrywise product of two intervals
 //
-// A NaN corner (0 * Inf) is taken as 0, as CORA's times.
+// A NaN corner (0 * Inf) is taken as 0.
 //
 // Syntax:
 //           auto [lo, hi] = priv_times(a_inf, a_sup, b_inf, b_sup);
 //
 // Inputs:
-//           a_inf, a_sup, b_inf, b_sup - the bounds of the factors, broadcast against each other
+//           a_inf - the lower bounds of the first factor
+//           a_sup - the upper bounds of the first factor
+//           b_inf - the lower bounds of the second factor, broadcast against those of the first
+//           b_sup - the upper bounds of the second factor, broadcast against those of the first
 //
 // Outputs:
-//           lo, hi - the hull of the four corner products
+//           lo - the lower bounds of the hull of the four corner products
+//           hi - the upper bounds of the hull of the four corner products
 //
 // See also: priv_matmul, prod, rdivide
 

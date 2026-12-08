@@ -1,4 +1,16 @@
-// priv_check_data - a helper of the functions of ConZonotope that several files share
+// priv_check_data - the check of the data of a constrained zonotope
+//
+// Error::wrong_input_in_constructor if the parts are no tensors, their shapes do not match, they
+// carry different batch shapes, or an entry is not finite.
+//
+// Syntax:
+//           priv_check_data(c, G, A, b);
+//
+// Inputs:
+//           c - center (..., n)
+//           G - generators (..., m, n), one per row
+//           A - constraint matrix (..., p, m)
+//           b - constraint offset (..., p)
 //
 // See also: priv_check_data.h
 
@@ -24,49 +36,81 @@
 
 namespace cora::sets {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// Raises Error::wrong_input_in_constructor with the text.
+[[noreturn]] void aux_fail(const std::string &text) {
+    CORA_FAIL(Error::wrong_input_in_constructor, "ConZonotope: " + text);
+}
+
+/// Raises unless the four parts are tensors.
+void aux_check_defined(const Tensor &c, const Tensor &G, const Tensor &A, const Tensor &b) {
+    if (!c.defined() || !G.defined() || !A.defined() || !b.defined()) {
+        aux_fail("the center, the generators and the constraints must be tensors");
+    }
+}
+
+/// Raises unless the center c is (..., n) and the generator rows G are (..., m, n).
+void aux_check_generators(const Tensor &c, const Tensor &G) {
+    if (c.ndim() < 1) {
+        aux_fail("the center must be a vector (..., n), got the shape " + shape_text(c.shape()));
+    }
+    // one generator per row: G (..., m, n)
+    if (G.ndim() < 2 || G.shape().back() != c.shape().back()) {
+        aux_fail("the dimensions of the center and the generator rows do not match: " +
+                 shape_text(c.shape()) + " and " + shape_text(G.shape()));
+    }
+}
+
+/// Raises unless the constraint matrix A is (..., p, m) and the offset b is (..., p).
+void aux_check_constraints(const Tensor &G, const Tensor &A, const Tensor &b) {
+    if (A.ndim() < 2 || A.shape().back() != G.shape()[G.ndim() - 2]) {
+        aux_fail("the dimensions of the generator matrix and the constraint matrix do not "
+                 "match: " +
+                 shape_text(G.shape()) + " and " + shape_text(A.shape()));
+    }
+    if (b.ndim() < 1) {
+        aux_fail("the constraint offset must be a vector (..., p), got the shape " +
+                 shape_text(b.shape()));
+    }
+    // the constraint matrix and offset agree in rows
+    if (b.shape().back() != A.shape()[A.ndim() - 2]) {
+        aux_fail("the dimensions of the constraint matrix and the constraint offset do not "
+                 "match: " +
+                 shape_text(A.shape()) + " and " + shape_text(b.shape()));
+    }
+}
+
+/// Raises unless the four parts carry one batch shape.
+void aux_check_batch(const Tensor &c, const Tensor &G, const Tensor &A, const Tensor &b) {
+    const auto batch = [](const Tensor &t, int64_t rank) {
+        return std::vector<int64_t>(t.shape().begin(), t.shape().end() - rank);
+    };
+    if (batch(c, 1) != batch(G, 2) || batch(G, 2) != batch(A, 2) || batch(G, 2) != batch(b, 1)) {
+        aux_fail("the center, generators and constraints must have one batch shape");
+    }
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 /// Why the data are no constrained zonotope, if they are none.
 void priv_check_data(const Tensor &c, const Tensor &G, const Tensor &A, const Tensor &b) {
-    const auto fail = [](const std::string &text) {
-        CORA_FAIL(Error::wrong_input_in_constructor, "ConZonotope: " + text);
-    };
-    if (!c.defined() || !G.defined() || !A.defined() || !b.defined()) {
-        return fail("the center, the generators and the constraints must be tensors");
-    }
-    if (c.ndim() < 1) {
-        return fail("the center must be a vector (..., n), got the shape " + shape_text(c.shape()));
-    }
-    // one generator per row: G (..., m, n)
-    if (G.ndim() < 2 || G.shape().back() != c.shape().back()) {
-        return fail("the dimensions of the center and the generator rows do not match: " +
-                    shape_text(c.shape()) + " and " + shape_text(G.shape()));
-    }
-    if (A.ndim() < 2 || A.shape().back() != G.shape()[G.ndim() - 2]) {
-        return fail("the dimensions of the generator matrix and the constraint matrix do not "
-                    "match: " +
-                    shape_text(G.shape()) + " and " + shape_text(A.shape()));
-    }
-    if (b.ndim() < 1) {
-        return fail("the constraint offset must be a vector (..., p), got the shape " +
-                    shape_text(b.shape()));
-    }
-    // the constraint matrix and offset agree in rows
-    if (b.shape().back() != A.shape()[A.ndim() - 2]) {
-        return fail("the dimensions of the constraint matrix and the constraint offset do not "
-                    "match: " +
-                    shape_text(A.shape()) + " and " + shape_text(b.shape()));
-    }
-    const auto batch = [](const Tensor &t, int64_t rank) {
-        // all four parts carry one batch shape
-        return std::vector<int64_t>(t.shape().begin(), t.shape().end() - rank);
-    };
-    if (batch(c, 1) != batch(G, 2) || batch(G, 2) != batch(A, 2) || batch(G, 2) != batch(b, 1)) {
-        return fail("the center, generators and constraints must have one batch shape");
-    }
+    // 1. the parts are tensors
+    aux_check_defined(c, G, A, b);
+    // 2. the center (..., n) and the generator rows (..., m, n) agree
+    aux_check_generators(c, G);
+    // 3. the constraints A (..., p, m) and b (..., p) agree with the generators and each other
+    aux_check_constraints(G, A, b);
+    // 4. the four parts carry one batch shape
+    aux_check_batch(c, G, A, b);
+    // 5. the entries are finite
     if (!priv_finite(c) || !priv_finite(G) || !priv_finite(A) || !priv_finite(b)) {
-        return fail("the entries must be finite");
+        aux_fail("the entries must be finite");
     }
 }
 

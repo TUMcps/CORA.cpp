@@ -7,7 +7,8 @@
 //           I - interval of matrix bounds (..., rows, cols)
 //
 // Outputs:
-//           v - the interval of bounds (..., rows * cols, 1), entry (i, j) at position i + rows * j
+//           v - the interval of bounds (..., rows * cols); the entry in row i and column j is at
+//             position i + rows * j
 //
 // See also: representsa, vertices, volume
 

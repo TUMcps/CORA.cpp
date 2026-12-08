@@ -35,13 +35,17 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 bool priv_is_box(const Zonotope &Z, double tol) {
+    // 1. a one-dimensional zonotope is a box
     if (Z.dim() == 1) {
         return true;
     }
+    // 2. the generators, one per row
     const Tensor G = Z.generators().detach();
+    // 3. which entries are beyond tol (not zero up to tol)
     const Tensor beyond = within_tol(G, G.zeros_like(), tol).negative() + 1.0;
+    // 4. the number of such entries per generator
     const Tensor per_generator = beyond.sum(-1);
-
+    // 5. at most one per generator
     return per_generator.numel() == 0 || per_generator.max().item() <= 1;
 }
 

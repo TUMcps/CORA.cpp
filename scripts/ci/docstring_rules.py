@@ -261,14 +261,15 @@ STRING_TYPE = re.compile(r"^(?:const\s+)?std::string\s*&?$")
 
 def declarations(path, lines):
     """([parameters of each overload of the file's main function, as (name, has default, type text)], the return
-    type texts), or None where the declarations cannot be read."""
+    type texts), or None where the declarations cannot be read (a private file not converted to the
+    step rules yet, listed in steps_unconverted.txt, is exempt)."""
     if path.endswith(".py"):
         return python_declaration(path, lines)
     if not (path.endswith(".cpp") and path.startswith("src/")):
         return None
     parts = path.split("/")
     stem = os.path.splitext(parts[-1])[0]
-    if "private" in parts or "python" in parts:
+    if "python" in parts or ("private" in parts and path in layout.steps_unconverted()):
         return None
     if stem == parts[-2]:
         return constructors(path, stem)

@@ -885,11 +885,24 @@ STEPS_EXEMPT = ("src/global/oracle/", "src/global/backend/")
 
 def is_steps_file(path):
     """Whether the main functions of the file have the statement limit and the numbered steps: a file of
-    src/ outside private/, the bindings, the oracle's translation and the tensor backends, and not
-    basic.cpp or operators.cpp (which have a stricter limit of their own)."""
-    return (path.startswith("src/") and path.endswith(".cpp") and "/private/" not in path
-            and "/python/" not in path and not path.startswith(STEPS_EXEMPT)
-            and not is_per_function_file(path))
+    src/, private/ included, but not the bindings, the oracle's translation and the tensor backends, and
+    not basic.cpp or operators.cpp (which have a stricter limit of their own)."""
+    return (path.startswith("src/") and path.endswith(".cpp") and "/python/" not in path
+            and not path.startswith(STEPS_EXEMPT) and not is_per_function_file(path))
+
+
+# the private files that do not follow the step rules yet: the list may only shrink (#445)
+STEPS_LIST = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                          "scripts", "ci", "steps_unconverted.txt")
+
+
+def steps_unconverted():
+    """The files that are exempt from the step rules until they are converted (the list may only shrink)."""
+    try:
+        with open(STEPS_LIST, encoding="utf-8") as handle:
+            return {line.strip() for line in handle if line.strip()}
+    except OSError:
+        return set()
 
 
 def one_line_body(text):
@@ -1083,12 +1096,9 @@ def check_step_comments(functions, lines, issues):
                    for i in uncommented_steps(lines, body)]
 
 
-def check_main_steps(path, lines, issues):
-    """A main function has at most MAIN_MAX_STATEMENTS statements (input checks left out): the steps
-    go into aux_ helpers; `NOLINT(length): reason` waives one. Every step has a numbered comment."""
-    if not is_steps_file(path):
-        return
-    skip, functions = waived(lines, "length"), main_functions(lines)
+def main_step_issues(lines):
+    """The problems of the main functions of a file under the step rules, whether it is listed or not."""
+    issues, skip, functions = [], waived(lines, "length"), main_functions(lines)
     check_step_comments(functions, lines, issues)
     for name, first, sig, body in functions:
         issues += step_issues(lines, body)
@@ -1100,6 +1110,22 @@ def check_main_steps(path, lines, issues):
         if count > MAIN_MAX_STATEMENTS:
             issues.append(f"line {first + 1}: {name} has {count} statements, at most {MAIN_MAX_STATEMENTS}: "
                           "move its steps into aux_ helpers (// NOLINT(length): reason waives a tight loop)")
+    return issues
+
+
+def check_main_steps(path, lines, issues):
+    """A main function has at most MAIN_MAX_STATEMENTS statements (input checks left out): the steps
+    go into aux_ helpers; `NOLINT(length): reason` waives one. Every step has a numbered comment. A file on
+    scripts/ci/steps_unconverted.txt is exempt while it breaks a rule, and leaves the list once it follows them."""
+    if not is_steps_file(path):
+        return
+    found = main_step_issues(lines)
+    if path in steps_unconverted():
+        if not found:
+            issues.append("the file follows the step rules: remove it from scripts/ci/steps_unconverted.txt "
+                          "(python3 scripts/ci/main_steps.py --shrink)")
+        return
+    issues += found
 
 
 def banner(name):

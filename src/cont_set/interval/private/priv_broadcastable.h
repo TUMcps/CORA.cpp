@@ -4,7 +4,8 @@
 //           bool ok = priv_broadcastable(a, b);
 //
 // Inputs:
-//           a, b - shapes (lists of sizes)
+//           a - a shape (a list of sizes)
+//           b - a shape (a list of sizes)
 //
 // Outputs:
 //           ok - whether, from the last axis on, each pair of sizes is equal or has a 1

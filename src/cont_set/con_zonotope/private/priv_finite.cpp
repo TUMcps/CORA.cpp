@@ -1,5 +1,14 @@
 // priv_finite - a helper of the functions of ConZonotope that several files share
 //
+// Syntax:
+//           bool ok = priv_finite(t);
+//
+// Inputs:
+//           t - a tensor (batch..., n)
+//
+// Outputs:
+//           ok - whether every entry of t is finite, also for a tensor without entries
+//
 // See also: priv_finite.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
@@ -22,9 +31,11 @@ namespace cora::sets {
 
 /// Whether every entry of t is finite.
 bool priv_finite(const Tensor &t) {
+    // 1. a tensor without entries is finite
     if (t.numel() == 0) {
         return true;
     }
+    // 2. all entries are finite: the finite ones add up to the number of entries
     return t.detach().isfinite().sum().item() == double(t.numel());
 }
 

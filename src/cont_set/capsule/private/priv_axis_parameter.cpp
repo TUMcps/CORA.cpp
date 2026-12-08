@@ -1,7 +1,7 @@
 // priv_axis_parameter - where on the axis of a capsule the points are nearest
 //
-// The parameter is split by |proj| < |g| (the projection onto the axis against the generator's
-// length); a zero generator gives 0.
+// The parameter is the projection of d onto g divided by g'g, clipped to the segment; a zero
+// generator gives 0.
 //
 // Syntax:
 //           Tensor t = priv_axis_parameter(g, d);
@@ -34,13 +34,16 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 Tensor priv_axis_parameter(const Tensor &g, const Tensor &d) {
+    // 1. g'g and which generators are nonzero
     const Tensor length2 = g.multiply(g).sum(-2, true);
     const Tensor moving = length2.greater(length2.zeros_like());
-    // a zero generator divides by one instead of zero
+    // 2. d'g
     const Tensor along = d.multiply(g).sum(-2, true);
+    // 3. the foot d'g / g'g, 0 for a zero generator (it divides by one instead of zero)
     const Tensor foot =
         Tensor::where(moving, along.divide(Tensor::where(moving, length2, length2.ones_like())),
                       along.zeros_like());
+    // 4. the foot clipped to the segment [-1, 1]
     return foot.maximum(-1.0).minimum(1.0);
 }
 

@@ -30,10 +30,12 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope priv_zonotope_of_point(const Tensor &p) {
-    // the point is (..., n); no generator rows (..., 0, n)
+    // 1. the shape of the point (..., n)
     Shape shape = p.shape();
+    // 2. the shape of no generator rows (..., 0, n)
     shape.back() = 0;
     shape.push_back(p.size(-1));
+    // 3. the point as the center, without generators
     return {p, p.zeros_like(shape)};
 }
 

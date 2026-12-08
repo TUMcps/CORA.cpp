@@ -1,10 +1,10 @@
 // priv_zonotope_halfspaces - the halfspaces C x <= d whose intersection is the zonotope
 //
-// The exact form of CORA's polytope(Z): the facet normals of the cross products of the generators
-// with both signs and the support values as offsets; a zonotope without generators is its box; a
-// degenerate one (singular values up to twice numerics::kDegenerateZonotope) is the facets of its
-// projection onto the span of the generators, in the rotated frame of the singular vectors, plus
-// two halfspaces per flat direction.
+// The exact form of the zonotope as a polytope: the facet normals of the cross products of the
+// generators with both signs and the support values as offsets; a zonotope without generators is
+// its box; a degenerate one (singular values up to twice numerics::kDegenerateZonotope) is the
+// facets of its projection onto the span of the generators, in the rotated frame of the singular
+// vectors, plus two halfspaces per flat direction.
 //
 // Syntax:
 //           auto [C, d] = priv_zonotope_halfspaces(Z);
@@ -49,8 +49,7 @@ namespace cora::sets {
 namespace {
 
 /// The halfspaces +-C0 x <= +-C0 c + sum|C0 G| of the facet normals C0 of a full-dimensional
-/// zonotope (CORA's aux_polytope_fullDim), the normals in the order of CORALean's hPolytopeFacets:
-/// the reverse of CORA's.
+/// zonotope, the normals in the reverse of the order of the facet normals.
 std::pair<Tensor, Tensor> aux_full_dim(const Zonotope &Z) {
     const Tensor &c = Z.center().expand_dims(-1), &G = Z.generators().matrix_transpose();
     const Tensor facets = priv_zonotope_facet_normals(Z);
@@ -70,23 +69,11 @@ std::pair<Tensor, Tensor> aux_point(const Tensor &c) {
     return {Tensor::concat({I, I.negative()}, 0), Tensor::concat({c, c.negative()}, 0)};
 }
 
-} // namespace
-
-
-// ===========================================  MAIN  =========================================== //
-
-std::pair<Tensor, Tensor> priv_zonotope_halfspaces(const Zonotope &Z_in) {
-    const Zonotope Z = Z_in.compact("zeros", machine_eps(Z_in.center().dtype()));
-    const Tensor &c = Z.center().expand_dims(-1), &G = Z.generators().matrix_transpose();
-    const int64_t n = Z.dim(), m = G.shape().back();
-    if (m == 0) {
-        return aux_point(c);
-    }
-    if (Z.is_full_dim(numerics::kDegenerateZonotope)) {
-        return aux_full_dim(Z);
-    }
-
-    // degenerate: the rotated frame U' x, whose last coordinates are flat
+/// The halfspaces of a degenerate zonotope (center c (n, 1), generators G (n, m), neither without
+/// generators nor full-dimensional): the facets of its projection onto the span of the generators,
+/// in the rotated frame of the singular vectors, plus two halfspaces per flat direction.
+std::pair<Tensor, Tensor> aux_degenerate(const Tensor &c, const Tensor &G, int64_t n, int64_t m) {
+    // the rotated frame U' x, whose last coordinates are flat
     const Tensor padded = m < n ? Tensor::concat({G, G.zeros_like({n, n - m})}, -1) : G;
     const auto svd = padded.svd();
     const Tensor &U = svd[0];
@@ -105,6 +92,30 @@ std::pair<Tensor, Tensor> priv_zonotope_halfspaces(const Zonotope &Z_in) {
     const Tensor shift = flat.matmul(c);
     return {Tensor::concat({Cs.matmul(rows), flat, flat.negative()}, 0),
             Tensor::concat({ds, shift, shift.negative()}, 0)};
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+std::pair<Tensor, Tensor> priv_zonotope_halfspaces(const Zonotope &Z_in) {
+    // 1. the zonotope without zero generators
+    const Zonotope Z = Z_in.compact("zeros", machine_eps(Z_in.center().dtype()));
+    // 2. the center as a column and the generators as columns
+    const Tensor &c = Z.center().expand_dims(-1), &G = Z.generators().matrix_transpose();
+    // 3. the dimension and the number of generators
+    const int64_t n = Z.dim(), m = G.shape().back();
+    // 4. without generators the zonotope is a point
+    if (m == 0) {
+        return aux_point(c);
+    }
+    // 5. a full-dimensional zonotope has the facets of its cross products
+    if (Z.is_full_dim(numerics::kDegenerateZonotope)) {
+        return aux_full_dim(Z);
+    }
+    // 6. a degenerate one: the facets of its projection, and two halfspaces per flat direction
+    return aux_degenerate(c, G, n, m);
 }
 
 } // namespace cora::sets

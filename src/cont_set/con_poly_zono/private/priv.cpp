@@ -31,30 +31,37 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 Exponents priv_identity_exponents(int64_t h) {
-    // one factor per generator
+    // 1. a zero exponent matrix of h factors on h generators
     Exponents E(std::size_t(h), std::vector<int>(std::size_t(h), 0));
+    // 2. the diagonal: generator j has the factor j to the power 1
     for (int64_t j = 0; j < h; ++j) {
         E[std::size_t(j)][std::size_t(j)] = 1;
     }
+    // 3. the exponents
     return E;
 }
 
 ConPolyZono priv_set(const Tensor &c, const Tensor &G, const Tensor &GI, Exponents E,
                      PolyLevelSet cons) {
+    // 1. the number p of factors of the constraints
     const int64_t p = cons.num_vars();
+    // 2. the polynomial zonotope on the identifiers 1..p, stored as given, with the constraints
     return {PolyZonotope(c, G, GI, std::move(E), priv_ids(p), detail::Verbatim{}), std::move(cons)};
 }
 
 Tensor priv_block_rows(const Tensor &A, const Tensor &B) {
-    // A with zeros on the right, above zeros with B
+    // 1. the sizes (h1, n1) of A and (h2, n2) of B
     const int64_t h1 = A.shape()[0], n1 = A.shape()[1], h2 = B.shape()[0], n2 = B.shape()[1];
+    // 2. the top rows: A with zeros on the right
     const Tensor top = Tensor::concat({A, A.zeros_like({h1, n2})}, 1);
+    // 3. the top rows above the bottom rows: zeros with B
     return Tensor::concat({top, Tensor::concat({A.zeros_like({h2, n1}), B}, 1)}, 0);
 }
 
 Zonotope priv_box_zonotope(const Interval &I) {
-    // the center, then the radius on the diagonal
+    // 1. the center (inf + sup) / 2
     const Tensor c = (I.inf() + I.sup()) * 0.5;
+    // 2. one generator per side, the radius max(sup - c, c - inf) on the diagonal
     return {c, (I.sup() - c).maximum(c - I.inf()).expand_dims(-1).diag()};
 }
 

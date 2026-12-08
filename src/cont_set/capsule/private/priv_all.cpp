@@ -4,7 +4,7 @@
 //           bool all = priv_all(mask);
 //
 // Inputs:
-//           mask - a 0/1 tensor, as the comparisons of Tensor return
+//           mask - flags 0 or 1 as the comparisons of Tensor return (batch..., n)
 //
 // Outputs:
 //           all - true if no entry is 0, also for a mask without entries

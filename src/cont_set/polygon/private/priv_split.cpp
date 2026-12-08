@@ -112,28 +112,16 @@ std::optional<Piece> aux_merge(const Piece &A, const Piece &B) {
     return std::nullopt;
 }
 
-} // namespace
-
-
-// ===========================================  MAIN  =========================================== //
-
-std::vector<Piece> priv_convex_split(Piece loop) {
-    // no repeated neighbors, and no closing copy of the first vertex
+/// The loop without repeated neighbors and without a closing copy of the first vertex.
+void aux_clean(Piece &loop) {
     loop.erase(std::unique(loop.begin(), loop.end()), loop.end());
     while (loop.size() > 1 && loop.front() == loop.back()) {
         loop.pop_back();
     }
-    if (loop.size() < 3) {
-        return loop.empty() ? std::vector<Piece>{} : std::vector<Piece>{loop};
-    }
-    if (priv_area(loop) < 0) {
-        std::reverse(loop.begin(), loop.end());
-    }
-    if (aux_convex(loop)) {
-        return {loop};
-    }
-    std::vector<Piece> pieces = aux_ears(std::move(loop));
-    // merge two pieces while one merge stays convex
+}
+
+/// Merges two pieces of `pieces` that share an edge while one merge stays convex.
+void aux_merge_all(std::vector<Piece> &pieces) {
     for (bool merged = true; merged;) {
         merged = false;
         for (std::size_t a = 0; a < pieces.size() && !merged; ++a) {
@@ -146,6 +134,33 @@ std::vector<Piece> priv_convex_split(Piece loop) {
             }
         }
     }
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+std::vector<Piece> priv_convex_split(Piece loop) {
+    // 1. no repeated neighbors, and no closing copy of the first vertex
+    aux_clean(loop);
+    // 2. fewer than three vertices have no area: nothing, or the points as they are
+    if (loop.size() < 3) {
+        return loop.empty() ? std::vector<Piece>{} : std::vector<Piece>{loop};
+    }
+    // 3. the loop counter-clockwise
+    if (priv_area(loop) < 0) {
+        std::reverse(loop.begin(), loop.end());
+    }
+    // 4. a convex loop is its own piece
+    if (aux_convex(loop)) {
+        return {loop};
+    }
+    // 5. the triangles of the loop, ear by ear
+    std::vector<Piece> pieces = aux_ears(std::move(loop));
+    // 6. two triangles that share an edge merge while the merge stays convex
+    aux_merge_all(pieces);
+    // 7. the convex pieces
     return pieces;
 }
 

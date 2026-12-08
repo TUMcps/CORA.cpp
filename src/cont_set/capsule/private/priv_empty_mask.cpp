@@ -33,11 +33,15 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 Tensor priv_empty_mask(const Capsule &C) {
+    // 1. the radii, which carry the batch shape
     const Tensor &r = C.r();
+    // 2. no member is empty: all zeros
     if (!C.empty_mask().any()) {
         return r.zeros_like().expand_dims(-1).expand_dims(-1);
     }
+    // 3. the flag of every member
     const std::vector<uint8_t> flags = C.empty_mask().flags(r.shape());
+    // 4. the flags as a tensor (..., 1, 1)
     return Tensor::like(r, std::vector<double>(flags.begin(), flags.end()), r.shape())
         .expand_dims(-1)
         .expand_dims(-1);

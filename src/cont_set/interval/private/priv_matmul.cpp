@@ -25,9 +25,9 @@ namespace cora::sets {
 
 namespace {
 
-/// The sum along axis -2 nested to the right, a(0) + (a(1) + (... + (a(n-1) + 0))), as CORALean's
-/// sumDown and sumUp (a backend's own sum may add in another order, which the enclosure does not
-/// contain; the seed 0 turns a sum of negative zeros into 0).
+/// The sum along axis -2 nested to the right, a(0) + (a(1) + (... + (a(n-1) + 0))): a backend's
+/// own sum may add in another order, which the enclosure does not contain; the seed 0 turns a sum
+/// of negative zeros into 0.
 Tensor aux_nested_sum(const Tensor &t) {
     const int64_t n = t.size(-2);
     Tensor acc = t.slice(-2, n - 1, n);
@@ -44,16 +44,20 @@ Tensor aux_nested_sum(const Tensor &t) {
 // ===========================================  MAIN  =========================================== //
 
 Interval priv_matmul(const Interval &A, const Interval &B) {
-    // A as (..., m, n, 1), B as (..., 1, n, p) (a box a column): all products (i, k, j)
+    // 1. the bounds of A (..., m, n) as matrices (an interval is a column)
     const Tensor a = priv_matrix_bounds(A, false), b = priv_matrix_bounds(A, true);
+    // 2. the bounds of B (..., n, p) as matrices
     const Tensor c = priv_matrix_bounds(B, false), d = priv_matrix_bounds(B, true);
+    // 3. all products (i, k, j) of an entry of A and one of B, as in a matrix product
     const auto [lo, hi] =
         priv_times(a.expand_dims(-1), b.expand_dims(-1), c.expand_dims(-3), d.expand_dims(-3));
+    // 4. the sums over k
     const Tensor low = aux_nested_sum(lo), high = aux_nested_sum(hi);
-    // a box B gives a box
+    // 5. an interval B gives an interval
     if (B.elem_rank() == 1) {
         return {low.squeeze(-1), high.squeeze(-1)};
     }
+    // 6. else an interval matrix
     return Interval::matrix(low, high);
 }
 

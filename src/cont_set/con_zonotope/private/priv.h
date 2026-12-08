@@ -1,4 +1,4 @@
-// priv - the private functions of con_zonotope, as CORA's @conZonotope/private
+// priv - the private helpers of the constrained-zonotope operations
 //
 // Not for callers of the class: the operations of the class and the sets that convert to it use
 // them. The linear programs of the class run on the host, on one (unbatched) set.
@@ -33,8 +33,8 @@ namespace cora::sets {
 
 // Fourier-Motzkin ---------------------------------------------------------------------------------
 
-/// The order of the sum of a row's other terms: CORA's (the row's sum minus the term, fast) or
-/// CORALean's (contractHalfspace's sum of the others, bit-exact on lean).
+/// The order of the sum of a row's other terms: `cora` takes the row's sum minus the term (fast),
+/// `coralean` sums the other terms one by one (bit-exact with the oracle).
 enum class FmOrder { cora, coralean };
 
 /// The factor bounds (M, q) of {x in [bl, bu] | A x <= b} (A (M, p, q), b (M, p)) after at most
@@ -46,7 +46,7 @@ std::pair<Tensor, Tensor> priv_fourier_motzkin(const Tensor &A, const Tensor &b,
 
 // Floats ------------------------------------------------------------------------------------------
 
-/// CORALean's `maximum` and `minimum` of two floats: the larger or smaller one, a NaN is kept.
+/// The larger and the smaller of two floats; a NaN is kept (the sum of both when one is NaN).
 inline double priv_float_max(double a, double b) { return a <= b ? b : (b < a ? a : a + b); }
 inline double priv_float_min(double a, double b) { return a <= b ? a : (b < a ? b : a + b); }
 
@@ -58,7 +58,7 @@ inline std::vector<double> priv_host_rows(const Tensor &T) {
 
 // Columns -----------------------------------------------------------------------------------------
 
-/// The constraint offset b (..., p) as CORA's column (..., p, 1), on which the algorithms of the
+/// The constraint offset b (..., p) as a column (..., p, 1), on which the algorithms of the
 /// class run (a view of the stored vector, the bits unchanged).
 inline Tensor priv_b_column(const ConZonotope &cz) { return cz.b().expand_dims(-1); }
 
@@ -74,29 +74,29 @@ void priv_check_pair(const char *operation, const ConZonotope &a, const ConZonot
 /// keeps).
 std::vector<int64_t> priv_nonzero_rows(const Tensor &A, const Tensor &b);
 
-/// The rows and generator columns of cz that CORA's compact_ 'zeros' keeps: the rows of [A, b]
+/// The rows and generator columns of cz that compaction of zeros keeps: the rows of [A, b]
 /// that are not all zero and the columns of [G; A] that are not all zero (of a batch, those that
 /// some member keeps), as host indices.
 std::pair<std::vector<int64_t>, std::vector<int64_t>> priv_nonzero_parts(const ConZonotope &cz);
 
 /// cz without the constraint rows 0 = 0 and the generators that are zero and in no constraint
-/// (CORA's compact_ 'zeros'); only exact zeros count.
+/// (the compaction of zeros); only exact zeros count.
 ConZonotope priv_compact(const ConZonotope &cz);
 
-/// The set M cz + t (CORA's mtimes with a matrix and plus with a point): the linear image of the
+/// The set M cz + t (a matrix product and a shift by a point): the linear image of the
 /// center and the generators, the constraints unchanged; t may be empty (no shift).
 ConZonotope priv_affine_image(const ConZonotope &cz, const Tensor &M,
                               const std::optional<Tensor> &t);
 
-/// The factor polytopes of two sets side by side, the factors of cz1 first (CORALean's
-/// (P1.padLeft h2).stackRows (padRight h1 P2)): the constraints on the block diagonal.
+/// The factor polytopes of two sets side by side, the factors of cz1 first: the
+/// constraints on the block diagonal.
 Polytope priv_factor_product(const ConZonotope &cz1, const ConZonotope &cz2);
 
 /// The Minkowski sum of two constrained zonotopes: centers add, generators join, constraints on
 /// the block diagonal.
 ConZonotope priv_minkowski_sum(const ConZonotope &cz1, const ConZonotope &cz2);
 
-/// The points x of cz1 whose image (Mc + MG x) is a point of cz2, as CORA's conIntersect: the
+/// The points x of cz1 whose image (Mc + MG x) is a point of cz2: the
 /// factors of both stack and one equality per dimension makes them agree; Mc (..., n2) and MG
 /// (..., m1, n2), one generator per row, are the center and generators of the image of cz1.
 ConZonotope priv_agreement(const ConZonotope &cz1, const ConZonotope &cz2, const Tensor &Mc,
@@ -131,19 +131,19 @@ struct HostConZonotope {
 HostConZonotope priv_host_con_zonotope(const ConZonotope &cz);
 
 /// The least and the largest value of d'(c + G x) over the factors x with |x|_inf <= 1 and
-/// A x = b, a program each; none if there is no such x (CORA's supportFunc_ with 'range').
+/// A x = b, a program each; none if there is no such x.
 std::optional<std::pair<double, double>> priv_range(const HostConZonotope &H,
                                                     const std::vector<double> &d);
 
 /// The largest value of d'(c + G x) over the factors x with |x|_inf <= 1 and A x = b and a point
-/// c + G x that takes it; none if there is no such x (CORA's supportFunc_ with 'upper').
+/// c + G x that takes it; none if there is no such x.
 struct PrivSupport {
     double value;
     std::vector<double> point;
 };
 std::optional<PrivSupport> priv_support(const HostConZonotope &H, const std::vector<double> &d);
 
-/// Whether no x has |x|_inf <= 1 and A x = b (CORA's representsa_(cz, 'emptySet')).
+/// Whether no x has |x|_inf <= 1 and A x = b.
 bool priv_is_empty(const HostConZonotope &H);
 
 /// The least and the largest value of every factor over the nonempty polytope (2 m programs).

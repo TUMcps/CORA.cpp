@@ -7,9 +7,12 @@
 //
 // Inputs:
 //           n - dimension of the set
-//           C (k, n), phi and y (k) - the strips
-//           lambda (n, k) - the gain
+//           C - the strip directions (k, n)
+//           phi - the strip widths (k)
+//           y - the strip centers (k)
+//           lambda - the gain (n, k)
 //           aux - the matrices E, F, A, C of an observer
+//           operation - the name of the operation in the message
 //
 // See also: Zonotope::intersect_strip, ConZonotope::intersect_strip
 //
@@ -51,18 +54,22 @@ namespace cora::sets {
 
 void priv_check_strip(int64_t n, const Tensor &C, const Tensor &phi, const Tensor &y,
                       const char *operation) {
+    // 1. C is a matrix (k, n)
     if (C.ndim() != 2 || C.shape()[1] != n) {
         CORA_FAIL(Error::dimension_mismatch, std::string(operation) + ": " +
                                                  ("C must be a matrix (k, " + std::to_string(n) +
                                                   "), got the shape " + shape_text(C.shape())));
     }
+    // 2. the number k of strips
     const int64_t k = C.shape()[0];
+    // 3. one width per strip
     if (phi.ndim() != 1 || !is_vector(phi, k)) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string(operation) + ": " +
                       ("phi must be a vector (" + std::to_string(k) +
                        "), one width per strip, got the shape " + shape_text(phi.shape())));
     }
+    // 4. one center per strip
     if (y.ndim() != 1 || !is_vector(y, k)) {
         CORA_FAIL(Error::dimension_mismatch,
                   std::string(operation) + ": " +
@@ -72,24 +79,27 @@ void priv_check_strip(int64_t n, const Tensor &C, const Tensor &phi, const Tenso
 }
 
 void priv_check_gain(int64_t n, const Tensor &C, const Tensor &lambda, const char *operation) {
+    // 1. the gain has the shape (n, number of rows of C)
     if (lambda.ndim() == 2 && lambda.shape()[0] == n && lambda.shape()[1] == C.shape()[0]) {
         return;
     }
-    // the gain has the shape (n, number of rows of C)
+    // 2. else it is refused
     CORA_FAIL(Error::dimension_mismatch, std::string(operation) + ": " +
                                              ("the gain must be a matrix (" + std::to_string(n) +
                                               ", " + std::to_string(C.shape()[0]) +
                                               "), got the shape " + shape_text(lambda.shape())));
-    // the observer matrices must be two-dimensional and fit the dimension
 }
 
 void priv_check_observer(int64_t n, const Zonotope::StripObserver &aux, const char *operation) {
+    // 1. the number of rows and of columns of a matrix, -1 if it is no matrix
     const auto rows = [](const Tensor &T) { return T.ndim() == 2 ? T.shape()[0] : -1; };
     const auto cols = [](const Tensor &T) { return T.ndim() == 2 ? T.shape()[1] : -1; };
+    // 2. the observer matrices must be two-dimensional and fit the dimension
     if (rows(aux.A) == n && cols(aux.A) == n && rows(aux.E) == n && cols(aux.C) == n &&
         rows(aux.F) == rows(aux.C) && rows(aux.F) >= 0) {
         return;
     }
+    // 3. else it is refused
     CORA_FAIL(Error::dimension_mismatch,
               std::string(operation) + ": " +
                   (std::string("the observer needs A (n, n), E (n, .), C (p, n) and F (p, .)")));

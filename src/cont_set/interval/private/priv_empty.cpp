@@ -22,8 +22,9 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 Interval priv_empty(const Interval &like) {
-    // the shape stays, every member is flagged empty
+    // 1. the shape stays, the bounds are zero
     const Tensor zero = like.inf().zeros_like();
+    // 2. every member is flagged empty
     return {zero, zero, like.elem_rank_, EmptyMask::all_members()};
 }
 

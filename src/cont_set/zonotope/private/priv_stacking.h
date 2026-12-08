@@ -9,12 +9,14 @@
 // Inputs:
 //           T - matrices (..., n, m)
 //           Gs - generators (..., h, n, m)
-//           A, B - generators to join;
+//           A - generators to join
+//           B - generators to join
 //           C - the matrix whose shape and backend the result takes
 //
 // Outputs:
-//           v - the matrices as columns (..., n m, 1), entry (i, j) at j n + i (MATLAB's T(:));
-//           G - the generators as columns (..., n m, h);  J - A and B along the generator axis;
+//           v - the matrices stacked into columns (..., n m, 1); entry (i, j) is at j n + i
+//           G - the generators as columns (..., n m, h)
+//           J - A and B along the generator axis
 //           Z - the empty list of generators (..., 0, n, m)
 //
 // See also: stacked, contains, zonotope.h

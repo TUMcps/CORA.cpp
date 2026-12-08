@@ -11,7 +11,8 @@
 //           keep - how many stay, 0 <= keep <= m
 //
 // Outputs:
-//           Gred - the keep generators of the largest Girard score ||g||_1 - ||g||_inf, then a box
+//           Gred - generators (..., keep + r, r): the keep ones of the largest Girard score
+//             ||g||_1 - ||g||_inf, then a box
 //
 // See also: Zonotope::reduce, ConZonotope::reduce
 
@@ -36,9 +37,11 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 Tensor priv_girard_generators(const Tensor &G, int64_t keep) {
-    // the choice is made on detached values; the result takes its rows from G, with gradients
+    // 1. the choice of the generators to keep is made on detached values
     const auto [kept, rest] = G.detach().girard_split(keep);
+    // 2. the box around the others: one axis-aligned generator per coordinate
     const Tensor box = G.take_along_axis(rest, -2).abs_sum_rows().diag();
+    // 3. the kept generators, then the box
     return keep == 0 ? box : Tensor::concat({G.take_along_axis(kept, -2), box}, -2);
 }
 

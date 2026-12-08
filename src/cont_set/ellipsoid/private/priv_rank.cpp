@@ -1,4 +1,4 @@
-// priv_rank - the rank of symmetric matrices by their singular values, as CORA's rank(E)
+// priv_rank - the rank of symmetric matrices by their singular values
 //
 // Syntax:
 //           Tensor r = priv_rank(Q, tol);
@@ -31,9 +31,13 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 Tensor priv_rank(const Tensor &Q, double tol) {
+    // 1. the singular values, the largest first
     const Tensor d = Q.svd()[1];
+    // 2. the threshold tol times the largest
     const Tensor threshold = d.slice(-2, 0, 1) * tol;
+    // 3. the singular values above zero and the threshold
     const Tensor counted = d.greater(d.zeros_like()).multiply(d.greater_equal(threshold));
+    // 4. their number
     return counted.sum(-2, true);
 }
 

@@ -71,15 +71,19 @@ Tensor aux_degenerate(const Tensor &Q, const Tensor &p) {
 // ===========================================  MAIN  =========================================== //
 
 Tensor priv_ellipsoid_norm(const Ellipsoid &E, const Tensor &p) {
+    // 1. the shape matrix and the dimension
     const Tensor &Q = E.Q();
     const int64_t n = E.dim();
-    // a full-rank member is solved, others use the decomposition; a degenerate one the identity
+    // 2. which members have full rank
     const Tensor full = priv_rank(Q, E.tol()).equal(Q.ones_like({1, 1}) * double(n));
+    // 3. Q \ p for a full-rank member, with the identity in place of the others
     const Tensor solved = aux_select(full, Q, Q.eye_like(n)).solve(p);
+    // 4. p' Q^+ p: from the solution for a full-rank member, else by the decomposition
     const Tensor quadratic =
         aux_select(full, p.matrix_transpose().matmul(solved), aux_degenerate(Q, p));
+    // 5. the norm sqrt(|p' Q^+ p|)
     const Tensor res = quadratic.abs().sqrt();
-    // NaN (Inf - Inf in the decomposition) is Inf
+    // 6. NaN (Inf - Inf in the decomposition) is Inf
     return aux_select(res.isnan(),
                       res.full_like(res.shape(), std::numeric_limits<double>::infinity()), res);
 }

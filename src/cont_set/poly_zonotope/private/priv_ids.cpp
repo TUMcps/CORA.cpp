@@ -29,12 +29,13 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 std::vector<int64_t> priv_ids(int64_t p) {
-    // 1. the identifiers 1, ..., p
+    // 1. the identifiers, still zero
     std::vector<int64_t> id(static_cast<std::size_t>(p));
+    // 2. the identifiers 1, ..., p
     for (int64_t i = 0; i < p; ++i) {
         id[std::size_t(i)] = i + 1;
     }
-    // 2. as the list
+    // 3. as the list
     return id;
 }
 
