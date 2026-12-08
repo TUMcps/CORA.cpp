@@ -12,8 +12,6 @@
 //           ConZonotope cz(c, G);
 //           ConZonotope cz(c, G, A, b);
 //           ConZonotope cz(c, G, F);
-//           ConZonotope cz = ConZonotope::from_matrix(Zfull);
-//           ConZonotope cz = ConZonotope::from_matrix(Zfull, A, b);
 //           ConZonotope cz(Z);
 //           ConZonotope cz(I);
 //           ConZonotope cz(P);
@@ -27,7 +25,6 @@
 //           A - constraint matrix (batch..., p, m)
 //           b - constraint offset (batch..., p)
 //           F - factor polytope {x | A x = b}, equalities only, of the batch shape of c
-//           Zfull - the center and the generators side by side, [c G] (batch..., n, 1 + m)
 //           Z - a zonotope of dimension n
 //           I - a box of dimension n
 //           P - a bounded polytope of dimension n; with a method: conversions.cpp
@@ -36,7 +33,7 @@
 //
 // Outputs:
 //           cz - the constrained zonotope with center c, generators G and constraints A x = b (none
-//             without A and b); the one of Zfull; of Z or I (without constraints); the one of P or
+//             without A and b); of Z or I (without constraints); the one of P or
 //             bundle; the empty set; the set {0}
 //
 // See also: cora/cont_set/cont_set.h, cora/cont_set/zonotope/zonotope.h
@@ -47,7 +44,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   25-November-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk, Mark Wetzlinger, Tobias Ladner
@@ -198,11 +195,6 @@ class ConZonotope : public ContSet {
     /// The set c + G x of the factors x in the unit box and in the polytope F = {x | A x = b}:
     /// equalities only, of the batch shape of c.
     ConZonotope(Tensor c, Tensor G, Polytope F);
-
-    /// The set of Z = [c G] (..., n, 1 + m) and the constraints A x = b (b (..., p)); no
-    /// constraints if A and b are not given.
-    static ConZonotope from_matrix(const Tensor &Z, const std::optional<Tensor> &A = std::nullopt,
-                                   const std::optional<Tensor> &b = std::nullopt);
 
 
     // Basic ---------------------------------------------------------------------------------------

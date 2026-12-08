@@ -819,7 +819,7 @@ TESTS_OWED = (
     "src/cont_set/con_zonotope/factor_polytope_of.cpp",
     "src/cont_set/con_zonotope/factor_programs.cpp",
     # src/cont_set/interval
-    "src/cont_set/interval/from_matrix.cpp",
+    "src/cont_set/interval/from_matrix_bounds.cpp",
     # src/cont_set/level_set
     "src/cont_set/level_set/fun_han.cpp",
     "src/cont_set/level_set/gradient.cpp",

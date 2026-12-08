@@ -12,7 +12,7 @@
 // Syntax:
 //           Polygon pgon(pieces);
 //           Polygon pgon(V);
-//           Polygon pgon = Polygon::from(S);
+//           Polygon pgon(S);
 //           Polygon pgon = Polygon::empty();
 //           Polygon pgon = Polygon::empty(n);
 //
@@ -33,7 +33,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -130,6 +130,15 @@ void aux_check_inputs(const std::vector<Polytope> &pieces) {
 }
 
 /// Raises if the inputs of Polygon::Polygon are wrong.
+void aux_check_inputs(const ContSet &S) {
+    if (!(S.dim() == 2)) {
+        CORA_FAIL(Error::dimension_mismatch,
+                  "polygon: a polygon is two-dimensional, the set has dimension " +
+                      std::to_string(S.dim()));
+    }
+}
+
+/// Raises if the inputs of Polygon::Polygon are wrong.
 void aux_check_inputs(const Tensor &V) {
     if (!(V.defined() && V.ndim() == 2 && V.size(-1) == 2)) {
         CORA_FAIL(Error::wrong_input_in_constructor,
@@ -163,6 +172,42 @@ std::vector<std::vector<Piece>> aux_convex_regions(const std::vector<double> &da
         }
     }
     return split;
+}
+
+/// The outlines of the set; a batch of sets fails, checks or not, as the algorithm cannot go on.
+std::vector<Outline> aux_single_outlines(const ContSet &S) {
+    std::vector<Outline> outlines = S.vertices();
+    if (!(outlines.size() <= 1)) {
+        CORA_FAIL(Error::not_supported,
+                  std::string("polygon: the set must be a single set, not a batch"));
+    }
+    return outlines;
+}
+
+/// The polygon of the outline of S, cut into convex pieces if S is not convex.
+Polygon aux_polygon_of_set(const ContSet &S) {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
+        aux_check_inputs(S);
+    }
+
+    // 1. a polygon already
+    if (S.class_id() == Polygon::kClassId) {
+        return static_cast<const Polygon &>(S);
+    }
+    // 2. the outlines
+    const std::vector<Outline> outlines = aux_single_outlines(S);
+
+    // 3. the tensors are made like the bounds of the set
+    const Tensor like = S.interval().inf().zeros_like({0, 2});
+    // 4. the pieces of the outline, none for the empty set
+    std::vector<Piece> pieces;
+    if (!outlines.empty()) {
+        pieces = priv_convex_split(Piece(outlines.front().begin(), outlines.front().end()));
+    }
+    // 5. the polygon
+    return priv_polygon_of(pieces, like);
 }
 
 } // namespace
@@ -211,6 +256,8 @@ Polygon::Polygon(const Tensor &V) : ContSet(kClassId) {
         }
     }
 }
+
+Polygon::Polygon(const ContSet &S) : Polygon(aux_polygon_of_set(S)) {}
 
 } // namespace cora::sets
 

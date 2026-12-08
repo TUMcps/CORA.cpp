@@ -74,7 +74,7 @@ Interval Interval::matrix_power(int64_t exponent) const {
     // 1. the zeroth power
     if (exponent == 0) {
         const Tensor identity = inf_.eye_like(dim(2)) + inf_matrix().zeros_like();
-        return from_matrix(identity, identity);
+        return from_matrix_bounds(identity, identity);
     }
     // 2. the base
     Interval P = *this;

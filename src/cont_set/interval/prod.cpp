@@ -84,8 +84,8 @@ Interval Interval::prod(std::optional<int> dim) const {
         std::tie(lo, hi) = priv_times(a.slice(-2, i, i + 1), b.slice(-2, i, i + 1), lo, hi);
     }
     // 6. the box
-    return along == 1 ? from_matrix(lo, hi)
-                      : from_matrix(lo.matrix_transpose(), hi.matrix_transpose());
+    return along == 1 ? from_matrix_bounds(lo, hi)
+                      : from_matrix_bounds(lo.matrix_transpose(), hi.matrix_transpose());
 }
 
 } // namespace cora::sets

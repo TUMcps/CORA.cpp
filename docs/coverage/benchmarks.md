@@ -225,7 +225,7 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/cont_set/cont_set/private/priv_matrix_set.cpp`: 1 instance
 - `src/cont_set/cont_set/private/priv_rand_point.cpp`: 18 instances
 - `src/cont_set/interval/basic.cpp`: 33 instances
-- `src/cont_set/interval/from_matrix.cpp`: 1 instance
+- `src/cont_set/interval/from_matrix_bounds.cpp`: 1 instance
 - `src/cont_set/interval/operators.cpp`: 33 instances
 - `src/cont_set/interval/private/priv_empty.cpp`: 3 instances
 - `src/cont_set/interval/private/priv_join.cpp`: 1 instance

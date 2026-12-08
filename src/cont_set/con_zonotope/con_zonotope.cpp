@@ -10,8 +10,6 @@
 //           ConZonotope cz(c, G);
 //           ConZonotope cz(c, G, A, b);
 //           ConZonotope cz(c, G, F);
-//           ConZonotope cz = ConZonotope::from_matrix(Zfull);
-//           ConZonotope cz = ConZonotope::from_matrix(Zfull, A, b);
 //           ConZonotope cz(Z);
 //           ConZonotope cz(I);
 //           ConZonotope cz(P);
@@ -25,7 +23,6 @@
 //           A - constraint matrix (batch..., p, m)
 //           b - constraint offset (batch..., p)
 //           F - factor polytope {x | A x = b}, equalities only, of the batch shape of c
-//           Zfull - the center and the generators side by side, [c G] (batch..., n, 1 + m)
 //           Z - a zonotope of dimension n
 //           I - a box of dimension n
 //           P - a bounded polytope of dimension n; with a method: conversions.cpp
@@ -34,7 +31,7 @@
 //
 // Outputs:
 //           cz - the constrained zonotope with center c, generators G and constraints A x = b (none
-//             without A and b); the one of Zfull; of Z or I (without constraints); the one of P or
+//             without A and b); of Z or I (without constraints); the one of P or
 //             bundle; the empty set; the set {0}
 //
 // See also: empty, origin, conversions, Zonotope::Zonotope
@@ -45,7 +42,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      08-December-2026 (Tobias Ladner)
 
 // CORA authors: Dmitry Grebenyuk, Mark Wetzlinger, Tobias Ladner, Niklas Kochdumper
@@ -84,22 +81,6 @@ void aux_check_polytope(const Tensor &c, const Tensor &G, const Polytope &F) {
     priv_check_data(c, G, F.Ae(), F.be());
 }
 
-
-// Checks ------------------------------------------------------------------------------------------
-
-/// Raises if the inputs of ConZonotope::from_matrix are wrong.
-void aux_check_inputs(const Tensor &Z, const std::optional<Tensor> &A,
-                      const std::optional<Tensor> &b) {
-    if (!(Z.defined() && Z.ndim() >= 2 && Z.shape().back() >= 1)) {
-        CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("ConZonotope: Z = [c G] needs at least the center column"));
-    }
-    if (!(A.has_value() == b.has_value())) {
-        CORA_FAIL(Error::wrong_input_in_constructor,
-                  std::string("ConZonotope: give the constraint matrix and the offset together"));
-    }
-}
-
 } // namespace
 
 
@@ -122,24 +103,6 @@ ConZonotope::ConZonotope(Tensor c, Tensor G, Polytope F)
 ConZonotope::ConZonotope(const Tensor &c, const Tensor &G)
     : ConZonotope(c, G, zeros_block(G, 0, G.shape()[G.ndim() - 2]),
                   zeros_block(G, 0, 1).squeeze(-1)) {}
-
-ConZonotope ConZonotope::from_matrix(const Tensor &Z, const std::optional<Tensor> &A,
-                                     const std::optional<Tensor> &b) {
-    // check inputs
-    InputChecks checks;
-    if (checks.on()) {
-        aux_check_inputs(Z, A, b);
-    }
-
-    // 1. center and generators
-    const Tensor c = Z.slice(-1, 0, 1).squeeze(-1), G = Z.slice(-1, 1, Z.shape().back());
-    // 2. the stored parts keep the batch shape of the center
-    if (A) {
-        return {c, G.matrix_transpose(), *A, *b};
-    }
-    // 3. the set
-    return {c, G.matrix_transpose()};
-}
 
 } // namespace cora::sets
 

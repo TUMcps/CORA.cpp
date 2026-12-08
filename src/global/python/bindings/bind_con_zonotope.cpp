@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   30-November-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -88,20 +88,6 @@ void bind_con_zonotope(py::module_ &m) {
              docs::ConZonotope_ConZonotope_3)
         .def(py::init<const ZonoBundle &>(), py::arg("zB"), docs::ConZonotope_ConZonotope_6)
         .def(py::init<const Interval &>(), py::arg("I"), docs::ConZonotope_ConZonotope_7)
-        .def_static(
-            "from_matrix",
-            [](const py::object &Z, const py::object &A, const py::object &b) {
-                if (A.is_none() != b.is_none()) {
-                    CORA_FAIL(Error::wrong_input_in_constructor,
-                              "ConZonotope: give the constraint matrix and the offset together");
-                }
-                return ConZonotope::from_matrix(
-                    tensor_of(Z, "Z"),
-                    A.is_none() ? std::nullopt : std::optional<Tensor>(tensor_of(A, "A")),
-                    b.is_none() ? std::nullopt : std::optional<Tensor>(point_of(b, "b")));
-            },
-            py::arg("Z"), py::arg("A") = py::none(), py::arg("b") = py::none(),
-            docs::ConZonotope_from_matrix)
         // the empty set is a constrained zonotope without generators
         .def_static("empty", &ConZonotope::empty, py::arg("n"), docs::ConZonotope_empty)
         // the stored data, one generator per row

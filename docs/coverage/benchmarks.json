@@ -3162,7 +3162,7 @@
     "src/cont_set/cont_set/empty_mask.cpp": [116, 117, 119],
     "src/cont_set/cont_set/interval.cpp": [34, 35, 37],
     "src/cont_set/interval/center.cpp": [34, 35, 36, 37, 38, 39, 40, 43, 44, 45],
-    "src/cont_set/interval/from_matrix.cpp": [34, 35, 36],
+    "src/cont_set/interval/from_matrix_bounds.cpp": [34, 35, 36],
     "src/cont_set/interval/interval.cpp": [47, 49, 50, 53, 54, 55, 56, 58, 60, 68, 72],
     "src/cont_set/interval/linear_map.cpp": [36, 37, 38, 43, 44, 45],
     "src/cont_set/interval/operators.cpp": [58],

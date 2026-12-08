@@ -60,7 +60,7 @@ Interval Interval::triu(int64_t K) const {
     }
 
     // 1. the upper triangle
-    return from_matrix(inf_matrix().triu(K), sup_matrix().triu(K));
+    return from_matrix_bounds(inf_matrix().triu(K), sup_matrix().triu(K));
 }
 
 } // namespace cora::sets

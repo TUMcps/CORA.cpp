@@ -60,7 +60,7 @@ Interval Interval::tril(int64_t K) const {
     }
 
     // 1. the lower triangle
-    return from_matrix(inf_matrix().tril(K), sup_matrix().tril(K));
+    return from_matrix_bounds(inf_matrix().tril(K), sup_matrix().tril(K));
 }
 
 } // namespace cora::sets

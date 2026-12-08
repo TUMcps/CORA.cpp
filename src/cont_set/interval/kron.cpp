@@ -80,7 +80,7 @@ Interval Interval::kron(const Interval &I2) const {
     const Interval K = Interval::matrix(c1.minimum(c2).minimum(c3.minimum(c4)),
                                         c1.maximum(c2).maximum(c3.maximum(c4)));
     // 4. two boxes (columns) give a box
-    return elem_rank_ == 1 && I2.elem_rank_ == 1 ? from_matrix(K.inf_, K.sup_) : K;
+    return elem_rank_ == 1 && I2.elem_rank_ == 1 ? from_matrix_bounds(K.inf_, K.sup_) : K;
 }
 
 Interval Interval::kron(const Tensor &B) const {

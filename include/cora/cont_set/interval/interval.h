@@ -621,7 +621,7 @@ class Interval : public ContSet {
 
     /// The result of a matrix operation on matrix bounds (..., r, c): a box again if this one is a
     /// box and c is 1, else an interval matrix; the empty members of this one.
-    Interval from_matrix(Tensor inf, Tensor sup) const;
+    Interval from_matrix_bounds(Tensor inf, Tensor sup) const;
 };
 
 
