@@ -1,15 +1,20 @@
-// kron - the kron of Tensor
+// kron - the Kronecker product of two matrices
+//
+// Entry (i p + k, j q + l) is T(i, j) o(k, l). The batch axes of T and o broadcast. The operands
+// must share backend, device and dtype; fewer than two axes raises Error::dimension_mismatch. The
+// portable default derived::kron runs on every backend; the products are exact.
 //
 // Syntax:
-//           res = T.kron(o);
+//           K = T.kron(o);
 //
 // Inputs:
-//           o - a Tensor
+//           T - matrices (..., n, m)
+//           o - matrices (..., p, q); its batch broadcasts with that of T
 //
 // Outputs:
-//           res - a Tensor
+//           K - the Kronecker products (..., n*p, m*q)
 //
-// See also: tensor
+// See also: derived_kron, matmul
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026

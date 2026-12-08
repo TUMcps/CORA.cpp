@@ -1,17 +1,23 @@
-// derived_conv2d - the conv2d of derived
+// derived_conv2d - the portable 2-D convolution: patches times the kernel matrix
+//
+// The default of Tensor::conv2d for eigen and lean (libtorch has its own). The input and a zero for
+// the padding are gathered into the patches of every output pixel (N, C kh kw, Ho Wo), and the
+// kernel as a matrix (O, C kh kw), zero between the groups, multiplies them. The sums are those of
+// matmul. The shapes are checked by Tensor::conv2d.
 //
 // Syntax:
-//           res = T.derived_conv2d(x, kernel, spec);
+//           Y = derived::conv2d(X, kernel, spec);
 //
 // Inputs:
-//           x - a Tensor
-//           kernel - a Tensor
-//           spec - a Tensor::ConvSpec
+//           X - images (N, C, H, W)
+//           kernel - the convolution kernel (O, C / groups, kh, kw)
+//           spec - the strides and the dilations as (height, width), the padding as (top, left,
+//             bottom, right) and the groups
 //
 // Outputs:
-//           res - a Tensor
+//           Y - the convolved images (N, O, Ho, Wo)
 //
-// See also: tensor
+// See also: conv2d, derived_conv_lists, derived_conv_transpose2d
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

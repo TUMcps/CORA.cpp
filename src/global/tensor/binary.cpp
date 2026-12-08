@@ -1,16 +1,25 @@
-// binary - the binary of Tensor
+// binary - an elementwise operation of two tensors
+//
+// The private step behind add, subtract, multiply, divide, pow, maximum, minimum, remainder, atan2
+// and the comparisons (a + b, a.add(b), a.less(b), ...): applies the operation entry by entry, the
+// shapes broadcast as in NumPy: from the last axis, a size of 1 or a missing leading axis repeats.
+// A comparison gives 1 where it holds, else 0, in the dtype of the operands, and carries no
+// gradient. If the left operand is an rvalue that nobody else holds, an arithmetic operation (not a
+// comparison) overwrites its memory when the backend can. The operands must share backend, device
+// and dtype, else Error::wrong_value names both.
 //
 // Syntax:
-//           res = T.binary(op, o);
+//           R = T.binary(op, o);
 //
 // Inputs:
-//           op - a Binary
-//           o - a Tensor
+//           T - the first operand (..., n, m) of any shape
+//           op - the operation, one of Tensor::Binary
+//           o - the second operand (..., n, m), a shape that broadcasts with T
 //
 // Outputs:
-//           res - a Tensor
+//           R - the result (..., n, m), the broadcast shape of T and o
 //
-// See also: tensor
+// See also: scalar_op, unary, tensor
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026

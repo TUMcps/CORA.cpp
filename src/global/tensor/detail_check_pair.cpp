@@ -1,17 +1,18 @@
-// detail_check_pair - the check_pair of detail
+// detail_check_pair - whether two tensors share backend, device and dtype
+//
+// Always on, whether the input checks are on or not: operands of two backends would be read as the
+// wrong type. An undefined tensor or a difference raises Error::wrong_value; the message names the
+// first difference of each (the backend, else the device, else the dtype).
 //
 // Syntax:
-//           T.detail_check_pair(a, b, op);
+//           detail::check_pair(a, b, op);
 //
 // Inputs:
-//           a - a Tensor
-//           b - a Tensor
-//           op - a char
+//           a - the first tensor
+//           b - the second tensor
+//           op - the name of the operation that is named in the error
 //
-// Outputs:
-//           -
-//
-// See also: tensor
+// See also: axis_of, tensor
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026

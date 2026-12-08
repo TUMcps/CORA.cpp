@@ -1,15 +1,18 @@
-// sigmoid - the sigmoid of Tensor
+// sigmoid - the logistic function of each entry
+//
+// 1 / (1 + e^-x), formed as the reciprocal of one plus the exponential of -x, so a large negative x
+// gives 0 and not NaN. The result has the shape of T; the backends agree within 4 ulp (ops.def).
 //
 // Syntax:
-//           res = T.sigmoid();
+//           S = T.sigmoid();
 //
 // Inputs:
-//           -
+//           T - a tensor of any shape
 //
 // Outputs:
-//           res - a Tensor
+//           S - the values in (0, 1), the shape of T
 //
-// See also: tensor
+// See also: softmax, exp
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

@@ -1,15 +1,26 @@
-// derived_expm - the expm of derived
+// derived_expm - the portable matrix exponential: scaling and squaring with a Pade approximant
+//
+// The default of Tensor::expm; no built-in backend uses it (eigen calls Eigen's exp(), libtorch
+// matrix_exp, lean has none), the tests compare them with it. With s the least integer such that
+// the 1-norm of A over 2^s is at most 5.3719 (theta_13), the approximant of degree 13 of Higham's
+// method, (V - U)^-1 (V + U) of A / 2^s, is squared s times. One s serves the whole batch: that of
+// its largest 1-norm. A matrix that is not square raises Error::dimension_mismatch. The result has
+// the dtype of A.
 //
 // Syntax:
-//           res = T.derived_expm(A);
+//           E = derived::expm(A);
 //
 // Inputs:
-//           A - a Tensor
+//           A - square matrices (..., n, n)
 //
 // Outputs:
-//           res - a Tensor
+//           E - the matrix exponentials e^A (..., n, n)
 //
-// See also: tensor
+// See also: expm, solve, matmul
+//
+// References:
+//    [1] N. J. Higham. "The scaling and squaring method for the matrix exponential revisited", SIAM
+//        J. Matrix Anal. Appl. 26(4), 2005, pp. 1179-1193.
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

@@ -14,12 +14,39 @@
 // and immutable to users; an operation on an rvalue tensor that alone owns its memory may reuse it.
 //
 // Syntax:
-//           cora::BackendScope scope("torch");   one of "eigen", "torch", "torch:cuda", "lean"
-//           cora::Tensor A({{0, 1}, {-1, 0}});   built on that backend
+//           T = Tensor({x1, x2, ...});
+//           T = Tensor({{x11, x12, ...}, {x21, x22, ...}});
+//           T = Tensor::from_data(data, shape);
+//           T = Tensor::from_data(data, shape, device);
+//           T = Tensor::from_data(data, shape, device, dtype);
+//           T = Tensor::zeros(shape);
+//           T = Tensor::ones(shape);
+//           T = Tensor::eye(n);
+//           T = Tensor::like(other, data, shape);
+//           BackendScope scope(spec);
+//
+// Inputs:
+//           x - an entry of a vector (n), x1, x2, ... in a list
+//           row - the entries of one row of a matrix (n, m), in braces
+//           data - the entries as host numbers, row-major
+//           shape - the sizes of the axes, the product is the number of entries
+//           device - the device: "cpu", "gpu" or "cuda:1"; default the backend's own device
+//           dtype - the number type, DType::float64 (default) or DType::float32
+//           n - the size of the identity
+//           other - a tensor whose backend, device and dtype the new one takes
+//           spec - the backend that new tensors are made on within the scope:
+//             "eigen" (default)   the Eigen library on the CPU
+//             "lean"              the reference backend of the CORALean oracle
+//             "torch"             libtorch on the CPU, in a build with libtorch
+//             "torch:cuda"        libtorch on CUDA device 0, "torch:cuda:<i>" device i
+//
+// Outputs:
+//           T - a tensor (..., n, m) of the shape given; a vector is (n), a matrix is (n, m)
 //
 // Layout:
-//           row-major, the last two axes are the matrix (..., rows, cols); a vector is a column
-//           (n, 1). Leading axes are batches on every backend and broadcast as in numpy.
+//           row-major, the last two axes are the matrix (..., rows, cols); in a matrix operation a
+//           vector is a column (n, 1). Leading axes are batches on every backend and broadcast as
+//           in numpy.
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
@@ -1123,8 +1150,8 @@ class Tensor {
     /// The convolution (cross-correlation) of (N, C, H, W) with the kernel (O, C / groups, kh,
     /// kw): (N, O, Ho, Wo), Ho = (H + top + bottom - dilation (kh - 1) - 1) / stride + 1.
     Tensor conv2d(const Tensor &kernel, const ConvSpec &spec = ConvSpec()) const;
-    /// The transpose of that convolution (its adjoint: the map of the rows of Lambda): (N, O, Ho,
-    /// Wo) back to (N, C, H, W) for the convolution's input `size` (H, W).
+    /// The transpose of that convolution (its adjoint): (N, O, Ho, Wo) back to (N, C, H, W) for the
+    /// convolution's input `size` (H, W).
     Tensor conv_transpose2d(const Tensor &kernel, const std::array<int64_t, 2> &size,
                             const ConvSpec &spec = ConvSpec()) const;
     /// The 1, 2, inf or Frobenius norm of (..., n, m), as (..., 1, 1).
@@ -1139,18 +1166,17 @@ class Tensor {
     /// (..., m, n), one per row: c M' and G M' for M (..., k, n).
     static std::pair<Tensor, Tensor> zonotope_linear_map(const Tensor &M, const Tensor &c,
                                                          const Tensor &G);
-    /// The map of (c, G) (as above) by the interval matrix [inf, sup], CORALean's
-    /// mtimesIntervalMat: T c and the rows [G T'; diag(R (|c| + sum|G|))], T = (inf + sup) / 2,
-    /// R the larger of |inf - T|, |sup - T|.
+    /// The map of (c, G) (as above) by the interval matrix [inf, sup]: T c and the rows
+    /// [G T'; diag(R (|c| + sum|G|))], T = (inf + sup) / 2, R the larger of |inf - T|, |sup - T|.
     static std::pair<Tensor, Tensor> zonotope_interval_map(const Tensor &inf, const Tensor &sup,
                                                            const Tensor &c, const Tensor &G);
-    /// CORA's linComb of (c1, G1) and (c2, G2) of one shape (centers (..., n), generators (..., m,
-    /// n)): (c1 + c2) / 2 and the rows [(G1 + G2) / 2; (G1 - G2) / 2; (c1 - c2) / 2].
+    /// The linear combination of (c1, G1) and (c2, G2) of one shape (centers (..., n), generators
+    /// (..., m, n)): (c1 + c2) / 2 and the rows [(G1 + G2) / 2; (G1 - G2) / 2; (c1 - c2) / 2].
     static std::pair<Tensor, Tensor> zonotope_linear_combination(const Tensor &c1, const Tensor &G1,
                                                                  const Tensor &c2,
                                                                  const Tensor &G2);
-    /// The bounds of I M, I = [inf, sup] an interval matrix: CORA's mtimes, each entry the sum
-    /// over k of the smaller and the larger of inf_ik m_kj and sup_ik m_kj.
+    /// The bounds of I M, I = [inf, sup] an interval matrix: each entry the sum over k of the
+    /// smaller and the larger of inf_ik m_kj and sup_ik m_kj.
     static std::pair<Tensor, Tensor> interval_matmul(const Tensor &inf, const Tensor &sup,
                                                      const Tensor &M);
     /// The bounds of M I: interval_matmul with the point matrix on the left.

@@ -1,15 +1,20 @@
-// pinv - the pinv of Tensor
+// pinv - the pseudo-inverse of matrices
+//
+// With the reduced SVD A = U diag(s) V^T, the matrix V diag(1/s) U^T over the singular values that
+// exceed max(n, m) eps times the largest of their matrix, eps the machine epsilon of the dtype; the
+// others count as zero (their reciprocal is not formed, so no infinity meets a gradient). The signs
+// of U and V cancel. The backends agree up to the rounding of a matrix norm (ops.def).
 //
 // Syntax:
-//           res = T.pinv();
+//           X = A.pinv();
 //
 // Inputs:
-//           -
+//           A - matrices (..., n, m)
 //
 // Outputs:
-//           res - a Tensor
+//           X - the pseudo-inverses (..., m, n)
 //
-// See also: tensor
+// See also: svd, lstsq, inv
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

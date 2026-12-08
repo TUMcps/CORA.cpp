@@ -1,15 +1,16 @@
-// item - the item of Tensor
+// item - the value of a tensor of one entry
 //
 // Syntax:
-//           res = T.item();
+//           x = T.item();
 //
 // Inputs:
-//           -
+//           T - a tensor of any shape with one entry; any other number of entries raises
+//             Error::wrong_value
 //
 // Outputs:
-//           res - a double
+//           x - the entry, as a double on the host
 //
-// See also: tensor
+// See also: data, tensor
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026

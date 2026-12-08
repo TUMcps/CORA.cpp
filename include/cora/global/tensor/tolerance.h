@@ -59,9 +59,9 @@ inline double least_normal(DType dtype) noexcept {
 /// The machine epsilon of double, for scalar code.
 inline double machine_eps() noexcept { return machine_eps(DType::float64); }
 
-/// 100 machine epsilons of dtype: CORA's contains default, which absorbs the rounding of the
-/// few operations between a set and its scaled copy (contains(Z, 1.0*Z) holds); float32 gets
-/// the same multiple of its own, larger epsilon.
+/// 100 machine epsilons of dtype: the default tolerance of contains, which absorbs the rounding
+/// of the few operations between a set and its scaled copy (contains(Z, 1.0*Z) holds); float32
+/// gets the same multiple of its own, larger epsilon.
 inline double default_tol(DType dtype) noexcept { return 100 * machine_eps(dtype); }
 
 /// The tolerance on this thread without an argument: its innermost ToleranceScope, else the
@@ -142,10 +142,10 @@ inline constexpr double kOdeRelTol = 1e-3; ///< relative tolerance of the step c
 inline constexpr double kOdeAbsTol = 1e-6; ///< absolute tolerance of the step control (ode45)
 inline constexpr double kActivationFitTol = 1e-4;  ///< error of an activation's fit: grid slack
 inline constexpr double kRidgeLambda = 1e-3;       ///< ridge regression of an activation's fit
-inline constexpr double kSensitivityFloor = 1e-6;  ///< verify: CORA's floor of a sensitivity
+inline constexpr double kSensitivityFloor = 1e-6;  ///< verify: the floor of a sensitivity
 inline constexpr double kFradSmoothing = 1e-12;    ///< verify: keeps the F-radius's root smooth
 inline constexpr double kAdamEpsilon = 1e-8;       ///< verify: Adam's floor of the step's root
-inline constexpr double kHeuristicGradient = 1e-3; ///< verify: CORA's offset of a gradient score
+inline constexpr double kHeuristicGradient = 1e-3; ///< verify: the offset of a gradient score
 inline constexpr double kVerifiedMargin = 1e-4;    ///< verify: float32 network vs float64 enclosure
 inline constexpr double kFoldedMargin = 1e-5;      ///< verify: a folded property's margin (mscn)
 inline constexpr double kFoldedMarginTight = 1e-6; ///< verify: nn4sys' folded margin (float64)
@@ -199,8 +199,8 @@ inline constexpr double kPolytopeVertexInside = 1e-8; ///< polytope: a vertex ma
 inline constexpr double kPolytopeVertexMerge = 1e-9;  ///< polytope: vertices this close are one
 inline constexpr double kPolytopeFacet = 1e-9; ///< polytope: a point this close is on a facet
 inline constexpr double kPolytopeNnls = 1e-10; ///< polytope: nonnegative least squares stops here
-inline constexpr double kPolytopeHausdorff = 1e-10; ///< polytope: CORA's tol for equal sets
-inline constexpr double kPolytopeSum = 1e-10; ///< polytope plus: CORA's tol for R^n, empty, origin
+inline constexpr double kPolytopeHausdorff = 1e-10; ///< polytope: tolerance for equal sets
+inline constexpr double kPolytopeSum = 1e-10; ///< polytope plus: tolerance for R^n, empty, origin
 /// Polytope project: the tolerance of the compaction per step.
 inline constexpr double kPolytopeProject = 1e-12;
 inline constexpr double kPolytopeCompact = 1e-9; ///< polytope minkDiff in 1D: tol of its compaction
@@ -208,7 +208,7 @@ inline constexpr double kPolytopeCompact = 1e-9; ///< polytope minkDiff in 1D: t
 inline constexpr double kPolytopeMeet = 1e-6;
 inline constexpr double kPolytopeFullDim = 1e-9;  ///< polytope isFullDim: an inradius below is zero
 inline constexpr double kPolytopeSubspace = 1e-8; ///< polytope isFullDim: a step below is zero
-inline constexpr double kPolytopeDistance = 1e-12;   ///< polytope distance: CORA's tol for meeting
+inline constexpr double kPolytopeDistance = 1e-12;   ///< polytope distance: tolerance for meeting
 inline constexpr double kPolytopeZeroMatrix = 1e-12; ///< polytope mtimes: a matrix below is zero
 inline constexpr double kFixedFactor = 1e-9;  ///< a factor whose range is this narrow is fixed
 inline constexpr double kBoundTighter = 1e-8; ///< Fourier-Motzkin: bounds that move less end it
@@ -225,22 +225,22 @@ inline constexpr double kVerticesPoint = 1e-8; ///< vertices of a capsule: a poi
 
 // Hybrid automata ---------------------------------------------------------------------------------
 
-inline constexpr double kGuardHyperplane = 1e-12; ///< CORA's tol: a guard that is a hyperplane
-inline constexpr double kGuardMeet = 1e-8; ///< CORA's tol: a set that meets a guard or invariant
-inline constexpr double kGuardContains = 1e-6; ///< CORA's tol: a set inside a halfspace of a guard
-inline constexpr double kGuardTimePoint = 1e-10; ///< CORA's tol: a time-point set on the hyperplane
-inline constexpr double kGuardFlat = 1e-12;      ///< zonoGirard: CORA's bounds this close are one
-/// CORA's 100 eps: a center this close to a guard is inside.
+inline constexpr double kGuardHyperplane = 1e-12; ///< a guard is a hyperplane within this
+inline constexpr double kGuardMeet = 1e-8;        ///< a set meets a guard or invariant within this
+inline constexpr double kGuardContains = 1e-6; ///< a set inside a halfspace of a guard within this
+inline constexpr double kGuardTimePoint = 1e-10; ///< a time-point set on the hyperplane
+inline constexpr double kGuardFlat = 1e-12;      ///< zonoGirard: bounds this close are one
+/// 100 eps: a center this close to a guard is inside.
 inline constexpr double kGuardSide = 100 * std::numeric_limits<double>::epsilon();
 
 
 // Conformance and identification ------------------------------------------------------------------
 
-inline constexpr double kConformRobustness = 1e-9; ///< CORA's cs.robustness: margin of containment
-inline constexpr double kSamplingMatch = 1e-6;     ///< CORA's tol: a test case's sampling time
+inline constexpr double kConformRobustness = 1e-9; ///< conform: default margin of every containment
+inline constexpr double kSamplingMatch = 1e-6;     ///< sampling times this close are the same
 inline constexpr double kLevenbergStart = 1e-3;    ///< Levenberg-Marquardt: the first damping
 inline constexpr double kLevenbergStop = 1e-12; ///< Levenberg-Marquardt: a relative gain that stops
-/// CORA's linearARX: a coefficient of poly(A) below this is zero.
+/// linearARX: a coefficient of poly(A) below this is zero.
 inline constexpr double kCharacteristicZero = 1e4 * std::numeric_limits<double>::epsilon();
 
 

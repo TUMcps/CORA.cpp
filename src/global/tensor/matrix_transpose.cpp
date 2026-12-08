@@ -1,15 +1,18 @@
-// matrix_transpose - the matrix_transpose of Tensor
+// matrix_transpose - the transpose of matrices
+//
+// Swaps the last two axes; the batch axes stay. A tensor of fewer than two axes raises
+// Error::dimension_mismatch.
 //
 // Syntax:
-//           res = T.matrix_transpose();
+//           At = A.matrix_transpose();
 //
 // Inputs:
-//           -
+//           A - matrices (..., n, m)
 //
 // Outputs:
-//           res - a Tensor
+//           At - the transposed matrices (..., m, n)
 //
-// See also: tensor
+// See also: permute_dims, matmul
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

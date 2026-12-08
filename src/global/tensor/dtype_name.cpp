@@ -1,13 +1,13 @@
-// dtype_name - the dtype_name of Tensor
+// dtype_name - the name of a number type
 //
 // Syntax:
-//           res = dtype_name(dtype);
+//           name = dtype_name(dtype);
 //
 // Inputs:
-//           dtype - a DType
+//           dtype - the number type of the entries, DType::float64 or DType::float32
 //
 // Outputs:
-//           res - a char
+//           name - "float64" or "float32"
 //
 // See also: tensor
 

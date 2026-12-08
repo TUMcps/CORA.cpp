@@ -1,18 +1,25 @@
-// argsort - the argsort of Tensor
+// argsort - the indices that sort a tensor along an axis
+//
+// Per line along the axis, the positions of its entries in sorted order. The sort is stable: equal
+// entries keep their order, also when descending. The indices are held in the dtype of T and have
+// the shape of T. A tensor that needs gradients is detached first, with a warning once per process
+// (Error::not_supported under GradientsScope); the backends agree exactly.
 //
 // Syntax:
-//           res = T.argsort();
-//           res = T.argsort(axis);
-//           res = T.argsort(axis, descending);
+//           idx = T.argsort();
+//           idx = T.argsort(axis);
+//           idx = T.argsort(axis, descending);
 //
 // Inputs:
-//           axis - a int
-//           descending - a bool
+//           T - a tensor (..., n, ...) of any shape
+//           axis - the axis, negative counts from the end; default -1; outside the axes raises
+//             Error::wrong_value
+//           descending - whether the largest entry comes first; default false
 //
 // Outputs:
-//           res - a Tensor
+//           idx - the indices (..., n, ...), the shape of T
 //
-// See also: tensor
+// See also: sort, topk, take_along_axis
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026

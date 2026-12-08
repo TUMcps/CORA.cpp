@@ -13,6 +13,7 @@
 // Reviewed:      ---
 
 // CORA.cpp only: the fused Tensor primitives replace MATLAB's vectorised expressions.
+// CORALean: ContSet/Zonotope/Float/Operations/MtimesIntervalMat.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -181,7 +182,7 @@ std::pair<Tensor, Tensor> derived::zonotope_linear_map(const Tensor &M, const Te
     return {c.expand_dims(-2).matmul(Mt).squeeze(-2), G.matmul(Mt)}; // c as a row (..., 1, n)
 }
 
-// T maps the zonotope; the box is R (|c| + sum|G|), R = max(|inf - T|, |sup - T|), as CORALean.
+// T maps the zonotope; the box is R (|c| + sum|G|), R = max(|inf - T|, |sup - T|).
 std::pair<Tensor, Tensor> derived::zonotope_interval_map(const Tensor &inf, const Tensor &sup,
                                                          const Tensor &c, const Tensor &G) {
     // 1. the midpoint of the interval matrix

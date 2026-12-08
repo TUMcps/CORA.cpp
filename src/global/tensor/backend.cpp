@@ -1,16 +1,28 @@
-// backend - the backend of Tensor
+// backend - the backend of a spec, the backend of this thread, and the process default
+//
+// A backend makes the tensors of one library from host numbers. A spec is name[:device][,option]...
+// with the names "eigen", "lean" and, in a build with libtorch, "torch"; the torch device is "cpu"
+// (default), "cuda" or "cuda:1". The same spec returns the same backend object, made on first use.
+// Without a spec, the backend of the innermost BackendScope of this thread applies, else the
+// process default: set_default_backend, initially $CORACPP_BACKEND, else "eigen". A torch spec may
+// end in ",custom_backward" (the hand-written backward of expm) or ",tf32" (TensorFloat-32 products
+// on CUDA).
 //
 // Syntax:
-//           res = backend(spec);
-//           res = backend();
+//           chosen = backend(spec);
+//           chosen = backend();
 //
 // Inputs:
-//           spec - a std::string
+//           spec - the backend; an unknown name, option or device raises Error::wrong_value:
+//             "eigen" (default)   the Eigen library on the CPU, no device or option
+//             "lean"              the reference backend, float64 on the CPU, in the oracle's order
+//             "torch"             libtorch on the CPU, only in a build with libtorch
+//             "torch:cuda"        libtorch on CUDA device 0; "torch:cuda:<i>" device i
 //
 // Outputs:
-//           res - a Tensor::Backend
+//           chosen - the backend that makes tensors from host numbers
 //
-// See also: tensor
+// See also: set_default_backend, BackendScope, tensor
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
@@ -82,7 +94,7 @@ std::shared_ptr<const Tensor::Backend> aux_make_backend(const std::string &spec)
         }
         return eigen_backend();
     }
-    // The reference backend of the CORALean oracle.
+    // The reference backend: float64 on the CPU, in the order of operations of the oracle.
     if (name == "lean") {
         if (colon != std::string::npos || !option.empty()) {
             CORA_FAIL(Error::wrong_value, "the lean backend has no device or options: use 'lean'");

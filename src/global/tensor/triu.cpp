@@ -1,16 +1,21 @@
-// triu - the triu of Tensor
+// triu - the upper triangle of matrices
+//
+// Keeps the entries (i, j) with j - i >= k and sets the others to 0: k = 0 is the main diagonal and
+// above, a negative k adds lower diagonals. The batch axes stay. A tensor of fewer than two axes
+// raises Error::wrong_value (its axis -2 does not exist).
 //
 // Syntax:
-//           res = T.triu();
-//           res = T.triu(k);
+//           U = A.triu();
+//           U = A.triu(k);
 //
 // Inputs:
-//           k - a int64_t
+//           A - matrices (..., n, m)
+//           k - the diagonal: 0 the main one, positive above, negative below; default 0
 //
 // Outputs:
-//           res - a Tensor
+//           U - the upper triangles (..., n, m)
 //
-// See also: tensor
+// See also: tril, diagonal
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

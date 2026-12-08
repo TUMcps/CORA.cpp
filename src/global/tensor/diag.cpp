@@ -1,15 +1,20 @@
-// diag - the diag of Tensor
+// diag - the diagonal matrices of columns
+//
+// The column's entry i stands at (i, i) of its matrix, zeros elsewhere; the batch axes stay. A
+// tensor that is no column (fewer than two axes, or a last axis other than 1) raises
+// Error::dimension_mismatch. libtorch uses diag_embed; eigen and lean put the entries on the
+// diagonal. The backends agree exactly.
 //
 // Syntax:
-//           res = T.diag();
+//           D = v.diag();
 //
 // Inputs:
-//           -
+//           v - columns (..., n, 1)
 //
 // Outputs:
-//           res - a Tensor
+//           D - the diagonal matrices (..., n, n)
 //
-// See also: tensor
+// See also: diagonal, eye_like, tensor
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026

@@ -1,15 +1,21 @@
-// set_default_backend - the set_default_backend of Tensor
+// set_default_backend - the backend for new tensors of threads without a BackendScope
+//
+// New tensors made from numbers (Tensor({{1, 2}}), Tensor::zeros) use it; existing tensors keep
+// their own backend, and a tensor made like another follows that one. Initially it is
+// $CORACPP_BACKEND, else "eigen". An unknown spec raises Error::wrong_value. The store is atomic:
+// threads may call it.
 //
 // Syntax:
 //           set_default_backend(spec);
 //
 // Inputs:
-//           spec - a std::string
+//           spec - the backend, as backend() takes it:
+//             "eigen" (default)   the Eigen library on the CPU
+//             "lean"              the reference backend of the CORALean oracle
+//             "torch"             libtorch on the CPU, in a build with libtorch
+//             "torch:cuda"        libtorch on CUDA device 0, "torch:cuda:<i>" device i
 //
-// Outputs:
-//           -
-//
-// See also: tensor
+// See also: backend, BackendScope
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026

@@ -1,16 +1,21 @@
-// derived_kron - the kron of derived
+// derived_kron - the portable Kronecker product of two matrices
+//
+// The default of Tensor::kron, used by every built-in backend: entry (i p + k, j q + l) of the
+// product is A(i, j) B(k, l), made by multiplying A as (n, 1, m, 1) with B as (1, p, 1, q) and
+// reshaping. The batch axes of A and B broadcast. A tensor of fewer than two axes raises
+// Error::dimension_mismatch.
 //
 // Syntax:
-//           res = T.derived_kron(A, B);
+//           K = derived::kron(A, B);
 //
 // Inputs:
-//           A - a Tensor
-//           B - a Tensor
+//           A - matrices (..., n, m)
+//           B - matrices (..., p, q); its batch broadcasts with that of A
 //
 // Outputs:
-//           res - a Tensor
+//           K - the Kronecker products (..., n*p, m*q)
 //
-// See also: tensor
+// See also: kron
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

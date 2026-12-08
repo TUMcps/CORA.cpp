@@ -1,19 +1,26 @@
-// topk - the topk of Tensor
+// topk - the k largest or smallest entries along an axis
+//
+// Per line, the first k entries in sorted order (descending for the largest) and their positions.
+// The order is stable, so equal entries are taken in index order. k outside 0 to the size of the
+// axis raises Error::wrong_value. The indices are held in the dtype of T; the backends agree
+// exactly.
 //
 // Syntax:
-//           res = T.topk(k);
-//           res = T.topk(k, axis);
-//           res = T.topk(k, axis, largest);
+//           [values, indices] = T.topk(k);
+//           [values, indices] = T.topk(k, axis);
+//           [values, indices] = T.topk(k, axis, largest);
 //
 // Inputs:
-//           k - a int64_t
-//           axis - a int
-//           largest - a bool
+//           T - a tensor (..., n, ...) of any shape
+//           k - the number of entries, 0 to n
+//           axis - the axis, negative counts from the end; default -1
+//           largest - whether the largest entries are taken, else the smallest; default true
 //
 // Outputs:
-//           res - a std::pair<Tensor, Tensor>
+//           values - the k entries (..., k, ...), sorted
+//           indices - their positions along the axis (..., k, ...)
 //
-// See also: tensor
+// See also: sort, argsort, derived_topk
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026

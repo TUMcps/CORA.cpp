@@ -1,17 +1,29 @@
-// conv2d - the conv2d of Tensor
+// conv2d - the 2-D convolution of a batch of images with a kernel
+//
+// The cross-correlation as ONNX's Conv, with zero padding: for the output pixel (oh, ow) of image n
+// and output channel o, the sum over the group's channels c and the kernel offsets (a, b) of the
+// input at (oh stride_h - top + a dilation_h, ow stride_w - left + b dilation_w), times the kernel
+// entry. The output has Ho = (H + top + bottom - dilation_h (kh - 1) - 1) / stride_h + 1 rows
+// (rounded down), and Wo columns likewise. A wrong shape, a stride, dilation or group below 1, a
+// negative padding or an output without a pixel raises Error::dimension_mismatch. The operands must
+// share backend, device and dtype. libtorch calls its own convolution; eigen and lean gather the
+// patches and multiply.
 //
 // Syntax:
-//           res = T.conv2d(kernel);
-//           res = T.conv2d(kernel, spec);
+//           Y = X.conv2d(kernel);
+//           Y = X.conv2d(kernel, spec);
 //
 // Inputs:
-//           kernel - a Tensor
-//           spec - a ConvSpec
+//           X - images (N, C, H, W)
+//           kernel - the convolution kernel (O, C / groups, kh, kw)
+//           spec - the strides and the dilations as (height, width), the padding as (top, left,
+//             bottom, right) and the groups; default: strides and dilations 1, no padding, one
+//             group
 //
 // Outputs:
-//           res - a Tensor
+//           Y - the convolved images (N, O, Ho, Wo)
 //
-// See also: tensor
+// See also: conv_transpose2d, matmul
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026

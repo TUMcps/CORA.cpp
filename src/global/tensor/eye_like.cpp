@@ -1,16 +1,21 @@
-// eye_like - the eye_like of Tensor
+// eye_like - the identity matrix, in the type and on the device of a tensor
+//
+// An identity is 1 where the row index equals the column index, else 0, held as the dtype and on
+// the backend and device of the tensor it is made like.
 //
 // Syntax:
-//           res = T.eye_like(n);
-//           res = T.eye_like();
+//           I = T.eye_like(n);
+//           I = T.eye_like();
 //
 // Inputs:
-//           n - a int64_t
+//           T - a tensor of any shape; with no size given, its last two axes (..., n, m) decide
+//           n - the size of the identity
 //
 // Outputs:
-//           res - a Tensor
+//           I - the identity (n, n), or one identity (..., n, m) per matrix of T, a rectangular one
+//             with ones on the diagonal
 //
-// See also: tensor
+// See also: zeros_like, diag, tensor
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026

@@ -1,15 +1,18 @@
-// inv - the inv of Tensor
+// inv - the inverse of square matrices
+//
+// Solves A X = I with the identity of the size of A, so the sums and the failures are those of
+// solve (eigen and lean raise Error::dimension_mismatch for a matrix that is not square).
 //
 // Syntax:
-//           res = T.inv();
+//           X = A.inv();
 //
 // Inputs:
-//           -
+//           A - invertible matrices (..., n, n)
 //
 // Outputs:
-//           res - a Tensor
+//           X - the inverses (..., n, n)
 //
-// See also: tensor
+// See also: solve, pinv, lstsq
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

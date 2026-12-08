@@ -1,16 +1,22 @@
-// take_along_axis - the take_along_axis of Tensor
+// take_along_axis - one entry per position, at an index given for that position
+//
+// Entry (i, j, ...) of the result is the entry of T at the same position, with the index along the
+// axis replaced by idx(i, j, ...). The other axes of idx broadcast against those of T. An index
+// outside the axis raises Error::wrong_value, as does an idx of another rank than T. The indices
+// share backend, device and dtype with T and carry no gradient.
 //
 // Syntax:
-//           res = T.take_along_axis(idx, axis);
+//           R = T.take_along_axis(idx, axis);
 //
 // Inputs:
-//           idx - a Tensor
-//           axis - a int
+//           T - a tensor (..., n, ...) of any shape
+//           idx - the positions along the axis (..., k, ...), integer values, of the rank of T
+//           axis - the axis, negative counts from the end
 //
 // Outputs:
-//           res - a Tensor
+//           R - the entries (..., k, ...), of the shape of idx broadcast with T
 //
-// See also: tensor
+// See also: take, argsort, sort
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026

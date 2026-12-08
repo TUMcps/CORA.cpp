@@ -1,16 +1,21 @@
-// matrix_norm - the matrix_norm of Tensor
+// matrix_norm - the norm of matrices, the default of a backend
+//
+// The default of Tensor::matrix_norm is derived::matrix_norm: the 1-norm, the 2-norm (the largest
+// singular value), the infinity norm or the Frobenius norm; libtorch overrides it with
+// linalg_matrix_norm. A tensor of fewer than two axes raises Error::dimension_mismatch.
 //
 // Syntax:
-//           res = T.matrix_norm();
-//           res = T.matrix_norm(ord);
+//           n = A.matrix_norm();
+//           n = A.matrix_norm(ord);
 //
 // Inputs:
-//           ord - a Tensor::Norm
+//           A - matrices (..., n, m)
+//           ord - the norm: Tensor::Norm::one, two, inf or fro; default fro
 //
 // Outputs:
-//           res - a Tensor::Ptr
+//           n - the norms (..., 1, 1)
 //
-// See also: tensor
+// See also: derived_matrix_norm, vector_norm
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026

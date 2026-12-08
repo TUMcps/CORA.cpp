@@ -1,6 +1,18 @@
-// operators - the operators of Tensor
+// operators - the output operator of a tensor
 //
-// See also: tensor
+// Writes the text of tensor_print: the shape, then the values row by row.
+//
+// Syntax:
+//           out << T;
+//
+// Inputs:
+//           out - the output stream
+//           T - a tensor (..., n, m) of any shape, on any backend
+//
+// Outputs:
+//           out - the stream, after the text of T
+//
+// See also: tensor_print
 
 // CORA.cpp only: the operators forward to the named operations
 
