@@ -1,16 +1,35 @@
-// location - a location of a hybrid automaton, as CORA's location
+// location - the class of locations of a hybrid automaton
 //
-// The state flows by x' = A x + B u + c (a LinearSys and its constant input c, or a LinParamSys
-// with its own c), or by x' = f(x, u) (a NonlinearSys), while it is in the invariant, and it may
-// leave by the transitions whose guards it reaches. CORA's linearSys holds c itself; LinearSys
-// has no constant input, so the location holds it (docs/cora-differences.md).
+//           x' = f(x, u) while x is in the invariant
+//
+// The flow is x' = A x + B u + c (a LinearSys and its constant input c, or a LinParamSys with its
+// own c) or x' = f(x, u) (a NonlinearSys). The state flows while it is in the invariant, and it may
+// leave by the transitions whose guards it reaches. A LinearSys has no constant input, so the
+// location holds c (docs/cora-differences.md).
 //
 // Syntax:
-//           Location loc("S1", invariant, {trans1, trans2}, LinearSys(A, B), c);
-//           Location loc("S1", invariant, {trans1}, LinParamSys(A, B, c));
-//           Location loc("S1", invariant, {trans1}, NonlinearSys(f, n));
+//           Location loc(name, invariant, transitions, flow);
+//           Location loc(name, invariant, transitions, flow, c);
+//           Location loc(name, invariant, transitions, param_flow);
+//           Location loc(name, invariant, transitions, nonlinear_flow);
 //
-// See also: cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h, transition.h
+// Inputs:
+//           name - the name of the location, any string
+//           invariant - the region the state stays in: a polytope or a level set of the dimension
+//             of the flow
+//           transitions - the jumps out of the location, each with a guard and a reset of that
+//             dimension
+//           flow - the linear system x' = A x + B u, a LinearSys without an output map C
+//           c - the constant input of the flow (n); default: zero
+//           param_flow - the linear parametric system x' = A x + B u + c, a LinParamSys with its
+//             own c
+//           nonlinear_flow - the nonlinear system x' = f(x, u), a NonlinearSys; c is zero
+//
+// Outputs:
+//           loc - the location with the flow x' = A x + B u + c, or x' = f(x, u), inside the
+//             invariant
+//
+// See also: hybrid_automaton.h, transition.h
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026

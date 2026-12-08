@@ -1,24 +1,42 @@
-// reach - the reachable sets of a hybrid automaton, as CORA's hybridAutomaton.reach
+// reach - the reachable sets of a hybrid automaton
 //
 // A queue holds the sets that enter a location (first the initial set): each is analysed in its
-// location until its sets leave the invariant or reach t_final, its jumps join the end of the
-// queue with their uncertain times, and the location's sets are stored as one branch. The
-// analysis stops when the queue is empty or a specification is violated. CORA's instant
-// transitions (a guard that is all of R^n) and output maps are not supported.
+// location until its sets leave the invariant or reach t_final, its jumps join the end of the queue
+// with their uncertain times, and the location's sets are stored as one branch. The analysis stops
+// when the queue is empty or a specification is violated. Instant transitions (a guard that is all
+// of R^n) and output maps are not supported.
+//
+// Error::wrong_value is raised if the problem has not exactly one initial set, the initial set has
+// another dimension than n, polynomialization is set without a polynomial initial set,
+// start_location is no location, the horizon is not finite with t_final > t_start, the number of
+// input sets or step sizes is neither one nor the number of locations, a specification names no
+// location, or an option is out of range; Error::dimension_mismatch if an input set has another
+// dimension than the inputs of its flow (with input checks on).
 //
 // Syntax:
-//           HybridReachSet R = HA.reach(problem, alg);
-//           HybridReachSet R = HA.reach(problem, alg, specs);
+//           R = HA.reach(problem, alg);
+//           R = HA.reach(problem, alg, specs);
 //
 // Inputs:
-//           problem - initial_set, start_location, t_start, t_final, input_set, final_locations
-//           alg - alg::HybridStandard (time_step per location, the guard intersection)
-//           specs - specifications with the locations where they hold
+//           HA - a hybrid automaton with n states
+//           problem - the problem: initial_set is one zonotope of dimension n, or initial_poly_set
+//             a polynomial zonotope instead (exactly one of them); start_location the location of
+//             the set, numbered from 0; t_start and t_final the time horizon, t_final > t_start;
+//             input_set the input sets of the flows, none, one for all locations or one per
+//             location; final_locations the locations where the analysis stops
+//           alg - alg::HybridStandard (default): reads time_step (one, or one per location),
+//             taylor_terms, zonotope_order, intermediate_terms, tensor_order, error_order,
+//             intermediate_order, polynomialization, guard_intersect, linear_step, check_flow,
+//             time_point_swap, check_flow_certified and error_bound, as far as the flow of a
+//             location uses them
+//           specs - the specifications, each with the locations where it holds (none listed:
+//             everywhere); default: none
 //
 // Outputs:
-//           R - the branches (location, parent, sets and times) and whether the specs held
+//           R - the branches, one per visit of a location, with their location, parent, sets and
+//             times, and whether every specification held
 //
-// See also: Location, priv_location_reach
+// See also: Location, simulate
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
@@ -59,7 +77,7 @@ namespace cora::dynamics {
 namespace {
 // The queue ---------------------------------------------------------------------------------------
 
-/// A set waiting for its location (CORA's list): where, when, and which branch made it.
+/// A set waiting for its location: where, when, and which branch made it.
 struct Pending {
     Set set;
     int64_t location;

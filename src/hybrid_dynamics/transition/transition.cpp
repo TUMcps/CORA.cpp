@@ -1,19 +1,27 @@
-// transition - the constructor of a transition, as CORA's transition(guard, reset, target)
+// transition - the constructors of a transition
 //
-// A box guard becomes the polytope of its sides.
+//           x in guard  =>  x+ = A x + B u + c, to the location target
+//
+// A box guard becomes the polytope of its sides. Error::wrong_input_in_constructor is raised if the
+// guard has another dimension than the state before the reset, or the target is negative (with
+// input checks on).
 //
 // Syntax:
 //           Transition trans(guard, reset, target);
+//           Transition trans(box, reset, target);
 //
 // Inputs:
-//           guard - a polytope or a box of the pre-state dimension of the reset
+//           guard - the region in which the transition may fire: a polytope or a level set, of the
+//             dimension of the state before the jump
+//           box - a box as the guard; it is held as the polytope of its sides
 //           reset - the linear reset of the jump
-//           target - the location after the jump, 0-based
+//           target - the location after the jump, numbered from 0
 //
 // Outputs:
-//           trans - the transition
+//           trans - the transition that jumps to target from every state in the guard, mapped by
+//             the reset
 //
-// See also: LinearReset, Location
+// See also: transition.h, LinearReset, Location
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026

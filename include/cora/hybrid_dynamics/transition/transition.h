@@ -1,13 +1,27 @@
-// transition - a jump of a hybrid automaton, as CORA's transition
+// transition - the class of jumps of a hybrid automaton
+//
+//           x in guard  =>  x+ = A x + B u + c, to the location target
 //
 // When the state reaches the guard, it may jump to the location `target` (0-based), mapped by the
 // reset. A guard is a polytope or a level set; a box is held as the polytope of its sides, and a
-// hyperplane with inequalities (CORA's constrained hyperplane) is a polytope with one equality.
+// hyperplane with inequalities is a polytope with one equality.
 //
 // Syntax:
 //           Transition trans(guard, reset, target);
+//           Transition trans(box, reset, target);
 //
-// See also: cora/hybrid_dynamics/location/location.h, linear_reset.h
+// Inputs:
+//           guard - the region in which the transition may fire: a polytope or a level set, of the
+//             dimension of the state before the jump
+//           box - a box as the guard; it is held as the polytope of its sides
+//           reset - the linear reset of the jump
+//           target - the location after the jump, numbered from 0
+//
+// Outputs:
+//           trans - the transition that jumps to target from every state in the guard, mapped by
+//             the reset
+//
+// See also: location.h, linear_reset.h
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026

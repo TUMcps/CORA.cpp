@@ -1,18 +1,24 @@
-// linear_reset - the constructor of a linear reset, as CORA's linearReset(A, B, c)
+// linear_reset - the constructor of a linear reset
+//
+//           x+ = A x + B u + c
+//
+// Error::wrong_input_in_constructor is raised if A is no matrix, B has other rows than A, or c is
+// no vector with the rows of A (with input checks on).
 //
 // Syntax:
 //           LinearReset reset(A);
+//           LinearReset reset(A, B);
 //           LinearReset reset(A, B, c);
 //
 // Inputs:
-//           A - the state map (n+, n)
-//           B - the input map (n+, m), optional
-//           c - the offset (n+, 1), optional
+//           A - the state map (q, n), from the n states before the jump to the q states after it
+//           B - the input map (q, m); default: none, the input does not enter
+//           c - the offset (q); default: none, no offset
 //
 // Outputs:
-//           reset - x+ = A x + B u + c
+//           reset - the reset x+ = A x + B u + c
 //
-// See also: evaluate
+// See also: linear_reset.h, evaluate
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
