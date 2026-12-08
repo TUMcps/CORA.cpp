@@ -4455,10 +4455,9 @@ inline constexpr const char *atanh = "The inverse hyperbolic tangent of an expre
 
 // backend
 inline constexpr const char *backend =
-    "The backend of `spec`: \"eigen\", \"lean\", \"torch\" (CPU), \"torch:cuda\" or "
-    "\"torch:cuda:1\", "
-    "the torch ones with an optional \",custom_backward\" (the hand-written backward pass of "
-    "the matrix exponential). The same spec gives the same backend object.";
+    "The backend of `spec`, name[:device][,option]...: \"eigen\", \"lean\", \"torch\", "
+    "\"torch:cuda:1,tf32\", or any name that register_backend registered. The same spec gives "
+    "the same backend object.";
 
 // backprop
 inline constexpr const char *backprop =

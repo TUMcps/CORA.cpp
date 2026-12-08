@@ -481,7 +481,7 @@ int main(int argc, char **argv) {
             scale = aux_run(reference, c, true);
         }
         for (const std::string &b : under) {
-            if (b == reference) {
+            if (b == reference || b == "lean") { // lean is the reference
                 continue;
             }
             const std::vector<Tensor> got = aux_run(b, c, false);

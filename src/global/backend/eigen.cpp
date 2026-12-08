@@ -16,6 +16,7 @@
 #include "cora/global/backend/eigen.h"
 #include "cora/global/backend/host.h"
 #include "cora/global/error.h"
+#include "cora/global/tensor/backend_registry.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/threads.h"
 #include "global/backend/host_tensor.h"

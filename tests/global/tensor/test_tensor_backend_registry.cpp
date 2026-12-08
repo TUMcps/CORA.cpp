@@ -20,6 +20,7 @@
 #include "testing.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <mutex>

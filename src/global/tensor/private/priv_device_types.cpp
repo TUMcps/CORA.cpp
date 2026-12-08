@@ -20,7 +20,6 @@
 #include "cora/global/tensor/tensor.h"
 
 #include <cstddef>
-#include <cstdint>
 #include <mutex>
 #include <optional>
 #include <string>
