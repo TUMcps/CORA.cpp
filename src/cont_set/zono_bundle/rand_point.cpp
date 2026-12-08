@@ -1,19 +1,21 @@
-// rand_point - random points of a zonotope bundle, as CORA's zonoBundle.randPoint
+// rand_point - random points of a zonotope bundle
 //
-// Random points of the constrained zonotope of the bundle: "standard" mixes its vertices, "extreme"
-// takes support points of random directions. Not a batch.
+// Random points of the constrained zonotope of the bundle. Not a batch.
 //
 // Syntax:
 //           P = bundle.rand_point(N, rng);
-//           P = bundle.rand_point(N, rng, "extreme");
+//           P = bundle.rand_point(N, rng, type);
 //
 // Inputs:
-//           N - number of points
-//           rng - random numbers
-//           type - "standard" or "extreme"
+//           bundle - a zonotope bundle of dimension n, not a batch
+//           N - the number of points, nonnegative (Error::wrong_value otherwise)
+//           rng - the random number generator
+//           type - how the points are drawn:
+//             "standard" (default)   a mixture of vertices of the set
+//             "extreme"              support points of random directions
 //
 // Outputs:
-//           P - points as rows (N, n)
+//           P - the points, one per row (N, n)
 //
 // See also: con_zonotope, ConZonotope::rand_point
 

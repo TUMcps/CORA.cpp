@@ -1,23 +1,27 @@
-// cart_prod - the Cartesian product of a zonotope bundle with a set, as CORA's zonoBundle.cartProd_
+// cart_prod - the Cartesian product of a zonotope bundle with a set or a point
 //
-// Exact: for a bundle every pair of members, this bundle's the outer index; else member by member.
+// The product is exact. With a bundle, every member of this bundle is multiplied with every member
+// of the other, this bundle's index the outer one. With a zonotope, a box or a point it is member
+// by member: the second set goes behind every member, a point adds rows of zeros to the generators.
+// The static form puts the point in front.
 //
 // Syntax:
-//           ZonoBundle R = bundle.cart_prod(S);
-//           ZonoBundle R = bundle.cart_prod(Z);
-//           ZonoBundle R = bundle.cart_prod(I);
-//           ZonoBundle R = bundle.cart_prod(p);
-//           ZonoBundle R = ZonoBundle::cart_prod(p, bundle);
+//           R = bundle.cart_prod(S);
+//           R = bundle.cart_prod(Z);
+//           R = bundle.cart_prod(I);
+//           R = bundle.cart_prod(p);
+//           R = ZonoBundle::cart_prod(p, bundle);
 //
 // Inputs:
-//           S - a bundle, a zonotope, a nonempty box or a point (n2); the point is first in the
-//             static form
-//           Z - a zonotope
-//           I - a box (an interval)
-//           p - a tensor
+//           bundle - a zonotope bundle of dimension n
+//           S - a zonotope bundle of dimension n2
+//           Z - a zonotope of dimension n2
+//           I - a box of dimension n2, not empty (Error::not_supported)
+//           p - a point (n2); (n1) in the static form
 //
 // Outputs:
-//           R - the bundle of the products (Zonotope::cart_prod)
+//           R - the bundle of the products of the members, of dimension n + n2 (n1 + n in the
+//             static form); Error::dimension_mismatch if the batch shapes differ
 //
 // See also: Zonotope::cart_prod, intersect
 

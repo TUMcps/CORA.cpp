@@ -1,15 +1,16 @@
-// interval - the box around a zonotope bundle, as CORA's zonoBundle.interval
+// interval - the box around a zonotope bundle
 //
 // The intersection of the boxes around the members: an enclosure, in general not the smallest box.
 //
 // Syntax:
-//           Interval I = bundle.interval();
+//           I = bundle.interval();
 //
 // Inputs:
-//           -
+//           bundle - a zonotope bundle of dimension n
 //
 // Outputs:
-//           I - the box, empty if the boxes of the members do not meet
+//           I - a box of dimension n that contains the bundle, empty if the boxes of the members do
+//             not meet
 //
 // See also: Zonotope::interval, con_zonotope
 //

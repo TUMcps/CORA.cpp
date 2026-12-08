@@ -1,19 +1,22 @@
-// intersect - the intersection of a zonotope bundle with a set, as CORA's zonoBundle.and_
+// intersect - the intersection of a zonotope bundle with a bundle, a zonotope or a box
 //
-// Exact: the result lists the members of both, which is what a bundle denotes.
+// Exact: the result lists the members of both, which is what a bundle denotes. A box joins as its
+// zonotope.
 //
 // Syntax:
-//           ZonoBundle R = bundle.intersect(S);
-//           ZonoBundle R = bundle.intersect(Z);
-//           ZonoBundle R = bundle.intersect(I);
+//           R = bundle.intersect(S);
+//           R = bundle.intersect(Z);
+//           R = bundle.intersect(I);
 //
 // Inputs:
-//           S - a bundle, a zonotope or a nonempty box of the same dimension and batch shape
-//           Z - a zonotope
-//           I - a box (an interval)
+//           bundle - a zonotope bundle of dimension n
+//           S - a zonotope bundle of dimension n
+//           Z - a zonotope of dimension n
+//           I - a box of dimension n, not empty (Error::not_supported)
 //
 // Outputs:
-//           R - the bundle of the members of bundle and of S (a box as its zonotope)
+//           R - the bundle of the members of bundle and of the other set; Error::dimension_mismatch
+//             if the dimensions or batch shapes differ
 //
 // See also: con_zonotope, Zonotope::intersect
 

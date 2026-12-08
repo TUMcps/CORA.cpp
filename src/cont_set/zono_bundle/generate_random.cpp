@@ -1,17 +1,19 @@
-// generate_random - a random zonotope bundle, as CORA's zonoBundle.generateRandom
+// generate_random - a random zonotope bundle
 //
-// Random zonotopes about one random center p, each moved by a random part of the vector from p to a
-// support point of a random direction: p stays inside every member.
+// All members are random zonotopes about one random center p, each moved by a random part of the
+// vector from p to a support point of a random direction, so p stays inside every member.
 //
 // Syntax:
-//           ZonoBundle bundle = ZonoBundle::generate_random(rng);
-//           ZonoBundle bundle = ZonoBundle::generate_random(rng, dimension);
-//           ZonoBundle::generate_random(rng, dimension, nr_zonotopes);
+//           bundle = ZonoBundle::generate_random(rng);
+//           bundle = ZonoBundle::generate_random(rng, dimension);
+//           bundle = ZonoBundle::generate_random(rng, dimension, nr_zonotopes);
 //
 // Inputs:
-//           rng - random numbers
-//           dimension - n (default 1..10)
-//           nr_zonotopes - k (default 2..5)
+//           rng - the random number generator
+//           dimension - the dimension n, at least 1 (Error::wrong_value otherwise); default: a
+//             random number from 1 to 10
+//           nr_zonotopes - the number k of members, at least 1 (Error::wrong_value otherwise);
+//             default: a random number from 2 to 5
 //
 // Outputs:
 //           bundle - k zonotopes of dimension n with a common point
@@ -63,7 +65,7 @@ void aux_check_inputs(const std::optional<int64_t> &dimension,
     }
 }
 
-/// The number of zonotopes: given, else CORA's 1 + randi(4) (the draw is made either way).
+/// The number of zonotopes: given, else 2 to 5 (the draw is made either way).
 int64_t aux_count(Rng &rng, const std::optional<int64_t> &nr_zonotopes) {
     double draw = 0.0;
     rng.uniform(&draw, 1, 0.0, 4.0);

@@ -1,22 +1,26 @@
-// enclose - a zonotope bundle that encloses a bundle and a linear image of it, as CORA's enclose
+// enclose - a zonotope bundle that encloses a bundle and a second set
 //
-// Member by member (Zonotope::enclose). With a map, member i of the second set is M Z_i + S for a
-// zonotope S, and M Z_i + the zonotope of the box around S for a bundle S (CORA's plus).
+// Member by member (Zonotope::enclose): member i of the result encloses member i of this bundle and
+// member i of the second set. With a matrix M the second set is the image M bundle + S: member i of
+// it is M Z_i + S for a zonotope S, and M Z_i + the zonotope of the box around S for a bundle S.
 //
 // Syntax:
-//           ZonoBundle R = bundle.enclose(S);
-//           ZonoBundle R = bundle.enclose(Z);
-//           ZonoBundle R = bundle.enclose(M, S);
-//           ZonoBundle R = bundle.enclose(M, Zplus);
+//           R = bundle.enclose(S);
+//           R = bundle.enclose(Z);
+//           R = bundle.enclose(M, S);
+//           R = bundle.enclose(M, Zplus);
 //
 // Inputs:
-//           S - a bundle with as many members (any number with a map) or a zonotope
-//           M - a matrix (..., n, n): the second set is M bundle + S
-//           Z - a zonotope
-//           Zplus - a zonotope
+//           bundle - a zonotope bundle of dimension n
+//           S - a zonotope bundle of dimension n, with as many members as bundle without a matrix
+//             (Error::wrong_value otherwise), any number with M
+//           Z - a zonotope of dimension n
+//           M - a matrix (..., n, n)
+//           Zplus - a zonotope of dimension n
 //
 // Outputs:
-//           R - a bundle that encloses the convex hull of the union
+//           R - a bundle that contains the convex hull of the union; Error::dimension_mismatch if
+//             the dimensions or batch shapes differ
 //
 // See also: Zonotope::enclose, intersect
 //
@@ -100,7 +104,7 @@ void aux_check_inputs(const ZonoBundle &self, const ZonoBundle &S, const Tensor 
     aux_check_matrix(self, M);
 }
 
-/// The zonotope of the box of the bundle S (CORA's plus replaces the bundle by it); an empty box
+/// The zonotope of the box of the bundle S, which stands for the bundle; an empty box
 /// fails, checks or not, as the algorithm cannot go on.
 Zonotope aux_box_zonotope(const ZonoBundle &S) {
     const Interval box = S.interval();
@@ -184,7 +188,7 @@ ZonoBundle ZonoBundle::enclose(const Tensor &M, const ZonoBundle &S) const {
         aux_check_inputs(*this, S, M);
     }
 
-    // 1. CORA's plus replaces the bundle by the zonotope of its box
+    // 1. the second bundle is replaced by the zonotope of its box
     const Zonotope around = aux_box_zonotope(S);
     // 2. then it is a zonotope shift
     std::vector<Zonotope> hulls;

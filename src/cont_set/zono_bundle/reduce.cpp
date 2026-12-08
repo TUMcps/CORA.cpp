@@ -1,17 +1,19 @@
-// reduce - fewer generators for every member of a zonotope bundle, as CORA's zonoBundle.reduce
+// reduce - a zonotope bundle with fewer generators in every member
 //
-// Every member is reduced on its own, which only enlarges it, so the intersection grows (an
-// enclosure). Girard's method is the only one CORA.cpp's zonotope offers; others are
-// Error::not_supported.
+// Every member is reduced on its own, which only enlarges it, so the intersection grows: the result
+// is an enclosure.
 //
 // Syntax:
-//           ZonoBundle R = bundle.reduce();
-//           ZonoBundle R = bundle.reduce(order);
-//           ZonoBundle R = bundle.reduce(order, "girard");
+//           R = bundle.reduce();
+//           R = bundle.reduce(order);
+//           R = bundle.reduce(order, method);
 //
 // Inputs:
-//           order - the largest number of generators per dimension, at least 1
-//           method - "girard"
+//           bundle - a zonotope bundle of dimension n
+//           order - the largest number of generators per dimension, at least 1 (Error::wrong_value
+//             otherwise); default 1
+//           method - how a member is reduced:
+//             "girard" (default)   Girard's method; any other string is Error::not_supported
 //
 // Outputs:
 //           R - a bundle of the reduced members

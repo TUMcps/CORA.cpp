@@ -1,13 +1,13 @@
-// center - a point of the bundle near its middle, as CORA's zonoBundle.center
+// center - a point of a zonotope bundle near its middle
 //
-// The center of the constrained zonotope of the bundle (a Chebyshev center of its factors);
-// NaN for an empty bundle. Not a batch if there is more than one member.
+// The center of the constrained zonotope of the bundle, a Chebyshev center of its factors; NaN for
+// an empty bundle. Not a batch if the bundle has more than one member.
 //
 // Syntax:
-//           Tensor c = bundle.center();
+//           c = bundle.center();
 //
 // Inputs:
-//           -
+//           bundle - a zonotope bundle of dimension n
 //
 // Outputs:
 //           c - a point of the bundle (n)

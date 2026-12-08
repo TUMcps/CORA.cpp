@@ -1,20 +1,22 @@
-// unite - an enclosure of the union of a zonotope bundle with a set, as CORA's zonoBundle.or
+// unite - an enclosure of the union of a zonotope bundle with a set
 //
 // The constrained zonotope of the bundle is united with the set (ConZonotope::unite) and the result
 // is converted back to a bundle. Not a batch.
 //
 // Syntax:
-//           ZonoBundle R = bundle.unite(S);
-//           ZonoBundle R = bundle.unite(Z);
-//           ZonoBundle R = bundle.unite(I);
+//           R = bundle.unite(S);
+//           R = bundle.unite(Z);
+//           R = bundle.unite(I);
 //
 // Inputs:
-//           S - a bundle, a zonotope or a box
-//           Z - a zonotope
-//           I - a box (an interval)
+//           bundle - a zonotope bundle of dimension n
+//           S - a zonotope bundle of dimension n
+//           Z - a zonotope of dimension n
+//           I - a box of dimension n
 //
 // Outputs:
-//           R - a bundle that contains both sets
+//           R - a bundle that contains both sets; Error::dimension_mismatch if the dimensions
+//             differ
 //
 // See also: con_zonotope, ConZonotope::unite, ConZonotope::zono_bundle
 

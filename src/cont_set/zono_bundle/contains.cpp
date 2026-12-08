@@ -1,37 +1,41 @@
 // contains - whether a zonotope bundle contains points, a zonotope, a box or a bundle
 //
-// Points: "exact" is a linear program per point on the constrained zonotope of the bundle,
-// "exact:zonotope" tests the members one by one. A zonotope or a box is inside if every member
-// holds it; a bundle if each member holds it by its facets. CORA asks the polytope of the bundle.
-//
-// "exact:polytope" asks the polytope of the bundle, as CORA does. "approx" is "exact" for points;
-// it takes no set.
+// The answer is for all points together. A zonotope or a box is inside if every member holds it, a
+// bundle if every member holds it by its facets, which is decided on the constrained zonotope of
+// the other bundle. The empty box is in every set. Not a batch.
 //
 // Syntax:
 //           res = bundle.contains(p);
 //           res = bundle.contains(p, method);
 //           res = bundle.contains(p, method, tol);
-//           res = bundle.contains(S);
-//           res = bundle.contains(S, "exact");
-//           res = bundle.contains(S, "exact", tol);
+//           res = bundle.contains(Z);
+//           res = bundle.contains(Z, method);
+//           res = bundle.contains(Z, method, tol);
 //           res = bundle.contains(I);
 //           res = bundle.contains(I, method);
 //           res = bundle.contains(I, method, tol);
-//           res = bundle.contains(S_zono_bundle);
-//           res = bundle.contains(S_zono_bundle, method);
-//           res = bundle.contains(S_zono_bundle, method, tol);
+//           res = bundle.contains(S);
+//           res = bundle.contains(S, method);
+//           res = bundle.contains(S, method, tol);
 //
 // Inputs:
-//           S - points (..., n), one per row,, a zonotope, a box or a bundle of the dimension of
-//             the bundle
-//           method - "exact" (default), "exact:zonotope", "exact:polytope" or "approx"
-//           tol - relaxes the norm of the points and the facet tests; default: the repository one
-//           p - a tensor
-//           I - a box (an interval)
-//           S_zono_bundle - a ZonoBundle
+//           bundle - a zonotope bundle of dimension n, not a batch
+//           p - points (..., n), one per row
+//           Z - a zonotope of dimension n
+//           I - a box of dimension n
+//           S - a zonotope bundle of dimension n
+//           method - how containment is decided:
+//             "exact" (default)   points: a linear program on the constrained zonotope; sets: every
+//                                 member holds the set
+//             "exact:zonotope"    every member holds the points; a set as "exact"
+//             "exact:polytope"    the polytope of the bundle decides
+//             "approx"            the same as "exact" for points; a set is Error::not_supported
+//             any other string is Error::no_specific_alg
+//           tol - how far a point or set may lie outside the bundle; default: the repository
+//             tolerance (docs/architecture.md)
 //
 // Outputs:
-//           res - true if all points (S) are in the bundle; not for a batch
+//           res - whether all points, or the set, lie in the bundle
 //
 // See also: is_intersecting, Zonotope::contains, ConZonotope::contains
 

@@ -1,12 +1,15 @@
-// quad_map - the quadratic map of a zonotope bundle, as CORA's zonoBundle.quadMap
+// quad_map - the quadratic map of a zonotope bundle
 //
-// Every member goes through Zonotope::quad_map: an enclosure of the image of the intersection.
+// Every member goes through Zonotope::quad_map, so the result encloses the image of the
+// intersection. The map is z_i = x' Q_i x.
 //
 // Syntax:
-//           ZonoBundle R = bundle.quad_map(Q);
+//           R = bundle.quad_map(Q);
 //
 // Inputs:
-//           Q - the (n, n) matrices of the outputs
+//           bundle - a zonotope bundle of dimension n
+//           Q - the matrices Q_i (n, n) of the outputs, a list (Error::dimension_mismatch if they
+//             do not fit)
 //
 // Outputs:
 //           R - the bundle of the images of the members

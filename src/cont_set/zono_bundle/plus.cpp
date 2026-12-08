@@ -1,9 +1,9 @@
-// plus - the Minkowski sum of a zonotope bundle with a set or a point, as CORA's zonoBundle.plus
+// plus - the Minkowski sum of a zonotope bundle with a set or a point
 //
 // A point or a zonotope is added to every member. A bundle S is added member by member: every pair
-// (k1 k2 members, the first bundle's index varying slowest), the enclosure of Althoff and Krogh
-// (CDC 2011, Prop. 2). CORA adds the box of S to every member, which is coarser
-// (docs/cora-differences.md). A box is its zonotope; the empty box makes the sum empty.
+// of members, those of this bundle varying slowest, which gives k1 k2 members and an enclosure of
+// the sum. A box is added as its zonotope; the empty box makes the sum empty. Adding the box of S
+// to every member instead is coarser (docs/cora-differences.md).
 //
 // Syntax:
 //           R = bundle.plus(v);
@@ -12,13 +12,15 @@
 //           R = bundle.plus(S);
 //
 // Inputs:
-//           S - a bundle, a zonotope or a box of the dimension of the bundle
+//           bundle - a zonotope bundle of dimension n
 //           v - a point (..., n)
-//           Z - a zonotope
-//           I - a box (an interval)
+//           Z - a zonotope of dimension n
+//           I - a box of dimension n
+//           S - a zonotope bundle of dimension n
 //
 // Outputs:
-//           R - an enclosure of the sum: the intersection of the pairwise sums
+//           R - an enclosure of the sum: the intersection of the sums of the members; for a point
+//             exactly; Error::dimension_mismatch if the dimensions or batch shapes differ
 //
 // See also: linear_map, Zonotope::plus
 //

@@ -1,13 +1,15 @@
-// origin - the zonotope bundle {0}, as CORA's zonoBundle.origin
+// origin - the zonotope bundle {0}
+//
+// One member without generators, centered at 0.
 //
 // Syntax:
-//           ZonoBundle bundle = ZonoBundle::origin(n);
+//           bundle = ZonoBundle::origin(n);
 //
 // Inputs:
-//           n - dimension, n >= 1
+//           n - the dimension, n >= 1 (Error::wrong_value otherwise)
 //
 // Outputs:
-//           bundle - one member without generators, centered at 0
+//           bundle - the bundle of the zonotope {0}
 //
 // See also: from, empty
 

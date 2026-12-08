@@ -1,16 +1,17 @@
-// support_function - the support function of a zonotope bundle, as CORA's zonoBundle.supportFunc
+// support_function - the support function of a zonotope bundle
 //
-// The value of the constrained zonotope of the bundle: a linear program over the factors of all
-// members. The empty bundle has -Inf. Not a batch.
+// The support function of the constrained zonotope of the bundle: a linear program over the factors
+// of all members. The empty bundle has -Inf. Not a batch.
 //
 // Syntax:
 //           rho = bundle.support_function(d);
 //
 // Inputs:
-//           d - direction (n)
+//           bundle - a zonotope bundle of dimension n, not a batch
+//           d - the direction (n)
 //
 // Outputs:
-//           rho - max_{x in bundle} d'x, a number ()
+//           rho - the maximum of d'x over the bundle, a number ()
 //
 // See also: con_zonotope, ConZonotope::support_function
 

@@ -1,18 +1,34 @@
-// zono_bundle - the constructor of a zonotope bundle, checked, as CORA's zonoBundle
+// zono_bundle - the constructor of a zonotope bundle, checked
 //
-// CORA also takes an empty list (a bundle of dimension 0 that it treats as the empty set); the
-// intersection of no sets is the whole space, so CORA.cpp refuses it.
+//           bundle = {x | x in Z_i for every i = 1, ..., k}
+//
+// The members are kept as given. The intersection of no sets would be the whole space, so an empty
+// list is refused. The bundle of another set is made by conversions.cpp, a bundle of one member by
+// from, the empty set by empty, the set {0} by origin.
 //
 // Syntax:
-//           ZonoBundle bundle({Z1, Z2});
+//           ZonoBundle bundle(zonotopes);
+//           ZonoBundle bundle(cz);
+//           ZonoBundle bundle(P);
+//           ZonoBundle bundle = ZonoBundle::from(Z);
+//           ZonoBundle bundle = ZonoBundle::from(I);
+//           ZonoBundle bundle = ZonoBundle::empty(n);
+//           ZonoBundle bundle = ZonoBundle::origin(n);
 //
 // Inputs:
-//           zonotopes - a nonempty list of zonotopes of one dimension and one batch shape
+//           zonotopes - the members Z_1, ..., Z_k: a list of at least one zonotope, of one
+//             dimension and one batch shape (Error::wrong_input_in_constructor otherwise)
+//           cz - a constrained zonotope of dimension n
+//           P - a bounded polytope of dimension n
+//           Z - a zonotope of dimension n
+//           I - a box of dimension n, not empty
+//           n - the dimension, at least 1 for empty and origin
 //
 // Outputs:
-//           bundle - the intersection of the zonotopes
+//           bundle - the intersection of the zonotopes; the one of cz or P; the bundle of the one
+//             member Z or I; the empty set (two members without a common point); the set {0}
 //
-// See also: empty, Zonotope::Zonotope
+// See also: empty, origin, from, conversions
 //
 // References:
 //    [1] M. Althoff, B. H. Krogh. "Zonotope bundles for the efficient computation of reachable
