@@ -13,9 +13,9 @@
 // Inputs:
 //           T - a tensor of any shape
 //           device - the target device:
-//             "cpu" (default)   the CPU; the empty string is the same
-//             "gpu", "cuda"     CUDA device 0
-//             "cuda:"           CUDA device i, the index after the colon: "cuda:1"
+//             "cpu", ""        the CPU
+//             "gpu", "cuda"    CUDA device 0
+//             "cuda:<index>"   the CUDA device of that index, for example "cuda:1"
 //           dtype - the number type of the result, DType::float64 or DType::float32; the lean
 //             backend has float64 only and raises Error::not_supported for float32
 //

@@ -297,11 +297,12 @@ def python_declaration(path, lines):
 
 
 def kinds(overloads):
-    """{name: ('tensor' | 'string', optional)} of the parameters of the overloads: a name that one overload
-    leaves out or that has a default is optional."""
+    """{name: ('tensor' | 'string', optional)} of the parameters of the overloads: a name is optional if it
+    has a default or if an overload with the same other parameters leaves it out."""
     out = {}
+    names = [{p[0] for p in params} for params in overloads]
     for name, has_default, text in [p for params in overloads for p in params]:
-        has_default = has_default or any(name not in [q[0] for q in params] for params in overloads)
+        has_default = has_default or any(name in a and name not in b and b < a for a in names for b in names)
         base = re.sub(r"\s*=.*", "", text)
         base = re.sub(rf"\b{re.escape(name)}\b\s*$", "", base).strip()
         base = re.sub(r"\s+", " ", base)
