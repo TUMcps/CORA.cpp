@@ -1,23 +1,32 @@
-// compute_go - the GO model of a linear ARX model, as CORA's linearARX.computeGO
+// compute_go - the matrices that map the first outputs and the inputs of an ARX model to outputs
 //
-// The output at time point k as a linear function of the first p outputs and of the inputs:
-// y(k) = C_k [y(0); ..; y(p-1)] + sum_j D_kj u(j). For k < p, C_k selects y(k) and D_kj = 0; then
-// the model's recursion runs on the coefficients themselves, C_k = sum_i A_i C_{k-i} and
-// D_k = sum_i A_i D_{k-i} + B_{k-j} (all j at once), which is CORA's sum of powers of the
-// companion matrix, written without the powers. A_k and B_k stack the coefficients of the window
-// of the last p outputs. Given the first outputs and the inputs, the nominal outputs (simulate).
+//           y(k) = C_k [y(0); ..; y(p-1)] + sum_j D_kj u(j)
+//
+// For k < p, C_k selects y(k) and D_kj = 0. For k >= p the recursion of the model runs on the
+// coefficients themselves, C_k = sum_i A_i C_(k-i) and D_k = sum_i A_i D_(k-i) + B_(k-j) for all j
+// at once. A_k and B_k are the same for the window of the last p outputs. Given the first outputs
+// y0 and the inputs u, the nominal outputs are simulated.
 //
 // Syntax:
-//           G = sys.compute_go(steps);
-//           G = sys.compute_go(steps, y0);
-//           G = sys.compute_go(steps, y0, u);
+//           GOModel G = sys.compute_go(steps);
+//           GOModel G = sys.compute_go(steps, y0);
+//           GOModel G = sys.compute_go(steps, y0, u);
 //
 // Inputs:
-//           steps - the number K of time points, y0 (M, p, q), u (M, K, m)
-//           y0 - a tensor; optional
+//           sys - a linear ARX model of order p
+//           steps - the number K of time points, at least p
+//           y0 - the first p outputs of M runs (M, p, q); default: none, no nominal run
+//           u - the inputs (M, K, m); default: none
 //
 // Outputs:
-//           G - A (K, p q, p q), B (K, K, p q, m), C (K, q, p q), D (K, K, q, m), y (M, K, q)
+//           G.A - the map of the window of the last p outputs (K, p q, p q)
+//           G.B - the map of the inputs to that window (K, K, p q, m)
+//           G.C - the map of the first p outputs to the outputs (K, q, p q)
+//           G.D - the map of the inputs to the outputs (K, K, q, m)
+//           G.y - with y0, the nominal outputs of the runs (M, K, q)
+//
+// Errors:
+//           Error::wrong_value - steps < p
 //
 // See also: reach, simulate
 //

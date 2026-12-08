@@ -1,17 +1,24 @@
-// linear_arx - the constructor of LinearARX: the matrices checked against each other
+// linear_arx - the constructor of a linear ARX model
 //
-// A_bar holds p square matrices of the outputs, B_bar the p + 1 matrices of the inputs with the
-// rows of the outputs; the sampling time is positive. CORA takes cell arrays of matrices; here
-// each is one tensor with the lag as the leading axis.
+//           y(k) = sum_{i=1}^{p} A_i y(k-i) + sum_{i=0}^{p} B_i u(k-i)
+//
+// The model has the order p, q outputs and m inputs. Each matrix of a lag is one slice of the
+// tensor, the lag being the leading axis.
 //
 // Syntax:
-//           LinearARX sys(A_bar, B_bar, dt);
+//           LinearARX sys(A_bar, B_bar, time_step);
 //
 // Inputs:
-//           A_bar (p, q, q), B_bar (p + 1, q, m), time_step
+//           A_bar - the output matrices A_1..A_p, one per lag (p, q, q)
+//           B_bar - the input matrices B_0..B_p, one per lag (p + 1, q, m)
+//           time_step - the sampling time, positive and finite
 //
 // Outputs:
-//           sys - the model
+//           sys - the model y(k) = sum_{i=1}^{p} A_i y(k-i) + sum_{i=0}^{p} B_i u(k-i)
+//
+// Errors:
+//           Error::wrong_input_in_constructor - A_bar is not (p, q, q) with p >= 1, B_bar is not
+//             (p + 1, q, m) with m >= 1, or time_step is not positive and finite
 //
 // See also: simulate, identify
 

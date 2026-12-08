@@ -1,24 +1,37 @@
-// conform - reachset conformance synthesis of a linear ARX model, as CORA's conform
+// conform - the sets of a linear ARX model made conformant to a test suite
 //
-// The outputs of a linear ARX model are linear in its first window and its inputs with the
-// matrices of its GO model, so its reachable outputs are zonotopes and the sets are found as for a
-// linear system (priv_conform_white): the generators of R0 (a set of windows) and of U are scaled
-// by the factors of least cost, and their centers moved, such that every measured output lies in
-// its set. The noise V enters as an input of the current output (CORA's augment_u_with_v). The
-// options, outliers and recursion are those of LinearSysDT::conform; on torch the cost carries the
-// gradient of the optimal value.
+// The outputs of the model are linear in its first window of p outputs and its inputs, with the
+// matrices of its GO model, so the reachable outputs are zonotopes and the sets are found as for a
+// linear discrete-time system (priv_conform_white): the generators of R0 (a set of windows) and of
+// U are scaled by the factors of least cost and their centers moved so that every measured output
+// lies in its set. The noise V enters as an input of the current output. The options, the outliers
+// and the recursion are those of LinearSysDT::conform; on torch the cost carries the gradient of
+// the optimal value.
 //
 // Syntax:
-//           r = sys.conform(suite, problem);
-//           r = sys.conform(suite, problem, alg);
+//           ConformResult r = sys.conform(suite, problem);
+//           ConformResult r = sys.conform(suite, problem, alg);
 //
 // Inputs:
-//           suite - the test cases (u, outputs y; the first p outputs give the window)
-//           problem - R0 (p q), U, V and t_final
-//           alg - alg::ConformWhite
+//           sys - a linear ARX model
+//           suite - the test cases with inputs u and outputs y; the first p outputs give the window
+//           problem - the sets to scale: initial_set R0, the window of dimension p q, input_set U,
+//             noise_set
+//             V, and t_final (0: the whole suite)
+//           alg - alg::ConformWhite with its options; default: alg::ConformWhite{}
 //
 // Outputs:
-//           r - the conformant sets, the cost, the scaling factors, the deviations, feasibility
+//           r.sets - the conformant sets as a problem that reach takes
+//           r.cost - the cost of the solution
+//           r.scaling - the scaling factors of the sets
+//           r.deviations - the deviations y - y_nom of the new centers (M, S, K, q)
+//           r.feasible - whether a solution exists
+//           r.outliers - the test cases left outside
+//
+// Errors:
+//           Error::wrong_value - t_final < 0, an invalid option, or a suite with fewer than p
+//             outputs
+//           Error::not_supported - a disturbance set in the problem
 //
 // See also: isconform, compute_go
 //

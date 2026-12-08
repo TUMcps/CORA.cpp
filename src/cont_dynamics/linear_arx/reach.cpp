@@ -1,20 +1,32 @@
-// reach - the reachable outputs of a linear ARX model, as CORA's linearARX.reach
+// reach - the reachable outputs of a linear ARX model from a window of outputs
 //
-// The output set at time point k is exact from the GO model [1]: the nominal output of the centers
+// The output set at time point k is exact by the GO model [1]: the nominal output of the centers
 // plus C_k times the generators of the initial window and D_kj times those of the input set of
-// every time point j <= k, each input set independent (CORA's exactAddition; its algorithms
-// tvpGeneral and tvpEfficient give the same sets with less memory in MATLAB loops). All time points
-// come from one batched product. The noise set V enters as an input with B_0 = I (CORA's
-// augment_u_with_v); a disturbance set is not supported, as in CORA.
+// every time point j <= k, each input set independent. All time points come from one batched
+// product. The noise set V enters as an input with B_0 = I. The nominal input is problem.input
+// (default: zero) plus the center of the input set.
 //
 // Syntax:
-//           R = sys.reach({.initial_set = Y0, .input_set = U, .t_final = 1});
+//           ReachSet<> R = sys.reach(problem);
 //
 // Inputs:
-//           problem - Y0 (the window of the first p outputs), U, V, u_nom ((m) or (K, m)), t_final
+//           sys - a linear ARX model of order p
+//           problem - the problem:
+//             initial_set - the window of the first p outputs Y0, dimension p q (required)
+//             input_set - the set U of the input deviation, dimension m; default: the origin
+//             noise_set - the set V of the output noise, dimension q; default: none
+//             input - the nominal input, (m) or one row per time point (K, m); default: zero
+//             t_final - the time horizon, at least (p - 1) sampling times
 //
 // Outputs:
-//           R - the output sets of the time points 0, dt, .., t_final (R.time_point)
+//           R.time_point - the output sets (dimension q) at the times 0, dt, .., t_final
+//           R.time_step - the sampling time
+//
+// Errors:
+//           Error::dimension_mismatch - a set or the input does not fit p, q or m
+//           Error::wrong_value - the horizon does not hold the p given outputs
+//           Error::not_supported - a field of the problem that this model does not use, or a
+//             disturbance set
 //
 // See also: compute_go, simulate
 //

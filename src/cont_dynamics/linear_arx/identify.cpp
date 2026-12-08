@@ -1,24 +1,33 @@
-// identify - a linear ARX model fit to trajectories, as CORA's linearARX.identify
+// identify - a linear ARX model of order p fitted to trajectories
 //
 // The outputs of the trajectories (their states if they have no outputs) are resampled at the
-// sampling time; every time point k >= p gives a data point, the window of the p past outputs and
-// the p + 1 latest inputs against y(k). "dmd" (alg::Dmd) takes the candidate of every rank of their
-// dynamic mode decomposition whose simulation from the first p outputs fits best [1]; "opt"
-// (alg::SimulationFit) refines it by Levenberg-Marquardt through the simulation, where CORA's
-// fmincon starts at zero (docs/cora-differences.md).
+// sampling time. Every time point k >= p gives a data point: the window of the p past outputs and
+// the p + 1 latest inputs against y(k). alg::Dmd takes the candidate of every rank of their dynamic
+// mode decomposition whose simulation from the first p outputs fits best [1]; alg::SimulationFit
+// refines it by Levenberg-Marquardt through the simulation (docs/cora-differences.md). The
+// trajectories need inputs.
 //
 // Syntax:
-//           sys = LinearARX::identify(trajectories, alg::Dmd{});
-//           sys = LinearARX::identify(trajectories, alg::Dmd{}, 2);
-//           sys = LinearARX::identify(trajectories, alg::Dmd{}, 2, time_step);
+//           LinearARX sys = LinearARX::identify(trajectories, alg);
+//           LinearARX sys = LinearARX::identify(trajectories, alg, order);
+//           LinearARX sys = LinearARX::identify(trajectories, alg, order, time_step);
 //
 // Inputs:
-//           trajectories - inputs u and outputs y (or states x), alg - the algorithm
-//           order - p, time_step - default: the mean step of the data
-//           time_step - a number; optional
+//           trajectories - the trajectories with inputs u and outputs y (or states x)
+//           alg - the algorithm:
+//             alg::Dmd            the best candidate of the dynamic mode decomposition (no options)
+//             alg::SimulationFit  Levenberg-Marquardt fit of the simulated outputs (max_iterations)
+//           order - the order p of the model, at least 1; default: 2
+//           time_step - the sampling time of the model, positive; default: the mean step of the
+//             data
 //
 // Outputs:
-//           sys - the model of order p
+//           sys - the model of order p, with the sampling time of the resampled data
+//
+// Errors:
+//           Error::wrong_value - order < 1, time_step not positive, no inputs in the trajectories,
+//             or an
+//             invalid option
 //
 // See also: LinearSysDT::identify, NonlinearARX::identify
 //

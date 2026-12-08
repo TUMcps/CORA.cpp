@@ -1,20 +1,28 @@
-// simulate - runs of a linear ARX model, as CORA's linearARX.simulate
+// simulate - runs of a linear ARX model from its first outputs
 //
-// From the first p outputs of every run, y(k) = sum_i A_i y(k-i) + sum_i B_i u(k-i) for k >= p:
-// the window of the last p outputs (oldest first) times the matrices of the lags side by side, all
-// runs at once. The inputs are one per time point, or one per step when B_0 = 0 (CORA).
+//           y(k) = sum_{i=1}^{p} A_i y(k-i) + sum_{i=0}^{p} B_i u(k-i)   for k >= p
+//
+// From the first p outputs of every run, the window of the last p outputs (oldest first) times the
+// matrices of the lags side by side gives each next output; all runs go at once. The inputs are one
+// per time point, or one per step if B_0 = 0, then the last output reads no input.
 //
 // Syntax:
-//           T = sys.simulate(y0, t_final);
-//           T = sys.simulate(y0, t_final, u);
+//           Trajectory T = sys.simulate(y0, t_final);
+//           Trajectory T = sys.simulate(y0, t_final, u);
 //
 // Inputs:
-//           y0 - the first p outputs (M, p, q), t_final - a multiple of the sampling time
-//           u - the inputs: (m), (K, m) or (M, K, m)
-//           t_final - a number
+//           sys - a linear ARX model of order p
+//           y0 - the first p outputs of M runs (M, p, q), or of one run (p, q)
+//           t_final - the time horizon, a multiple of the sampling time, at least (p - 1) sampling
+//             times
+//           u - the inputs: one vector (m), (K, m) or (M, K, m); default: none
 //
 // Outputs:
-//           T - the runs: the inputs u (M, K, m) and the outputs y (M, 1, K, q)
+//           T - the runs at the times k dt, k = 0..K - 1, with the inputs u (M, K, m) and the
+//             outputs y (M, 1, K, q)
+//
+// Errors:
+//           Error::wrong_value - the horizon does not hold the p given outputs
 //
 // See also: compute_go, reach
 
@@ -105,7 +113,7 @@ Trajectory LinearARX::simulate(const Tensor &y0, double t_final,
     const Tensor Y0 = priv_arx_initial(y0, p, q);
     // 4. the number of runs
     const int64_t M = Y0.shape()[0];
-    // 5. the inputs of the time points: one per step only if B_0 = 0, as CORA
+    // 5. the inputs of the time points: one per step only if B_0 = 0
     const bool last_free = B_bar_.slice(0, 0, 1).abs().max().item() == 0;
     // 6. the inputs
     const Tensor U = priv_arx_inputs(u, A_bar_, M, K, m, last_free);
