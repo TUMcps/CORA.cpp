@@ -333,8 +333,8 @@ def check_declarations(path, lines, body, sections, start, issues):
         if kind == "string":
             issues += value_issues(name, optional, k, text, parts, body, start)
     # the outputs: a tensor result states its shape (one of the overloads may return a bool)
-    results = [bool(re.match(r"^(?:static\s+)?(?:const\s+)?(?:Tensor|Mask)\b|^std::(?:pair|tuple)<(?:Tensor|Mask)",
-                             r.strip())) for r in returns]
+    tensor_return = r"^(?:static\s+)?(?:const\s+)?(?:Tensor|Mask)\b(?!::)|^std::(?:pair|tuple)<(?:Tensor|Mask)\b(?!::)"
+    results = [bool(re.match(tensor_return, r.strip())) for r in returns]
     shaped = [has_shape(text) for _, text, _ in entries(body, sections, "Outputs")]
     if any(results) and not (all(shaped) if all(results) else any(shaped)):
         for k, text, _ in entries(body, sections, "Outputs"):
@@ -488,7 +488,9 @@ def is_abstract_header(path, lines):
     if not path.endswith(".h"):
         return False
     code = syntax_forms.blank_comments("\n".join(lines))
-    return len(re.findall(r"(?m)^(?:class|struct)\s+\w+[^;]*\{", code)) == 1 and bool(re.search(r"=\s*0\s*;", code))
+    one_class = len(re.findall(r"(?m)^(?:class|struct)\s+\w+[^;]*\{", code)) == 1
+    # a pure virtual function: `= 0;` after a parameter list, not an initializer such as `int n = 0;`
+    return one_class and bool(re.search(r"\)\s*(?:const\s*)?(?:noexcept\s*)?=\s*0\s*;", code))
 
 
 def check_class_pair(path, lines, body, sections, issues):
