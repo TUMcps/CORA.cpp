@@ -1,21 +1,33 @@
-// linearize - the affine system of one step of a nonlinear system, as CORA's linearize
+// linearize - the affine system that replaces a nonlinear system over one step
 //
 // The expansion point is the center c of R moved by half a step along the flow,
-//     x* = c + f(c, u*) dt/2,   u* = the center of U,
-// and the step solves x' = A (x - x*) + f(x*, u*) + B (u - u*) with A, B the Jacobians at
-// (x*, u*). As in CORA the affine system is the LinearSys x' = A x + u whose input u lies in the
-// set B (U - u*) (centered) plus the constant f(x*, u*) and that center.
+//
+//           x* = c + f(c, u*) dt/2,   u* = the center of U (0 without U),
+//
+// and over the step the system is x' = A (x - x*) + f(x*, u*) + B (u - u*), with A and B the
+// Jacobians at (x*, u*). The result is the linear system x' = A x whose input u(t) lies in the
+// zonotope B (U - u*) without its center, plus the constant f(x*, u*) and that center. The
+// linearization error is not part of it; reach adds it.
+//
+// Error::not_supported is raised if R is no single zonotope of dimension n, or U is given for a
+// system without inputs; Error::dimension_mismatch if U is no single zonotope of dimension m;
+// Error::wrong_value if time_step is not positive and finite (with input checks on).
 //
 // Syntax:
-//           Linearized lin = sys.linearize(R, U, time_step);
+//           lin = sys.linearize(R, U, time_step);
 //
 // Inputs:
-//           R - the set of the step's start, U - the input set (none: the input 0), time_step
+//           sys - a nonlinear system with n states and m inputs
+//           R - the set at the start of the step, one zonotope of dimension n
+//           U - the set of the inputs, one zonotope of dimension m; none: the input 0
+//           time_step - the step size, positive and finite
 //
 // Outputs:
-//           lin - x_star, u_star, f0, the linear system and its input
+//           lin - the expansion point x_star (n) and input u_star (m), f0 = f(x*, u*) (n), the
+//             linear system sys with x' = A x and B = I, the input set U = B (U - u*) without its
+//             center, and the constant input u_const = f0 plus that center (n)
 //
-// See also: reach, init_reach
+// See also: reach, init_reach, jacobian
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
@@ -78,7 +90,7 @@ Linearized NonlinearSys::linearize_impl(const Tensor &center, const std::optiona
     // 1. the input at the expansion point: the center of the input set
     const std::optional<Tensor> u_star =
         m_ == 0 ? std::nullopt : std::optional<Tensor>(U ? U->center() : center.zeros_like({m_}));
-    // 2. the point as a column: the computation runs on CORA's columns
+    // 2. the point as a column: the computation runs on columns
     const Tensor c_col = center.expand_dims(-1);
     // 3. the input as a column
     const std::optional<Tensor> u_col =

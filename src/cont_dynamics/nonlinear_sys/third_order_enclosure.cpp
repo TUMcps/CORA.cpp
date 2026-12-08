@@ -1,17 +1,26 @@
-// third_order_enclosure - the third_order_enclosure of NonlinearSys
+// third_order_enclosure - boxes that contain the third derivatives of f over a box
+//
+// For every component i and triple of variables (j, k, l) of z = (x, u), a range that contains d3
+// f_i / dz_j dz_k dz_l over the box, by interval arithmetic. The derivative is symmetric in j, k
+// and l, so each set of three indices is derived once, on the first call. An entry that is
+// identically 0 is skipped (none).
+//
+// Error::dimension_mismatch is raised if x or u is no column of the system's dimension (with checks
+// on).
 //
 // Syntax:
-//           res = N.third_order_enclosure(x);
-//           res = N.third_order_enclosure(x, u);
+//           T = sys.third_order_enclosure(x);
+//           T = sys.third_order_enclosure(x, u);
 //
 // Inputs:
-//           x - a Range
-//           u - a std::optional<Range>
+//           sys - a nonlinear system with n states, m inputs and r components of f
+//           x - the box of the states, bounds (n, 1)
+//           u - the box of the inputs, bounds (m, 1); none for a system without inputs
 //
 // Outputs:
-//           res - a std::vector<std::optional<Range>>
+//           T - r (n + m)^3 optional ranges, row-major over (i, j, k, l), each with bounds (1, 1)
 //
-// See also: nonlinear_sys
+// See also: hessian_enclosure
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
@@ -70,6 +79,7 @@ void aux_third_derivatives(std::vector<Expr> &T, const std::vector<Expr> &hessia
 }
 
 } // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 

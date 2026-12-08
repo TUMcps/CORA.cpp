@@ -1,18 +1,31 @@
-// nonlinear_sys - the nonlinear system x' = f(x, u), as CORA's nonlinearSys
+// nonlinear_sys - the class of nonlinear systems
 //
-// The dynamics f is written on symbolic states and inputs (cora/global/expr.h); the constructor
-// differentiates it, so the Jacobians and the Hessians that reach needs are exact (the third-order
-// tensor is derived on its first use). A single system and a single initial set: no batches.
+//           x' = f(x, u)
+//
+// f is written on symbolic states and inputs (cora/global/expr.h) and called once, by the
+// constructor, which differentiates it: the Jacobians and the Hessians that reach needs are exact,
+// the third-order tensor is derived on its first use. A system has one initial set and no batches.
 // Everything is computed on tensors, so gradients flow through reach and simulate with respect to
-// the initial set; the decisions (which generators reduce keeps, how often the linearization
+// the initial set; the decisions (which generators a reduction keeps, how often the linearization
 // error is enlarged) are made on the values.
 //
 // Syntax:
-//           NonlinearSys sys(f, n);  NonlinearSys sys(g, n, m);  (f(x) or g(x, u))
-//           ReachSet R = sys.reach({.initial_set = X0, .t_final = 1},
-//           alg::Linearization{.time_step = 0.01});
+//           NonlinearSys sys(f, n);
+//           NonlinearSys sys(f, n, m);
+//           NonlinearSys sys(f, n, m, r);
 //
-// See also: cora/cont_dynamics/linear_sys/linear_sys.h, cora/global/expr.h
+// Inputs:
+//           f - the dynamics, written on symbolic states x[0..n-1] and inputs u[0..m-1]: f(x), or
+//             f(x, u) returning one expression per component
+//           n - the number of states
+//           m - the number of inputs
+//           r - the number of components of f, if not n (the output equation y = f(x, u) of a
+//             discrete-time system)
+//
+// Outputs:
+//           sys - the nonlinear system x' = f(x, u) with n states, m inputs and r components of f
+//
+// See also: linear_sys.h, algorithms.h, expr.h
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
@@ -64,7 +77,7 @@ inline void check_basis_kind(const std::string &kind, bool has_phi) {
     }
 }
 
-/// The template functions phi(x, u) of identify (CORA's basis, phi, inpAff): the factors x, cos x,
+/// The template functions phi(x, u) of identify: the factors x, cos x,
 /// sin x ("trig", "all"; and u unless input_affine), their products of two (and of three for
 /// "cubic", "all"), then 1 and, if input_affine, u; or phi, the user's own.
 struct IdentifyBasis {
@@ -82,19 +95,19 @@ struct IdentifyBasis {
     }
 };
 
-/// The affine system of a step (CORA's linearize: linsys, linParams and linError): x' = A x + u
+/// The affine system of a step: x' = A x + u
 /// with u in U + u_const, expanded at (x_star, u_star).
 struct Linearized {
-    Tensor x_star;    ///< the expansion point (n) (CORA's p.x)
-    Tensor u_star;    ///< the expansion input (m) (CORA's p.u)
-    Tensor f0;        ///< f at the expansion point (n) (CORA's f0)
+    Tensor x_star;    ///< the expansion point (n)
+    Tensor u_star;    ///< the expansion input (m)
+    Tensor f0;        ///< f at the expansion point (n)
     LinearSys sys;    ///< x' = A x with the input u in the state space (B = I)
-    sets::Zonotope U; ///< B (U - u_star) without its center (CORA's linParams.U)
-    Tensor u_const;   ///< f0 plus that center (n) (CORA's linParams.uTrans)
+    sets::Zonotope U; ///< B (U - u_star) without its center
+    Tensor u_const;   ///< f0 plus that center (n)
 };
 
 /// One step of reach: the set over the step and at its end, and the linearization error that
-/// the next step starts from (CORA's Rnext.ti, Rnext.tp.set and Rnext.tp.error).
+/// the next step starts from.
 struct NonlinearStep {
     /// The set over the step.
     sets::Zonotope time_interval;
@@ -156,7 +169,7 @@ class NonlinearSys {
     int64_t dim() const { return n_; }
     /// The number of components of f (n, but the r of the output equation of a NonlinearSysDT).
     int64_t output_dim() const { return r_; }
-    /// Whether all second derivatives of f vanish identically (CORA's out_isLinear).
+    /// Whether all second derivatives of f vanish identically.
     bool is_affine() const;
     /// The components of f, as written on the symbolic states and inputs.
     const std::vector<tensor::Expr> &expressions() const { return f_; }
@@ -171,13 +184,12 @@ class NonlinearSys {
     /// vector x (n) gives f (n).
     Tensor dynamics(const Tensor &x, const std::optional<Tensor> &u = std::nullopt) const;
 
-    /// The Hessians of the components over z = (x, u) at the point (CORA's hessian): n matrices
+    /// The Hessians of the components over z = (x, u) at the point: n matrices
     /// (n + m, n + m); x (n) and u (m).
     std::vector<Tensor> hessian(const Tensor &x,
                                 const std::optional<Tensor> &u = std::nullopt) const;
 
-    /// The Jacobians at the point x (n) and the input u (m).
-    /// (CORA's [A, B] = jacobian(x, u): A = x, B = u; y is empty.)
+    /// The Jacobians at the point x (n) and the input u (m): x holds A, u holds B, y is empty.
     Jacobians jacobian(const Tensor &x, const std::optional<Tensor> &u = std::nullopt) const;
 
 
@@ -200,11 +212,11 @@ class NonlinearSys {
                             const std::optional<tensor::Range> &u = std::nullopt) const;
 
     /// The Hessian d2f_i/dz_j dz_k over the box, row-major (i, j, k), each a range of shape (1, 1);
-    /// an entry that is identically 0 is empty (CORA's hessian on intervals).
+    /// an entry that is identically 0 is empty.
     Hessians hessian_enclosure(const tensor::Range &x,
                                const std::optional<tensor::Range> &u = std::nullopt) const;
 
-    /// The affine system of a step from R with the input set U (CORA's linearize): expanded at
+    /// The affine system of a step from R with the input set U: expanded at
     /// the center of R moved by half a step of the flow, and at the center of U.
     Linearized linearize(const sets::Zonotope &R, const std::optional<sets::Zonotope> &U,
                          double time_step) const;
@@ -216,32 +228,32 @@ class NonlinearSys {
     /// The reachable sets from problem.initial_set with the input set problem.input_set.
     ReachSet<> reach(const ReachProblem<> &problem, const alg::NonlinearReach &alg) const;
 
-    /// The first step of reach from R0 (CORA's initReach); post continues from it.
+    /// The first step of reach from R0; post continues from it.
     NonlinearStep init_reach(const sets::Zonotope &R0, const std::optional<sets::Zonotope> &U,
                              const alg::NonlinearReach &alg) const;
 
-    /// The step after `step` (CORA's post): as init_reach, then both sets are reduced.
+    /// The step after `step`: as init_reach, then both sets are reduced.
     NonlinearStep post(const NonlinearStep &step, const std::optional<sets::Zonotope> &U,
                        const alg::NonlinearReach &alg) const;
 
-    /// The reachable sets from a polynomial zonotope with alg "poly" (CORA's reach with R0 a
-    /// polyZonotope): tensor order 3, the Hessian at the expansion point as a polynomial zonotope;
-    /// or with alg "lin", which keeps the dependency through the linear part only.
+    /// The reachable sets from a polynomial zonotope with alg "poly": tensor order 3, the Hessian
+    /// at the expansion point as a polynomial zonotope; or with alg "lin", which keeps the
+    /// dependency through the linear part only.
     ReachSet<sets::PolyZonotope> reach(const ReachProblem<sets::PolyZonotope> &problem,
                                        const alg::PolyNonlinearReach &alg) const;
 
-    /// The same with CORA's alg "poly-adaptive" (CORALean's repaired version): the step size and
+    /// The same with alg "poly-adaptive": the step size and
     /// the horizon are tuned from the abstraction error, the sets of the steps have the step times
     /// in `time`.
     ReachSet<sets::PolyZonotope> reach(const ReachProblem<sets::PolyZonotope> &problem,
                                        const alg::PolynomializationAdaptive &alg) const;
 
-    /// The first step of that reach (CORA's initReach); post continues from it.
+    /// The first step of that reach; post continues from it.
     PolyNonlinearStep init_reach(const sets::PolyZonotope &R0,
                                  const std::optional<sets::Zonotope> &U,
                                  const alg::Polynomialization &alg) const;
 
-    /// The step after `step` (CORA's post): as init_reach, then both sets are reduced.
+    /// The step after `step`: as init_reach, then both sets are reduced.
     PolyNonlinearStep post(const PolyNonlinearStep &step, const std::optional<sets::Zonotope> &U,
                            const alg::Polynomialization &alg) const;
 
@@ -276,7 +288,7 @@ class NonlinearSys {
                             const std::optional<sets::Zonotope> &U, const Alg &alg) const;
 
     /// The third derivatives d3f_i/dz_j dz_k dz_l over the box, row-major (i, j, k, l), empty where
-    /// identically 0 (CORA's thirdOrderTensor on intervals: T{i,j}(k,l)).
+    /// identically 0.
     std::vector<std::optional<tensor::Range>>
     third_order_enclosure(const tensor::Range &x,
                           const std::optional<tensor::Range> &u = std::nullopt) const;
@@ -284,8 +296,8 @@ class NonlinearSys {
 
     // Conformance and identification --------------------------------------------------------------
 
-    /// The system x' = Theta phi(x, u) fit to the states (and inputs) of trajectories (CORA's
-    /// identify): the template functions of basis, Theta by alg from the derivatives of the data.
+    /// The system x' = Theta phi(x, u) fit to the states (and inputs) of trajectories: the template
+    /// functions of basis, Theta by alg from the derivatives of the data.
     static NonlinearSys identify(const Trajectory &trajectories,
                                  const alg::NonlinearIdentify &alg = alg::Dmd{},
                                  const IdentifyBasis &basis = {});

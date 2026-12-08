@@ -1,17 +1,17 @@
-// validate_point - the validate_point of NonlinearSys
+// validate_point - the check of a point of the states and inputs given as columns
+//
+// Error::dimension_mismatch is raised if x or u has another shape (with validation on).
 //
 // Syntax:
-//           N.validate_point(op, x, u);
+//           sys.validate_point(op, x, u);
 //
 // Inputs:
-//           op - a char
-//           x - a Tensor
-//           u - a std::optional<Tensor>
+//           sys - a nonlinear system with n states and m inputs
+//           op - the name of the operation, for the message
+//           x - the point of the states, expected as a column (n, 1)
+//           u - the point of the inputs, expected as a column (m, 1); required if m > 0
 //
-// Outputs:
-//           -
-//
-// See also: nonlinear_sys
+// See also: validate_vectors
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026

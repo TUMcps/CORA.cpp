@@ -1,17 +1,21 @@
-// jacobian - the jacobian of NonlinearSys
+// jacobian - the Jacobians of f at a point
+//
+// Error::dimension_mismatch is raised if x or u is no vector of the system's dimension (with checks
+// on).
 //
 // Syntax:
-//           res = N.jacobian(x);
-//           res = N.jacobian(x, u);
+//           J = sys.jacobian(x);
+//           J = sys.jacobian(x, u);
 //
 // Inputs:
-//           x - a Tensor
-//           u - a std::optional<Tensor>
+//           sys - a nonlinear system with n states, m inputs and r components of f
+//           x - the point of the states (n)
+//           u - the point of the inputs (m); none for a system without inputs
 //
 // Outputs:
-//           res - a Jacobians
+//           J - the Jacobians: J.x = df/dx (r, n), J.u = df/du (r, m), J.y undefined
 //
-// See also: nonlinear_sys
+// See also: jacobian_columns, hessian
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
@@ -43,7 +47,7 @@ Jacobians NonlinearSys::jacobian(const Tensor &x, const std::optional<Tensor> &u
         validate_vectors("jacobian", x, u);
     }
 
-    // 1. the point is one column of CORA's evaluation
+    // 1. the point is one column of the evaluation
     return jacobian_columns(x.expand_dims(-1),
                             u ? std::optional<Tensor>(u->expand_dims(-1)) : std::nullopt);
 }

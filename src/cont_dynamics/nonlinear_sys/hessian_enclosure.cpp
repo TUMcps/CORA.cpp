@@ -1,17 +1,26 @@
-// hessian_enclosure - the hessian_enclosure of NonlinearSys
+// hessian_enclosure - boxes that contain the second derivatives of f over a box
+//
+// For every component i and pair of variables (j, k) of z = (x, u), a range that contains d2 f_i /
+// dz_j dz_k over the box, by interval arithmetic. An entry that is identically 0 is skipped (none),
+// which most entries of a typical system are.
+//
+// Error::dimension_mismatch is raised if x or u is no column of the system's dimension (with checks
+// on).
 //
 // Syntax:
-//           res = N.hessian_enclosure(x);
-//           res = N.hessian_enclosure(x, u);
+//           H = sys.hessian_enclosure(x);
+//           H = sys.hessian_enclosure(x, u);
 //
 // Inputs:
-//           x - a Range
-//           u - a std::optional<Range>
+//           sys - a nonlinear system with n states, m inputs and r components of f
+//           x - the box of the states, bounds (n, 1)
+//           u - the box of the inputs, bounds (m, 1); none for a system without inputs
 //
 // Outputs:
-//           res - a std::vector<std::optional<Range>>
+//           H - r (n + m) (n + m) optional ranges, row-major over (i, j, k), each with bounds (1,
+//             1)
 //
-// See also: nonlinear_sys
+// See also: hessian, third_order_enclosure
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026

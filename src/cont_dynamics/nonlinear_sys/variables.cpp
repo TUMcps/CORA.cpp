@@ -1,18 +1,24 @@
-// variables - the variables of NonlinearSys
+// variables - the variables of the expressions of f at points or over boxes
+//
+// The variables of the expressions are z = (x, u): first the n states, then the m inputs. Each
+// variable is the row of one state or input over the N points, as a column (N, 1); one input column
+// is repeated for all points.
 //
 // Syntax:
-//           res = N.variables(x, u);
-//           res = N.variables(x_range, u);
+//           z = sys.variables(x, u);
+//           z = sys.variables(X, U);
 //
 // Inputs:
-//           x - a Tensor
-//           u - a std::optional<Tensor>
-//           x_range - a range
+//           sys - a nonlinear system with n states and m inputs
+//           x - the states, N points as columns (n, N)
+//           u - the inputs, N columns (m, N) or one column (m, 1); none for a system without inputs
+//           X - the box of the states, bounds (n, N)
+//           U - the box of the inputs, bounds (m, N) or (m, 1); none for a system without inputs
 //
 // Outputs:
-//           res - a std::vector<Tensor>
+//           z - n + m values (N, 1), one per variable; n + m ranges with bounds (N, 1) for boxes
 //
-// See also: nonlinear_sys
+// See also: dynamics_columns, enclosure
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026

@@ -1,4 +1,14 @@
-// basic - the small functions of NonlinearSys: accessors and shape queries
+// basic - the small functions of NonlinearSys: queries on the dynamics
+//
+// Syntax:
+//           b = sys.is_affine();
+//
+// Inputs:
+//           sys - a nonlinear system
+//
+// Outputs:
+//           b - whether all second derivatives of f vanish identically, so that f is affine in (x,
+//             u)
 //
 // See also: nonlinear_sys
 
@@ -24,7 +34,7 @@ namespace cora::dynamics {
 // Last update:   10-November-2026
 // Reviewed:      ---
 
-/// Whether all second derivatives of f vanish identically (CORA's out_isLinear).
+/// Whether all second derivatives of f vanish identically.
 bool NonlinearSys::is_affine() const {
     return std::all_of(hessian_.begin(), hessian_.end(), [](const Expr &h) { return h.is_zero(); });
 }

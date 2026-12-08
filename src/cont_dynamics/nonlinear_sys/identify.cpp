@@ -1,20 +1,31 @@
-// identify - a nonlinear system fit to trajectories, as CORA's nonlinearSys.identify
+// identify - a nonlinear system fit to measured trajectories
 //
-// The model is x' = Theta phi(x, u) with the templates of basis, fit to the derivatives of the
-// data (central differences at the measured times, CORA's getDataPoints). The candidates of "dmd"
-// [1] and "sparse" [2] are ranked by simulating each one by the classical Runge-Kutta method with
-// the mean time step of the data (CORA simulates each with ode45 and interpolates); "opt"
-// refines the best one by Levenberg-Marquardt through that simulation (CORA's priv_identifyOpt
-// uses the same Runge-Kutta steps); "nested" fits per state the best of 36 nested templates.
+// The model is x' = Theta phi(x, u) with the template functions phi of basis, fit to the
+// derivatives of the data: central differences at the measured times. The algorithm alg chooses
+// Theta:
+//           alg::Dmd [1]         the least-squares fit of the derivative, the rank by simulation
+//           alg::Sparse [2]      the support of Theta by thresholded least squares
+//           alg::SimulationFit   Levenberg-Marquardt on the simulation error, from the fit of Dmd
+//           alg::Nested          per state the best of 36 nested templates
+//
+// The candidates of "dmd" and "sparse" are ranked by simulating each one by the classical
+// Runge-Kutta method with the mean time step of the data; "opt" refines the best one through that
+// simulation.
+//
+// Error::wrong_value is raised if the trajectories hold no states or fewer than two time points, or
+// basis.kind is none of the four values (with input checks on).
 //
 // Syntax:
-//           sys = NonlinearSys::identify(T);
-//           sys = NonlinearSys::identify(trajectories, alg::SimulationFit{});
-//           sys = NonlinearSys::identify(trajectories, alg::SimulationFit{}, {.kind = "quad"});
+//           sys = NonlinearSys::identify(trajectories);
+//           sys = NonlinearSys::identify(trajectories, alg);
+//           sys = NonlinearSys::identify(trajectories, alg, basis);
 //
 // Inputs:
-//           trajectories - states x (and inputs u) and the times of one realization each
-//           alg - the algorithm, basis - the templates
+//           trajectories - the measured states x (and inputs u) and times of one or more
+//             realizations
+//           alg - the algorithm: alg::Dmd (default), alg::SimulationFit, alg::Sparse or alg::Nested
+//           basis - the templates phi: kind "quad", "cubic", "trig" (default) or "all",
+//             input_affine (default true), or phi, the user's own functions
 //
 // Outputs:
 //           sys - the system x' = Theta phi(x, u)
