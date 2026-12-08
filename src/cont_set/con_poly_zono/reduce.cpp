@@ -1,21 +1,23 @@
-// reduce - a constrained polynomial zonotope of fewer generators, as CORA's reduce (girard)
+// reduce - a constrained polynomial zonotope of fewer generators that contains the set
 //
-// compact first; past order * n generators in the two blocks, the generators are ranked by
-// Girard's ||g||_1 - ||g||_inf over [G; GI] (the larger first, ties in order), the (order - 1) n
-// first stay (in the order of their block's ranking) and the rest becomes a box, n independent
-// generators of the summed |g| (CORALean's reduceGirard); the constraint stays.
+// The set is compacted first. If it has at most order * n generators in the two blocks it is
+// returned. Otherwise the generators of both blocks are ranked by Girard's measure ||g||_1 -
+// ||g||_inf, the larger first, ties in order. The (order - 1) n best stay, each block in its own
+// ranking, and the rest becomes a box of n independent generators, the sums of |g| over the dropped
+// ones. The constraint stays.
 //
 // Syntax:
 //           S = cPZ.reduce();
 //           S = cPZ.reduce(order);
 //
 // Inputs:
-//           order - the order (>= 1)
+//           cPZ - a constrained polynomial zonotope of dimension n
+//           order - the zonotope order, at least 1 (Error::wrong_value otherwise); default 1
 //
 // Outputs:
-//           S - a set that holds this one
+//           S - a constrained polynomial zonotope that contains the set
 //
-// See also: con_poly_zono.h
+// See also: compact
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
@@ -64,7 +66,7 @@ std::vector<double> aux_metric(const std::vector<double> &g, int64_t r, int64_t 
     return out;
 }
 
-/// The indices 0..r-1 by decreasing metric, ties in order (CORALean's sortPerm, a merge sort).
+/// The indices 0..r-1 by decreasing metric, ties in order.
 std::vector<int64_t> aux_rank(const std::vector<double> &metric) {
     std::vector<int64_t> order(metric.size());
     std::iota(order.begin(), order.end(), int64_t(0));

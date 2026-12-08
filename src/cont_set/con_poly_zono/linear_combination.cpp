@@ -1,19 +1,20 @@
-// linear_combination - the linear combination of two sets, as CORA's conPolyZono.linComb
+// linear_combination - the linear combination of two constrained polynomial zonotopes
 //
-// The polynomial parts combine as PolyZonotope::linear_combination (the factors of both side by
-// side, one new factor t last); the constraints join on blocks and do not read t (CORALean's
-// linComb: cartProd, then padVars).
+// The polynomial parts combine as PolyZonotope::linear_combination does: the factors of both side
+// by side and one new factor t last. The constraints join on blocks and do not read t.
 //
 // Syntax:
 //           S = cPZ.linear_combination(cPZ2);
 //
 // Inputs:
-//           cPZ2 - a constrained polynomial zonotope of the same dimension
+//           cPZ - a constrained polynomial zonotope of dimension n
+//           cPZ2 - a constrained polynomial zonotope of dimension n
 //
 // Outputs:
-//           S - the points (1 - t)/2 x + (1 + t)/2 y
+//           S - the points (1 + t)/2 x + (1 - t)/2 y, t in [-1, 1], x in cPZ, y in cPZ2
+//             (Error::dimension_mismatch if the dimensions differ)
 //
-// See also: con_poly_zono.h
+// See also: convex_hull, plus
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026

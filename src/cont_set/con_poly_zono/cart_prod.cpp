@@ -1,19 +1,21 @@
-// cart_prod - the Cartesian product of constrained polynomial zonotopes, as CORA's cartProd
+// cart_prod - the Cartesian product of two constrained polynomial zonotopes
 //
-// Each set keeps its factors and its constraint, on blocks: the centers stacked, the generator rows
-// block-diagonal with +0 elsewhere (CORALean's genBlockDiag), the exponents and the constraints
-// side by side (CORALean's cartProd); the identifiers are 1..p.
+// Each set keeps its factors and its constraint, on blocks: the centers stack, the generator rows
+// are block diagonal with +0 elsewhere, the exponents and the constraints stand side by side. The
+// identifiers are 1, ..., p for the p factors of both sets.
 //
 // Syntax:
 //           S = cPZ.cart_prod(cPZ2);
 //
 // Inputs:
-//           cPZ2 - a constrained polynomial zonotope of any dimension
+//           cPZ - a constrained polynomial zonotope of dimension n > 0
+//           cPZ2 - a constrained polynomial zonotope of dimension n2 > 0 (Error::wrong_value for
+//             dimension 0)
 //
 // Outputs:
-//           S - the product
+//           S - the product, exact, of dimension n + n2
 //
-// See also: con_poly_zono.h
+// See also: plus
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026

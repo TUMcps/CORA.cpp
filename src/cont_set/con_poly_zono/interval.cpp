@@ -1,21 +1,26 @@
-// interval - a box that holds a constrained polynomial zonotope, as CORA's interval
+// interval - a box that holds a constrained polynomial zonotope
 //
-// c -+ sum |G| -+ sum |GI|, each sum over the generators from the last (CORALean's
-// ConPolyZono.interval: the constraint dropped). CORA bounds the constrained zonotope of the set
-// by linear programs, which is tighter. support_function is the zonotope's, an upper bound.
+// The box is
+//
+//           c -+ sum |G| -+ sum |GI|
+//
+// with the sums over the generators of both blocks; the constraint is ignored. A tighter box needs
+// linear programs over the constraint. support_function is the one of the zonotope of the set, an
+// upper bound.
 //
 // Syntax:
 //           I = cPZ.interval();
 //           s = cPZ.support_function(d);
 //
 // Inputs:
+//           cPZ - a constrained polynomial zonotope of dimension n
 //           d - directions (..., n)
 //
 // Outputs:
-//           I - the box
-//           s - upper bounds of the support function
+//           I - a box of dimension n that contains the set
+//           s - upper bounds of the support function in the directions d (...)
 //
-// See also: con_poly_zono.h
+// See also: zonotope
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026

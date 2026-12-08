@@ -1,9 +1,9 @@
-// compact - the constrained polynomial zonotope without redundancy, as CORA's compact_
+// compact - a constrained polynomial zonotope without redundant generators, monomials and factors
 //
-// In CORALean's order: the generators of equal exponents merged (PolyZonotope::compact_gens), the
-// monomials of equal exponents merged (PolyLevelSet::compact), then the factors that neither the
-// generators nor the constraints read dropped. No zero generator goes and no constant moves into
-// the center (CORA's "all" does both).
+// The dependent generators of equal exponents are merged (PolyZonotope::compact_gens), the
+// monomials of equal exponents of the constraint are merged, and the factors that neither a
+// generator nor a monomial reads are dropped. No zero generator goes and no constant generator
+// moves to the center. The set does not change.
 //
 // Syntax:
 //           S = cPZ.compact();
@@ -11,13 +11,15 @@
 //           S = cPZ.compact(method, tol);
 //
 // Inputs:
-//           method - "all" (default)
-//           tol - checked, unused
+//           cPZ - a constrained polynomial zonotope of dimension n
+//           method - which redundancy goes:
+//             "all" (default)   all of the above; any other string is Error::no_specific_alg
+//           tol - checked and unused; default: the repository tolerance (docs/architecture.md)
 //
 // Outputs:
-//           S - the same set, with fewer columns
+//           S - the same set with fewer generators, monomials and factors
 //
-// See also: con_poly_zono.h
+// See also: reduce
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026

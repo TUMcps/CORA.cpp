@@ -1,20 +1,21 @@
-// get_subset - the set at a factor restricted to a sub-box, as CORA's getSubset
+// get_subset - a constrained polynomial zonotope with one factor restricted to a sub-box
 //
-// The factor id becomes cen + rad a, cen and rad the center and the half-width of val: every
-// generator and every monomial of the constraint is expanded binomially in a (CORALean's
-// getSubset), one column per power, nothing merged (compact merges them).
+// The factor id becomes cen + rad a, a in [-1, 1], for the center cen and the half-width rad of
+// val. Every generator and every monomial of the constraint that uses the factor is expanded
+// binomially in a, one column per power; nothing is merged (compact merges).
 //
 // Syntax:
 //           S = cPZ.get_subset(id, val);
 //
 // Inputs:
-//           id - an identifier of the set
-//           val - a box (1) in [-1, 1]
+//           cPZ - a constrained polynomial zonotope of dimension n
+//           id - the identifier of a factor of the set (Error::wrong_value otherwise)
+//           val - one nonempty interval inside [-1, 1] (Error::wrong_value otherwise)
 //
 // Outputs:
-//           S - the subset
+//           S - the subset where the factor lies in val
 //
-// See also: con_poly_zono.h
+// See also: split_dep_factor
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026

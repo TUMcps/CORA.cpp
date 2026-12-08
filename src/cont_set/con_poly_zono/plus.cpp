@@ -1,21 +1,24 @@
-// plus - the Minkowski sum of a constrained polynomial zonotope, as CORA's plus
+// plus - the Minkowski sum of a constrained polynomial zonotope with a set or a point
 //
 // With a constrained polynomial zonotope the centers add and both sets keep their factors, side by
-// side: the generators and the constraints join on blocks (CORALean's plus), the identifiers are
-// 1..p as CORA sets them. A zonotope or a point joins the independent part (CORA's plus).
+// side: the generators and the constraints join on blocks, and the identifiers are 1, ..., p. A
+// zonotope joins the independent generators, a point moves the center; the constraint stays.
 //
 // Syntax:
-//           S = cPZ.plus(S2);
-//           S = cPZ + Z;
-//           S = cPZ + v;
+//           S = cPZ.plus(cPZ2);
+//           S = cPZ.plus(Z);
+//           S = cPZ.plus(v);
 //
 // Inputs:
-//           S2 - a set of the same dimension, or a point v (n)
+//           cPZ - a constrained polynomial zonotope of dimension n
+//           cPZ2 - a constrained polynomial zonotope of dimension n
+//           Z - a zonotope of dimension n
+//           v - a point (n)
 //
 // Outputs:
-//           S - the sum
+//           S - the sum, exact; Error::dimension_mismatch if the dimensions differ
 //
-// See also: con_poly_zono.h
+// See also: exact_plus, linear_map
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026

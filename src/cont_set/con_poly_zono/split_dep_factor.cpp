@@ -1,18 +1,19 @@
-// split_dep_factor - the halves of the set along a factor, as CORA's splitDepFactor
+// split_dep_factor - the two halves of a constrained polynomial zonotope along a factor
 //
-// The factor id restricted to [-1, 0] and to [0, 1] (get_subset at the centers -1/2 and 1/2 of
-// radius 1/2, CORALean's splitDepFactor): the halves cover the set.
+// The factor id is restricted to [-1, 0] and to [0, 1] by get_subset: the halves cover the set.
 //
 // Syntax:
 //           [S1, S2] = cPZ.split_dep_factor(id);
 //
 // Inputs:
-//           id - an identifier of the set
+//           cPZ - a constrained polynomial zonotope of dimension n
+//           id - the identifier of a factor of the set (Error::wrong_value otherwise)
 //
 // Outputs:
-//           S1, S2 - the halves
+//           S1 - the half where the factor lies in [-1, 0]
+//           S2 - the half where the factor lies in [0, 1]
 //
-// See also: con_poly_zono.h
+// See also: split_longest_gen, get_subset
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
