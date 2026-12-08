@@ -1,17 +1,28 @@
-// poly_level_set - polynomial equality constraints on factors, as CORALean's PolyLevelSet
+// poly_level_set - the class of polynomial equality constraints on factors
 //
-// The rows A mu_R(x) = b on the box [-1, 1]^p: A (m, q) holds the coefficient of every monomial
-// mu_k(x) = prod_i x_i^R[k][i] (one exponent column of p entries per monomial), b (m) the
-// right-hand side. It is the constraint of a constrained polynomial zonotope (ConPolyZono), as
-// CORALean's ConPolyZono holds it; CORA stores the same data in the fields A, b and EC of
-// conPolyZono. The polynomial part A mu_R(x) - b is a polynomial zonotope of the rows over the
-// factors (lhs), which carries the operations on monomials (merge, substitution); the test of a
-// point is the LevelSet of the rows. Not a ContSet: a set of factors, with no center, interval or
-// plot of its own.
+//           P = { x in [-1, 1]^p | A mu_R(x) = b },  mu_R(x)_k = prod_i x_i^R[k][i]
+//
+// The rows A mu_R(x) = b on the box [-1, 1]^p: A (m, q) holds the coefficient of each of the q
+// monomials in each of the m rows, R the exponents (one column of p entries per monomial) and b (m)
+// the right-hand sides. It is the constraint of a constrained polynomial zonotope (ConPolyZono).
+// The polynomial A mu_R(x) - b of the rows is a polynomial zonotope over the factors (lhs), which
+// carries the operations on monomials; a point is tested by the level set of the rows (level_set).
+// Not a ContSet: a set of factors, with no center, interval or plot.
 //
 // Syntax:
 //           PolyLevelSet P(A, b, R, p);
-//           PolyLevelSet::none(like, p);
+//           PolyLevelSet P = PolyLevelSet::none(like, p);
+//
+// Inputs:
+//           A - the coefficients of the monomials (m, q), one row per equation
+//           b - the right-hand sides (m)
+//           R - the exponents, one column of p entries for each of the q monomials
+//           p - the number of factors
+//           like - a tensor of the backend and dtype of the result
+//
+// Outputs:
+//           P - the constraint system with the rows A mu_R(x) = b on p factors; the one without
+//             rows
 //
 // See also: cora/cont_set/con_poly_zono/con_poly_zono.h, cora/cont_set/level_set/level_set.h
 
@@ -20,7 +31,8 @@
 // Last update:   ---
 // Reviewed:      ---
 
-// CORA.cpp only: CORALean's PolyLevelSet, the constraint object of conPolyZono (CORA's A, b, EC)
+// CORA.cpp only: the constraints of conPolyZono (CORA's fields A, b and EC)
+// CORALean: ContSet/PolyLevelSet/Float/PolyLevelSet.lean
 
 #pragma once
 
@@ -37,7 +49,7 @@
 
 namespace cora::sets {
 
-/// The polynomial equalities A x^R = b on factors, as CORALean's PolyLevelSet.
+/// The polynomial equalities A mu_R(x) = b on factors.
 class PolyLevelSet {
   private:
     // Data ----------------------------------------------------------------------------------------
@@ -86,34 +98,35 @@ class PolyLevelSet {
 
     // Operations ----------------------------------------------------------------------------------
 
-    /// The rows of P below these, on the same factors, over both monomial lists (andRows).
+    /// The rows of P below these, on the same factors, over both monomial lists.
     PolyLevelSet and_rows(const PolyLevelSet &P) const;
 
-    /// Both systems, each on its own block of factors (CORALean's cartProd).
+    /// Both systems, each on its own block of factors.
     PolyLevelSet cart_prod(const PolyLevelSet &P) const;
 
     /// The monomials of equal exponents merged into the one of the least index, each sum from the
-    /// last to the first (CORALean's compact; PolyZonotope::compact_gens of lhs).
+    /// last to the first (PolyZonotope::compact_gens of lhs).
     PolyLevelSet compact() const;
 
-    /// Whether the points x (N, p) are in the box and meet every row within tol (LevelSet's test).
+    /// Whether the points x (..., p) are in the box and meet every row within tol, one flag for all
+    /// of them (the test of LevelSet).
     bool contains(const Tensor &x, Tol tol = std::nullopt) const;
 
-    /// `a` copies of the rows, copy j on the j-th block of factors (copies).
+    /// `a` copies of the rows, copy j on the j-th block of factors.
     PolyLevelSet copies(int64_t a) const;
 
     /// The rows at x_k = cen + rad x_k: every monomial expanded binomially in x_k, one column per
-    /// power of each monomial, nothing merged (CORALean's getSubset).
+    /// power of each monomial, nothing merged.
     PolyLevelSet get_subset(int64_t k, double cen, double rad) const;
 
     /// The polynomial A mu_R(x) - b as a polynomial zonotope of the m rows over the factors ids:
     /// center -b, one dependent generator per monomial (a column of A), nothing merged.
     PolyZonotope lhs(const std::vector<int64_t> &ids) const;
 
-    /// The same rows over p + r factors, the last r read by none (padVars).
+    /// The same rows over p + r factors, the last r read by none.
     PolyLevelSet pad_vars(int64_t r) const;
 
-    /// The rows over the factors f: factor k is this system's factor f[k] (reindexVars).
+    /// The rows over the factors f: factor k is this system's factor f[k].
     PolyLevelSet reindex_vars(const std::vector<int64_t> &f) const;
 };
 

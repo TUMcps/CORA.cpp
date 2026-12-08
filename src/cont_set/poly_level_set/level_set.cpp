@@ -1,22 +1,27 @@
-// level_set - the level_set of PolyLevelSet
+// level_set - the rows of a constraint system as a level set
+//
+//           f_i(x) = sum_k A(i, k) prod_j x_j^R[k][j] - b_i == 0,  i = 1..m
+//
+// The level set has the p factors as states and one '==' constraint for each row; the box [-1, 1]^p
+// is not part of it.
 //
 // Syntax:
-//           res = P.level_set();
+//           L = S.level_set();
 //
 // Inputs:
-//           -
+//           S - a constraint system on p factors with m rows
 //
 // Outputs:
-//           res - a LevelSet
+//           L - the level set of the m rows on p states
 //
-// See also: poly_level_set
+// See also: contains, LevelSet
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: a member of PolyLevelSet, split from poly_level_set.cpp
+// CORA.cpp only: an operation on the constraints of conPolyZono (CORA's fields A, b and EC)
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

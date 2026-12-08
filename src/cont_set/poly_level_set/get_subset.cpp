@@ -1,24 +1,31 @@
-// get_subset - the get_subset of PolyLevelSet
+// get_subset - the constraint system after the substitution x_k = cen + rad x_k
+//
+// Factor k is replaced by cen + rad x_k in every monomial. A monomial with the exponent e in x_k
+// becomes the e + 1 monomials of the binomial expansion (cen + rad x_k)^e = sum_j C(e, j) cen^(e-j)
+// rad^j x_k^j, one column for each power j of x_k, up to the largest exponent of x_k in S. No
+// monomial is merged or dropped. Raises Error::wrong_value if k is not a factor.
 //
 // Syntax:
-//           res = P.get_subset(k, cen, rad);
+//           R = S.get_subset(k, cen, rad);
 //
 // Inputs:
-//           k - a int64_t
-//           cen - a double
-//           rad - a double
+//           S - a constraint system on p factors
+//           k - the factor to substitute, 0-based, 0 <= k < p
+//           cen - the center of the new range of factor k
+//           rad - the radius of the new range of factor k
 //
 // Outputs:
-//           res - a PolyLevelSet
+//           R - the system on the same p factors with the substituted monomials
 //
-// See also: poly_level_set
+// See also: compact, lhs
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: a member of PolyLevelSet, split from poly_level_set.cpp
+// CORA.cpp only: an operation on the constraints of conPolyZono (CORA's fields A, b and EC)
+// CORALean: ContSet/PolyLevelSet/Float/Operations/GetSubset.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

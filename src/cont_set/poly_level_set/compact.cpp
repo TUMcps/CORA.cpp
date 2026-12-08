@@ -1,22 +1,27 @@
-// compact - the compact of PolyLevelSet
+// compact - the constraint system with equal monomials merged
+//
+// Monomials of equal exponents are added into the one of the least index, each coefficient sum
+// running from the last to the first monomial (the merge of PolyZonotope::compact_gens on lhs). No
+// zero monomial is dropped and the right-hand side stays.
 //
 // Syntax:
-//           res = P.compact();
+//           R = S.compact();
 //
 // Inputs:
-//           -
+//           S - a constraint system on p factors
 //
 // Outputs:
-//           res - a PolyLevelSet
+//           R - the same rows with one monomial per distinct exponent column
 //
-// See also: poly_level_set
+// See also: lhs, PolyZonotope::compact_gens
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   02-December-2026
 // Reviewed:      04-December-2026 (Tobias Ladner)
 
-// CORA.cpp only: a member of PolyLevelSet, split from poly_level_set.cpp
+// CORA.cpp only: an operation on the constraints of conPolyZono (CORA's fields A, b and EC)
+// CORALean: ContSet/PolyLevelSet/Float/Operations/Compact.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

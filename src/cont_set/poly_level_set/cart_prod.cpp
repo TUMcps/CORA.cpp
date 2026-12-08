@@ -1,22 +1,28 @@
-// cart_prod - the cart_prod of PolyLevelSet
+// cart_prod - the product of two constraint systems, each on its own factors
+//
+// The factors of P come after those of the first system: the result has p + p2 factors, the
+// monomials of S have exponent 0 in the factors of P and the other way round. The coefficient
+// matrix is block diagonal and the right-hand sides are stacked.
 //
 // Syntax:
-//           res = P.cart_prod(P);
+//           R = S.cart_prod(P);
 //
 // Inputs:
-//           P - a PolyLevelSet
+//           S - a constraint system on p factors, m rows and q monomials
+//           P - a constraint system on p2 factors, m2 rows and q2 monomials
 //
 // Outputs:
-//           res - a PolyLevelSet
+//           R - the system with m + m2 rows and q + q2 monomials on p + p2 factors
 //
-// See also: poly_level_set
+// See also: and_rows, copies
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: a member of PolyLevelSet, split from poly_level_set.cpp
+// CORA.cpp only: an operation on the constraints of conPolyZono (CORA's fields A, b and EC)
+// CORALean: ContSet/PolyLevelSet/Float/Operations/CartProd.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

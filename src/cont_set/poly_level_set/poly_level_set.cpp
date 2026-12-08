@@ -1,28 +1,38 @@
-// poly_level_set - the constructors of the polynomial constraints, as CORALean's PolyLevelSet
+// poly_level_set - the class of polynomial equality constraints on factors
 //
-// The rows are stored as CORALean's PolyLevelSet: A (m, q), b (m) and one exponent column per
-// monomial. The operations on the rows (cart_prod, and_rows, contains, ...) have a file each.
+//           P = { x in [-1, 1]^p | A mu_R(x) = b },  mu_R(x)_k = prod_i x_i^R[k][i]
+//
+// The rows A mu_R(x) = b on the box [-1, 1]^p: A (m, q) holds the coefficient of each of the q
+// monomials in each of the m rows, R the exponents (one column of p entries per monomial) and b (m)
+// the right-hand sides. It is the constraint of a constrained polynomial zonotope (ConPolyZono).
+// The polynomial A mu_R(x) - b of the rows is a polynomial zonotope over the factors (lhs), which
+// carries the operations on monomials; a point is tested by the level set of the rows (level_set).
+// Not a ContSet: a set of factors, with no center, interval or plot.
 //
 // Syntax:
 //           PolyLevelSet P(A, b, R, p);
+//           PolyLevelSet P = PolyLevelSet::none(like, p);
 //
 // Inputs:
-//           A - (m, q) coefficients
-//           b - (m) right-hand side
-//           R - exponents
-//           p - the factors
+//           A - the coefficients of the monomials (m, q), one row per equation
+//           b - the right-hand sides (m)
+//           R - the exponents, one column of p entries for each of the q monomials
+//           p - the number of factors
+//           like - a tensor of the backend and dtype of the result
 //
 // Outputs:
-//           the constraint system
+//           P - the constraint system with the rows A mu_R(x) = b on p factors; the one without
+//             rows
 //
-// See also: none, cart_prod, contains
+// See also: cora/cont_set/con_poly_zono/con_poly_zono.h, cora/cont_set/level_set/level_set.h
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   02-December-2026
 // Reviewed:      04-December-2026 (Tobias Ladner)
 
-// CORA.cpp only: CORALean's PolyLevelSet and its operations (Float/Operations of PolyLevelSet)
+// CORA.cpp only: the constraints of conPolyZono (CORA's fields A, b and EC)
+// CORALean: ContSet/PolyLevelSet/Float/PolyLevelSet.lean
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
