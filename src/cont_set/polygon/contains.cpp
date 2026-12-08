@@ -2,21 +2,22 @@
 //
 // A point is held if some vertex triangle of a piece holds it: a left turn a, b, c and the point on
 // the inner side of each edge, at every ordered triple of vertices. A point on the boundary counts.
-// Of several points, one flag is returned for all of them together. Only tol = 0 is available
+// Each point has a flag of its own. Only tol = 0 is available
 // (Error::not_supported otherwise); the containment of sets is not. Raises
 // Error::dimension_mismatch if the last dimension of the points is not 2.
 //
 // Syntax:
-//           b = pgon.contains(p);
-//           b = pgon.contains(p, tol);
+//           mask = pgon.contains(p);
+//           mask = pgon.contains(p, tol);
 //
 // Inputs:
 //           pgon - a polygon
-//           p - points (..., 2)
+//           p - points (..., N, 2), or one point (2)
 //           tol - only 0 is available; default: unset
 //
 // Outputs:
-//           b - whether all points lie in the polygon
+//           mask - one flag per point (..., N), or one flag (...) for a point (2): whether it lies
+//             in the polygon
 //
 // See also: is_intersecting, priv_piece_holds
 
@@ -32,6 +33,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/polygon/private/priv.h"
+#include "cora/cont_set/cont_set.h"
+#include "cora/cont_set/mask.h"
 #include "cora/cont_set/polygon/polygon.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
@@ -65,7 +68,7 @@ void aux_check_inputs(const Tensor &p, const Tol &tol) {
 
 // ===========================================  MAIN  =========================================== //
 
-bool Polygon::contains(const Tensor &p, Tol tol) const {
+Mask Polygon::contains(const Tensor &p, Tol tol) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
@@ -76,18 +79,29 @@ bool Polygon::contains(const Tensor &p, Tol tol) const {
     const std::vector<Piece> hosts = priv_hosts(*this);
     // 2. the points
     const std::vector<double> x = p.data();
-    // 3. every point in some piece
-    for (std::size_t r = 0; 2 * r < x.size(); ++r) {
-        bool held = false;
+    // 3. the shape of the flags: that of the points without their last axis
+    Shape batch = p.shape();
+    // 4. without the two coordinates of a point
+    batch.pop_back();
+    // 5. a flag per point
+    std::vector<double> flags(x.size() / 2, 0.0);
+    // 6. a point is in if some piece holds it
+    for (std::size_t r = 0; r < flags.size(); ++r) {
         for (const Piece &v : hosts) {
-            held = held || priv_piece_holds(v, {x[2 * r], x[2 * r + 1]});
-        }
-        if (!held) {
-            return false;
+            if (priv_piece_holds(v, {x[2 * r], x[2 * r + 1]})) {
+                flags[r] = 1.0;
+            }
         }
     }
-    // 4. contained
-    return true;
+    // 7. the mask
+    return Mask(Tensor::like(p, flags, batch));
+}
+
+Mask Polygon::contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const {
+    // 1. the method is checked, the polygon has one algorithm
+    detail::check_predicate_method(method, "contains");
+    // 2. the points
+    return contains(p, tol);
 }
 
 } // namespace cora::sets

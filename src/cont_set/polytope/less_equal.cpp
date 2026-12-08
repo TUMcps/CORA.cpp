@@ -51,15 +51,15 @@ bool aux_contains_vertices(const ContSet &S, const Polytope &P, double tol) {
     const Tensor points = priv_points_tensor(like, P.dim(), priv_polytope_vertices(P));
     switch (S.class_id()) {
     case ClassId::polytope:
-        return static_cast<const Polytope &>(S).contains(points, "exact", tol);
+        return static_cast<const Polytope &>(S).contains(points, "exact", tol).all();
     case ClassId::interval:
         return static_cast<const Interval &>(S).contains(points, tol).all();
     case ClassId::zonotope:
         return static_cast<const Zonotope &>(S).contains(points, "exact", tol).all();
     case ClassId::con_zonotope:
-        return static_cast<const ConZonotope &>(S).contains(points, "exact", tol);
+        return static_cast<const ConZonotope &>(S).contains(points, "exact", tol).all();
     case ClassId::zono_bundle:
-        return static_cast<const ZonoBundle &>(S).contains(points, "exact", tol);
+        return static_cast<const ZonoBundle &>(S).contains(points, "exact", tol).all();
     default:
         CORA_FAIL(Error::not_supported,
                   "less_equal: no containment of a polytope in a " + S.class_name() + " yet");

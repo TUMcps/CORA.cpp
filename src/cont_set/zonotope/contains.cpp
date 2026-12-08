@@ -339,6 +339,11 @@ bool Zonotope::contains(const Interval &I, const std::string &method, Tol tol_ar
     return aux_contains_zonotope(*this, I.zonotope(), method, tol);
 }
 
+Mask Zonotope::contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const {
+    // 1. the point test of the class
+    return contains(p, method, tol);
+}
+
 } // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

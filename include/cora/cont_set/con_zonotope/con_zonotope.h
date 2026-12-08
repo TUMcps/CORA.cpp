@@ -63,6 +63,7 @@
 
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/mask.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/cont_set/set.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -296,9 +297,9 @@ class ConZonotope : public ContSet {
     /// The points of this set whose image under M (n2, n) is in cz2: exact.
     ConZonotope con_intersect(const ConZonotope &cz2, const Tensor &M) const;
 
-    /// Whether the set contains the points p (..., n), a zonotope or a box, up to tol in the norm
-    /// of the set (a linear program per point). Not a batch.
-    bool contains(const Tensor &p, const std::string &method = "exact",
+    /// Whether the set contains each point of p (..., N, n), or the one point (n), up to tol in the
+    /// norm of the set (a linear program per point): a mask (..., N). Not a batch.
+    Mask contains(const Tensor &p, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 
     /// Whether the set contains the zonotope S, by the method.
@@ -556,6 +557,7 @@ class ConZonotope : public ContSet {
     std::vector<Outline> vertices_impl() const override;
     std::vector<std::vector<Point3>> vertices_3d_impl() const override;
     std::string display_impl() const override;
+    Mask contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const override;
 
     // The generic operations of ContSet, which a constrained zonotope answers by its own.
     Set translate_impl(const Tensor &v) const override;

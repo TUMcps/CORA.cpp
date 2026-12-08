@@ -1,22 +1,23 @@
 // contains - whether points lie in the box and satisfy every row
 //
 // A point x lies in the set if its entries are in [-1, 1] up to tol and every row holds, |A mu_R(x)
-// - b| <= tol (the test of the level set of the rows). Of several points, one flag is returned for
-// all of them together. A system without rows contains every point of the box. Raises
+// - b| <= tol (the test of the level set of the rows). Each point has a flag of its own. A system
+// without rows contains every point of the box. Raises
 // Error::dimension_mismatch if the last dimension of x is not p.
 //
 // Syntax:
-//           b = S.contains(x);
-//           b = S.contains(x, tol);
+//           mask = S.contains(x);
+//           mask = S.contains(x, tol);
 //
 // Inputs:
 //           S - a constraint system on p factors
-//           x - points (..., p)
+//           x - points (..., N, p), or one point (p)
 //           tol - the tolerance of the box and of the rows; default: the repository tolerance
 //             (docs/architecture.md)
 //
 // Outputs:
-//           b - whether all points are in the set
+//           mask - one flag per point (..., N), or one flag (...) for a point (p): whether it is in
+//             the set
 //
 // See also: level_set, ConPolyZono::contains
 
@@ -29,6 +30,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/mask.h"
 #include "cora/cont_set/poly_level_set/poly_level_set.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
@@ -62,22 +64,26 @@ void aux_check_inputs(const Tol &tol, const Tensor &x, int64_t p) {
 
 // ===========================================  MAIN  =========================================== //
 
-bool PolyLevelSet::contains(const Tensor &x, Tol tol) const {
+Mask PolyLevelSet::contains(const Tensor &x, Tol tol) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(tol, x, p_);
     }
 
-    // 1. the box [-1, 1]^p, then the rows
+    // 1. the box [-1, 1]^p
     const double t = resolve_tol(tol, x.dtype());
 
-    // 2. outside the box
-    if (x.numel() > 0 && x.abs().max().item() > 1.0 + t) {
-        return false;
+    // 2. per point, outside the box
+    const Tensor outside = x.abs().max(-1).scalar_op(Tensor::Binary::greater, 1.0 + t);
+    // 3. per point, in the box
+    const Tensor inside = outside.ones_like() - outside;
+    // 4. no rows: the box decides
+    if (num_rows() == 0) {
+        return Mask(inside);
     }
-    // 3. the rows
-    return num_rows() == 0 || level_set().contains(x, tol);
+    // 5. else the rows hold too
+    return Mask(inside.minimum(level_set().contains(x, tol).tensor()));
 }
 
 } // namespace cora::sets

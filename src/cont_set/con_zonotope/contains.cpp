@@ -7,9 +7,9 @@
 // batch. Only the verdict is returned, no certificate and no scaling.
 //
 // Syntax:
-//           res = cz.contains(p);
-//           res = cz.contains(p, method);
-//           res = cz.contains(p, method, tol);
+//           mask = cz.contains(p);
+//           mask = cz.contains(p, method);
+//           mask = cz.contains(p, method, tol);
 //           res = cz.contains(S);
 //           res = cz.contains(S, method);
 //           res = cz.contains(S, method, tol);
@@ -19,7 +19,7 @@
 //
 // Inputs:
 //           cz - constrained zonotope of dimension n
-//           p - points (..., n), one per row
+//           p - points (..., N, n), or one point (n)
 //           S - zonotope of dimension n
 //           I - box of dimension n
 //           method - how containment is decided:
@@ -31,7 +31,8 @@
 //             tolerance
 //
 // Outputs:
-//           res - true if every point, or the whole zonotope or box, is in the set
+//           mask - one flag per point (..., N), or one flag (...) for a point (n)
+//           res - true if the whole zonotope or box is in the set
 //
 // See also: is_full_dim, Zonotope::contains
 //
@@ -56,6 +57,7 @@
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/mask.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
@@ -137,24 +139,22 @@ void aux_check_zonotope(const ConZonotope &cz, const Zonotope &Z, const std::str
 
 // Points ------------------------------------------------------------------------------------------
 
-/// Whether the single constrained zonotope holds the points of P (n, N): the zonotope of the
-/// centers and generators extended by the constraints holds the points extended by the offsets.
-bool aux_contains_points(const ConZonotope &cz, const Tensor &P, double tol) {
+/// The flags (N) of the points of P (n, N) against the single constrained zonotope: the zonotope
+/// of the centers and generators extended by the constraints holds the points extended by the
+/// offsets.
+Tensor aux_flags_points(const ConZonotope &cz, const Tensor &P, double tol) {
     const ConZonotope compacted = priv_compact(cz);
     const int64_t N = P.shape().back(), p = compacted.A().shape()[0];
     const HostConZonotope H = priv_host_con_zonotope(compacted);
-    // an empty set holds nothing but no point
-    if (priv_is_empty(H)) {
-        return N == 0;
-    }
-    if (N == 0) {
-        return true;
+    // an empty set holds no point
+    if (priv_is_empty(H) || N == 0) {
+        return P.full_like(Shape{N}, 0.0);
     }
     // a set that is a point: every point lies within tol of it
     const Interval box = compacted.interval();
     if (within_tol(box.inf(), box.sup(), tol).min().item() == 1.0) {
         const Tensor point = compacted.center().expand_dims(-1);
-        return within_tol(P, point.broadcast_to(P.shape()), tol).min().item() == 1.0;
+        return within_tol(P, point.broadcast_to(P.shape()), tol).min(-2);
     }
     const Tensor extended_center = Tensor::concat(
         {compacted.c().expand_dims(-1), zeros_block(compacted.c().expand_dims(-1), p, 1)}, -2);
@@ -163,7 +163,12 @@ bool aux_contains_points(const ConZonotope &cz, const Tensor &P, double tol) {
     const Tensor offsets = priv_b_column(compacted).broadcast_to({p, N});
     return Zonotope(extended_center.squeeze(-1), extended_generators.matrix_transpose())
         .contains(Tensor::concat({P, offsets}, -2).matrix_transpose(), "exact", tol)
-        .all();
+        .tensor();
+}
+
+/// Whether the single constrained zonotope holds every point of P (n, N); no point at all is held.
+bool aux_contains_points(const ConZonotope &cz, const Tensor &P, double tol) {
+    return Mask(aux_flags_points(cz, P, tol)).all();
 }
 
 
@@ -200,7 +205,7 @@ void aux_check_inputs(const ConZonotope &self, const Tol &tol_arg, const Tensor 
 
 // ===========================================  MAIN  =========================================== //
 
-bool ConZonotope::contains(const Tensor &p, const std::string &method, Tol tol_arg) const {
+Mask ConZonotope::contains(const Tensor &p, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
@@ -210,10 +215,17 @@ bool ConZonotope::contains(const Tensor &p, const std::string &method, Tol tol_a
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
 
-    // 2. the test runs on columns (n, N)
+    // 2. the shape of the flags: that of the points
+    Shape batch = p.shape();
+    // 3. without the entries of a point
+    batch.pop_back();
+    // 4. the test runs on columns (n, N)
     const int64_t n = dim();
-    // 3. the test on the points
-    return aux_contains_points(*this, p.reshape({p.numel() / n, n}).matrix_transpose(), tol);
+    // 5. the flags of the points
+    const Tensor flags =
+        aux_flags_points(*this, p.reshape({p.numel() / n, n}).matrix_transpose(), tol);
+    // 6. the mask
+    return Mask(flags.reshape(batch));
 }
 
 bool ConZonotope::contains(const Zonotope &S, const std::string &method, Tol tol_arg) const {
@@ -243,6 +255,11 @@ bool ConZonotope::contains(const Interval &I, const std::string &method, Tol tol
     const Zonotope Z = I.zonotope();
     // 3. it holds the corners of the box
     return aux_contains_points(*this, Z.compact().corners().matrix_transpose(), tol);
+}
+
+Mask ConZonotope::contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const {
+    // 1. the point test of the class
+    return contains(p, method, tol);
 }
 
 } // namespace cora::sets

@@ -172,7 +172,7 @@ bool ZonoBundle::is_intersecting(const Tensor &p, const std::string &method, Tol
     }
 
     // 1. the points are tested with contains, whatever the method
-    return contains(p, "exact", tol_arg);
+    return contains(p, "exact", tol_arg).all();
 }
 
 } // namespace cora::sets

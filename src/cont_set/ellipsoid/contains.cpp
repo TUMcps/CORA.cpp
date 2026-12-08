@@ -344,6 +344,11 @@ bool Ellipsoid::contains(const Ellipsoid &S, const std::string &method, Tol tol_
         "contains: an ellipsoid in an ellipsoid is decided by an SDP, which is not available");
 }
 
+Mask Ellipsoid::contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const {
+    // 1. the point test of the class
+    return contains(p, method, tol);
+}
+
 } // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -4,15 +4,15 @@
 // '<' needs v < tol, '<=' needs v < tol or v within the repository tolerance of tol, '==' needs |v|
 // < tol or |v| within that tolerance of tol. A box: f_i is evaluated over it, so true is certain
 // and false says nothing; '<' needs the upper bound below 0, '<=' needs it below 0 up to tol, '=='
-// needs both bounds within tol of 0 (docs/cora-differences.md). The empty box is contained. Of
-// several points, one flag is returned for all of them together. Raises Error::dimension_mismatch
-// if the last dimension of the points is not n, or if the box is not a single box of dimension n.
+// needs both bounds within tol of 0 (docs/cora-differences.md). The empty box is contained. Each
+// point has a flag of its own. Raises Error::dimension_mismatch if the last dimension of the
+// points is not n, or if the box is not a single box of dimension n.
 //
 // Syntax:
-//           b = L.contains(points);
-//           b = L.contains(points, tol);
-//           b = L.contains(points, method);
-//           b = L.contains(points, method, tol);
+//           mask = L.contains(points);
+//           mask = L.contains(points, tol);
+//           mask = L.contains(points, method);
+//           mask = L.contains(points, method, tol);
 //           b = L.contains(I);
 //           b = L.contains(I, tol);
 //           b = L.contains(I, method);
@@ -20,7 +20,7 @@
 //
 // Inputs:
 //           L - a level set of dimension n
-//           points - points (..., n)
+//           points - points (..., N, n), or one point (n)
 //           I - a single box of dimension n
 //           method - how containment is decided:
 //             "exact" (default)   decided exactly
@@ -29,7 +29,9 @@
 //             (docs/architecture.md)
 //
 // Outputs:
-//           b - whether all points, or the box, satisfy every constraint
+//           mask - one flag per point (..., N), or one flag (...) for a point (n): whether it
+//             satisfies every constraint
+//           b - whether the box satisfies every constraint
 //
 // See also: is_intersecting, fun_han
 
@@ -45,6 +47,7 @@
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/level_set/level_set.h"
+#include "cora/cont_set/mask.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
@@ -90,6 +93,28 @@ bool aux_box_holds(CompOp op, double lo, double hi, double tol) {
 }
 
 
+// Points ------------------------------------------------------------------------------------------
+
+/// The flags of the points (..., n) of the level set L, one per point: 1 where every constraint
+/// holds at it.
+std::vector<double> aux_point_flags(const LevelSet &L, const Tensor &points, double tol) {
+    // the values per point (rows) and constraint (columns), row-major
+    const std::vector<double> v = L.fun_han(points).data();
+    // number of points and of constraints
+    const std::size_t m = L.comp_ops().size(), count = std::size_t(points.numel() / L.dim());
+    std::vector<double> flags(count, 1.0);
+    // every constraint at every point
+    for (std::size_t j = 0; j < count; ++j) {
+        for (std::size_t i = 0; i < m; ++i) {
+            if (!aux_point_holds(L.comp_ops()[i], v[j * m + i], tol)) {
+                flags[j] = 0.0;
+            }
+        }
+    }
+    return flags;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LevelSet::contains are wrong.
@@ -116,7 +141,7 @@ void aux_check_inputs(const LevelSet &self, const Tol &tol_arg, const Interval &
 
 // ===========================================  MAIN  =========================================== //
 
-bool LevelSet::contains(const Tensor &points, Tol tol_arg) const {
+Mask LevelSet::contains(const Tensor &points, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
@@ -125,22 +150,14 @@ bool LevelSet::contains(const Tensor &points, Tol tol_arg) const {
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, points.dtype());
-    // 2. the values of the constraints
-
-    // 3. the values per point (rows) and constraint (columns), row-major
-    const std::vector<double> v = fun_han(points).data();
-    // 4. number of points
-    const std::size_t m = eq_.size(), count = m == 0 ? 0 : v.size() / m;
-    // 5. every constraint at every point
-    for (std::size_t i = 0; i < m; ++i) {
-        for (std::size_t j = 0; j < count; ++j) {
-            if (!aux_point_holds(ops_[i], v[j * m + i], tol)) {
-                return false;
-            }
-        }
-    }
-    // 6. contained
-    return true;
+    // 2. the shape of the flags: that of the points
+    Shape batch = points.shape();
+    // 3. without the entries of a point
+    batch.pop_back();
+    // 4. a flag per point: every constraint holds
+    const std::vector<double> flags = aux_point_flags(*this, points, tol);
+    // 5. the mask
+    return Mask(Tensor::like(points, flags, batch));
 }
 
 bool LevelSet::contains(const Interval &I, Tol tol_arg) const {
@@ -169,6 +186,11 @@ bool LevelSet::contains(const Interval &I, Tol tol_arg) const {
     }
     // 6. contained
     return true;
+}
+
+Mask LevelSet::contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const {
+    // 1. the point test of the class
+    return contains(p, method, tol);
 }
 
 } // namespace cora::sets

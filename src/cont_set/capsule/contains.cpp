@@ -209,6 +209,11 @@ bool Capsule::contains(const Interval &I, Tol tol_arg) const {
     return priv_all(aux_points_inside(*this, Z.compact().corners().matrix_transpose(), tol));
 }
 
+Mask Capsule::contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const {
+    // 1. the point test of the class
+    return contains(p, method, tol);
+}
+
 } // namespace cora::sets
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -100,7 +100,7 @@ void bind_con_poly_zono(py::module_ &m) {
         .def(
             "contains",
             [](const PolyLevelSet &P, const py::object &x, Tol tol) {
-                return P.contains(tensor_of(x, "the points"), tol);
+                return values(P.contains(tensor_of(x, "the points"), tol));
             },
             py::arg("x"), py::arg("tol") = py::none(), docs::PolyLevelSet_contains)
         // the operations on the rows

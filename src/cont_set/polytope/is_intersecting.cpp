@@ -551,7 +551,7 @@ bool Polytope::is_intersecting(const Tensor &p, const std::string &method, Tol t
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
     // 2. points are in the set or not: all of them
-    return contains(p, method, tol);
+    return contains(p, method, tol).all();
 }
 
 } // namespace cora::sets

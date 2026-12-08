@@ -191,7 +191,7 @@ bool ConZonotope::is_intersecting(const Tensor &p, const std::string &method, To
     const double tol = resolve_tol(tol_arg, c_.dtype());
 
     // 2. a point meets if contained
-    return contains(p, "exact", tol);
+    return contains(p, "exact", tol).all();
 }
 
 } // namespace cora::sets

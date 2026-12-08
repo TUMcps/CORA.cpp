@@ -274,7 +274,7 @@ bool Specification::check_points(const Tensor &points, const std::vector<double>
         if (time_ && !aux_contains(*time_, times.size() == 1 ? times[0] : times[i], tol)) {
             continue;
         }
-        if (P.contains(aux_point(points, data, i)) == (type_ == SpecType::unsafe_set)) {
+        if (P.contains(aux_point(points, data, i)).all() == (type_ == SpecType::unsafe_set)) {
             return false;
         }
     }

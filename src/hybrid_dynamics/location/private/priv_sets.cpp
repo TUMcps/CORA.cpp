@@ -121,9 +121,9 @@ bool priv_region_empty(const Region &R) {
 
 bool priv_region_contains(const Region &R, const Tensor &c) {
     if (const auto *P = std::get_if<Polytope>(&R)) {
-        return P->contains(c, "exact", numerics::kGuardSide);
+        return P->contains(c, "exact", numerics::kGuardSide).all();
     }
-    return std::get<LevelSet>(R).contains(c, numerics::kGuardSide);
+    return std::get<LevelSet>(R).contains(c, numerics::kGuardSide).all();
 }
 
 Tensor priv_basis_of(const Tensor &a) {

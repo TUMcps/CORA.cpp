@@ -580,6 +580,7 @@ class Interval : public ContSet {
     std::vector<Outline> vertices_impl() const override;
     std::vector<std::vector<Point3>> vertices_3d_impl() const override;
     std::string display_impl() const override;
+    Mask contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const override;
 
     // The generic operations of ContSet, which a box answers by its own (defined beside them).
     bool is_bounded_impl() const override;

@@ -203,7 +203,7 @@ double aux_distance(const Halfspaces &H, const std::vector<double> &p) {
 double aux_point(const Specification &spec, const Polytope &P, const Halfspaces &H,
                  const Tensor &p) {
     const std::vector<double> x = p.data();
-    const bool inside = P.contains(p);
+    const bool inside = P.contains(p).all();
     double nearest = 0;
     if (inside) {
         nearest = std::numeric_limits<double>::infinity();

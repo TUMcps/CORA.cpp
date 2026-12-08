@@ -29,6 +29,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/empty_mask.h"
+#include "cora/cont_set/mask.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
@@ -165,6 +166,12 @@ class ContSet {
 
     // Queries and maps ----------------------------------------------------------------------------
 
+    /// Whether each point of p (..., N, n), or the one point (n), lies in the set up to tol: a
+    /// Mask of one flag per point, (..., N), 0-d for one point. method names a variant of the
+    /// class ("exact" or "approx" at least); S.contains(p).all() asks for all points.
+    Mask contains(const Tensor &p, const std::string &method = "exact",
+                  Tol tol = std::nullopt) const;
+
     /// Whether the set is bounded; for a batch, whether every member is.
     bool is_bounded() const;
 
@@ -270,6 +277,9 @@ class ContSet {
     virtual std::string display_impl() const = 0;
 
     // The unchecked forms that a class may implement; the others raise Error::noops.
+    /// The flags of contains (the points are (..., n), the tolerance is valid); noops for a class
+    /// without point containment.
+    virtual Mask contains_points_impl(const Tensor &p, const std::string &method, Tol tol) const;
     virtual bool is_bounded_impl() const;
     virtual bool is_full_dim_impl(Tol tol) const;
     virtual Set reduce_impl(int order) const;
