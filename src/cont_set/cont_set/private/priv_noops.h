@@ -8,8 +8,9 @@
 //
 // Inputs:
 //           operation - the name of the operation
-//           S - the set of the class without it;
-//           other - the second operand of an operation on a pair of sets
+//           S - the set of the class without the operation
+//           other - the second operand of an operation on a pair of sets; optional, default:
+//             none
 //
 // Outputs:
 //           -

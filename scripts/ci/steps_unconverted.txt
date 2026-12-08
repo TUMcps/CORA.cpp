@@ -68,20 +68,11 @@ src/cont_dynamics/nonlinear_sys/private/priv_tune_adaptive.cpp
 src/cont_dynamics/nonlinear_sys_dt/private/priv_go.cpp
 src/cont_dynamics/nonlinear_sys_dt/private/priv_identify.cpp
 src/cont_dynamics/nonlinear_sys_dt/private/priv_lin_reach.cpp
-src/cont_set/cont_set/private/priv_coordinate.cpp
-src/cont_set/cont_set/private/priv_dimension_set.cpp
-src/cont_set/cont_set/private/priv_matrix_set.cpp
-src/cont_set/cont_set/private/priv_noops.cpp
-src/cont_set/cont_set/private/priv_rand_point.cpp
-src/cont_set/cont_set/private/priv_random_dimension.cpp
-src/cont_set/cont_set/private/priv_set_type.cpp
 src/cont_set/ellipsoid/private/priv_ellipsoid_norm.cpp
 src/cont_set/ellipsoid/private/priv_linear_algebra.cpp
 src/cont_set/ellipsoid/private/priv_predicates.cpp
 src/cont_set/ellipsoid/private/priv_range_factor.cpp
 src/cont_set/ellipsoid/private/priv_rank.cpp
-src/cont_set/empty_set/private/priv_is_empty_set.cpp
-src/cont_set/fullspace/private/priv_represents_empty.cpp
 src/cont_set/interval/private/priv_broadcastable.cpp
 src/cont_set/interval/private/priv_check_domain.cpp
 src/cont_set/interval/private/priv_check_extremum.cpp
@@ -94,7 +85,6 @@ src/cont_set/interval/private/priv_present.cpp
 src/cont_set/interval/private/priv_square_terms.cpp
 src/cont_set/interval/private/priv_times.cpp
 src/cont_set/interval/private/priv_vec.cpp
-src/cont_set/poly_level_set/private/priv_diag.cpp
 src/cont_set/poly_zonotope/private/priv_exponents.cpp
 src/cont_set/poly_zonotope/private/priv_get_subset.cpp
 src/cont_set/poly_zonotope/private/priv_ids.cpp
@@ -108,7 +98,6 @@ src/cont_set/polytope/private/priv_host.cpp
 src/cont_set/polytope/private/priv_linear_programs.cpp
 src/cont_set/polytope/private/priv_project.cpp
 src/cont_set/polytope/private/priv_vertices.cpp
-src/cont_set/taylm/private/priv_unit.cpp
 src/cont_set/zono_bundle/private/priv_check_members.cpp
 src/cont_set/zono_bundle/private/priv_linear_programs.cpp
 src/cont_set/zonotope/private/priv_check_box.cpp

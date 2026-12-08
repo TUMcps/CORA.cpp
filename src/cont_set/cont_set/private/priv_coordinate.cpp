@@ -33,9 +33,11 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 void priv_check_coordinate(int64_t N, int64_t n, const char *who) {
+    // 1. a coordinate inside [0, n) is fine
     if (N >= 0 && N < n) {
         return;
     }
+    // 2. else raise the error
     CORA_FAIL(Error::wrong_value, std::string(who) + ": the coordinate " + std::to_string(N) +
                                       " is not in [0, " + std::to_string(n) + ")");
 }

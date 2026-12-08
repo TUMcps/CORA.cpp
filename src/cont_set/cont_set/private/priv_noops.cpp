@@ -23,6 +23,7 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 void priv_noops(const char *operation, const ContSet &S, const ContSet *other) {
+    // 1. raise the error: the operation of the set (and of the other one, if given)
     CORA_FAIL(Error::noops, std::string(operation) + " is not implemented for " + S.class_name() +
                                 (other ? " and " + other->class_name() : std::string()));
 }

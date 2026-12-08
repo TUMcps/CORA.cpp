@@ -1,4 +1,4 @@
-// priv_set_type - the set types of CORA's representsa, and whether a type is in a list
+// priv_set_type - the set type names that representsa takes, and whether a type is in a list
 //
 // See also: priv_set_type.h
 
@@ -23,10 +23,12 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 bool priv_type_in(const std::string &type, std::initializer_list<const char *> types) {
+    // 1. whether the type is one of the list
     return std::any_of(types.begin(), types.end(), [&](const char *t) { return type == t; });
 }
 
 bool priv_is_set_type(const std::string &type) {
+    // 1. whether the type is in the list of the admissible types
     return priv_type_in(type, {"capsule",    "conPolyZono",   "conHyperplane", "conZonotope",
                                "ellipsoid",  "halfspace",     "interval",      "levelSet",
                                "polygon",    "polytope",      "polyZonotope",  "probZonotope",

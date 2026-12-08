@@ -35,12 +35,15 @@ namespace cora::sets {
 // ===========================================  MAIN  =========================================== //
 
 bool priv_is_matrix_set(const ContSet &S) {
+    // 1. an interval holds matrices if its elements have rank 2
     if (S.class_id() == ClassId::interval) {
         return static_cast<const Interval &>(S).elem_rank() > 1;
     }
+    // 2. so does a zonotope
     if (S.class_id() == ClassId::zonotope) {
         return static_cast<const Zonotope &>(S).elem_rank() > 1;
     }
+    // 3. the other sets hold vectors
     return false;
 }
 

@@ -25,8 +25,11 @@ namespace cora::sets {
 
 /// The monomial with exponent 1 at variable i and 0 elsewhere.
 Taylm::Monomial priv_unit(int64_t vars, int64_t i) {
+    // 1. the exponents 0 of all variables
     Taylm::Monomial m(std::size_t(vars), 0);
+    // 2. the exponent 1 of variable i
     m[std::size_t(i)] = 1;
+    // 3. the monomial
     return m;
 }
 
