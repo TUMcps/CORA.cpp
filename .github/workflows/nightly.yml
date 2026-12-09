@@ -94,24 +94,6 @@ jobs:
       - run: cmake --preset python -DCORACPP_NATIVE=OFF
       - run: python3 scripts/ci/check_quality.py tidy --all -j "$(nproc)"
 
-  # The CORA-COMP binary and its tests.
-  competition:
-    needs: changed
-    if: needs.changed.outputs.run == 'true'
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v7
-      - uses: hendrikmuhs/ccache-action@v1.2.24
-        id: ccache
-        continue-on-error: true
-        with:
-          key: competition
-      - run: sudo apt-get update && sudo apt-get install -y libglpk-dev
-      - run: |
-          cmake -S . -B build -DCORACPP_NATIVE=OFF -DCORACPP_TORCH=OFF -DCORACPP_COMPETITION=ON ${{ steps.ccache.outcome == 'success' && '-DCMAKE_CXX_COMPILER_LAUNCHER=ccache' || '' }}
-          cmake --build build --parallel "$(nproc)"
-          ctest --test-dir build -j4 --output-on-failure -L competition
-
   # Every test, the Python ones included, against the CORALean oracle pinned in scripts/coralean.cmake, on
   # libtorch: the only run of backend-torch (an oracle test's body on torch against lean) with the oracle.
   oracle:
@@ -173,7 +155,7 @@ jobs:
   # One issue per failed night: the open `nightly` issue gets a comment instead of a second issue.
   report:
     if: failure() && github.event_name == 'schedule'
-    needs: [changed, install, sanitizers, quality, competition, oracle, oracle-debug, oracle-pin, line-coverage, backing-report, benchmarks]
+    needs: [changed, install, sanitizers, quality, oracle, oracle-debug, oracle-pin, line-coverage, backing-report, benchmarks]
     runs-on: ubuntu-24.04
     permissions:
       issues: write

@@ -205,7 +205,7 @@ def source_files(root):
 def test_files(root):
     own = {"test_coverage.py", "test_coding_conventions.py"}
     return [p for p in tree_files(root, ["tests/**/test_*.cpp", "tests/**/test_*.py"])
-            if p.name not in own and "competition" not in p.relative_to(root).parts]
+            if p.name not in own]
 
 
 def tags_of(root, file, source):

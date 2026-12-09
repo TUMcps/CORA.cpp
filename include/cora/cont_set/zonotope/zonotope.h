@@ -7,7 +7,7 @@
 // has elem = (n), a matrix zonotope (Zonotope::matrix) elem = (r, c): a set of matrix-shaped
 // points, whose box, sum, reduction, containment and volume are the zonotope's; its exponential is
 // in mat_exp. Points and directions given to or returned by the operations are (..., n), N points
-// (..., N, n), as for every set. Immutable. Not the zonotope of the competition entry (cora::comp).
+// (..., N, n), as for every set. Immutable.
 //
 // Syntax:
 //           Zonotope Z(c, G);

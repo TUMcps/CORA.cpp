@@ -16,14 +16,13 @@ src/                       the implementation, one operation per file, mirroring
   cont_set/zonotope/ ...   the _impl of each operation; private/ holds priv_* algorithms
   global/python/           bindings.cpp, convert.h and the cora/ package (no math)
 tests/  examples/          mirror src/; tests/install/consumer builds against the install tree
-scripts/competition/       the CORA-COMP entry (cora::comp, kept apart)
 scripts/ci/  tests/performance/micro/   the CI helpers (test selection, instruction counts) and the micro-benchmarks they run
 scripts/coverage/          the coverage tables of CORA (inventory, CORALean import, the checker)
 docs/coverage/             the generated tables, the inventory, status.json, out-of-scope.md
 docs/                      architecture.md (the decisions), naming.md (CORA -> C++ -> Python)
 ```
 
-The library is namespace `cora`, split into modules (next section); the competition entry keeps its own sets in `cora::comp`.
+The library is namespace `cora`, split into modules (next section).
 
 ## File layout
 
@@ -661,12 +660,12 @@ Two tiers (`.github/workflows/`); the one check to require in the ruleset is `ci
   the builds. A new push cancels the older run. `backend-torch` and `gradcheck` (job `torch-tests`) and the Python tests on libtorch (job
   `python-torch-tests`, preset `python-torch`) need a libtorch build of about an hour each. They run beside `ci-gate`
   (not in it) on every pull request that changes anything but documentation, `tests/performance/`, `scripts/ci/`,
-  `scripts/coverage/`, `tests/global/test_*.py`, the competition entry or the MATLAB examples (`python3 scripts/ci/affected_tests.py
+  `scripts/coverage/`, `tests/global/test_*.py` or the MATLAB examples (`python3 scripts/ci/affected_tests.py
   --torch origin/main HEAD` prints `true` or `false`; a new or unknown file runs them): a change of the library, of the
   Python layer or of a test helper can break them without any other job noticing (#196, #203). Look at both before you merge;
   the nightly runs the same tests.
-- **Every night** (`nightly.yml`): the full matrix of three operating systems, ASan and UBSan, the
-  competition binary, clang-format, ruff and clang-tidy over the whole tree; skipped when `main` has not moved since the last successful night. A failed
+- **Every night** (`nightly.yml`): the full matrix of three operating systems, ASan and UBSan,
+  clang-format, ruff and clang-tidy over the whole tree; skipped when `main` has not moved since the last successful night. A failed
   night opens an issue labelled `nightly`. A breakage that only another platform or preset shows
   lands on `main` and is fixed from that issue the next day.
 

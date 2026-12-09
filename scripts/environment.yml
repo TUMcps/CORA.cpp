@@ -12,7 +12,6 @@ dependencies:
   - ccache        # a rebuild after a clean is cheap
   - gdb           # debugging from VS Code
   - eigen
-  - glpk          # only the competition needs it
   - numpy
   - matplotlib-base
   - mypy          # type-checks the Python examples against the stubs (tests/python/test_stubs.py)

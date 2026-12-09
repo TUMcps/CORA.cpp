@@ -73,9 +73,9 @@ ALL_PATTERNS = (r"^src/global/(tensor|backend)/", r"^include/cora/global/", r"(^
                 r"^include/cora/config\.h\.in$", r"^tests/testing\.h$", r"^scripts/environment\.yml$",
                 r"^scripts/requirements.*\.txt$")
 
-# Changes no test of the core presets can see: documentation, the competition entry, other examples, the paper.
-NO_TEST_PATTERNS = (r"\.md$", r"^docs/", r"^LICENSE", r"^\.gitignore$", r"^scripts/competition/",
-                    r"^tests/competition/", r"^tests/performance/", r"^examples/(matlab|benchmarks|data)/",
+# Changes no test of the core presets can see: documentation, other examples, the paper.
+NO_TEST_PATTERNS = (r"\.md$", r"^docs/", r"^LICENSE", r"^\.gitignore$",
+                    r"^tests/performance/", r"^examples/(matlab|benchmarks|data)/",
                     r"^paper/", r"^scripts/paper/")
 
 # What the libtorch runs of CI cannot see; anything else, a new or unknown file included, runs them.
@@ -146,7 +146,7 @@ def tests_of(files):
     found = {"conventions": "tests/global/test_coding_conventions.py"}
     for f in files:
         if f.startswith("tests/") and re.search(r"/test_[^/]+\.(cpp|py)$", f) and not f.startswith(
-                ("tests/competition/", "tests/python/", "tests/global/test_coding_conventions.py")):
+                ("tests/python/", "tests/global/test_coding_conventions.py")):
             found[test_name(f)] = f
         elif re.match(r"^examples/cpp/example_[^/]+\.cpp$", f):
             found["examples/" + os.path.splitext(os.path.basename(f))[0]] = f

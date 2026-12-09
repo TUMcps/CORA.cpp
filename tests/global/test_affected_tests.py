@@ -106,8 +106,7 @@ class SelectionTest(unittest.TestCase):
         for changed in (["README.md", "docs/architecture.md"], ["CONTRIBUTING.md"],
                         ["tests/performance/micro/b.cpp", "tests/performance/micro/CMakeLists.txt"],
                         ["docs/coverage/lines.json"], ["scripts/ci/check_format.py", "scripts/coverage/coverage.py"],
-                        ["tests/global/test_layout.py"], ["tests/competition/t.cpp", "scripts/competition/run.py"],
-                        ["examples/matlab/x.m"]):
+                        ["tests/global/test_layout.py"], ["examples/matlab/x.m"]):
             self.assertFalse(at.needs_torch(changed), changed)
         self.assertTrue(at.needs_torch(["README.md", "src/cont_set/zonotope/plus.cpp"]))
 
