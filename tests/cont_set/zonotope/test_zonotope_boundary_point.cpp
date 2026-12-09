@@ -18,6 +18,8 @@
 #include "cora/global/tensor/tensor.h"
 #include "testing.h"
 
+#include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
