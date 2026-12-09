@@ -81,10 +81,12 @@ def _name_of(thing):
         return thing.__name__
     if not callable(thing):
         return type(thing).__name__
-    # a method bound to an instance or class of the package, else one found in a class
+    # a method bound to an instance or class of the package, else one found in a class (a compiled
+    # method taken from its class is bound to pybind11's function record, which names no class)
     owner = getattr(thing, "__self__", None)
-    if owner is not None and not inspect.ismodule(owner) and type(owner).__name__ != "PyCapsule":
-        return (owner if inspect.isclass(owner) else type(owner)).__name__ + "." + thing.__name__
+    cls = owner if inspect.isclass(owner) else type(owner)
+    if owner is not None and not inspect.ismodule(owner) and cls.__module__.split(".")[0] == "cora":
+        return cls.__name__ + "." + thing.__name__
     return _member_name(thing) or getattr(thing, "__name__", type(thing).__name__)
 
 
