@@ -797,7 +797,7 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
     breakpoint, the lower end taken, so the value does not decrease). A Polyak step costs two
     products with the shared rows, a line search about thirty passes over the `(N, n)`
     coefficients: on tinyimagenet two Polyak steps bound 390 000 nodes per second (A100), one
-    line-search step 180 000, with the same number of nodes. A side that no factor of the interval
+    line-search step 180 000, with the same number of nodes. A side that no factor of the box
     reaches (`sigma_j c_j > |A_j|_1 + 1e-6`) is empty. Not a number counts as open.
   - **Search dtype (`affine_bab_search`, default on):** the steps run on a copy of the rows in
     the search `dtype` (float32); only the nodes whose bound there exceeds the margin are
@@ -841,7 +841,7 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
 - **fsb:** the neuron split heuristic filters `look_ahead_candidates` neurons by zono-norm-gradient,
   then splits the one whose worse child has the best backward bound (FSB's look-ahead).
 - **dual-iter:** `conzonotope_bounding_method` `dual-iter` tightens only the interval enclosure of
-  the inputs, which the refinement does not read (it rescales by the factor interval), so it never
+  the inputs, which the refinement does not read (it rescales by the factor box), so it never
   decides; it is accepted and does the same as `fourier-motzkin`.
 
 ### CORA's verify, step by step
@@ -854,8 +854,8 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
 | zonotack candidates, Eq. 9 | no claim (a candidate is checked) | `Zonotope.zonotackFactors`, CORA's sign | as CORA, checked by the confirm callback |
 | unsafe inputs, Prop. 2 | yes, with pointwise errors | `SetBasedNet.encloseUnsafeInputs_outer` | as CORA, the offset plus `verified_margin` |
 | Fourier-Motzkin, Prop. 3 and App. D | yes | `ConZonotope.fourierMotzkinBounds_outer`, `fourierMotzkinIter_outer` | CORA's order, or CORALean's (bit-exact) |
-| rescaling, `aux_scaleAndOffsetZonotope` | yes | the factors' interval holds every feasible factor | as CORA |
-| input and neuron splits | yes (the pieces cover the factor interval) | `SetBasedNet.verify_sound` for any covering split | as CORA |
+| rescaling, `aux_scaleAndOffsetZonotope` | yes | the factors' box holds every feasible factor | as CORA |
+| input and neuron splits | yes (the pieces cover the factor box) | `SetBasedNet.verify_sound` for any covering split | as CORA |
 | ReLU rows `ReLU(x) >= 0`, `>= x` | yes (the true factors satisfy them) | not formalized | as CORA |
 | split and ReLU rows in later refinement iterations | **no** | the rows hold the error factors of the first propagation; the next propagations put new error factors under the same indices | repaired (`project_stale_factors`): after the first iteration the rows keep the input factors, the error factors' share moves into the offsets |
 | dummy splits counted as verified (`isDummySplit`) | **no** | a set without an unstable neuron is not verified by having none; the flags are also tiled (`repmat`) over children ordered by `repelem` | repaired (`drop_dummy_duplicates`): the duplicate child is dropped, the other is refined |
@@ -870,7 +870,7 @@ Beyond CORA (Phase 2), every step sound for any choice it optimizes:
 | alpha-CROWN slopes (`alpha_method` `crown`) | yes, in the reals | any lower slope in `[0, 1]` through 0 bounds a crossing ReLU from below; every step's bound is a bound, the best is kept; not formalized | float64, `verified_margin`, the clamped bounds of the zonotope |
 | CROWN backward bound (`backward_bound`) | yes, in the reals | the chord above and a slope in `[0, 1]` through 0 below a crossing ReLU; the zonotope line's parallels for sigmoid/tanh; not formalized | float64, `verified_margin`, the clamped bounds of the zonotope |
 | chord rows `ReLU(x) <= u (x - l) / (u - l)` (`relu_constraint_faces` `triangle`) | yes (the true factors satisfy them on the clamped `[l, u]`) | the chord bounds a ReLU on `[l, u]` from above; the offsets add `dr_out + s dr_in`; not formalized | with the other ReLU rows, under `project_stale_factors` |
-| dual certificate (`dual_certificate`) | yes, for any `lambda >= 0` | weak duality: `w^T beta >= w^T beta + lambda^T (C beta - d)` on the feasible factors, whose least value over the interval is `-\|w + C^T lambda\|_1 - lambda^T d`; the rows hold the true factors (splits on the clamped bounds, the ReLU faces with `dr` at its worst); not formalized | the bound of the best `lambda`, evaluated again in float64, and never below the zonotope's (`lambda = 0`) |
+| dual certificate (`dual_certificate`) | yes, for any `lambda >= 0` | weak duality: `w^T beta >= w^T beta + lambda^T (C beta - d)` on the feasible factors, whose least value over the box is `-\|w + C^T lambda\|_1 - lambda^T d`; the rows hold the true factors (splits on the clamped bounds, the ReLU faces with `dr` at its worst); not formalized | the bound of the best `lambda`, evaluated again in float64, and never below the zonotope's (`lambda = 0`) |
 | FSB look-ahead (`fsb`) | no claim (it only picks the neuron) | the children are as for any neuron split | the backward bound of both children, the other bounds held |
 
 The repairs are options, on by default. `tests/nn/neural_network/test_neural_network_verify_witness.cpp`

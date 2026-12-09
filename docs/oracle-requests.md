@@ -389,7 +389,7 @@ kept out of `oracle`; each stays until the named change.
 | row | op | why it is not bit-exact | what would close it |
 |---|---|---|---|
 | `zonotope/polytope` | `zonotope.polytope` (`Zonotope.hPolytopeFacets`) | the same facets, in the reverse order of `nchoosek`; sorted, the rows still differ in the last bits on random zonotopes (tested for 2 to 4 dimensions): CORA.cpp projects each cross product onto the orthogonal complement of its generators (`priv_zonotope_facet_normals`, kept for the gradient), CORALean normalizes the cross product itself | an oracle variant, or CORA.cpp dropping the projection (it costs the torch gradient) |
-| `zonotope/vertices_` | `zonotope.vertices` | CORA's `aux_vertices2Dfast` walks `V(:,i+1) = V(:,i) + 2 g_i` and shifts by the interval, CORALean's `Zonotope.polygon` evaluates each corner as `c - sum g + 2 sum_{j<k} g`: another evaluation order, and for more than two dimensions `2^h` corners instead of the hull | `Zonotope.polygon` as a cumulative walk |
+| `zonotope/vertices_` | `zonotope.vertices` | CORA's `aux_vertices2Dfast` walks `V(:,i+1) = V(:,i) + 2 g_i` and shifts by the box, CORALean's `Zonotope.polygon` evaluates each corner as `c - sum g + 2 sum_{j<k} g`: another evaluation order, and for more than two dimensions `2^h` corners instead of the hull | `Zonotope.polygon` as a cumulative walk |
 | `conZonotope/supportFunc_`, `zonoBundle/supportFunc_` | `conZonotope.supportFunc`, `zonoBundle.supportFunc` | an upper bound from a checked dual certificate, CORA's value is the optimum of the linear program | none |
 | `conZonotope/isFullDim`, `conZonotope/rescale` | `conZonotope.isFullDim` | certified one way; `ConZonotope.rescale` takes the ranges of the factors as arguments, CORA finds them by linear programs or Gauss-Jordan | an op `conZonotope.rescale` with the ranges, to test the scaling alone |
 | `polytope/constraints`, `polytope/polytope` | none | `VPolytope.hPolytope` encloses the vertices along given directions `Aq`; CORA computes the facets of the hull | a facet enumeration in CORALean |
@@ -930,9 +930,9 @@ points).
 
 | op (proposed) | CORALean definition today | request fields | reply |
 |---|---|---|---|
-| `polygon.and` | `Polygon.and`: the interval of each pair of pieces' intervals | `pgon`, `pgon2` | `pgon`: every pair of pieces clipped |
+| `polygon.and` | `Polygon.and`: the box of each pair of pieces' boxes | `pgon`, `pgon2` | `pgon`: every pair of pieces clipped |
 | `polygon.subtract`, `mldivide` | `Polygon.subtract`: pieces cut to intervals | `pgon`, `pgon2` | `pgon`: one part per edge of each subtracted piece |
-| `polygon.volume` | `Polygon.volume`: the area of the interval | `pgon` | `value`: the area of the pieces made disjoint |
+| `polygon.volume` | `Polygon.volume`: the area of the box | `pgon` | `value`: the area of the pieces made disjoint |
 | `polygon.triangulation` | `Polygon.triangulation`: every vertex triple of every piece | `pgon` | `pieces`: the fans of the disjoint parts |
 | `polygon.center` | none (`Polygon.regionCenter` is real and noncomputable) | `pgon` | `c`: the centroid |
 

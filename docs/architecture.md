@@ -212,7 +212,7 @@ factories.
   1 x 1 matrix too (CORA's interval squares a scalar entrywise) and a base that is not square is a
   dimension mismatch. `abs` stays the interval of absolute values; `abs().sup()` is CORA's `abs`
   of an intervalMatrix. In Python, `**` stays the elementwise power of every `Interval`.
-- A matrix zonotope has no class of its own (CORA's `matZonotope`): its interval, sum, reduction,
+- A matrix zonotope has no class of its own (CORA's `matZonotope`): its interval enclosure, sum, reduction,
   containment, volume, norm and `representsa` are the zonotope's operations, which dispatch on
   the element rank. `matmul`, `transpose`, `stacked` (CORA's `matZonotope.zonotope`, the matrices
   stacked column by column), `vertex_matrices` and `from_interval_matrix` are `Zonotope` methods.
