@@ -125,15 +125,23 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
         run: python3 scripts/ci/check_quality.py tidy --base "$BASE" -j "$(nproc)"
 
+  # four shards, balanced by the measured test times (scripts/ci/test_times.txt); the first also builds
+  # the programs no label runs, so a compile error anywhere fails the gate
   linux-core:
     needs: checks
     if: github.event_name == 'merge_group' && needs.checks.outputs.tests != 'NONE'
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1/4, 2/4, 3/4, 4/4]
     uses: ./.github/workflows/build.yml
     with:
       preset: core
       tests: ${{ needs.checks.outputs.tests }}
       oracle: true
       labels: unit oracle backend-eigen example
+      shard: ${{ matrix.shard }}
+      all_programs: true
 
   linux-python:
     needs: checks
@@ -144,6 +152,7 @@ jobs:
       tests: ${{ needs.checks.outputs.tests }}
       oracle: true
       labels: python
+      build_targets: python
 
   # Feedback on a pull request, not in `ci-gate`: the tests that the change can affect, on core and python.
   # The merge queue runs every test (linux-core, linux-python above).
@@ -156,6 +165,7 @@ jobs:
       tests: ${{ needs.checks.outputs.affected }}
       oracle: true
       labels: unit oracle backend-eigen example
+      shard: 1/1  # builds only the programs of the affected tests
 
   feedback-python:
     needs: checks
@@ -166,6 +176,7 @@ jobs:
       tests: ${{ needs.checks.outputs.affected }}
       oracle: true
       labels: python
+      build_targets: python
 
   # Every test translation unit parsed against libtorch's headers (-fsyntax-only, no linking): a name
   # that is ambiguous only once they are included (detail::) fails here (#143, #149). libtorch's header
@@ -216,7 +227,7 @@ jobs:
       build_targets: python
 
   # The core preset with MSVC: a compile error that only MSVC reports (POSIX setenv in a test). Not in
-  # `ci-gate`: the build took 17 to 31 minutes.
+  # `ci-gate`: the build took 27 to 50 minutes without a compiler cache; it has sccache since #517.
   windows-core:
     needs: checks
     if: github.event_name == 'merge_group' && needs.checks.outputs.tests != 'NONE'

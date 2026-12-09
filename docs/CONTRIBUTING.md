@@ -418,7 +418,8 @@ it, and `ctest` (`coverage`, the first test) fails when it is stale.
 - `scripts/coverage/lines.py` measures the line coverage of `src/` and `include/` by the labels `unit` and
   `oracle` (preset `coverage`, gcov; the benchmarks and examples are not measured). A pull request that
   changes the library must cover 90% of the executable lines it adds (the job `line-coverage` of
-  ci.yml); the nightly compares the totals of the unit tests and of both suites with
+  ci.yml, in the merge queue: only the translation units that are or include a changed file get counters,
+  `affected_tests.py --units`, and only the affected tests run); the nightly measures everything and compares the totals of the unit tests and of both suites with
   `docs/coverage/lines.json`: the percentage of lines only rises, the share of files below 70% only falls
   (`lines.py ratchet --update` after a night that improved them). The oracle suite alone has no baseline,
   since its share falls with every feature that CORALean does not have.
@@ -689,7 +690,8 @@ Three tiers (`.github/workflows/`); the one check to require in the ruleset is `
   change can affect, with the CORALean oracle. A new push cancels the older run.
 - **The merge queue** (`ci.yml` again, the full set, once per merge): on the tree that lands, `checks`, `tidy`
   (clang-tidy on the changed sources), `linux-core` and `linux-python` (every test of those labels, one step per
-  label on one build, with the CORALean oracle), `torch-syntax`, `line-coverage` (the lines the change adds) and
+  label, with the CORALean oracle; `linux-core` in four shards balanced by `scripts/ci/test_times.txt`, which
+  `scripts/ci/shard_tests.py --update <ctest logs>` refreshes), `torch-syntax`, `line-coverage` (the lines the change adds) and
   `instructions` (fails when a micro-benchmark of `tests/performance/micro` runs more than 3% more instructions than
   at the base commit); `ci-gate` waits for all of them, and a failure takes the pull request out of the queue. A
   documentation-only change skips the builds. `backend-torch` and `gradcheck` (job `torch-tests`), the Python tests on

@@ -300,6 +300,15 @@ foreach(source IN LISTS example_sources)
 endforeach()
 file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/examples")
 
+# The changed-line coverage of a pull request (.github/workflows/line-coverage.yml): only these sources
+# (paths relative to the source tree, scripts/ci/affected_tests.py --units) get gcov counters, unoptimised;
+# every other object is the core build's, so the compiler cache has it. The programs link with
+# CMAKE_EXE_LINKER_FLAGS=--coverage. After the per-file options above, which set rather than append.
+set(CORACPP_COVERAGE_UNITS "" CACHE STRING "sources compiled with gcov counters (the changed-line coverage of CI)")
+foreach(unit IN LISTS CORACPP_COVERAGE_UNITS)
+  set_property(SOURCE "${CMAKE_SOURCE_DIR}/${unit}" APPEND PROPERTY COMPILE_OPTIONS --coverage -O0 -Wno-error)
+endforeach()
+
 include(scripts/cmake/install.cmake)
 
 include(scripts/cmake/python.cmake)

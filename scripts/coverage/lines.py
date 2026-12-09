@@ -7,13 +7,14 @@ measured. `changed` asks that the lines a branch adds under src/ and include/ ar
 lines only, by either suite); `ratchet` compares the totals with docs/coverage/lines.json (docs/CONTRIBUTING.md).
 
 Syntax:
-          python scripts/coverage/lines.py run --build-dir <dir> --suite unit|oracle --out <file>
+          python scripts/coverage/lines.py run --build-dir <dir> --suite unit|oracle --out <file> [--names <file>]
           python scripts/coverage/lines.py report <file>... [--summary]
           python scripts/coverage/lines.py changed <file>... --base <ref> [--min 90]
           python scripts/coverage/lines.py ratchet <file>... [--update]
 
 Inputs:
-          run - a build of the preset `coverage` with the test programs of the suite
+          run - a build of the preset `coverage` with the test programs of the suite, or (a pull request) the
+                core build with counters in the changed translation units and --names, the tests it built
           report, changed, ratchet - the files that `run` wrote, one per suite
 
 Outputs:
@@ -24,7 +25,7 @@ See also: scripts/coverage/benchmarks.py (files, not lines, per benchmark), docs
 
 # Authors:       Claude Sonnet 5.5
 # Written:       16-November-2026
-# Last update:   07-December-2026
+# Last update:   09-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -47,6 +48,7 @@ def main():
     run.add_argument("--suite", choices=("unit", "oracle"), required=True)
     run.add_argument("--out", required=True)
     run.add_argument("--jobs", type=int, default=4)
+    run.add_argument("--names", help="run only the ctest names in this file (ctest --tests-from-file)")
     sub.add_parser("report").add_argument("files", nargs="+")
     changed = sub.add_parser("changed")
     changed.add_argument("files", nargs="+")
@@ -173,8 +175,9 @@ def command_run(args):
     build = Path(args.build_dir).resolve()
     for counter in build.rglob("*.gcda"):
         counter.unlink()
+    only = ["--tests-from-file", str(Path(args.names).resolve())] if args.names else []
     ran = subprocess.run(["ctest", "--test-dir", str(build), "-L", f"^{args.suite}$", "-j", str(args.jobs),
-                          "--output-on-failure"], text=True)
+                          "--output-on-failure", *only], text=True)
     # an unlinked object has no counters, but its lines are the library's: they count as not executed
     notes = sorted(build.rglob("*.gcda"))
     notes += [note for note in sorted(build.rglob("*.gcno")) if not note.with_suffix(".gcda").exists()]

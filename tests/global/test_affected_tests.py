@@ -16,7 +16,7 @@ Exit code:
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       02-November-2026
-# Last update:   ---
+# Last update:   09-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -113,6 +113,19 @@ class SelectionTest(unittest.TestCase):
             self.assertFalse(at.needs_torch(changed), changed)
         self.assertTrue(at.needs_torch(["README.md", "src/cont_set/zonotope/plus.cpp"]))
 
+    def test_units_are_the_sources_that_see_a_change(self):
+        # a header: every source and test that includes it, also through another header
+        self.assertEqual(units("include/cora/cont_set/zonotope/zonotope.h"),
+                         ["src/cont_set/zonotope/plus.cpp", "tests/cont_set/zonotope/test_zonotope_plus.cpp"])
+        # a private header: its own source and the sources that include it
+        self.assertEqual(units("src/cont_set/zonotope/private/priv_sum.h"),
+                         ["src/cont_set/zonotope/plus.cpp", "src/cont_set/zonotope/private/priv_sum.cpp"])
+        self.assertEqual(units("src/cont_set/interval/plus.cpp"), ["src/cont_set/interval/plus.cpp"])
+        # documentation: none; the shared test header and an unknown file: all
+        self.assertEqual(at.units(["README.md"], sorted(TREE), TREE.__getitem__), "NONE")
+        self.assertEqual(at.units(["tests/testing.h"], sorted(TREE), TREE.__getitem__), "ALL")
+        self.assertEqual(at.units(["src/cont_set/zonotope/gone.cpp"], sorted(TREE), TREE.__getitem__), "ALL")
+
     def test_changes_are_resolved_against_the_real_tree(self):
         files = at.list_files()
         self.assertIn("conventions", at.tests_of(files))
@@ -121,6 +134,13 @@ class SelectionTest(unittest.TestCase):
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
+
+def units(*changed):
+    """The translation units of TREE that see the changed files, as a list."""
+    return at.units(list(changed), sorted(TREE), TREE.__getitem__).split(";")
+
+
+# a small tree: two sets, a private header, two tests and the Python files
 TREE = {
     "include/cora/cont_set/zonotope/zonotope.h": '#include "cora/global/rng.h"\n',
     "include/cora/cont_set/interval/interval.h": "",

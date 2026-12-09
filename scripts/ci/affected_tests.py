@@ -5,10 +5,13 @@ Syntax:
           python scripts/ci/affected_tests.py --files a.cpp b.h  the given files
           python scripts/ci/affected_tests.py --torch <base> <head>   true or false: does the change need the
                                                                  libtorch runs (torch-tests, python-torch-tests)?
+          python scripts/ci/affected_tests.py --units <base> <head>   the translation units to measure the
+                                                                 changed lines with (line-coverage.yml)
 
 Output:
           a regex such as ^(cont_set/zonotope/test_zonotope_plus|conventions)(:[a-z]+)?$, or ALL (run every
-          test), or NONE (nothing to run: the change is documentation only).
+          test), or NONE (nothing to run: the change is documentation only). --units: the library sources and
+          C++ tests that are or include a changed C++ file, separated by `;` (a CMake list), or ALL or NONE.
 
 Method:
           the #include graph of src/, include/, tests/ and examples/ gives, for every test and
@@ -20,7 +23,7 @@ Method:
 
 # Authors:       Claude Opus 5.5
 # Written:       02-November-2026
-# Last update:   20-November-2026
+# Last update:   09-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -37,6 +40,7 @@ def main():
     parser.add_argument("revisions", nargs="*", help="<base> <head>")
     parser.add_argument("--files", nargs="+", help="changed files instead of two commits")
     parser.add_argument("--torch", action="store_true", help="print true or false: do the libtorch runs apply?")
+    parser.add_argument("--units", action="store_true", help="print the translation units that see a changed file")
     args = parser.parse_args()
     # the changed files: given, or the diff of two commits
     if args.files:
@@ -53,6 +57,9 @@ def main():
 
     if args.torch:
         print("true" if needs_torch(changed) else "false")
+        return
+    if args.units:
+        print(units(changed, list_files(), read))
         return
     print(select(changed, list_files(), read))
 
@@ -214,6 +221,31 @@ def select(changed, files, read):
     chosen.add("conventions")
     # an oracle test's copies on the other backends (`<name>:eigen`) follow the test
     return "^(" + "|".join(sorted(re.escape(t) for t in chosen)) + ")" + BACKEND_COPY + "$"
+
+
+def units(changed, files, read):
+    """ALL, NONE or the `;`-separated library sources and C++ tests whose #include closure holds a
+    changed C++ file of src/, include/ or tests/ (the files line-coverage.yml compiles with counters)."""
+    changed = [c for c in changed if not matches(NO_TEST_PATTERNS, c)]
+    if any(matches(ALL_PATTERNS, c) for c in changed):
+        return "ALL"
+    cpp = {c for c in changed if c.startswith(("src/", "include/", "tests/")) and c.endswith(CPP_SUFFIXES)}
+    if any(c not in set(files) for c in cpp):
+        return "ALL"  # deleted, renamed or unknown: be safe
+    # the reverse #include graph, then everything that reaches a changed file
+    includers = {}
+    for name, included in includes_of(files, read).items():
+        for header in included:
+            includers.setdefault(header, set()).add(name)
+    seen, stack = set(), list(cpp)
+    while stack:
+        f = stack.pop()
+        if f not in seen:
+            seen.add(f)
+            stack.extend(includers.get(f, ()))
+    found = sorted(f for f in seen if f.endswith(".cpp") and (
+        (f.startswith("src/") and "/python/" not in f) or re.search(r"^tests/.*/test_[^/]+\.cpp$", f)))
+    return ";".join(found) if found else "NONE"
 
 
 def needs_torch(changed):
