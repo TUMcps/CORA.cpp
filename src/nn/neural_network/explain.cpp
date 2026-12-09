@@ -379,7 +379,7 @@ void aux_check_inputs(const NeuralNetwork &self, const Tensor &x, int64_t label,
                   "explain: the input size (C, H, W) " + shape_text(o.input_size) +
                       " must have the network's " + std::to_string(self.input_dim()) + " inputs");
     }
-    // the order's method (input_neuron_order has no checks of its own inside (&self) call)
+    // the order's method (input_neuron_order has no checks of its own inside this call)
     if (!(!o.feat_order.empty() ||
           ((o.feat_order_method == "in-order" || o.feat_order_method == "snake" ||
             o.feat_order_method == "sensitivity") &&

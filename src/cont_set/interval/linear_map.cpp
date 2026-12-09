@@ -70,7 +70,7 @@ Interval Interval::linear_map(const Tensor &M) const {
     // 1. a box is the column (n, 1) of the product
     auto [lo, hi] = Tensor::matmul_interval(M, inf_matrix(), sup_matrix());
     // 2. the image
-    return from_matrix(std::move(lo), std::move(hi));
+    return from_matrix_bounds(std::move(lo), std::move(hi));
 }
 
 Set Interval::linear_map_impl(const Tensor &M) const { return linear_map(M); }

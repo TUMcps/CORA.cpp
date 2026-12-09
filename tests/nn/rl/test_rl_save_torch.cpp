@@ -7,7 +7,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       01-December-2026
-// Last update:   ---
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Manuel Wendl
@@ -214,6 +214,24 @@ int main() {
         CtrlEnvironment env3 = aux_env(device);
         td3.train(env3, t);
         aux_round_trip(td3, device, "td3");
+    }
+    // an agent of another class does not save: the file would load as a DdpgAgent
+    {
+        struct OwnAgent : DdpgAgent {
+            using DdpgAgent::DdpgAgent;
+        };
+        const auto f64 = torch::TensorOptions().dtype(torch::kFloat64);
+        DdpgOptions d;
+        d.batch_size = 4, d.buffer_size = 100;
+        OwnAgent own(
+            rl_test::random_network({2, 8, 1}, {Activation::relu, Activation::tanh}, 2, f64),
+            rl_test::random_network({3, 8, 1}, {Activation::relu, Activation::identity}, 5, f64),
+            d);
+        const std::string own_path =
+            (std::filesystem::temp_directory_path() / "cora_rl_save_own.pt").string();
+        check(test::raises([&] { own.save(own_path); }, Error::not_supported),
+              "save: an agent of another class is refused");
+        check(!std::filesystem::exists(own_path), "save: and no file is written");
     }
     // a file that is not an agent
     const std::string junk =

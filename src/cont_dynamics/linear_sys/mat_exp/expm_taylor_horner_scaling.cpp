@@ -3,11 +3,12 @@
 // The result is the series to order N plus the remainder box [-f, f], f = (a^(N+1) / (N+1)!) / (1 -
 // a / (N+2)) with a = ||A||_inf. The series needs a < N + 2 (for style 2: a < (N + 2) 2^p); where
 // it does not hold, for a batch of matrices for any member, there is no result. For style 2
-// Horner's scheme runs on [A] / 2^p and the result is raised to the power 2^p by repeated interval
-// matrix products. The box is [-f, f] also for a point matrix (docs/cora-differences.md). Every
-// product is the interval matrix product. Raises Error::dimension_mismatch if A is not square;
-// Error::wrong_value for a style other than 0, 1 and 2, an order that is too small, or p outside
-// 0..20.
+// Horner's scheme runs on [A] / 2^p and the result is raised to the power 2^p by 2^p - 1 interval
+// matrix products, as CORA's mpower does (p squarings would give another enclosure, since the
+// interval matrix product is not associative, and not CORA's). The box is [-f, f] also for a point
+// matrix (docs/cora-differences.md). Every product is the interval matrix product. Raises
+// Error::dimension_mismatch if A is not square; Error::wrong_value for a style other than 0, 1 and
+// 2, an order that is too small, or p outside 0..20.
 //
 // Syntax:
 //           std::optional<Interval> E = mat_exp::expm_taylor_horner_scaling(A, N, style);
@@ -32,7 +33,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Ivan Brkan

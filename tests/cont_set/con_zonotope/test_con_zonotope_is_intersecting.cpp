@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -47,8 +47,14 @@ void is_intersecting_known(const std::string &b) {
           b + ": a zonotope");
     check(seg.is_intersecting(seg) && !seg.is_intersecting(seg.plus(vec({2.0, 0.0}))),
           b + ": a constrained zonotope");
-    check(seg.is_intersecting(vec({0.5, 0.5})) && !seg.is_intersecting(vec({1.0, 1.0})),
+    check(seg.is_intersecting(vec({0.5, 0.5})).all() && !seg.is_intersecting(vec({1.0, 1.0})).all(),
           b + ": a point");
+    // many points: one flag per point, as contains
+    const Tensor many({{0.5, 0.5}, {1.0, 1.0}, {0.0, 0.0}});
+    check(test::close(seg.is_intersecting(many).tensor(), seg.contains(many).tensor(), 0.0) &&
+              seg.is_intersecting(many).tensor().numel() == 3 && !seg.is_intersecting(many).all() &&
+              seg.is_intersecting(many).any(),
+          b + ": a flag per point");
     check(!seg.is_intersecting(ConZonotope::empty(2)), b + ": the empty set");
     check(Set(seg)->dim() == 2 && cora::sets::is_intersecting(seg, meets),
           b + ": through the registry");

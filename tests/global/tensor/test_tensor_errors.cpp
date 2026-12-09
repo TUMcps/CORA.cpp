@@ -5,7 +5,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       08-December-2026
-// Last update:   ---
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA computes with MATLAB's matrices; the tensor and its backends are CORA.cpp's.
@@ -48,6 +48,10 @@ void refused_operations(const std::string &b) {
     check(raises([&] { (void)Tensor({{1.0, 2.0}, {2.0, 1.0}}).cholesky(); }, Error::wrong_value),
           b + ": cholesky of an indefinite matrix");
     check(raises([&] { (void)v.solve(v); }, Error::dimension_mismatch), b + ": solve of a vector");
+    check(raises([&] { (void)v.tril(); }, Error::dimension_mismatch), b + ": tril of a vector");
+    check(raises([&] { (void)v.triu(1); }, Error::dimension_mismatch), b + ": triu of a vector");
+    check(A.tril().shape() == Shape({2, 2}) && A.triu().shape() == Shape({2, 2}),
+          b + ": tril and triu of a matrix");
 }
 
 /// The Eigen matrix of a tensor and back, and the memory of a host tensor.

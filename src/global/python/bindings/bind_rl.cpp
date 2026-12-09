@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   01-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Manuel Wendl
@@ -148,7 +148,9 @@ class Keywords {
 /// The optimizer of a keyword: OptimizerOptions, or "adam" / "sgd" with the learning rate `lr`.
 OptimizerOptions aux_optimizer(const py::object &v) {
     if (py::isinstance<py::str>(v)) {
-        return v.cast<std::string>() == "sgd" ? OptimizerOptions::sgd() : OptimizerOptions::adam();
+        return choice_of("optimizer", v.cast<std::string>(), {"adam", "sgd"}) == 1
+                   ? OptimizerOptions::sgd()
+                   : OptimizerOptions::adam();
     }
     return v.cast<OptimizerOptions>();
 }
@@ -177,8 +179,10 @@ Options aux_agent_options(const py::kwargs &kwargs, const std::string &who) {
     }
     // the exploration
     if (auto v = k.take("exploration")) {
-        o.exploration.type = v->cast<std::string>() == "gaussian" ? Exploration::Type::gaussian
-                                                                  : Exploration::Type::ou;
+        o.exploration.type =
+            choice_of("exploration", v->cast<std::string>(), {"ou", "gaussian"}) == 1
+                ? Exploration::Type::gaussian
+                : Exploration::Type::ou;
     }
     k.number("exploration_scale", o.exploration.scale);
     k.number("exploration_decay", o.exploration.decay);
@@ -242,7 +246,9 @@ Options aux_agent_options(const py::kwargs &kwargs, const std::string &who) {
         k.number("policy_delay", o.policy_delay);
         if (auto v = k.take("target_noise_on")) {
             o.target_noise_on =
-                v->cast<std::string>() == "action" ? TargetNoise::action : TargetNoise::observation;
+                choice_of("target_noise_on", v->cast<std::string>(), {"observation", "action"}) == 1
+                    ? TargetNoise::action
+                    : TargetNoise::observation;
         }
     }
     k.finish();

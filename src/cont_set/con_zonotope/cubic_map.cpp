@@ -28,7 +28,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -113,7 +113,7 @@ ConZonotope ConZonotope::cubic_map(const std::vector<std::vector<Tensor>> &T,
     // 1. the map of the set without its constraints
     const Zonotope Z = Zonotope(c_, G_).cubic_map(T, ind);
     // 2. the monomials of the factors alone are the first generators, the others are free
-    return {Z.center(), Z.generators(), F_.pad_left(Z.nr_generators() - G_.size(-2))};
+    return {Z.center(), Z.generators(), F_.lift(Z.nr_generators())};
 }
 
 ConZonotope ConZonotope::cubic_map(const ConZonotope &cz2, const ConZonotope &cz3,

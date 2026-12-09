@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   30-November-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -33,7 +33,7 @@ void bind_polygon(py::module_ &m) {
         .def(py::init([](const py::object &V) {
                  // a set by its outline, a list of convex pieces, or a boundary (p, 2)
                  if (py::isinstance<ContSet>(V)) {
-                     return Polygon::from(set_of(V));
+                     return Polygon(set_of(V));
                  }
                  if (py::isinstance<py::list>(V) || py::isinstance<py::tuple>(V)) {
                      const py::sequence items = py::reinterpret_borrow<py::sequence>(V);

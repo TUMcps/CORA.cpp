@@ -2,10 +2,11 @@
 //
 // The model is linearized along the nominal run of every test case (from its first p measured
 // outputs plus the center of R0, under u + c(U)); the reachable outputs of the linearization are
-// the zonotopes of its GO model (compute_go), so the sets are found as for a linear system
-// (priv_conform_white). The noise v(k) adds to the output y(k) like the linearization error l(k),
-// so its matrices are E of the GO model, and the center of V moves the nominal outputs through E.
-// The options, the outliers and the recursion are those of LinearSysDT::conform.
+// the zonotopes of its general output model (general_output_model), so the sets are found as for a
+// linear system (priv_conform_white). The noise v(k) adds to the output y(k) like the linearization
+// error l(k), so its matrices are E of the general output model, and the center of V moves the
+// nominal outputs through E. The options, the outliers and the recursion are those of
+// LinearSysDT::conform.
 //
 // Raises Error::wrong_value if t_final < 0 or an option is out of range.
 //
@@ -29,7 +30,7 @@
 //           r - the conformant sets, the cost, the scaling factors, the deviations of the new
 //             centers and whether a solution exists
 //
-// See also: compute_go, LinearARX::conform
+// See also: general_output_model, LinearARX::conform
 //
 // References:
 //    [1] L. Luetzow, M. Althoff. "Reachset-conformant system identification", IEEE TAC 71(5),
@@ -68,8 +69,8 @@ namespace cora::dynamics {
 namespace {
 // Steps -------------------------------------------------------------------------------------------
 
-/// The GO model of every test case at the centers of the sets: D of u, then E of v.
-ConformModels aux_go_models(const NonlinearARX &self, const ConformSuite &s) {
+/// The general output model of every test case at the centers of the sets: D of u, then E of v.
+ConformModels aux_general_output_models(const NonlinearARX &self, const ConformSuite &s) {
     const int64_t p = self.order(), q = self.output_dim(), m = self.input_dim();
     const int64_t M = s.x0.shape()[0];
     std::vector<Tensor> Cs, Ds, ys;
@@ -79,7 +80,7 @@ ConformModels aux_go_models(const NonlinearARX &self, const ConformSuite &s) {
         if (m > 0) {
             u = (s.u.slice(0, i, i + 1).squeeze(0) + s.U->center()).slice(1, 0, m);
         }
-        const GOModel G = self.compute_go(s.K, y0, u);
+        const GeneralOutputModel G = self.general_output_model(s.K, y0, u);
         Cs.push_back(G.C);
         std::vector<Tensor> parts;
         if (m > 0) {
@@ -135,8 +136,8 @@ ConformResult NonlinearARX::conform(const Trajectory &test_suite, const ReachPro
     // 3. the test suite with the windows of outputs and inputs
     const ConformSuite s =
         priv_arx_conform_suite(test_suite, problem, p, q, m, time_step_, like, "conform");
-    // 4. the GO model of every test case
-    const ConformModels models = aux_go_models(*this, s);
+    // 4. the general output model of every test case
+    const ConformModels models = aux_general_output_models(*this, s);
     // 5. the conformance result: the data, solved by the white-noise algorithm
     return priv_conform_models_result(problem, s, models, alg);
 }

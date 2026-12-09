@@ -7,7 +7,7 @@ recovering a system, and, with torch, the gradient of the conformance cost again
 
 # Authors:       Claude Opus 5.5
 # Written:       30-November-2026
-# Last update:   ---
+# Last update:   08-December-2026
 # Reviewed:      ---
 
 # CORA authors: Matthias Althoff, Laura Luetzow, Niklas Kochdumper
@@ -75,8 +75,13 @@ class Reach(unittest.TestCase):
         y = np.asarray(sys.simulate(x0, 0.3, u=u).y)
         for k in range(4):
             self.assertTrue(np.all(Y.time_point[k].contains(y[:, 0, k], tol=1e-9)))
-        go = sys.compute_go(4, x0=x0, u=u)
-        np.testing.assert_allclose(np.asarray(go["y"]), y[:, 0], atol=1e-12)
+        G = sys.general_output_model(4, x0=x0, u=u)
+        np.testing.assert_allclose(np.asarray(G.y), y[:, 0], atol=1e-12)
+        # a class with the maps as fields, not a dict
+        self.assertIsInstance(G, cora.dynamics.GeneralOutputModel)
+        self.assertEqual(np.asarray(G.C).shape[0], 4)
+        self.assertEqual(np.asarray(G.D).shape[:2], (4, 4))
+        self.assertIsNone(G.E)
 
 
 class Conformance(unittest.TestCase):

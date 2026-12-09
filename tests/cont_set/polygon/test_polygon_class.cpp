@@ -2,7 +2,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -12,7 +12,9 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/polytope/polytope.h"
+#include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
 #include "cora/global/rng.h"
 #include "cora/global/settings.h"
@@ -75,15 +77,29 @@ void star_split() {
     }
 }
 
+/// A two-dimensional set as a polygon: a box, a parallelogram, a polygon itself.
+void from_sets(const std::string &b) {
+    const Polygon box(Interval(vec({0.0, 0.0}), vec({2.0, 1.0})));
+    check(box.num_pieces() == 1 && close(box.volume(), 2.0), b + ": a box, area 2");
+    const Zonotope Z(vec({0.0, 0.0}), Tensor({{1.0, 0.0}, {1.0, 1.0}}));
+    check(close(Polygon(Z).volume(), 4.0), b + ": a parallelogram, area 4");
+    check(Polygon(test::l_shape()).num_pieces() == test::l_shape().num_pieces(),
+          b + ": a polygon is itself");
+}
+
 /// Pieces: kept in their order, a halfspace piece by its vertices; the refusals.
 void pieces_and_refusals() {
     const Polygon pgon({Polytope(Interval(vec({0.0, 0.0}), vec({1.0, 2.0}))),
                         Polytope(Tensor({{3.0, 0.0}, {4.0, 0.0}, {3.0, 1.0}}))});
     check(pgon.num_pieces() == 2 && pgon.pieces()[0].is_v_rep() && close(pgon.volume(), 2.5),
           "class: a box piece is held by its vertices");
+    // the refusals
     check(
         test::raises([] { Polygon(Tensor({{0.0, 0.0, 1.0}})); }, Error::wrong_input_in_constructor),
         "class: a boundary of three columns is refused");
+    check(test::raises([] { Polygon(Interval(vec({0.0, 0.0, 0.0}), vec({1.0, 1.0, 1.0}))); },
+                       Error::dimension_mismatch),
+          "class: a set of three dimensions is refused");
     check(test::raises([] { Polygon({Polytope(Tensor({{0.0, 0.0, 0.0}, {1.0, 0.0, 0.0}}))}); },
                        Error::dimension_mismatch),
           "class: a piece of three dimensions is refused");
@@ -103,12 +119,17 @@ void pieces_and_refusals() {
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-    test::for_each_backend([](const std::string &b) { boundaries(b); });
+    test::for_each_backend([](const std::string &b) {
+        boundaries(b);
+        from_sets(b);
+    });
     star_split();
     pieces_and_refusals();
     {
         ChecksScope off(false);
         check(test::l_shape().num_pieces() >= 2, "class: the same with the checks off");
+        check(close(Polygon(Interval(vec({0.0, 0.0}), vec({1.0, 1.0}))).volume(), 1.0),
+              "class: a set with the checks off");
     }
     return test::finish("polygon class");
 }

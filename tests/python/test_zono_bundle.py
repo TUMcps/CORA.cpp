@@ -3,7 +3,7 @@
 
 # Authors:       Claude Sonnet 5.5
 # Written:       04-November-2026
-# Last update:   ---
+# Last update:   08-December-2026
 # Reviewed:      ---
 
 # CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger, Adrian Kulmburg, Tobias Ladner
@@ -129,6 +129,9 @@ class ZonoBundle(unittest.TestCase):
         self.assertTrue(np.all(zB.is_intersecting(zonotope([0.5, 0.5], 0.25 * np.eye(2)))))
         self.assertFalse(np.all(zB.is_intersecting(zonotope([-0.75, -0.75], 0.25 * np.eye(2)))))
         self.assertTrue(np.all(zB.is_intersecting(zB, method="approx")))
+        # points: one flag per point, as contains
+        flags = zB.is_intersecting(np.array([[0.5, 0.5], [-0.5, -0.5]]))
+        np.testing.assert_array_equal(np.asarray(flags), [True, False])
         self.assertTrue(np.all(zB.is_intersecting(np.array([0.5, 0.5]))))
         self.assertTrue(
             cora.sets.is_intersecting(zB, cora.sets.Interval(np.array([0.9, 0.9]), np.array([3.0, 3.0])))

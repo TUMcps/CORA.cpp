@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   30-November-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -16,10 +16,8 @@
 #include "cora/cont_dynamics/algorithms/discrete_reach.h"
 #include "cora/cont_dynamics/algorithms/linear_identify.h"
 #include "cora/cont_dynamics/algorithms/nonlinear_identify.h"
-#include "cora/cont_dynamics/conformance.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/expr.h"
-#include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 #include "global/python/bindings/bindings.h"
 
@@ -39,24 +37,6 @@ using namespace cora::tensor;
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-/// The GO model as a dict: A, B, C, D, the nominal run x, y and the error maps E, F (or None).
-py::dict go_dict(const GOModel &G) {
-    const auto maybe = [](const Tensor &t) {
-        return optional_values(t.defined() ? std::optional<Tensor>(t) : std::nullopt);
-    };
-    py::dict out;
-    out["A"] = maybe(G.A);
-    out["B"] = maybe(G.B);
-    out["C"] = maybe(G.C);
-    out["D"] = maybe(G.D);
-    // the nominal run and the maps of the linearization errors
-    out["x"] = optional_values(G.x);
-    out["y"] = optional_values(G.y);
-    out["E"] = optional_values(G.E);
-    out["F"] = optional_values(G.F);
-    return out;
-}
 
 /// The templates of identify from keywords: the kind, whether the inputs enter linearly, phi.
 IdentifyBasis identify_basis(const std::string &basis, bool input_affine, const py::object &phi) {
@@ -161,15 +141,15 @@ void bind_identification(py::module_ &m) {
                 return s.simulate(point_of(y0, "y0"), t_final, optional_array(u, "u"));
             },
             py::arg("y0"), py::arg("t_final"), py::arg("u") = py::none(), docs::LinearARX_simulate)
-        // the GO model and the reachable outputs
+        // the general output model and the reachable outputs
         .def(
-            "compute_go",
+            "general_output_model",
             [](const LinearARX &s, int64_t steps, const py::object &y0, const py::object &u) {
-                return go_dict(
-                    s.compute_go(steps, optional_array(y0, "y0"), optional_array(u, "u")));
+                return s.general_output_model(steps, optional_array(y0, "y0"),
+                                              optional_array(u, "u"));
             },
             py::arg("steps"), py::arg("y0") = py::none(), py::arg("u") = py::none(),
-            docs::LinearARX_compute_go)
+            docs::LinearARX_general_output_model)
         .def(
             "reach",
             [](const LinearARX &s, const Zonotope &initial_set, double t_final,
@@ -211,7 +191,7 @@ void bind_identification(py::module_ &m) {
                                docs::NonlinearARX_output_dim)
         .def_property_readonly("input_dim", &NonlinearARX::input_dim, docs::NonlinearARX_input_dim)
         .def_property_readonly("dim", &NonlinearARX::dim, docs::NonlinearARX_dim)
-        // the equation at points, runs and the GO model
+        // the equation at points, runs and the general output model
         .def(
             "next_output",
             [](const NonlinearARX &s, const py::object &window, const py::object &inputs) {
@@ -228,12 +208,12 @@ void bind_identification(py::module_ &m) {
             py::arg("y0"), py::arg("t_final"), py::arg("u") = py::none(),
             docs::NonlinearARX_simulate)
         .def(
-            "compute_go",
+            "general_output_model",
             [](const NonlinearARX &s, int64_t steps, const py::object &y0, const py::object &u) {
-                return go_dict(s.compute_go(steps, point_of(y0, "y0"), optional_array(u, "u")));
+                return s.general_output_model(steps, point_of(y0, "y0"), optional_array(u, "u"));
             },
             py::arg("steps"), py::arg("y0"), py::arg("u") = py::none(),
-            docs::NonlinearARX_compute_go)
+            docs::NonlinearARX_general_output_model)
         // the reachable outputs and the state-space form
         .def(
             "reach",
@@ -291,12 +271,13 @@ void bind_identification(py::module_ &m) {
     auto nonlinear_dt =
         py::reinterpret_borrow<py::class_<NonlinearSysDT>>(py::type::of<NonlinearSysDT>());
     nonlinear_dt.def(
-        "compute_go",
+        "general_output_model",
         [](const NonlinearSysDT &s, int64_t steps, const py::object &x0, const py::object &u) {
-            return go_dict(s.compute_go(steps, point_of(x0, "x0"), optional_array(u, "u")));
+            return s.general_output_model(steps, point_of(x0, "x0"), optional_array(u, "u"));
         },
         py::arg("steps"), py::arg("x0"), py::arg("u") = py::none(),
-        "The GO matrices of the system linearized along the run from x0, as a dict");
+        "The general output model (a GeneralOutputModel) of the system linearized along the run "
+        "from x0");
     def_conform(nonlinear_dt, "conform(test_suite, initial_set, input_set, disturbance_set, "
                               "noise_set, options): the conformant sets of the linearizations");
     // the ARX model of a state-space system

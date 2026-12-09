@@ -56,7 +56,7 @@ namespace {
 
 /// Raises if the inputs of PolyZonotope::plus are wrong.
 void aux_check_inputs(const PolyZonotope &self, const Zonotope &Z) {
-    // a single set of the dimension of (&self) one
+    // a single set of the dimension of this one
     if (!(Z.dim() == self.dim() && Z.center().ndim() == 1)) {
         CORA_FAIL(Error::dimension_mismatch,
                   "plus: the zonotope must be a single set of the dimension " +

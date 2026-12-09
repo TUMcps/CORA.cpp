@@ -1,4 +1,4 @@
-// compute_go - the matrices that map the initial state and the inputs of the system to its outputs
+// general_output_model - the general output (GO) model of a linear discrete-time system
 //
 //           y(k) = C A^k x(0) + sum_{j<k} C A^(k-1-j) B u(j) + D u(k)   (+ offsets)
 //
@@ -9,9 +9,9 @@
 // Error::dimension_mismatch if x0 is not (M, n), or u is not (M, K_u, m) with K_u >= K.
 //
 // Syntax:
-//           GOModel G = sys.compute_go(steps);
-//           GOModel G = sys.compute_go(steps, x0);
-//           GOModel G = sys.compute_go(steps, x0, u);
+//           GeneralOutputModel G = sys.general_output_model(steps);
+//           GeneralOutputModel G = sys.general_output_model(steps, x0);
+//           GeneralOutputModel G = sys.general_output_model(steps, x0, u);
 //
 // Inputs:
 //           sys - a linear discrete-time system
@@ -36,7 +36,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      08-December-2026 (Tobias Ladner)
 
 // CORA authors: Laura Luetzow
@@ -74,8 +74,8 @@ std::vector<Tensor> aux_powers(const Tensor &A, int64_t K) {
 }
 
 /// The model of the states and outputs: A^(k+1) and C A^k at every time point k.
-GOModel aux_state_model(const std::vector<Tensor> &power, const Tensor &C, int64_t K) {
-    GOModel G;
+GeneralOutputModel aux_state_model(const std::vector<Tensor> &power, const Tensor &C, int64_t K) {
+    GeneralOutputModel G;
     std::vector<Tensor> As, Cs;
     for (int64_t k = 0; k < K; ++k) {
         As.push_back(power[std::size_t(k + 1)]);
@@ -88,7 +88,7 @@ GOModel aux_state_model(const std::vector<Tensor> &power, const Tensor &C, int64
 
 /// The blocks of the inputs, if the system has any: A^i B and C A^i B for i = 0..K-1, then the
 /// blocks by k - j.
-void aux_input_blocks(GOModel &G, const Tensor &A, const std::vector<Tensor> &power,
+void aux_input_blocks(GeneralOutputModel &G, const Tensor &A, const std::vector<Tensor> &power,
                       const Tensor &C, const std::optional<Tensor> &B_,
                       const std::optional<Tensor> &D_, int64_t K, int64_t m) {
     if (m <= 0) {
@@ -124,7 +124,7 @@ std::optional<Tensor> aux_last_input(const std::optional<Tensor> &u, int64_t K) 
 }
 
 /// The nominal run: the states at K + 1 time points, the outputs at K.
-void aux_set_nominal(GOModel &G, const Trajectory &run, int64_t K) {
+void aux_set_nominal(GeneralOutputModel &G, const Trajectory &run, int64_t K) {
     G.x = run.x()->squeeze(1);
     G.y = run.y()->squeeze(1).slice(1, 0, K);
 }
@@ -132,21 +132,23 @@ void aux_set_nominal(GOModel &G, const Trajectory &run, int64_t K) {
 
 // Checks ------------------------------------------------------------------------------------------
 
-/// Raises if the inputs of LinearSysDT::compute_go are wrong.
+/// Raises if the inputs of LinearSysDT::general_output_model are wrong.
 void aux_check_inputs(const LinearSysDT &self, int64_t steps, const std::optional<Tensor> &x0,
                       const std::optional<Tensor> &u) {
     if (!(steps >= 1)) {
-        CORA_FAIL(Error::wrong_value, std::string("compute_go: needs at least one time point"));
+        CORA_FAIL(Error::wrong_value,
+                  std::string("general_output_model: needs at least one time point"));
     }
     if (!(!x0 || (x0->ndim() == 2 && x0->shape()[1] == self.dim()))) {
-        CORA_FAIL(Error::dimension_mismatch, std::string("compute_go: x0 must be rows (M, n)"));
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("general_output_model: x0 must be rows (M, n)"));
     }
     // the input of the nominal run: M runs of at least K steps, with the inputs of the system
     if (x0 && u) {
         if (!(u->ndim() == 3 && u->shape()[0] == x0->shape()[0] && u->shape()[1] >= steps &&
               u->shape()[2] == self.input_dim())) {
             CORA_FAIL(Error::dimension_mismatch,
-                      std::string("compute_go: u must be (M, K_u, m) with K_u >= K"));
+                      std::string("general_output_model: u must be (M, K_u, m) with K_u >= K"));
         }
     }
 }
@@ -156,30 +158,30 @@ void aux_check_inputs(const LinearSysDT &self, int64_t steps, const std::optiona
 
 // ===========================================  MAIN  =========================================== //
 
-GOModel LinearSysDT::compute_go(int64_t steps, const std::optional<Tensor> &x0,
-                                const std::optional<Tensor> &u) const {
+GeneralOutputModel LinearSysDT::general_output_model(int64_t steps, const std::optional<Tensor> &x0,
+                                                     const std::optional<Tensor> &u) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
         aux_check_inputs(*this, steps, x0, u);
     }
-    // 1. the powers A^0 .. A^K, and the model of the states and outputs
+    // 1. the output matrix, the identity if the system has none
     const Tensor C = C_ ? *C_ : A_.eye_like(dim());
     // 2. the powers of A
     const std::vector<Tensor> power = aux_powers(A_, steps);
     // 3. the model of the states
-    GOModel G = aux_state_model(power, C, steps);
+    GeneralOutputModel G = aux_state_model(power, C, steps);
 
     // 4. the blocks of the inputs, if the system has any
     aux_input_blocks(G, A_, power, C, B_, D_, steps, input_dim());
 
-    // 5. the nominal run of the initial states, if given
-    if (!x0) {
-        return G;
+    // 5. the nominal run, if the initial states are given
+    if (x0) {
+        aux_set_nominal(G, simulate(*x0, double(steps) * time_step_, aux_last_input(u, steps)),
+                        steps);
     }
-    // 6. the nominal run, if an initial state is given
-    aux_set_nominal(G, simulate(*x0, double(steps) * time_step_, aux_last_input(u, steps)), steps);
-    // 7. the GO model
+
+    // 6. the general output model
     return G;
 }
 

@@ -4,7 +4,7 @@
 
 # Authors:       Claude Sonnet 5.5
 # Written:       30-September-2026
-# Last update:   07-December-2026
+# Last update:   08-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -105,6 +105,11 @@ if(python_ok)
                        DEPENDS "${python_source}/${file}")
     list(APPEND copied "${CMAKE_BINARY_DIR}/cora/${file}")
   endforeach()
+  # building the module alone (a target of the tests, `--target _cora`) also copies the files:
+  # build/cora with the module and without __init__.py is a namespace package, and `import cora`
+  # then has no `cora.__file__` and none of the names (#482)
+  add_custom_target(python_files DEPENDS ${copied})
+  add_dependencies(_cora python_files)
 
   # the type stubs, written from the signatures of the module just built (scripts/stubs.py), and
   # py.typed (PEP 561) beside them: the editor completes and type-checks `cora`
@@ -115,7 +120,7 @@ if(python_ok)
                              "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/scripts/stubs.py" --out "${module_directory}"
                      DEPENDS _cora ${copied} "${CMAKE_SOURCE_DIR}/scripts/stubs.py"
                      COMMENT "Generating cora/_cora/*.pyi")
-  add_custom_target(python ALL DEPENDS _cora ${copied} ${stub_files})
+  add_custom_target(python ALL DEPENDS _cora python_files ${stub_files})
 
   # the package, stubs included, for the install tree (put <prefix>/python on PYTHONPATH)
   install(DIRECTORY "${module_directory}/" DESTINATION python/cora PATTERN "__pycache__" EXCLUDE)

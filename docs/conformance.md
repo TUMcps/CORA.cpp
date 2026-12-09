@@ -32,7 +32,7 @@ differentiable.
 
 `x(k+1) = A x + B u + c + E w`, `y = C x + D u + k + F v`, as CORA's `linearSysDT`; absent matrices
 stay absent (no input, zero offset, `C = I`). `simulate` runs all initial states of `x0 (M, n)` at
-once and returns a `Trajectory`; `reach` is CORA's `linAlg = 'standard'`; `compute_go` gives the
+once and returns a `Trajectory`; `reach` is CORA's `linAlg = 'standard'`; `general_output_model` gives the
 matrices `C_k = C A^k` and `D_kj` that map the initial state and the inputs to the outputs (CORA's
 `computeGO`), batched as tensors `(K, p, n)` and `(K, K, p, m)`. `LinearSys.linear_sys_dt(dt)` samples
 a continuous system by one exponential of `[A B; 0 0]`.
@@ -121,16 +121,16 @@ outliers it is the gradient of the program left at the end.
 ### Nonlinear systems and the ARX models
 
 `NonlinearSysDT.conform` linearizes the system along the nominal run of every test case
-(`compute_go`, CORA's `computeGO` of `nonlinearSysDT`: the Jacobians along the run, the disturbance
+(`general_output_model`, CORA's `computeGO` of `nonlinearSysDT`: the Jacobians along the run, the disturbance
 `w` added to the state and the noise `v` to the output). The output sets are those of the
-linearization, one set of GO matrices per test case, and the program is that of the linear systems
+linearization, one set of general output matrices per test case, and the program is that of the linear systems
 with the centers fixed (CORA moves no centers for nonlinear systems). The cost sums over the test
 cases, as CORA's.
 
 `LinearARX.conform` and `isconform` take the window of the first `p` outputs as the initial state
 (`initial_set` is a set of windows) and the noise as an input of the current output (`B_0 = I`, as
 `reach`); CORA's ARX test suites start from that window too. `NonlinearARX.conform` linearizes
-along the nominal run (`compute_go` with the maps `E` of the linearization), the noise entering
+along the nominal run (`general_output_model` with the maps `E` of the linearization), the noise entering
 through `E`.
 
 ## Identification
@@ -185,10 +185,10 @@ with the lags as the leading axis of `A_bar (p, q, q)` and `B_bar (p + 1, q, m)`
 the `p` past outputs and the `p + 1` latest inputs oldest first (CORA's code; its header says newest
 first). The first `p` outputs of a run are given.
 
-- `simulate` runs all `M` runs at once; `compute_go` gives `C (K, q, p q)` and `D (K, K, q, m)`
+- `simulate` runs all `M` runs at once; `general_output_model` gives `C (K, q, p q)` and `D (K, K, q, m)`
   (the nonlinear model linearized along its nominal run, with the maps `E` and `F` of the
   linearization errors), by the recursion of the model on its coefficients.
-- `LinearARX.reach` is exact: one batched product from the GO model, every input set independent
+- `LinearARX.reach` is exact: one batched product from the general output model, every input set independent
   [7] (CORA's three algorithms give the same sets); the initial window may be any zonotope, the
   noise set enters as an input. `NonlinearARX.reach` runs the state-space form `[window;
   u(k-p..k-1)]` with the input `u(k)`, each step `NonlinearSysDT.post`, so successive windows keep
@@ -259,13 +259,13 @@ crossing, stops there (NaN, as CORA's `simulate`); the examples report such runs
 
 Everything but the linear programs (with the active-set method of `"frob"`), the
 outlier and recursion decisions, the labels of the clustering, the exit surfaces and the
-Levenberg-Marquardt decisions (a few numbers) runs on the device of the data: the GO model, the deviations, the cost and its gradient, the candidates of
+Levenberg-Marquardt decisions (a few numbers) runs on the device of the data: the general output model, the deviations, the cost and its gradient, the candidates of
 the identification and their simulation, the sensitivities of the fits, and the reachable sets of
 the ARX models. The supports of sparse regression and the choice of a nested template are decided
 on the host. Run on a machine with CUDA:
 
 ```bash
-ctest --test-dir build -R "linear_sys_dt|trajectory|linear_sys_identify|linear_arx|nonlinear_arx|nonlinear_sys_dt_identify|nonlinear_sys_identify|nonlinear_sys_dt_conform|nonlinear_sys_dt_compute_go|hybrid_automaton_simulate|hybrid_automaton_identify|kmeans"   # device-parametrised: "torch:cuda"
+ctest --test-dir build -R "linear_sys_dt|trajectory|linear_sys_identify|linear_arx|nonlinear_arx|nonlinear_sys_dt_identify|nonlinear_sys_identify|nonlinear_sys_dt_conform|nonlinear_sys_dt_general_output_model|hybrid_automaton_simulate|hybrid_automaton_identify|kmeans"   # device-parametrised: "torch:cuda"
 build/examples/cpp/example_linear_sys_dt_conform_02_gpu
 build/examples/cpp/example_arx_identify_02_gpu
 python examples/python/example_linear_sys_dt_conform_03_gpu.py

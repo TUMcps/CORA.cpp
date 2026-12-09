@@ -1,13 +1,13 @@
 """test_linear_arx - the linear ARX model in Python.
 
-The bindings forward: LinearARX simulate, compute_go and reach on CORA's example (the run in its
+The bindings forward: LinearARX simulate, general_output_model and reach on CORA's example (the run in its
 set), identify recovering the model, LinearSysDT.linear_arx running as the system, and, with
 torch, the gradient of the size of the reachable sets against differences.
 """
 
 # Authors:       Claude Opus 5.5
 # Written:       30-November-2026
-# Last update:   ---
+# Last update:   08-December-2026
 # Reviewed:      ---
 
 # CORA authors: Laura Luetzow
@@ -27,15 +27,17 @@ import numpy as np
 
 
 class LinearArx(unittest.TestCase):
-    # simulate, compute_go and reach on CORA's example
+    # simulate, general_output_model and reach on CORA's example
     def test_runs_and_sets(self):
         sys = example()
         y0 = np.array([[1.0, 2.0], [-1.0, 0.5]])
         u = np.array([[0.3], [-0.2], [0.5], [0.1], [-0.4], [0.2], [0.0], [0.6], [-0.1], [0.25]])
         y = np.asarray(sys.simulate(y0, 0.9, u).y)[0, 0]
         np.testing.assert_allclose(y[2], [0.77, -1.46], atol=1e-12)
-        go = sys.compute_go(10, y0=y0[None], u=u[None])
-        np.testing.assert_allclose(np.asarray(go["y"])[0], y, atol=1e-12)
+        G = sys.general_output_model(10, y0=y0[None], u=u[None])
+        np.testing.assert_allclose(np.asarray(G.y)[0], y, atol=1e-12)
+        self.assertIsInstance(G, cora.dynamics.GeneralOutputModel)
+        self.assertIsNone(G.E)
         Y0 = cora.sets.Zonotope(cora.Tensor([1.0, 2.0, -1.0, 0.5]), 0.1 * cora.Tensor.eye(4))
         U = cora.sets.Zonotope(cora.Tensor([0.05]), 0.1 * cora.Tensor.eye(1))
         R = sys.reach(Y0, 0.9, input_set=U, input=u)

@@ -357,6 +357,9 @@ struct LiftPlan {
 /// The plan of the lift of a set of dimension n to N, for the coordinates dims.
 LiftPlan lift_plan(int64_t n, int64_t N, const std::vector<int64_t> &dims);
 
+/// The positions of the coordinates of a lift of a set of dimension n: the given ones, else 0..n-1.
+std::vector<int64_t> lift_positions(int64_t n, const std::optional<std::vector<int64_t>> &proj);
+
 } // namespace detail
 
 } // namespace cora::sets

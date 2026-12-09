@@ -15,7 +15,7 @@
 // Outputs:
 //           Pres - the intersection of P and P2, in halfspace form
 //
-// See also: intersect, pad_left, pad_right
+// See also: intersect, lift
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026

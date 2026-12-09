@@ -31,7 +31,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk, Niklas Kochdumper, Viktor Kotsev, Mark Wetzlinger
@@ -127,7 +127,8 @@ ConZonotope aux_intersection(const ConZonotope &cz, const Polytope &P) {
         // the new factor s scales no generator and is free in the rows of the set
         const Tensor G =
             Tensor::concat({out.generators(), zeros_block(out.generators(), 1, n)}, -2);
-        out = ConZonotope(out.c(), G, out.factor_polytope().pad_left(1).stack_rows(row));
+        const Polytope F = out.factor_polytope();
+        out = ConZonotope(out.c(), G, F.lift(F.dim() + 1).stack_rows(row));
     }
     return out;
 }

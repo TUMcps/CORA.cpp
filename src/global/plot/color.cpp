@@ -6,7 +6,8 @@
 // unsafe, unsafeLight, safe, invariant, highlight1, highlight2, or "reachSet", the blue of a
 // reachable set. The variant ":light" mixes the color with white, ":dark" with black, alpha being
 // the share of the color. Raises Error::wrong_value if the identifier is no such name, the variant
-// is unknown, or cidx exceeds num_colors for "reachSet".
+// is unknown, cidx is below 1 for "reachSet" and "next", num_colors is
+// below 1 for "reachSet", or cidx exceeds num_colors for "reachSet".
 //
 // Syntax:
 //           c = cora_color(identifier);
@@ -30,7 +31,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       29-September-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -82,6 +83,15 @@ Color aux_named(const std::string &name, const std::string &identifier, int num_
         {"invariant", {0.4706, 0.7725, 0.4980}},   {"highlight1", {1.0, 0.6824, 0.2980}},
         {"highlight2", {0.6235, 0.7294, 0.2118}}};
     const Color main(0.2706, 0.5882, 1.0), worse(0.6902, 0.8235, 1.0);
+    // a shade or a palette index is a positive integer, as CORA's
+    if (name == "reachSet" || name == "next") {
+        if (cidx < 1 || num_colors < 1) {
+            CORA_FAIL(Error::wrong_value, "cora_color: the color index and the number of colors "
+                                          "must be at least 1, got " +
+                                              std::to_string(cidx) + " and " +
+                                              std::to_string(num_colors));
+        }
+    }
     if (name == "reachSet") {
         if (cidx > num_colors) {
             CORA_FAIL(Error::wrong_value, "cora_color: the color index must not exceed the number "

@@ -15,7 +15,7 @@
 // Outputs:
 //           the signal (M, length, dim); the number of steps
 //
-// See also: simulate, compute_go
+// See also: simulate, general_output_model
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026

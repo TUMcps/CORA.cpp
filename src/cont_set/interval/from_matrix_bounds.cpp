@@ -1,4 +1,4 @@
-// from_matrix - an interval of matrix bounds, a box if they are a column
+// from_matrix_bounds - an interval of matrix bounds, a box if they are a column
 //
 // A private helper of the operations on interval matrices: they compute the bounds as matrices and
 // return them in the kind of the operand. A box with column bounds (batch..., n, 1) becomes the box
@@ -6,7 +6,7 @@
 // The bounds are not checked.
 //
 // Syntax:
-//           R = I.from_matrix(inf, sup);
+//           R = I.from_matrix_bounds(inf, sup);
 //
 // Inputs:
 //           I - the operand: a box or an interval matrix, whose kind and empty members the result
@@ -40,7 +40,7 @@ namespace cora::sets {
 
 // ===========================================  MAIN  =========================================== //
 
-Interval Interval::from_matrix(Tensor inf, Tensor sup) const {
+Interval Interval::from_matrix_bounds(Tensor inf, Tensor sup) const {
     // 1. a column box
     if (elem_rank_ == 1 && inf.shape().back() == 1) {
         return {inf.squeeze(-1), sup.squeeze(-1), 1, empty_};

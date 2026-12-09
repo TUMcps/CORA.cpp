@@ -36,7 +36,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       29-September-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -195,6 +195,16 @@ void aux_check_inputs(const Tol &tol_arg, const ReachSet<S> &R,
     }
 }
 
+/// The set of a set specification as a polytope; a custom or a logic specification has none, with
+/// the checks off as well (the dereference of its empty set would be undefined).
+Polytope aux_polytope_of(const std::optional<sets::Set> &set) {
+    if (!set) {
+        CORA_FAIL(Error::not_supported,
+                  std::string("check_points: only a set specification has a points form"));
+    }
+    return priv_polytope_of(*set);
+}
+
 /// Raises if the time window [t0, t1] has t0 > t1.
 void aux_check_window(const TimeSpan &time) {
     if (!(time.first <= time.second)) {
@@ -266,7 +276,7 @@ bool Specification::check_points(const Tensor &points, const std::vector<double>
     // 2. tolerance
     const double tol = resolve_tol(std::nullopt);
     // 3. the set as a polytope
-    const Polytope P = priv_polytope_of(*set_);
+    const Polytope P = aux_polytope_of(set_);
     // 4. the entries of the points
     const std::vector<double> data = points.data();
     // 5. a point in the window must satisfy the type of the specification

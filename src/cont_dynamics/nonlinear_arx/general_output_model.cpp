@@ -1,4 +1,4 @@
-// compute_go - the linearized GO model of a nonlinear ARX model along a run
+// general_output_model - the general output (GO) model of a nonlinear ARX model
 //
 // Along the nominal run from y0 under u, f is linearized at every step k >= p: the window W moves
 // by W_k = A~_k W_(k-1) + sum_i B~_ki u(k-p+i) + F~ l(k), with A~_k = [shift; df/dW], B~_k = [0;
@@ -7,7 +7,7 @@
 // the outputs read the last block: C_k, D_kj, E_kj; for k < p, C_k selects y(k).
 //
 // Syntax:
-//           G = sys.compute_go(steps, y0, u);
+//           G = sys.general_output_model(steps, y0, u);
 //
 // Inputs:
 //           sys - a nonlinear ARX model of order p with q outputs and m inputs
@@ -16,8 +16,13 @@
 //           u - the inputs (K, m); none for a model without inputs
 //
 // Outputs:
-//           G - the GO model: A, B, C, D as LinearARX::compute_go, the maps of the linearization
-//             errors F (K, K, p q, q) and E (K, K, q, q), and the nominal outputs y (1, K, q)
+//           G.A - the map of the window of the last p outputs, as LinearARX (K, p q, p q)
+//           G.B - the map of the inputs to that window (K, K, p q, m)
+//           G.C - the map of the first p outputs to the outputs (K, q, p q)
+//           G.D - the map of the inputs to the outputs (K, K, q, m)
+//           G.F - the map of the linearization errors to the window (K, K, p q, q)
+//           G.E - the map of the linearization errors to the outputs (K, K, q, q)
+//           G.y - the nominal outputs (1, K, q)
 //
 // See also: reach, conform
 //
@@ -27,7 +32,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Laura Luetzow
@@ -154,9 +159,9 @@ void aux_linearized_point(Run &r, const NonlinearSys &f, const std::optional<Ten
     }
 }
 
-/// The GO model: the coefficients of every time point stacked.
-GOModel aux_model(const Run &r, const Sizes &s) {
-    GOModel G;
+/// The general output model: the coefficients of every time point stacked.
+GeneralOutputModel aux_model(const Run &r, const Sizes &s) {
+    GeneralOutputModel G;
     G.A = Tensor::stack(r.As, 0);
     G.C = Tensor::stack(r.Cs, 0);
     G.F = Tensor::stack(r.Fs, 0);
@@ -184,15 +189,16 @@ void aux_recursion(Run &r, const Tensor &Y0, const NonlinearSys &f, const std::o
 
 // Checks ------------------------------------------------------------------------------------------
 
-/// Raises if the inputs of NonlinearARX::compute_go are wrong.
+/// Raises if the inputs of NonlinearARX::general_output_model are wrong.
 void aux_check_inputs(int64_t K, int64_t p, int64_t q, const Tensor &y0) {
     if (!(K >= p)) {
-        CORA_FAIL(Error::wrong_value,
-                  "compute_go: needs at least the " + std::to_string(p) + " given time points");
+        CORA_FAIL(Error::wrong_value, "general_output_model: needs at least the " +
+                                          std::to_string(p) + " given time points");
     }
     // one run: the initial window is (p, q)
     if (!(priv_arx_initial(y0, p, q).shape()[0] == 1)) {
-        CORA_FAIL(Error::dimension_mismatch, std::string("compute_go: one run: y0 must be (p, q)"));
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("general_output_model: one run: y0 must be (p, q)"));
     }
 }
 
@@ -202,8 +208,8 @@ void aux_check_inputs(int64_t K, int64_t p, int64_t q, const Tensor &y0) {
 
 // ===========================================  MAIN  =========================================== //
 
-GOModel NonlinearARX::compute_go(int64_t steps, const Tensor &y0,
-                                 const std::optional<Tensor> &u) const {
+GeneralOutputModel NonlinearARX::general_output_model(int64_t steps, const Tensor &y0,
+                                                      const std::optional<Tensor> &u) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
@@ -221,7 +227,7 @@ GOModel NonlinearARX::compute_go(int64_t steps, const Tensor &y0,
     Run run = aux_start(Y0, s);
     // 5. the recursion along the run: linearized at the nominal window and inputs
     aux_recursion(run, Y0, f_, U, s);
-    // 6. the GO model of the run
+    // 6. the general output model of the run
     return aux_model(run, s);
 }
 

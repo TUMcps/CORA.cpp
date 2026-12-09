@@ -1,6 +1,6 @@
 """test_nonlinear_arx - the nonlinear ARX model in Python.
 
-The bindings forward: NonlinearARX simulate, compute_go (with the error maps), reach (the run in
+The bindings forward: NonlinearARX simulate, general_output_model (with the error maps), reach (the run in
 its set) and nonlinear_sys_dt on CORA's example, and identify recovering an equation in the span
 of the templates.
 """
@@ -27,7 +27,7 @@ import numpy as np
 
 
 class NonlinearArx(unittest.TestCase):
-    # simulate, compute_go, reach and the conversion
+    # simulate, general_output_model, reach and the conversion
     def test_runs_and_sets(self):
         sys = cora.dynamics.NonlinearARX(
             lambda y, u: [
@@ -46,9 +46,9 @@ class NonlinearArx(unittest.TestCase):
         y = np.asarray(sys.simulate(y0, 1.25, u).y)[0, 0]
         np.testing.assert_allclose(y[2], [2.2, 0.57015115293406993, 2.2524412954423689],
                                    atol=1e-12)
-        go = sys.compute_go(6, y0, u)
-        np.testing.assert_allclose(np.asarray(go["y"])[0], y, atol=1e-12)
-        self.assertEqual(np.asarray(go["E"]).shape, (6, 6, 3, 3))
+        G = sys.general_output_model(6, y0, u)
+        np.testing.assert_allclose(np.asarray(G.y)[0], y, atol=1e-12)
+        self.assertEqual(np.asarray(G.E).shape, (6, 6, 3, 3))
         Y0 = cora.sets.Zonotope(cora.Tensor(y0.ravel()), 0.05 * cora.Tensor.eye(6))
         U = cora.sets.Zonotope(cora.Tensor([0.0, 0.05]), 0.02 * cora.Tensor.eye(2))
         R = sys.reach(Y0, 1.25, input_set=U, input=u, zonotope_order=50)

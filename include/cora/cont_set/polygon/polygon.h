@@ -12,7 +12,7 @@
 // Syntax:
 //           Polygon pgon(pieces);
 //           Polygon pgon(V);
-//           Polygon pgon = Polygon::from(S);
+//           Polygon pgon(S);
 //           Polygon pgon = Polygon::empty();
 //           Polygon pgon = Polygon::empty(n);
 //
@@ -33,7 +33,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   08-December-2026
 // Reviewed:      08-December-2026 (Tobias Ladner)
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -83,6 +83,9 @@ class Polygon : public ContSet {
     /// pieces (ear clipping, merged greedily).
     explicit Polygon(const Tensor &V);
 
+    /// A two-dimensional set as a polygon: its outline, cut into convex pieces if it is not convex.
+    explicit Polygon(const ContSet &S);
+
 
     // Basic ---------------------------------------------------------------------------------------
 
@@ -111,9 +114,6 @@ class Polygon : public ContSet {
 
     /// The empty polygon: no piece; n must be 2.
     static Polygon empty(int64_t n = 2);
-
-    /// A two-dimensional set as a polygon: its outline, cut into convex pieces if it is not convex.
-    static Polygon from(const ContSet &S);
 
     /// The intersection: every pair of pieces clipped, exactly up to rounding.
     Polygon intersect(const Polygon &S) const;

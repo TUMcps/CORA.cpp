@@ -2,9 +2,10 @@
 //
 // Comparisons as "x1 < 5", constants as true and false, temporal operators as "F[0, 2](phi)",
 // "G[...](phi)", "X[a, a](phi)" and "(phi U[0, 2] psi)", "(phi R[0, 2] psi)", with the window as
-// StlInterval::to_string writes it. ~, & and | bracket their operands unless those are temporal
-// operators (until, finally, globally, next) or constants: "~(x1 < 5)", "((x1 < 5) & F[0, 2](x2 >=
-// 0))".
+// StlInterval::to_string writes it. ~, &, |, until and release bracket their operands unless those
+// are temporal operators (until, finally, globally, next) or constants: "~(x1 < 5)", "((x1 < 5) &
+// F[0, 2](x2 >= 0))", "((x1 < 5) U[1, 3] (x2 >= 0))" (MATLAB CORA leaves the operands of until and
+// release bare).
 //
 // Syntax:
 //           text = phi.to_string();
@@ -20,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -64,6 +65,11 @@ std::string aux_leaf(const Stl &phi) {
            phi.expr_rhs().to_string();
 }
 
+/// An operand of & | until release: bracketed unless it is a temporal operator or a constant.
+std::string aux_side(const Stl &p) {
+    return aux_bare(p) ? p.to_string() : "(" + p.to_string() + ")";
+}
+
 /// ~, & and |: ~ brackets its operand unless that is a temporal operator or a constant, and an
 /// operand of & and | is bracketed unless it is one.
 std::string aux_connective(const Stl &phi) {
@@ -71,11 +77,8 @@ std::string aux_connective(const Stl &phi) {
         return (aux_bare(phi.lhs()) ? "~" : "~(") + phi.lhs().to_string() +
                (aux_bare(phi.lhs()) ? "" : ")");
     }
-    const auto side = [](const Stl &p) {
-        return aux_bare(p) ? p.to_string() : "(" + p.to_string() + ")";
-    };
-    return "(" + side(phi.lhs()) + (phi.kind() == StlKind::and_ ? " & " : " | ") + side(phi.rhs()) +
-           ")";
+    return "(" + aux_side(phi.lhs()) + (phi.kind() == StlKind::and_ ? " & " : " | ") +
+           aux_side(phi.rhs()) + ")";
 }
 
 } // namespace
@@ -99,9 +102,9 @@ std::string Stl::to_string() const {
     case StlKind::comparison:
         return aux_leaf(*this);
     case StlKind::until:
-        return "(" + lhs().to_string() + " U" + w + " " + rhs().to_string() + ")";
+        return "(" + aux_side(lhs()) + " U" + w + " " + aux_side(rhs()) + ")";
     case StlKind::release:
-        return "(" + lhs().to_string() + " R" + w + " " + rhs().to_string() + ")";
+        return "(" + aux_side(lhs()) + " R" + w + " " + aux_side(rhs()) + ")";
     case StlKind::globally:
         return "G" + w + "(" + lhs().to_string() + ")";
     case StlKind::finally:

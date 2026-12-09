@@ -1,8 +1,8 @@
 // priv - the private functions of linear_sys_dt: signals, the setup of conformance, the algorithms
 //
-// Not for callers of the class: simulate, compute_go, conform, isconform and identify use them.
-// Conformance works on the augmented system of priv_conform_setup, whose input is [u; w; v] (CORA's
-// augment_u_with_w and augment_u_with_v): B' = [B E 0], D' = [D 0 F], and U' = U x W x V.
+// Not for callers of the class: simulate, general_output_model, conform, isconform and identify use
+// them. Conformance works on the augmented system of priv_conform_setup, whose input is [u; w; v]
+// (CORA's augment_u_with_w and augment_u_with_v): B' = [B E 0], D' = [D 0 F], and U' = U x W x V.
 //
 // Syntax:
 //           Tensor u = priv_signal(u, M, K, m, "u");
@@ -94,8 +94,9 @@ struct ConformData {
     int64_t eta_x = 0, eta_u = 0;
 };
 
-/// The data from the GO matrices C (Mg, K, p, n) and D (Mg, K, K, p, m') at the centers of the sets
-/// and the nominal outputs y_nom (M, K, p); `moves`: the centers may move (linear systems).
+/// The data from the general output matrices C (Mg, K, p, n) and D (Mg, K, K, p, m') at the centers
+/// of the sets and the nominal outputs y_nom (M, K, p); `moves`: the centers may move (linear
+/// systems).
 ConformData priv_conform_data(const ConformSuite &s, const Tensor &C,
                               const std::optional<Tensor> &D, const Tensor &y_nom, bool moves);
 
@@ -148,18 +149,20 @@ ConformSolved priv_conform_solve(const ConformData &data, const alg::ConformWhit
 ConformResult priv_conform_result(const ReachProblem<> &problem, const ConformSuite &s,
                                   const ConformData &data, const ConformSolution &solution);
 
-/// The GO models of all test cases, stacked: the coefficients C of the initial state, D of the
-/// inputs (and the noise), and the nominal outputs y.
+/// The general output models of all test cases, stacked: the coefficients C of the initial state, D
+/// of the inputs (and the noise), and the nominal outputs y.
 struct ConformModels {
     Tensor C, y;
     std::optional<Tensor> D;
 };
 
-/// The GO models of the test cases stacked: C and y of every case, D of the cases that have one.
+/// The general output models of the test cases stacked: C and y of every case, D of the cases that
+/// have one.
 ConformModels priv_conform_stack(const std::vector<Tensor> &Cs, const std::vector<Tensor> &Ds,
                                  const std::vector<Tensor> &ys);
 
-/// The conformance result from the GO models of the test cases, by the white-noise algorithm.
+/// The conformance result from the general output models of the test cases, by the white-noise
+/// algorithm.
 ConformResult priv_conform_models_result(const ReachProblem<> &problem, const ConformSuite &s,
                                          const ConformModels &models, const alg::Conform &alg);
 
@@ -169,11 +172,12 @@ Tensor priv_conform_contains(const sets::Zonotope &Z, const Tensor &points, Tol 
 /// The flags (M, S, K) of the measurements inside their output set (NaN measurements inside).
 Tensor priv_conform_inside(const ConformData &data, Tol tol);
 
-/// The GO matrices of the linearizations x(k+1) ~ A_k x(k) + B_k u(k), y(k) ~ C_k x(k) + D_k u(k)
-/// along a run: A (K, n, n), B (K, n, m), C (K, p, n), D (K, p, m) give C (K, p, n) = C_k
-/// A_(k-1)..A_0 and D (K, K, p, m) as LinearSysDT::compute_go, and A, B of the GO model.
-GOModel priv_go_time_varying(const Tensor &A, const std::optional<Tensor> &B, const Tensor &C,
-                             const std::optional<Tensor> &D);
+/// The general output model of the linearizations x(k+1) ~ A_k x(k) + B_k u(k), y(k) ~ C_k x(k) +
+/// D_k u(k) along a run: A (K, n, n), B (K, n, m), C (K, p, n), D (K, p, m) give C_k A_(k-1)..A_0
+/// and D (K, K, p, m) as LinearSysDT::general_output_model.
+GeneralOutputModel priv_general_output_time_varying(const Tensor &A, const std::optional<Tensor> &B,
+                                                    const Tensor &C,
+                                                    const std::optional<Tensor> &D);
 
 /// The candidates [A c B] of every rank of the dynamic mode decomposition of next = M [x; 1; u]
 /// (CORA's aux_dynamicModeDecomposition), (R, n, n + 1 + m), rows of x, next and u as data.

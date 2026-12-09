@@ -5,7 +5,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       07-November-2026
-// Last update:   ---
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -31,6 +31,14 @@ int main() {
     const std::vector<torch::Tensor> H = test::random_halfspaces(4, 3);
     test::gradcheck(
         "lift", [](const Inputs &x) { return test::parts(test::halfspaces(x).lift(4, {3, 0, 2})); },
+        H);
+    // the new coordinates after the old (the default positions) and before them
+    test::gradcheck(
+        "lift (padded)",
+        [](const Inputs &x) {
+            const auto P = test::halfspaces(x);
+            return test::parts(P.lift(5).lift(7, {2, 3, 4, 5, 6}));
+        },
         H);
     return test::finish("polytope lift (torch)");
 }

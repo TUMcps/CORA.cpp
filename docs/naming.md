@@ -144,7 +144,7 @@ changed, and the reasons are listed below.
 | `dH2box(Z, method)` | `Z.hausdorff_distance_to_box(method)` | `Z.hausdorff_distance_to_box(method)` |
 | `dominantDirections(Z, l1, l2)` | `Z.dominant_directions(l1, l2)` | `Z.dominant_directions(l1, l2)` |
 | `contains(Z, S, method, tol)` | `Z.contains(S, method, tol)` | `Z.contains(S, method, tol)`, `p in Z` |
-| `conZonotope(c, G, A, b)`, `conZonotope(Z)`, `conZonotope(Z, A, b)` | `ConZonotope(c, G, A, b)`, `ConZonotope(Z)`, `ConZonotope::from_matrix(Z, A, b)` | `cora.sets.ConZonotope(c, G, A, b)`, `cora.sets.ConZonotope.from_matrix(Z, A, b)` |
+| `conZonotope(c, G, A, b)`, `conZonotope(Z)`, `conZonotope(Z, A, b)` | `ConZonotope(c, G, A, b)`, `ConZonotope(Z)`; for a matrix `Z = [c G]`: `ConZonotope(c, G, A, b)` with `c = Z(:, 1)` and `G = Z(:, 2:end)'` (the generators are rows) | `cora.sets.ConZonotope(c, G, A, b)` |
 | `conZonotope.empty(n)` | `ConZonotope::empty(n)` | `cora.sets.ConZonotope.empty(n)` |
 | `zonoBundle(list)`, `zB.Z`, `zB.parallelSets` | `ZonoBundle(zonotopes)`, `zB.zonotopes()`, `zB.parallel_sets()` | `cora.sets.ZonoBundle(zonotopes)`, `zB.zonotopes`, `zB.parallel_sets` |
 | `zonoBundle.empty(n)`, `conZonotope(zB)` | `ZonoBundle::empty(n)`, `zB.con_zonotope()` | `cora.sets.ZonoBundle.empty(n)`, `zB.con_zonotope()` |
@@ -162,7 +162,7 @@ changed, and the reasons are listed below.
 | `cartProd(P, S)` | `P.cart_prod(S)` | `P.cart_prod(S)` |
 | `convHull(P, S)`, `enclose(P, P2)` | `P.convex_hull(S)`, `P.enclose(P2)` | `P.convex_hull(S)`, `P.enclose(P2)` |
 | `hausdorffDist(P, S)` | `P.hausdorff_distance(S)` | `P.hausdorff_distance(S)` |
-| `polygon(V)`, `polygon(S)`, `polygon.empty(2)` | `Polygon(V)` (rows, NaN rows between regions), `Polygon({P1, P2})` (convex pieces), `Polygon::from(S)`, `Polygon::empty()` | `cora.sets.Polygon(V)`, `cora.sets.Polygon([P1, P2])`, `cora.sets.Polygon(S)`, `cora.sets.Polygon.empty()` |
+| `polygon(V)`, `polygon(S)`, `polygon.empty(2)` | `Polygon(V)` (rows, NaN rows between regions), `Polygon({P1, P2})` (convex pieces), `Polygon(S)`, `Polygon::empty()` | `cora.sets.Polygon(V)`, `cora.sets.Polygon([P1, P2])`, `cora.sets.Polygon(S)`, `cora.sets.Polygon.empty()` |
 | `splitIntoConvexSets(pgon)`, `triangulation(pgon)`, `volume(pgon)` | `pgon.split_into_convex_sets()`, `pgon.triangulation()`, `pgon.volume()` | the same |
 | `subtract(pgon, S)`, `pgon \ S`, `linComb(pgon, S)` | `pgon.set_difference(S)`, `pgon.linear_combination(S)` | the same |
 | `ellipsoid(Q, q, TOL)`, `ellipsoid.empty(n)` | `Ellipsoid(q, Q, tol)` (the center first), `Ellipsoid(Q)`, `Ellipsoid::empty(n)` | `cora.sets.Ellipsoid(q, Q, tol)`, `cora.sets.Ellipsoid(Q)`, `cora.sets.Ellipsoid.empty(n)` |
@@ -237,6 +237,7 @@ changed, and the reasons are listed below.
 | `simulateRandom(sys, params, options)` | `sys.simulate_random(problem, alg, points, rng)` | `sys.simulate_random(X0, points=..., rng=..., ...)` |
 | `verify(sys, params, options, spec)` | `sys.verify(problem, specs, alg)` | `sys.verify(R0, specs=..., alg=..., ...)` |
 | `outputSet(sys, R)` | `sys.output_set(R)` | `sys.output_set(R)` |
+| `computeGO(sys, ...)` (the general output model, `p_GO`) | `sys.general_output_model(steps, x0, u)`, a `GeneralOutputModel` | `sys.general_output_model(steps, x0, u)`, a `cora.dynamics.GeneralOutputModel` with the fields `A`, `B`, `C`, `D`, `x`, `y`, `E`, `F` |
 | `taylorMatrices` (F) | `sys.correction_matrix_state(dt, eta)` | `sys.correction_matrix_state` |
 | `taylorMatrices` (G) | `sys.correction_matrix_input(dt, eta)` | `sys.correction_matrix_input` |
 | `particularSolution_*` of reach's input (through `B`) | `sys.input_solution(U, dt, eta)` | — |

@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger, Niklas Kochdumper
@@ -62,10 +62,13 @@ void aux_sets(const std::string &b) {
     const ZonoBundle misses({Zonotope(vec({3.0, 3.0}), Tensor::eye(2) * 0.6),
                              Zonotope(vec({3.2, 3.0}), Tensor::eye(2))});
     check(sq.is_intersecting(meets) && !sq.is_intersecting(misses), b + ": a bundle");
-    // points: all must be inside
-    check(sq.is_intersecting(Tensor({{0.5, 0.5}, {0.2, 0.9}})) &&
-              !sq.is_intersecting(Tensor({{0.5, 0.5}, {1.2, 0.9}})),
+    // points: one flag per point, as contains
+    check(sq.is_intersecting(Tensor({{0.5, 0.5}, {0.2, 0.9}})).all() &&
+              !sq.is_intersecting(Tensor({{0.5, 0.5}, {1.2, 0.9}})).all(),
           b + ": points");
+    const Tensor many({{0.5, 0.5}, {1.2, 0.9}, {0.2, 0.9}});
+    check(test::close(sq.is_intersecting(many).tensor(), {1.0, 0.0, 1.0}, 0.0),
+          b + ": a flag per point");
 }
 
 /// Approximations, halfspaces, R^n, empty sets and one dimension.

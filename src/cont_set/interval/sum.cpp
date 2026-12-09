@@ -70,7 +70,7 @@ Interval Interval::sum(std::optional<int> dim) const {
     // 2. the axis
     const int axis = along == 1 ? -2 : -1;
     // 3. the sum
-    return from_matrix(inf_matrix().sum(axis, true), sup_matrix().sum(axis, true));
+    return from_matrix_bounds(inf_matrix().sum(axis, true), sup_matrix().sum(axis, true));
 }
 
 } // namespace cora::sets

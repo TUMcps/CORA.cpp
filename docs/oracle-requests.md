@@ -201,8 +201,8 @@ build.
 ## The rows of a factor polytope (PR "sets/conzono-on-polytope")
 
 CORA.cpp's `ConZonotope` holds its constraints as a `Polytope` of the factors and builds it with
-CORALean's `HPolytope` operations (`src/CORALean/ContSet/HPolytope/Float/Operations/`): `padLeft`,
-`padRight`, `stackRows`, `selectCols`, `restrict` (`select_rows`), `rescaleCols` (with its scaling
+CORALean's `HPolytope` operations (`src/CORALean/ContSet/HPolytope/Float/Operations/`): `padLeft` and
+`padRight` (CORA.cpp calls `lift` for both), `stackRows`, `selectCols`, `restrict` (`select_rows`), `rescaleCols` (with its scaling
 step `scale_cols`), `halfScaledLeft` and `halfScaledRight`. The oracle serves none of them alone.
 All but `rescaleCols` move or copy entries (zeros, halves of offsets), so a property test says as
 much as a bit-exact one; the bits of `rescaleCols` are those of `conZonotope.rescale`, which
@@ -990,7 +990,7 @@ rows are oracle debt and their tests are property tests and comparisons with MAT
 
 ## Conformance of nonlinear systems, its options, hybrid identification (PR "dyn/conform-identify-3", part of #213)
 
-CORA.cpp's `NonlinearSysDT.compute_go` and `conform`, the outlier search of `conform`,
+CORA.cpp's `NonlinearSysDT.general_output_model` and `conform`, the outlier search of `conform`,
 `LinearARX.conform` and `NonlinearARX.conform` have CORALean definitions for the parts below; the
 oracle does not serve them. Until then the rows are oracle debt and their tests are property tests
 and comparisons with MATLAB CORA. `HybridAutomaton.simulate`, `identify`, `best_initial_location`,

@@ -25,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -104,8 +104,8 @@ ConZonotope aux_enclosure(const ConZonotope &cz, const ConZonotope &cz2) {
         Zonotope(cz.c(), cz.generators()).enclose(Zonotope(cz2.c(), cz2.generators()));
     const ConZonotope &shorter = cz2.nr_generators() <= cz.nr_generators() ? cz2 : cz;
     // CORA keeps the offsets of the first set; the new factors are free
-    const Polytope F = Polytope::equalities(shorter.A(), cz.b())
-                           .pad_left(Z.nr_generators() - shorter.nr_generators());
+    const Polytope E = Polytope::equalities(shorter.A(), cz.b());
+    const Polytope F = E.lift(Z.nr_generators());
     return {Z.center(), Z.generators(), F};
 }
 

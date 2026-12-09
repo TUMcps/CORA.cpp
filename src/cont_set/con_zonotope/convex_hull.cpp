@@ -32,7 +32,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -89,8 +89,9 @@ ConZonotope aux_raghuraman(const ConZonotope &cz1, const ConZonotope &cz2) {
         Polytope::equalities(Tensor::concat({A31, A32, A30, identity_block(G1, s)}, -1),
                              full_block(G1, s, 1, -0.5).squeeze(-1));
     // the rows of each set at the weight, free in the slack factors
-    const Polytope F1 = cz1.factor_polytope().half_scaled_left(m2).pad_left(s);
-    const Polytope F2 = cz2.factor_polytope().half_scaled_right(m1).pad_left(s);
+    const Polytope H1 = cz1.factor_polytope().half_scaled_left(m2);
+    const Polytope H2 = cz2.factor_polytope().half_scaled_right(m1);
+    const Polytope F1 = H1.lift(H1.dim() + s), F2 = H2.lift(H2.dim() + s);
     return {c.squeeze(-1), G.matrix_transpose(), F1.stack_rows(F2).stack_rows(weights)};
 }
 
@@ -102,10 +103,9 @@ ConZonotope aux_kochdumper(const ConZonotope &cz1, const ConZonotope &cz2) {
     const int64_t w = 3 * (m1 + m2);
     const Tensor G = Tensor::concat({G1, G2, (c1 - c2) * 0.5, zeros_block(G1, n, w)}, -1);
     // the rows of both sets, the weight last
-    const Polytope own = cz1.factor_polytope()
-                             .half_scaled_left(m2)
-                             .stack_rows(cz2.factor_polytope().half_scaled_right(m1))
-                             .pad_left(w);
+    const Polytope both = cz1.factor_polytope().half_scaled_left(m2).stack_rows(
+        cz2.factor_polytope().half_scaled_right(m1));
+    const Polytope own = both.lift(both.dim() + w);
     // the factors of each set against the weight: -2 I on the slack factors and its own copy
     const Tensor slack1 = Tensor::concat(
         {identity_block(G1, 2 * m1) * -2.0,
@@ -153,15 +153,16 @@ ConZonotope aux_many(const std::vector<ConZonotope> &sets) {
         for (int64_t j = 0; j < m; ++j) {
             weight_first.push_back(j);
         }
-        const Polytope own =
-            S.factor_polytope().half_scaled_left(0).select_cols(weight_first).pad_left(3 * m);
+        const Polytope weighted = S.factor_polytope().half_scaled_left(0).select_cols(weight_first);
+        const Polytope own = weighted.lift(weighted.dim() + 3 * m);
         // then the two bounds of its factors
         const Tensor bounds = Tensor::concat({o, I * -2.0, I * -2.0, O, I * -2.0}, -1);
         const Tensor bounds2 = Tensor::concat({o, I * 2.0, O, I * -2.0, I * -2.0}, -1);
         const Polytope block = own.stack_rows(Polytope::equalities(
             Tensor::concat({bounds, bounds2}, -2), full_block(like, 2 * m, 1, 3.0).squeeze(-1)));
         // on the block diagonal of the rows so far
-        F = F.pad_left(4 * m + 1).stack_rows(block.pad_right(F.dim()));
+        const int64_t before = F.dim(), width = before + block.dim();
+        F = F.lift(width).stack_rows(block.lift(width, priv_positions(before, block.dim())));
         weights =
             Tensor::concat({weights, full_block(like, 1, 1, 0.5), zeros_block(like, 1, 4 * m)}, -1);
         Gs.push_back(Tensor::concat({S.c().expand_dims(-1) * 0.5, S.generators().matrix_transpose(),

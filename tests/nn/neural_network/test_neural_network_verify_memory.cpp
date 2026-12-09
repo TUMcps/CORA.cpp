@@ -9,7 +9,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's verify catches out of memory around a batch alone
@@ -118,6 +118,13 @@ class OomBounding : public Bounding {
 
   private:
     bool in_prepare_;
+};
+
+/// A bounding whose prepare raises a CORA out of memory error.
+class CoraOomBounding : public OomBounding {
+  public:
+    CoraOomBounding() : OomBounding(false) {}
+    bool prepare(NnProblem &) override { CORA_FAIL(Error::out_of_memory, "no room left"); }
 };
 
 /// Each allocation of crown-bab out of memory once (or always): an answer, sound, and counted.
@@ -280,6 +287,12 @@ void last_resort(const std::string &b) {
     const NnVerifyResult prep = nn.verify(aux_below(2, -1.0, 1.0, -1000.0), 1, o);
     check(prep.status == "unknown" && prep.stats.count("prepare_oom"),
           b + ": a prepare out of memory leaves the attack alone, the verdict open");
+    // the note of a CORA error is its text, without the identifier
+    register_bounding("oom-cora",
+                      [](const NnVerifyOptions &) { return std::make_unique<CoraOomBounding>(); });
+    o.bounding_method = "oom-cora";
+    const NnVerifyResult noted = nn.verify(aux_below(2, -1.0, 1.0, -1000.0), 1, o);
+    check(noted.note == "no room left", b + ": the note has the message alone");
     // the root check first, out of memory: the attack goes on
     o.bounding_method = "oom";
     o.root_check_first = true;

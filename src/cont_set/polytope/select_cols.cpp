@@ -15,7 +15,7 @@
 // Outputs:
 //           Pres - {y in R^|cols| | x in P for x_cols[l] = y_l and the other x_j = 0}
 //
-// See also: select_rows, pad_left, Polytope::project
+// See also: select_rows, lift, Polytope::project
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026

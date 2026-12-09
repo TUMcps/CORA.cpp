@@ -3,7 +3,7 @@
 
 # Authors:       Claude Sonnet 5.5
 # Written:       04-November-2026
-# Last update:   ---
+# Last update:   08-December-2026
 # Reviewed:      ---
 
 # CORA authors: Dmitry Grebenyuk, Niklas Kochdumper, Lukas Koller, Adrian Kulmburg, Mark Wetzlinger,
@@ -64,10 +64,8 @@ class ConZonotope(unittest.TestCase):
         S = segment()
         np.testing.assert_array_equal(S.A, [[1.0, 1.0]])
         np.testing.assert_array_equal(S.b, [1.0])
-        legacy = cora.sets.ConZonotope.from_matrix(np.array([[0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]),
-                                              np.array([[1.0, 1.0]]), np.array([1.0]))
-        np.testing.assert_array_equal(legacy.generators, S.generators)
-        self.assertEqual(cora.sets.ConZonotope.from_matrix(np.array([[1.0], [2.0]])).generators.shape, (0, 2))
+        no_generators = cora.sets.ConZonotope(np.array([1.0, 2.0]), np.zeros((0, 2)))
+        self.assertEqual(no_generators.generators.shape, (0, 2))
         from_zonotope = cora.sets.ConZonotope(cora.sets.Zonotope(np.array([1.0, 2.0]), np.eye(2)))
         np.testing.assert_array_equal(from_zonotope.generators, np.eye(2))
         from_box = cora.sets.ConZonotope(cora.sets.Interval(np.array([0.0, 1.0]), np.array([2.0, 5.0])))
@@ -382,6 +380,9 @@ class ConZonotope(unittest.TestCase):
         # intersection
         self.assertTrue(np.all(S.is_intersecting(misses, "approx")))
         self.assertTrue(np.all(S.is_intersecting(np.array([0.5, 0.5]))))
+        # points: one flag per point, as contains
+        flags = S.is_intersecting(np.array([[0.5, 0.5], [1.0, 1.0]]))
+        np.testing.assert_array_equal(np.asarray(flags), [True, False])
         self.assertFalse(np.all(S.is_intersecting(S.plus(np.array([2.0, 0.0])))))
         self.assertTrue(cora.sets.is_intersecting(S, meets))
         with self.assertRaises(cora.errors.WrongValue):

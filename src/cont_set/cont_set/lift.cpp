@@ -25,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -53,16 +53,6 @@ namespace cora::sets {
 
 namespace {
 // Checks ------------------------------------------------------------------------------------------
-
-/// The positions of the states: the given ones, or in order.
-std::vector<int64_t> aux_positions(int64_t n, const std::optional<std::vector<int64_t>> &proj) {
-    if (proj) {
-        return *proj;
-    }
-    std::vector<int64_t> positions(static_cast<std::size_t>(n));
-    std::iota(positions.begin(), positions.end(), int64_t{0});
-    return positions;
-}
 
 /// Raises if the inputs of ContSet::lift are wrong.
 void aux_check_inputs(const ContSet &self, int64_t N, const std::vector<int64_t> &positions) {
@@ -105,16 +95,31 @@ LiftPlan lift_plan(int64_t n, int64_t N, const std::vector<int64_t> &dims) {
 
 } // namespace detail
 
+namespace detail {
+
+std::vector<int64_t> lift_positions(int64_t n, const std::optional<std::vector<int64_t>> &proj) {
+    // 1. the given positions
+    if (proj) {
+        return *proj;
+    }
+    // 2. else the coordinates stay in order
+    std::vector<int64_t> positions(static_cast<std::size_t>(n));
+    std::iota(positions.begin(), positions.end(), int64_t{0});
+    return positions;
+}
+
+} // namespace detail
+
 
 Set ContSet::lift(int64_t N, const std::optional<std::vector<int64_t>> &proj) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
-        aux_check_inputs(*this, N, aux_positions(dim(), proj));
+        aux_check_inputs(*this, N, detail::lift_positions(dim(), proj));
     }
 
     // 1. the positions of the states
-    const std::vector<int64_t> positions = aux_positions(dim(), proj);
+    const std::vector<int64_t> positions = detail::lift_positions(dim(), proj);
     // 2. the class checks the rest
     checks.hand_over();
 

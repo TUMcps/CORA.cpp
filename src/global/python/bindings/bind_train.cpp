@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
-// Last update:   30-November-2026
+// Last update:   08-December-2026
 // Reviewed:      04-December-2026 (Tobias Ladner)
 
 // CORA.cpp only: the Python package has no CORA counterpart.
@@ -158,7 +158,8 @@ TrainKeywords train_keywords(const std::string &method_name_, const py::kwargs &
         if (auto v = take("optim")) {
             if (py::isinstance<py::str>(*v)) {
                 const std::string name = v->cast<std::string>();
-                t.optim = name == "sgd" ? OptimizerOptions::sgd() : OptimizerOptions::adam();
+                t.optim = choice_of("optim", name, {"adam", "sgd"}) == 1 ? OptimizerOptions::sgd()
+                                                                         : OptimizerOptions::adam();
             } else {
                 t.optim = v->cast<OptimizerOptions>();
             }

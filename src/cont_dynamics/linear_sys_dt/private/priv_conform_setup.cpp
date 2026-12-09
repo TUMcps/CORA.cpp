@@ -4,10 +4,10 @@
 // B' = [B E 0], D' = [D 0 F] with E = I, F = I when the system has none, and U' = U x W x V; a
 // system with inputs but no U gets the zero set as U. The test cases give the nominal initial
 // states and inputs (padded with zeros to K time points, zeros for w and v) and the measured
-// outputs. priv_conform_data then builds, from the GO matrices of every test case at the centers
-// of the sets, the generators of every reachable output set and the deviations of the measurements
-// from the nominal outputs; priv_conform_result scales the sets
-// by the solution, and priv_go_time_varying gives the GO matrices of a linearized run.
+// outputs. priv_conform_data then builds, from the general output matrices of every test case at
+// the centers of the sets, the generators of every reachable output set and the deviations of the
+// measurements from the nominal outputs; priv_conform_result scales the sets by the solution, and
+// priv_general_output_time_varying gives the general output matrices of a linearized run.
 //
 // Syntax:
 //           ConformSuite s = priv_conform_suite(suite, problem, dims, like, "conform");
@@ -246,7 +246,7 @@ ConformData priv_conform_data(const ConformSetup &s) {
     if (s.U) {
         u_nom = s.u + s.U->center();
     }
-    const GOModel G = s.sys.compute_go(s.K, s.x0 + s.X0.center(), u_nom);
+    const GeneralOutputModel G = s.sys.general_output_model(s.K, s.x0 + s.X0.center(), u_nom);
     std::optional<Tensor> D;
     if (s.U) {
         D = G.D.expand_dims(0);
@@ -336,8 +336,9 @@ ConformResult priv_conform_models_result(const ReachProblem<> &problem, const Co
 
 // The Linearized Runs -----------------------------------------------------------------------------
 
-GOModel priv_go_time_varying(const Tensor &A, const std::optional<Tensor> &B, const Tensor &C,
-                             const std::optional<Tensor> &D) {
+GeneralOutputModel priv_general_output_time_varying(const Tensor &A, const std::optional<Tensor> &B,
+                                                    const Tensor &C,
+                                                    const std::optional<Tensor> &D) {
     const int64_t K = A.shape()[0], n = A.shape()[1], p = C.shape()[1];
     const int64_t m = B ? B->shape()[2] : 0;
     // phi[j] holds Phi(k, j) = A_(k-1) .. A_j for the current time point k
@@ -365,7 +366,7 @@ GOModel priv_go_time_varying(const Tensor &A, const std::optional<Tensor> &B, co
                                : (j == k ? Bj : I.zeros_like(Shape{n, m})));
         }
     }
-    GOModel G;
+    GeneralOutputModel G;
     G.A = Tensor::stack(As, 0);
     G.C = Tensor::stack(Cs, 0);
     if (m > 0) {

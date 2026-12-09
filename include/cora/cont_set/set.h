@@ -30,7 +30,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   ---
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB is dynamically typed and needs no wrapper for a set of unknown class.
@@ -80,10 +80,15 @@ class Set {
     /// The name of the class of the set.
     std::string class_name() const { return set_->class_name(); }
 
-    /// Whether the set is of class S.
+    /// Whether the set is of class S; classes defined outside the library all have ClassId::custom,
+    /// so for them the class is told by the type of the object.
     template <class S>
     bool is() const noexcept {
-        return set_->class_id() == S::kClassId;
+        if constexpr (S::kClassId == ClassId::custom) {
+            return dynamic_cast<const S *>(set_.get()) != nullptr;
+        } else {
+            return set_->class_id() == S::kClassId;
+        }
     }
 
     /// The set as its class S; an error if it is of another class.

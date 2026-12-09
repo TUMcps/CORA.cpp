@@ -89,7 +89,7 @@ Interval Interval::exact_square() const {
     // 1. a box of one coordinate is the 1 x 1 matrix
     if (elem_rank_ == 1) {
         const Interval square = matrix(inf_matrix(), sup_matrix()).exact_square();
-        return from_matrix(square.inf_, square.sup_);
+        return from_matrix_bounds(square.inf_, square.sup_);
     }
     // 2. pair sums of the diagonal
     const auto pairs = priv_diagonal_pair_sums(*this);

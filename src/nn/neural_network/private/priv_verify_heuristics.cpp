@@ -49,9 +49,6 @@ namespace cora::nn {
 
 namespace {
 
-/// The message of check_deadline's error.
-constexpr const char *kDeadlineMessage = "verify: the deadline passed";
-
 constexpr double kInf = std::numeric_limits<double>::infinity();
 
 /// The registries, filled with the built-ins on first use.
@@ -210,14 +207,14 @@ double now_seconds() {
 
 void check_deadline(double deadline) {
     if (now_seconds() >= deadline) {
-        CORA_FAIL(Error::special_error, kDeadlineMessage);
+        CORA_FAIL(Error::deadline, "verify: the deadline passed");
     }
 }
 
 bool is_deadline(const std::exception &error) {
-    // a cora::Error with check_deadline's message
+    // a cora::Error of the identifier of check_deadline's
     const auto *e = dynamic_cast<const Error *>(&error);
-    return e && e->id() == Error::special_error && std::string(kDeadlineMessage) == e->what();
+    return e && e->id() == Error::deadline;
 }
 
 

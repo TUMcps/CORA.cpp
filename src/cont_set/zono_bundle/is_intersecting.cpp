@@ -2,8 +2,8 @@
 //
 // "exact" asks whether the bundle of both is empty, which is a linear program on its constrained
 // zonotope; "approx" tests the boxes around the two sets, so it can say true for disjoint sets.
-// Points are tested by contains, whatever the method: all of them must lie in the bundle. The empty
-// box meets nothing. Not a batch.
+// Points are tested by contains, whatever the method, a flag per point. The empty box meets
+// nothing. Not a batch.
 //
 // Syntax:
 //           res = bundle.is_intersecting(S);
@@ -11,7 +11,7 @@
 //           res = bundle.is_intersecting(S, method, tol);
 //           res = bundle.is_intersecting(Z, method, tol);
 //           res = bundle.is_intersecting(I, method, tol);
-//           res = bundle.is_intersecting(p, method, tol);
+//           mask = bundle.is_intersecting(p, method, tol);
 //
 // Inputs:
 //           bundle - a zonotope bundle of dimension n, not a batch
@@ -26,13 +26,14 @@
 //             enlarged; optional, default: the repository tolerance (docs/architecture.md)
 //
 // Outputs:
-//           res - whether the sets intersect, or whether all points lie in the bundle
+//           res - whether the sets intersect
+//           mask - for points, one flag per point (...): whether it lies in the bundle
 //
 // See also: contains, intersect, Interval::is_intersecting
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -158,7 +159,7 @@ bool ZonoBundle::is_intersecting(const Interval &I, const std::string &method, T
     return !I.is_empty() && !priv_bundle_is_empty(intersect(I));
 }
 
-bool ZonoBundle::is_intersecting(const Tensor &p, const std::string &method, Tol tol_arg) const {
+Mask ZonoBundle::is_intersecting(const Tensor &p, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
@@ -166,7 +167,7 @@ bool ZonoBundle::is_intersecting(const Tensor &p, const std::string &method, Tol
     }
 
     // 1. the points are tested with contains, whatever the method
-    return contains(p, "exact", tol_arg).all();
+    return contains(p, "exact", tol_arg);
 }
 
 } // namespace cora::sets

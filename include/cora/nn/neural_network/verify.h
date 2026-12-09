@@ -548,7 +548,7 @@ const Heuristic &heuristic(const std::string &name);
 /// The seconds of a steady clock, the time base of the deadlines.
 double now_seconds();
 
-/// Raises Error::special_error ("verify: the deadline passed") once now_seconds() reaches the
+/// Raises Error::deadline ("verify: the deadline passed") once now_seconds() reaches the
 /// deadline: one clock read, cheap enough for once per layer of a pass. verify then answers with
 /// what it has, "unknown" if nothing is decided.
 void check_deadline(double deadline);

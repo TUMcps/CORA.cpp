@@ -184,11 +184,6 @@ class LinearSysDT {
 
     // Conformance and identification --------------------------------------------------------------
 
-    /// The GO matrices of `steps` time points and, given the nominal initial states x0 (M, n) and
-    /// inputs u (M, K_u, m), the nominal run.
-    GOModel compute_go(int64_t steps, const std::optional<Tensor> &x0 = std::nullopt,
-                       const std::optional<Tensor> &u = std::nullopt) const;
-
     /// Reachset conformance synthesis (white box): the sets of problem scaled and
     /// moved so that the reachable outputs hold every measurement of the test suite at least cost.
     ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,
@@ -198,6 +193,12 @@ class LinearSysDT {
     ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,
                           const alg::Custom<ConformResult(const LinearSysDT &, const Trajectory &,
                                                           const ReachProblem<> &)> &alg) const;
+
+    /// The general output matrices of `steps` time points and, given the nominal initial states x0
+    /// (M, n) and inputs u (M, K_u, m), the nominal run.
+    GeneralOutputModel general_output_model(int64_t steps,
+                                            const std::optional<Tensor> &x0 = std::nullopt,
+                                            const std::optional<Tensor> &u = std::nullopt) const;
 
     /// The system [A c B] fit to the trajectories: the states of every
     /// trajectory, resampled at time_step (default: their mean step).

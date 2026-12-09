@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   25-November-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB writes blkdiag and horizontal concatenation inline
@@ -125,9 +125,9 @@ ConZonotope priv_affine_image(const ConZonotope &cz, const Tensor &M,
 
 Polytope priv_factor_product(const ConZonotope &cz1, const ConZonotope &cz2) {
     // 1. the factors of cz1 with zeros for those of cz2, above zeros with the factors of cz2
-    return cz1.factor_polytope()
-        .pad_left(cz2.nr_generators())
-        .stack_rows(cz2.factor_polytope().pad_right(cz1.nr_generators()));
+    const int64_t m1 = cz1.nr_generators(), m2 = cz2.nr_generators();
+    return cz1.factor_polytope().lift(m1 + m2).stack_rows(
+        cz2.factor_polytope().lift(m1 + m2, priv_positions(m1, m2)));
 }
 
 ConZonotope priv_minkowski_sum(const ConZonotope &cz1, const ConZonotope &cz2) {

@@ -4,11 +4,11 @@
 //
 // The outputs of the last p time points and the inputs of the last p + 1 (the current one included)
 // give the next output: A_bar (p, q, q) holds A_1..A_p, B_bar (p + 1, q, m) holds B_0..B_p. The
-// first p outputs of a run are given. simulate, compute_go and reach run all M runs at once on the
-// device of the matrices; reach is exact (the GO model of the outputs [1], every input set
-// independent) and, on torch, differentiable. Raises Error::wrong_input_in_constructor if A_bar is
-// not (p, q, q) with p >= 1, B_bar is not (p + 1, q, m) with m >= 1, or time_step is not positive
-// and finite.
+// first p outputs of a run are given. simulate, general_output_model and reach run all M runs at
+// once on the device of the matrices; reach is exact (the general output model of the outputs [1],
+// every input set independent) and, on torch, differentiable. Raises
+// Error::wrong_input_in_constructor if A_bar is not (p, q, q) with p >= 1, B_bar is not (p + 1, q,
+// m) with m >= 1, or time_step is not positive and finite.
 //
 // Syntax:
 //           LinearARX sys(A_bar, B_bar, time_step);
@@ -116,12 +116,6 @@ class LinearARX {
 
     // Conformance and identification --------------------------------------------------------------
 
-    /// The GO model of `steps` time points: C (K, q, p q) maps the window of the
-    /// first p outputs, D (K, K, q, m) the inputs; A, B the same for the window of the last p
-    /// outputs (zero before step p - 1). Given y0 (M, p, q) and u (M, K, m), the nominal outputs.
-    GOModel compute_go(int64_t steps, const std::optional<Tensor> &y0 = std::nullopt,
-                       const std::optional<Tensor> &u = std::nullopt) const;
-
     /// Reachset conformance synthesis (white box): R0 (the window, p q) and U (V,
     /// entering as B_0 = I) scaled and moved so that the measured outputs of the test suite lie in
     /// the reachable outputs from its first p outputs; the options as LinearSysDT::conform.
@@ -132,6 +126,13 @@ class LinearARX {
     ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,
                           const alg::Custom<ConformResult(const LinearARX &, const Trajectory &,
                                                           const ReachProblem<> &)> &alg) const;
+
+    /// The general output model of `steps` time points: C (K, q, p q) maps the window of the
+    /// first p outputs, D (K, K, q, m) the inputs; A, B the same for the window of the last p
+    /// outputs (zero before step p - 1). Given y0 (M, p, q) and u (M, K, m), the nominal outputs.
+    GeneralOutputModel general_output_model(int64_t steps,
+                                            const std::optional<Tensor> &y0 = std::nullopt,
+                                            const std::optional<Tensor> &u = std::nullopt) const;
 
     /// The model of order p fit to the outputs (else the states) of trajectories, resampled at
     /// time_step (default: their mean step).

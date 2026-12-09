@@ -131,7 +131,7 @@ void lines(const std::string &b) {
                   priv_monotone_line(Activation::softplus, test::column({0.0}),
                                      test::column({1000.0}), false);
               },
-              Error::special_error),
+              Error::out_of_float_range),
           b + ": a bound beyond the float range");
     {
         // a valid call without checks

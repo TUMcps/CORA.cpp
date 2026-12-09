@@ -1,9 +1,10 @@
-// test_nonlinear_sys_dt_compute_go - nonlinearSysDT computeGO: MATLAB CORA and first order
+// test_nonlinear_sys_dt_general_output_model - general_output_model: MATLAB CORA, first order
 //
-// The GO matrices and the nominal outputs of the pendulum of the reference agree with MATLAB CORA;
-// the outputs of a nearby run differ from the nominal ones by C dx0 + sum D du to second order
-// (random perturbations, fixed seed, the error falls by four when they halve); a linear system
-// written as a nonlinearSysDT has the GO model of linearSysDT; wrong arguments are refused.
+// The general output matrices and the nominal outputs of the pendulum of the reference agree with
+// MATLAB CORA; the outputs of a nearby run differ from the nominal ones by C dx0 + sum D du to
+// second order (random perturbations, fixed seed, the error falls by four when they halve); a
+// linear system written as a nonlinearSysDT has the general output model of linearSysDT; wrong
+// arguments are refused.
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
@@ -48,8 +49,8 @@ namespace ref = matlab_reference_conform;
 /// Matches matlab cora.
 void matches_matlab_cora(const std::string &b) {
     const NonlinearSysDT sys = test::nonlinear_conform::pendulum();
-    const GOModel G = sys.compute_go(5, test::vec({0.5, -0.3}),
-                                     test::vec({0.3, -0.1, 0.2, 0.0, 0.4}).reshape(Shape{5, 1}));
+    const GeneralOutputModel G = sys.general_output_model(
+        5, test::vec({0.5, -0.3}), test::vec({0.3, -0.1, 0.2, 0.0, 0.4}).reshape(Shape{5, 1}));
     check(test::close(G.C, ref::D_C, 1e-12), b + ": C");
     check(test::close(G.D, ref::D_D, 1e-12), b + ": D");
     check(test::close(G.y->squeeze(0), ref::D_y, 1e-12), b + ": the nominal outputs");
@@ -60,7 +61,7 @@ void the_model_is_the_first_order(const std::string &b) {
     const NonlinearSysDT sys = test::nonlinear_conform::pendulum();
     const Tensor x0 = test::vec({0.5, -0.3});
     const Tensor u = test::vec({0.3, -0.1, 0.2, 0.0, 0.4, 0.1}).reshape(Shape{6, 1});
-    const GOModel G = sys.compute_go(5, x0, u);
+    const GeneralOutputModel G = sys.general_output_model(5, x0, u);
     Rng rng(6);
     std::vector<double> e(7);
     rng.normal(e.data(), e.size(), 1.0);
@@ -101,8 +102,8 @@ void a_linear_system_has_the_linear_model(const std::string &b) {
     const LinearSysDT lin(Tensor({{0.9, 0.1}, {-0.2, 0.8}}), Tensor({{0.2}, {0.0}}), std::nullopt,
                           std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt,
                           0.1);
-    const GOModel G = nl.compute_go(4, test::vec({1, 2}), test::vec({0.5}));
-    const GOModel L = lin.compute_go(4);
+    const GeneralOutputModel G = nl.general_output_model(4, test::vec({1, 2}), test::vec({0.5}));
+    const GeneralOutputModel L = lin.general_output_model(4);
     check(test::close(G.C, L.C, 1e-14) && test::close(G.D, L.D, 1e-14), b + ": C and D");
     check(test::close(G.A, L.A, 1e-14) && test::close(G.B, L.B, 1e-14), b + ": A and B");
 }
@@ -110,17 +111,18 @@ void a_linear_system_has_the_linear_model(const std::string &b) {
 /// Wrong arguments are refused.
 void wrong_arguments_are_refused(const std::string &b) {
     const NonlinearSysDT sys = test::nonlinear_conform::pendulum();
-    check(test::raises([&] { sys.compute_go(0, test::vec({0, 0}), test::vec({0})); },
+    check(test::raises([&] { sys.general_output_model(0, test::vec({0, 0}), test::vec({0})); },
                        Error::wrong_value),
           b + ": no time point");
-    check(test::raises([&] { sys.compute_go(3, test::vec({0, 0, 0}), test::vec({0})); },
+    check(test::raises([&] { sys.general_output_model(3, test::vec({0, 0, 0}), test::vec({0})); },
                        Error::dimension_mismatch),
           b + ": the state");
-    check(test::raises([&] { sys.compute_go(3, test::vec({0, 0})); }, Error::dimension_mismatch),
+    check(test::raises([&] { sys.general_output_model(3, test::vec({0, 0})); },
+                       Error::dimension_mismatch),
           b + ": the input is needed");
-    const Tensor on = sys.compute_go(3, test::vec({0.1, 0}), test::vec({0})).C;
+    const Tensor on = sys.general_output_model(3, test::vec({0.1, 0}), test::vec({0})).C;
     ChecksScope off(false);
-    check(test::close(sys.compute_go(3, test::vec({0.1, 0}), test::vec({0})).C, on, 0),
+    check(test::close(sys.general_output_model(3, test::vec({0.1, 0}), test::vec({0})).C, on, 0),
           b + ": the checks off");
 }
 

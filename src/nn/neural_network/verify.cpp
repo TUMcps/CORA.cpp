@@ -42,7 +42,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   02-December-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller, Tobias Ladner
@@ -142,7 +142,9 @@ NnVerifyResult aux_verify(NnProblem &problem, double start, double timeout) {
             std::rethrow_exception(std::current_exception());
         }
         aux_out_of_memory(problem, error, result.stats, "prepare_oom");
-        result.note = error.what();
+        // the note is read by the user of the result: a CORA error without its identifier
+        const auto *cora_error = dynamic_cast<const Error *>(&error);
+        result.note = cora_error ? std::string(cora_error->message()) : std::string(error.what());
     }
     // the result of a confirmed counterexample, and an attack with its time
     const auto sat = [&](const AttackResult &found) {

@@ -64,7 +64,7 @@ SORTED = ("Conversions", "Operations", "Simulation", "Reachability", "Verificati
 DYNAMICS_USES = (
     ("Simulation", r"^simulate"),
     ("Verification", r"^verify"),
-    ("Conformance and identification", r"^(conform|isconform|identify|compute_go)"),
+    ("Conformance and identification", r"^(conform|isconform|identify|general_output_model)"),
     ("Reachability", r"^(reach|post|init_reach|one_step|output_set|canonical_form|trajectory_error|validate_step|"
                      r"expm_remainder|correction_matrix|error_solution|enclosure|hessian_enclosure|"
                      r"third_order_enclosure|linearize)|_solution"),

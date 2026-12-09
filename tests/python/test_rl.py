@@ -3,7 +3,7 @@
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       30-November-2026
-# Last update:   01-December-2026
+# Last update:   09-December-2026
 # Reviewed:      ---
 
 # CORA authors: Manuel Wendl
@@ -228,6 +228,16 @@ class Agents(unittest.TestCase):
             cora.nn.rl.DdpgAgent(actor, critic, actor_method="fgsm")
         with self.assertRaises(cora.errors.OutOfDomain):
             cora.nn.rl.DdpgAgent(actor, critic, gamma=2.0)
+
+    # a misspelled name is no silent default: it is refused and the closest name is suggested
+    def test_a_misspelled_string_option_is_refused(self):
+        actor, critic = agents("cpu")
+        with self.assertRaisesRegex(cora.errors.WrongValue, "exploration.*gaussian"):
+            cora.nn.rl.DdpgAgent(actor, critic, exploration="gausian")
+        with self.assertRaisesRegex(cora.errors.WrongValue, "actor_optim|optimizer"):
+            cora.nn.rl.DdpgAgent(actor, critic, actor_optim="admm")
+        with self.assertRaisesRegex(cora.errors.WrongValue, "target_noise_on.*observation"):
+            cora.nn.rl.Td3Agent(actor, critic, critic, target_noise_on="observaton")
 
 
 class Environments(unittest.TestCase):

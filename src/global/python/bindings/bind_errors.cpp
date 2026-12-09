@@ -38,7 +38,7 @@ void bind_errors(py::module_ &) {
         } catch (const Error &e) {
             const py::object cls =
                 py::module_::import("cora.errors").attr("BY_NAME")[Error::name(e.id())];
-            PyErr_SetString(cls.ptr(), e.what());
+            PyErr_SetString(cls.ptr(), e.message());
         }
     });
     // warnings go to Python's warnings module, with the category cora.CORAWarning

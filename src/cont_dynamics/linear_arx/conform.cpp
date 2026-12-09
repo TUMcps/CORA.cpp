@@ -1,13 +1,14 @@
 // conform - the sets of a linear ARX model made conformant to a test suite
 //
 // The outputs of the model are linear in its first window of p outputs and its inputs, with the
-// matrices of its GO model, so the reachable outputs are zonotopes and the sets are found as for a
-// linear discrete-time system (priv_conform_white): the generators of R0 (a set of windows) and of
-// U are scaled by the factors of least cost and their centers moved so that every measured output
-// lies in its set. The noise V enters as an input of the current output. The options, the outliers
-// and the recursion are those of LinearSysDT::conform; on torch the cost carries the gradient of
-// the optimal value. Raises Error::wrong_value if t_final < 0, an option is invalid, or the suite
-// has fewer than p outputs; Error::not_supported if the problem has a disturbance set.
+// matrices of its general output model, so the reachable outputs are zonotopes and the sets are
+// found as for a linear discrete-time system (priv_conform_white): the generators of R0 (a set of
+// windows) and of U are scaled by the factors of least cost and their centers moved so that every
+// measured output lies in its set. The noise V enters as an input of the current output. The
+// options, the outliers and the recursion are those of LinearSysDT::conform; on torch the cost
+// carries the gradient of the optimal value. Raises Error::wrong_value if t_final < 0, an option is
+// invalid, or the suite has fewer than p outputs; Error::not_supported if the problem has a
+// disturbance set.
 //
 // Syntax:
 //           ConformResult r = sys.conform(suite, problem);
@@ -32,7 +33,7 @@
 //           r.feasible - whether a solution exists
 //           r.outliers - the test cases left outside
 //
-// See also: isconform, compute_go
+// See also: isconform, general_output_model
 //
 // References:
 //    [1] L. Luetzow, M. Althoff. "Reachset-conformant system identification", IEEE TAC 71(5),

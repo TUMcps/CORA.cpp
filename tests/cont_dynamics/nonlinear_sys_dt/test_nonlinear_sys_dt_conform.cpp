@@ -129,7 +129,7 @@ void the_measurements_lie_in_the_sets(const std::string &b) {
     for (int64_t m = 0; m < 2; ++m) {
         const Tensor x0 = suite.x()->slice(0, m, m + 1).reshape(Shape{2});
         const Tensor u = suite.u()->slice(0, m, m + 1).reshape(Shape{5, 1});
-        const GOModel G = sys.compute_go(5, x0, u);
+        const GeneralOutputModel G = sys.general_output_model(5, x0, u);
         for (int64_t k = 0; k < 5; ++k) {
             const Tensor Ck = G.C.slice(0, k, k + 1).squeeze(0);
             std::vector<Tensor> gens{

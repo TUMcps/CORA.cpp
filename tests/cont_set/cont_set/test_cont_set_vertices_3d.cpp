@@ -2,7 +2,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   19-November-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -15,6 +15,8 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
 #include "testing.h"
+
+#include <string>
 
 using namespace cora;
 using namespace cora::sets;
@@ -36,6 +38,21 @@ void only_three_dimensions() {
     check(S.vertices_3d()[0].size() == 8, "the checks off");
 }
 
+/// The message of the refusal reads as a sentence: it names the dimension, no placeholder.
+void message_names_the_set() {
+    const Interval I2 = Interval(test::vec({0, -1}), test::vec({1, 1}));
+    const ContSet &S2 = I2;
+    std::string text;
+    try {
+        (void)S2.vertices_3d();
+    } catch (const Error &e) {
+        text = e.message();
+    }
+    check(text.find("this one has 2 dimensions") != std::string::npos &&
+              text.find("(&self)") == std::string::npos,
+          "the message: " + text);
+}
+
 /// Through the abstract class, a zonotope gives its corners too, and the projection of a
 /// four-dimensional set onto three dimensions is what the plot uses.
 void through_a_projection() {
@@ -51,6 +68,7 @@ void through_a_projection() {
 
 int main() {
     only_three_dimensions();
+    message_names_the_set();
     through_a_projection();
     return test::finish("cont_set vertices_3d");
 }

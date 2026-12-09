@@ -63,6 +63,8 @@ _IDENTIFIERS = [
     ("noops", "CORA:noops", TypeError),
     ("install", "CORA:install", ImportError),
     ("report_to_dev", "CORA:reportToDev", RuntimeError),
+    ("deadline", "CORA:deadline", TimeoutError),
+    ("out_of_float_range", "CORA:outOfFloatRange", OverflowError),
 ]
 
 

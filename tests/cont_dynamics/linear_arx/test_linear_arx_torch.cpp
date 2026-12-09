@@ -4,8 +4,8 @@
 // the reachable output sets and of the simulation error of a linear ARX model by its matrices, of
 // the ARX model of a state-space system by A, and of a run of a nonlinear ARX model by its first
 // outputs, against central differences; the gradient of the simulation error vanishes at the
-// fit of "opt" (its Jacobian is that of the runs); identify and the GO model on the device equal
-// those on the CPU.
+// fit of "opt" (its Jacobian is that of the runs); identify and the general output model on the
+// device equal those on the CPU.
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
@@ -170,9 +170,11 @@ void gradients_of_conversion_and_nonlinear(const torch::TensorOptions &o, const 
 /// The go model on the device.
 void the_go_model_on_the_device(const torch::TensorOptions &o, const std::string &d) {
     const Example e = aux_example(o);
-    const GOModel G = LinearARX(from_torch(e.A), from_torch(e.B), 0.1).compute_go(8);
+    const GeneralOutputModel G =
+        LinearARX(from_torch(e.A), from_torch(e.B), 0.1).general_output_model(8);
     const Example h = aux_example(torch::TensorOptions().dtype(torch::kDouble));
-    const GOModel H = LinearARX(from_torch(h.A), from_torch(h.B), 0.1).compute_go(8);
+    const GeneralOutputModel H =
+        LinearARX(from_torch(h.A), from_torch(h.B), 0.1).general_output_model(8);
     check(test::close(G.D.to("cpu"), H.D, 1e-14) && test::close(G.C.to("cpu"), H.C, 1e-14),
           d + ": the same on the CPU");
 }

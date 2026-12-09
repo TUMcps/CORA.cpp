@@ -12,7 +12,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   25-November-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -24,7 +24,9 @@
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/tensor/tensor.h"
 
+#include <cstddef>
 #include <cstdint>
+#include <numeric>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -61,6 +63,15 @@ inline std::vector<double> priv_host_rows(const Tensor &T) {
 /// The constraint offset b (..., p) as a column (..., p, 1), on which the algorithms of the
 /// class run (a view of the stored vector, the bits unchanged).
 inline Tensor priv_b_column(const ConZonotope &cz) { return cz.b().expand_dims(-1); }
+
+
+/// The positions first, ..., first + n - 1 of n factors that stand after `first` new ones
+/// (the positions of Polytope::lift for the factor polytope of a set).
+inline std::vector<int64_t> priv_positions(int64_t first, int64_t n) {
+    std::vector<int64_t> positions(static_cast<std::size_t>(n));
+    std::iota(positions.begin(), positions.end(), first);
+    return positions;
+}
 
 
 // Pairs and compaction ---------------------------------------------------------------------------

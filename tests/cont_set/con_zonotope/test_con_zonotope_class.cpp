@@ -2,7 +2,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk, Mark Wetzlinger, Tobias Ladner, Niklas Kochdumper
@@ -30,7 +30,6 @@ using namespace cora;
 using namespace cora::sets;
 using test::check;
 using test::close;
-using test::column;
 using test::vec;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
@@ -46,13 +45,8 @@ void constructor_forms(const std::string &b) {
     const ConZonotope constrained(vec({1.0, 2.0}), Tensor({{1.0, 0.0}, {0.0, 3.0}}),
                                   Tensor({{1.0, 1.0}}), vec({0.5}));
     check(close(constrained.A(), {1, 1}, 0) && close(constrained.b(), {0.5}, 0), b + ": A and b");
-    // the legacy form [c G]
-    const ConZonotope legacy = ConZonotope::from_matrix(Tensor({{1.0, 1.0, 0.0}, {2.0, 0.0, 3.0}}),
-                                                        Tensor({{1.0, 1.0}}), column({0.5}));
-    check(close(legacy.generators(), constrained.generators(), 0) &&
-              close(legacy.c(), constrained.c(), 0),
-          b + ": from_matrix splits the first column");
-    check(ConZonotope::from_matrix(Tensor({{1.0}, {2.0}})).generators().shape() == Shape{0, 2},
+    // a center only: no generators
+    check(ConZonotope(vec({1.0, 2.0}), Tensor::zeros({0, 2})).generators().shape() == Shape{0, 2},
           b + ": a center only: no generators");
     // the conversions keep the center and the generator rows
     const Zonotope Z(vec({1.0, 2.0}), Tensor({{1.0, 0.0}, {0.0, 3.0}}));
@@ -87,13 +81,6 @@ void refusals() {
     check(test::raises([&] { ConZonotope(vec({1.0, std::nan("")}), G); },
                        Error::wrong_input_in_constructor),
           "ConZonotope: finite entries");
-    check(test::raises([&] { ConZonotope::from_matrix(Tensor({{1.0}}), Tensor({{1.0}})); },
-                       Error::wrong_input_in_constructor),
-          "from_matrix: A and b together");
-    // too few columns
-    check(test::raises([&] { ConZonotope::from_matrix(Tensor::zeros({2, 0})); },
-                       Error::wrong_input_in_constructor),
-          "from_matrix: at least the center");
     // with the checks off the same valid call builds the same set
     const ConZonotope on(vec({1.0, 2.0}), G, Tensor({{1.0, 1.0}}), vec({0.5}));
     ChecksScope off(false);

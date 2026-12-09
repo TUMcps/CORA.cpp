@@ -39,7 +39,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -78,7 +78,8 @@ ConZonotope aux_with_strips(const ConZonotope &cz, const Zonotope &Z, const Tens
         Polytope::equalities(Tensor::concat({CG, strips}, -1),
                              (y.expand_dims(-1) - C.matmul(cz.c().expand_dims(-1))).squeeze(-1));
     // the rows of cz leave the k new factors free
-    return {Z.center(), Z.generators(), cz.factor_polytope().pad_left(k).stack_rows(rows)};
+    const Polytope &F = cz.factor_polytope();
+    return {Z.center(), Z.generators(), F.lift(F.dim() + k).stack_rows(rows)};
 }
 
 

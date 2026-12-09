@@ -45,7 +45,7 @@ namespace {
 
 /// Raises if the inputs of Polytope::minus are wrong.
 void aux_check_inputs(const Polytope &self, const Tensor &v) {
-    // the checks of plus are off inside (&self) entry
+    // the checks of plus are off inside this entry
     if (!(v.defined() && is_vector(v, self.dim()))) {
         CORA_FAIL(Error::dimension_mismatch,
                   "minus: the point must be a vector (..., " + std::to_string(self.dim()) +

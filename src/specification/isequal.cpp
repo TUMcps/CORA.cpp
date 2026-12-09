@@ -2,8 +2,9 @@
 //
 // Two specifications are equal if they have the same type, both or neither a time window, the same
 // window up to tol, the same locations and equal sets (cora::sets::isequal with tol). Two logic
-// specifications are equal if their formulas are, and their windows and locations are the same
-// (without tol). A custom predicate cannot be compared (Error::not_supported). Two lists are equal
+// specifications are equal if their formulas are (the times inside a formula exactly) and their
+// windows, up to tol, and locations are the same. A custom predicate cannot be compared
+// (Error::not_supported). Two lists are equal
 // if they have the same length and every specification of the first has its own equal one in the
 // second, in any order.
 //
@@ -28,7 +29,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   02-December-2026
+// Last update:   08-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -77,27 +78,25 @@ bool Specification::isequal(const Specification &other, Tol tol) const {
         aux_check_inputs(tol, type_, other.type());
     }
 
-    // 1. logic: the same formula, time window and locations
-    if (type_ == SpecType::logic && other.type_ == SpecType::logic) {
-        return formula_->isequal(*other.formula_) && time_ == other.time_ &&
-               locations_ == other.locations_;
-    }
-
-    // 2. the sets check their operands
-    checks.hand_over();
-    // 3. the same type, and both with or without a time window
+    // 1. the same type, and both with or without a time window
     if (type_ != other.type_ || time_.has_value() != other.time_.has_value()) {
         return false;
     }
-    // 4. the same time window
+    // 2. the same time window, up to tol, for every type
     if (time_ && !(within_tol(time_->first, other.time_->first, tol) &&
                    within_tol(time_->second, other.time_->second, tol))) {
         return false;
     }
-    // 5. the same locations
+    // 3. the same locations
     if (locations_ != other.locations_) {
         return false;
     }
+    // 4. logic: the same formula
+    if (type_ == SpecType::logic) {
+        return formula_->isequal(*other.formula_);
+    }
+    // 5. the sets check their operands
+    checks.hand_over();
     // 6. the same set
     return cora::sets::isequal(set_->get(), other.set_->get(), tol);
 }
