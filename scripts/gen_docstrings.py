@@ -18,7 +18,7 @@ Inputs:
 Outputs:
           src/global/python/docstrings.h; with --bind the rewritten bindings; the names that keep their text
 
-See also: scripts/ci/hover_comments.py, scripts/stubs.py, tests/python/test_docstrings.py, CONTRIBUTING.md
+See also: scripts/ci/hover_comments.py, scripts/stubs.py, tests/python/test_docstrings.py, docs/CONTRIBUTING.md
 """
 
 # Authors:       Claude Opus 5.5

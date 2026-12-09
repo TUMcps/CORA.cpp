@@ -22,7 +22,7 @@ Syntax:
 Outputs:
           the messages; empty for a file that lists every form, or one that is skipped
 
-See also: scripts/ci/layout.py, scripts/ci/generate_syntax_forms.py, CONTRIBUTING.md
+See also: scripts/ci/layout.py, scripts/ci/generate_syntax_forms.py, docs/CONTRIBUTING.md
 """
 
 # Authors:       Claude Opus 5.5

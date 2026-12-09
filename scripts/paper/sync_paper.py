@@ -1,6 +1,6 @@
 """sync_paper - copy the generated paper files into the paper repository, keeping its captions
 
-The generators write the data of the figures and tables (paper/generated/); the captions are the
+The generators write the data of the figures and tables (docs/paper/generated/); the captions are the
 paper's own. Each file goes to its path in the paper; a table whose paper version has a caption
 keeps it: the caption is put back before the table's label.
 
@@ -8,7 +8,7 @@ Syntax:
           python scripts/paper/sync_paper.py PAPER [FILE ...]
 
 Reads:
-          the files given (default: every file of paper/generated/ in PLACES), and their versions in
+          the files given (default: every file of docs/paper/generated/ in PLACES), and their versions in
           the paper repository PAPER
 
 Writes:
@@ -33,7 +33,7 @@ from pathlib import Path
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("paper", help="the paper repository")
-    parser.add_argument("files", nargs="*", help="the generated files (default: all of paper/generated/)")
+    parser.add_argument("files", nargs="*", help="the generated files (default: all of docs/paper/generated/)")
     args = parser.parse_args()
     files = [Path(f) for f in args.files] or [GENERATED / name for name in PLACES]
     unknown = [f.name for f in files if f.name not in PLACES]
@@ -53,7 +53,7 @@ def main():
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
 REPO = Path(__file__).resolve().parents[2]
-GENERATED = REPO / "paper" / "generated"
+GENERATED = REPO / "docs" / "paper" / "generated"
 # the path of each generated file in the paper repository
 PLACES = {
     "status.tikz": "figures/status/status.tikz",

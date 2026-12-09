@@ -26,7 +26,7 @@ Inputs:
 Outputs:
           the numbers of functions moved, left, and helpers written
 
-See also: scripts/ci/input_checks_rename.py, scripts/ci/input_checks_raise.py, CONTRIBUTING.md
+See also: scripts/ci/input_checks_rename.py, scripts/ci/input_checks_raise.py, docs/CONTRIBUTING.md
 """
 
 # Authors:       Claude Opus 5.5

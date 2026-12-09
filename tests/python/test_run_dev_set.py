@@ -1,4 +1,4 @@
-"""test_run_dev_set - a dev-set run whose tool deletes its result file (scripts/vnncomp/run_dev_set.py)
+"""test_run_dev_set - a dev-set run whose tool deletes its result file (examples/vnncomp/run_dev_set.py)
 """
 
 # Authors:       Claude Opus 5.5
@@ -22,7 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 
 def load_script():
     # the script by its path: it is no package
-    path = os.path.join(ROOT, "scripts", "vnncomp", "run_dev_set.py")
+    path = os.path.join(ROOT, "examples", "vnncomp", "run_dev_set.py")
     spec = importlib.util.spec_from_file_location("run_dev_set_script", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

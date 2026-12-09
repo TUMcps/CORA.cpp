@@ -19,7 +19,7 @@ Inputs:
 Outputs:
           the files rewritten (or, with --check, the files that would be), then a count
 
-See also: scripts/ci/syntax_forms.py, scripts/ci/layout.py, CONTRIBUTING.md
+See also: scripts/ci/syntax_forms.py, scripts/ci/layout.py, docs/CONTRIBUTING.md
 """
 
 # Authors:       Claude Opus 5.5

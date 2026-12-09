@@ -16,14 +16,15 @@ src/                       the implementation, one operation per file, mirroring
   cont_set/zonotope/ ...   the _impl of each operation; private/ holds priv_* algorithms
   global/python/           bindings.cpp, convert.h and the cora/ package (no math)
 tests/  examples/          mirror src/; tests/install/consumer builds against the install tree
-scripts/competition/       the CORA-COMP entry (cora::comp, kept apart)
 scripts/ci/  tests/performance/micro/   the CI helpers (test selection, instruction counts) and the micro-benchmarks they run
 scripts/coverage/          the coverage tables of CORA (inventory, CORALean import, the checker)
 docs/coverage/             the generated tables, the inventory, status.json, out-of-scope.md
-docs/                      architecture.md (the decisions), naming.md (CORA -> C++ -> Python)
+docs/                      architecture.md (the decisions), naming.md (CORA -> C++ -> Python), CONTRIBUTING.md (this file)
+docs/paper/generated/      the data of the paper's figures and tables, written by scripts/paper/
+examples/vnncomp/          VNN-COMP: the tool interface (install_tool.sh, prepare_instance.sh, run_instance.sh), the dev sets, the results
 ```
 
-The library is namespace `cora`, split into modules (next section); the competition entry keeps its own sets in `cora::comp`.
+The library is namespace `cora`, split into modules (next section).
 
 ## File layout
 
@@ -381,7 +382,7 @@ property of the code, or a waiver in the file with its reason: `// NOLINT(rule):
 
 ## Coverage
 
-`docs/coverage/` says per CORA method how far CORA.cpp is ([README](docs/coverage/README.md), one table per CORA
+`docs/coverage/` says per CORA method how far CORA.cpp is ([README](coverage/README.md), one table per CORA
 class). It is computed from the tags and never edited: `python scripts/coverage/coverage.py` rewrites
 it, and `ctest` (`coverage`, the first test) fails when it is stale.
 
@@ -413,17 +414,17 @@ it, and `ctest` (`coverage`, the first test) fails when it is stale.
   runs `--check`, which renders the committed measurement (no build) and fails on a stale report or a
   measured file that is gone. `--check --remeasure` runs every instance again (hours; on demand).
 - `scripts/coverage/vnncomp.py` does the same for VNN-COMP: one instance per benchmark (the first of its
-  `instances.csv`) runs through `scripts/vnncomp/run_instance.py` on a coverage build of the Python package
+  `instances.csv`) runs through `examples/vnncomp/run_instance.py` on a coverage build of the Python package
   (`--coverage`, `-O0`, CPU), into `docs/coverage/vnncomp.json`; `status_figure.py` shows it as the VNN-COMP row of
   the paper's figure. Both json files store, per instance and file, the executed line numbers; panel (b) of
   the figure counts, per category, the union of these lines (a line once) and certifies those of a file all
   of whose rows are `oracle`. Measure with `--sets DIR --build DIR [--only NAME]`; CI runs `--files`.
-- `scripts/paper/arch_table.py` writes `paper/generated/arch-comp-table.tex`, the paper's table of the ARCH-COMP26
+- `scripts/paper/arch_table.py` writes `docs/paper/generated/arch-comp-table.tex`, the paper's table of the ARCH-COMP26
   times: CORA.cpp's verdicts and times from the tables of `examples/benchmarks/README.md`, the other tools' times
   from `examples/data/benchmarks/arch26_tool_times.csv` (with the report table of each), the system dimensions from
   `arch26_dimensions.csv` (the states of each model, clocks and constant states not counted). Run it after a change of
   any of them; `--check` (in `checks` of ci.yml) fails on a stale file.
-- `scripts/paper/vnn_table.py` writes `paper/generated/vnn-comp-table.tex` and `vnn-comp-summary.tex`, the paper's
+- `scripts/paper/vnn_table.py` writes `docs/paper/generated/vnn-comp-table.tex` and `vnn-comp-summary.tex`, the paper's
   VNN-COMP 2026 tables, from `examples/vnncomp/results/final_results.csv` (the official counts and score per
   benchmark and tool). Run it after a change of the CSV; `--check` (in `checks` of ci.yml) fails on a stale file.
 - The generated files hold the data only; the captions are the paper's own. `scripts/paper/sync_paper.py PAPER`
@@ -653,7 +654,7 @@ scripts/with_env.sh python scripts/ci/check_quality.py tidy          # clang-tid
 
 Two tiers (`.github/workflows/`); the one check to require in the ruleset is `ci-gate`.
 - **Every push to a pull request, and the merge queue** (`ci.yml`, under 10 minutes): `checks` (whitespace, clang-format,
-  ruff, conventions, coverage when `scripts/coverage/coverage.py` exists, `benchmarks.py --files`: no file listed in `docs/coverage/benchmarks.json` is gone, else measure the named instances again with `--only`; `arch_table.py --check`, `status_figure.py --check` and `vnn_table.py --check`: the paper's table and figures in `paper/generated/` are current), `tidy` (clang-tidy on the changed sources), then `linux-core`
+  ruff, conventions, coverage when `scripts/coverage/coverage.py` exists, `benchmarks.py --files`: no file listed in `docs/coverage/benchmarks.json` is gone, else measure the named instances again with `--only`; `arch_table.py --check`, `status_figure.py --check` and `vnn_table.py --check`: the paper's table and figures in `docs/paper/generated/` are current), `tidy` (clang-tidy on the changed sources), then `linux-core`
   (labels `unit`, `oracle`, `backend-eigen`, `example`) and `linux-python` (`python`), one step per label on one build,
   with the CORALean oracle: on a pull request only the tests the change can affect, in the merge queue every test of
   the group on the `main` it lands on. `instructions` (pull requests only) fails when a micro-benchmark of
@@ -661,12 +662,12 @@ Two tiers (`.github/workflows/`); the one check to require in the ruleset is `ci
   the builds. A new push cancels the older run. `backend-torch` and `gradcheck` (job `torch-tests`) and the Python tests on libtorch (job
   `python-torch-tests`, preset `python-torch`) need a libtorch build of about an hour each. They run beside `ci-gate`
   (not in it) on every pull request that changes anything but documentation, `tests/performance/`, `scripts/ci/`,
-  `scripts/coverage/`, `tests/global/test_*.py`, the competition entry or the MATLAB examples (`python3 scripts/ci/affected_tests.py
+  `scripts/coverage/`, `tests/global/test_*.py` or the MATLAB examples (`python3 scripts/ci/affected_tests.py
   --torch origin/main HEAD` prints `true` or `false`; a new or unknown file runs them): a change of the library, of the
   Python layer or of a test helper can break them without any other job noticing (#196, #203). Look at both before you merge;
   the nightly runs the same tests.
-- **Every night** (`nightly.yml`): the full matrix of three operating systems, ASan and UBSan, the
-  competition binary, clang-format, ruff and clang-tidy over the whole tree; skipped when `main` has not moved since the last successful night. A failed
+- **Every night** (`nightly.yml`): the full matrix of three operating systems, ASan and UBSan,
+  clang-format, ruff and clang-tidy over the whole tree; skipped when `main` has not moved since the last successful night. A failed
   night opens an issue labelled `nightly`. A breakage that only another platform or preset shows
   lands on `main` and is fixed from that issue the next day.
 
@@ -691,7 +692,8 @@ the checkout or recreating the environment. On Windows, `WSL: Reopen Folder in W
 
 - `F5` runs the open example, C++ or Python, through `scripts/run_example.py` (the first entry of
   the Run and Debug dropdown): a Python one runs under the Python debugger, so breakpoints in it
-  work; a C++ one is built and run. Choose `C++: debug current example` (gdb, `-O0 -g` build) to
+  work; a C++ one is built and run. Both run in `build/examples`, as ctest does, so the figures they write
+  (`example_*.svg`) stay out of the repository root. Choose `C++: debug current example` (gdb, `-O0 -g` build) to
   step through C++; it needs the C/C++ extension installed *in WSL* (extensions view >
   `Install in WSL`), else VS Code says "debug type 'cppdbg' not supported".
 - `Ctrl+Shift+B`: build and run the open C++ example.

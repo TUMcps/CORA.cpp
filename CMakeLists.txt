@@ -1,4 +1,4 @@
-# CMakeLists - the library, its tests and examples, the Python package, the competition binary
+# CMakeLists - the library, its tests and examples, and the Python package
 #
 #   cmake -S . -B build && cmake --build build --parallel       configure and build everything
 #   ctest --test-dir build -j4 --output-on-failure              conventions, C++ tests, examples, Python tests
@@ -9,8 +9,8 @@
 # Linux, macOS and Windows (MSVC, MinGW, clang). Options (-D...): CORACPP_TORCH=AUTO|ON|OFF
 # (libtorch from the torch package of the Python found, or CORACPP_TORCH_DIR=/path),
 # CORACPP_NATIVE=ON (-march=native), CORACPP_BLAS=OFF (external BLAS), CORACPP_PYTHON=AUTO|ON|OFF
-# (the Python package), CORACPP_COMPETITION=OFF (needs GLPK, Linux). The library needs the compiler and
-# Eigen (found, else fetched); the Python package needs the Python development files and numpy.
+# (the Python package). The library needs the compiler and Eigen (found, else fetched); the Python
+# package needs the Python development files and numpy.
 
 # Authors:       Claude Sonnet 5.5
 # Written:       30-September-2026
@@ -65,7 +65,6 @@ endif()
 option(CORACPP_NATIVE "Compile for this CPU (-march=native; /arch:AVX2 with MSVC)" ON)
 option(CORACPP_WERROR "Warnings are errors (the presets and CI set it; -DCORACPP_WERROR=OFF opts out locally)" OFF)
 option(CORACPP_BLAS "Let Eigen call an external BLAS (changes which library does the arithmetic)" OFF)
-option(CORACPP_COMPETITION "Build the CORA-COMP binary and its tests (needs GLPK)" OFF)
 option(CORACPP_CHECKS "Compile the input checks of the public entry points in (OFF: compiled out)" ON)
 set(CORACPP_TORCH AUTO CACHE STRING "libtorch: AUTO (if the Python has torch), ON, OFF, DOWNLOAD (fetch a CPU libtorch)")
 set(CORACPP_TORCH_VERSION "2.14.0" CACHE STRING "The libtorch that CORACPP_TORCH=DOWNLOAD fetches")
@@ -155,7 +154,7 @@ endif()
 # conventions of the sources, and coverage.py --check (the tags, the coverage tables, the ratchet) run first.
 # Every test has one label of its kind (ctest -L): unit, oracle (lean bit for bit against CORALean),
 # backend-<name> (an oracle test's body on another backend, against lean within tol), gradcheck (the
-# _torch tests), python, example, competition.
+# _torch tests), python, example.
 
 enable_testing()
 
@@ -237,9 +236,6 @@ endforeach()
 file(GLOB_RECURSE test_sources CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/tests/test_*.cpp")
 foreach(source IN LISTS test_sources)
   file(RELATIVE_PATH relative "${CMAKE_SOURCE_DIR}/tests" "${source}")
-  if(relative MATCHES "^competition/")
-    continue()
-  endif()
   get_filename_component(name "${source}" NAME_WE)
   get_filename_component(folder "${relative}" DIRECTORY)
   if(name MATCHES "_torch$" AND NOT CORACPP_HAS_TORCH)
@@ -309,7 +305,5 @@ include(scripts/cmake/install.cmake)
 include(scripts/cmake/python.cmake)
 
 include(scripts/cmake/benchmarks.cmake)
-
-include(scripts/cmake/competition.cmake)
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #

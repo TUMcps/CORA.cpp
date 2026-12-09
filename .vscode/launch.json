@@ -42,7 +42,7 @@
             "request": "launch",
             "internalConsoleOptions": "neverOpen",
             "program": "${config:coracpp.buildDir}-debug/examples/cpp/${fileBasenameNoExtension}",
-            "cwd": "${workspaceFolder}",
+            "cwd": "${config:coracpp.buildDir}-debug/examples",
             "preLaunchTask": "build example (debug)",
             "MIMode": "gdb",
             "miDebuggerPath": "${config:coracpp.envPrefix}/bin/gdb",
@@ -59,7 +59,7 @@
             "request": "launch",
             "internalConsoleOptions": "neverOpen",
             "program": "${config:coracpp.buildDir}/examples/cpp/${fileBasenameNoExtension}.exe",
-            "cwd": "${workspaceFolder}",
+            "cwd": "${config:coracpp.buildDir}/examples",
             "preLaunchTask": "build example (Windows)",
             "console": "integratedTerminal",
             "environment": [

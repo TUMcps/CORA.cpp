@@ -14,7 +14,7 @@ Syntax:
 Outputs:
           the numbers of helpers, call sites and returns converted
 
-See also: scripts/ci/input_checks_rename.py, CONTRIBUTING.md (Conventions)
+See also: scripts/ci/input_checks_rename.py, docs/CONTRIBUTING.md (Conventions)
 """
 
 # Authors:       Claude Opus 5.5

@@ -247,6 +247,13 @@ class Imports(unittest.TestCase):
         self.assertEqual(check(text.replace("import cora", "from cora import Tensor"),
                                "examples/python/example_plus.py"), [])
 
+    def test_the_vnncomp_scripts_use_import_cora(self):
+        # the scripts of VNN-COMP are tools, not examples: `import cora` is right for them
+        text = PY_MODULE.replace("import os", "import cora").replace("plus - the sum", "run_instance - the sum")
+        self.assertEqual(check(text, "examples/vnncomp/run_instance.py"), [])
+        found = check(text.replace("import cora", "from cora import Tensor"), "examples/vnncomp/run_instance.py")
+        self.assertTrue(any("import cora" in issue for issue in found), found)
+
     def test_tests_and_library_use_import_cora(self):
         text = PY_MODULE.replace("import os", "from cora import Tensor")
         for name in ("tests/python/plus.py", "src/global/python/cora/plus.py", "scripts/plus.py"):

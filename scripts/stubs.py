@@ -14,7 +14,7 @@ Inputs:
 Outputs:
           one stub per compiled module (the submodule cora._cora.lean has its own) and py.typed
 
-See also: CONTRIBUTING.md (Python stubs), tests/python/test_stubs.py
+See also: docs/CONTRIBUTING.md (Python stubs), tests/python/test_stubs.py
 """
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5

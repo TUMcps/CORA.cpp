@@ -411,7 +411,7 @@ def check_python_modules(issues_by_file):
     stale = {n: m for m, names in homes.items() if m != "cora" for n in names
              if n not in PY_TWO_HOMES and n not in submodules and n != "rl"}
     for path in files("examples/**/*.py") + files("tests/**/*.py") + files("scripts/**/*.py") + files("docs/*.md") \
-            + files("README.md") + files("CONTRIBUTING.md") + files("src/global/python/cora/**/*.py"):
+            + files("README.md") + files("src/global/python/cora/**/*.py"):
         if rel(path) in PY_OLD_FORM_EXEMPT:
             continue
         found = []
@@ -936,7 +936,8 @@ def check_python_files(issues_by_file):
     """The Python package, its tests and examples: a docstring naming the file, line lengths,
     snake_case functions."""
     for path in (files("src/global/python/cora/**/*.py") + files("tests/python/test_*.py")
-                 + files("examples/python/**/*.py") + files("scripts/**/*.py")):
+                 + files("examples/python/**/*.py") + files("examples/vnncomp/**/*.py")
+                 + files("scripts/**/*.py")):
         lines = read_lines(path)
         found = []
         stem = os.path.splitext(os.path.basename(path))[0]
@@ -1090,7 +1091,8 @@ def check_build_jobs(issues_by_file):
     """A build names its number of jobs: a bare `--parallel` (or `-j`) means unlimited with make,
     which runs a CI runner out of memory."""
     bare = re.compile(r"(--parallel|\s-j)(?=\s*(\\|$|&&|\||;|--\s))")
-    for path in files("scripts/**/*.sh") + files(".github/workflows/*.yml") + files("cmake/**/*.cmake"):
+    for path in (files("scripts/**/*.sh") + files("examples/vnncomp/*.sh") + files(".github/workflows/*.yml")
+                 + files("cmake/**/*.cmake")):
         for i, line in enumerate(read_lines(path)):
             if not line.lstrip().startswith("#") and "cmake --build" in line and bare.search(line):
                 issues_by_file.setdefault(rel(path), []).append(
@@ -1225,7 +1227,8 @@ def check_layout_of_other_files(issues_by_file):
     block, the BEGIN CODE and END OF CODE markers, a comment per 20 lines of code."""
     # the files by pattern; a build directory is skipped
     patterns = ("CMakeLists.txt", "*/CMakeLists.txt", "tests/*/*/CMakeLists.txt",
-                "scripts/**/*.sh", "scripts/**/*.cmake", "include/**/*.def", "src/**/*.def")
+                "scripts/**/*.sh", "examples/vnncomp/*.sh", "scripts/**/*.cmake", "include/**/*.def",
+                "src/**/*.def")
     for path in sorted({p for pattern in patterns for p in files(pattern)}):
         if "/build" in rel(path) or rel(path).startswith("build"):
             continue

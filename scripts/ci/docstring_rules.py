@@ -22,7 +22,7 @@ Inputs:
 Outputs:
           the messages, each saying what to do; without a flag the number of listed files per folder
 
-See also: scripts/ci/layout.py, scripts/ci/syntax_forms.py, tests/global/test_layout.py, CONTRIBUTING.md
+See also: scripts/ci/layout.py, scripts/ci/syntax_forms.py, tests/global/test_layout.py, docs/CONTRIBUTING.md
 """
 
 # Authors:       Claude Sonnet 5.5

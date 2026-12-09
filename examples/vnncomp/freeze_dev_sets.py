@@ -9,12 +9,12 @@ dangling or escaping symlink, a work/ folder, a log or any other stray file; --v
 on a file whose hash, or a set of files, differs from the manifest.
 
 Syntax:
-          python scripts/vnncomp/freeze_dev_sets.py DIR (--write --release v1 | --verify)
+          python examples/vnncomp/freeze_dev_sets.py DIR (--write --release v1 | --verify)
 
 Inputs:
           --jobs N hashes in N processes
 
-See also: scripts/vnncomp/make_dev_set.py, docs/nn_verification.md
+See also: examples/vnncomp/make_dev_set.py, docs/nn_verification.md
 """
 
 # Authors:       Claude Opus 5.5

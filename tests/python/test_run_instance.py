@@ -1,4 +1,4 @@
-"""test_run_instance - the verify options of a VNN-COMP instance run (scripts/vnncomp/run_instance.py)
+"""test_run_instance - the verify options of a VNN-COMP instance run (examples/vnncomp/run_instance.py)
 """
 
 # Authors:       Claude Opus 5.5
@@ -27,7 +27,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 
 def load_script():
     # the script by its path: it is no package
-    path = os.path.join(ROOT, "scripts", "vnncomp", "run_instance.py")
+    path = os.path.join(ROOT, "examples", "vnncomp", "run_instance.py")
     spec = importlib.util.spec_from_file_location("run_instance_script", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

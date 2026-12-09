@@ -1,5 +1,4 @@
 /build
-.libtorch-path
 /example_*.svg
 /.coracpp-build
 /.vscode/settings.json

@@ -27,7 +27,7 @@ Options:
 Exit code:
           0, or 1 with what is wrong (an unknown argument, a failed self-test).
 
-See also: scripts/ci/layout.py, CONTRIBUTING.md
+See also: scripts/ci/layout.py, docs/CONTRIBUTING.md
 """
 
 # Authors:       Claude Opus 5.5

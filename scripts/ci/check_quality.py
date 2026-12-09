@@ -66,7 +66,7 @@ ROOT = affected_tests.ROOT
 
 CPP = (".cpp", ".h")
 
-LINT_ROOTS = ("scripts/", "tests/", "src/global/python/cora/")
+LINT_ROOTS = ("scripts/", "tests/", "examples/vnncomp/", "src/global/python/cora/")
 
 INSTALL = "pip install -r scripts/requirements-quality.txt (scripts/setup_local.sh does it)"
 

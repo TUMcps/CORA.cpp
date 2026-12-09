@@ -11,7 +11,7 @@ Syntax:
 Outputs:
           the number of steps and the size of the last set of "euler" next to the built-in "standard"
 
-See also: example_linear_reach_02_algorithms, CONTRIBUTING.md (Python stubs)
+See also: example_linear_reach_02_algorithms, docs/CONTRIBUTING.md (Python stubs)
 """
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5

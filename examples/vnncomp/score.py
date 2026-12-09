@@ -9,7 +9,7 @@ the overhead (the fastest solve), exceeds the instance's timeout is a timeout. W
 there is no normalization to the best tool: the score is reported with its maximum, 10 per instance.
 
 Syntax:
-          python scripts/vnncomp/score.py results.csv [--expected DIR/expected.csv] [--json out.json]
+          python examples/vnncomp/score.py results.csv [--expected DIR/expected.csv] [--json out.json]
 
 Inputs:
           --max-rss-mib M: the memory check (an instance above M is listed; exit status 1)
@@ -17,7 +17,7 @@ Inputs:
 Outputs:
           per category: verified, falsified, unknown, incorrect, score, maximum, the times and peaks
 
-See also: scripts/vnncomp/run_dev_set.py, cora.nn.counterexample
+See also: examples/vnncomp/run_dev_set.py, cora.nn.counterexample
 """
 
 # Authors:       Claude Opus 5.5

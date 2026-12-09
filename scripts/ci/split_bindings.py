@@ -16,7 +16,7 @@ Inputs:
 Outputs:
           bindings/bindings.h, bindings/bind_<x>.cpp for every binding, and the shortened bindings.cpp
 
-See also: CONTRIBUTING.md, scripts/ci/split_class_files.py
+See also: docs/CONTRIBUTING.md, scripts/ci/split_class_files.py
 """
 
 # Authors:       Claude Opus 5.5

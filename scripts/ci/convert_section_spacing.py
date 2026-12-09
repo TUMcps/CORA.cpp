@@ -21,7 +21,7 @@ Options:
 Exit code:
           0 if every file was converted or in the layout already
 
-See also: scripts/ci/layout.py, scripts/ci/convert_docstring_layout.py, CONTRIBUTING.md
+See also: scripts/ci/layout.py, scripts/ci/convert_docstring_layout.py, docs/CONTRIBUTING.md
 """
 
 # Authors:       Claude Opus 5.5
