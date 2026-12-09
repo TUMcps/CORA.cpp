@@ -501,7 +501,8 @@ adds a pair at run time.
    one in discrete time), or `Steps<> start(sys, problem) const;` (an algorithm that goes step by
    step), whose comment says that `sys` and `problem` must outlive the steps. An option check that
    needs the system or the problem (a partition against the dimension) is an optional
-   `check(sys, problem) const`, which `reach` calls with its other checks.
+   `check(sys, problem) const`, which `reach` calls with its other checks: a check inside `run` or
+   `start` would not run, because only the outermost public call checks its inputs.
 2. Write `src/cont_dynamics/<system>/algorithms/<name>.cpp`. For an algorithm with steps, the
    class with the state and `next()` lives in the anonymous namespace of that file (`initial()`,
    `time_step()` and `std::optional<Step<>> next()`, which returns none after the last step), and
@@ -510,7 +511,9 @@ adds a pair at run time.
 3. Nothing else: the system has one `reach(problem, alg::ReachOf<LinearSys>)`, which checks the
    problem and the options and runs any algorithm that converts to it, built-in or one's own. An
    algorithm of another system (a `Linearization` for a `LinearSys`) does not compile; the error
-   names the deleted overload. To make Python find it by name, add the struct to the variant
+   names the deleted overload. The overload is chosen by the problem type, so a braced problem
+   with a polynomial-zonotope algorithm needs its type: `sys.reach(ReachProblem<PolyZonotope>{...},
+   alg)`. To make Python find it by name, add the struct to the variant
    (`alg::LinearReach`); Python then gets its fields as keywords with no binding code.
 4. Return `ReachSet<S>`, take the shared problem type (`ReachProblem`), and be a template over
    the set type where the algorithm allows it.
