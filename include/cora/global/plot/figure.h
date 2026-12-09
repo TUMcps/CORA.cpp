@@ -91,11 +91,8 @@ class Figure {
         double line_width = 1;
         /// The radius of a point.
         double radius = 2;
-        /// A region: the rows a'x <= b of the set that it shades (the set itself if `sign` is -1,
-        /// its complement if +1).
+        /// A region: the rows a'x <= b of the set that it shades.
         std::vector<Row> rows = {};
-        /// A region: -1 shades the set {x | a_i'x <= b_i for all rows}, +1 its complement.
-        double sign = -1;
         /// The name of the style of a region in TikZ, to which a number is appended ("unsafe").
         std::string style = "region";
         /// The label in the legend.
@@ -146,11 +143,10 @@ class Figure {
     Layer &add_surface(std::vector<std::vector<sets::Point3>> faces, Color edge,
                        std::optional<Color> face, double line_width, const std::string &label);
 
-    /// The region of the rows, shaded up to the limits of the figure: the set {x | a'x <= b for
-    /// all rows} if `sign` is -1, its complement if +1. Its edge lies on the rows; `style` names it
-    /// in TikZ.
-    Layer &add_region(std::vector<Row> rows, double sign, Color edge, Color face,
-                      const std::string &label, const std::string &style = "region");
+    /// The region {x | a'x <= b for all rows}, shaded up to the limits of the figure. Its edge
+    /// lies on the rows; `style` names it in TikZ.
+    Layer &add_region(std::vector<Row> rows, Color edge, Color face, const std::string &label,
+                      const std::string &style = "region");
 
     /// The next color of the default order (blue, red, yellow, ...): each call gives the next
     /// one, so successive plots differ. clear() starts again with the first.
@@ -244,6 +240,11 @@ class FigureGrid {
     /// With `share_x` all cells have the same x limits (the union of theirs), and the x axis is
     /// labeled under the last row only; `share_y` likewise for y and the first column.
     bool share_x = false, share_y = false;
+
+    /// With `joint_legend` (the default) the cells whose legend is on share one legend, centred
+    /// below the grid in TikZ and in the Python plot: the labels of all cells, each once, in the
+    /// order they appear. Without it every cell has its own legend. (SVG: always per cell.)
+    bool joint_legend = true;
 
     /// The size of the whole drawing in pixels.
     double width = 640, height = 480;

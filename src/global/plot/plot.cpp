@@ -5,9 +5,9 @@
 // else from the scheme of use_cora_colors. A reachable set draws its time-interval sets ("ti") or
 // time-point sets ("tp"), every step-th one; plot_over_time draws a dimension against time (a box
 // per time-interval set, a line per trajectory). A specification is drawn in one style: red for an
-// unsafe set, green for a safe set or an invariant; a polytope is a region (an unsafe set shades
-// the polytope, a safe set what lies outside it) whose edge lies on its rows only and whose fill is
-// lighter where the polytope is unbounded; any other set is drawn with its own plot. Raises
+// unsafe set, green for a safe set or an invariant; the set is drawn, a polytope as a region whose
+// edge lies on its rows only and whose fill is lighter where it is unbounded, any other set with
+// its own plot. Raises
 // Error::wrong_value if dims has too few or too many dimensions or names one the data lack, if the
 // figure has the other dimension (2 or 3), if options.set is neither "ti" nor "tp", if options.step
 // is below 1, or if the reachable set has no sets or no time step where the plot needs one.
@@ -445,23 +445,22 @@ void aux_add_lines(Figure &fig, std::vector<Outline> lines, const PlotOptions &o
     }
 }
 
-// How a specification looks: its style name, edge and fill colors (lighter if unbounded), side.
+// How a specification looks: its style name, edge and fill colors (lighter if unbounded).
 struct SpecStyle {
     std::string name;
     Color edge, face, face_light;
-    double sign; // -1 shades the set (unsafe), 1 what lies outside it (safe)
 };
 
-// An unsafe set is red and shades the set; a safe set and an invariant are green, the outside.
+// An unsafe set is red, a safe set and an invariant are green, as CORA colors them.
 SpecStyle aux_spec_style(const Specification &spec) {
     switch (spec.type()) {
     case SpecType::safe_set:
     case SpecType::invariant:
         return {"safe", cora_color("CORA:safe"), cora_color("CORA:safe"),
-                cora_color("CORA:safeLight"), 1};
+                cora_color("CORA:safeLight")};
     case SpecType::unsafe_set:
         return {"unsafe", cora_color("CORA:unsafe"), cora_color("CORA:unsafe"),
-                cora_color("CORA:unsafeLight"), -1};
+                cora_color("CORA:unsafeLight")};
     default:
         CORA_FAIL(Error::wrong_value, "plot: unknown specification type; expected SafeSet, "
                                       "UnsafeSet or Invariant");
@@ -505,8 +504,7 @@ void aux_add_spec_region(Figure &fig, const Polytope &P, const PlotDims &dims,
         rows.push_back({h.normal, h.b});
     }
     const Color face = aux_bounded(plot_rows) ? style.face : style.face_light;
-    fig.add_region(std::move(rows), style.sign,
-                   options.edge_color.value_or(options.color.value_or(style.edge)),
+    fig.add_region(std::move(rows), options.edge_color.value_or(options.color.value_or(style.edge)),
                    options.face_color.value_or(options.color.value_or(face)), options.label,
                    style.name);
 }

@@ -4,9 +4,9 @@
 // green, light-blue, dark-red, or color1 ... color7 by number), "next" (the palette color number
 // cidx, cycling through the seven), one of the special colors initialSet, finalSet, simulations,
 // unsafe, unsafeLight, safe, safeLight, invariant, highlight1, highlight2, or "reachSet", the blue
-// of a reachable set. safeLight is safe lightened as unsafeLight is unsafe: its HSV saturation
-// times 0.4485 and value times 0.9585, the hue kept. The variant ":light" mixes the
-// color with white, ":dark" with black, alpha being the share of the color. Raises
+// of a reachable set. unsafeLight is the light red of cora-macs (unsafe mixed 20% with white);
+// safeLight is safe mixed 20% with white, 0.2 safe + 0.8 per channel. The variant ":light" mixes
+// the color with white, ":dark" with black, alpha being the share of the color. Raises
 // Error::wrong_value if the identifier is no such name, the variant is unknown, cidx is below 1
 // for "reachSet" and "next", num_colors is below 1 for "reachSet", or cidx exceeds num_colors for
 // "reachSet".
@@ -81,8 +81,8 @@ Color aux_named(const std::string &name, const std::string &identifier, int num_
     static const std::map<std::string, Color> special = {
         {"initialSet", {1.0, 1.0, 1.0}},           {"finalSet", {0.9, 0.9, 0.9}},
         {"simulations", {0.0, 0.0, 0.0}},          {"unsafe", {0.9451, 0.5529, 0.5686}},
-        {"unsafeLight", {0.9059, 0.7373, 0.7373}}, {"safe", {0.4706, 0.7725, 0.4980}},
-        {"safeLight", {0.6107, 0.7405, 0.6225}},   {"invariant", {0.4706, 0.7725, 0.4980}},
+        {"unsafeLight", {0.9882, 0.9098, 0.9137}}, {"safe", {0.4706, 0.7725, 0.4980}},
+        {"safeLight", {0.8941, 0.9545, 0.8996}},   {"invariant", {0.4706, 0.7725, 0.4980}},
         {"highlight1", {1.0, 0.6824, 0.2980}},     {"highlight2", {0.6235, 0.7294, 0.2118}}};
     const Color main(0.2706, 0.5882, 1.0), worse(0.6902, 0.8235, 1.0);
     // a shade or a palette index is a positive integer, as CORA's

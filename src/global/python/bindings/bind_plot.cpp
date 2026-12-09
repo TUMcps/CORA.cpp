@@ -177,7 +177,6 @@ py::dict layer_dict(const Figure::Layer &l) {
     }
     d["rows"] = rows;
     d["style"] = l.style;
-    d["sign"] = l.sign;
     d["label"] = l.label;
     d["zorder"] = l.zorder;
     return d;
@@ -302,14 +301,14 @@ void bind_plot(py::module_ &m) {
         .def_static(
             "region_shape",
             [](const py::array_t<double, py::array::c_style | py::array::forcecast> &rows,
-               double sign, double x0, double x1, double y0, double y1) {
+               double x0, double x1, double y0, double y1) {
                 // the region of the rows
                 Figure::Layer region{Figure::Kind::region, {}, {}, Color(), Color()};
+                // the rows (a0, a1, b) of the array
                 auto view = rows.unchecked<2>();
                 for (py::ssize_t i = 0; i < view.shape(0); ++i) {
                     region.rows.push_back({{view(i, 0), view(i, 1)}, view(i, 2)});
                 }
-                region.sign = sign;
                 // the face and the edge in the box; a closed edge repeats its first point
                 const Figure::RegionShape shape = Figure::region_shape(region, x0, x1, y0, y1);
                 py::list faces, edges;
@@ -320,17 +319,19 @@ void bind_plot(py::module_ &m) {
                 for (const Outline &p : shape.lines) {
                     edges.append(polygon_array(p));
                 }
+                // a closed piece repeats its first point
                 for (Outline p : shape.loops) {
                     p.push_back(p.front());
                     edges.append(polygon_array(p));
                 }
                 return py::make_tuple(faces, edges);
             },
-            py::arg("rows"), py::arg("sign"), py::arg("x0"), py::arg("x1"), py::arg("y0"),
-            py::arg("y1"), docs::Figure_region_shape);
+            py::arg("rows"), py::arg("x0"), py::arg("x1"), py::arg("y0"), py::arg("y1"),
+            docs::Figure_region_shape);
 
     py::class_<FigureGrid>(m, "FigureGrid", docs::FigureGrid)
         .def(py::init<int, int>(), py::arg("rows"), py::arg("cols"))
+        .def_readwrite("joint_legend", &FigureGrid::joint_legend, docs::FigureGrid_joint_legend)
         .def_readwrite("share_x", &FigureGrid::share_x, docs::FigureGrid_share_x)
         .def_readwrite("share_y", &FigureGrid::share_y, docs::FigureGrid_share_y)
         .def_readwrite("width", &FigureGrid::width, docs::FigureGrid_width)

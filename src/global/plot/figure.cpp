@@ -187,18 +187,6 @@ void aux_edge_pieces(const Outline &set, const std::vector<Figure::Row> &rows, d
     }
 }
 
-// What the rows forbid in the box: the union of what each one cuts off, without empty parts.
-std::vector<Outline> aux_outside(const Outline &box, const std::vector<Figure::Row> &rows) {
-    std::vector<Outline> parts;
-    for (const Figure::Row &r : rows) {
-        Outline part = Figure::clip_region(box, r.a, r.b, 1);
-        if (part.size() >= 3) {
-            parts.push_back(std::move(part));
-        }
-    }
-    return aux_unite(std::move(parts));
-}
-
 } // namespace
 
 
@@ -290,26 +278,24 @@ Figure::Layer &Figure::add_points(std::vector<Point> points, Color color, double
     return layers_.back();
 }
 
-// A region is the set of its rows, or its complement, shaded up to the limits of the axes.
-Figure::Layer &Figure::add_region(std::vector<Row> rows, double sign, Color edge, Color face,
+// A region is the set of its rows, shaded up to the limits of the axes.
+Figure::Layer &Figure::add_region(std::vector<Row> rows, Color edge, Color face,
                                   const std::string &label, const std::string &style) {
     // 1. the layer
     Layer l{Kind::region, {}, {}, edge, face};
     // 2. the rows
     l.rows = std::move(rows);
-    // 3. the shaded side
-    l.sign = sign;
-    // 4. the name of its style
+    // 3. the name of its style
     l.style = style;
-    // 5. the legend entry
+    // 4. the legend entry
     l.label = label;
-    // 6. the width of the edge
+    // 5. the width of the edge
     l.line_width = 1.2;
-    // 7. regions lie at the bottom
+    // 6. regions lie at the bottom
     l.zorder = 0;
-    // 8. the layer is the last one
+    // 7. the layer is the last one
     layers_.push_back(std::move(l));
-    // 9. result
+    // 8. result
     return layers_.back();
 }
 
@@ -348,10 +334,8 @@ Figure::RegionShape Figure::region_shape(const Layer &region, double x0, double 
     const Outline set = aux_cut_by_rows(box, region.rows);
     // 3. the shape
     RegionShape shape;
-    // 4. the face: the set if it has an area, or what the rows forbid
-    if (region.sign > 0) {
-        shape.faces = aux_outside(box, region.rows);
-    } else if (set.size() >= 3) {
+    // 4. the face: the set, if it has an area
+    if (set.size() >= 3) {
         shape.faces.push_back(set);
     }
     // 5. the edge lies on the rows

@@ -23,6 +23,8 @@ were made.
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
+import warnings
+
 from .._cora import FigureGrid as _CoreGrid
 from .plot import core_figure
 
@@ -34,6 +36,7 @@ class Figure:
         self.mpl = mpl_figure
         self.rows, self.cols = rows, cols
         self.sharex, self.sharey = sharex, sharey
+        self.joint_legend = True           # one legend below all axes (see `legend`)
         self._axes = list(axes)            # row by row
 
     @classmethod
@@ -71,13 +74,42 @@ class Figure:
     def __len__(self):
         return len(self._axes)
 
+    def legend(self, each=False, **kwargs):
+        """The legend of the figure: one joint legend centred below all axes, with the labels of
+        every axes once, in the order they first appear (`ncol` defaults to at most 4 columns); with
+        `each=True` every axes gets its own legend, as `ax.legend(**kwargs)`. TikZ follows."""
+        self.joint_legend = not each
+        if each:
+            for ax in self._axes:
+                ax.legend(**kwargs)
+            return None
+        handles, labels, looks = [], [], []
+        for ax in self._axes:
+            for handle, label in zip(*ax.get_legend_handles_labels(), strict=True):
+                # entries merge only if label and look are the same; else both stay, with a warning
+                look = _look(handle)
+                if (label, look) in zip(labels, looks, strict=True):
+                    continue
+                if label in labels:
+                    warnings.warn(f"legend: the label '{label}' stands for different looks; give "
+                                  "them different labels", stacklevel=2)
+                handles.append(handle)
+                labels.append(label)
+                looks.append(look)
+        kwargs.setdefault("loc", "lower center")
+        kwargs.setdefault("ncol", max(1, min(4, len(labels))))
+        legend = self.mpl.legend(handles, labels, **kwargs)
+        self.mpl.tight_layout(rect=(0, 0.1, 1, 1))
+        return legend
+
     def core(self):
         """The C++ figure grid with everything drawn so far, and the matplotlib texts and limits."""
         grid = _CoreGrid(self.rows, self.cols)
         grid.share_x, grid.share_y = self.sharex, self.sharey
+        grid.joint_legend = self.joint_legend
         for k, ax in enumerate(self._axes):
             figure = core_figure(ax)
-            _take_over(ax, figure)
+            _take_over(ax, figure, bool(self.mpl.legends))
             grid.set(k // self.cols, k % self.cols, figure)
         return grid
 
@@ -111,7 +143,18 @@ class Figure:
         plt.show()
 
 
-def _take_over(ax, figure):
+def _look(handle):
+    """What a legend entry looks like: the colors, widths, markers and styles of its artists."""
+    look = []
+    for artist in handle if isinstance(handle, tuple) else (handle,):
+        for name in ("get_facecolor", "get_edgecolor", "get_color", "get_linewidth", "get_marker",
+                     "get_linestyle"):
+            if hasattr(artist, name):
+                look.append(str(getattr(artist, name)()))
+    return tuple(look)
+
+
+def _take_over(ax, figure, shared_legend=False):
     """What matplotlib knows about the axes and the core does not: texts and fixed limits."""
     figure.title = ax.get_title() or figure.title
     for name in ("x", "y", "z"):
@@ -122,8 +165,8 @@ def _take_over(ax, figure):
             setattr(figure, name + "lim", tuple(getattr(ax, f"get_{name}lim")()))
     if getattr(ax, "name", "") == "3d":
         figure.elevation, figure.azimuth = ax.elev, ax.azim + 90
-    # a legend as matplotlib shows it: only after ax.legend() / plt.legend()
-    figure.legend_on = ax.get_legend() is not None
+    # a legend as matplotlib shows it: only after ax.legend() / plt.legend() / fig.legend()
+    figure.legend_on = ax.get_legend() is not None or shared_legend
 
 
 def subplots(nrows=1, ncols=1, *, sharex=False, sharey=False, projection=None, figsize=None, **kw):

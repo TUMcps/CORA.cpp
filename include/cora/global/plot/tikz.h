@@ -36,9 +36,9 @@ struct TikzOptions {
     /// The tolerance below which points of a path are thinned out.
     double thin_tolerance = numerics::kThinTolerance;
 
-    /// Whether the coordinates go to files that the .tikz file reads, by the path given to
-    /// save_tikz: tables `<stem>_<k>.dat` for a figure, one `<stem>_<row>_<col>.tex` of \addplot
-    /// commands per cell of a grid, which the groupplot \inputs. Only save_tikz can write them.
+    /// Whether the coordinates go to files that the .tikz file reads: tables `<stem>_<k>.dat` for a
+    /// figure, one `<stem>_<row>_<col>.tex` of \addplot commands per cell of a grid, which the
+    /// group \inputs; styles, axes and legend stay in the .tikz file. Only save_tikz writes them.
     bool external_data = false;
 
     /// The size of each axes: a TeX length, e.g. "6cm" or "0.9\\linewidth"; empty is pgfplots's

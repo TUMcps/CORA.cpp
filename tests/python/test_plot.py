@@ -214,39 +214,33 @@ class Plot(unittest.TestCase):
         self.assertEqual(colors(spec.unsafe_set(half), edge_color="CORA:red", face_color="CORA:blue"),
                          (color("CORA:red"), blue))
 
-    def test_an_unsafe_wedge_is_an_intersection_and_a_safe_one_a_union(self):
+    def test_a_wedge_is_an_intersection_with_one_edge_through_the_apex(self):
         P = cora.sets.Polytope
         T = cora.Tensor
         # the rows x + y <= 1 and x - y <= 1, in the box -2..2
         rows = P(T([[1.0, 1.0], [1.0, -1.0]]), T([1.0, 1.0]))
         self.ax.set_xlim(-2.0, 2.0)
         self.ax.set_ylim(-2.0, 2.0)
-        unsafe = cora.plotting.plot(cora.specification.Specification.unsafe_set(rows), ax=self.ax)
-        safe = cora.plotting.plot(cora.specification.Specification.safe_set(rows), ax=self.ax)
-
-        def area(region):
+        for spec in (cora.specification.Specification.unsafe_set(rows),
+                     cora.specification.Specification.safe_set(rows)):
+            region = cora.plotting.plot(spec, ax=self.ax)
             x, y = region.face.get_path().vertices[:-1].T
-            return 0.5 * abs(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1)))
-
-        # the wedge x <= 1 - |y| has the area 8 in the box, the complement 8: both have one edge
-        self.assertAlmostEqual(area(unsafe), 8.0)
-        self.assertAlmostEqual(area(safe), 8.0)
-        for region in (unsafe, safe):
+            # the wedge x <= 1 - |y| has the area 8 in the box
+            self.assertAlmostEqual(0.5 * abs(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1))), 8.0)
             (edge,) = segments(region)
             self.assertEqual(len(edge), 3)
 
-    def test_a_bounded_set_has_a_closed_edge_and_the_safe_face_a_hole(self):
+    def test_a_bounded_set_has_a_closed_edge(self):
         P = cora.sets.Polytope
         T = cora.Tensor
         square = P(T([[1.0, 0.0], [-1.0, 0.0], [0.0, 1.0], [0.0, -1.0]]), T([1.0, 1.0, 1.0, 1.0]))
         self.ax.set_xlim(-2.0, 2.0)
         self.ax.set_ylim(-2.0, 2.0)
         safe = cora.plotting.plot(cora.specification.Specification.safe_set(square), ax=self.ax)
-        # the edge is one closed loop; the face is the box with the square cut out
+        # the edge is one closed loop around the square
         (loop,) = segments(safe)
         self.assertEqual(loop[0].tolist(), loop[-1].tolist())
-        from matplotlib.path import Path
-        self.assertEqual(int((safe.face.get_path().codes == Path.MOVETO).sum()), 2)
+        self.assertEqual(len(loop), 5)
 
     def test_another_set_is_drawn_as_itself_in_the_style(self):
         # a zonotope as an unsafe set: its own plot, opaque red, no region

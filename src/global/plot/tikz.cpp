@@ -4,7 +4,7 @@
 // \begin{tikzpicture}, one named style per region, which its face and its edge both use; the face
 // is cut well beyond the axes, so that pgfplots clips it, and the edge lies on the rows only. With
 // external_data a single figure writes tables of its coordinates, and a grid one file per cell
-// with the \addplot commands, which the groupplot \inputs.
+// with the \addplot commands, which the groupplot \inputs; its legend entries follow the \input.
 //
 // Syntax:
 //           std::string text = figure().tikz({.standalone = true});
@@ -39,9 +39,12 @@
 
 #include <algorithm>
 #include <array>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <map>
+#include <set>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -115,7 +118,13 @@ struct Writer {
     bool legend = false;                       // whether the figure being written shows its legend
     bool table_per_plot = false;               // whether each \addplot reads a .dat table
     std::map<std::string, int> style_counts{}; // the styles of each name so far, for unique names
-    std::ostringstream styles{};               // the \pgfplotsset entries of all regions
+    bool joint = false;                        // whether the legend entries of all cells are joined
+    std::vector<std::pair<std::string, std::string>> joint_entries{}; // (image options, label)
+    std::vector<std::string> joint_looks{}; // the look of each, which decides whether they merge
+    std::set<std::string> warned{};         // the labels that stand for several looks
+    bool split = false;                     // whether a cell is a file of its own (legend aside)
+    std::ostringstream entries{};           // the legend entries of that cell, for the group file
+    std::ostringstream styles{};            // the \pgfplotsset entries of all regions
 
     // The name of a new style of the region layer, which the styles block defines.
     std::string style(const Figure::Layer &l) {
@@ -123,6 +132,39 @@ struct Writer {
         styles << "  " << name << "/.style={draw=" << color(l.edge) << ", fill=" << color(l.face)
                << ", line width=" << aux_fixed(l.line_width, 3) << "pt},\n";
         return name;
+    }
+
+    // A legend entry: bound to the plot before it, or an image of its own (in a split cell).
+    void entry(std::ostringstream &out, const std::string &image, const std::string &look,
+               const std::string &label, bool bound) {
+        if (joint) {
+            add_joint(image, look, label);
+        } else if (!split && bound) {
+            out << "  \\addlegendentry{" << label << "}\n";
+        } else {
+            (split ? entries : out)
+                << "  \\addlegendimage{" << image << "}\n  \\addlegendentry{" << label << "}\n";
+        }
+    }
+
+    // A joint entry: merged if label and look are the same; else a second one, warned about once.
+    void add_joint(const std::string &image, const std::string &look, const std::string &label) {
+        bool other_look = false;
+        for (std::size_t i = 0; i < joint_entries.size(); ++i) {
+            if (joint_entries[i].second == label) {
+                other_look = other_look || joint_looks[i] != look;
+                if (joint_looks[i] == look) {
+                    return;
+                }
+            }
+        }
+        joint_entries.emplace_back(image, label);
+        joint_looks.push_back(look);
+        if (other_look && warned.insert(label).second) {
+            warn("CORA:plot", "legend: the label '" + label +
+                                  "' stands for different looks; give "
+                                  "them different labels");
+        }
     }
 
     // A color as pgfplots reads it: its name in cora-macs, or its RGB value.
@@ -238,7 +280,8 @@ void aux_addplot(std::ostringstream &out, Writer &w, const std::string &options,
     const std::string names = three ? "x y z" : "x y";
     const std::string jump = paths.size() > 1 ? ", unbounded coords=jump" : "";
     // pgfplots matches legend entries to plots by position: a plot without an entry is left out
-    const std::string opts = options + (w.legend && label.empty() ? ", forget plot" : "");
+    const std::string opts =
+        options + (w.legend && (label.empty() || w.split || w.joint) ? ", forget plot" : "");
     auto rows = [&](const std::string &separator) { // all coordinates, a jump between paths
         std::string text;
         for (std::size_t k = 0; k < paths.size(); ++k) {
@@ -277,7 +320,7 @@ void aux_addplot(std::ostringstream &out, Writer &w, const std::string &options,
         out << "    " << text.substr(0, text.size() - 4) << "  };\n";
     }
     if (w.legend && !label.empty()) {
-        out << "  \\addlegendentry{" << label << "}\n";
+        w.entry(out, options, options, label, true);
     }
 }
 
@@ -370,14 +413,16 @@ void aux_region_layer(std::ostringstream &out, Writer &w, const Figure::Layer &l
         aux_addplot(out, w, name + ", fill=none", edges, false, a, "");
     }
     if (w.legend && !l.label.empty()) {
-        out << "  \\addlegendimage{" << name << ", area legend}\n  \\addlegendentry{" << l.label
-            << "}\n";
+        w.entry(out, name + ", area legend",
+                "region " + w.color(l.edge) + " " + w.color(l.face) + " " +
+                    aux_fixed(l.line_width, 3),
+                l.label, false);
     }
 }
 
 // All layers of a figure, stacked by zorder.
 void aux_layers(std::ostringstream &out, Writer &w, const Figure &fig, const Axes &a) {
-    w.legend = fig.legend_on;
+    w.legend = fig.legend_on || w.joint;
     std::vector<const Figure::Layer *> stacked;
     for (const Figure::Layer &l : fig.layers()) {
         stacked.push_back(&l);
@@ -441,7 +486,8 @@ std::string aux_legend_pos(const Figure &fig, const Axes &a) {
 }
 
 // The options of one axes: its texts, its limits, and what a group shares.
-std::string aux_axis_options(const Figure &fig, const Axes &a, bool x_label, bool y_label) {
+std::string aux_axis_options(const Figure &fig, const Axes &a, bool x_label, bool y_label,
+                             bool joint, const std::string &legend_options) {
     std::vector<std::string> o;
     if (!fig.title.empty()) {
         o.push_back("title={" + fig.title + "}");
@@ -464,12 +510,16 @@ std::string aux_axis_options(const Figure &fig, const Axes &a, bool x_label, boo
     } else if (fig.equal_axes) {
         o.emplace_back("axis equal image");
     }
-    if (const std::string pos = aux_legend_pos(fig, a); !pos.empty()) {
+    // the legend of the axes in a free corner, unless the group has a joint one
+    if (const std::string pos = aux_legend_pos(fig, a); !pos.empty() && !joint) {
         o.push_back(pos);
     }
     // labels left-aligned, as matplotlib and the SVG export do (pgfplots centres them)
-    if (fig.legend_on) {
+    if (fig.legend_on && !joint) {
         o.emplace_back("legend cell align=left");
+    }
+    if (!legend_options.empty()) {
+        o.push_back(legend_options);
     }
     std::string text;
     for (const std::string &s : o) {
@@ -500,9 +550,38 @@ std::string aux_preamble(const Writer &w, bool groups) {
 
 // Documents ---------------------------------------------------------------------------------------
 
+// Legends -----------------------------------------------------------------------------------------
+
+// The name of the joint legend of a group: letters and digits of the file's name, then "legend".
+std::string aux_legend_name(const std::string &prefix) {
+    std::string name;
+    for (char ch : prefix.substr(prefix.find_last_of("/\\") + 1)) {
+        if (std::isalnum(static_cast<unsigned char>(ch)) != 0) {
+            name += ch;
+        }
+    }
+    return name + "legend";
+}
+
+// The columns of the joint legend that fit the group (an entry: 1.2cm and 0.17cm per character).
+int aux_legend_columns(const std::vector<std::pair<std::string, std::string>> &entries, int cols,
+                       const std::string &width) {
+    double cell = 5;
+    if (width.size() > 2 && width.compare(width.size() - 2, 2, "cm") == 0) {
+        cell = std::strtod(width.c_str(), nullptr);
+    }
+    double longest = 0;
+    for (const auto &e : entries) {
+        longest = std::max(longest, 1.2 + 0.17 * static_cast<double>(e.second.size()));
+    }
+    const int fit = static_cast<int>(cell * cols / longest);
+    return std::clamp(fit, 1, std::min(4, static_cast<int>(entries.size())));
+}
+
 // A grid of figures (or one) as a tikzpicture, and as a document if asked.
 std::string aux_tikz(const std::vector<const Figure *> &figures, int rows, int cols, bool share_x,
-                     bool share_y, const TikzOptions &options, const std::string &table_prefix,
+                     bool share_y, bool joint_legend, const TikzOptions &options,
+                     const std::string &table_prefix,
                      std::vector<std::pair<std::string, std::string>> *tables) {
     if (options.external_data && !tables) {
         CORA_FAIL(Error::wrong_value, "tikz: external_data writes tables, so use save_tikz; tikz "
@@ -551,31 +630,66 @@ std::string aux_tikz(const std::vector<const Figure *> &figures, int rows, int c
         body << "\n  },\n";
         body << size << "]\n";
     }
+    // The layers of each cell, with the legend entries that the group file takes over.
+    w.joint =
+        group && joint_legend &&
+        std::any_of(figures.begin(), figures.end(), [](const Figure *f) { return f->legend_on; });
+    std::vector<std::string> cells, entries;
+    for (std::size_t k = 0; k < figures.size(); ++k) {
+        std::ostringstream cell;
+        w.split = group && options.external_data;
+        aux_layers(cell, w, *figures[k], aux_axes(limits[k]));
+        cells.push_back(cell.str());
+        entries.push_back(w.entries.str());
+        w.entries.str("");
+    }
+    // The joint legend, named after the file, with the first axes of the group holding it.
+    const std::string legend_name = aux_legend_name(table_prefix);
+    const int columns = w.joint ? aux_legend_columns(w.joint_entries, cols, options.width) : 0;
+    const std::string legend_options = "  legend to name=" + legend_name +
+                                       ", legend columns=" + std::to_string(columns) +
+                                       ", legend cell align=left";
     // Each figure is an axes of a single picture, or the next one of the group.
     for (std::size_t k = 0; k < figures.size(); ++k) {
         const Figure &fig = *figures[k];
         const int r = static_cast<int>(k) / cols, c = static_cast<int>(k) % cols;
         const Axes a = aux_axes(limits[k]);
+        const bool holds_legend = w.joint && k == 0;
         const std::string opts =
-            aux_axis_options(fig, a, !share_x || r == rows - 1, !share_y || c == 0);
+            aux_axis_options(fig, a, !share_x || r == rows - 1, !share_y || c == 0, w.joint,
+                             holds_legend ? legend_options : "");
         if (group) {
             body << "\\nextgroupplot[\n" << opts << "]\n";
         } else {
             body << "\\begin{axis}[\n" << size << opts << "]\n";
         }
         // A cell of a group with external data is a file of its own, which the group inputs.
-        std::ostringstream cell;
-        aux_layers(cell, w, fig, a);
         if (group && options.external_data) {
             const std::string file =
                 table_prefix + "_" + std::to_string(r) + "_" + std::to_string(c) + ".tex";
-            tables->emplace_back(file, cell.str());
-            body << "  \\input{" << file << "}\n";
+            tables->emplace_back(file, cells[k]);
+            body << "  \\input{" << file << "}\n" << entries[k];
         } else {
-            body << cell.str();
+            body << cells[k];
+        }
+        // the entries of the joint legend stand in the axes that holds it
+        for (const auto &[image, label] : w.joint_entries) {
+            if (holds_legend) {
+                body << "  \\addlegendimage{" << image << "}\n  \\addlegendentry{" << label
+                     << "}\n";
+            }
         }
     }
-    body << (group ? "\\end{groupplot}\n" : "\\end{axis}\n") << "\\end{tikzpicture}\n";
+    body << (group ? "\\end{groupplot}\n" : "\\end{axis}\n");
+    // the joint legend: a node centred below the group
+    if (w.joint) {
+        const std::string last = "group c" + std::to_string(cols) + "r" + std::to_string(rows);
+        body << "\\path (group c1r" << rows << ".south west) -- (" << last
+             << ".south east) coordinate[midway] (jointlegend);\n"
+             << "\\node[anchor=north] at ([yshift=-1.5cm]jointlegend) {\\ref{" << legend_name
+             << "}};\n";
+    }
+    body << "\\end{tikzpicture}\n";
     // The picture opens with the styles of all its regions, in one block.
     const std::string styles = w.styles.str();
     std::string picture = "\\begin{tikzpicture}\n";
@@ -625,7 +739,7 @@ std::vector<const Figure *> aux_pointers(const std::vector<Figure> &cells) {
 // One figure is a picture of one axes.
 std::string Figure::tikz(const TikzOptions &options) const {
     // 1. the picture
-    return aux_tikz({this}, 1, 1, false, false, options, "", nullptr);
+    return aux_tikz({this}, 1, 1, false, false, false, options, "", nullptr);
 }
 
 // With the tables of its coordinates if the options ask for them.
@@ -633,7 +747,8 @@ void Figure::save_tikz(const std::string &path, const TikzOptions &options) cons
     // 1. the tables of the coordinates
     std::vector<std::pair<std::string, std::string>> tables;
     // 2. the picture, which refers to the tables
-    const std::string text = aux_tikz({this}, 1, 1, false, false, options, aux_stem(path), &tables);
+    const std::string text =
+        aux_tikz({this}, 1, 1, false, false, false, options, aux_stem(path), &tables);
     // 3. the files
     aux_save(path, "Figure::save_tikz", text, tables);
 }
@@ -643,7 +758,7 @@ std::string FigureGrid::tikz(const TikzOptions &options) const {
     // 1. the cells
     const std::vector<const Figure *> figures = aux_pointers(cells_);
     // 2. the picture
-    return aux_tikz(figures, rows_, cols_, share_x, share_y, options, "", nullptr);
+    return aux_tikz(figures, rows_, cols_, share_x, share_y, joint_legend, options, "", nullptr);
 }
 
 // The same with the tables.
@@ -653,8 +768,8 @@ void FigureGrid::save_tikz(const std::string &path, const TikzOptions &options) 
     // 2. the tables of the coordinates
     std::vector<std::pair<std::string, std::string>> tables;
     // 3. the picture, which refers to the tables
-    const std::string text =
-        aux_tikz(figures, rows_, cols_, share_x, share_y, options, aux_stem(path), &tables);
+    const std::string text = aux_tikz(figures, rows_, cols_, share_x, share_y, joint_legend,
+                                      options, aux_stem(path), &tables);
     // 4. the files
     aux_save(path, "FigureGrid::save_tikz", text, tables);
 }

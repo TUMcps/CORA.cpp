@@ -2,12 +2,11 @@
 //
 // renderers
 //
-// A region is the polytope of an unsafe set (shaded: the set) or of a safe set or an invariant
-// (shaded: what lies outside). Its face is cut to the axes and has no edge; its edge lies on the
-// rows of the polytope only, never on the box of the axes. The table of the style (red for an
-// unsafe set, green for a safe one, the light fill where the set is unbounded) is checked on the
-// layers, and the TikZ and SVG text for one named style per region, the styles in one block, and
-// the files of a group.
+// A region is the polytope of a specification. Its face is cut to the axes and has no edge; its
+// edge lies on the rows of the polytope only, never on the box of the axes. The table of the style
+// (red for an unsafe set, green for a safe one, the light fill where the set is unbounded) is
+// checked on the layers, and the TikZ and SVG text for one named style per region, the styles in
+// one block, and the files of a group.
 
 // Authors:       Claude Sonnet 5.5
 // Written:       09-December-2026
@@ -85,10 +84,10 @@ double area(const std::vector<Outline> &polygons) {
     return sum;
 }
 
-// The layer of a region of the rows {(a, b)}, shaded as the sign says.
-Figure::Layer region(std::vector<Figure::Row> rows, double sign) {
+// The layer of a region of the rows {(a, b)}, as the set.
+Figure::Layer region(std::vector<Figure::Row> rows) {
     Figure fig;
-    return fig.add_region(std::move(rows), sign, Color(1, 0, 0), Color(1, 0.5, 0.5), "", "unsafe");
+    return fig.add_region(std::move(rows), Color(1, 0, 0), Color(1, 0.5, 0.5), "", "unsafe");
 }
 
 const std::vector<Figure::Row> wedge = {{{1, 1}, 1}, {{1, -1}, 1}};
@@ -106,59 +105,48 @@ bool on_line(const Outline &points, Point a, double b) {
 
 // A halfspace is cut to the box, and its edge is the line only, not the box around.
 void a_halfspace_has_an_edge_on_its_row_only() {
-    const Figure::RegionShape s = Figure::region_shape(region({{{1, 0}, 1}}, -1), -2, 2, -2, 2);
+    const Figure::RegionShape s = Figure::region_shape(region({{{1, 0}, 1}}), -2, 2, -2, 2);
     check(s.faces.size() == 1 && close(area(s.faces), 12), "halfspace: the face is x <= 1");
     check(s.lines.size() == 1 && s.lines[0].size() == 2 && on_line(s.lines[0], {1, 0}, 1),
           "halfspace: the edge is the row's line");
     check(s.loops.empty(), "halfspace: no closed edge");
-    // the other side is the complement
-    const Figure::RegionShape t = Figure::region_shape(region({{{1, 0}, 1}}, 1), -2, 2, -2, 2);
-    check(close(area(t.faces), 4) && t.lines.size() == 1, "halfspace: the complement, same edge");
 }
 
-// An unsafe set is the intersection of its rows, a safe set the union of the outsides.
+// The set is the intersection of its rows, not the union of the halfspaces.
 void a_wedge_is_an_intersection() {
-    const Figure::RegionShape s = Figure::region_shape(region(wedge, -1), -2, 2, -2, 2);
+    const Figure::RegionShape s = Figure::region_shape(region(wedge), -2, 2, -2, 2);
     check(s.faces.size() == 1 && close(area(s.faces), 8), "wedge: the face is the intersection");
     check(s.lines.size() == 1 && s.lines[0].size() == 3, "wedge: one edge through the apex");
     check(close(s.lines[0][1][0], 1) && close(s.lines[0][1][1], 0), "wedge: the apex is in it");
-    const Figure::RegionShape t = Figure::region_shape(region(wedge, 1), -2, 2, -2, 2);
-    check(close(area(t.faces), 8), "wedge: the safe face is what lies outside");
-    check(t.lines.size() == 1 && t.lines[0].size() == 3, "wedge: and its edge is the same");
 }
 
-// A set inside the box has a closed edge; the box cut off it is the hole of the safe face.
+// A set inside the box has a closed edge.
 void a_bounded_set_has_a_closed_edge() {
-    const Figure::RegionShape s = Figure::region_shape(region(square, -1), -2, 2, -2, 2);
+    const Figure::RegionShape s = Figure::region_shape(region(square), -2, 2, -2, 2);
     check(s.faces.size() == 1 && close(area(s.faces), 4), "square: the face");
     check(s.loops.size() == 1 && s.loops[0].size() == 4 && s.lines.empty(), "square: closed edge");
-    const Figure::RegionShape t = Figure::region_shape(region(square, 1), -2, 2, -2, 2);
-    check(t.faces.size() == 2 && close(area(t.faces), 12), "square: the safe face has a hole");
-    check(t.loops.size() == 1, "square: its edge is the same loop");
 }
 
 // Sets that miss the box, fill it, or have a row without a normal.
 void the_set_may_miss_or_fill_the_box() {
-    const Figure::RegionShape out = Figure::region_shape(region({{{1, 0}, -5}}, -1), -2, 2, -2, 2);
+    const Figure::RegionShape out = Figure::region_shape(region({{{1, 0}, -5}}), -2, 2, -2, 2);
     check(out.faces.empty() && out.lines.empty() && out.loops.empty(), "outside: nothing");
-    const Figure::RegionShape all = Figure::region_shape(region({{{1, 0}, -5}}, 1), -2, 2, -2, 2);
-    check(close(area(all.faces), 16) && all.lines.empty(), "outside, safe: the whole box");
-    const Figure::RegionShape in = Figure::region_shape(region({{{1, 0}, 5}}, -1), -2, 2, -2, 2);
+    const Figure::RegionShape in = Figure::region_shape(region({{{1, 0}, 5}}), -2, 2, -2, 2);
     check(close(area(in.faces), 16) && in.lines.empty() && in.loops.empty(),
           "containing the box: no edge on the box");
-    const Figure::RegionShape none = Figure::region_shape(region({{{0, 0}, 1}}, -1), -2, 2, -2, 2);
+    const Figure::RegionShape none = Figure::region_shape(region({{{0, 0}, 1}}), -2, 2, -2, 2);
     check(close(area(none.faces), 16) && none.lines.empty() && none.loops.empty(),
           "a row without a normal cuts nothing and has no edge");
-    const Figure::RegionShape point = Figure::region_shape(region({}, -1), -2, 2, -2, 2);
+    const Figure::RegionShape point = Figure::region_shape(region({}), -2, 2, -2, 2);
     check(close(area(point.faces), 16), "no rows: the whole box");
 }
 
 // A row that is a corner of the box leaves no edge of length zero.
 void an_edge_through_a_corner_has_no_repeated_point() {
-    const Figure::RegionShape s = Figure::region_shape(region({{{1, 1}, 4}}, -1), -2, 2, -2, 2);
+    const Figure::RegionShape s = Figure::region_shape(region({{{1, 1}, 4}}), -2, 2, -2, 2);
     check(s.lines.empty() || s.lines[0].size() == 2, "a row through a corner of the box");
     const Figure::RegionShape t =
-        Figure::region_shape(region({{{1, 1}, 0}, {{-1, -1}, 0}}, -1), -2, 2, -2, 2);
+        Figure::region_shape(region({{{1, 1}, 0}, {{-1, -1}, 0}}), -2, 2, -2, 2);
     check(t.lines.size() <= 1 && t.loops.size() <= 1, "two rows on one line: a strip of no area");
 }
 
@@ -178,7 +166,7 @@ void the_style_table_holds() {
     };
     // the four rows of the table
     Figure::Layer l = first(Specification::unsafe_set(wall));
-    check(l.kind == Figure::Kind::region && l.sign < 0 && l.style == "unsafe", "unsafe: a region");
+    check(l.kind == Figure::Kind::region && l.style == "unsafe", "unsafe: a region");
     check(l.edge.hex() == cora_color("CORA:unsafe").hex() &&
               l.face.hex() == cora_color("CORA:unsafeLight").hex(),
           "unsafe, unbounded: red edge, light red face");
@@ -187,7 +175,7 @@ void the_style_table_holds() {
               l.face.hex() == cora_color("CORA:unsafe").hex(),
           "unsafe, bounded: red face");
     l = first(Specification::safe_set(wall));
-    check(l.sign > 0 && l.style == "safe" && l.edge.hex() == cora_color("CORA:safe").hex() &&
+    check(l.style == "safe" && l.edge.hex() == cora_color("CORA:safe").hex() &&
               l.face.hex() == cora_color("CORA:safeLight").hex(),
           "safe, unbounded: green edge, light green face");
     l = first(Specification::safe_set(box));
@@ -326,7 +314,7 @@ void styles_are_unique_and_may_be_rgb() {
     check(has(rgb, "unsafe1/.style={draw={rgb,1:red,0.9451;green,0.5529;blue,0.5686}, fill={rgb,"),
           "explicit colors");
     const std::string standalone = grid.tikz({.standalone = true});
-    check(has(standalone, "\\definecolor{CORAcolorUnsafeLight}{rgb}{0.9059,0.7373,0.7373}"),
+    check(has(standalone, "\\definecolor{CORAcolorUnsafeLight}{rgb}{0.9882,0.9098,0.9137}"),
           "the one value of unsafeLight");
 }
 
@@ -348,9 +336,12 @@ void an_empty_region_has_a_style_only() {
 // A group with external data writes a file per cell, which the group inputs.
 void a_group_writes_a_file_per_cell() {
     FigureGrid grid(1, 2);
-    plot(grid.at(0, 0), Specification::unsafe_set(test::halfspace(test::column({1, 0}), 1)),
-         {0, 1});
-    plot(grid.at(0, 1), Specification::safe_set(test::halfspace(test::column({0, 1}), 1)), {0, 1});
+    plot(grid.at(0, 0), Specification::unsafe_set(test::halfspace(test::column({1, 0}), 1)), {0, 1},
+         {.label = "wall"});
+    plot(grid.at(0, 1), Specification::safe_set(test::halfspace(test::column({0, 1}), 1)), {0, 1},
+         {.label = "floor"});
+    grid.at(0, 0).legend();
+    grid.at(0, 1).legend();
     const std::string path = "test_plot_region_group.tikz";
     grid.save_tikz(path, {.external_data = true});
     const std::string text = read(path);
@@ -363,6 +354,37 @@ void a_group_writes_a_file_per_cell() {
     const std::string cell = read("test_plot_region_group_0_1.tex");
     check(has(cell, "\\addplot[safe1, draw=none") && has(cell, "coordinates") && !has(cell, ".dat"),
           "a cell has its plots with their coordinates");
+    // the general file has every cell's axis options, the cell files only data
+    check(count(text, "xmin=") == 2 && count(text, "xmax=") == 2 && count(text, "ymin=") == 2 &&
+              count(text, "ymax=") == 2 && count(text, "\\nextgroupplot[") == 2,
+          "the general file has the limits of each cell");
+    for (const char *file : {"test_plot_region_group_0_0.tex", "test_plot_region_group_0_1.tex"}) {
+        const std::string data = read(file);
+        check(!has(data, "xmin") && !has(data, "ymax") && !has(data, "xlabel") &&
+                  !has(data, "legend") && !has(data, "nextgroupplot"),
+              std::string(file) + ": no axis options and no legend commands");
+    }
+    // the joint legend: its entries stand in the first axes, and a node below the group refers it
+    const std::string name = "testplotregiongrouplegend";
+    const std::size_t first = text.find("\\input{test_plot_region_group_0_0.tex}"),
+                      second = text.find("\\input{test_plot_region_group_0_1.tex}");
+    check(has(text, "legend to name=" + name + ", legend columns=2") &&
+              has(text, "\\ref{" + name + "}") && count(text, "\\addlegendentry") == 2,
+          "one joint legend with two columns");
+    check(second > text.find("\\addlegendentry{floor}") &&
+              text.find("\\addlegendentry{wall}") < text.find("\\addlegendentry{floor}") &&
+              first < text.find("\\addlegendimage{unsafe1, area legend}"),
+          "its entries follow the input of the first cell, in the order they appear");
+    check(text.find("\\ref{") > text.find("\\end{groupplot}") && !has(text, "legend pos"),
+          "the node is below the group, and no axes has a legend of its own");
+    // per-axes legends: each cell's entries follow its input
+    grid.joint_legend = false;
+    grid.save_tikz(path, {.external_data = true});
+    const std::string each = read(path);
+    check(!has(each, "legend to name") && count(each, "\\addlegendentry") == 2 &&
+              each.find("\\input{test_plot_region_group_0_1.tex}") <
+                  each.find("\\addlegendentry{floor}"),
+          "joint_legend off: an entry after the input of its cell");
     std::remove(path.c_str());
     std::remove("test_plot_region_group_0_0.tex");
     std::remove("test_plot_region_group_0_1.tex");
@@ -374,6 +396,41 @@ void a_group_writes_a_file_per_cell() {
         std::remove(("test_plot_region_group_" + std::to_string(k) + ".dat").c_str());
     }
     std::remove(path.c_str());
+}
+
+// Two cells with the same label share one entry, whose image is that of the first.
+void a_joint_legend_names_each_label_once() {
+    FigureGrid grid(2, 2);
+    for (int k = 0; k < 4; ++k) {
+        plot(grid.at(k / 2, k % 2),
+             Specification::unsafe_set(test::halfspace(test::column({1, 0}), k)), {0, 1},
+             {.label = k == 3 ? "other" : "wall"});
+        grid.at(k / 2, k % 2).legend(k == 0);
+    }
+    const std::string text = grid.tikz();
+    check(count(text, "\\addlegendentry") == 2 && has(text, "\\addlegendentry{other}") &&
+              has(text, "legend to name=legend, legend columns=2"),
+          "each label once, even where the legend of the cell is off");
+    check(count(text, "legend to name") == 1 && count(text, "\\ref{legend}") == 1, "one legend");
+    check(count(text, "forget plot") == 8, "no region plot has an entry of its own");
+}
+
+// The same label with another look keeps both entries and warns once.
+void a_label_with_two_looks_is_warned_about() {
+    FigureGrid grid(1, 2);
+    plot(grid.at(0, 0), Specification::unsafe_set(test::halfspace(test::column({1, 0}), 0)), {0, 1},
+         {.label = "set"});
+    plot(grid.at(0, 1), Specification::safe_set(test::halfspace(test::column({1, 0}), 0)), {0, 1},
+         {.label = "set"});
+    grid.at(0, 0).legend();
+    std::vector<std::string> warnings;
+    const WarningHandler previous = set_warning_handler(
+        [&](const std::string &, const std::string &message) { warnings.push_back(message); });
+    const std::string text = grid.tikz();
+    set_warning_handler(previous);
+    check(count(text, "\\addlegendentry{set}") == 2, "both looks keep their entry");
+    check(warnings.size() == 1 && has(warnings[0], "'set' stands for different looks"),
+          "one warning");
 }
 
 // SVG: one group holds the colors; the face has no stroke and the edge no fill.
@@ -394,16 +451,6 @@ void the_svg_draws_face_and_edge_apart() {
     Figure empty;
     plot(empty, Specification::unsafe_set(test::halfspace(test::column({1, 0}), -1000)), {0, 1});
     check(!has(empty.svg(), "<g fill"), "no group for an empty region");
-    // the safe region of a bounded set: the hole is one path with two loops
-    Figure hole;
-    plot(hole, Zonotope(test::vec({0, 0}), Tensor({{3, 0}, {0, 3}})), {0, 1});
-    plot(hole,
-         Specification::safe_set(test::polytope({{test::column({1, 0}), 1},
-                                                 {test::column({-1, 0}), 1},
-                                                 {test::column({0, 1}), 1},
-                                                 {test::column({0, -1}), 1}})),
-         {0, 1});
-    check(count(hole.svg(), "Z M") >= 1, "the outside of a square: outer outline and hole");
 }
 
 // The layers of a region as a wrapper takes them out.
@@ -414,7 +461,7 @@ void the_layer_has_the_rows() {
              test::polytope({{test::column({1, 1}), 1.5}, {test::column({1, -1}), 1.5}})),
          {0, 1});
     const Figure::Layer &l = fig.layers().at(0);
-    check(l.rows.size() == 2 && close(l.rows[0].b, 1.5) && close(l.rows[1].a[1], -1) && l.sign < 0,
+    check(l.rows.size() == 2 && close(l.rows[0].b, 1.5) && close(l.rows[1].a[1], -1),
           "the rows and the shaded side");
 }
 
@@ -429,6 +476,7 @@ int main() {
     a_bounded_set_has_a_closed_edge();
     the_set_may_miss_or_fill_the_box();
     an_edge_through_a_corner_has_no_repeated_point();
+    // the rest on every backend
     test::for_each_backend([](const std::string &) {
         the_style_table_holds();
         rows_of_other_dimensions_do_not_bound();
@@ -439,7 +487,10 @@ int main() {
         the_tikz_edge_lies_on_the_row_only();
         styles_are_unique_and_may_be_rgb();
         an_empty_region_has_a_style_only();
+        // the joint legend and the group files
         a_group_writes_a_file_per_cell();
+        a_joint_legend_names_each_label_once();
+        a_label_with_two_looks_is_warned_about();
         the_svg_draws_face_and_edge_apart();
     });
     return test::finish("plot region");

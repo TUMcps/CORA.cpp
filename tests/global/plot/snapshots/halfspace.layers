@@ -1,6 +1,6 @@
 dimension 2
 polygons edge #0072bd face #0072bd filled 1 alpha 0.2 width 1 zorder 3 label ''
   polygon -1 -1 1 -1 1 1 -1 1
-region edge #f18d91 face #e7bcbc filled 0 alpha 1 width 1.2 zorder 0 label 'unsafe set'
-  style unsafe sign -1
+region edge #f18d91 face #fce8e9 filled 0 alpha 1 width 1.2 zorder 0 label 'unsafe set'
+  style unsafe
   row 1 0 0.5

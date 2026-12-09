@@ -1,12 +1,10 @@
   \addplot[safe1, draw=none, forget plot] coordinates {
-    (12.1,-11.1) (12.1,12.1) (-11.1,12.1) (1,0)
-    (-11.1,-12.1) (12.1,-12.1) (12.1,-11.1)
+    (-12.1,-12.1) (-11.1,-12.1) (1,0) (-11.1,12.1)
+    (-12.1,12.1) (-12.1,-12.1)
   };
   \addplot[safe1, fill=none, forget plot] coordinates {
     (-11.1,-12.1) (1,0) (-11.1,12.1)
   };
-  \addlegendimage{safe1, area legend}
-  \addlegendentry{safe}
   \addplot[plot filled=CORAcolorBlue, forget plot] coordinates {
     (-1,-1) (1,-1) (1,1) (-1,1)
     (-1,-1)

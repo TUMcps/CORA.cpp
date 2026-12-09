@@ -23,7 +23,7 @@ Syntax:
 Inputs:
           obj - what is drawn, by its type: a ReachSet of LinearSys/NonlinearSys.reach, a Zonotope
             or an Interval (filled, in the next default color), a Trajectory from simulate, points
-            from rand_point (N, n), or a Specification (a polytope as the region it forbids, in red
+            from rand_point (N, n), or a Specification (the set, a polytope as a region; red
             for an unsafe set and green for a safe set; another set as itself); plot_rand_point
             takes a set
           dims - the one, two or three dimensions to show (default (0, 1)); three need axes of
@@ -235,7 +235,7 @@ def _region_class():
         def attach(self, ax, layer):
             """Puts the artists on the axes, and keeps them to the limits from now on."""
             self.face, self.edge = self
-            self.ax, self.rows, self.sign = ax, layer["rows"], layer["sign"]
+            self.ax, self.rows = ax, layer["rows"]
             ax.add_artist(self.face)
             ax.add_collection(self.edge, autolim=False)
             ax.add_container(self)
@@ -247,7 +247,7 @@ def _region_class():
             """The face and the edge cut to the limits of the axes now."""
             x0, x1 = sorted(self.ax.get_xlim())
             y0, y1 = sorted(self.ax.get_ylim())
-            faces, edges = Figure.region_shape(self.rows, self.sign, x0, x1, y0, y1)
+            faces, edges = Figure.region_shape(self.rows, x0, x1, y0, y1)
             self.face.set_path(_compound_path(faces))
             self.edge.set_segments(edges)
 

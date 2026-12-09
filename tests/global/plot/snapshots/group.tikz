@@ -18,8 +18,7 @@
   xmin=-0.05, xmax=1.16399,
   ymin=-0.95818, ymax=0.17148,
   axis equal image,
-  legend pos=north west,
-  legend cell align=left,
+    legend to name=legend, legend columns=2, legend cell align=left,
 ]
   \addplot[unsafe1, draw=none, forget plot] coordinates {
     (1.1,-6.60649) (7.23396,-6.60649) (7.23396,5.81979) (1.1,5.81979)
@@ -28,9 +27,7 @@
   \addplot[unsafe1, fill=none, forget plot] coordinates {
     (1.1,5.81979) (1.1,-6.60649)
   };
-  \addlegendimage{unsafe1, area legend}
-  \addlegendentry{unsafe}
-  \addplot[draw=CORAcolorReachSet, fill=CORAcolorReachSet, area legend] coordinates {
+  \addplot[draw=CORAcolorReachSet, fill=CORAcolorReachSet, area legend, forget plot] coordinates {
     (1.05637,-0.31635) (1.06232,-0.31587) (1.1056,-0.10167) (1.12507,0.09658)
     (1.10512,0.10066) (0.90325,0.12013) (0.85983,-0.09455) (0.85477,-0.14556)
     (0.80717,-0.25827) (0.79234,-0.30639) (0.72471,-0.40538) (0.70093,-0.44903)
@@ -40,18 +37,24 @@
     (0.81647,-0.67737) (0.82242,-0.67737) (0.93924,-0.50644) (0.95321,-0.51075)
     (0.95921,-0.51075) (1.0419,-0.31491) (1.05637,-0.31635)
   };
-  \addlegendentry{reachable set}
-  \addplot[draw=CORAcolorSimulations, fill=CORAcolorInitialSet, area legend] coordinates {
+  \addplot[draw=CORAcolorSimulations, fill=CORAcolorInitialSet, area legend, forget plot] coordinates {
     (0.9,-0.1) (1.1,-0.1) (1.1,0.1) (0.9,0.1)
     (0.9,-0.1)
   };
+  \addlegendimage{unsafe1, area legend}
+  \addlegendentry{unsafe}
+  \addlegendimage{draw=CORAcolorReachSet, fill=CORAcolorReachSet, area legend}
+  \addlegendentry{reachable set}
+  \addlegendimage{draw=CORAcolorSimulations, fill=CORAcolorInitialSet, area legend}
   \addlegendentry{initial set}
+  \addlegendimage{draw=CORAcolorSimulations, line width=0.32pt}
+  \addlegendentry{simulation}
 \nextgroupplot[
   ylabel={$x_1$},
   xmin=-0.05, xmax=1.16399,
   ymin=0.307655, ymax=1.163994,
 ]
-  \addplot[draw=CORAcolorReachSet, fill=CORAcolorReachSet] coordinates {
+  \addplot[draw=CORAcolorReachSet, fill=CORAcolorReachSet, forget plot] coordinates {
     (0,0.840358) (0.2,0.840358) (0.2,0.750281) (0.4,0.750281)
     (0.4,0.634122) (0.6,0.634122) (0.6,0.49749) (0.8,0.49749)
     (0.8,0.346579) (1,0.346579) (1,0.787532) (0.8,0.787532)
@@ -65,7 +68,7 @@
   xmin=-0.05, xmax=1.16399,
   ymin=-0.95818, ymax=0.17148,
 ]
-  \addplot[draw=CORAcolorReachSet, fill=CORAcolorReachSet] coordinates {
+  \addplot[draw=CORAcolorReachSet, fill=CORAcolorReachSet, forget plot] coordinates {
     (0,-0.31635) (0.2,-0.31635) (0.2,-0.51075) (0.4,-0.51075)
     (0.4,-0.67737) (0.6,-0.67737) (0.6,-0.81071) (0.8,-0.81071)
     (0.8,-0.90683) (1,-0.90683) (1,-0.52088) (0.8,-0.52088)
@@ -78,12 +81,12 @@
   ylabel={$x_1$},
   xmin=-0.05, xmax=1.16399,
   ymin=0.46333, ymax=1.025556,
-  legend cell align=left,
 ]
-  \addplot[draw=CORAcolorSimulations, line width=0.32pt] coordinates {
+  \addplot[draw=CORAcolorSimulations, line width=0.32pt, forget plot] coordinates {
     (0,1) (0.2,0.96066) (0.4,0.884946) (0.6,0.777272)
     (0.8,0.643141) (1,0.488886)
   };
-  \addlegendentry{simulation}
 \end{groupplot}
+\path (group c1r2.south west) -- (group c2r2.south east) coordinate[midway] (jointlegend);
+\node[anchor=north] at ([yshift=-1.5cm]jointlegend) {\ref{legend}};
 \end{tikzpicture}

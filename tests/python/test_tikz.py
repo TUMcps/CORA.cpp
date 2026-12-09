@@ -160,6 +160,7 @@ class Tikz(unittest.TestCase):
         cora.plotting.plot(self.X0, ax=fig[0, 0])
         cora.plotting.plot(cora.specification.Specification.unsafe_set(wall), ax=fig[0, 0], label="wall")
         cora.plotting.plot(cora.specification.Specification.safe_set(wall), ax=fig[0, 1])
+        # the second axes shows a safe set
         fig[0, 0].legend()
         text = fig.tikz()
         self.assertEqual(text.count("\\pgfplotsset{"), 1)
@@ -168,6 +169,45 @@ class Tikz(unittest.TestCase):
         self.assertIn("\\addplot[unsafe1, draw=none", text)
         self.assertIn("\\addplot[unsafe1, fill=none", text)
         self.assertIn("\\addlegendimage{unsafe1, area legend}", text)
+
+    def two_walls(self, second_unsafe=True):
+        fig = cora.plotting.subplots(1, 2)
+        wall = cora.sets.Polytope(cora.Tensor([[1.0, 0.0]]), cora.Tensor([1.0]))
+        spec = cora.specification.Specification
+        cora.plotting.plot(spec.unsafe_set(wall), ax=fig[0, 0], label="wall")
+        cora.plotting.plot(spec.unsafe_set(wall) if second_unsafe else spec.safe_set(wall),
+                           ax=fig[0, 1], label="wall")
+        return fig
+
+    def test_a_group_has_one_joint_legend_below_it(self):
+        # the label of both axes once, in one legend of the figure, none in the axes
+        fig = self.two_walls()
+        legend = fig.legend()
+        self.assertEqual([t.get_text() for t in legend.get_texts()], ["wall"])
+        self.assertEqual(fig.mpl.legends, [legend])
+        self.assertTrue(all(ax.get_legend() is None for ax in fig))
+        # TikZ: the entry in the general file, a node with its reference below the group
+        text = fig.tikz()
+        self.assertEqual(text.count("\\addlegendentry"), 1)
+        self.assertIn("legend to name=legend, legend columns=1", text)
+        self.assertGreater(text.index("\\ref{legend}"), text.index("\\end{groupplot}"))
+        self.assertNotIn("legend pos", text)
+
+    def test_legends_of_each_axes_can_be_kept(self):
+        fig = self.two_walls()
+        fig.legend(each=True)
+        self.assertTrue(all(ax.get_legend() is not None for ax in fig))
+        text = fig.tikz()
+        self.assertNotIn("legend to name", text)
+        self.assertEqual(text.count("\\addlegendentry"), 2)
+
+    def test_a_label_with_two_looks_keeps_both_entries_and_warns(self):
+        fig = self.two_walls(second_unsafe=False)
+        with self.assertWarns(UserWarning) as caught:
+            legend = fig.legend()
+        self.assertIn("'wall' stands for different looks", str(caught.warning))
+        self.assertEqual(len(legend.get_texts()), 2)
+        self.assertEqual(fig.tikz().count("\\addlegendentry"), 2)
 
     # a wrong option is described
     def test_a_wrong_option_is_described(self):

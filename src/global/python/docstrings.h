@@ -1165,6 +1165,12 @@ inline constexpr const char *FigureGrid_cols = "The number of columns.";
 // FigureGrid_height
 inline constexpr const char *FigureGrid_height = "The size of the whole drawing in pixels.";
 
+// FigureGrid_joint_legend
+inline constexpr const char *FigureGrid_joint_legend =
+    "With `joint_legend` (the default) the cells whose legend is on share one legend, centred "
+    "below the grid in TikZ and in the Python plot: the labels of all cells, each once, in "
+    "the order they appear. Without it every cell has its own legend. (SVG: always per cell.)";
+
 // FigureGrid_rows
 inline constexpr const char *FigureGrid_rows = "The number of rows.";
 

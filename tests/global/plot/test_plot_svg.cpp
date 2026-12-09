@@ -231,9 +231,9 @@ void a_specification_is_shaded_up_to_the_limits(const std::string &b) {
     figure().clear();
     plot(initial_set(), {0, 1});
     plot(Specification::safe_set(test::halfspace(test::column({1, 0}), 1.05)), {0, 1});
-    // a safe set shades the outside, in green
+    // a safe set is drawn in green
     check(has(figure().svg(), cora_color("CORA:safeLight").hex()),
-          b + ": a safe set shades the outside in the light green");
+          b + ": a safe set in the light green");
 }
 
 void trajectories_and_points(const std::string &b) {

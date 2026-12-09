@@ -46,7 +46,7 @@ inline std::string dump_layers(const cora::plotting::Figure &fig) {
             << l.line_width << " zorder " << l.zorder << " label '" << l.label << "'\n";
         // a region: its style, shaded side and rows
         if (l.kind == cora::plotting::Figure::Kind::region) {
-            out << "  style " << l.style << " sign " << l.sign << "\n";
+            out << "  style " << l.style << "\n";
             for (const cora::plotting::Figure::Row &r : l.rows) {
                 out << "  row " << r.a[0] << " " << r.a[1] << " " << r.b << "\n";
             }
