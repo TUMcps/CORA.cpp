@@ -1,10 +1,12 @@
 // test_plot_snapshots - the layers (geometry within a tolerance) and the TikZ text (exactly) of a
 //
-// zonotope, a reachable set over time, a 2 x 2 group of axes and a three-dimensional zonotope
+// zonotope, a reachable set over time, a 2 x 2 group of axes, a three-dimensional zonotope and the
+// regions of specifications (an unsafe halfspace, an unsafe wedge, a safe set of two rows, a 1 x 2
+// group of them), the regions in the single-file form and in the form with data files
 
-// Authors:       Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   18-November-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -21,6 +23,9 @@
 #include "spec_testing.h"
 #include "testing.h"
 
+#include <cstdio>
+#include <fstream>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -117,6 +122,93 @@ Figure three_dimensional_figure() {
     return fig;
 }
 
+// A figure of a box and a specification, with the limits of the box.
+Figure region_figure(const Specification &spec, const std::string &label) {
+    use_cora_colors("CORA:default");
+    Figure fig;
+    plot(fig, Zonotope(test::vec({0, 0}), Tensor({{1, 0}, {0, 1}})), {0, 1},
+         {.color = "CORA:blue"});
+    plot(fig, spec, {0, 1}, {.label = label});
+    fig.xlabel = "$x_1$";
+    fig.ylabel = "$x_2$";
+    fig.legend();
+    return fig;
+}
+
+// An unsafe halfspace, as a single figure.
+Figure halfspace_figure() {
+    return region_figure(Specification::unsafe_set(test::halfspace(test::column({1, 0}), 0.5)),
+                         "unsafe set");
+}
+
+// Two rows: an unsafe wedge, and the same rows as a safe set.
+const Specification wedge = Specification::unsafe_set(
+    test::polytope({{test::column({1, 1}), 1.0}, {test::column({1, -1}), 1.0}}));
+
+const Specification safe_wedge = Specification::safe_set(
+    test::polytope({{test::column({1, 1}), 1.0}, {test::column({1, -1}), 1.0}}));
+
+// One cell with the unsafe wedge, one with the safe set.
+FigureGrid region_group() {
+    FigureGrid grid(1, 2);
+    use_cora_colors("CORA:default");
+    for (int c = 0; c < 2; ++c) {
+        Figure &fig = grid.at(0, c);
+        plot(fig, Zonotope(test::vec({0, 0}), Tensor({{1, 0}, {0, 1}})), {0, 1},
+             {.color = "CORA:blue"});
+        plot(fig, c == 0 ? wedge : safe_wedge, {0, 1}, {.label = c == 0 ? "unsafe" : "safe"});
+        fig.xlabel = "$x_1$";
+        fig.legend();
+    }
+    return grid;
+}
+
+// The text of an export with data files and the files it wrote, each in its own snapshot.
+template <class Export>
+void snapshots_of_the_files(const Export &save, const std::string &name,
+                            const std::vector<std::string> &data_files) {
+    const std::string here = __FILE__, stem = "snapshot_" + name;
+    // the export writes the general file and the data files into the working folder
+    save(stem + ".tikz");
+    auto read = [](const std::string &path) {
+        std::ifstream in(path);
+        std::stringstream text;
+        text << in.rdbuf();
+        return text.str();
+    };
+    check_snapshot(read(stem + ".tikz"), test::snapshot_path(here, name + ".tikz"), name);
+    std::remove((stem + ".tikz").c_str());
+    // each data file against its snapshot, then removed
+    for (const std::string &suffix : data_files) {
+        check_snapshot(read(stem + suffix), test::snapshot_path(here, name + suffix),
+                       name + suffix);
+        std::remove((stem + suffix).c_str());
+    }
+}
+
+void snapshots_of_the_regions() {
+    const std::string here = __FILE__;
+    check_snapshot(dump_layers(halfspace_figure()), test::snapshot_path(here, "halfspace.layers"),
+                   "halfspace layers", 1e-9);
+    check_snapshot(halfspace_figure().tikz(), test::snapshot_path(here, "halfspace.tikz"),
+                   "halfspace tikz");
+    check_snapshot(region_figure(wedge, "unsafe set").tikz(),
+                   test::snapshot_path(here, "wedge.tikz"), "wedge tikz");
+    check_snapshot(region_figure(safe_wedge, "safe set").tikz(),
+                   test::snapshot_path(here, "safe_set.tikz"), "safe set tikz");
+    check_snapshot(region_group().tikz(), test::snapshot_path(here, "region_group.tikz"),
+                   "region group tikz");
+    // the form with files: the single figure reads tables, the group inputs a file per cell
+    snapshots_of_the_files(
+        [](const std::string &path) {
+            halfspace_figure().save_tikz(path, {.external_data = true});
+        },
+        "halfspace_files", {"_1.dat", "_2.dat", "_3.dat"});
+    snapshots_of_the_files(
+        [](const std::string &path) { region_group().save_tikz(path, {.external_data = true}); },
+        "region_group_files", {"_0_0.tex", "_0_1.tex"});
+}
+
 void snapshots_of_the_layers() {
     const std::string here = __FILE__;
     check_snapshot(dump_layers(zonotope_figure()), test::snapshot_path(here, "zonotope.layers"),
@@ -159,6 +251,7 @@ void snapshots_of_the_tikz_text() {
 int main() {
     snapshots_of_the_layers();
     snapshots_of_the_tikz_text();
+    snapshots_of_the_regions();
     return test::finish("plot snapshots");
 }
 

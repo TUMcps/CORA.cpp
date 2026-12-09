@@ -1,6 +1,10 @@
 // tikz - a figure, or a grid of figures, written as pgfplots code
 //
-// A grid gives a groupplot; with external_data the tables of the coordinates are written.
+// A grid gives a groupplot. The styles of the regions (specifications) come right after
+// \begin{tikzpicture}, one named style per region, which its face and its edge both use; the face
+// is cut well beyond the axes, so that pgfplots clips it, and the edge lies on the rows only. With
+// external_data a single figure writes tables of its coordinates, and a grid one file per cell
+// with the \addplot commands, which the groupplot \inputs.
 //
 // Syntax:
 //           std::string text = figure().tikz({.standalone = true});
@@ -17,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   03-December-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: pgfplots output has no CORA counterpart.
@@ -52,27 +56,23 @@ namespace cora::plotting {
 namespace {
 // Colors ------------------------------------------------------------------------------------------
 
-// The colors cora-macs names (macro name, CORA identifier, r g b); a layer has one if it matches.
+// The colors cora-macs names, by their cora_color value, so that screen, SVG and TikZ agree.
 struct NamedColor {
     std::string macro, identifier;
-    Color rgb;
 };
 
 const std::vector<NamedColor> &aux_named_colors() {
     static const std::vector<NamedColor> all = [] {
         std::istringstream table(
-            "ReachSet reachSet 0.2706 0.5882 1\n InitialSet initialSet 1 1 1\n"
-            "FinalSet finalSet 0.9 0.9 0.9\n Simulations simulations 0 0 0\n"
-            "Unsafe unsafe 0.9451 0.5529 0.5686\n UnsafeLight unsafeLight 0.9882 0.9098 0.9137\n"
-            "Safe safe 0.4706 0.7725 0.4980\n Blue blue 0 0.4470 0.7410\n"
-            "Red red 0.8500 0.3250 0.0980\n Yellow yellow 0.9290 0.6940 0.1250\n"
-            "Purple purple 0.4940 0.1840 0.5560\n Green green 0.4660 0.6740 0.1880\n"
-            "LightBlue light-blue 0.3010 0.7450 0.9330\n DarkRed dark-red 0.6350 0.0780 0.1840\n"
-            "Highlight1 highlight1 1 0.6824 0.2980\n Highlight2 highlight2 0.3804 0.6275 1\n");
+            "ReachSet reachSet\n InitialSet initialSet\n FinalSet finalSet\n"
+            "Simulations simulations\n Unsafe unsafe\n UnsafeLight unsafeLight\n Safe safe\n"
+            "SafeLight safeLight\n Blue blue\n Red red\n Yellow yellow\n Purple purple\n"
+            "Green green\n LightBlue light-blue\n DarkRed dark-red\n Highlight1 highlight1\n"
+            "Highlight2 highlight2\n");
         // Each row is read into a color, with the names of CORA's and cora-macs's spelling.
         std::vector<NamedColor> colors;
         NamedColor c;
-        while (table >> c.macro >> c.identifier >> c.rgb.r >> c.rgb.g >> c.rgb.b) {
+        while (table >> c.macro >> c.identifier) {
             c.macro = "CORAcolor" + c.macro;
             c.identifier = "CORA:" + c.identifier;
             colors.push_back(c);
@@ -111,15 +111,26 @@ struct Writer {
     std::map<std::string, Color> used; // the cora-macs colors the text names, for \definecolor
     std::string table_prefix;          // external data: the path of the tables without ".dat"
     std::vector<std::pair<std::string, std::string>> *tables;
-    int plots = 0;       // the \addplot commands with a table so far
-    bool legend = false; // whether the figure being written shows its legend
+    int plots = 0;                             // the \addplot commands with a table so far
+    bool legend = false;                       // whether the figure being written shows its legend
+    bool table_per_plot = false;               // whether each \addplot reads a .dat table
+    std::map<std::string, int> style_counts{}; // the styles of each name so far, for unique names
+    std::ostringstream styles{};               // the \pgfplotsset entries of all regions
+
+    // The name of a new style of the region layer, which the styles block defines.
+    std::string style(const Figure::Layer &l) {
+        const std::string name = l.style + std::to_string(++style_counts[l.style]);
+        styles << "  " << name << "/.style={draw=" << color(l.edge) << ", fill=" << color(l.face)
+               << ", line width=" << aux_fixed(l.line_width, 3) << "pt},\n";
+        return name;
+    }
 
     // A color as pgfplots reads it: its name in cora-macs, or its RGB value.
     std::string color(const Color &c) {
         if (options.coramacs) {
             for (const NamedColor &named : aux_named_colors()) {
                 if (aux_same_color(c, cora_color(named.identifier))) {
-                    used[named.macro] = named.rgb;
+                    used[named.macro] = cora_color(named.identifier);
                     return named.macro;
                 }
             }
@@ -241,7 +252,7 @@ void aux_addplot(std::ostringstream &out, Writer &w, const std::string &options,
         return text;
     };
     // With external data the table goes to a file and the picture reads it.
-    if (w.options.external_data) {
+    if (w.table_per_plot) {
         const std::string file = w.table_prefix + "_" + std::to_string(++w.plots) + ".dat";
         if (w.tables) {
             w.tables->emplace_back(file, names + "\n" + rows("\n"));
@@ -331,6 +342,39 @@ void aux_surface_layer(std::ostringstream &out, Writer &w, const Figure &fig,
     }
 }
 
+// A region: face without edge, edge without fill, and the legend entry, in its named style.
+void aux_region_layer(std::ostringstream &out, Writer &w, const Figure::Layer &l, const Axes &a) {
+    // the face is cut well beyond the axes, so that pgfplots clips it and the limits can change
+    const double beyond = 5;
+    const double wx = a.lim.x1 - a.lim.x0, wy = a.lim.y1 - a.lim.y0;
+    const Figure::RegionShape shape =
+        Figure::region_shape(l, a.lim.x0 - beyond * wx, a.lim.x1 + beyond * wx,
+                             a.lim.y0 - beyond * wy, a.lim.y1 + beyond * wy);
+    // the style, which the face, the edge and the legend entry use
+    const std::string name = w.style(l);
+    std::vector<Path> faces, edges;
+    for (const Outline &p : shape.faces) {
+        faces.push_back(aux_path(p, true, a, w.options));
+    }
+    for (const Outline &p : shape.lines) {
+        edges.push_back(aux_path(p, false, a, w.options));
+    }
+    for (const Outline &p : shape.loops) {
+        edges.push_back(aux_path(p, true, a, w.options));
+    }
+    // the face has no edge, the edge no fill
+    if (!faces.empty()) {
+        aux_addplot(out, w, name + ", draw=none", faces, false, a, "");
+    }
+    if (!edges.empty()) {
+        aux_addplot(out, w, name + ", fill=none", edges, false, a, "");
+    }
+    if (w.legend && !l.label.empty()) {
+        out << "  \\addlegendimage{" << name << ", area legend}\n  \\addlegendentry{" << l.label
+            << "}\n";
+    }
+}
+
 // All layers of a figure, stacked by zorder.
 void aux_layers(std::ostringstream &out, Writer &w, const Figure &fig, const Axes &a) {
     w.legend = fig.legend_on;
@@ -344,23 +388,9 @@ void aux_layers(std::ostringstream &out, Writer &w, const Figure &fig, const Axe
     for (const Figure::Layer *layer : stacked) {
         const Figure::Layer &l = *layer;
         switch (l.kind) {
-        case Figure::Kind::region: {
-            // A region is a polygon: the halfspace cut to the limits of the axes.
-            const Outline box = {{a.lim.x0, a.lim.y0},
-                                 {a.lim.x1, a.lim.y0},
-                                 {a.lim.x1, a.lim.y1},
-                                 {a.lim.x0, a.lim.y1}};
-            const Outline r = Figure::clip_region(box, l.a, l.b, l.sign);
-            if (r.size() < 3) {
-                break;
-            }
-            Figure::Layer shape = l;
-            shape.filled = true;
-            shape.face_alpha = 1;
-            aux_addplot(out, w, aux_style(w, shape), {aux_path(r, true, a, w.options)}, false, a,
-                        l.label);
+        case Figure::Kind::region:
+            aux_region_layer(out, w, l, a);
             break;
-        }
         // The other kinds know their own way to be drawn.
         case Figure::Kind::polygons:
             aux_polygon_layer(out, w, l, a, aux_style(w, l));
@@ -480,6 +510,7 @@ std::string aux_tikz(const std::vector<const Figure *> &figures, int rows, int c
     }
     Writer w{options, {}, table_prefix, tables};
     const bool group = rows * cols > 1;
+    w.table_per_plot = options.external_data && !group;
     // The limits of the cells; a shared axis has the union of the limits of all of them.
     std::vector<Figure::Limits> limits;
     limits.reserve(figures.size());
@@ -499,7 +530,6 @@ std::string aux_tikz(const std::vector<const Figure *> &figures, int rows, int c
         }
     }
     std::ostringstream body;
-    body << "\\begin{tikzpicture}\n";
     // The size of every axes: as asked, else pgfplots's (in a group 5cm by 4cm).
     std::string size;
     if (!options.width.empty() || group) {
@@ -533,14 +563,31 @@ std::string aux_tikz(const std::vector<const Figure *> &figures, int rows, int c
         } else {
             body << "\\begin{axis}[\n" << size << opts << "]\n";
         }
-        aux_layers(body, w, fig, a);
+        // A cell of a group with external data is a file of its own, which the group inputs.
+        std::ostringstream cell;
+        aux_layers(cell, w, fig, a);
+        if (group && options.external_data) {
+            const std::string file =
+                table_prefix + "_" + std::to_string(r) + "_" + std::to_string(c) + ".tex";
+            tables->emplace_back(file, cell.str());
+            body << "  \\input{" << file << "}\n";
+        } else {
+            body << cell.str();
+        }
     }
     body << (group ? "\\end{groupplot}\n" : "\\end{axis}\n") << "\\end{tikzpicture}\n";
+    // The picture opens with the styles of all its regions, in one block.
+    const std::string styles = w.styles.str();
+    std::string picture = "\\begin{tikzpicture}\n";
+    if (!styles.empty()) {
+        picture += "\\pgfplotsset{\n" + styles + "}\n";
+    }
+    picture += body.str();
     if (options.standalone) {
-        return aux_preamble(w, group) + body.str() + "\\end{document}\n";
+        return aux_preamble(w, group) + picture + "\\end{document}\n";
     }
     return std::string("% pgfplots") + (group ? " with \\usepgfplotslibrary{groupplots}" : "") +
-           "; CORA's colors and `plot filled` are those of cora-macs\n" + body.str();
+           "; CORA's colors and `plot filled` are those of cora-macs\n" + picture;
 }
 
 // The path without its extension, where the tables go.

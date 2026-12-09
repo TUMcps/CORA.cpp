@@ -5,7 +5,9 @@
 // with layers() and draws them itself (the Python plot draws them with matplotlib). Nothing is
 // computed until then, so the order of the plot calls does not matter: layers are stacked by
 // their zorder, the limits come from everything drawn, and the regions of a specification reach
-// to the limits. A FigureGrid is several figures in rows and columns (a pgfplots groupplot).
+// to the limits. A region is one layer with one edge and one face: renderers draw its face cut to
+// the axes without an edge, and its edge only along the rows of the set, never on the axes. A
+// FigureGrid is several figures in rows and columns (a pgfplots groupplot).
 //
 // Syntax:
 //           plot(R, {0, 1});
@@ -20,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   ---
+// Last update:   09-December-2026
 // Reviewed:      04-December-2026 (Tobias Ladner)
 
 #pragma once
@@ -42,6 +44,14 @@ namespace cora::plotting {
 /// One pair of axes: the layers that plot() has drawn, written as SVG or TikZ or handed on.
 class Figure {
   public:
+    /// A row a'x <= b of a region: the halfspace on the side of -a.
+    struct Row {
+        /// The normal a.
+        sets::Point a;
+        /// The offset b.
+        double b;
+    };
+
     /// What a layer draws.
     enum class Kind {
         /// Filled polygons.
@@ -81,13 +91,13 @@ class Figure {
         double line_width = 1;
         /// The radius of a point.
         double radius = 2;
-        /// The sign of the halfspace.
-        double sign = 1;
-        /// The offset b of the halfspace.
-        double b = 0;
-
-        /// The point a of the halfspace.
-        sets::Point a = {0, 0};
+        /// A region: the rows a'x <= b of the set that it shades (the set itself if `sign` is -1,
+        /// its complement if +1).
+        std::vector<Row> rows = {};
+        /// A region: -1 shades the set {x | a_i'x <= b_i for all rows}, +1 its complement.
+        double sign = -1;
+        /// The name of the style of a region in TikZ, to which a number is appended ("unsafe").
+        std::string style = "region";
         /// The label in the legend.
         std::string label = "";
         /// The order in which the layers are drawn.
@@ -136,9 +146,11 @@ class Figure {
     Layer &add_surface(std::vector<std::vector<sets::Point3>> faces, Color edge,
                        std::optional<Color> face, double line_width, const std::string &label);
 
-    /// The region {x | sign * (a'x - b) >= 0}, shaded up to the limits of the figure.
-    Layer &add_region(sets::Point a, double b, double sign, Color edge, Color face,
-                      const std::string &label);
+    /// The region of the rows, shaded up to the limits of the figure: the set {x | a'x <= b for
+    /// all rows} if `sign` is -1, its complement if +1. Its edge lies on the rows; `style` names it
+    /// in TikZ.
+    Layer &add_region(std::vector<Row> rows, double sign, Color edge, Color face,
+                      const std::string &label, const std::string &style = "region");
 
     /// The next color of the default order (blue, red, yellow, ...): each call gives the next
     /// one, so successive plots differ. clear() starts again with the first.
@@ -148,6 +160,22 @@ class Figure {
     /// is limited to the axes.
     static sets::Outline clip_region(const sets::Outline &polygon, sets::Point a, double b,
                                      double sign);
+
+    /// What a region draws in a box: the face, and the edge, which lies on the rows only.
+    struct RegionShape {
+        /// The face: outer boundaries counter-clockwise, holes clockwise; cut to the box.
+        std::vector<sets::Outline> faces;
+        /// The pieces of the edge that are open: parts of the rows' lines within the box.
+        std::vector<sets::Outline> lines;
+        /// The pieces of the edge that are closed (the set lies inside the box); the first
+        /// point is not repeated.
+        std::vector<sets::Outline> loops;
+    };
+
+    /// The shape of a region in the box x0..x1 times y0..y1. The edge is the part of the boundary
+    /// of the set that lies on a row; where the set only meets the box there is none.
+    static RegionShape region_shape(const Layer &region, double x0, double x1, double y0,
+                                    double y1);
 
     /// The layers, in the order they were added; take_layers hands them on and empties the figure
     /// of them (its texts and its color counter stay).

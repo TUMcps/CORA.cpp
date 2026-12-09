@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   03-December-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -78,12 +78,12 @@ void layers_are_written_as_their_kind() {
     const std::string text = every_layer().tikz();
     check(has(text, "plot filled=CORAcolorBlue"),
           "a set with CORA's blue and 0.2 is a `plot filled`");
-    check(has(text, "draw=CORAcolorUnsafe, fill=CORAcolorUnsafeLight"),
-          "a region has its two colors");
+    check(has(text, "unsafe1/.style={draw=CORAcolorUnsafe, fill=CORAcolorUnsafeLight"),
+          "a region has its two colors, in a style");
     check(has(text, "only marks, mark=*"), "points are marks");
     check(has(text, "draw=CORAcolorBlue, fill=CORAcolorBlue, fill opacity=0.2") == false,
           "and not spelled out");
-    check(count(text, "\\addplot") == 4, "one \\addplot per layer");
+    check(count(text, "\\addplot") == 5, "one \\addplot per layer, two for the region");
     // one addplot per layer
     for (const char *label : {"set", "unsafe", "points", "line"}) {
         check(has(text, std::string("\\addlegendentry{") + label + "}"),
@@ -226,10 +226,10 @@ void tables_beside_the_file() {
     fig.save_tikz(path, {.external_data = true});
     const std::string text = read(path);
     check(has(text, "table[x=x, y=y] {test_plot_tikz_output_1.dat}") &&
-              has(text, "{test_plot_tikz_output_4.dat}") && !has(text, "coordinates"),
+              has(text, "{test_plot_tikz_output_5.dat}") && !has(text, "coordinates"),
           "every layer reads its table");
     check(read("test_plot_tikz_output_1.dat").rfind("x y\n", 0) == 0, "a table has a header");
-    for (int k = 1; k <= 4; ++k) {
+    for (int k = 1; k <= 5; ++k) {
         std::remove(("test_plot_tikz_output_" + std::to_string(k) + ".dat").c_str());
     }
     std::remove(path.c_str());

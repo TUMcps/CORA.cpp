@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       29-September-2026
-// Last update:   02-December-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a MATLAB figure's axes, as a value.
@@ -122,6 +122,83 @@ void aux_clip_edge(Outline &out, const Point &p, const Point &q, double vp, doub
     }
 }
 
+// The box cut by every row in turn: the set where all rows hold (convex, empty if they clash).
+Outline aux_cut_by_rows(const Outline &box, const std::vector<Figure::Row> &rows) {
+    Outline set = box;
+    for (const Figure::Row &r : rows) {
+        set = Figure::clip_region(set, r.a, r.b, -1);
+    }
+    return set;
+}
+
+// Whether both ends of an edge lie on the line of a row: within the tolerance of the box's extent.
+bool aux_on_a_row(const Point &p, const Point &q, const std::vector<Figure::Row> &rows,
+                  double extent) {
+    for (const Figure::Row &r : rows) {
+        const double reach = numerics::kUnionExtent * extent * std::hypot(r.a[0], r.a[1]);
+        if (reach > 0 && std::abs(r.a[0] * p[0] + r.a[1] * p[1] - r.b) <= reach &&
+            std::abs(r.a[0] * q[0] + r.a[1] * q[1] - r.b) <= reach) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// The corner p, unless it repeats the last one (clipping gives a corner twice).
+void aux_push_corner(Outline &piece, const Point &p, double extent) {
+    if (piece.empty() || std::hypot(p[0] - piece.back()[0], p[1] - piece.back()[1]) >
+                             numerics::kUnionExtent * extent) {
+        piece.push_back(p);
+    }
+}
+
+// The runs of edges of a convex polygon that lie on a row, as open lines or one closed loop.
+void aux_edge_pieces(const Outline &set, const std::vector<Figure::Row> &rows, double extent,
+                     Figure::RegionShape &shape) {
+    const std::size_t m = set.size();
+    std::vector<bool> on(m);
+    std::size_t start = m; // an edge on a row whose predecessor is not
+    for (std::size_t i = 0; i < m; ++i) {
+        on[i] = aux_on_a_row(set[i], set[(i + 1) % m], rows, extent);
+    }
+    for (std::size_t i = 0; i < m && start == m; ++i) {
+        start = on[i] && !on[(i + m - 1) % m] ? i : m;
+    }
+    if (start == m) {
+        // all edges lie on rows, or none does
+        if (m > 1 && on[0]) {
+            shape.loops.push_back(set);
+        }
+        return;
+    }
+    // every run begins after an edge that is off the rows: walk once around from the first
+    Outline piece;
+    for (std::size_t k = 0; k < m; ++k) {
+        const std::size_t i = (start + k) % m;
+        if (on[i]) {
+            aux_push_corner(piece, set[i], extent);
+            aux_push_corner(piece, set[(i + 1) % m], extent);
+        } else if (!piece.empty()) {
+            if (piece.size() >= 2) {
+                shape.lines.push_back(piece);
+            }
+            piece.clear();
+        }
+    }
+}
+
+// What the rows forbid in the box: the union of what each one cuts off, without empty parts.
+std::vector<Outline> aux_outside(const Outline &box, const std::vector<Figure::Row> &rows) {
+    std::vector<Outline> parts;
+    for (const Figure::Row &r : rows) {
+        Outline part = Figure::clip_region(box, r.a, r.b, 1);
+        if (part.size() >= 3) {
+            parts.push_back(std::move(part));
+        }
+    }
+    return aux_unite(std::move(parts));
+}
+
 } // namespace
 
 
@@ -213,24 +290,26 @@ Figure::Layer &Figure::add_points(std::vector<Point> points, Color color, double
     return layers_.back();
 }
 
-// A region is a halfspace of the plane, shaded on the side sign * (a.x - b) >= 0.
-Figure::Layer &Figure::add_region(Point a, double b, double sign, Color edge, Color face,
-                                  const std::string &label) {
+// A region is the set of its rows, or its complement, shaded up to the limits of the axes.
+Figure::Layer &Figure::add_region(std::vector<Row> rows, double sign, Color edge, Color face,
+                                  const std::string &label, const std::string &style) {
     // 1. the layer
     Layer l{Kind::region, {}, {}, edge, face};
-    // 2. the halfspace
-    l.a = a;
-    // 3. its offset
-    l.b = b;
-    // 4. its shaded side
+    // 2. the rows
+    l.rows = std::move(rows);
+    // 3. the shaded side
     l.sign = sign;
+    // 4. the name of its style
+    l.style = style;
     // 5. the legend entry
     l.label = label;
-    // 6. regions lie at the bottom
+    // 6. the width of the edge
+    l.line_width = 1.2;
+    // 7. regions lie at the bottom
     l.zorder = 0;
-    // 7. the layer is the last one
+    // 8. the layer is the last one
     layers_.push_back(std::move(l));
-    // 8. result
+    // 9. result
     return layers_.back();
 }
 
@@ -258,6 +337,27 @@ Outline Figure::clip_region(const Outline &poly, Point a, double b, double sign)
     }
     // 4. result
     return out;
+}
+
+// The set of the rows in the box is the face (or its outside); the edge is where it lies on a row.
+Figure::RegionShape Figure::region_shape(const Layer &region, double x0, double x1, double y0,
+                                         double y1) {
+    // 1. the box
+    const Outline box = {{x0, y0}, {x1, y0}, {x1, y1}, {x0, y1}};
+    // 2. the set of the rows in the box
+    const Outline set = aux_cut_by_rows(box, region.rows);
+    // 3. the shape
+    RegionShape shape;
+    // 4. the face: the set if it has an area, or what the rows forbid
+    if (region.sign > 0) {
+        shape.faces = aux_outside(box, region.rows);
+    } else if (set.size() >= 3) {
+        shape.faces.push_back(set);
+    }
+    // 5. the edge lies on the rows
+    aux_edge_pieces(set, region.rows, std::max(x1 - x0, y1 - y0), shape);
+    // 6. result
+    return shape;
 }
 
 void Figure::clear() {

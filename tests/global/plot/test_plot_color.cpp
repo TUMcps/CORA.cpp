@@ -6,7 +6,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       08-December-2026
-// Last update:   ---
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -18,6 +18,7 @@
 #include "cora/global/plot/color.h"
 #include "testing.h"
 
+#include <algorithm>
 #include <cmath>
 #include <string>
 
@@ -37,6 +38,22 @@ void shades() {
     check(light.hex() == "#b0d2ff" && full.hex() == "#4596ff", "reachSet: the end shades");
     check(std::abs(middle.r - (light.r + full.r) / 2) < 1e-12, "reachSet: the middle shade");
     check(cora_color("CORA:reachSet").hex() == "#4596ff", "reachSet: one color is the full blue");
+}
+
+/// unsafeLight is CORA's light red, and safeLight is safe lightened in the same way (HSV).
+void light_colors() {
+    check(cora_color("CORA:unsafeLight").hex() == "#e7bcbc", "unsafeLight: CORA's value");
+    const Color safe = cora_color("CORA:safe"), light = cora_color("CORA:safeLight");
+    check(light.hex() == "#9cbd9f", "safeLight: a light green");
+    // the value (largest channel) of both lightenings is 0.9585 times that of the color
+    const double kv = cora_color("CORA:unsafeLight").r / cora_color("CORA:unsafe").r;
+    check(std::abs(light.g - safe.g * kv) < 1e-4, "safeLight: the value of safe times the ratio");
+    // the saturation (1 - smallest / largest) of both is 0.4485 times that of the color
+    const double ks = (1 - cora_color("CORA:unsafeLight").g / cora_color("CORA:unsafeLight").r) /
+                      (1 - cora_color("CORA:unsafe").g / cora_color("CORA:unsafe").r);
+    const double saturation = 1 - std::min(light.r, light.b) / light.g;
+    check(std::abs(saturation - ks * (1 - std::min(safe.r, safe.b) / safe.g)) < 1e-2,
+          "safeLight: the saturation of safe times the ratio");
 }
 
 /// "CORA:next" takes the palette color of its index and cycles after seven.
@@ -72,6 +89,7 @@ void refused_indices() {
 
 int main() {
     shades();
+    light_colors();
     palette();
     refused_indices();
     return test::finish("plot color");

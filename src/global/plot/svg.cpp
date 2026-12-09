@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   02-December-2026
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: SVG output has no CORA counterpart.
@@ -179,20 +179,42 @@ std::vector<const Figure::Layer *> aux_stacked(const std::vector<Figure::Layer> 
     return stacked;
 }
 
+// A region: one group of colors; the face has no stroke, the edge no fill and lies on the rows.
+void aux_region(std::ostringstream &out, const Frame &f, const Figure::Layer &l) {
+    const Figure::Limits &lim = f.lim;
+    const Figure::RegionShape shape = Figure::region_shape(l, lim.x0, lim.x1, lim.y0, lim.y1);
+    // the face and the edge as the paths of their polygons
+    std::string face, edge;
+    for (const Outline &p : shape.faces) {
+        face += aux_path(f, p, true) + " ";
+    }
+    for (const Outline &p : shape.lines) {
+        edge += aux_path(f, p, false) + " ";
+    }
+    for (const Outline &p : shape.loops) {
+        edge += aux_path(f, p, true) + " ";
+    }
+    // a region that is empty in the limits draws nothing
+    if (face.empty() && edge.empty()) {
+        return;
+    }
+    out << "<g fill=\"" << l.face.hex() << "\" stroke=\"" << l.edge.hex() << "\" stroke-width=\""
+        << l.line_width << "\" stroke-linejoin=\"miter\">\n";
+    if (!face.empty()) {
+        out << "<path d=\"" << face << "\" stroke=\"none\"/>\n";
+    }
+    if (!edge.empty()) {
+        out << "<path d=\"" << edge << "\" fill=\"none\"/>\n";
+    }
+    out << "</g>\n";
+}
+
 // One layer of a two-dimensional figure.
 void aux_layer(std::ostringstream &out, const Frame &f, const Figure::Layer &l) {
     switch (l.kind) {
-    case Figure::Kind::region: {
-        const Figure::Limits &lim = f.lim;
-        const Outline box = {
-            {lim.x0, lim.y0}, {lim.x1, lim.y0}, {lim.x1, lim.y1}, {lim.x0, lim.y1}};
-        const Outline r = Figure::clip_region(box, l.a, l.b, l.sign);
-        if (r.size() >= 3) {
-            out << "<path d=\"" << aux_path(f, r, true) << "\" fill=\"" << l.face.hex()
-                << "\" stroke=\"" << l.edge.hex() << "\" stroke-width=\"1.2\"/>\n";
-        }
+    case Figure::Kind::region:
+        aux_region(out, f, l);
         break;
-    }
     case Figure::Kind::polygons: {
         std::string d; // all polygons in one path: its fill is their union
         for (const Outline &p : l.polygons) {

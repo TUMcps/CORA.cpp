@@ -3,7 +3,7 @@
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       02-November-2026
-# Last update:   ---
+# Last update:   09-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -125,7 +125,8 @@ class Tikz(unittest.TestCase):
         self.assertLess(fig.tikz(thin_tolerance=0.5).count("("), 10)
 
     def test_the_coordinates_can_go_to_tables_next_to_the_file(self):
-        fig = self.group()
+        # one axes: a table per plot
+        fig = self.one()
         with tempfile.TemporaryDirectory() as folder:
             path = os.path.join(folder, "reach.tikz")
             fig.save_tikz(path, external_data=True)
@@ -136,6 +137,37 @@ class Tikz(unittest.TestCase):
             self.assertTrue(read(os.path.join(folder, tables[0])).startswith("x y\n"))
             with self.assertRaises(ValueError):
                 fig.tikz(external_data=True)
+
+    def test_a_group_has_a_file_per_axes_that_the_general_file_inputs(self):
+        fig = self.group()
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "reach.tikz")
+            fig.save_tikz(path, external_data=True)
+            text = read(path)
+            # one file per axes, which the general file inputs
+            cells = sorted(f for f in os.listdir(folder) if f.endswith(".tex"))
+            self.assertEqual(cells, ["reach_0_0.tex", "reach_0_1.tex", "reach_1_0.tex", "reach_1_1.tex"])
+            for cell in cells:
+                self.assertIn("\\input{" + os.path.join(folder, cell) + "}", text)
+                self.assertIn("\\addplot", read(os.path.join(folder, cell)))
+            self.assertNotIn("\\addplot", text)
+            self.assertIn("\\nextgroupplot", text)
+
+    def test_a_specification_has_one_style_in_one_block_before_the_axes(self):
+        # an unsafe halfspace with a label in one axes, a safe one in the other
+        fig = cora.plotting.subplots(1, 2)
+        wall = cora.sets.Polytope(cora.Tensor([[1.0, 0.0]]), cora.Tensor([1.0]))
+        cora.plotting.plot(self.X0, ax=fig[0, 0])
+        cora.plotting.plot(cora.specification.Specification.unsafe_set(wall), ax=fig[0, 0], label="wall")
+        cora.plotting.plot(cora.specification.Specification.safe_set(wall), ax=fig[0, 1])
+        fig[0, 0].legend()
+        text = fig.tikz()
+        self.assertEqual(text.count("\\pgfplotsset{"), 1)
+        self.assertLess(text.index("unsafe1/.style"), text.index("\\begin{groupplot}"))
+        self.assertIn("safe1/.style", text)
+        self.assertIn("\\addplot[unsafe1, draw=none", text)
+        self.assertIn("\\addplot[unsafe1, fill=none", text)
+        self.assertIn("\\addlegendimage{unsafe1, area legend}", text)
 
     # a wrong option is described
     def test_a_wrong_option_is_described(self):

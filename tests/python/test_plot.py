@@ -3,7 +3,7 @@
 
 # Authors:       Claude Sonnet 5.5
 # Written:       29-September-2026
-# Last update:   02-November-2026
+# Last update:   09-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -129,10 +129,132 @@ class Plot(unittest.TestCase):
     def test_a_specification_is_a_region_up_to_the_limits(self):
         cora.plotting.plot(self.X0, ax=self.ax)
         limits = (self.ax.get_xlim(), self.ax.get_ylim())
-        wall = cora.sets.Polytope(cora.Tensor([[1.0, 0.0]]), cora.Tensor([1.0]))
-        cora.plotting.plot(cora.specification.Specification.unsafe_set(wall), ax=self.ax)
+        cora.plotting.plot(wall([1.0, 0.0], 1.0), ax=self.ax)
         self.assertEqual(len(regions(self.ax)), 1)
         self.assertEqual((self.ax.get_xlim(), self.ax.get_ylim()), limits)
+
+    def test_a_region_has_its_edge_on_the_row_only_and_follows_the_limits(self):
+        cora.plotting.plot(self.X0, ax=self.ax)
+        region = cora.plotting.plot(wall([1.0, 0.0], 1.0), ax=self.ax)
+        # the face has no edge, the edge is the line x = 1 across the axes, not the box around
+        self.assertEqual(region.face.get_edgecolor()[3], 0.0)
+        (line,) = segments(region)
+        self.assertEqual(line[:, 0].tolist(), [1.0, 1.0])
+        self.assertEqual(sorted(line[:, 1]), sorted(self.ax.get_ylim()))
+        # the limits change: the region is cut to the new ones
+        self.ax.set_xlim(-4.0, 4.0)
+        self.ax.set_ylim(-2.0, 3.0)
+        (line,) = segments(region)
+        self.assertEqual(sorted(line[:, 1]), [-2.0, 3.0])
+        self.assertEqual(region.face.get_path().vertices[:, 0].min(), -4.0)
+        self.assertEqual(region.face.get_path().vertices[:, 0].max(), 1.0)
+        # the limits did not move for the region
+        self.assertEqual(self.ax.get_xlim(), (-4.0, 4.0))
+
+    def test_a_region_is_one_object_that_changes_in_one_place(self):
+        region = cora.plotting.plot(wall([1.0, 0.0], 1.0), ax=self.ax, label="wall")
+        self.assertEqual(region.get_label(), "wall")
+        region.set_color("tab:green")
+        self.assertEqual(tuple(region.face.get_facecolor()[:3]), matplotlib.colors.to_rgb("tab:green"))
+        self.assertEqual(tuple(region.edge.get_edgecolor()[0][:3]), matplotlib.colors.to_rgb("tab:green"))
+        region.set_edgecolor("black")
+        region.set_facecolor("yellow")
+        self.assertEqual(tuple(region.edge.get_edgecolor()[0][:3]), (0.0, 0.0, 0.0))
+        self.assertEqual(tuple(region.face.get_facecolor()[:3]), matplotlib.colors.to_rgb("yellow"))
+        # the opacity and the legend entry
+        region.set_alpha(0.5)
+        self.assertEqual(region.face.get_alpha(), 0.5)
+        self.assertEqual(region.edge.get_alpha(), 0.5)
+        region.set_label("fence")
+        self.assertEqual(region.get_label(), "fence")
+        region.set(zorder=7, label="again")
+        self.assertEqual((region.face.get_zorder(), region.edge.get_zorder()), (7, 7))
+        self.assertEqual(region.get_label(), "again")
+        # a property that no artist has is left out; removing takes everything off the axes
+        region.set(no_such_property=1)
+        region.remove()
+        self.assertEqual(regions(self.ax), [])
+        self.assertEqual(list(self.ax.patches) + list(self.ax.collections), [])
+        # a removed region does not follow the limits any more
+        self.ax.set_xlim(-1.0, 1.0)
+
+    # one box with the face's colors and the edge's
+    def test_a_region_is_one_entry_of_the_legend(self):
+        cora.plotting.plot(wall([1.0, 0.0], 1.0), ax=self.ax, label="wall")
+        legend = self.ax.legend()
+        self.assertEqual([t.get_text() for t in legend.get_texts()], ["wall"])
+        (box,) = legend.legend_handles
+        self.assertEqual(tuple(box.get_facecolor()[:3]), cora.plotting.cora_color("CORA:unsafeLight"))
+        self.assertEqual(tuple(box.get_edgecolor()[:3]), cora.plotting.cora_color("CORA:unsafe"))
+        self.fig.canvas.draw()
+
+    def test_the_style_of_a_specification_follows_its_row(self):
+        P = cora.sets.Polytope
+        T = cora.Tensor
+        square = P(T([[1.0, 0.0], [-1.0, 0.0], [0.0, 1.0], [0.0, -1.0]]), T([1.0, 1.0, 1.0, 1.0]))
+        half = P(T([[1.0, 0.0]]), T([1.0]))
+        spec = cora.specification.Specification
+        color = cora.plotting.cora_color
+
+        def colors(specification, **style):
+            fig, ax = plt.subplots()
+            region = cora.plotting.plot(specification, ax=ax, **style)
+            plt.close(fig)
+            return (tuple(region.edge.get_edgecolor()[0][:3]), tuple(region.face.get_facecolor()[:3]))
+
+        # the four rows of the table, and the invariant
+        self.assertEqual(colors(spec.unsafe_set(half)), (color("CORA:unsafe"), color("CORA:unsafeLight")))
+        self.assertEqual(colors(spec.unsafe_set(square)), (color("CORA:unsafe"), color("CORA:unsafe")))
+        self.assertEqual(colors(spec.safe_set(half)), (color("CORA:safe"), color("CORA:safeLight")))
+        self.assertEqual(colors(spec.safe_set(square)), (color("CORA:safe"), color("CORA:safe")))
+        self.assertEqual(colors(spec.invariant(half)), (color("CORA:safe"), color("CORA:safeLight")))
+        # the options of the user win
+        blue = color("CORA:blue")
+        self.assertEqual(colors(spec.unsafe_set(half), color="CORA:blue"), (blue, blue))
+        self.assertEqual(colors(spec.unsafe_set(half), edge_color="CORA:red", face_color="CORA:blue"),
+                         (color("CORA:red"), blue))
+
+    def test_an_unsafe_wedge_is_an_intersection_and_a_safe_one_a_union(self):
+        P = cora.sets.Polytope
+        T = cora.Tensor
+        # the rows x + y <= 1 and x - y <= 1, in the box -2..2
+        rows = P(T([[1.0, 1.0], [1.0, -1.0]]), T([1.0, 1.0]))
+        self.ax.set_xlim(-2.0, 2.0)
+        self.ax.set_ylim(-2.0, 2.0)
+        unsafe = cora.plotting.plot(cora.specification.Specification.unsafe_set(rows), ax=self.ax)
+        safe = cora.plotting.plot(cora.specification.Specification.safe_set(rows), ax=self.ax)
+
+        def area(region):
+            x, y = region.face.get_path().vertices[:-1].T
+            return 0.5 * abs(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1)))
+
+        # the wedge x <= 1 - |y| has the area 8 in the box, the complement 8: both have one edge
+        self.assertAlmostEqual(area(unsafe), 8.0)
+        self.assertAlmostEqual(area(safe), 8.0)
+        for region in (unsafe, safe):
+            (edge,) = segments(region)
+            self.assertEqual(len(edge), 3)
+
+    def test_a_bounded_set_has_a_closed_edge_and_the_safe_face_a_hole(self):
+        P = cora.sets.Polytope
+        T = cora.Tensor
+        square = P(T([[1.0, 0.0], [-1.0, 0.0], [0.0, 1.0], [0.0, -1.0]]), T([1.0, 1.0, 1.0, 1.0]))
+        self.ax.set_xlim(-2.0, 2.0)
+        self.ax.set_ylim(-2.0, 2.0)
+        safe = cora.plotting.plot(cora.specification.Specification.safe_set(square), ax=self.ax)
+        # the edge is one closed loop; the face is the box with the square cut out
+        (loop,) = segments(safe)
+        self.assertEqual(loop[0].tolist(), loop[-1].tolist())
+        from matplotlib.path import Path
+        self.assertEqual(int((safe.face.get_path().codes == Path.MOVETO).sum()), 2)
+
+    def test_another_set_is_drawn_as_itself_in_the_style(self):
+        # a zonotope as an unsafe set: its own plot, opaque red, no region
+        cora.plotting.plot(cora.specification.Specification.unsafe_set(self.X0), ax=self.ax)
+        (patch,) = paths(self.ax)
+        self.assertEqual(face(patch), cora.plotting.cora_color("CORA:unsafe"))
+        self.assertEqual(patch.get_facecolor()[3], 1.0)
+        self.assertEqual(regions(self.ax), [])
 
     def test_something_unknown_is_described(self):
         with self.assertRaises(TypeError) as caught:
@@ -299,13 +421,25 @@ def face(patch):
 
 
 def paths(ax):
-    """The patches CORA drew for sets: one compound path per layer (specifications are polygons)."""
-    return [p for p in ax.patches if isinstance(p, PathPatch)]
+    """The patches CORA drew for sets: one compound path per layer (the faces of regions are not)."""
+    faces = [id(r.face) for r in regions(ax)]
+    return [p for p in ax.patches if isinstance(p, PathPatch) and id(p) not in faces]
 
 
 def regions(ax):
-    """The patches of specifications."""
-    return [p for p in ax.patches if not isinstance(p, PathPatch)]
+    """The containers of specifications: the face and the edge of each."""
+    return [c for c in ax.containers if hasattr(c, "face")]
+
+
+def segments(region):
+    """The pieces of the edge of a region, as arrays."""
+    return [np.asarray(s) for s in region.edge.get_segments()]
+
+
+def wall(a, b):
+    """The unsafe set a'x <= b of a row."""
+    return cora.specification.Specification.unsafe_set(
+        cora.sets.Polytope(cora.Tensor([a]), cora.Tensor([b])))
 
 
 if __name__ == "__main__":

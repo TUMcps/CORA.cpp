@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       29-September-2026
-// Last update:   ---
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -231,9 +231,9 @@ void a_specification_is_shaded_up_to_the_limits(const std::string &b) {
     figure().clear();
     plot(initial_set(), {0, 1});
     plot(Specification::safe_set(test::halfspace(test::column({1, 0}), 1.05)), {0, 1});
-    // a safe set shades the outside
-    check(has(figure().svg(), cora_color("CORA:unsafe").hex()),
-          b + ": a safe set shades the outside");
+    // a safe set shades the outside, in green
+    check(has(figure().svg(), cora_color("CORA:safeLight").hex()),
+          b + ": a safe set shades the outside in the light green");
 }
 
 void trajectories_and_points(const std::string &b) {

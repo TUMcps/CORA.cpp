@@ -18,7 +18,7 @@ were made.
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       02-November-2026
-# Last update:   ---
+# Last update:   09-December-2026
 # Reviewed:      08-December-2026 (Tobias Ladner)
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -89,7 +89,9 @@ class Figure:
 
     def save_tikz(self, path, **options):
         """Writes the figure as pgfplots code to `path`; `external_data=True` also writes the
-        coordinates to `<path without extension>_<k>.dat` tables. Options as in `tikz`."""
+        coordinates to files: `<path without extension>_<k>.dat` tables for one axes, and for
+        several one `<path without extension>_<row>_<col>.tex` of \\addplot commands per axes,
+        which `path` inputs. Options as in `tikz`."""
         self.core().save_tikz(str(path), **options)
 
     def svg(self):

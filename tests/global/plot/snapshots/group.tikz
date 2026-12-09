@@ -1,5 +1,8 @@
 % pgfplots with \usepgfplotslibrary{groupplots}; CORA's colors and `plot filled` are those of cora-macs
 \begin{tikzpicture}
+\pgfplotsset{
+  unsafe1/.style={draw=CORAcolorUnsafe, fill=CORAcolorUnsafeLight, line width=1.2pt},
+}
 \begin{groupplot}[
   group style={
     group size=2 by 2,
@@ -18,10 +21,14 @@
   legend pos=north west,
   legend cell align=left,
 ]
-  \addplot[draw=CORAcolorUnsafe, fill=CORAcolorUnsafeLight, area legend] coordinates {
-    (1.1,-0.95818) (1.16399,-0.95818) (1.16399,0.17148) (1.1,0.17148)
-    (1.1,-0.95818)
+  \addplot[unsafe1, draw=none, forget plot] coordinates {
+    (1.1,-6.60649) (7.23396,-6.60649) (7.23396,5.81979) (1.1,5.81979)
+    (1.1,-6.60649)
   };
+  \addplot[unsafe1, fill=none, forget plot] coordinates {
+    (1.1,5.81979) (1.1,-6.60649)
+  };
+  \addlegendimage{unsafe1, area legend}
   \addlegendentry{unsafe}
   \addplot[draw=CORAcolorReachSet, fill=CORAcolorReachSet, area legend] coordinates {
     (1.05637,-0.31635) (1.06232,-0.31587) (1.1056,-0.10167) (1.12507,0.09658)

@@ -1198,11 +1198,6 @@ inline constexpr const char *FigureGrid_width = "The size of the whole drawing i
 inline constexpr const char *Figure_azimuth =
     "The view of a three-dimensional figure in degrees, as MATLAB's view(azimuth, elevation).";
 
-// Figure_clip_region
-inline constexpr const char *Figure_clip_region =
-    "The part of the polygon where sign * (a'x - b) >= 0, cut edge by edge: how a region is "
-    "limited to the axes.";
-
 // Figure_dimension
 inline constexpr const char *Figure_dimension =
     "2, or 3 once a surface is drawn (plot of three dimensions); the two cannot be mixed.";
@@ -1226,6 +1221,11 @@ inline constexpr const char *Figure_legend_on =
 // Figure_limits
 inline constexpr const char *Figure_limits =
     "The limits of the axes, with the padding pw and ph of the plot.";
+
+// Figure_region_shape
+inline constexpr const char *Figure_region_shape =
+    "The shape of a region in the box x0..x1 times y0..y1. The edge is the part of the "
+    "boundary of the set that lies on a row; where the set only meets the box there is none.";
 
 // Figure_save
 inline constexpr const char *Figure_save = "Writes the figure as SVG to a file.";

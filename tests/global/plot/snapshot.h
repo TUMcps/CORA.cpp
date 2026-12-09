@@ -7,7 +7,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   ---
+// Last update:   09-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -38,11 +38,19 @@ inline std::string dump_layers(const cora::plotting::Figure &fig) {
     std::ostringstream out;
     out.precision(9);
     out << "dimension " << fig.dimension << "\n";
+    // a line per layer
     for (const cora::plotting::Figure::Layer &l : fig.layers()) {
         static const char *kinds[] = {"polygons", "polyline", "points", "region", "surface"};
         out << kinds[static_cast<int>(l.kind)] << " edge " << l.edge.hex() << " face "
             << l.face.hex() << " filled " << l.filled << " alpha " << l.face_alpha << " width "
             << l.line_width << " zorder " << l.zorder << " label '" << l.label << "'\n";
+        // a region: its style, shaded side and rows
+        if (l.kind == cora::plotting::Figure::Kind::region) {
+            out << "  style " << l.style << " sign " << l.sign << "\n";
+            for (const cora::plotting::Figure::Row &r : l.rows) {
+                out << "  row " << r.a[0] << " " << r.a[1] << " " << r.b << "\n";
+            }
+        }
         for (const cora::sets::Outline &p : l.polygons) {
             out << "  polygon";
             for (const cora::sets::Point &v : p) {
