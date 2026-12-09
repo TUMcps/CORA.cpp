@@ -83,8 +83,8 @@ std::pair<double, double> aux_square_range(double lo, double hi) {
 }
 
 /// Whether 0.2 + 2n |s| - |v| >= 0 on the set of the states (sx, sy, vx, vy), by interval
-/// arithmetic on its interval and, where that fails, on the halves along the longest generator,
-/// `depth` times (not CORA's quadMap and Singh root, which did not hold the initial set).
+/// arithmetic on its interval enclosure and, where that fails, on the halves along the longest
+/// generator, `depth` times (not CORA's quadMap and Singh root, which missed the initial set).
 bool aux_docking_safe(const PolyZonotope &P, double n, int depth) {
     const Interval box = P.zonotope().interval();
     const std::vector<double> lo = box.inf().data(), hi = box.sup().data();

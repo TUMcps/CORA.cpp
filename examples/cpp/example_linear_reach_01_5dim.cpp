@@ -7,7 +7,7 @@
 //           build/examples/cpp/example_linear_reach_01_5dim
 //
 // Outputs:
-//           the run time, the interval of the last enclosure, and the figure as an SVG file
+//           the run time, the interval enclosure of the last set, and the figure as an SVG file
 //
 // See also: example_linear_reach_02_algorithms, the Python example of the same name (which plots)
 

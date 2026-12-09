@@ -140,8 +140,8 @@ struct Remainder {
 };
 
 /// aux_reachRem: the sets of a branch in the ring (split along their longest generator where
-/// they meet it), their interval beyond x1 = 1 (flow 'sup': before), contracted to the ring, the
-/// intersection with the ring as the start set of the continuous flow up to the final time.
+/// they meet it), their interval enclosure beyond x1 = 1 (flow 'sup': before), contracted to the
+/// ring, then intersected with it as the start set of the flow up to the final time.
 Remainder aux_reach_rem(const std::vector<Set> &branch, double t_final, double t_shift, bool before,
                         double time_step) {
     const Expr ring = aux_ring();
@@ -196,7 +196,8 @@ Remainder aux_reach_rem(const std::vector<Set> &branch, double t_final, double t
     return out;
 }
 
-/// The interval of the final set at the clock x3 = t_final: hp & conZonotope(zonotope(set)).
+/// The interval enclosure of the final set at the clock x3 = t_final: hp &
+/// conZonotope(zonotope(set)).
 Interval aux_final_box(const PolyZonotope &last) {
     return ConZonotope(last.zonotope())
         .intersect(cora::bench::hyperplane({0, 0, 1}, kFinal))
@@ -306,16 +307,16 @@ bool aux_run_script(const std::string &name) {
 // The reachable set of the automaton --------------------------------------------------------------
 
 /// A final set: a branch of the automaton that is alive at the clock x3 = T, the number of jumps
-/// it took (each one a crossing of the ring) and the interval of its sets at x3 = T. A piece that
-/// the flow alone enclosed has no branch: jumps is -1.
+/// it took (each one a crossing of the ring) and the interval enclosure of its sets at x3 = T. A
+/// piece that the flow alone enclosed has no branch: jumps is -1.
 struct Alive {
     int64_t location;
     int jumps;
     Interval box;
 };
 
-/// The interval of x1 x x2 x x3 of the set at the clock x3 = T, certified (the dual certificates of
-/// ConZonotope::Cut, ten Fourier-Motzkin passes); none if the set does not reach T.
+/// The interval enclosure of x1 x x2 x x3 of the set at the clock x3 = T, certified (the dual
+/// certificates of ConZonotope::Cut, ten Fourier-Motzkin passes); none if the set does not reach T.
 std::optional<Interval> aux_slice(const Set &S) {
     const Interval box = S->interval();
     const double lo = box.inf().data()[2], hi = box.sup().data()[2];

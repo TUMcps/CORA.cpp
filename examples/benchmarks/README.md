@@ -56,10 +56,10 @@ as `savedata.tComp` in MATLAB. The MATLAB side is the original scripts, run from
 | `heat3D` (reach) | HEAT03 (heat20, 8000 states), HEAT04 (heat50, 125 000 states), sparse `A` | linearSys reach, linAlg krylov |
 | `rand` | RAND01, RAND02 (`rand0?_test.json` models) | reachavoid:zonotope |
 | `rnd` | RND01-06 (ARCH26: 10, 50, 100, 1000, 2500 and 5000 states) | reachavoid:zonotope (RND01, RND03), reachavoid:krylovSuppFunc (RND02, RND04-06) |
-| `rendezvous` | SRA01-08, SRNA01, SRU01, SRU02 | hybrid reach: zonoGirard or nondetGuard, enclose interval / pca |
-| `gearbox` | GRBX01, GRBX02 | hybrid reach: zonoGirard, enclose interval + pca |
+| `rendezvous` | SRA01-08, SRNA01, SRU01, SRU02 | hybrid reach: zonoGirard or nondetGuard, enclose box / pca |
+| `gearbox` | GRBX01, GRBX02 | hybrid reach: zonoGirard, enclose box + pca |
 | `powertrain` | DTN01-06 | hybrid reach: zonoGirard, enclose pca |
-| `brake` | BRKDC01 (linear reach and resets), BRKNC01, BRKNP01 (a LinParamSys flow, see below) | hybrid reach: conZonotope, enclose interval + pca |
+| `brake` | BRKDC01 (linear reach and resets), BRKNC01, BRKNP01 (a LinParamSys flow, see below) | hybrid reach: conZonotope, enclose box + pca |
 | `platoon` | PLAA01_BND42, PLAA01_BND50 (LinParamSys, constParam), PLAD01_BND30, PLAD01_BND42 (LinearSys switching every 5 s), PLAN01 (varParam, then an invariant) | linParamSys reach / linearSys reach |
 
 The hybrid and platoon families have no data files: their models are small and are C++ builder
@@ -169,7 +169,7 @@ for both steps, 5e-5, 3e-4 and 1e-2, where both verify (closed form 4.3e-6, 9.6e
 
 [a] DTN01-06: JuliaReach's ARCH-COMP 2026 repeatability code (0.005-0.127 s, `powertrain_benchmark.jl`) runs `powertrain_homog(θ=k)` for DTN0k with the full initial set, where the report has θ = 2 (DTN01-03) or 22 (DTN04-06) and initial sets scaled to 5 %, 30 % and 100 %; the report does not mention it.
 
-[b] GRBX01-02: 5 stays and 172 sets (2 and 61 before). The pca interval in the direction of the
+[b] GRBX01-02: 5 stays and 172 sets (2 and 61 before). The pca box in the direction of the
 guard normal is a point, and the SVD basis of the earlier runs gave it ends inverted by 1e-19, so a
 crossing was dropped as an empty cut; CORALean's Jacobi basis (`Location.calcBasisPcaFloat`) does
 not at `nearest`, which is rounding noise, not a property of the instance.
@@ -422,7 +422,7 @@ benchmark's Python script, which neither CORA's script nor CORA.cpp runs.
 checks the flow across the guard x = -100 by a Taylor model, CORA.cpp by a second-order Taylor form,
 which agrees for this guard (its flow x' = vx is linear; docs/cora-differences.md). MATLAB CORA v2026.1.0 (R2024b,
 this machine) verifies it in 34.3 s with the same three branches (559, 830 and 415 sets, the same
-times), and the interval of its last set agrees with CORA.cpp's to all printed digits. ARCH26 states
+times), and the interval enclosure of its last set agrees with CORA.cpp's to all printed digits. ARCH26 states
 the same specifications as the script (line of sight 20 degrees, velocity bounds, no hit of the
 station [-1, 1]^2 after the abort).
 
@@ -437,7 +437,7 @@ does not check it; the program prints 1 only if the width is below, and the widt
 CORA's `lin-adaptive` is not sound as written (its Hessian region and its third-order error:
 `LinReachAdaptiveCora1D.lean`, `AbstrErrAdaptiveTensor3Cora2D.lean`), so the program runs CORA's
 algorithm as CORALean repairs it (`reachAdaptiveFloat`; `docs/cora-differences.md`): the same
-passes, tuning and tensor orders 2 and 3 as CORA's, with the Hessian read over the interval
+passes, tuning and tensor orders 2 and 3 as CORA's, with the Hessian read over the interval enclosure
 enclosure of the set joined with the linearization point. It needs 38787, 40269 and 28381 sets (CORA
 16501, 22494 and
 25960) and a set costs 0.75 ms, 10.9 ms and 3.3 ms (CORA's 8 ms, 10 ms and 13
@@ -548,7 +548,7 @@ analysis (alg "lin", tensor order 3, 165 steps) enclosed each guard intersection
 zonotope), and stops where a branch has left the ring; the script follows each branch with the
 continuous dynamics (the pieces that meet the ring are split along their longest generator, with the
 clock scaled by 1/1000) and intersects the final sets with the plane x3 = 3.64. The specification of
-the report has four parts: the interval x1 x x2 of all final sets has an area below 1e-2 (8.92e-3
+the report has four parts: the interval enclosure of x1 x x2 of all final sets has an area below 1e-2 (8.92e-3
 here), one final set crossed the ring twice (the branch of the full crossing: entry and exit), one
 four times (the tangential crossing, then the re-entry: two branches of 'inside'), and none an odd
 number of times. The script is kept as `LOVO25-script` and records 1 without testing the sets.
@@ -678,8 +678,8 @@ reach-tanh, checked at t = 0.5, 1, ..., 5).
   enclosure of the initial set (tested to cover it), VERIFIED needs every leaf verified, and a piece
   is split at most `depth - 1` times as CORA does; the depth-first search with the early stop gives
   CORA's verdict. FALSIFIED still needs a simulated run. CORA's `split(pZ, n)` encloses
-  `zonotope(pZ)` by a parallelotope, the interval of an interval, so the pieces agree for the
-  intervals of every instance here.
+  `zonotope(pZ)` by a parallelotope, which is the interval itself for an interval, so the pieces agree for
+  the intervals of every instance here.
 - *The VCAS loop* (the script's, not a class of CORA): the advisory is taken only when its logit beats all
   others on the whole set (else UNKNOWN), which is sound. The script's acceleration rule is not sound for the
   report's problem: it sets the acceleration to 0 whenever the climb rate complies, also when the previous
@@ -751,7 +751,7 @@ the splitting of `verify` (rule 0: CORA's sensitivity, 1: `widest`; for CartPole
 **Not ported here.** CORA's `refine` of the network (order 2 in a layer, which QUAD's script uses; `NeuralNetwork` has order 1),
 `LinearSys`, `LinParamSys` plants and the discrete-time systems of CORA's `neurNetContrSys` (the VCAS loop is the
 benchmark's own, composed of `NeuralNetwork::evaluate` and `PolyZonotope` maps), the root layer, and CORA's check of
-the Docking sets (above). `split(pZ, n)` of a set that is not an interval splits its interval.
+the Docking sets (above). `split(pZ, n)` of a set that is not an interval splits its interval enclosure.
 CORA's `refine` in QUAD's script is not used for ARCH-COMP (a leftover of the network-reduction
 work), and QUAD verifies with order 1; order-k evaluation is CORA.cpp#112.
 
