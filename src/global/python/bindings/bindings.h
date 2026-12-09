@@ -106,7 +106,7 @@ inline void bind_scope(py::module_ &m, const char *name, const char *doc) {
 }
 
 /// A polygon as an (k, 2) array.
-inline py::array_t<double> polygon_array(const sets::Outline &polygon) {
+inline py::array_t<double> polygon_array(const Outline &polygon) {
     py::array_t<double> out({static_cast<py::ssize_t>(polygon.size()), py::ssize_t(2)});
     auto view = out.mutable_unchecked<2>();
     for (std::size_t i = 0; i < polygon.size(); ++i) {
@@ -117,7 +117,7 @@ inline py::array_t<double> polygon_array(const sets::Outline &polygon) {
 }
 
 /// The points of space as an (k, 3) array.
-inline py::array_t<double> points3_array(const std::vector<sets::Point3> &points) {
+inline py::array_t<double> points3_array(const std::vector<Point3> &points) {
     py::array_t<double> out({static_cast<py::ssize_t>(points.size()), py::ssize_t(3)});
     auto view = out.mutable_unchecked<2>();
     for (std::size_t i = 0; i < points.size(); ++i) {

@@ -29,7 +29,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cora/cont_set/cont_set.h"
+#include "cora/global/geometry.h"
 #include "cora/global/plot/color.h"
 #include "cora/global/plot/tikz.h"
 
@@ -47,7 +47,7 @@ class Figure {
     /// A row a'x <= b of a region: the halfspace on the side of -a.
     struct Row {
         /// The normal a.
-        sets::Point a;
+        Point a;
         /// The offset b.
         double b;
     };
@@ -72,9 +72,9 @@ class Figure {
         /// What the layer draws.
         Kind kind;
         /// The polygons of Polygons; of Polyline and Points one, the points.
-        std::vector<sets::Outline> polygons;
+        std::vector<Outline> polygons;
         /// The faces of a polytope, for Surface.
-        std::vector<std::vector<sets::Point3>> faces;
+        std::vector<std::vector<Point3>> faces;
         /// The color of the edge.
         Color edge;
         /// The color of the face.
@@ -128,19 +128,19 @@ class Figure {
 
     /// Polygons: with `face` set they are filled. With `unify` they are replaced by their union
     /// (union_polygons), so that overlaps neither darken nor show inner edges.
-    Layer &add_polygons(std::vector<sets::Outline> polygons, Color edge, std::optional<Color> face,
+    Layer &add_polygons(std::vector<Outline> polygons, Color edge, std::optional<Color> face,
                         double line_width, const std::string &label, bool unify = true);
 
     /// A line through the points.
-    Layer &add_polyline(std::vector<sets::Point> points, Color color, double line_width,
+    Layer &add_polyline(std::vector<Point> points, Color color, double line_width,
                         const std::string &label);
 
     /// Dots at the points.
-    Layer &add_points(std::vector<sets::Point> points, Color color, double radius,
+    Layer &add_points(std::vector<Point> points, Color color, double radius,
                       const std::string &label);
 
     /// The faces of a polytope in space, filled if `face` is set.
-    Layer &add_surface(std::vector<std::vector<sets::Point3>> faces, Color edge,
+    Layer &add_surface(std::vector<std::vector<Point3>> faces, Color edge,
                        std::optional<Color> face, double line_width, const std::string &label);
 
     /// The region {x | a'x <= b for all rows}, shaded up to the limits of the figure. Its edge
@@ -154,18 +154,17 @@ class Figure {
 
     /// The part of the polygon where sign * (a'x - b) >= 0, cut edge by edge: how a region
     /// is limited to the axes.
-    static sets::Outline clip_region(const sets::Outline &polygon, sets::Point a, double b,
-                                     double sign);
+    static Outline clip_region(const Outline &polygon, Point a, double b, double sign);
 
     /// What a region draws in a box: the face, and the edge, which lies on the rows only.
     struct RegionShape {
         /// The face: outer boundaries counter-clockwise, holes clockwise; cut to the box.
-        std::vector<sets::Outline> faces;
+        std::vector<Outline> faces;
         /// The pieces of the edge that are open: parts of the rows' lines within the box.
-        std::vector<sets::Outline> lines;
+        std::vector<Outline> lines;
         /// The pieces of the edge that are closed (the set lies inside the box); the first
         /// point is not repeated.
-        std::vector<sets::Outline> loops;
+        std::vector<Outline> loops;
     };
 
     /// The shape of a region in the box x0..x1 times y0..y1. The edge is the part of the boundary
@@ -203,7 +202,7 @@ class Figure {
 
     /// A point of space in the picture plane of the view (azimuth, elevation), and its depth:
     /// the larger, the closer to the viewer.
-    sets::Point view(const sets::Point3 &p, double *depth = nullptr) const;
+    Point view(const Point3 &p, double *depth = nullptr) const;
 
     /// Removes everything.
     void clear();

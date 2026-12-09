@@ -48,8 +48,8 @@
 
 #include "cora/global/plot/geometry.h"
 #include "cora/cont_set/cont_set.h"
+#include "cora/global/geometry.h"
 #include "cora/global/tensor/tolerance.h"
-#include "global/vec.h"
 
 #include <algorithm>
 #include <array>

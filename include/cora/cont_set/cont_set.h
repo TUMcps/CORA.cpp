@@ -31,6 +31,7 @@
 #include "cora/cont_set/empty_mask.h"
 #include "cora/cont_set/mask.h"
 #include "cora/global/error.h"
+#include "cora/global/geometry.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
 
@@ -50,15 +51,6 @@ namespace cora::sets {
 
 class Interval;
 class Set;
-
-/// A point of the plane, and an outline: a closed loop of points in counter-clockwise order (what
-/// vertices() gives for plotting; the set class of polygons is cora::sets::Polygon).
-using Point = std::array<double, 2>;
-/// A polygon outline: the vertices of one polygon in order.
-using Outline = std::vector<Point>;
-
-/// A point of space; the vertices of a three-dimensional set are listed as such.
-using Point3 = std::array<double, 3>;
 
 
 // Classes -----------------------------------------------------------------------------------------
