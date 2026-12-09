@@ -9,9 +9,9 @@ scoring, the scoring-exact counterexample check).
 ## The verifier
 
 ```
-NeuralNetwork (dense layers) + NnProperty (boxes, unsafe polytopes A y <= b) + confirm check
+NeuralNetwork (dense layers) + NnProperty (intervals, unsafe polytopes A y <= b) + confirm check
         └── NeuralNetwork::verify(property, timeout, NnVerifyOptions, confirm)
-                ├── NnProblem: the search net (float32) and the bound net (float64), the boxes
+                ├── NnProblem: the search net (float32) and the bound net (float64), the intervals
                 ├── Attack (by name): pgd, fgsm, center, zonotack
                 └── Bounding (by name): zonotope (DeepZ + input splits), conzonotope (CORA's verify)
 ```
@@ -19,10 +19,10 @@ NeuralNetwork (dense layers) + NnProperty (boxes, unsafe polytopes A y <= b) + c
 - **Order:** `falsification_order` `attack-first` runs the attack for `attack_time_share` of the
   timeout (at most `attack_first_rounds` rounds), then the branch and bound, then the attack until the
   deadline; `bound-first` skips the first attack.
-- **Boxes:** the search runs in `dtype` (float32) inside the float32 box of each case (the smallest
-  float32 at or above `lo`, the largest at or below `hi`); the bounds cover the float64 box that also
-  holds `lo` and `hi` rounded to the nearest float32, since the scoring compares a float32 input with
-  the bound rounded to float32.
+- **Intervals:** the search runs in `dtype` (float32) inside the float32 interval of each case (the
+  smallest float32 at or above `lo`, the largest at or below `hi`); the bounds cover the float64
+  interval that also holds `lo` and `hi` rounded to the nearest float32, since the scoring compares
+  a float32 input with the bound rounded to float32.
 - **Counterexamples:** every candidate with a loss at most 0 goes through the `confirm` callback, the
   least loss first, at most `max_candidates` per step. From Python it is the scoring's check
   (onnxruntime, then VNN-COMP's checker of the written counterexample, then the robust check of
@@ -37,7 +37,7 @@ NeuralNetwork (dense layers) + NnProperty (boxes, unsafe polytopes A y <= b) + c
 
 ```
 onnx file ──> cora.nn.onnx_network.OnnxNetwork ──> layers() ──> cora.nn.NeuralNetwork (eigen or torch)
-vnnlib file ─> cora.nn.vnnlib.Property: cases = input box + union of polytopes {y : A y <= b}
+vnnlib file ─> cora.nn.vnnlib.Property: cases = input interval + union of polytopes {y : A y <= b}
                     └── cora.nn.verify.load ──> verify(instance, timeout, cora.nn.vnncomp_options(...))
                               └── NeuralNetwork.verify (C++), confirm = the scoring's check
 ```
@@ -65,29 +65,29 @@ vnnlib file ─> cora.nn.vnnlib.Property: cases = input box + union of polytopes
   the attack on the ONNX model below (`unknown` at once only if the property does not read).
 - **The 2026 graphs (smart_turn, cctsdb_yolo, collins_aerospace, mscn_2048d_dual).** A graph of
   several inputs takes them joined, flat, in the graph's order (as VNN-LIB 2.0 declares them and
-  the scoring feeds them): each input is a Slice of the joined one, reshaped; the property's box
-  is the product of the inputs' boxes, the counterexample gives each input its own block. A Slice
-  or Gather of an input without a batch axis (cctsdb's image and patch in one vector) is a gather.
-  LeakyRelu of slope `a` in [0, 1] is `relu((1 - a) x) + a x` exactly: a ReLU layer of the scaled
-  value and a residual, so every bounding, relaxation and split of the ReLU bounds it, as tight as
-  its own chord and lines. A padded MaxPool (YOLOv5's SPPF; no dilation, pads below the kernel)
-  pads by copies of the edge, a gather, whose windows keep their maximum; Resize (nearest,
-  asymmetric, floor, integer scales) is a gather. QuantizeLinear, DequantizeLinear, Erf and Sqrt
-  run (smart_turn's quantized network), but do not lower. A MatMul of the rows `(1, K, d)` of a
-  value by `B (d, m)` whose matrix (K copies of B on its diagonal) exceeds 2^23 entries is a 1 x 1
+  the scoring feeds them): each input is a Slice of the joined one, reshaped; the property's
+  interval is the product of the inputs' intervals, the counterexample gives each input its own
+  block. A Slice or Gather of an input without a batch axis (cctsdb's image and patch in one vector)
+  is a gather. LeakyRelu of slope `a` in [0, 1] is `relu((1 - a) x) + a x` exactly: a ReLU layer of
+  the scaled value and a residual, so every bounding, relaxation and split of the ReLU bounds it, as
+  tight as its own chord and lines. A padded MaxPool (YOLOv5's SPPF; no dilation, pads below the
+  kernel) pads by copies of the edge, a gather, whose windows keep their maximum; Resize (nearest,
+  asymmetric, floor, integer scales) is a gather. QuantizeLinear, DequantizeLinear, Erf and Sqrt run
+  (smart_turn's quantized network), but do not lower. A MatMul of the rows `(1, K, d)` of a value by
+  `B (d, m)` whose matrix (K copies of B on its diagonal) exceeds 2^23 entries is a 1 x 1
   convolution of the rows (mscn_2048d's sets: 12288 squared, 1.2 GB, before), and the groups of a
-  folded property whose layers exceed 2 GiB are built one at a time as they are verified. A file
-  of text in place of the model (a saved download log) is "not an ONNX model (looks like text)".
+  folded property whose layers exceed 2 GiB are built one at a time as they are verified. A file of
+  text in place of the model (a saved download log) is "not an ONNX model (looks like text)".
 - **Networks C++ refuses: the attack on the ONNX model (`cora.nn.onnx_attack`).** A network that
   does not lower or build (smart_turn's int8 QuantizeLinear chain, cctsdb_yolo's Cast of the patch
   position) is still attacked, its property read: every candidate runs through onnxruntime, the
   scoring's replay, and only a point that the confirm callback takes (the scoring's check, the
-  robust check) is `sat`. The box's center first, then signed steps of half the box's width,
-  shrinking by 0.7 to 1/100, 12 per start, from the center and then from random points; the
+  robust check) is `sat`. The interval's center first, then signed steps of half the interval's
+  width, shrinking by 0.7 to 1/100, 12 per start, from the center and then from random points; the
   gradient that of the float surrogate (`OnnxNetwork.float_surrogate`: a QuantizeLinear as `x /
-  scale + zero`, no round and no clip; the quantized network's gradient is 0 almost everywhere),
-  a random corner where the surrogate has none. smart_turn's output is constant on random points
-  of its box (0.918 on dev instance 0); the first step from the center reaches the unsafe 0.5.
+  scale + zero`, no round and no clip; the quantized network's gradient is 0 almost everywhere), a
+  random corner where the surrogate has none. smart_turn's output is constant on random points of
+  its interval (0.918 on dev instance 0); the first step from the center reaches the unsafe 0.5.
 - **int8 networks on AVX2 (`cora.nn.quantized_replay`).** The scorer's CPU (an AMD EPYC: AVX2,
   no VNNI) computes an int8 network differently. onnxruntime with all optimizations fuses the
   QDQ chains into QLinearConv, QLinearMatMul and QGemm (uint8 activations, int8 weights); MLAS
@@ -113,14 +113,15 @@ vnnlib file ─> cora.nn.vnnlib.Property: cases = input box + union of polytopes
   a Gather of that one element whose value only Casts to an integer read (the patch position:
   `int64(x)` places the patch) is a finite set of cells, the integers `trunc(lo)` to `trunc(hi)`
   per input (the bounds' float32 roundings too), on each of which every cast value is constant;
-  all their combinations up to 65536 (cctsdb's dev boxes: 408 to 1596). Each cell's point (the
-  integer plus a half, clipped to the box) runs through onnxruntime first. If none is a
+  all their combinations up to 65536 (cctsdb's dev intervals: 408 to 1596). Each cell's point (the
+  integer plus a half, clipped to the interval) runs through onnxruntime first. If none is a
   counterexample, the cells are proven one by one by the interval enclosure of the graph
-  (`cora.nn.onnx_intervals`), on two boxes per cell: the box in the reals and the float32 box, each
-  free input cut to the values that truncate to the cell's integer (a fixed input is then a point;
-  their hull, one float32 step wide, widens through YOLO's 30 convolutions until its ArgMax no
-  longer decides). `unsat` if every cell's enclosure misses the unsafe set (each polytope has a row
-  whose rounded-down least value is above 0), else `unknown`; the cells on the instance's threads.
+  (`cora.nn.onnx_intervals`), on two intervals per cell: the interval in the reals and the float32
+  interval, each free input cut to the values that truncate to the cell's integer (a fixed input is
+  then a point; their hull, one float32 step wide, widens through YOLO's 30 convolutions until its
+  ArgMax no longer decides). `unsat` if every cell's enclosure misses the unsafe set (each polytope
+  has a row whose rounded-down least value is above 0), else `unknown`; the cells on the instance's
+  threads.
 - **Interval enclosures (`cora.nn.onnx_intervals`).** The graph runs node by node on float64
   intervals that enclose its value in real arithmetic (the constants as the file gives them, the
   network loaded in float64). Data moves, selections and monotone operations without arithmetic
@@ -134,15 +135,15 @@ vnnlib file ─> cora.nn.vnnlib.Property: cases = input box + union of polytopes
   integer if both ends truncate alike, an ArgMax if its first largest lower end is above every
   earlier entry's upper end and at least every later one's, an Equal if both sides are one point
   or disjoint; else `Undecided`, and the cell is not proven. On a point of cctsdb's patch-1 the
-  enclosure of the IoU is 9e-4 wide (1e-8 after the first convolutions); 65 ms per box.
-- **Large VNN-LIB 2.0 files.** The reference parser takes 60 s for smart_turn's 1268224 box
+  enclosure of the IoU is 9e-4 wide (1e-8 after the first convolutions); 65 ms per interval.
+- **Large VNN-LIB 2.0 files.** The reference parser takes 60 s for smart_turn's 1268224 interval
   lines (121 MB): `parse_with_boxes` reads each line `(assert (and (>= X[i] a) (<= X[i] b)))` of
-  one declared input (either bound first) apart, by a regex, and the rest by the parser; a box
+  one declared input (either bound first) apart, by a regex, and the rest by the parser; an interval
   line is a conjunct of every case, as the parser makes it (the same cases bit for bit on every
   dev benchmark's first 2.0 file), and a line of an undeclared input or of the wrong index count
   sends the whole text to the parser. The scoring's 2.0 check (`check_counterexample`) reads the
-  same way, once per text, and checks the box lines at once, each in the variable's dtype against
-  the bound less the tolerance (as `_eval_bool` and NumPy 2 compare). 6 s for smart_turn.
+  same way, once per text, and checks the interval lines at once, each in the variable's dtype
+  against the bound less the tolerance (as `_eval_bool` and NumPy 2 compare). 6 s for smart_turn.
 - **Products (Phase 4).** A product of two values (lsnc_relu's Lyapunov terms `x P x`) lowers to
   a layer of `Activation::product`: a dense map to `[a; b]`, the product `[a o b; 0]`, a dense map
   that takes the first half (at most 4096 entries). A difference of branches takes `-I`, a
@@ -157,9 +158,9 @@ vnnlib file ─> cora.nn.vnnlib.Property: cases = input box + union of polytopes
   (the squares of `(a +- b) / 2`, exact for `a = b`) and `lambda = sqrt(|G_b|_1 / |G_a|_1)` (at
   most `|G_a|_1 |G_b|_1`, the bilinear bound), widened by the rounding. When one factor varies far
   less than the other (a softmax's weights times the values, `x` times a constant-like `P x`) the
-  rest is that much smaller than the squares': on lsnc_relu's first box the products' errors drop
-  from 17 and 82 to 6.1 and 5.2. The interval gradient takes `a_m b_m +- (|a_m| r_b + |b_m| r_a +
-  r_a r_b)`, the backward bound the line's two parallels through the transposed slopes, the
+  rest is that much smaller than the squares': on lsnc_relu's first interval the products' errors
+  drop from 17 and 82 to 6.1 and 5.2. The interval gradient takes `a_m b_m +- (|a_m| r_b + |b_m| r_a
+  + r_a r_b)`, the backward bound the line's two parallels through the transposed slopes, the
   gradients `[b; a]`; the set operations outside verify refuse the layer. `Activation::square`
   (slope `l + u`, radius `(u - l)^2 / 8` widened by the rounding) stays for `x^2`. A negative slope
   (x^2 left of 0, the reciprocal) maps the interval center's radius by its absolute value.
@@ -178,13 +179,14 @@ vnnlib file ─> cora.nn.vnnlib.Property: cases = input box + union of polytopes
   exactly 1. A MatMul of two values (`theta^T phi`, `g attn^T`) is a sum of products: two gathers
   into one product layer `[a; b]`, then a 1 x 1 convolution of ones over the first half; nothing
   is dense. A reciprocal layer that reads an exp layer alone (the sums of a softmax) also bounds
-  its input by the image of the exps' box `[e^l, e^u]` (at least 1, as the term `t = q` is), so the
-  reciprocal's chord spans the sums' true range, not the zonotope's. The lines (CORA.cpp only): exp takes the chord's slope `m`, the range of
-  `exp(x) - m x` at the ends and at `log m`; the reciprocal the chord's slope on `[max(l, 1),
-  max(u, 1)]`, the range of `f(x) - m x` at `l`, `u`, 1 and `sqrt(l u)`; both widened by 16 ulps of
-  the largest term. A bound beyond the float range (an exp that overflows) has no line: that batch
-  stays open (`out_of_range_sets`), the instance is never unsat for it, and the attack goes on.
-  cGAN's `small_transformer` lowers to 90 layers and gives onnxruntime's output to 4e-7.
+  its input by the image of the exps' interval `[e^l, e^u]` (at least 1, as the term `t = q` is), so
+  the reciprocal's chord spans the sums' true range, not the zonotope's. The lines (CORA.cpp only):
+  exp takes the chord's slope `m`, the range of `exp(x) - m x` at the ends and at `log m`; the
+  reciprocal the chord's slope on `[max(l, 1), max(u, 1)]`, the range of `f(x) - m x` at `l`, `u`, 1
+  and `sqrt(l u)`; both widened by 16 ulps of the largest term. A bound beyond the float range (an
+  exp that overflows) has no line: that batch stays open (`out_of_range_sets`), the instance is
+  never unsat for it, and the attack goes on. cGAN's `small_transformer` lowers to 90 layers and
+  gives onnxruntime's output to 4e-7.
 - **Vision transformers (Phase 4, vit_2023).** The graph builds its class token from the batch
   size (Shape, Gather, Unsqueeze, Concat, ConstantOfShape), which folds as shape arithmetic; the
   token joins the patches as a Concat with a constant. Slice takes its bounds from the attributes
@@ -193,14 +195,14 @@ vnnlib file ─> cora.nn.vnnlib.Property: cases = input box + union of polytopes
   100 layers) and give onnxruntime's output to 4e-7. With the 1 GiB batch budget the slot budget
   keeps 768 of the 3072 input generators and boxes the rest, and an exp's bound then overflows; an
   8 GiB budget keeps them all (2.6 GiB peak) and finishes a first iteration, but the margin's
-  lower bound stays below -20 where the network's linearization varies by 0.33 over the box: the
-  products and the softmax's lines are far too loose to verify yet. Measured on a 40 GB A100:
-  the slot estimate is conservative (16 GiB kept 1536 input generators of ibp's 3072 and an
-  interval of radius 28 on the output; the zonotope's root margin -5.7, CROWN's -0.18), so the vit
-  preset's `memory_budget` is 32 GiB: all generators, 13 slots, ibp's root margins -0.03 to -0.06
-  (CROWN) and pgd's some roots verified at once. The ReLU-slope steps (`alpha_iterations`) left the
-  root bound unchanged (the softmax and the products are the loose part), so the preset turns them
-  off. The preset only changes the budgets, not an enclosure.
+  lower bound stays below -20 where the network's linearization varies by 0.33 over the interval:
+  the products and the softmax's lines are far too loose to verify yet. Measured on a 40 GB A100:
+  the slot estimate is conservative (16 GiB kept 1536 input generators of ibp's 3072 and an interval
+  of radius 28 on the output; the zonotope's root margin -5.7, CROWN's -0.18), so the vit preset's
+  `memory_budget` is 32 GiB: all generators, 13 slots, ibp's root margins -0.03 to -0.06 (CROWN) and
+  pgd's some roots verified at once. The ReLU-slope steps (`alpha_iterations`) left the root bound
+  unchanged (the softmax and the products are the loose part), so the preset turns them off. The
+  preset only changes the budgets, not an enclosure.
 - **The softmax's upper line (`crown_softmax_lse`, CORA.cpp only; the vit preset).** CROWN's
   passes (`priv_backward_lower`: the check's backward bound, CROWN's layer bounds, relu-bab's
   root) bound a softmax's `p_i = 1 / s_i`, `s_i = sum_t A_it exp(d_t) + b_i`, from above by the
@@ -252,7 +254,7 @@ vnnlib file ─> cora.nn.vnnlib.Property: cases = input box + union of polytopes
   channels, an entry) the layers 0..k restricted to the pixels the entry reads
   (`Layer::conv_windows`: the same kernel on each entry's own pixel lists, a pixel outside the
   image or the window reads 0; `Layer::gather_windows` picks the entry's channels), with each
-  entry's own copies of the biases, the earlier layers' bounds, the start slopes and the box
+  entry's own copies of the biases, the earlier layers' bounds, the start slopes and the interval
   (`aux_window_bounds`). The entries are the batch axis of the same `priv_backward_lower` (and of
   the same slope steps), so one pass bounds hundreds of pixels on a few thousand entries of
   Lambda each instead of the whole layers' (cifar10 wide_cnn7: 19 000 against 330 000 for its
@@ -267,19 +269,19 @@ vnnlib file ─> cora.nn.vnnlib.Property: cases = input box + union of polytopes
   root's layer bounds 111 s -> 44 s (wide_cnn7, 30 109 crossing neurons) and 56 s -> 16 s (cnn7);
   with 5 steps 13 s and 4.5 s at the same crossing counts.
 - **The lean root check (`lean_root_check`, CORA.cpp only; the vggnet16 preset).** Before the
-  branch and bound, each box is propagated once as an unrecorded zonotope (`aux_lean_root`) with a
-  generator per moved input (`r_i > 0`) and, per activation layer, a slot for exactly the neurons
-  whose line has an error (`ZonoNet::dynamic_slot_bytes`: as many as the generators' bytes allow,
-  the rest of the errors in the interval center); the generators go through a convolution 16 at a
-  time. The box is decided when the zonotope's margins exclude every polytope of its case; else,
-  or out of memory or late, the usual search follows. vggnet16_2022 moves 1 to 100 of 150 528
-  inputs by 1e-5 to 1e-3: the batch's recorded set held 1 to 18 input generators within its
-  memory and no slot, so the other moved inputs and every error went through interval arithmetic
-  (root margin -4e15); the lean zonotope has 2 to 104 factors and decides the four dev instances
-  in 0.1 to 0.7 s (15 GiB peak, 14 of them the attack's). With `root_check_first` it runs before
-  the attack. **Soundness:** the zonotope is `ZonoNet::forward`'s: which neurons get a slot is free
-  (an error without a slot is added to the interval center's radius, never dropped), and the
-  input's generators are exactly its moved dimensions, the others a point.
+  branch and bound, each interval is propagated once as an unrecorded zonotope (`aux_lean_root`)
+  with a generator per moved input (`r_i > 0`) and, per activation layer, a slot for exactly the
+  neurons whose line has an error (`ZonoNet::dynamic_slot_bytes`: as many as the generators' bytes
+  allow, the rest of the errors in the interval center); the generators go through a convolution 16
+  at a time. The interval is decided when the zonotope's margins exclude every polytope of its case;
+  else, or out of memory or late, the usual search follows. vggnet16_2022 moves 1 to 100 of 150 528
+  inputs by 1e-5 to 1e-3: the batch's recorded set held 1 to 18 input generators within its memory
+  and no slot, so the other moved inputs and every error went through interval arithmetic (root
+  margin -4e15); the lean zonotope has 2 to 104 factors and decides the four dev instances in 0.1 to
+  0.7 s (15 GiB peak, 14 of them the attack's). With `root_check_first` it runs before the attack.
+  **Soundness:** the zonotope is `ZonoNet::forward`'s: which neurons get a slot is free (an error
+  without a slot is added to the interval center's radius, never dropped), and the input's
+  generators are exactly its moved dimensions, the others a point.
 - **A product's planes (`crown_product_steps`, CORA.cpp only; the vit preset).** A product layer
   `y = a b` is bounded by the line on its recorded input set (`priv_product_line`). With
   `ZonoBackward::product_mix` and `product_side` a row reads instead, per product neuron, the plane
@@ -294,12 +296,12 @@ vnnlib file ─> cora.nn.vnnlib.Property: cases = input box + union of polytopes
   earlier activations' outputs, `aux_same_forms`; the copies take its bounds 8 ulps wider) and step the
   earlier products' planes per row (`relu_bab_crown_iterations`; `relu_bab_crown_time_share`
   of the time left for the steps, then plain passes). **Soundness:** McCormick's planes hold on
-  the operands' box (`(a - l_a)(b - l_b) >= 0` and the three like it), the set's line on the true
-  operands, which lie in both; a convex combination of valid lower (upper) planes is one. Each
-  step's bound holds for any `g`, `t` in `[0, 1]` (clamped in the pass); where a bound is not
-  finite the set's line alone is read. Rounding: the mixed plane's offset moves outward by 16
-  ulps of the planes' sizes times `g`. Measured (vit_2023, dev seed 1001, pgd model): the root's
-  weakest row -0.61 -> -0.21 (alpha,beta-CROWN's alpha-CROWN: -0.21); from the set's line (start
+  the operands' interval (`(a - l_a)(b - l_b) >= 0` and the three like it), the set's line on the
+  true operands, which lie in both; a convex combination of valid lower (upper) planes is one. Each
+  step's bound holds for any `g`, `t` in `[0, 1]` (clamped in the pass); where a bound is not finite
+  the set's line alone is read. Rounding: the mixed plane's offset moves outward by 16 ulps of the
+  planes' sizes times `g`. Measured (vit_2023, dev seed 1001, pgd model): the root's weakest row
+  -0.61 -> -0.21 (alpha,beta-CROWN's alpha-CROWN: -0.21); from the set's line (start
   0) the steps stay at -0.52, so they start at McCormick's planes.
 - **nn4sys (Phase 4).** A Gather's negative index counts from the end (pensieve's last entry of a
   row, index -1). lindex and the three pensieve_simple networks lower and give onnxruntime's
@@ -310,46 +312,46 @@ vnnlib file ─> cora.nn.vnnlib.Property: cases = input box + union of polytopes
   only): x^3 the chord's slope `l^2 + l u + u^2` with the range of `x^3 - m x` at the ends and at
   `+-sqrt(m / 3)`, `1 / x` the chord's slope `-1 / (l u)` with the convex `1 / x - m x` least at
   `sqrt(l u)`, both widened by the rounding. A cube or an inverse layer that reads a ReLU, cube or
-  exp layer alone also bounds its input by the image of that layer's box, so the sums of cubes of
-  ReLUs stay at least the cubes of the ReLUs' lower bounds. Both pensieve_parallel networks lower
-  and equal the float64 graph to 1e-13 (onnxruntime's float32 to 3e-5).
-  lindex's properties have thousands of cases, each a small box with its own two polytopes.
-  The attack's loss and gradient take each row's margins over its own case's polytopes only
-  (`NnProblem` per case, when the most polytopes of a case times the outputs is below all of
-  them), the batch budget counts the rows of the polytopes, and the branch and bound goes chunk
-  by chunk of cases of at most 256 rows (`NnProblem::subproblem`; unsat when every chunk is).
-  lindex_60000 took 44 GiB and ran past its deadline; now 1.2 GiB within it, and lindex_10000 is
-  unsat in 17 s with `conzonotope` bounding.
+  exp layer alone also bounds its input by the image of that layer's interval, so the sums of cubes
+  of ReLUs stay at least the cubes of the ReLUs' lower bounds. Both pensieve_parallel networks lower
+  and equal the float64 graph to 1e-13 (onnxruntime's float32 to 3e-5). lindex's properties have
+  thousands of cases, each a small interval with its own two polytopes. The attack's loss and
+  gradient take each row's margins over its own case's polytopes only (`NnProblem` per case, when
+  the most polytopes of a case times the outputs is below all of them), the batch budget counts the
+  rows of the polytopes, and the branch and bound goes chunk by chunk of cases of at most 256 rows
+  (`NnProblem::subproblem`; unsat when every chunk is). lindex_60000 took 44 GiB and ran past its
+  deadline; now 1.2 GiB within it, and lindex_10000 is unsat in 17 s with `conzonotope` bounding.
 - **Fixed inputs (nn4sys' mscn).** mscn multiplies each set's features by a mask of the input and
   divides their sum by the mask's sum: a product of two values. A property that fixes the masks
   (`lo = hi`) makes both linear: `fold_fixed_inputs` makes every value that reads only fixed inputs
-  a constant (computed at the box's center in float64), and the folded graph equals the network on
-  every point of the box. When all cases fix an input to one value, one network takes them all.
-  mscn's cases fix the masks to other values in other cases, so the loader groups the cases by
+  a constant (computed at the interval's center in float64), and the folded graph equals the network
+  on every point of the interval. When all cases fix an input to one value, one network takes them
+  all. mscn's cases fix the masks to other values in other cases, so the loader groups the cases by
   their values of the inputs that the products need fixed (`product_inputs`: a Div's divisor, the
   factor of a Mul or MatMul that reads fewer inputs; mscn's 11 or 22 mask entries) and folds each
-  group apart, at most 32 groups (`MAX_FOLD_GROUPS`; mscn has 10 to 12). Each folded network
-  equals the network on the boxes of its group's cases (each input it takes as a constant has that
+  group apart, at most 32 groups (`MAX_FOLD_GROUPS`; mscn has 10 to 12). Each folded network equals
+  the network on the intervals of its group's cases (each input it takes as a constant has that
   value in every case of the group), so the property holds iff it holds for each group on its
   network: verify runs the groups one after the other, fewest cases first, each an equal share of
   the time left (what an easy group leaves goes to the larger ones), sat as soon as one is (the
   counterexample is a point of the original input, checked on the original graph), unsat only if
   every group is. Each case leaves one to three of the 308 inputs free, so a property folded in
-  groups gives input generators to at most as many inputs as a case leaves free (`num_init_gens`;
-  a fixed input's generator is zero, and the heuristic ranks it last), 10 error slots per layer
-  and batches of up to 4096 boxes (`FOLDED_PARTS`): each box is cheap, and there are many.
+  groups gives input generators to at most as many inputs as a case leaves free (`num_init_gens`; a
+  fixed input's generator is zero, and the heuristic ranks it last), 10 error slots per layer and
+  batches of up to 4096 intervals (`FOLDED_PARTS`): each interval is cheap, and there are many.
   pensieve_big, not folded, goes unknown at 59 s with either the cap or the 10 slots. With
   `fold_one_group` (nn4sys' preset), a property that folds in one group (all cases fix the masks
-  alike, mscn_2048d_dual's cardinality_1_1) is a folded property of one part as well. mscn's outputs come within 4e-5 of the property's bounds
-  (cardinality_0_3800: 0.67690 against 0.67695), and mscn_2048d_dual's within 1.04e-5 to 5e-5
-  (its min over the box is at `X = 0.9999`, where both copies nearly agree), below the default
-  `verified_margin` of 1e-4 and at the old folded 1e-5, so no box there could ever verify. A
-  folded property takes `verified_margin` at most `folded_margin` (default 1e-5, nn4sys' preset
-  1e-6), and with it the search in float64 (`dtype`): the bounds are over the float64 network and the outer float64 boxes
-  (`NnProblem::net`), rounded to nearest. With `folded_rounding` (nn4sys' preset) each part's
-  margin is `folded_margin` plus `ROUNDING_CHAINS` (8) times a bound of the float64 rounding of one
-  pass through its folded network (`_rounding`): per layer the interval of its values on each
-  case's box (magnitudes `m`, widened by 1e-9) and the error `e' = |W| e + gamma_(K+2) (|W| m +
+  alike, mscn_2048d_dual's cardinality_1_1) is a folded property of one part as well. mscn's outputs
+  come within 4e-5 of the property's bounds (cardinality_0_3800: 0.67690 against 0.67695), and
+  mscn_2048d_dual's within 1.04e-5 to 5e-5 (its min over the interval is at `X = 0.9999`, where both
+  copies nearly agree), below the default `verified_margin` of 1e-4 and at the old folded 1e-5, so
+  no interval there could ever verify. A folded property takes `verified_margin` at most
+  `folded_margin` (default 1e-5, nn4sys' preset 1e-6), and with it the search in float64 (`dtype`):
+  the bounds are over the float64 network and the outer float64 intervals (`NnProblem::net`),
+  rounded to nearest. With `folded_rounding` (nn4sys' preset) each part's margin is `folded_margin`
+  plus `ROUNDING_CHAINS` (8) times a bound of the float64 rounding of one pass through its folded
+  network (`_rounding`): per layer the interval of its values on each case's interval (magnitudes
+  `m`, widened by 1e-9) and the error `e' = |W| e + gamma_(K+2) (|W| m +
   |b|)`, Higham's bound of a sum of `K` products and a bias (`gamma_k = k u / (1 - k u)`,
   `u = 2^-53`), a residual sum rounded once more, an activation twice its Lipschitz constant times
   `e` (its line built on bounds off by `e`) plus its own rounding. A bound of the verifier is a few
@@ -361,7 +363,7 @@ vnnlib file ─> cora.nn.vnnlib.Property: cases = input box + union of polytopes
   5.9e-10, mscn_128d 9.9e-11; a Python test checks it against the float64 network's error to an
   extended-precision evaluation and below the margin. It takes about 1 s per part on the GPU (9 s
   for cardinality_1_11080). The margin is not a buffer against the float32 graph of the scoring:
-  on 240 boxes of seed 1001's dual instances (201 points each) the float32 and float64 outputs
+  on 240 intervals of seed 1001's dual instances (201 points each) the float32 and float64 outputs
   differ by at most 2.6e-7 (measured, not a bound; an accepted risk at this margin). With
   `folded_bounding` a folded property takes the zonotope without error slots under CROWN's
   backward bound, no slope steps, 8 pieces per split and 3 refinement passes (`FOLDED_BOUNDING`);
@@ -369,7 +371,7 @@ vnnlib file ─> cora.nn.vnnlib.Property: cases = input box + union of polytopes
   the others left. nn4sys' preset turns all three on; every other preset keeps the defaults, the
   behaviour before. mscn_2048d_dual (seed 1001, A100, real
   runner): cardinality_1_1, 1_240 and 1_360 unsat in 6, 120 and 156 s of 20, 140 and 160 (all
-  unknown before); 1_480 and larger stay unknown (each case needs hundreds of boxes, and the
+  unknown before); 1_480 and larger stay unknown (each case needs hundreds of intervals, and the
   folded net computes all 11 rows of a set, 10 of them constant). On 31 sampled nn4sys rows no
   verdict changes except mscn_128d_dual's cardinality_1_240 (unknown to unsat), whose rows take
   about half the time (100 to 48 s on 1_7300); lindex, pensieve and mscn_2048d are as before.
@@ -396,9 +398,9 @@ vnnlib file ─> cora.nn.vnnlib.Property: cases = input box + union of polytopes
   exceeds `max_elements` now goes layer by layer. The three networks lower (122 layers) and give
   onnxruntime's output to 2e-6. The residual ones reduce the angles mod 2 pi by Floor. The plain
   ones take `Activation::sin` and `Activation::cos` of angle differences (CORA.cpp only): the
-  tangent at the middle with radius `d^2 / 2` (`|f''| <= 1`), or slope 0 over the range's box (the
-  ends' values, 1 or -1 where an extremum may lie inside) where that is narrower, both widened by
-  the rounding; Where, Equal and Expand fold as constants.
+  tangent at the middle with radius `d^2 / 2` (`|f''| <= 1`), or slope 0 over the range's interval
+  (the ends' values, 1 or -1 where an extremum may lie inside) where that is narrower, both widened
+  by the rounding; Where, Equal and Expand fold as constants.
 - **Convolutions in C++.** A convolution's rows are the patches of its input times the kernel as a
   matrix (im2col); its transpose multiplies by the kernel's transpose and folds the patches back
   onto the input pixels (col2im), so `W^T y` costs what `W x` does (`conv2d.cpp`). The generator rows of a batch of
@@ -410,7 +412,7 @@ vnnlib file ─> cora.nn.vnnlib.Property: cases = input box + union of polytopes
   (sound, looser) and the backward bound keeps the margin. `stats` reports `slot_budget` and
   `init_gen_budget`. How many sets go into one batch is `batch_memory_budget` (0: `memory_budget`):
   on a GPU, run_instance.py sets it to 0.8 of the free memory, so the batch grows and one set's cuts
-  stay those of the 1 GiB default (the larger sets cost more per box than the batch saves).
+  stay those of the 1 GiB default (the larger sets cost more per interval than the batch saves).
 - **Memory check.** The front end builds a Gemm's matrix after a convolution from chunks of unit
   vectors (malbeware's identity of 61504 entries alone was 29 GiB). `run_dev_set.py
   --one-per-network` runs the first instance of each network of a dev set, and `score.py
@@ -419,33 +421,33 @@ vnnlib file ─> cora.nn.vnnlib.Property: cases = input box + union of polytopes
   reference parser (`vnnlib`), every assertion in DNF and the conjunction multiplied out; the cases'
   polytopes are stacked and padded with the rows `0 <= +inf`.
 - **Several networks (VNN-COMP 2026's isomorphic_acasxu, monotonic_acasxu).** A 2.0 query may
-  declare networks `f` and `g` (`equal-to` or `isomorphic-to`); the instance's network field is
-  then a literal list `"[('f', 'a.onnx'), ('g', 'b.onnx')]"`. Their inputs and outputs are
-  stacked in the order of declaration, and an input constraint on several inputs is a relation of
-  the case. `cora.nn.joint_network` reduces it to the single-network verify: an equality of two
-  inputs (`X_g[i] == X_f[i]`) makes one an affine image of the other, the boxes bound the
-  representatives (tightened by the inequalities), each independent inequality (`X_g[0] <=
-  X_f[0]`) is a new input (its slack, bounded by the box and its right side), and a representative
-  that an inequality determines is clamped into its box by a first ReLU layer (`lo + relu(e - lo) -
-  relu(e - hi)`). The box of the new inputs maps onto a superset of the feasible inputs (unsat is
-  sound), each point of it onto feasible inputs. The joint network is that front and the networks
-  side by side (block-diagonal layers; dense networks of the same depth and activations); the
-  unsafe polytopes are those of the stacked outputs. A candidate is checked on the original
-  property: the scoring's replay of each network (onnxruntime on the float32 inputs) must be
-  `CORRECT`, and every assertion on outputs must hold with the networks in float64 too. The
-  counterexample gives per network its inputs, then its outputs (`X_f, Y_f, X_g, Y_g`), as the
-  scoring reads it. One input set (one case) is supported.
+  declare networks `f` and `g` (`equal-to` or `isomorphic-to`); the instance's network field is then
+  a literal list `"[('f', 'a.onnx'), ('g', 'b.onnx')]"`. Their inputs and outputs are stacked in the
+  order of declaration, and an input constraint on several inputs is a relation of the case.
+  `cora.nn.joint_network` reduces it to the single-network verify: an equality of two inputs
+  (`X_g[i] == X_f[i]`) makes one an affine image of the other, the intervals bound the
+  representatives (tightened by the inequalities), each independent inequality (`X_g[0] <= X_f[0]`)
+  is a new input (its slack, bounded by the interval and its right side), and a representative that
+  an inequality determines is clamped into its interval by a first ReLU layer (`lo + relu(e - lo) -
+  relu(e - hi)`). The interval of the new inputs maps onto a superset of the feasible inputs (unsat
+  is sound), each point of it onto feasible inputs. The joint network is that front and the networks
+  side by side (block-diagonal layers; dense networks of the same depth and activations); the unsafe
+  polytopes are those of the stacked outputs. A candidate is checked on the original property: the
+  scoring's replay of each network (onnxruntime on the float32 inputs) must be `CORRECT`, and every
+  assertion on outputs must hold with the networks in float64 too. The counterexample gives per
+  network its inputs, then its outputs (`X_f, Y_f, X_g, Y_g`), as the scoring reads it. One input
+  set (one case) is supported.
 - **Nonlinear properties (adaptive_cruise_control_non_linear).** A 2.0 property with products of
   variables, inputs compared with outputs or `!=` is no union of polytopes: `cora.nn.nonlinear_property`
-  decides it on boxes of the input. The outputs on a batch of boxes are bounded by
+  decides it on intervals of the input. The outputs on a batch of intervals are bounded by
   `evaluate_zonotope_batch`, widened by a forward error bound of the float32 evaluation (the
   scoring's onnxruntime replay: adaptive_cruise_control's clamp to 100.001 reaches 100.0011 in
   float32 where the real network gives 100.001, and those are its counterexamples), and every
   assertion is evaluated in three-valued logic on intervals as the scoring computes it (float32
   constants, each operation widened by 2^-23). A variable compared with constants alone (`Y ==
   0.0`, `(- X[0,1]) >= 0.0`) is split into cells (the constants and the float32 values between
-  them), so `Y == 0` and `Y != 0` never both may hold. A box where some assertion cannot hold is
-  safe; the others are halved along the widest input, their centers, corners (and one float32
+  them), so `Y == 0` and `Y != 0` never both may hold. An interval where some assertion cannot hold
+  is safe; the others are halved along the widest input, their centers, corners (and one float32
   step inside them) and random points replayed by onnxruntime, and a point that meets every
   assertion is `sat` once the scoring's check says `CORRECT`.
 - **Check.** C++ calls the Python check back for every candidate: onnxruntime's output of the
@@ -475,53 +477,55 @@ CORA's ten heuristics: `input-radius`, `least-unstable`, `least-unstable-gradien
 `most-sensitive-input-radius`, `zono-norm-gradient`. `cora_vnncomp_options(category)` is CORA's
 `getDefaultVNNCOMPoptions` with the benchmark's own changes. `vnncomp_options(category)` adds
 Phase 2's bounds (`zonotope-alpha`, `backward_bound`; `alpha_method` `zonotope` for acasxu, `crown`
-else), except for sat_relu: its many small boxes keep CORA's `conzonotope` bounding without CROWN,
-which scores 980 on dev seeds 1001 and 1002 against 960 and 940 (the slopes cost more than they
-decide). traffic_signs gives the attack nine tenths of the time (`attack_time_share` 0.9): its
+else), except for sat_relu: its many small intervals keep CORA's `conzonotope` bounding without
+CROWN, which scores 980 on dev seeds 1001 and 1002 against 960 and 940 (the slopes cost more than
+they decide). traffic_signs gives the attack nine tenths of the time (`attack_time_share` 0.9): its
 binarized networks' bounds rarely decide, and the share scores 330 and 250 on seeds 1001 and 1002
 against 300 and 240. metaroom, soundnessbench and tinyimagenet take no alpha-CROWN steps
 (`alpha_iterations` 0): on the first 40 instances of seed 1001 they score 380, 60 and 60 against
 370, 50 and 50, tinyimagenet in half the time; cifar100 keeps them (70 against 60), and cgan and
-collins score the same either way. On the three, 3 steps or `optimize_gap` 0.1 score no more.
-nn4sys keeps CORA's `conzonotope` bounding without CROWN and gives the attack a twentieth of the
-time (`attack_time_share` 0.05): lindex's thousands of small cases go chunk by chunk, and the
-preset scores 450 against 400 on dev seed 1001 (19 lindex instances unsat against 14; pensieve and
-mscn the same).
+collins score the same either way. On the three, 3 steps or `optimize_gap` 0.1 score no more. nn4sys
+keeps CORA's `conzonotope` bounding without CROWN and gives the attack a twentieth of the time
+(`attack_time_share` 0.05): lindex's thousands of small cases go chunk by chunk, and the preset
+scores 450 against 400 on dev seed 1001 (19 lindex instances unsat against 14; pensieve and mscn the
+same).
 
-lsnc_relu takes no alpha-CROWN steps either. Its boxes are verified by the refinement (an empty
+lsnc_relu takes no alpha-CROWN steps either. Its intervals are verified by the refinement (an empty
 child), and on instance 0 of seed 1001 the steps took 27 s of 57 s and verified none of 7410 sets.
 Without them, the 8 sample rows of each dev seed (25 s) give 2 sat against 1 sat (0 unsat either
 way), and instance 0 closes as unsat in 250 s. Its children also leave the refinement once a pass
-moves their box by at most 0.03 (`refinement_min_move`), and its networks run on torch (a product:
-`choose_backend`). Together, instance 0 closes in 126 s (156 s on torch alone); the sample rows'
-verdicts stay the same (2 sat, 14 unknown), since the official timeout is 25 s.
+moves their interval by at most 0.03 (`refinement_min_move`), and its networks run on torch (a
+product: `choose_backend`). Together, instance 0 closes in 126 s (156 s on torch alone); the sample
+rows' verdicts stay the same (2 sat, 14 unknown), since the official timeout is 25 s.
 
 On a CUDA device (A100) the sets of lsnc_relu are tiny (6 inputs), so a batch of 1024 sets is bound
 by kernel launches, not arithmetic: instance 0 of seed 1001 closes as unsat in 46 s at 1024 sets
 per batch, 18 s at 4096 and 12 s at 32768 (3.4 GiB peak). `run_instance.py` therefore takes
 `mini_batch_size` 32768 for lsnc_relu on CUDA (`GPU_MINI_BATCH`). Soundness: the sets of a batch
 are propagated and bounded independently (every step is per row), so the batch size changes no
-bound and only the order in which the open boxes are taken; the verdict is unsat only when the
+bound and only the order in which the open intervals are taken; the verdict is unsat only when the
 queue is empty, whatever the order. The 8 sample rows go from 3 sat and 5 unknown to 3 sat and
 5 unsat.
 
 yolo_2023 (TinyYOLO, 8099 of 8112 inputs moved) takes crown-bab on plain CROWN's layer bounds
 (`refinement_method` crown-bab, `crown_bab_search`, `native_conv`, `relu_bab_crown_iterations` 0).
 Under the per-set memory budget the input-split zonotope keeps 31 input generators and no error
-slot, so its root margin is about -3e5 and no box is ever verified (final VNN-COMP'26 run: 72 of 72
-unknown). CROWN's layer bounds of the root take about 27 s and decide most instances there: 10 of
-13 sampled dev instances of seed 1001 unsat in about 30 s each, none before. Alpha-CROWN's steps on
-the layer bounds (20 or 5) take the whole 300 s, and `crown_bab_fsb` 4, `crown_bab_steps` 10 or
+slot, so its root margin is about -3e5 and no interval is ever verified (final VNN-COMP'26 run: 72
+of 72 unknown). CROWN's layer bounds of the root take about 27 s and decide most instances there: 10
+of 13 sampled dev instances of seed 1001 unsat in about 30 s each, none before. Alpha-CROWN's steps
+on the layer bounds (20 or 5) take the whole 300 s, and `crown_bab_fsb` 4, `crown_bab_steps` 10 or
 slope steps for 0.15 of the time close none of the other three (root margins -2.4 to -0.2).
 
-- **PGD** (CORA's `computePGDAttack`): per box `pgd_restarts` samples (as many as the memory budget
-  holds), the center first, sign steps of `pgd_step_size` times the box radius on the objective (per
-  polytope the violated rows' excess plus a tenth of the worst row, the best polytope of the case),
-  decayed by `pgd_decay` at `pgd_decay_at`, projected into the box, in rounds until the deadline.
-  When the first step shows that `pgd_min_steps` steps would not fit in the time left (a wide conv
-  net), each box keeps fewer restarts (CORA.cpp only; small networks never shrink). **FGSM** is one step of the full radius from the center, **center** the centers.
-- **zonotope:** the output zonotope of `NeuralNetwork::evaluate` (DeepZ) per box, the naive branch and
-  bound of input splits (`num_splits` pieces), the centers of the open boxes as candidates.
+- **PGD** (CORA's `computePGDAttack`): per interval `pgd_restarts` samples (as many as the memory
+  budget holds), the center first, sign steps of `pgd_step_size` times the interval radius on the
+  objective (per polytope the violated rows' excess plus a tenth of the worst row, the best polytope
+  of the case), decayed by `pgd_decay` at `pgd_decay_at`, projected into the interval, in rounds
+  until the deadline. When the first step shows that `pgd_min_steps` steps would not fit in the time
+  left (a wide conv net), each interval keeps fewer restarts (CORA.cpp only; small networks never
+  shrink). **FGSM** is one step of the full radius from the center, **center** the centers.
+- **zonotope:** the output zonotope of `NeuralNetwork::evaluate` (DeepZ) per interval, the naive
+  branch and bound of input splits (`num_splits` pieces), the centers of the open intervals as
+  candidates.
 
 ## CORA's verify in the latent space
 
@@ -540,8 +544,8 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
   Sigmoid and tanh take CORA's `bounds` (the secant, the errors at the extreme points of
   `f(x) - m x`) or CORALean's `singh`.
 - **One iteration:**
-  1. the check (ICLR Eq. 8): a box is verified when every polytope of its case is excluded by a row
-     whose lower bound exceeds `verified_margin`;
+  1. the check (ICLR Eq. 8): an interval is verified when every polytope of its case is excluded by
+     a row whose lower bound exceeds `verified_margin`;
   2. `bab_falsification_method`: `zonotack` tries, per row of every open polytope, the input point of
      the output's vertex least in that row (`beta = -sign(A_i G_y)`); `center` and `fgsm` too;
   3. the split rows on the factors: `num_dimensions` input splits, `num_neuron_splits` neuron splits
@@ -551,17 +555,18 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
      into rows on the factors, Fourier-Motzkin (`polytope_bound_approx_max_iter` passes) bounds the
      factors, the hull over the polytopes rescales the input, which is propagated again,
      `refinement_max_iter - 1` times. An empty child is verified. A child that is empty, or whose
-     input box did not move in a pass (the next pass would repeat it), leaves the passes (CORA.cpp
-     only: the same children and boxes as CORA's fixed count, with fewer propagations; lsnc_relu
-     instance 0 needs half the Fourier-Motzkin and propagation time). `refinement_min_move` > 0
-     (CORA.cpp only, default 0) also lets a child leave once its box moves by at most that much in
-     the factors' `[-1, 1]` (a looser box, never an unsound one).
+     input interval did not move in a pass (the next pass would repeat it), leaves the passes
+     (CORA.cpp only: the same children and intervals as CORA's fixed count, with fewer propagations;
+     lsnc_relu instance 0 needs half the Fourier-Motzkin and propagation time).
+     `refinement_min_move` > 0 (CORA.cpp only, default 0) also lets a child leave once its interval
+     moves by at most that much in the factors' `[-1, 1]` (a looser interval, never an unsound one).
 - **Queue:** `mini_batch_size` sets per batch (`half-half`: half from the front, half from the back),
   the children in front (`verify_enqueue_type`), at most what `batch_memory_budget` holds; a batch starts
   only if the last one's time fits before the deadline, and the deadline is checked per chunk. Out
   of memory, the ReLU rows and then the batch shrink as in CORA. `stats`: `batch_size` (at the
-  start), `queue_peak`, and `verified_sets` as the sum of `check_verified` (boxes the check decides),
-  `empty_children` and `point_children` (children of the refinement that are empty or points).
+  start), `queue_peak`, and `verified_sets` as the sum of `check_verified` (intervals the check
+  decides), `empty_children` and `point_children` (children of the refinement that are empty or
+  points).
 - **Deadline inside the steps:** every pass (the zonotope forward, the sensitivity, the reverse and
   backward passes, the interval gradient, the attack's gradient) checks the deadline once per layer
   (`check_deadline`), and candidate points are evaluated in chunks. A pass that reaches it raises
@@ -592,11 +597,12 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
   the zonotope's bounds, so a step costs one backward pass and its reverse, `(B, P K, n)` per layer.
 - **optimize_gap:** the slopes and the dual multipliers are optimized only for open sets whose worst
   open polytope's best row is below 0 by at most this share of the row's width (inf: all).
-- **backward_bound:** the check also bounds every row by CROWN's backward pass over the input box and
-  takes the better of it and the zonotope's bound. Its cost is `(B, R, n)` per layer, so it stays
-  cheap on wide layers. R counts only the rows of the polytopes that the zonotope left open in some
-  set of the batch (each row's bound is its own, so the verdicts do not change); alpha-CROWN does
-  the same. A robustness property of 199 rows whose zonotope excludes most classes costs a few.
+- **backward_bound:** the check also bounds every row by CROWN's backward pass over the input
+  interval and takes the better of it and the zonotope's bound. Its cost is `(B, R, n)` per layer,
+  so it stays cheap on wide layers. R counts only the rows of the polytopes that the zonotope left
+  open in some set of the batch (each row's bound is its own, so the verdicts do not change);
+  alpha-CROWN does the same. A robustness property of 199 rows whose zonotope excludes most classes
+  costs a few.
 - **check_crown_rounds (0: off):** the check's propagation takes CROWN's bounds of the layer inputs
   as relu-bab's root does (below), `check_crown_iterations` alpha-CROWN steps per row; the split
   clamps apply after the intersection (each is a true fact of its set), so it stays sound.
@@ -620,7 +626,7 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
   `G_in`, `G_out` (`R`, `-R`; the phases' seven: `G_in`, `-G_in`, `G_out`, `-G_out`, `G_out - G_in`,
   `G_in - G_out`, `G_out - sigma G_in`), a node's multipliers and offsets on its own blocks' rows.
 - **relu-bab (`refinement_method`):** a ReLU-split branch and bound on the frozen root zonotope.
-  - **Root:** one propagation per input box, its slopes optimized (`zonotope-alpha`,
+  - **Root:** one propagation per input interval, its slopes optimized (`zonotope-alpha`,
     `relu_bab_alpha_iterations` steps without patience, default 0: on cifar100 CROWN's bounds
     below proved as many without the 20 s of steps), with a generator for each input dimension
     (at most `relu_bab_init_gens`) and a slot for every crossing neuron's error, as
@@ -631,8 +637,8 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
     product: vit_2023's attention) keeps the batch net's slots, so its errors stay factors and its
     bounds finite (without them every exp's error went to `dr` and the exps' bounds overflowed).
     With `backward_bound` the root also takes CROWN's backward bound of the rows the zonotope left
-    open, as the check does (it holds over the box, so a polytope it excludes needs no node). The
-    open polytopes go weakest first; one left open ends the search (unknown).
+    open, as the check does (it holds over the interval, so a polytope it excludes needs no node).
+    The open polytopes go weakest first; one left open ends the search (unknown).
   - **Nodes:** the crossing neurons split in the order `relu_bab_order`: `output`, the largest
     `|w_k|` at the neuron's slot factor first (its error's slack in the polytope's row), or `error`,
     the largest line error first. The open nodes are parts of at most 1/16 of
@@ -645,8 +651,8 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
     `verified_margin`; it is dropped as infeasible when Farkas' certificate holds
     (`relu_bab_farkas_steps`, 0: off; on cifar100 it pruned almost no node at the cost of a second
     ascent per node), some `mu >= 0` with `min_beta mu^T (C beta - d) > verified_margin` over the
-    box (the same bound with `w = 0`; an infeasible node's own bound grows too). The weakest nodes' Lagrangian minimizers go to the
-    confirm check (`relu_bab_witnesses`).
+    interval (the same bound with `w = 0`; an infeasible node's own bound grows too). The weakest
+    nodes' Lagrangian minimizers go to the confirm check (`relu_bab_witnesses`).
   - **Rows of split j:** `s_j = +1` (inactive, `y = 0`): `G_in beta <= -c_in + dr_in` and
     `|G_out beta + c_out| <= dr_out`; `s_j = -1` (active, `y = z`): `-G_in beta <= c_in + dr_in`
     and `|(G_out - G_in) beta + c_out - c_in| <= dr_in + dr_out`. They share the table's rows, so
@@ -654,10 +660,10 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
     bounds `[l, u]`: `y >= 0`, `y >= z` and the chord `y <= sigma z + max(-sigma l, u - sigma u)`,
     `sigma = u / (u - l)` rounded up (a larger slope is a true face too; the offset holds at both
     ends, `priv_relu_chord_offset`), each with `delta` at its worst.
-  - **Soundness:** for every input of the box there is one `beta` (the input factors and the slots'
-    error factors) at which every layer is its affine form up to `delta`, `|delta| <= dr`:
-    `z = c_in + G_in beta + delta_in`, `y = c_out + G_out beta + delta_out`. A phase is a true fact
-    of the inputs on its side (inactive: `z <= 0`, `y = 0`; active: `z >= 0`, `y = z`), and its rows
+  - **Soundness:** for every input of the interval there is one `beta` (the input factors and the
+    slots' error factors) at which every layer is its affine form up to `delta`, `|delta| <= dr`: `z
+    = c_in + G_in beta + delta_in`, `y = c_out + G_out beta + delta_out`. A phase is a true fact of
+    the inputs on its side (inactive: `z <= 0`, `y = 0`; active: `z >= 0`, `y = z`), and its rows
     are those facts with each `delta` at its worst, so a split only intersects. This needs every
     error that is not a factor in `dr` (never dropped) and one `beta` for `G_in` and `G_out` (one
     column order, later columns zero, as `priv_split_table` pads them). The frozen lines and clamps
@@ -671,18 +677,18 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
     `1` where `u > -l` else `0`, or `relu_bab_crown_iterations` projected Adam steps of size
     `relu_bab_crown_step` per row, each row's best bound over the steps; another activation: the
     parallels of the zonotope's line at those bounds, a product's on the recorded input set), down to
-    the input box. Each bound is intersected with the zonotope's (`l = max(l_z, l_c)`,
+    the input interval. Each bound is intersected with the zonotope's (`l = max(l_z, l_c)`,
     `u = min(u_z, u_c)`; a non-finite or empty intersection keeps the zonotope's), and the zonotope is
     propagated again with its lines, slots and clamps at the intersection (`ZonoNet::forward`'s
     `bounds`, the slope steps' too); a round repeats both on the new record. The gradient of the
     slope steps is 0 in a bound the intersection held (`held_l`, `held_u`). The slope steps return
     the slopes of their best step (the weakest open polytope's best row), not the last.
-    **Soundness:** for every input `x` of the box, the true input `z_k(x)` of layer k satisfies
+    **Soundness:** for every input `x` of the interval, the true input `z_k(x)` of layer k satisfies
     every earlier layer's relaxation at bounds that hold for the true inputs (induction over the
     layers: a valid lower line `sl z + bl <= f(z)` and upper line hold on `[l, u]`, which contains
     the true `z`), so `Lambda^T z_k(x)` is at least the backward pass's affine function of `x`, at
-    least its minimum over the box: `l_c <= z_k(x) <= u_c`. Both `[l_z, u_z]` (the zonotope's) and
-    `[l_c, u_c]` hold, so their intersection does. A line of the zonotope (ReLU, exp, ...) built
+    least its minimum over the interval: `l_c <= z_k(x) <= u_c`. Both `[l_z, u_z]` (the zonotope's)
+    and `[l_c, u_c]` hold, so their intersection does. A line of the zonotope (ReLU, exp, ...) built
     over any interval that contains the true input encloses the activation at it, which is all the
     soundness of the zonotope (and of the frozen zonotope's faces over `[l, u]`) needs; the bounds
     only narrow the lines' domains and may make crossing neurons stable (exact lines, no split).
@@ -735,23 +741,24 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
     affine-bab's forms keep their float64 steps (one small pass per step; float32 slopes left one
     held-out tinyimagenet row open that the float64 ones close). The steps only
     choose the slopes and multipliers, which any values make sound.
-  - **Counterexamples:** each row's minimizing corner of the input box (`ZonoBackward::corner`) at
-    the root and at the `crown_bab_witnesses` weakest open nodes of each batch goes to the
+  - **Counterexamples:** each row's minimizing corner of the input interval (`ZonoBackward::corner`)
+    at the root and at the `crown_bab_witnesses` weakest open nodes of each batch goes to the
     network's check; only a checked point is sat.
-  - **Soundness:** fix a node and an input `x` of the box on its sides (`sigma_j z_j(x) <= 0` for
-    every split j). Every layer's true input lies in its bounds: the root's bounds hold on the
-    whole box, and a split neuron's true input is on its side, so its clamped bounds hold. Hence
-    every line holds at the true inputs (the identity or zero is exact on the side), and for
-    every row `c^T y(x) >= c^T y(x) + sum_j max(beta_j, 0) sigma_j z_j(x)`, the right side being
-    at least the backward pass's affine function of `x` (each layer's line, Lambda's signs, as
-    CROWN), at least its minimum over the whole box. So for any slopes in `[0, 1]` and any beta
-    the bound holds on the node's inputs (weak duality: beta are the multipliers of the split
+  - **Soundness:** fix a node and an input `x` of the interval on its sides (`sigma_j z_j(x) <= 0`
+    for every split j). Every layer's true input lies in its bounds: the root's bounds hold on the
+    whole interval, and a split neuron's true input is on its side, so its clamped bounds hold.
+    Hence every line holds at the true inputs (the identity or zero is exact on the side), and for
+    every row `c^T y(x) >= c^T y(x) + sum_j max(beta_j, 0) sigma_j z_j(x)`, the right side being at
+    least the backward pass's affine function of `x` (each layer's line, Lambda's signs, as CROWN),
+    at least its minimum over the whole interval. So for any slopes in `[0, 1]` and any beta the
+    bound holds on the node's inputs (weak duality: beta are the multipliers of the split
     constraints), each step's does, and their maximum. An infeasible node's bound may grow without
     limit, which is sound (no input). The parent's bound holds on a child's inputs (a subset). Each
-    split divides a node's inputs into its two sides, so the leaves' inputs cover the box: unsat
-    only when every leaf is verified. Rounding: float64 nearest, as the backward bound. The node bound at beta 0 can be
-    below the unsplit one (the identity of an active split is taken over the whole box, where `z`
-    can be negative); the multipliers recover it, and the parent's bound is kept.
+    split divides a node's inputs into its two sides, so the leaves' inputs cover the interval:
+    unsat only when every leaf is verified. Rounding: float64 nearest, as the backward bound. The
+    node bound at beta 0 can be below the unsplit one (the identity of an active split is taken over
+    the whole interval, where `z` can be negative); the multipliers recover it, and the parent's
+    bound is kept.
 - **affine-bab (`affine_bab`, within crown-bab):** on a net whose only activation is the ReLU,
   each open polytope of one real row is first searched on the root's *affine form*
   (`priv_affine_bab`), for at most `affine_bab_time_share` of the time left; a row it leaves open
@@ -766,7 +773,7 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
     `priv_backward_lower` pass (`ZonoAffineRows`): the coefficient of an input factor is the row's
     Lambda at the input times the radius, of a neuron's factor its Lambda at the neuron's output
     times `h`, and the center is the pass's value plus the coefficients' 1-norm (the pass's value
-    is the form's minimum over the box). No layer's generator matrix is built: tinyimagenet's
+    is the form's minimum over the interval). No layer's generator matrix is built: tinyimagenet's
     forward zonotope with every input a generator did not fit the GPU; the U rows of `n`
     coefficients do (1818 rows of 11226 there).
   - **Slopes (`affine_bab_slopes`):** `crown` (default): per row, the root's optimized lower slope
@@ -780,9 +787,9 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
     z_j`) `e_j = ((1 - a) z_j - h) / h`. The row's own coefficient `d_j e_j` is replaced by that
     affine form of `z_j(e)`; the side (`sigma_j z_j(e) <= 0`) and the root's bound on that side
     (`z_j >= l_j` inactive, `z_j <= u_j` active) get multipliers `p_j, q_j >= 0`. The bound is the
-    Lagrangian's minimum over the box of the factors: its constant minus the 1-norm of its
-    coefficients, two products with the shared `(D, n)` rows per batch of nodes.
-    The multipliers start at the parent's (0 for the new split) and take `affine_bab_polyak`
+    Lagrangian's minimum over the interval enclosure of the factors: its constant minus the 1-norm
+    of its coefficients, two products with the shared `(D, n)` rows per batch of nodes. The
+    multipliers start at the parent's (0 for the new split) and take `affine_bab_polyak`
     supergradient steps of Polyak's size toward the margin, `eta = (margin + 1e-4 - value) /
     |g|^2` (the supergradient `g` is the constraints at the minimizing corner, projected at 0; the
     multipliers of the best value are kept), then `affine_bab_steps` steps by a line search on the
@@ -790,7 +797,7 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
     breakpoint, the lower end taken, so the value does not decrease). A Polyak step costs two
     products with the shared rows, a line search about thirty passes over the `(N, n)`
     coefficients: on tinyimagenet two Polyak steps bound 390 000 nodes per second (A100), one
-    line-search step 180 000, with the same number of nodes. A side that no factor of the box
+    line-search step 180 000, with the same number of nodes. A side that no factor of the interval
     reaches (`sigma_j c_j > |A_j|_1 + 1e-6`) is empty. Not a number counts as open.
   - **Search dtype (`affine_bab_search`, default on):** the steps run on a copy of the rows in
     the search `dtype` (float32); only the nodes whose bound there exceeds the margin are
@@ -809,32 +816,33 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
     two open rows of the first 40 in 3 s each (zonotack: unknown at 20 s); one more of
     challenging_certified_training_2026 (its root's CROWN bounds take most of the time there).
     Presets: these four.
-  - **Soundness:** fix an input `x` of the box. The root's bounds hold the true inputs `z_j(x)` of
-    every layer, so with `e_i = (x_i - x_{0,i}) / r_i` and `e_j = (relu(z_j) - a_j z_j - h_j) / h_j`
-    (in `[-1, 1]` by the line above) every layer's output is its line at `e`, hence every
-    neuron's input and every output row equal their forms at this `e*` (induction over the
-    layers; `priv_backward_lower`'s telescoping with one slope per neuron; sampled in
-    `affine_forms`). For a node whose sides `x` is on, each replaced `e*_j` equals its affine
-    form of `z_j(e*)` (the ReLU is exactly 0 or `z` on the side), so the substituted row equals
-    the true row at `e*`; the constraints `sigma_j z_j(e*) <= 0` and `l_j <= z_j(e*) <= u_j` hold.
-    So for any multipliers `>= 0` the true row is at least the Lagrangian at `e*`, at least its
-    minimum over `[-1, 1]^n` (weak duality; a factor that was replaced in the row but still occurs
-    in other rows stays a box variable, which only relaxes). The steps and the order only choose
-    multipliers and neurons. The two children of a node cover its inputs; an empty side has no
-    input; unsat only when every leaf's bound exceeds `verified_margin`. Rounding: float64
-    nearest for the forms, as the backward bound; a node's value is lowered by `2 (n + D + 16)`
-    ulps of the sizes of its terms (the constant's, the multipliers' times their offsets and
-    rows' 1-norms, the row's), which bounds the rounding of its sums and products for any
-    summation order, so large multipliers cannot verify a node by cancellation (only the float64 value that decides; the search dtype's values choose multipliers and candidates and are not lowered, whose float32 ulps had hidden most candidates); the empty-side
-    test has `1e-6` of slack over the forms' rounding.
+  - **Soundness:** fix an input `x` of the interval. The root's bounds hold the true inputs `z_j(x)`
+    of every layer, so with `e_i = (x_i - x_{0,i}) / r_i` and `e_j = (relu(z_j) - a_j z_j - h_j) /
+    h_j` (in `[-1, 1]` by the line above) every layer's output is its line at `e`, hence every
+    neuron's input and every output row equal their forms at this `e*` (induction over the layers;
+    `priv_backward_lower`'s telescoping with one slope per neuron; sampled in `affine_forms`). For a
+    node whose sides `x` is on, each replaced `e*_j` equals its affine form of `z_j(e*)` (the ReLU
+    is exactly 0 or `z` on the side), so the substituted row equals the true row at `e*`; the
+    constraints `sigma_j z_j(e*) <= 0` and `l_j <= z_j(e*) <= u_j` hold. So for any multipliers `>=
+    0` the true row is at least the Lagrangian at `e*`, at least its minimum over `[-1, 1]^n` (weak
+    duality; a factor that was replaced in the row but still occurs in other rows stays an interval
+    variable, which only relaxes). The steps and the order only choose multipliers and neurons. The
+    two children of a node cover its inputs; an empty side has no input; unsat only when every
+    leaf's bound exceeds `verified_margin`. Rounding: float64 nearest for the forms, as the backward
+    bound; a node's value is lowered by `2 (n + D + 16)` ulps of the sizes of its terms (the
+    constant's, the multipliers' times their offsets and rows' 1-norms, the row's), which bounds the
+    rounding of its sums and products for any summation order, so large multipliers cannot verify a
+    node by cancellation (only the float64 value that decides; the search dtype's values choose
+    multipliers and candidates and are not lowered, whose float32 ulps had hidden most candidates);
+    the empty-side test has `1e-6` of slack over the forms' rounding.
 - **relu_constraint_faces:** `triangle` adds the chord above each chosen crossing ReLU as a third row
   (CORA's `num_relu_constraints` rows are the two lower faces), so the factor system holds the
   triangle relaxation.
 - **fsb:** the neuron split heuristic filters `look_ahead_candidates` neurons by zono-norm-gradient,
   then splits the one whose worse child has the best backward bound (FSB's look-ahead).
-- **dual-iter:** `conzonotope_bounding_method` `dual-iter` tightens only the box of the inputs, which
-  the refinement does not read (it rescales by the factor box), so it never decides; it is accepted
-  and does the same as `fourier-motzkin`.
+- **dual-iter:** `conzonotope_bounding_method` `dual-iter` tightens only the interval enclosure of
+  the inputs, which the refinement does not read (it rescales by the factor interval), so it never
+  decides; it is accepted and does the same as `fourier-motzkin`.
 
 ### CORA's verify, step by step
 
@@ -846,8 +854,8 @@ slope steps for 0.15 of the time close none of the other three (root margins -2.
 | zonotack candidates, Eq. 9 | no claim (a candidate is checked) | `Zonotope.zonotackFactors`, CORA's sign | as CORA, checked by the confirm callback |
 | unsafe inputs, Prop. 2 | yes, with pointwise errors | `SetBasedNet.encloseUnsafeInputs_outer` | as CORA, the offset plus `verified_margin` |
 | Fourier-Motzkin, Prop. 3 and App. D | yes | `ConZonotope.fourierMotzkinBounds_outer`, `fourierMotzkinIter_outer` | CORA's order, or CORALean's (bit-exact) |
-| rescaling, `aux_scaleAndOffsetZonotope` | yes | the factors' box holds every feasible factor | as CORA |
-| input and neuron splits | yes (the pieces cover the factor box) | `SetBasedNet.verify_sound` for any covering split | as CORA |
+| rescaling, `aux_scaleAndOffsetZonotope` | yes | the factors' interval holds every feasible factor | as CORA |
+| input and neuron splits | yes (the pieces cover the factor interval) | `SetBasedNet.verify_sound` for any covering split | as CORA |
 | ReLU rows `ReLU(x) >= 0`, `>= x` | yes (the true factors satisfy them) | not formalized | as CORA |
 | split and ReLU rows in later refinement iterations | **no** | the rows hold the error factors of the first propagation; the next propagations put new error factors under the same indices | repaired (`project_stale_factors`): after the first iteration the rows keep the input factors, the error factors' share moves into the offsets |
 | dummy splits counted as verified (`isDummySplit`) | **no** | a set without an unstable neuron is not verified by having none; the flags are also tiled (`repmat`) over children ordered by `repelem` | repaired (`drop_dummy_duplicates`): the duplicate child is dropped, the other is refined |
@@ -862,7 +870,7 @@ Beyond CORA (Phase 2), every step sound for any choice it optimizes:
 | alpha-CROWN slopes (`alpha_method` `crown`) | yes, in the reals | any lower slope in `[0, 1]` through 0 bounds a crossing ReLU from below; every step's bound is a bound, the best is kept; not formalized | float64, `verified_margin`, the clamped bounds of the zonotope |
 | CROWN backward bound (`backward_bound`) | yes, in the reals | the chord above and a slope in `[0, 1]` through 0 below a crossing ReLU; the zonotope line's parallels for sigmoid/tanh; not formalized | float64, `verified_margin`, the clamped bounds of the zonotope |
 | chord rows `ReLU(x) <= u (x - l) / (u - l)` (`relu_constraint_faces` `triangle`) | yes (the true factors satisfy them on the clamped `[l, u]`) | the chord bounds a ReLU on `[l, u]` from above; the offsets add `dr_out + s dr_in`; not formalized | with the other ReLU rows, under `project_stale_factors` |
-| dual certificate (`dual_certificate`) | yes, for any `lambda >= 0` | weak duality: `w^T beta >= w^T beta + lambda^T (C beta - d)` on the feasible factors, whose least value over the box is `-\|w + C^T lambda\|_1 - lambda^T d`; the rows hold the true factors (splits on the clamped bounds, the ReLU faces with `dr` at its worst); not formalized | the bound of the best `lambda`, evaluated again in float64, and never below the zonotope's (`lambda = 0`) |
+| dual certificate (`dual_certificate`) | yes, for any `lambda >= 0` | weak duality: `w^T beta >= w^T beta + lambda^T (C beta - d)` on the feasible factors, whose least value over the interval is `-\|w + C^T lambda\|_1 - lambda^T d`; the rows hold the true factors (splits on the clamped bounds, the ReLU faces with `dr` at its worst); not formalized | the bound of the best `lambda`, evaluated again in float64, and never below the zonotope's (`lambda = 0`) |
 | FSB look-ahead (`fsb`) | no claim (it only picks the neuron) | the children are as for any neuron split | the backward bound of both children, the other bounds held |
 
 The repairs are options, on by default. `tests/nn/neural_network/test_neural_network_verify_witness.cpp`
@@ -880,8 +888,9 @@ is `unsat`; with `drop_dummy_duplicates` off some are.
   the default threads. Neither uses the CPU memory arena.
 - **Outputs:** the written outputs are ignored. The input is parsed as float64 and cast to the ONNX input
   type (float32), and onnxruntime computes the output from it.
-- **Input check:** `CORRECT` when the input lies in the box with tolerance 0, and `CORRECT_UP_TO_TOLERANCE`
-  within `COUNTEREXAMPLE_ATOL = 1e-4`. The scoring credits the latter but does not let it establish `sat`.
+- **Input check:** `CORRECT` when the input lies in the interval with tolerance 0, and
+  `CORRECT_UP_TO_TOLERANCE` within `COUNTEREXAMPLE_ATOL = 1e-4`. The scoring credits the latter but
+  does not let it establish `sat`.
 - **Output check:** tolerance 0 (`output_tol = 0.0`; `IGNORE_CE_Y`).
 - **Dtypes:** NumPy 2 compares a float32 scalar with a Python float in float32. In VNN-LIB 1.0 the input
   bounds are therefore compared in float32 and the rows `A·y` in float64. In 2.0 every comparison is
@@ -896,8 +905,9 @@ polytope property (VNN-LIB 1.0, or 2.0 of one network) once more, on the input a
 decimals parsed back), in three replays: onnxruntime with all graph optimizations (the scoring's
 session, whose outputs are written), onnxruntime without any (`ORT_DISABLE_ALL`), and the network in
 float64 (`OnnxNetwork`); an int8 graph in a fourth, onnxruntime as the scorer's AVX2 CPU computes
-it (`cora.nn.quantized_replay`, above), every row there with `need_i`, `ROBUST_TAU s_i` at least. The input must lie in a case's box with tolerance 0 and one polytope of that
-case must hold in all three, every row with the margin `A_i y - b_i <= -need_i`:
+it (`cora.nn.quantized_replay`, above), every row there with `need_i`, `ROBUST_TAU s_i` at least.
+The input must lie in a case's interval with tolerance 0 and one polytope of that case must hold in
+all three, every row with the margin `A_i y - b_i <= -need_i`:
 
 - `need_i = max(ROBUST_TAU s_i, ROBUST_SPREAD spread_i)`, `s_i = max(1, |A_i| |y|)` the size of the
   row's terms, `spread_i` the largest difference of a float32 replay's row from the float64 one;
@@ -913,7 +923,7 @@ Of one run's 1175 sat witnesses of polytope properties, this rejects 15, all of 
 another CPU. A floor of `1e-6` would reject 22, `1e-5` 41. A witness
 short of the margin gets a quick repair (`RobustWitness.repair`): at most 40 steps of projected
 gradient descent from it in the float64 network, on the hinge of the rows short of twice their need,
-inside the box one float32 rounding off its faces, within 5% of the time left and 5% of the
+inside the interval one float32 rounding off its faces, within 5% of the time left and 5% of the
 instance's time for all repairs. A repaired witness that passes the check again (and the scoring's
 check) is written in place of the attack's; otherwise the candidate is dropped and the search goes
 on, its next `CORRECT` candidate checked the same way, `unknown` at the deadline. A robust witness is
@@ -934,11 +944,11 @@ come only at the very end.
   source, method, the number of instances identical to official ones) and, where the generator knows
   the verdicts (sat_relu), an `expected.csv`.
 - **Where a generator does not help:**
-  - acasxu's generator is deterministic, so its instances get random sub-boxes of the official
+  - acasxu's generator is deterministic, so its instances get random sub-intervals of the official
     properties;
   - cctsdb_yolo's generator is not public (the 2023 repository holds only the instances), so its
-    instances get random sub-boxes of the official properties' free inputs (the patch position; the
-    image stays fixed);
+    instances get random sub-intervals of the official properties' free inputs (the patch position;
+    the image stays fixed);
   - dist_shift's generator is not public. Its structure is reconstructed from the official files: an
     MNIST test image, the prior's latent mean ± 0.13 standard deviations, unsafe if the runner-up
     class reaches the top class.
@@ -952,28 +962,27 @@ come only at the very end.
   linearizenn needs h5py.
   collins_aerospace, smart_turn and yolo run in `genvenv-vision` (torch 2.4.1, torchvision, onnx,
   onnxruntime, OpenCV, librosa, av, transformers). collins_aerospace's repository ships no network,
-  so make_dev_set takes the official one; the seed draws the images and boxes. smart_turn's network
-  has two inputs (audio and video) and the benchmark exists only in VNN-LIB 2.0: its set has a `2.0/`
-  folder only, and the seed draws 50 of the repository's 100 example clips (with repeats).
+  so make_dev_set takes the official one; the seed draws the images and intervals. smart_turn's
+  network has two inputs (audio and video) and the benchmark exists only in VNN-LIB 2.0: its set has
+  a `2.0/` folder only, and the seed draws 50 of the repository's 100 example clips (with repeats).
   relusplitter's `generate_properties.py` installs uv by `curl | sh` and a CUDA torch, so
   make_dev_set runs its `scripts/gen_props.py` in our venv with CPU torch instead. It needs
   auto_LiRPA (`git submodule update --init` in the source; install.sh's one-line patch is applied to
   the copy), and beartype from `--libs` (`genlibs/relusplitter_2026`, outside the venv: torch 2.4's
   ONNX exporter type-checks with an installed beartype and fails). Its node names carry random ids,
-  so a seed gives the same weights and properties, not the same bytes.
-  vit's generator shuffles each model's pool of CIFAR-10 images (242 for ibp_3_3_8, 4847 for
-  pgd_2_3_16) and takes 100 of each, so about 40 of a seed's 200 are official ones, left out.
-  vggnet16 preprocesses its ImageNet images with mxnet 1.9, which needs NumPy < 1.24
-  (`genvenv-vgg`, Python 3.10; its generator pip-installs mxnet into any Python that lacks it). Its
-  528 MB VGG16 comes from the ONNX model zoo once, into the cache (`--cache`).
-  challenging_certified_training's generator downloads its six networks from a password-protected
-  share (the password is in its source). make_dev_set decompresses the three that the 2026 benchmark
-  repository ships, identical to the share's; the generator fetches the three wide ones. Only the
-  sampled CIFAR-10 and TinyImageNet test images are new.
-  tllverifybench's generator draws each network's output threshold from NumPy's global generator,
-  which it never seeds; make_dev_set seeds it with the seed (the networks are the official ones).
-  nn4sys runs its three generators (video streaming, learned index, cardinality) with the seed.
-  ml4acopf's generator perturbs each bus' loads with the seed (69 instances per seed).
+  so a seed gives the same weights and properties, not the same bytes. vit's generator shuffles each
+  model's pool of CIFAR-10 images (242 for ibp_3_3_8, 4847 for pgd_2_3_16) and takes 100 of each, so
+  about 40 of a seed's 200 are official ones, left out. vggnet16 preprocesses its ImageNet images
+  with mxnet 1.9, which needs NumPy < 1.24 (`genvenv-vgg`, Python 3.10; its generator pip-installs
+  mxnet into any Python that lacks it). Its 528 MB VGG16 comes from the ONNX model zoo once, into
+  the cache (`--cache`). challenging_certified_training's generator downloads its six networks from
+  a password-protected share (the password is in its source). make_dev_set decompresses the three
+  that the 2026 benchmark repository ships, identical to the share's; the generator fetches the
+  three wide ones. Only the sampled CIFAR-10 and TinyImageNet test images are new. tllverifybench's
+  generator draws each network's output threshold from NumPy's global generator, which it never
+  seeds; make_dev_set seeds it with the seed (the networks are the official ones). nn4sys runs its
+  three generators (video streaming, learned index, cardinality) with the seed. ml4acopf's generator
+  perturbs each bus' loads with the seed (69 instances per seed).
 - **Data:** networks and instances stay outside the repository (e.g. `~/vnncomp/dev_sets`).
 - **Releases:** `examples/vnncomp/freeze_dev_sets.py DIR --write --release v1` writes the release's
   `MANIFEST.json`: per benchmark and seed the instances, the official ones left out, the source

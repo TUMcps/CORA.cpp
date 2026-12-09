@@ -88,6 +88,20 @@ checks it for all of them (rules in `scripts/ci/layout.py`, tests in `tests/glob
        describes the code as "CORA's ..." or "CORALean's ...": the provenance is in the
        `CORA:` tags (and `// CORALean: <path>` for a statement that rests on a proof or a definition there)
        and in `docs/cora-differences.md`. The oracle and the `test_lean_*` tests are about CORALean.
+     - An object of the class `Interval` is an interval, in docstrings, comments, error messages and docs
+       alike (`docstring_rules.py` refuses `box` in the entry of an input or output of that type and in
+       the `///` comment of a function that returns one; the folders of the dynamics are exempt until
+       their texts follow):
+
+       | Meaning | Wording |
+       |---|---|
+       | an object of the class `Interval` | interval |
+       | the result of `S.interval()` | the interval enclosure of `S` (the tightest one where that holds) |
+       | an `Interval` of shape (r, c) | interval matrix |
+       | the axis-aligned shape in another representation | box: `Zonotope::box()`, the box generators of `reduce`, the unit box [-1, 1]^p of the factors |
+       | names of methods and their values | unchanged: `"outer:box"`, `"inner:box"` |
+
+       A mathematical term of a paper (box constraints) stays.
      - `scripts/ci/docstring_unconverted.txt` lists the library files that do not follow these rules yet; a file
        on it is exempt, any other file follows them. The list may only shrink: a listed file that follows all
        rules leaves it (`python scripts/ci/docstring_rules.py --shrink`), a new file is never added, and a
@@ -720,10 +734,10 @@ the checkout or recreating the environment. On Windows, `WSL: Reopen Folder in W
 ## CORALean oracle
 
 `cora::lean` (C++) and `cora.lean` (Python) compute sound floating-point sets with the
-[CORALean](https://gitlab.lrz.de/cps/coralean) project: a nominal zonotope plus an error box that
-encloses every rounding error, in `binary64`, `ieee:<format>`, `dyadic:<p>` or `fixedpoint:<f>`. The
-computation runs in a separate process, the CORALean `oracle`, that CORA.cpp starts and talks to with
-one JSON line per request.
+[CORALean](https://gitlab.lrz.de/cps/coralean) project: a nominal zonotope plus an error interval
+that encloses every rounding error, in `binary64`, `ieee:<format>`, `dyadic:<p>` or
+`fixedpoint:<f>`. The computation runs in a separate process, the CORALean `oracle`, that CORA.cpp
+starts and talks to with one JSON line per request.
 
 CORA.cpp runs one executable, CORALean's `oracle-unsound`: it serves every dtype above and `nearest`
 (round-to-nearest, no guarantees). `nearest` is what the `lean` Tensor backend (`BackendScope s("lean")`)

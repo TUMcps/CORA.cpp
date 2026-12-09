@@ -163,8 +163,8 @@ struct, as CORA separates `params` from `options`.
 dimensions first:
 - a vector zonotope has the center c (batch..., n) and the generators G (batch..., h, n), one
   generator per row; the same holds for `ConZonotope`, `PolyZonotope` (G, GI) and `Capsule`;
-- a box has the bounds (batch..., n), an interval matrix (`Interval::matrix`) the bounds
-  (batch..., r, c); in a matrix operation a box is the column (n, 1);
+- an interval has the bounds (batch..., n), an interval matrix (`Interval::matrix`) the bounds
+  (batch..., r, c); in a matrix operation an interval is the column (n, 1);
 - an ellipsoid has the center q (batch..., n) and the shape matrix Q (batch..., n, n), the center
   first in `Ellipsoid(q, Q)`, and its `generators()` are rows, as a zonotope's;
 - a polytope has the offsets b and be (batch..., m) and the vertices V (batch..., p, n), one
@@ -212,7 +212,7 @@ factories.
   1 x 1 matrix too (CORA's interval squares a scalar entrywise) and a base that is not square is a
   dimension mismatch. `abs` stays the interval of absolute values; `abs().sup()` is CORA's `abs`
   of an intervalMatrix. In Python, `**` stays the elementwise power of every `Interval`.
-- A matrix zonotope has no class of its own (CORA's `matZonotope`): its box, sum, reduction,
+- A matrix zonotope has no class of its own (CORA's `matZonotope`): its interval, sum, reduction,
   containment, volume, norm and `representsa` are the zonotope's operations, which dispatch on
   the element rank. `matmul`, `transpose`, `stacked` (CORA's `matZonotope.zonotope`, the matrices
   stacked column by column), `vertex_matrices` and `from_interval_matrix` are `Zonotope` methods.

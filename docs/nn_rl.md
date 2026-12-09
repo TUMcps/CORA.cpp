@@ -47,8 +47,9 @@ hyperparameters).
 
 ## What is set-based
 
-The perturbation of an observation `s` is the noise ball `s + noise [-1, 1]^q` (a box of radius `noise`, or
-the generators of a zonotope), propagated as a zonotope (`evaluate_zonotope_batch`) through the networks.
+The perturbation of an observation `s` is the noise ball `s + noise [-1, 1]^q` (an interval of
+radius `noise`, or the generators of a zonotope), propagated as a zonotope
+(`evaluate_zonotope_batch`) through the networks.
 
 - **Set-based actor** (`SetActor{eta, omega}`): the actor maps the ball to a set of actions with a center
   and generators. The loss is minus the mean value of the action's center, plus `eta` times the logarithmic
@@ -85,7 +86,7 @@ slope (test_neural_network_evaluate_degenerate_torch).
 device for all `num_envs` environments at once, sampled every `time_step`. `reward(x, t)` and `collision(x)` are
 functions of the sampled trajectory `(N, T, n)` (CORA's one-argument and two-argument reward functions are the
 same function). The episode ends at `max_steps` or on a collision (the goal in CORA's examples). Initial states:
-`uniform`, `symmetric` (a corner), `center`, `inf`, `sup` of the box.
+`uniform`, `symmetric` (a corner), `center`, `inf`, `sup` of the interval.
 
 `step_set(state, action, step)` is CORA's set-valued step (`evalMode 'set'`): the reachable set of the closed loop
 for a state set and an action set over one control step, the next state set, the reward of a set function and
@@ -194,7 +195,8 @@ trained exactly. The installed MATLAB CORA could not build the NAV environment o
 dimension of `R0` in `ctrlEnvironment`), so there is no MATLAB run of NAV; the update rules were compared line by line
 with `@actor/train.m`, `@critic/train.m` and `getPolicyGradient.m`, and agree with them except as noted below.
 
-Training at that setup (one seed, 2000 episodes; verdict of verify with the box of starts, depth 6):
+Training at that setup (one seed, 2000 episodes; verdict of verify with the interval enclosure of
+starts, depth 6):
 
 | agent | return | the actions saturate | verdict |
 |---|---|---|---|
