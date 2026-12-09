@@ -2,7 +2,7 @@
 //
 // The facets of the zonotope: the normals of the cross products of its generators with both signs
 // and the support values as offsets, in a fixed order and arithmetic. A zonotope without generators
-// is its interval; a degenerate one gives the facets of its projection onto the span of the
+// is its box; a degenerate one gives the facets of its projection onto the span of the
 // generators and two halfspaces per flat direction. Not a batch.
 //
 // Syntax:

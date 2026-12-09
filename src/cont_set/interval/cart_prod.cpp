@@ -1,6 +1,6 @@
 // cart_prod - the Cartesian product of an interval with an interval or a point
 //
-// Two intervals give the interval enclosure of their coordinates joined, the first one first. Two
+// Two intervals give the interval of their coordinates joined, the first one first. Two
 // interval matrices that both have one row give the matrix of the two rows side by side. An empty
 // operand returns the other operand. A point p is the degenerate interval [p, p].
 //
@@ -72,11 +72,10 @@ void aux_check_inputs(const Interval &self, const Interval &I2) {
         return;
     }
     if (!(aux_join_dim(self, I2) != 0)) {
-        CORA_FAIL(
-            Error::dimension_mismatch,
-            "cart_prod: the intervals must both be intervals or both rows of one batch shape, "
-            "got the bounds " +
-                shape_text(self.inf().shape()) + " and " + shape_text(I2.inf().shape()));
+        CORA_FAIL(Error::dimension_mismatch,
+                  "cart_prod: the intervals must both be vectors or both rows of one batch shape, "
+                  "got the bounds " +
+                      shape_text(self.inf().shape()) + " and " + shape_text(I2.inf().shape()));
     }
 }
 

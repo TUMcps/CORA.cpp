@@ -14,8 +14,8 @@
 //           k - the diagonal: 0 the main one (default), k > 0 above it, k < 0 below it; optional
 //
 // Outputs:
-//           R - the interval matrix (batch..., n + |k|, n + |k|) for a vector; the interval
-//             enclosure of the diagonal (batch..., d) for a matrix
+//           R - the interval matrix (batch..., n + |k|, n + |k|) for a vector; the interval of the
+//             diagonal (batch..., d) for a matrix
 //
 // See also: ctranspose
 

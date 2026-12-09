@@ -11,13 +11,11 @@ InputMap from the intervals and the relations sum_i a_i v_i + c <= 0 of a case:
 1. an equality of two inputs (a pair of opposite relations) makes one an affine image of the other
    (v_j = s v_i + t); the representatives z are the free inputs, v = S z + t exactly;
 2. the intervals of the inputs bound the representatives, exactly, tightened by the inequalities
-(bound
-   propagation);
-3. each independent inequality g z <= h is a new input w_k = g z, bounded by the interval enclosure
-of z and h; the
-   rest of w are representatives (unit rows); z = M^-1 w;
-4. a representative that is no input of w (one that an inequality determines) may leave its interval
-   on the interval enclosure of w: it is clamped into its interval by a first ReLU layer (lo +
+   (bound propagation);
+3. each independent inequality g z <= h is a new input w_k = g z, bounded by the interval of z
+   and h; the rest of w are representatives (unit rows); z = M^-1 w;
+4. a representative that is no input of w (one that an inequality determines) may leave its
+   interval on the interval of w: it is clamped into its interval by a first ReLU layer (lo +
    relu(e - lo) - relu(e - hi)), which leaves the other inputs as they are (relu(w - lo(w)) +
    lo(w)).
 The interval of w maps onto a superset of the feasible inputs (unsat is sound); every point of it
@@ -34,8 +32,8 @@ Syntax:
           pairs = parse_network_field(field)
 
 Inputs:
-          lo - the lower end of the interval enclosure of the stacked inputs (n)
-          hi - the upper end of the interval enclosure of the stacked inputs (n)
+          lo - the lower end of the interval of the stacked inputs (n)
+          hi - the upper end of the interval of the stacked inputs (n)
           relations - the relations of a case, [({input: a}, c)] for sum a x_input + c <= 0
           tol - the agreement of equalities that close a cycle (default: the float64 default
             tolerance)
@@ -46,8 +44,8 @@ Inputs:
           field - the network field of an instance, a path or "[('f', 'a.onnx'), ('g', 'b.onnx')]"
 
 Outputs:
-          imap - the input map; imap.lo and imap.hi are the interval enclosure of the joint
-            network's inputs w
+          imap - the input map; imap.lo and imap.hi are the interval of the joint network's
+            inputs w
           v - the stacked inputs of the rows w (B, n) in float64
           layers - the layers [(W, b)] of the joint network: the front of imap, then the networks
             side by side
@@ -190,7 +188,7 @@ class InputMap:
         if np.any(self.lo > self.hi):
             raise ValueError("joint_network: the input constraints are infeasible")
         Minv = np.linalg.inv(np.array(M))
-        # 4. the representatives that leave their intervals on the interval enclosure of w: clamped
+        # 4. the representatives that leave their intervals on the interval of w: clamped
         clamps = []
         for k in range(K):
             if k in self.unit_of:

@@ -1,4 +1,4 @@
-// plus - the Minkowski sum of a polynomial zonotope with a zonotope, interval, point or other set
+// plus - the Minkowski sum of a polynomial zonotope with a zonotope, an interval, a point or a set
 //
 // A zonotope, an interval or a point joins the independent part (a point moves the center). A
 // polynomial zonotope adds its dependent generators on new factors: its identifiers are shifted

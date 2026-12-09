@@ -4,10 +4,10 @@
 // first set; for a linear flow with `certified`, by a row of the invariant, as CORALean's
 // Location.guardOrientFloat?, and no filtering if no row certifies a side). A set is kept if the
 // flow at the center of its projection onto the hyperplane points along the normal, or else if the
-// flow over an interval of the projection (in the Gram-Schmidt basis of the normal, reduced by PCA
+// flow over a box of the projection (in the Gram-Schmidt basis of the normal, reduced by PCA
 // to order 1) can: sup(a'(A x + u)) > 0 for x in it and u in U. For a nonlinear flow CORA bounds a'
-// f over that interval by a Taylor model; CORA.cpp bounds it by the second-order Taylor form with
-// the Hessian over the interval, which is as exact for an affine f (docs/cora-differences.md). With
+// f over that box by a Taylor model; CORA.cpp bounds it by the second-order Taylor form with
+// the Hessian over the box, which is as exact for an affine f (docs/cora-differences.md). With
 // `certified` a linear flow drops a set only where the flow set is certified strictly inward (CORA
 // drops at sup <= 0, which loses a run tangential to the guard).
 //

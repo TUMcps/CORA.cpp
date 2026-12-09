@@ -1,5 +1,4 @@
-"""nonlinear_property - a VNN-LIB 2.0 property beyond polytopes: branch and bound on the input
-interval
+"""nonlinear_property - a VNN-LIB 2.0 property beyond polytopes: branch and bound on the inputs
 
 A property whose assertions multiply variables or compare inputs with outputs (VNN-COMP 2026's
 adaptive_cruise_control_non_linear: (>= (* X[0,0] 200.0) (* X[0,1] X[0,1])), (!= Y[0,0] 0.0)) is no

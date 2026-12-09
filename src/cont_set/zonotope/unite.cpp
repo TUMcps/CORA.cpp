@@ -2,7 +2,7 @@
 //
 // "linprog" encloses the sets pairwise, then rescales the generators and moves the center, by a
 // linear program, to the least that still covers every set along its facet normals. "iterative" is
-// the pairwise enclosure alone. "parallelotope" is the interval enclosure of all of them in the
+// the pairwise enclosure alone. "parallelotope" is the box around all of them in the
 // frame of the principal axes of their generators. An order reduction (order) is not supported. Not
 // a batch.
 //
@@ -23,7 +23,7 @@
 //           method - how the union is enclosed (optional):
 //             "linprog" (default)   the pairwise enclosure, tightened by a linear program
 //             "iterative"           the pairwise enclosure
-//             "parallelotope"       the interval in the frame of the principal axes
+//             "parallelotope"       the box in the frame of the principal axes
 //             "tedrake"             Error::not_supported
 //             "althoff"             Error::not_supported
 //           order - the order to reduce to, an integer; optional, not supported
@@ -101,7 +101,7 @@ Zonotope aux_linprog(const std::vector<Zonotope> &Zs) {
     return priv_union_linprog(aux_iterative(Zs), support);
 }
 
-/// The interval enclosure of all sets in the frame of the principal axes of their generators.
+/// The box around all sets in the frame of the principal axes of their generators.
 Zonotope aux_parallelotope(const std::vector<Zonotope> &Zs) {
     std::vector<Tensor> columns;
     for (const Zonotope &Z : Zs) {

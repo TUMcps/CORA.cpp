@@ -73,7 +73,7 @@ std::optional<bool> aux_never(const std::string &type) {
     return std::nullopt;
 }
 
-/// Whether the set represents a type decided by its interval or its constraints.
+/// Whether the set represents a type decided by its interval enclosure or its constraints.
 bool aux_by_shape(const ConZonotope &self, const std::string &type, double tol) {
     if (type == "hyperplane") {
         return self.dim() == 1 && self.interval().representsa("point", tol);
@@ -136,7 +136,7 @@ bool ConZonotope::representsa(const std::string &type, Tol tol_arg) const {
     if (type == "emptySet") {
         return priv_is_empty(priv_host_con_zonotope(*this));
     }
-    // 5. a point: the interval is one
+    // 5. a point: the interval enclosure is one
     if (type == "origin" || type == "point") {
         return interval().representsa(type, tol);
     }

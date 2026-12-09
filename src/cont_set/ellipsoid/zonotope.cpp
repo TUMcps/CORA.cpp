@@ -111,7 +111,7 @@ Zonotope Ellipsoid::zonotope(const std::string &method,
     if (rank == n) {
         generators = G.matmul(Q_.svd()[0].matrix_transpose());
     }
-    // 6. an interval inside
+    // 6. a box inside
     if (method == "inner:box") {
         generators = generators / std::sqrt(static_cast<double>(rank));
     }

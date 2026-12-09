@@ -2,8 +2,8 @@
 //
 // interval solves two linear programs per coordinate. Here the factors are bounded by
 // `passes` passes of Fourier-Motzkin contraction (Koller et al., ICLR 2026, Prop. 3) on the rows of
-// the constraints from the unit box: each row contracts the interval enclosure of the previous pass
-// alone, and the contractions intersect. The interval is c + G J, with J the bounds of the factors,
+// the constraints from the unit box: each row contracts the box of the previous pass alone, and
+// the contractions intersect. The interval is c + G J, with J the bounds of the factors,
 // plus the rounding error. Every operation is one rounded step in a fixed order, so the result is
 // bit-identical to the formalized definition; it is never tighter than the exact ranges of
 // interval.
@@ -89,7 +89,7 @@ Rows aux_rows(const ConZonotope::Cut &cut) {
 
 // One pass ----------------------------------------------------------------------------------------
 
-/// The sum of the other terms of the row at the interval, rounded up: the room that a_j x_j has.
+/// The sum of the other terms of the row at the box, rounded up: the room that a_j x_j has.
 double aux_rest(const double *a, const Vec &lo, const Vec &hi, int64_t h, int64_t j) {
     double acc = 0.0;
     for (int64_t k = h; k-- > 0;) {
@@ -99,7 +99,7 @@ double aux_rest(const double *a, const Vec &lo, const Vec &hi, int64_t h, int64_
     return acc;
 }
 
-/// One pass: the interval [lo, hi] contracted by each row alone, the contractions intersected.
+/// One pass: the box [lo, hi] contracted by each row alone, the contractions intersected.
 void aux_pass(const Rows &rows, Vec &lo, Vec &hi) {
     const Vec from_lo = lo, from_hi = hi;
     const int64_t h = rows.h;

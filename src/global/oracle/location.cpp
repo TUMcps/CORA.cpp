@@ -69,8 +69,7 @@ std::vector<Zonotope> aux_lean(const std::vector<cora::sets::Zonotope> &R) {
     return std::vector<Zonotope>(R.begin(), R.end());
 }
 
-/// The members every polytope guard op takes: the bases, the sets, the guard and the interval
-/// method.
+/// The members every polytope guard op takes: the bases, the sets, the guard and the box method.
 std::vector<Operand> aux_cut_operands(const std::vector<cora::Tensor> &Bs,
                                       const cora::sets::Zonotope &R0,
                                       const std::vector<cora::sets::Zonotope> &R,
@@ -87,7 +86,7 @@ std::vector<Operand> aux_cut_operands(const std::vector<cora::Tensor> &Bs,
                                      {"R", aux_lean(R)},
                                      {"guard", Polytope(guard)},
                                      {"box", box}};
-    // the interval "cert" has no passes
+    // the box "cert" has no passes
     if (box != "cert") {
         operands.push_back({"fmPasses", fm_passes});
     }
@@ -186,7 +185,7 @@ ZonoBundle Location::guard_intersect_zono_girard(const std::vector<cora::Tensor>
 
 // The polytope guards ------------------------------------------------------------------------
 
-// The bases, the sets, the polytope guard, the interval method and the passes of the interval.
+// The bases, the sets, the polytope guard, the box method and the passes of the box.
 ZonoBundle Location::guard_intersect_nondet_guard(const std::vector<cora::Tensor> &Bs,
                                                   const cora::sets::Zonotope &R0,
                                                   const std::vector<cora::sets::Zonotope> &R,

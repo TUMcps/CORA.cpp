@@ -74,7 +74,7 @@ class SetLoss final : public TorchLoss {
         if (noise == 0.0) {
             return priv_point_value(objective_, net, xt, tt);
         }
-        // the interval enclosures of the points, cut to the input space: their centers and radii
+        // the intervals around the points, cut to the input space: their centers and radii
         const auto [l, u] = priv_input_box(o_.perturbation, x, noise);
         const torch::Tensor centers = 0.5 * (u + l), radii = 0.5 * (u - l);
         ZonotopeBatchOptions zo;

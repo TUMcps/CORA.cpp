@@ -1025,7 +1025,8 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
     if (!chain) {
         states[0] = {c, dr, G};
     }
-    // the output interval of a layer at its clamped bounds, if it reads it alone (aux_reads_range)
+    // a layer's output interval at its clamped bounds, for a layer that reads it alone
+    // (aux_reads_range)
     std::vector<std::pair<Tensor, Tensor>> ranges(W.size());
     std::vector<bool> range_read(W.size(), false);
     for (std::size_t k = 0; k < W.size(); ++k) {
@@ -1671,7 +1672,8 @@ Tensor priv_backward_alpha(const ZonoPropagation &out, const ZonoNet &net, const
         if (t == iterations || now_seconds() >= std::min(deadline, net.deadline)) {
             break;
         }
-        // the reverse: d value / d Lambda from the input interval, the slopes' gradients on the way
+        // the reverse: d value / d Lambda from the input interval up, the slopes' gradients on the
+        // way
         std::vector<Tensor> gs{x.expand_dims(1) - lam.sign().multiply(rad.expand_dims(1))};
         const double c1 = 1.0 - std::pow(kB1, double(t + 1)),
                      c2 = 1.0 - std::pow(kB2, double(t + 1));

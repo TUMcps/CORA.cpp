@@ -13,7 +13,7 @@
 // Outputs:
 //           I - the least and the largest value of every coordinate, which may be infinite
 //
-// See also: interval, Polytope::center
+// See also: box, Polytope::center
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026

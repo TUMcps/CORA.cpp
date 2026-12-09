@@ -1,11 +1,10 @@
 // mink_diff - the Minkowski difference of an interval and a set
 //
-// The set {x | x + S in I}. For an interval S it is [inf - inf_S, sup - sup_S], for a point p it is
-// [inf
-// - p, sup - p], and for any other set S it is [inf + h_S(-e_i), sup - h_S(e_i)] per coordinate i,
-// where h_S is the support function of S and e_i the i-th unit vector. If a lower bound then
-// exceeds the upper one the difference is empty and the result is the empty interval; in a batch
-// all members must agree on that (Error::not_supported).
+// The set {x | x + S in I}. For an interval S it is [inf - inf_S, sup - sup_S], for a point p it
+// is [inf - p, sup - p], and for any other set S it is [inf + h_S(-e_i), sup - h_S(e_i)] per
+// coordinate i, where h_S is the support function of S and e_i the i-th unit vector. If a lower
+// bound then exceeds the upper one the difference is empty and the result is the empty interval;
+// in a batch all members must agree on that (Error::not_supported).
 //
 // Syntax:
 //           R = I.mink_diff(I2);

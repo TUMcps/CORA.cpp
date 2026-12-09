@@ -124,7 +124,7 @@ Ellipsoid aux_of_box(const Interval &box) {
     return {widened.center(), r.square().diag().multiply(k)};
 }
 
-/// The interval of an ellipsoid and the interval enclosure of another side by side.
+/// The interval enclosures of two ellipsoids side by side.
 Interval aux_boxes(const Ellipsoid &E1, const Ellipsoid &E2) {
     const Interval I1 = E1.interval(), I2 = E2.interval();
     return {Tensor::concat({I1.inf(), I2.inf()}, -1), Tensor::concat({I1.sup(), I2.sup()}, -1)};

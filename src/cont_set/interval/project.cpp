@@ -1,4 +1,4 @@
-// project - the interval enclosure of some coordinates of an interval
+// project - the interval of some coordinates of an interval
 //
 // The result has the bounds of the selected coordinates, in the order of dims. The checked entry
 // ContSet::project refuses an interval matrix (Error::not_supported) and an empty dims or a

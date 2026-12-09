@@ -111,7 +111,7 @@ std::vector<double> aux_contains_matrix(const Zonotope &Z, const Tensor &p, doub
         }
         return flags;
     }
-    if (priv_is_box(compacted, tol)) { // an interval: every point by its bounds
+    if (priv_is_box(compacted, tol)) { // a box: every point by its bounds
         const Interval box = compacted.interval();
         for (int64_t k = 0; k < N; ++k) {
             if (!box.contains(p.slice(-1, k, k + 1).squeeze(-1), tol).all()) {
@@ -153,8 +153,7 @@ bool aux_contains_zonotope(const Zonotope &Z, const Zonotope &S, const std::stri
     if (compacted.nr_generators() == 0) {
         return false; // a point holds no set
     }
-    if (priv_is_box(compacted,
-                    tol)) { // an interval contains S iff it contains the interval enclosure of S
+    if (priv_is_box(compacted, tol)) { // a box holds S iff it holds the interval enclosure of S
         const Interval box = compacted.interval(), around = inner.interval();
         return box.contains(around.inf(), tol).all() && box.contains(around.sup(), tol).all();
     }

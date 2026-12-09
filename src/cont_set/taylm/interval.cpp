@@ -64,7 +64,7 @@ CORA_FROM_NUMBERS Interval Taylm::interval() const {
 
     // 1. the bounds of the model
     const std::array<double, 2> b = bounds();
-    // 2. the interval enclosure of the bounds
+    // 2. the interval of the bounds
     return {Tensor::from_data({b[0]}, {1}), Tensor::from_data({b[1]}, {1})};
 }
 

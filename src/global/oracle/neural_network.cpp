@@ -510,7 +510,7 @@ Zonotope evaluate_network(const std::vector<NnLayer> &layers, const Zonotope &Z,
     return ask("neuralNetwork.evaluate", args).get<Zonotope>("Z");
 }
 
-// the polynomial zonotope through the layers, errors in the interval or in independent generators
+// the polynomial zonotope through the layers, the errors in the box or in independent generators
 NnPolyResult evaluate_network_poly(const std::vector<NnLayer> &layers, const cora::Tensor &c,
                                    const cora::Tensor &G, const cora::Tensor &GI,
                                    const std::string &poly_method, const std::string &error_form,

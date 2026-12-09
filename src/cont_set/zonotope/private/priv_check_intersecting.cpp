@@ -8,7 +8,7 @@
 // Inputs:
 //           method - how intersection is decided:
 //             "exact"    by a linear program
-//             "approx"   by the interval test
+//             "approx"   by the interval enclosures
 //           c - the center of the first set (n), or a batch (batch..., n)
 //           other - the center of the other set (n), or a batch (batch..., n)
 //           operation - the name of the operation in the message

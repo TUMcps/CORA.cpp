@@ -78,7 +78,7 @@ Zonotope priv_union_linprog(const Zonotope &iterative,
 Zonotope priv_zonotope_of_point(const Tensor &p);
 
 /// Whether the generators of Z have at most one entry beyond tol each:
-/// Z is an interval; of a batch, every member.
+/// Z is a box; of a batch, every member.
 bool priv_is_box(const Zonotope &Z, double tol);
 
 /// What is wrong with the matrices Q of a quadratic map of sets of dimension n, or an empty text if

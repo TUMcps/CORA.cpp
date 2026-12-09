@@ -150,8 +150,7 @@ inline constexpr double kVerifiedMargin = 1e-4;    ///< verify: float32 network 
 inline constexpr double kFoldedMargin = 1e-5;      ///< verify: a folded property's margin (mscn)
 inline constexpr double kFoldedMarginTight = 1e-6; ///< verify: nn4sys' folded margin (float64)
 inline constexpr double kInverseFloor = 1e-12;     ///< verify: a heuristic's least input of 1 / x
-/// verify: a split side past the interval by this is empty
-inline constexpr double kEmptySide = 1e-6;
+inline constexpr double kEmptySide = 1e-6; ///< verify: a split side beyond the box by this is empty
 
 
 // Conformance and identification ------------------------------------------------------------------

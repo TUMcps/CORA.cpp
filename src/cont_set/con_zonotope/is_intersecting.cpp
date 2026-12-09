@@ -1,9 +1,9 @@
 // is_intersecting - whether a constrained zonotope and a set or points intersect
 //
 // Two sets intersect if the intersection has a point (a linear program), or, for "approx", if their
-// intervals overlap, which can say true for disjoint sets. The sets are compared without tolerance.
-// A point intersects if it lies in the set (a flag per point). An interval without points
-// intersects nothing. Not a batch.
+// interval enclosures overlap, which can say true for disjoint sets. The sets are compared without
+// tolerance. A point intersects if it lies in the set (a flag per point). An interval without
+// points intersects nothing. Not a batch.
 //
 // Syntax:
 //           res = cz.is_intersecting(S);
@@ -21,7 +21,7 @@
 //           p - points (..., n), one per row
 //           method - how the sets are compared (optional):
 //             "exact" (default)   a linear program
-//             "approx"            the intervals overlap
+//             "approx"            the interval enclosures overlap
 //           tol - for points, the tolerance of contains; for sets only checked; optional, default:
 //             the repository tolerance
 //
@@ -60,8 +60,7 @@ namespace cora::sets {
 
 namespace {
 
-/// Whether the interval enclosures of two sets overlap in every coordinate (an empty interval
-/// overlaps nothing).
+/// Whether two intervals overlap in every coordinate (an empty one overlaps nothing).
 bool aux_boxes_overlap(const Interval &a, const Interval &b) {
     if (a.is_empty() || b.is_empty()) {
         return false;
@@ -71,7 +70,8 @@ bool aux_boxes_overlap(const Interval &a, const Interval &b) {
 
 /// Whether a constrained zonotope and a set meet, by the method (the checks are the caller's).
 bool aux_meets(const ConZonotope &cz, const ConZonotope &S, const std::string &method) {
-    // the exact test: the intersection has a point; the approximate one: the intervals overlap
+    // the exact test: the intersection has a point; the approximate one: the interval enclosures
+    // overlap
     if (method == "approx") {
         return aux_boxes_overlap(cz.interval(), S.interval());
     }
@@ -107,10 +107,9 @@ void aux_check_inputs(const ConZonotope &self, const Tol &tol, const Tensor &c, 
                       const std::string &method) {
     check_tol(tol, c.dtype(), "is_intersecting");
     if (!(I.elem_rank() == 1)) {
-        CORA_FAIL(
-            Error::dimension_mismatch,
-            "is_intersecting: the interval must be an interval with column bounds, got the shape " +
-                shape_text(I.inf().shape()));
+        CORA_FAIL(Error::dimension_mismatch,
+                  "is_intersecting: the interval must have column bounds, got the shape " +
+                      shape_text(I.inf().shape()));
     }
     // an empty interval meets nothing, and is not checked against the set
     if (!I.is_empty()) {

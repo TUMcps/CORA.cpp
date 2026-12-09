@@ -3,7 +3,7 @@
 // The bound along e_i and -e_i of c + G x over the rows C x <= d, the equalities A x = b and the
 // unit box is a weak-duality bound at multipliers: y for the rows, zu and zl for the two halves of
 // A x = b. The weights are clamped at 0, the residual of each factor's column is paid by the unit
-// interval, and the weighted right-hand sides are summed, all in a fixed order and rounded upward.
+// box, and the weighted right-hand sides are summed, all in a fixed order and rounded upward.
 // The bound is outer for every multiplier, so a poor or wrong multiplier loosens the interval and
 // never makes it unsound; all zero is the interval enclosure of the zonotope. The form without w
 // takes the multipliers from the dual solutions of the linear programs of every coordinate (the

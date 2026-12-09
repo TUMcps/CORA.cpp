@@ -9,7 +9,7 @@
 // Outputs:
 //           I - the smallest interval that contains Z, with center c and radius sum_j |G_j|
 //
-// See also: interval, Interval
+// See also: box, Interval
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026

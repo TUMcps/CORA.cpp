@@ -18,9 +18,10 @@
 //           bundle - a zonotope bundle of dimension n
 //           method - how the polytope is converted:
 //             "exact:supportFunc" (default)   interval enclosure of the set, rows as constraints
-//             "exact:vertices"                interval enclosure of the vertices, slack from them
+//             "exact:vertices"                interval enclosure of the vertices, slack from
+//                                             their extremes
 //           box - an interval that contains P, used by "exact:supportFunc"; default: the interval
-//             of P
+//             enclosure of P
 //
 // Outputs:
 //           cz - the constrained zonotope: the set itself, exact for every conversion

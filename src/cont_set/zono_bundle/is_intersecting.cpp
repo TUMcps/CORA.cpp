@@ -21,7 +21,7 @@
 //           p - points (..., n), one per row
 //           method - how the intersection is decided (optional):
 //             "exact" (default)   a linear program
-//             "approx"            the intervals only; for points as "exact"
+//             "approx"            the interval enclosures only; for points as "exact"
 //           tol - for points the tolerance of contains, for "approx" how far the interval enclosure
 //             of the set is enlarged; optional, default: the repository tolerance
 //             (docs/architecture.md)
@@ -116,7 +116,7 @@ bool ZonoBundle::is_intersecting(const ZonoBundle &S, const std::string &method,
     // 1. the tolerance
     const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
 
-    // 2. the intervals
+    // 2. the interval enclosures
     if (method == "approx") {
         return interval().is_intersecting(S.interval(), tol).all();
     }
@@ -134,7 +134,7 @@ bool ZonoBundle::is_intersecting(const Zonotope &Z, const std::string &method, T
     // 1. the tolerance
     const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
 
-    // 2. the intervals, or the emptiness of the bundle of both
+    // 2. the interval enclosures, or the emptiness of the bundle of both
     if (method == "approx") {
         return interval().is_intersecting(Z.interval(), tol).all();
     }
@@ -152,7 +152,7 @@ bool ZonoBundle::is_intersecting(const Interval &I, const std::string &method, T
     // 1. the tolerance
     const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
 
-    // 2. the intervals
+    // 2. the interval enclosure and the interval
     if (method == "approx") {
         return interval().is_intersecting(I, tol).all();
     }

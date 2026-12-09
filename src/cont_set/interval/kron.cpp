@@ -12,7 +12,7 @@
 //
 // Inputs:
 //           I - an interval or an interval matrix with bounds (batch..., elem...)
-//           I2 - an interval, an interval or an interval matrix
+//           I2 - an interval or an interval matrix
 //           B - a numeric matrix (..., p, q); fewer than two dimensions are
 //             Error::dimension_mismatch
 //           A - a numeric matrix (..., p, q); fewer than two dimensions are

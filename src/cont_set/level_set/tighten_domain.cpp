@@ -347,7 +347,7 @@ class Contractor {
 
 // The steps ---------------------------------------------------------------------------------------
 
-/// The interval of I as host intervals.
+/// The bounds of I as host intervals.
 std::vector<Iv> aux_host_box(const Interval &I) {
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
     std::vector<Iv> box;
@@ -372,7 +372,7 @@ std::optional<std::vector<Iv>> aux_contract(const std::vector<Expr> &constraints
     return box;
 }
 
-/// The interval of host intervals as an interval, on the backend of `like`.
+/// The host intervals as an Interval, on the backend of `like`.
 Interval aux_interval_of(const std::vector<Iv> &box, const Tensor &like) {
     std::vector<double> lo, hi;
     for (const Iv &b : box) {

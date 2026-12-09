@@ -117,7 +117,7 @@ void aux_check_inputs(const Capsule &self, const Tol &tol_arg, const Tensor &cc,
     check_tol(tol_arg, cc.dtype(), "contains");
     if (!(I.dim() == self.dim() && (I.is_empty() || I.elem_rank() == 1))) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "contains: the interval must be an interval of dimension " +
+                  "contains: the interval must have column bounds of dimension " +
                       std::to_string(self.dim()) + ", got the shape " +
                       shape_text(I.inf().shape()));
     }

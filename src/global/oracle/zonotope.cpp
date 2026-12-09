@@ -153,7 +153,7 @@ Zonotope Zonotope::reduce(int order, const std::string &method) const {
     return aux_set("zonotope.reduce", {{"Z", *this}, {"order", order}, {"method", method}});
 }
 
-// the share of the interval the reduction may add, and the precision of the elementary functions
+// the share of the box the reduction may add, and the precision of the elementary functions
 Zonotope Zonotope::reduce_adaptive(double diag_percent) const {
     return aux_set(
         "zonotope.reduce",
@@ -342,7 +342,7 @@ Certified Zonotope::is_intersecting(const Zonotope &Z2, double tol) const {
                         {{"Z", *this}, {"Z2", Z2}, {"tol", number(tol)}});
 }
 
-// the interval test of the approx mode, against a zonotope or an interval
+// the test of the interval enclosures in the approx mode, against a zonotope or an interval
 bool Zonotope::is_intersecting_approx(const Zonotope &Z2, double tol) const {
     return ask("zonotope.isIntersectingApprox", {{"Z", *this}, {"Z2", Z2}, {"tol", tol}})
         .get<bool>("value");

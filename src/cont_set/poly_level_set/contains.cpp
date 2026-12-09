@@ -1,8 +1,8 @@
-// contains - whether points lie in the interval and satisfy every row
+// contains - whether points lie in the box and satisfy every row
 //
 // A point x lies in the set if its entries are in [-1, 1] up to tol and every row holds, |A mu_R(x)
 // - b| <= tol (the test of the level set of the rows). Each point has a flag of its own. A system
-// without rows contains every point of the interval. Raises
+// without rows contains every point of the box. Raises
 // Error::dimension_mismatch if the last dimension of x is not p.
 //
 // Syntax:
@@ -12,7 +12,7 @@
 // Inputs:
 //           S - a constraint system on p factors
 //           x - points (..., N, p), or one point (p)
-//           tol - the tolerance of the interval and of the rows; optional, default: the repository
+//           tol - the tolerance of the box and of the rows; optional, default: the repository
 //             tolerance (docs/architecture.md)
 //
 // Outputs:
@@ -74,11 +74,11 @@ Mask PolyLevelSet::contains(const Tensor &x, Tol tol) const {
     // 1. the box [-1, 1]^p
     const double t = resolve_tol(tol, x.dtype());
 
-    // 2. per point, outside the interval
+    // 2. per point, outside the box
     const Tensor outside = x.abs().max(-1).scalar_op(Tensor::Binary::greater, 1.0 + t);
-    // 3. per point, in the interval
+    // 3. per point, in the box
     const Tensor inside = outside.ones_like() - outside;
-    // 4. no rows: the interval decides
+    // 4. no rows: the box decides
     if (num_rows() == 0) {
         return Mask(inside);
     }

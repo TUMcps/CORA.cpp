@@ -11,7 +11,8 @@
 // "bounds" or CORALean's "singh", x^2 its chord-tangent parallelogram, a product its line on the
 // set (priv_product_line), a softmax's sums also the exps' interval; dr maps by |slope|. splits (B,
 // s) hold signed neuron ids of earlier splits (-id: >= 0, +id: <= 0) that clamp the bounds; sums
-// nest right on lean. One reverse pass gives the F-radius and margin gradients; CROWN reads them.
+// nest right on lean. One reverse pass gives the F-radius and margin gradients; CROWN reads the
+// records.
 //
 // Syntax:
 //           ZonoNet net(nn, q0, dn, "bounds", "length");
@@ -251,8 +252,9 @@ struct ZonoBackward {
 };
 
 /// CROWN's lower bounds (B, R) of the rows (R, m) times the output over the input intervals (x,
-/// rad), with each activation's linear bounds at the clamped bounds: a ReLU's slope alpha (else
-/// CROWN's 0 or 1), a sigmoid or tanh between the zonotope line's two parallels; opt: ZonoBackward.
+/// rad), with each activation's linear bounds at the record's clamped bounds: a ReLU's slope alpha
+/// (else CROWN's 0 or 1), a sigmoid or tanh between the zonotope line's two parallels; opt:
+/// ZonoBackward.
 Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const Tensor &splits,
                            const Tensor &x, const Tensor &rad, const Tensor &rows,
                            const std::vector<Tensor> *alpha = nullptr,

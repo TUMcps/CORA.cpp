@@ -190,7 +190,7 @@ void aux_check_inputs(const ConZonotope &self, const Tol &tol_arg, const Tensor 
     check_tol(tol_arg, c.dtype(), "contains");
     if (!(I.elem_rank() == 1)) {
         CORA_FAIL(Error::dimension_mismatch,
-                  "contains: the interval must be an interval with column bounds, got the shape " +
+                  "contains: the interval must have column bounds, got the shape " +
                       shape_text(I.inf().shape()));
     }
     aux_check_zonotope(self, I.zonotope(), method, "contains");

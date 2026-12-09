@@ -78,7 +78,7 @@ ConZonotope aux_raghuraman(const ConZonotope &cz1, const ConZonotope &cz2) {
     const int64_t s = 2 * (m1 + m2);
     const Tensor c = (c1 + c2) * 0.5;
     const Tensor G = Tensor::concat({G1, G2, (c1 - c2) * 0.5, zeros_block(G1, n, s)}, -1);
-    // the rows of the weight: the scaled factors stay within the interval enclosure of their set
+    // the rows of the weight: the scaled factors stay within the box of their set
     const Tensor A31 = Tensor::concat(
         {identity_block(G1, m1), -identity_block(G1, m1), zeros_block(G1, 2 * m2, m1)}, -2);
     const Tensor A32 = Tensor::concat(

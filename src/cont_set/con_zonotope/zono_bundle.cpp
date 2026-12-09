@@ -50,7 +50,7 @@ namespace cora::sets {
 
 namespace {
 
-/// The zonotope of the slab of the normalized row a (p entries) between -lower and upper, interval
+/// The zonotope of the slab of the normalized row a (p entries) between -lower and upper, a box
 /// of half-width wide along the other basis directions, in the original coordinates.
 Zonotope aux_slab(const Tensor &like, const std::vector<double> &a, double lower, double upper,
                   double wide) {

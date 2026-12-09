@@ -5,7 +5,7 @@
 // that would keep fewer than three, stays as it is. hull_faces grows the hull from a start
 // tetrahedron, merges coplanar triangles into one face, and returns a point, a segment or a flat
 // set as one face. legend_corner picks, of the four corners, the first one where a legend of size w
-// x h covers the least area of the intervals of unit_boxes. union_polygons is in polygon_union.cpp.
+// x h covers the least area of the boxes of unit_boxes. union_polygons is in polygon_union.cpp.
 //
 // Syntax:
 //           p = thin_polygon(polygon, resolution);
@@ -400,9 +400,9 @@ std::vector<std::vector<Point3>> hull_faces(const std::vector<Point3> &p) {
 
 std::vector<std::array<double, 4>> unit_boxes(const std::vector<std::vector<Outline>> &layers,
                                               double x0, double x1, double y0, double y1) {
-    // 1. the intervals
+    // 1. the boxes
     std::vector<std::array<double, 4>> boxes;
-    // 2. the interval enclosure of each polygon, in units of the axes
+    // 2. the bounding box of each polygon, in units of the axes
     for (const std::vector<Outline> &polygons : layers) {
         for (const Outline &p : polygons) {
             if (p.empty()) {
@@ -428,7 +428,7 @@ int legend_corner(const std::vector<std::array<double, 4>> &boxes, double w, dou
     double best = 1e300;
     // 3. the corner that covers it
     int pick = 0;
-    // 4. the area of the intervals under the legend at each corner; the first least one wins
+    // 4. the area of the boxes under the legend at each corner; the first least one wins
     for (int k = 0; k < 4; ++k) {
         const auto &c = corners[static_cast<std::size_t>(k)];
         double covered = 0;

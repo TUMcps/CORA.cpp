@@ -2,8 +2,8 @@
 //
 // The pieces are the intersections of the set with the two halves of its interval enclosure cut at
 // the middle (inf + sup) / 2 of coordinate N. Without N the result has one pair per coordinate. The
-// pieces cover the set and are exact up to the linear programs of the interval. An empty set is
-// Error::empty_set. Not a batch.
+// pieces cover the set and are exact up to the linear programs of the interval enclosure. An empty
+// set is Error::empty_set. Not a batch.
 //
 // Syntax:
 //           [cZ1, cZ2] = cz.split(N);

@@ -6,7 +6,7 @@
 // which meets if it is below 1e-6; a bundle by the sum of the slacks. Method "approx" says false if
 // the set lies beyond a row and can say true for disjoint sets; two polytopes are always decided
 // exactly. R^n meets every set that is not empty. A halfspace and a halfspace meet unless they face
-// each other. In one dimension the intervals decide. Not a batch.
+// each other. In one dimension the interval enclosures decide. Not a batch.
 //
 // Syntax:
 //           res = P.is_intersecting(S);
@@ -388,10 +388,9 @@ void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &A,
                       const Interval &I, const std::string &method) {
     check_tol(tol_arg, (self.is_h_rep() ? A : V).dtype(), "is_intersecting");
     if (!(I.elem_rank() == 1)) {
-        CORA_FAIL(
-            Error::dimension_mismatch,
-            "is_intersecting: the interval must be an interval with column bounds, got the shape " +
-                shape_text(I.inf().shape()));
+        CORA_FAIL(Error::dimension_mismatch,
+                  "is_intersecting: the interval must have column bounds, got the shape " +
+                      shape_text(I.inf().shape()));
     }
     // an empty interval meets nothing, and is not checked against the set
     if (!I.is_empty()) {
@@ -451,7 +450,7 @@ bool Polytope::is_intersecting(const Polytope &S, const std::string &method, Tol
     if (priv_is_fullspace(S)) {
         return !representsa("emptySet", machine_eps());
     }
-    // 4. in 1D by the intervals
+    // 4. in 1D by the interval enclosures
     if (dim() == 1) {
         return interval().is_intersecting(S.interval(), tol).all();
     }

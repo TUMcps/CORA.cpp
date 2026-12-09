@@ -11,7 +11,7 @@
 // Inputs:
 //           Z - a zonotope of dimension n, not a batch
 //           type - the class to compare with:
-//             "origin"         no generators and center 0, or an interval of norm <= tol
+//             "origin"         no generators and center 0, or a box of norm <= tol
 //             "point"          no generators, or radius of norm <= tol
 //             "interval"       every generator lies on one axis
 //             "capsule"        dimension 1, or at most one generator

@@ -87,7 +87,7 @@ Capsule Interval::capsule() const {
     const Tensor g = rad.multiply(on_axis).squeeze(-1);
     // 7. radius: the norm of the other edges
     const Tensor r = others.vector_norm(Tensor::Norm::two, -2, true).squeeze(-1).squeeze(-1);
-    // 8. capsule: centered at the interval
+    // 8. capsule: at the center of the interval
     return Capsule(center(), g, r);
 }
 

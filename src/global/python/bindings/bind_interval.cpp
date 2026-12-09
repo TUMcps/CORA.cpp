@@ -102,7 +102,7 @@ void bind_interval(py::module_ &m) {
                 return I.linear_map(tensor_of(M, "the matrix"));
             },
             py::arg("M"), docs::Interval_linear_map)
-        // the interval enclosure of all points
+        // the interval of all points
         .def("plus", &Interval::plus, py::arg("I2"), docs::Interval_plus)
         .def_static("unbounded", &Interval::unbounded, py::arg("n"), docs::Interval_unbounded)
         .def("abs", &Interval::abs, docs::Interval_abs)

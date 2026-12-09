@@ -1,7 +1,7 @@
 // representsa - whether a zonotope bundle is also a set of another type
 //
 // "origin" and "emptySet" are decided on the constrained zonotope by a linear program. "interval"
-// is true if every member is an interval, if the bundle is empty or if the dimension is 1. The
+// is true if every member is a box, if the bundle is empty or if the dimension is 1. The
 // types that every bundle is give true, the types that none is give false, and the types that
 // cannot be judged are refused. The converted set is not returned. Not a batch.
 //
@@ -14,7 +14,7 @@
 //           type - the class to compare with:
 //             "origin"         decided by a linear program
 //             "emptySet"       decided by a linear program
-//             "interval"       every member is an interval, or the bundle is empty, or n = 1
+//             "interval"       every member is a box, or the bundle is empty, or n = 1
 //             "conZonotope"    always
 //             "conPolyZono"    always
 //             "convexSet"      always
@@ -85,7 +85,7 @@ void aux_check_inputs(const std::string &type, const Tol &tol_arg, const std::ve
     }
 }
 
-/// Whether every member is an interval.
+/// Whether every member is a box.
 bool aux_every_member_is_box(const std::vector<Zonotope> &members, double tol) {
     for (const Zonotope &Z : members) {
         if (!Z.representsa("interval", tol)) {
@@ -121,7 +121,7 @@ bool ZonoBundle::representsa(const std::string &type, Tol tol_arg) const {
     if (type != "interval") {
         return true;
     }
-    // 5. an interval has an interval for every member, and so has the empty set
+    // 5. an interval has a box for every member, and so has the empty set
     return dim() == 1 || priv_bundle_is_empty(*this) || aux_every_member_is_box(Z_, tol);
 }
 

@@ -1,6 +1,6 @@
 // intersect - a zonotope that contains the intersection of two zonotopes
 //
-// Two intervals (zonotopes with at most one nonzero entry per generator, up to eps) are intersected
+// Two boxes (zonotopes with at most one nonzero entry per generator, up to eps) are intersected
 // exactly whatever the method. "averaging" weights centers and generators by w_i / sum(w) with
 // w_i ~ 1 / trace(G_i G_i') [1]. "conZonotope" needs a ConZonotope
 // and raises not_supported for the other pairs.
@@ -55,13 +55,13 @@ namespace cora::sets {
 
 namespace {
 
-/// The intersection of two intervals given as zonotopes, as a zonotope.
+/// The intersection of two boxes given as zonotopes, as a zonotope.
 Zonotope aux_intersect_boxes(const Zonotope &Z1, const Zonotope &Z2) {
     const Interval I1 = Z1.interval(), I2 = Z2.interval();
     const Tensor lower = I1.inf().maximum(I2.inf()), upper = I1.sup().minimum(I2.sup());
     if ((lower - upper).detach().max().item() > resolve_tol({}, Z1.center().dtype())) {
         CORA_FAIL(Error::empty_set,
-                  "intersect: the intervals do not intersect and CORA.cpp has no empty set yet");
+                  "intersect: the boxes do not intersect and CORA.cpp has no empty set yet");
     }
     return Interval(lower.minimum(upper), lower.maximum(upper)).zonotope();
 }
@@ -84,7 +84,7 @@ Zonotope aux_average(const Zonotope &Z1, const Zonotope &Z2) {
     return Zonotope(c.squeeze(-1), ((1.0 / total).multiply(G)).matrix_transpose());
 }
 
-/// An enclosure of the intersection of Z1 and Z2: exact for intervals, else by the method.
+/// An enclosure of the intersection of Z1 and Z2: exact for boxes, else by the method.
 Zonotope aux_intersect(const Zonotope &Z1, const Zonotope &Z2, const std::string &method) {
     const double tol = resolve_tol({}, Z1.center().dtype());
     if (priv_is_box(Z1, tol) && priv_is_box(Z2, tol)) {
@@ -93,9 +93,8 @@ Zonotope aux_intersect(const Zonotope &Z1, const Zonotope &Z2, const std::string
     if (method == "averaging") {
         return aux_average(Z1, Z2);
     }
-    CORA_FAIL(Error::not_supported,
-              "intersect: method 'conZonotope' for zonotopes that are not "
-              "intervals needs the class ConZonotope, which does not exist yet");
+    CORA_FAIL(Error::not_supported, "intersect: method 'conZonotope' for zonotopes that are not "
+                                    "boxes needs the class ConZonotope, which does not exist yet");
 }
 
 

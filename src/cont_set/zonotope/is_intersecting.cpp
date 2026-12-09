@@ -17,7 +17,7 @@
 //           p - points (..., n), one per row
 //           method - how the intersection is decided (optional):
 //             "exact" (default)   a linear program
-//             "approx"            the intervals only
+//             "approx"            the interval enclosures only
 //           tol - how far S is enlarged in every coordinate; optional, default: the repository
 //             tolerance (docs/architecture.md)
 //
@@ -54,7 +54,8 @@ namespace cora::sets {
 
 namespace {
 
-/// Whether the intervals around Z and S, S enlarged by tol, overlap in every coordinate.
+/// Whether the interval enclosure of Z and the interval S, S enlarged by tol, overlap in every
+/// coordinate.
 bool aux_boxes_overlap(const Zonotope &Z, const Interval &S, double tol) {
     const Interval box = Z.interval();
     const Tensor apart = box.inf().subtract(S.sup() + tol).maximum(S.inf() - tol - box.sup());
@@ -82,7 +83,7 @@ bool aux_overlap_exact(const Zonotope &Z, const Zonotope &S, double tol) {
 void aux_check_inputs(const Zonotope &self, const Tol &tol_arg, const Tensor &c, const Zonotope &S,
                       const std::string &method) {
     check_tol(tol_arg, c.dtype(), "is_intersecting");
-    // two zonotopes: a program on the sum, or the intervals around them
+    // two zonotopes: a program on the sum, or their interval enclosures
     priv_check_zonotopes(self, S, "is_intersecting");
     // the method, then the batch: the centers as columns
     const Tensor mine = c.expand_dims(-1), theirs = S.center().expand_dims(-1);
@@ -120,7 +121,7 @@ bool Zonotope::is_intersecting(const Zonotope &S, const std::string &method, Tol
 
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
-    // 2. exact: the sets overlap; approx: the intervals overlap
+    // 2. exact: the sets overlap; approx: the interval enclosures overlap
     return method == "exact" ? aux_overlap_exact(*this, S, tol)
                              : aux_boxes_overlap(*this, S.interval(), tol);
 }
@@ -138,7 +139,7 @@ bool Zonotope::is_intersecting(const Interval &I, const std::string &method, Tol
     if (I.is_empty()) {
         return false;
     }
-    // 3. exact: the sets overlap; approx: the intervals overlap
+    // 3. exact: the sets overlap; approx: the interval enclosures overlap
     return method == "exact" ? aux_overlap_exact(*this, I.zonotope(), tol)
                              : aux_boxes_overlap(*this, I, tol);
 }

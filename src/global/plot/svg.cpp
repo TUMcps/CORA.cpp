@@ -433,7 +433,7 @@ void aux_legend(std::ostringstream &out, const Figure &fig, const Frame &f) {
     }
 }
 
-// The wire frame of the limits interval of a three-dimensional figure, and the names of the axes.
+// The wire frame of the limits box of a three-dimensional figure, and the names of the axes.
 void aux_box(std::ostringstream &out, const Figure &fig, const Frame &f, const Figure::Limits &l) {
     auto at = [&](double x, double y, double z) { return fig.view({x, y, z}); };
     for (int k = 0; k < 8; ++k) {
@@ -456,10 +456,10 @@ void aux_box(std::ostringstream &out, const Figure &fig, const Frame &f, const F
     }
 }
 
-// The axes of a 3-D figure: interval and surfaces scaled to the area, one scale on both plane axes.
+// The axes of a 3-D figure: box and surfaces scaled to the area, one scale on both plane axes.
 void aux_three_dimensional(std::ostringstream &out, const Figure &fig, Frame f) {
     const Figure::Limits l = f.lim;
-    // The extent of the interval in the picture plane gives the scale, equal on both axes.
+    // The extent of the box in the picture plane gives the scale, equal on both axes.
     double u0 = 1e300, u1 = -1e300, v0 = 1e300, v1 = -1e300;
     for (int k = 0; k < 8; ++k) {
         const Point v = fig.view({k & 1 ? l.x1 : l.x0, k & 2 ? l.y1 : l.y0, k & 4 ? l.z1 : l.z0});

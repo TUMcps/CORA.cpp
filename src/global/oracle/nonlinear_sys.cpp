@@ -83,7 +83,8 @@ std::vector<Operand> aux_poly_options(const alg::PolynomializationAdaptive &alg,
             {"fuel", alg.fuel}};
 }
 
-// the interval of a reply's polynomial zonotope: row sums of both blocks, shifted by the error
+// the interval enclosure of a reply's polynomial zonotope: row sums of both blocks, shifted by the
+// error interval
 cora::sets::Interval aux_poly_box(const Reply &set) {
     const cora::Tensor c = set.get<Tensor>("c").gather(), G = set.get<Tensor>("G").gather();
     const cora::Tensor GI = set.get<Tensor>("GI").gather();

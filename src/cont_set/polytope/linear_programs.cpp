@@ -1,6 +1,6 @@
-// linear_programs - the linear programs over a polytope cut by an interval, prepared for many costs
+// linear_programs - the linear programs over a polytope cut by a box, prepared for many costs
 //
-// The interval stays the bounds lb <= x <= ub of every program; the rows are the halfspaces of the
+// The box stays the bounds lb <= x <= ub of every program; the rows are the halfspaces of the
 // polytope. Without variables the programs read 0 <= b and 0 = be and are decided up to the simplex
 // tolerance. The programs of different costs share the first phase of the simplex method.
 //
@@ -14,18 +14,18 @@
 //
 // Inputs:
 //           P - a single polytope in halfspace form
-//           lb - lower bounds of the interval (n values)
-//           ub - upper bounds of the interval (n values)
+//           lb - lower bounds of the box (n values)
+//           ub - upper bounds of the box (n values)
 //           f - a cost (n values)
 //
 // Outputs:
 //           lp - the prepared programs
-//           empty - whether no point of the polytope lies in the interval
+//           empty - whether no point of the polytope lies in the box
 //           r - the least and the largest value of f'x, none if there is no point
 //           best - the largest value of f'x and a point that takes it, none if empty or unbounded
 //           lo - the least value of every coordinate
 //           hi - the largest value of every coordinate
-//           x - the center of the largest ball in the polytope and the interval
+//           x - the center of the largest ball in the polytope and the box
 //
 // See also: ConZonotope, linprog
 
@@ -34,7 +34,7 @@
 // Last update:   02-December-2026
 // Reviewed:      ---
 
-// CORA.cpp only: the interval of the factors of a constrained zonotope is part of the programs
+// CORA.cpp only: the box of the factors of a constrained zonotope is part of the programs
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -61,12 +61,12 @@ namespace cora::sets {
 
 namespace {
 
-/// Whether the interval has n bounds on each side, and the refusal if not.
+/// Whether the box has n bounds on each side, and the refusal if not.
 bool aux_box_fits(const std::vector<double> &lb, const std::vector<double> &ub, int64_t n) {
     return int64_t(lb.size()) == n && int64_t(ub.size()) == n;
 }
 std::string aux_box_text(const std::vector<double> &lb, const std::vector<double> &ub, int64_t n) {
-    return "linear_programs: the interval needs " + std::to_string(n) + " bounds per side, got " +
+    return "linear_programs: the box needs " + std::to_string(n) + " bounds per side, got " +
            std::to_string(lb.size()) + " and " + std::to_string(ub.size());
 }
 
@@ -109,7 +109,7 @@ LinProgResult aux_solve(LinProg lp, const std::vector<double> &f) {
 
 // Steps -------------------------------------------------------------------------------------------
 
-/// The program over the rows of a single polytope in halfspace form and the interval [lb, ub].
+/// The program over the rows of a single polytope in halfspace form and the box [lb, ub].
 LinProg aux_program(const Polytope &P, std::vector<double> lb, std::vector<double> ub) {
     LinProg lp;
     lp.n = int(P.dim());
@@ -147,8 +147,8 @@ aux_ends(const std::vector<LinProgResult> &solved, std::size_t n) {
     return {lo, hi};
 }
 
-/// The halfspaces of the program: its rows, then the finite lower and upper sides of the interval,
-/// and its equalities.
+/// The halfspaces of the program: its rows, then the finite lower and upper sides of the box, and
+/// its equalities.
 HostH aux_halfspaces(const LinProg &lp) {
     const std::size_t n = std::size_t(lp.n);
     HostH H;
@@ -158,7 +158,7 @@ HostH aux_halfspaces(const LinProg &lp) {
                          lp.Aineq.begin() + std::ptrdiff_t((i + 1) * n));
     }
     H.b = lp.bineq;
-    // the finite sides of the interval as rows
+    // the finite sides of the box as rows
     for (const double sign : {-1.0, 1.0}) {
         const std::vector<double> &side = sign < 0 ? lp.lb : lp.ub;
         for (std::size_t j = 0; j < n; ++j) {
@@ -224,7 +224,7 @@ Polytope::LinearPrograms::LinearPrograms(const Polytope &P, std::vector<double> 
 
     // 1. the programs run on one set, checked even inside another operation
     aux_require_single_h(P);
-    // 2. the rows of the polytope, the interval as bounds
+    // 2. the rows of the polytope, the box as bounds
     lp_ = aux_program(P, std::move(lb), std::move(ub));
 }
 
@@ -247,7 +247,7 @@ bool Polytope::LinearPrograms::is_empty() const {
     // check inputs
     InputChecks checks;
 
-    // 1. the interval alone has a point
+    // 1. the box alone has a point
     if (lp_.bineq.empty() && lp_.beq.empty()) {
         return false;
     }

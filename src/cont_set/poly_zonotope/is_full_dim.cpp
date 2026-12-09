@@ -3,7 +3,7 @@
 // The rank of [G GI] being n is necessary and not sufficient: (a, a^2) has rank 2 and no interior.
 // So the independent generators GI (n x q after the transpose) must have a right inverse H, the
 // candidate GI' (GI GI')^-1 by Gauss-Jordan elimination without pivoting, for which a ball
-// certificate holds: an interval of positive radius lies inside the zonotope of GI. Only true is a
+// certificate holds: a box of positive radius lies inside the zonotope of GI. Only true is a
 // proof. A set that is full dimensional through its dependent generators alone gives false
 // (docs/cora-differences.md). Dimension 0 gives true, a set without independent generators false.
 //
@@ -123,14 +123,13 @@ Matrix aux_right_inverse(const std::vector<double> &gi, std::size_t n, std::size
     return H;
 }
 
-/// The absolute row sums of H and the radius B of the interval: a quarter of 1 over the largest
-/// one.
+/// The absolute row sums of H and the radius B of the box: a quarter of 1 over the largest one.
 struct Radius {
     std::vector<double> row_sum;
     double B = 0.0;
 };
 
-/// The radius of the interval enclosure of the right inverse.
+/// The radius of the box around the right inverse.
 Radius aux_radius(const Matrix &H, std::size_t n) {
     Radius r;
     r.row_sum.assign(H.size(), 0.0);
@@ -200,7 +199,7 @@ bool PolyZonotope::is_full_dim(Tol tol_arg) const {
         return n == 0;
     }
 
-    // 3. the candidate right inverse H of G = GI' and the radius of the interval enclosure of it
+    // 3. the candidate right inverse H of G = GI' and the radius of the box around it
     const std::vector<double> gi = GI_.data();
     // 4. right inverse
     const Matrix H = aux_right_inverse(gi, n, q);

@@ -375,8 +375,8 @@ def _folded(net, vnnlib_path):
     hi = np.stack([c.hi for c in prop.cases])
 
     def fold(cases):
-        # the inputs fixed to one value in all the cases as constants, on the interval enclosure of
-        # the cases
+        # the inputs fixed to one value in all the cases as constants, on the hull of the cases'
+        # intervals
         lo_k, hi_k = lo[cases], hi[cases]
         fixed = (lo_k == hi_k).all(0) & (lo_k == lo_k[0]).all(0)
         if not fixed.any():
@@ -763,8 +763,8 @@ def _load_joint(field, text, backend, device):
         network = cora.nn.NeuralNetwork([(convert(W), convert(b)) for W, b in layers], activations)
     except (ValueError, TypeError, RuntimeError, NotImplementedError) as error:
         return Instance(str(field), None, f"the C++ network refuses a layer: {error}", None, "")
-    # the verifier's property: the interval enclosure of the new inputs, the polytopes of the
-    # stacked outputs
+    # the verifier's property: the interval of the new inputs, the polytopes of the stacked
+    # outputs
     search = Property(2, imap.dim, prop.num_outputs,
                       [Case(imap.lo, imap.hi, case.polytopes)], prop.query, prop.networks)
     float64 = [loaded[paths[info.name]][0].cast(dtype=torch.float64) for info in prop.networks]

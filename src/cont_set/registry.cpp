@@ -274,7 +274,8 @@ constexpr Table aux_build() {
         t, [](const Polytope &A, const Polytope &B) { return A.cart_prod(B); });
     aux_add_set<BinaryOp::cart_prod, Polytope, Interval>(
         t, [](const Polytope &A, const Interval &I) { return A.cart_prod(I); });
-    // a polytope contains a polytope, interval or zonotope by the support functions along its rows
+    // a polytope contains a polytope, an interval or a zonotope by the support functions along
+    // its rows
     aux_add_predicate<BinaryOp::contains, Polytope, Polytope>(
         t,
         [](const Polytope &A, const Polytope &B, Tol tol) { return A.contains(B, "exact", tol); });
@@ -312,7 +313,8 @@ constexpr Table aux_build() {
         t, [](const Polytope &A, const Zonotope &Z, Tol tol) {
             return A.is_intersecting(Z, "exact", tol);
         });
-    // the sum, the union hull, the intersection test and the equality of polytopes and intervals
+    // the sum, the hull of the union, the intersection test and the equality of polytopes and
+    // intervals
     aux_add_set<BinaryOp::plus, Polytope, Polytope>(
         t, [](const Polytope &A, const Polytope &B) { return A.plus(B); });
     aux_add_set<BinaryOp::plus, Polytope, Interval>(

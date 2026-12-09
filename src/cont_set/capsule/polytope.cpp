@@ -1,9 +1,9 @@
 // polytope - a polytope that is the capsule, or contains it
 //
 // A point, a segment, a capsule in one dimension and the empty capsule are polytopes. Otherwise
-// "outer" is the interval enclosure of the capsule in an orthonormal basis whose first vector is
-// the direction of the generator (the identity for g = 0). Its offsets are the support values a'c +
-// |a'g| + r |a|. A batch is refused.
+// "outer" is the box around the capsule in an orthonormal basis whose first vector is the direction
+// of the generator (the identity for g = 0). Its offsets are the support values a'c + |a'g| +
+// r |a|. A batch is refused.
 //
 // Syntax:
 //           P = C.polytope();
@@ -13,7 +13,7 @@
 //           C - a capsule of dimension n, not a batch
 //           method - which polytope is returned for a capsule that is none (optional):
 //             "exact" (default)   Error::no_exact_alg, a capsule with radius is no polytope
-//             "outer"             the interval enclosure of the capsule in the basis of its segment
+//             "outer"             the box around the capsule in the basis of its segment
 //             "inner"             Error::not_supported
 //             a point, a segment and dimension 1 give the same polytope for every value
 //
@@ -109,8 +109,8 @@ Polytope aux_segment_polytope(const Capsule &C, const Tensor &B) {
             Ae, Ae.matmul(C.c().expand_dims(-1)).squeeze(-1)};
 }
 
-/// The outer polytope of a capsule, B the orthonormal basis along g: the faces of the interval
-/// enclosure of B, each at its support value a'c + |a'g| + r |a|, computed in this order.
+/// The outer polytope of a capsule, B the orthonormal basis along g: the faces of the box of B,
+/// each at its support value a'c + |a'g| + r |a|, computed in this order.
 Polytope aux_outer_polytope(const Capsule &C, const Tensor &B) {
     // the negated rows as 0 - B', so that a zero stays +0
     const Tensor Bt = B.matrix_transpose(), A = Tensor::concat({Bt, Bt.zeros_like() - Bt}, 0);
@@ -177,7 +177,7 @@ Polytope Capsule::polytope(const std::string &method) const {
     if (aux_zero(rc())) {
         return aux_segment_polytope(*this, B);
     }
-    // 6. outer polytope: the interval enclosure of the basis, widened by the radius
+    // 6. outer polytope: the box of the basis, widened by the radius
     return aux_outer_polytope(*this, B);
 }
 

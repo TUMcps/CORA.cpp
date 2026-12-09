@@ -56,7 +56,7 @@ Zonotope CtrlEnvironment::initial_set(EnvOptions::Initial initial) const {
                         sup = torch::tensor(options_.x0_sup, tensor_options_);
     // 3. the backend of the device
     const BackendScope scope(priv_backend(tensor_options_.device()));
-    // 4. the interval enclosure of the options
+    // 4. the interval of the options
     if (initial == EnvOptions::Initial::uniform || initial == EnvOptions::Initial::symmetric) {
         return Zonotope(from_torch(0.5 * (inf + sup)), from_torch(torch::diag(0.5 * (sup - inf))));
     }

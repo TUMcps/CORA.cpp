@@ -1,6 +1,6 @@
 // reset - starts new episodes
 //
-// The initial states of the N environments drawn from the interval enclosure of the options by the
+// The initial states of the N environments drawn from the interval of the options by the
 // seeded CPU generator: uniform, a corner of the interval (symmetric: a fair coin per coordinate),
 // the center, or the lower or upper corner. The step counter restarts at 1.
 //

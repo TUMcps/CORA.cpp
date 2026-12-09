@@ -1,7 +1,7 @@
 // reduce - a set with fewer generators that contains the set
 //
 // A zonotope, a constrained zonotope and a polynomial zonotope keep the longest generators by
-// Girard's rule and enclose the others in an interval, so that at most order * n remain; a bundle
+// Girard's rule and enclose the others in a box, so that at most order * n remain; a bundle
 // reduces every member; a polytope is enclosed by 2 * order * n random halfspaces; an interval, a
 // capsule and an ellipsoid have no generators to reduce and are returned as they are (an interval
 // stays an interval). Error::wrong_value for order < 1, Error::noops for a class without

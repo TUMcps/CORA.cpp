@@ -1,17 +1,17 @@
 // priv_verify_zonotack - CORA's verify (ICLR 2026, Algorithm 1): latent-space zonotopes, batched
 //
 // The bounding "conzonotope". Per batch of intervals: 1. the output zonotope excludes a polytope
-// when a row's lower bound exceeds verified_margin (Eq. 8); 2. bab_falsification_method: per row of
-// each open polytope the input point of the output's vertex least in it, beta = -sign(A_i G_y) on
-// the input factors ("zonotack", Eq. 9), "center" or "fgsm"; 3. input splits, neuron splits and the
-// ReLU rows ReLU(x) >= 0, ReLU(x) >= x on the factors, chosen by the heuristics, every combination
-// of pieces a child; 4. Prop. 2 per child: the unsafe outputs and the child's rows as factor
-// constraints, bounded by Fourier-Motzkin, the hull over the polytopes, the input rescaled to that
-// interval and propagated again (refinement_max_iter - 1 times). An empty child is verified. Three
-// repairs of CORA's unsound steps are options (on): project_stale_factors, drop_dummy_duplicates,
-// remember_point_splits_only (docs/nn_verification.md). Out of memory: fewer ReLU rows, then half
-// the batch; the ReLU splits' root net, a smaller one. Phase 2 adds to the check zonotope-alpha's
-// slopes, CROWN's bound and the dual certificate.
+// when a row's lower bound exceeds verified_margin (Eq. 8); 2. bab_falsification_method: per row
+// of each open polytope the input point of the output's vertex least in it, beta = -sign(A_i G_y)
+// on the input factors ("zonotack", Eq. 9), "center" or "fgsm"; 3. input splits, neuron splits and
+// the ReLU rows ReLU(x) >= 0, ReLU(x) >= x on the factors, chosen by the heuristics, every
+// combination of pieces a child; 4. Prop. 2 per child: the unsafe outputs and the child's rows as
+// factor constraints, bounded by Fourier-Motzkin, the hull over the polytopes, the input rescaled
+// to that interval and propagated again (refinement_max_iter - 1 times). An empty child is
+// verified. The three repairs of CORA's unsound steps are options (on): project_stale_factors,
+// drop_dummy_duplicates, remember_point_splits_only (docs/nn_verification.md). Out of memory:
+// fewer ReLU rows, then half the batch (CORA's catch); the ReLU splits' root net, a smaller one.
+// Phase 2 adds to the check zonotope-alpha's slopes, CROWN's bound and the dual certificate.
 //
 // See also: priv_zono_batch.h, priv_verify.h, docs/nn_verification.md
 //
@@ -332,7 +332,8 @@ Tensor aux_interval_gradient(const ZonoNet &net, const Tensor &x, const Tensor &
                    g_lo.multiply(open).multiply(left).multiply(d_hi);
             g_lo = g_l;
         } else if (net.activations[k] == Activation::product) {
-            // middle a_m b_m, radius |a_m| r_b + |b_m| r_a + r_a r_b of the interval, derived
+            // the interval's middle a_m b_m and radius |a_m| r_b + |b_m| r_a + r_a r_b,
+            // differentiated
             const Tensor pm = (plo[k] + phi[k]) * 0.5, pr = (phi[k] - plo[k]) * 0.5;
             const Activation p = Activation::product;
             const Tensor g_pm = priv_slope_times_t(p, priv_derivative(p, pm), g_lo + g_hi);

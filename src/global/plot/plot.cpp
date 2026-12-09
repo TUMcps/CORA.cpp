@@ -3,14 +3,14 @@
 // The set is projected onto the chosen dimensions and its vertices drawn as one polygon (two
 // dimensions), the faces of a polytope (three) or a bar (one); the colors come from the options,
 // else from the scheme of use_cora_colors. A reachable set draws its time-interval sets ("ti") or
-// time-point sets ("tp"), every step-th one; plot_over_time draws a dimension against time (an
-// interval per time-interval set, a line per trajectory). A specification is drawn in one style:
+// time-point sets ("tp"), every step-th one; plot_over_time draws a dimension against time (a
+// rectangle per time-interval set, a line per trajectory). A specification is drawn in one style:
 // red for an unsafe set, green for a safe set or an invariant; the set is drawn, a polytope as a
-// region whose edge lies on its rows only and whose fill is lighter where it is unbounded, any other
-// set with its own plot. Raises Error::wrong_value if dims has too few or too many dimensions or
-// names one the data lack, if the figure has the other dimension (2 or 3), if options.set is
-// neither "ti" nor "tp", if options.step is below 1, or if the reachable set has no sets or no time
-// step where the plot needs one.
+// region whose edge lies on its rows only and whose fill is lighter where it is unbounded, any
+// other set with its own plot. Raises Error::wrong_value if dims has too few or too many
+// dimensions or names one the data lack, if the figure has the other dimension (2 or 3), if
+// options.set is neither "ti" nor "tp", if options.step is below 1, or if the reachable set has no
+// sets or no time step where the plot needs one.
 //
 // Syntax:
 //           plot(fig, S, dims, options);
@@ -584,11 +584,11 @@ void plot_over_time(Figure &fig, const ReachSet<S> &R, int64_t dim, const PlotOp
     const double dt = aux_time_step(R);
     // 4. fill and outline have one color
     const Color color = aux_reach_color(fig, options);
-    // 5. intervals over time intervals, else lines
+    // 5. rectangles over time intervals, else lines
     const bool intervals = options.set == "ti" && !R.time_interval.empty();
     // 6. the shape of each set over time
     std::vector<Outline> shapes = aux_time_shapes(sets, dim, dt, intervals, options.step);
-    // 7. intervals are united into one region; lines are not filled
+    // 7. rectangles are united into one region; lines are not filled
     aux_add_reach_layer(fig, std::move(shapes), color, options.filled && intervals, options);
 }
 

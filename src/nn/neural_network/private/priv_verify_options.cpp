@@ -4,9 +4,9 @@
 // validateNNoptions. vnncomp_options is CORA's getDefaultVNNCOMPoptions (examples/nn/vnncomp):
 // the bounding "conzonotope" with zonotack falsification, input splits by zono-norm-gradient and
 // the refinement of Prop. 2, then the benchmark's own changes (generator slots, neuron splits,
-// ReLU rows, batch sizes). conzonotope_bounding_method "dual-iter" tightens the interval enclosure
-// of the inputs only, which the refinement does not read, so the factor interval of Fourier-Motzkin
-// decides alone.
+// ReLU rows, batch sizes). conzonotope_bounding_method "dual-iter" tightens the interval of the
+// inputs only, which the refinement does not read, so the factor box of Fourier-Motzkin decides
+// alone.
 //
 // Syntax:
 //           NnVerifyOptions o = vnncomp_options("cora_2024");

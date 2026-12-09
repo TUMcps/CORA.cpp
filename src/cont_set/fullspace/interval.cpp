@@ -11,7 +11,7 @@
 // Outputs:
 //           I - the interval (-Inf, Inf)^n
 //
-// See also: Interval::unbounded, interval
+// See also: Interval::unbounded, box
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026

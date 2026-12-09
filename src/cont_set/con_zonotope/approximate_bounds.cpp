@@ -178,7 +178,7 @@ Bounds aux_bound(const Tensor &c, const Tensor &G, const Tensor &dr, const Tenso
                                             "' is not supported; use 'fourier-motzkin' or 'exact'");
     }
     const auto [bl, bu] = aux_fourier_motzkin(A, b, options.max_iter, options.order);
-    // the interval enclosure of the factors, mapped by G: center and radius
+    // the box of the factors, mapped by G: center and radius
     const Tensor center = c + G.matmul((bu + bl) * 0.5);
     const Tensor radius = dr + G.abs().matmul((bu - bl) * 0.5);
     return {center - radius, center + radius, bl, bu};

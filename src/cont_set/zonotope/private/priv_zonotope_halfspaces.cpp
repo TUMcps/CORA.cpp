@@ -2,7 +2,7 @@
 //
 // The exact form of the zonotope as a polytope: the facet normals of the cross products of the
 // generators with both signs and the support values as offsets; a zonotope without generators is
-// its interval; a degenerate one (singular values up to twice numerics::kDegenerateZonotope) is the
+// its box; a degenerate one (singular values up to twice numerics::kDegenerateZonotope) is the
 // facets of its projection onto the span of the generators, in the rotated frame of the singular
 // vectors, plus two halfspaces per flat direction.
 //
@@ -63,7 +63,7 @@ std::pair<Tensor, Tensor> aux_full_dim(const Zonotope &Z) {
             Tensor::concat({shift + spread, shift.negative() + spread}, 0)};
 }
 
-/// The interval of a point: +-I x <= +-c.
+/// The box of a point: +-I x <= +-c.
 std::pair<Tensor, Tensor> aux_point(const Tensor &c) {
     const Tensor I = c.eye_like(c.shape()[0]);
     return {Tensor::concat({I, I.negative()}, 0), Tensor::concat({c, c.negative()}, 0)};

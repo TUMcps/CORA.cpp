@@ -210,8 +210,7 @@ std::vector<int64_t> aux_others(const std::vector<int64_t> &basic, int64_t m) {
 }
 
 /// Adds to `points` (rows of m factors) every sign vector for the `others` factors, the basic
-/// ones solved from the factors (B, perm) of their columns, each point once and inside the
-/// interval.
+/// ones solved from the factors (B, perm) of their columns, each point once and inside the box.
 void aux_sign_vectors(const Echelon &e, const std::vector<int64_t> &basic,
                       const std::vector<int64_t> &others, const std::vector<double> &B,
                       const std::vector<int64_t> &perm, int64_t m,

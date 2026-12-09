@@ -1,8 +1,8 @@
 // enclose_points - a zonotope that contains a cloud of points
 //
 // "maiga" takes the best of 100 compressions of the cloud along its principal direction, the one
-// with the least trace of G'G [2]; "stursberg" the interval enclosure of the cloud in the frame of
-// the principal axes of its covariance [1]. Given a frame U, the same interval in that frame.
+// with the least trace of G'G [2]; "stursberg" the box around the cloud in the frame of the
+// principal axes of its covariance [1]. Given a frame U, the same box in that frame.
 //
 // Syntax:
 //           Z = Zonotope::enclose_points(points);
@@ -13,7 +13,7 @@
 //           points - the points as rows (N, n)
 //           method - how the zonotope is built (optional):
 //             "maiga" (default)   the compression of the cloud of least trace [2]
-//             "stursberg"         the interval in the frame of the principal axes [1]
+//             "stursberg"         the box in the frame of the principal axes [1]
 //           U - an orthogonal frame (n, n), which gives the "stursberg" zonotope for any U
 //
 // Outputs:
@@ -78,7 +78,7 @@ Tensor aux_compress(const Tensor &X, const Tensor &g) {
     return X - u.matmul(d);
 }
 
-/// The zonotope of n compressions of the cloud at the ratio, then its interval.
+/// The zonotope of n compressions of the cloud at the ratio, then its box.
 Zonotope aux_cloud_to_zonotope(Tensor X, double ratio) {
     const int64_t n = X.shape()[0];
     Tensor c = X.zeros_like({n, 1});
@@ -111,10 +111,10 @@ void aux_check_inputs(const Tensor &points, const char *operation) {
                    shape_text(points.shape())));
 }
 
-/// The interval enclosure of the points (columns (n, N)) in the frame U, as a zonotope.
+/// The box around the points (columns (n, N)) in the frame U, as a zonotope.
 Zonotope aux_in_frame(const Tensor &points, const Tensor &U) {
     const int64_t N = points.shape()[1];
-    // the interval enclosure of the points in the frame U, as a zonotope
+    // the box around the points in the frame U, as a zonotope
     const Tensor mean = points.sum(-1, true) / double(N);
     const Tensor sample = points - mean;
     const Tensor oriented = U.matrix_transpose().matmul(sample);
@@ -186,7 +186,7 @@ Zonotope Zonotope::enclose_points(const Tensor &points, const Tensor &U) {
         aux_check_inputs(points, U);
     }
 
-    // 1. the interval enclosure of the points in the frame U
+    // 1. the box around the points in the frame U
     return aux_in_frame(points.matrix_transpose(), U);
 }
 
@@ -199,7 +199,7 @@ Zonotope Zonotope::enclose_points(const Tensor &points, const std::string &metho
 
     // 1. the algorithms run on columns (n, N)
     const Tensor columns = points.matrix_transpose();
-    // 2. stursberg: the interval in the frame of the principal axes of the cloud
+    // 2. stursberg: the box in the frame of the principal axes of the cloud
     if (method == "stursberg") {
         return aux_in_frame(columns, aux_principal_axes(columns));
     }

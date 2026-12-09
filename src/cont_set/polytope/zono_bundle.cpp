@@ -1,7 +1,7 @@
 // zono_bundle - the zonotope bundle of a bounded polytope
 //
 // For every row a of [A; Ae; -Ae] an orthonormal basis B with first vector a / |a| (Gram-Schmidt)
-// gives the interval enclosure of the vertices in the coordinates B; B times that interval is a
+// gives the box around the vertices in the coordinates B; B times that box is a
 // zonotope with the strip along a, and the intersection of all of them is the polytope. R^n, an
 // unbounded set and the empty set are Error::special_error. Not a batch.
 //
