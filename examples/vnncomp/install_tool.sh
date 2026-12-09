@@ -25,7 +25,7 @@
 
 # Authors:       Claude Sonnet 5.5
 # Written:       09-December-2026
-# Last update:   ---
+# Last update:   09-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -47,6 +47,9 @@ if [ -z "${CORACPP_VNNCOMP_PYTHON:-}" ]; then
     command -v python3 >/dev/null || missing="$missing python3"
     python3 -c "import venv, ensurepip" 2>/dev/null || missing="$missing python3-venv"
 fi
+# the headers of the interpreter that builds the package (a venv uses those of its base Python)
+has_headers='import os, sys, sysconfig; sys.exit(not os.path.exists(os.path.join(sysconfig.get_paths()["include"], "Python.h")))'
+"${CORACPP_VNNCOMP_PYTHON:-python3}" -c "$has_headers" 2>/dev/null || missing="$missing python3-dev"
 
 if [ -n "$missing" ]; then
     # the platform runs the installation as the same user as the instances, so apt needs the
@@ -72,6 +75,8 @@ else
     VENV="${CORACPP_VNNCOMP_VENV:-$ROOT/.venv}"
     [ -x "$VENV/bin/python" ] || python3 -m venv "$VENV"
     PYTHON="$VENV/bin/python"
+    # the pip of an older Python cannot install torch's dependencies from the PyTorch index
+    "$PYTHON" -m pip install -q --upgrade pip
     # torch from the PyTorch index alone: pip takes the highest version over all indexes
     index="${CORACPP_VENV_TORCH_INDEX:-}"
     if [ -z "$index" ]; then
