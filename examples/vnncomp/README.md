@@ -19,7 +19,7 @@ The results of VNN-COMP 2026 are in `results/` (`results/README.md`); the verifi
 examples/vnncomp/install_tool.sh
 ```
 
-It needs a C++ compiler, CMake, Ninja and Python 3.10 or newer, and installs what is missing with apt (root
+It needs a C++ compiler, CMake, Ninja and Python 3.10 or newer with its development files (`Python.h`), and installs what is missing with apt (root
 rights or a passwordless sudo). Then it creates the environment `.venv` with torch (the CUDA build if the
 node has a GPU, else the CPU one) and the requirements of `scripts/requirements-vnncomp.txt`, and builds the
 Python package into `build/python-torch`. Where the files go can be changed:
